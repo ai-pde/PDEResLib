@@ -49,32 +49,32 @@ omit [CompleteSpace H] in
 lemma norm_sq_eq_integral (f : Lp H 2 (volume.restrict (Icc (0:ℝ) T))) :
     ‖f‖ ^ 2 = ∫ t in Icc (0:ℝ) T, ‖f t‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-  exact integral_congr_ae (Eventually.of_forall fun t => real_inner_self_eq_norm_sq _)
+  exact integral_congr_ae (Eventually.of_forall fun t ↦ real_inner_self_eq_norm_sq _)
 
 omit [CompleteSpace H] in
 /-- `t ↦ ‖f(t)‖²` is integrable on `[0,T]`. -/
 lemma integrable_norm_sq (f : Lp H 2 (volume.restrict (Icc (0:ℝ) T))) :
-    Integrable (fun t => ‖f t‖ ^ 2) (volume.restrict (Icc (0:ℝ) T)) :=
-  (L2.integrable_inner f f).congr (Eventually.of_forall fun _ => real_inner_self_eq_norm_sq _)
+    Integrable (fun t ↦ ‖f t‖ ^ 2) (volume.restrict (Icc (0:ℝ) T)) :=
+  (L2.integrable_inner f f).congr (Eventually.of_forall fun _ ↦ real_inner_self_eq_norm_sq _)
 
 omit [CompleteSpace H] in
 /-- **Cauchy–Schwarz on `[0,T]`**: `(∫₀ᵀ ‖f(t)‖ dt)² ≤ T ‖f‖²_{L²(0,T;H)}`. -/
 lemma sq_integral_norm_le (hT : 0 < T) (f : Lp H 2 (volume.restrict (Icc (0:ℝ) T))) :
     (∫ t in Icc (0:ℝ) T, ‖f t‖) ^ 2 ≤ T * ‖f‖ ^ 2 := by
-  have hmem : MemLp (fun t => ‖f t‖) (ENNReal.ofReal 2) (volume.restrict (Icc (0:ℝ) T)) := by
+  have hmem : MemLp (fun t ↦ ‖f t‖) (ENNReal.ofReal 2) (volume.restrict (Icc (0:ℝ) T)) := by
     rw [ENNReal.ofReal_ofNat]; exact (Lp.memLp f).norm
-  have hone : MemLp (fun _ : ℝ => (1:ℝ)) (ENNReal.ofReal 2) (volume.restrict (Icc (0:ℝ) T)) :=
+  have hone : MemLp (fun _ : ℝ ↦ (1:ℝ)) (ENNReal.ofReal 2) (volume.restrict (Icc (0:ℝ) T)) :=
     memLp_const 1
   have h := integral_mul_le_Lp_mul_Lq_of_nonneg Real.HolderConjugate.two_two
-    (Eventually.of_forall fun t => norm_nonneg (f t)) (Eventually.of_forall fun _ => zero_le_one)
+    (Eventually.of_forall fun t ↦ norm_nonneg (f t)) (Eventually.of_forall fun _ ↦ zero_le_one)
     hmem hone
   simp only [mul_one, Real.one_rpow] at h
   rw [setIntegral_const, Real.volume_real_Icc_of_le hT.le, sub_zero, smul_eq_mul, mul_one] at h
   have h2 : ∫ t in Icc (0:ℝ) T, ‖f t‖ ^ (2:ℝ) = ‖f‖ ^ 2 := by
     rw [norm_sq_eq_integral]
-    exact integral_congr_ae (Eventually.of_forall fun t => by simp)
+    exact integral_congr_ae (Eventually.of_forall fun t ↦ by simp)
   rw [h2] at h
-  have hnn : 0 ≤ ∫ t in Icc (0:ℝ) T, ‖f t‖ := integral_nonneg fun t => norm_nonneg _
+  have hnn : 0 ≤ ∫ t in Icc (0:ℝ) T, ‖f t‖ := integral_nonneg fun t ↦ norm_nonneg _
   have hT2 : (‖f‖ ^ 2) ^ (1 / 2:ℝ) * T ^ (1 / 2:ℝ) = ‖f‖ * Real.sqrt T := by
     rw [← Real.sqrt_eq_rpow, ← Real.sqrt_eq_rpow, Real.sqrt_sq (norm_nonneg _)]
   rw [hT2] at h
@@ -96,12 +96,12 @@ theorem exists_continuous_rep [TopologicalSpace.SeparableSpace H] (hT : 0 < T)
   have hf'int : IntegrableOn f' (Icc (0:ℝ) T) := integrableOn_Icc f'
   have hfint : IntegrableOn f (Icc (0:ℝ) T) := integrableOn_Icc f
   -- the primitive `F(t) = ∫₀ᵗ f'`
-  obtain ⟨F, hF⟩ : ∃ F : ℝ → H, ∀ t, F t = ∫ τ in (0:ℝ)..t, f' τ := ⟨_, fun _ => rfl⟩
+  obtain ⟨F, hF⟩ : ∃ F : ℝ → H, ∀ t, F t = ∫ τ in (0:ℝ)..t, f' τ := ⟨_, fun _ ↦ rfl⟩
   have hFcont : ContinuousOn F (Icc (0:ℝ) T) := by
     have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0:ℝ))
       (b := T) (f := f') (by rwa [uIcc_of_le hT.le])
     rw [uIcc_of_le hT.le] at h
-    exact h.congr fun t _ => hF t
+    exact h.congr fun t _ ↦ hF t
   have hFint : IntegrableOn F (Icc (0:ℝ) T) := hFcont.integrableOn_compact isCompact_Icc
   -- `F(t) − F(s) = ∫ₛᵗ f'`
   have hFsub : ∀ s ∈ Icc (0:ℝ) T, ∀ t ∈ Icc (0:ℝ) T, F t = F s + ∫ τ in s..t, f' τ := by
@@ -118,15 +118,15 @@ theorem exists_continuous_rep [TopologicalSpace.SeparableSpace H] (hT : 0 < T)
     calc ⟪F t, v⟫_ℝ = ⟪v, F t⟫_ℝ := real_inner_comm _ _
       _ = ∫ τ in (0:ℝ)..t, ⟪v, f' τ⟫_ℝ := by rw [hF t, h]
       _ = ∫ τ in (0:ℝ)..t, ⟪f' τ, v⟫_ℝ :=
-          intervalIntegral.integral_congr fun τ _ => real_inner_comm _ _
+          intervalIntegral.integral_congr fun τ _ ↦ real_inner_comm _ _
   -- for every `v`: `⟪f(t), v⟫ = αᵥ + ⟪F(t), v⟫` a.e.
   have hcoef : ∀ v : H, ∃ α : ℝ, ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)),
       ⟪f t, v⟫_ℝ = α + ⟪F t, v⟫_ℝ := by
     intro v
     obtain ⟨α, hα⟩ := SobolevOneDim.ae_eq_const_add_integral_of_weak_deriv hT
-      (c := fun t => ⟪f t, v⟫_ℝ) (g := fun t => ⟪f' t, v⟫_ℝ) (integrable_inner_const f v)
+      (c := fun t ↦ ⟪f t, v⟫_ℝ) (g := fun t ↦ ⟪f' t, v⟫_ℝ) (integrable_inner_const f v)
       (integrable_inner_const f' v)
-      (fun φ hφ hφc hφs => hf v φ ⟨hφ.of_le (by exact_mod_cast le_top), hφc, hφs⟩)
+      (fun φ hφ hφc hφs ↦ hf v φ ⟨hφ.of_le (by exact_mod_cast le_top), hφc, hφs⟩)
     refine ⟨α, ?_⟩
     filter_upwards [hα, ae_restrict_mem measurableSet_Icc] with t ht htI
     rw [ht, hFinner v t htI]
@@ -152,14 +152,14 @@ theorem exists_continuous_rep [TopologicalSpace.SeparableSpace H] (hT : 0 < T)
   -- `f = c + F` a.e. (countable dense set of test vectors)
   have hae : ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)), c + F t = f t := by
     obtain ⟨s, hs_count, hs_dense⟩ := TopologicalSpace.exists_countable_dense H
-    haveI : Countable s := hs_count.to_subtype
+    have : Countable s := hs_count.to_subtype
     have hall : ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)), ∀ v : s,
-        ⟪f t, v⟫_ℝ = α v + ⟪F t, v⟫_ℝ := ae_all_iff.mpr fun v => hα v
+        ⟪f t, v⟫_ℝ = α v + ⟪F t, v⟫_ℝ := ae_all_iff.mpr fun v ↦ hα v
     filter_upwards [hall] with t ht
     have hdiff : ∀ v : H, ⟪f t - (c + F t), v⟫_ℝ = 0 := by
-      have hcont : Continuous fun v : H => ⟪f t - (c + F t), v⟫_ℝ :=
+      have hcont : Continuous fun v : H ↦ ⟪f t - (c + F t), v⟫_ℝ :=
         continuous_const.inner continuous_id
-      have hzero : s ⊆ {v : H | ⟪f t - (c + F t), v⟫_ℝ = 0} := fun v hv => by
+      have hzero : s ⊆ {v : H | ⟪f t - (c + F t), v⟫_ℝ = 0} := fun v hv ↦ by
         show ⟪f t - (c + F t), v⟫_ℝ = 0
         rw [inner_sub_left, inner_add_left, ht ⟨v, hv⟩, hcv v]
         ring
@@ -173,7 +173,7 @@ theorem exists_continuous_rep [TopologicalSpace.SeparableSpace H] (hT : 0 < T)
       c + F t = (c + F s) + ∫ τ in s..t, f' τ := by
     intro s hs t ht
     rw [hFsub s hs t ht, add_assoc]
-  refine ⟨fun t => c + F t, continuousOn_const.add hFcont, hae, hgsub, ?_⟩
+  refine ⟨fun t ↦ c + F t, continuousOn_const.add hFcont, hae, hgsub, ?_⟩
   intro t ht
   -- pointwise bound through every base point `s`
   have hbound : ∀ s ∈ Icc (0:ℝ) T,
@@ -183,8 +183,8 @@ theorem exists_continuous_rep [TopologicalSpace.SeparableSpace H] (hT : 0 < T)
       calc ‖∫ τ in s..t, f' τ‖ ≤ ∫ τ in Ι s t, ‖f' τ‖ :=
             intervalIntegral.norm_integral_le_integral_norm_uIoc
         _ ≤ ∫ τ in Icc (0:ℝ) T, ‖f' τ‖ :=
-            setIntegral_mono_set hf'int.norm (Eventually.of_forall fun _ => norm_nonneg _)
-              (Eventually.of_forall fun x hx => (uIoc_subset_uIcc.trans (uIcc_subset_Icc hs ht)) hx)
+            setIntegral_mono_set hf'int.norm (Eventually.of_forall fun _ ↦ norm_nonneg _)
+              (Eventually.of_forall fun x hx ↦ (uIoc_subset_uIcc.trans (uIcc_subset_Icc hs ht)) hx)
     have h2 : (∫ τ in Icc (0:ℝ) T, ‖f' τ‖) ^ 2 ≤ T * ‖f'‖ ^ 2 := sq_integral_norm_le hT f'
     have h3 : ‖c + F t‖ ≤ ‖c + F s‖ + ∫ τ in Icc (0:ℝ) T, ‖f' τ‖ := by
       rw [hgsub s hs t ht]
@@ -195,11 +195,11 @@ theorem exists_continuous_rep [TopologicalSpace.SeparableSpace H] (hT : 0 < T)
           nlinarith [sq_nonneg (‖c + F s‖ - ∫ τ in Icc (0:ℝ) T, ‖f' τ‖)]
       _ ≤ 2 * ‖c + F s‖ ^ 2 + 2 * T * ‖f'‖ ^ 2 := by linarith
   -- integrate the bound over `s ∈ [0,T]`
-  have hgsq : Integrable (fun s => ‖c + F s‖ ^ 2) (volume.restrict (Icc (0:ℝ) T)) :=
-    (integrable_norm_sq f).congr (hae.mono fun s hs => by simp only [hs])
+  have hgsq : Integrable (fun s ↦ ‖c + F s‖ ^ 2) (volume.restrict (Icc (0:ℝ) T)) :=
+    (integrable_norm_sq f).congr (hae.mono fun s hs ↦ by simp only [hs])
   have hgint : ∫ s in Icc (0:ℝ) T, ‖c + F s‖ ^ 2 = ‖f‖ ^ 2 := by
     rw [norm_sq_eq_integral]
-    exact integral_congr_ae (hae.mono fun s hs => by simp only [hs])
+    exact integral_congr_ae (hae.mono fun s hs ↦ by simp only [hs])
   have hint : ∫ s in Icc (0:ℝ) T, ‖c + F t‖ ^ 2
       ≤ ∫ s in Icc (0:ℝ) T, (2 * ‖c + F s‖ ^ 2 + 2 * T * ‖f'‖ ^ 2) :=
     setIntegral_mono_on (integrable_const _) ((hgsq.const_mul 2).add (integrable_const _))

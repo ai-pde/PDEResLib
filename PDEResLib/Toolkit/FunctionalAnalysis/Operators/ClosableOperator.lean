@@ -52,13 +52,13 @@ theorem isClosable_of_re_inner_le (A : E →ₗ.[ℂ] E) (hdense : Dense (A.doma
           obtain ⟨y, hy1, hy2⟩ := (A.mem_graph_iff).1 hp
           have := hd (z + (t : ℂ) • y)
           rw [LinearPMap.map_add, LinearPMap.map_smul] at this
-          simp only [Set.mem_setOf_eq]
+          simp only [Set.mem_ofPred_eq]
           rw [← hy1, ← hy2]
           simpa using this
         have hq' : q ∈ _root_.closure (A.graph : Set (E × E)) := by
           rw [← Submodule.topologicalClosure_coe]; exact hq
         have h1 := closure_minimal hsub hS hq'
-        simp only [Set.mem_setOf_eq, hq1, smul_zero, add_zero] at h1
+        simp only [Set.mem_ofPred_eq, hq1, smul_zero, add_zero] at h1
         rw [inner_add_left, _root_.map_add, inner_smul_left, Complex.conj_ofReal] at h1
         simp only [RCLike.re_to_complex, Complex.re_ofReal_mul] at h1 ⊢
         linarith
@@ -68,8 +68,8 @@ theorem isClosable_of_re_inner_le (A : E →ₗ.[ℂ] E) (hdense : Dense (A.doma
       have := hstep ((|c| + 1) / RCLike.re ⟪q.2, (z : E)⟫_ℂ) (by positivity)
       rw [div_mul_cancel₀ _ hpos.ne'] at this
       linarith [le_abs_self c]
-    have hall : ∀ z : E, RCLike.re ⟪q.2, z⟫_ℂ ≤ 0 := fun z =>
-      hdense.induction (P := fun z => RCLike.re ⟪q.2, z⟫_ℂ ≤ 0) (fun z hz => key ⟨z, hz⟩)
+    have hall : ∀ z : E, RCLike.re ⟪q.2, z⟫_ℂ ≤ 0 := fun z ↦
+      hdense.induction (P := fun z ↦ RCLike.re ⟪q.2, z⟫_ℂ ≤ 0) (fun z hz ↦ key ⟨z, hz⟩)
         (isClosed_le (RCLike.continuous_re.comp (continuous_const.inner continuous_id))
           continuous_const) z
     have := hall q.2
@@ -90,7 +90,7 @@ theorem forall_closure_of_forall {E : Type*} [NormedAddCommGroup E]
   · have hx := P.closure.mem_graph x
     rw [← hP.graph_closure_eq_closure_graph, ← SetLike.mem_coe,
       Submodule.topologicalClosure_coe] at hx
-    refine closure_minimal (fun q hq => ?_) hS hx
+    refine closure_minimal (fun q hq ↦ ?_) hS hx
     obtain ⟨y, hy1, hy2⟩ := (P.mem_graph_iff).1 hq
     have := h y
     rwa [hy1, hy2, Prod.mk.eta] at this

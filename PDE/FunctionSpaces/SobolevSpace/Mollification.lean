@@ -37,8 +37,8 @@ theorem mollify_weakDeriv {k : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
       (∫ t, ContinuousLinearMap.lsmul ℝ ℝ (extZ U g t) (K (x - t)) ∂volume)
         = ∫ t, (g : (Fin d → ℝ) → ℝ) t • K (x - t) ∂μU d U := by
     intro g K
-    have heq : (fun t => ContinuousLinearMap.lsmul ℝ ℝ (extZ U g t) (K (x - t)))
-        = U.indicator fun t => (g : (Fin d → ℝ) → ℝ) t • K (x - t) := by
+    have heq : (fun t ↦ ContinuousLinearMap.lsmul ℝ ℝ (extZ U g t) (K (x - t)))
+        = U.indicator fun t ↦ (g : (Fin d → ℝ) → ℝ) t • K (x - t) := by
       funext t
       by_cases ht : t ∈ U
       · simp [extZ, Set.indicator_of_mem ht]
@@ -47,17 +47,17 @@ theorem mollify_weakDeriv {k : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     rfl
   simp only [mollify]
   rw [hclass, convolution_def,
-    hind u.val.val (fun z => iteratedFDeriv ℝ n (φ.normed volume) z (unitSeq s)),
+    hind u.val.val (fun z ↦ iteratedFDeriv ℝ n (φ.normed volume) z (unitSeq s)),
     convolution_def, hind (WkpU.weakDeriv u n hn s) (φ.normed volume)]
   -- the IBP identity with the reflected bump as test function
   have hspec := WeakmultiderivU_spec U u.val s (WkpU.hasWeakDeriv u n hn s)
-    (fun y => φ.normed volume (x - y)) (bumpReflect_mem_Cc_inftyU φ x hx)
+    (fun y ↦ φ.normed volume (x - y)) (bumpReflect_mem_Cc_inftyU φ x hx)
   -- reflect the iterated derivative of the test function
-  have hrefl : (fun t => (u.val : (Fin d → ℝ) → ℝ) t •
-        (iteratedFDeriv ℝ n (fun y => φ.normed volume (x - y)) t) (unitSeq s))
-      =ᵐ[μU d U] fun t => (-1 : ℝ) ^ (n : ℕ) • ((u.val : (Fin d → ℝ) → ℝ) t •
+  have hrefl : (fun t ↦ (u.val : (Fin d → ℝ) → ℝ) t •
+        (iteratedFDeriv ℝ n (fun y ↦ φ.normed volume (x - y)) t) (unitSeq s))
+      =ᵐ[μU d U] fun t ↦ (-1 : ℝ) ^ (n : ℕ) • ((u.val : (Fin d → ℝ) → ℝ) t •
         iteratedFDeriv ℝ n (φ.normed volume) (x - t) (unitSeq s)) := by
-    refine Eventually.of_forall (fun t => ?_)
+    refine Eventually.of_forall (fun t ↦ ?_)
     dsimp only
     rw [iteratedFDeriv_comp_const_sub (φ.contDiff_normed (μ := volume)) n x t (unitSeq s)]
     simp only [smul_eq_mul]
@@ -67,6 +67,6 @@ theorem mollify_weakDeriv {k : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
   have hmain := smul_right_injective ℝ
     (pow_ne_zero (n : ℕ) (neg_ne_zero.mpr (one_ne_zero (α := ℝ)))) hspec
   rw [hmain]
-  refine integral_congr_ae (Eventually.of_forall (fun t => ?_))
+  refine integral_congr_ae (Eventually.of_forall (fun t ↦ ?_))
   simp only [smul_eq_mul, WkpU.weakDeriv]
   ring

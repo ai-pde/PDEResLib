@@ -34,7 +34,7 @@ theorem lintegral_le_rpow_mul_measure {α : Type*} [MeasurableSpace α] {μ : Me
     ∫⁻ x, ENNReal.ofReal (g x) ∂μ ≤
       (∫⁻ x, ENNReal.ofReal (g x ^ p) ∂μ) ^ (1 / p) * μ Set.univ ^ (1 - 1 / p) := by
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq μ (Real.HolderConjugate.conjExponent hp)
-    (f := fun x => ENNReal.ofReal (g x)) (g := 1) hg.ennreal_ofReal aemeasurable_const
+    (f := fun x ↦ ENNReal.ofReal (g x)) (g := 1) hg.ennreal_ofReal aemeasurable_const
   have hq : 1 / Real.conjExponent p = 1 - 1 / p := by
     rw [Real.conjExponent]; field_simp
   simp only [Pi.mul_apply, Pi.one_apply, mul_one, ENNReal.one_rpow, lintegral_const, one_mul,
@@ -64,7 +64,7 @@ theorem natCast_mul_rpow_le_of_forall_lt {x K ω : ℝ≥0∞} {a : ℕ → ℝ�
     N * x ^ (1 / s) ≤ K ^ (1 / s) * ω := by
   calc (N : ℝ≥0∞) * x ^ (1 / s) = ∑ _j ∈ Finset.range N, x ^ (1 / s) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    _ ≤ ∑ j ∈ Finset.range N, K ^ (1 / s) * a j := Finset.sum_le_sum fun j hj => by
+    _ ≤ ∑ j ∈ Finset.range N, K ^ (1 / s) * a j := Finset.sum_le_sum fun j hj ↦ by
         calc x ^ (1 / s) ≤ (K * a j ^ s) ^ (1 / s) :=
               ENNReal.rpow_le_rpow (h j (Finset.mem_range.mp hj)) (by positivity)
           _ = K ^ (1 / s) * a j := by
@@ -98,7 +98,7 @@ theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < 
   have hCi : 0 ≤ Ci := le_max_right _ _
   have hD₁ : 0 ≤ D₁ := le_max_right _ _
   set K := 2 * Ci * (γ * D₁) ^ (1 / p) * μ₀ ^ (-a) with hK
-  refine ⟨K, by positivity, fun z r hr u g hadm hDG hu1 hZ j => ?_⟩
+  refine ⟨K, by positivity, fun z r hr u g hadm hDG hu1 hZ j ↦ ?_⟩
   have hr2 : 0 < r / 2 := by positivity
   set B := E.ball z (r / 2)
   have hBr : B ⊆ E.ball z r := E.ball_mono z (by linarith)
@@ -109,7 +109,7 @@ theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < 
   set Ej := {y | y ∈ B ∧ dgLevel (j + 1) ≤ u y}
   set Zj := {y | y ∈ B ∧ u y ≤ dgLevel j}
   have hZj : ENNReal.ofReal μ₀ * μ B ≤ μ Zj :=
-    hZ.trans (measure_mono fun y hy => ⟨hy.1, le_trans hy.2 (dgLevel_nonneg j)⟩)
+    hZ.trans (measure_mono fun y hy ↦ ⟨hy.1, le_trans hy.2 (dgLevel_nonneg j)⟩)
   have hZj0 : μ Zj ≠ 0 := (lt_of_lt_of_le (ENNReal.mul_pos (by simpa using hμ₀) hB0) hZj).ne'
   -- the isoperimetric inequality on `B_{r/2}`
   have hadmB : (u, g) ∈ E.adm z (r / 2) := E.adm_restrict z r z _ hr2 hBr hadm
@@ -132,14 +132,14 @@ theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < 
       ENNReal.ofReal ((((1 / 2 : ℝ) ^ j * (r / 2)⁻¹) ^ p * (γ * D₁))) * μ B := by
     calc ∫⁻ y in A, ENNReal.ofReal (g y ^ p) ∂μ
         ≤ ∫⁻ y in B ∩ {y | dgLevel j < u y}, ENNReal.ofReal (g y ^ p) ∂μ :=
-          lintegral_mono_set fun y hy => ⟨hy.1, hy.2.1⟩
+          lintegral_mono_set fun y hy ↦ ⟨hy.1, hy.2.1⟩
       _ ≤ ENNReal.ofReal (γ * (r - r / 2) ^ (-p)) *
             ∫⁻ y in E.ball z r, ENNReal.ofReal (max (u y - dgLevel j) 0 ^ p) ∂μ :=
           hDG z r subset_rfl (r / 2) hr2 (by linarith) (dgLevel j)
       _ ≤ ENNReal.ofReal (γ * (r / 2) ^ (-p)) *
             ∫⁻ _ in E.ball z r, ENNReal.ofReal (((1 / 2 : ℝ) ^ j) ^ p) ∂μ := by
           rw [show r - r / 2 = r / 2 by ring]
-          refine mul_le_mul' le_rfl (lintegral_mono_ae (hu1.mono fun y hy =>
+          refine mul_le_mul' le_rfl (lintegral_mono_ae (hu1.mono fun y hy ↦
             ENNReal.ofReal_le_ofReal ?_))
           refine Real.rpow_le_rpow (le_max_right _ _) (max_le ?_ (by positivity)) hp0.le
           simp only [dgLevel]; linarith
@@ -215,7 +215,7 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
     have : (0 : ℝ) < N := lt_of_le_of_lt (by positivity) hN
     exact_mod_cast (Nat.cast_pos.mp this).ne'
   refine ⟨(1 / 2) ^ (N + 1), by positivity, pow_le_one₀ (by norm_num) (by norm_num),
-    fun z r hr u ⟨g, hadm, h₁, h₂⟩ hu1 hμ => ?_⟩
+    fun z r hr u ⟨g, hadm, h₁, h₂⟩ hu1 hμ ↦ ?_⟩
   have hr2 : 0 < r / 2 := by positivity
   set B := E.ball z (r / 2)
   have hBr : B ⊆ E.ball z r := E.ball_mono z (by linarith)
@@ -224,23 +224,23 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
   have hum : AEMeasurable u (μ.restrict B) := (E.aemeasurable_fst z r (u, g) hadm).mono_measure
     (Measure.restrict_mono hBr le_rfl)
   -- `|B_{r/2} ∩ {u ≥ k_N}| ≤ δ |B_{r/2}|`
-  set T : ℕ → Set X := fun j => {y | dgLevel j < u y ∧ u y < dgLevel (j + 1)}
-  have hT : ∀ j, NullMeasurableSet (T j) (μ.restrict B) := fun j =>
+  set T : ℕ → Set X := fun j ↦ {y | dgLevel j < u y ∧ u y < dgLevel (j + 1)}
+  have hT : ∀ j, NullMeasurableSet (T j) (μ.restrict B) := fun j ↦
     (nullMeasurableSet_lt aemeasurable_const hum).inter (nullMeasurableSet_lt hum aemeasurable_const)
   have hsum : ∑ j ∈ Finset.range N, μ (B ∩ T j) ≤ μ B := by
-    have e : ∀ j, μ (B ∩ T j) = μ.restrict B (T j) := fun j => by
+    have e : ∀ j, μ (B ∩ T j) = μ.restrict B (T j) := fun j ↦ by
       rw [Measure.restrict_apply₀ (hT j), Set.inter_comm]
     simp only [e]
-    rw [← measure_biUnion_finset₀ ?_ fun j _ => hT j]
+    rw [← measure_biUnion_finset₀ ?_ fun j _ ↦ hT j]
     · exact (measure_mono (Set.subset_univ _)).trans_eq (Measure.restrict_apply_univ B)
     · intro i _ j _ hij
-      refine Disjoint.aedisjoint (Set.disjoint_left.mpr fun y hi hj => ?_)
+      refine Disjoint.aedisjoint (Set.disjoint_left.mpr fun y hi hj ↦ ?_)
       rcases lt_or_gt_of_ne hij with h | h
       · linarith [hi.2, hj.1, dgLevel_mono (Nat.succ_le_of_lt h)]
       · linarith [hi.1, hj.2, dgLevel_mono (Nat.succ_le_of_lt h)]
   set En := {y | y ∈ B ∧ dgLevel N ≤ u y}
   have hEN := natCast_mul_rpow_le_of_forall_lt hs (x := μ En) (K := ENNReal.ofReal K * μ B ^ (1 / p))
-    (fun j hj => (measure_mono (show En ⊆ {y | y ∈ B ∧ dgLevel (j + 1) ≤ u y} from fun y hy =>
+    (fun j hj ↦ (measure_mono (show En ⊆ {y | y ∈ B ∧ dgLevel (j + 1) ≤ u y} from fun y hy ↦
       ⟨hy.1, (dgLevel_mono (Nat.succ_le_of_lt hj)).trans hy.2⟩)).trans
       (hstep z r hr u g hadm h₁ hu1 hμ j)) hsum
   have hE : μ En ≤ ENNReal.ofReal δ * μ B := by
@@ -276,9 +276,9 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
       ENNReal.ofReal (((1 / 2 : ℝ) ^ N) ^ p) * (ENNReal.ofReal δ * μ B) := by
     calc ∫⁻ y in B, ENNReal.ofReal (max (u y - dgLevel N) 0 ^ p) ∂μ
         ≤ ∫⁻ y in B, {y | dgLevel N < u y}.indicator
-            (fun _ => ENNReal.ofReal (((1 / 2 : ℝ) ^ N) ^ p)) y ∂μ := by
+            (fun _ ↦ ENNReal.ofReal (((1 / 2 : ℝ) ^ N) ^ p)) y ∂μ := by
           refine lintegral_mono_ae ((ae_restrict_of_ae_restrict_of_subset hBr hu1).mono
-            fun y hy => ?_)
+            fun y hy ↦ ?_)
           by_cases h : dgLevel N < u y
           · rw [Set.indicator_of_mem (show y ∈ {y | dgLevel N < u y} from h)]
             refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (le_max_right _ _)
@@ -288,7 +288,7 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
             exact zero_le
       _ = ENNReal.ofReal (((1 / 2 : ℝ) ^ N) ^ p) * μ ({y | dgLevel N < u y} ∩ B) := by
           rw [lintegral_indicator_const₀ hS, Measure.restrict_apply₀ hS]
-      _ ≤ _ := mul_le_mul' le_rfl ((measure_mono fun y (hy : y ∈ {y | dgLevel N < u y} ∩ B) =>
+      _ ≤ _ := mul_le_mul' le_rfl ((measure_mono fun y (hy : y ∈ {y | dgLevel N < u y} ∩ B) ↦
           (⟨hy.2, le_of_lt hy.1⟩ : y ∈ En)).trans hE)
   have havg : (⨍⁻ y in B, ENNReal.ofReal (max (u y - dgLevel N) 0 ^ p) ∂μ) ≤
       ENNReal.ofReal (((1 / 2 : ℝ) ^ N) ^ p * δ) := by
@@ -305,7 +305,7 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
       neg_mul, mul_inv_cancel₀ hp0.ne', Real.rpow_neg_one]
   -- local boundedness from `B_{r/2}` to `B_{r/4}` at the level `k_N`
   have hadmB : (u, g) ∈ E.adm z (r / 2) := E.adm_restrict z r z _ hr2 hBr hadm
-  have hBd' := hBd z (r / 2) hr2 u g hadmB (fun x₀ ρ h => h₁ x₀ ρ (h.trans hBr)) (dgLevel N)
+  have hBd' := hBd z (r / 2) hr2 u g hadmB (fun x₀ ρ h ↦ h₁ x₀ ρ (h.trans hBr)) (dgLevel N)
   rw [show r / 2 / 2 = r / 4 by ring] at hBd'
   filter_upwards [hBd'] with y hy
   calc u y ≤ dgLevel N + Cb * ((⨍⁻ y' in B,

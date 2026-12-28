@@ -45,8 +45,8 @@ theorem aug_FE_projMicro_dt_bound (B : Background) (Wt : SpatialWeight) (ϖ : �
     {ν : ℝ} (hν : 0 < ν) {B' : Background} (hB : B.Sibling B') (n j : ℕ) (T : ℝ) :
     ∃ (n' : ℕ) (K : ℝ), ∀ G : ℝ → PhaseFn, IsRegularFamily (etaBar B.r) G → ∀ s ∈ Icc 0 T,
       XnNorm Wt n (etaBar B.r) (ϖ n (etaBar B.r))
-          (iterDtW j (fun τ => B'.FE τ (G τ)) s) +
-        B'.YkNorm Wt s ν n (etaBar B.r) (iterDtF j (fun τ => B'.projMicro τ (G τ)) s) ≤
+          (iterDtW j (fun τ ↦ B'.FE τ (G τ)) s) +
+        B'.YkNorm Wt s ν n (etaBar B.r) (iterDtF j (fun τ ↦ B'.projMicro τ (G τ)) s) ≤
       K * ∑ i ∈ Finset.range (j + 1), B'.YkNorm Wt s ν n' (etaBar B.r) (iterDtF i G s) :=
   aug_FE_projMicro_dt_bound_pos B Wt ϖ hν hB n j T
 
@@ -74,7 +74,7 @@ theorem aug_system_of_augmented {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ 
         (B'.eps (landau γ hγ hc ht) δ s) ^ (2 / 3 : ℝ)) →
       H.InputBounds Cs W1hat →
       ∀ Ft : ℝ → PhaseFn,
-        Ft 0 = (fun X V => Fmin X V + B'.FM 0 (W1in + H.A2 W1hat 0) X V) →
+        Ft 0 = (fun X V ↦ Fmin X V + B'.FM 0 (W1in + H.A2 W1hat 0) X V) →
         (∀ T, 0 < T → IsAugmentedSolutionOn H B' δ 1 W1hat T Ft ∧
           ∀ s ∈ Ico 0 T, ykL Wt B' Par s (Ft s) ≤ ζ₁) →
         ∃ W1 Fm, H.IsSystem B' δ W1hat W1 Fm ∧ W1 0 = W1in ∧ Fm 0 = Fmin ∧
@@ -82,7 +82,7 @@ theorem aug_system_of_augmented {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ 
   intro δ hδ hδ1 hR B' W1in Fmin hW1r hW1rad hFr hFm hFrot
   have hB' : B.Sibling B' := sibling_atScale B (landau γ hγ hc ht) hR
   obtain ⟨Cs, hCs0, hCs⟩ := aug_solutionBounds_of H hL hδ hδ1 hR hW1r hFr
-  refine ⟨Cs, hCs0, fun W1hat hW1hat hball hin Ft hFt0 hglob => ?_⟩
+  refine ⟨Cs, hCs0, fun W1hat hW1hat hball hin Ft hFt0 hglob ↦ ?_⟩
   -- the datum
   have hA2r := (H.A2_solves W1hat hW1hat).1.2.1 0
   have hreg0 : IsPhaseRegular (etaBar B.r) (Ft 0) := by
@@ -97,7 +97,7 @@ theorem aug_system_of_augmented {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ 
   obtain ⟨G, hG, hGrot, hGF, hGev⟩ := aug_glued_family H hL hB' hδ hδ1 hW1hat hball hglob
     hreg0 hrot0
   obtain ⟨hsys, hW0, hFm0⟩ := aug_isSystem_of_family H hR hFr hFm hW1hat
-    (fun T hT => (hglob T hT).1) hFt0 hG hGrot hGF hGev
+    (fun T hT ↦ (hglob T hT).1) hFt0 hG hGrot hGF hGev
   exact ⟨_, _, hsys, hW0, hFm0, hCs W1hat hW1hat hball hin Ft hFt0 hglob G hG hGev⟩
 
 end Final

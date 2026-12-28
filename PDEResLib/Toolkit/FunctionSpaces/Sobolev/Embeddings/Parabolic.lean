@@ -44,10 +44,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- `‖f‖_{L^r}^r = ∫⁻ ‖f‖ₑ^r` for real `r > 0`. -/
 private theorem eLpNorm_ofReal_rpow_eq_lintegral {α : Type*} [MeasurableSpace α] {ρ : Measure α}
-    (f : α → ℝ) {r : ℝ} (hr : 0 < r) :
+    {f : α → ℝ} (hf : AEStronglyMeasurable f ρ) {r : ℝ} (hr : 0 < r) :
     eLpNorm f (ENNReal.ofReal r) ρ ^ r = ∫⁻ x, ‖f x‖ₑ ^ r ∂ρ := by
   have h := eLpNorm_rpow_toReal_eq_lintegral (f := f) (ν := ρ)
-    (ENNReal.ofReal_ne_zero_iff.2 hr) ENNReal.ofReal_ne_top
+    (ENNReal.ofReal_ne_zero_iff.2 hr) ENNReal.ofReal_ne_top hf
   rwa [ENNReal.toReal_ofReal hr.le] at h
 
 /-- **The parabolic Sobolev embedding, multiplicative form** (Ladyzhenskaya–Solonnikov–Ural'tseva,
@@ -59,17 +59,18 @@ open `Ω ⊆ E` and every `w : T × E → ℝ` whose slices `w(t)` lie in `W₀^
 theorem exists_eLpNorm_le_parabolic_mul (μ : Measure E) [μ.IsAddHaarMeasure]
     (hn : 0 < finrank ℝ E) :
     ∃ C : ℝ≥0, ∀ {T : Type u} [MeasurableSpace T] (ν : Measure T) (Ω : Opens E)
-      (w G : T × E → ℝ), AEMeasurable G (ν.prod (μ.restrict Ω)) →
-      (∀ᵐ t ∂ν, MemWkpZero μ Ω 2 1 (fun x => w (t, x)) ∧
-        ∀ᵐ x ∂μ.restrict Ω, ‖weakFDeriv μ Ω (fun x => w (t, x)) x‖ ≤ G (t, x)) →
+      (w G : T × E → ℝ), AEStronglyMeasurable w (ν.prod (μ.restrict Ω)) →
+      AEMeasurable G (ν.prod (μ.restrict Ω)) →
+      (∀ᵐ t ∂ν, MemWkpZero μ Ω 2 1 (fun x ↦ w (t, x)) ∧
+        ∀ᵐ x ∂μ.restrict Ω, ‖weakFDeriv μ Ω (fun x ↦ w (t, x)) x‖ ≤ G (t, x)) →
       eLpNorm w (ENNReal.ofReal (2 * ((finrank ℝ E : ℝ) + 2) / finrank ℝ E))
           (ν.prod (μ.restrict Ω)) ≤
-        C * essSup (fun t => eLpNorm (fun x => w (t, x)) 2 (μ.restrict Ω)) ν ^
+        C * essSup (fun t ↦ eLpNorm (fun x ↦ w (t, x)) 2 (μ.restrict Ω)) ν ^
             (2 / ((finrank ℝ E : ℝ) + 2)) *
           eLpNorm G 2 (ν.prod (μ.restrict Ω)) ^
             ((finrank ℝ E : ℝ) / ((finrank ℝ E : ℝ) + 2)) := by
   obtain ⟨C, hGN⟩ := exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow μ hn
-  refine ⟨C, fun {T} _ ν Ω w G hG hslice => ?_⟩
+  refine ⟨C, fun {T} _ ν Ω w G hw hG hslice ↦ ?_⟩
   set n := finrank ℝ E
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   set Q : ℝ := 2 * ((n : ℝ) + 2) / n
@@ -79,24 +80,28 @@ theorem exists_eLpNorm_le_parabolic_mul (μ : Measure E) [μ.IsAddHaarMeasure]
   have haQ : a * Q = 4 / n := by simp only [a, Q]; field_simp; ring
   have hbQ : b * Q = 2 := by simp only [b, Q]; field_simp
   set μΩ := μ.restrict (Ω : Set E)
-  set A := essSup (fun t => eLpNorm (fun x => w (t, x)) 2 μΩ) ν
+  set A := essSup (fun t ↦ eLpNorm (fun x ↦ w (t, x)) 2 μΩ) ν
   set B := eLpNorm G 2 (ν.prod μΩ)
   set K := (C : ℝ≥0∞) ^ Q * A ^ (4 / (n : ℝ))
   have hpow : ∀ X Y : ℝ≥0∞, ((C : ℝ≥0∞) * X ^ a * Y ^ b) ^ Q =
-      (C : ℝ≥0∞) ^ Q * X ^ (4 / (n : ℝ)) * Y ^ 2 := fun X Y => by
+      (C : ℝ≥0∞) ^ Q * X ^ (4 / (n : ℝ)) * Y ^ 2 := fun X Y ↦ by
     rw [ENNReal.mul_rpow_of_nonneg _ _ hQ.le, ENNReal.mul_rpow_of_nonneg _ _ hQ.le,
       ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, haQ, hbQ, ENNReal.rpow_two]
   -- Gagliardo–Nirenberg on almost every slice, raised to the power `Q`
   have hslice' : ∀ᵐ t ∂ν,
       ∫⁻ x, ‖w (t, x)‖ₑ ^ Q ∂μΩ ≤ K * ∫⁻ x, ‖G (t, x)‖ₑ ^ 2 ∂μΩ := by
-    filter_upwards [hslice, ae_le_essSup (f := fun t => eLpNorm (fun x => w (t, x)) 2 μΩ)
-      (μ := ν)] with t ⟨hv, hvG⟩ hAt
-    have hD : eLpNorm (weakFDeriv μ Ω fun x => w (t, x)) 2 μΩ ≤
-        eLpNorm (fun x => G (t, x)) 2 μΩ :=
-      eLpNorm_mono_ae (hvG.mono fun x hx => hx.trans (Real.le_norm_self _))
-    rw [← eLpNorm_ofReal_rpow_eq_lintegral _ hQ, ← eLpNorm_two_sq]
-    calc _ ≤ ((C : ℝ≥0∞) * eLpNorm (fun x => w (t, x)) 2 μΩ ^ a *
-          eLpNorm (fun x => G (t, x)) 2 μΩ ^ b) ^ Q := by
+    filter_upwards [hslice, hG.aestronglyMeasurable.prodMk_left, ae_le_essSup (f := fun t ↦ eLpNorm (fun x ↦ w (t, x)) 2 μΩ)
+      (μ := ν)] with t ⟨hv, hvG⟩ hGt hAt
+    have hDm := (hv.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+    have hWm := hv.memLp.aestronglyMeasurable
+    have hD : eLpNorm (weakFDeriv μ Ω fun x ↦ w (t, x)) 2 μΩ ≤
+        eLpNorm (fun x ↦ G (t, x)) 2 μΩ := by
+      exact eLpNorm_mono_eNorm_ae (by fun_prop) (hvG.mono fun x hx ↦ by
+        simp only [← ofReal_norm]
+        exact ENNReal.ofReal_le_ofReal (hx.trans (Real.le_norm_self _)))
+    rw [← eLpNorm_ofReal_rpow_eq_lintegral hWm hQ, ← eLpNorm_two_sq hGt]
+    calc _ ≤ ((C : ℝ≥0∞) * eLpNorm (fun x ↦ w (t, x)) 2 μΩ ^ a *
+          eLpNorm (fun x ↦ G (t, x)) 2 μΩ ^ b) ^ Q := by
           refine ENNReal.rpow_le_rpow ((hGN Ω _ hv).trans ?_) hQ.le
           gcongr
       _ ≤ _ := by
@@ -104,9 +109,10 @@ theorem exists_eLpNorm_le_parabolic_mul (μ : Measure E) [μ.IsAddHaarMeasure]
         exact mul_le_mul' (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hAt (by positivity))) le_rfl
   -- Tonelli
   have key : eLpNorm w (ENNReal.ofReal Q) (ν.prod μΩ) ^ Q ≤ ((C : ℝ≥0∞) * A ^ a * B ^ b) ^ Q := by
-    have hGm : AEMeasurable (fun z => ‖G z‖ₑ ^ 2) (ν.prod μΩ) := hG.enorm.pow_const _
-    rw [eLpNorm_ofReal_rpow_eq_lintegral _ hQ, hpow, eLpNorm_two_sq]
-    calc _ ≤ ∫⁻ t, ∫⁻ x, ‖w (t, x)‖ₑ ^ Q ∂μΩ ∂ν := lintegral_prod_le _
+    have hGm : AEMeasurable (fun z ↦ ‖G z‖ₑ ^ 2) (ν.prod μΩ) := hG.eNorm.pow_const _
+    rw [eLpNorm_ofReal_rpow_eq_lintegral hw hQ, hpow, eLpNorm_two_sq (by fun_prop)]
+    calc _ ≤ ∫⁻ t, ∫⁻ x, ‖w (t, x)‖ₑ ^ Q ∂μΩ ∂ν :=
+        lintegral_prod_le (μ := ν) (ν := μΩ) (fun z : T × E ↦ ‖w z‖ₑ ^ Q)
       _ ≤ ∫⁻ t, K * ∫⁻ x, ‖G (t, x)‖ₑ ^ 2 ∂μΩ ∂ν := lintegral_mono_ae hslice'
       _ = _ := by rw [lintegral_const_mul'' _ hGm.lintegral_prod_right', lintegral_prod _ hGm]
   exact (ENNReal.rpow_le_rpow_iff hQ).mp key

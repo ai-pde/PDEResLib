@@ -52,14 +52,14 @@ theorem setIntegral_cube_eq_sum_box {φ : (ι → ℝ) → E} (hφ : Continuous 
       ∑ m ∈ box ι n, ∫ y in cube ι, φ ((n : ℝ)⁻¹ • (latticePt m + y)) := by
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn
   have h1 := Measure.setIntegral_comp_smul (μ := (volume : Measure (ι → ℝ)))
-    (fun y : ι → ℝ => φ ((n : ℝ)⁻¹ • y)) (cube ι) hn'
+    (fun y : ι → ℝ ↦ φ ((n : ℝ)⁻¹ • y)) (cube ι) hn'
   simp only [smul_smul, inv_mul_cancel₀ hn', one_smul] at h1
-  have hint : ∀ m ∈ box ι n, IntegrableOn (fun x => φ ((n : ℝ)⁻¹ • x)) (latticePt m +ᵥ cube ι) :=
-    fun m _ => integrableOn_vadd_cube_of_continuous (hφ.comp (continuous_const_smul _)) _
+  have hint : ∀ m ∈ box ι n, IntegrableOn (fun x ↦ φ ((n : ℝ)⁻¹ • x)) (latticePt m +ᵥ cube ι) :=
+    fun m _ ↦ integrableOn_vadd_cube_of_continuous (hφ.comp (continuous_const_smul _)) _
   rw [h1, Module.finrank_fintype_fun_eq_card, abs_of_pos (by positivity), nsmul_cube_eq_biUnion hn,
-    integral_biUnion_finset (box ι n) (fun m _ => measurableSet_latticePt_vadd_cube m)
+    integral_biUnion_finset (box ι n) (fun m _ ↦ measurableSet_latticePt_vadd_cube m)
       (pairwise_disjoint_latticePt_vadd_cube.set_pairwise _) hint]
   congr 1
-  exact Finset.sum_congr rfl fun m _ => setIntegral_vadd_cube _ _
+  exact Finset.sum_congr rfl fun m _ ↦ setIntegral_vadd_cube _ _
 
 end Torus

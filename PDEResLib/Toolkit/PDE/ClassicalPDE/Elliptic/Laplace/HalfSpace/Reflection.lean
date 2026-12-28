@@ -59,6 +59,7 @@ namespace PDEResLib.Laplace
 def upperHalfSpace (E : Type*) : Set (WithLp 2 (E × ℝ)) :=
   {p | 0 < (WithLp.ofLp p).2}
 
+/-- `p` belongs to `upperHalfSpace E` if and only if `p.snd` is positive. -/
 theorem mem_upperHalfSpace {E : Type*} {p : WithLp 2 (E × ℝ)} :
     p ∈ upperHalfSpace E ↔ 0 < p.snd :=
   Iff.rfl
@@ -68,7 +69,7 @@ section Topology
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- The last coordinate `p ↦ p.snd` is continuous. -/
-private theorem continuous_snd' : Continuous fun p : WithLp 2 (E × ℝ) => p.snd :=
+private theorem continuous_snd' : Continuous fun p : WithLp 2 (E × ℝ) ↦ p.snd :=
   continuous_snd.comp (WithLp.prod_continuous_ofLp 2 E ℝ)
 
 /-- `{(x, z) : z > a}` is open. -/
@@ -105,9 +106,11 @@ def halfSpaceNormal (E : Type*) [NormedAddCommGroup E] : WithLp 2 (E × ℝ) :=
   WithLp.toLp 2 ((0 : E), (1 : ℝ))
 
 omit [InnerProductSpace ℝ E] in
+/-- `(halfSpaceNormal E).fst` vanishes. -/
 @[simp] theorem halfSpaceNormal_fst : (halfSpaceNormal E).fst = 0 := rfl
 
 omit [InnerProductSpace ℝ E] in
+/-- `(halfSpaceNormal E).snd` equals one. -/
 @[simp] theorem halfSpaceNormal_snd : (halfSpaceNormal E).snd = 1 := rfl
 
 /-- `⟪(0, 1), w⟫ = w.snd`. -/
@@ -116,6 +119,7 @@ theorem inner_halfSpaceNormal (w : WithLp 2 (E × ℝ)) : ⟪halfSpaceNormal E, 
   simp [halfSpaceNormal]
 
 omit [InnerProductSpace ℝ E] in
+/-- The norm of `halfSpaceNormal E` equals one. -/
 theorem norm_halfSpaceNormal : ‖halfSpaceNormal E‖ = 1 := by
   have h : ‖halfSpaceNormal E‖ ^ 2 = 1 := by
     rw [WithLp.prod_norm_sq_eq_of_L2]
@@ -126,29 +130,37 @@ theorem norm_halfSpaceNormal : ‖halfSpaceNormal E‖ = 1 := by
 def reflectSnd : WithLp 2 (E × ℝ) ≃ₗᵢ[ℝ] WithLp 2 (E × ℝ) :=
   LinearIsometryEquiv.withLpProdCongr 2 (LinearIsometryEquiv.refl ℝ E) (LinearIsometryEquiv.neg ℝ)
 
+/-- `reflectSnd p` equals `WithLp.toLp 2 (p.fst, -p.snd)`. -/
 theorem reflectSnd_apply (p : WithLp 2 (E × ℝ)) : reflectSnd p = WithLp.toLp 2 (p.fst, -p.snd) :=
   rfl
 
+/-- `(reflectSnd p).fst` equals `p.fst`. -/
 @[simp] theorem reflectSnd_fst (p : WithLp 2 (E × ℝ)) : (reflectSnd p).fst = p.fst := rfl
 
+/-- `(reflectSnd p).snd` equals `-p.snd`. -/
 @[simp] theorem reflectSnd_snd (p : WithLp 2 (E × ℝ)) : (reflectSnd p).snd = -p.snd := rfl
 
+/-- `reflectSnd` is an involution. -/
 @[simp] theorem reflectSnd_reflectSnd (p : WithLp 2 (E × ℝ)) : reflectSnd (reflectSnd p) = p := by
   rw [reflectSnd_apply, reflectSnd_apply]
   simp only [WithLp.toLp_fst, WithLp.toLp_snd, neg_neg]
   rfl
 
+/-- `reflectSnd (E := E)` is an involution. -/
 theorem reflectSnd_involutive : Function.Involutive (reflectSnd (E := E)) :=
   reflectSnd_reflectSnd
 
+/-- If `p.snd = 0`, then `reflectSnd p` equals `p`. -/
 theorem reflectSnd_eq_self {p : WithLp 2 (E × ℝ)} (hp : p.snd = 0) : reflectSnd p = p := by
   rw [reflectSnd_apply, hp, neg_zero, ← hp]
   rfl
 
+/-- `reflectSnd '' s` equals `reflectSnd ⁻¹' s`. -/
 theorem reflectSnd_image_eq_preimage (s : Set (WithLp 2 (E × ℝ))) :
     reflectSnd '' s = reflectSnd ⁻¹' s :=
   congrFun (Set.image_eq_preimage_of_inverse reflectSnd_reflectSnd reflectSnd_reflectSnd) s
 
+/-- The norm of `reflectSnd p - q` equals the norm of `p - reflectSnd q`. -/
 theorem norm_reflectSnd_sub (p q : WithLp 2 (E × ℝ)) :
     ‖reflectSnd p - q‖ = ‖p - reflectSnd q‖ := by
   calc ‖reflectSnd p - q‖ = ‖reflectSnd p - reflectSnd (reflectSnd q)‖ := by
@@ -193,7 +205,7 @@ theorem inter_eq_zero_subset_frontier {Ω : Set (WithLp 2 (E × ℝ))} (hΩ : Is
     Ω ∩ {p | p.snd = 0} ⊆ frontier (Ω ∩ upperHalfSpace E) := by
   rintro x ⟨hxΩ, hx0⟩
   have hx0' : x.snd = 0 := hx0
-  refine ⟨inter_nonneg_subset_closure hΩ ⟨hxΩ, le_of_eq hx0'.symm⟩, fun hint => ?_⟩
+  refine ⟨inter_nonneg_subset_closure hΩ ⟨hxΩ, le_of_eq hx0'.symm⟩, fun hint ↦ ?_⟩
   have h2 : 0 < x.snd := (interior_subset hint : x ∈ Ω ∩ upperHalfSpace E).2
   rw [hx0'] at h2
   exact lt_irrefl 0 h2
@@ -201,7 +213,7 @@ theorem inter_eq_zero_subset_frontier {Ω : Set (WithLp 2 (E × ℝ))} (hΩ : Is
 /-- The closure of the open upper half-space is the closed half-space `{z ≥ 0}`. -/
 theorem closure_upperHalfSpace : closure (upperHalfSpace E) = {p | 0 ≤ p.snd} := by
   apply le_antisymm
-  · exact closure_minimal (fun x hx => show (0 : ℝ) ≤ x.snd from le_of_lt hx) isClosed_nonneg_snd
+  · exact closure_minimal (fun x hx ↦ show (0 : ℝ) ≤ x.snd from le_of_lt hx) isClosed_nonneg_snd
   · have h := inter_nonneg_subset_closure (E := E) isOpen_univ
     rwa [univ_inter, univ_inter] at h
 
@@ -212,13 +224,15 @@ theorem closure_upperHalfSpace : closure (upperHalfSpace E) = {p | 0 ≤ p.snd} 
 def oddExtSnd (u : WithLp 2 (E × ℝ) → ℝ) (p : WithLp 2 (E × ℝ)) : ℝ :=
   if 0 ≤ p.snd then u p else -u (reflectSnd p)
 
+/-- If `0 ≤ p.snd`, then `oddExtSnd u p` equals `u p`. -/
 theorem oddExtSnd_of_nonneg (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)} (hp : 0 ≤ p.snd) :
     oddExtSnd u p = u p :=
-  if_pos hp
+  ite_eq_left hp
 
+/-- If `p.snd < 0`, then `oddExtSnd u p` equals `-u (reflectSnd p)`. -/
 theorem oddExtSnd_of_neg (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)} (hp : p.snd < 0) :
     oddExtSnd u p = -u (reflectSnd p) :=
-  if_neg (not_le.mpr hp)
+  ite_eq_right (not_le.mpr hp)
 
 /-- Oddness: `oddExtSnd u (reflectSnd p) = −oddExtSnd u p` (using `u = 0` on the hyperplane). -/
 theorem oddExtSnd_reflectSnd (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)}
@@ -230,6 +244,8 @@ theorem oddExtSnd_reflectSnd (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E 
   · rw [oddExtSnd_of_nonneg u hp.le, oddExtSnd_of_neg u (by rw [reflectSnd_snd]; linarith),
       reflectSnd_reflectSnd]
 
+/-- If `∀ p : WithLp 2 (E × ℝ), 0 ≤ p.snd → |u p| ≤ M`, then the absolute value of `oddExtSnd u p`
+is bounded above by `M`. -/
 theorem abs_oddExtSnd_le {u : WithLp 2 (E × ℝ) → ℝ} {M : ℝ}
     (hM : ∀ p : WithLp 2 (E × ℝ), 0 ≤ p.snd → |u p| ≤ M) (p : WithLp 2 (E × ℝ)) :
     |oddExtSnd u p| ≤ M := by
@@ -245,14 +261,14 @@ theorem continuousOn_oddExtSnd {Ω : Set (WithLp 2 (E × ℝ))}
     (hcont : ContinuousOn u (Ω ∩ {p | 0 ≤ p.snd})) (hzero : ∀ p ∈ Ω, p.snd = 0 → u p = 0) :
     ContinuousOn (oddExtSnd u) Ω := by
   unfold oddExtSnd
-  refine ContinuousOn.if (p := fun p : WithLp 2 (E × ℝ) => 0 ≤ p.snd) ?_ ?_ ?_
+  refine ContinuousOn.if (p := fun p : WithLp 2 (E × ℝ) ↦ 0 ≤ p.snd) ?_ ?_ ?_
   · rintro a ⟨haΩ, hafr⟩
     have ha0 : (0 : ℝ) = a.snd := frontier_le_subset_eq continuous_const continuous_snd' hafr
     simp only [hzero a haΩ ha0.symm, reflectSnd_eq_self ha0.symm, neg_zero]
   · rw [isClosed_nonneg_snd.closure_eq]
     exact hcont
   · have h3 : closure {p : WithLp 2 (E × ℝ) | ¬ 0 ≤ p.snd} ⊆ {p | p.snd ≤ 0} :=
-      closure_minimal (fun p hp => (not_le.mp hp).le) (isClosed_le continuous_snd' continuous_const)
+      closure_minimal (fun p hp ↦ (not_le.mp hp).le) (isClosed_le continuous_snd' continuous_const)
     refine (hcont.comp reflectSnd.continuous.continuousOn ?_).neg
     rintro a ⟨haΩ, hacl⟩
     refine ⟨hsymm a haΩ, ?_⟩
@@ -261,13 +277,16 @@ theorem continuousOn_oddExtSnd {Ω : Set (WithLp 2 (E × ℝ))}
     rw [reflectSnd_snd]
     linarith
 
+/-- If `0 < p.snd`, then `oddExtSnd u` agrees with `u` eventually along `𝓝 p`. -/
 theorem oddExtSnd_eventuallyEq_of_pos (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)}
     (hp : 0 < p.snd) : oddExtSnd u =ᶠ[𝓝 p] u := by
   filter_upwards [isOpen_upperHalfSpace.mem_nhds hp] with q hq
   exact oddExtSnd_of_nonneg u (le_of_lt hq)
 
+/-- If `p.snd < 0`, then `oddExtSnd u` agrees with the map `fun q ↦ -u (reflectSnd q)` eventually
+along `𝓝 p`. -/
 theorem oddExtSnd_eventuallyEq_of_neg (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)}
-    (hp : p.snd < 0) : oddExtSnd u =ᶠ[𝓝 p] fun q => -u (reflectSnd q) := by
+    (hp : p.snd < 0) : oddExtSnd u =ᶠ[𝓝 p] fun q ↦ -u (reflectSnd q) := by
   filter_upwards [(isOpen_snd_lt 0).mem_nhds hp] with q hq
   exact oddExtSnd_of_neg u hq
 
@@ -296,7 +315,7 @@ theorem laplacian_oddExtSnd_of_snd_ne_zero {Ω : Set (WithLp 2 (E × ℝ))}
     (hp0 : p.snd ≠ 0) : Δ (oddExtSnd u) p = 0 := by
   rcases lt_or_gt_of_ne hp0 with hneg | hpos
   · rw [(laplacian_congr_nhds (oddExtSnd_eventuallyEq_of_neg u hneg)).eq_of_nhds]
-    have hfun : (fun q => -u (reflectSnd q)) = -(u ∘ reflectSnd) := rfl
+    have hfun : (fun q ↦ -u (reflectSnd q)) = -(u ∘ reflectSnd) := rfl
     rw [hfun, laplacian_neg, Pi.neg_apply, laplacian_comp_linearIsometryEquiv,
       hharm (reflectSnd p)
         ⟨hsymm p hp, by show 0 < (reflectSnd p).snd; rw [reflectSnd_snd]; linarith⟩, neg_zero]
@@ -319,7 +338,7 @@ theorem volume_setOf_snd_eq_zero : volume {p : WithLp 2 (E × ℝ) | p.snd = 0} 
       WithLp 2 (E × ℝ) →ₗ[ℝ] ℝ) with hK
   have hset : {p : WithLp 2 (E × ℝ) | p.snd = 0} = (K : Set (WithLp 2 (E × ℝ))) := by
     ext p
-    simp only [mem_setOf_eq, SetLike.mem_coe, hK, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
+    simp only [mem_ofPred_eq, SetLike.mem_coe, hK, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
       WithLp.sndL_apply]
   rw [hset]
   apply Measure.addHaar_submodule
@@ -351,32 +370,38 @@ section Calculus
 `t ≤ δ`, `1` for `t ≥ 2δ`, with values in `[0, 1]`. -/
 private def cutoff (δ t : ℝ) : ℝ := Real.smoothTransition (t / δ - 1)
 
+/-- `cutoff δ` is of differentiability order `n`. -/
 private theorem cutoff_contDiff (δ : ℝ) {n : ℕ∞} : ContDiff ℝ n (cutoff δ) :=
   Real.smoothTransition.contDiff.comp ((contDiff_id.div_const δ).sub contDiff_const)
 
+/-- `cutoff δ t` is nonnegative. -/
 private theorem cutoff_nonneg (δ t : ℝ) : 0 ≤ cutoff δ t := Real.smoothTransition.nonneg _
 
+/-- `cutoff δ t` is bounded above by `1`. -/
 private theorem cutoff_le_one (δ t : ℝ) : cutoff δ t ≤ 1 := Real.smoothTransition.le_one _
 
+/-- If `0 < δ` and `t ≤ δ`, then `cutoff δ t` vanishes. -/
 private theorem cutoff_eq_zero {δ t : ℝ} (hδ : 0 < δ) (ht : t ≤ δ) : cutoff δ t = 0 := by
   apply Real.smoothTransition.zero_of_nonpos
   rw [sub_nonpos, div_le_one hδ]
   exact ht
 
+/-- If `0 < δ` and `2 * δ ≤ t`, then `cutoff δ t` equals one. -/
 private theorem cutoff_eq_one {δ t : ℝ} (hδ : 0 < δ) (ht : 2 * δ ≤ t) : cutoff δ t = 1 := by
   apply Real.smoothTransition.one_of_one_le
   rw [le_sub_iff_add_le, le_div_iff₀ hδ]
   linarith
 
+/-- If `0 < δ`, then the derivative of `cutoff δ` at `t` is nonnegative. -/
 private theorem deriv_cutoff_nonneg {δ : ℝ} (hδ : 0 < δ) (t : ℝ) : 0 ≤ deriv (cutoff δ) t := by
-  refine Monotone.deriv_nonneg fun a b hab => Real.smoothTransition.monotone ?_
+  refine Monotone.deriv_nonneg fun a b hab ↦ Real.smoothTransition.monotone ?_
   have : a / δ ≤ b / δ := div_le_div_of_nonneg_right hab hδ.le
   linarith
 
 /-- `χ_δ' = 0` on `(−∞, δ)`. -/
 private theorem deriv_cutoff_eq_zero_of_lt {δ t : ℝ} (hδ : 0 < δ) (ht : t < δ) :
     deriv (cutoff δ) t = 0 := by
-  have h : cutoff δ =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+  have h : cutoff δ =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
     filter_upwards [Iio_mem_nhds ht] with s hs
     exact cutoff_eq_zero hδ (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
@@ -384,7 +409,7 @@ private theorem deriv_cutoff_eq_zero_of_lt {δ t : ℝ} (hδ : 0 < δ) (ht : t <
 /-- `χ_δ' = 0` on `(2δ, ∞)`. -/
 private theorem deriv_cutoff_eq_zero_of_gt {δ t : ℝ} (hδ : 0 < δ) (ht : 2 * δ < t) :
     deriv (cutoff δ) t = 0 := by
-  have h : cutoff δ =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
+  have h : cutoff δ =ᶠ[𝓝 t] fun _ ↦ (1 : ℝ) := by
     filter_upwards [Ioi_mem_nhds ht] with s hs
     exact cutoff_eq_one hδ (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
@@ -396,14 +421,14 @@ local notation "𝔼" => WithLp 2 (E × ℝ)
 omit [FiniteDimensional ℝ E] in
 /-- The vertical cutoff `p ↦ χ_δ(p.snd)` is smooth. -/
 private theorem contDiff_cutoff_snd (δ : ℝ) {n : ℕ∞} :
-    ContDiff ℝ n (fun p : WithLp 2 (E × ℝ) => cutoff δ p.snd) :=
+    ContDiff ℝ n (fun p : WithLp 2 (E × ℝ) ↦ cutoff δ p.snd) :=
   (cutoff_contDiff δ).comp (WithLp.sndL 2 ℝ E ℝ).contDiff
 
 omit [FiniteDimensional ℝ E] in
 /-- `D(χ_δ ∘ snd)(y) w = χ_δ'(y.snd) w.snd`. -/
 private theorem fderiv_cutoff_snd_apply (δ : ℝ) (y w : WithLp 2 (E × ℝ)) :
-    fderiv ℝ (fun p : WithLp 2 (E × ℝ) => cutoff δ p.snd) y w = deriv (cutoff δ) y.snd * w.snd := by
-  have h : HasFDerivAt (fun p : WithLp 2 (E × ℝ) => cutoff δ p.snd)
+    fderiv ℝ (fun p : WithLp 2 (E × ℝ) ↦ cutoff δ p.snd) y w = deriv (cutoff δ) y.snd * w.snd := by
+  have h : HasFDerivAt (fun p : WithLp 2 (E × ℝ) ↦ cutoff δ p.snd)
       (deriv (cutoff δ) y.snd • WithLp.sndL 2 ℝ E ℝ) y :=
     (((cutoff_contDiff δ (n := 1)).differentiable one_ne_zero y.snd).hasDerivAt).comp_hasFDerivAt
       y (WithLp.sndL 2 ℝ E ℝ).hasFDerivAt
@@ -426,7 +451,7 @@ private theorem contDiffOn_gradient {φ : 𝔼 → ℝ} {O : Set 𝔼} (hO : IsO
 private theorem trace_fderiv_smul {c : WithLp 2 (E × ℝ) → ℝ}
     {W : WithLp 2 (E × ℝ) → WithLp 2 (E × ℝ)} {y : WithLp 2 (E × ℝ)}
     (hc : DifferentiableAt ℝ c y) (hW : DifferentiableAt ℝ W y) :
-    LinearMap.trace ℝ 𝔼 (fderiv ℝ (fun z => c z • W z) y : 𝔼 →ₗ[ℝ] 𝔼) =
+    LinearMap.trace ℝ 𝔼 (fderiv ℝ (fun z ↦ c z • W z) y : 𝔼 →ₗ[ℝ] 𝔼) =
       fderiv ℝ c y (W y) + c y * LinearMap.trace ℝ 𝔼 (fderiv ℝ W y : 𝔼 →ₗ[ℝ] 𝔼) := by
   rw [fderiv_fun_smul hc hW, ContinuousLinearMap.toLinearMap_add, map_add,
     ContinuousLinearMap.toLinearMap_smul,
@@ -437,7 +462,7 @@ private theorem trace_fderiv_smul {c : WithLp 2 (E × ℝ) → ℝ}
 /-- `tr D(u ∇ψ − ψ ∇u) = u Δψ − ψ Δu` where `u`, `ψ` are `C²`. -/
 private theorem trace_fderiv_smul_gradient_sub {u ψ : WithLp 2 (E × ℝ) → ℝ}
     {y : WithLp 2 (E × ℝ)} (hu : ContDiffAt ℝ 2 u y) (hψ : ContDiffAt ℝ 2 ψ y) :
-    LinearMap.trace ℝ 𝔼 (fderiv ℝ (fun z => u z • gradient ψ z - ψ z • gradient u z) y :
+    LinearMap.trace ℝ 𝔼 (fderiv ℝ (fun z ↦ u z • gradient ψ z - ψ z • gradient u z) y :
       𝔼 →ₗ[ℝ] 𝔼) = u y * Δ ψ y - ψ y * Δ u y := by
   have hud := hu.differentiableAt (by norm_num)
   have hψd := hψ.differentiableAt (by norm_num)
@@ -447,8 +472,8 @@ private theorem trace_fderiv_smul_gradient_sub {u ψ : WithLp 2 (E × ℝ) → �
     rw [← toDual_symm_apply (𝕜 := ℝ) (y := fderiv ℝ u y),
       ← toDual_symm_apply (𝕜 := ℝ) (y := fderiv ℝ ψ y)]
     exact real_inner_comm _ _
-  have h1 : DifferentiableAt ℝ (fun z => u z • gradient ψ z) y := hud.smul hgψ
-  have h2 : DifferentiableAt ℝ (fun z => ψ z • gradient u z) y := hψd.smul hgu
+  have h1 : DifferentiableAt ℝ (fun z ↦ u z • gradient ψ z) y := hud.smul hgψ
+  have h2 : DifferentiableAt ℝ (fun z ↦ ψ z • gradient u z) y := hψd.smul hgu
   rw [fderiv_fun_sub h1 h2, ContinuousLinearMap.toLinearMap_sub, map_sub,
     trace_fderiv_smul hud hgψ, trace_fderiv_smul hψd hgu,
     ← laplacian_eq_trace_fderiv_gradient, ← laplacian_eq_trace_fderiv_gradient, key]
@@ -479,7 +504,7 @@ private theorem exists_layer_bound {K : Set 𝔼} (hK : IsCompact K) {u : 𝔼 �
     hcont.preimage_isClosed_of_isClosed hK'c.isClosed (isClosed_le continuous_const continuous_abs)
   have hCcomp : IsCompact C := hK'c.of_isClosed_subset hCc inter_subset_left
   rcases C.eq_empty_or_nonempty with hCe | hCne
-  · refine ⟨1, one_pos, fun p hp hp0 _ => ?_⟩
+  · refine ⟨1, one_pos, fun p hp hp0 _ ↦ ?_⟩
     by_contra hlt
     have hpC : p ∈ C := ⟨⟨hp, hp0⟩, le_of_lt (not_le.mp hlt)⟩
     rw [hCe] at hpC
@@ -493,10 +518,10 @@ private theorem exists_layer_bound {K : Set 𝔼} (hK : IsCompact K) {u : 𝔼 �
         have h2 : ε ≤ |u z| := hzC.2
         rw [hzero z hzC.1.1 h.symm, abs_zero] at h2
         exact absurd h2 (not_le.mpr hε)
-    refine ⟨z.snd / 2, by positivity, fun p hp hp0 hpδ => ?_⟩
+    refine ⟨z.snd / 2, by positivity, fun p hp hp0 hpδ ↦ ?_⟩
     by_contra hlt
     have := hzmin (show p ∈ C from ⟨⟨hp, hp0⟩, le_of_lt (not_le.mp hlt)⟩)
-    simp only [mem_setOf_eq] at this
+    simp only [mem_ofPred_eq] at this
     linarith
 
 /-- The "boundary layer" bound `∫_{B(x₀,r)} χ_δ'(y.snd) dy ≤ |∂B(x₀,r)|`, from the divergence
@@ -507,7 +532,7 @@ private theorem integral_deriv_cutoff_le (x₀ : 𝔼) {r : ℝ} (hr : 0 < r) (�
     (subset_univ _) (contDiff_cutoff_snd δ).contDiffOn (halfSpaceNormal E)
   simp only [fderiv_cutoff_snd_apply, halfSpaceNormal_snd, mul_one] at h
   rw [h]
-  haveI : IsFiniteMeasure (boundaryMeasure (ball x₀ r)) := by
+  have : IsFiniteMeasure (boundaryMeasure (ball x₀ r)) := by
     rw [boundaryMeasure_ball x₀ hr.ne']
     exact isFiniteMeasure_restrict_sphere x₀ hr
   have hb : ∀ y : 𝔼,
@@ -548,8 +573,8 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
   have hBK : B ⊆ K := ball_subset_closedBall.trans (closedBall_subset_closedBall hρρ₂.le)
   -- bounds for the test function
   have hφcs : HasCompactSupport φ :=
-    HasCompactSupport.intro (isCompact_closedBall x₀ ρ) fun y hy =>
-      image_eq_zero_of_notMem_tsupport fun h => hy (ball_subset_closedBall (hφs h))
+    HasCompactSupport.intro (isCompact_closedBall x₀ ρ) fun y hy ↦
+      image_eq_zero_of_notMem_tsupport fun h ↦ hy (ball_subset_closedBall (hφs h))
   obtain ⟨Cφ, hCφ⟩ :=
     (hφ.continuous_fderiv (by norm_num)).bounded_above_of_compact_support (hφcs.fderiv (𝕜 := ℝ))
   have hCφ0 : 0 ≤ Cφ := (norm_nonneg _).trans (hCφ 0)
@@ -559,12 +584,12 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
     have h0 : φ (y - y.snd • halfSpaceNormal E) = 0 := by
       apply hφ0
       rw [WithLp.sub_snd, WithLp.smul_snd, halfSpaceNormal_snd, smul_eq_mul, mul_one, sub_self]
-    have h := Convex.norm_image_sub_le_of_norm_fderiv_le (fun z _ => hφdiff z)
-      (fun z _ => hCφ z) convex_univ (mem_univ (y - y.snd • halfSpaceNormal E)) (mem_univ y)
+    have h := Convex.norm_image_sub_le_of_norm_fderiv_le (fun z _ ↦ hφdiff z)
+      (fun z _ ↦ hCφ z) convex_univ (mem_univ (y - y.snd • halfSpaceNormal E)) (mem_univ y)
     rw [h0, sub_zero, sub_sub_cancel, norm_smul, norm_halfSpaceNormal, mul_one, Real.norm_eq_abs,
       Real.norm_eq_abs] at h
     exact h
-  have hgradφ : ∀ z, ‖gradient φ z‖ ≤ Cφ := fun z => by
+  have hgradφ : ∀ z, ‖gradient φ z‖ ≤ Cφ := fun z ↦ by
     rw [norm_gradient_eq_norm_fderiv]; exact hCφ z
   have hΔφc : Continuous (Δ φ) := hφ.continuous_laplacian
   -- the integrand `u Δφ` is integrable on `B ∩ S`
@@ -572,23 +597,23 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
   have huK : ContinuousOn u (K ∩ {p : 𝔼 | 0 ≤ p.snd}) :=
     hcont.mono (inter_subset_inter_left _ hB₂)
   have hBSK : B ∩ S ⊆ K ∩ {p : 𝔼 | 0 ≤ p.snd} :=
-    inter_subset_inter hBK fun p hp => show (0 : ℝ) ≤ p.snd from le_of_lt hp
-  have hIint : IntegrableOn (fun y => u y * Δ φ y) (B ∩ S) :=
+    inter_subset_inter hBK fun p hp ↦ show (0 : ℝ) ≤ p.snd from le_of_lt hp
+  have hIint : IntegrableOn (fun y ↦ u y * Δ φ y) (B ∩ S) :=
     ((huK.mul hΔφc.continuousOn).integrableOn_compact hKS).mono_set hBSK
   set I := ∫ y in B ∩ S, u y * Δ φ y with hI_def
   set C₂ := ∫ y in B ∩ S, |Δ φ y| with hC₂_def
   set σ := (boundaryMeasure B).real univ with hσ_def
   set C₁ := C₂ + Cφ * (1 + 2 * N) * σ with hC₁_def
-  have hC₂0 : 0 ≤ C₂ := integral_nonneg fun y => abs_nonneg _
+  have hC₂0 : 0 ≤ C₂ := integral_nonneg fun y ↦ abs_nonneg _
   have hσ0 : 0 ≤ σ := measureReal_nonneg
   have hC₁0 : 0 ≤ C₁ := by positivity
-  have htr : Continuous fun A : 𝔼 →L[ℝ] 𝔼 => LinearMap.trace ℝ 𝔼 (A : 𝔼 →ₗ[ℝ] 𝔼) :=
+  have htr : Continuous fun A : 𝔼 →L[ℝ] 𝔼 ↦ LinearMap.trace ℝ 𝔼 (A : 𝔼 →ₗ[ℝ] 𝔼) :=
     (LinearMap.trace ℝ 𝔼 ∘ₗ ContinuousLinearMap.coeLM ℝ).continuous_of_finiteDimensional
   -- the key estimate: `|I| ≤ ε C₁` for every `ε > 0`
   have hI : ∀ ε > 0, |I| ≤ ε * C₁ := by
     intro ε hε
     obtain ⟨δ₀, hδ₀, hlayer⟩ := exists_layer_bound hKc huK
-      (fun p hp h0 => hzero p (hB₂ hp) h0) hε
+      (fun p hp h0 ↦ hzero p (hB₂ hp) h0) hε
     set δ := min (δ₀ / 3) ((ρ₂ - ρ) / 2) with hδ_def
     have hδ : 0 < δ := lt_min (by positivity) (by linarith)
     have hδ1 : 3 * δ ≤ δ₀ := by
@@ -596,9 +621,9 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
     have hδ2 : 2 * δ ≤ ρ₂ - ρ := by
       have := min_le_right (δ₀ / 3) ((ρ₂ - ρ) / 2); linarith
     -- the cutoff field
-    set c : 𝔼 → ℝ := fun y => cutoff δ y.snd with hc_def
-    set W : 𝔼 → 𝔼 := fun y => u y • gradient φ y - φ y • gradient u y with hW_def
-    set F : 𝔼 → 𝔼 := fun y => c y • W y with hF_def
+    set c : 𝔼 → ℝ := fun y ↦ cutoff δ y.snd with hc_def
+    set W : 𝔼 → 𝔼 := fun y ↦ u y • gradient φ y - φ y • gradient u y with hW_def
+    set F : 𝔼 → 𝔼 := fun y ↦ c y • W y with hF_def
     set O : Set 𝔼 := {y | y.snd < δ} ∪ (Ω ∩ S) with hO_def
     have hO : IsOpen O := (isOpen_snd_lt δ).union hOS
     have hBO : closedBall x₀ ρ ⊆ O := by
@@ -612,12 +637,13 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
         (((hφ.of_le one_le_two).contDiffOn.mono (subset_univ _)).smul (contDiffOn_gradient hOS hu))
     have hcc : ContDiff ℝ 1 c := contDiff_cutoff_snd δ
     have hF : ContDiffOn ℝ 1 F O := by
-      refine contDiffOn_of_locally_contDiffOn fun y hy => ?_
+      refine contDiffOn_of_locally_contDiffOn fun y hy ↦ ?_
       rcases hy with hy | hy
       · refine ⟨{y : 𝔼 | y.snd < δ}, isOpen_snd_lt δ, hy, ?_⟩
-        refine (contDiffOn_const (c := (0 : 𝔼))).congr fun z hz => ?_
+        refine (contDiffOn_const (c := (0 : 𝔼))).congr fun z hz ↦ ?_
         show cutoff δ z.snd • W z = 0
-        rw [cutoff_eq_zero hδ (le_of_lt hz.2), zero_smul]
+        have hcut : cutoff δ z.snd = 0 := cutoff_eq_zero hδ (show z.snd ≤ δ from le_of_lt hz.2)
+        rw [hcut, zero_smul]
       · exact ⟨Ω ∩ S, hOS, hy,
           ((hcc.contDiffOn.mono (subset_univ _)).smul hWc1).mono inter_subset_right⟩
     -- the divergence theorem, with vanishing boundary term
@@ -625,8 +651,8 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
       (by rw [closure_ball x₀ hρ.ne']; exact hBO) hF
     have hbdry : ∫ y, ⟪F y, outwardNormal B y⟫ ∂boundaryMeasure B = 0 := by
       rw [boundaryMeasure_ball x₀ hρ.ne']
-      refine setIntegral_eq_zero_of_forall_eq_zero fun y hy => ?_
-      have hy' : y ∉ tsupport φ := fun h => by
+      refine setIntegral_eq_zero_of_forall_eq_zero fun y hy ↦ ?_
+      have hy' : y ∉ tsupport φ := fun h ↦ by
         have := hφs h
         rw [mem_ball] at this
         rw [mem_sphere] at hy
@@ -654,7 +680,7 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
           fderiv_cutoff_snd_apply δ y (W y)
         rw [h1, hW_def, trace_fderiv_smul_gradient_sub (hu.contDiffAt (hOS.mem_nhds hyO))
           hφ.contDiffAt, hharm y hyO, mul_zero, sub_zero, add_comm]
-      · have hF0 : F =ᶠ[𝓝 y] fun _ => (0 : 𝔼) := by
+      · have hF0 : F =ᶠ[𝓝 y] fun _ ↦ (0 : 𝔼) := by
           filter_upwards [(isOpen_snd_lt δ).mem_nhds (show y.snd < δ by linarith)] with z hz
           show cutoff δ z.snd • W z = 0
           rw [cutoff_eq_zero hδ (le_of_lt hz), zero_smul]
@@ -663,26 +689,26 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
         have hdy : deriv (cutoff δ) y.snd = 0 := deriv_cutoff_eq_zero_of_lt hδ (by linarith)
         rw [hcy, hdy, zero_mul, zero_mul, add_zero]
     -- integrability of the two terms on the ball
-    have hterm1c : ContinuousOn (fun y => c y * (u y * Δ φ y)) (closedBall x₀ ρ) := by
+    have hterm1c : ContinuousOn (fun y ↦ c y * (u y * Δ φ y)) (closedBall x₀ ρ) := by
       intro y hy
       apply ContinuousAt.continuousWithinAt
       by_cases hy0 : 0 < y.snd
       · have hyO : y ∈ Ω ∩ S := ⟨hB hy, hy0⟩
         exact hcc.continuous.continuousAt.mul
           ((hu.continuousOn.continuousAt (hOS.mem_nhds hyO)).mul hΔφc.continuousAt)
-      · have h0 : (fun y => c y * (u y * Δ φ y)) =ᶠ[𝓝 y] fun _ => (0 : ℝ) := by
+      · have h0 : (fun y ↦ c y * (u y * Δ φ y)) =ᶠ[𝓝 y] fun _ ↦ (0 : ℝ) := by
           filter_upwards [(isOpen_snd_lt δ).mem_nhds
             (show y.snd < δ by linarith [not_lt.mp hy0])] with z hz
           show cutoff δ z.snd * (u z * Δ φ z) = 0
           rw [cutoff_eq_zero hδ (le_of_lt hz), zero_mul]
         exact continuousAt_const.congr h0.symm
-    have hint1 : IntegrableOn (fun y => c y * (u y * Δ φ y)) B :=
+    have hint1 : IntegrableOn (fun y ↦ c y * (u y * Δ φ y)) B :=
       integrableOn_ball_of_continuousOn hterm1c
-    have hintdiv : IntegrableOn (fun y => LinearMap.trace ℝ 𝔼 (fderiv ℝ F y : 𝔼 →ₗ[ℝ] 𝔼)) B :=
+    have hintdiv : IntegrableOn (fun y ↦ LinearMap.trace ℝ 𝔼 (fderiv ℝ F y : 𝔼 →ₗ[ℝ] 𝔼)) B :=
       integrableOn_ball_of_continuousOn
         ((htr.comp_continuousOn (hF.continuousOn_fderiv_of_isOpen hO le_rfl)).mono hBO)
-    have hint2 : IntegrableOn (fun y => deriv (cutoff δ) y.snd * (W y).snd) B := by
-      refine (hintdiv.sub hint1).congr_fun (fun y hy => ?_) isOpen_ball.measurableSet
+    have hint2 : IntegrableOn (fun y ↦ deriv (cutoff δ) y.snd * (W y).snd) B := by
+      refine (hintdiv.sub hint1).congr_fun (fun y hy ↦ ?_) isOpen_ball.measurableSet
       simp only [Pi.sub_apply]
       rw [hdivpt y hy]
       ring
@@ -700,18 +726,18 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
       set r := y.snd / 2 with hr_def
       have hr : 0 < r := by positivity
       have hyx : dist y x₀ < ρ := mem_ball.mp hy
-      have hzsnd : ∀ z ∈ closedBall y r, |z.snd - y.snd| ≤ r := fun z hz => by
+      have hzsnd : ∀ z ∈ closedBall y r, |z.snd - y.snd| ≤ r := fun z hz ↦ by
         have := WithLp.norm_snd_le (x := z - y)
         rw [WithLp.sub_snd, Real.norm_eq_abs, ← dist_eq_norm] at this
         exact this.trans (mem_closedBall.mp hz)
-      have hzK : ∀ z ∈ closedBall y r, z ∈ K := fun z hz => by
+      have hzK : ∀ z ∈ closedBall y r, z ∈ K := fun z hz ↦ by
         rw [mem_closedBall]
         calc dist z x₀ ≤ dist z y + dist y x₀ := dist_triangle _ _ _
           _ ≤ r + ρ := by linarith [mem_closedBall.mp hz]
           _ ≤ ρ₂ := by linarith
-      have hsub : closedBall y r ⊆ Ω ∩ S := fun z hz =>
+      have hsub : closedBall y r ⊆ Ω ∩ S := fun z hz ↦
         ⟨hB₂ (hzK z hz), by show 0 < z.snd; linarith [abs_le.mp (hzsnd z hz)]⟩
-      have huz : ∀ z ∈ closedBall y r, |u z| ≤ ε := fun z hz =>
+      have huz : ∀ z ∈ closedBall y r, |u z| ≤ ε := fun z hz ↦
         hlayer z (hzK z hz) (le_of_lt (hsub hz).2) (by linarith [abs_le.mp (hzsnd z hz)])
       have hgrad : ‖gradient u y‖ ≤ (N / r) * ε := norm_gradient_le_sup hOS hr hsub hu hharm huz
       have huy : |u y| ≤ ε := hlayer y hyK hypos.le (by linarith)
@@ -730,10 +756,10 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
           field_simp
     -- bound on the second term
     have hterm2 : |∫ y in B, deriv (cutoff δ) y.snd * (W y).snd| ≤ Kw * σ := by
-      have hderc : Continuous (fun y : 𝔼 => deriv (cutoff δ) y.snd * Kw) :=
+      have hderc : Continuous (fun y : 𝔼 ↦ deriv (cutoff δ) y.snd * Kw) :=
         (((cutoff_contDiff δ (n := 2)).continuous_deriv (by norm_num)).comp
           continuous_snd').mul continuous_const
-      have hgint : Integrable (fun y : 𝔼 => deriv (cutoff δ) y.snd * Kw) (volume.restrict B) :=
+      have hgint : Integrable (fun y : 𝔼 ↦ deriv (cutoff δ) y.snd * Kw) (volume.restrict B) :=
         integrableOn_ball_of_continuousOn hderc.continuousOn
       have hpt : ∀ y ∈ B,
           ‖deriv (cutoff δ) y.snd * (W y).snd‖ ≤ deriv (cutoff δ) y.snd * Kw := by
@@ -755,12 +781,12 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
     have hterm1 : |I - ∫ y in B, c y * (u y * Δ φ y)| ≤ ε * C₂ := by
       have hres : ∫ y in B, c y * (u y * Δ φ y) = ∫ y in B ∩ S, c y * (u y * Δ φ y) := by
         refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero isOpen_ball.measurableSet
-          inter_subset_left fun y hy => ?_
-        have hyS : ¬ 0 < y.snd := fun h => hy.2 ⟨hy.1, h⟩
+          inter_subset_left fun y hy ↦ ?_
+        have hyS : ¬ 0 < y.snd := fun h ↦ hy.2 ⟨hy.1, h⟩
         show cutoff δ y.snd * (u y * Δ φ y) = 0
         rw [cutoff_eq_zero hδ (by linarith [not_lt.mp hyS]), zero_mul]
       rw [hres, hI_def, ← integral_sub hIint (hint1.mono_set inter_subset_left)]
-      have hgint : Integrable (fun y : 𝔼 => ε * |Δ φ y|) (volume.restrict (B ∩ S)) :=
+      have hgint : Integrable (fun y : 𝔼 ↦ ε * |Δ φ y|) (volume.restrict (B ∩ S)) :=
         ((hΔφc.abs.continuousOn.integrableOn_compact hKS).mono_set hBSK).const_mul ε
       have hpt : ∀ y ∈ B ∩ S, ‖u y * Δ φ y - c y * (u y * Δ φ y)‖ ≤ ε * |Δ φ y| := by
         intro y hy
@@ -826,7 +852,7 @@ private theorem setIntegral_oddExtSnd_mul_eq {u : 𝔼 → ℝ} {x₀ : 𝔼} (h
   set B := ball x₀ ρ with hB_def
   set S : Set 𝔼 := upperHalfSpace E with hS_def
   set S' : Set 𝔼 := {t | t.snd < 0} with hS'_def
-  set F : 𝔼 → ℝ := fun t => oddExtSnd u t * g t with hF_def
+  set F : 𝔼 → ℝ := fun t ↦ oddExtSnd u t * g t with hF_def
   have hint : IntegrableOn F B := integrableOn_ball_of_continuousOn (hvc.mul hg.continuousOn)
   have hmS : MeasurableSet (B ∩ S) := (isOpen_ball.inter isOpen_upperHalfSpace).measurableSet
   have hmS' : MeasurableSet (B ∩ S') := (isOpen_ball.inter (isOpen_snd_lt 0)).measurableSet
@@ -836,8 +862,8 @@ private theorem setIntegral_oddExtSnd_mul_eq {u : 𝔼 → ℝ} {x₀ : 𝔼} (h
     constructor
     · refine measure_mono_null ?_ volume_setOf_snd_eq_zero
       intro t ht
-      have h1 : ¬ 0 < t.snd := fun h => ht.2 (Or.inl ⟨ht.1, h⟩)
-      have h2 : ¬ t.snd < 0 := fun h => ht.2 (Or.inr ⟨ht.1, h⟩)
+      have h1 : ¬ 0 < t.snd := fun h ↦ ht.2 (Or.inl ⟨ht.1, h⟩)
+      have h2 : ¬ t.snd < 0 := fun h ↦ ht.2 (Or.inr ⟨ht.1, h⟩)
       exact le_antisymm (not_lt.mp h1) (not_lt.mp h2)
     · rw [Set.sdiff_eq_empty.mpr (union_subset inter_subset_left inter_subset_left), measure_empty]
   have hdisj : Disjoint (B ∩ S) (B ∩ S') := by
@@ -854,34 +880,36 @@ private theorem setIntegral_oddExtSnd_mul_eq {u : 𝔼 → ℝ} {x₀ : 𝔼} (h
   have himg : reflectSnd '' (B ∩ S) = B ∩ S' := by
     rw [reflectSnd_image_eq_preimage]
     ext t
-    simp only [mem_preimage, mem_inter_iff, hB_def, mem_ball, hS_def, hS'_def, mem_setOf_eq,
+    simp only [mem_preimage, mem_inter_iff, hB_def, mem_ball, hS_def, hS'_def, mem_ofPred_eq,
       mem_upperHalfSpace, reflectSnd_snd, dist_reflectSnd_of_snd_eq_zero t hx₀]
     constructor
     · rintro ⟨h1, h2⟩; exact ⟨h1, by linarith⟩
     · rintro ⟨h1, h2⟩; exact ⟨h1, by linarith⟩
   have hcov : ∫ t in B ∩ S', F t = ∫ t in B ∩ S, F (reflectSnd t) := by
     rw [← himg]
-    exact reflectSnd.measurePreserving.setIntegral_image_emb
-      reflectSnd.toHomeomorph.measurableEmbedding F (B ∩ S)
-  have hFr : EqOn (fun t => F (reflectSnd t)) (fun t => -(u t * g (reflectSnd t))) (B ∩ S) := by
+    have hm : MeasurePreserving (reflectSnd : 𝔼 → 𝔼) volume volume :=
+      LinearIsometryEquiv.measurePreserving (reflectSnd : 𝔼 ≃ₗᵢ[ℝ] 𝔼)
+    exact hm.setIntegral_image_emb (reflectSnd : 𝔼 ≃ₗᵢ[ℝ] 𝔼).toHomeomorph.measurableEmbedding
+      F (B ∩ S)
+  have hFr : EqOn (fun t ↦ F (reflectSnd t)) (fun t ↦ -(u t * g (reflectSnd t))) (B ∩ S) := by
     intro t ht
     show oddExtSnd u (reflectSnd t) * g (reflectSnd t) = -(u t * g (reflectSnd t))
-    rw [oddExtSnd_reflectSnd u (fun h0 => hzero t ht.1 h0), oddExtSnd_of_nonneg u (le_of_lt ht.2),
+    rw [oddExtSnd_reflectSnd u (fun h0 ↦ hzero t ht.1 h0), oddExtSnd_of_nonneg u (le_of_lt ht.2),
       neg_mul]
-  have hFu : EqOn F (fun t => u t * g t) (B ∩ S) := fun t ht => by
+  have hFu : EqOn F (fun t ↦ u t * g t) (B ∩ S) := fun t ht ↦ by
     show oddExtSnd u t * g t = u t * g t
     rw [oddExtSnd_of_nonneg u (le_of_lt ht.2)]
-  have hint1 : IntegrableOn (fun t => u t * g t) (B ∩ S) :=
+  have hint1 : IntegrableOn (fun t ↦ u t * g t) (B ∩ S) :=
     (hint.mono_set inter_subset_left).congr_fun hFu hmS
-  have hint2 : IntegrableOn (fun t => u t * g (reflectSnd t)) (B ∩ S) :=
+  have hint2 : IntegrableOn (fun t ↦ u t * g (reflectSnd t)) (B ∩ S) :=
     ((integrableOn_ball_of_continuousOn
       (hvc.mul (hg.comp reflectSnd.continuous).continuousOn)).mono_set inter_subset_left).congr_fun
-      (fun t ht => by
+      (fun t ht ↦ by
         show oddExtSnd u t * g (reflectSnd t) = u t * g (reflectSnd t)
         rw [oddExtSnd_of_nonneg u (le_of_lt ht.2)]) hmS
   rw [hsplit, hcov, setIntegral_congr_fun hmS hFr, setIntegral_congr_fun hmS hFu, integral_neg,
     ← sub_eq_add_neg, ← integral_sub hint1 hint2]
-  refine setIntegral_congr_fun hmS fun t _ => ?_
+  refine setIntegral_congr_fun hmS fun t _ ↦ ?_
   show u t * g t - u t * g (reflectSnd t) = u t * (g t - g (reflectSnd t))
   ring
 
@@ -908,41 +936,41 @@ theorem harmonic_oddExtSnd {Ω : Set 𝔼} (hΩ : IsOpen Ω) (hsymm : ∀ p ∈ 
       have hvB : ContinuousOn (oddExtSnd u) (ball p (ρ₀ / 2)) :=
         hvc.mono (ball_subset_closedBall.trans hB)
       have hweak : IsWeaklyHarmonicOn (oddExtSnd u) ⟨ball p (ρ₀ / 2), isOpen_ball⟩ := by
-        refine ⟨hvB.locallyIntegrableOn isOpen_ball.measurableSet, fun φ => ?_⟩
+        refine ⟨hvB.locallyIntegrableOn isOpen_ball.measurableSet, fun φ ↦ ?_⟩
         have hφ2 : ContDiff ℝ 2 (φ : 𝔼 → ℝ) := φ.contDiff.of_le (WithTop.coe_le_coe.mpr le_top)
         have hφs : tsupport (φ : 𝔼 → ℝ) ⊆ ball p (ρ₀ / 2) := φ.tsupport_subset
         set ψ : 𝔼 → ℝ := (φ : 𝔼 → ℝ) - (φ : 𝔼 → ℝ) ∘ reflectSnd with hψ_def
         have hφR : ContDiff ℝ 2 ((φ : 𝔼 → ℝ) ∘ reflectSnd) :=
           hφ2.comp ((reflectSnd (E := E)).contDiff (n := 2))
         have hψ : ContDiff ℝ 2 ψ := hφ2.sub hφR
-        have hRB : ∀ t : 𝔼, reflectSnd t ∈ ball p (ρ₀ / 2) ↔ t ∈ ball p (ρ₀ / 2) := fun t => by
+        have hRB : ∀ t : 𝔼, reflectSnd t ∈ ball p (ρ₀ / 2) ↔ t ∈ ball p (ρ₀ / 2) := fun t ↦ by
           rw [mem_ball, mem_ball, dist_reflectSnd_of_snd_eq_zero t hp0]
         have hψs : tsupport ψ ⊆ ball p (ρ₀ / 2) := by
           refine (tsupport_sub _ _).trans (union_subset hφs ?_)
           exact (tsupport_comp_subset_preimage _ reflectSnd.continuous).trans
-            fun t ht => (hRB t).mp (hφs ht)
-        have hψ0 : ∀ t : 𝔼, t.snd = 0 → ψ t = 0 := fun t ht => by
+            fun t ht ↦ (hRB t).mp (hφs ht)
+        have hψ0 : ∀ t : 𝔼, t.snd = 0 → ψ t = 0 := fun t ht ↦ by
           rw [hψ_def, Pi.sub_apply, Function.comp_apply, reflectSnd_eq_self ht, sub_self]
-        have hΔψ : ∀ t, Δ ψ t = Δ (φ : 𝔼 → ℝ) t - Δ (φ : 𝔼 → ℝ) (reflectSnd t) := fun t => by
+        have hΔψ : ∀ t, Δ ψ t = Δ (φ : 𝔼 → ℝ) t - Δ (φ : 𝔼 → ℝ) (reflectSnd t) := fun t ↦ by
           rw [hψ_def, hφ2.contDiffAt.laplacian_sub hφR.contDiffAt,
             laplacian_comp_linearIsometryEquiv]
         have hkey := setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero hΩ hu hharm hcont hzero hρ
           hB hψ hψs hψ0
         show ∫ x in ball p (ρ₀ / 2), oddExtSnd u x * Δ (φ : 𝔼 → ℝ) x = 0
         rw [setIntegral_oddExtSnd_mul_eq hp0
-          (fun q hq h0 => hzero q (hB (ball_subset_closedBall hq)) h0) (hvc.mono hB)
+          (fun q hq h0 ↦ hzero q (hB (ball_subset_closedBall hq)) h0) (hvc.mono hB)
           hφ2.continuous_laplacian, ← hkey]
         refine setIntegral_congr_fun (isOpen_ball.inter isOpen_upperHalfSpace).measurableSet
-          fun t _ => ?_
+          fun t _ ↦ ?_
         rw [hΔψ]
       have h := harmonic_of_weakly_harmonic_continuousOn hvB hweak
       exact ⟨ball p (ρ₀ / 2), isOpen_ball, mem_ball_self hρ, h.1, h.2⟩
     · -- off the hyperplane
       refine ⟨Ω \ {q : 𝔼 | q.snd = 0}, hΩ.sdiff (isClosed_eq continuous_snd' continuous_const),
-        ⟨hp, hp0⟩, fun q hq => ?_, fun q hq => ?_⟩
+        ⟨hp, hp0⟩, fun q hq ↦ ?_, fun q hq ↦ ?_⟩
       · exact (contDiffAt_oddExtSnd_of_snd_ne_zero hΩ hsymm husmooth hq.1 hq.2).contDiffWithinAt
       · exact laplacian_oddExtSnd_of_snd_ne_zero hsymm hharm hq.1 hq.2
-  refine ⟨contDiffOn_of_locally_contDiffOn fun p hp => ?_, fun p hp => ?_⟩
+  refine ⟨contDiffOn_of_locally_contDiffOn fun p hp ↦ ?_, fun p hp ↦ ?_⟩
   · obtain ⟨U, hU, hpU, hs, _⟩ := hloc p hp
     exact ⟨U, hU, hpU, hs.mono inter_subset_right⟩
   · obtain ⟨U, _, hpU, _, hh⟩ := hloc p hp
@@ -956,16 +984,16 @@ theorem eq_zero_of_bounded_harmonic_upperHalfSpace {u : 𝔼 → ℝ}
     (hcont : ContinuousOn u {p | 0 ≤ p.snd}) (hzero : ∀ p : 𝔼, p.snd = 0 → u p = 0)
     {M : ℝ} (hM : ∀ p : 𝔼, 0 ≤ p.snd → |u p| ≤ M) :
     ∀ p : 𝔼, 0 ≤ p.snd → u p = 0 := by
-  have h := harmonic_oddExtSnd (Ω := univ) isOpen_univ (fun _ _ => mem_univ _)
-    (by rw [univ_inter]; exact hu) (fun p hp => hharm p hp.2) (by rw [univ_inter]; exact hcont)
-    (fun p _ hp => hzero p hp)
+  have h := harmonic_oddExtSnd (Ω := univ) isOpen_univ (fun _ _ ↦ mem_univ _)
+    (by rw [univ_inter]; exact hu) (fun p hp ↦ hharm p hp.2) (by rw [univ_inter]; exact hcont)
+    (fun p _ hp ↦ hzero p hp)
   have hsmooth : ContDiff ℝ 2 (oddExtSnd u) :=
     contDiffOn_univ.mp (h.1.of_le (WithTop.coe_le_coe.mpr le_top))
   have hconst :=
-    apply_eq_apply_of_bounded hsmooth (fun p => h.2 p (mem_univ p)) (abs_oddExtSnd_le hM)
+    apply_eq_apply_of_bounded hsmooth (fun p ↦ h.2 p (mem_univ p)) (abs_oddExtSnd_le hM)
   intro p hp
   have h1 : oddExtSnd u p = oddExtSnd u (reflectSnd p) := hconst p (reflectSnd p)
-  rw [oddExtSnd_reflectSnd u (fun h0 => hzero p h0)] at h1
+  rw [oddExtSnd_reflectSnd u (fun h0 ↦ hzero p h0)] at h1
   have h2 : oddExtSnd u p = 0 := by linarith
   rwa [oddExtSnd_of_nonneg u hp] at h2
 

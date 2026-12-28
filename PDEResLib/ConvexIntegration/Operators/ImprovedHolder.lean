@@ -24,9 +24,9 @@ namespace Torus
 values: `| |a|^p − |b|^p | ≤ p M^{p−1} |a − b|` for `|a|, |b| ≤ M`. -/
 theorem abs_rpow_sub_abs_rpow_le {p M a b : ℝ} (hp : 1 ≤ p) (hM : 0 ≤ M) (ha : |a| ≤ M)
     (hb : |b| ≤ M) : abs ((abs a) ^ p - (abs b) ^ p) ≤ p * M ^ (p - 1) * |a - b| := by
-  have hderiv : ∀ t ∈ Icc (0 : ℝ) M, DifferentiableAt ℝ (fun t : ℝ => t ^ p) t := fun t _ =>
+  have hderiv : ∀ t ∈ Icc (0 : ℝ) M, DifferentiableAt ℝ (fun t : ℝ ↦ t ^ p) t := fun t _ ↦
     (Real.hasDerivAt_rpow_const (Or.inr hp)).differentiableAt
-  have hbound : ∀ t ∈ Icc (0 : ℝ) M, ‖deriv (fun t : ℝ => t ^ p) t‖ ≤ p * M ^ (p - 1) := by
+  have hbound : ∀ t ∈ Icc (0 : ℝ) M, ‖deriv (fun t : ℝ ↦ t ^ p) t‖ ≤ p * M ^ (p - 1) := by
     intro t ht
     rw [(Real.hasDerivAt_rpow_const (Or.inr hp)).deriv, Real.norm_eq_abs, abs_mul,
       abs_of_pos (by linarith : (0 : ℝ) < p), abs_of_nonneg (Real.rpow_nonneg ht.1 _)]
@@ -45,7 +45,7 @@ real `p ≥ 1` and `n ≠ 0`,
 `‖f g(n·)‖_{L^p} ≤ ‖f‖_{L^p} ‖g‖_{L^p} + (2 p ‖f‖_∞^{p−1} ‖Df‖_∞ / n)^{1/p} ‖g‖_{L^p}`. -/
 theorem eLpNorm_mul_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic f) (hfc : ContDiff ℝ 1 f)
     (hg : IsPeriodic g) (hgc : Continuous g) {p : ℝ} (hp : 1 ≤ p) {n : ℕ} (hn : n ≠ 0) :
-    eLpNorm (fun x => f x * g ((n : ℝ) • x)) (ENNReal.ofReal p) (vol ι)
+    eLpNorm (fun x ↦ f x * g ((n : ℝ) • x)) (ENNReal.ofReal p) (vol ι)
       ≤ eLpNorm f (ENNReal.ofReal p) (vol ι) * eLpNorm g (ENNReal.ofReal p) (vol ι)
         + ENNReal.ofReal (2 * (p * supNorm f ^ (p - 1) * supNorm (fderiv ℝ f)) / n) ^ (1 / p)
           * eLpNorm g (ENNReal.ofReal p) (vol ι) := by
@@ -55,17 +55,17 @@ theorem eLpNorm_mul_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic f) (h
   set D := supNorm (fderiv ℝ f) with hDdef
   have hM0 : 0 ≤ M := supNorm_nonneg f
   have hD0 : 0 ≤ D := supNorm_nonneg _
-  have hfM : ∀ x, |f x| ≤ M := fun x => by
+  have hfM : ∀ x, |f x| ≤ M := fun x ↦ by
     simpa [Real.norm_eq_abs] using hf.norm_le_supNorm hfc.continuous x
   -- the slowly varying factor `F = |f|^p` and its Lipschitz constant
   set L := p * M ^ (p - 1) * D with hLdef
   have hL0 : 0 ≤ L := by positivity
-  set F : (ι → ℝ) → ℝ := fun x => |f x| ^ p with hFdef
-  set G : (ι → ℝ) → ℝ := fun x => |g x| ^ p with hGdef
-  have hFc : Continuous F := hfc.continuous.abs.rpow_const fun _ => Or.inr hp0.le
-  have hGc : Continuous G := hgc.abs.rpow_const fun _ => Or.inr hp0.le
-  have hGp : IsPeriodic G := (hg.norm).comp' fun v => v ^ p
-  have hG0 : ∀ x, 0 ≤ G x := fun x => Real.rpow_nonneg (abs_nonneg _) _
+  set F : (ι → ℝ) → ℝ := fun x ↦ |f x| ^ p with hFdef
+  set G : (ι → ℝ) → ℝ := fun x ↦ |g x| ^ p with hGdef
+  have hFc : Continuous F := hfc.continuous.abs.rpow_const fun _ ↦ Or.inr hp0.le
+  have hGc : Continuous G := hgc.abs.rpow_const fun _ ↦ Or.inr hp0.le
+  have hGp : IsPeriodic G := (hg.norm).comp' fun v ↦ v ^ p
+  have hG0 : ∀ x, 0 ≤ G x := fun x ↦ Real.rpow_nonneg (abs_nonneg _) _
   have hLip : ∀ x y, |F x - F y| ≤ L * ‖x - y‖ := by
     intro x y
     calc |F x - F y| ≤ p * M ^ (p - 1) * |f x - f y| :=
@@ -77,24 +77,24 @@ theorem eLpNorm_mul_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic f) (h
   -- the fast-oscillation estimate for `F G(n ·)`
   have hFO := abs_integral_mul_nsmul_sub_le hFc hL0 hLip hGp hGc hn
   have hGabs : (∫ x, |G x| ∂vol ι) = ∫ x, G x ∂vol ι :=
-    integral_congr_ae (Eventually.of_forall fun x => abs_of_nonneg (hG0 x))
+    integral_congr_ae (Eventually.of_forall fun x ↦ abs_of_nonneg (hG0 x))
   rw [hGabs] at hFO
   set X := ∫ x, F x * G ((n : ℝ) • x) ∂vol ι with hXdef
   set Y := ∫ x, F x ∂vol ι with hYdef
   set Z := ∫ x, G x ∂vol ι with hZdef
   have hZ0 : 0 ≤ Z := integral_nonneg hG0
-  have hY0 : 0 ≤ Y := integral_nonneg fun x => Real.rpow_nonneg (abs_nonneg _) _
+  have hY0 : 0 ≤ Y := integral_nonneg fun x ↦ Real.rpow_nonneg (abs_nonneg _) _
   have hXle : X ≤ Y * Z + 2 * L / n * Z := by
     have := (abs_sub_le_iff.1 hFO).1
     linarith
   -- translate the seminorms into real integrals
-  have hprod : (fun x => |f x * g ((n : ℝ) • x)| ^ p) = fun x => F x * G ((n : ℝ) • x) := by
+  have hprod : (fun x ↦ |f x * g ((n : ℝ) • x)| ^ p) = fun x ↦ F x * G ((n : ℝ) • x) := by
     funext x
     simp only [hFdef, hGdef, abs_mul]
     exact Real.mul_rpow (abs_nonneg _) (abs_nonneg _)
-  have e1 : eLpNorm (fun x => f x * g ((n : ℝ) • x)) (ENNReal.ofReal p) (vol ι)
+  have e1 : eLpNorm (fun x ↦ f x * g ((n : ℝ) • x)) (ENNReal.ofReal p) (vol ι)
       = (ENNReal.ofReal X) ^ (1 / p) := by
-    rw [eLpNorm_ofReal_eq (h := fun x => f x * g ((n : ℝ) • x))
+    rw [eLpNorm_ofReal_eq (h := fun x ↦ f x * g ((n : ℝ) • x))
       (hfc.continuous.mul (hgc.comp (continuous_const_smul _))) hp, hprod]
   have e2 : eLpNorm f (ENNReal.ofReal p) (vol ι) = (ENNReal.ofReal Y) ^ (1 / p) :=
     eLpNorm_ofReal_eq hfc.continuous hp

@@ -69,7 +69,7 @@ private theorem prMu_gt (ω : ℝ) (n : ℕ) : ω < prMu ω n := by
 private theorem prMu_le (ω : ℝ) (n : ℕ) : prMu ω n ≤ 2 * (prMu ω n - ω) := by
   have := le_abs_self ω; have : (0 : ℝ) ≤ n := n.cast_nonneg; unfold prMu; linarith
 
-private theorem tendsto_prMu_sub (ω : ℝ) : Tendsto (fun n => prMu ω n - ω) atTop atTop := by
+private theorem tendsto_prMu_sub (ω : ℝ) : Tendsto (fun n ↦ prMu ω n - ω) atTop atTop := by
   unfold prMu
   exact tendsto_atTop_add_const_right _ _
     (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
@@ -87,9 +87,9 @@ private theorem pr_tendsto_smul
     (hid : ∀ lam mu, ω < lam → ω < mu → ∀ x, R lam x - R mu x = (mu - lam) • R lam (R mu x))
     (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n)
     {lam₀ : ℝ} (hlam₀ : ω < lam₀) (hdense : Dense (range (R lam₀))) (y : X) :
-    Tendsto (fun n => prMu ω n • R (prMu ω n) y) atTop (𝓝 y) := by
+    Tendsto (fun n ↦ prMu ω n • R (prMu ω n) y) atTop (𝓝 y) := by
   have hM : 0 ≤ M := by simpa using (norm_nonneg _).trans (hpow lam₀ hlam₀ 0)
-  have hT : ∀ n, ‖prMu ω n • R (prMu ω n)‖ ≤ 2 * M := fun n => by
+  have hT : ∀ n, ‖prMu ω n • R (prMu ω n)‖ ≤ 2 * M := fun n ↦ by
     have hd := sub_pos.2 (prMu_gt ω n)
     have hμ : 0 < prMu ω n := by unfold prMu; positivity
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos hμ]
@@ -98,24 +98,24 @@ private theorem pr_tendsto_smul
       _ = M * (prMu ω n / (prMu ω n - ω)) := by ring
       _ ≤ M * 2 := mul_le_mul_of_nonneg_left (by rw [div_le_iff₀ hd]; exact prMu_le ω n) hM
       _ = 2 * M := mul_comm _ _
-  have key : ∀ w ∈ range (R lam₀), Tendsto (fun n => (prMu ω n • R (prMu ω n)) w) atTop
+  have key : ∀ w ∈ range (R lam₀), Tendsto (fun n ↦ (prMu ω n • R (prMu ω n)) w) atTop
       (𝓝 ((1 : X →L[𝕜] X) w)) := by
     rintro _ ⟨z, rfl⟩
     have heq : ∀ n, (prMu ω n • R (prMu ω n)) (R lam₀ z) - R lam₀ z =
-        R (prMu ω n) (lam₀ • R lam₀ z - z) := fun n => by
+        R (prMu ω n) (lam₀ • R lam₀ z - z) := fun n ↦ by
       have h := hid (prMu ω n) lam₀ (prMu_gt ω n) hlam₀ z
       rw [show (prMu ω n • R (prMu ω n)) (R lam₀ z) = prMu ω n • R (prMu ω n) (R lam₀ z) from rfl,
         _root_.map_sub, ContinuousLinearMap.map_smul_of_tower]
       rw [show R (prMu ω n) z = R lam₀ z + (lam₀ - prMu ω n) • R (prMu ω n) (R lam₀ z) by
         rw [← h]; abel]
       module
-    have h0 : Tendsto (fun n => R (prMu ω n) (lam₀ • R lam₀ z - z)) atTop (𝓝 0) := by
-      refine squeeze_zero_norm (fun n => (R (prMu ω n)).le_of_opNorm_le
+    have h0 : Tendsto (fun n ↦ R (prMu ω n) (lam₀ • R lam₀ z - z)) atTop (𝓝 0) := by
+      refine squeeze_zero_norm (fun n ↦ (R (prMu ω n)).le_of_opNorm_le
         (pr_norm_le hpow (prMu_gt ω n)) _) ?_
       simpa using (tendsto_const_nhds.div_atTop (tendsto_prMu_sub ω)).mul_const
         ‖lam₀ • R lam₀ z - z‖
     rw [one_apply_eq_self, ← tendsto_sub_nhds_zero_iff]
-    exact h0.congr fun n => (heq n).symm
+    exact h0.congr fun n ↦ (heq n).symm
   simpa using ContinuousLinearMap.tendsto_apply_of_dense hT hdense key y
 
 omit [CompleteSpace X] in
@@ -125,8 +125,8 @@ private theorem pr_injective
     (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n)
     {lam₀ : ℝ} (hlam₀ : ω < lam₀) (hdense : Dense (range (R lam₀))) :
     Function.Injective (R lam₀) := by
-  refine (injective_iff_map_eq_zero (R lam₀)).2 fun x hx => ?_
-  have h0 : ∀ n, prMu ω n • R (prMu ω n) x = 0 := fun n => by
+  refine (injective_iff_map_eq_zero (R lam₀)).2 fun x hx ↦ ?_
+  have h0 : ∀ n, prMu ω n • R (prMu ω n) x = 0 := fun n ↦ by
     have h := hid (prMu ω n) lam₀ (prMu_gt ω n) hlam₀ x
     rw [hx, _root_.map_zero, smul_zero, sub_zero] at h
     rw [h, smul_zero]
@@ -159,10 +159,10 @@ theorem exists_resolvent_eq_of_pseudoResolvent {R : ℝ → X →L[𝕜] X} {M �
   have hinj : Function.Injective R₀ := pr_injective hid hpow hlam₀ hdense
   set e := LinearEquiv.ofInjective R₀ hinj
   have he : ∀ (z w : X) (h : w ∈ LinearMap.range R₀), R lam₀ z = w → (e.symm ⟨w, h⟩ : X) = z :=
-    fun z w h hzw => by
+    fun z w h hzw ↦ by
       rw [LinearEquiv.symm_apply_eq]
       exact Subtype.ext ((LinearEquiv.ofInjective_apply _ _).trans hzw).symm
-  have hRe : ∀ y : LinearMap.range R₀, R lam₀ (e.symm y) = y := fun y => by
+  have hRe : ∀ y : LinearMap.range R₀, R lam₀ (e.symm y) = y := fun y ↦ by
     have h1 : ((e (e.symm y) : LinearMap.range R₀) : X) = R₀ (e.symm y) :=
       LinearEquiv.ofInjective_apply _ _
     rw [e.apply_symm_apply] at h1
@@ -171,13 +171,13 @@ theorem exists_resolvent_eq_of_pseudoResolvent {R : ℝ → X →L[𝕜] X} {M �
     { domain := LinearMap.range R₀
       toFun := (lam₀ : 𝕜) • (LinearMap.range R₀).subtype - e.symm.toLinearMap.comp
         (LinearMap.id) }
-  have hA : ∀ y : A.domain, A y = lam₀ • (y : X) - (e.symm y : X) := fun y => by
+  have hA : ∀ y : A.domain, A y = lam₀ • (y : X) - (e.symm y : X) := fun y ↦ by
     rw [RCLike.real_smul_eq_coe_smul (K := 𝕜)]; rfl
-  have hmem : ∀ lam, ω < lam → ∀ y, R lam y ∈ A.domain := fun lam hlam y =>
+  have hmem : ∀ lam, ω < lam → ∀ y, R lam y ∈ A.domain := fun lam hlam y ↦
     ⟨y + (lam₀ - lam) • R lam y, (pr_eq_apply hid hlam hlam₀ y).symm⟩
   have hres : ∀ lam (hlam : ω < lam), HasRealResolventAt A lam (R lam) := by
     intro lam hlam
-    refine ⟨fun y => ⟨hmem lam hlam y, ?_⟩, fun x => ?_⟩
+    refine ⟨fun y ↦ ⟨hmem lam hlam y, ?_⟩, fun x ↦ ?_⟩
     · rw [hA, he (y + (lam₀ - lam) • R lam y) _ _ (pr_eq_apply hid hlam hlam₀ y).symm]
       module
     · set z := (e.symm x : X)
@@ -189,13 +189,13 @@ theorem exists_resolvent_eq_of_pseudoResolvent {R : ℝ → X →L[𝕜] X} {M �
         show R lam z = R lam₀ z + (lam₀ - lam) • R lam (R lam₀ z) by rw [← h]; abel]
       module
   obtain ⟨T, hTA, hT⟩ := exists_of_hyPowerConditions (A := A) (M := M) (ω := ω)
-    ⟨hdense.mono fun _ hy => by obtain ⟨z, rfl⟩ := hy; exact LinearMap.mem_range_self _ z,
-      fun lam hlam =>
+    ⟨hdense.mono fun _ hy ↦ by obtain ⟨z, rfl⟩ := hy; exact LinearMap.mem_range_self _ z,
+      fun lam hlam ↦
       ⟨R lam, hres lam hlam, hpow lam hlam⟩⟩
   have key : ∀ (u : X) (hu : u ∈ A.domain), ∃ hu' : u ∈ T.generator.domain,
       T.generator ⟨u, hu'⟩ = A ⟨u, hu⟩ := by
-    rw [hTA]; exact fun u hu => ⟨hu, rfl⟩
-  refine ⟨T, hT, fun lam hlam x => ?_⟩
+    rw [hTA]; exact fun u hu ↦ ⟨hu, rfl⟩
+  refine ⟨T, hT, fun lam hlam x ↦ ?_⟩
   obtain ⟨hu', hgen⟩ := key (R lam x) (hmem lam hlam x)
   have h1 := resolvent_smul_sub_generator hT hlam ⟨R lam x, hu'⟩
   rw [hgen, ((hres lam hlam).1 x).2] at h1

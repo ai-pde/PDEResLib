@@ -39,27 +39,30 @@ private theorem AMUXY.JFA.ae_all_collision_velocities {K : CollisionKernel 3}
   have hm : MeasurableSet {y : P | Q y.1.1 ∧ Q y.1.2} :=
     (hQ.preimage (measurable_fst.comp measurable_fst)).inter
       (hQ.preimage (measurable_snd.comp measurable_fst))
-  have hpre := (ae_velocity_collision_evaluations K h).mono fun x hx => And.intro hx.1 hx.2.1
+  have hpre := (ae_velocity_collision_evaluations K h).mono fun x hx ↦ And.intro hx.1 hx.2.1
   have hpre' := (ae_map_iff (continuous_collisionPair (d := 3)).aemeasurable hm).2 hpre
   have hpost := ae_of_ae_map (continuous_swap.comp continuous_collisionPair).aemeasurable
     ((map_collisionPair_eq K hk hb) ▸ hpre')
-  exact hpre.mp (hpost.mono fun x hx hx' => ⟨hx'.1, hx'.2, hx.1, hx.2⟩)
+  exact hpre.mp (hpost.mono fun x hx hx' ↦ ⟨hx'.1, hx'.2, hx.1, hx.2⟩)
 
 /-- Lower semicontinuity of the input square under a.e. convergence of both inputs. -/
 theorem AMUXY.JFA.gaussianWeightedInputEnergy_le_liminf {K : CollisionKernel 3}
     (hk : Measurable K.kin) (hb : Measurable K.ang) {f g : V → ℝ} {F G : ℕ → V → ℝ}
     (hf : Measurable f) (hg : Measurable g) (hF : ∀ n, Measurable (F n))
     (hG : ∀ n, Measurable (G n))
-    (hf' : ∀ᵐ v ∂(volume : Measure V), Tendsto (fun n => F n v) atTop (𝓝 (f v)))
-    (hg' : ∀ᵐ v ∂(volume : Measure V), Tendsto (fun n => G n v) atTop (𝓝 (g v))) :
+    (hf' : ∀ᵐ v ∂(volume : Measure V), Tendsto (fun n ↦ F n v) atTop (𝓝 (f v)))
+    (hg' : ∀ᵐ v ∂(volume : Measure V), Tendsto (fun n ↦ G n v) atTop (𝓝 (g v))) :
     gaussianWeightedInputEnergy K 1 f g ≤
-      liminf (fun n => gaussianWeightedInputEnergy K 1 (F n) (G n)) atTop := by
-  have hm (n : ℕ) : Measurable (fun x : Z => ENNReal.ofReal (Real.sqrt (M x.1.2) *
+      liminf (fun n ↦ gaussianWeightedInputEnergy K 1 (F n) (G n)) atTop := by
+  have hm (n : ℕ) : Measurable (fun x : Z ↦ ENNReal.ofReal (Real.sqrt (M x.1.2) *
       perturbationInputDifference (F n) (G n) (collisionPair x) ^ 2)) := by
-    have hF' := hF n
-    have hG' := hG n
-    simp only [perturbationInputDifference, stdMaxwellian_def]
-    fun_prop
+    have hp : Measurable (collisionPair (d := 3)) := continuous_collisionPair.measurable
+    have hΔ : Measurable (fun x : Z ↦ perturbationInputDifference (F n) (G n) (collisionPair x)) :=
+      (((hF n).comp hp.snd.snd).mul ((hG n).comp hp.snd.fst)).sub
+        (((hF n).comp hp.fst.snd).mul ((hG n).comp hp.fst.fst))
+    have hM : Measurable (fun x : Z ↦ Real.sqrt (M x.1.2)) :=
+      (continuous_maxwellian.measurable.comp measurable_fst.snd).sqrt
+    exact (hM.mul (hΔ.pow_const 2)).ennreal_ofReal
   have hF₄ := ae_all_collision_velocities hk hb (measurableSet_tendsto_fun hF hf) hf'
   have hG₄ := ae_all_collision_velocities hk hb (measurableSet_tendsto_fun hG hg) hg'
   unfold gaussianWeightedInputEnergy
@@ -74,15 +77,24 @@ theorem AMUXY.JFA.gaussianWeightedInputEnergy_le_liminf {K : CollisionKernel 3}
 private theorem AMUXY.JFA.gaussianWeightedTestEnergy_le_liminf {K : CollisionKernel 3}
     (hk : Measurable K.kin) (hb : Measurable K.ang) {h : V → ℝ} {H : ℕ → V → ℝ}
     (hh : Measurable h) (hH : ∀ n, Measurable (H n))
-    (hh' : ∀ᵐ v ∂(volume : Measure V), Tendsto (fun n => H n v) atTop (𝓝 (h v))) :
+    (hh' : ∀ᵐ v ∂(volume : Measure V), Tendsto (fun n ↦ H n v) atTop (𝓝 (h v))) :
     gaussianWeightedTestEnergy K 1 h
-      ≤ liminf (fun n => gaussianWeightedTestEnergy K 1 (H n)) atTop := by
-  have hm (n : ℕ) : Measurable (fun x : Z => ENNReal.ofReal
+      ≤ liminf (fun n ↦ gaussianWeightedTestEnergy K 1 (H n)) atTop := by
+  have hm (n : ℕ) : Measurable (fun x : Z ↦ ENNReal.ofReal
       (quarterMaxwellianTestDifference (H n) (collisionPair x) ^ 2 +
         quarterMaxwellianDifferenceMul (H n) (collisionPair x) ^ 2)) := by
-    have hH' := hH n
-    simp only [quarterMaxwellianTestDifference, quarterMaxwellianDifferenceMul, stdMaxwellian_def]
-    fun_prop
+    let q (v : V) := Real.sqrt (Real.sqrt (M v))
+    have hq : Measurable q := continuous_maxwellian.measurable.sqrt.sqrt
+    have hp : Measurable (collisionPair (d := 3)) := continuous_collisionPair.measurable
+    have h₁ := (hH n).comp hp.fst.fst
+    have h₂ := (hH n).comp hp.snd.fst
+    have hq₁ := hq.comp hp.fst.snd
+    have hq₂ := hq.comp hp.snd.snd
+    have hDiff : Measurable (fun x : Z ↦ quarterMaxwellianTestDifference (H n) (collisionPair x)) :=
+      (hq₁.mul h₁).sub (hq₂.mul h₂)
+    have hMul : Measurable (fun x : Z ↦ quarterMaxwellianDifferenceMul (H n) (collisionPair x)) :=
+      (hq₁.sub hq₂).mul h₁
+    exact ((hDiff.pow_const 2).add (hMul.pow_const 2)).ennreal_ofReal
   have hH₄ := ae_all_collision_velocities hk hb (measurableSet_tendsto_fun hH hh) hh'
   unfold gaussianWeightedTestEnergy
   simp only [Pi.one_apply, inv_one, one_mul]
@@ -99,14 +111,17 @@ private theorem NonCutoff.IsPowerLawNonCutoff.tendsto_weightedEnergy_of_tendsto_
     {K : CollisionKernel 3}
     {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) {f : V → ℝ} {F : ℕ → S}
     (hf : Measurable f) (hfE : nonIsotropicEnergy K f ≠ ⊤)
-    (hF : Tendsto (fun n => (nonIsotropicEnergy K ((F n : V → ℝ) - f)) ^ (1 / 2 : ℝ))
+    (hF : Tendsto (fun n ↦ (nonIsotropicEnergy K ((F n : V → ℝ) - f)) ^ (1 / 2 : ℝ))
       atTop (𝓝 0)) :
-    Tendsto (fun n => weightedVelocityEnergy (γ + 2 * s) (F n)) atTop
+    Tendsto (fun n ↦ weightedVelocityEnergy (γ + 2 * s) (F n)) atTop
       (𝓝 (weightedVelocityEnergy (γ + 2 * s) f)) := by
   have ht := hK.tendsto_weightedL2_of_tendsto_collisionRoot_sub hf
-    (fun n => (F n).continuous.measurable) hfE hF
+    (fun n ↦ (F n).continuous.measurable) hfE hF
   have h := ht.ennrpow_const 2
-  simpa only [← ENNReal.rpow_two, weightedVelocityEnergy_eq_eLpNorm_sq] using h
+  have hsq (n : ℕ) := weightedVelocityEnergy_eq_eLpNorm_sq
+    (γ + 2 * s) (F n).continuous.aestronglyMeasurable
+  simp only [hsq, weightedVelocityEnergy_eq_eLpNorm_sq _ hf.aestronglyMeasurable]
+  simpa only [ENNReal.rpow_two] using h
 
 /-- For Corollary 3.5, both redistributed squares retain their bounds on
 measurable inputs of finite collision energy. -/
@@ -132,7 +147,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.exists_regularized_squares_le
     unfold R CollisionKernel.regularizedPower
     simp only [hAng]
   have hRm : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   have hCore (f g : S) : gaussianWeightedInputEnergy R 1 f g ≤ A * (W f * E g + W g * E f) := by
     simpa only [gaussianWeightedInputEnergy, Pi.one_apply, one_mul, Real.sqrt_eq_rpow,
@@ -159,7 +174,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.exists_regularized_squares_le
         (ENNReal.Tendsto.mul hGw (Or.inr hfE) hFj (Or.inr (hWfin hg hgE)))) (a := A) (Or.inr hA)
     exact (gaussianWeightedInputEnergy_le_liminf hRm hK.measurable_angular hf hg
       hfM hgM hf' hg').trans
-      ((liminf_le_liminf (Eventually.of_forall fun n => hCore (F n) (G n))).trans_eq hlim.liminf_eq)
+      ((liminf_le_liminf (Eventually.of_forall fun n ↦ hCore (F n) (G n))).trans_eq hlim.liminf_eq)
   · intro h hh hhE
     obtain ⟨H, hH, hHt, hh'⟩ := hK.exists_velocityFormCore hh hhE
     have hm (n : ℕ) : Measurable (H n : V → ℝ) := (H n).continuous.measurable
@@ -168,14 +183,14 @@ private theorem NonCutoff.IsPowerLawNonCutoff.exists_regularized_squares_le
     simp only [← ENNReal.rpow_mul, show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one] at ht
     have hlim := ENNReal.Tendsto.const_mul ht (a := B) (Or.inr hB)
     exact (gaussianWeightedTestEnergy_le_liminf hRm hK.measurable_angular hh hm hh').trans
-      ((liminf_le_liminf (Eventually.of_forall fun n => hT (H n))).trans_eq hlim.liminf_eq)
+      ((liminf_le_liminf (Eventually.of_forall fun n ↦ hT (H n))).trans_eq hlim.liminf_eq)
 
 /-- AMUXY JFA 2012, Corollary 3.5 on measurable finite-energy inputs. -/
 theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_regularized_le_two_weights
     {K : CollisionKernel 3}
     {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) (hγ : -3 * s ≤ γ) :
     let p := s + γ / 2
-    let N (f : V → ℝ) := eLpNorm (fun v => bracket v ^ p * f v) 2 volume
+    let N (f : V → ℝ) := eLpNorm (fun v ↦ bracket v ^ p * f v) 2 volume
     let J (f : V → ℝ) := (nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ {f g h : V → ℝ}, Measurable f → Measurable g → Measurable h →
       nonIsotropicEnergy K f ≠ ⊤ → nonIsotropicEnergy K g ≠ ⊤ → nonIsotropicEnergy K h ≠ ⊤ →
@@ -185,16 +200,16 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_regularized_le_two
   obtain ⟨A, B, hA, hB, hi, ht⟩ := hK.exists_regularized_squares_le hγ
   let R := K.regularizedPower γ
   have hRm : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   let q : ℝ := 1 / 2
   have hq : 0 ≤ q := by norm_num [q]
   let D := ENNReal.ofReal (1 / 2) * (2 * A) ^ q * B ^ q
   have hD : D ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (ENNReal.rpow_ne_top_of_nonneg hq (by finiteness))) (ENNReal.rpow_ne_top_of_nonneg hq hB)
-  refine ⟨D, hD, fun {f g h} hf hg hh hfE hgE hhE => ?_⟩
+  refine ⟨D, hD, fun {f g h} hf hg hh hfE hgE hhE ↦ ?_⟩
   refine (enorm_symmetricPerturbationPairing_le_gaussianWeighted R hRm hK.measurable_angular
-    (w := 1) measurable_const (fun _ _ => zero_lt_one) hf hg hh).trans ?_
+    (w := 1) measurable_const (fun _ _ ↦ zero_lt_one) hf hg hh).trans ?_
   have hbnd := mul_le_mul' (ENNReal.rpow_le_rpow (mul_le_mul_right (hi hf hg hfE hgE) 2) hq)
     (ENNReal.rpow_le_rpow (ht hh hhE) hq)
   refine (mul_le_mul_right hbnd _).trans ?_
@@ -202,8 +217,9 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_regularized_le_two
   simp only [ENNReal.mul_rpow_of_nonneg _ _ hq]
   let X := weightedVelocityEnergy (γ + 2 * s) f * nonIsotropicEnergy K g
   let Y := weightedVelocityEnergy (γ + 2 * s) g * nonIsotropicEnergy K f
-  have hN (f : V → ℝ) : (weightedVelocityEnergy (γ + 2 * s) f) ^ q = N f := by
-    rw [weightedVelocityEnergy_eq_eLpNorm_sq, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+  have hN (f : V → ℝ) (hfm : Measurable f) : (weightedVelocityEnergy (γ + 2 * s) f) ^ q = N f := by
+    rw [weightedVelocityEnergy_eq_eLpNorm_sq _ hfm.aestronglyMeasurable,
+      ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     have he : (γ + 2 * s) / 2 = p := by dsimp only [p]; ring
     norm_num [q, N, he]
   have hsum := ENNReal.rpow_add_le_add_rpow X Y hq (by norm_num [q])
@@ -211,7 +227,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_regularized_le_two
     simp only [D, X, Y, J, ENNReal.mul_rpow_of_nonneg _ _ hq]
     ac_rfl).le.trans ?_
   exact mul_le_mul_left (mul_le_mul_right (by
-    simpa only [X, Y, ENNReal.mul_rpow_of_nonneg _ _ hq, hN, J] using hsum) D) _
+    simpa only [X, Y, ENNReal.mul_rpow_of_nonneg _ _ hq, hN f hf, hN g hg, J] using hsum) D) _
 
 /-- AMUXY JFA 2012, Corollary 3.5 in weighted L² and real dissipation norms. -/
 theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_symmetricPairing_regularized_le_two_weights
@@ -224,20 +240,20 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_symmetricPairing_regularized_l
         C * (‖f‖ * (J g).toReal + ‖g‖ * (J f).toReal) * (J h).toReal := by
   intro p J
   obtain ⟨D, hD, hb⟩ := hK.exists_symmetricPairing_regularized_le_two_weights hγ
-  refine ⟨D.toReal, ENNReal.toReal_nonneg, fun f g h hh hfE hgE hhE => ?_⟩
+  refine ⟨D.toReal, ENNReal.toReal_nonneg, fun f g h hh hfE hgE hhE ↦ ?_⟩
   have hf : Measurable (f : V → ℝ) := (Lp.stronglyMeasurable f).measurable
   have hg : Measurable (g : V → ℝ) := (Lp.stronglyMeasurable g).measurable
   have hbound := hb hf hg hh hfE hgE hhE
-  change _ ≤ D * (eLpNorm (fun v => bracket v ^ p * f v) 2 volume * J g +
-    eLpNorm (fun v => bracket v ^ p * g v) 2 volume * J f) * J h at hbound
+  change _ ≤ D * (eLpNorm (fun v ↦ bracket v ^ p * f v) 2 volume * J g +
+    eLpNorm (fun v ↦ bracket v ^ p * g v) 2 volume * J f) * J h at hbound
   rw [← enorm_weightedVelocityL2 p f, ← enorm_weightedVelocityL2 p g] at hbound
   have hJ {u : V → ℝ} (hu : nonIsotropicEnergy K u ≠ ⊤) : J u ≠ ⊤ :=
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) hu
-  have h₁ := ENNReal.mul_ne_top (show ‖f‖ₑ ≠ ⊤ from enorm_ne_top) (hJ hgE)
-  have h₂ := ENNReal.mul_ne_top (show ‖g‖ₑ ≠ ⊤ from enorm_ne_top) (hJ hfE)
+  have h₁ := ENNReal.mul_ne_top (show ‖f‖ₑ ≠ ⊤ from eNorm_ne_top) (hJ hgE)
+  have h₂ := ENNReal.mul_ne_top (show ‖g‖ₑ ≠ ⊤ from eNorm_ne_top) (hJ hfE)
   have hfin := ENNReal.mul_ne_top (ENNReal.mul_ne_top hD (ENNReal.add_ne_top.mpr ⟨h₁, h₂⟩))
     (hJ hhE)
-  simpa only [ENNReal.toReal_mul, ENNReal.toReal_add h₁ h₂, toReal_enorm]
+  simpa only [ENNReal.toReal_mul, ENNReal.toReal_add h₁ h₂, toReal_eNorm]
     using ENNReal.toReal_mono hfin hbound
 
 end KineticTheory.Boltzmann

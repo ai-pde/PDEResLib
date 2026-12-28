@@ -36,7 +36,7 @@ theorem tsum_enorm_sq_torusVelocityMode (f : L²ₓᵥ) :
 /-- The norm convention uses spatial frequency (k) in the multiplier (|k|^s).
 The transport equation itself uses the Fourier symbol (2πi,vcdot k). -/
 def torusWaveVector (k : Fin d → ℤ) : Vel d :=
-  WithLp.toLp 2 (fun i => (k i : ℝ))
+  WithLp.toLp 2 (fun i ↦ (k i : ℝ))
 
 /-- The stationary transport equation tested against each spatial Fourier
 mode and Schwartz velocity tests. -/
@@ -70,7 +70,7 @@ theorem periodicSpatialEnergy_le_of_weakStationaryTransport
     rw [lintegral_count, tsum_enorm_sq_torusVelocityMode]
     exact ENNReal.pow_ne_top (by simp)
   have h := lintegral_spatialFrequencyEnergy_le_of_transport hs
-    (τ := fun _ => 0) (k := torusWaveVector) (f := torusVelocityMode f) (g := torusVelocityMode g)
+    (τ := fun _ ↦ 0) (k := torusWaveVector) (f := torusVelocityMode f) (g := torusVelocityMode g)
     (μ := Measure.count) (Filter.Eventually.of_forall hfg) Measurable.of_discrete.aemeasurable hV hG
   simpa only [lintegral_count, tsum_enorm_sq_torusVelocityMode, periodicSpatialEnergy,
     periodicVelocityEnergy] using h

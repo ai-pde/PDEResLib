@@ -64,21 +64,21 @@ resulting solution enforces the fixed-end boundary condition `v(0,t) = 0`.
 `oddExtension f x = f x` for `x ≥ 0` and `oddExtension f x = -f (-x)` for
 `x < 0`. Only the values of `f` on `[0,∞)` are consulted. -/
 noncomputable def oddExtension (f : ℝ → ℝ) : ℝ → ℝ :=
-  fun x => if 0 ≤ x then f x else -f (-x)
+  fun x ↦ if 0 ≤ x then f x else -f (-x)
 
 /-- The odd extension agrees with the original function on `[0,∞)`. -/
 theorem oddExtension_apply_of_nonneg (f : ℝ → ℝ) {x : ℝ} (hx : 0 ≤ x) :
     oddExtension f x = f x :=
-  if_pos hx
+  ite_eq_left hx
 
 /-- The odd extension is an odd function (given the compatibility `f 0 = 0`). -/
 theorem oddExtension_neg {f : ℝ → ℝ} (hf0 : f 0 = 0) (x : ℝ) :
     oddExtension f (-x) = -oddExtension f x := by
   unfold oddExtension
   rcases lt_trichotomy x 0 with hx | rfl | hx
-  · rw [if_pos (by linarith), if_neg (by linarith), neg_neg]
+  · rw [ite_eq_left (by linarith), ite_eq_right (by linarith), neg_neg]
   · simp [hf0]
-  · rw [if_neg (by linarith), if_pos hx.le, neg_neg]
+  · rw [ite_eq_right (by linarith), ite_eq_left hx.le, neg_neg]
 
 /-!
 #### Scaffold: one-sided matching for the regularity of the odd extension
@@ -98,28 +98,28 @@ extension is in turn the odd extension of the one-sided second derivative
 private lemma oddExtension_apply_of_nonpos {f : ℝ → ℝ} (hf0 : f 0 = 0) {x : ℝ}
     (hx : x ≤ 0) : oddExtension f x = -f (-x) := by
   rcases hx.lt_or_eq with h | rfl
-  · exact if_neg (not_le.mpr h)
+  · exact ite_eq_right (not_le.mpr h)
   · simp [oddExtension, hf0]
 
 /-- The even extension `x ↦ g(|x|)` of a function continuous on `[0,∞)` is
 continuous on all of `ℝ` (no compatibility condition needed). -/
 private lemma continuous_comp_abs {g : ℝ → ℝ}
-    (hg : ContinuousOn g (Set.Ici 0)) : Continuous fun x => g |x| :=
-  hg.comp_continuous continuous_abs fun x => abs_nonneg x
+    (hg : ContinuousOn g (Set.Ici 0)) : Continuous fun x ↦ g |x| :=
+  hg.comp_continuous continuous_abs fun x ↦ abs_nonneg x
 
 /-- Continuity of the odd extension: if `f` is continuous on `[0,∞)` and
 `f 0 = 0`, then the odd extension is continuous on all of `ℝ`. -/
 private lemma continuous_oddExtension {f : ℝ → ℝ}
     (hf : ContinuousOn f (Set.Ici 0)) (hf0 : f 0 = 0) :
     Continuous (oddExtension f) := by
-  have hF : Continuous fun x : ℝ => f |x| := continuous_comp_abs hf
-  have hext : oddExtension f = fun x => if (0 : ℝ) ≤ x then f |x| else -f |x| := by
+  have hF : Continuous fun x : ℝ ↦ f |x| := continuous_comp_abs hf
+  have hext : oddExtension f = fun x ↦ if (0 : ℝ) ≤ x then f |x| else -f |x| := by
     funext x
     by_cases hx : 0 ≤ x
     · simp [oddExtension, hx, abs_of_nonneg hx]
     · simp [oddExtension, hx, abs_of_neg (not_le.mp hx)]
   rw [hext]
-  exact hF.if_le hF.neg continuous_const continuous_id fun x hx => by
+  exact hF.if_le hF.neg continuous_const continuous_id fun x hx ↦ by
     simp [← hx, hf0]
 
 /-- Derivative of the odd extension on the open right half-line: for `x > 0`
@@ -145,11 +145,11 @@ private lemma hasDerivAt_oddExtension_of_neg {f : ℝ → ℝ}
   have hd : HasDerivAt f (derivWithin f (Set.Ici 0) (-x)) (-x) :=
     ((hf.differentiableOn one_ne_zero (-x) (neg_pos.mpr hx).le).hasDerivWithinAt).hasDerivAt
       (Ici_mem_nhds (neg_pos.mpr hx))
-  have hneg : HasDerivAt (fun y : ℝ => -f (-y)) (derivWithin f (Set.Ici 0) (-x)) x := by
+  have hneg : HasDerivAt (fun y : ℝ ↦ -f (-y)) (derivWithin f (Set.Ici 0) (-x)) x := by
     simpa [Function.comp_def, Pi.neg_def] using (hd.comp x (hasDerivAt_neg x)).neg
-  have heq : oddExtension f =ᶠ[nhds x] fun y => -f (-y) := by
+  have heq : oddExtension f =ᶠ[nhds x] fun y ↦ -f (-y) := by
     filter_upwards [Iio_mem_nhds hx] with y hy
-    exact if_neg (not_le.mpr hy)
+    exact ite_eq_right (not_le.mpr hy)
   exact hneg.congr_of_eventuallyEq heq
 
 /-- One-sided matching at the origin: with `f 0 = 0`, the difference quotients
@@ -163,21 +163,21 @@ private lemma hasDerivAt_oddExtension_zero {f : ℝ → ℝ}
     (hf.differentiableOn one_ne_zero 0 (Set.mem_Ici.mpr le_rfl)).hasDerivWithinAt
   -- right half-line: the odd extension is `f`
   have hright : HasDerivWithinAt (oddExtension f) d (Set.Ici 0) 0 :=
-    hdf.congr (fun y hy => oddExtension_apply_of_nonneg f hy)
+    hdf.congr (fun y hy ↦ oddExtension_apply_of_nonneg f hy)
       (oddExtension_apply_of_nonneg f le_rfl)
   -- left half-line: the odd extension is `-f (-·)`, reflected to `[0,∞)`
-  have hneg : HasDerivWithinAt (fun y : ℝ => -y) (-1 : ℝ) (Set.Iic 0) 0 :=
+  have hneg : HasDerivWithinAt (fun y : ℝ ↦ -y) (-1 : ℝ) (Set.Iic 0) 0 :=
     (hasDerivAt_neg (0 : ℝ)).hasDerivWithinAt
-  have hmaps : Set.MapsTo (fun y : ℝ => -y) (Set.Iic 0) (Set.Ici 0) :=
-    fun y hy => Set.mem_Ici.mpr (neg_nonneg.mpr (Set.mem_Iic.mp hy))
+  have hmaps : Set.MapsTo (fun y : ℝ ↦ -y) (Set.Iic 0) (Set.Ici 0) :=
+    fun y hy ↦ Set.mem_Ici.mpr (neg_nonneg.mpr (Set.mem_Iic.mp hy))
   have hdf' : HasDerivWithinAt f d (Set.Ici 0) (-(0 : ℝ)) := by
     rw [neg_zero]; exact hdf
-  have hcomp : HasDerivWithinAt (fun y : ℝ => f (-y)) (d * (-1)) (Set.Iic 0) 0 :=
+  have hcomp : HasDerivWithinAt (fun y : ℝ ↦ f (-y)) (d * (-1)) (Set.Iic 0) 0 :=
     hdf'.comp (0 : ℝ) hneg hmaps
   have hleft : HasDerivWithinAt (oddExtension f) d (Set.Iic 0) 0 := by
-    have : HasDerivWithinAt (fun y : ℝ => -f (-y)) d (Set.Iic 0) 0 := by
+    have : HasDerivWithinAt (fun y : ℝ ↦ -f (-y)) d (Set.Iic 0) 0 := by
       simpa [Function.comp_def, Pi.neg_def] using hcomp.neg
-    exact this.congr (fun y hy => oddExtension_apply_of_nonpos hf0 hy)
+    exact this.congr (fun y hy ↦ oddExtension_apply_of_nonpos hf0 hy)
       (oddExtension_apply_of_nonpos hf0 le_rfl)
   -- glue the closed half-lines
   have hunion : HasDerivWithinAt (oddExtension f) d (Set.Iic 0 ∪ Set.Ici 0) 0 :=
@@ -202,38 +202,38 @@ the compatibility `g'(0) = 0` makes the one-sided slopes `±g'(0)` agree.) -/
 private lemma hasDerivAt_comp_abs {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ 1 g (Set.Ici 0))
     (hg' : derivWithin g (Set.Ici 0) 0 = 0) (x : ℝ) :
-    HasDerivAt (fun y => g |y|) (oddExtension (derivWithin g (Set.Ici 0)) x) x := by
+    HasDerivAt (fun y ↦ g |y|) (oddExtension (derivWithin g (Set.Ici 0)) x) x := by
   rcases lt_trichotomy x 0 with hx | rfl | hx
   · -- left half-line: locally `g(-·)`, derivative `-g'(-x)`
     have hd : HasDerivAt g (derivWithin g (Set.Ici 0) (-x)) (-x) :=
       ((hg.differentiableOn one_ne_zero (-x) (neg_pos.mpr hx).le).hasDerivWithinAt).hasDerivAt
         (Ici_mem_nhds (neg_pos.mpr hx))
-    have hneg : HasDerivAt (fun y : ℝ => g (-y))
+    have hneg : HasDerivAt (fun y : ℝ ↦ g (-y))
         (-derivWithin g (Set.Ici 0) (-x)) x := by
       simpa [Function.comp_def] using hd.comp x (hasDerivAt_neg x)
-    have heq : (fun y : ℝ => g |y|) =ᶠ[nhds x] fun y => g (-y) := by
+    have heq : (fun y : ℝ ↦ g |y|) =ᶠ[nhds x] fun y ↦ g (-y) := by
       filter_upwards [Iio_mem_nhds hx] with y hy
       rw [abs_of_neg hy]
-    have : HasDerivAt (fun y : ℝ => g |y|) (-derivWithin g (Set.Ici 0) (-x)) x :=
+    have : HasDerivAt (fun y : ℝ ↦ g |y|) (-derivWithin g (Set.Ici 0) (-x)) x :=
       hneg.congr_of_eventuallyEq heq
     simpa [oddExtension, not_le.mpr hx] using this
   · -- origin: both one-sided slopes vanish by the compatibility `g'(0) = 0`
     have hdg : HasDerivWithinAt g (0 : ℝ) (Set.Ici 0) 0 := by
       simpa [hg'] using
         (hg.differentiableOn one_ne_zero 0 (Set.mem_Ici.mpr le_rfl)).hasDerivWithinAt
-    have hright : HasDerivWithinAt (fun y : ℝ => g |y|) (0 : ℝ) (Set.Ici 0) 0 :=
-      hdg.congr (fun y hy => by rw [abs_of_nonneg hy]) (by simp)
-    have hneg : HasDerivWithinAt (fun y : ℝ => -y) (-1 : ℝ) (Set.Iic 0) 0 :=
+    have hright : HasDerivWithinAt (fun y : ℝ ↦ g |y|) (0 : ℝ) (Set.Ici 0) 0 :=
+      hdg.congr (fun y hy ↦ by rw [abs_of_nonneg hy]) (by simp)
+    have hneg : HasDerivWithinAt (fun y : ℝ ↦ -y) (-1 : ℝ) (Set.Iic 0) 0 :=
       (hasDerivAt_neg (0 : ℝ)).hasDerivWithinAt
-    have hmaps : Set.MapsTo (fun y : ℝ => -y) (Set.Iic 0) (Set.Ici 0) :=
-      fun y hy => Set.mem_Ici.mpr (neg_nonneg.mpr (Set.mem_Iic.mp hy))
+    have hmaps : Set.MapsTo (fun y : ℝ ↦ -y) (Set.Iic 0) (Set.Ici 0) :=
+      fun y hy ↦ Set.mem_Ici.mpr (neg_nonneg.mpr (Set.mem_Iic.mp hy))
     have hdg2 : HasDerivWithinAt g (0 : ℝ) (Set.Ici 0) (-(0 : ℝ)) := by
       rw [neg_zero]; exact hdg
-    have hcomp : HasDerivWithinAt (fun y : ℝ => g (-y)) (0 : ℝ) (Set.Iic 0) 0 := by
+    have hcomp : HasDerivWithinAt (fun y : ℝ ↦ g (-y)) (0 : ℝ) (Set.Iic 0) 0 := by
       simpa [Function.comp_def] using hdg2.comp (0 : ℝ) hneg hmaps
-    have hleft : HasDerivWithinAt (fun y : ℝ => g |y|) (0 : ℝ) (Set.Iic 0) 0 :=
-      hcomp.congr (fun y hy => by rw [abs_of_nonpos hy]) (by simp)
-    have hunion : HasDerivWithinAt (fun y : ℝ => g |y|) (0 : ℝ)
+    have hleft : HasDerivWithinAt (fun y : ℝ ↦ g |y|) (0 : ℝ) (Set.Iic 0) 0 :=
+      hcomp.congr (fun y hy ↦ by rw [abs_of_nonpos hy]) (by simp)
+    have hunion : HasDerivWithinAt (fun y : ℝ ↦ g |y|) (0 : ℝ)
         (Set.Iic 0 ∪ Set.Ici 0) 0 := hleft.union hright
     rw [Set.Iic_union_Ici] at hunion
     have h0 : oddExtension (derivWithin g (Set.Ici 0)) 0 = 0 := by
@@ -244,10 +244,10 @@ private lemma hasDerivAt_comp_abs {g : ℝ → ℝ}
     have hd : HasDerivAt g (derivWithin g (Set.Ici 0) x) x :=
       ((hg.differentiableOn one_ne_zero x hx.le).hasDerivWithinAt).hasDerivAt
         (Ici_mem_nhds hx)
-    have heq : (fun y : ℝ => g |y|) =ᶠ[nhds x] g := by
+    have heq : (fun y : ℝ ↦ g |y|) =ᶠ[nhds x] g := by
       filter_upwards [Ioi_mem_nhds hx] with y hy
       rw [abs_of_pos hy]
-    have : HasDerivAt (fun y : ℝ => g |y|) (derivWithin g (Set.Ici 0) x) x :=
+    have : HasDerivAt (fun y : ℝ ↦ g |y|) (derivWithin g (Set.Ici 0) x) x :=
       hd.congr_of_eventuallyEq heq
     simpa [oddExtension, hx.le] using this
 
@@ -258,15 +258,15 @@ extension of `g'`). -/
 private lemma contDiff_one_comp_abs {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ 1 g (Set.Ici 0))
     (hg' : derivWithin g (Set.Ici 0) 0 = 0) :
-    ContDiff ℝ 1 fun x => g |x| := by
-  have hd : ∀ x : ℝ, HasDerivAt (fun y => g |y|)
+    ContDiff ℝ 1 fun x ↦ g |x| := by
+  have hd : ∀ x : ℝ, HasDerivAt (fun y ↦ g |y|)
       (oddExtension (derivWithin g (Set.Ici 0)) x) x :=
     hasDerivAt_comp_abs hg hg'
-  have hderiv : (deriv fun y => g |y|)
+  have hderiv : (deriv fun y ↦ g |y|)
       = oddExtension (derivWithin g (Set.Ici 0)) :=
-    funext fun x => (hd x).deriv
+    funext fun x ↦ (hd x).deriv
   rw [contDiff_one_iff_deriv]
-  refine ⟨fun x => (hd x).differentiableAt, ?_⟩
+  refine ⟨fun x ↦ (hd x).differentiableAt, ?_⟩
   rw [hderiv]
   exact continuous_oddExtension
     (hg.continuousOn_derivWithin (uniqueDiffOn_Ici 0) le_rfl) hg'
@@ -299,14 +299,14 @@ theorem contDiff_two_oddExtension {φ : ℝ → ℝ}
   have hφ1 : ContDiffOn ℝ 1 φ (Set.Ici 0) := hφ.of_le one_le_two
   have hd : ∀ x : ℝ, HasDerivAt (oddExtension φ) (derivWithin φ (Set.Ici 0) |x|) x :=
     hasDerivAt_oddExtension hφ1 hφ0
-  have hderiv : deriv (oddExtension φ) = fun x => derivWithin φ (Set.Ici 0) |x| :=
-    funext fun x => (hd x).deriv
+  have hderiv : deriv (oddExtension φ) = fun x ↦ derivWithin φ (Set.Ici 0) |x| :=
+    funext fun x ↦ (hd x).deriv
   have h1 : ContDiff ℝ 1 (deriv (oddExtension φ)) := by
     rw [hderiv]
     exact contDiff_one_comp_abs (contDiffOn_one_derivWithin hφ)
       (derivWithin_derivWithin_zero_of_iteratedDerivWithin_two hφ2)
   rw [show ((2 : WithTop ℕ∞)) = 1 + 1 by norm_num, contDiff_succ_iff_deriv]
-  exact ⟨fun x => (hd x).differentiableAt, fun h => by simp at h, h1⟩
+  exact ⟨fun x ↦ (hd x).differentiableAt, fun h ↦ by simp at h, h1⟩
 
 /-- **`C¹` regularity of the odd extension.** If `ψ ∈ C¹([0,∞))` and
 `ψ(0) = 0`, then the odd extension of `ψ` is `C¹` on all of `ℝ`. -/
@@ -315,10 +315,10 @@ theorem contDiff_one_oddExtension {ψ : ℝ → ℝ}
     ContDiff ℝ 1 (oddExtension ψ) := by
   have hd : ∀ x : ℝ, HasDerivAt (oddExtension ψ) (derivWithin ψ (Set.Ici 0) |x|) x :=
     hasDerivAt_oddExtension hψ hψ0
-  have hderiv : deriv (oddExtension ψ) = fun x => derivWithin ψ (Set.Ici 0) |x| :=
-    funext fun x => (hd x).deriv
+  have hderiv : deriv (oddExtension ψ) = fun x ↦ derivWithin ψ (Set.Ici 0) |x| :=
+    funext fun x ↦ (hd x).deriv
   rw [contDiff_one_iff_deriv]
-  refine ⟨fun x => (hd x).differentiableAt, ?_⟩
+  refine ⟨fun x ↦ (hd x).differentiableAt, ?_⟩
   rw [hderiv]
   exact continuous_comp_abs
     (hψ.continuousOn_derivWithin (uniqueDiffOn_Ici 0) le_rfl)
@@ -350,7 +350,7 @@ structure IsSolutionWaveBVP1D (c : ℝ) (φ ψ : ℝ → ℝ) (v : ℝ → ℝ �
   boundary of the closed quadrant would be the two-sided junk value;
   `HasDerivWithinAt` pins the genuine one-sided velocity.) -/
   initVel : ∀ x : ℝ, 0 ≤ x →
-    HasDerivWithinAt (fun τ => v x τ) (ψ x) (Set.Ici 0) 0
+    HasDerivWithinAt (fun τ ↦ v x τ) (ψ x) (Set.Ici 0) 0
 
 /-- **The odd-reflection D'Alembert solution** (equation (3.18)): D'Alembert's
 expression applied to the odd extensions of the data,
@@ -400,7 +400,7 @@ theorem isSolutionWaveBVP1D_fixedEndSolution {c : ℝ} (hc : 0 < c) {φ ψ : ℝ
     -- derivative; downgrade it to the within-derivative after reading off the
     -- value from the whole-line `initVel`.
     have hdiff : DifferentiableAt ℝ
-        (fun p : ℝ × ℝ => dAlembert c (oddExtension φ) (oddExtension ψ) p.1 p.2)
+        (fun p : ℝ × ℝ ↦ dAlembert c (oddExtension φ) (oddExtension ψ) p.1 p.2)
         (x, 0) :=
       (hsol.contDiff.differentiable (by norm_num)) (x, 0)
     have hd := hasDerivAt_slice_snd hdiff
@@ -433,7 +433,7 @@ theorem fixedEndSolution_eq_of_le_x {c : ℝ} (hc : 0 < c) {φ ψ : ℝ → ℝ}
   unfold fixedEndSolution dAlembert
   rw [oddExtension_apply_of_nonneg φ (by linarith : (0:ℝ) ≤ x + c * t),
     oddExtension_apply_of_nonneg φ (by linarith : (0:ℝ) ≤ x - c * t),
-    intervalIntegral.integral_congr fun s hs => oddExtension_apply_of_nonneg ψ
+    intervalIntegral.integral_congr fun s hs ↦ oddExtension_apply_of_nonneg ψ
       (le_trans (by linarith : (0:ℝ) ≤ x - c * t) (Set.uIcc_of_le hle ▸ hs).1)]
 
 /-- **Explicit formula near the boundary** (equation (3.20)): for
@@ -466,7 +466,7 @@ theorem fixedEndSolution_eq_of_le_t {c : ℝ} (_hc : 0 < c) {φ ψ : ℝ → ℝ
   have hle : c * t - x ≤ x + c * t := by linarith
   have hlast : (∫ s in (c * t - x)..(x + c * t), oddExtension ψ s)
       = ∫ s in (c * t - x)..(x + c * t), ψ s :=
-    intervalIntegral.integral_congr fun s hs =>
+    intervalIntegral.integral_congr fun s hs ↦
       oddExtension_apply_of_nonneg ψ (le_trans (by linarith : (0:ℝ) ≤ c * t - x)
         (Set.uIcc_of_le hle ▸ hs).1)
   unfold fixedEndSolution dAlembert
@@ -490,12 +490,12 @@ The half-plane d'Alembert representation identifies the reflection with
 is the two-variable device of the chapter proof of Theorem 3.3, with the time
 variable as a parameter. -/
 noncomputable def oddReflection (v : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ :=
-  fun x t => if 0 ≤ x then v x t else -v (-x) t
+  fun x t ↦ if 0 ≤ x then v x t else -v (-x) t
 
 /-- The odd reflection agrees with `v` on the right half-plane `x ≥ 0`. -/
 theorem oddReflection_apply_of_nonneg (v : ℝ → ℝ → ℝ) {x : ℝ} (hx : 0 ≤ x)
     (t : ℝ) : oddReflection v x t = v x t :=
-  if_pos hx
+  ite_eq_left hx
 
 /-- The odd reflection agrees with `-v(-·,·)` on the left half-plane
 (`lem:wave-oddreflect-nonpos`): for `x < 0` this is the second branch of the
@@ -505,7 +505,7 @@ theorem IsSolutionWaveBVP1D.oddReflection_apply_of_nonpos {c : ℝ} {φ ψ : ℝ
     {v : ℝ → ℝ → ℝ} (hv : IsSolutionWaveBVP1D c φ ψ v) {x : ℝ} (hx : x ≤ 0)
     {t : ℝ} (ht : 0 ≤ t) : oddReflection v x t = -v (-x) t := by
   rcases hx.lt_or_eq with h | rfl
-  · exact if_neg (not_le.mpr h)
+  · exact ite_eq_right (not_le.mpr h)
   · simp [oddReflection, hv.boundary t ht]
 
 /-- Initial displacement of the odd reflection: the odd extension of `φ`. -/
@@ -515,24 +515,24 @@ theorem IsSolutionWaveBVP1D.oddReflection_initPos {c : ℝ} {φ ψ : ℝ → ℝ
   rcases le_or_gt 0 x with hx | hx
   · rw [oddReflection_apply_of_nonneg v hx, oddExtension_apply_of_nonneg φ hx,
       hv.initPos x hx]
-  · rw [show oddReflection v x 0 = -v (-x) 0 from if_neg (not_le.mpr hx),
-      show oddExtension φ x = -φ (-x) from if_neg (not_le.mpr hx),
+  · rw [show oddReflection v x 0 = -v (-x) 0 from ite_eq_right (not_le.mpr hx),
+      show oddExtension φ x = -φ (-x) from ite_eq_right (not_le.mpr hx),
       hv.initPos (-x) (by linarith)]
 
 /-- One-sided initial velocity of the odd reflection: the odd extension of
 `ψ`, as a within-`[0,∞)` derivative of the time slice at `t = 0`. -/
 theorem IsSolutionWaveBVP1D.oddReflection_initVel {c : ℝ} {φ ψ : ℝ → ℝ}
     {v : ℝ → ℝ → ℝ} (hv : IsSolutionWaveBVP1D c φ ψ v) (x : ℝ) :
-    HasDerivWithinAt (fun τ => oddReflection v x τ) (oddExtension ψ x)
+    HasDerivWithinAt (fun τ ↦ oddReflection v x τ) (oddExtension ψ x)
       (Set.Ici 0) 0 := by
   rcases le_or_gt 0 x with hx | hx
-  · have h : (fun τ => oddReflection v x τ) = fun τ => v x τ :=
-      funext fun τ => if_pos hx
+  · have h : (fun τ ↦ oddReflection v x τ) = fun τ ↦ v x τ :=
+      funext fun τ ↦ ite_eq_left hx
     rw [h, oddExtension_apply_of_nonneg ψ hx]
     exact hv.initVel x hx
-  · have h : (fun τ => oddReflection v x τ) = fun τ => -v (-x) τ :=
-      funext fun τ => if_neg (not_le.mpr hx)
-    rw [h, show oddExtension ψ x = -ψ (-x) from if_neg (not_le.mpr hx)]
+  · have h : (fun τ ↦ oddReflection v x τ) = fun τ ↦ -v (-x) τ :=
+      funext fun τ ↦ ite_eq_right (not_le.mpr hx)
+    rw [h, show oddExtension ψ x = -ψ (-x) from ite_eq_right (not_le.mpr hx)]
     exact (hv.initVel (-x) (by linarith)).neg
 
 /-- The negation-in-first-coordinate map as a continuous linear map on `ℝ × ℝ`. -/
@@ -545,7 +545,7 @@ private noncomputable def negFstCLM : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
 private lemma negFstCLM_preimage_right :
     negFstCLM ⁻¹' (Set.Ici 0 ×ˢ Set.Ici 0) = Set.Iic 0 ×ˢ Set.Ici 0 := by
   ext ⟨x, t⟩
-  simp [Set.mem_preimage, Set.mem_prod, neg_nonneg]
+  simp [Set.mem_preimage, Set.mem_prod]
 
 /-- On `Ici 0 ×ˢ Ici 0`, the odd reflection equals `v`. -/
 private lemma uncurry_oddReflection_eq_right (v : ℝ → ℝ → ℝ) {p : ℝ × ℝ}
@@ -565,7 +565,7 @@ private lemma uncurry_oddReflection_eq_left {v : ℝ → ℝ → ℝ}
   have hx' : p.1 ≤ 0 := Set.mem_Iic.mp hx
   have ht' : 0 ≤ p.2 := Set.mem_Ici.mp ht
   rcases hx'.lt_or_eq with h | h
-  · simp [oddReflection, if_neg (not_le.mpr h)]
+  · simp [oddReflection, ite_eq_right (not_le.mpr h)]
   · simp [oddReflection, h, hbdy p.2 ht']
 
 /-- `ContDiffOn` of the odd reflection on the right half (open). -/
@@ -584,13 +584,13 @@ private lemma contDiffOn_oddReflection_Iio {v : ℝ → ℝ → ℝ}
     (hv : ContDiffOn ℝ 2 (Function.uncurry v) (Set.Ici 0 ×ˢ Set.Ici 0))
     (hbdy : ∀ t : ℝ, 0 ≤ t → v 0 t = 0) :
     ContDiffOn ℝ 2 (Function.uncurry (oddReflection v)) (Set.Iio 0 ×ˢ Set.Ici (0 : ℝ)) := by
-  have hcomp : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => -(Function.uncurry v (negFstCLM p)))
+  have hcomp : ContDiffOn ℝ 2 (fun p : ℝ × ℝ ↦ -(Function.uncurry v (negFstCLM p)))
       (Set.Iio 0 ×ˢ Set.Ici (0 : ℝ)) := by
     apply ContDiffOn.neg
     have hsub : Set.Iio (0 : ℝ) ×ˢ Set.Ici 0 ⊆ negFstCLM ⁻¹' (Set.Ici 0 ×ˢ Set.Ici 0) := by
       rw [negFstCLM_preimage_right]; exact Set.prod_mono_left Set.Iio_subset_Iic_self
     exact (hv.comp_continuousLinearMap negFstCLM).mono hsub
-  exact hcomp.congr fun p hp => by
+  exact hcomp.congr fun p hp ↦ by
     obtain ⟨hx, ht⟩ := Set.mem_prod.mp hp
     exact uncurry_oddReflection_eq_left hbdy
       (Set.mem_prod.mpr ⟨Set.mem_Iic.mpr (le_of_lt (Set.mem_Iio.mp hx)), ht⟩)
@@ -608,7 +608,7 @@ private lemma contDiffOn_oddReflection_Iic {v : ℝ → ℝ → ℝ}
     (hv : ContDiffOn ℝ 2 (Function.uncurry v) (Set.Ici 0 ×ˢ Set.Ici 0))
     (hbdy : ∀ t : ℝ, 0 ≤ t → v 0 t = 0) :
     ContDiffOn ℝ 2 (Function.uncurry (oddReflection v)) (Set.Iic 0 ×ˢ Set.Ici (0 : ℝ)) := by
-  have hcomp : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => -(Function.uncurry v (negFstCLM p)))
+  have hcomp : ContDiffOn ℝ 2 (fun p : ℝ × ℝ ↦ -(Function.uncurry v (negFstCLM p)))
       (Set.Iic 0 ×ˢ Set.Ici (0 : ℝ)) := by
     apply ContDiffOn.neg
     rw [← negFstCLM_preimage_right]
@@ -643,18 +643,18 @@ private lemma interface_deriv_snd_eq_zero {v : ℝ → ℝ → ℝ}
     Set.mem_prod.mpr ⟨Set.mem_Ici.mpr le_rfl, Set.mem_Ici.mpr ht⟩
   have hdiff : DifferentiableWithinAt ℝ (Function.uncurry v) (Ici 0 ×ˢ Ici 0) (0, t) :=
     (hv.differentiableOn (by norm_num)) _ hmem
-  have hline : HasDerivWithinAt (fun τ : ℝ => ((0:ℝ), τ)) ((0:ℝ), (1:ℝ)) (Ici 0) t :=
+  have hline : HasDerivWithinAt (fun τ : ℝ ↦ ((0:ℝ), τ)) ((0:ℝ), (1:ℝ)) (Ici 0) t :=
     ((hasDerivAt_const t (0:ℝ)).prodMk (hasDerivAt_id t)).hasDerivWithinAt
-  have hmaps : Set.MapsTo (fun τ : ℝ => ((0:ℝ), τ)) (Ici 0) (Ici 0 ×ˢ Ici (0:ℝ)) :=
-    fun τ hτ => Set.mem_prod.mpr ⟨Set.mem_Ici.mpr le_rfl, hτ⟩
+  have hmaps : Set.MapsTo (fun τ : ℝ ↦ ((0:ℝ), τ)) (Ici 0) (Ici 0 ×ˢ Ici (0:ℝ)) :=
+    fun τ hτ ↦ Set.mem_prod.mpr ⟨Set.mem_Ici.mpr le_rfl, hτ⟩
   have hcomp := hdiff.hasFDerivWithinAt.comp_hasDerivWithinAt t hline hmaps
-  have hslice : HasDerivWithinAt (fun τ => v 0 τ)
+  have hslice : HasDerivWithinAt (fun τ ↦ v 0 τ)
       (fderivWithin ℝ (Function.uncurry v) (Ici 0 ×ˢ Ici 0) (0, t) (0, 1))
       (Ici 0) t := by
     simpa [Function.comp_def, Function.uncurry] using hcomp
-  have hzero : HasDerivWithinAt (fun τ => v 0 τ) 0 (Ici 0) t :=
+  have hzero : HasDerivWithinAt (fun τ ↦ v 0 τ) 0 (Ici 0) t :=
     (hasDerivWithinAt_const t (Ici 0) (0:ℝ)).congr
-      (fun τ hτ => hbdy τ hτ) (hbdy t ht)
+      (fun τ hτ ↦ hbdy τ hτ) (hbdy t ht)
   have hu : UniqueDiffWithinAt ℝ (Ici (0:ℝ)) t := uniqueDiffOn_Ici 0 t ht
   rw [← hslice.derivWithin hu, hzero.derivWithin hu]
 
@@ -681,20 +681,20 @@ private lemma interface_deriv2_snd_eq_zero {v : ℝ → ℝ → ℝ}
     Set.mem_prod.mpr ⟨Set.mem_Ici.mpr le_rfl, Set.mem_Ici.mpr ht⟩
   have hDdiff : DifferentiableWithinAt ℝ D (Ici 0 ×ˢ Ici 0) (0, t) :=
     ((contDiffOn_one_fderivWithin_quadrant hv).differentiableOn (by norm_num)) _ hmem
-  have hline : HasDerivWithinAt (fun τ : ℝ => ((0:ℝ), τ)) ((0:ℝ), (1:ℝ)) (Ici 0) t :=
+  have hline : HasDerivWithinAt (fun τ : ℝ ↦ ((0:ℝ), τ)) ((0:ℝ), (1:ℝ)) (Ici 0) t :=
     ((hasDerivAt_const t (0:ℝ)).prodMk (hasDerivAt_id t)).hasDerivWithinAt
-  have hmaps : Set.MapsTo (fun τ : ℝ => ((0:ℝ), τ)) (Ici 0) (Ici 0 ×ˢ Ici (0:ℝ)) :=
-    fun τ hτ => Set.mem_prod.mpr ⟨Set.mem_Ici.mpr le_rfl, hτ⟩
+  have hmaps : Set.MapsTo (fun τ : ℝ ↦ ((0:ℝ), τ)) (Ici 0) (Ici 0 ×ˢ Ici (0:ℝ)) :=
+    fun τ hτ ↦ Set.mem_prod.mpr ⟨Set.mem_Ici.mpr le_rfl, hτ⟩
   have hcomp := hDdiff.hasFDerivWithinAt.comp_hasDerivWithinAt t hline hmaps
-  have hslice : HasDerivWithinAt (fun τ => D (0, τ))
+  have hslice : HasDerivWithinAt (fun τ ↦ D (0, τ))
       (fderivWithin ℝ D (Ici 0 ×ˢ Ici 0) (0, t) (0, 1)) (Ici 0) t := by
     simpa [Function.comp_def] using hcomp
-  have happ : HasDerivWithinAt (fun τ => D (0, τ) (0, 1))
+  have happ : HasDerivWithinAt (fun τ ↦ D (0, τ) (0, 1))
       (fderivWithin ℝ D (Ici 0 ×ˢ Ici 0) (0, t) (0, 1) (0, 1)) (Ici 0) t := by
     simpa using hslice.clm_apply (hasDerivWithinAt_const t (Ici 0) ((0:ℝ), (1:ℝ)))
-  have hzero : HasDerivWithinAt (fun τ => D (0, τ) (0, 1)) 0 (Ici 0) t :=
+  have hzero : HasDerivWithinAt (fun τ ↦ D (0, τ) (0, 1)) 0 (Ici 0) t :=
     (hasDerivWithinAt_const t (Ici 0) (0:ℝ)).congr
-      (fun τ hτ => interface_deriv_snd_eq_zero hv hbdy hτ)
+      (fun τ hτ ↦ interface_deriv_snd_eq_zero hv hbdy hτ)
       (interface_deriv_snd_eq_zero hv hbdy ht)
   have hu : UniqueDiffWithinAt ℝ (Ici (0:ℝ)) t := uniqueDiffOn_Ici 0 t ht
   rw [← happ.derivWithin hu, hzero.derivWithin hu]
@@ -704,7 +704,7 @@ private lemma interface_deriv2_snd_eq_zero {v : ℝ → ℝ → ℝ}
 private lemma clm_eq_of_basis {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {L₁ L₂ : (ℝ × ℝ) →L[ℝ] F}
     (h1 : L₁ (1, 0) = L₂ (1, 0)) (h2 : L₁ (0, 1) = L₂ (0, 1)) : L₁ = L₂ := by
-  refine ContinuousLinearMap.ext fun w => ?_
+  refine ContinuousLinearMap.ext fun w ↦ ?_
   have hw : (w : ℝ × ℝ) = w.1 • ((1:ℝ), (0:ℝ)) + w.2 • ((0:ℝ), (1:ℝ)) := by simp
   rw [hw, map_add, map_add, map_smul, map_smul, map_smul, map_smul, h1, h2]
 
@@ -715,23 +715,23 @@ private lemma tderiv_tderiv_eq_fderiv2_at' {u : ℝ → ℝ → ℝ} {x t : ℝ}
     tderiv (tderiv u) x t
       = fderiv ℝ (fderiv ℝ (Function.uncurry u)) (x, t) (0, 1) (0, 1) := by
   have hev : ∀ᶠ p in nhds (x, t), DifferentiableAt ℝ (Function.uncurry u) p :=
-    (hu.eventually (by simp)).mono fun p hp => hp.differentiableAt (by norm_num)
-  have hslice : Filter.Tendsto (fun τ : ℝ => ((x : ℝ), τ)) (nhds t) (nhds (x, t)) :=
+    (hu.eventually (by simp)).mono fun p hp ↦ hp.differentiableAt (by norm_num)
+  have hslice : Filter.Tendsto (fun τ : ℝ ↦ ((x : ℝ), τ)) (nhds t) (nhds (x, t)) :=
     (continuous_const.prodMk continuous_id).continuousAt
-  have heq : (fun τ => tderiv u x τ)
-      =ᶠ[nhds t] fun τ => fderiv ℝ (Function.uncurry u) (x, τ) (0, 1) :=
-    (hslice.eventually hev).mono fun τ hτ => tderiv_eq_fderiv hτ
+  have heq : (fun τ ↦ tderiv u x τ)
+      =ᶠ[nhds t] fun τ ↦ fderiv ℝ (Function.uncurry u) (x, τ) (0, 1) :=
+    (hslice.eventually hev).mono fun τ hτ ↦ tderiv_eq_fderiv hτ
   have hDU : DifferentiableAt ℝ (fderiv ℝ (Function.uncurry u)) (x, t) :=
     (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hline : HasDerivAt (fun τ : ℝ => ((x : ℝ), τ)) (0, 1) t :=
+  have hline : HasDerivAt (fun τ : ℝ ↦ ((x : ℝ), τ)) (0, 1) t :=
     (hasDerivAt_const t x).prodMk (hasDerivAt_id t)
-  have hDcomp : HasDerivAt (fun τ => fderiv ℝ (Function.uncurry u) (x, τ))
+  have hDcomp : HasDerivAt (fun τ ↦ fderiv ℝ (Function.uncurry u) (x, τ))
       (fderiv ℝ (fderiv ℝ (Function.uncurry u)) (x, t) (0, 1)) t :=
     hDU.hasFDerivAt.comp_hasDerivAt t hline
-  have hval : HasDerivAt (fun τ => fderiv ℝ (Function.uncurry u) (x, τ) (0, 1))
+  have hval : HasDerivAt (fun τ ↦ fderiv ℝ (Function.uncurry u) (x, τ) (0, 1))
       (fderiv ℝ (fderiv ℝ (Function.uncurry u)) (x, t) (0, 1) (0, 1)) t := by
     simpa using hDcomp.clm_apply (hasDerivAt_const t ((0 : ℝ), (1 : ℝ)))
-  show deriv (fun τ => tderiv u x τ) t = _
+  show deriv (fun τ ↦ tderiv u x τ) t = _
   rw [heq.deriv_eq]
   exact hval.deriv
 
@@ -742,23 +742,23 @@ private lemma xderiv_xderiv_eq_fderiv2_at' {u : ℝ → ℝ → ℝ} {x t : ℝ}
     xderiv (xderiv u) x t
       = fderiv ℝ (fderiv ℝ (Function.uncurry u)) (x, t) (1, 0) (1, 0) := by
   have hev : ∀ᶠ p in nhds (x, t), DifferentiableAt ℝ (Function.uncurry u) p :=
-    (hu.eventually (by simp)).mono fun p hp => hp.differentiableAt (by norm_num)
-  have hslice : Filter.Tendsto (fun ξ : ℝ => ((ξ : ℝ), t)) (nhds x) (nhds (x, t)) :=
+    (hu.eventually (by simp)).mono fun p hp ↦ hp.differentiableAt (by norm_num)
+  have hslice : Filter.Tendsto (fun ξ : ℝ ↦ ((ξ : ℝ), t)) (nhds x) (nhds (x, t)) :=
     (continuous_id.prodMk continuous_const).continuousAt
-  have heq : (fun ξ => xderiv u ξ t)
-      =ᶠ[nhds x] fun ξ => fderiv ℝ (Function.uncurry u) (ξ, t) (1, 0) :=
-    (hslice.eventually hev).mono fun ξ hξ => xderiv_eq_fderiv hξ
+  have heq : (fun ξ ↦ xderiv u ξ t)
+      =ᶠ[nhds x] fun ξ ↦ fderiv ℝ (Function.uncurry u) (ξ, t) (1, 0) :=
+    (hslice.eventually hev).mono fun ξ hξ ↦ xderiv_eq_fderiv hξ
   have hDU : DifferentiableAt ℝ (fderiv ℝ (Function.uncurry u)) (x, t) :=
     (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hline : HasDerivAt (fun ξ : ℝ => ((ξ : ℝ), t)) (1, 0) x :=
+  have hline : HasDerivAt (fun ξ : ℝ ↦ ((ξ : ℝ), t)) (1, 0) x :=
     (hasDerivAt_id x).prodMk (hasDerivAt_const x t)
-  have hDcomp : HasDerivAt (fun ξ => fderiv ℝ (Function.uncurry u) (ξ, t))
+  have hDcomp : HasDerivAt (fun ξ ↦ fderiv ℝ (Function.uncurry u) (ξ, t))
       (fderiv ℝ (fderiv ℝ (Function.uncurry u)) (x, t) (1, 0)) x :=
     hDU.hasFDerivAt.comp_hasDerivAt x hline
-  have hval : HasDerivAt (fun ξ => fderiv ℝ (Function.uncurry u) (ξ, t) (1, 0))
+  have hval : HasDerivAt (fun ξ ↦ fderiv ℝ (Function.uncurry u) (ξ, t) (1, 0))
       (fderiv ℝ (fderiv ℝ (Function.uncurry u)) (x, t) (1, 0) (1, 0)) x := by
     simpa using hDcomp.clm_apply (hasDerivAt_const x ((1 : ℝ), (0 : ℝ)))
-  show deriv (fun ξ => xderiv u ξ t) x = _
+  show deriv (fun ξ ↦ xderiv u ξ t) x = _
   rw [heq.deriv_eq]
   exact hval.deriv
 
@@ -771,12 +771,12 @@ private lemma fderivWithin2_eq_fderiv2_of_openQuadrant {v : ℝ → ℝ → ℝ}
       = fderiv ℝ (fderiv ℝ (Function.uncurry v)) p := by
   have hopen : IsOpen ((Ioi (0:ℝ)) ×ˢ (Ioi (0:ℝ))) := isOpen_Ioi.prod isOpen_Ioi
   have hnhds : ∀ q ∈ (Ioi (0:ℝ)) ×ˢ (Ioi (0:ℝ)),
-      (Ici (0:ℝ)) ×ˢ (Ici (0:ℝ)) ∈ nhds q := fun q hq =>
+      (Ici (0:ℝ)) ×ˢ (Ici (0:ℝ)) ∈ nhds q := fun q hq ↦
     Filter.mem_of_superset (hopen.mem_nhds hq)
       (Set.prod_mono Set.Ioi_subset_Ici_self Set.Ioi_subset_Ici_self)
   have hDeq : ∀ q ∈ (Ioi (0:ℝ)) ×ˢ (Ioi (0:ℝ)),
       fderivWithin ℝ (Function.uncurry v) (Ici 0 ×ˢ Ici 0) q
-        = fderiv ℝ (Function.uncurry v) q := fun q hq =>
+        = fderiv ℝ (Function.uncurry v) q := fun q hq ↦
     fderivWithin_of_mem_nhds (hnhds q hq)
   have hDev : fderivWithin ℝ (Function.uncurry v) (Ici 0 ×ˢ Ici 0)
       =ᶠ[nhds p] fderiv ℝ (Function.uncurry v) :=
@@ -799,14 +799,14 @@ private lemma interface_deriv2_fst_eq_zero {c : ℝ} (hc : 0 < c)
   have hD2cont : ContinuousOn D2 Q :=
     (contDiffOn_one_fderivWithin_quadrant hv.contDiffOn).continuousOn_fderivWithin
       InterfaceGluing.uniqueDiffOn_right le_rfl
-  have hfcont : ContinuousOn (fun p => D2 p (1, 0) (1, 0)) Q :=
+  have hfcont : ContinuousOn (fun p ↦ D2 p (1, 0) (1, 0)) Q :=
     (hD2cont.clm_apply continuousOn_const).clm_apply continuousOn_const
-  have hgcont : ContinuousOn (fun p => c⁻¹ ^ 2 * (D2 p (0, 1) (0, 1))) Q :=
+  have hgcont : ContinuousOn (fun p ↦ c⁻¹ ^ 2 * (D2 p (0, 1) (0, 1))) Q :=
     continuousOn_const.mul
       ((hD2cont.clm_apply continuousOn_const).clm_apply continuousOn_const)
   -- the two agree on the open quadrant via the wave equation
-  have heqOn : Set.EqOn (fun p => D2 p (1, 0) (1, 0))
-      (fun p => c⁻¹ ^ 2 * (D2 p (0, 1) (0, 1))) ((Ioi (0:ℝ)) ×ˢ (Ioi (0:ℝ))) := by
+  have heqOn : Set.EqOn (fun p ↦ D2 p (1, 0) (1, 0))
+      (fun p ↦ c⁻¹ ^ 2 * (D2 p (0, 1) (0, 1))) ((Ioi (0:ℝ)) ×ˢ (Ioi (0:ℝ))) := by
     intro p hp
     have hopen : IsOpen ((Ioi (0:ℝ)) ×ˢ (Ioi (0:ℝ))) := isOpen_Ioi.prod isOpen_Ioi
     have hnhds : Q ∈ nhds p :=
@@ -825,8 +825,8 @@ private lemma interface_deriv2_fst_eq_zero {c : ℝ} (hc : 0 < c)
   -- extend to the closed quadrant by continuity
   have hclosure : Q ⊆ closure ((Ioi (0:ℝ)) ×ˢ (Ioi (0:ℝ))) := by
     rw [closure_prod_eq, closure_Ioi]
-  have heqQ : Set.EqOn (fun p => D2 p (1, 0) (1, 0))
-      (fun p => c⁻¹ ^ 2 * (D2 p (0, 1) (0, 1))) Q :=
+  have heqQ : Set.EqOn (fun p ↦ D2 p (1, 0) (1, 0))
+      (fun p ↦ c⁻¹ ^ 2 * (D2 p (0, 1) (0, 1))) Q :=
     heqOn.of_subset_closure hfcont hgcont
       (Set.prod_mono Set.Ioi_subset_Ici_self Set.Ioi_subset_Ici_self) hclosure
   have hmem : ((0:ℝ), t) ∈ Q :=
@@ -858,7 +858,7 @@ private lemma oddReflection_fderivWithin_interface_eq {c : ℝ} {φ ψ : ℝ →
   -- the right-half derivative of the reflection is `D (0,t)`
   have hR : fderivWithin ℝ (Function.uncurry (oddReflection v)) (Ici 0 ×ˢ Ici 0) (0, t)
       = D (0, t) :=
-    fderivWithin_congr (fun p hp => uncurry_oddReflection_eq_right v hp)
+    fderivWithin_congr (fun p hp ↦ uncurry_oddReflection_eq_right v hp)
       (uncurry_oddReflection_eq_right v hmemR)
   -- the left-half derivative is `-(D (0,t) ∘L negFstCLM)` by the chain rule
   have hdiffv : DifferentiableWithinAt ℝ (Function.uncurry v) (Ici 0 ×ˢ Ici 0) (0, t) :=
@@ -871,7 +871,7 @@ private lemma oddReflection_fderivWithin_interface_eq {c : ℝ} {φ ψ : ℝ →
     (negFstCLM.hasFDerivAt.hasFDerivWithinAt) negFstCLM_mapsTo
   have hw : HasFDerivWithinAt (Function.uncurry (oddReflection v))
       (-((D (0, t)).comp negFstCLM)) (Iic 0 ×ˢ Ici 0) ((0:ℝ), t) :=
-    hcomp.neg.congr (fun p hp => uncurry_oddReflection_eq_left hv.boundary hp)
+    hcomp.neg.congr (fun p hp ↦ uncurry_oddReflection_eq_left hv.boundary hp)
       (uncurry_oddReflection_eq_left hv.boundary hmemL)
   have hL : fderivWithin ℝ (Function.uncurry (oddReflection v)) (Iic 0 ×ˢ Ici 0) (0, t)
       = -((D (0, t)).comp negFstCLM) :=
@@ -897,7 +897,7 @@ private lemma oddReflection_fderivWithin_right (v : ℝ → ℝ → ℝ) {p : �
     (hp : p ∈ Ici 0 ×ˢ Ici (0:ℝ)) :
     fderivWithin ℝ (Function.uncurry (oddReflection v)) (Ici 0 ×ˢ Ici 0) p
       = fderivWithin ℝ (Function.uncurry v) (Ici 0 ×ˢ Ici 0) p :=
-  fderivWithin_congr (fun _q hq => uncurry_oddReflection_eq_right v hq)
+  fderivWithin_congr (fun _q hq ↦ uncurry_oddReflection_eq_right v hq)
     (uncurry_oddReflection_eq_right v hp)
 
 /-- On the left half the within-half derivative of the odd reflection is the
@@ -918,7 +918,7 @@ private lemma oddReflection_fderivWithin_left {c : ℝ} {φ ψ : ℝ → ℝ}
   have hw : HasFDerivWithinAt (Function.uncurry (oddReflection v))
       (-((fderivWithin ℝ (Function.uncurry v) (Ici 0 ×ˢ Ici 0)
         (negFstCLM p)).comp negFstCLM)) (Iic 0 ×ˢ Ici 0) p :=
-    hcomp.neg.congr (fun q hq => uncurry_oddReflection_eq_left hv.boundary hq)
+    hcomp.neg.congr (fun q hq ↦ uncurry_oddReflection_eq_left hv.boundary hq)
       (uncurry_oddReflection_eq_left hv.boundary hp)
   exact hw.fderivWithin (InterfaceGluing.uniqueDiffOn_left _ hp)
 
@@ -947,7 +947,7 @@ private lemma oddReflection_fderivWithin2_interface_eq {c : ℝ} (hc : 0 < c)
   have hR : fderivWithin ℝ
       (fderivWithin ℝ (Function.uncurry (oddReflection v)) (Ici 0 ×ˢ Ici 0))
       (Ici 0 ×ˢ Ici 0) (0, t) = D2 (0, t) :=
-    fderivWithin_congr (fun q hq => oddReflection_fderivWithin_right v hq)
+    fderivWithin_congr (fun q hq ↦ oddReflection_fderivWithin_right v hq)
       (oddReflection_fderivWithin_right v hmemR)
   -- left half: chain rule through the reflection, once more
   have hDdiff : DifferentiableWithinAt ℝ D (Ici 0 ×ˢ Ici 0) (0, t) :=
@@ -957,17 +957,17 @@ private lemma oddReflection_fderivWithin2_interface_eq {c : ℝ} (hc : 0 < c)
   have hDat : HasFDerivWithinAt D (D2 (0, t)) (Ici 0 ×ˢ Ici 0)
       (negFstCLM ((0:ℝ), t)) := by
     rw [hN0]; exact hDdiff.hasFDerivWithinAt
-  have hDcomp : HasFDerivWithinAt (fun p => D (negFstCLM p))
+  have hDcomp : HasFDerivWithinAt (fun p ↦ D (negFstCLM p))
       ((D2 (0, t)).comp negFstCLM) (Iic 0 ×ˢ Ici 0) ((0:ℝ), t) := by
     simpa [Function.comp_def] using HasFDerivWithinAt.comp ((0:ℝ), t) hDat
       (negFstCLM.hasFDerivAt.hasFDerivWithinAt) negFstCLM_mapsTo
-  have hGat : HasFDerivWithinAt (fun p => -(B (D (negFstCLM p))))
+  have hGat : HasFDerivWithinAt (fun p ↦ -(B (D (negFstCLM p))))
       (-(B.comp ((D2 (0, t)).comp negFstCLM))) (Iic 0 ×ˢ Ici 0) ((0:ℝ), t) := by
     have hBcomp := B.hasFDerivAt.comp_hasFDerivWithinAt ((0:ℝ), t) hDcomp
     simpa [Function.comp_def, Pi.neg_def] using hBcomp.neg
   have hEqL : Set.EqOn
       (fderivWithin ℝ (Function.uncurry (oddReflection v)) (Iic 0 ×ˢ Ici 0))
-      (fun p => -(B (D (negFstCLM p)))) (Iic 0 ×ˢ Ici (0:ℝ)) := by
+      (fun p ↦ -(B (D (negFstCLM p)))) (Iic 0 ×ˢ Ici (0:ℝ)) := by
     intro q hq
     rw [oddReflection_fderivWithin_left hv hq]
     rfl
@@ -975,12 +975,12 @@ private lemma oddReflection_fderivWithin2_interface_eq {c : ℝ} (hc : 0 < c)
       (fderivWithin ℝ (Function.uncurry (oddReflection v)) (Iic 0 ×ˢ Ici 0))
       (Iic 0 ×ˢ Ici 0) (0, t)
       = -(B.comp ((D2 (0, t)).comp negFstCLM)) := by
-    have hw := hGat.congr (fun q hq => hEqL hq) (hEqL hmemL)
+    have hw := hGat.congr (fun q hq ↦ hEqL hq) (hEqL hmemL)
     exact hw.fderivWithin (InterfaceGluing.uniqueDiffOn_left _ hmemL)
   rw [hR, hL]
   -- basis evaluation of the reflected second derivative
   have hBval : ∀ (L : (ℝ × ℝ) →L[ℝ] ℝ) (w : ℝ × ℝ), B L w = L (negFstCLM w) :=
-    fun L w => rfl
+    fun L w ↦ rfl
   have hN10 : negFstCLM ((1:ℝ), (0:ℝ)) = -((1:ℝ), (0:ℝ)) := by
     rw [negFstCLM_apply]; exact Prod.ext rfl neg_zero.symm
   have hN01 : negFstCLM ((0:ℝ), (1:ℝ)) = ((0:ℝ), (1:ℝ)) := by
@@ -1013,8 +1013,8 @@ theorem IsSolutionWaveBVP1D.contDiffOn_oddReflection {c : ℝ} (hc : 0 < c)
   InterfaceGluing.contDiffOn_union_halfPlanes
     (contDiffOn_oddReflection_Ici hv.contDiffOn)
     (contDiffOn_oddReflection_Iic hv.contDiffOn hv.boundary)
-    (fun _t ht => oddReflection_fderivWithin_interface_eq hv ht)
-    (fun _t ht => oddReflection_fderivWithin2_interface_eq hc hv ht)
+    (fun _t ht ↦ oddReflection_fderivWithin_interface_eq hv ht)
+    (fun _t ht ↦ oddReflection_fderivWithin2_interface_eq hc hv ht)
 
 /-- (`lem:wave-oddreflect-solves`): **the odd reflection satisfies the wave
 equation** on the open upper half-plane. For `x > 0` this is the equation for
@@ -1034,16 +1034,16 @@ theorem IsSolutionWaveBVP1D.oddReflection_waveEq {c : ℝ} (_hc : 0 < c)
   have htd_pos : ∀ y : ℝ, 0 ≤ y → ∀ τ : ℝ,
       tderiv (oddReflection v) y τ = tderiv v y τ := by
     intro y hy τ
-    have h : (fun σ => oddReflection v y σ) = fun σ => v y σ :=
-      funext fun σ => oddReflection_apply_of_nonneg v hy σ
-    show deriv (fun σ => oddReflection v y σ) τ = deriv (fun σ => v y σ) τ
+    have h : (fun σ ↦ oddReflection v y σ) = fun σ ↦ v y σ :=
+      funext fun σ ↦ oddReflection_apply_of_nonneg v hy σ
+    show deriv (fun σ ↦ oddReflection v y σ) τ = deriv (fun σ ↦ v y σ) τ
     rw [h]
   have htd_neg : ∀ y : ℝ, y < 0 → ∀ τ : ℝ,
       tderiv (oddReflection v) y τ = -tderiv v (-y) τ := by
     intro y hy τ
-    have h : (fun σ => oddReflection v y σ) = fun σ => -v (-y) σ :=
-      funext fun σ => if_neg (not_le.mpr hy)
-    show deriv (fun σ => oddReflection v y σ) τ = -deriv (fun σ => v (-y) σ) τ
+    have h : (fun σ ↦ oddReflection v y σ) = fun σ ↦ -v (-y) σ :=
+      funext fun σ ↦ ite_eq_right (not_le.mpr hy)
+    show deriv (fun σ ↦ oddReflection v y σ) τ = -deriv (fun σ ↦ v (-y) σ) τ
     rw [h]
     exact deriv.fun_neg ..
   -- spatial derivative through the reflection: even reflection of `∂ₓv`.
@@ -1052,45 +1052,45 @@ theorem IsSolutionWaveBVP1D.oddReflection_waveEq {c : ℝ} (_hc : 0 < c)
   have hxd_pos : ∀ ξ : ℝ, 0 < ξ → ∀ τ : ℝ,
       xderiv (oddReflection v) ξ τ = xderiv v ξ τ := by
     intro ξ hξ τ
-    have heq : (fun η => oddReflection v η τ) =ᶠ[nhds ξ] fun η => v η τ := by
+    have heq : (fun η ↦ oddReflection v η τ) =ᶠ[nhds ξ] fun η ↦ v η τ := by
       filter_upwards [Ioi_mem_nhds hξ] with η hη
       exact oddReflection_apply_of_nonneg v hη.le τ
-    show deriv (fun η => oddReflection v η τ) ξ = deriv (fun η => v η τ) ξ
+    show deriv (fun η ↦ oddReflection v η τ) ξ = deriv (fun η ↦ v η τ) ξ
     exact heq.deriv_eq
   have hxd_neg : ∀ ξ : ℝ, ξ < 0 → ∀ τ : ℝ,
       xderiv (oddReflection v) ξ τ = xderiv v (-ξ) τ := by
     intro ξ hξ τ
-    have heq : (fun η => oddReflection v η τ) =ᶠ[nhds ξ] fun η => -v (-η) τ := by
+    have heq : (fun η ↦ oddReflection v η τ) =ᶠ[nhds ξ] fun η ↦ -v (-η) τ := by
       filter_upwards [Iio_mem_nhds hξ] with η hη
-      exact if_neg (not_le.mpr hη)
-    show deriv (fun η => oddReflection v η τ) ξ = deriv (fun η => v η τ) (-ξ)
+      exact ite_eq_right (not_le.mpr hη)
+    show deriv (fun η ↦ oddReflection v η τ) ξ = deriv (fun η ↦ v η τ) (-ξ)
     rw [heq.deriv_eq]
-    have h1 : deriv (fun η : ℝ => -v (-η) τ) ξ
-        = -deriv (fun η : ℝ => v (-η) τ) ξ := deriv.fun_neg ..
-    have h2 : deriv (fun η : ℝ => v (-η) τ) ξ
-        = -deriv (fun η => v η τ) (-ξ) := by
-      simpa using deriv_comp_neg (fun η => v η τ) ξ
+    have h1 : deriv (fun η : ℝ ↦ -v (-η) τ) ξ
+        = -deriv (fun η : ℝ ↦ v (-η) τ) ξ := deriv.fun_neg ..
+    have h2 : deriv (fun η : ℝ ↦ v (-η) τ) ξ
+        = -deriv (fun η ↦ v η τ) (-ξ) := by
+      simpa using deriv_comp_neg (fun η ↦ v η τ) ξ
     rw [h1, h2, neg_neg]
   rcases lt_trichotomy x 0 with hx | rfl | hx
   · -- left half-plane: both second derivatives pick up one sign through the
     -- reflection, so the equation for `v` at `(-x, t)` transfers.
     have hL : tderiv (tderiv (oddReflection v)) x t = -tderiv (tderiv v) (-x) t := by
-      have h1 : (fun τ => tderiv (oddReflection v) x τ)
-          = fun τ => -tderiv v (-x) τ :=
-        funext fun τ => htd_neg x hx τ
-      show deriv (fun τ => tderiv (oddReflection v) x τ) t
-          = -deriv (fun τ => tderiv v (-x) τ) t
+      have h1 : (fun τ ↦ tderiv (oddReflection v) x τ)
+          = fun τ ↦ -tderiv v (-x) τ :=
+        funext fun τ ↦ htd_neg x hx τ
+      show deriv (fun τ ↦ tderiv (oddReflection v) x τ) t
+          = -deriv (fun τ ↦ tderiv v (-x) τ) t
       rw [h1]
       exact deriv.fun_neg ..
     have hR : xderiv (xderiv (oddReflection v)) x t = -xderiv (xderiv v) (-x) t := by
-      have heq : (fun ξ => xderiv (oddReflection v) ξ t)
-          =ᶠ[nhds x] fun ξ => xderiv v (-ξ) t := by
+      have heq : (fun ξ ↦ xderiv (oddReflection v) ξ t)
+          =ᶠ[nhds x] fun ξ ↦ xderiv v (-ξ) t := by
         filter_upwards [Iio_mem_nhds hx] with ξ hξ
         exact hxd_neg ξ hξ t
-      show deriv (fun ξ => xderiv (oddReflection v) ξ t) x
-          = -deriv (fun ξ => xderiv v ξ t) (-x)
+      show deriv (fun ξ ↦ xderiv (oddReflection v) ξ t) x
+          = -deriv (fun ξ ↦ xderiv v ξ t) (-x)
       rw [heq.deriv_eq]
-      simpa using deriv_comp_neg (fun ξ => xderiv v ξ t) x
+      simpa using deriv_comp_neg (fun ξ ↦ xderiv v ξ t) x
     rw [hL, hR, hv.waveEq (-x) t (neg_pos.mpr hx) ht]
     ring
   · -- the axis: both sides vanish. The pure time derivatives die because
@@ -1098,48 +1098,48 @@ theorem IsSolutionWaveBVP1D.oddReflection_waveEq {c : ℝ} (_hc : 0 < c)
     -- `∂ₓṽ` is even, so its `deriv` at `0` vanishes unconditionally.
     have hv0 : ∀ τ : ℝ, 0 < τ → tderiv v 0 τ = 0 := by
       intro τ hτ
-      have heq : (fun σ => v 0 σ) =ᶠ[nhds τ] fun _ => (0 : ℝ) := by
+      have heq : (fun σ ↦ v 0 σ) =ᶠ[nhds τ] fun _ ↦ (0 : ℝ) := by
         filter_upwards [Ioi_mem_nhds hτ] with σ hσ
         exact hv.boundary σ hσ.le
-      show deriv (fun σ => v 0 σ) τ = 0
+      show deriv (fun σ ↦ v 0 σ) τ = 0
       rw [heq.deriv_eq, deriv_const]
     have hL : tderiv (tderiv (oddReflection v)) 0 t = 0 := by
-      have h1 : (fun τ => tderiv (oddReflection v) 0 τ) = fun τ => tderiv v 0 τ :=
-        funext fun τ => htd_pos 0 le_rfl τ
-      have heq : (fun τ => tderiv v 0 τ) =ᶠ[nhds t] fun _ => (0 : ℝ) := by
+      have h1 : (fun τ ↦ tderiv (oddReflection v) 0 τ) = fun τ ↦ tderiv v 0 τ :=
+        funext fun τ ↦ htd_pos 0 le_rfl τ
+      have heq : (fun τ ↦ tderiv v 0 τ) =ᶠ[nhds t] fun _ ↦ (0 : ℝ) := by
         filter_upwards [Ioi_mem_nhds ht] with τ hτ
         exact hv0 τ hτ
-      show deriv (fun τ => tderiv (oddReflection v) 0 τ) t = 0
+      show deriv (fun τ ↦ tderiv (oddReflection v) 0 τ) t = 0
       rw [h1, heq.deriv_eq, deriv_const]
-    have heven : (fun ξ => xderiv (oddReflection v) (-ξ) t)
-        = fun ξ => xderiv (oddReflection v) ξ t := by
+    have heven : (fun ξ ↦ xderiv (oddReflection v) (-ξ) t)
+        = fun ξ ↦ xderiv (oddReflection v) ξ t := by
       funext ξ
       rcases lt_trichotomy ξ 0 with hξ | rfl | hξ
       · rw [hxd_pos (-ξ) (neg_pos.mpr hξ) t, hxd_neg ξ hξ t]
       · rw [neg_zero]
       · rw [hxd_neg (-ξ) (neg_lt_zero.mpr hξ) t, neg_neg, hxd_pos ξ hξ t]
     have hR : xderiv (xderiv (oddReflection v)) 0 t = 0 := by
-      have h2 : deriv (fun ξ : ℝ => xderiv (oddReflection v) (-ξ) t) 0
-          = -deriv (fun ξ => xderiv (oddReflection v) ξ t) 0 := by
-        simpa using deriv_comp_neg (fun ξ => xderiv (oddReflection v) ξ t) 0
+      have h2 : deriv (fun ξ : ℝ ↦ xderiv (oddReflection v) (-ξ) t) 0
+          = -deriv (fun ξ ↦ xderiv (oddReflection v) ξ t) 0 := by
+        simpa using deriv_comp_neg (fun ξ ↦ xderiv (oddReflection v) ξ t) 0
       rw [heven] at h2
-      show deriv (fun ξ => xderiv (oddReflection v) ξ t) 0 = 0
+      show deriv (fun ξ ↦ xderiv (oddReflection v) ξ t) 0 = 0
       linarith
     rw [hL, hR, mul_zero]
   · -- right half-plane: the reflection agrees with `v` near `(x, t)`.
     have hL : tderiv (tderiv (oddReflection v)) x t = tderiv (tderiv v) x t := by
-      have h1 : (fun τ => tderiv (oddReflection v) x τ) = fun τ => tderiv v x τ :=
-        funext fun τ => htd_pos x hx.le τ
-      show deriv (fun τ => tderiv (oddReflection v) x τ) t
-          = deriv (fun τ => tderiv v x τ) t
+      have h1 : (fun τ ↦ tderiv (oddReflection v) x τ) = fun τ ↦ tderiv v x τ :=
+        funext fun τ ↦ htd_pos x hx.le τ
+      show deriv (fun τ ↦ tderiv (oddReflection v) x τ) t
+          = deriv (fun τ ↦ tderiv v x τ) t
       rw [h1]
     have hR : xderiv (xderiv (oddReflection v)) x t = xderiv (xderiv v) x t := by
-      have heq : (fun ξ => xderiv (oddReflection v) ξ t)
-          =ᶠ[nhds x] fun ξ => xderiv v ξ t := by
+      have heq : (fun ξ ↦ xderiv (oddReflection v) ξ t)
+          =ᶠ[nhds x] fun ξ ↦ xderiv v ξ t := by
         filter_upwards [Ioi_mem_nhds hx] with ξ hξ
         exact hxd_pos ξ hξ t
-      show deriv (fun ξ => xderiv (oddReflection v) ξ t) x
-          = deriv (fun ξ => xderiv v ξ t) x
+      show deriv (fun ξ ↦ xderiv (oddReflection v) ξ t) x
+          = deriv (fun ξ ↦ xderiv v ξ t) x
       exact heq.deriv_eq
     rw [hL, hR]
     exact hv.waveEq x t hx ht
@@ -1159,7 +1159,7 @@ private theorem eq_dAlembert_of_halfPlane {c : ℝ} (hc : 0 < c) {φ ψ : ℝ �
     (hwave : ∀ x t : ℝ, 0 < t →
       tderiv (tderiv u) x t = c ^ 2 * xderiv (xderiv u) x t)
     (hinit : ∀ x : ℝ, u x 0 = φ x)
-    (hvel : ∀ x : ℝ, HasDerivWithinAt (fun τ => u x τ) (ψ x) (Set.Ici 0) 0)
+    (hvel : ∀ x : ℝ, HasDerivWithinAt (fun τ ↦ u x τ) (ψ x) (Set.Ici 0) 0)
     {x t : ℝ} (ht : 0 ≤ t) :
     u x t = dAlembert c φ ψ x t :=
   IsSolutionWaveIVPHalfPlane1D.eq_dAlembert hc

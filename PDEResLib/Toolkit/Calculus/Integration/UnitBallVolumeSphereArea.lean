@@ -47,7 +47,7 @@ theorem sqrt_pi_pow_eq_rpow (d : ℕ) : √Real.pi ^ d = Real.pi ^ ((d : ℝ) / 
 theorem volume_unitBall_toReal (d : ℕ) (hd : 1 ≤ d) :
     (volume (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1)).toReal =
       Real.pi ^ ((d : ℝ) / 2) / Real.Gamma ((d : ℝ) / 2 + 1) := by
-  haveI : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   rw [EuclideanSpace.volume_ball, Fintype.card_fin, ENNReal.ofReal_one, one_pow, one_mul,
     ENNReal.toReal_ofReal, sqrt_pi_pow_eq_rpow]
   have hΓ : 0 < Real.Gamma ((d : ℝ) / 2 + 1) := Real.Gamma_pos_of_pos (by positivity)

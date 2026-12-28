@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.RellichLq
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.LipschitzCone
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.LipschitzCone
 
 /-!
 # The Rellich–Kondrachov theorem into `L^q` on bounded Lipschitz domains
@@ -27,7 +27,7 @@ Bounded Lipschitz domains have the cone condition
 (`PDEResLib.HasLipschitzBoundary.hasConeCondition`), so these are the cone-condition theorems
 (`Sobolev/Compactness/Cone/RellichLq.lean`) when `E` is nontrivial. In the trivial space
 (`n = 0`, so the condition reads `q < p`) every set is convex and the theorems on bounded convex
-sets (`Sobolev/Compactness/ConvexLq.lean`) apply; for the bundled bound, `q < p` there and
+sets (`Sobolev/Compactness/Convex/RellichLq.lean`) apply; for the bundled bound, `q < p` there and
 Hölder's inequality applies (`PDEResLib.WkpSpace.exists_eLpNorm_le_enorm_of_le`). Hence no
 `[Nontrivial E]`.
 -/
@@ -55,7 +55,7 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_hasLipschitzBoundary_of_lt (hp :
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g q (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) q (μ.restrict Ω)) atTop (𝓝 0) := by
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) q (μ.restrict Ω)) atTop (𝓝 0) := by
   rcases subsingleton_or_nontrivial E with hE | hE
   · exact MemWkp.exists_subseq_tendsto_eLpNorm_of_convex_of_lt hp
       subsingleton_of_subsingleton.convex hΩb hq hpqn hf hfM hDfM

@@ -38,8 +38,8 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- Schwartz decay of the gradient: `‖∇ψ(y)‖ (1 + ‖y‖)^N ≤ C`. -/
 theorem exists_norm_fderiv_mul_one_add_pow_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ y : V, ‖fderiv ℝ ψ y‖ * (1 + ‖y‖) ^ N ≤ C := by
-  refine ⟨2 ^ N * (Finset.Iic (N, 1)).sup (fun m => SchwartzMap.seminorm ℝ m.1 m.2) ψ,
-    by positivity, fun y => ?_⟩
+  refine ⟨2 ^ N * (Finset.Iic (N, 1)).sup (fun m ↦ SchwartzMap.seminorm ℝ m.1 m.2) ψ,
+    by positivity, fun y ↦ ?_⟩
   have h := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (N, 1)) (k := N) (n := 1)
     le_rfl le_rfl ψ y
   rw [norm_iteratedFDeriv_one] at h
@@ -56,7 +56,7 @@ theorem fderiv_dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) (x : V) :
       (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) •
         ((2 : ℝ) ^ k • fderiv ℝ ψ ((2 : ℝ) ^ k • x)) := by
   rw [coe_dilatedKernel]
-  have hd : DifferentiableAt ℝ (fun x : V => ψ ((2 : ℝ) ^ k • x)) x :=
+  have hd : DifferentiableAt ℝ (fun x : V ↦ ψ ((2 : ℝ) ^ k • x)) x :=
     ψ.differentiableAt.comp x (differentiableAt_id.const_smul _)
   rw [fderiv_const_mul hd, fderiv_comp_smul]
 
@@ -67,7 +67,7 @@ theorem norm_fderiv_dilatedKernel_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
       ‖fderiv ℝ (dilatedKernel ψ k) x‖ ≤
         C * (2 : ℝ) ^ (k * (Module.finrank ℝ V + 1)) / (1 + 2 ^ k * ‖x‖) ^ N := by
   obtain ⟨C, hC0, hC⟩ := exists_norm_fderiv_mul_one_add_pow_le ψ N
-  refine ⟨C, hC0, fun k x => ?_⟩
+  refine ⟨C, hC0, fun k x ↦ ?_⟩
   rw [fderiv_dilatedKernel, norm_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs,
     Real.norm_eq_abs, abs_of_pos (zpow_pos two_pos _), abs_of_pos (zpow_pos two_pos _),
     ← mul_assoc, two_zpow_mul_two_zpow]
@@ -91,7 +91,7 @@ theorem norm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
       ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k x‖ ≤
         ‖y‖ * (C * (2 : ℝ) ^ (k * (Module.finrank ℝ V + 1)) / (1 + 2 ^ k * (‖x‖ / 2)) ^ N) := by
   obtain ⟨C, hC0, hC⟩ := norm_fderiv_dilatedKernel_le ψ N
-  refine ⟨C, hC0, fun k x y hxy => ?_⟩
+  refine ⟨C, hC0, fun k x y hxy ↦ ?_⟩
   set B : ℝ := C * (2 : ℝ) ^ (k * (Module.finrank ℝ V + 1)) / (1 + 2 ^ k * (‖x‖ / 2)) ^ N
   have hbound : ∀ z ∈ closedBall x ‖y‖, ‖fderiv ℝ (dilatedKernel ψ k) z‖ ≤ B := by
     intro z hz
@@ -106,7 +106,7 @@ theorem norm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
     have h2 : 1 + 2 ^ k * (‖x‖ / 2) ≤ 1 + 2 ^ k * ‖z‖ := by nlinarith
     exact div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_pow_left₀ h1.le h2 N)
   have hdiff : ∀ z ∈ closedBall x ‖y‖, DifferentiableAt ℝ (dilatedKernel ψ k) z :=
-    fun z _ => (dilatedKernel ψ k).differentiableAt
+    fun z _ ↦ (dilatedKernel ψ k).differentiableAt
   have hmem : x - y ∈ closedBall x ‖y‖ := by
     rw [mem_closedBall, dist_eq_norm, sub_sub_cancel_left, norm_neg]
   have h := (convex_closedBall x ‖y‖).norm_image_sub_le_of_norm_fderiv_le hdiff hbound
@@ -122,7 +122,7 @@ theorem tsum_enorm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) :
         ENNReal.ofReal (C * ‖y‖ / ‖x‖ ^ (Module.finrank ℝ V + 1)) := by
   set d := Module.finrank ℝ V
   obtain ⟨C, hC0, hC⟩ := norm_dilatedKernel_sub_le ψ (d + 2)
-  refine ⟨4 * 2 ^ (d + 1) * C, by positivity, fun x y hx hxy => ?_⟩
+  refine ⟨4 * 2 ^ (d + 1) * C, by positivity, fun x y hx hxy ↦ ?_⟩
   have hρ : 0 < ‖x‖ / 2 := by positivity
   have hsum : ∑' k : ℤ, ENNReal.ofReal ((2 : ℝ) ^ (k * (d + 1)) / (1 + 2 ^ k * (‖x‖ / 2)) ^ (d + 2))
       ≤ ENNReal.ofReal (4 / (‖x‖ / 2) ^ (d + 1)) := by
@@ -133,7 +133,7 @@ theorem tsum_enorm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) :
   calc ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k x‖ₑ
       ≤ ∑' k : ℤ, ENNReal.ofReal (C * ‖y‖) *
           ENNReal.ofReal ((2 : ℝ) ^ (k * (d + 1)) / (1 + 2 ^ k * (‖x‖ / 2)) ^ (d + 2)) := by
-        refine ENNReal.tsum_le_tsum fun k => ?_
+        refine tsum_le_tsum fun k ↦ ?_
         rw [← ENNReal.ofReal_mul (by positivity), ← ofReal_norm]
         refine ENNReal.ofReal_le_ofReal ((hC k x y hxy).trans (le_of_eq ?_))
         ring
@@ -183,8 +183,8 @@ theorem lintegral_compl_ball_inv_norm_pow_le {R : ℝ} (hR : 0 < R) :
     ∫⁻ x in {x : V | R < ‖x‖}, ENNReal.ofReal (1 / ‖x‖ ^ (Module.finrank ℝ V + 1)) ≤
       ENNReal.ofReal (2 ^ (Module.finrank ℝ V + 1) / R) * volume (ball (0 : V) 1) := by
   set d := Module.finrank ℝ V
-  set S : ℕ → Set V := fun m => {x : V | 2 ^ m * R < ‖x‖ ∧ ‖x‖ ≤ 2 ^ (m + 1) * R}
-  have hcover : {x : V | R < ‖x‖} ⊆ ⋃ m, S m := fun x hx => by
+  set S : ℕ → Set V := fun m ↦ {x : V | 2 ^ m * R < ‖x‖ ∧ ‖x‖ ≤ 2 ^ (m + 1) * R}
+  have hcover : {x : V | R < ‖x‖} ⊆ ⋃ m, S m := fun x hx ↦ by
     obtain ⟨m, h1, h2⟩ := exists_mem_shell hR hx
     exact Set.mem_iUnion.mpr ⟨m, h1, h2⟩
   -- the integral over one shell
@@ -194,7 +194,7 @@ theorem lintegral_compl_ball_inv_norm_pow_le {R : ℝ} (hR : 0 < R) :
     have hRm : (0 : ℝ) < 2 ^ m * R := by positivity
     calc ∫⁻ x in S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1))
         ≤ ∫⁻ _ in S m, ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) := by
-          refine setLIntegral_mono measurable_const fun x hx => ?_
+          refine setLIntegral_mono measurable_const fun x hx ↦ ?_
           refine ENNReal.ofReal_le_ofReal ?_
           exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ hRm.le hx.1.le _)
       _ = ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) * volume (S m) := setLIntegral_const _ _
@@ -213,11 +213,11 @@ theorem lintegral_compl_ball_inv_norm_pow_le {R : ℝ} (hR : 0 < R) :
       ≤ ∫⁻ x in ⋃ m, S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := lintegral_mono_set hcover
     _ ≤ ∑' m, ∫⁻ x in S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := lintegral_iUnion_le _ _
     _ ≤ ∑' m, ENNReal.ofReal (2 ^ d / R * (1 / 2) ^ m) * volume (ball (0 : V) 1) :=
-        ENNReal.tsum_le_tsum hshell
+        tsum_le_tsum hshell
     _ = ENNReal.ofReal (2 ^ d / R) * (∑' m : ℕ, (2⁻¹ : ℝ≥0∞) ^ m) * volume (ball (0 : V) 1) := by
         rw [ENNReal.tsum_mul_right, ← ENNReal.tsum_mul_left]
         congr 1
-        refine tsum_congr fun m => ?_
+        refine tsum_congr fun m ↦ ?_
         rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num),
           DyadicSums.ofReal_half]
     _ = ENNReal.ofReal (2 ^ (d + 1) / R) * volume (ball (0 : V) 1) := by
@@ -237,13 +237,13 @@ theorem exists_hormander_bound_zero (ψ : 𝓢(V, ℂ)) :
   set d := Module.finrank ℝ V
   obtain ⟨C, hC0, hC⟩ := tsum_enorm_dilatedKernel_sub_le ψ
   refine ⟨ENNReal.ofReal (C * 2 ^ d) * volume (ball (0 : V) 1),
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne, fun y r hr hy => ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne, fun y r hr hy ↦ ?_⟩
   have h2r : (0 : ℝ) < 2 * r := by positivity
   calc ∫⁻ x in {x : V | 2 * r < ‖x‖},
         ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k x‖ₑ
       ≤ ∫⁻ x in {x : V | 2 * r < ‖x‖},
           ENNReal.ofReal (C * r) * ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := by
-        refine setLIntegral_mono (by fun_prop) fun x hx => ?_
+        refine setLIntegral_mono (by fun_prop) fun x hx ↦ ?_
         have hx : 2 * r < ‖x‖ := hx
         have hx0 : x ≠ 0 := by
           intro h0; rw [h0, norm_zero] at hx; linarith
@@ -273,20 +273,20 @@ theorem exists_hormander_bound (ψ : 𝓢(V, ℂ)) :
       ∫⁻ x in {x : V | 2 * r < ‖x - c‖},
         ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ ≤ C := by
   obtain ⟨C, hC, h⟩ := exists_hormander_bound_zero ψ
-  refine ⟨C, hC, fun c y r hr hy => ?_⟩
-  set F : V → ℝ≥0∞ := fun z =>
+  refine ⟨C, hC, fun c y r hr hy ↦ ?_⟩
+  set F : V → ℝ≥0∞ := fun z ↦
     {z : V | 2 * r < ‖z‖}.indicator
-      (fun z => ∑' k : ℤ, ‖dilatedKernel ψ k (z - (y - c)) - dilatedKernel ψ k z‖ₑ) z
+      (fun z ↦ ∑' k : ℤ, ‖dilatedKernel ψ k (z - (y - c)) - dilatedKernel ψ k z‖ₑ) z
   have hmeas : MeasurableSet {x : V | 2 * r < ‖x - c‖} :=
     measurableSet_lt measurable_const (by fun_prop)
   have hmeas' : MeasurableSet {z : V | 2 * r < ‖z‖} :=
     measurableSet_lt measurable_const (by fun_prop)
   have heq : ∀ x : V,
       {x : V | 2 * r < ‖x - c‖}.indicator
-        (fun x => ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ) x =
+        (fun x ↦ ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ) x =
       F (x - c) := by
     intro x
-    simp only [F, Set.indicator, Set.mem_setOf_eq]
+    simp only [F, Set.indicator, Set.mem_ofPred_eq]
     have : x - c - (y - c) = x - y := by abel
     rw [this]
   calc ∫⁻ x in {x : V | 2 * r < ‖x - c‖},

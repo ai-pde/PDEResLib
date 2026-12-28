@@ -55,6 +55,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 def backwardEnergyConst (a b lam : ℝ) : ℝ :=
   2 * √(b - a) * Real.exp (max lam 0 * (b - a))
 
+/-- `backwardEnergyConst a b lam` is nonnegative. -/
 theorem backwardEnergyConst_nonneg (a b lam : ℝ) : 0 ≤ backwardEnergyConst a b lam := by
   unfold backwardEnergyConst; positivity
 
@@ -62,7 +63,7 @@ theorem backwardEnergyConst_nonneg (a b lam : ℝ) : 0 ≤ backwardEnergyConst a
 `C₀ = 2 S ∫ₐᵇ ‖f‖` and `S` bounds `‖h‖` on `[a, b]`. -/
 private theorem sq_norm_le_of_backward_energy_le {a b α lam S : ℝ} (hα : 0 ≤ α)
     {h f : ℝ → H} {N : ℝ → ℝ} (hh : ContinuousOn h (Icc a b))
-    (hf : IntegrableOn (fun s => ‖f s‖) (Ioo a b)) (hS : ∀ t ∈ Icc a b, ‖h t‖ ≤ S)
+    (hf : IntegrableOn (fun s ↦ ‖f s‖) (Ioo a b)) (hS : ∀ t ∈ Icc a b, ‖h t‖ ≤ S)
     (hN : ∀ s ∈ Icc a b, 0 ≤ N s)
     (hE : ∀ t ∈ Icc a b, ‖h t‖ ^ 2 + α * (∫ s in t..b, N s) ≤
       lam * (∫ s in t..b, ‖h s‖ ^ 2) + 2 * ∫ s in t..b, ⟪f s, h s⟫) :
@@ -75,12 +76,12 @@ private theorem sq_norm_le_of_backward_energy_le {a b α lam S : ℝ} (hα : 0 �
   have hμ : 0 ≤ μ := le_max_right _ _
   have hlμ : lam ≤ μ := le_max_left _ _
   have h1 : ∀ t ∈ Icc a b, ‖h t‖ ^ 2 + α * (∫ s in t..b, N s) ≤
-      μ * (∫ s in t..b, ‖h s‖ ^ 2) + C₀ := fun t ht => by
+      μ * (∫ s in t..b, ‖h s‖ ^ 2) + C₀ := fun t ht ↦ by
     have hI : 0 ≤ ∫ s in t..b, ‖h s‖ ^ 2 :=
-      intervalIntegral.integral_nonneg ht.2 fun _ _ => by positivity
+      intervalIntegral.integral_nonneg ht.2 fun _ _ ↦ by positivity
     have hfh : |∫ s in t..b, ⟪f s, h s⟫| ≤ ∫ s in Ioo a b, S * ‖f s‖ :=
       abs_intervalIntegral_le_setIntegral (hf.const_mul S)
-        (ae_restrict_of_forall_mem measurableSet_Ioo fun s hs =>
+        (ae_restrict_of_forall_mem measurableSet_Ioo fun s hs ↦
           (abs_real_inner_le_norm _ _).trans (by
             rw [mul_comm]
             exact mul_le_mul_of_nonneg_right (hS s (Ioo_subset_Icc_self hs)) (norm_nonneg _)))
@@ -89,21 +90,21 @@ private theorem sq_norm_le_of_backward_energy_le {a b α lam S : ℝ} (hα : 0 �
     have h2 : 2 * ∫ s in t..b, ⟪f s, h s⟫ ≤ C₀ := by
       simp only [C₀]; linarith [le_abs_self (∫ s in t..b, ⟪f s, h s⟫)]
     linarith [hE t ht, mul_le_mul_of_nonneg_right hlμ hI]
-  refine ⟨h1, fun t ht => ?_⟩
+  refine ⟨h1, fun t ht ↦ ?_⟩
   -- Grönwall's inequality for `ψ r = ‖h (-r)‖²` on `[-b, -a]`
-  have hψc : ContinuousOn (fun r => μ * ‖h (-r)‖ ^ 2) (Icc (-b) (-a)) :=
-    continuousOn_const.mul ((hh.norm.pow 2).comp continuousOn_neg fun r hr =>
+  have hψc : ContinuousOn (fun r ↦ μ * ‖h (-r)‖ ^ 2) (Icc (-b) (-a)) :=
+    continuousOn_const.mul ((hh.norm.pow 2).comp continuousOn_neg fun r hr ↦
       ⟨le_neg.1 hr.2, neg_le.1 hr.1⟩)
-  have hG := le_mul_exp_of_le_add_integral_mul_const (φ := fun r => ‖h (-r)‖ ^ 2)
-    (β := fun _ => μ) (C := C₀) (a := -b) (b := -a) intervalIntegrable_const
-    (Eventually.of_forall fun _ => hμ)
+  have hG := le_mul_exp_of_le_add_integral_mul_const (φ := fun r ↦ ‖h (-r)‖ ^ 2)
+    (β := fun _ ↦ μ) (C := C₀) (a := -b) (b := -a) intervalIntegrable_const
+    (Eventually.of_forall fun _ ↦ hμ)
     ((hψc.mono (uIcc_subset_Icc ⟨le_rfl, ?_⟩ ⟨?_, le_rfl⟩)).intervalIntegrable)
-    (fun r hr => by
+    (fun r hr ↦ by
       have hr' : -r ∈ Icc a b := ⟨le_neg.1 hr.2, neg_le.1 hr.1⟩
       have hN0 : 0 ≤ ∫ s in -r..b, N s :=
-        intervalIntegral.integral_nonneg hr'.2 fun s hs => hN s ⟨hr'.1.trans hs.1, hs.2⟩
+        intervalIntegral.integral_nonneg hr'.2 fun s hs ↦ hN s ⟨hr'.1.trans hs.1, hs.2⟩
       have e : ∫ s in -b..r, μ * ‖h (-s)‖ ^ 2 = μ * (∫ s in -r..b, ‖h s‖ ^ 2) := by
-        rw [intervalIntegral.integral_comp_neg (fun s => μ * ‖h s‖ ^ 2), neg_neg,
+        rw [intervalIntegral.integral_comp_neg (fun s ↦ μ * ‖h s‖ ^ 2), neg_neg,
           intervalIntegral.integral_const_mul]
       have h3 := h1 (-r) hr'
       rw [e]
@@ -140,14 +141,14 @@ theorem norm_le_of_backward_energy_le {a b α lam : ℝ} (hab : a ≤ b) (hα : 
   have hK : K = 2 * √(b - a) * Real.exp (μ * (b - a)) := rfl
   have hKF : 0 ≤ K * F := mul_nonneg (backwardEnergyConst_nonneg a b lam) ENNReal.toReal_nonneg
   obtain ⟨t₀, ht₀, hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.2 hab) hh.norm
-  have hS : ∀ t ∈ Icc a b, ‖h t‖ ≤ ‖h t₀‖ := fun t ht => hmax ht
+  have hS : ∀ t ∈ Icc a b, ‖h t‖ ≤ ‖h t₀‖ := fun t ht ↦ hmax ht
   have hS0 : 0 ≤ ‖h t₀‖ := norm_nonneg _
   set S := ‖h t₀‖
   set P := ∫ s in Ioo a b, ‖f s‖
   have hP : P ≤ √(b - a) * F := by
     have := setIntegral_norm_le_eLpNorm hab one_le_two hf
     rw [Real.sqrt_eq_rpow]; convert this using 3; norm_num
-  have hP0 : 0 ≤ P := setIntegral_nonneg measurableSet_Ioo fun _ _ => norm_nonneg _
+  have hP0 : 0 ≤ P := setIntegral_nonneg measurableSet_Ioo fun _ _ ↦ norm_nonneg _
   obtain ⟨h1, h2⟩ := sq_norm_le_of_backward_energy_le hα hh (hf.integrable one_le_two).norm hS hN
     hE
   have hC : 2 * S * P * Real.exp (μ * (b - a)) ≤ S * (K * F) := by
@@ -159,20 +160,20 @@ theorem norm_le_of_backward_energy_le {a b α lam : ℝ} (hab : a ≤ b) (hα : 
     have h3 : S ^ 2 ≤ S * (K * F) := (h2 t₀ ht₀).trans (le_trans (by
       gcongr; exact ht₀.1) hC)
     nlinarith
-  refine ⟨fun t ht => (hS t ht).trans hSK, ?_⟩
+  refine ⟨fun t ht ↦ (hS t ht).trans hSK, ?_⟩
   -- `λ⁺ ∫ₐᵇ ‖h‖² ≤ C₀ (e^{λ⁺ (b − a)} − 1)`, `C₀ = 2 S P`
   set C₀ := 2 * S * P
   have hint : μ * (∫ s in a..b, ‖h s‖ ^ 2) ≤ C₀ * (Real.exp (μ * (b - a)) - 1) := by
-    have hderiv : ∀ s ∈ uIcc a b, HasDerivAt (fun s => -C₀ * Real.exp (μ * (b - s)))
-        (μ * (C₀ * Real.exp (μ * (b - s)))) s := fun s _ => by
-      have h0 : HasDerivAt (fun s => μ * (b - s)) (μ * (0 - 1)) s :=
+    have hderiv : ∀ s ∈ uIcc a b, HasDerivAt (fun s ↦ -C₀ * Real.exp (μ * (b - s)))
+        (μ * (C₀ * Real.exp (μ * (b - s)))) s := fun s _ ↦ by
+      have h0 : HasDerivAt (fun s ↦ μ * (b - s)) (μ * (0 - 1)) s :=
         ((hasDerivAt_const s b).sub (hasDerivAt_id' s)).const_mul μ
       exact (h0.exp.const_mul (-C₀)).congr_deriv (by ring)
-    have hcont : Continuous fun s => μ * (C₀ * Real.exp (μ * (b - s))) := by fun_prop
+    have hcont : Continuous fun s ↦ μ * (C₀ * Real.exp (μ * (b - s))) := by fun_prop
     rw [← intervalIntegral.integral_const_mul]
     refine (intervalIntegral.integral_mono_on hab
       (((hh.norm.pow 2).const_smul μ).intervalIntegrable_of_Icc hab)
-      (hcont.intervalIntegrable _ _) fun s hs => ?_).trans_eq ?_
+      (hcont.intervalIntegrable _ _) fun s hs ↦ ?_).trans_eq ?_
     · exact mul_le_mul_of_nonneg_left (h2 s hs) hμ
     · rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv (hcont.intervalIntegrable _ _)]
       simp only [sub_self, mul_zero, Real.exp_zero]; ring
@@ -200,7 +201,7 @@ theorem exists_inner_eq_of_backward_energy_le [CompleteSpace H] {a b α lam M : 
     ∃ g : Lp H 2 (volume.restrict (Ioo a b)),
       (∀ φ, ⟪g, Pstar φ⟫ = ℓ φ) ∧ ‖g‖ ≤ 2 * backwardEnergyConst a b lam * M := by
   have hK := backwardEnergyConst_nonneg a b lam
-  refine LinearMap.exists_inner_eq_of_norm_le Pstar ℓ (by positivity) fun φ => ?_
+  refine LinearMap.exists_inner_eq_of_norm_le Pstar ℓ (by positivity) fun φ ↦ ?_
   obtain ⟨h1, h2⟩ := norm_le_of_backward_energy_le hab hα (hh φ) (Lp.memLp (Pstar φ)) (hN φ)
     (hE φ)
   rw [← Lp.norm_def] at h1 h2
@@ -222,32 +223,33 @@ theorem ae_eq_add_integral_of_forall_integral_mul_deriv_eq {a b c : ℝ} {q w : 
     ∀ᵐ t ∂(volume.restrict (Ioo a b)), q t = c + ∫ s in a..t, w s := by
   rcases le_or_gt b a with hba | hab
   · simp [Ioo_eq_empty (not_lt.2 hba)]
-  set R : ℝ → ℝ := fun t => ∫ s in a..t, w s
+  set R : ℝ → ℝ := fun t ↦ ∫ s in a..t, w s
   have hwi : IntervalIntegrable w volume a b :=
     (intervalIntegrable_iff_integrableOn_Ioo_of_le hab.le).2 hw
   have hRac : AbsolutelyContinuousOnInterval R a b :=
     hwi.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
-  have hRc : ContinuousOn (fun t => c + R t) (Icc a b) :=
-    continuousOn_const.add (by simpa [uIcc_of_le hab.le] using hRac.continuousOn)
-  have hD : LocallyIntegrableOn (fun t => q t - (c + R t)) (Ioo a b) :=
+  have hRc : ContinuousOn (fun t ↦ c + R t) (Icc a b) :=
+    continuousOn_const.add (f := fun _ ↦ c) (g := R) (by
+      simpa only [uIcc_of_le hab.le] using hRac.continuousOn)
+  have hD : LocallyIntegrableOn (fun t ↦ q t - (c + R t)) (Ioo a b) :=
     hq.sub ((hRc.mono Ioo_subset_Icc_self).locallyIntegrableOn measurableSet_Ioo)
   rw [ae_restrict_iff' measurableSet_Ioo]
-  refine (isOpen_Ioo.ae_eq_zero_of_integral_contDiff_smul_eq_zero hD fun g hg hgc hgU => ?_).mono
-    fun t ht htI => sub_eq_zero.1 (ht htI)
+  refine (isOpen_Ioo.ae_eq_zero_of_integral_contDiff_smul_eq_zero hD fun g hg hgc hgU ↦ ?_).mono
+    fun t ht htI ↦ sub_eq_zero.1 (ht htI)
   -- the test function `η = ∫_b^· g`, with `η' = g`, `η = 0` on `[b, ∞)`
-  have hg0 : ∀ t, t ∉ Ioo a b → g t = 0 := fun t ht =>
-    image_eq_zero_of_notMem_tsupport fun h' => ht (hgU h')
-  set η : ℝ → ℝ := fun t => ∫ s in b..t, g s
-  have hη' : ∀ t, HasDerivAt η (g t) t := fun t =>
+  have hg0 : ∀ t, t ∉ Ioo a b → g t = 0 := fun t ht ↦
+    image_eq_zero_of_notMem_tsupport fun h' ↦ ht (hgU h')
+  set η : ℝ → ℝ := fun t ↦ ∫ s in b..t, g s
+  have hη' : ∀ t, HasDerivAt η (g t) t := fun t ↦
     (hg.continuous.integral_hasStrictDerivAt b t).hasDerivAt
-  have hdη : deriv η = g := funext fun t => (hη' t).deriv
-  have hηb : ∀ t, b ≤ t → η t = 0 := fun t ht => by
+  have hdη : deriv η = g := funext fun t ↦ (hη' t).deriv
+  have hηb : ∀ t, b ≤ t → η t = 0 := fun t ht ↦ by
     simp only [η]
-    rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun s hs => hg0 s fun hs' => ?_]
+    rw [intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ)) fun s hs ↦ hg0 s fun hs' ↦ ?_]
     · simp
     rw [uIcc_of_le ht] at hs; exact (not_lt.2 hs.1) hs'.2
   have hηs : ContDiff ℝ ∞ η :=
-    contDiff_infty_iff_deriv.2 ⟨fun t => (hη' t).differentiableAt, hdη ▸ hg⟩
+    contDiff_infty_iff_deriv.2 ⟨fun t ↦ (hη' t).differentiableAt, hdη ▸ hg⟩
   have key := h η hηs hηb
   rw [hdη] at key
   -- integration by parts: `∫ₐᵇ (c + R) g = −c η(a) − ∫ₐᵇ w η`
@@ -261,31 +263,31 @@ theorem ae_eq_add_integral_of_forall_integral_mul_deriv_eq {a b c : ℝ} {q w : 
     filter_upwards [hwi.ae_hasDerivAt_integral] with x hx hxI
     rw [(hx (uIoc_subset_uIcc hxI) a left_mem_uIcc).deriv]
   have hg1 : ∫ x in a..b, g x = -η a := by
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hη' x)
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hη' x)
       (hg.continuous.intervalIntegrable _ _), hηb b le_rfl, zero_sub]
   have hcR : ∫ x in a..b, (c + R x) * g x = -(η a * c) - ∫ x in a..b, w x * η x := by
     simp only [add_mul]
     rw [intervalIntegral.integral_add ((hg.continuous.intervalIntegrable _ _).const_mul c)
-      (ContinuousOn.intervalIntegrable (u := fun x => R x * g x)
+      (ContinuousOn.intervalIntegrable (u := fun x ↦ R x * g x)
         (hRac.continuousOn.mul hg.continuous.continuousOn)),
       intervalIntegral.integral_const_mul, hg1, hIBP, hdR]
     ring
   -- conclusion
   have hint : ∀ F : ℝ → ℝ, IntegrableOn F (tsupport g) →
-      IntegrableOn (fun x => g x * F x) (Ioo a b) := fun F hF =>
+      IntegrableOn (fun x ↦ g x * F x) (Ioo a b) := fun F hF ↦
     ((integrableOn_iff_integrable_of_support_subset
       ((Function.support_mul_subset_left _ _).trans (subset_tsupport g))).1
         (hF.continuousOn_mul hg.continuous.continuousOn hgc)).integrableOn
-  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => (by simp [hg0 x hx])]
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ (by simp [hg0 x hx])]
   simp only [smul_eq_mul, mul_sub]
   rw [integral_sub (hint q (hq.integrableOn_compact_subset hgU hgc))
     (hint _ ((hRc.mono (hgU.trans Ioo_subset_Icc_self)).integrableOn_compact hgc))]
   have e1 : ∫ x in Ioo a b, g x * q x = -(η a * c + ∫ x in Ioo a b, w x * η x) := by
-    rw [← key, neg_neg]; exact integral_congr_ae (ae_of_all _ fun x => mul_comm (g x) (q x))
+    rw [← key, neg_neg]; exact integral_congr_ae (ae_of_all _ fun x ↦ mul_comm (g x) (q x))
   have e2 : ∫ x in Ioo a b, g x * (c + R x) = -(η a * c) - ∫ x in Ioo a b, w x * η x := by
     rw [← intervalIntegral_eq_setIntegral_Ioo hab.le, ← intervalIntegral_eq_setIntegral_Ioo hab.le,
       ← hcR]
-    exact intervalIntegral.integral_congr fun x _ => mul_comm _ _
+    exact intervalIntegral.integral_congr fun x _ ↦ mul_comm _ _
   rw [e1, e2]; ring
 
 end PDEResLib.TimeDependent

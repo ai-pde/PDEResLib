@@ -82,11 +82,12 @@ theorem fourier_schwartzLowOp_apply (N : ℕ) (f : 𝓢(V, ℂ)) (ξ : V) :
 
 /-! ### Telescoping and reconstruction -/
 
+/-- `∑ j` belongs to `Finset.range (N + 1), χ.blockOp j u = χ.lowOp N u`. -/
 theorem sum_blockOp (N : ℕ) (u : 𝓢'(V, ℂ)) :
     ∑ j ∈ Finset.range (N + 1), χ.blockOp j u = χ.lowOp N u := by
-  have hsum := TemperedDistribution.fourierMultiplierCLM_sum ℂ (g := fun j => ⇑(χ.blockSchwartz j))
-    (s := Finset.range (N + 1)) fun j _ => (χ.blockSchwartz j).hasTemperateGrowth
-  have hfun : (fun ξ => ∑ j ∈ Finset.range (N + 1), (χ.blockSchwartz j : V → ℂ) ξ) =
+  have hsum := TemperedDistribution.fourierMultiplierCLM_sum ℂ (g := fun j ↦ ⇑(χ.blockSchwartz j))
+    (s := Finset.range (N + 1)) fun j _ ↦ (χ.blockSchwartz j).hasTemperateGrowth
+  have hfun : (fun ξ ↦ ∑ j ∈ Finset.range (N + 1), (χ.blockSchwartz j : V → ℂ) ξ) =
       (χ.lowSchwartz N : V → ℂ) := by
     funext ξ
     simp only [blockSchwartz_apply, lowSchwartz_apply]
@@ -95,18 +96,18 @@ theorem sum_blockOp (N : ℕ) (u : 𝓢'(V, ℂ)) :
   simp only [lowOp, blockOp, hsum, FunLike.coe_sum, Finset.sum_apply]
 
 /-- **Reconstruction**: `S_N u → u` in `𝓢'` (pointwise on test functions). -/
-theorem tendsto_lowOp (u : 𝓢'(V, ℂ)) : Tendsto (fun N => χ.lowOp N u) atTop (𝓝 u) := by
+theorem tendsto_lowOp (u : 𝓢'(V, ℂ)) : Tendsto (fun N ↦ χ.lowOp N u) atTop (𝓝 u) := by
   rw [PointwiseConvergenceCLM.tendsto_iff_forall_tendsto]
   intro g
   simp only [lowOp, TemperedDistribution.fourierMultiplierCLM_apply_apply]
-  have hcont : Continuous fun φ : 𝓢(V, ℂ) => u (𝓕 φ) :=
+  have hcont : Continuous fun φ : 𝓢(V, ℂ) ↦ u (𝓕 φ) :=
     u.continuous.comp (FourierTransform.fourierCLM ℂ 𝓢(V, ℂ)).continuous
   have h := (hcont.tendsto (𝓕⁻ g)).comp (χ.tendsto_smulLeft_lowSchwartz (𝓕⁻ g))
   rwa [FourierTransform.fourier_fourierInv_eq] at h
 
 /-- `u = ∑_j Δ_j u` in `𝓢'`. -/
 theorem tendsto_sum_blockOp (u : 𝓢'(V, ℂ)) :
-    Tendsto (fun N => ∑ j ∈ Finset.range (N + 1), χ.blockOp j u) atTop (𝓝 u) := by
+    Tendsto (fun N ↦ ∑ j ∈ Finset.range (N + 1), χ.blockOp j u) atTop (𝓝 u) := by
   simpa only [sum_blockOp] using χ.tendsto_lowOp u
 
 /-- A tempered distribution all of whose dyadic blocks vanish is zero. -/
@@ -117,6 +118,8 @@ theorem eq_zero_of_blockOp_eq_zero {u : 𝓢'(V, ℂ)} (h : ∀ j, χ.blockOp j 
 
 /-! ### Products of symbols -/
 
+/-- `χ'.blockOp k (χ.blockOp j u)` equals `TemperedDistribution.fourierMultiplierCLM ℂ
+((χ.blockSchwartz j : V → ℂ) * (χ'.blockSchwartz k : V → ℂ)) u`. -/
 theorem blockOp_blockOp (χ' : Cutoff V) (k j : ℕ) (u : 𝓢'(V, ℂ)) :
     χ'.blockOp k (χ.blockOp j u) =
       TemperedDistribution.fourierMultiplierCLM ℂ
@@ -128,9 +131,9 @@ theorem blockOp_blockOp (χ' : Cutoff V) (k j : ℕ) (u : 𝓢'(V, ℂ)) :
 theorem blockOp_sum_window (χ' : Cutoff V) (k : ℕ) (u : 𝓢'(V, ℂ)) :
     χ'.blockOp k u = χ'.blockOp k (∑ j ∈ window k, χ.blockOp j u) := by
   have hsum := TemperedDistribution.fourierMultiplierCLM_sum ℂ
-    (g := fun j => (χ.blockSchwartz j : V → ℂ) * (χ'.blockSchwartz k : V → ℂ)) (s := window k)
-    fun j _ => (χ.blockSchwartz j).hasTemperateGrowth.mul (χ'.blockSchwartz k).hasTemperateGrowth
-  have hfun : (fun ξ => ∑ j ∈ window k,
+    (g := fun j ↦ (χ.blockSchwartz j : V → ℂ) * (χ'.blockSchwartz k : V → ℂ)) (s := window k)
+    fun j _ ↦ (χ.blockSchwartz j).hasTemperateGrowth.mul (χ'.blockSchwartz k).hasTemperateGrowth
+  have hfun : (fun ξ ↦ ∑ j ∈ window k,
       ((χ.blockSchwartz j : V → ℂ) * (χ'.blockSchwartz k : V → ℂ)) ξ) =
         (χ'.blockSchwartz k : V → ℂ) := by
     funext ξ
@@ -165,14 +168,18 @@ theorem fourierInv_eq_scaledKernel {m m' : 𝓢(V, ℂ)} {N : ℝ} (hN : 0 < N)
     rw [SchwartzMap.fourier_coe, FourierSchwartz.fourier_scaledKernel, h]
   rw [← hF, FourierTransform.fourierInv_fourier_eq]
 
+/-- The inverse Fourier transform of `χ.lowSchwartz N` equals `FourierSchwartz.scaledKernel
+(χ.lowSchwartz 0) (pow_pos two_pos N)`. -/
 theorem fourierInv_lowSchwartz (N : ℕ) :
     𝓕⁻ (χ.lowSchwartz N) = FourierSchwartz.scaledKernel (χ.lowSchwartz 0) (pow_pos two_pos N) :=
-  fourierInv_eq_scaledKernel _ fun ξ => by simp [low]
+  fourierInv_eq_scaledKernel _ fun ξ ↦ by simp [low]
 
+/-- The inverse Fourier transform of `χ.blockSchwartz (j + 1)` equals
+`FourierSchwartz.scaledKernel (χ.blockSchwartz 1) (pow_pos two_pos j)`. -/
 theorem fourierInv_blockSchwartz_succ (j : ℕ) :
     𝓕⁻ (χ.blockSchwartz (j + 1)) =
       FourierSchwartz.scaledKernel (χ.blockSchwartz 1) (pow_pos two_pos j) :=
-  fourierInv_eq_scaledKernel _ fun ξ => by simp [block_succ_eq]
+  fourierInv_eq_scaledKernel _ fun ξ ↦ by simp [block_succ_eq]
 
 /-- A three-block window that excludes the low block is the dilation of
 the fixed symbol `low 3 - low 0`. The scale for the window centered at `j + 2`
@@ -180,7 +187,7 @@ is `2 ^ j`. -/
 theorem fourierInv_sum_window_blockSchwartz (j : ℕ) :
     𝓕⁻ (∑ i ∈ window (j + 2), χ.blockSchwartz i) =
       FourierSchwartz.scaledKernel (χ.lowSchwartz 3 - χ.lowSchwartz 0) (pow_pos two_pos j) := by
-  refine fourierInv_eq_scaledKernel _ fun ξ => ?_
+  refine fourierInv_eq_scaledKernel _ fun ξ ↦ ?_
   have hw : window (j + 2) = {j + 1, j + 2, j + 3} := by
     ext i
     simp only [window, Finset.mem_Icc, Finset.mem_insert, Finset.mem_singleton]
@@ -215,11 +222,11 @@ theorem sum_window_blockSchwartz_eq_lowSchwartz {j : ℕ} (hj : j ≤ 1) :
 on the convolution variable. See `sum_window_blockSchwartz_eq_lowSchwartz`
 for the windows that contain the low block. -/
 theorem eLpNorm_norm_rpow_mul_norm_fourierInv_sum_window (j : ℕ) (s : ℝ≥0∞) (a : ℝ) :
-    eLpNorm (fun x => ‖x‖ ^ a * ‖(𝓕⁻ (∑ i ∈ window (j + 2), χ.blockSchwartz i) :
+    eLpNorm (fun x ↦ ‖x‖ ^ a * ‖(𝓕⁻ (∑ i ∈ window (j + 2), χ.blockSchwartz i) :
       𝓢(V, ℂ)) x‖) s volume =
       ENNReal.ofReal (((2 : ℝ) ^ j) ^
         ((Module.finrank ℝ V : ℝ) * (1 - (1 / s).toReal) - a)) *
-        eLpNorm (fun x => ‖x‖ ^ a * ‖(𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0) :
+        eLpNorm (fun x ↦ ‖x‖ ^ a * ‖(𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0) :
           𝓢(V, ℂ)) x‖) s volume := by
   rw [fourierInv_sum_window_blockSchwartz,
     FourierSchwartz.eLpNorm_norm_rpow_mul_norm_scaledKernel]
@@ -229,6 +236,7 @@ theorem eLpNorm_norm_rpow_mul_norm_fourierInv_sum_window (j : ℕ) (s : ℝ≥0�
 /-- The constant of the low-frequency cutoff at scale `1`, `‖𝓕⁻ χ‖_{L^s}`. -/
 def lowConst (s : ℝ≥0∞) : ℝ≥0∞ := eLpNorm ((𝓕⁻ (χ.lowSchwartz 0) : 𝓢(V, ℂ)) : V → ℂ) s volume
 
+/-- `χ.lowConst s` is finite. -/
 theorem lowConst_ne_top (s : ℝ≥0∞) : χ.lowConst s ≠ ∞ :=
   FourierSchwartz.eLpNorm_fourierInv_ne_top _ s
 
@@ -281,7 +289,8 @@ theorem eLpNorm_schwartzBlockOp_le_of_le {q : ℝ≥0∞} [Fact (1 ≤ q)]
   have hNorm (r : ℝ≥0∞) [Fact (1 ≤ r)] :
       distLpNorm r (G : 𝓢'(V, ℂ)) = eLpNorm G r volume := by
     rw [← Lp.toTemperedDistribution_toLp_eq (p := r), distLpNorm_coe]
-    exact Lp.enorm_toLp (G.memLp r volume)
+    rw [Lp.eNorm_def,
+      eLpNorm_congr_ae (G.coeFn_toLp (zero_lt_one.trans_le (Fact.out : 1 ≤ r)).ne' volume)]
   rw [← hNorm q, ← hNorm p, ← hEq]
   exact χ.distLpNorm_blockOp_le_of_le hpq j f
 
@@ -295,7 +304,7 @@ theorem exists_eLpNorm_schwartzBlockOp_two_le_one :
   let a := (Module.finrank ℝ V : ℝ) / 2
   let q := (1 + (2 : ℝ≥0∞)⁻¹ - (1 : ℝ≥0∞)⁻¹)⁻¹
   let C := ENNReal.ofReal ((2 : ℝ) ^ a) * χ.lowConst q
-  refine ⟨C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top (χ.lowConst_ne_top q), fun j f => ?_⟩
+  refine ⟨C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top (χ.lowConst_ne_top q), fun j f ↦ ?_⟩
   have hb := χ.eLpNorm_schwartzBlockOp_le_of_le
     (show (1 : ℝ≥0∞) ≤ 2 by norm_num) j f
   have ha : (Module.finrank ℝ V : ℝ) *
@@ -313,10 +322,13 @@ def blockConst : ℝ≥0∞ :=
   max (eLpNorm ((𝓕⁻ (χ.blockSchwartz 0) : 𝓢(V, ℂ)) : V → ℂ) 1 volume)
     (eLpNorm ((𝓕⁻ (χ.blockSchwartz 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume)
 
+/-- `χ.blockConst` is finite. -/
 theorem blockConst_ne_top : χ.blockConst ≠ ∞ :=
   max_ne_top (FourierSchwartz.eLpNorm_fourierInv_ne_top _ 1)
     (FourierSchwartz.eLpNorm_fourierInv_ne_top _ 1)
 
+/-- The $L^1$ seminorm of `((𝓕⁻ (χ.blockSchwartz j) : 𝓢(V, ℂ)) : V → ℂ)` for `volume` is bounded
+above by `χ.blockConst`. -/
 theorem eLpNorm_fourierInv_blockSchwartz_le (j : ℕ) :
     eLpNorm ((𝓕⁻ (χ.blockSchwartz j) : 𝓢(V, ℂ)) : V → ℂ) 1 volume ≤ χ.blockConst := by
   rcases j with _ | j

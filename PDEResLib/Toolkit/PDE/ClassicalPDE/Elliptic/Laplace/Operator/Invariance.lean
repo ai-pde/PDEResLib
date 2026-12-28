@@ -48,7 +48,7 @@ theorem laplacian_comp_linearIsometryEquiv (u : E → F) (A : E' ≃ₗᵢ[ℝ] 
   have h1 := congrFun (laplacian_eq_iteratedFDeriv_orthonormalBasis (u ∘ A) b) x
   have h2 := congrFun (laplacian_eq_iteratedFDeriv_orthonormalBasis u (b.map A)) (A x)
   rw [h1, h2]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hcomp := A.toContinuousLinearEquiv.iteratedFDerivWithin_comp_right u uniqueDiffOn_univ
     (Set.mem_univ (A.toContinuousLinearEquiv x)) 2
   rw [Set.preimage_univ, iteratedFDerivWithin_univ, iteratedFDerivWithin_univ] at hcomp
@@ -75,17 +75,17 @@ theorem harmonicAt_comp_linearIsometryEquiv {u : E → F} (A : E' ≃ₗᵢ[ℝ]
 /-- **Translation invariance of the Laplacian:** `Δ(u(· + a))(x) = (Δu)(x + a)`
 (unconditionally). -/
 theorem laplacian_comp_add_right (u : E → F) (a x : E) :
-    Δ (fun y => u (y + a)) x = Δ u (x + a) := by
-  rw [congrFun (laplacian_eq_iteratedFDeriv_stdOrthonormalBasis (fun y => u (y + a))) x,
+    Δ (fun y ↦ u (y + a)) x = Δ u (x + a) := by
+  rw [congrFun (laplacian_eq_iteratedFDeriv_stdOrthonormalBasis (fun y ↦ u (y + a))) x,
     congrFun (laplacian_eq_iteratedFDeriv_stdOrthonormalBasis u) (x + a)]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [iteratedFDeriv_comp_add_right]
 
 /-- The Laplacian commutes with the reflection `s ↦ x − s`: `Δ(u(x − ·))(t) = (Δu)(x − t)`
 (unconditionally). -/
 theorem laplacian_comp_sub_left (u : E → F) (x t : E) :
-    Δ (fun s => u (x - s)) t = Δ u (x - t) := by
-  have h : (fun s => u (x - s)) = fun s => (u ∘ LinearIsometryEquiv.neg ℝ) (s + -x) := by
+    Δ (fun s ↦ u (x - s)) t = Δ u (x - t) := by
+  have h : (fun s ↦ u (x - s)) = fun s ↦ (u ∘ LinearIsometryEquiv.neg ℝ) (s + -x) := by
     funext s
     show u (x - s) = u (-(s + -x))
     rw [neg_add_rev, neg_neg, sub_eq_add_neg]
@@ -103,19 +103,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- **Dilation rule** for the Laplacian: `Δ(u(c •))(x) = c² Δu(c • x)` for `c ≠ 0`. -/
 theorem laplacian_comp_const_smul (u : E → ℝ) {c : ℝ} (hc : c ≠ 0) (x : E) :
-    Δ (fun y => u (c • y)) x = c ^ 2 * Δ u (c • x) := by
+    Δ (fun y ↦ u (c • y)) x = c ^ 2 * Δ u (c • x) := by
   set b := stdOrthonormalBasis ℝ E with hb
-  have h1 := congrFun (laplacian_eq_iteratedFDeriv_orthonormalBasis (fun y => u (c • y)) b) x
+  have h1 := congrFun (laplacian_eq_iteratedFDeriv_orthonormalBasis (fun y ↦ u (c • y)) b) x
   have h2 := congrFun (laplacian_eq_iteratedFDeriv_orthonormalBasis u b) (c • x)
   rw [h1, h2, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   set L : E ≃L[ℝ] E := ContinuousLinearEquiv.smulLeft (R₁ := ℝ) (Units.mk0 c hc) with hL
-  have hLy : ∀ y, L y = c • y := fun y => by simp [hL]
+  have hLy : ∀ y, L y = c • y := fun y ↦ by simp [hL]
   have hcomp := L.iteratedFDerivWithin_comp_right u uniqueDiffOn_univ (Set.mem_univ (L x)) 2
   rw [Set.preimage_univ, iteratedFDerivWithin_univ, iteratedFDerivWithin_univ] at hcomp
-  have hfun : (fun y => u (c • y)) = u ∘ L := funext fun y => by simp [hLy]
+  have hfun : (fun y ↦ u (c • y)) = u ∘ L := funext fun y ↦ by simp [hLy]
   rw [hfun, hcomp, ContinuousMultilinearMap.compContinuousLinearMap_apply]
-  have hv : (fun j => (L : E →L[ℝ] E) (![b i, b i] j)) = fun j => c • ![b i, b i] j := by
+  have hv : (fun j ↦ (L : E →L[ℝ] E) (![b i, b i] j)) = fun j ↦ c • ![b i, b i] j := by
     ext j
     exact hLy _
   rw [hv, ContinuousMultilinearMap.map_smul_univ, hLy]
@@ -125,8 +125,8 @@ theorem laplacian_comp_const_smul (u : E → ℝ) {c : ℝ} (hc : c ≠ 0) (x : 
 `Δ(u(c • A ·))(x) = c² Δu(c • A x)`. -/
 theorem laplacian_comp_const_smul_linearIsometryEquiv (u : E → ℝ) {c : ℝ} (hc : c ≠ 0)
     (A : E ≃ₗᵢ[ℝ] E) (x : E) :
-    Δ (fun y => u (c • A y)) x = c ^ 2 * Δ u (c • A x) := by
-  have hfun : (fun y => u (c • A y)) = fun y => (u ∘ A) (c • y) := by
+    Δ (fun y ↦ u (c • A y)) x = c ^ 2 * Δ u (c • A x) := by
+  have hfun : (fun y ↦ u (c • A y)) = fun y ↦ (u ∘ A) (c • y) := by
     funext y
     simp [Function.comp]
   rw [hfun, laplacian_comp_const_smul (u ∘ A) hc, laplacian_comp_linearIsometryEquiv,
@@ -134,25 +134,25 @@ theorem laplacian_comp_const_smul_linearIsometryEquiv (u : E → ℝ) {c : ℝ} 
 
 /-- Harmonic functions are carried to harmonic functions by similarities. -/
 theorem laplacian_comp_const_smul_linearIsometryEquiv_eq_zero {u : E → ℝ} {c : ℝ} (hc : c ≠ 0)
-    (A : E ≃ₗᵢ[ℝ] E) {x : E} (h : Δ u (c • A x) = 0) : Δ (fun y => u (c • A y)) x = 0 := by
+    (A : E ≃ₗᵢ[ℝ] E) {x : E} (h : Δ u (c • A x) = 0) : Δ (fun y ↦ u (c • A y)) x = 0 := by
   rw [laplacian_comp_const_smul_linearIsometryEquiv u hc A, h, mul_zero]
 
 /-- Harmonicity in `D` pulls back to harmonicity in the preimage of `D` under a similarity. -/
 theorem laplacian_comp_const_smul_linearIsometryEquiv_eq_zero_on {u : E → ℝ} {c : ℝ} (hc : c ≠ 0)
     (A : E ≃ₗᵢ[ℝ] E) {D : Set E} (h : ∀ p ∈ D, Δ u p = 0) :
-    ∀ p ∈ (fun y => c • A y) ⁻¹' D, Δ (fun y => u (c • A y)) p = 0 :=
-  fun _ hp => laplacian_comp_const_smul_linearIsometryEquiv_eq_zero hc A (h _ hp)
+    ∀ p ∈ (fun y ↦ c • A y) ⁻¹' D, Δ (fun y ↦ u (c • A y)) p = 0 :=
+  fun _ hp ↦ laplacian_comp_const_smul_linearIsometryEquiv_eq_zero hc A (h _ hp)
 
 omit [FiniteDimensional ℝ E] in
 /-- The similarity `y ↦ c • A y` is smooth. -/
 theorem contDiff_const_smul_linearIsometryEquiv (c : ℝ) (A : E ≃ₗᵢ[ℝ] E) {n : WithTop ℕ∞} :
-    ContDiff ℝ n (fun y : E => c • A y) :=
+    ContDiff ℝ n (fun y : E ↦ c • A y) :=
   A.toContinuousLinearEquiv.contDiff.const_smul c
 
 omit [FiniteDimensional ℝ E] in
 /-- The similarity `y ↦ c • A y` is continuous. -/
 theorem continuous_const_smul_linearIsometryEquiv (c : ℝ) (A : E ≃ₗᵢ[ℝ] E) :
-    Continuous (fun y : E => c • A y) :=
+    Continuous (fun y : E ↦ c • A y) :=
   A.continuous.const_smul c
 
 omit [FiniteDimensional ℝ E] in
@@ -167,7 +167,7 @@ omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] 
 theorem bounded_comp_preimage {F : Type*} (T : F → E) {u : E → ℝ} {D : Set E}
     (hu : ∃ M : ℝ, ∀ p ∈ D, |u p| ≤ M) : ∃ M : ℝ, ∀ p ∈ T ⁻¹' D, |(u ∘ T) p| ≤ M := by
   obtain ⟨M, hM⟩ := hu
-  exact ⟨M, fun p hp => hM _ hp⟩
+  exact ⟨M, fun p hp ↦ hM _ hp⟩
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Continuity on `closure D \ V` pulls back along a continuous map to

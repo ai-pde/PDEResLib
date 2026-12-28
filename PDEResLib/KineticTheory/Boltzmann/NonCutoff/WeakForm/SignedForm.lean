@@ -126,7 +126,7 @@ theorem momentumTransfer_eq_kin_smul (K : CollisionKernel d) (z : Vel d) :
   have h : ∀ σ : sphere (0 : Vel d) 1,
       (if ‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0) =
         K.kin ‖z‖ * if ‖postVelStar z 0 σ‖ ≤ 1 then
-          K.angularKernel.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0 := fun σ => by
+          K.angularKernel.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0 := fun σ ↦ by
     split_ifs
     · rw [K.B_eq_kin_mul_angularKernel_B, mul_assoc]
     · rw [mul_zero]
@@ -173,7 +173,7 @@ theorem signedWeakCollision_congr_ang (h : K.ang = K'.ang) :
 /-- For `Φ = K.kin` the signed weak form is `weakCollision K` (no hypotheses). -/
 theorem weakCollision_eq_signedWeakCollision (K : CollisionKernel d) (f g : Vel d → ℝ)
     (φ : Vel d → E) : weakCollision K f g φ = signedWeakCollision K K.kin f g φ := by
-  refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+  refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
   simp only [angularRemainder_eq_kin_smul K φ v vs, momentumTransfer_eq_kin_smul K (v - vs),
     integral_smul, map_smul, ← smul_add, smul_smul]
   ring_nf
@@ -194,12 +194,12 @@ continuous `φ`, every `Φ` and every `f, g` (the inner integrals agree for ever
 theorem signedWeakCollision_eq_cutoff_signedWeakCollision [CompleteSpace E]
     (hK : Cutoff.IsGradCutoff K) (hφ : Continuous φ) (Φ : ℝ → ℝ) (f g : Vel d → ℝ) :
     signedWeakCollision K Φ f g φ = Cutoff.signedWeakCollision K Φ f g φ := by
-  refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+  refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
   have h : ∀ σ : sphere (0 : Vel d) 1,
       (Φ ‖v - vs‖ * K.angularKernel.B (v - vs) σ * f vs * g v) • (φ (postVel v vs σ) - φ v) =
         (Φ ‖v - vs‖ * (f vs * g v)) •
           (K.angularKernel.B (v - vs) σ • (φ (postVel v vs σ) - φ v)) :=
-    fun σ => by rw [smul_smul]; ring_nf
+    fun σ ↦ by rw [smul_smul]; ring_nf
   simp only
   rw [integral_congr_ae (ae_of_all _ h), integral_smul,
     integral_B_smul_sub_eq K.angularKernel hφ (fderiv ℝ φ v) v vs
@@ -249,7 +249,7 @@ private theorem norm_signedIntegrand_le (hK : HasFiniteMomentumTransfer K)
     (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁)
     (hφ₂ : LipschitzWith L (fderiv ℝ φ)) (p : Vel d × Vel d) :
     ‖signedIntegrand K' Φ f g φ p‖ ≤ max (max (L : ℝ) (2 * C₀)) C₁ * ‖signedWeight K Φ f g p‖ := by
-  have hleB : ∀ z σ, K'.angularKernel.B z σ ≤ K.angularKernel.B z σ := fun z σ => by
+  have hleB : ∀ z σ, K'.angularKernel.B z σ ≤ K.angularKernel.B z σ := fun z σ ↦ by
     simp only [CollisionKernel.angularKernel_B, hle]
   set w := remainderWeight K.angularKernel (p.1 - p.2)
   set ρ := ‖p.1 - p.2‖⁻¹
@@ -304,29 +304,29 @@ private theorem signedWeakCollision_eq_integral
 theorem norm_signedWeakCollision_le (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
     (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Differentiable ℝ φ)
     (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
+    (hfg : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
       ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K.angularKernel (p.1 - p.2))))) :
     ‖signedWeakCollision K Φ f g φ‖ ≤ max (max (L : ℝ) (2 * C₀)) C₁ *
       ∫ p : Vel d × Vel d, ‖f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
         ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K.angularKernel (p.1 - p.2)))‖ := by
-  have hint := integrable_signedIntegrand hK hK (fun _ => le_rfl) hΦ hf hg hφ hφ₀ hφ₁ hφ₂ hfg
+  have hint := integrable_signedIntegrand hK hK (fun _ ↦ le_rfl) hΦ hf hg hφ hφ₀ hφ₁ hφ₂ hfg
   rw [signedWeakCollision_eq_integral hint, ← integral_const_mul]
   exact norm_integral_le_of_norm_le (hfg.norm.const_mul _)
-    (ae_of_all _ (norm_signedIntegrand_le hK hK (fun _ => le_rfl) hφ hφ₀ hφ₁ hφ₂))
+    (ae_of_all _ (norm_signedIntegrand_le hK hK (fun _ ↦ le_rfl) hφ hφ₀ hφ₁ hφ₂))
 
 /-- `Φ ↦ ⟨Q_Φ(f, g), φ⟩` is additive on kinetic factors with the moment of
 `norm_signedWeakCollision_le`. -/
 theorem signedWeakCollision_add (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
     (hΨ : Measurable Ψ) (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Differentiable ℝ φ)
     (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfgΦ : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
+    (hfgΦ : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
       ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K.angularKernel (p.1 - p.2)))))
-    (hfgΨ : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 * (Ψ ‖p.1 - p.2‖ *
+    (hfgΨ : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 * (Ψ ‖p.1 - p.2‖ *
       ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K.angularKernel (p.1 - p.2))))) :
     signedWeakCollision K (Φ + Ψ) f g φ =
       signedWeakCollision K Φ f g φ + signedWeakCollision K Ψ f g φ := by
-  have h1 := integrable_signedIntegrand hK hK (fun _ => le_rfl) hΦ hf hg hφ hφ₀ hφ₁ hφ₂ hfgΦ
-  have h2 := integrable_signedIntegrand hK hK (fun _ => le_rfl) hΨ hf hg hφ hφ₀ hφ₁ hφ₂ hfgΨ
+  have h1 := integrable_signedIntegrand hK hK (fun _ ↦ le_rfl) hΦ hf hg hφ hφ₀ hφ₁ hφ₂ hfgΦ
+  have h2 := integrable_signedIntegrand hK hK (fun _ ↦ le_rfl) hΨ hf hg hφ hφ₀ hφ₁ hφ₂ hfgΨ
   have h12 : signedIntegrand K (Φ + Ψ) f g φ =
       signedIntegrand K Φ f g φ + signedIntegrand K Ψ f g φ := by
     ext p
@@ -344,15 +344,15 @@ theorem signedWeakCollision_neg (K : CollisionKernel d) (Φ : ℝ → ℝ) (f g 
 theorem signedWeakCollision_sub (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
     (hΨ : Measurable Ψ) (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Differentiable ℝ φ)
     (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfgΦ : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
+    (hfgΦ : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
       ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K.angularKernel (p.1 - p.2)))))
-    (hfgΨ : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 * (Ψ ‖p.1 - p.2‖ *
+    (hfgΨ : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 * (Ψ ‖p.1 - p.2‖ *
       ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K.angularKernel (p.1 - p.2))))) :
     signedWeakCollision K (Φ - Ψ) f g φ =
       signedWeakCollision K Φ f g φ - signedWeakCollision K Ψ f g φ := by
-  have hfgΨ' : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 * ((-Ψ) ‖p.1 - p.2‖ *
+  have hfgΨ' : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 * ((-Ψ) ‖p.1 - p.2‖ *
       ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K.angularKernel (p.1 - p.2)))) :=
-    hfgΨ.neg.congr (ae_of_all _ fun p => by simp only [Pi.neg_apply]; ring)
+    hfgΨ.neg.congr (ae_of_all _ fun p ↦ by simp only [Pi.neg_apply]; ring)
   rw [sub_eq_add_neg, signedWeakCollision_add hK hΦ hΨ.neg hf hg hφ hφ₀ hφ₁ hφ₂ hfgΦ hfgΨ',
     signedWeakCollision_neg, ← sub_eq_add_neg]
 
@@ -369,28 +369,28 @@ truncations `b 1_{θ > ε}` converge to the signed weak form as `ε → 0⁺`. -
 theorem tendsto_signedWeakCollision_angularTruncation (hK : HasFiniteMomentumTransfer K)
     (hΦ : Measurable Φ) (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Differentiable ℝ φ)
     (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
+    (hfg : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
       ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K.angularKernel (p.1 - p.2))))) :
-    Tendsto (fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) Φ f g φ) (𝓝[>] 0)
+    Tendsto (fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) Φ f g φ) (𝓝[>] 0)
       (𝓝 (signedWeakCollision K Φ f g φ)) := by
   have hint : ∀ ε, Integrable (signedIntegrand (K.angularTruncation ε) Φ f g φ)
-      ((volume : Measure (Vel d)).prod volume) := fun ε =>
+      ((volume : Measure (Vel d)).prod volume) := fun ε ↦
     integrable_signedIntegrand hK (hK.angularTruncation ε) (K.angularTruncation_ang_le ε) hΦ hf
       hg hφ hφ₀ hφ₁ hφ₂ hfg
   rw [signedWeakCollision_eq_integral
-    (integrable_signedIntegrand hK hK (fun _ => le_rfl) hΦ hf hg hφ hφ₀ hφ₁ hφ₂ hfg)]
-  have heq : (fun ε => ∫ p, signedIntegrand (K.angularTruncation ε) Φ f g φ p
+    (integrable_signedIntegrand hK hK (fun _ ↦ le_rfl) hΦ hf hg hφ hφ₀ hφ₁ hφ₂ hfg)]
+  have heq : (fun ε ↦ ∫ p, signedIntegrand (K.angularTruncation ε) Φ f g φ p
       ∂(volume : Measure (Vel d)).prod volume) =ᶠ[𝓝[>] 0]
-      fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) Φ f g φ := by
+      fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) Φ f g φ := by
     filter_upwards [self_mem_nhdsWithin] with ε hε
     rw [← signedWeakCollision_eq_cutoff_signedWeakCollision
       (K.isGradCutoff_angularTruncation hK hε) hφ.continuous,
       signedWeakCollision_eq_integral (hint ε)]
   refine Tendsto.congr' heq (tendsto_integral_filter_of_dominated_convergence _
-    (Eventually.of_forall fun ε => (hint ε).aestronglyMeasurable)
-    (Eventually.of_forall fun ε => ae_of_all _ (norm_signedIntegrand_le hK
+    (Eventually.of_forall fun ε ↦ (hint ε).aestronglyMeasurable)
+    (Eventually.of_forall fun ε ↦ ae_of_all _ (norm_signedIntegrand_le hK
       (hK.angularTruncation ε) (K.angularTruncation_ang_le ε) hφ hφ₀ hφ₁ hφ₂))
-    (hfg.norm.const_mul _) (ae_of_all _ fun p => ?_))
+    (hfg.norm.const_mul _) (ae_of_all _ fun p ↦ ?_))
   simp only [signedIntegrand, CollisionKernel.angularKernel_angularTruncation]
   exact ((tendsto_integral_angularRemainder_angularTruncation hK.angularKernel hφ hφ₀ hφ₂ p.1
     p.2).add (((fderiv ℝ φ p.1).continuous.tendsto _).comp
@@ -401,7 +401,7 @@ angular truncations `b 1_{θ > ε}` holds for the signed weak form. -/
 theorem norm_signedWeakCollision_le_of_angularTruncation (hK : HasFiniteMomentumTransfer K)
     (hΦ : Measurable Φ) (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Differentiable ℝ φ)
     (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
+    (hfg : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
       ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K.angularKernel (p.1 - p.2)))))
     {M : ℝ} (hM : ∀ ε > 0, ‖Cutoff.signedWeakCollision (K.angularTruncation ε) Φ f g φ‖ ≤ M) :
     ‖signedWeakCollision K Φ f g φ‖ ≤ M :=
@@ -413,7 +413,7 @@ truncations `b 1_{θ > ε}` holds for `weakCollision`. -/
 theorem norm_weakCollision_le_of_angularTruncation (hK : HasFiniteMomentumTransfer K)
     (hk : Measurable K.kin) (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Differentiable ℝ φ)
     (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d =>
+    (hfg : Integrable (fun p : Vel d × Vel d ↦
       f p.2 * g p.1 * ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K (p.1 - p.2))))
     {M : ℝ} (hM : ∀ ε > 0, ‖Cutoff.weakCollision (K.angularTruncation ε) f g φ‖ ≤ M) :
     ‖weakCollision K f g φ‖ ≤ M :=
@@ -425,6 +425,10 @@ end Truncation
 section SchwartzContinuity
 
 variable {K : CollisionKernel d} {Φ : ℝ → ℝ}
+
+private theorem schwartz_seminorm_zero {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (d k n : ℕ) : SchwartzMap.seminorm ℝ k n (0 : 𝓢(Vel d, F)) = 0 :=
+  map_zero (SchwartzMap.seminorm ℝ k n : Seminorm ℝ 𝓢(Vel d, F))
 
 /-- Schwartz seminorms controlling the test and its first two derivatives. -/
 private def collisionTestSeminorms (T : 𝓢(Vel d, ℂ)) : ℝ :=
@@ -464,7 +468,7 @@ private theorem collisionTestSeminorms_controls (T : 𝓢(Vel d, ℂ)) :
   have h1 : 0 ≤ SchwartzMap.seminorm ℝ 0 0 T := apply_nonneg _ _
   have hD : 0 ≤ SchwartzMap.seminorm ℝ 0 0 D := apply_nonneg _ _
   have hD₂ : 0 ≤ SchwartzMap.seminorm ℝ 0 0 D₂ := apply_nonneg _ _
-  refine ⟨fun v => ?_, fun v => ?_, ?_⟩
+  refine ⟨fun v ↦ ?_, fun v ↦ ?_, ?_⟩
   · have hb := SchwartzMap.norm_le_seminorm ℝ T v
     change ‖T v‖ ≤ (SchwartzMap.seminorm ℝ 2 0 T + 2 * SchwartzMap.seminorm ℝ 0 0 T +
       SchwartzMap.seminorm ℝ 0 0 D + SchwartzMap.seminorm ℝ 0 0 D₂) / 2
@@ -473,7 +477,7 @@ private theorem collisionTestSeminorms_controls (T : 𝓢(Vel d, ℂ)) :
     change ‖D v‖ ≤ SchwartzMap.seminorm ℝ 2 0 T + 2 * SchwartzMap.seminorm ℝ 0 0 T +
       SchwartzMap.seminorm ℝ 0 0 D + SchwartzMap.seminorm ℝ 0 0 D₂
     linarith
-  · apply lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) D.differentiable
+  · apply lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ) D.differentiable
     intro v
     change ‖D₂ v‖₊ ≤ ⟨S, _⟩
     have hb := SchwartzMap.norm_le_seminorm ℝ D₂ v
@@ -485,7 +489,7 @@ private theorem collisionTestSeminorms_controls (T : 𝓢(Vel d, ℂ)) :
 radial integral of the kernel weight. -/
 private theorem signedWeight_integrable_bound {g H : Vel d → ℝ}
     (hg : Integrable g) (hH : Measurable H) {M : ℝ} (hM : ∀ v, ‖H v‖ ≤ M)
-    (hI : Integrable (fun z : Vel d => Φ ‖z‖ *
+    (hI : Integrable (fun z : Vel d ↦ Φ ‖z‖ *
       ((1 + ‖z‖⁻¹) * remainderWeight K.angularKernel z))) :
     Integrable (signedWeight K Φ g H) ((volume : Measure (Vel d)).prod volume) ∧
       (∫ p, ‖signedWeight K Φ g H p‖ ∂((volume : Measure (Vel d)).prod volume)) ≤
@@ -497,7 +501,7 @@ private theorem signedWeight_integrable_bound {g H : Vel d → ℝ}
     measurePreserving_prod_sub_swap _ _
   have hA := he.integrable_comp_of_integrable (hg.mul_prod hI)
   have hAm := ((hA.mul_bdd (hH.comp measurable_fst).aestronglyMeasurable
-    (ae_of_all _ fun p => hM p.1))).congr (ae_of_all _ fun p => by
+    (ae_of_all _ fun p ↦ hM p.1))).congr (ae_of_all _ fun p ↦ by
       change g p.2 * W (p.1 - p.2) * H p.1 = g p.2 * H p.1 * W (p.1 - p.2)
       ring)
   refine ⟨hAm, ?_⟩
@@ -518,13 +522,13 @@ private theorem signedWeight_integrable_bound {g H : Vel d → ℝ}
     ∫ p, ‖g (e p).1‖ * ‖W (e p).2‖ ∂volume.prod volume at hm
   change M * (∫ p, ‖g (e p).1‖ * ‖W (e p).2‖ ∂volume.prod volume) =
     M * (∫ v, ‖g v‖) * ∫ z, ‖W z‖
-  rw [← hm, integral_prod_mul (fun v => ‖g v‖) (fun z => ‖W z‖), mul_assoc]
+  rw [← hm, integral_prod_mul (fun v ↦ ‖g v‖) (fun z ↦ ‖W z‖), mul_assoc]
 
 /-- A coarse estimate for a signed block with an integrable velocity moment.
 It controls convergence in the Schwartz topology before any sharp estimate. -/
 private theorem norm_signedWeakCollision_le_integrable_radial_moment
     (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
-    (hI : Integrable (fun z : Vel d => Φ ‖z‖ *
+    (hI : Integrable (fun z : Vel d ↦ Φ ‖z‖ *
       ((1 + ‖z‖⁻¹) * remainderWeight K.angularKernel z)))
     {g H : Vel d → ℝ} (hg : Integrable g) (hH : Measurable H) {M : ℝ}
     (hM : ∀ v, ‖H v‖ ≤ M) (T : 𝓢(Vel d, ℂ)) :
@@ -548,7 +552,7 @@ private theorem norm_signedWeakCollision_le_integrable_radial_moment
 pairings with the difference taken in one slot at a time. -/
 private theorem signedWeakCollision_schwartz_sub
     (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
-    (hI : Integrable (fun z : Vel d => Φ ‖z‖ *
+    (hI : Integrable (fun z : Vel d ↦ Φ ‖z‖ *
       ((1 + ‖z‖⁻¹) * remainderWeight K.angularKernel z)))
     (g g' H H' : 𝓢(Vel d, ℝ)) (T T' : 𝓢(Vel d, ℂ)) :
     signedWeakCollision K Φ g H T - signedWeakCollision K Φ g' H' T' =
@@ -558,7 +562,7 @@ private theorem signedWeakCollision_schwartz_sub
   have hi (a b : 𝓢(Vel d, ℝ)) (c : 𝓢(Vel d, ℂ)) :
       Integrable (signedIntegrand K Φ a b c) (volume.prod volume) := by
     obtain ⟨h0, h1, h2⟩ := collisionTestSeminorms_controls c
-    exact integrable_signedIntegrand hK hK (fun _ => le_rfl) hΦ
+    exact integrable_signedIntegrand hK hK (fun _ ↦ le_rfl) hΦ
       a.continuous.measurable.aemeasurable b.continuous.measurable.aemeasurable
       c.differentiable h0 h1 h2
       (signedWeight_integrable_bound a.integrable b.continuous.measurable
@@ -589,7 +593,7 @@ private theorem signedWeakCollision_schwartz_sub
     simp only [sub_apply]
     split_ifs <;> abel_nf
   have hrem (c : 𝓢(Vel d, ℂ)) :
-      Integrable (fun σ => angularRemainder K.angularKernel c p.1 p.2 σ) (sphereMeasure d) := by
+      Integrable (fun σ ↦ angularRemainder K.angularKernel c p.1 p.2 σ) (sphereMeasure d) := by
     obtain ⟨h0, _, h2⟩ := collisionTestSeminorms_controls c
     exact hK.angularKernel.integrable_angularRemainder c.differentiable h0 h2 p.1 p.2
   change signedIntegrand K Φ g H T p - signedIntegrand K Φ g' H' T' p =
@@ -603,7 +607,7 @@ private theorem signedWeakCollision_schwartz_sub
 the signed angular moment is integrable for each pair of inputs. -/
 theorem exists_signedWeakCollision_schwartz_trilinear
     (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
-    (hI : ∀ g H : 𝓢(Vel d, ℝ), Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 *
+    (hI : ∀ g H : 𝓢(Vel d, ℝ), Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 *
       (Φ ‖p.1 - p.2‖ * ((1 + ‖p.1 - p.2‖⁻¹) *
         remainderWeight K.angularKernel (p.1 - p.2)))) (volume.prod volume)) :
     ∃ A : 𝓢(Vel d, ℝ) →ₗ[ℝ] 𝓢(Vel d, ℝ) →ₗ[ℝ] 𝓢(Vel d, ℂ) →ₗ[ℝ] ℂ,
@@ -616,11 +620,11 @@ theorem exists_signedWeakCollision_schwartz_trilinear
   have hi (g H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
       Integrable (I g H T) (volume.prod volume) := by
     obtain ⟨h0, h1, h2⟩ := collisionTestSeminorms_controls T
-    exact integrable_signedIntegrand hK hK (fun _ => le_rfl) hΦ
+    exact integrable_signedIntegrand hK hK (fun _ ↦ le_rfl) hΦ
       g.continuous.measurable.aemeasurable H.continuous.measurable.aemeasurable
       T.differentiable h0 h1 h2 (hI g H)
   have hrem (T : 𝓢(Vel d, ℂ)) (p : Vel d × Vel d) :
-      Integrable (fun σ => angularRemainder K.angularKernel T p.1 p.2 σ) (sphereMeasure d) := by
+      Integrable (fun σ ↦ angularRemainder K.angularKernel T p.1 p.2 σ) (sphereMeasure d) := by
     obtain ⟨h0, _, h2⟩ := collisionTestSeminorms_controls T
     exact hK.angularKernel.integrable_angularRemainder T.differentiable h0 h2 p.1 p.2
   have ha (T U : 𝓢(Vel d, ℂ)) (p : Vel d × Vel d) : R (T + U) p = R T p + R U p := by
@@ -649,55 +653,55 @@ theorem exists_signedWeakCollision_schwartz_trilinear
     simp only [R, hr, integral_smul, hd, smul_apply, smul_add]
   let L (g H : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, ℂ) →ₗ[ℝ] ℂ :=
     { toFun := A g H
-      map_add' := fun T U => by
+      map_add' := fun T U ↦ by
         unfold A
         rw [← integral_add (hi g H T) (hi g H U)]
-        apply integral_congr_ae (ae_of_all _ fun p => ?_)
+        apply integral_congr_ae (ae_of_all _ fun p ↦ ?_)
         change (_ : ℝ) • R (T + U) p = (_ : ℝ) • R T p + (_ : ℝ) • R U p
         rw [ha, smul_add]
-      map_smul' := fun r T => by
+      map_smul' := fun r T ↦ by
         unfold A
         rw [RingHom.id_apply, ← integral_smul]
-        apply integral_congr_ae (ae_of_all _ fun p => ?_)
+        apply integral_congr_ae (ae_of_all _ fun p ↦ ?_)
         change (_ : ℝ) • R (r • T) p = r • ((_ : ℝ) • R T p)
         rw [hs, smul_comm r] }
   let M : 𝓢(Vel d, ℝ) →ₗ[ℝ] 𝓢(Vel d, ℝ) →ₗ[ℝ] 𝓢(Vel d, ℂ) →ₗ[ℝ] ℂ :=
     LinearMap.mk₂ ℝ L
-      (fun g g' H => by
+      (fun g g' H ↦ by
         ext T
         change A (g + g') H T = A g H T + A g' H T
         unfold A
         rw [← integral_add (hi g H T) (hi g' H T)]
-        exact integral_congr_ae (ae_of_all _ fun p => by
+        exact integral_congr_ae (ae_of_all _ fun p ↦ by
           simp only [I, signedIntegrand, add_apply, add_mul, mul_add, add_smul]))
-      (fun r g H => by
+      (fun r g H ↦ by
         ext T
         change A (r • g) H T = r • A g H T
         unfold A
         rw [← integral_smul]
-        exact integral_congr_ae (ae_of_all _ fun p => by
+        exact integral_congr_ae (ae_of_all _ fun p ↦ by
           simp only [I, signedIntegrand, smul_apply, smul_eq_mul]
           rw [← mul_smul]
           congr 1
           ring))
-      (fun g H H' => by
+      (fun g H H' ↦ by
         ext T
         change A g (H + H') T = A g H T + A g H' T
         unfold A
         rw [← integral_add (hi g H T) (hi g H' T)]
-        exact integral_congr_ae (ae_of_all _ fun p => by
+        exact integral_congr_ae (ae_of_all _ fun p ↦ by
           simp only [I, signedIntegrand, add_apply, mul_add, add_smul]))
-      (fun r g H => by
+      (fun r g H ↦ by
         ext T
         change A g (r • H) T = r • A g H T
         unfold A
         rw [← integral_smul]
-        exact integral_congr_ae (ae_of_all _ fun p => by
+        exact integral_congr_ae (ae_of_all _ fun p ↦ by
           simp only [I, signedIntegrand, smul_apply, smul_eq_mul]
           rw [← mul_smul]
           congr 1
           ring))
-  exact ⟨M, fun g H T => (signedWeakCollision_eq_integral (hi g H T)).symm⟩
+  exact ⟨M, fun g H T ↦ (signedWeakCollision_eq_integral (hi g H T)).symm⟩
 
 /-- The signed block form is continuous on Schwartz inputs whenever its
 radial angular moment is integrable. This lets angular cutoff removal
@@ -706,21 +710,21 @@ theorem tendsto_signedWeakCollision_of_schwartz
     {ι : Type*} {l : Filter ι} {g H : ι → 𝓢(Vel d, ℝ)} {T : ι → 𝓢(Vel d, ℂ)}
     {g₀ H₀ : 𝓢(Vel d, ℝ)} {T₀ : 𝓢(Vel d, ℂ)}
     (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
-    (hI : Integrable (fun z : Vel d => Φ ‖z‖ *
+    (hI : Integrable (fun z : Vel d ↦ Φ ‖z‖ *
       ((1 + ‖z‖⁻¹) * remainderWeight K.angularKernel z)))
     (hg : Tendsto g l (𝓝 g₀)) (hH : Tendsto H l (𝓝 H₀)) (hT : Tendsto T l (𝓝 T₀)) :
-    Tendsto (fun i => signedWeakCollision K Φ (g i) (H i) (T i)) l
+    Tendsto (fun i ↦ signedWeakCollision K Φ (g i) (H i) (T i)) l
       (𝓝 (signedWeakCollision K Φ g₀ H₀ T₀)) := by
   let I := ∫ z : Vel d, ‖Φ ‖z‖ * ((1 + ‖z‖⁻¹) * remainderWeight K.angularKernel z)‖
   let L (u : 𝓢(Vel d, ℝ)) := ∫ v, ‖u v‖
   let M (u : 𝓢(Vel d, ℝ)) := SchwartzMap.seminorm ℝ 0 0 u
   let S := collisionTestSeminorms (d := d)
   have hL : Continuous L := by
-    have hb : L = fun u => ‖u.toLp 1 (volume : Measure (Vel d))‖ := by
+    have hb : L = fun u ↦ ‖u.toLp 1 (volume : Measure (Vel d))‖ := by
       funext u
       change (∫ v, ‖u v‖) = ‖u.toLp 1 (volume : Measure (Vel d))‖
-      rw [Lp.norm_def, eLpNorm_congr_ae (u.coeFn_toLp 1 volume),
-        eLpNorm_one_eq_lintegral_enorm, integral_norm_eq_lintegral_enorm
+      rw [Lp.norm_def, eLpNorm_congr_ae (u.coeFn_toLp one_ne_zero volume),
+        eLpNorm_one_eq_lintegral_eNorm u.continuous.aestronglyMeasurable, integral_norm_eq_lintegral_eNorm
           u.continuous.measurable.aestronglyMeasurable]
     rw [hb]
     exact (SchwartzMap.continuous_toLp (p := 1)).norm
@@ -733,7 +737,12 @@ theorem tendsto_signedWeakCollision_of_schwartz
       a.integrable b.continuous.measurable (SchwartzMap.norm_le_seminorm ℝ b) c
   have hL0 : L 0 = 0 := by simp [L]
   have hM0 : M 0 = 0 := map_zero _
-  have hS0 : S 0 = 0 := by simp [S, collisionTestSeminorms]
+  have hS0 : S 0 = 0 := by
+    change collisionTestSeminorms (0 : 𝓢(Vel d, ℂ)) = 0
+    rw [collisionTestSeminorms,
+      (SchwartzMap.fderivCLM ℝ (Vel d) ℂ).map_zero,
+      (SchwartzMap.fderivCLM ℝ (Vel d) (Vel d →L[ℝ] ℂ)).map_zero]
+    simp only [schwartz_seminorm_zero, mul_zero, add_zero]
   have hg' := (hL.tendsto _).comp (hg.sub (tendsto_const_nhds (x := g₀)))
   have hH' := (hM.tendsto _).comp (hH.sub (tendsto_const_nhds (x := H₀)))
   have hT' := (hS.tendsto _).comp (hT.sub (tendsto_const_nhds (x := T₀)))
@@ -743,13 +752,13 @@ theorem tendsto_signedWeakCollision_of_schwartz
   have hi₁ := ((hS.tendsto _).comp hT).mul ((((hM.tendsto _).comp hH).mul hg').mul_const I)
   have hi₂ := ((hS.tendsto _).comp hT).mul ((hH'.mul_const (L g₀)).mul_const I)
   have hi₃ := hT'.mul_const (M H₀ * L g₀ * I)
-  have hlim : Tendsto (fun i => S (T i) * (M (H i) * L (g i - g₀) * I) +
+  have hlim : Tendsto (fun i ↦ S (T i) * (M (H i) * L (g i - g₀) * I) +
       S (T i) * (M (H i - H₀) * L g₀ * I) + S (T i - T₀) * (M H₀ * L g₀ * I))
       l (𝓝 0) := by
     simpa only [Function.comp_apply, mul_zero, zero_mul, add_zero] using
       (hi₁.add hi₂).add hi₃
   apply tendsto_iff_norm_sub_tendsto_zero.2
-  apply squeeze_zero (fun _ => norm_nonneg _) (fun i => ?_) hlim
+  apply squeeze_zero (fun _ ↦ norm_nonneg _) (fun i ↦ ?_) hlim
   rw [signedWeakCollision_schwartz_sub hK hΦ hI]
   let x := signedWeakCollision K Φ (⇑(g i - g₀)) (H i) (T i)
   let y := signedWeakCollision K Φ g₀ (⇑(H i - H₀)) (T i)
@@ -767,10 +776,10 @@ theorem tendsto_signedWeakCollision_angularTruncation_with_schwartz_test
     (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
     {g H : Vel d → ℝ} (hg : AEMeasurable g) (hH : AEMeasurable H)
     (T : 𝓢(Vel d, ℂ))
-    (hI : Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 *
+    (hI : Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 *
       (Φ ‖p.1 - p.2‖ * ((1 + ‖p.1 - p.2‖⁻¹) *
         remainderWeight K.angularKernel (p.1 - p.2))))) :
-    Tendsto (fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) Φ g H T)
+    Tendsto (fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) Φ g H T)
       (𝓝[>] 0) (𝓝 (signedWeakCollision K Φ g H T)) := by
   obtain ⟨h0, h1, h2⟩ := collisionTestSeminorms_controls T
   exact tendsto_signedWeakCollision_angularTruncation hK hΦ hg hH T.differentiable h0 h1 h2 hI
@@ -778,10 +787,10 @@ theorem tendsto_signedWeakCollision_angularTruncation_with_schwartz_test
 /-- Angular cutoff removal for a block with an integrable radial moment. -/
 theorem tendsto_signedWeakCollision_angularTruncation_of_integrable_radial_moment
     (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
-    (hI : Integrable (fun z : Vel d => Φ ‖z‖ *
+    (hI : Integrable (fun z : Vel d ↦ Φ ‖z‖ *
       ((1 + ‖z‖⁻¹) * remainderWeight K.angularKernel z)))
     (g H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
-    Tendsto (fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) Φ g H T)
+    Tendsto (fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) Φ g H T)
       (𝓝[>] 0) (𝓝 (signedWeakCollision K Φ g H T)) := by
   exact tendsto_signedWeakCollision_angularTruncation_with_schwartz_test hK hΦ
     g.continuous.measurable.aemeasurable H.continuous.measurable.aemeasurable T
@@ -796,20 +805,20 @@ theorem tendsto_signedWeakCollision_mul_of_tendsto_one
     {K : CollisionKernel d} {Φ : ℝ → ℝ} (hK : HasFiniteMomentumTransfer K)
     (hΦ : Measurable Φ) {g H : Vel d → ℝ} (hg : AEMeasurable g) (hH : AEMeasurable H)
     (T : 𝓢(Vel d, ℂ))
-    (hI : Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 *
+    (hI : Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 *
       (Φ ‖p.1 - p.2‖ * ((1 + ‖p.1 - p.2‖⁻¹) *
         remainderWeight K.angularKernel (p.1 - p.2)))))
     {A : ℕ → ℝ → ℝ} {B : ℕ → Vel d → ℝ} (hA : ∀ n, Measurable (A n))
     (hB : ∀ n, Measurable (B n)) {M : ℝ} (hM₁ : ∀ n r, ‖A n r‖ ≤ M)
     (hM₂ : ∀ n x, ‖B n x‖ ≤ M)
-    (h₁ : ∀ r, Tendsto (fun n => A n r) atTop (𝓝 1))
-    (h₂ : ∀ x, Tendsto (fun n => B n x) atTop (𝓝 1)) :
-    Tendsto (fun n => signedWeakCollision K (A n * Φ) (B n * g) H T) atTop
+    (h₁ : ∀ r, Tendsto (fun n ↦ A n r) atTop (𝓝 1))
+    (h₂ : ∀ x, Tendsto (fun n ↦ B n x) atTop (𝓝 1)) :
+    Tendsto (fun n ↦ signedWeakCollision K (A n * Φ) (B n * g) H T) atTop
       (𝓝 (signedWeakCollision K Φ g H T)) := by
   obtain ⟨h0, h1, h2⟩ := collisionTestSeminorms_controls T
   let S := signedIntegrand K Φ g H (T : Vel d → ℂ)
   have hS : Integrable S (volume.prod volume) :=
-    integrable_signedIntegrand hK hK (fun _ => le_rfl) hΦ hg hH T.differentiable h0 h1 h2 hI
+    integrable_signedIntegrand hK hK (fun _ ↦ le_rfl) hΦ hg hH T.differentiable h0 h1 h2 hI
   let P (n : ℕ) (p : Vel d × Vel d) := A n ‖p.1 - p.2‖ * B n p.2
   have hP (n : ℕ) : Measurable (P n) :=
     ((hA n).comp (measurable_fst.sub measurable_snd).norm).mul ((hB n).comp measurable_snd)
@@ -818,13 +827,13 @@ theorem tendsto_signedWeakCollision_mul_of_tendsto_one
     rw [norm_mul, pow_two]
     exact mul_le_mul (hM₁ n _) (hM₂ n _) (norm_nonneg _)
       ((norm_nonneg _).trans (hM₁ n 0))
-  have hSP (n : ℕ) : Integrable (fun p => P n p • S p) (volume.prod volume) := by
+  have hSP (n : ℕ) : Integrable (fun p ↦ P n p • S p) (volume.prod volume) := by
     refine (hS.norm.const_mul (M ^ 2)).mono'
-      ((hP n).aestronglyMeasurable.smul hS.aestronglyMeasurable) (ae_of_all _ fun p => ?_)
+      ((hP n).aestronglyMeasurable.smul hS.aestronglyMeasurable) (ae_of_all _ fun p ↦ ?_)
     rw [norm_smul]
     exact mul_le_mul_of_nonneg_right (hb n p) (norm_nonneg _)
   have he (n : ℕ) : signedIntegrand K (A n * Φ) (B n * g) H (T : Vel d → ℂ) =
-      fun p => P n p • S p := by
+      fun p ↦ P n p • S p := by
     funext p
     simp only [signedIntegrand, Pi.mul_apply, P, S, smul_smul]
     congr 1
@@ -835,13 +844,13 @@ theorem tendsto_signedWeakCollision_mul_of_tendsto_one
     rw [signedWeakCollision_eq_integral (he n ▸ hSP n), he]
   simp_rw [hq, signedWeakCollision_eq_integral hS]
   apply tendsto_integral_filter_of_dominated_convergence
-    (fun p => M ^ 2 * ‖S p‖)
-  · exact Eventually.of_forall fun n => (hSP n).aestronglyMeasurable
-  · exact Eventually.of_forall fun n => ae_of_all _ fun p => by
+    (fun p ↦ M ^ 2 * ‖S p‖)
+  · exact Eventually.of_forall fun n ↦ (hSP n).aestronglyMeasurable
+  · exact Eventually.of_forall fun n ↦ ae_of_all _ fun p ↦ by
       rw [norm_smul]
       exact mul_le_mul_of_nonneg_right (hb n p) (norm_nonneg _)
   · exact hS.norm.const_mul _
-  · exact ae_of_all _ fun p => by
+  · exact ae_of_all _ fun p ↦ by
       simpa only [P, one_mul, one_smul] using
         ((h₁ ‖p.1 - p.2‖).mul (h₂ p.2)).smul
           (tendsto_const_nhds (x := S p))
@@ -852,7 +861,7 @@ theorem signedWeakCollision_finsetSum_schwartz
     {ι : Type*} (I : Finset ι) (φ : ι → ℝ → ℝ)
     (hφ : ∀ i ∈ I, Measurable (φ i)) {g H : Vel d → ℝ}
     (hg : AEMeasurable g) (hH : AEMeasurable H) (T : 𝓢(Vel d, ℂ))
-    (hI : ∀ i ∈ I, Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 *
+    (hI : ∀ i ∈ I, Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 *
       (φ i ‖p.1 - p.2‖ * ((1 + ‖p.1 - p.2‖⁻¹) *
         remainderWeight K.angularKernel (p.1 - p.2))))) :
     signedWeakCollision K (∑ i ∈ I, φ i) g H T =
@@ -860,14 +869,14 @@ theorem signedWeakCollision_finsetSum_schwartz
   obtain ⟨h0, h1, h2⟩ := collisionTestSeminorms_controls T
   have hi (i : ι) (hi : i ∈ I) : Integrable (signedIntegrand K (φ i) g H T)
       (volume.prod volume) :=
-    integrable_signedIntegrand hK hK (fun _ => le_rfl) (hφ i hi) hg hH
+    integrable_signedIntegrand hK hK (fun _ ↦ le_rfl) (hφ i hi) hg hH
       T.differentiable h0 h1 h2 (hI i hi)
   have he : signedIntegrand K (∑ i ∈ I, φ i) g H T =
-      fun p => ∑ i ∈ I, signedIntegrand K (φ i) g H T p := by
+      fun p ↦ ∑ i ∈ I, signedIntegrand K (φ i) g H T p := by
     funext p
     simp only [signedIntegrand, Finset.sum_apply, Finset.sum_mul, Finset.sum_smul]
   rw [signedWeakCollision_eq_integral (he ▸ integrable_finsetSum I hi), he,
     integral_finsetSum I hi]
-  exact Finset.sum_congr rfl fun i h => (signedWeakCollision_eq_integral (hi i h)).symm
+  exact Finset.sum_congr rfl fun i h ↦ (signedWeakCollision_eq_integral (hi i h)).symm
 
 end KineticTheory.Boltzmann

@@ -78,7 +78,7 @@ theorem exists_maxwellianDifferenceEnergy_regularizedPower_le [NeZero d]
       have hd' : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
       linarith)
   let P (p : ℝ) : CollisionKernel d :=
-    { K with kin := fun r => |r| ^ p, kin_nonneg := fun _ => Real.rpow_nonneg (abs_nonneg _) _ }
+    { K with kin := fun r ↦ |r| ^ p, kin_nonneg := fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _ }
   have hP (p : ℝ) : HasAngularTailBound (P p) s C :=
     ⟨h.measurable_ang, h.lintegral_Ioc_le⟩
   have hPkin (p : ℝ) (r : ℝ) (hr : 0 ≤ r) : (P p).kin r = r ^ p := by
@@ -88,13 +88,13 @@ theorem exists_maxwellianDifferenceEnergy_regularizedPower_le [NeZero d]
   let L := ENNReal.ofReal ((2 : ℝ) ^ |γ|)
   let J := K.regularizedPower γ
   refine ⟨L * (A + B), ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (ENNReal.add_ne_top.mpr ⟨hA, hB⟩), fun g hg => ?_⟩
-  have hj : Measurable fun p : Vel d × Vel d => J.kin ‖p.1 - p.2‖ := by
-    change Measurable fun p : Vel d × Vel d => (1 + ‖p.1 - p.2‖ ^ 2) ^ (γ / 2)
+    (ENNReal.add_ne_top.mpr ⟨hA, hB⟩), fun g hg ↦ ?_⟩
+  have hj : Measurable fun p : Vel d × Vel d ↦ J.kin ‖p.1 - p.2‖ := by
+    change Measurable fun p : Vel d × Vel d ↦ (1 + ‖p.1 - p.2‖ ^ 2) ^ (γ / 2)
     fun_prop
   unfold maxwellianDifferenceEnergy
   rw [lintegral_maxwellianDifferenceEnergy_eq_of_measurable (K := J) h.measurable_ang hj hg]
-  have hm : Measurable fun v : Vel d => ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2) :=
+  have hm : Measurable fun v : Vel d ↦ ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2) :=
     ((continuous_bracket_rpow _).measurable.mul (hg.pow_const _)).ennreal_ofReal
   rw [← lintegral_const_mul _ hm]
   apply lintegral_mono
@@ -110,7 +110,7 @@ theorem exists_maxwellianDifferenceEnergy_regularizedPower_le [NeZero d]
   have hF : Measurable F := by simp only [F, stdMaxwellian_def]; fun_prop
   have hu (p : ℝ) : Measurable (U (P p)) := by
     unfold U CollisionKernel.B
-    have hk' : Measurable fun q : Vel d × S => (P p).kin ‖q.1 - vs‖ := by
+    have hk' : Measurable fun q : Vel d × S ↦ (P p).kin ‖q.1 - vs‖ := by
       simp_rw [hPkin _ _ (norm_nonneg _)]
       fun_prop
     exact ((hk'.mul (h.measurable_ang.comp (by fun_prop))).mul hF).ennreal_ofReal
@@ -124,7 +124,7 @@ theorem exists_maxwellianDifferenceEnergy_regularizedPower_le [NeZero d]
         rw [postVel_sub, sub_self]
         simp [postVel]
       simp [U, F, hv, hp]
-    · have hr' := lt_of_le_of_ne (norm_nonneg (p.1 - vs)) (fun hz => hr hz.symm)
+    · have hr' := lt_of_le_of_ne (norm_nonneg (p.1 - vs)) (fun hz ↦ hr hz.symm)
       have hJ : J.kin r = bracket r ^ γ := by
         change (1 + r ^ 2) ^ (γ / 2) = _
         rw [bracket_rpow_eq, Real.norm_eq_abs, sq_abs]
@@ -145,14 +145,14 @@ theorem exists_maxwellianDifferenceEnergy_regularizedPower_le [NeZero d]
       (∫⁻ v : Vel d, ∫⁻ σ : S, L * (U (P γ) (v, σ) + U (P δ) (v, σ)) ∂sphereMeasure d) =
         L * ((∫⁻ v : Vel d, ∫⁻ σ : S, U (P γ) (v, σ) ∂sphereMeasure d) +
           ∫⁻ v : Vel d, ∫⁻ σ : S, U (P δ) (v, σ) ∂sphereMeasure d) := by
-    have hsum₀ : Measurable fun q : Vel d × S => U (P γ) q + U (P δ) q := (hu γ).add (hu δ)
-    have hsum₁ : Measurable fun q : Vel d × S => L * (U (P γ) q + U (P δ) q) :=
+    have hsum₀ : Measurable fun q : Vel d × S ↦ U (P γ) q + U (P δ) q := (hu γ).add (hu δ)
+    have hsum₁ : Measurable fun q : Vel d × S ↦ L * (U (P γ) q + U (P δ) q) :=
       measurable_const.mul hsum₀
     rw [← lintegral_prod _ hsum₁.aemeasurable, lintegral_const_mul _ hsum₀,
       lintegral_add_left (hu γ), lintegral_prod _ (hu γ).aemeasurable,
       lintegral_prod _ (hu δ).aemeasurable]
   change (∫⁻ v : Vel d, ∫⁻ σ : S, U J (v, σ) ∂sphereMeasure d) ≤ _
-  refine (lintegral_mono fun v => lintegral_mono fun σ => he (v, σ)).trans ?_
+  refine (lintegral_mono fun v ↦ lintegral_mono fun σ ↦ he (v, σ)).trans ?_
   rw [hsum, mul_assoc, add_mul]
   apply mul_le_mul_right
   exact add_le_add (ha vs) ((hb vs).trans (mul_le_mul_right
@@ -188,7 +188,7 @@ theorem exists_maxwellianDifferenceEnergy_regularizedPower_ge [NeZero d]
         hb' hp.le
       rw [Real.mul_rpow (by norm_num : 0 ≤ (2 : ℝ)) hr₀.le] at hpow
       simpa only [abs_of_neg hp, neg_neg] using hpow
-  · change Measurable fun p : Vel d × Vel d => (1 + ‖p.1 - p.2‖ ^ 2) ^ (γ / 2)
+  · change Measurable fun p : Vel d × Vel d ↦ (1 + ‖p.1 - p.2‖ ^ 2) ^ (γ / 2)
     fun_prop
 
 /-- If `Y ≤ B * W`, then `X + Y` is bounded above by `max 1 B * (X + W)`. -/
@@ -211,7 +211,7 @@ theorem exists_hasAngularTailBound_and_local_lower_of_tendsto
     (K : CollisionKernel 3) {s b₀ : ℝ} (hs : 0 < s) (hb₀ : 0 < b₀) (hb : Measurable K.ang)
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ C : ℝ≥0, HasAngularTailBound K s C ∧
       ∃ ε : ℝ, 0 < ε ∧ ε ≤ Real.pi ∧ ∃ c : ℝ, 0 < c ∧
@@ -251,13 +251,13 @@ private theorem exists_nonIsotropicEnergy_regularized_comparable_of_nonneg_speed
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : Vel 3 → ℝ, Measurable g →
       nonIsotropicEnergy K g ≤ D * nonIsotropicEnergy (K.regularizedPower γ) g ∧
       nonIsotropicEnergy (K.regularizedPower γ) g ≤ D * nonIsotropicEnergy K g := by
   obtain ⟨J, hJ, hcomp⟩ := exists_collisionDifferenceEnergy_add_weighted_regularized_comparable
-    K hs hγ hb₀ hfwd hb hmass (fun r hr => hkin r hr.le) hasymp
+    K hs hγ hb₀ hfwd hb hmass (fun r hr ↦ hkin r hr.le) hasymp
   obtain ⟨U, hU, ε, hε, hεπ, c, hc', hlo⟩ :=
     exists_hasAngularTailBound_and_local_lower_of_tendsto K hs hb₀ hb hmass hasymp
   have hγs : -(3 : ℝ) < γ + 2 * s := by linarith
@@ -276,7 +276,7 @@ private theorem exists_nonIsotropicEnergy_regularized_comparable_of_nonneg_speed
     ENNReal.mul_ne_top (ENNReal.mul_ne_top (max_lt ENNReal.one_lt_top hb'.lt_top).ne hJ)
       (max_lt ENNReal.one_lt_top (ENNReal.inv_ne_top.mpr ha).lt_top).ne
   refine ⟨max M N, (max_lt (hfin B A' hB hA'.ne').lt_top
-    (hfin B' A hB' hA.ne').lt_top).ne, fun g hg => ?_⟩
+    (hfin B' A hB' hA.ne').lt_top).ne, fun g hg ↦ ?_⟩
   rw [nonIsotropicEnergy_eq_add, nonIsotropicEnergy_eq_add]
   have hu₀ := add_le_max_mul_add (X := collisionDifferenceEnergy K g) (hupp g hg)
   have hu₁ := add_le_max_mul_add (X := collisionDifferenceEnergy (K.regularizedPower γ) g)
@@ -303,13 +303,13 @@ theorem exists_nonIsotropicEnergy_regularized_comparable
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkin : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : Vel 3 → ℝ, Measurable g →
       nonIsotropicEnergy K g ≤ D * nonIsotropicEnergy (K.regularizedPower γ) g ∧
       nonIsotropicEnergy (K.regularizedPower γ) g ≤ D * nonIsotropicEnergy K g := by
   let P : CollisionKernel 3 :=
-    { K with kin := fun r => |r| ^ γ, kin_nonneg := fun r => Real.rpow_nonneg (abs_nonneg r) _ }
+    { K with kin := fun r ↦ |r| ^ γ, kin_nonneg := fun r ↦ Real.rpow_nonneg (abs_nonneg r) _ }
   have hp (r : ℝ) (hr : 0 ≤ r) : P.kin r = r ^ γ := by simp [P, abs_of_nonneg hr]
   have hm : P.collisionMeasure = K.collisionMeasure := by
     unfold CollisionKernel.collisionMeasure
@@ -317,7 +317,7 @@ theorem exists_nonIsotropicEnergy_regularized_comparable
     have hne : ∀ᵐ p : Vel 3 × Vel 3 ∂(volume.prod volume), p.1 ≠ p.2 := by
       refine (Measure.ae_prod_iff_ae_ae
         (measurableSet_eq_fun measurable_fst measurable_snd).compl).2 ?_
-      exact ae_of_all _ fun v => (Measure.ae_ne volume v).mono fun _ hn => Ne.symm hn
+      exact ae_of_all _ fun v ↦ (Measure.ae_ne volume v).mono fun _ hn ↦ Ne.symm hn
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae hne] with x hx
     have hpos : 0 < ‖x.1.1 - x.1.2‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
     simp only [CollisionKernel.B]
@@ -328,7 +328,7 @@ theorem exists_nonIsotropicEnergy_regularized_comparable
   have hR : P.regularizedPower γ = K.regularizedPower γ := rfl
   obtain ⟨D, hD, h⟩ := exists_nonIsotropicEnergy_regularized_comparable_of_nonneg_speeds
     P hs hs' hγ hb₀ hfwd hb hmass hp hasymp
-  exact ⟨D, hD, fun g hg => by simpa only [he, hR] using h g hg⟩
+  exact ⟨D, hD, fun g hg ↦ by simpa only [he, hR] using h g hg⟩
 
 /-- A bounded velocity multiplier with a squared difference controlled by
 the truncated displacement preserves the non-isotropic energy up to its
@@ -341,7 +341,7 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_le_of_diff_s
     {M N : ℝ} (hM : 0 ≤ M) (hN : 0 ≤ N) (hq : ∀ v, q v ^ 2 ≤ M)
     (hdiff : ∀ v w, (q w - q v) ^ 2 ≤ N * min (‖w - v‖ ^ 2) 1) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : Vel d → ℝ, Measurable g →
-      nonIsotropicEnergy K (fun v => q v * g v) ≤
+      nonIsotropicEnergy K (fun v ↦ q v * g v) ≤
         D * (nonIsotropicEnergy K g +
           ∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) := by
   obtain ⟨B, hB, hbound⟩ := h.exists_lintegral_min_postVel_mul_stdMaxwellian_le hd hs hγ hkin
@@ -353,7 +353,7 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_le_of_diff_s
     dsimp only [D, T, U]
     exact ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top (by norm_num) ENNReal.ofReal_ne_top,
       ENNReal.mul_ne_top (ENNReal.mul_ne_top (by norm_num) ENNReal.ofReal_ne_top) hB⟩,
-    fun g hg => ?_⟩
+    fun g hg ↦ ?_⟩
   let F (x : Z) := ENNReal.ofReal (stdMaxwellian d x.1.2 *
     (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2)
   let H (p : (Vel d × Vel d) × (Vel d × Vel d)) := ENNReal.ofReal
@@ -397,13 +397,13 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_le_of_diff_s
       ← ENNReal.ofReal_add (mul_nonneg hM (mul_nonneg hμ₀ (sq_nonneg _)))
         (mul_nonneg hN (mul_nonneg (mul_nonneg hμ₀ hR) (sq_nonneg _))),
       show ∀ z : ℝ, (2 : ℝ≥0∞) * ENNReal.ofReal z = ENNReal.ofReal (2 * z) from
-        fun z => by rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat]]
+        fun z ↦ by rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat]]
     exact ENNReal.ofReal_le_ofReal hsum
   let W := ∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)
   have hGle : (∫⁻ x : Z, G x ∂K.collisionMeasure) ≤ B * W := by
     unfold G
     rw [lintegral_collisionPair_swap_labels K hk h.measurable_ang hH]
-    refine le_trans (b := _) (le_of_eq (lintegral_congr fun x => ?_)) (hbound g hg)
+    refine le_trans (b := _) (le_of_eq (lintegral_congr fun x ↦ ?_)) (hbound g hg)
     have he := postVel_add_postVelStar x.1.1 x.1.2 (x.2 : Vel d)
     have hsub : postVelStar x.1.1 x.1.2 x.2 - x.1.2 =
         -(postVel x.1.1 x.1.2 x.2 - x.1.1) := by
@@ -412,20 +412,20 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_le_of_diff_s
             (x.1.1 + x.1.2) - (postVel x.1.1 x.1.2 x.2 - x.1.1) := by abel
         _ = _ := by rw [he, sub_self, zero_sub]
     simp only [H, collisionPair, Prod.swap, hsub, norm_neg]
-  have hfirst : collisionDifferenceEnergy K (fun v => q v * g v) ≤
+  have hfirst : collisionDifferenceEnergy K (fun v ↦ q v * g v) ≤
       2 * T * collisionDifferenceEnergy K g + 2 * U * B * W := by
     unfold collisionDifferenceEnergy collisionDifferenceEnergyOn
     simp only [Measure.restrict_univ]
     refine (lintegral_mono hpoint).trans ?_
-    have hTF : Measurable fun x => T * F x := measurable_const.mul hF
-    have hUG : Measurable fun x => U * G x := measurable_const.mul hG
-    have hsum : Measurable fun x => T * F x + U * G x := hTF.add hUG
+    have hTF : Measurable fun x ↦ T * F x := measurable_const.mul hF
+    have hUG : Measurable fun x ↦ U * G x := measurable_const.mul hG
+    have hsum : Measurable fun x ↦ T * F x + U * G x := hTF.add hUG
     change (∫⁻ x : Z, 2 * (T * F x + U * G x) ∂K.collisionMeasure) ≤
       2 * T * (∫⁻ x : Z, F x ∂K.collisionMeasure) + 2 * U * B * W
     rw [lintegral_const_mul _ hsum, lintegral_add_left hTF,
       lintegral_const_mul _ hF, lintegral_const_mul _ hG, mul_add, mul_assoc, mul_assoc, mul_assoc]
     exact add_le_add le_rfl (mul_le_mul_right (mul_le_mul_right hGle U) 2)
-  have hsecond : maxwellianDifferenceEnergy K (fun v => q v * g v) ≤
+  have hsecond : maxwellianDifferenceEnergy K (fun v ↦ q v * g v) ≤
       T * maxwellianDifferenceEnergy K g := by
     unfold maxwellianDifferenceEnergy
     rw [← lintegral_const_mul _ (by
@@ -459,7 +459,7 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_stdMaxwellia
     (hγ : -(d : ℝ) < γ + 2 * s) (hk : Measurable K.kin)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (ha : 0 < a) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : Vel d → ℝ, Measurable g →
-      nonIsotropicEnergy K (fun v => stdMaxwellian d v ^ a * g v) ≤
+      nonIsotropicEnergy K (fun v ↦ stdMaxwellian d v ^ a * g v) ≤
         D * (nonIsotropicEnergy K g +
           ∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) := by
   obtain ⟨A, hA, hdiff⟩ := exists_stdMaxwellian_rpow_sub_sq_le_min (d := d) ha
@@ -472,7 +472,7 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_stdMaxwellia
     rw [stdMaxwellian_def]
     exact mul_le_of_le_one_right hm (Real.exp_le_one_iff.mpr (by linarith [sq_nonneg ‖v‖]))
   have hqMeas : Measurable q :=
-    (continuous_maxwellian.rpow_const (fun v => Or.inl (stdMaxwellian_pos v).ne')).measurable
+    (continuous_maxwellian.rpow_const (fun v ↦ Or.inl (stdMaxwellian_pos v).ne')).measurable
   have hqdiff (v w : Vel d) : (q w - q v) ^ 2 ≤
       (A * (2 * m ^ a)) * min (‖w - v‖ ^ 2) 1 := by
     refine (hdiff v w).trans ?_
@@ -484,7 +484,7 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_stdMaxwellia
       _ = _ := by ring
   exact h.exists_nonIsotropicEnergy_mul_le_of_diff_sq hd hs hγ hk hkin hqMeas
     (sq_nonneg (m ^ a)) (by positivity)
-    (fun v => pow_le_pow_left₀ (hq v) (hqle v) 2) hqdiff
+    (fun v ↦ pow_le_pow_left₀ (hq v) (hqle v) 2) hqdiff
 
 /-- Gaussian localization in the non-isotropic energy, as used after
 equation (3.6) in AMUXY JFA (2012). The grazing lower bound absorbs
@@ -498,7 +498,7 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_stdMaxwellia
     (hlo : ∀ θ ∈ Ioc 0 θ₀, c * θ ^ (-1 - 2 * s) ≤
       Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : Vel d → ℝ, Measurable g →
-      nonIsotropicEnergy K (fun v => stdMaxwellian d v ^ a * g v) ≤
+      nonIsotropicEnergy K (fun v ↦ stdMaxwellian d v ^ a * g v) ≤
         D * nonIsotropicEnergy K g := by
   obtain ⟨A, hA, hmul⟩ :=
     h.exists_nonIsotropicEnergy_mul_stdMaxwellian_rpow_le hd hs hγ hk hkin ha
@@ -506,7 +506,7 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_stdMaxwellia
     exists_lintegral_weighted_sq_le_nonIsotropicEnergy
       h.measurable_ang hd hs₀ hθ hθπ hc hlo hkin
   refine ⟨A * (1 + B), ENNReal.mul_ne_top hA (ENNReal.add_ne_top.mpr ⟨by simp, hB⟩),
-    fun g hg => (hmul g hg).trans ?_⟩
+    fun g hg ↦ (hmul g hg).trans ?_⟩
   rw [mul_assoc, add_mul, one_mul]
   exact mul_le_mul_right (add_le_add le_rfl (hl2 g hg)) A
 

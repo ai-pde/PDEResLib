@@ -41,7 +41,7 @@ theorem contDiff_field : ContDiff ℝ 1 field :=
   contDiff_snd.prodMk (contDiff_sin.comp contDiff_fst).neg
 
 theorem lipschitzWith_field : LipschitzWith 1 field := by
-  refine LipschitzWith.of_dist_le_mul fun z w => ?_
+  refine LipschitzWith.of_dist_le_mul fun z w ↦ ?_
   simp only [field, Prod.dist_eq, NNReal.coe_one, one_mul]
   apply max_le
   · exact le_max_right _ _
@@ -61,14 +61,14 @@ namespace IsSolution
 variable {x v : ℝ → ℝ}
 
 theorem hasDerivAt_pair (h : IsSolution x v) (t : ℝ) :
-    HasDerivAt (fun s => (x s, v s)) (field (x t, v t)) t :=
+    HasDerivAt (fun s ↦ (x s, v s)) (field (x t, v t)) t :=
   (h.hx t).prodMk (h.hv t)
 
 theorem continuous_x (h : IsSolution x v) : Continuous x :=
-  continuous_iff_continuousAt.mpr fun t => (h.hx t).continuousAt
+  continuous_iff_continuousAt.mpr fun t ↦ (h.hx t).continuousAt
 
 theorem continuous_v (h : IsSolution x v) : Continuous v :=
-  continuous_iff_continuousAt.mpr fun t => (h.hv t).continuousAt
+  continuous_iff_continuousAt.mpr fun t ↦ (h.hv t).continuousAt
 
 /-- **Uniqueness**: two solutions with the same position and velocity at some time coincide. -/
 theorem eq_of_eq {x₁ v₁ x₂ v₂ : ℝ → ℝ} (h₁ : IsSolution x₁ v₁) (h₂ : IsSolution x₂ v₂) {t₀ : ℝ}
@@ -84,25 +84,25 @@ noncomputable def energy (x v : ℝ) : ℝ := v ^ 2 / 2 + 1 - cos x
 
 /-- **Conservation of energy.** -/
 theorem energy_eq (h : IsSolution x v) (t : ℝ) : energy (x t) (v t) = energy (x 0) (v 0) := by
-  have hd : ∀ s, HasDerivAt (fun s => energy (x s) (v s)) 0 s := by
+  have hd : ∀ s, HasDerivAt (fun s ↦ energy (x s) (v s)) 0 s := by
     intro s
     have h1' := ((h.hv s).pow 2).div_const 2
-    have h1 : HasDerivAt (fun s => v s ^ 2 / 2) (v s * (-sin (x s))) s :=
+    have h1 : HasDerivAt (fun s ↦ v s ^ 2 / 2) (v s * (-sin (x s))) s :=
       h1'.congr_deriv (by norm_num; ring)
-    have h2 : HasDerivAt (fun s => cos (x s)) (-sin (x s) * v s) s :=
+    have h2 : HasDerivAt (fun s ↦ cos (x s)) (-sin (x s) * v s) s :=
       (hasDerivAt_cos (x s)).comp s (h.hx s)
-    have h3 : HasDerivAt (fun s => v s ^ 2 / 2 + 1 - cos (x s))
+    have h3 : HasDerivAt (fun s ↦ v s ^ 2 / 2 + 1 - cos (x s))
         (v s * (-sin (x s)) - (-sin (x s) * v s)) s :=
       (h1.add_const 1).sub h2
     have h4 : v s * (-sin (x s)) - (-sin (x s) * v s) = 0 := by ring
     rw [h4] at h3
     exact h3
-  exact is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt) (fun s => (hd s).deriv) t 0
+  exact is_const_of_deriv_eq_zero (fun s ↦ (hd s).differentiableAt) (fun s ↦ (hd s).deriv) t 0
 
 /-- **Time-reversal symmetry about `t₁`**: `(x(2t₁ - t), -v(2t₁ - t))` is again a solution. -/
 theorem reflect (h : IsSolution x v) (t₁ : ℝ) :
-    IsSolution (fun t => x (2 * t₁ - t)) (fun t => -v (2 * t₁ - t)) := by
-  have hlin : ∀ t, HasDerivAt (fun t : ℝ => 2 * t₁ - t) (-1) t := fun t => by
+    IsSolution (fun t ↦ x (2 * t₁ - t)) (fun t ↦ -v (2 * t₁ - t)) := by
+  have hlin : ∀ t, HasDerivAt (fun t : ℝ ↦ 2 * t₁ - t) (-1) t := fun t ↦ by
     have := (hasDerivAt_id t).const_sub (2 * t₁)
     simpa using this
   constructor
@@ -114,7 +114,7 @@ theorem reflect (h : IsSolution x v) (t₁ : ℝ) :
     exact this.congr_deriv (by ring)
 
 /-- **Odd reflection**: `(-x(-t), v(-t))` is again a solution. -/
-theorem oddReflect (h : IsSolution x v) : IsSolution (fun t => -x (-t)) (fun t => v (-t)) := by
+theorem oddReflect (h : IsSolution x v) : IsSolution (fun t ↦ -x (-t)) (fun t ↦ v (-t)) := by
   constructor
   · intro t
     have := ((h.hx (-t)).comp t (hasDerivAt_neg t)).neg
@@ -158,10 +158,10 @@ theorem periodic_of_zero_vel (h : IsSolution x v) (hx0 : x 0 = 0) {t₁ : ℝ} (
 theorem periodic_v (h : IsSolution x v) {T : ℝ} (hper : Function.Periodic x T) :
     Function.Periodic v T := by
   intro t
-  have h1 : HasDerivAt (fun s => x (s + T)) (v (t + T)) t := by
+  have h1 : HasDerivAt (fun s ↦ x (s + T)) (v (t + T)) t := by
     have := (h.hx (t + T)).comp t ((hasDerivAt_id t).add_const T)
     exact this.congr_deriv (mul_one _)
-  have h2 : (fun s => x (s + T)) = x := funext hper
+  have h2 : (fun s ↦ x (s + T)) = x := funext hper
   rw [h2] at h1
   exact h1.unique (h.hx t)
 
@@ -204,7 +204,7 @@ theorem exists_zero_vel (h : IsSolution x v) (hx0 : x 0 = 0) (hv0 : 0 < v 0) (hv
     rw [interior_Ici] at ht
     rw [(h.hx t).deriv]
     exact hvpos t (le_of_lt ht)
-  have hxnn : ∀ t, 0 ≤ t → 0 ≤ x t := fun t ht => by
+  have hxnn : ∀ t, 0 ≤ t → 0 ≤ x t := fun t ht ↦ by
     rcases eq_or_lt_of_le ht with rfl | hlt
     · rw [hx0]
     · have := hxmono (a := 0) (b := t) (mem_Ici.mpr le_rfl) (mem_Ici.mpr ht) hlt
@@ -245,14 +245,14 @@ theorem exists_zero_vel (h : IsSolution x v) (hx0 : x 0 = 0) (hv0 : 0 < v 0) (hv
     exact ⟨hxmono.monotoneOn (mem_Ici.mpr zero_le_one) (mem_Ici.mpr (by linarith)) ht,
       hxarc t (by linarith)⟩
   -- Step 5: `v t + m t` is antitone on `[1, ∞)`, so `v → -∞`
-  have hanti : AntitoneOn (fun t => v t + m * t) (Ici 1) := by
+  have hanti : AntitoneOn (fun t ↦ v t + m * t) (Ici 1) := by
     apply antitoneOn_of_deriv_nonpos (convex_Ici 1)
     · exact (h.continuous_v.add (continuous_const.mul continuous_id)).continuousOn
     · intro t _
       exact ((h.hv t).add ((hasDerivAt_id t).const_mul m)).differentiableAt.differentiableWithinAt
     · intro t ht
       rw [interior_Ici] at ht
-      have hd : HasDerivAt (fun t => v t + m * t) (-sin (x t) + m * 1) t :=
+      have hd : HasDerivAt (fun t ↦ v t + m * t) (-sin (x t) + m * 1) t :=
         (h.hv t).add ((hasDerivAt_id t).const_mul m)
       rw [hd.deriv]
       linarith [hsin_ge t (le_of_lt ht)]
@@ -273,7 +273,7 @@ end IsSolution
 /-- **Global existence** through every initial datum `(x₀, v₀)`. -/
 theorem exists_solution (x₀ v₀ : ℝ) : ∃ x v : ℝ → ℝ, IsSolution x v ∧ x 0 = x₀ ∧ v 0 = v₀ := by
   obtain ⟨α, hα0, hα⟩ := ODE.exists_forall_hasDerivAt_of_lipschitzWith lipschitzWith_field (x₀, v₀) 0
-  refine ⟨fun t => (α t).1, fun t => (α t).2, ⟨fun t => ?_, fun t => ?_⟩,
+  refine ⟨fun t ↦ (α t).1, fun t ↦ (α t).2, ⟨fun t ↦ ?_, fun t ↦ ?_⟩,
     by show (α 0).1 = x₀; rw [hα0], by show (α 0).2 = v₀; rw [hα0]⟩
   · have := (hα t).fst
     exact this
@@ -286,11 +286,11 @@ period `T > 0` (as is its velocity) and nonconstant. -/
 theorem exists_periodic_solution {v₀ : ℝ} (hv₀ : v₀ ∈ Ioo (0 : ℝ) 2) :
     ∃ x v : ℝ → ℝ, IsSolution x v ∧ x 0 = 0 ∧ v 0 = v₀ ∧
       ∃ T : ℝ, 0 < T ∧ Function.Periodic x T ∧ Function.Periodic v T ∧
-        ∀ c : ℝ, x ≠ fun _ => c := by
+        ∀ c : ℝ, x ≠ fun _ ↦ c := by
   obtain ⟨x, v, h, hx0, hv0⟩ := exists_solution 0 v₀
   obtain ⟨t₁, ht₁pos, ht₁⟩ := h.exists_zero_vel hx0 (hv0 ▸ hv₀.1) (hv0 ▸ hv₀.2)
   have hper := h.periodic_of_zero_vel hx0 ht₁
-  refine ⟨x, v, h, hx0, hv0, 4 * t₁, by linarith, hper, h.periodic_v hper, fun c hc => ?_⟩
+  refine ⟨x, v, h, hx0, hv0, 4 * t₁, by linarith, hper, h.periodic_v hper, fun c hc ↦ ?_⟩
   have hd : HasDerivAt x 0 0 := by
     rw [hc]; exact hasDerivAt_const 0 c
   have := hd.unique (h.hx 0)
@@ -298,7 +298,7 @@ theorem exists_periodic_solution {v₀ : ℝ} (hv₀ : v₀ ∈ Ioo (0 : ℝ) 2)
   exact hv₀.1.ne this
 
 /-- The phase-plane orbit of a solution. -/
-def orbit (x v : ℝ → ℝ) : Set (ℝ × ℝ) := range fun t => (x t, v t)
+def orbit (x v : ℝ → ℝ) : Set (ℝ × ℝ) := range fun t ↦ (x t, v t)
 
 /-- Solutions through `x(0) = 0` with different positive initial velocities have disjoint
 orbits (they lie on different energy levels), hence are distinct periodic orbits. -/

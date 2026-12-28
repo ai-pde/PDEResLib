@@ -56,14 +56,14 @@ theorem norm_le_sum_abs (v : E3) : ‖v‖ ≤ ∑ i, |v i| := by
   conv_lhs => rw [← (EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr v]
   simp only [EuclideanSpace.basisFun_repr, EuclideanSpace.basisFun_apply]
   refine (norm_sum_le _ _).trans (le_of_eq ?_)
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp [norm_smul]
 
 /-- `‖∇f(y)‖ ≤ Σᵢ |∂ᵢ f(y)|`. -/
 theorem norm_gradient_le_sum (f : E3 → ℝ) (y : E3) :
     ‖gradient f y‖ ≤ ∑ i, |coordDeriv i f y| := by
   refine (norm_le_sum_abs _).trans (le_of_eq ?_)
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [gradient_apply_eq_coordDeriv]
 
 /-- `⟪∇f(y), y − x⟫ = Σᵢ ∂ᵢf(y) (yᵢ − xᵢ)`. -/
@@ -73,7 +73,7 @@ theorem inner_gradient_sub_eq_sum (f : E3 → ℝ) (x y : E3) :
   conv_lhs => rw [← (EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr (y - x)]
   simp only [EuclideanSpace.basisFun_repr, EuclideanSpace.basisFun_apply, map_sum, map_smul,
     smul_eq_mul, PiLp.sub_apply, coordDeriv]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   ring
 
 /-- Coordinate partial derivatives lose one order of regularity. -/
@@ -89,7 +89,7 @@ theorem continuous_coordDeriv {f : E3 → ℝ} (hf : ContDiff ℝ 1 f) (i : Fin 
 /-- Continuous functions are integrable on spheres for the surface measure. -/
 theorem integrableOn_sphere_of_continuous' {g : E3 → ℝ} (hg : Continuous g) (x : E3) {t : ℝ}
     (ht : 0 < t) : IntegrableOn g (sphere x t) surfaceArea := by
-  haveI : IsFiniteMeasure (surfaceArea.restrict (sphere x t)) :=
+  have : IsFiniteMeasure (surfaceArea.restrict (sphere x t)) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact surfaceArea_sphere_lt_top x ht⟩
   obtain ⟨C, hC⟩ := (isCompact_sphere x t).exists_bound_of_continuousOn hg.continuousOn
   exact Integrable.of_bound hg.aestronglyMeasurable.restrict C
@@ -110,15 +110,15 @@ theorem abs_integral_sphere_le_L1 {h : E3 → ℝ} (hh : ContDiff ℝ 2 h) (hint
       ≤ (3 / t) * (∫ y, |h y|) + ∑ i, ∫ y, |coordDeriv i h y| := by
   refine (SphereIntegral.abs_integral_sphere_le hh x ht).trans ?_
   have h1 : ∫ y in closedBall x t, |h y| ≤ ∫ y, |h y| :=
-    setIntegral_le_integral hint.abs (Filter.Eventually.of_forall fun y => abs_nonneg _)
+    setIntegral_le_integral hint.abs (Filter.Eventually.of_forall fun y ↦ abs_nonneg _)
   have hgrad_cont : Continuous (gradient h) :=
     SphereIntegral.continuous_gradient_of_contDiff (hh.of_le one_le_two)
   have h2 : ∫ y in closedBall x t, ‖gradient h y‖ ≤ ∑ i, ∫ y, |coordDeriv i h y| := by
-    rw [← integral_finsetSum _ (fun i _ => (hint' i).abs)]
+    rw [← integral_finsetSum _ (fun i _ ↦ (hint' i).abs)]
     refine setIntegral_le_integral_of_le measurableSet_closedBall
       (hgrad_cont.norm.continuousOn.integrableOn_compact (isCompact_closedBall x t))
-      (integrable_finsetSum _ (fun i _ => (hint' i).abs))
-      (fun y => Finset.sum_nonneg fun i _ => abs_nonneg _) (fun y _ => norm_gradient_le_sum h y)
+      (integrable_finsetSum _ (fun i _ ↦ (hint' i).abs))
+      (fun y ↦ Finset.sum_nonneg fun i _ ↦ abs_nonneg _) (fun y _ ↦ norm_gradient_le_sum h y)
   have h3 : 0 ≤ 3 / t := by positivity
   calc (3 / t) * (∫ y in closedBall x t, |h y|) + ∫ y in closedBall x t, ‖gradient h y‖
       ≤ (3 / t) * (∫ y, |h y|) + ∑ i, ∫ y, |coordDeriv i h y| := by gcongr
@@ -126,15 +126,15 @@ theorem abs_integral_sphere_le_L1 {h : E3 → ℝ} (hh : ContDiff ℝ 2 h) (hint
 /-- The `i`-th summand `hᵢ(y) = ∂ᵢφ(y) (yᵢ − xᵢ)` of the gradient term of Kirchhoff's formula:
 its `j`-th partial derivative. -/
 theorem coordDeriv_mul_sub {φ : E3 → ℝ} (hφ : ContDiff ℝ 2 φ) (x : E3) (i j : Fin 3) (y : E3) :
-    coordDeriv j (fun y => coordDeriv i φ y * (y i - x i)) y
+    coordDeriv j (fun y ↦ coordDeriv i φ y * (y i - x i)) y
       = coordDeriv i φ y * (if i = j then 1 else 0)
         + (y i - x i) * coordDeriv j (coordDeriv i φ) y := by
   have hc : HasFDerivAt (coordDeriv i φ) (fderiv ℝ (coordDeriv i φ) y) y :=
     ((contDiff_coordDeriv (n := 1) hφ i).differentiable one_ne_zero y).hasFDerivAt
-  have hd : HasFDerivAt (fun y : E3 => y i - x i) (EuclideanSpace.proj i : E3 →L[ℝ] ℝ) y :=
+  have hd : HasFDerivAt (fun y : E3 ↦ y i - x i) (EuclideanSpace.proj i : E3 →L[ℝ] ℝ) y :=
     ((EuclideanSpace.proj i : E3 →L[ℝ] ℝ).hasFDerivAt (x := y)).sub_const (x i)
   have hprod := hc.mul hd
-  have hfd : fderiv ℝ (fun y => coordDeriv i φ y * (y i - x i)) y
+  have hfd : fderiv ℝ (fun y ↦ coordDeriv i φ y * (y i - x i)) y
       = coordDeriv i φ y • (EuclideanSpace.proj i : E3 →L[ℝ] ℝ)
         + (y i - x i) • fderiv ℝ (coordDeriv i φ) y := hprod.fderiv
   simp only [coordDeriv] at hfd ⊢
@@ -148,7 +148,7 @@ theorem coordDeriv_mul_sub {φ : E3 → ℝ} (hφ : ContDiff ℝ 2 φ) (x : E3) 
 `‖∇hᵢ(y)‖ ≤ |∂ᵢφ(y)| + t Σⱼ |∂ⱼ∂ᵢφ(y)|`. -/
 theorem norm_gradient_mul_sub_le {φ : E3 → ℝ} (hφ : ContDiff ℝ 2 φ) (x : E3) (i : Fin 3) {t : ℝ}
     {y : E3} (hy : y ∈ closedBall x t) :
-    ‖gradient (fun y => coordDeriv i φ y * (y i - x i)) y‖
+    ‖gradient (fun y ↦ coordDeriv i φ y * (y i - x i)) y‖
       ≤ |coordDeriv i φ y| + t * ∑ j, |coordDeriv j (coordDeriv i φ) y| := by
   have hyx : |y i - x i| ≤ t := by
     have h1 := PiLp.norm_apply_le (y - x) i
@@ -157,7 +157,7 @@ theorem norm_gradient_mul_sub_le {φ : E3 → ℝ} (hφ : ContDiff ℝ 2 φ) (x 
     exact h1.trans h2
   have ht0 : 0 ≤ t := (abs_nonneg _).trans hyx
   refine (norm_gradient_le_sum _ y).trans ?_
-  have hpt : ∀ j, |coordDeriv j (fun y => coordDeriv i φ y * (y i - x i)) y|
+  have hpt : ∀ j, |coordDeriv j (fun y ↦ coordDeriv i φ y * (y i - x i)) y|
       ≤ |coordDeriv i φ y| * (if i = j then 1 else 0) + t * |coordDeriv j (coordDeriv i φ) y| := by
     intro j
     rw [coordDeriv_mul_sub hφ x i j y]
@@ -166,7 +166,7 @@ theorem norm_gradient_mul_sub_le {φ : E3 → ℝ} (hφ : ContDiff ℝ 2 φ) (x 
     have : |(if i = j then (1 : ℝ) else 0)| = if i = j then 1 else 0 := by split_ifs <;> simp
     rw [this]
     gcongr
-  refine (Finset.sum_le_sum fun j _ => hpt j).trans (le_of_eq ?_)
+  refine (Finset.sum_le_sum fun j _ ↦ hpt j).trans (le_of_eq ?_)
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
   simp
 
@@ -181,15 +181,15 @@ theorem abs_integral_sphere_inner_gradient_le {φ : E3 → ℝ} (hφ : ContDiff 
         + t * ∑ i, ∑ j, ∫ y, |coordDeriv j (coordDeriv i φ) y| := by
   have hφ2 : ContDiff ℝ 2 φ := hφ.of_le (by norm_num)
   -- the summands `hᵢ`
-  set H : Fin 3 → E3 → ℝ := fun i y => coordDeriv i φ y * (y i - x i) with hH_def
-  have hH_C2 : ∀ i, ContDiff ℝ 2 (H i) := fun i =>
+  set H : Fin 3 → E3 → ℝ := fun i y ↦ coordDeriv i φ y * (y i - x i) with hH_def
+  have hH_C2 : ∀ i, ContDiff ℝ 2 (H i) := fun i ↦
     (contDiff_coordDeriv (n := 2) hφ i).mul
       (((EuclideanSpace.proj i : E3 →L[ℝ] ℝ).contDiff).sub contDiff_const)
-  have hH_int : ∀ i, IntegrableOn (H i) (sphere x t) surfaceArea := fun i =>
+  have hH_int : ∀ i, IntegrableOn (H i) (sphere x t) surfaceArea := fun i ↦
     integrableOn_sphere_of_continuous' (hH_C2 i).continuous x ht
-  have hsum : (fun y => ⟪gradient φ y, y - x⟫) = fun y => ∑ i, H i y :=
-    funext fun y => inner_gradient_sub_eq_sum φ x y
-  rw [hsum, integral_finsetSum _ (fun i _ => hH_int i)]
+  have hsum : (fun y ↦ ⟪gradient φ y, y - x⟫) = fun y ↦ ∑ i, H i y :=
+    funext fun y ↦ inner_gradient_sub_eq_sum φ x y
+  rw [hsum, integral_finsetSum _ (fun i _ ↦ hH_int i)]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   -- bound for each summand
   have hbound : ∀ i, |∫ y in sphere x t, H i y ∂surfaceArea|
@@ -200,7 +200,7 @@ theorem abs_integral_sphere_inner_gradient_le {φ : E3 → ℝ} (hφ : ContDiff 
     have hA : ∫ y in closedBall x t, |H i y| ≤ ∫ y, t * |coordDeriv i φ y| := by
       refine setIntegral_le_integral_of_le measurableSet_closedBall
         ((hH_C2 i).continuous.abs.continuousOn.integrableOn_compact (isCompact_closedBall x t))
-        ((h1 i).abs.const_mul t) (fun y => mul_nonneg ht.le (abs_nonneg _)) ?_
+        ((h1 i).abs.const_mul t) (fun y ↦ mul_nonneg ht.le (abs_nonneg _)) ?_
       intro y hy
       have hyx : |y i - x i| ≤ t := by
         have h1 := PiLp.norm_apply_le (y - x) i
@@ -220,18 +220,18 @@ theorem abs_integral_sphere_inner_gradient_le {φ : E3 → ℝ} (hφ : ContDiff 
       SphereIntegral.continuous_gradient_of_contDiff ((hH_C2 i).of_le one_le_two)
     have hB : ∫ y in closedBall x t, ‖gradient (H i) y‖
         ≤ (∫ y, |coordDeriv i φ y|) + t * ∑ j, ∫ y, |coordDeriv j (coordDeriv i φ) y| := by
-      have hg_int : Integrable fun y =>
+      have hg_int : Integrable fun y ↦
           |coordDeriv i φ y| + t * ∑ j, |coordDeriv j (coordDeriv i φ) y| :=
-        (h1 i).abs.add ((integrable_finsetSum _ (fun j _ => (h2 j i).abs)).const_mul t)
+        (h1 i).abs.add ((integrable_finsetSum _ (fun j _ ↦ (h2 j i).abs)).const_mul t)
       refine (setIntegral_le_integral_of_le measurableSet_closedBall
         (hgrad_cont.norm.continuousOn.integrableOn_compact (isCompact_closedBall x t)) hg_int
-        (fun y => add_nonneg (abs_nonneg _)
-          (mul_nonneg ht.le (Finset.sum_nonneg fun j _ => abs_nonneg _)))
-        (fun y hy => norm_gradient_mul_sub_le hφ2 x i hy)).trans (le_of_eq ?_)
-      rw [integral_add (h1 i).abs ((integrable_finsetSum _ (fun j _ => (h2 j i).abs)).const_mul t),
-        integral_const_mul, integral_finsetSum _ (fun j _ => (h2 j i).abs)]
+        (fun y ↦ add_nonneg (abs_nonneg _)
+          (mul_nonneg ht.le (Finset.sum_nonneg fun j _ ↦ abs_nonneg _)))
+        (fun y hy ↦ norm_gradient_mul_sub_le hφ2 x i hy)).trans (le_of_eq ?_)
+      rw [integral_add (h1 i).abs ((integrable_finsetSum _ (fun j _ ↦ (h2 j i).abs)).const_mul t),
+        integral_const_mul, integral_finsetSum _ (fun j _ ↦ (h2 j i).abs)]
     linarith
-  refine (Finset.sum_le_sum fun i _ => hbound i).trans (le_of_eq ?_)
+  refine (Finset.sum_le_sum fun i _ ↦ hbound i).trans (le_of_eq ?_)
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
 
 set_option maxHeartbeats 800000 in
@@ -260,12 +260,12 @@ theorem IsSolutionWaveIVP3D.abs_le_L1 {φ ψ : E3 → ℝ} {u : E3 → ℝ → �
     SphereIntegral.continuous_gradient_of_contDiff (hφ.of_le (by norm_num))
   have hi1 : IntegrableOn φ (sphere x t) surfaceArea :=
     integrableOn_sphere_of_continuous' hφ.continuous x ht0
-  have hi2 : IntegrableOn (fun y : E3 => ⟪gradient φ y, y - x⟫) (sphere x t) surfaceArea :=
+  have hi2 : IntegrableOn (fun y : E3 ↦ ⟪gradient φ y, y - x⟫) (sphere x t) surfaceArea :=
     integrableOn_sphere_of_continuous' (hgrad_cont.inner (continuous_id.sub continuous_const))
       x ht0
-  have hi3 : IntegrableOn (fun y : E3 => t * ψ y) (sphere x t) surfaceArea :=
+  have hi3 : IntegrableOn (fun y : E3 ↦ t * ψ y) (sphere x t) surfaceArea :=
     integrableOn_sphere_of_continuous' (continuous_const.mul hψ.continuous) x ht0
-  have hi12 : IntegrableOn (fun y : E3 => φ y + ⟪gradient φ y, y - x⟫) (sphere x t) surfaceArea :=
+  have hi12 : IntegrableOn (fun y : E3 ↦ φ y + ⟪gradient φ y, y - x⟫) (sphere x t) surfaceArea :=
     hi1.add hi2
   rw [integral_add hi12 hi3, integral_add hi1 hi2, integral_const_mul]
   -- abbreviations for the `L¹` norms
@@ -274,12 +274,12 @@ theorem IsSolutionWaveIVP3D.abs_le_L1 {φ ψ : E3 → ℝ} {u : E3 → ℝ → �
   set S₂ := ∑ i, ∑ j, ∫ y, |coordDeriv i (coordDeriv j φ) y| with hS₂
   set T₀ := ∫ y, |ψ y| with hT₀
   set T₁ := ∑ i, ∫ y, |coordDeriv i ψ y| with hT₁
-  have hS₀0 : 0 ≤ S₀ := integral_nonneg fun y => abs_nonneg _
-  have hS₁0 : 0 ≤ S₁ := Finset.sum_nonneg fun i _ => integral_nonneg fun y => abs_nonneg _
-  have hS₂0 : 0 ≤ S₂ := Finset.sum_nonneg fun i _ =>
-    Finset.sum_nonneg fun j _ => integral_nonneg fun y => abs_nonneg _
-  have hT₀0 : 0 ≤ T₀ := integral_nonneg fun y => abs_nonneg _
-  have hT₁0 : 0 ≤ T₁ := Finset.sum_nonneg fun i _ => integral_nonneg fun y => abs_nonneg _
+  have hS₀0 : 0 ≤ S₀ := integral_nonneg fun y ↦ abs_nonneg _
+  have hS₁0 : 0 ≤ S₁ := Finset.sum_nonneg fun i _ ↦ integral_nonneg fun y ↦ abs_nonneg _
+  have hS₂0 : 0 ≤ S₂ := Finset.sum_nonneg fun i _ ↦
+    Finset.sum_nonneg fun j _ ↦ integral_nonneg fun y ↦ abs_nonneg _
+  have hT₀0 : 0 ≤ T₀ := integral_nonneg fun y ↦ abs_nonneg _
+  have hT₁0 : 0 ≤ T₁ := Finset.sum_nonneg fun i _ ↦ integral_nonneg fun y ↦ abs_nonneg _
   -- the three bounds
   have hA := abs_integral_sphere_le_L1 hφ2 hφ₀ hφ₁ x ht0
   have hB := abs_integral_sphere_inner_gradient_le hφ hφ₁ hφ₂ x ht0

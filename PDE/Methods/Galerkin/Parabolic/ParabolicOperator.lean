@@ -15,7 +15,7 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 
 --use weak derivative to define the partial derivatives of u, which are in Lp space, so we can integrate them against the coefficients aij, bi, c
 noncomputable def partialU (i : Fin d) (u : H1U0 d U hU) : (Fin d → ℝ) → ℝ :=
-  ((WkpU.weakDeriv u.val 1 (by norm_num) (fun _ => i)
+  ((WkpU.weakDeriv u.val 1 (by norm_num) (fun _ ↦ i)
       : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
 
 

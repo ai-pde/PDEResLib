@@ -59,7 +59,7 @@ variable {F : E → E} {φ : ℝ → E → E}
 /-- **Joint derivative of the flow at time `0`**: `(w, b) ↦ w + b • F x`. -/
 theorem hasFDerivAt_uncurry_zero [FiniteDimensional ℝ E] (hφ : IsGlobalFlow F φ)
     (hF : ContDiff ℝ 1 F) (x : E) :
-    HasFDerivAt (fun p : E × ℝ => φ p.2 p.1)
+    HasFDerivAt (fun p : E × ℝ ↦ φ p.2 p.1)
       (ContinuousLinearMap.fst ℝ E ℝ + (ContinuousLinearMap.snd ℝ E ℝ).smulRight (F x)) (x, 0) := by
   obtain ⟨C, M, ε, α, Y, S⟩ := ODEFlow.exists_flowSetup hF x
   have hx : x ∈ ball x 1 := mem_ball_self one_pos
@@ -68,7 +68,7 @@ theorem hasFDerivAt_uncurry_zero [FiniteDimensional ℝ E] (hφ : IsGlobalFlow F
   have h := S.hasFDerivAt_flow hx ht
   have hJ : ODEFlow.FlowSetup.jointDeriv F α Y (x, 0) =
       ContinuousLinearMap.fst ℝ E ℝ + (ContinuousLinearMap.snd ℝ E ℝ).smulRight (F x) := by
-    refine ContinuousLinearMap.ext fun v => ?_
+    refine ContinuousLinearMap.ext fun v ↦ ?_
     rw [ODEFlow.FlowSetup.jointDeriv_apply]
     simp [S.Yinit x hx', S.init x hx']
   rw [hJ] at h
@@ -79,12 +79,12 @@ theorem hasFDerivAt_uncurry_zero [FiniteDimensional ℝ E] (hφ : IsGlobalFlow F
 
 /-- The flow is jointly `C¹` at `(x, 0)`. -/
 theorem contDiffAt_uncurry_zero [FiniteDimensional ℝ E] (hφ : IsGlobalFlow F φ)
-    (hF : ContDiff ℝ 1 F) (x : E) : ContDiffAt ℝ 1 (fun p : E × ℝ => φ p.2 p.1) (x, 0) := by
+    (hF : ContDiff ℝ 1 F) (x : E) : ContDiffAt ℝ 1 (fun p : E × ℝ ↦ φ p.2 p.1) (x, 0) := by
   obtain ⟨C, M, ε, α, Y, S⟩ := ODEFlow.exists_flowSetup hF x
   have hU : IsOpen (ball x 1 ×ˢ Ioo (-ε) ε) := isOpen_ball.prod isOpen_Ioo
   have hmem : (x, (0 : ℝ)) ∈ ball x 1 ×ˢ Ioo (-ε) ε :=
     ⟨mem_ball_self one_pos, by linarith [S.ε_pos], S.ε_pos⟩
-  have h1 : ContDiffAt ℝ 1 (fun p : E × ℝ => α p.1 p.2) (x, 0) :=
+  have h1 : ContDiffAt ℝ 1 (fun p : E × ℝ ↦ α p.1 p.2) (x, 0) :=
     S.contDiffOn_flow.contDiffAt (hU.mem_nhds hmem)
   refine h1.congr_of_eventuallyEq ?_
   filter_upwards [hU.mem_nhds hmem] with p hp
@@ -93,22 +93,22 @@ theorem contDiffAt_uncurry_zero [FiniteDimensional ℝ E] (hφ : IsGlobalFlow F 
 /-- **The flow is jointly `C¹`** in `(x, t)` (group law + regularity at time `0`). -/
 theorem contDiffAt_uncurry [FiniteDimensional ℝ E] (hφ : IsGlobalFlow F φ)
     (hF : ContDiff ℝ 1 F) (x : E) (t : ℝ) :
-    ContDiffAt ℝ 1 (fun p : E × ℝ => φ p.2 p.1) (x, t) := by
-  have hg : ContDiffAt ℝ 1 (fun p : E × ℝ => (φ t p.1, p.2 - t)) (x, t) :=
+    ContDiffAt ℝ 1 (fun p : E × ℝ ↦ φ p.2 p.1) (x, t) := by
+  have hg : ContDiffAt ℝ 1 (fun p : E × ℝ ↦ (φ t p.1, p.2 - t)) (x, t) :=
     ((hφ.contDiff hF t).contDiffAt.comp (x, t) contDiffAt_fst).prodMk
       (contDiffAt_snd.sub contDiffAt_const)
   have h0 := hφ.contDiffAt_uncurry_zero hF (φ t x)
-  have hgx : (fun p : E × ℝ => (φ t p.1, p.2 - t)) (x, t) = (φ t x, 0) := by simp
+  have hgx : (fun p : E × ℝ ↦ (φ t p.1, p.2 - t)) (x, t) = (φ t x, 0) := by simp
   rw [← hgx] at h0
   have := h0.comp (x, t) hg
-  refine this.congr_of_eventuallyEq (Eventually.of_forall fun p => ?_)
+  refine this.congr_of_eventuallyEq (Eventually.of_forall fun p ↦ ?_)
   simp only [Function.comp]
   rw [hφ.group hF, sub_add_cancel]
 
 /-- The flow is jointly continuous. -/
 theorem continuous_uncurry [FiniteDimensional ℝ E] (hφ : IsGlobalFlow F φ)
-    (hF : ContDiff ℝ 1 F) : Continuous fun p : E × ℝ => φ p.2 p.1 :=
-  continuous_iff_continuousAt.2 fun p => (hφ.contDiffAt_uncurry hF p.1 p.2).continuousAt
+    (hF : ContDiff ℝ 1 F) : Continuous fun p : E × ℝ ↦ φ p.2 p.1 :=
+  continuous_iff_continuousAt.2 fun p ↦ (hφ.contDiffAt_uncurry hF p.1 p.2).continuousAt
 
 end IsGlobalFlow
 
@@ -122,7 +122,7 @@ theorem exists_lipschitz_cutoff [FiniteDimensional ℝ E] {F : E → E} (hF : Co
       ∀ x ∈ closedBall (0 : E) R, G x = F x := by
   have hR : 0 ≤ max R 0 := le_max_right _ _
   let χ : ContDiffBump (0 : E) := ⟨max R 0 + 1, max R 0 + 2, by linarith, by linarith⟩
-  refine ⟨fun x => χ x • F x, χ.contDiff.smul hF, ?_, fun x hx => ?_⟩
+  refine ⟨fun x ↦ χ x • F x, χ.contDiff.smul hF, ?_, fun x hx ↦ ?_⟩
   · exact ODE.ParameterFlow.exists_lipschitzWith_of_hasCompactSupport (χ.contDiff.smul hF)
       χ.hasCompactSupport.smul_right
   · have h1 : χ x = 1 := by
@@ -137,7 +137,7 @@ theorem exists_isGlobalFlow_cutoff [FiniteDimensional ℝ E] {F : E → E} (hF :
     (R : ℝ) :
     ∃ (G : E → E) (φ : ℝ → E → E), ContDiff ℝ 1 G ∧ IsGlobalFlow G φ ∧
       ∀ x ∈ closedBall (0 : E) R, G x = F x := by
-  haveI : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   obtain ⟨G, hG, ⟨K, hK⟩, hGF⟩ := exists_lipschitz_cutoff hF R
   obtain ⟨φ, hφ⟩ := exists_isGlobalFlow_of_lipschitzWith hK
   exact ⟨G, φ, hG, hφ, hGF⟩
@@ -146,7 +146,7 @@ theorem exists_isGlobalFlow_cutoff [FiniteDimensional ℝ E] {F : E → E} (hF :
 global flow of `G`) stays in `S`, then `t ↦ φ t x` is a forward solution of `x' = F x`. -/
 theorem isSolutionOn_of_forward_orbit_mem {F G : E → E} {S : Set E} (hGF : ∀ x ∈ S, G x = F x)
     {φ : ℝ → E → E} (hφ : IsGlobalFlow G φ) {x : E} (hx : ∀ t, 0 ≤ t → φ t x ∈ S) :
-    ODE.IsSolutionOn F fun t => φ t x := fun t ht => by
+    ODE.IsSolutionOn F fun t ↦ φ t x := fun t ht ↦ by
   have := hφ.hasDerivAt t x
   rwa [hGF _ (hx t ht)] at this
 
@@ -155,7 +155,7 @@ theorem isSolutionOn_of_forward_orbit_mem {F G : E → E} {S : Set E} (hGF : ∀
 theorem omegaLimitPoint_eq_of_forward_orbit_mem [ProperSpace E] {F G : E → E}
     (hF : ContDiff ℝ 1 F) {S : Set E} (hGF : ∀ x ∈ S, G x = F x) {φ : ℝ → E → E}
     (hφ : IsGlobalFlow G φ) {x : E} (hx : ∀ t, 0 ≤ t → φ t x ∈ S) :
-    ODE.omegaLimitPoint F x = ODE.omegaLimitSet fun t => φ t x := by
+    ODE.omegaLimitPoint F x = ODE.omegaLimitSet fun t ↦ φ t x := by
   have := (isSolutionOn_of_forward_orbit_mem hGF hφ hx).omegaLimitPoint_eq hF
   simpa [hφ.init] using this
 
@@ -163,7 +163,7 @@ theorem omegaLimitPoint_eq_of_forward_orbit_mem [ProperSpace E] {F G : E → E}
 theorem field_ne_zero_of_nonconst [ProperSpace E] {F : E → E} (hF : ContDiff ℝ 1 F) {z : ℝ → E}
     (hz : ∀ t, HasDerivAt z (F (z t)) t) (hnc : ∃ t, z t ≠ z 0) (t : ℝ) : F (z t) ≠ 0 := by
   intro h0
-  have hc : ∀ s, HasDerivAt (fun _ : ℝ => z t) (F ((fun _ : ℝ => z t) s)) s := fun s => by
+  have hc : ∀ s, HasDerivAt (fun _ : ℝ ↦ z t) (F ((fun _ : ℝ ↦ z t) s)) s := fun s ↦ by
     simp only [h0]; exact hasDerivAt_const s _
   have := LocallyLipschitzODE.eq_of_contDiff_global hF hz hc (t₀ := t) rfl
   obtain ⟨t', ht'⟩ := hnc
@@ -222,8 +222,8 @@ theorem frame_frameInv {v w : ℝ × ℝ} (h : det v w ≠ 0) (q : ℝ × ℝ) :
 
 /-- The linear chart as a continuous linear equivalence (`det v w ≠ 0`). -/
 noncomputable def frameEquiv (v w : ℝ × ℝ) (h : det v w ≠ 0) : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) :=
-  ContinuousLinearEquiv.equivOfInverse (frame v w) (frameInv v w) (frameInv_frame h)
-    (frame_frameInv h)
+  ContinuousLinearEquiv.ofContinuousLinearMap (frame v w) (frameInv v w)
+    (ContinuousLinearMap.ext (frame_frameInv h)) (ContinuousLinearMap.ext (frameInv_frame h))
 
 theorem coe_frameEquiv (v w : ℝ × ℝ) (h : det v w ≠ 0) :
     ((frameEquiv v w h : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) = frame v w := rfl
@@ -252,12 +252,12 @@ theorem hasStrictFDerivAt_chart (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F
     (h : det v (F p) ≠ 0) :
     HasStrictFDerivAt (chart φ p v)
       ((frameEquiv v (F p) h : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) (0, 0) := by
-  set g : ℝ × ℝ → (ℝ × ℝ) × ℝ := fun q => (p + q.1 • v, q.2) with hg_def
+  set g : ℝ × ℝ → (ℝ × ℝ) × ℝ := fun q ↦ (p + q.1 • v, q.2) with hg_def
   have hg : ContDiffAt ℝ 1 g (0, 0) :=
     (contDiffAt_const.add (contDiffAt_fst.smul contDiffAt_const)).prodMk contDiffAt_snd
   have hg' : HasFDerivAt g
       (((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight v).prod (ContinuousLinearMap.snd ℝ ℝ ℝ)) (0, 0) := by
-    have h1 : HasFDerivAt (fun q : ℝ × ℝ => p + q.1 • v) ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight v)
+    have h1 : HasFDerivAt (fun q : ℝ × ℝ ↦ p + q.1 • v) ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight v)
         (0, 0) := by
       exact ((hasFDerivAt_fst (𝕜 := ℝ) (p := ((0 : ℝ), (0 : ℝ)))).smul_const v).const_add p
     exact h1.prodMk hasFDerivAt_snd
@@ -267,10 +267,10 @@ theorem hasStrictFDerivAt_chart (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F
   rw [← h0] at hu hu'
   have hc : ContDiffAt ℝ 1 (chart φ p v) (0, 0) := hu.comp (0, 0) hg
   have hd := hu'.comp (0, 0) hg'
-  have hs := hc.hasStrictFDerivAt' hd one_ne_zero
+  have hs := hc.hasStrictFDerivAt hd one_ne_zero
   refine hs.congr_fderiv ?_
   rw [coe_frameEquiv]
-  refine ContinuousLinearMap.ext fun q => ?_
+  refine ContinuousLinearMap.ext fun q ↦ ?_
   simp [frame_apply]
 
 /-- **Flow box at a regular point** of a planar `C¹` field with global flow `φ`.  If
@@ -287,7 +287,7 @@ theorem exists_flowBox (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) {p v : 
       ∀ s t : ℝ, |s| < ε → |t| < ε →
         φ t (p + s • v) ∈ U ∧ sec (φ t (p + s • v)) = s ∧ hit (φ t (p + s • v)) = -t := by
   set H := (hasStrictFDerivAt_chart hφ hF h).toOpenPartialHomeomorph with hH
-  have hHcoe : ∀ q, H q = chart φ p v q := fun q => by
+  have hHcoe : ∀ q, H q = chart φ p v q := fun q ↦ by
     rw [hH, HasStrictFDerivAt.toOpenPartialHomeomorph_coe]
   have h00 : ((0 : ℝ), (0 : ℝ)) ∈ H.source :=
     (hasStrictFDerivAt_chart hφ hF h).mem_toOpenPartialHomeomorph_source
@@ -298,10 +298,10 @@ theorem exists_flowBox (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) {p v : 
     have := H.left_inv h00
     rwa [hHcoe, chart_zero hφ] at this
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 H.open_source (0, 0) h00
-  refine ⟨H.target, fun y => (H.symm y).1, fun y => -(H.symm y).2, ε, H.open_target, hp, hε,
+  refine ⟨H.target, fun y ↦ (H.symm y).1, fun y ↦ -(H.symm y).2, ε, H.open_target, hp, hε,
     (continuous_fst.comp_continuousOn H.continuousOn_symm),
     (continuous_snd.comp_continuousOn H.continuousOn_symm).neg, by simp [hsymm0],
-    by simp [hsymm0], fun y hy => ?_, fun s t hs ht => ?_⟩
+    by simp [hsymm0], fun y hy ↦ ?_, fun s t hs ht ↦ ?_⟩
   · have h1 : chart φ p v (H.symm y) = y := by rw [← hHcoe]; exact H.right_inv hy
     simp only [chart] at h1
     show φ (-(H.symm y).2) y = p + (H.symm y).1 • v
@@ -337,24 +337,24 @@ theorem exists_returnMap (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) {p : 
   have hdet : det v (F p) ≠ 0 := det_perp_ne_zero hFp
   obtain ⟨U, sec, hit, ε, hU, hpU, -, hsec, hhit, hsec0, hhit0, hret, -⟩ :=
     exists_flowBox hφ hF hdet
-  set g : ℝ → ℝ × ℝ := fun s => φ T (p + s • v) with hg
+  set g : ℝ → ℝ × ℝ := fun s ↦ φ T (p + s • v) with hg
   have hgc : Continuous g :=
     (hφ.contDiff hF T).continuous.comp (continuous_const.add (continuous_id.smul continuous_const))
   have hg0 : g 0 = p := by simp [hg, hp]
   set Dom₀ : Set ℝ := g ⁻¹' U with hDom₀
   have hDom₀o : IsOpen Dom₀ := hU.preimage hgc
   have h0 : (0 : ℝ) ∈ Dom₀ := by simp [hDom₀, hg0, hpU]
-  have hmaps : MapsTo g Dom₀ U := fun s hs => hs
-  set τ : ℝ → ℝ := fun s => T + hit (g s) with hτ
-  set P : ℝ → ℝ := fun s => sec (g s) with hP
+  have hmaps : MapsTo g Dom₀ U := fun s hs ↦ hs
+  set τ : ℝ → ℝ := fun s ↦ T + hit (g s) with hτ
+  set P : ℝ → ℝ := fun s ↦ sec (g s) with hP
   have hτc : ContinuousOn τ Dom₀ := continuousOn_const.add (hhit.comp hgc.continuousOn hmaps)
   have hPc : ContinuousOn P Dom₀ := hsec.comp hgc.continuousOn hmaps
   have hτ0 : τ 0 = T := by simp [hτ, hg0, hhit0]
   set Dom : Set ℝ := Dom₀ ∩ τ ⁻¹' Ioi 0 with hDom
   have hDomo : IsOpen Dom := hτc.isOpen_inter_preimage hDom₀o isOpen_Ioi
   refine ⟨v, Dom, P, τ, hdet, hDomo, ⟨h0, by simp [hτ0, hT]⟩, hPc.mono inter_subset_left,
-    hτc.mono inter_subset_left, by simp [hP, hg0, hsec0], hτ0, fun s hs => hs.2,
-    fun s hs => ?_⟩
+    hτc.mono inter_subset_left, by simp [hP, hg0, hsec0], hτ0, fun s hs ↦ hs.2,
+    fun s hs ↦ ?_⟩
   have := hret (g s) hs.1
   simp only [hg] at this
   rw [hφ.group hF, add_comm] at this
@@ -376,27 +376,27 @@ theorem _root_.ODE.IsPeriodicOrbit.exists_returnMap {Γ : Set (ℝ × ℝ)} (hF 
           (∀ s ∈ Dom, 0 < τ s) ∧ ∀ s ∈ Dom, φ (τ s) (p + s • v) = p + P s • v := by
   obtain ⟨z, T, hT, hz, hper, hnc, rfl⟩ := hΓ
   -- the orbit is bounded
-  have hzc : Continuous z := continuous_iff_continuousAt.2 fun t => (hz t).continuousAt
+  have hzc : Continuous z := continuous_iff_continuousAt.2 fun t ↦ (hz t).continuousAt
   have hcpt : IsCompact (range z) := by
     have hP : Function.Periodic z T := hper
     rw [← hP.image_Icc hT 0]
     exact isCompact_Icc.image hzc
   obtain ⟨R₀, hR₀⟩ := hcpt.isBounded.subset_closedBall (0 : ℝ × ℝ)
   set R : ℝ := R₀ + 1 with hR
-  have hsub : range z ⊆ ball (0 : ℝ × ℝ) R := fun x hx => by
+  have hsub : range z ⊆ ball (0 : ℝ × ℝ) R := fun x hx ↦ by
     have := hR₀ hx
     rw [mem_closedBall] at this
     rw [mem_ball, hR]
     linarith
   obtain ⟨G, φ, hG, hφ, hGF⟩ := exists_isGlobalFlow_cutoff hF R
   -- the periodic solution solves the cut-off equation, hence is the `φ`-orbit
-  have hzG : ∀ t, HasDerivAt z (G (z t)) t := fun t => by
+  have hzG : ∀ t, HasDerivAt z (G (z t)) t := fun t ↦ by
     rw [hGF _ (ball_subset_closedBall (hsub (mem_range_self t)))]; exact hz t
   have horbit : ∀ t₀ t, φ t (z t₀) = z (t + t₀) := by
     intro t₀ t
-    have h1 : ∀ s, HasDerivAt (fun s => φ s (z t₀)) (G (φ s (z t₀))) s := fun s =>
+    have h1 : ∀ s, HasDerivAt (fun s ↦ φ s (z t₀)) (G (φ s (z t₀))) s := fun s ↦
       hφ.hasDerivAt s _
-    have h2 : ∀ s, HasDerivAt (fun s => z (s + t₀)) (G (z (s + t₀))) s := fun s =>
+    have h2 : ∀ s, HasDerivAt (fun s ↦ z (s + t₀)) (G (z (s + t₀))) s := fun s ↦
       (hzG (s + t₀)).comp_add_const s t₀
     have := LocallyLipschitzODE.eq_of_contDiff_global hG h1 h2 (t₀ := 0) (by simp [hφ.init])
     exact congrFun this t

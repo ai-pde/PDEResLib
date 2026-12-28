@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Rellich
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.LowerOrder
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.LowerOrder
 
 /-!
 # `W^{k',p}(Ω) ⋐ W^{k,p}(Ω)` on domains with the cone condition and Ehrling's inequality
@@ -28,7 +28,7 @@ and Ehrling's inequality `‖u‖_{W^{k,p}} ≤ ε ‖u‖_{W^{k',p}} + C_ε ‖
 ## Implementation notes
 
 All statements are instances of the domain-independent reductions of
-`Sobolev/Compactness/LowerOrder.lean`
+`Sobolev/Compactness/Convex/LowerOrder.lean`
 (`PDEResLib.totallyBounded_setOf_weakIteratedFDeriv_of_totallyBounded_of_lt` and
 `PDEResLib.WkpSpace.totallyBounded_inclusion_image_of_totallyBounded` and their consequences),
 with the Rellich–Kondrachov theorem on cone-condition domains
@@ -82,7 +82,7 @@ theorem totallyBounded_inclusion_image_of_hasConeCondition (hp : p ≠ ∞)
     (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E)) (h : k < k')
     (R : ℝ) :
     TotallyBounded (inclusion ℝ μ Ω p F h.le '' closedBall (0 : WkpSpace μ Ω p k' F) R) :=
-  totallyBounded_inclusion_image_of_totallyBounded h.le fun _ hj =>
+  totallyBounded_inclusion_image_of_totallyBounded h.le fun _ hj ↦
     totallyBounded_setOf_weakIteratedFDeriv_of_hasConeCondition_of_lt hp hΩ hΩb R (hj.trans_lt h)
 
 /-- **`W^{k',p}(Ω) ⋐ W^{k,p}(Ω)` on bounded domains with the cone condition**: for `Ω` bounded
@@ -101,7 +101,7 @@ theorem exists_subseq_tendsto_inclusion_of_hasConeCondition (hp : p ≠ ∞)
     (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E)) (h : k < k')
     (u : ℕ → WkpSpace μ Ω p k' F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p k F), StrictMono φ ∧
-      Tendsto (fun n => inclusion ℝ μ Ω p F h.le (u (φ n))) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ inclusion ℝ μ Ω p F h.le (u (φ n))) atTop (𝓝 a) :=
   exists_subseq_tendsto_inclusion_of_totallyBounded h.le
     (totallyBounded_inclusion_image_of_hasConeCondition hp hΩ hΩb h) u hC
 
@@ -128,7 +128,7 @@ theorem exists_norm_inclusion_le_toLp_of_hasConeCondition (hp : p ≠ ∞)
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : WkpSpace μ Ω p k' F,
       ‖inclusion ℝ μ Ω p F h.le u‖ ≤ ε * ‖u‖ + C * ‖u.toLp‖ :=
   exists_norm_inclusion_le_of_hasConeCondition hp hΩ hΩb h (toLpCLM ℝ μ Ω p k F)
-    (fun _ _ huv => toLp_injective huv) hε
+    (fun _ _ huv ↦ toLp_injective huv) hε
 
 end WkpSpace
 

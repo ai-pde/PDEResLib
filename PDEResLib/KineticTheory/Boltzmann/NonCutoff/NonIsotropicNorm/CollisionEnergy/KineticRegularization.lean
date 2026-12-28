@@ -42,7 +42,7 @@ theorem exists_hasAngularTailBound_zero_angularTruncation (K : CollisionKernel d
     ∃ C : ℝ≥0, HasAngularTailBound (K.angularTruncation ε) 0 C := by
   let G (θ : ℝ) := ENNReal.ofReal (Real.sin θ ^ (d - 2) * K.ang (Real.cos θ))
   let C := ∫⁻ θ in Ioc ε Real.pi, G θ
-  refine ⟨C.toNNReal, K.measurable_angularTruncation_ang hb ε, fun x hx => ?_⟩
+  refine ⟨C.toNNReal, K.measurable_angularTruncation_ang hb ε, fun x hx ↦ ?_⟩
   simp only [mul_zero, Real.rpow_zero, ENNReal.ofReal_one, mul_one]
   rw [ENNReal.coe_toNNReal (show C ≠ ⊤ from h)]
   calc
@@ -76,8 +76,8 @@ theorem collisionDifferenceEnergyWith_eq_add_angularRestrictLE_angularTruncation
       CollisionKernel.angularTruncation, angularTruncation]
     by_cases hθ : Real.arccos (inner ℝ (x.1.1 - x.1.2) (x.2 : Vel d) /
         ‖x.1.1 - x.1.2‖) ≤ ε
-    · simp only [if_pos hθ, if_neg (not_lt.mpr hθ), mul_zero, ENNReal.ofReal_zero, add_zero]
-    · simp only [if_neg hθ, if_pos (lt_of_not_ge hθ), mul_zero, ENNReal.ofReal_zero, zero_add]
+    · simp only [ite_eq_left hθ, ite_eq_right (not_lt.mpr hθ), mul_zero, ENNReal.ofReal_zero, add_zero]
+    · simp only [ite_eq_right hθ, ite_eq_left (lt_of_not_ge hθ), mul_zero, ENNReal.ofReal_zero, zero_add]
   unfold collisionDifferenceEnergyWith
   have hmeasure : K.collisionMeasure =
       (K.angularRestrictLE ε).collisionMeasure + (K.angularTruncation ε).collisionMeasure := by
@@ -129,11 +129,11 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_add_weighted_comparable_of
     intro θ hθ
     have hθπ : θ ≤ Real.pi := by linarith [hθ.2, hε.2, Real.pi_pos]
     simpa only [G, CollisionKernel.angularRestrictLE, Real.arccos_cos hθ.1.le hθπ,
-      if_pos hθ.2] using hang θ hθ
+      ite_eq_left hθ.2] using hang θ hθ
   have hG₀ : ∀ θ ∈ Ioc ε Real.pi, G.ang (Real.cos θ) = 0 := by
     intro θ hθ
     simp only [G, CollisionKernel.angularRestrictLE,
-      Real.arccos_cos (hε.1.trans hθ.1).le hθ.2, if_neg (not_le.mpr hθ.1)]
+      Real.arccos_cos (hε.1.trans hθ.1).le hθ.2, ite_eq_right (not_le.mpr hθ.1)]
   obtain ⟨L, hL, hlocal⟩ :=
     exists_collisionDifferenceEnergyWith_gaussian_add_weighted_comparable_localized
       G G' hρ hs hε hc hC ha ha' htotal heq hk hkR
@@ -155,7 +155,7 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_add_weighted_comparable_of
     (by decide : 2 ≤ 3) hB' (hfwdR.angularTruncation ε) (hAngT.symm ▸ hT₀) hkR hρ
     (by norm_num; exact ha') hkin'
   refine ⟨L + M + N, ENNReal.add_ne_top.mpr ⟨ENNReal.add_ne_top.mpr ⟨hL, hM⟩, hN⟩,
-    fun g hg => ?_⟩
+    fun g hg ↦ ?_⟩
   let Wγ := ∫⁻ v : Vel 3, ENNReal.ofReal (bracket v ^ (a + b) * g v ^ 2)
   have hW : Wγ ≤ (∫⁻ v : Vel 3, ENNReal.ofReal (bracket v ^ (a + b + 2 * s) * g v ^ 2)) := by
     apply lintegral_mono
@@ -228,7 +228,7 @@ theorem exists_collisionDifferenceEnergy_add_weighted_regularized_comparable_of_
       collisionDifferenceEnergy (K.regularizedPower γ) g + W ≤
         D * (collisionDifferenceEnergy K g + W) := by
   have hkR : Measurable (K.regularizedPower γ).kin := by
-    change Measurable fun r : ℝ => (1 + r ^ 2) ^ (γ / 2)
+    change Measurable fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2)
     fun_prop
   have hkin₀ (r : ℝ) (hr : 0 < r) : K.kin r = r ^ γ * bracket r ^ (0 : ℝ) := by
     simpa only [Real.rpow_zero, mul_one] using hkin r hr
@@ -290,7 +290,7 @@ theorem exists_collisionDifferenceEnergy_add_weighted_regularized_comparable
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkin : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : Vel 3 → ℝ, Measurable g →
       let W := ∫⁻ v : Vel 3, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)
@@ -308,8 +308,8 @@ theorem exists_collisionDifferenceEnergy_add_weighted_regularized_comparable
   obtain ⟨D, hD, h⟩ :=
     exists_collisionDifferenceEnergy_add_weighted_regularized_comparable_of_local_bounds
       K₀ hs hγ hε hc hC (measurable_kineticPowerAwayFromZero K γ) hb hfwd
-      (fun _ hr => kineticPowerAwayFromZero_eq K γ hr) hang (hmass ε hε.1)
-  exact ⟨D, hD, fun g hg => by simpa only [hE, hR] using h g hg⟩
+      (fun _ hr ↦ kineticPowerAwayFromZero_eq K γ hr) hang (hmass ε hε.1)
+  exact ⟨D, hD, fun g hg ↦ by simpa only [hE, hR] using h g hg⟩
 
 /-- The test-side kinetic factor in AMUXY JFA (2012), equation (3.3).
 For positive relative speeds this is `r ^ (2 * γ) / ⟨r⟩ ^ γ`. -/
@@ -330,7 +330,7 @@ theorem exists_redistributedTestPower_collisionDifferenceEnergy_le
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkin : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : Vel 3 → ℝ, Measurable g →
       collisionDifferenceEnergy (K.redistributedTestPower γ) g ≤
@@ -341,15 +341,15 @@ theorem exists_redistributedTestPower_collisionDifferenceEnergy_le
   let P := kineticPowerAwayFromZero K γ
   have hm := collisionMeasure_kineticPowerAwayFromZero K γ hkin
   have hkR : Measurable R.kin := by
-    change Measurable fun r : ℝ => |r| ^ (2 * γ) * bracket r ^ (-γ)
+    change Measurable fun r : ℝ ↦ |r| ^ (2 * γ) * bracket r ^ (-γ)
     exact (continuous_abs.measurable.pow_const _).mul (continuous_bracket_rpow _).measurable
   obtain ⟨D, hD, h⟩ := exists_collisionDifferenceEnergy_add_weighted_comparable_of_local_bounds
     (a := γ) (b := 0) (a' := 2 * γ) (b' := -γ) P R hs (by linarith) hγ
     (by linarith) (by ring) hε hc hC (measurable_kineticPowerAwayFromZero K γ) hkR hb hfwd rfl
-    (fun r hr => by simpa only [Real.rpow_zero, mul_one] using kineticPowerAwayFromZero_eq K γ hr)
-    (fun r hr => by simp [R, CollisionKernel.redistributedTestPower, abs_of_pos hr])
+    (fun r hr ↦ by simpa only [Real.rpow_zero, mul_one] using kineticPowerAwayFromZero_eq K γ hr)
+    (fun r hr ↦ by simp [R, CollisionKernel.redistributedTestPower, abs_of_pos hr])
     hang (hmass ε hε.1)
-  refine ⟨D, hD, fun g hg => ?_⟩
+  refine ⟨D, hD, fun g hg ↦ ?_⟩
   have hh := (h g hg).2
   have he : collisionDifferenceEnergy P g = collisionDifferenceEnergy K g := by
     unfold collisionDifferenceEnergy collisionDifferenceEnergyOn

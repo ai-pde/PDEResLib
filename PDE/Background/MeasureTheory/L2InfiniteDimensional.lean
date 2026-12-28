@@ -27,16 +27,16 @@ theorem not_finiteDimensional_L2 {U : Set (Fin d → ℝ)} (hU : IsOpen U) (hne 
   obtain ⟨x, hxU⟩ := hne
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hU x hxU
   -- disjoint open annuli inside `ball x r`
-  set A : ℕ → Set (Fin d → ℝ) := fun n =>
+  set A : ℕ → Set (Fin d → ℝ) := fun n ↦
     Metric.ball x (r / 2^(n+1)) \ Metric.closedBall x (r / 2^(n+2)) with hA
-  have hAopen : ∀ n, IsOpen (A n) := fun n =>
+  have hAopen : ∀ n, IsOpen (A n) := fun n ↦
     Metric.isOpen_ball.sdiff isClosed_closedBall
   have hAball : ∀ n, A n ⊆ Metric.ball x r := by
     intro n
     refine Set.sdiff_subset.trans (Metric.ball_subset_ball ?_)
     refine div_le_self hr.le ?_
     exact one_le_pow₀ (by norm_num)
-  have hAsub : ∀ n, A n ⊆ U := fun n => (hAball n).trans hball
+  have hAsub : ∀ n, A n ⊆ U := fun n ↦ (hAball n).trans hball
   have hAne : ∀ n, (A n).Nonempty := by
     intro n
     set i₀ : Fin d := ⟨0, d.pos⟩
@@ -86,7 +86,7 @@ theorem not_finiteDimensional_L2 {U : Set (Fin d → ℝ)} (hU : IsOpen U) (hne 
     rcases lt_or_gt_of_ne hmn with h | h
     · exact hkey m n h y hym hyn
     · exact hkey n m h y hyn hym
-  have hAmeas : ∀ n, MeasurableSet (A n) := fun n => (hAopen n).measurableSet
+  have hAmeas : ∀ n, MeasurableSet (A n) := fun n ↦ (hAopen n).measurableSet
   have hApos : ∀ n, 0 < μU d U (A n) := by
     intro n
     have h1 : μU d U (A n) = volume (A n ∩ U) := by
@@ -101,7 +101,7 @@ theorem not_finiteDimensional_L2 {U : Set (Fin d → ℝ)} (hU : IsOpen U) (hne 
     refine (lt_of_le_of_lt (measure_mono ?_) (measure_ball_lt_top (x := x) (r := r))).ne
     exact Set.inter_subset_left.trans (hAball n)
   -- the indicator classes
-  set eind : ℕ → Lp ℝ 2 (μU d U) := fun n =>
+  set eind : ℕ → Lp ℝ 2 (μU d U) := fun n ↦
     indicatorConstLp 2 (hAmeas n) (hAfin n) (1:ℝ) with heind
   have he_ne : ∀ n, eind n ≠ 0 := by
     intro n h0
@@ -114,18 +114,18 @@ theorem not_finiteDimensional_L2 {U : Set (Fin d → ℝ)} (hU : IsOpen U) (hne 
   have he_orth : ∀ m n, m ≠ n → (inner ℝ (eind m) (eind n) : ℝ) = 0 := by
     intro m n hmn
     rw [L2.inner_def]
-    have hcm : ⇑(eind m) =ᵐ[μU d U] (A m).indicator fun _ => (1:ℝ) := by
+    have hcm : ⇑(eind m) =ᵐ[μU d U] (A m).indicator fun _ ↦ (1:ℝ) := by
       simp only [heind]
       exact indicatorConstLp_coeFn
-    have hcn : ⇑(eind n) =ᵐ[μU d U] (A n).indicator fun _ => (1:ℝ) := by
+    have hcn : ⇑(eind n) =ᵐ[μU d U] (A n).indicator fun _ ↦ (1:ℝ) := by
       simp only [heind]
       exact indicatorConstLp_coeFn
-    have hint : (fun t => (inner ℝ ((eind m) t) ((eind n) t) : ℝ))
-        =ᵐ[μU d U] fun _ => (0:ℝ) := by
+    have hint : (fun t ↦ (inner ℝ ((eind m) t) ((eind n) t) : ℝ))
+        =ᵐ[μU d U] fun _ ↦ (0:ℝ) := by
       filter_upwards [hcm, hcn] with t h1 h2
       rw [RCLike.inner_apply, RCLike.conj_to_real, h1, h2]
       by_cases htm : t ∈ A m
-      · have htn : t ∉ A n := fun htn => hAdisj m n hmn t htm htn
+      · have htn : t ∉ A n := fun htn ↦ hAdisj m n hmn t htm htn
         rw [Set.indicator_of_notMem htn]
         simp
       · rw [Set.indicator_of_notMem htm]
@@ -133,8 +133,8 @@ theorem not_finiteDimensional_L2 {U : Set (Fin d → ℝ)} (hU : IsOpen U) (hne 
     rw [integral_congr_ae hint]
     simp
   intro hfd
-  haveI := hfd
-  set uon : ℕ → Lp ℝ 2 (μU d U) := fun n => (‖eind n‖⁻¹ : ℝ) • eind n with huon
+  have := hfd
+  set uon : ℕ → Lp ℝ 2 (μU d U) := fun n ↦ (‖eind n‖⁻¹ : ℝ) • eind n with huon
   have hu_on : Orthonormal ℝ uon := by
     constructor
     · intro n

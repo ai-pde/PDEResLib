@@ -26,7 +26,7 @@ theorem ae_collision_velocities (K : CollisionKernel d) {p : V → Prop}
   obtain ⟨t, hpt, ht, ht0⟩ := exists_measurable_superset_of_null (ae_iff.1 h)
   let ν : Measure (V × V) := volume.prod volume
   let μ : Measure Z := ν.prod (sphereMeasure d)
-  let U : CollisionKernel d := ⟨fun _ => 1, fun _ => 1, fun _ => zero_le_one, fun _ => zero_le_one⟩
+  let U : CollisionKernel d := ⟨fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ zero_le_one, fun _ ↦ zero_le_one⟩
   have hU : U.collisionMeasure = μ := by simp [CollisionKernel.collisionMeasure, U, μ, ν,
     CollisionKernel.B]
   have hs := map_collisionPair_eq U measurable_const measurable_const
@@ -57,23 +57,23 @@ theorem ae_phaseCollision_velocities (K : CollisionKernel 3) {p : Phase → Prop
     (h : ∀ᵐ z ∂volume, p z) :
     ∀ᵐ y ∂phaseCollisionMeasure K, p (y.1, y.2.1.1) ∧ p (y.1, y.2.1.2) ∧
       p (y.1, postVel y.2.1.1 y.2.1.2 y.2.2) := by
-  letI : SigmaFinite K.collisionMeasure := by
+  let : SigmaFinite K.collisionMeasure := by
     unfold CollisionKernel.collisionMeasure
     set_option synthInstance.maxSize 512 in infer_instance
   obtain ⟨t, htP, ht, ht0⟩ := exists_measurable_superset_of_null (ae_iff.1 h)
   have hnt : ∀ᵐ z : Phase ∂volume, z ∉ t := measure_eq_zero_iff_ae_notMem.1 ht0
   have hs := Measure.ae_ae_of_ae_prod hnt
-  have hp : Measurable (fun y : PhaseCollision => (y.1, y.2.1.1)) ∧
-      Measurable (fun y : PhaseCollision => (y.1, y.2.1.2)) ∧
-      Measurable (fun y : PhaseCollision => (y.1, postVel y.2.1.1 y.2.1.2 y.2.2)) := by
+  have hp : Measurable (fun y : PhaseCollision ↦ (y.1, y.2.1.1)) ∧
+      Measurable (fun y : PhaseCollision ↦ (y.1, y.2.1.2)) ∧
+      Measurable (fun y : PhaseCollision ↦ (y.1, postVel y.2.1.1 y.2.1.2 y.2.2)) := by
     refine ⟨?_, ?_, ?_⟩ <;> fun_prop
   rcases hp with ⟨h₁, h₂, h₃⟩
   have hm : MeasurableSet {y : PhaseCollision | (y.1, y.2.1.1) ∉ t ∧ (y.1, y.2.1.2) ∉ t ∧
       (y.1, postVel y.2.1.1 y.2.1.2 y.2.2) ∉ t} :=
     (h₁ ht).compl.inter ((h₂ ht).compl.inter (h₃ ht).compl)
-  have h := (Measure.ae_prod_iff_ae_ae hm).2 (hs.mono fun x hx => ae_collision_velocities K hx)
+  have h := (Measure.ae_prod_iff_ae_ae hm).2 (hs.mono fun x hx ↦ ae_collision_velocities K hx)
   filter_upwards [h] with y hy
-  exact ⟨not_not.mp fun hn => hy.1 (htP hn), not_not.mp fun hn => hy.2.1 (htP hn),
-    not_not.mp fun hn => hy.2.2 (htP hn)⟩
+  exact ⟨not_not.mp fun hn ↦ hy.1 (htP hn), not_not.mp fun hn ↦ hy.2.1 (htP hn),
+    not_not.mp fun hn ↦ hy.2.2 (htP hn)⟩
 
 end KineticTheory.Boltzmann.AMUXY.JFA

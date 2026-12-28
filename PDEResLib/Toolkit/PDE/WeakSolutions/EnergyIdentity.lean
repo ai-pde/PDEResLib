@@ -62,13 +62,13 @@ of `Pₖ ∘ u` satisfies `E(t) - E(s) = ∫ₛᵗ Σₖ cₖ · 2 ⟨Pₖ♯ w,
 theorem MemW.sum_norm_continuousRep_map_sq_sub_eq (hab : a < b) (hW : G₁.MemW a b p q u w)
     (hP : ∀ k x, Ps k (G₁.jι x) = G₂.jι (P k x)) {s₀ t₀ : ℝ} (hs : s₀ ∈ Icc a b)
     (ht : t₀ ∈ Icc a b) :
-    ∑ k ∈ s, c k * ‖G₂.continuousRep a b (fun τ => P k (u τ)) t₀‖ ^ 2 -
-        ∑ k ∈ s, c k * ‖G₂.continuousRep a b (fun τ => P k (u τ)) s₀‖ ^ 2 =
+    ∑ k ∈ s, c k * ‖G₂.continuousRep a b (fun τ ↦ P k (u τ)) t₀‖ ^ 2 -
+        ∑ k ∈ s, c k * ‖G₂.continuousRep a b (fun τ ↦ P k (u τ)) s₀‖ ^ 2 =
       ∫ τ in s₀..t₀, ∑ k ∈ s, c k * (2 * Ps k (w τ) (P k (u τ))) := by
   have hk (k : ι) := hW.map (P k) (Ps k) (hP k)
-  rw [← Finset.sum_sub_distrib, intervalIntegral.integral_finsetSum fun k _ =>
+  rw [← Finset.sum_sub_distrib, intervalIntegral.integral_finsetSum fun k _ ↦
     ((hk k).intervalIntegrable_apply hs ht).const_mul 2 |>.const_mul (c k)]
-  refine Finset.sum_congr rfl fun k _ => ?_
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [← mul_sub, (hk k).norm_continuousRep_sq_sub_eq hab hs ht]
   simp only [intervalIntegral.integral_const_mul]
 
@@ -77,11 +77,11 @@ absolutely continuous on `[a, b]`. -/
 theorem MemW.absolutelyContinuousOnInterval_sum_norm_sq_map (hab : a < b)
     (hW : G₁.MemW a b p q u w) (hP : ∀ k x, Ps k (G₁.jι x) = G₂.jι (P k x)) :
     AbsolutelyContinuousOnInterval
-      (fun t => ∑ k ∈ s, c k * ‖G₂.continuousRep a b (fun τ => P k (u τ)) t‖ ^ 2) a b := by
+      (fun t ↦ ∑ k ∈ s, c k * ‖G₂.continuousRep a b (fun τ ↦ P k (u τ)) t‖ ^ 2) a b := by
   refine TimeDependent.absolutelyContinuousOnInterval_of_sub_eq_integral hab.le
-    (p := fun τ => ∑ k ∈ s, c k * (2 * Ps k (w τ) (P k (u τ)))) ?_
-    fun _ hs _ ht => hW.sum_norm_continuousRep_map_sq_sub_eq s c P Ps hab hP hs ht
-  exact integrable_finsetSum _ fun k _ =>
+    (p := fun τ ↦ ∑ k ∈ s, c k * (2 * Ps k (w τ) (P k (u τ)))) ?_
+    fun _ hs _ ht ↦ hW.sum_norm_continuousRep_map_sq_sub_eq s c P Ps hab hP hs ht
+  exact integrable_finsetSum _ fun k _ ↦
     ((hW.map (P k) (Ps k) (hP k)).integrableOn_apply.const_mul 2).const_mul (c k)
 
 /-! ### Interaction terms -/
@@ -97,10 +97,10 @@ interval integrable on `[s, t] ⊆ [a, b]` (by polarization). -/
 theorem MemW.intervalIntegrable_cross [p.HolderConjugate q] {u₁ u₂ : ℝ → V₂}
     {w₁ w₂ : ℝ → StrongDual ℝ V₂} (h₁ : G₂.MemW a b p q u₁ w₁) (h₂ : G₂.MemW a b p q u₂ w₂)
     {s₀ t₀ : ℝ} (hs : s₀ ∈ Icc a b) (ht : t₀ ∈ Icc a b) :
-    IntervalIntegrable (fun τ => w₁ τ (u₂ τ) + w₂ τ (u₁ τ)) volume s₀ t₀ := by
+    IntervalIntegrable (fun τ ↦ w₁ τ (u₂ τ) + w₂ τ (u₁ τ)) volume s₀ t₀ := by
   have hA := (h₁.add h₂).intervalIntegrable_apply hs ht
   have hS := (h₁.sub h₂).intervalIntegrable_apply hs ht
-  refine ((hA.sub hS).const_mul (1 / 2)).congr fun τ _ => ?_
+  refine ((hA.sub hS).const_mul (1 / 2)).congr fun τ _ ↦ ?_
   simp only [Pi.add_apply, Pi.sub_apply, map_add, map_sub, add_apply, sub_apply]
   ring
 
@@ -112,32 +112,32 @@ theorem MemW.energy_sub_eq (hab : a < b) (hW : G₁.MemW a b p q u w)
     (hP : ∀ k x, Ps k (G₁.jι x) = G₂.jι (P k x)) (hQ : ∀ l x, Qs l (G₁.jι x) = G₂.jι (Q l x))
     (hR : ∀ l x, Rs l (G₁.jι x) = G₂.jι (R l x)) {s₀ t₀ : ℝ} (hs : s₀ ∈ Icc a b)
     (ht : t₀ ∈ Icc a b) :
-    (∑ k ∈ s, c k * ‖G₂.continuousRep a b (fun τ => P k (u τ)) t₀‖ ^ 2 +
-        ∑ l ∈ s', d l * inner ℝ (G₂.continuousRep a b (fun τ => Q l (u τ)) t₀)
-          (G₂.continuousRep a b (fun τ => R l (u τ)) t₀)) -
-      (∑ k ∈ s, c k * ‖G₂.continuousRep a b (fun τ => P k (u τ)) s₀‖ ^ 2 +
-        ∑ l ∈ s', d l * inner ℝ (G₂.continuousRep a b (fun τ => Q l (u τ)) s₀)
-          (G₂.continuousRep a b (fun τ => R l (u τ)) s₀)) =
+    (∑ k ∈ s, c k * ‖G₂.continuousRep a b (fun τ ↦ P k (u τ)) t₀‖ ^ 2 +
+        ∑ l ∈ s', d l * inner ℝ (G₂.continuousRep a b (fun τ ↦ Q l (u τ)) t₀)
+          (G₂.continuousRep a b (fun τ ↦ R l (u τ)) t₀)) -
+      (∑ k ∈ s, c k * ‖G₂.continuousRep a b (fun τ ↦ P k (u τ)) s₀‖ ^ 2 +
+        ∑ l ∈ s', d l * inner ℝ (G₂.continuousRep a b (fun τ ↦ Q l (u τ)) s₀)
+          (G₂.continuousRep a b (fun τ ↦ R l (u τ)) s₀)) =
       ∫ τ in s₀..t₀, (∑ k ∈ s, c k * (2 * Ps k (w τ) (P k (u τ))) +
         ∑ l ∈ s', d l * (Qs l (w τ) (R l (u τ)) + Rs l (w τ) (Q l (u τ)))) := by
   have hQl (l : κ) := hW.map (Q l) (Qs l) (hQ l)
   have hRl (l : κ) := hW.map (R l) (Rs l) (hR l)
   have hPk (k : ι) := hW.map (P k) (Ps k) (hP k)
-  have hq : IntervalIntegrable (fun τ => ∑ k ∈ s, c k * (2 * Ps k (w τ) (P k (u τ))))
+  have hq : IntervalIntegrable (fun τ ↦ ∑ k ∈ s, c k * (2 * Ps k (w τ) (P k (u τ))))
       volume s₀ t₀ := by
-    simpa only [Finset.sum_fn] using IntervalIntegrable.sum s fun k _ =>
+    simpa only [Finset.sum_fn] using IntervalIntegrable.sum s fun k _ ↦
       (((hPk k).intervalIntegrable_apply hs ht).const_mul 2).const_mul (c k)
   have hi : IntervalIntegrable
-      (fun τ => ∑ l ∈ s', d l * (Qs l (w τ) (R l (u τ)) + Rs l (w τ) (Q l (u τ))))
+      (fun τ ↦ ∑ l ∈ s', d l * (Qs l (w τ) (R l (u τ)) + Rs l (w τ) (Q l (u τ))))
       volume s₀ t₀ := by
-    simpa only [Finset.sum_fn] using IntervalIntegrable.sum s' fun l _ =>
+    simpa only [Finset.sum_fn] using IntervalIntegrable.sum s' fun l _ ↦
       ((hQl l).intervalIntegrable_cross (hRl l) hs ht).const_mul (d l)
   rw [intervalIntegral.integral_add hq hi, add_sub_add_comm,
     hW.sum_norm_continuousRep_map_sq_sub_eq s c P Ps hab hP hs ht, ← Finset.sum_sub_distrib,
-    intervalIntegral.integral_finsetSum fun l _ =>
+    intervalIntegral.integral_finsetSum fun l _ ↦
       ((hQl l).intervalIntegrable_cross (hRl l) hs ht).const_mul (d l)]
   congr 1
-  refine Finset.sum_congr rfl fun l _ => ?_
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
   rw [← mul_sub, (hQl l).inner_continuousRep_eq hab (hRl l) hs ht, add_sub_cancel_left,
     intervalIntegral.integral_const_mul]
 
@@ -158,11 +158,11 @@ theorem finsetSum_sub_eq_intervalIntegral {ι : Type*} (s : Finset ι) {a b : �
     (hF : ∀ k ∈ s, ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, F k y - F k x = ∫ τ in x..y, f k τ)
     {x y : ℝ} (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) :
     ∑ k ∈ s, F k y - ∑ k ∈ s, F k x = ∫ τ in x..y, ∑ k ∈ s, f k τ := by
-  rw [← Finset.sum_sub_distrib, intervalIntegral.integral_finsetSum fun k hk =>
+  rw [← Finset.sum_sub_distrib, intervalIntegral.integral_finsetSum fun k hk ↦
     ((show IntegrableOn (f k) (Icc a b) by
       rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hf k hk).mono_set
         (uIcc_subset_Icc hx hy)).intervalIntegrable]
-  exact Finset.sum_congr rfl fun k hk => hF k hk x hx y hy
+  exact Finset.sum_congr rfl fun k hk ↦ hF k hk x hx y hy
 
 end TimeDependent
 

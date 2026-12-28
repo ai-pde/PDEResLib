@@ -80,11 +80,14 @@ def poissonKernel (R : ℝ) (x y : E) : ℝ :=
     ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * R * ‖x - y‖ ^ finrank ℝ E)
 
 omit [FiniteDimensional ℝ E] in
+/-- `corrector R (0 : E) y` equals `fundamentalSolutionRadial E R`. -/
 theorem corrector_zero (R : ℝ) (y : E) :
     corrector R (0 : E) y = fundamentalSolutionRadial E R := by
   simp [corrector]
 
 omit [FiniteDimensional ℝ E] in
+/-- If `x ≠ 0`, then `corrector R x y` equals `fundamentalSolution ((‖x‖ / R) • (y - inversion 0 R
+x))`. -/
 theorem corrector_of_ne (R : ℝ) {x : E} (hx : x ≠ 0) (y : E) :
     corrector R x y = fundamentalSolution ((‖x‖ / R) • (y - inversion 0 R x)) := by
   simp [corrector, hx]
@@ -149,21 +152,24 @@ otherwise. -/
 def correctorDomain (R : ℝ) (x : E) : Set E := {y | x = 0 ∨ y ≠ inversion 0 R x}
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `correctorDomain R x` is open. -/
 theorem isOpen_correctorDomain (R : ℝ) (x : E) : IsOpen (correctorDomain R x) := by
   by_cases hx : x = 0
-  · have : correctorDomain R x = univ := eq_univ_of_forall fun y => Or.inl hx
+  · have : correctorDomain R x = univ := eq_univ_of_forall fun y ↦ Or.inl hx
     rw [this]; exact isOpen_univ
   · have : correctorDomain R x = {y | y ≠ inversion 0 R x} := by
       ext y; simp [correctorDomain, hx]
     rw [this]; exact isOpen_ne
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `0 < R` and `x ∈ ball (0 : E) R`, then `closedBall (0 : E) R` is contained in
+`correctorDomain R x`. -/
 theorem closedBall_subset_correctorDomain {R : ℝ} (hR : 0 < R) {x : E}
     (hx : x ∈ ball (0 : E) R) : closedBall (0 : E) R ⊆ correctorDomain R x := by
   intro y hy
   by_cases hx0 : x = 0
   · exact Or.inl hx0
-  · refine Or.inr fun h => inversion_notMem_closedBall hR hx0 hx ?_
+  · refine Or.inr fun h ↦ inversion_notMem_closedBall hR hx0 hx ?_
     rw [← h]; exact hy
 
 omit [FiniteDimensional ℝ E] in
@@ -172,21 +178,21 @@ pole. -/
 private theorem corrector_cases (R : ℝ) {x : E} {y : E} (hy : y ∈ correctorDomain R x) :
     (∀ z, corrector R x z = corrector R x y) ∨
       (x ≠ 0 ∧ ‖x‖ / R ≠ 0 ∧ (‖x‖ / R) • (y - inversion 0 R x) ≠ 0 ∧
-        corrector R x = fun z => fundamentalSolution ((‖x‖ / R) • (z - inversion 0 R x))) := by
+        corrector R x = fun z ↦ fundamentalSolution ((‖x‖ / R) • (z - inversion 0 R x))) := by
   by_cases hx : x = 0
   · left; intro z; simp [corrector, hx]
   · by_cases hc : ‖x‖ / R = 0
     · left; intro z; rw [corrector_of_ne R hx, corrector_of_ne R hx, hc, zero_smul, zero_smul]
     · have hy' : y ≠ inversion 0 R x := hy.resolve_left hx
       exact Or.inr ⟨hx, hc, smul_ne_zero hc (sub_ne_zero.mpr hy'),
-        funext fun z => corrector_of_ne R hx z⟩
+        funext fun z ↦ corrector_of_ne R hx z⟩
 
 omit [FiniteDimensional ℝ E] in
 /-- The corrector is `C^∞` on its domain. -/
 theorem contDiffOn_corrector (R : ℝ) (x : E) :
-    ContDiffOn ℝ ∞ (corrector R x) (correctorDomain R x) := fun y hy => by
+    ContDiffOn ℝ ∞ (corrector R x) (correctorDomain R x) := fun y hy ↦ by
   rcases corrector_cases R hy with h | ⟨-, -, hne, h⟩
-  · rw [show corrector R x = fun _ => corrector R x y from funext h]
+  · rw [show corrector R x = fun _ ↦ corrector R x y from funext h]
     exact contDiffWithinAt_const
   · rw [h]
     exact (contDiffAt_fundamentalSolution_smul_sub hne).contDiffWithinAt
@@ -195,7 +201,7 @@ theorem contDiffOn_corrector (R : ℝ) (x : E) :
 theorem laplacian_corrector (R : ℝ) (x : E) {y : E} (hy : y ∈ correctorDomain R x) :
     Δ (corrector R x) y = 0 := by
   rcases corrector_cases R hy with h | ⟨-, -, hne, h⟩
-  · rw [show corrector R x = fun _ => corrector R x y from funext h, laplacian_const]
+  · rw [show corrector R x = fun _ ↦ corrector R x y from funext h, laplacian_const]
     rfl
   · rw [h]
     exact laplacian_fundamentalSolution_smul_sub hne
@@ -207,18 +213,18 @@ theorem gradient_corrector_of_ne (R : ℝ) {x : E} (hx : x ≠ 0) {y : E} (hy : 
       -((‖x‖ / R) ^ 2 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) *
         ‖(‖x‖ / R) • (y - inversion 0 R x)‖ ^ finrank ℝ E)) • (y - inversion 0 R x) := by
   by_cases hc : ‖x‖ / R = 0
-  · have h : corrector R x = fun _ => fundamentalSolution (0 : E) := funext fun z => by
+  · have h : corrector R x = fun _ ↦ fundamentalSolution (0 : E) := funext fun z ↦ by
       rw [corrector_of_ne R hx, hc, zero_smul]
     rw [h, gradient_fun_const, hc]
     simp
   · have hne : (‖x‖ / R) • (y - inversion 0 R x) ≠ 0 := smul_ne_zero hc (sub_ne_zero.mpr hy)
-    rw [show corrector R x = fun z => fundamentalSolution ((‖x‖ / R) • (z - inversion 0 R x)) from
+    rw [show corrector R x = fun z ↦ fundamentalSolution ((‖x‖ / R) • (z - inversion 0 R x)) from
       funext (corrector_of_ne R hx)]
-    have hA : HasFDerivAt (fun z : E => (‖x‖ / R) • (z - inversion 0 R x))
+    have hA : HasFDerivAt (fun z : E ↦ (‖x‖ / R) • (z - inversion 0 R x))
         ((‖x‖ / R) • ContinuousLinearMap.id ℝ E) y :=
       ((hasFDerivAt_id y).sub_const _).const_smul _
     have hG := ((hasGradientAt_fundamentalSolution hne).hasFDerivAt.comp y hA)
-    have h2 : HasGradientAt (fun z : E => fundamentalSolution ((‖x‖ / R) • (z - inversion 0 R x)))
+    have h2 : HasGradientAt (fun z : E ↦ fundamentalSolution ((‖x‖ / R) • (z - inversion 0 R x)))
         ((‖x‖ / R) • (-(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) *
           ‖(‖x‖ / R) • (y - inversion 0 R x)‖ ^ finrank ℝ E)) •
             ((‖x‖ / R) • (y - inversion 0 R x)))) y := by
@@ -234,6 +240,7 @@ theorem gradient_corrector_of_ne (R : ℝ) {x : E} (hx : x ≠ 0) {y : E} (hy : 
 /-! ### The normal derivative of the Green function is the Poisson kernel -/
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `x ∈ ball (0 : E) R` and `y ∈ sphere (0 : E) R`, then `y` differs from `x`. -/
 theorem ne_of_mem_ball_of_mem_sphere {R : ℝ} {x y : E} (hx : x ∈ ball (0 : E) R)
     (hy : y ∈ sphere (0 : E) R) : y ≠ x := by
   intro h
@@ -246,24 +253,24 @@ theorem ne_of_mem_ball_of_mem_sphere {R : ℝ} {x y : E} (hx : x ∈ ball (0 : E
 `⟪∇_y Φ(y − x), ν⟫ − ⟪∇_y φˣ(y), ν⟫ = −K(x,y)`. -/
 theorem inner_gradient_green_sphere {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ ball (0 : E) R)
     {y : E} (hy : y ∈ sphere (0 : E) R) :
-    ⟪gradient (fun z => fundamentalSolution (z - x)) y, R⁻¹ • y⟫ -
+    ⟪gradient (fun z ↦ fundamentalSolution (z - x)) y, R⁻¹ • y⟫ -
       ⟪gradient (corrector R x) y, R⁻¹ • y⟫ = -poissonKernel R x y := by
   have hyR : ‖y‖ = R := mem_sphere_zero_iff_norm.mp hy
   have hyx : y ≠ x := ne_of_mem_ball_of_mem_sphere hx hy
-  haveI : Nontrivial E := ⟨⟨y, x, hyx⟩⟩
+  have : Nontrivial E := ⟨⟨y, x, hyx⟩⟩
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   have hr : 0 < ‖y - x‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hyx)
   rw [gradient_fundamentalSolution_sub hyx, poissonKernel, norm_sub_rev x y]
   by_cases hx0 : x = 0
   · subst hx0
-    rw [show corrector R (0 : E) = fun _ => fundamentalSolutionRadial E R from
+    rw [show corrector R (0 : E) = fun _ ↦ fundamentalSolutionRadial E R from
         funext (corrector_zero R), gradient_fun_const, inner_zero_left, sub_zero,
       real_inner_smul_left, real_inner_smul_right, sub_zero, real_inner_self_eq_norm_sq, hyR,
       norm_zero]
     field_simp
     ring
   · have hxn : 0 < ‖x‖ := norm_pos_iff.mpr hx0
-    have hyk : y ≠ inversion 0 R x := fun h =>
+    have hyk : y ≠ inversion 0 R x := fun h ↦
       inversion_notMem_closedBall hR hx0 hx (h ▸ sphere_subset_closedBall hy)
     rw [gradient_corrector_of_ne R hx0 hyk, norm_smul_sub_inversion_of_mem_sphere hR hx0 hy]
     have hinner : ⟪y - inversion 0 R x, y⟫ = R ^ 2 - (R ^ 2 / ‖x‖ ^ 2) * ⟪x, y⟫ := by
@@ -280,7 +287,7 @@ theorem inner_gradient_green_sphere {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ b
 /-- `Φ(· − x) f` is integrable on `B(0,R)` for `f` continuous on `B̄(0,R)` (any pole `x`). -/
 theorem integrableOn_fundamentalSolution_sub_mul_ball (x : E) {R : ℝ} {f : E → ℝ}
     (hf : ContinuousOn f (closedBall (0 : E) R)) :
-    IntegrableOn (fun y => fundamentalSolution (y - x) * f y) (ball (0 : E) R) := by
+    IntegrableOn (fun y ↦ fundamentalSolution (y - x) * f y) (ball (0 : E) R) := by
   obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : E) R).exists_bound_of_continuousOn hf
   have hsub : ball (0 : E) R ⊆ ball x (R + ‖x‖ + 1) := by
     intro y hy
@@ -288,12 +295,12 @@ theorem integrableOn_fundamentalSolution_sub_mul_ball (x : E) {R : ℝ} {f : E �
     rw [mem_ball, dist_eq_norm]
     calc ‖y - x‖ ≤ ‖y‖ + ‖x‖ := norm_sub_le _ _
       _ < R + ‖x‖ + 1 := by linarith
-  have hΦ : IntegrableOn (fun y => fundamentalSolution (y - x)) (ball (0 : E) R) :=
+  have hΦ : IntegrableOn (fun y ↦ fundamentalSolution (y - x)) (ball (0 : E) R) :=
     (integrableOn_fundamentalSolution_sub_ball x _).mono_set hsub
   refine Integrable.mono' (hΦ.norm.mul_const M) ?_ ?_
   · exact hΦ.aestronglyMeasurable.mul
       ((hf.mono ball_subset_closedBall).aestronglyMeasurable measurableSet_ball)
-  · refine ae_restrict_of_forall_mem measurableSet_ball fun y hy => ?_
+  · refine ae_restrict_of_forall_mem measurableSet_ball fun y hy ↦ ?_
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (hM y (ball_subset_closedBall hy)) (norm_nonneg _)
 
@@ -315,13 +322,13 @@ theorem representation (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) {O : Se
   have hν : ∀ f : E → ℝ, ∫ y in sphere (0 : E) R, f y * ⟪gradient u y,
       outwardNormal (ball (0 : E) R) y⟫ ∂μHE[finrank ℝ E - 1] =
       ∫ y in sphere (0 : E) R, f y * ⟪gradient u y, R⁻¹ • y⟫ ∂μHE[finrank ℝ E - 1] :=
-    fun f => setIntegral_congr_fun isClosed_sphere.measurableSet fun y hy => by
+    fun f ↦ setIntegral_congr_fun isClosed_sphere.measurableSet fun y hy ↦ by
       rw [outwardNormal_ball hR hy, sub_zero]
-  have hν' : ∫ y in sphere (0 : E) R, u y * ⟪gradient (fun z => fundamentalSolution (z - x)) y,
+  have hν' : ∫ y in sphere (0 : E) R, u y * ⟪gradient (fun z ↦ fundamentalSolution (z - x)) y,
       outwardNormal (ball (0 : E) R) y⟫ ∂μHE[finrank ℝ E - 1] =
-      ∫ y in sphere (0 : E) R, u y * ⟪gradient (fun z => fundamentalSolution (z - x)) y,
+      ∫ y in sphere (0 : E) R, u y * ⟪gradient (fun z ↦ fundamentalSolution (z - x)) y,
         R⁻¹ • y⟫ ∂μHE[finrank ℝ E - 1] :=
-    setIntegral_congr_fun isClosed_sphere.measurableSet fun y hy => by
+    setIntegral_congr_fun isClosed_sphere.measurableSet fun y hy ↦ by
       rw [outwardNormal_ball hR hy, sub_zero]
   rw [hν, hν'] at hrep
   -- Green's second identity for `(u, φˣ)` on the ball
@@ -333,18 +340,18 @@ theorem representation (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) {O : Se
     ((contDiffOn_corrector R x).of_le (WithTop.coe_le_coe.mpr le_top)).mono inter_subset_right
   have hG := setIntegral_mul_laplacian_sub_ball_eq hR hO₂ hO₂' (hu.mono inter_subset_left) hφ
   simp only [sub_zero] at hG
-  have hlap0 : ∀ y ∈ ball (0 : E) R, Δ (corrector R x) y = 0 := fun y hy =>
+  have hlap0 : ∀ y ∈ ball (0 : E) R, Δ (corrector R x) y = 0 := fun y hy ↦
     laplacian_corrector R x (closedBall_subset_correctorDomain hR hx (ball_subset_closedBall hy))
   have hL : ∫ y in ball (0 : E) R, (u y * Δ (corrector R x) y - corrector R x y * Δ u y) =
       -∫ y in ball (0 : E) R, corrector R x y * Δ u y := by
     rw [← integral_neg]
-    refine setIntegral_congr_fun measurableSet_ball fun y hy => ?_
+    refine setIntegral_congr_fun measurableSet_ball fun y hy ↦ ?_
     rw [hlap0 y hy]; ring
   have hS2 : ∫ y in sphere (0 : E) R, corrector R x y * ⟪gradient u y, R⁻¹ • y⟫
       ∂μHE[finrank ℝ E - 1] =
       ∫ y in sphere (0 : E) R, fundamentalSolution (y - x) * ⟪gradient u y, R⁻¹ • y⟫
         ∂μHE[finrank ℝ E - 1] :=
-    setIntegral_congr_fun isClosed_sphere.measurableSet fun y hy => by
+    setIntegral_congr_fun isClosed_sphere.measurableSet fun y hy ↦ by
       rw [corrector_eq_fundamentalSolution_sub_of_mem_sphere hR x hy]
   rw [hL, hS2] at hG
   -- integrability on the sphere
@@ -354,45 +361,45 @@ theorem representation (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) {O : Se
   have hgφ_c : ContinuousOn (gradient (corrector R x)) (sphere (0 : E) R) :=
     ((toDual ℝ E).symm.continuous.comp_continuousOn
       (hφ.continuousOn_fderiv_of_isOpen hO₂ (by norm_num))).mono hsph
-  have hΦ2 : ContDiffOn ℝ 2 (fun z : E => fundamentalSolution (z - x)) {y | y ≠ x} :=
+  have hΦ2 : ContDiffOn ℝ 2 (fun z : E ↦ fundamentalSolution (z - x)) {y | y ≠ x} :=
     (contDiffOn_fundamentalSolution_sub x).of_le (WithTop.coe_le_coe.mpr le_top)
-  have hgΦ_c : ContinuousOn (gradient fun z : E => fundamentalSolution (z - x))
+  have hgΦ_c : ContinuousOn (gradient fun z : E ↦ fundamentalSolution (z - x))
       (sphere (0 : E) R) :=
     ((toDual ℝ E).symm.continuous.comp_continuousOn
       (hΦ2.continuousOn_fderiv_of_isOpen isOpen_ne (by norm_num))).mono
-      fun y hy => ne_of_mem_ball_of_mem_sphere hx hy
-  have hν_c : Continuous fun y : E => R⁻¹ • y := by fun_prop
+      fun y hy ↦ ne_of_mem_ball_of_mem_sphere hx hy
+  have hν_c : Continuous fun y : E ↦ R⁻¹ • y := by fun_prop
   have hint1 : IntegrableOn
-      (fun y => u y * ⟪gradient (fun z => fundamentalSolution (z - x)) y, R⁻¹ • y⟫)
+      (fun y ↦ u y * ⟪gradient (fun z ↦ fundamentalSolution (z - x)) y, R⁻¹ • y⟫)
       (sphere (0 : E) R) μHE[finrank ℝ E - 1] :=
     integrableOn_sphere_of_continuousOn 0 hR (hu_c.mul (hgΦ_c.inner hν_c.continuousOn))
-  have hint2 : IntegrableOn (fun y => u y * ⟪gradient (corrector R x) y, R⁻¹ • y⟫)
+  have hint2 : IntegrableOn (fun y ↦ u y * ⟪gradient (corrector R x) y, R⁻¹ • y⟫)
       (sphere (0 : E) R) μHE[finrank ℝ E - 1] :=
     integrableOn_sphere_of_continuousOn 0 hR (hu_c.mul (hgφ_c.inner hν_c.continuousOn))
   -- integrability on the ball
   have hlap_c : ContinuousOn (Δ u) (closedBall (0 : E) R) :=
     (hu.continuousOn_laplacian hO).mono hO'
-  have hint3 : IntegrableOn (fun y => fundamentalSolution (y - x) * Δ u y) (ball (0 : E) R) :=
+  have hint3 : IntegrableOn (fun y ↦ fundamentalSolution (y - x) * Δ u y) (ball (0 : E) R) :=
     integrableOn_fundamentalSolution_sub_mul_ball x hlap_c
-  have hint4 : IntegrableOn (fun y => corrector R x y * Δ u y) (ball (0 : E) R) :=
+  have hint4 : IntegrableOn (fun y ↦ corrector R x y * Δ u y) (ball (0 : E) R) :=
     integrableOn_ball_of_continuousOn ((hφ.continuousOn.mono hO₂').mul hlap_c)
   -- the kernel identity on the sphere
   have hK : ∀ y ∈ sphere (0 : E) R, poissonKernel R x y * u y =
-      -(u y * ⟪gradient (fun z => fundamentalSolution (z - x)) y, R⁻¹ • y⟫) +
+      -(u y * ⟪gradient (fun z ↦ fundamentalSolution (z - x)) y, R⁻¹ • y⟫) +
         u y * ⟪gradient (corrector R x) y, R⁻¹ • y⟫ := by
     intro y hy
     have h := inner_gradient_green_sphere hR hx hy
     have hK' : poissonKernel R x y = ⟪gradient (corrector R x) y, R⁻¹ • y⟫ -
-        ⟪gradient (fun z => fundamentalSolution (z - x)) y, R⁻¹ • y⟫ := by linarith
+        ⟪gradient (fun z ↦ fundamentalSolution (z - x)) y, R⁻¹ • y⟫ := by linarith
     rw [hK']; ring
   have hS : ∫ y in sphere (0 : E) R, poissonKernel R x y * u y ∂μHE[finrank ℝ E - 1] =
       -(∫ y in sphere (0 : E) R,
-          u y * ⟪gradient (fun z => fundamentalSolution (z - x)) y, R⁻¹ • y⟫
+          u y * ⟪gradient (fun z ↦ fundamentalSolution (z - x)) y, R⁻¹ • y⟫
           ∂μHE[finrank ℝ E - 1]) +
         ∫ y in sphere (0 : E) R, u y * ⟪gradient (corrector R x) y, R⁻¹ • y⟫
           ∂μHE[finrank ℝ E - 1] := by
     have hint1' : IntegrableOn
-        (fun y => -(u y * ⟪gradient (fun z => fundamentalSolution (z - x)) y, R⁻¹ • y⟫))
+        (fun y ↦ -(u y * ⟪gradient (fun z ↦ fundamentalSolution (z - x)) y, R⁻¹ • y⟫))
         (sphere (0 : E) R) μHE[finrank ℝ E - 1] := hint1.neg
     rw [setIntegral_congr_fun isClosed_sphere.measurableSet hK, integral_add hint1' hint2,
       integral_neg]
@@ -409,7 +416,7 @@ theorem representation (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) {O : Se
 /-- **Positivity of the Poisson kernel** for `x ∈ B(0,R)`, `y ∈ ∂B(0,R)`. -/
 theorem poissonKernel_pos {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ ball (0 : E) R) {y : E}
     (hy : y ∈ sphere (0 : E) R) : 0 < poissonKernel R x y := by
-  haveI : Nontrivial E := ⟨⟨y, x, ne_of_mem_ball_of_mem_sphere hx hy⟩⟩
+  have : Nontrivial E := ⟨⟨y, x, ne_of_mem_ball_of_mem_sphere hx hy⟩⟩
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   have hxR : ‖x‖ < R := by rwa [mem_ball, dist_zero_right] at hx
   have hr : 0 < ‖x - y‖ :=
@@ -418,6 +425,8 @@ theorem poissonKernel_pos {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ ball (0 : E
   unfold poissonKernel
   positivity
 
+/-- Assume `0 < R`, `x ∈ ball (0 : E) R`, and `y ∈ sphere (0 : E) R`. Then `poissonKernel R x y`
+is nonnegative. -/
 theorem poissonKernel_nonneg {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ ball (0 : E) R) {y : E}
     (hy : y ∈ sphere (0 : E) R) : 0 ≤ poissonKernel R x y := (poissonKernel_pos hR hx hy).le
 
@@ -429,7 +438,7 @@ theorem poissonKernel_zero_left (hn : 1 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R
   have hyR : ‖y‖ = R := mem_sphere_zero_iff_norm.mp hy
   rw [poissonKernel, zero_sub, norm_neg, hyR, norm_zero,
     show R ^ finrank ℝ E = R * R ^ (finrank ℝ E - 1) by rw [← pow_succ', Nat.sub_add_cancel hn]]
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   have := pow_pos hR (finrank ℝ E - 1)
   field_simp
@@ -443,7 +452,7 @@ theorem eq_integral_sphere_poissonKernel_mul (hn : 2 ≤ finrank ℝ E) {R : ℝ
     u x = ∫ y in sphere (0 : E) R, poissonKernel R x y * u y ∂μHE[finrank ℝ E - 1] := by
   rw [representation hn hR hO hO' hu hx]
   have h0 : ∫ y in ball (0 : E) R, green R x y * Δ u y = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun y hy => by rw [hharm y hy, mul_zero]
+    setIntegral_eq_zero_of_forall_eq_zero fun y hy ↦ by rw [hharm y hy, mul_zero]
   rw [h0, sub_zero]
 
 /-! ### Continuity of the kernel and the Harnack comparison -/
@@ -456,15 +465,19 @@ theorem continuousOn_poissonKernel {R : ℝ} (hR : 0 < R) (x : E) :
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
   unfold poissonKernel
-  refine continuousOn_const.div (by fun_prop) fun y hy => ?_
-  have : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr (Ne.symm hy))
-  positivity
+  have hc : Continuous (fun y : E ↦
+      ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * R) *
+        ‖x - y‖ ^ finrank ℝ E) :=
+    continuous_const.mul ((continuous_const.sub continuous_id').norm.pow _)
+  refine continuousOn_const.div hc.continuousOn fun y hy ↦ ?_
+  exact mul_ne_zero (mul_ne_zero hσ.ne' hR.ne')
+    (pow_ne_zero _ (norm_pos_iff.mpr (sub_ne_zero.mpr (Ne.symm hy))).ne')
 
 /-- `K(x,·)` is continuous on the sphere for `x` in the ball. -/
 theorem continuousOn_poissonKernel_sphere {R : ℝ} (hR : 0 < R) {x : E}
     (hx : x ∈ ball (0 : E) R) :
     ContinuousOn (poissonKernel R x) (sphere (0 : E) R) :=
-  (continuousOn_poissonKernel hR x).mono fun _ hy => ne_of_mem_ball_of_mem_sphere hx hy
+  (continuousOn_poissonKernel hR x).mono fun _ hy ↦ ne_of_mem_ball_of_mem_sphere hx hy
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Distance bounds on the sphere: `R − ‖x‖ ≤ ‖x − y‖ ≤ R + ‖x‖` for `‖y‖ = R`. -/
@@ -484,7 +497,7 @@ theorem poissonKernel_le (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) {x : 
     poissonKernel R x y
       ≤ R ^ (finrank ℝ E - 2) * (R + ‖x‖) / (R - ‖x‖) ^ (finrank ℝ E - 1) *
         poissonKernel R (0 : E) y := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
   have hxR : ‖x‖ < R := by rwa [mem_ball, dist_zero_right] at hx
@@ -512,7 +525,7 @@ theorem le_poissonKernel (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) {x : 
     (hx : x ∈ ball (0 : E) R) {y : E} (hy : y ∈ sphere (0 : E) R) :
     R ^ (finrank ℝ E - 2) * (R - ‖x‖) / (R + ‖x‖) ^ (finrank ℝ E - 1) * poissonKernel R (0 : E) y
       ≤ poissonKernel R x y := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
   have hxR : ‖x‖ < R := by rwa [mem_ball, dist_zero_right] at hx
@@ -555,23 +568,23 @@ theorem mul_apply_zero_le_and_le_mul_of_nonneg_on_sphere (hn : 2 ≤ finrank ℝ
   have hu0' := eq_integral_sphere_poissonKernel_mul hn hR hO hO' hu hharm h0
   have hu_c : ContinuousOn u (sphere (0 : E) R) :=
     hu.continuousOn.mono (sphere_subset_closedBall.trans hO')
-  have hintx : IntegrableOn (fun y => poissonKernel R x y * u y) (sphere (0 : E) R)
+  have hintx : IntegrableOn (fun y ↦ poissonKernel R x y * u y) (sphere (0 : E) R)
       μHE[finrank ℝ E - 1] :=
     integrableOn_sphere_of_continuousOn 0 hR ((continuousOn_poissonKernel_sphere hR
           hx).mul hu_c)
-  have hint0 : IntegrableOn (fun y => poissonKernel R (0 : E) y * u y)
+  have hint0 : IntegrableOn (fun y ↦ poissonKernel R (0 : E) y * u y)
       (sphere (0 : E) R) μHE[finrank ℝ E - 1] :=
     integrableOn_sphere_of_continuousOn 0 hR ((continuousOn_poissonKernel_sphere hR
           h0).mul hu_c)
   constructor
   · rw [hux, hu0', ← integral_const_mul]
     refine setIntegral_mono_on (hint0.const_mul
-        _) hintx (isClosed_sphere.measurableSet) fun y hy => ?_
+        _) hintx (isClosed_sphere.measurableSet) fun y hy ↦ ?_
     rw [← mul_assoc]
     exact mul_le_mul_of_nonneg_right (le_poissonKernel hn hR hx hy) (hu0 y hy)
   · rw [hux, hu0', ← integral_const_mul]
     refine setIntegral_mono_on hintx (hint0.const_mul
-        _) (isClosed_sphere.measurableSet) fun y hy => ?_
+        _) (isClosed_sphere.measurableSet) fun y hy ↦ ?_
     rw [← mul_assoc]
     exact mul_le_mul_of_nonneg_right (poissonKernel_le hn hR hx hy) (hu0 y hy)
 
@@ -590,7 +603,7 @@ theorem eq_integral_sphere_poissonKernel_mul_of_continuousOn (hn : 2 ≤ finrank
     (hharm : ∀ y ∈ ball (0 : E) R, Δ u y = 0) {x : E}
     (hx : x ∈ ball (0 : E) R) :
     u x = ∫ y in sphere (0 : E) R, poissonKernel R x y * u y ∂μHE[finrank ℝ E - 1] := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
   have hxR : ‖x‖ < R := by rwa [mem_ball, dist_zero_right] at hx
@@ -600,7 +613,7 @@ theorem eq_integral_sphere_poissonKernel_mul_of_continuousOn (hn : 2 ≤ finrank
   have hρ₀R : ρ₀ < R := by rw [hρ₀]; linarith
   have hρ₀pos : 0 < ρ₀ := by linarith
   -- the family of rescaled Poisson integrals
-  set F : ℝ → ℝ := fun ρ => ρ ^ (finrank ℝ E - 1) *
+  set F : ℝ → ℝ := fun ρ ↦ ρ ^ (finrank ℝ E - 1) *
     ∫ θ in sphere (0 : E) 1,
       poissonKernel ρ x ((0 : E) + ρ • θ) * u ((0 : E) + ρ • θ) ∂μHE[finrank ℝ E - 1] with hFdef
   -- `F ρ = u x` for `‖x‖ < ρ < R`
@@ -612,14 +625,14 @@ theorem eq_integral_sphere_poissonKernel_mul_of_continuousOn (hn : 2 ≤ finrank
     have hxρ : x ∈ ball (0 : E) ρ := by
       rw [mem_ball, dist_zero_right]; exact hρ.1
     have h := eq_integral_sphere_poissonKernel_mul hn hρpos isOpen_ball hcb hu
-      (fun y hy => hharm y (hcb (ball_subset_closedBall hy))) hxρ
+      (fun y hy ↦ hharm y (hcb (ball_subset_closedBall hy))) hxρ
     rw [h, setIntegral_sphere_eq_smul _ (0 : E) hρpos, smul_eq_mul]
   -- continuity of `F` on `[ρ₀, R]`
   have hmap : ∀ p ∈ Icc ρ₀ R ×ˢ sphere (0 : E) 1,
-      (0 : E) + p.1 • p.2 ∈ closedBall (0 : E) R := fun p hp =>
+      (0 : E) + p.1 • p.2 ∈ closedBall (0 : E) R := fun p hp ↦
     add_smul_mem_closedBall 0 hp.2
       (by rw [abs_of_nonneg (hρ₀pos.le.trans hp.1.1)]; exact hp.1.2)
-  have hmap_cont : Continuous (fun p : ℝ × E => (0 : E) + p.1 • p.2) :=
+  have hmap_cont : Continuous (fun p : ℝ × E ↦ (0 : E) + p.1 • p.2) :=
     continuous_const.add (continuous_fst.smul continuous_snd)
   have hden : ∀ p ∈ Icc ρ₀ R ×ˢ sphere (0 : E) 1,
       (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * p.1 *
@@ -634,21 +647,26 @@ theorem eq_integral_sphere_poissonKernel_mul_of_continuousOn (hn : 2 ≤ finrank
       rw [norm_sub_rev, zero_add]
       linarith [hρ.1]
     positivity
-  have hG : ContinuousOn (fun p : ℝ × E =>
+  have hG : ContinuousOn (fun p : ℝ × E ↦
       poissonKernel p.1 x ((0 : E) + p.1 • p.2) * u ((0 : E) + p.1 • p.2))
       (Icc ρ₀ R ×ˢ sphere (0 : E) 1) := by
     refine ContinuousOn.mul ?_ (huc.comp hmap_cont.continuousOn hmap)
-    unfold poissonKernel
-    exact ContinuousOn.div (by fun_prop) (by fun_prop) hden
-  have hI_cont : ContinuousOn (fun ρ => ∫ θ in sphere (0 : E) 1,
+    have hnum : Continuous (fun p : ℝ × E ↦ p.1 ^ (2 : ℕ) - ‖x‖ ^ (2 : ℕ)) :=
+      (continuous_fst.pow 2).sub continuous_const
+    have hden_cont : Continuous (fun p : ℝ × E ↦
+        (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * p.1 *
+          ‖x - ((0 : E) + p.1 • p.2)‖ ^ finrank ℝ E) :=
+      (continuous_const.mul continuous_fst).mul ((continuous_const.sub hmap_cont).norm.pow _)
+    exact ContinuousOn.div hnum.continuousOn hden_cont.continuousOn hden
+  have hI_cont : ContinuousOn (fun ρ ↦ ∫ θ in sphere (0 : E) 1,
       poissonKernel ρ x ((0 : E) + ρ • θ) * u ((0 : E) + ρ • θ) ∂μHE[finrank ℝ E - 1]) (Icc ρ₀ R) :=
     continuousOn_integral_sphere_param
-      (F := fun ρ θ => poissonKernel ρ x ((0 : E) + ρ • θ) * u ((0 : E) + ρ • θ)) hG
+      (F := fun ρ θ ↦ poissonKernel ρ x ((0 : E) + ρ • θ) * u ((0 : E) + ρ • θ)) hG
   have hF_cont : ContinuousOn F (Icc ρ₀ R) := (continuousOn_pow (finrank ℝ E - 1)).mul hI_cont
   -- pass to the limit `ρ ↑ R`
   have hFR : F R = u x := by
     have hle : 𝓝[Ioo ρ₀ R] R ≤ 𝓝[Icc ρ₀ R] R := nhdsWithin_mono _ Ioo_subset_Icc_self
-    haveI : (𝓝[Ioo ρ₀ R] R).NeBot := by
+    have : (𝓝[Ioo ρ₀ R] R).NeBot := by
       rw [nhdsWithin_Ioo_eq_nhdsLT hρ₀R]; infer_instance
     have h1 : Tendsto F (𝓝[Ioo ρ₀ R] R) (𝓝 (F R)) :=
       (hF_cont R (right_mem_Icc.mpr hρ₀R.le)).tendsto.mono_left hle
@@ -689,20 +707,20 @@ theorem mul_apply_zero_le_and_le_mul_of_nonneg (hn : 2 ≤ finrank ℝ E) {r : �
     have hxρ : x ∈ ball (0 : E) ρ := by
       rw [mem_ball, dist_zero_right]; exact hρ.1
     exact mul_apply_zero_le_and_le_mul_of_nonneg_on_sphere hn hρpos isOpen_ball hcb hu
-      (fun y hy => hharm y (hcb (ball_subset_closedBall hy)))
-      (fun y hy => hu0 y (hcb (sphere_subset_closedBall hy))) hxρ
+      (fun y hy ↦ hharm y (hcb (ball_subset_closedBall hy)))
+      (fun y hy ↦ hu0 y (hcb (sphere_subset_closedBall hy))) hxρ
   have hev : Ioo ‖x‖ r ∈ 𝓝[<] r := Ioo_mem_nhdsLT hxr
   have hne1 : r + ‖x‖ ≠ 0 := by positivity
   have hne2 : r - ‖x‖ ≠ 0 := by linarith
   have hc1 : Tendsto
-      (fun ρ : ℝ => ρ ^ (finrank ℝ E - 2) * (ρ - ‖x‖) / (ρ + ‖x‖) ^ (finrank ℝ E - 1) * u 0)
+      (fun ρ : ℝ ↦ ρ ^ (finrank ℝ E - 2) * (ρ - ‖x‖) / (ρ + ‖x‖) ^ (finrank ℝ E - 1) * u 0)
       (𝓝[<] r)
       (𝓝 (r ^ (finrank ℝ E - 2) * (r - ‖x‖) / (r + ‖x‖) ^ (finrank ℝ E - 1) * u 0)) := by
     refine ContinuousAt.tendsto ?_ |>.mono_left nhdsWithin_le_nhds
     exact (((continuousAt_id.pow _).mul (continuousAt_id.sub continuousAt_const)).div
       ((continuousAt_id.add continuousAt_const).pow _) (pow_ne_zero _ hne1)).mul continuousAt_const
   have hc2 : Tendsto
-      (fun ρ : ℝ => ρ ^ (finrank ℝ E - 2) * (ρ + ‖x‖) / (ρ - ‖x‖) ^ (finrank ℝ E - 1) * u 0)
+      (fun ρ : ℝ ↦ ρ ^ (finrank ℝ E - 2) * (ρ + ‖x‖) / (ρ - ‖x‖) ^ (finrank ℝ E - 1) * u 0)
       (𝓝[<] r)
       (𝓝 (r ^ (finrank ℝ E - 2) * (r + ‖x‖) / (r - ‖x‖) ^ (finrank ℝ E - 1) * u 0)) := by
     refine ContinuousAt.tendsto ?_ |>.mono_left nhdsWithin_le_nhds
@@ -720,7 +738,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 theorem eq_of_continuousOn_Icc_of_eqOn_Ioo {F : ℝ → ℝ} {a b c : ℝ} (hab : a < b)
     (hF : ContinuousOn F (Icc a b)) (h : ∀ ρ ∈ Ioo a b, F ρ = c) : F b = c := by
   have hle : 𝓝[Ioo a b] b ≤ 𝓝[Icc a b] b := nhdsWithin_mono _ Ioo_subset_Icc_self
-  haveI : (𝓝[Ioo a b] b).NeBot := by
+  have : (𝓝[Ioo a b] b).NeBot := by
     rw [nhdsWithin_Ioo_eq_nhdsLT hab]; infer_instance
   have h1 : Tendsto F (𝓝[Ioo a b] b) (𝓝 (F b)) :=
     (hF b (right_mem_Icc.mpr hab.le)).tendsto.mono_left hle
@@ -739,7 +757,7 @@ theorem fderiv_apply_eq_sphere_integral (hn : 2 ≤ finrank ℝ E) {O : Set E} (
     fderiv ℝ u x₀ w = ((finrank ℝ E : ℝ) / ((μHE[finrank ℝ E - 1] : Measure E).real
         (sphere 0 1) * R ^ (finrank ℝ E + 1))) *
       ∫ y in sphere x₀ R, ⟪y - x₀, w⟫ * u y ∂μHE[finrank ℝ E - 1] := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   set σ := (μHE[finrank ℝ E - 1] : Measure E).real (sphere (0 : E) 1) with hσdef
   have hσ : 0 < σ := measureReal_sphere_pos 0 one_pos
   have hvol := measureReal_ball_pos x₀ hR
@@ -749,7 +767,7 @@ theorem fderiv_apply_eq_sphere_integral (hn : 2 ≤ finrank ℝ E) {O : Set E} (
       ∫ x in sphere x₀ R, ⟪w, R⁻¹ • (x - x₀)⟫ * u x ∂μHE[finrank ℝ E - 1] := by
     rw [(hasCkBoundary_ball x₀ R 1).setIntegral_fderiv_apply_eq isBounded_ball hO
       (by rwa [closure_ball x₀ hR.ne']) (hu.of_le (by norm_num)) w, boundaryMeasure_ball x₀ hR.ne']
-    refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx => ?_
+    refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
     rw [outwardNormal_ball hR hx, smul_eq_mul]
   have hpt : ∀ y ∈ sphere x₀ R, ⟪w, R⁻¹ • (y - x₀)⟫ * u y = R⁻¹ * (⟪y - x₀, w⟫ * u y) := by
     intro y _
@@ -775,10 +793,10 @@ theorem fderiv_apply_eq_sphere_integral_of_continuousOn (hn : 2 ≤ finrank ℝ 
     fderiv ℝ u x₀ w = ((finrank ℝ E : ℝ) / ((μHE[finrank ℝ E - 1] : Measure E).real
         (sphere 0 1) * R ^ (finrank ℝ E + 1))) *
       ∫ y in sphere x₀ R, ⟪y - x₀, w⟫ * u y ∂μHE[finrank ℝ E - 1] := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
-  set F : ℝ → ℝ := fun ρ => ((finrank ℝ E : ℝ) /
+  set F : ℝ → ℝ := fun ρ ↦ ((finrank ℝ E : ℝ) /
       ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * ρ)) *
     ∫ θ in sphere (0 : E) 1, ⟪θ, w⟫ * u (x₀ + ρ • θ) ∂μHE[finrank ℝ E - 1] with hFdef
   -- the rescaled boundary integral at radius `ρ`
@@ -807,23 +825,23 @@ theorem fderiv_apply_eq_sphere_integral_of_continuousOn (hn : 2 ≤ finrank ℝ 
     exact (fderiv_apply_eq_sphere_integral hn isOpen_ball hρpos hcb hu hharm w).symm
   -- continuity of `F` on `[R/2, R]`
   have hmap : ∀ p ∈ Icc (R / 2) R ×ˢ sphere (0 : E) 1,
-      x₀ + p.1 • p.2 ∈ closedBall x₀ R := fun p hp =>
+      x₀ + p.1 • p.2 ∈ closedBall x₀ R := fun p hp ↦
     add_smul_mem_closedBall x₀ hp.2
       (by rw [abs_of_nonneg (by linarith [hp.1.1])]; exact hp.1.2)
-  have hmap_cont : Continuous (fun p : ℝ × E => x₀ + p.1 • p.2) :=
+  have hmap_cont : Continuous (fun p : ℝ × E ↦ x₀ + p.1 • p.2) :=
     continuous_const.add (continuous_fst.smul continuous_snd)
-  have hG : ContinuousOn (fun p : ℝ × E => ⟪p.2, w⟫ * u (x₀ + p.1 • p.2))
+  have hG : ContinuousOn (fun p : ℝ × E ↦ ⟪p.2, w⟫ * u (x₀ + p.1 • p.2))
       (Icc (R / 2) R ×ˢ sphere (0 : E) 1) :=
-    (by fun_prop : Continuous fun p : ℝ × E => ⟪p.2, w⟫).continuousOn.mul
+    (by fun_prop : Continuous fun p : ℝ × E ↦ ⟪p.2, w⟫).continuousOn.mul
       (huc.comp hmap_cont.continuousOn hmap)
-  have hI_cont : ContinuousOn (fun ρ => ∫ θ in sphere (0 : E) 1,
+  have hI_cont : ContinuousOn (fun ρ ↦ ∫ θ in sphere (0 : E) 1,
       ⟪θ, w⟫ * u (x₀ + ρ • θ) ∂μHE[finrank ℝ E - 1]) (Icc (R / 2) R) :=
-    continuousOn_integral_sphere_param (F := fun ρ θ => ⟪θ, w⟫ * u (x₀ + ρ • θ)) hG
+    continuousOn_integral_sphere_param (F := fun ρ θ ↦ ⟪θ, w⟫ * u (x₀ + ρ • θ)) hG
   have hF_cont : ContinuousOn F (Icc (R / 2) R) := by
     refine ContinuousOn.mul ?_ hI_cont
-    refine continuousOn_const.div (continuousOn_const.mul continuousOn_id) fun ρ hρ => ?_
-    have : 0 < ρ := by linarith [hρ.1]
-    positivity
+    refine continuousOn_const.div (continuousOn_const.mul continuousOn_id) fun ρ hρ ↦ ?_
+    have hρ' : 0 < ρ := (half_pos hR).trans_le hρ.1
+    exact mul_ne_zero hσ.ne' hρ'.ne'
   rw [hresc R hR]
   exact (eq_of_continuousOn_Icc_of_eqOn_Ioo (by linarith) hF_cont hFu).symm
 
@@ -844,9 +862,9 @@ theorem norm_gradient_le_of_continuousOn {x₀ : E} {R : ℝ} (hR : 0 < R)
   have hcl : closure (ball x₀ R) = closedBall x₀ R := closure_ball x₀ hR.ne'
   have hfr : closure (ball x₀ R) \ ball x₀ R = sphere x₀ R := by
     rw [hcl, closedBall_sdiff_ball]
-  have hM' : ∀ y ∈ closedBall x₀ R, |u y| ≤ M := fun y hy =>
+  have hM' : ∀ y ∈ closedBall x₀ R, |u y| ≤ M := fun y hy ↦
     abs_le_boundary_of_laplacian_eq_zero isOpen_ball isBounded_ball (nonempty_ball.mpr hR)
-      (by rwa [hcl]) (fun y hy => hu.contDiffAt (isOpen_ball.mem_nhds hy)) hharm
+      (by rwa [hcl]) (fun y hy ↦ hu.contDiffAt (isOpen_ball.mem_nhds hy)) hharm
       (by rwa [hfr]) (by rwa [hcl])
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM' z (ball_subset_closedBall hz))
   have hbound : ∀ r ∈ Ioo (0 : ℝ) ρ, ‖gradient u z‖ ≤ ((finrank ℝ E : ℝ) / r) * M := by
@@ -859,8 +877,8 @@ theorem norm_gradient_le_of_continuousOn {x₀ : E} {R : ℝ} (hR : 0 < R)
         _ ≤ ‖y - z‖ + ‖z - x₀‖ := norm_add_le _ _
         _ < R := by linarith [hr.2]
     exact norm_gradient_le_sup isOpen_ball hr.1 hcb hu hharm
-      fun y hy => hM' y (ball_subset_closedBall (hcb hy))
-  have hlim : Tendsto (fun r : ℝ => ((finrank ℝ E : ℝ) / r) * M) (𝓝[<] ρ)
+      fun y hy ↦ hM' y (ball_subset_closedBall (hcb hy))
+  have hlim : Tendsto (fun r : ℝ ↦ ((finrank ℝ E : ℝ) / r) * M) (𝓝[<] ρ)
       (𝓝 (((finrank ℝ E : ℝ) / ρ) * M)) := by
     refine ContinuousAt.tendsto ?_ |>.mono_left nhdsWithin_le_nhds
     exact ((continuousAt_const.div continuousAt_id hρ.ne')).mul continuousAt_const
@@ -883,12 +901,12 @@ theorem apply_le_mul_apply_of_mem_ball_half (hn : 2 ≤ finrank ℝ E) {O : Set 
     rw [mem_ball, dist_zero_right]; linarith
   have h0 : (0 : E) ∈ ball (0 : E) 1 := mem_ball_self one_pos
   have hu00 : 0 ≤ u 0 := by
-    haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+    have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
     have hcl : closure (ball (0 : E) 1) = closedBall 0 1 := closure_ball 0 one_ne_zero
     obtain ⟨z, hz, hmin⟩ := exists_boundary_min_of_laplacian_nonpos isOpen_ball isBounded_ball
       (nonempty_ball.mpr one_pos) (by rw [hcl]; exact hu.continuousOn.mono hO')
-      (fun y hy => hu.contDiffAt (hO.mem_nhds (hO' (ball_subset_closedBall hy))))
-      (fun y hy => (hharm y hy).le)
+      (fun y hy ↦ hu.contDiffAt (hO.mem_nhds (hO' (ball_subset_closedBall hy))))
+      (fun y hy ↦ (hharm y hy).le)
     rw [hcl, closedBall_sdiff_ball] at hz
     exact (hu0 z hz).trans (hmin 0 (subset_closure h0))
   obtain ⟨-, hup⟩ :=
@@ -933,13 +951,13 @@ theorem apply_le_mul_apply_of_mem_ball_half (hn : 2 ≤ finrank ℝ E) {O : Set 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- `∇ ‖x − y‖^{−(k+1)} = −(k+1) ‖x − y‖^{−(k+3)} (x − y)`. -/
 theorem hasGradientAt_inv_pow_norm_sub (k : ℕ) {y x : E} (hx : x ≠ y) :
-    HasGradientAt (fun z => (‖z - y‖ ^ (k + 1))⁻¹)
+    HasGradientAt (fun z ↦ (‖z - y‖ ^ (k + 1))⁻¹)
       (-(((k : ℝ) + 1) * (‖x - y‖ ^ (k + 2 + 1))⁻¹) • (x - y)) x := by
   have hr : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
-  have hf : HasDerivAt (fun r : ℝ => (r ^ (k + 1))⁻¹)
+  have hf : HasDerivAt (fun r : ℝ ↦ (r ^ (k + 1))⁻¹)
       (-(((k + 1 : ℕ) : ℝ) * ‖x - y‖ ^ (k + 1 - 1)) / (‖x - y‖ ^ (k + 1)) ^ 2) ‖x - y‖ :=
     (hasDerivAt_pow (k + 1) ‖x - y‖).inv (pow_ne_zero _ hr.ne')
-  have h : HasGradientAt (fun z => (‖z - y‖ ^ (k + 1))⁻¹)
+  have h : HasGradientAt (fun z ↦ (‖z - y‖ ^ (k + 1))⁻¹)
       ((-(((k + 1 : ℕ) : ℝ) * ‖x - y‖ ^ (k + 1 - 1)) / (‖x - y‖ ^ (k + 1)) ^ 2 / ‖x - y‖) •
         (x - y)) x := by
     rw [hasGradientAt_iff_hasFDerivAt]
@@ -954,32 +972,32 @@ theorem hasGradientAt_inv_pow_norm_sub (k : ℕ) {y x : E} (hx : x ≠ y) :
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- `Δ ‖x − y‖^{−n} = 2n ‖x − y‖^{−n−2}`, `n = dim E`, for `x ≠ y`. -/
 theorem laplacian_inv_pow_norm_sub {y x : E} (hx : x ≠ y) :
-    Δ (fun z => (‖z - y‖ ^ finrank ℝ E)⁻¹) x =
+    Δ (fun z ↦ (‖z - y‖ ^ finrank ℝ E)⁻¹) x =
       2 * finrank ℝ E * (‖x - y‖ ^ (finrank ℝ E + 2))⁻¹ := by
   have hx' : x - y ≠ 0 := sub_ne_zero.mpr hx
-  haveI : Nontrivial E := ⟨⟨x - y, 0, hx'⟩⟩
+  have : Nontrivial E := ⟨⟨x - y, 0, hx'⟩⟩
   have hr : 0 < ‖x - y‖ := norm_pos_iff.mpr hx'
   obtain ⟨k, hk⟩ : ∃ k, finrank ℝ E = k + 1 := ⟨finrank ℝ E - 1, by
     have := finrank_pos (R := ℝ) (M := E); omega⟩
-  have h1 := laplacian_comp_add_right (fun z : E => (‖z‖ ^ finrank ℝ E)⁻¹) (-y) x
+  have h1 := laplacian_comp_add_right (fun z : E ↦ (‖z‖ ^ finrank ℝ E)⁻¹) (-y) x
   simp only [← sub_eq_add_neg] at h1
   rw [h1, hk]
-  have hd1 : ∀ s : ℝ, 0 < s → HasDerivAt (fun r : ℝ => (r ^ (k + 1))⁻¹)
-      (-((k : ℝ) + 1) * (s ^ (k + 2))⁻¹) s := fun s hs => by
+  have hd1 : ∀ s : ℝ, 0 < s → HasDerivAt (fun r : ℝ ↦ (r ^ (k + 1))⁻¹)
+      (-((k : ℝ) + 1) * (s ^ (k + 2))⁻¹) s := fun s hs ↦ by
     refine ((hasDerivAt_pow (k + 1) s).inv (pow_ne_zero _ hs.ne')).congr_deriv ?_
     simp only [Nat.add_sub_cancel]
     push_cast
     field_simp
     ring
-  have hd : deriv (fun r : ℝ => (r ^ (k + 1))⁻¹) =ᶠ[𝓝 ‖x - y‖]
-      fun s => -((k : ℝ) + 1) * (s ^ (k + 2))⁻¹ := by
+  have hd : deriv (fun r : ℝ ↦ (r ^ (k + 1))⁻¹) =ᶠ[𝓝 ‖x - y‖]
+      fun s ↦ -((k : ℝ) + 1) * (s ^ (k + 2))⁻¹ := by
     filter_upwards [lt_mem_nhds hr] with s hs
     exact (hd1 s hs).deriv
-  have hd2 : HasDerivAt (fun s : ℝ => -((k : ℝ) + 1) * (s ^ (k + 2))⁻¹)
+  have hd2 : HasDerivAt (fun s : ℝ ↦ -((k : ℝ) + 1) * (s ^ (k + 2))⁻¹)
       (-((k : ℝ) + 1) * (-(((k + 2 : ℕ) : ℝ) * ‖x - y‖ ^ (k + 2 - 1)) /
         (‖x - y‖ ^ (k + 2)) ^ 2)) ‖x - y‖ :=
     ((hasDerivAt_pow (k + 2) ‖x - y‖).inv (pow_ne_zero _ hr.ne')).const_mul _
-  have hC : ContDiffAt ℝ 2 (fun r : ℝ => (r ^ (k + 1))⁻¹) ‖x - y‖ :=
+  have hC : ContDiffAt ℝ 2 (fun r : ℝ ↦ (r ^ (k + 1))⁻¹) ‖x - y‖ :=
     (contDiffAt_id.pow _).inv (pow_ne_zero _ hr.ne')
   rw [laplacian_comp_norm hx' hC, hd.deriv_eq, hd2.deriv, (hd1 _ hr).deriv, hk]
   simp only [show k + 2 - 1 = k + 1 from rfl]
@@ -989,16 +1007,16 @@ theorem laplacian_inv_pow_norm_sub {y x : E} (hx : x ≠ y) :
 
 /-- **The Poisson kernel is harmonic in `x`**: `Δ_x K(x,y) = 0` for `y ∈ ∂B(0,R)`, `x ≠ y`. -/
 theorem laplacian_poissonKernel {R : ℝ} {y : E} (hy : y ∈ sphere (0 : E) R) {x : E}
-    (hx : x ≠ y) : Δ (fun z => poissonKernel R z y) x = 0 := by
+    (hx : x ≠ y) : Δ (fun z ↦ poissonKernel R z y) x = 0 := by
   have hyR : ‖y‖ = R := mem_sphere_zero_iff_norm.mp hy
-  haveI : Nontrivial E := ⟨⟨x, y, hx⟩⟩
+  have : Nontrivial E := ⟨⟨x, y, hx⟩⟩
   obtain ⟨k, hk⟩ : ∃ k, finrank ℝ E = k + 1 := ⟨finrank ℝ E - 1, by
     have := finrank_pos (R := ℝ) (M := E); omega⟩
   have hr : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
   set c : ℝ := ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * R)⁻¹ with hc
-  set A : E → ℝ := fun z => R ^ 2 - ‖z‖ ^ 2 with hA
-  set B : E → ℝ := fun z => (‖z - y‖ ^ (k + 1))⁻¹ with hB
-  have hK : (fun z => poissonKernel R z y) = c • fun z => A z * B z := by
+  set A : E → ℝ := fun z ↦ R ^ 2 - ‖z‖ ^ 2 with hA
+  set B : E → ℝ := fun z ↦ (‖z - y‖ ^ (k + 1))⁻¹ with hB
+  have hK : (fun z ↦ poissonKernel R z y) = c • fun z ↦ A z * B z := by
     funext z
     simp only [poissonKernel, Pi.smul_apply, smul_eq_mul, hk, div_eq_mul_inv, mul_inv, hc, hA,
       hB]
@@ -1010,7 +1028,7 @@ theorem laplacian_poissonKernel {R : ℝ} {y : E} (hy : y ∈ sphere (0 : E) R) 
       (contDiffAt_id.sub contDiffAt_const)).pow (k + 1)).inv (pow_ne_zero _ hr.ne')
   have hΔA : Δ A x = -(2 * ((k : ℝ) + 1)) := by
     have h := laplacian_const_add_mul_norm_sub_sq (R ^ 2) (-1) (0 : E) x
-    rw [show (fun y : E => R ^ 2 + -1 * ‖y - 0‖ ^ 2) = A by
+    rw [show (fun y : E ↦ R ^ 2 + -1 * ‖y - 0‖ ^ 2) = A by
       funext z; simp only [hA, sub_zero]; ring, hk] at h
     rw [h]
     push_cast
@@ -1047,17 +1065,17 @@ theorem laplacian_poissonKernel {R : ℝ} {y : E} (hy : y ∈ sphere (0 : E) R) 
 /-- `x ↦ K(x,y)` is `C²` on `B(0,R)` for a boundary point `y ∈ ∂B(0,R)`. -/
 theorem contDiffOn_poissonKernel_left {R : ℝ} (hR : 0 < R) {y : E}
     (hy : y ∈ sphere (0 : E) R) :
-    ContDiffOn ℝ 2 (fun z : E => poissonKernel R z y) (ball (0 : E) R) := by
-  haveI : Nontrivial E := ⟨⟨y, 0, ne_of_mem_sphere hy hR.ne'⟩⟩
+    ContDiffOn ℝ 2 (fun z : E ↦ poissonKernel R z y) (ball (0 : E) R) := by
+  have : Nontrivial E := ⟨⟨y, 0, ne_of_mem_sphere hy hR.ne'⟩⟩
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
     measureReal_sphere_pos 0 one_pos
-  have hnum : ContDiff ℝ 2 (fun z : E => R ^ 2 - ‖z‖ ^ 2) :=
+  have hnum : ContDiff ℝ 2 (fun z : E ↦ R ^ 2 - ‖z‖ ^ 2) :=
     contDiff_const.sub (contDiff_norm_sq ℝ)
-  have hnorm : ContDiffOn ℝ 2 (fun z : E => ‖z - y‖) (ball (0 : E) R) := fun z hz =>
+  have hnorm : ContDiffOn ℝ 2 (fun z : E ↦ ‖z - y‖) (ball (0 : E) R) := fun z hz ↦
     ((contDiffAt_norm ℝ (sub_ne_zero.mpr (ne_of_mem_ball_of_mem_sphere hz hy).symm)).comp z
       (contDiffAt_id.sub contDiffAt_const)).contDiffWithinAt
   unfold poissonKernel
-  refine hnum.contDiffOn.div (contDiffOn_const.mul (hnorm.pow _)) fun z hz => ?_
+  refine hnum.contDiffOn.div (contDiffOn_const.mul (hnorm.pow _)) fun z hz ↦ ?_
   have : 0 < ‖z - y‖ :=
     norm_pos_iff.mpr (sub_ne_zero.mpr (ne_of_mem_ball_of_mem_sphere hz hy).symm)
   positivity
@@ -1102,7 +1120,7 @@ theorem integral_poissonKernel [Nontrivial E] {R : ℝ} (hR : 0 < R) {x : E}
   by_cases hx0 : x = 0
   · subst hx0
     rw [setIntegral_congr_fun isClosed_sphere.measurableSet
-      (fun y hy => poissonKernel_zero_left hn hR hy), setIntegral_const, smul_eq_mul,
+      (fun y hy ↦ poissonKernel_zero_left hn hR hy), setIntegral_const, smul_eq_mul,
       measureReal_sphere_eq_mul _ 0 hR, ← hσdef]
     field_simp
   · have hρ0 : 0 < ‖x‖ := norm_pos_iff.mpr hx0
@@ -1113,23 +1131,23 @@ theorem integral_poissonKernel [Nontrivial E] {R : ℝ} (hR : 0 < R) {x : E}
     have hx's : x' ∈ sphere (0 : E) R := mem_sphere_zero_iff_norm.mpr hx'R
     have hswap : ∀ y ∈ sphere (0 : E) R,
         poissonKernel R x y = poissonKernel R ((‖x‖ / R) • y) x' :=
-      fun y hy => poissonKernel_swap hR hx0 hy
+      fun y hy ↦ poissonKernel_swap hR hx0 hy
     rw [setIntegral_congr_fun isClosed_sphere.measurableSet hswap,
       setIntegral_sphere_eq_smul _ 0 hR, smul_eq_mul]
-    have hsimp : ∀ θ : E, (‖x‖ / R) • ((0 : E) + R • θ) = (0 : E) + ‖x‖ • θ := fun θ => by
+    have hsimp : ∀ θ : E, (‖x‖ / R) • ((0 : E) + R • θ) = (0 : E) + ‖x‖ • θ := fun θ ↦ by
       rw [zero_add, zero_add, smul_smul, div_mul_cancel₀ _ hR.ne']
     simp_rw [hsimp]
     -- `K(·, x')` is `C²` and harmonic in `B(0,R)`
-    have hC2 : ContDiffOn ℝ 2 (fun z : E => poissonKernel R z x') (ball (0 : E) R) :=
+    have hC2 : ContDiffOn ℝ 2 (fun z : E ↦ poissonKernel R z x') (ball (0 : E) R) :=
       contDiffOn_poissonKernel_left hR hx's
-    have hharm : ∀ z ∈ ball (0 : E) R, Δ (fun z : E => poissonKernel R z x') z = 0 :=
-      fun z hz => laplacian_poissonKernel hx's (ne_of_mem_ball_of_mem_sphere hz hx's).symm
+    have hharm : ∀ z ∈ ball (0 : E) R, Δ (fun z : E ↦ poissonKernel R z x') z = 0 :=
+      fun z hz ↦ laplacian_poissonKernel hx's (ne_of_mem_ball_of_mem_sphere hz hx's).symm
     have hmv := mean_value_sphere (c := (0 : E)) isOpen_ball (closedBall_subset_ball hxR) hC2
       hharm hρ0
     rw [setAverage_sphere_eq_sphericalMean _ 0 hρ0, poissonKernel_zero_left hn hR hx's,
       ← hσdef] at hmv
-    change R ^ (finrank ℝ E - 1) * sphericalMean (fun z => poissonKernel R z x') 0 ‖x‖ = 1
-    have hψ : sphericalMean (fun z => poissonKernel R z x') 0 ‖x‖ =
+    change R ^ (finrank ℝ E - 1) * sphericalMean (fun z ↦ poissonKernel R z x') 0 ‖x‖ = 1
+    have hψ : sphericalMean (fun z ↦ poissonKernel R z x') 0 ‖x‖ =
         σ * (1 / (σ * R ^ (finrank ℝ E - 1))) := by
       rw [hmv, ← mul_assoc, mul_inv_cancel₀ hσ.ne', one_mul]
     rw [hψ]

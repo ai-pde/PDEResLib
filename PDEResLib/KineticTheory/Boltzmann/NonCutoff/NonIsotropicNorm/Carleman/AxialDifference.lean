@@ -29,7 +29,6 @@ theorem transverseBracketSq_sub_smul (v e : E) (he : ‖e‖ = 1) (t : ℝ) :
   rw [real_inner_smul_right, real_inner_self_eq_norm_sq, he]
   ring
 
-set_option maxHeartbeats 600000 in
 /-- If the integrated longitudinal Gaussian factor is bounded by an
 integrable axial bracket weight, the three-dimensional squared-difference
 integral is bounded by the weighted squared (L^2) norm. -/
@@ -46,7 +45,7 @@ theorem lintegral_axial_gaussian_difference_le
           ∂(volume : Measure E).toSphere) ≤
         (C * A) * (∫⁻ v : E, ENNReal.ofReal (bracket v ^ (p - 1) * g v ^ 2)) := by
   obtain ⟨D, hD, hA⟩ := exists_lintegral_toSphere_axial_bracket_weights_le hd hp hq
-  refine ⟨2 * D, ENNReal.mul_ne_top (by norm_num) hD, fun g hg => ?_⟩
+  refine ⟨2 * D, ENNReal.mul_ne_top (by norm_num) hD, fun g hg ↦ ?_⟩
   let S := sphere (0 : E) 1
   let σ : Measure S := (volume : Measure E).toSphere
   let W (v : E) (e : S) := ENNReal.ofReal (transverseBracketSq v e ^ (p / 2))
@@ -56,40 +55,40 @@ theorem lintegral_axial_gaussian_difference_le
     W v e * N ⟪v, (e : E)⟫ * U (if shift then v + t • (e : E) else v)
   let J (shift : Bool) (v : E) (e : S) (t : ℝ) :=
     W v e * N (⟪v, (e : E)⟫ - if shift then t else 0) * U v
-  have hW : Measurable fun x : E × S => W x.1 x.2 := by unfold W transverseBracketSq; fun_prop
+  have hW : Measurable fun x : E × S ↦ W x.1 x.2 := by unfold W transverseBracketSq; fun_prop
   have hUg : Measurable U := (hg.pow_const 2).ennreal_ofReal
-  have hI (b : Bool) : Measurable fun x : (E × S) × ℝ => I b x.1.1 x.1.2 x.2 := by
-    cases b <;> unfold I <;> simp only [Bool.false_eq_true, if_false, if_true]
+  have hI (b : Bool) : Measurable fun x : (E × S) × ℝ ↦ I b x.1.1 x.1.2 x.2 := by
+    cases b <;> unfold I <;> simp only [Bool.false_eq_true, ite_false, ite_true]
     all_goals
       apply Measurable.mul ((hW.comp measurable_fst).mul (by unfold N; fun_prop))
       exact hUg.comp (by fun_prop)
-  have hJ (b : Bool) : Measurable fun x : (E × S) × ℝ => J b x.1.1 x.1.2 x.2 := by
-    cases b <;> unfold J <;> simp only [Bool.false_eq_true, if_false, if_true]
+  have hJ (b : Bool) : Measurable fun x : (E × S) × ℝ ↦ J b x.1.1 x.1.2 x.2 := by
+    cases b <;> unfold J <;> simp only [Bool.false_eq_true, ite_false, ite_true]
     all_goals
       exact ((hW.comp measurable_fst).mul (by unfold N; fun_prop)).mul
         (hUg.comp (measurable_fst.comp measurable_fst))
   have hvSwap (F : E → S → ℝ → ℝ≥0∞)
-      (hF : Measurable fun x : (E × S) × ℝ => F x.1.1 x.1.2 x.2) :
+      (hF : Measurable fun x : (E × S) × ℝ ↦ F x.1.1 x.1.2 x.2) :
       (∫⁻ v : E, ∫⁻ e : S, (∫⁻ t : ℝ, F v e t ∂ν) ∂σ) =
         ∫⁻ e : S, (∫⁻ t : ℝ, (∫⁻ v : E, F v e t) ∂ν) ∂σ := by
     rw [lintegral_lintegral_swap hF.lintegral_prod_right'.aemeasurable]
     apply lintegral_congr
     intro e
-    have hm : Measurable fun x : E × ℝ => F x.1 e x.2 :=
+    have hm : Measurable fun x : E × ℝ ↦ F x.1 e x.2 :=
       hF.comp ((measurable_fst.prodMk measurable_const).prodMk measurable_snd)
     exact lintegral_lintegral_swap hm.aemeasurable
   have hshift (e : S) (t : ℝ) : (∫⁻ v : E, I true v e t) = ∫⁻ v : E, J true v e t := by
-    rw [← lintegral_sub_right_eq_self (fun v : E => I true v e t) (t • (e : E))]
+    rw [← lintegral_sub_right_eq_self (fun v : E ↦ I true v e t) (t • (e : E))]
     apply lintegral_congr
     intro v
     have he := norm_eq_of_mem_sphere e
     have hi : ⟪v - t • (e : E), (e : E)⟫ = ⟪v, (e : E)⟫ - t := by
       simp [inner_sub_left, real_inner_smul_left, he]
-    simp only [I, J, if_true, W, transverseBracketSq_sub_smul v e he, hi, sub_add_cancel]
+    simp only [I, J, ite_true, W, transverseBracketSq_sub_smul v e he, hi, sub_add_cancel]
   have hshift' : (∫⁻ v : E, ∫⁻ e : S, (∫⁻ t : ℝ, I true v e t ∂ν) ∂σ) =
       ∫⁻ v : E, ∫⁻ e : S, (∫⁻ t : ℝ, J true v e t ∂ν) ∂σ := by
     rw [hvSwap _ (hI true), hvSwap _ (hJ true)]
-    exact lintegral_congr fun e => lintegral_congr (hshift e)
+    exact lintegral_congr fun e ↦ lintegral_congr (hshift e)
   have hpoint (v : E) (e : S) (t : ℝ) :
       W v e * N ⟪v, (e : E)⟫ * ENNReal.ofReal ((g (v + t • (e : E)) - g v) ^ 2) ≤
         2 * I true v e t + 2 * I false v e t := by
@@ -100,31 +99,31 @@ theorem lintegral_axial_gaussian_difference_le
       ENNReal.ofReal_mul (show 0 ≤ (2 : ℝ) by norm_num),
       ENNReal.ofReal_mul (show 0 ≤ (2 : ℝ) by norm_num), ENNReal.ofReal_ofNat] at he
     refine (mul_le_mul_right he _).trans_eq ?_
-    simp only [I, U, if_true, Bool.false_eq_true, if_false, mul_add]
+    simp only [I, U, ite_true, Bool.false_eq_true, ite_false, mul_add]
     ac_rfl
   let P : Measure ((E × S) × ℝ) := ((volume : Measure E).prod σ).prod ν
   have hIter (F : E → S → ℝ → ℝ≥0∞)
-      (hF : Measurable fun x : (E × S) × ℝ => F x.1.1 x.1.2 x.2) :
+      (hF : Measurable fun x : (E × S) × ℝ ↦ F x.1.1 x.1.2 x.2) :
       (∫⁻ v : E, ∫⁻ e : S, (∫⁻ t : ℝ, F v e t ∂ν) ∂σ) =
         ∫⁻ x : (E × S) × ℝ, F x.1.1 x.1.2 x.2 ∂P := by
     unfold P
     rw [lintegral_prod _ hF.aemeasurable, lintegral_prod _ hF.lintegral_prod_right'.aemeasurable]
   have hadd (F G : E → S → ℝ → ℝ≥0∞)
-      (hF : Measurable fun x : (E × S) × ℝ => F x.1.1 x.1.2 x.2)
-      (hG : Measurable fun x : (E × S) × ℝ => G x.1.1 x.1.2 x.2) :
+      (hF : Measurable fun x : (E × S) × ℝ ↦ F x.1.1 x.1.2 x.2)
+      (hG : Measurable fun x : (E × S) × ℝ ↦ G x.1.1 x.1.2 x.2) :
       (∫⁻ v : E, ∫⁻ e : S, (∫⁻ t : ℝ, 2 * F v e t + 2 * G v e t ∂ν) ∂σ) =
         2 * (∫⁻ v : E, ∫⁻ e : S, (∫⁻ t : ℝ, F v e t ∂ν) ∂σ) +
         2 * (∫⁻ v : E, ∫⁻ e : S, (∫⁻ t : ℝ, G v e t ∂ν) ∂σ) := by
-    have hF' : Measurable fun x : (E × S) × ℝ => (2 : ℝ≥0∞) * F x.1.1 x.1.2 x.2 :=
+    have hF' : Measurable fun x : (E × S) × ℝ ↦ (2 : ℝ≥0∞) * F x.1.1 x.1.2 x.2 :=
       measurable_const.mul hF
-    have hG' : Measurable fun x : (E × S) × ℝ => (2 : ℝ≥0∞) * G x.1.1 x.1.2 x.2 :=
+    have hG' : Measurable fun x : (E × S) × ℝ ↦ (2 : ℝ≥0∞) * G x.1.1 x.1.2 x.2 :=
       measurable_const.mul hG
-    rw [hIter (fun v e t => 2 * F v e t + 2 * G v e t) (hF'.add hG'),
+    rw [hIter (fun v e t ↦ 2 * F v e t + 2 * G v e t) (hF'.add hG'),
       hIter F hF, hIter G hG, lintegral_add_left hF',
       lintegral_const_mul _ hF, lintegral_const_mul _ hG]
   let L (v : E) (e : S) (t : ℝ) :=
     W v e * U v * (N (⟪v, (e : E)⟫ - t) + N ⟪v, (e : E)⟫)
-  have hL : Measurable fun x : (E × S) × ℝ => L x.1.1 x.1.2 x.2 :=
+  have hL : Measurable fun x : (E × S) × ℝ ↦ L x.1.1 x.1.2 x.2 :=
     ((hW.comp measurable_fst).mul (hUg.comp (measurable_fst.comp measurable_fst))).mul
       (by unfold N; fun_prop)
   have hcombine :
@@ -133,22 +132,22 @@ theorem lintegral_axial_gaussian_difference_le
     rw [hadd _ _ (hI true) (hI false), hshift']
     have hz (v : E) (e : S) (t : ℝ) :
         2 * J true v e t + 2 * J false v e t = 2 * L v e t := by
-      simp only [J, L, Bool.false_eq_true, if_false, if_true, sub_zero, mul_add]
+      simp only [J, L, Bool.false_eq_true, ite_false, ite_true, sub_zero, mul_add]
       ac_rfl
     have hz' : I false = J false := by
       funext v e t
-      simp only [I, J, Bool.false_eq_true, if_false, sub_zero]
+      simp only [I, J, Bool.false_eq_true, ite_false, sub_zero]
     rw [hz', ← hadd _ _ (hJ true) (hJ false)]
     simp_rw [hz]
-    rw [hIter (fun v e t => 2 * L v e t) (measurable_const.mul hL), hIter _ hL,
+    rw [hIter (fun v e t ↦ 2 * L v e t) (measurable_const.mul hL), hIter _ hL,
       lintegral_const_mul _ hL]
-  refine (lintegral_mono fun v => lintegral_mono fun e => lintegral_mono (hpoint v e)).trans ?_
+  refine (lintegral_mono fun v ↦ lintegral_mono fun e ↦ lintegral_mono (hpoint v e)).trans ?_
   rw [hcombine, mul_assoc, mul_assoc]
   apply mul_le_mul_right
   have hpv (v : E) :
       (∫⁻ e : S, (∫⁻ t : ℝ, L v e t ∂ν) ∂σ) ≤
         (D * A) * ENNReal.ofReal (bracket v ^ (p - 1) * g v ^ 2) := by
-    have hm : Measurable fun e : S =>
+    have hm : Measurable fun e : S ↦
         W v e * ENNReal.ofReal (bracket ⟪v, (e : E)⟫ ^ (-q)) :=
       (hW.comp (measurable_const.prodMk measurable_id)).mul
         ((continuous_bracket_rpow _).measurable.ennreal_ofReal.comp (by fun_prop))
@@ -157,7 +156,7 @@ theorem lintegral_axial_gaussian_difference_le
           ENNReal.ofReal (bracket ⟪v, (e : E)⟫ ^ (-q))) ∂σ := by
         apply lintegral_mono
         intro e
-        have hn : Measurable fun t : ℝ => N (⟪v, (e : E)⟫ - t) + N ⟪v, (e : E)⟫ := by
+        have hn : Measurable fun t : ℝ ↦ N (⟪v, (e : E)⟫ - t) + N ⟪v, (e : E)⟫ := by
           unfold N
           fun_prop
         simp only [L]
@@ -182,7 +181,7 @@ theorem lintegral_axial_gaussian_difference_le
         rw [ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
         dsimp only [U]
         ac_rfl
-  have hm : Measurable fun v : E => ENNReal.ofReal (bracket v ^ (p - 1) * g v ^ 2) :=
+  have hm : Measurable fun v : E ↦ ENNReal.ofReal (bracket v ^ (p - 1) * g v ^ 2) :=
     ((continuous_bracket_rpow _).measurable.mul (hg.pow_const 2)).ennreal_ofReal
   exact (lintegral_mono hpv).trans_eq ((lintegral_const_mul _ hm).trans (mul_assoc _ _ _))
 
@@ -200,7 +199,7 @@ theorem exists_lintegral_orthogonalPlane_gaussian_le
   let V := EuclideanSpace ℝ (Fin 2)
   obtain ⟨C, hC, hbound⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le
     (E := V) α β 0 (by simpa [V, finrank_euclideanSpace_fin] using hα) hρ
-  refine ⟨C, hC, fun v e he => ?_⟩
+  refine ⟨C, hC, fun v e he ↦ ?_⟩
   let L := (ℝ ∙ e)ᗮ
   let a := ⟪v, e⟫
   have he₀ : e ≠ 0 := by intro h; simp [h] at he
@@ -213,7 +212,7 @@ theorem exists_lintegral_orthogonalPlane_gaussian_le
   let T : L ≃ₗᵢ[ℝ] V := ((stdOrthonormalBasis ℝ L).reindex (finCongr hL)).repr
   let F (z : V) := ENNReal.ofReal (‖z‖ ^ α * bracket z ^ β *
     Real.exp (-(ρ * ‖z + T u‖ ^ 2)))
-  have hF : Measurable F := (((by fun_prop : Measurable fun z : V => ‖z‖ ^ α).mul
+  have hF : Measurable F := (((by fun_prop : Measurable fun z : V ↦ ‖z‖ ^ α).mul
     (continuous_bracket_rpow β).measurable).mul (by fun_prop)).ennreal_ofReal
   have hSq (y : L) : ‖v + (y : E)‖ ^ 2 = ‖y + u‖ ^ 2 + a ^ 2 := by
     have ho : ⟪(↑(y + u) : E), a • e⟫ = 0 := by
@@ -244,7 +243,7 @@ theorem exists_lintegral_orthogonalPlane_gaussian_le
       exact mul_nonneg (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _)
         (bracket_rpow_nonneg _ _)) (Real.exp_nonneg _)
     _ = (∫⁻ z : V, F z) * B := by
-      have hFT : Measurable fun y : L => F (T y) := hF.comp T.continuous.measurable
+      have hFT : Measurable fun y : L ↦ F (T y) := hF.comp T.continuous.measurable
       rw [lintegral_mul_const _ hFT, T.measurePreserving.lintegral_comp hF]
     _ ≤ _ := by
       have h := hbound (T u)

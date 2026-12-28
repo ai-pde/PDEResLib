@@ -42,9 +42,8 @@ def signedVelocityPartialSum (χ : Besov.Cutoff (Vel d)) (K : CollisionKernel d)
     let G := mulVelocitySchwartz (χ.blockSchwartz j) g
     let H := mulVelocitySchwartz (collisionVelocitySymbol χ k j) h
     let T := mulVelocitySchwartz (collisionVelocitySymbol χ k j) f
-    signedWeakCollision K (φ k) (fun v => (G v).re) (fun v => (H v).re) T
+    signedWeakCollision K (φ k) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T
 
-set_option maxHeartbeats 750000 in
 /-- The localized signed forms from (2.14)–(2.15) converge to the full weak
 form when summed in the rectangular velocity decomposition. -/
 theorem NonCutoff.HasAngularTailBound.tendsto_signedVelocityPartialSum_rpow [NeZero d]
@@ -58,7 +57,7 @@ theorem NonCutoff.HasAngularTailBound.tendsto_signedVelocityPartialSum_rpow [NeZ
     (hφspec : ∀ (k : ℕ) (z : Vel d), φ k ‖z‖ = ‖z‖ ^ γ * χ.block k z)
     (g H T : 𝓢(Vel d, ℂ)) :
     Tendsto (signedVelocityPartialSum χ K φ g H T) atTop
-      (𝓝 (weakCollision K (fun v => (g v).re) (fun v => (H v).re) T)) := by
+      (𝓝 (weakCollision K (fun v ↦ (g v).re) (fun v ↦ (H v).re) T)) := by
   let re (u : 𝓢(Vel d, ℂ)) := SchwartzMap.postcompCLM Complex.reCLM u
   have hr (u : 𝓢(Vel d, ℂ)) (v : Vel d) : re u v = (u v).re := rfl
   obtain ⟨S, hS, hSt⟩ := h.tendsto_velocityInteractionPartialSum_rpow χ hχ hd hs₀ hs hγ
@@ -68,25 +67,25 @@ theorem NonCutoff.HasAngularTailBound.tendsto_signedVelocityPartialSum_rpow [NeZ
   have hi {a : ℝ} (ha : -(d : ℝ) < a) (U V : 𝓢(Vel d, ℂ)) :=
     PDEResLib.integrable_schwartz_mul_schwartz_relative_rpow (re U) (re V)
       (by simpa only [finrank_euclideanSpace_fin] using ha)
-  have hI : Integrable (fun p : Vel d × Vel d =>
+  have hI : Integrable (fun p : Vel d × Vel d ↦
       re g p.2 * re H p.1 * K.kin ‖p.1 - p.2‖) (volume.prod volume) := by
     simpa only [hkr] using hi hγ g H
   have heq (N : ℕ) : S N = signedVelocityPartialSum χ K φ g H T N := by
     apply tendsto_nhds_unique (hS N)
-    let F (k j : ℕ) := fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) (φ k)
-      (fun v => (mulVelocitySchwartz (χ.blockSchwartz j) g v).re)
-      (fun v => (mulVelocitySchwartz (collisionVelocitySymbol χ k j) H v).re)
+    let F (k j : ℕ) := fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) (φ k)
+      (fun v ↦ (mulVelocitySchwartz (χ.blockSchwartz j) g v).re)
+      (fun v ↦ (mulVelocitySchwartz (collisionVelocitySymbol χ k j) H v).re)
       (mulVelocitySchwartz (collisionVelocitySymbol χ k j) T)
     have hlim (k j : ℕ) : Tendsto (F k j) (𝓝[>] 0)
         (𝓝 (signedWeakCollision K (φ k)
-          (fun v => (mulVelocitySchwartz (χ.blockSchwartz j) g v).re)
-          (fun v => (mulVelocitySchwartz (collisionVelocitySymbol χ k j) H v).re)
+          (fun v ↦ (mulVelocitySchwartz (χ.blockSchwartz j) g v).re)
+          (fun v ↦ (mulVelocitySchwartz (collisionVelocitySymbol χ k j) H v).re)
           (mulVelocitySchwartz (collisionVelocitySymbol χ k j) T))) := by
       let U := mulVelocitySchwartz (χ.blockSchwartz j) g
       let V := mulVelocitySchwartz (collisionVelocitySymbol χ k j) H
       have hu := (re U).continuous.measurable
       have hv := (re V).continuous.measurable
-      have hm : Integrable (fun p : Vel d × Vel d =>
+      have hm : Integrable (fun p : Vel d × Vel d ↦
           re U p.2 * re V p.1 * (φ k ‖p.1 - p.2‖ *
             (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s)))) := by
         have hdiag : ∀ᵐ p : Vel d × Vel d ∂(volume.prod volume), p.1 - p.2 ≠ 0 := by
@@ -104,8 +103,8 @@ theorem NonCutoff.HasAngularTailBound.tendsto_signedVelocityPartialSum_rpow [NeZ
         hu.aemeasurable hv.aemeasurable _
         (h.integrable_signed_remainderWeight_of_moment hd hs (hφ k)
           hu.aemeasurable hv.aemeasurable hm)
-    have hn := tendsto_finsetSum (s := Finset.range (N + 1)) fun k _ =>
-      tendsto_finsetSum (s := Finset.range (N + 1)) fun j _ => hlim k j
+    have hn := tendsto_finsetSum (s := Finset.range (N + 1)) fun k _ ↦
+      tendsto_finsetSum (s := Finset.range (N + 1)) fun j _ ↦ hlim k j
     refine hn.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with ε hε
     let K' := K.angularTruncation ε
@@ -118,9 +117,9 @@ theorem NonCutoff.HasAngularTailBound.tendsto_signedVelocityPartialSum_rpow [NeZ
         (re H).continuous.stronglyMeasurable.aestronglyMeasurable hI
         T.continuous.stronglyMeasurable (SchwartzMap.norm_le_seminorm ℝ T)
     unfold velocityInteractionPartialSum
-    rw [Finset.sum_fiberwise_of_maps_to (fun a _ => Finset.mem_univ
+    rw [Finset.sum_fiberwise_of_maps_to (fun a _ ↦ Finset.mem_univ
       (velocityInteraction a.1 a.2)), Finset.product_eq_sprod, Finset.sum_product]
-    refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ => ?_
+    refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
     let i : Fin d := ⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩
     let e : Vel d := EuclideanSpace.single i 1
     have he : ‖e‖ = 1 := by simp [e]
@@ -136,12 +135,12 @@ theorem NonCutoff.HasAngularTailBound.tendsto_signedVelocityPartialSum_rpow [NeZ
     rw [integral_velocityLocalizedCollisionDensity_eq_signedWeakCollision χ K'
       (hfwd.angularTruncation ε) _ _ _ k j ψ hψ hD]
     unfold F Cutoff.signedWeakCollision
-    refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs =>
-      integral_congr_ae (ae_of_all _ fun σ => ?_)))
+    refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦
+      integral_congr_ae (ae_of_all _ fun σ ↦ ?_)))
     have hkin' : K'.kin ‖v - vs‖ = ‖v - vs‖ ^ γ := hkr _
     simp only [hr, mulVelocitySchwartz_apply, collisionVelocitySymbol_apply,
       Besov.Cutoff.blockSchwartz_apply, Complex.re_ofReal_mul, Complex.real_smul]
     rw [hkin', ← hψ, hφspec, mul_comm (χ.block k (v - vs))]
-  exact hSt.congr' (Eventually.of_forall fun N => heq N)
+  exact hSt.congr' (Eventually.of_forall fun N ↦ heq N)
 
 end KineticTheory.Boltzmann

@@ -74,7 +74,7 @@ The research folders (Galerkin, Fluid, Kinetic, Hyperbolic, ConvexIntegration) u
   - `GraphAtlas.exists_smooth_partition`.
   - `kerProdEquivAlong`, Fubini in graph coordinates, `measurePreserving_shearAlong` (any
     measurable `g`), `addHaar_graph_eq_zero`, `reflectAlong`.
-  - The orthogonal form of graphs (`Domains/Orthogonal.lean`).
+  - The orthogonal form of graphs (`Domains/Graph/Orthogonal.lean`).
   - Density of `𝓓(E)|_Ω` up to the boundary, also uniformly on `closure Ω`
     (`Calculus/Approximation/SegmentCondition.lean`, Lipschitz, no boundedness).
   - `HasLipschitzBoundary.exists_shift_cover`, `MemWkp.memWkpZero_of_ae_eq_zero` (compact support

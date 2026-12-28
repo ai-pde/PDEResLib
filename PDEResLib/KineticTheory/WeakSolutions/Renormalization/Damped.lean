@@ -87,13 +87,13 @@ theorem IsWeakSolution.ae_integralL2_le_of_damping (N : E.RenormalizedDerivative
     (hT : 0 < T) (hu : MemLp u 2 (volume.restrict (Ioo 0 T)))
     (hF : MemLp F 2 (volume.restrict (Ioo 0 T)))
     (hDt : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
-      Integrable (fun z => m z.2 * E.toL2 (u t) z ^ 2) volume)
-    (hD : IntegrableOn (fun t => ∫ z, m z.2 * E.toL2 (u t) z ^ 2) (Ioo 0 T)) :
+      Integrable (fun z ↦ m z.2 * E.toL2 (u t) z ^ 2) volume)
+    (hD : IntegrableOn (fun t ↦ ∫ z, m z.2 * E.toL2 (u t) z ^ 2) (Ioo 0 T)) :
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), R.integralL2 (E.toL2 (u t)) ≤ R.integralL2 u₀ +
       (∫ τ in 0..t, F τ (N.op (u τ))) +
       ∫ τ in 0..t, ∫ z, c z * E.toL2 (u τ) z * R.derivFun (E.toL2 (u τ) z) := by
   set μ := volume.restrict (Ioo (0 : ℝ) T)
-  have hD' : Integrable (fun τ => ∫ z, m z.2 * E.toL2 (u τ) z ^ 2) μ := hD
+  have hD' : Integrable (fun τ ↦ ∫ z, m z.2 * E.toL2 (u τ) z ^ 2) μ := hD
   obtain ⟨K, hK⟩ := E.exists_abs_cutoff_le
   obtain ⟨C, hC⟩ := E.exists_norm_cutoffOp_le
   let M (n : ℕ) := mulVelocityL2 (E.cutoff n) (E.continuous_cutoff n) (E.exists_abs_cutoff_le' n)
@@ -104,63 +104,63 @@ theorem IsWeakSolution.ae_integralL2_le_of_damping (N : E.RenormalizedDerivative
   have hpm (n : ℕ) : AEStronglyMeasurable (p n) μ := by
     simp only [p, ← E.inner_potentialCutoffL2_compL2 hc hm hcm]
     exact ((((E.potentialCutoffL2 hc hm hcm n).continuous.inner (R.continuous_compL2.comp
-      (M n).continuous)).comp E.toL2.continuous).comp_aestronglyMeasurable hu.1)
+      (M n).continuous)).comp E.toL2.continuous).comp_aestronglyMeasurable hu.aestronglyMeasurable)
   have hpb (n : ℕ) : ∀ᵐ τ ∂μ, ‖p n τ‖ ≤ R.lipConst * K ^ 2 * ∫ z, m z.2 * E.toL2 (u τ) z ^ 2 := by
     filter_upwards [hDt] with τ hτ
     rw [← integral_const_mul]
     exact norm_integral_le_of_norm_le (hτ.const_mul _)
-      (ae_of_all _ fun z => norm_potential_mul_derivFun_le R hcm (hK n z.2) z _)
-  have hplim : ∀ᵐ τ ∂μ, Tendsto (fun n => p n τ) atTop
+      (ae_of_all _ fun z ↦ norm_potential_mul_derivFun_le R hcm (hK n z.2) z _)
+  have hplim : ∀ᵐ τ ∂μ, Tendsto (fun n ↦ p n τ) atTop
       (𝓝 (∫ z, c z * E.toL2 (u τ) z * R.derivFun (E.toL2 (u τ) z))) := by
     filter_upwards [hDt] with τ hτ
     refine tendsto_integral_of_dominated_convergence
-      (fun z => R.lipConst * K ^ 2 * (m z.2 * E.toL2 (u τ) z ^ 2)) (fun n => ?_) (hτ.const_mul _)
-      (fun n => ae_of_all _ fun z => norm_potential_mul_derivFun_le R hcm (hK n z.2) z _)
-      (ae_of_all _ fun z => ?_)
+      (fun z ↦ R.lipConst * K ^ 2 * (m z.2 * E.toL2 (u τ) z ^ 2)) (fun n ↦ ?_) (hτ.const_mul _)
+      (fun n ↦ ae_of_all _ fun z ↦ norm_potential_mul_derivFun_le R hcm (hK n z.2) z _)
+      (ae_of_all _ fun z ↦ ?_)
     · have hχ := ((E.continuous_cutoff n).comp continuous_snd).aestronglyMeasurable.mul
         (Lp.aestronglyMeasurable (E.toL2 (u τ)))
       exact (hc.mul hχ).mul (R.lipschitzWith.continuous.comp_aestronglyMeasurable hχ)
-    · have hl : Tendsto (fun n => E.cutoff n z.2 * E.toL2 (u τ) z) atTop
+    · have hl : Tendsto (fun n ↦ E.cutoff n z.2 * E.toL2 (u τ) z) atTop
           (𝓝 (E.toL2 (u τ) z)) := by
         simpa using (E.tendsto_cutoff z.2).mul_const (E.toL2 (u τ) z)
       exact (hl.const_mul (c z)).mul ((R.lipschitzWith.continuous.tendsto _).comp hl)
   have hpi (n : ℕ) : Integrable (p n) μ := (hD'.const_mul _).mono' (hpm n) (hpb n)
   have hai (n : ℕ) : Integrable (a n) μ := by
     have hQ := (E.cutoffOp n).comp_memLp' hu
-    have hNQ := hQ.of_le_mul (N.continuous_op.comp_aestronglyMeasurable hQ.1)
-      (Eventually.of_forall fun τ => N.norm_op_le _)
+    have hNQ := hQ.of_le_mul (N.continuous_op.comp_aestronglyMeasurable hQ.aestronglyMeasurable)
+      (Eventually.of_forall fun τ ↦ N.norm_op_le _)
     exact PDEResLib.GelfandTriple.integrable_dual_apply ((E.cutoffOp n).comp_memLp' hNQ) hF
   -- the cut-off inequalities
   have hn : ∀ᵐ t ∂μ, ∀ n, R.integralL2 (E.toL2 (E.cutoffOp n (u t))) ≤ R.integralL2 (M n u₀) +
       ∫ τ in 0..t, E.cutoffSource hc hm hcm F u n τ (N.op (E.cutoffOp n (u τ))) :=
-    ae_all_iff.2 fun n => (h.cutoffOp E hc hm hcm n).ae_integralL2_le E N hT
+    ae_all_iff.2 fun n ↦ (h.cutoffOp E hc hm hcm n).ae_integralL2_le E N hT
       ((E.cutoffOp n).comp_memLp' hu) (E.memLp_cutoffSource hc hm hcm hu hF n)
   filter_upwards [hn, ae_restrict_mem measurableSet_Ioo] with t htn ht
   have hsub : Ioc 0 t ⊆ Ioo 0 T := Ioc_subset_Ioo_right ht.2
   have hii {g : ℝ → ℝ} (hg : Integrable g μ) : IntervalIntegrable g volume 0 t :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le ht.1.le).2 (IntegrableOn.mono_set hg hsub)
   have hμ : volume.restrict (Ioc 0 t) ≤ μ := Measure.restrict_mono hsub le_rfl
-  have hA : Tendsto (fun n => ∫ τ in 0..t, a n τ) atTop (𝓝 (∫ τ in 0..t, F τ (N.op (u τ)))) :=
+  have hA : Tendsto (fun n ↦ ∫ τ in 0..t, a n τ) atTop (𝓝 (∫ τ in 0..t, F τ (N.op (u τ)))) :=
     tendsto_intervalIntegral_apply_comp E.cutoffOp hC E.tendsto_cutoffOp N.continuous_op
       N.norm_op_le hu hF ht
-  have hP : Tendsto (fun n => ∫ τ in 0..t, p n τ) atTop (𝓝 (∫ τ in 0..t,
+  have hP : Tendsto (fun n ↦ ∫ τ in 0..t, p n τ) atTop (𝓝 (∫ τ in 0..t,
       ∫ z, c z * E.toL2 (u τ) z * R.derivFun (E.toL2 (u τ) z))) := by
     simp only [intervalIntegral.integral_of_le ht.1.le]
-    exact tendsto_integral_of_dominated_convergence _ (fun n => (hpm n).mono_measure hμ)
+    exact tendsto_integral_of_dominated_convergence _ (fun n ↦ (hpm n).mono_measure hμ)
       ((hD'.const_mul _).mono_measure hμ)
-      (fun n => ae_restrict_of_ae_restrict_of_subset hsub (hpb n))
+      (fun n ↦ ae_restrict_of_ae_restrict_of_subset hsub (hpb n))
       (ae_restrict_of_ae_restrict_of_subset hsub hplim)
-  have hM (g : L²) : Tendsto (fun n => R.integralL2 (M n g)) atTop (𝓝 (R.integralL2 g)) :=
+  have hM (g : L²) : Tendsto (fun n ↦ R.integralL2 (M n g)) atTop (𝓝 (R.integralL2 g)) :=
     (R.continuous_integralL2.tendsto g).comp
       (tendsto_mulVelocityL2 E.continuous_cutoff E.exists_abs_cutoff_le' hK E.tendsto_cutoff g)
-  have hL : Tendsto (fun n => R.integralL2 (E.toL2 (E.cutoffOp n (u t)))) atTop
+  have hL : Tendsto (fun n ↦ R.integralL2 (E.toL2 (E.cutoffOp n (u t)))) atTop
       (𝓝 (R.integralL2 (E.toL2 (u t)))) := by
     simpa only [toL2_cutoffOp] using hM (E.toL2 (u t))
-  refine le_of_tendsto_of_tendsto' hL (((hM u₀).add hA).add hP) fun n => (htn n).trans_eq ?_
+  refine le_of_tendsto_of_tendsto' hL (((hM u₀).add hA).add hP) fun n ↦ (htn n).trans_eq ?_
   have e : ∫ τ in 0..t, E.cutoffSource hc hm hcm F u n τ (N.op (E.cutoffOp n (u τ))) =
       (∫ τ in 0..t, a n τ) + ∫ τ in 0..t, p n τ := by
     rw [← intervalIntegral.integral_add (hii (hai n)) (hii (hpi n))]
-    exact intervalIntegral.integral_congr fun τ _ => E.cutoffSource_apply_op hc hm hcm N F u n τ
+    exact intervalIntegral.integral_congr fun τ _ ↦ E.cutoffSource_apply_op hc hm hcm N F u n τ
   rw [e, ← add_assoc]
 
 end TransportEnergySpace

@@ -73,11 +73,11 @@ theorem potential_apply (f : EN 2 → ℝ) (x : EN 2) :
 
 /-- `u(x) = ∫ Φ(z) f(x − z) dz`. -/
 theorem potential_eq_conv (f : EN 2 → ℝ) :
-    potential f = fun x => ∫ z, Phi 2 z • f (x - z) := by
+    potential f = fun x ↦ ∫ z, Phi 2 z • f (x - z) := by
   funext x
   unfold potential
-  rw [← integral_sub_left_eq_self (fun z => Phi 2 z • f (x - z)) volume x]
-  refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+  rw [← integral_sub_left_eq_self (fun z ↦ Phi 2 z • f (x - z)) volume x]
+  refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
   beta_reduce
   rw [sub_sub_cancel, smul_eq_mul]
 
@@ -155,7 +155,7 @@ theorem inner_gradient_potential_eq {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f) (
     {R : ℝ} (hR : 0 < R) (hsupp : tsupport f ⊆ Metric.ball 0 R) {x : EN 2} (hx : 2 * R ≤ ‖x‖)
     (w : EN 2) :
     ⟪gradient (potential f) x, w⟫
-      = -∫ y in Metric.ball (0 : EN 2) R, f y * fderiv ℝ (fun z => Phi 2 (z - x)) y w := by
+      = -∫ y in Metric.ball (0 : EN 2) R, f y * fderiv ℝ (fun z ↦ Phi 2 (z - x)) y w := by
   have hf1 : ContDiff ℝ 1 f := hf.of_le (by norm_num)
   have hDf : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
   have hDfs : HasCompactSupport (fderiv ℝ f) := hfs.fderiv (𝕜 := ℝ)
@@ -167,23 +167,23 @@ theorem inner_gradient_potential_eq {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f) (
       hDfs.comp_left (g := (InnerProductSpace.toDual ℝ (EN 2)).symm) (map_zero _)
     have hint' := integrable_Phi_smul_sub (m := 2) (E := EN 2) (le_refl 2) hg1c hgs1 x
     rw [gradient_potential hf hfs x, real_inner_comm, ← integral_inner hint' w]
-    refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+    refine integral_congr_ae (Eventually.of_forall fun z ↦ ?_)
     beta_reduce
     rw [real_inner_smul_right, real_inner_comm (gradient f (x - z)) w, inner_gradient_apply]
   -- Step 2: change of variables `y = x − z`
   have h2 : ∫ z, Phi 2 z * fderiv ℝ f (x - z) w = ∫ y, Phi 2 (y - x) * fderiv ℝ f y w := by
-    have := integral_sub_left_eq_self (fun z => Phi 2 z * fderiv ℝ f (x - z) w) volume x
+    have := integral_sub_left_eq_self (fun z ↦ Phi 2 z * fderiv ℝ f (x - z) w) volume x
     simp only [sub_sub_cancel] at this
     rw [← this]
-    refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+    refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
     simp only [Phi_sub_comm x y]
   -- Step 3: restriction to the ball (`Df = 0` outside `supp f`)
   have h3 : ∫ y, Phi 2 (y - x) * fderiv ℝ f y w
       = ∫ y in Metric.ball (0 : EN 2) R, Phi 2 (y - x) * fderiv ℝ f y w := by
-    refine (setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy => ?_).symm
-    have hy' : y ∉ tsupport f := fun h => hy (hsupp h)
+    refine (setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ ?_).symm
+    have hy' : y ∉ tsupport f := fun h ↦ hy (hsupp h)
     have h0 : fderiv ℝ f y = 0 :=
-      image_eq_zero_of_notMem_tsupport fun h => hy' (tsupport_fderiv_subset ℝ h)
+      image_eq_zero_of_notMem_tsupport fun h ↦ hy' (tsupport_fderiv_subset ℝ h)
     rw [h0]
     simp
   -- Step 4: integration by parts on `B(0,R)`: the divergence theorem for `g = Φ(· − x) f`
@@ -193,16 +193,16 @@ theorem inner_gradient_potential_eq {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f) (
     rw [hyx] at hy
     linarith
   have hO : IsOpen {y : EN 2 | y ≠ x} := isOpen_ne
-  have hO' : Metric.closedBall (0 : EN 2) R ⊆ {y | y ≠ x} := fun y hy => hxne y hy
-  have hΦ : ContDiffOn ℝ 1 (fun z => Phi 2 (z - x)) {y : EN 2 | y ≠ x} :=
+  have hO' : Metric.closedBall (0 : EN 2) R ⊆ {y | y ≠ x} := fun y hy ↦ hxne y hy
+  have hΦ : ContDiffOn ℝ 1 (fun z ↦ Phi 2 (z - x)) {y : EN 2 | y ≠ x} :=
     (contDiffOn_Phi_sub le_rfl x).of_le (WithTop.coe_le_coe.mpr le_top)
-  have hg : ContDiffOn ℝ 1 (fun y => Phi 2 (y - x) * f y) {y : EN 2 | y ≠ x} :=
+  have hg : ContDiffOn ℝ 1 (fun y ↦ Phi 2 (y - x) * f y) {y : EN 2 | y ≠ x} :=
     hΦ.mul hf1.contDiffOn
   have hdiv := BallND.divergence_theorem_ball (m := 2) (by norm_num) (0 : EN 2) hR hO hO' hg w
   -- the boundary term vanishes (`f = 0` on the sphere)
   have hS : ∫ y in Metric.sphere (0 : EN 2) R,
       (Phi 2 (y - x) * f y) * ⟪(1 / R) • (y - 0), w⟫ ∂μHE[2] = 0 := by
-    refine setIntegral_eq_zero_of_forall_eq_zero fun y hy => ?_
+    refine setIntegral_eq_zero_of_forall_eq_zero fun y hy ↦ ?_
     have hyR : ‖y‖ = R := mem_sphere_zero_iff_norm.mp hy
     have hfy : f y = 0 := by
       by_contra h
@@ -212,28 +212,28 @@ theorem inner_gradient_potential_eq {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f) (
   rw [hS] at hdiv
   -- the product rule inside the volume integral
   have hprod : ∀ y ∈ Metric.ball (0 : EN 2) R,
-      fderiv ℝ (fun y => Phi 2 (y - x) * f y) y w
-        = Phi 2 (y - x) * fderiv ℝ f y w + f y * fderiv ℝ (fun z => Phi 2 (z - x)) y w := by
+      fderiv ℝ (fun y ↦ Phi 2 (y - x) * f y) y w
+        = Phi 2 (y - x) * fderiv ℝ f y w + f y * fderiv ℝ (fun z ↦ Phi 2 (z - x)) y w := by
     intro y hy
     have hyx : y ≠ x := hxne y (Metric.ball_subset_closedBall hy)
-    have hΦd : DifferentiableAt ℝ (fun z => Phi 2 (z - x)) y :=
+    have hΦd : DifferentiableAt ℝ (fun z ↦ Phi 2 (z - x)) y :=
       ((hΦ.differentiableOn one_ne_zero) y hyx).differentiableAt (hO.mem_nhds hyx)
     have hfd : DifferentiableAt ℝ f y := hf1.differentiable one_ne_zero y
     rw [fderiv_fun_mul hΦd hfd]
     rfl
   rw [setIntegral_congr_fun measurableSet_ball hprod] at hdiv
   -- integrability of the two pieces on the ball (continuous on the closed ball)
-  have hc1 : ContinuousOn (fun y => Phi 2 (y - x) * fderiv ℝ f y w) (Metric.closedBall (0 : EN 2) R) :=
+  have hc1 : ContinuousOn (fun y ↦ Phi 2 (y - x) * fderiv ℝ f y w) (Metric.closedBall (0 : EN 2) R) :=
     ((hΦ.continuousOn.mono hO').mul ((hDf.continuous.clm_apply continuous_const).continuousOn))
-  have hc2 : ContinuousOn (fun y => f y * fderiv ℝ (fun z => Phi 2 (z - x)) y w)
+  have hc2 : ContinuousOn (fun y ↦ f y * fderiv ℝ (fun z ↦ Phi 2 (z - x)) y w)
       (Metric.closedBall (0 : EN 2) R) := by
     refine hf1.continuous.continuousOn.mul ?_
-    have : ContinuousOn (fderiv ℝ (fun z => Phi 2 (z - x))) (Metric.closedBall (0 : EN 2) R) :=
+    have : ContinuousOn (fderiv ℝ (fun z ↦ Phi 2 (z - x))) (Metric.closedBall (0 : EN 2) R) :=
       ((contDiffOn_Phi_sub le_rfl x).continuousOn_fderiv_of_isOpen hO (by simp)).mono hO'
     exact this.clm_apply continuousOn_const
-  have hi1 : IntegrableOn (fun y => Phi 2 (y - x) * fderiv ℝ f y w) (Metric.ball (0 : EN 2) R) :=
+  have hi1 : IntegrableOn (fun y ↦ Phi 2 (y - x) * fderiv ℝ f y w) (Metric.ball (0 : EN 2) R) :=
     (hc1.integrableOn_compact (isCompact_closedBall _ _)).mono_set Metric.ball_subset_closedBall
-  have hi2 : IntegrableOn (fun y => f y * fderiv ℝ (fun z => Phi 2 (z - x)) y w)
+  have hi2 : IntegrableOn (fun y ↦ f y * fderiv ℝ (fun z ↦ Phi 2 (z - x)) y w)
       (Metric.ball (0 : EN 2) R) :=
     (hc2.integrableOn_compact (isCompact_closedBall _ _)).mono_set Metric.ball_subset_closedBall
   rw [integral_add hi1 hi2] at hdiv
@@ -242,7 +242,7 @@ theorem inner_gradient_potential_eq {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f) (
 
 /-- `‖∂_w Φ(· − x)(y)‖ ≤ ‖w‖/(4π ‖y − x‖²)` for `y ≠ x`. -/
 theorem abs_fderiv_Phi_sub_le {x y : EN 2} (hyx : y ≠ x) (w : EN 2) :
-    |fderiv ℝ (fun z => Phi 2 (z - x)) y w| ≤ ‖w‖ / (4 * π * ‖y - x‖ ^ 2) := by
+    |fderiv ℝ (fun z ↦ Phi 2 (z - x)) y w| ≤ ‖w‖ / (4 * π * ‖y - x‖ ^ 2) := by
   rw [← inner_gradient_apply, gradient_Phi_sub le_rfl hyx, sphereMeasure_EN2, inner_smul_left]
   have hpos : 0 < ‖y - x‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hyx)
   rw [abs_mul, RCLike.conj_to_real, abs_neg, abs_of_nonneg (by positivity)]
@@ -260,14 +260,14 @@ theorem norm_gradient_potential_le {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f) (h
   have hfi : Integrable f := hf.continuous.integrable_of_hasCompactSupport hfs
   set C : ℝ := (∫ y, |f y|) / (π * ‖x‖ ^ 2) with hC
   have hC0 : 0 ≤ C := by
-    have : 0 ≤ ∫ y, |f y| := integral_nonneg fun y => abs_nonneg _
+    have : 0 ≤ ∫ y, |f y| := integral_nonneg fun y ↦ abs_nonneg _
     positivity
   -- `|⟪∇u(x), w⟫| ≤ C ‖w‖` for every `w`
   have hbound : ∀ w : EN 2, |⟪gradient (potential f) x, w⟫| ≤ C * ‖w‖ := by
     intro w
     rw [inner_gradient_potential_eq hf hfs hR hsupp hx w, abs_neg]
     have hpt : ∀ y ∈ Metric.ball (0 : EN 2) R,
-        ‖f y * fderiv ℝ (fun z => Phi 2 (z - x)) y w‖ ≤ (‖w‖ / (π * ‖x‖ ^ 2)) * |f y| := by
+        ‖f y * fderiv ℝ (fun z ↦ Phi 2 (z - x)) y w‖ ≤ (‖w‖ / (π * ‖x‖ ^ 2)) * |f y| := by
       intro y hy
       have hyR : ‖y‖ < R := by rwa [mem_ball_zero_iff] at hy
       have hyx : y ≠ x := by
@@ -285,14 +285,14 @@ theorem norm_gradient_potential_le {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f) (h
       have h4 : ‖x‖ ^ 2 ≤ 4 * ‖y - x‖ ^ 2 := by nlinarith
       have h5 := mul_le_mul_of_nonneg_left h4 (mul_nonneg (norm_nonneg w) Real.pi_pos.le)
       nlinarith [h5]
-    have hint : IntegrableOn (fun y => (‖w‖ / (π * ‖x‖ ^ 2)) * |f y|) (Metric.ball (0 : EN 2) R) :=
+    have hint : IntegrableOn (fun y ↦ (‖w‖ / (π * ‖x‖ ^ 2)) * |f y|) (Metric.ball (0 : EN 2) R) :=
       (hfi.abs.const_mul _).integrableOn
     have h := norm_integral_le_of_norm_le hint (ae_restrict_of_forall_mem measurableSet_ball hpt)
     rw [Real.norm_eq_abs] at h
     refine h.trans ?_
     rw [integral_const_mul]
     have hle : ∫ y in Metric.ball (0 : EN 2) R, |f y| ≤ ∫ y, |f y| :=
-      setIntegral_le_integral hfi.abs (Eventually.of_forall fun y => abs_nonneg _)
+      setIntegral_le_integral hfi.abs (Eventually.of_forall fun y ↦ abs_nonneg _)
     calc ‖w‖ / (π * ‖x‖ ^ 2) * ∫ y in Metric.ball (0 : EN 2) R, |f y|
         ≤ ‖w‖ / (π * ‖x‖ ^ 2) * ∫ y, |f y| := mul_le_mul_of_nonneg_left hle (by positivity)
       _ = C * ‖w‖ := by
@@ -313,11 +313,11 @@ theorem tendsto_potential_cocompact {f : EN 2 → ℝ} (hf : Continuous f) (hfs 
     Tendsto (potential f) (cocompact (EN 2)) (𝓝 0) := by
   obtain ⟨R, hR, hsupp⟩ := hfs.isCompact.isBounded.subset_ball_lt 0 0
   set I : ℝ := ∫ y, |f y| with hI_def
-  have hI : 0 ≤ I := integral_nonneg fun _ => abs_nonneg _
+  have hI : 0 ≤ I := integral_nonneg fun _ ↦ abs_nonneg _
   rw [Metric.tendsto_nhds]
   intro ε hε
   rw [Filter.Eventually, Metric.mem_cocompact_iff_closedBall_compl_subset (0 : EN 2)]
-  refine ⟨max (2 * R) ((2 / (4 * π)) * I / ε), fun x hx => ?_⟩
+  refine ⟨max (2 * R) ((2 / (4 * π)) * I / ε), fun x hx ↦ ?_⟩
   simp only [Set.mem_compl_iff, Metric.mem_closedBall, dist_zero_right, not_le, max_lt_iff] at hx
   have hxpos : 0 < ‖x‖ := by linarith
   show dist (potential f x) 0 < ε
@@ -360,13 +360,13 @@ theorem integral_ball_norm_gradient_sq_eq {f : EN 2 → ℝ} (hf : ContDiff ℝ 
     rw [real_inner_self_eq_norm_sq, h']
     ring
   simp_rw [hint1] at hG
-  have hc1 : Continuous (fun x => -(potential f x * f x)) := (hu2.continuous.mul hf.continuous).neg
-  have hc2 : Continuous (fun x => ‖gradient (potential f) x‖ ^ 2) :=
+  have hc1 : Continuous (fun x ↦ -(potential f x * f x)) := (hu2.continuous.mul hf.continuous).neg
+  have hc2 : Continuous (fun x ↦ ‖gradient (potential f) x‖ ^ 2) :=
     (continuous_gradient_potential hf hfs).norm.pow 2
-  have hi1 : IntegrableOn (fun x => -(potential f x * f x)) (Metric.ball (0 : EN 2) ρ) :=
+  have hi1 : IntegrableOn (fun x ↦ -(potential f x * f x)) (Metric.ball (0 : EN 2) ρ) :=
     (hc1.continuousOn.integrableOn_compact (isCompact_closedBall _ _)).mono_set
       Metric.ball_subset_closedBall
-  have hi2 : IntegrableOn (fun x => ‖gradient (potential f) x‖ ^ 2) (Metric.ball (0 : EN 2) ρ) :=
+  have hi2 : IntegrableOn (fun x ↦ ‖gradient (potential f) x‖ ^ 2) (Metric.ball (0 : EN 2) ρ) :=
     (hc2.continuousOn.integrableOn_compact (isCompact_closedBall _ _)).mono_set
       Metric.ball_subset_closedBall
   rw [integral_add hi1 hi2, integral_neg] at hG
@@ -381,7 +381,7 @@ theorem abs_boundary_term_le {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f) (hfs : H
       ≤ (2 * (∫ y, |f y|) ^ 2 / π) / ρ := by
   have hρ0 : 0 < ρ := by linarith
   set I : ℝ := ∫ y, |f y| with hI_def
-  have hI : 0 ≤ I := integral_nonneg fun _ => abs_nonneg _
+  have hI : 0 ≤ I := integral_nonneg fun _ ↦ abs_nonneg _
   have hpt : ∀ x ∈ Metric.sphere (0 : EN 2) ρ,
       ‖potential f x * ⟪gradient (potential f) x, (1 / ρ) • (x - 0)⟫‖
         ≤ I ^ 2 / (2 * π ^ 2 * ρ ^ 3) := by
@@ -426,11 +426,11 @@ theorem eq_zero_of_notMem_ball {f : EN 2 → ℝ} {R : ℝ} (hsupp : tsupport f 
 /-- **`|∇u|² ∈ L¹(ℝ³)`**: the gradient decays like `‖x‖⁻²`. -/
 theorem integrable_norm_gradient_sq {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f)
     (hfs : HasCompactSupport f) :
-    Integrable (fun x : EN 2 => ‖gradient (potential f) x‖ ^ 2) := by
+    Integrable (fun x : EN 2 ↦ ‖gradient (potential f) x‖ ^ 2) := by
   obtain ⟨R, hR, hsupp⟩ := hfs.isCompact.isBounded.subset_ball_lt 0 0
   set I : ℝ := ∫ y, |f y| with hI_def
-  have hI : 0 ≤ I := integral_nonneg fun _ => abs_nonneg _
-  have hg : Continuous (fun x => ‖gradient (potential f) x‖ ^ 2) :=
+  have hI : 0 ≤ I := integral_nonneg fun _ ↦ abs_nonneg _
+  have hg : Continuous (fun x ↦ ‖gradient (potential f) x‖ ^ 2) :=
     (continuous_gradient_potential hf hfs).norm.pow 2
   set ρ₀ : ℝ := max (2 * R) 1 with hρ₀
   have hρ₀1 : 1 ≤ ρ₀ := le_max_right _ _
@@ -473,7 +473,7 @@ theorem integrable_norm_gradient_sq {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f)
   have hfin : (Module.finrank ℝ (EN 2) : ℝ) < 4 := by
     rw [finrank_EN]
     norm_num
-  have hint : Integrable (fun x : EN 2 => K * (1 + ‖x‖) ^ (-(4 : ℝ))) :=
+  have hint : Integrable (fun x : EN 2 ↦ K * (1 + ‖x‖) ^ (-(4 : ℝ))) :=
     (integrable_one_add_norm hfin).const_mul K
   exact hint.mono' hg.aestronglyMeasurable (Eventually.of_forall hK)
 
@@ -483,40 +483,40 @@ theorem integral_norm_gradient_sq_eq {f : EN 2 → ℝ} (hf : ContDiff ℝ 2 f)
     (hfs : HasCompactSupport f) :
     ∫ x, ‖gradient (potential f) x‖ ^ 2 = ∫ x, potential f x * f x := by
   obtain ⟨R, hR, hsupp⟩ := hfs.isCompact.isBounded.subset_ball_lt 0 0
-  set g : EN 2 → ℝ := fun x => ‖gradient (potential f) x‖ ^ 2 with hg_def
-  set b : ℕ → ℝ := fun n => ∫ x in Metric.sphere (0 : EN 2) n,
+  set g : EN 2 → ℝ := fun x ↦ ‖gradient (potential f) x‖ ^ 2 with hg_def
+  set b : ℕ → ℝ := fun n ↦ ∫ x in Metric.sphere (0 : EN 2) n,
     potential f x * ⟪gradient (potential f) x, (1 / (n : ℝ)) • (x - 0)⟫ ∂μHE[2] with hb_def
   set K : ℝ := 2 * (∫ y, |f y|) ^ 2 / π with hK_def
   have hgi := integrable_norm_gradient_sq hf hfs
   -- `∫_{B_n} g → ∫ g`
-  have hE : Tendsto (fun n : ℕ => ∫ x in Metric.ball (0 : EN 2) n, g x) atTop (𝓝 (∫ x, g x)) := by
+  have hE : Tendsto (fun n : ℕ ↦ ∫ x in Metric.ball (0 : EN 2) n, g x) atTop (𝓝 (∫ x, g x)) := by
     have h := tendsto_setIntegral_of_monotone (μ := volume) (f := g)
-      (s := fun n : ℕ => Metric.ball (0 : EN 2) n) (fun _ => measurableSet_ball)
-      (fun a b hab => Metric.ball_subset_ball (by exact_mod_cast hab))
+      (s := fun n : ℕ ↦ Metric.ball (0 : EN 2) n) (fun _ ↦ measurableSet_ball)
+      (fun a b hab ↦ Metric.ball_subset_ball (by exact_mod_cast hab))
       (by rw [Metric.iUnion_ball_nat]; exact hgi.integrableOn)
     rwa [Metric.iUnion_ball_nat, setIntegral_univ] at h
   -- `∫_{B_n} g = ∫ u f + b n` for `n ≥ 2R`
   have heq : ∀ᶠ n : ℕ in atTop,
       ∫ x in Metric.ball (0 : EN 2) n, g x = (∫ x, potential f x * f x) + b n := by
     rw [eventually_atTop]
-    refine ⟨⌈2 * R⌉₊, fun n hn => ?_⟩
+    refine ⟨⌈2 * R⌉₊, fun n hn ↦ ?_⟩
     have hn' : 2 * R ≤ (n : ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast hn)
     have hn0 : (0 : ℝ) < n := by linarith
     rw [integral_ball_norm_gradient_sq_eq hf hfs hn0]
     congr 1
-    refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_
+    refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ ?_
     rw [eq_zero_of_notMem_ball hsupp (by linarith) hx, mul_zero]
   -- `b n → 0`
   have hb0 : Tendsto b atTop (𝓝 0) := by
     refine squeeze_zero_norm' ?_ (tendsto_const_div_atTop_nhds_zero_nat K)
     rw [eventually_atTop]
-    refine ⟨⌈2 * R⌉₊, fun n hn => ?_⟩
+    refine ⟨⌈2 * R⌉₊, fun n hn ↦ ?_⟩
     have hn' : 2 * R ≤ (n : ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast hn)
     rw [Real.norm_eq_abs]
     exact abs_boundary_term_le hf hfs hR hsupp hn'
-  have hlim : Tendsto (fun n : ℕ => ∫ x in Metric.ball (0 : EN 2) n, g x) atTop
+  have hlim : Tendsto (fun n : ℕ ↦ ∫ x in Metric.ball (0 : EN 2) n, g x) atTop
       (𝓝 ((∫ x, potential f x * f x) + 0)) :=
-    (tendsto_const_nhds.add hb0).congr' (heq.mono fun n hn => hn.symm)
+    (tendsto_const_nhds.add hb0).congr' (heq.mono fun n hn ↦ hn.symm)
   rw [add_zero] at hlim
   exact tendsto_nhds_unique hE hlim
 
@@ -526,10 +526,10 @@ theorem integral_norm_gradient_sq_eq_coulomb {f : EN 2 → ℝ} (hf : ContDiff �
     ∫ x, ‖gradient (potential f) x‖ ^ 2
       = (1 / (4 * π)) * ∫ x, ∫ y, f x * f y / ‖x - y‖ := by
   rw [integral_norm_gradient_sq_eq hf hfs, ← integral_const_mul]
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   beta_reduce
   rw [potential_apply, ← integral_mul_const, ← integral_const_mul]
-  refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
   beta_reduce
   ring
 

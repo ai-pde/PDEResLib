@@ -120,8 +120,8 @@ def velocityLocalizedCollisionDensity (χ : Besov.Cutoff (Vel d)) (K : Collision
     (g h : Vel d → ℝ) (f : Vel d → E) (k j : ℕ)
     (x : (Vel d × Vel d) × sphere (0 : Vel d) 1) : E :=
   χ.block k (x.1.1 - x.1.2) • cutoffCollisionDensity K
-    (fun v => χ.block j v * g v) (fun v => collisionVelocityCutoff χ k j v * h v)
-    (fun v => collisionVelocityCutoff χ k j v • f v) x
+    (fun v ↦ χ.block j v * g v) (fun v ↦ collisionVelocityCutoff χ k j v * h v)
+    (fun v ↦ collisionVelocityCutoff χ k j v • f v) x
 
 /-- Velocity localization leaves each blocked collision integrand unchanged. -/
 theorem velocityLocalizedCollisionDensity_eq (χ : Besov.Cutoff (Vel d)) (K : CollisionKernel d)
@@ -161,11 +161,11 @@ theorem integral_low_mul_eq_sum_velocityLocalizedCollisionDensity
   let μ : Measure ((Vel d × Vel d) × sphere (0 : Vel d) 1) :=
     (volume.prod volume).prod (sphereMeasure d)
   let z : Fin 2 → ((Vel d × Vel d) × sphere (0 : Vel d) 1) → Vel d :=
-    ![fun x => x.1.1 - x.1.2, fun x => x.1.2]
+    ![fun x ↦ x.1.1 - x.1.2, fun x ↦ x.1.2]
   have hz (i : Fin 2) : Measurable (z i) := by
     fin_cases i <;> dsimp [z] <;> fun_prop
   simp_rw [← χ.sum_range_block N, Finset.sum_mul, Finset.mul_sum, Finset.sum_smul]
-  have hi (k j : ℕ) : Integrable (fun x =>
+  have hi (k j : ℕ) : Integrable (fun x ↦
       (χ.block k (x.1.1 - x.1.2) * χ.block j x.1.2) • cutoffCollisionDensity K g h f x) μ := by
     simpa only [z, Matrix.cons_val_zero, Matrix.cons_val_one, smul_smul] using
       χ.integrable_block_smul (hz 0) (χ.integrable_block_smul (hz 1) hF j) k
@@ -175,10 +175,10 @@ theorem integral_low_mul_eq_sum_velocityLocalizedCollisionDensity
     rw [integral_finsetSum]
     · apply Finset.sum_congr rfl
       intro j _
-      exact integral_congr_ae (ae_of_all _ fun x => by
+      exact integral_congr_ae (ae_of_all _ fun x ↦ by
         simp only [velocityLocalizedCollisionDensity_eq χ K hforward, smul_smul])
-    · exact fun j _ => hi k j
-  · exact fun k _ => integrable_finsetSum _ fun j _ => hi k j
+    · exact fun j _ ↦ hi k j
+  · exact fun k _ ↦ integrable_finsetSum _ fun j _ ↦ hi k j
 
 /-- The velocity localization of He (2.1), as the limit of rectangular
 partial sums. The absolute-integrability requirement is imposed on the
@@ -188,14 +188,14 @@ theorem tendsto_sum_velocityLocalizedCollisionDensity (χ : Besov.Cutoff (Vel d)
     (g h : Vel d → ℝ) (f : Vel d → E)
     (hF : Integrable (cutoffCollisionDensity K g h f)
       ((volume.prod volume).prod (sphereMeasure d))) :
-    Tendsto (fun N : ℕ => ∑ k ∈ Finset.range (N + 1), ∑ j ∈ Finset.range (N + 1),
+    Tendsto (fun N : ℕ ↦ ∑ k ∈ Finset.range (N + 1), ∑ j ∈ Finset.range (N + 1),
       ∫ x, velocityLocalizedCollisionDensity χ K g h f k j x
         ∂((volume.prod volume).prod (sphereMeasure d))) atTop
       (𝓝 (Cutoff.weakCollision K g h f)) := by
   let μ : Measure ((Vel d × Vel d) × sphere (0 : Vel d) 1) :=
     (volume.prod volume).prod (sphereMeasure d)
   let z : Fin 2 → ((Vel d × Vel d) × sphere (0 : Vel d) 1) → Vel d :=
-    ![fun x => x.1.1 - x.1.2, fun x => x.1.2]
+    ![fun x ↦ x.1.1 - x.1.2, fun x ↦ x.1.2]
   have hz (i : Fin 2) : Measurable (z i) := by
     fin_cases i <;> dsimp [z] <;> fun_prop
   have hbase := χ.tendsto_integral_prod_low_smul hz hF
@@ -203,7 +203,7 @@ theorem tendsto_sum_velocityLocalizedCollisionDensity (χ : Besov.Cutoff (Vel d)
     rw [integral_prod _ hF, integral_prod _ hF.integral_prod_left]
     rfl
   rw [heq] at hbase
-  refine hbase.congr' (Eventually.of_forall fun N => ?_)
+  refine hbase.congr' (Eventually.of_forall fun N ↦ ?_)
   change (∫ x, (∏ i : Fin 2, χ.low N (z i x)) • cutoffCollisionDensity K g h f x ∂μ) = _
   simp only [Fin.prod_univ_two]
   exact integral_low_mul_eq_sum_velocityLocalizedCollisionDensity χ K hforward g h f hF N
@@ -218,7 +218,7 @@ def velocityInteractionPartialSum (χ : Besov.Cutoff (Vel d)) (K : CollisionKern
     (g h : Vel d → ℝ) (f : Vel d → E) (N : ℕ) : E :=
   ∑ i : Fin 3,
     ∑ a ∈ ((Finset.range (N + 1)).product (Finset.range (N + 1))).filter
-        (fun a => velocityInteraction a.1 a.2 = i),
+        (fun a ↦ velocityInteraction a.1 a.2 = i),
     ∫ x, velocityLocalizedCollisionDensity χ K g h f a.1 a.2 x
       ∂((volume.prod volume).prod (sphereMeasure d))
 
@@ -234,7 +234,7 @@ theorem tendsto_sum_velocityInteractions (χ : Besov.Cutoff (Vel d))
   refine (tendsto_sum_velocityLocalizedCollisionDensity χ K hforward g h f hF).congr' ?_
   filter_upwards with N
   unfold velocityInteractionPartialSum
-  rw [Finset.sum_fiberwise_of_maps_to (fun a _ => Finset.mem_univ
+  rw [Finset.sum_fiberwise_of_maps_to (fun a _ ↦ Finset.mem_univ
     (velocityInteraction a.1 a.2))]
   simp only [Finset.product_eq_sprod, Finset.sum_product]
 
@@ -245,9 +245,9 @@ theorem sum_velocityLocalizedCollisionDensity_eq_low (χ : Besov.Cutoff (Vel d))
     {k J : ℕ} (hgap : J + 5 ≤ k)
     (x : (Vel d × Vel d) × sphere (0 : Vel d) 1) :
     (∑ j ∈ Finset.range (J + 1), velocityLocalizedCollisionDensity χ K g h f k j x) =
-      χ.block k (x.1.1 - x.1.2) • cutoffCollisionDensity K (fun v => χ.low J v * g v)
-        (fun v => collisionVelocityCutoff χ k 0 v * h v)
-        (fun v => collisionVelocityCutoff χ k 0 v • f v) x := by
+      χ.block k (x.1.1 - x.1.2) • cutoffCollisionDensity K (fun v ↦ χ.low J v * g v)
+        (fun v ↦ collisionVelocityCutoff χ k 0 v * h v)
+        (fun v ↦ collisionVelocityCutoff χ k 0 v • f v) x := by
   have hcut (j : ℕ) (hj : j ∈ Finset.range (J + 1)) (v : Vel d) :
       collisionVelocityCutoff χ k j v = collisionVelocityCutoff χ k 0 v := by
     simp [collisionVelocityCutoff, show j + 5 ≤ k by
@@ -273,19 +273,19 @@ theorem integral_velocityLocalizedCollisionDensity_eq_signedWeakCollision
       ((volume.prod volume).prod (sphereMeasure d))) :
     (∫ x, velocityLocalizedCollisionDensity χ K g h f k j x
         ∂((volume.prod volume).prod (sphereMeasure d))) =
-      Cutoff.signedWeakCollision K (fun r => ψ r * K.kin r)
-        (fun v => χ.block j v * g v) (fun v => collisionVelocityCutoff χ k j v * h v)
-        (fun v => collisionVelocityCutoff χ k j v • f v) := by
+      Cutoff.signedWeakCollision K (fun r ↦ ψ r * K.kin r)
+        (fun v ↦ χ.block j v * g v) (fun v ↦ collisionVelocityCutoff χ k j v * h v)
+        (fun v ↦ collisionVelocityCutoff χ k j v • f v) := by
   have hi := χ.integrable_block_smul (measurable_fst.fst.sub measurable_fst.snd)
     (χ.integrable_block_smul measurable_fst.snd hF j) k
   have hloc : Integrable (velocityLocalizedCollisionDensity χ K g h f k j)
       ((volume.prod volume).prod (sphereMeasure d)) := by
-    exact hi.congr (ae_of_all _ fun x =>
+    exact hi.congr (ae_of_all _ fun x ↦
       (velocityLocalizedCollisionDensity_eq χ K hforward g h f k j x).symm)
   rw [← integral_integral_integral_eq_integral_prod hloc]
   unfold Cutoff.signedWeakCollision
-  refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs =>
-    integral_congr_ae (ae_of_all _ fun σ => ?_)))
+  refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦
+    integral_congr_ae (ae_of_all _ fun σ ↦ ?_)))
   dsimp only [velocityLocalizedCollisionDensity, cutoffCollisionDensity]
   simp only [hψ, smul_smul, CollisionKernel.B, CollisionKernel.angularKernel_kin,
     CollisionKernel.angularKernel_ang, one_mul]
@@ -295,18 +295,18 @@ theorem integral_velocityLocalizedCollisionDensity_eq_signedWeakCollision
 /-- A bounded measurable test gives an integrable cutoff density once the
 loss term is integrable. -/
 theorem integrable_cutoffCollisionDensity {K : CollisionKernel d} (hK : Cutoff.IsGradCutoff K)
-    (hb : Measurable K.ang) (hΦ : AEStronglyMeasurable (fun z : Vel d => K.kin ‖z‖))
+    (hb : Measurable K.ang) (hΦ : AEStronglyMeasurable (fun z : Vel d ↦ K.kin ‖z‖))
     {g h : Vel d → ℝ} (hg : AEStronglyMeasurable g) (hh : AEStronglyMeasurable h)
-    (hgh : Integrable (fun x : Vel d × Vel d => g x.2 * h x.1 * K.kin ‖x.1 - x.2‖)
+    (hgh : Integrable (fun x : Vel d × Vel d ↦ g x.2 * h x.1 * K.kin ‖x.1 - x.2‖)
       (volume.prod volume)) {f : Vel d → E} (hf : StronglyMeasurable f)
     {M : ℝ} (hM : ∀ v, ‖f v‖ ≤ M) :
     Integrable (cutoffCollisionDensity K g h f) ((volume.prod volume).prod (sphereMeasure d)) := by
   have hW := hK.integrable_B_mul_mul hb hΦ hg hh hgh
-  have hpost : Measurable (fun x : (Vel d × Vel d) × sphere (0 : Vel d) 1 =>
+  have hpost : Measurable (fun x : (Vel d × Vel d) × sphere (0 : Vel d) 1 ↦
       postVel x.1.1 x.1.2 x.2) := by unfold postVel; fun_prop
   refine (hW.norm.mul_const (M + M)).mono' (hW.aestronglyMeasurable.smul
     ((hf.comp_measurable hpost).sub (hf.comp_measurable (by fun_prop))).aestronglyMeasurable)
-      (ae_of_all _ fun x => ?_)
+      (ae_of_all _ fun x ↦ ?_)
   rw [cutoffCollisionDensity, norm_smul]
   exact mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add (hM _) (hM _)))
     (norm_nonneg _)
@@ -320,16 +320,16 @@ theorem velocityInteractions_angularTruncation [CompleteSpace E] (χ : Besov.Cut
     {f : Vel d → E} (hf : Differentiable ℝ f) {M M₁ : ℝ} {L : NNReal}
     (hM : ∀ v, ‖f v‖ ≤ M) (hM₁ : ∀ v, ‖fderiv ℝ f v‖ ≤ M₁)
     (hL : LipschitzWith L (fderiv ℝ f))
-    (hgh : Integrable (fun x : Vel d × Vel d => g x.2 * h x.1 * K.kin ‖x.1 - x.2‖)
+    (hgh : Integrable (fun x : Vel d × Vel d ↦ g x.2 * h x.1 * K.kin ‖x.1 - x.2‖)
       (volume.prod volume))
-    (hrem : Integrable (fun p : Vel d × Vel d =>
+    (hrem : Integrable (fun p : Vel d × Vel d ↦
       g p.2 * h p.1 * ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K (p.1 - p.2)))) :
     (∀ ε : ℝ, 0 < ε →
       Tendsto (velocityInteractionPartialSum χ (K.angularTruncation ε) g h f) atTop
         (𝓝 (Cutoff.weakCollision (K.angularTruncation ε) g h f))) ∧
-    Tendsto (fun ε => Cutoff.weakCollision (K.angularTruncation ε) g h f) (𝓝[>] 0)
+    Tendsto (fun ε ↦ Cutoff.weakCollision (K.angularTruncation ε) g h f) (𝓝[>] 0)
       (𝓝 (weakCollision K g h f)) := by
-  refine ⟨fun ε hε => ?_, tendsto_weakCollision_angularTruncation hK hk hg.aemeasurable
+  refine ⟨fun ε hε ↦ ?_, tendsto_weakCollision_angularTruncation hK hk hg.aemeasurable
     hh.aemeasurable hf hM hM₁ hL hrem⟩
   exact tendsto_sum_velocityInteractions χ _ (hforward.angularTruncation ε) g h f
     (integrable_cutoffCollisionDensity (K.isGradCutoff_angularTruncation hK hε)

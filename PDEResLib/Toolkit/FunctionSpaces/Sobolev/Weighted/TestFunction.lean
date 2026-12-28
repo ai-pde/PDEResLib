@@ -72,7 +72,7 @@ theorem ContinuousWeight.memLp_iteratedFDeriv_testFunction (w : ContinuousWeight
 theorem memWeightedWkp_testFunction (φ : 𝓓(Ω, F)) : MemWeightedWkp μ w p k φ :=
   ⟨_, hasWeakFTaylorSeriesUpTo_iteratedFDeriv
     (φ.contDiff.of_le (by exact_mod_cast le_top)).contDiffOn,
-    fun j _ => w.memLp_iteratedFDeriv_testFunction μ φ j p⟩
+    fun j _ ↦ w.memLp_iteratedFDeriv_testFunction μ φ j p⟩
 
 end Predicate
 
@@ -146,11 +146,11 @@ theorem ofTestFunction_injective :
       (h ▸ coeFn_ofTestFunction ψ)
   have h2 := Measure.eqOn_open_of_ae_eq h1 Ω.isOpen φ.continuous.continuousOn
     ψ.continuous.continuousOn
-  refine TestFunction.ext fun x => ?_
+  refine TestFunction.ext fun x ↦ ?_
   by_cases hx : x ∈ (Ω : Set E)
   · exact h2 hx
-  · rw [image_eq_zero_of_notMem_tsupport fun h => hx (φ.tsupport_subset h),
-      image_eq_zero_of_notMem_tsupport fun h => hx (ψ.tsupport_subset h)]
+  · rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx (φ.tsupport_subset h),
+      image_eq_zero_of_notMem_tsupport fun h ↦ hx (ψ.tsupport_subset h)]
 
 end Algebraic
 
@@ -170,6 +170,7 @@ def testFunctionToWeightedWkpSpace : 𝓓(Ω, F) →ₗ[𝕜] WeightedWkpSpace �
   map_add' := ofTestFunction_add
   map_smul' := ofTestFunction_smul
 
+/-- `testFunctionToWeightedWkpSpace 𝕜 μ w p k F φ` equals `ofTestFunction φ`. -/
 @[simp]
 theorem testFunctionToWeightedWkpSpace_apply (φ : 𝓓(Ω, F)) :
     testFunctionToWeightedWkpSpace 𝕜 μ w p k F φ = ofTestFunction φ :=
@@ -189,22 +190,25 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `j ≤ k` (measured pointwise in the operator norm). -/
 theorem tendsto_iff_eLpNorm {w : ContinuousWeight Ω} {ι : Type*} {l : Filter ι}
     {u : ι → WeightedWkpSpace μ w p k F} {u₀ : WeightedWkpSpace μ w p k F} :
-    Tendsto u l (𝓝 u₀) ↔ ∀ j ≤ k, Tendsto (fun i => eLpNorm (fun x =>
+    Tendsto u l (𝓝 u₀) ↔ ∀ j ≤ k, Tendsto (fun i ↦ eLpNorm (fun x ↦
       weakIteratedFDeriv μ Ω j (u i) x - weakIteratedFDeriv μ Ω j u₀ x) p (w.measure μ))
       l (𝓝 0) := by
   rw [(toPiLpₗᵢ μ w p k F).isometry.isUniformInducing.isInducing.tendsto_nhds_iff,
     (PiLp.homeomorph p _).isInducing.tendsto_nhds_iff, tendsto_pi_nhds]
-  have key : ∀ (j : ℕ) (hj : j ≤ k), Tendsto (fun i => derivLp j hj (u i)) l
-      (𝓝 (derivLp j hj u₀)) ↔ Tendsto (fun i => eLpNorm (fun x =>
+  have key : ∀ (j : ℕ) (hj : j ≤ k), Tendsto (fun i ↦ derivLp j hj (u i)) l
+      (𝓝 (derivLp j hj u₀)) ↔ Tendsto (fun i ↦ eLpNorm (fun x ↦
         weakIteratedFDeriv μ Ω j (u i) x - weakIteratedFDeriv μ Ω j u₀ x) p (w.measure μ))
         l (𝓝 0) := by
     intro j hj
-    rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm', ← tendsto_eLpNorm_toFrobenius_iff]
-    refine tendsto_congr fun i => eLpNorm_congr_ae ?_
+    rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
+    refine Iff.trans ?_ (tendsto_eLpNorm_toFrobenius_iff
+      (fun i ↦ ((u i).memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
+        (u₀.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable))
+    refine tendsto_congr fun i ↦ eLpNorm_congr_ae ?_
     filter_upwards [coeFn_derivLp j hj (u i), coeFn_derivLp j hj u₀] with x h1 h2
     rw [Pi.sub_apply, h1, h2, FrobeniusMultilinear.toFrobenius_sub]
-  exact ⟨fun h j hj => (key j hj).1 (h ⟨j, Nat.lt_succ_of_le hj⟩),
-    fun h j => (key j (Nat.lt_succ_iff.1 j.2)).2 (h j (Nat.lt_succ_iff.1 j.2))⟩
+  exact ⟨fun h j hj ↦ (key j hj).1 (h ⟨j, Nat.lt_succ_of_le hj⟩),
+    fun h j ↦ (key j (Nat.lt_succ_iff.1 j.2)).2 (h j (Nat.lt_succ_iff.1 j.2))⟩
 
 variable [μ.IsAddHaarMeasure]
 
@@ -215,7 +219,7 @@ theorem coeFn_derivLp_ofTestFunction {w : ContinuousWeight Ω} (φ : 𝓓(Ω, F)
     (hj : j ≤ k) :
     (derivLp j hj (ofTestFunction φ : WeightedWkpSpace μ w p k F) :
       E → FrobeniusMultilinear E F j) =ᵐ[w.measure μ]
-        fun x => FrobeniusMultilinear.toFrobenius (iteratedFDeriv ℝ j φ x) := by
+        fun x ↦ FrobeniusMultilinear.toFrobenius (iteratedFDeriv ℝ j φ x) := by
   filter_upwards [coeFn_derivLp j hj (ofTestFunction φ : WeightedWkpSpace μ w p k F),
     (w.ae_measure_iff μ).2 (weakIteratedFDeriv_ofTestFunction_ae_eq (μ := μ) (w := w) (p := p)
       (k := k) φ j)] with x h1 h2
@@ -238,11 +242,11 @@ theorem denseRange_ofTestFunction (hp : p ≠ ⊤) :
     DenseRange (ofTestFunction : 𝓓((⊤ : Opens E), F) → WeightedWkpSpace μ w p k F) := by
   intro u
   obtain ⟨φ, hlim⟩ := u.memWeightedWkp.exists_testFunction_tendsto Fact.out hp
-  refine mem_closure_of_tendsto (f := fun n => ofTestFunction (φ n)) (b := atTop) ?_
-    (Eventually.of_forall fun n => ⟨φ n, rfl⟩)
+  refine mem_closure_of_tendsto (f := fun n ↦ ofTestFunction (φ n)) (b := atTop) ?_
+    (Eventually.of_forall fun n ↦ ⟨φ n, rfl⟩)
   rw [tendsto_iff_eLpNorm]
   intro j hj
-  refine (hlim j hj).congr fun n => eLpNorm_congr_ae ?_
+  refine (hlim j hj).congr fun n ↦ eLpNorm_congr_ae ?_
   filter_upwards [(w.ae_measure_iff μ).2 (weakIteratedFDeriv_ofTestFunction_ae_eq (μ := μ)
     (w := w) (p := p) (k := k) (φ n) j)] with x hx
   rw [hx]
@@ -333,7 +337,7 @@ theorem inner_ofTestFunction (φ ψ : 𝓓(Ω, F)) :
         inner 𝕜 (FrobeniusMultilinear.toFrobenius (iteratedFDeriv ℝ j φ x))
           (FrobeniusMultilinear.toFrobenius (iteratedFDeriv ℝ j ψ x)) ∂μ := by
   rw [inner_eq_sum_integral_mul_inner]
-  refine Finset.sum_congr rfl fun j _ => integral_congr_ae ?_
+  refine Finset.sum_congr rfl fun j _ ↦ integral_congr_ae ?_
   filter_upwards [weakIteratedFDeriv_ofTestFunction_ae_eq (μ := μ) (w := w) (p := 2) (k := k) φ j,
     weakIteratedFDeriv_ofTestFunction_ae_eq (μ := μ) (w := w) (p := 2) (k := k) ψ j]
     with x h1 h2
@@ -357,9 +361,9 @@ partial derivatives being taken along ordered tuples `i` of coordinate direction
 theorem norm_sq_ofTestFunction_euclidean (φ : 𝓓(Ω, F)) :
     ‖(ofTestFunction φ : WeightedWkpSpace μ w 2 k F)‖ ^ 2 =
       ∑ j : Fin (k + 1), ∑ i : Fin j → Fin n, ∫ x in Ω, w x *
-        ‖iteratedFDeriv ℝ j φ x (fun l => EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 ∂μ := by
+        ‖iteratedFDeriv ℝ j φ x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 ∂μ := by
   rw [norm_sq_eq_sum_euclidean]
-  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => integral_congr_ae ?_
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ integral_congr_ae ?_
   filter_upwards [weakIteratedFDeriv_ofTestFunction_ae_eq (μ := μ) (w := w) (p := 2) (k := k) φ j]
     with x hx
   rw [hx]
@@ -379,36 +383,36 @@ the classical partial derivatives being taken along ordered tuples `i` of coordi
 theorem inner_ofTestFunction_euclidean (φ ψ : 𝓓(Ω, F)) :
     inner 𝕜 (ofTestFunction φ : WeightedWkpSpace μ w 2 k F) (ofTestFunction ψ) =
       ∑ j : Fin (k + 1), ∑ i : Fin j → Fin n, ∫ x in Ω, (w x : 𝕜) *
-        inner 𝕜 (iteratedFDeriv ℝ j φ x (fun l => EuclideanSpace.single (i l) (1 : ℝ)))
-          (iteratedFDeriv ℝ j ψ x (fun l => EuclideanSpace.single (i l) (1 : ℝ))) ∂μ := by
+        inner 𝕜 (iteratedFDeriv ℝ j φ x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ)))
+          (iteratedFDeriv ℝ j ψ x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))) ∂μ := by
   rw [inner_ofTestFunction]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   set b := EuclideanSpace.basisFun (Fin n) ℝ
-  have hint : ∀ i : Fin j → Fin n, Integrable (fun x => (w x : 𝕜) *
-      inner 𝕜 (iteratedFDeriv ℝ j φ x (fun l => EuclideanSpace.single (i l) (1 : ℝ)))
-        (iteratedFDeriv ℝ j ψ x (fun l => EuclideanSpace.single (i l) (1 : ℝ))))
+  have hint : ∀ i : Fin j → Fin n, Integrable (fun x ↦ (w x : 𝕜) *
+      inner 𝕜 (iteratedFDeriv ℝ j φ x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ)))
+        (iteratedFDeriv ℝ j ψ x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))))
       (μ.restrict Ω) := by
     intro i
-    set e : Fin j → EuclideanSpace ℝ (Fin n) := fun l => EuclideanSpace.single (i l) (1 : ℝ)
+    set e : Fin j → EuclideanSpace ℝ (Fin n) := fun l ↦ EuclideanSpace.single (i l) (1 : ℝ)
     have hφ := memLp_apply_const (w.memLp_iteratedFDeriv_testFunction μ φ j 2) e
     have hψ := memLp_apply_const (w.memLp_iteratedFDeriv_testFunction μ ψ j 2) e
-    have h1 : Integrable (fun x => inner 𝕜 (iteratedFDeriv ℝ j φ x e)
+    have h1 : Integrable (fun x ↦ inner 𝕜 (iteratedFDeriv ℝ j φ x e)
         (iteratedFDeriv ℝ j ψ x e)) (w.measure μ) := by
       refine (L2.integrable_inner (𝕜 := 𝕜) (hφ.toLp _) (hψ.toLp _)).congr ?_
       filter_upwards [hφ.coeFn_toLp, hψ.coeFn_toLp] with x h1 h2
       rw [h1, h2]
-    refine ((w.integrable_measure_iff μ).1 h1).congr (Eventually.of_forall fun x => ?_)
+    refine ((w.integrable_measure_iff μ).1 h1).congr (Eventually.of_forall fun x ↦ ?_)
     simp only [RCLike.real_smul_eq_coe_mul]
   have hpt : ∀ x, (w x : 𝕜) *
       inner 𝕜 (FrobeniusMultilinear.toFrobenius (iteratedFDeriv ℝ j φ x))
         (FrobeniusMultilinear.toFrobenius (iteratedFDeriv ℝ j ψ x)) = ∑ i : Fin j → Fin n,
-        (w x : 𝕜) * inner 𝕜 (iteratedFDeriv ℝ j φ x (fun l => EuclideanSpace.single (i l) 1))
-          (iteratedFDeriv ℝ j ψ x (fun l => EuclideanSpace.single (i l) (1 : ℝ))) := by
+        (w x : 𝕜) * inner 𝕜 (iteratedFDeriv ℝ j φ x (fun l ↦ EuclideanSpace.single (i l) 1))
+          (iteratedFDeriv ℝ j ψ x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))) := by
     intro x
     rw [FrobeniusMultilinear.inner_eq_sum_inner_orthonormalBasis b, Finset.mul_sum]
     simp only [b, EuclideanSpace.basisFun_apply]
   simp only [hpt]
-  exact integral_finsetSum _ fun i _ => hint i
+  exact integral_finsetSum _ fun i _ ↦ hint i
 
 end EuclideanScalar
 

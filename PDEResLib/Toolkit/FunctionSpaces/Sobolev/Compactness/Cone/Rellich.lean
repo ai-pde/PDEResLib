@@ -1,12 +1,12 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Discretization
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Consequences
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Consequences
 
 /-!
 # The Rellich–Kondrachov theorem on bounded domains with the cone condition
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`, `Ω ⊆ E` a
 bounded open set with the cone condition (`PDEResLib.HasConeCondition`,
-`Sobolev/Domains/Cone.lean`), `F` a finite-dimensional real normed space and `1 ≤ p < ∞`.
+`Sobolev/Domains/Cone/Basic.lean`), `F` a finite-dimensional real normed space and `1 ≤ p < ∞`.
 Bounded subsets of `W^{1,p}(Ω; F)` (no boundary condition) are relatively compact in
 `Lᵖ(Ω; F)`. No convexity, extension operator or regularity of `∂Ω` beyond the cone condition is
 used. Bounded convex open sets, balls and slit domains have the cone condition; so do bounded
@@ -94,14 +94,14 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
   have hp1 : 1 ≤ p := Fact.out
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | ⟨x₀, hx₀⟩
-  · refine (Set.Subsingleton.finite fun u _ v _ => Lp.ext
-      (ae_restrict_of_forall_mem hΩm fun x hx => ?_)).totallyBounded
+  · refine (Set.Subsingleton.finite fun u _ v _ ↦ Lp.ext
+      (ae_restrict_of_forall_mem hΩm fun x hx ↦ ?_)).totallyBounded
     rw [hΩe] at hx
     exact hx.elim
   obtain ⟨h, θ, hh, hθ, hc⟩ := id hΩ
   have hnt : Nontrivial E := by
     obtain ⟨d, hd, -⟩ := hc x₀ hx₀
-    exact ⟨⟨d, 0, fun h0 => by simp [h0] at hd⟩⟩
+    exact ⟨⟨d, 0, fun h0 ↦ by simp [h0] at hd⟩⟩
   have hμΩ : μ Ω ≠ ∞ := hΩb.measure_lt_top.ne
   -- an exponent `q > p` with `W^{1,p}(Ω) ↪ L^q(Ω)`
   have hP : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
@@ -121,16 +121,16 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
   obtain ⟨D, hD1, hD⟩ := exists_finset_forall_coneConditionOn (E := E) hθ
   set r : ℝ := θ / 2
   have hr : 0 < r := half_pos hθ
-  set A : E → Set E := fun d => (Ω : Set E) ∩ {x | finiteCone x d h r ⊆ Ω}
-  have hAm : ∀ d ∈ D, MeasurableSet (A d) := fun d _ =>
+  set A : E → Set E := fun d ↦ (Ω : Set E) ∩ {x | finiteCone x d h r ⊆ Ω}
+  have hAm : ∀ d ∈ D, MeasurableSet (A d) := fun d _ ↦
     hΩm.inter (isClosed_setOf_finiteCone_subset (Ω : Set E) d h r).measurableSet
-  have hAt : ∀ d ∈ D, TotallyBounded (A d) := fun d _ =>
+  have hAt : ∀ d ∈ D, TotallyBounded (A d) := fun d _ ↦
     (hΩb.isCompact_closure.totallyBounded.subset subset_closure).subset inter_subset_left
-  have hAΩ : ∀ d ∈ D, A d ⊆ Ω := fun d _ => inter_subset_left
-  have hΩA : (Ω : Set E) ⊆ ⋃ d ∈ D, A d := fun x hx => by
+  have hAΩ : ∀ d ∈ D, A d ⊆ Ω := fun d _ ↦ inter_subset_left
+  have hΩA : (Ω : Set E) ⊆ ⋃ d ∈ D, A d := fun x hx ↦ by
     obtain ⟨d, hd, hxd⟩ := mem_iUnion₂.1 (hD Ω Ω h hc hx)
     exact mem_iUnion₂.2 ⟨d, hd, hx, hxd⟩
-  refine totallyBounded_of_forall_exists_equicontinuousOn hμΩ D hAm hAt hAΩ hΩA fun ε hε => ?_
+  refine totallyBounded_of_forall_exists_equicontinuousOn hμΩ D hAm hAt hAΩ hΩA fun ε hε ↦ ?_
   -- the scale `ρ` of the averages
   set M' : ℝ := |M| + 1
   have hM' : 0 < M' := by positivity
@@ -146,7 +146,7 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
       _ = ε := by field_simp
   -- the measure of the averaging balls does not depend on the axis
   set mB : ℝ≥0∞ := ENNReal.ofReal (μ.real (ball (0 : E) 1) * (ρ * r) ^ finrank ℝ E)
-  have hmB : ∀ d : E, μ (coneBall d r ρ) = mB := fun d => measure_coneBall μ d hr hρ
+  have hmB : ∀ d : E, μ (coneBall d r ρ) = mB := fun d ↦ measure_coneBall μ d hr hρ
   have hmB0 : mB ≠ 0 := by rw [← hmB 0]; exact measure_coneBall_ne_zero μ 0 hr hρ
   have hmBt : mB ≠ ∞ := ENNReal.ofReal_ne_top
   -- the uniform bound and the modulus of continuity
@@ -156,7 +156,7 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
       (ENNReal.inv_ne_top.2 hmB0)) ENNReal.ofReal_ne_top
   set L : ℝ≥0∞ := mB⁻¹ * (2 * (Cq * (ENNReal.ofReal M' + ENNReal.ofReal M')))
   have hLt : L ≠ ∞ := ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hmB0) (by finiteness)
-  have htend : Tendsto (fun t => L * μ (ball (0 : E) (ρ * r) \ ball 0 (ρ * r - t)) ^ a)
+  have htend : Tendsto (fun t ↦ L * μ (ball (0 : E) (ρ * r) \ ball 0 (ρ * r - t)) ^ a)
       (𝓝[>] 0) (𝓝 (L * 0)) := by
     refine ENNReal.Tendsto.const_mul ?_ (Or.inr hLt)
     have hc0 := (ENNReal.continuous_rpow_const (y := a)).tendsto 0
@@ -165,29 +165,31 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
   rw [mul_zero] at htend
   obtain ⟨δ, hδε, hδ⟩ := ((htend.eventually (gt_mem_nhds (ENNReal.ofReal_pos.2 hε))).and
     self_mem_nhdsWithin).exists
-  refine ⟨K, δ, hδ, fun u hu => ?_⟩
+  refine ⟨K, δ, hδ, fun u hu ↦ ?_⟩
   obtain ⟨f, hf, hfM, hDfM, hu⟩ := hu
   -- a strongly measurable representative
-  set g : E → F := hf.memLp.1.mk f
-  have hfg : f =ᵐ[μ.restrict Ω] g := hf.memLp.1.ae_eq_mk
-  have hgs : StronglyMeasurable g := hf.memLp.1.stronglyMeasurable_mk
+  set g : E → F := hf.memLp.aestronglyMeasurable.mk f
+  have hfg : f =ᵐ[μ.restrict Ω] g := hf.memLp.aestronglyMeasurable.ae_eq_mk
+  have hgs : StronglyMeasurable g := hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk
   have hg : MemWkp μ Ω p 1 g := hf.congr_ae hfg
   have hgM : eLpNorm g p (μ.restrict Ω) ≤ ENNReal.ofReal M' := by
     rw [← eLpNorm_congr_ae hfg]; exact hfM.trans hMM'
   have hDgM : eLpNorm (weakFDeriv μ Ω g) p (μ.restrict Ω) ≤ ENNReal.ofReal M' := by
-    rw [← eLpNorm_congr_ae (weakFDeriv_congr_ae hfg), eLpNorm_weakFDeriv]
+    rw [← eLpNorm_congr_ae (weakFDeriv_congr_ae hfg),
+      eLpNorm_weakFDeriv]
     exact hDfM.trans hMM'
   have hgq : eLpNorm g q (μ.restrict Ω) ≤ Cq * (ENNReal.ofReal M' + ENNReal.ofReal M') :=
     (hemb g hg).trans (by gcongr)
   have hgqm : MemLp g q (μ.restrict Ω) :=
-    ⟨hgs.aestronglyMeasurable, hgq.trans_lt (by finiteness)⟩
-  refine ⟨fun d => coneAverage μ g d r ρ, fun d hd => ?_⟩
-  have hxU : ∀ x ∈ A d, ∀ y ∈ coneBall d r ρ, x + y ∈ Ω := fun x hx y hy =>
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (hp1.trans hpq)).ne').2
+      (hgq.trans_lt (by finiteness))
+  refine ⟨fun d ↦ coneAverage μ g d r ρ, fun d hd ↦ ?_⟩
+  have hxU : ∀ x ∈ A d, ∀ y ∈ coneBall d r ρ, x + y ∈ Ω := fun x hx y hy ↦
     hx.2 (add_mem_finiteCone_of_mem_coneBall hρ hρh hy)
-  refine ⟨(stronglyMeasurable_coneAverage hgs d r ρ).aestronglyMeasurable, fun x hx => ?_,
-    fun x hx y hy hxy => ?_, ?_⟩
+  refine ⟨(stronglyMeasurable_coneAverage hgs d r ρ).aestronglyMeasurable, fun x hx ↦ ?_,
+    fun x hx y hy hxy ↦ ?_, ?_⟩
   · -- the uniform bound
-    have hb := enorm_coneAverage_le hr hρ (hxU x hx) (integrableOn_comp_add_of_memLp hgs hp1
+    have hb := enorm_coneAverage_le hgs.aestronglyMeasurable hr hρ (hxU x hx) (integrableOn_comp_add_of_memLp hgs hp1
       hg.memLp (measure_coneBall_ne_top μ d r ρ) (hxU x hx)) hp1 hp
     rw [hmB] at hb
     refine (ENNReal.ofReal_le_iff_le_toReal hKt).1 ?_
@@ -207,7 +209,7 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
     exact ((ENNReal.ofReal_lt_ofReal_iff hε).1 hm').le
   · -- the approximation
     have happ := hg.eLpNorm_sub_coneAverage_le μ F hp1 hp hr hρ hρh (hAm d hd) (hAΩ d hd)
-      fun x hx => hx.2
+      fun x hx ↦ hx.2
     rw [hD1 d hd] at happ
     have hug : ⇑u =ᵐ[μ.restrict (A d)] g :=
       ae_restrict_of_ae_restrict_of_subset (hAΩ d hd) (hu.trans hfg)
@@ -228,10 +230,10 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition (hp : p ≠ ∞
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
   exists_subseq_tendsto_eLpNorm_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasConeCondition (μ := μ) (F := F) hp hΩ hΩb M)
-    (fun n => (hf n).memLp) fun n => ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
+    (fun n ↦ (hf n).memLp) fun n ↦ ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
 
 end Unbundled
 
@@ -260,7 +262,7 @@ theorem WkpSpace.exists_subseq_tendsto_toLp_of_hasConeCondition (hp : p ≠ ∞)
     (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : Lp F p (μ.restrict Ω)), StrictMono φ ∧
-      Tendsto (fun n => (u (φ n)).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ (u (φ n)).toLp) atTop (𝓝 a) :=
   WkpSpace.exists_subseq_tendsto_toLp_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasConeCondition hp hΩ hΩb) u hC
 
@@ -272,8 +274,8 @@ theorem WkpSpace.tendsto_toLp_of_hasConeCondition_of_forall_dual (hp : p ≠ ∞
     (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F p (μ.restrict Ω))
     (hweak : ∀ ℓ : StrongDual ℝ (Lp F p (μ.restrict Ω)),
-      Tendsto (fun n => ℓ (u n).toLp) atTop (𝓝 (ℓ a))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ ℓ (u n).toLp) atTop (𝓝 (ℓ a))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 a) :=
   WkpSpace.tendsto_toLp_of_forall_dual_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasConeCondition hp hΩ hΩb) u hC a hweak
 
@@ -284,8 +286,8 @@ theorem WkpSpace.tendsto_toLp_of_hasConeCondition_of_weak (hp : p ≠ ∞)
     (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpSpace μ Ω p 1 F) (v : WkpSpace μ Ω p 1 F)
     (hweak : ∀ ℓ : StrongDual ℝ (WkpSpace μ Ω p 1 F),
-      Tendsto (fun n => ℓ (u n)) atTop (𝓝 (ℓ v))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 v.toLp) :=
+      Tendsto (fun n ↦ ℓ (u n)) atTop (𝓝 (ℓ v))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 v.toLp) :=
   WkpSpace.tendsto_toLp_of_weak_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasConeCondition hp hΩ hΩb) u v hweak
 
@@ -306,8 +308,8 @@ theorem WkpSpace.tendsto_toLp_of_hasConeCondition_of_inner (hΩ : HasConeConditi
     (hΩb : Bornology.IsBounded (Ω : Set E)) (u : ℕ → WkpSpace μ Ω 2 1 F) {C : ℝ}
     (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F 2 (μ.restrict Ω))
     (hweak : ∀ g : Lp F 2 (μ.restrict Ω),
-      Tendsto (fun n => inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 a) :=
   WkpSpace.tendsto_toLp_of_inner_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasConeCondition ENNReal.ofNat_ne_top hΩ hΩb) u hC a hweak
 

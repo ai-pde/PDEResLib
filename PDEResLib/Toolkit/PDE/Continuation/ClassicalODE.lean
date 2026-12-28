@@ -33,19 +33,19 @@ theorem isSegmentFamily_isClassicalSegment (F : ℝ → E → E) :
   congr a b x y u v h huv := by
     obtain ⟨hab, ha, hb, hd⟩ := h
     refine ⟨hab, (huv ⟨le_rfl, hab⟩).symm.trans ha, (huv ⟨hab, le_rfl⟩).symm.trans hb,
-      fun t ht => ?_⟩
+      fun t ht ↦ ?_⟩
     rw [← huv ht]
-    exact (hd t ht).congr (fun s hs => (huv hs).symm) (huv ht).symm
+    exact (hd t ht).congr (fun s hs ↦ (huv hs).symm) (huv ht).symm
   glue a b c x y z u v hab hbc h₁ h₂ := by
     obtain ⟨γ, hγu, hγv, hγ⟩ := ODEContinuation.glue_Icc hab.le hbc.le h₁.2.2.2 h₂.2.2.2
       (h₁.2.2.1.trans h₂.2.1.symm)
-    have heq : EqOn ((Iic b).piecewise u v) γ (Icc a c) := fun t ht => by
+    have heq : EqOn ((Iic b).piecewise u v) γ (Icc a c) := fun t ht ↦ by
       by_cases htb : t ≤ b
       · rw [piecewise_eq_of_mem _ _ _ (mem_Iic.2 htb), hγu ⟨ht.1, htb⟩]
       · have hbt := not_le.1 htb
         rw [piecewise_eq_of_notMem _ _ _ (notMem_Iic.2 hbt), hγv ⟨hbt.le, ht.2⟩]
     have hac : a ≤ c := (hab.trans hbc).le
-    refine ⟨hac, ?_, ?_, fun t ht => ?_⟩
+    refine ⟨hac, ?_, ?_, fun t ht ↦ ?_⟩
     · rw [heq ⟨le_rfl, hac⟩, hγu ⟨le_rfl, hab.le⟩, h₁.2.1]
     · rw [heq ⟨hac, le_rfl⟩, hγv ⟨hbc.le, le_rfl⟩, h₂.2.2.1]
     · rw [heq ht]

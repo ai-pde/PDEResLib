@@ -46,7 +46,7 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarM
 private theorem memLp_of_toReal_inv_le {G : Type*} [NormedAddCommGroup G] {g : E → G}
     {a b : ℝ≥0∞} (hg : MemLp g a (μ.restrict Ω)) (ha : 1 ≤ a) (hb : 1 ≤ b) (hΩ : μ Ω ≠ ⊤)
     (hab : a.toReal⁻¹ ≤ b.toReal⁻¹) : MemLp g b (μ.restrict Ω) := by
-  haveI : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩ
+  have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩ
   exact hg.mono_exponent ((ENNReal.le_iff_toReal_inv_le hb ha).2 hab)
 
 /-- The first-order cone embedding as a membership statement: `g ∈ W^{1,c}(Ω)`, `1 ≤ c < ∞`,
@@ -59,8 +59,8 @@ private theorem memLp_of_memWkp_one (hΩ : HasConeCondition (Ω : Set E))
   · exact memLp_of_toReal_inv_le hg.memLp hc1 hb1 hb.measure_lt_top.ne
       ((ENNReal.le_iff_toReal_inv_le hb1 hc1).1 hbc)
   obtain ⟨C, hC, hle⟩ := hΩ.exists_eLpNorm_le μ F hc1 hc hcb' (by simpa only [one_div] using hcb)
-  exact ⟨hg.memLp.1, (hle g hg).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
-    ⟨hg.memLp.2, (hg.memLp_weakFDeriv le_rfl).2⟩))⟩
+  exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hb1).ne').2 ((hle g hg).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
+    ⟨hg.memLp.eLpNorm_lt_top, (hg.memLp_weakFDeriv le_rfl).eLpNorm_lt_top⟩))))
 
 /-- **Mixed-exponent cone embedding**: let `Ω` be bounded and open with the cone condition,
 `n = dim E ≥ 1`, `1 ≤ p < ∞`, `g ∈ W^{1,p}(Ω; F)` with weak differential `Dg ∈ Lᵃ(Ω)`, `p ≤ a`.
@@ -150,8 +150,8 @@ theorem MemWsp.memLp_weakIteratedFDeriv_of_hasConeCondition (hΩ : HasConeCondit
     have hD := h.1.memLp_weakIteratedFDeriv (le_refl ⌊t⌋₊)
     obtain ⟨C, hC, hle⟩ := hΩ.exists_eLpNorm_le_fracDiffENorm μ (E [×⌊t⌋₊]→L[ℝ] F)
       Ω.isOpen.measurableSet hp1 hp hpq'.le (by simpa only [one_div] using hcond)
-    exact ⟨hD.1, (hle _ hD).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
-      ⟨hD.2, h.2 hτ⟩))⟩
+    exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hq1).ne').2 ((hle _ hD).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
+      ⟨hD.eLpNorm_lt_top, h.2 hτ⟩))))
   | succ i ih =>
     rcases le_or_gt q p with hqp | hpq'
     · exact memLp_of_toReal_inv_le (h.1.memLp_weakIteratedFDeriv hj) hp1 hq1 hΩf
@@ -188,10 +188,7 @@ theorem MemWsp.memLp_weakIteratedFDeriv_of_hasConeCondition (hΩ : HasConeCondit
     have hg : MemWkp μ Ω p 1 (weakIteratedFDeriv μ Ω j f) :=
       h.1.weakIteratedFDeriv_memWkp (by omega)
     have hDg : MemLp (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω j f)) a (μ.restrict Ω) :=
-      (hDa.congr_norm ((continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E)
-        F).continuous.comp_aestronglyMeasurable hDa.1) (Filter.Eventually.of_forall fun x =>
-        (LinearIsometryEquiv.norm_map _ _).symm)).ae_eq
-        (h.1.hasWeakFDeriv_weakIteratedFDeriv (by omega)).weakFDeriv_ae_eq.symm
+      h.1.memLp_weakFDeriv_weakIteratedFDeriv (by omega) hDa
     refine hΩ.memLp_of_memLp_weakFDeriv hb hn hp1 hp hg hpa hDg hq1 ?_
     rw [hax]
     have hxy : x ≤ y := min_le_right _ _
@@ -212,8 +209,8 @@ theorem MemWsp.memWkp_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E))
     (hpq : q ≤ p ∨ p.toReal⁻¹ - (t - m) / n < q.toReal⁻¹) : MemWkp μ Ω q m f := by
   have hmk : m ≤ ⌊t⌋₊ := Nat.le_floor hm
   refine memWkp_iff_weakIteratedFDeriv.2 ⟨(h.1.of_le hmk).hasWeakFTaylorSeriesUpTo,
-    fun j hj => h.memLp_weakIteratedFDeriv_of_hasConeCondition hΩ hb hp1 hp ht (hj.trans hmk) hq1
-      (hpq.imp id fun h' => lt_of_le_of_lt ?_ h')⟩
+    fun j hj ↦ h.memLp_weakIteratedFDeriv_of_hasConeCondition hΩ hb hp1 hp ht (hj.trans hmk) hq1
+      (hpq.imp id fun h' ↦ lt_of_le_of_lt ?_ h')⟩
   have : (t - m) / n ≤ (t - j) / n := div_le_div_of_nonneg_right (by
     have : (j : ℝ) ≤ m := by exact_mod_cast hj
     linarith) (Nat.cast_nonneg _)

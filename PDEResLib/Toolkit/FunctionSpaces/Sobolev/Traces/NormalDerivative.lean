@@ -110,7 +110,7 @@ variable (μ Ω p k F) in
 /-- The weak differential `u ↦ Du` as a continuous linear map
 `W^{k+1,p}(Ω; F) → W^{k,p}(Ω; E →L[ℝ] F)`. -/
 def WkpSpace.fderivCLM : WkpSpace μ Ω p (k + 1) F →L[ℝ] WkpSpace μ Ω p k (E →L[ℝ] F) :=
-  LinearMap.mkContinuous (WkpSpace.fderivₗ μ Ω p k F) 1 fun u => by
+  LinearMap.mkContinuous (WkpSpace.fderivₗ μ Ω p k F) 1 fun u ↦ by
     rw [one_mul]
     exact WkpSpace.norm_ofMemWkp_weakFDeriv_le u
 
@@ -129,12 +129,18 @@ omit [Fact (1 ≤ p)] in
 theorem MemWkpZero.weakFDeriv_memWkpZero {f : E → F} (h : MemWkpZero μ Ω p (k + 1) f) :
     MemWkpZero μ Ω p k (weakFDeriv μ Ω f) := by
   obtain ⟨hf, φ, hφ⟩ := h
-  refine ⟨MemWkp.weakFDeriv_memWkp hf, fun n => TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n), fun j hj =>
-    (hφ (j + 1) (by omega)).congr' (Eventually.of_forall fun n => eLpNorm_congr_norm_ae ?_)⟩
+  refine ⟨MemWkp.weakFDeriv_memWkp hf, fun n ↦ TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n), fun j hj ↦
+    (hφ (j + 1) (by omega)).congr' (Eventually.of_forall fun n ↦ eLpNorm_congr_norm_ae
+      ((aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) (j + 1) _).sub
+        (hf.memLp_weakIteratedFDeriv (by omega)).aestronglyMeasurable)
+      ((aestronglyMeasurable_iteratedFDeriv_testFunction (TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n)) j _).sub
+        ((MemWkp.weakFDeriv_memWkp hf).memLp_weakIteratedFDeriv hj).aestronglyMeasurable) ?_)⟩
   filter_upwards [MemWkp.weakIteratedFDeriv_weakFDeriv_ae_eq hf hj] with x hx
   have hd : ⇑(TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n)) = fderiv ℝ (φ n) :=
     TestFunction.fderivCLM_apply_of_le _ le_top
-  rw [hd, hx, iteratedFDeriv_succ_eq_comp_right, Function.comp_apply]
+  simp only [Pi.sub_apply]
+  rw [hd, hx, iteratedFDeriv_succ_eq_comp_right,
+    Function.comp_apply]
   have h := (continuousMultilinearCurryRightEquiv' ℝ j E F).symm.norm_map
     (iteratedFDeriv ℝ j (fderiv ℝ (φ n)) x -
       continuousMultilinearCurryRightEquiv' ℝ j E F (weakIteratedFDeriv μ Ω (j + 1) f x))
@@ -177,7 +183,7 @@ theorem HasCkBoundary.memLp_outwardNormal {Ω : Set E} (h : HasCkBoundary 1 Ω) 
 /-- On a `C¹` domain, `outwardNormalLinfty Ω` is the outward normal field, σ-a.e. -/
 theorem HasCkBoundary.coeFn_outwardNormalLinfty {Ω : Set E} (h : HasCkBoundary 1 Ω) :
     (outwardNormalLinfty Ω : E → E) =ᵐ[boundaryMeasure Ω] outwardNormal Ω := by
-  rw [outwardNormalLinfty, dif_pos h.memLp_outwardNormal]
+  rw [outwardNormalLinfty, dite_eq_left h.memLp_outwardNormal]
   exact h.memLp_outwardNormal.coeFn_toLp
 
 end Normal
@@ -201,7 +207,7 @@ def normalDerivTrace : WkpSpace μ Ω p 2 F →L[ℝ] Lp F p (boundaryMeasure (�
 theorem HasCkBoundary.normalDerivTrace_ae_eq (hΩ : HasCkBoundary 1 (Ω : Set E))
     (u : WkpSpace μ Ω p 2 F) :
     (normalDerivTrace μ Ω p F u : E → F) =ᵐ[boundaryMeasure (Ω : Set E)]
-      fun x => trace μ Ω p (E →L[ℝ] F) (WkpSpace.fderivCLM μ Ω p 1 F u) x
+      fun x ↦ trace μ Ω p (E →L[ℝ] F) (WkpSpace.fderivCLM μ Ω p 1 F u) x
         (outwardNormal (Ω : Set E) x) := by
   have e : normalDerivTrace μ Ω p F u =
       (ContinuousLinearMap.apply ℝ F : E →L[ℝ] (E →L[ℝ] F) →L[ℝ] F).flip.holder p
@@ -223,7 +229,7 @@ theorem HasCkBoundary.normalDerivTrace_ae_eq_of_contDiffOn [μ.IsAddHaarMeasure]
     {O : Set E} (hO : IsOpen O) (hΩO : closure (Ω : Set E) ⊆ O) {w : E → F}
     (hw : ContDiffOn ℝ 1 w O) {u : WkpSpace μ Ω p 2 F} (huw : (u : E → F) =ᵐ[μ.restrict Ω] w) :
     (normalDerivTrace μ Ω p F u : E → F) =ᵐ[boundaryMeasure (Ω : Set E)]
-      fun x => fderiv ℝ w x (outwardNormal (Ω : Set E) x) := by
+      fun x ↦ fderiv ℝ w x (outwardNormal (Ω : Set E) x) := by
   have hD : (WkpSpace.fderivCLM μ Ω p 1 F u : E → E →L[ℝ] F) =ᵐ[μ.restrict Ω] fderiv ℝ w :=
     (WkpSpace.coeFn_fderivCLM u).trans ((weakFDeriv_congr_ae huw).trans
       (weakFDeriv_ae_eq_fderiv (hw.mono (subset_closure.trans hΩO))))

@@ -60,9 +60,9 @@ theorem fderiv_eq_zero_of_bounded {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm
   ext w
   rw [_root_.zero_apply]
   refine abs_eq_zero.mp (eq_zero_of_le_div (abs_nonneg _) (K := finrank ℝ E * M * ‖w‖)
-    fun r hr => ?_)
+    fun r hr ↦ ?_)
   refine (fderiv_apply_bound_sup isOpen_univ (c := x) (r := r) (by linarith) (subset_univ _)
-    hu.contDiffOn (fun y _ => hharm y) (fun y _ => hM y) w).trans (le_of_eq ?_)
+    hu.contDiffOn (fun y _ ↦ hharm y) (fun y _ ↦ hM y) w).trans (le_of_eq ?_)
   ring
 
 /-- **Liouville's theorem**: a bounded `C²` harmonic function on `E` is constant. -/
@@ -79,12 +79,12 @@ theorem eq_zero_of_integrable [Nontrivial E] {u : E → ℝ} (hu : ContDiff ℝ 
   set α := (volume : Measure E).real (ball 0 1)
   have hα : 0 < α := measureReal_ball_pos 0 one_pos
   set N := ∫ y, |u y|
-  refine abs_eq_zero.mp (eq_zero_of_le_div (abs_nonneg _) (K := N / α) fun r hr => ?_)
+  refine abs_eq_zero.mp (eq_zero_of_le_div (abs_nonneg _) (K := N / α) fun r hr ↦ ?_)
   have hr0 : 0 < r := by linarith
   have h1 := abs_mul_volume_le_integral_abs isOpen_univ (c := x) hr0 (subset_univ _)
-    hu.contDiffOn (fun y _ => hharm y)
+    hu.contDiffOn (fun y _ ↦ hharm y)
   have h2 : ∫ y in ball x r, |u y| ≤ N :=
-    setIntegral_le_integral hint.abs (ae_of_all _ fun y => abs_nonneg _)
+    setIntegral_le_integral hint.abs (ae_of_all _ fun y ↦ abs_nonneg _)
   rw [measureReal_ball_eq_mul x hr0] at h1
   have hpow : r ≤ r ^ finrank ℝ E := le_self_pow₀ hr finrank_pos.ne'
   rw [div_div, le_div_iff₀ (by positivity)]
@@ -101,7 +101,7 @@ theorem eq_zero_of_memLp_two [Nontrivial E] {u : E → ℝ} (hu : ContDiff ℝ 2
   set α := (volume : Measure E).real (ball 0 1)
   have hα : 0 < α := measureReal_ball_pos 0 one_pos
   set S := ∫ y, u y ^ 2
-  have hsq : Integrable (fun y => u y ^ 2) := hL2.integrable_sq
+  have hsq : Integrable (fun y ↦ u y ^ 2) := hL2.integrable_sq
   -- key estimate: `|u(x)|² |B(x,r)| ≤ ‖u‖₂²`
   have hkey : ∀ r : ℝ, 0 < r → |u x| ^ 2 * (volume : Measure E).real (ball x r) ≤ S := by
     intro r hr
@@ -110,24 +110,24 @@ theorem eq_zero_of_memLp_two [Nontrivial E] {u : E → ℝ} (hu : ContDiff ℝ 2
     have hV : 0 < V := measureReal_ball_pos x hr
     have h1 : a * V ≤ ∫ y in ball x r, |u y| :=
       abs_mul_volume_le_integral_abs isOpen_univ hr (subset_univ _) hu.contDiffOn
-        (fun y _ => hharm y)
-    have hint_abs : IntegrableOn (fun y => |u y|) (ball x r) :=
+        (fun y _ ↦ hharm y)
+    have hint_abs : IntegrableOn (fun y ↦ |u y|) (ball x r) :=
       integrableOn_ball_of_continuousOn hu.continuous.continuousOn.abs
-    have hint_sq : IntegrableOn (fun y => u y ^ 2) (ball x r) := hsq.integrableOn
+    have hint_sq : IntegrableOn (fun y ↦ u y ^ 2) (ball x r) := hsq.integrableOn
     have h2 : ∫ y in ball x r, 2 * a * |u y| ≤ ∫ y in ball x r, (u y ^ 2 + a ^ 2) := by
       refine setIntegral_mono_on (hint_abs.const_mul _)
         (hint_sq.add (integrableOn_const measure_ball_lt_top.ne))
-        isOpen_ball.measurableSet fun y _ => ?_
+        isOpen_ball.measurableSet fun y _ ↦ ?_
       nlinarith [sq_nonneg (|u y| - a), sq_abs (u y)]
     rw [integral_const_mul, integral_add hint_sq (integrableOn_const measure_ball_lt_top.ne),
       setIntegral_const, smul_eq_mul] at h2
     have h3 : ∫ y in ball x r, u y ^ 2 ≤ S :=
-      setIntegral_le_integral hsq (ae_of_all _ fun y => sq_nonneg _)
+      setIntegral_le_integral hsq (ae_of_all _ fun y ↦ sq_nonneg _)
     have h4 : 2 * a * (a * V) ≤ 2 * a * ∫ y in ball x r, |u y| :=
       mul_le_mul_of_nonneg_left h1 (by positivity)
     nlinarith
   have hsq0 : |u x| ^ 2 = 0 := by
-    refine eq_zero_of_le_div (sq_nonneg _) (K := S / α) fun r hr => ?_
+    refine eq_zero_of_le_div (sq_nonneg _) (K := S / α) fun r hr ↦ ?_
     have hr0 : 0 < r := by linarith
     have h := hkey r hr0
     rw [measureReal_ball_eq_mul x hr0] at h
@@ -149,12 +149,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E]
 
 /-- If `φ(R)/R → 0` as `R → ∞`, then `φ(c + R)/R → 0` for every shift `c`. -/
-theorem tendsto_shift_div {φ : ℝ → ℝ} (hlim : Tendsto (fun R => φ R / R) atTop (𝓝 0)) (c : ℝ) :
-    Tendsto (fun R => φ (c + R) / R) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun R => φ (c + R) / (c + R)) atTop (𝓝 0) :=
+theorem tendsto_shift_div {φ : ℝ → ℝ} (hlim : Tendsto (fun R ↦ φ R / R) atTop (𝓝 0)) (c : ℝ) :
+    Tendsto (fun R ↦ φ (c + R) / R) atTop (𝓝 0) := by
+  have h1 : Tendsto (fun R ↦ φ (c + R) / (c + R)) atTop (𝓝 0) :=
     hlim.comp (tendsto_atTop_add_const_left atTop c tendsto_id)
-  have h2 : Tendsto (fun R : ℝ => (c + R) / R) atTop (𝓝 1) := by
-    have : Tendsto (fun R : ℝ => c / R + 1) atTop (𝓝 (0 + 1)) :=
+  have h2 : Tendsto (fun R : ℝ ↦ (c + R) / R) atTop (𝓝 1) := by
+    have : Tendsto (fun R : ℝ ↦ c / R + 1) atTop (𝓝 (0 + 1)) :=
       (tendsto_const_nhds.div_atTop tendsto_id).add tendsto_const_nhds
     rw [zero_add] at this
     refine this.congr' ?_
@@ -171,10 +171,10 @@ theorem tendsto_shift_div {φ : ℝ → ℝ} (hlim : Tendsto (fun R => φ R / R)
 `|u(x)| ≤ φ(‖x‖)` with `φ` nondecreasing and `φ(R)/R → 0`, then `Du ≡ 0`. -/
 theorem fderiv_eq_zero_of_sublinear {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : ∀ x, Δ u x = 0)
     {φ : ℝ → ℝ} (hφ : Monotone φ) (hgrowth : ∀ x, |u x| ≤ φ ‖x‖)
-    (hlim : Tendsto (fun R => φ R / R) atTop (𝓝 0)) (x : E) : fderiv ℝ u x = 0 := by
+    (hlim : Tendsto (fun R ↦ φ R / R) atTop (𝓝 0)) (x : E) : fderiv ℝ u x = 0 := by
   ext w
   rw [_root_.zero_apply]
-  set f : ℝ → ℝ := fun R => (finrank ℝ E * ‖w‖) * (φ (‖x‖ + R) / R) with hf_def
+  set f : ℝ → ℝ := fun R ↦ (finrank ℝ E * ‖w‖) * (φ (‖x‖ + R) / R) with hf_def
   have hf : Tendsto f atTop (𝓝 0) := by
     have := (tendsto_shift_div hlim ‖x‖).const_mul (finrank ℝ E * ‖w‖)
     rwa [mul_zero] at this
@@ -187,7 +187,7 @@ theorem fderiv_eq_zero_of_sublinear {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hha
         _ ≤ ‖x‖ + ‖y - x‖ := norm_add_le _ _
         _ ≤ ‖x‖ + R := by rw [← dist_eq_norm]; linarith [mem_closedBall.mp hy]
     refine (fderiv_apply_bound_sup isOpen_univ (c := x) hR (subset_univ _) hu.contDiffOn
-      (fun y _ => hharm y) hM w).trans (le_of_eq ?_)
+      (fun y _ ↦ hharm y) hM w).trans (le_of_eq ?_)
     rw [hf_def]
     ring
   exact abs_eq_zero.mp (le_antisymm (ge_of_tendsto hf hev) (abs_nonneg _))
@@ -196,7 +196,7 @@ theorem fderiv_eq_zero_of_sublinear {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hha
 `φ` nondecreasing and `φ(R)/R → 0`, is constant. -/
 theorem apply_eq_apply_of_sublinear {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : ∀ x, Δ u x = 0)
     {φ : ℝ → ℝ} (hφ : Monotone φ) (hgrowth : ∀ x, |u x| ≤ φ ‖x‖)
-    (hlim : Tendsto (fun R => φ R / R) atTop (𝓝 0)) : ∀ x y, u x = u y :=
+    (hlim : Tendsto (fun R ↦ φ R / R) atTop (𝓝 0)) : ∀ x y, u x = u y :=
   is_const_of_fderiv_eq_zero (hu.differentiable (by norm_num))
     (fderiv_eq_zero_of_sublinear hu hharm hφ hgrowth hlim)
 
@@ -205,14 +205,14 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem iteratedFDeriv_succ_eq_iteratedFDeriv_fderiv_apply {u : E → ℝ} (hu : ContDiff ℝ ∞ u)
     (k : ℕ) (x : E) (v : Fin (k + 1) → E) :
     iteratedFDeriv ℝ (k + 1) u x v
-      = iteratedFDeriv ℝ k (fun y => fderiv ℝ u y (v (Fin.last k))) x (Fin.init v) := by
+      = iteratedFDeriv ℝ k (fun y ↦ fderiv ℝ u y (v (Fin.last k))) x (Fin.init v) := by
   rw [iteratedFDeriv_succ_apply_right]
   have hfd : ContDiffAt ℝ k (fderiv ℝ u) x :=
     ((contDiff_infty_iff_fderiv.mp hu).2.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt
   have h := ContinuousLinearMap.iteratedFDeriv_comp_left
     (ContinuousLinearMap.apply ℝ ℝ (v (Fin.last k))) hfd (i := k) le_rfl
   have hcomp : (ContinuousLinearMap.apply ℝ ℝ (v (Fin.last k))) ∘ (fderiv ℝ u)
-      = fun y => fderiv ℝ u y (v (Fin.last k)) := by
+      = fun y ↦ fderiv ℝ u y (v (Fin.last k)) := by
     ext y
     rfl
   rw [hcomp] at h
@@ -229,7 +229,7 @@ theorem iteratedFDeriv_eq_zero_of_polynomial_growth {k : ℕ} :
   | zero =>
     intro u hu hharm C hgrowth x
     ext v
-    have hM : ∀ y, |u y| ≤ C := fun y => by simpa using hgrowth y
+    have hM : ∀ y, |u y| ≤ C := fun y ↦ by simpa using hgrowth y
     rw [iteratedFDeriv_one_apply,
       fderiv_eq_zero_of_bounded (hu.of_le (WithTop.coe_le_coe.mpr le_top)) hharm hM,
       _root_.zero_apply]
@@ -244,10 +244,10 @@ theorem iteratedFDeriv_eq_zero_of_polynomial_growth {k : ℕ} :
     rw [iteratedFDeriv_succ_eq_iteratedFDeriv_fderiv_apply hu (k + 1) x v]
     set w := v (Fin.last (k + 1))
     have hu2 : ContDiff ℝ 2 u := hu.of_le (WithTop.coe_le_coe.mpr le_top)
-    have hw_smooth : ContDiff ℝ ∞ (fun y => fderiv ℝ u y w) :=
+    have hw_smooth : ContDiff ℝ ∞ (fun y ↦ fderiv ℝ u y w) :=
       (contDiff_infty_iff_fderiv.mp hu).2.clm_apply contDiff_const
-    have hw_harm : ∀ y, Δ (fun y => fderiv ℝ u y w) y = 0 := fun y =>
-      laplacian_fderiv_eq_zero isOpen_univ hu2.contDiffOn (fun z _ => hharm z) w y (mem_univ y)
+    have hw_harm : ∀ y, Δ (fun y ↦ fderiv ℝ u y w) y = 0 := fun y ↦
+      laplacian_fderiv_eq_zero isOpen_univ hu2.contDiffOn (fun z _ ↦ hharm z) w y (mem_univ y)
     have hw_growth : ∀ y, |fderiv ℝ u y w|
         ≤ (finrank ℝ E * C * 2 ^ (k + 1) * ‖w‖) * (1 + ‖y‖) ^ k := by
       intro y
@@ -261,7 +261,7 @@ theorem iteratedFDeriv_eq_zero_of_polynomial_growth {k : ℕ} :
           _ ≤ 1 + (‖y‖ + ‖z - y‖) := by linarith [norm_add_le y (z - y)]
           _ ≤ 2 * (1 + ‖y‖) := by rw [← dist_eq_norm]; linarith
       refine (fderiv_apply_bound_sup isOpen_univ (c := y) hr (subset_univ _) hu2.contDiffOn
-        (fun z _ => hharm z) hM w).trans (le_of_eq ?_)
+        (fun z _ ↦ hharm z) hM w).trans (le_of_eq ?_)
       rw [mul_pow, pow_succ (1 + ‖y‖) k]
       field_simp
     rw [ih hw_smooth hw_harm hw_growth x]
@@ -274,7 +274,7 @@ theorem exists_mvPolynomial_of_polynomial_growth {u : E → ℝ} (hu : ContDiff 
     (hharm : ∀ x, Δ u x = 0) {C : ℝ} {k : ℕ} (hgrowth : ∀ x, |u x| ≤ C * (1 + ‖x‖) ^ k)
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) :
     ∃ p : MvPolynomial ι ℝ, p.totalDegree ≤ k ∧
-      ∀ x, u x = MvPolynomial.eval (fun i => ⟪b i, x⟫) p :=
+      ∀ x, u x = MvPolynomial.eval (fun i ↦ ⟪b i, x⟫) p :=
   TaylorPolynomial.exists_mvPolynomial_of_iteratedFDeriv_eq_zero_orthonormal b hu
     (iteratedFDeriv_eq_zero_of_polynomial_growth hu hharm hgrowth)
 
@@ -291,14 +291,14 @@ harmonic, then `u` is constant (`r^{n−1} φ' = K` and continuity at `0` force 
 theorem radial_harmonic_const (hn : 2 ≤ finrank ℝ E) {u : E → ℝ} (hu : ContDiff ℝ 2 u)
     {φ : ℝ → ℝ} (hrad : ∀ x, u x = φ ‖x‖) (hharm : ∀ x, Δ u x = 0) : ∀ x y, u x = u y := by
   set n := finrank ℝ E with hn_def
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (lt_of_lt_of_le two_pos hn)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (lt_of_lt_of_le two_pos hn)
   have hn1_ne : n - 1 ≠ 0 := by omega
   obtain ⟨e₀, he₀⟩ := exists_norm_eq E zero_le_one
   have he₀_ne : e₀ ≠ 0 := by rw [← norm_ne_zero_iff, he₀]; exact one_ne_zero
   -- `w(r) = u(r • e₀)` is `C²` and `u x = w ‖x‖`
-  set w : ℝ → ℝ := fun r => u (r • e₀)
+  set w : ℝ → ℝ := fun r ↦ u (r • e₀)
   have hw : ContDiff ℝ 2 w := hu.comp (contDiff_id.smul contDiff_const)
-  have huw : ∀ x, u x = w ‖x‖ := fun x => by
+  have huw : ∀ x, u x = w ‖x‖ := fun x ↦ by
     show u x = u (‖x‖ • e₀)
     rw [hrad x, hrad (‖x‖ • e₀), norm_smul, he₀, mul_one, Real.norm_of_nonneg (norm_nonneg x)]
   -- the radial ODE `w''(r) + (n-1)w'(r)/r = 0` for `r > 0`
@@ -306,7 +306,7 @@ theorem radial_harmonic_const (hn : 2 ≤ finrank ℝ E) {u : E → ℝ} (hu : C
     intro r hr
     have hx : r • e₀ ≠ 0 := smul_ne_zero hr.ne' he₀_ne
     have h1 := hharm (r • e₀)
-    rw [show u = fun y => w ‖y‖ from funext huw, laplacian_comp_norm hx hw.contDiffAt] at h1
+    rw [show u = fun y ↦ w ‖y‖ from funext huw, laplacian_comp_norm hx hw.contDiffAt] at h1
     rwa [norm_smul, he₀, mul_one, Real.norm_of_nonneg hr.le] at h1
   have hw_diff : Differentiable ℝ w := hw.differentiable (by norm_num)
   have hw'_diff : Differentiable ℝ (deriv w) :=
@@ -314,14 +314,14 @@ theorem radial_harmonic_const (hn : 2 ≤ finrank ℝ E) {u : E → ℝ} (hu : C
       ).differentiable (by norm_num)
   have hw'_cont : Continuous (deriv w) := hw'_diff.continuous
   -- `h(t) = t^{n-1} w'(t)` is continuous, constant on `(0, ∞)` and `h(0) = 0`
-  have h_cont : Continuous (fun t : ℝ => t ^ (n - 1) * deriv w t) :=
+  have h_cont : Continuous (fun t : ℝ ↦ t ^ (n - 1) * deriv w t) :=
     (continuous_pow (n - 1)).mul hw'_cont
-  have h_lim : Tendsto (fun t => t ^ (n - 1) * deriv w t) (𝓝[>] 0) (𝓝 0) := by
+  have h_lim : Tendsto (fun t ↦ t ^ (n - 1) * deriv w t) (𝓝[>] 0) (𝓝 0) := by
     have hmain := h_cont.continuousAt (x := 0) |>.tendsto
     simp only [zero_pow hn1_ne, zero_mul] at hmain
     exact hmain.mono_left nhdsWithin_le_nhds
   have h_deriv_zero_at : ∀ t : ℝ, 0 < t →
-      HasDerivAt (fun s => s ^ (n - 1) * deriv w s) 0 t := by
+      HasDerivAt (fun s ↦ s ^ (n - 1) * deriv w s) 0 t := by
     intro t ht_pos
     refine ((hasDerivAt_pow (n - 1) t).mul (hw'_diff.differentiableAt.hasDerivAt)).congr_deriv ?_
     have h_ode_t : t * deriv (deriv w) t + ((n : ℝ) - 1) * deriv w t = 0 := by
@@ -333,30 +333,30 @@ theorem radial_harmonic_const (hn : 2 ≤ finrank ℝ E) {u : E → ℝ} (hu : C
     rw [hn1_cast, show n - 1 - 1 = n - 2 by omega, hpow_succ]
     nlinarith [h_ode_t, pow_nonneg ht_pos.le (n - 2)]
   have h_const_interval : ∀ r : ℝ, 0 < r → ∀ ε : ℝ, 0 < ε → ε ≤ r →
-      r ^ (n - 1) * deriv w r = ε ^ (n - 1) * deriv w ε := fun r _ ε hε hεr =>
+      r ^ (n - 1) * deriv w r = ε ^ (n - 1) * deriv w ε := fun r _ ε hε hεr ↦
     constant_of_has_deriv_right_zero h_cont.continuousOn
-      (fun t ht => (h_deriv_zero_at t (lt_of_lt_of_le hε ht.1)).hasDerivWithinAt)
+      (fun t ht ↦ (h_deriv_zero_at t (lt_of_lt_of_le hε ht.1)).hasDerivWithinAt)
       r ⟨hεr, le_rfl⟩
   have hderiv_zero : ∀ r : ℝ, 0 < r → deriv w r = 0 := by
     intro r hr
     suffices hsuff : r ^ (n - 1) * deriv w r = 0 from
       (mul_eq_zero.mp hsuff).resolve_left (pow_ne_zero _ hr.ne')
-    have h_ev : (fun ε => ε ^ (n - 1) * deriv w ε) =ᶠ[𝓝[>] 0]
-        (fun _ => r ^ (n - 1) * deriv w r) := by
+    have h_ev : (fun ε ↦ ε ^ (n - 1) * deriv w ε) =ᶠ[𝓝[>] 0]
+        (fun _ ↦ r ^ (n - 1) * deriv w r) := by
       filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds hr)] with ε hε hεr
       exact (h_const_interval r hr ε hε hεr.le).symm
     exact tendsto_nhds_unique tendsto_const_nhds ((tendsto_congr' h_ev).mp h_lim)
   have hderiv_w_zero : deriv w 0 = 0 := by
     have h2 : Tendsto (deriv w) (𝓝[>] 0) (𝓝 (deriv w 0)) :=
       hw'_cont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-    have h3 : deriv w =ᶠ[𝓝[>] 0] fun _ => (0 : ℝ) := by
+    have h3 : deriv w =ᶠ[𝓝[>] 0] fun _ ↦ (0 : ℝ) := by
       filter_upwards [self_mem_nhdsWithin] with t ht
       exact hderiv_zero t ht
     exact tendsto_nhds_unique ((tendsto_congr' h3).mp h2) tendsto_const_nhds
   -- `w` is constant on `[0, ∞)`
-  have hw_const : ∀ c, 0 ≤ c → w c = w 0 := fun c hc =>
+  have hw_const : ∀ c, 0 ≤ c → w c = w 0 := fun c hc ↦
     constant_of_has_deriv_right_zero hw_diff.continuous.continuousOn
-      (fun t ht => by
+      (fun t ht ↦ by
         have h0 : deriv w t = 0 := by
           rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
           · exact hderiv_w_zero

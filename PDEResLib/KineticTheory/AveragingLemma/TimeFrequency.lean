@@ -18,21 +18,26 @@ namespace KineticTheory.AveragingLemma
 
 variable {d : ℕ}
 
+/-- The unit complex phase with argument $-c⟨k,η⟩/‖k‖^2$. -/
 private def transportPhase (c : ℝ) (k : Vel d) (η : Vel d) : ℂ :=
   Complex.exp (((-c / ‖k‖ ^ 2 * ⟪k, η⟫ : ℝ) : ℂ) * Complex.I)
 
+/-- The norm of `transportPhase c k η` equals one. -/
 private theorem transportPhase_norm (c : ℝ) (k η : Vel d) :
     ‖transportPhase c k η‖ = 1 := by
   rw [transportPhase, Complex.norm_exp, Complex.mul_re]
   simp only [Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_self,
     Real.exp_zero]
 
+/-- `transportPhase c k` is smooth. -/
 private theorem transportPhase_contDiff (c : ℝ) (k : Vel d) :
     ContDiff ℝ ∞ (transportPhase c k) := by
   apply Complex.contDiff_exp.comp
   exact (Complex.ofRealCLM.contDiff.comp
     (contDiff_const.mul (innerSL ℝ k).contDiff)).mul contDiff_const
 
+/-- If `k ≠ 0`, then `fderiv ℝ (transportPhase c k) η k` equals `-(c : ℂ) * Complex.I *
+transportPhase c k η`. -/
 private theorem transportPhase_fderiv (c : ℝ) {k : Vel d} (hk : k ≠ 0) (η : Vel d) :
     fderiv ℝ (transportPhase c k) η k = -(c : ℂ) * Complex.I * transportPhase c k η := by
   let L : Vel d →L[ℝ] ℂ :=
@@ -62,16 +67,16 @@ equation by a phase of norm one, leaving a weak derivative with source of
 the same pointwise norm. -/
 theorem exists_hasWeakLineDeriv_of_imaginary_transport
     {c : ℝ} {k : Vel d} (hk : k ≠ 0) {F G : Vel d → ℂ} (hF : Measurable F)
-    (h : HasWeakLineDeriv volume ⊤ F k (fun η => (c : ℂ) * Complex.I * F η - G η)) :
+    (h : HasWeakLineDeriv volume ⊤ F k (fun η ↦ (c : ℂ) * Complex.I * F η - G η)) :
     ∃ F' G' : Vel d → ℂ, Measurable F' ∧ HasWeakLineDeriv volume ⊤ F' k G' ∧
       (∀ η, ‖F' η‖ₑ = ‖F η‖ₑ) ∧ (∀ η, ‖G' η‖ₑ = ‖G η‖ₑ) := by
   let a := transportPhase c k
   have ha : ContDiff ℝ ∞ a := transportPhase_contDiff c k
-  refine ⟨fun η => a η * F η, fun η => a η * -G η, ha.continuous.measurable.mul hF,
+  refine ⟨fun η ↦ a η * F η, fun η ↦ a η * -G η, ha.continuous.measurable.mul hF,
     ?_, ?_, ?_⟩
   · refine (h.bilin_of_contDiffOn (ContinuousLinearMap.mul ℝ ℂ)
       (ha.of_le (by simp)).contDiffOn).congr_ae Filter.EventuallyEq.rfl
-      (Filter.Eventually.of_forall fun η => ?_)
+      (Filter.Eventually.of_forall fun η ↦ ?_)
     simp only [ContinuousLinearMap.mul_apply', a, transportPhase_fderiv c hk]
     ring
   · intro η

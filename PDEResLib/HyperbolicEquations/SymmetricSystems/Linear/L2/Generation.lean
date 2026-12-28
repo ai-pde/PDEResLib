@@ -62,7 +62,7 @@ theorem eq_zero_of_inner_testToLp {v : L2 n m}
 theorem testToLp_op_adjoint_adjoint {φ : Sp n → St m} (hφ : IsTest φ) :
     testToLp (IsTest.op S.adjoint.adjoint hφ) = testToLp (IsTest.op S hφ) := by
   rw [← sub_eq_zero]
-  refine eq_zero_of_inner_testToLp fun ψ hψ => ?_
+  refine eq_zero_of_inner_testToLp fun ψ hψ ↦ ?_
   rw [inner_sub_right, sub_eq_zero,
     ← inner_conj_symm (testToLp hψ) (testToLp (IsTest.op S hφ)), inner_testToLp_op S hφ hψ,
     inner_conj_symm, inner_testToLp_op S.adjoint hψ hφ]
@@ -72,15 +72,17 @@ def weakGraph : Set (L2 n m × L2 n m) :=
   {p | ∀ (φ : Sp n → St m) (hφ : IsTest φ),
     ⟪p.2, testToLp hφ⟫_ℂ = ⟪p.1, testToLp (IsTest.op S.adjoint hφ)⟫_ℂ}
 
+/-- `S.weakGraph` is closed. -/
 theorem isClosed_weakGraph : IsClosed S.weakGraph := by
-  simp only [weakGraph, Set.setOf_forall]
-  exact isClosed_iInter fun φ => isClosed_iInter fun hφ =>
+  simp only [weakGraph, Set.ofPred_forall]
+  exact isClosed_iInter fun φ ↦ isClosed_iInter fun hφ ↦
     isClosed_eq (continuous_snd.inner continuous_const) (continuous_fst.inner continuous_const)
 
+/-- `(S.preOp.graph.topologicalClosure : Set (L2 n m × L2 n m))` is contained in `S.weakGraph`. -/
 theorem topologicalClosure_graph_subset :
     (S.preOp.graph.topologicalClosure : Set (L2 n m × L2 n m)) ⊆ S.weakGraph := by
   rw [Submodule.topologicalClosure_coe]
-  refine closure_minimal (fun p hp φ hφ => ?_) S.isClosed_weakGraph
+  refine closure_minimal (fun p hp φ hφ ↦ ?_) S.isClosed_weakGraph
   obtain ⟨f, h1, h2⟩ := (LinearPMap.mem_graph_iff _).mp hp
   rw [← h1, ← h2]
   exact S.inner_preOp_testToLp f hφ
@@ -88,42 +90,51 @@ theorem topologicalClosure_graph_subset :
 /-- `L` on test functions is closable. -/
 theorem isClosable_preOp : S.preOp.IsClosable := by
   refine ⟨S.preOp.graph.topologicalClosure.toLinearPMap,
-    (Submodule.toLinearPMap_graph_eq _ fun x hx hx0 => ?_).symm⟩
-  refine eq_zero_of_inner_testToLp fun ψ hψ => ?_
+    (Submodule.toLinearPMap_graph_eq _ fun x hx hx0 ↦ ?_).symm⟩
+  refine eq_zero_of_inner_testToLp fun ψ hψ ↦ ?_
   have h := S.topologicalClosure_graph_subset hx ψ hψ
   rw [hx0, inner_zero_left] at h
   rw [← inner_conj_symm, h, map_zero]
 
+private theorem re_inner_le_of_mem_graph_closure {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] (A : E →ₗ.[ℂ] E) {ω : ℝ}
+    (hA : ∀ g : A.domain, RCLike.re ⟪A g, (g : E)⟫_ℂ ≤ ω * ‖(g : E)‖ ^ 2)
+    (hcA : A.IsClosable) (g : A.closure.domain) :
+    RCLike.re ⟪A.closure g, (g : E)⟫_ℂ ≤ ω * ‖(g : E)‖ ^ 2 := by
+  have hp : ((g : E), A.closure g) ∈ A.graph.topologicalClosure := by
+    rw [hcA.graph_closure_eq_closure_graph]
+    exact A.closure.mem_graph g
+  let lhs (p : E × E) := RCLike.re ⟪p.2, p.1⟫_ℂ
+  let rhs (p : E × E) := ω * ‖p.1‖ ^ 2
+  have hl : Continuous lhs := RCLike.continuous_re.comp (continuous_snd.inner continuous_fst)
+  have hr : Continuous rhs := continuous_const.mul (continuous_fst.norm.pow 2)
+  have hc : IsClosed {p | lhs p ≤ rhs p} := isClosed_le hl hr
+  have hg : (A.graph : Set (E × E)) ⊆ {p | lhs p ≤ rhs p} := by
+    intro q hq
+    obtain ⟨g, h₁, h₂⟩ := (LinearPMap.mem_graph_iff _).mp hq
+    change RCLike.re ⟪q.2, q.1⟫_ℂ ≤ ω * ‖q.1‖ ^ 2
+    rw [← h₁, ← h₂]
+    exact hA g
+  exact closure_minimal hg hc (by simpa only [SetLike.mem_coe, ← Submodule.topologicalClosure_coe]
+    using hp)
+
 /-- The closure of `L` is dissipative with rate `rate n C`. -/
 theorem re_inner_closure_le {C : ℝ} (hS : S.Regular C) (f : S.preOp.closure.domain) :
     RCLike.re (inner ℂ (S.preOp.closure f) (f : L2 n m)) ≤ rate n C * ‖(f : L2 n m)‖ ^ 2 := by
-  have hmem : ((f : L2 n m), S.preOp.closure f) ∈ S.preOp.graph.topologicalClosure := by
-    rw [S.isClosable_preOp.graph_closure_eq_closure_graph]
-    exact S.preOp.closure.mem_graph f
-  have hsub : (S.preOp.graph.topologicalClosure : Set (L2 n m × L2 n m)) ⊆
-      {p | RCLike.re ⟪p.2, p.1⟫_ℂ ≤ rate n C * ‖p.1‖ ^ 2} := by
-    rw [Submodule.topologicalClosure_coe]
-    refine closure_minimal (fun p hp => ?_) (isClosed_le ?_ ?_)
-    · obtain ⟨g, h1, h2⟩ := (LinearPMap.mem_graph_iff _).mp hp
-      show RCLike.re ⟪p.2, p.1⟫_ℂ ≤ rate n C * ‖p.1‖ ^ 2
-      rw [← h1, ← h2]
-      exact S.re_inner_preOp_le hS g
-    · exact RCLike.continuous_re.comp (continuous_snd.inner continuous_fst)
-    · exact continuous_const.mul (continuous_fst.norm.pow 2)
-  exact hsub hmem
+  exact re_inner_le_of_mem_graph_closure S.preOp (S.re_inner_preOp_le hS) S.isClosable_preOp f
 
 /-- A closed operator `A` with `d ‖x‖ ≤ ‖c x - A x‖` (`d > 0`) has `c - A` of closed range. -/
 theorem isClosed_range_sub_of_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] (A : E →ₗ.[ℂ] E) (hA : A.IsClosed) (c : ℂ) {d : ℝ} (hd : 0 < d)
     (hlow : ∀ x : A.domain, d * ‖(x : E)‖ ≤ ‖c • (x : E) - A x‖) :
-    IsClosed (Set.range fun x : A.domain => c • (x : E) - A x) := by
+    IsClosed (Set.range fun x : A.domain ↦ c • (x : E) - A x) := by
   set G := A.graph
-  haveI : CompleteSpace G := hA.completeSpace_coe
+  have : CompleteSpace G := hA.completeSpace_coe
   let Ψ : G →L[ℂ] E :=
     (c • ContinuousLinearMap.fst ℂ E E - ContinuousLinearMap.snd ℂ E E).comp G.subtypeL
-  have hΨ : ∀ p : G, Ψ p = c • (p : E × E).1 - (p : E × E).2 := fun p => rfl
+  have hΨ : ∀ p : G, Ψ p = c • (p : E × E).1 - (p : E × E).2 := fun p ↦ rfl
   clear_value Ψ
-  have hrange : Set.range Ψ = Set.range fun x : A.domain => c • (x : E) - A x := by
+  have hrange : Set.range Ψ = Set.range fun x : A.domain ↦ c • (x : E) - A x := by
     ext y
     constructor
     · rintro ⟨⟨p, hp⟩, rfl⟩
@@ -138,7 +149,7 @@ theorem isClosed_range_sub_of_le {E : Type*} [NormedAddCommGroup E] [NormedSpace
     obtain ⟨x, h1, h2⟩ := (LinearPMap.mem_graph_iff _).mp hp
     simp only at h1 h2
     subst h1 h2
-    rw [hΨ, Submodule.coe_norm, Prod.norm_def]
+    rw [hΨ, ← Submodule.norm_coe, Prod.norm_def]
     change max ‖(x : E)‖ ‖A x‖ ≤ K * _
     set y := c • (x : E) - A x
     have hx : ‖(x : E)‖ ≤ ‖y‖ / d := by
@@ -224,7 +235,7 @@ theorem exists_c0Semigroup {C : ℝ} (hS : S.Regular C) :
     nlinarith [mul_nonneg this (mul_nonneg (Nat.cast_nonneg n) hC)]
   have hlam : rate n C < lam := by linarith
   set T := (lam : ℂ) • S.preOp.closure.domain.subtype - S.preOp.closure.toFun
-  have hT : ∀ x, T x = (lam : ℂ) • (x : L2 n m) - S.preOp.closure x := fun x => rfl
+  have hT : ∀ x, T x = (lam : ℂ) • (x : L2 n m) - S.preOp.closure x := fun x ↦ rfl
   have hcl : IsClosed (LinearMap.range T : Set (L2 n m)) := by
     rw [LinearMap.coe_range]
     have := isClosed_range_sub_of_le S.preOp.closure S.isClosable_preOp.closure_isClosed
@@ -235,7 +246,7 @@ theorem exists_c0Semigroup {C : ℝ} (hS : S.Regular C) :
     rw [← hcl.submodule_topologicalClosure_eq, Submodule.topologicalClosure_eq_top_iff]
     exact S.orthogonal_range_smul_sub_closure hS (by linarith)
   refine C0Semigroup.exists_generator_eq_of_re_inner_le _ (rate n C) (S.re_inner_closure_le hS) hlam
-      fun y => ?_
+      fun y ↦ ?_
   obtain ⟨x, hx⟩ := LinearMap.mem_range.mp (htop ▸ Submodule.mem_top : y ∈ LinearMap.range T)
   exact ⟨x, by rw [RCLike.real_smul_eq_coe_smul (K := ℂ), ← hx, hT]; rfl⟩
 

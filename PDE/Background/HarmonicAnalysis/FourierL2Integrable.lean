@@ -92,10 +92,10 @@ functions agree a.e. -/
 theorem ae_eq_of_integral_schwartz_mul_eq {f g : V → ℂ} (hf : LocallyIntegrable f)
     (hg : LocallyIntegrable g) (h : ∀ φ : 𝓢(V, ℂ), ∫ x, φ x * f x = ∫ x, φ x * g x) :
     f =ᵐ[volume] g := by
-  refine ae_eq_of_integral_contDiff_smul_eq hf hg fun ψ hψ hψs => ?_
-  have hψC : HasCompactSupport (fun x => (ψ x : ℂ)) :=
+  refine ae_eq_of_integral_contDiff_smul_eq hf hg fun ψ hψ hψs ↦ ?_
+  have hψC : HasCompactSupport (fun x ↦ (ψ x : ℂ)) :=
     hψs.comp_left (map_zero Complex.ofRealCLM)
-  have hψD : ContDiff ℝ ∞ (fun x => (ψ x : ℂ)) := Complex.ofRealCLM.contDiff.comp hψ
+  have hψD : ContDiff ℝ ∞ (fun x ↦ (ψ x : ℂ)) := Complex.ofRealCLM.contDiff.comp hψ
   have := h (hψC.toSchwartzMap hψD)
   simp only [Complex.real_smul]
   exact this
@@ -105,7 +105,7 @@ integral**, almost everywhere. -/
 theorem coeFn_fourierInv_ae_eq (F : Lp ℂ 2 (volume : Measure V)) (hF : Integrable (F : V → ℂ)) :
     ((𝓕⁻ F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] 𝓕⁻ (F : V → ℂ) := by
   refine ae_eq_of_integral_schwartz_mul_eq ((Lp.memLp _).locallyIntegrable one_le_two)
-    (continuous_fourierInv_of_integrable hF).locallyIntegrable fun φ => ?_
+    (continuous_fourierInv_of_integrable hF).locallyIntegrable fun φ ↦ ?_
   have h1 : ((𝓕⁻ F : Lp ℂ 2 (volume : Measure V)) : 𝓢'(V, ℂ)) φ =
       ∫ x, φ x • ((𝓕⁻ F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) x :=
     Lp.toTemperedDistribution_apply _ φ
@@ -123,7 +123,7 @@ almost everywhere. -/
 theorem coeFn_fourier_ae_eq (F : Lp ℂ 2 (volume : Measure V)) (hF : Integrable (F : V → ℂ)) :
     ((𝓕 F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] 𝓕 (F : V → ℂ) := by
   refine ae_eq_of_integral_schwartz_mul_eq ((Lp.memLp _).locallyIntegrable one_le_two)
-    (continuous_fourier_of_integrable hF).locallyIntegrable fun φ => ?_
+    (continuous_fourier_of_integrable hF).locallyIntegrable fun φ ↦ ?_
   have h1 : ((𝓕 F : Lp ℂ 2 (volume : Measure V)) : 𝓢'(V, ℂ)) φ =
       ∫ x, φ x • ((𝓕 F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) x :=
     Lp.toTemperedDistribution_apply _ φ

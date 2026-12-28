@@ -47,7 +47,7 @@ theorem sobolevConst_nonneg (s : ℝ) : 0 ≤ sobolevConst d s := Real.sqrt_nonn
 
 /-- `Σₖ ⟨k⟩^{−2s} < ∞` for `s > d/2`. -/
 theorem summable_rpow_bracket_neg_two_mul {s : ℝ} (hs : (Fintype.card d : ℝ) / 2 < s) :
-    Summable fun k : d → ℤ => bracket k ^ (-2 * s) := by
+    Summable fun k : d → ℤ ↦ bracket k ^ (-2 * s) := by
   have h : (Fintype.card d : ℝ) < 2 * s := by linarith
   simpa only [neg_mul] using summable_rpow_bracket_neg h
 
@@ -57,26 +57,31 @@ variable {s : ℝ}
 def wiener (u : TorusSobolev d s) : ℝ := ∑' k, ‖coeff u k‖
 
 /-- The Wiener norm is nonnegative. -/
-theorem wiener_nonneg (u : TorusSobolev d s) : 0 ≤ wiener u := tsum_nonneg fun _ => norm_nonneg _
+theorem wiener_nonneg (u : TorusSobolev d s) : 0 ≤ wiener u := tsum_nonneg fun _ ↦ norm_nonneg _
 
+/-- `(bracket k ^ (-s)) ^ (2 : ℝ)` equals `bracket k ^ (-2 * s)`. -/
 private theorem rpow_neg_sq (k : d → ℤ) :
     (bracket k ^ (-s)) ^ (2 : ℝ) = bracket k ^ (-2 * s) := by
   rw [← Real.rpow_mul (bracket_pos k).le]; ring_nf
 
+/-- `(bracket k ^ s * ‖coeff u k‖) ^ (2 : ℝ)` equals `bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2`. -/
 private theorem weighted_sq (u : TorusSobolev d s) (k : d → ℤ) :
     (bracket k ^ s * ‖coeff u k‖) ^ (2 : ℝ) = bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2 := by
   rw [Real.rpow_two, mul_pow, rpow_bracket_sq]
 
+/-- `bracket k ^ (-s) * (bracket k ^ s * ‖coeff u k‖)` equals the norm of `coeff u k`. -/
 private theorem weighted_mul (u : TorusSobolev d s) (k : d → ℤ) :
     bracket k ^ (-s) * (bracket k ^ s * ‖coeff u k‖) = ‖coeff u k‖ := by
   rw [← mul_assoc, ← Real.rpow_add (bracket_pos k)]; simp
 
+/-- If `(Fintype.card d : ℝ) / 2 < s`, then the map `fun k ↦ ‖coeff u k‖` is summable and `∑' k,
+‖coeff u k‖` is bounded above by `sobolevConst d s * ‖u‖`. -/
 private theorem cs (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
-    (Summable fun k => ‖coeff u k‖) ∧ ∑' k, ‖coeff u k‖ ≤ sobolevConst d s * ‖u‖ := by
+    (Summable fun k ↦ ‖coeff u k‖) ∧ ∑' k, ‖coeff u k‖ ≤ sobolevConst d s * ‖u‖ := by
   have h := Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg (Real.HolderConjugate.two_two)
-    (f := fun k => bracket k ^ (-s)) (g := fun k => bracket k ^ s * ‖coeff u k‖)
-    (fun k => (rpow_bracket_pos k _).le)
-    (fun k => mul_nonneg (rpow_bracket_pos k _).le (norm_nonneg _))
+    (f := fun k ↦ bracket k ^ (-s)) (g := fun k ↦ bracket k ^ s * ‖coeff u k‖)
+    (fun k ↦ (rpow_bracket_pos k _).le)
+    (fun k ↦ mul_nonneg (rpow_bracket_pos k _).le (norm_nonneg _))
     (by simpa only [rpow_neg_sq] using summable_rpow_bracket_neg_two_mul hs)
     (by simpa only [weighted_sq] using summable_norm_sq u)
   simp only [weighted_mul, rpow_neg_sq, weighted_sq] at h
@@ -87,7 +92,7 @@ private theorem cs (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) 
 
 /-- For `s > d/2` the coefficients of `u ∈ Hˢ` are absolutely summable. -/
 theorem summable_norm_coeff (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
-    Summable fun k => ‖coeff u k‖ :=
+    Summable fun k ↦ ‖coeff u k‖ :=
   (cs hs u).1
 
 /-- `Σ |û(k)| ≤ sobolevConst d s ‖u‖_{Hˢ}` (Cauchy–Schwarz). -/
@@ -97,23 +102,23 @@ theorem wiener_le (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
 
 /-- For `s > d/2` the Fourier series `Σₖ û(k) e_k` converges absolutely in `C(𝕋ᵈ)`. -/
 theorem summable_coeff_smul_mFourier (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
-    Summable fun k => coeff u k • mFourier k :=
+    Summable fun k ↦ coeff u k • mFourier k :=
   .of_norm (by simpa only [norm_smul, mFourier_norm, mul_one] using summable_norm_coeff hs u)
 
 /-- **Sobolev embedding** `Hˢ(𝕋ᵈ) ⊂ C(𝕋ᵈ)` for `s > d/2`: `u ↦ Σₖ û(k) e_k`. -/
 def toC (hs : (Fintype.card d : ℝ) / 2 < s) : TorusSobolev d s →L[ℂ] C(UnitAddTorus d, ℂ) :=
   LinearMap.mkContinuous
-    { toFun := fun u => ∑' k, coeff u k • mFourier k
-      map_add' := fun u v => by
+    { toFun := fun u ↦ ∑' k, coeff u k • mFourier k
+      map_add' := fun u v ↦ by
         rw [← (summable_coeff_smul_mFourier hs u).tsum_add (summable_coeff_smul_mFourier hs v)]
-        refine tsum_congr fun k => ?_
+        refine tsum_congr fun k ↦ ?_
         ext x
-        simp only [coeff_add, ContinuousMap.add_apply, ContinuousMap.smul_apply, smul_eq_mul,
+        simp only [coeff_add, add_apply, smul_apply, smul_eq_mul,
           add_mul]
-      map_smul' := fun c u => by
+      map_smul' := fun c u ↦ by
         simp only [coeff_smul, mul_smul, RingHom.id_apply]
         exact Summable.tsum_const_smul c (summable_coeff_smul_mFourier hs u) }
-    (sobolevConst d s) fun u => by
+    (sobolevConst d s) fun u ↦ by
       refine (norm_tsum_le_tsum_norm ?_).trans ?_
       · simpa only [norm_smul, mFourier_norm, mul_one] using summable_norm_coeff hs u
       · simp only [norm_smul, mFourier_norm, mul_one]
@@ -128,12 +133,12 @@ theorem toC_apply (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) (
     toC hs u x = ∑' k, coeff u k * mFourier k x := by
   have h := (ContinuousMap.evalCLM ℂ x).hasSum
     (summable_coeff_smul_mFourier hs u).hasSum
-  simp only [ContinuousMap.evalCLM_apply, ContinuousMap.smul_apply, smul_eq_mul] at h
+  simp only [ContinuousMap.evalCLM_apply, smul_apply, smul_eq_mul] at h
   exact h.tsum_eq.symm
 
 /-- The Fourier series of `u` converges uniformly to `toC u`. -/
 theorem hasSum_toC (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
-    HasSum (fun k => coeff u k • mFourier k) (toC hs u) :=
+    HasSum (fun k ↦ coeff u k • mFourier k) (toC hs u) :=
   (summable_coeff_smul_mFourier hs u).hasSum
 
 /-- `‖u‖_∞ ≤ Σ |û(k)| ≤ sobolevConst d s ‖u‖_{Hˢ}`. -/
@@ -170,7 +175,7 @@ theorem mFourierCoeff_toC (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobole
 
 /-- `Hˢ → C(𝕋ᵈ)` is injective. -/
 theorem toC_injective (hs : (Fintype.card d : ℝ) / 2 < s) :
-    Function.Injective (toC (d := d) hs) := fun u v h => by
+    Function.Injective (toC (d := d) hs) := fun u v h ↦ by
   ext k
   rw [← mFourierCoeff_toC hs, ← mFourierCoeff_toC hs, h]
 
@@ -204,13 +209,13 @@ variable {d : Type*} [Fintype d] {H : Type*}
 local notation "L²" => Lp H 2 (volume : Measure (UnitAddTorus d))
 
 private def continuousMode (n : d → ℤ) (u : H) : C(UnitAddTorus d, H) where
-  toFun := fun x => UnitAddTorus.mFourier n x • u
+  toFun := fun x ↦ UnitAddTorus.mFourier n x • u
   continuous_toFun := (UnitAddTorus.mFourier n).continuous.smul continuous_const
 
 omit [CompleteSpace H] in
 private theorem norm_continuousMode_le (n : d → ℤ) (u : H) :
     ‖continuousMode n u‖ ≤ ‖u‖ := by
-  refine (ContinuousMap.norm_le _ (norm_nonneg _)).mpr fun x => ?_
+  refine (ContinuousMap.norm_le _ (norm_nonneg _)).mpr fun x ↦ ?_
   have h : ‖UnitAddTorus.mFourier n x‖ ≤ 1 := by
     simpa only [UnitAddTorus.mFourier_norm] using
       ContinuousMap.norm_coe_le_norm (UnitAddTorus.mFourier n) x
@@ -233,7 +238,7 @@ private theorem toLp_continuousMode (n : d → ℤ) (u : H) :
 Sobolev constant bounds it: `‖u‖_∞ ≤ sobolevConst d s (Σ ⟨n⟩^{2s} ‖f̂(n)‖²)^{1/2}`. -/
 theorem exists_continuousMap_of_summable_spatialSobolev {s : ℝ}
     (hs : (Fintype.card d : ℝ) / 2 < s) (f : L²)
-    (hf : Summable fun n : d → ℤ =>
+    (hf : Summable fun n : d → ℤ ↦
       TorusSobolev.bracket n ^ (2 * s) * ‖UnitAddTorus.mFourierCoeff (⇑f) n‖ ^ 2) :
     ∃ u : C(UnitAddTorus d, H), (f : UnitAddTorus d → H) =ᵐ[volume] u ∧
       ‖u‖ ≤ TorusSobolev.sobolevConst d s *
@@ -250,11 +255,11 @@ theorem exists_continuousMap_of_summable_spatialSobolev {s : ℝ}
       Real.sqrt (∑' n : d → ℤ, TorusSobolev.bracket n ^ (2 * s) * ‖c n‖ ^ 2) := by
     simp_rw [← hc]
     rw [← TorusSobolev.norm_sq_eq v, Real.sqrt_sq (norm_nonneg _)]
-  have hsum : Summable (fun n => ‖c n‖) := by
+  have hsum : Summable (fun n ↦ ‖c n‖) := by
     simpa only [hc] using TorusSobolev.summable_norm_coeff hs v
   let M (n : d → ℤ) := continuousMode n (c n)
-  have hM : Summable (fun n => ‖M n‖) :=
-    hsum.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => norm_continuousMode_le n (c n))
+  have hM : Summable (fun n ↦ ‖M n‖) :=
+    hsum.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun n ↦ norm_continuousMode_le n (c n))
   let u := ∑' n, M n
   have hU : HasSum M u := (Summable.of_norm hM).hasSum
   refine ⟨u, ?_, ?_⟩
@@ -263,7 +268,7 @@ theorem exists_continuousMap_of_summable_spatialSobolev {s : ℝ}
     have h1 := (ContinuousMap.toLp 2 (volume : Measure (UnitAddTorus d)) ℂ).hasSum hU
     have h2 := (lp.hasSum_single (p := 2) ENNReal.ofNat_ne_top (U f)).map
       U.symm.toContinuousLinearEquiv.toContinuousLinearMap U.symm.continuous
-    change HasSum (fun n => U.symm (lp.single 2 n (U f n))) (U.symm (U f)) at h2
+    change HasSum (fun n ↦ U.symm (lp.single 2 n (U f n))) (U.symm (U f)) at h2
     have he (n : d → ℤ) : U.symm (lp.single 2 n (U f n)) =
         ContinuousMap.toLp 2 (volume : Measure (UnitAddTorus d)) ℂ (M n) := by
       rw [V.linearIsometryEquiv_symm_apply_single, toLp_continuousMode]
@@ -274,7 +279,7 @@ theorem exists_continuousMap_of_summable_spatialSobolev {s : ℝ}
     exact ContinuousMap.coeFn_toLp volume (𝕜 := ℂ) (p := 2) u
   · calc
       ‖u‖ ≤ ∑' n, ‖M n‖ := norm_tsum_le_tsum_norm hM
-      _ ≤ ∑' n, ‖c n‖ := hM.tsum_le_tsum (fun n => norm_continuousMode_le n _) hsum
+      _ ≤ ∑' n, ‖c n‖ := hM.tsum_le_tsum (fun n ↦ norm_continuousMode_le n _) hsum
       _ = TorusSobolev.wiener v := by simp only [TorusSobolev.wiener, hc]
       _ ≤ _ := by rw [← hv]; exact TorusSobolev.wiener_le hs v
 

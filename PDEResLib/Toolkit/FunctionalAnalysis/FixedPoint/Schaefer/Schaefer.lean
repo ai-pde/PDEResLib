@@ -46,7 +46,7 @@ def radialRetraction (M : ℝ) (v : X) : X := (M / max ‖v‖ M) • v
 theorem continuous_radialRetraction {M : ℝ} (hM : 0 < M) :
     Continuous (radialRetraction (X := X) M) := by
   unfold radialRetraction
-  refine Continuous.smul (continuous_const.div (continuous_norm.max continuous_const) fun v => ?_)
+  refine Continuous.smul (continuous_const.div (continuous_norm.max continuous_const) fun v ↦ ?_)
     continuous_id
   exact (lt_of_lt_of_le hM (le_max_right _ _)).ne'
 
@@ -83,13 +83,13 @@ theorem exists_fixedPoint_of_isCompactOn_of_isBounded_of_convex {K : Set X} (hco
   have hM : 0 < M := by positivity
   have hRM : R < M := by simp only [hMdef]; linarith [le_max_left R 0]
   set B := K ∩ closedBall (0 : X) M with hBdef
-  set Ã : X → X := fun u => radialRetraction M (A u) with hÃdef
+  set Ã : X → X := fun u ↦ radialRetraction M (A u) with hÃdef
   have hBconv : Convex ℝ B := hconv.inter (convex_closedBall 0 M)
   have hBclosed : IsClosed B := hclosed.inter isClosed_closedBall
   have hBne : B.Nonempty := ⟨0, h0, by simp [hM.le]⟩
   have hÃc : ContinuousOn Ã B :=
     (continuous_radialRetraction hM).comp_continuousOn (hA.mono inter_subset_left)
-  have hÃmaps : MapsTo Ã B B := fun u hu =>
+  have hÃmaps : MapsTo Ã B B := fun u hu ↦
     ⟨radialRetraction_mem hconv h0 hM (hmaps hu.1),
       mem_closedBall_zero_iff.mpr (norm_radialRetraction_le hM _)⟩
   have hcompact : IsCompact (radialRetraction M '' closure (A '' B)) :=

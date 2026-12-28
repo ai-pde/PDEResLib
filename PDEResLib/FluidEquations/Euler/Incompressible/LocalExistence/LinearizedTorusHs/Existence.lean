@@ -1,6 +1,6 @@
-import PDEResLib.Galerkin.Abstract.Core.BasisExistence
+import PDEResLib.Galerkin.BasisExistence
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.Solenoidal
-import PDEResLib.Galerkin.Abstract.Hyperbolic.FirstOrder.Pointwise
+import PDEResLib.Galerkin.Hyperbolic.FirstOrder.Pointwise
 import PDEResLib.FluidEquations.Euler.Incompressible.LocalExistence.LinearizedTorusHs.Transport
 
 /-!
@@ -53,6 +53,7 @@ noncomputable def solenoidalTriple (s : ℝ) : GelfandTriple (Solenoidal d (s + 
   ⟨TorusSobolev.Solenoidal.inclusion (by linarith), TorusSobolev.Solenoidal.inclusion_injective _,
       TorusSobolev.Solenoidal.denseRange_inclusion _⟩
 
+/-- If `2 ≤ Fintype.card d`, then `Basis (solenoidalTriple d s)` is nonempty. -/
 theorem exists_solenoidalBasis (hd : 2 ≤ Fintype.card d) : Nonempty (Basis (solenoidalTriple d s))
     :=
   exists_basis _ (TorusSobolev.Solenoidal.not_finiteDimensional hd)
@@ -70,10 +71,14 @@ noncomputable def linEulerForm (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v : �
     (t : ℝ) : Solenoidal d s →L[ℝ] Solenoidal d (s + 1) →L[ℝ] ℝ :=
   (rpair (d := d) (s := s)).bilinearComp (drift hs (v t)) (solenoidal d (s + 1)).subtypeL
 
+/-- The drift is the transport operator on the underlying vector fields, with one derivative lost.
+-/
 theorem drift_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v h : Solenoidal d s) :
     drift hs v h = transport (r := s - 1) (by linarith) (by linarith) (v : VectorField d s)
       (VectorField.inclusion (t := s - 1 + 1) (by linarith) (h : VectorField d s)) := rfl
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then the norm of `drift hs v h` is bounded above by
+`transportConst d (s - 1) * ‖v‖ * ‖h‖`. -/
 theorem norm_drift_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v h : Solenoidal d s) :
     ‖drift hs v h‖ ≤ transportConst d (s - 1) * ‖v‖ * ‖h‖ := by
   rw [drift_apply]
@@ -83,6 +88,8 @@ theorem norm_drift_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v h : Solenoida
   · exact le_rfl
   · exact norm_inclusion_le _ _
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `linEulerForm hs v t h w` equals `(pair (drift hs
+(v t) h) (w : VectorField d (s + 1))).re`. -/
 theorem linEulerForm_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v : ℝ → Solenoidal d s) (t : ℝ)
     (h : Solenoidal d s) (w : Solenoidal d (s + 1)) :
     linEulerForm hs v t h w = (pair (drift hs (v t) h) (w : VectorField d (s + 1))).re := by
@@ -97,17 +104,17 @@ theorem hyperbolicForm_linEuler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {v : �
   have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
   have hC0 := transportEnergyConst_nonneg (d := d) hs
   have hC := fun (v : VectorField d s) (hv : IsReal v) (hdiv : IsDivFree v)
-      (w : VectorField d (s + 1)) =>
+      (w : VectorField d (s + 1)) ↦
     re_inner_transport_ge hs hv hdiv w
   generalize transportEnergyConst d hs = C at hC0 hC ⊢
-  refine ⟨fun h w => ?_, fun t h w => ?_, fun t w => ?_⟩
+  refine ⟨fun h w ↦ ?_, fun t h w ↦ ?_, fun t w ↦ ?_⟩
   · -- measurability
-    have hc : Continuous fun x : Solenoidal d s => rpair (drift hs x h) (w : VectorField d (s + 1))
+    have hc : Continuous fun x : Solenoidal d s ↦ rpair (drift hs x h) (w : VectorField d (s + 1))
         := by
       simp only [drift_apply]
       fun_prop
-    have he : (fun t => linEulerForm hs v t h w)
-        = (fun x : Solenoidal d s => rpair (drift hs x h) (w : VectorField d (s + 1))) ∘ v := by
+    have he : (fun t ↦ linEulerForm hs v t h w)
+        = (fun x : Solenoidal d s ↦ rpair (drift hs x h) (w : VectorField d (s + 1))) ∘ v := by
       funext t
       simp only [Function.comp_apply, linEulerForm_apply, rpair_apply]
     rw [he]
@@ -181,13 +188,13 @@ theorem rpair_leray (F : VectorField d (s - 1)) {w : VectorField d (s + 1)} (hw 
     rpair (leray F) w = rpair F w := by
   set L : VectorField d (s - 1) →L[ℝ] ℝ :=
     (rpair.flip w).comp ((leray (d := d) (s := s - 1)).restrictScalars ℝ) - rpair.flip w with hL
-  have hLapp : ∀ G, L G = rpair (leray G) w - rpair G w := fun G => rfl
+  have hLapp : ∀ G, L G = rpair (leray G) w - rpair G w := fun G ↦ rfl
   have h0 : ∀ N, L (proj N F) = 0 := by
     intro N
     obtain ⟨G, hG⟩ := exists_proj_eq_inclusion N F (show s - 1 ≤ s by linarith)
     rw [hLapp, ← hG, leray_incl, rpair_apply, rpair_apply, pair_inclusion_left, pair_inclusion_left,
       inner_leray_left, leray_incl, leray_of_isDivFree hw, sub_self]
-  have hlim : Tendsto (fun N => L (proj N F)) atTop (𝓝 (L F)) :=
+  have hlim : Tendsto (fun N ↦ L (proj N F)) atTop (𝓝 (L F)) :=
     (L.continuous.tendsto F).comp (tendsto_proj F)
   have : L F = 0 := tendsto_nhds_unique hlim (by simp only [h0]; exact tendsto_const_nhds)
   rw [hLapp] at this
@@ -201,7 +208,7 @@ theorem intervalIntegral_mem_sigma {r a b : ℝ} {g : ℝ → VectorField d r}
   · set P := (solenoidal d r).starProjection
     have h0 : (ContinuousLinearMap.id ℝ (VectorField d r) - P) (∫ τ in a..b, g τ) = 0 := by
       rw [← ContinuousLinearMap.intervalIntegral_comp_comm _ hgi]
-      have : ∀ τ, (ContinuousLinearMap.id ℝ (VectorField d r) - P) (g τ) = 0 := fun τ => by
+      have : ∀ τ, (ContinuousLinearMap.id ℝ (VectorField d r) - P) (g τ) = 0 := fun τ ↦ by
         rw [sub_apply, ContinuousLinearMap.id_apply,
           Submodule.starProjection_eq_self_iff.2 (hg τ), sub_self]
       simp only [this, intervalIntegral.integral_zero]
@@ -219,7 +226,7 @@ theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s
     (hu : IsPointwiseSolutionHyperbolic (solenoidalTriple d s) (linEulerForm hs v) f u₀ T u) :
     IsLinEulerSolution hs v f u₀ T u := by
   obtain ⟨hu, hz2, -, hprim⟩ := hu
-  haveI : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
     isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   have hui : Integrable u (volume.restrict (Ioc 0 T)) := hu.integrable one_le_two
   have hfi : Integrable f (volume.restrict (Ioc 0 T)) := hf.integrable one_le_two
@@ -228,27 +235,27 @@ theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s
   obtain ⟨Φ, hΦ⟩ : ∃ Φ : Solenoidal d s →L[ℝ] VectorField d (s - 1),
       ∀ x, Φ x = VectorField.inclusion (t := s - 1) (by linarith) (x : VectorField d s) :=
     ⟨((VectorField.inclusion (d := d) (t := s - 1) (s := s) (by linarith)).restrictScalars ℝ).comp
-      (solenoidal d s).subtypeL, fun _ => rfl⟩
-  have hΦσ : ∀ x, Φ x ∈ solenoidal d (s - 1) := fun x => by
+      (solenoidal d s).subtypeL, fun _ ↦ rfl⟩
+  have hΦσ : ∀ x, Φ x ∈ solenoidal d (s - 1) := fun x ↦ by
     rw [hΦ]; exact (TorusSobolev.Solenoidal.inclusion (t := s - 1) (by linarith) x).2
   -- (i) integrability of the right-hand side
   have hRm : AEStronglyMeasurable (linEulerRhs hs v f u) (volume.restrict (Ioc 0 T)) := by
-    have hc : Continuous fun p : Solenoidal d s × Solenoidal d s × Solenoidal d s =>
+    have hc : Continuous fun p : Solenoidal d s × Solenoidal d s × Solenoidal d s ↦
         leray (drift hs p.1 p.2.1) - VectorField.inclusion (t := s - 1) (by linarith)
             (p.2.2 : VectorField d s) := by
       simp only [drift_apply]
       fun_prop
-    have he : linEulerRhs hs v f u = (fun p : Solenoidal d s × Solenoidal d s × Solenoidal d s =>
+    have he : linEulerRhs hs v f u = (fun p : Solenoidal d s × Solenoidal d s × Solenoidal d s ↦
         leray (drift hs p.1 p.2.1) - VectorField.inclusion (t := s - 1) (by linarith)
             (p.2.2 : VectorField d s)) ∘
-          fun t => (v t, u t, f t) := by
+          fun t ↦ (v t, u t, f t) := by
       funext t
       simp only [linEulerRhs, Function.comp_apply]
     rw [he]
-    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.1.prodMk hf.1))
+    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
   have hRi : IntegrableOn (linEulerRhs hs v f u) (Ioc 0 T) := by
     refine Integrable.mono' ((hui.norm.const_mul (transportConst d (s - 1) * K)).add hfi.norm) hRm
-      (.of_forall fun t => ?_)
+      (.of_forall fun t ↦ ?_)
     have := transportConst_nonneg (d := d) (s - 1)
     calc ‖linEulerRhs hs v f u t‖
         ≤ ‖leray (drift hs (v t) (u t))‖ + ‖VectorField.inclusion (t := s - 1) (by linarith)
@@ -273,26 +280,26 @@ theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s
   have hIoc : Ioc 0 t ⊆ Ioc 0 T := Ioc_subset_Ioc_right htI.2
   have hRt : IntervalIntegrable (linEulerRhs hs v f u) volume 0 t :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2 (hRi.mono_set hIoc)
-  have hzt : IntervalIntegrable (fun τ => (solenoidalTriple d s).j (f τ) - linEulerForm hs v τ
+  have hzt : IntervalIntegrable (fun τ ↦ (solenoidalTriple d s).j (f τ) - linEulerForm hs v τ
       (u τ))
       volume 0 t :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2 (IntegrableOn.mono_set hzi hIoc)
   set z := Φ (u t) - Φ u₀ + ∫ τ in (0 : ℝ)..t, linEulerRhs hs v f u τ with hz_def
   have hzσ : z ∈ solenoidal d (s - 1) :=
     add_mem (sub_mem (hΦσ _) (hΦσ _)) (intervalIntegral_mem_sigma hRσ)
-  have hz : z = 0 := eq_zero_of_re_pair hzσ fun w hw => by
+  have hz : z = 0 := eq_zero_of_re_pair hzσ fun w hw ↦ by
     set L : VectorField d (s - 1) →L[ℝ] ℝ := rpair.flip w with hL
-    have hLapp : ∀ F, L F = rpair F w := fun F => rfl
+    have hLapp : ∀ F, L F = rpair F w := fun F ↦ rfl
     have hgL : ∀ x : Solenoidal d s, (solenoidalTriple d s).j x ⟨w,
-        hw⟩ = L (Φ x) := fun x => by
+        hw⟩ = L (Φ x) := fun x ↦ by
       rw [GelfandTriple.j_apply, hLapp, hΦ, inner_eq_rpair_linEuler]
     have hw' : IsDivFree w := (mem_solenoidal.mp hw).2
     have hpt : ∀ τ, ((solenoidalTriple d s).j (f τ) - linEulerForm hs v τ (u τ)) ⟨w, hw⟩
-        = -L (linEulerRhs hs v f u τ) := fun τ => by
+        = -L (linEulerRhs hs v f u τ) := fun τ ↦ by
       rw [sub_apply, hgL, linEulerForm_apply, ← rpair_apply, hLapp, hLapp, linEulerRhs, map_sub,
         sub_apply, rpair_leray _ hw', hΦ]
       ring
-    have h1 := congrArg (fun φ : StrongDual ℝ (Solenoidal d (s + 1)) => φ ⟨w, hw⟩) ht
+    have h1 := congrArg (fun φ : StrongDual ℝ (Solenoidal d (s + 1)) ↦ φ ⟨w, hw⟩) ht
     simp only [add_apply] at h1
     have hev := (ContinuousLinearMap.apply ℝ ℝ (⟨w,
         hw⟩ : Solenoidal d (s + 1))).intervalIntegral_comp_comm hzt

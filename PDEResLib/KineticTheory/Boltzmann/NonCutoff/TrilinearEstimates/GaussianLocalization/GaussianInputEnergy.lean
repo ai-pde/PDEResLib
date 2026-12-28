@@ -33,7 +33,7 @@ theorem exists_bracket_sub_rpow_mul_maxwellian_rpow_le (d : ℕ) (γ : ℝ) {a :
     congr 2
     ring
   have h2 : 0 ≤ (2 : ℝ) ^ (|γ| / 2) := by positivity
-  refine ⟨2 ^ (|γ| / 2) * M * D, mul_nonneg (mul_nonneg h2 hM) hD, fun v vs => ?_⟩
+  refine ⟨2 ^ (|γ| / 2) * M * D, mul_nonneg (mul_nonneg h2 hM) hD, fun v vs ↦ ?_⟩
   have hpeetre := rpow_bracket_le_mul (v - vs) v γ
   rw [sub_sub_cancel_left, bracket_neg] at hpeetre
   have hpoly : bracket vs ^ |γ| ≤ bracket vs ^ N := by
@@ -62,7 +62,7 @@ theorem exists_lintegral_weighted_maxwellian_rpow_mul_sq_le (d : ℕ) (b c : ℝ
         D * ∫⁻ v, ENNReal.ofReal (bracket v ^ c * f v ^ 2) := by
   obtain ⟨D, hD, hbound⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le d (b - c)
     (show 0 < 2 * ρ by positivity)
-  refine ⟨ENNReal.ofReal D, ENNReal.ofReal_ne_top, fun f => ?_⟩
+  refine ⟨ENNReal.ofReal D, ENNReal.ofReal_ne_top, fun f ↦ ?_⟩
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   apply lintegral_mono
   intro v
@@ -92,7 +92,7 @@ theorem exists_bracket_rpow_mul_maxwellian_rpow_le_of_norm_sub_le
   obtain ⟨D, hD, hb⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le d (-p) hρ
   let A : ℝ := 2 ^ (|-p| / 2)
   have hA : 0 ≤ A := by unfold A; positivity
-  refine ⟨A * D, mul_nonneg hA hD, fun x y z h => ?_⟩
+  refine ⟨A * D, mul_nonneg hA hD, fun x y z h ↦ ?_⟩
   have hweight : bracket (x - y) ≤ bracket z := by
     unfold bracket
     gcongr
@@ -134,20 +134,20 @@ private theorem exists_lintegral_regularizedPower_mul_maxwellian_rpow_le
   let T := K.regularizedPower 0
   let R := K.regularizedPower γ
   obtain ⟨A, hA, hpt⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le d γ hρ
-  refine ⟨ENNReal.ofReal A, ENNReal.ofReal_ne_top, fun {F} hF => ?_⟩
+  refine ⟨ENNReal.ofReal A, ENNReal.ofReal_ne_top, fun {F} hF ↦ ?_⟩
   let w (x : Z) := ENNReal.ofReal (bracket x.1.1 ^ γ)
   let m (x : Z) := ENNReal.ofReal (stdMaxwellian d x.1.2 ^ ρ)
-  have hm₁ : Continuous (fun v : Vel d => stdMaxwellian d v ^ ρ) :=
-    continuous_maxwellian.rpow_const (fun v => Or.inl (stdMaxwellian_pos v).ne')
+  have hm₁ : Continuous (fun v : Vel d ↦ stdMaxwellian d v ^ ρ) :=
+    continuous_maxwellian.rpow_const (fun v ↦ Or.inl (stdMaxwellian_pos v).ne')
   have hm : Measurable m := (hm₁.measurable.comp (by fun_prop)).ennreal_ofReal
   have hw : Measurable w := ((continuous_bracket_rpow γ).measurable.comp
-    (show Measurable (fun x : Z => x.1.1) by fun_prop)).ennreal_ofReal
-  have hwF : Measurable (fun x : Z => w x * F x) := hw.mul hF
-  have hmF : Measurable (fun x : Z => m x * F x) := hm.mul hF
-  have hwt : Measurable (fun x : Z => ENNReal.ofReal A * (w x * F x)) :=
+    (show Measurable (fun x : Z ↦ x.1.1) by fun_prop)).ennreal_ofReal
+  have hwF : Measurable (fun x : Z ↦ w x * F x) := hw.mul hF
+  have hmF : Measurable (fun x : Z ↦ m x * F x) := hm.mul hF
+  have hwt : Measurable (fun x : Z ↦ ENNReal.ofReal A * (w x * F x)) :=
     measurable_const.mul hwF
   have hkin (β : ℝ) : Measurable (K.regularizedPower β).kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (β / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (β / 2))
     fun_prop
   let B (J : CollisionKernel d) (x : Z) := ENNReal.ofReal (J.B (x.1.1 - x.1.2) x.2)
   have hB (β : ℝ) : Measurable (B (K.regularizedPower β)) :=
@@ -187,8 +187,8 @@ theorem HasAngularTailBound.exists_lintegral_regularized_postVelStar_difference_
       Real.sin θ ^ (d - 2) * K.ang (Real.cos θ))
     (γ : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ {f g : Vel d → ℝ}, Continuous f → Integrable f →
-      Integrable (fun v => f v ^ 2) → Integrable (𝓕 (fun v => (f v : ℂ))) →
-      Measurable g → Integrable (fun v => (bracket v ^ (γ / 2) * g v) ^ 2) →
+      Integrable (fun v ↦ f v ^ 2) → Integrable (𝓕 (fun v ↦ (f v : ℂ))) →
+      Measurable g → Integrable (fun v ↦ (bracket v ^ (γ / 2) * g v) ^ 2) →
       (∫⁻ x : Z, ENNReal.ofReal (stdMaxwellian d x.1.2 ^ ρ * g x.1.1 ^ 2 *
         (f (postVelStar x.1.1 x.1.2 x.2) - f x.1.2) ^ 2)
         ∂(K.regularizedPower γ).collisionMeasure) ≤
@@ -202,11 +202,11 @@ theorem HasAngularTailBound.exists_lintegral_regularized_postVelStar_difference_
     hd hs₀ hs hfwd hkT ha haπ hc hlow
   obtain ⟨A, hA, hbound⟩ := exists_lintegral_regularizedPower_mul_maxwellian_rpow_le
     K h.measurable_ang γ hρ
-  refine ⟨A * B, by finiteness, fun {f g} hfc hfi hf₂ hfF hg hg₂ => ?_⟩
+  refine ⟨A * B, by finiteness, fun {f g} hfc hfi hf₂ hfF hg hg₂ ↦ ?_⟩
   let u (v : Vel d) := bracket v ^ (γ / 2) * g v
   have hu : Measurable u := (continuous_bracket_rpow _).measurable.mul hg
   have hkTm : Measurable T.kin := by
-    rw [show T.kin = fun _ => 1 from funext hkT]
+    rw [show T.kin = fun _ ↦ 1 from funext hkT]
     exact measurable_const
   have hsq (v : Vel d) : u v ^ 2 = bracket v ^ γ * g v ^ 2 := by
     unfold u
@@ -215,7 +215,7 @@ theorem HasAngularTailBound.exists_lintegral_regularized_postVelStar_difference_
   have hswap :
       (∫⁻ x : Z, ENNReal.ofReal (u x.1.1 ^ 2 *
         (f (postVelStar x.1.1 x.1.2 x.2) - f x.1.2) ^ 2) ∂T.collisionMeasure) =
-      collisionDifferenceEnergyWith T (fun v => u v ^ 2) f := by
+      collisionDifferenceEnergyWith T (fun v ↦ u v ^ 2) f := by
     let F (p : (Vel d × Vel d) × (Vel d × Vel d)) :=
       ENNReal.ofReal (u p.1.1 ^ 2 * (f p.2.2 - f p.1.2) ^ 2)
     have hF : Measurable F := by unfold F; fun_prop
@@ -256,7 +256,7 @@ theorem exists_lintegral_regularized_postVel_difference_le
         f x.1.2 ^ 2 * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2)
         ∂(K.regularizedPower 0).collisionMeasure) := by
   obtain ⟨D, hD, hbound⟩ := exists_lintegral_regularizedPower_mul_maxwellian_rpow_le K hb γ hρ
-  refine ⟨D, hD, fun {f g} hf hg => ?_⟩
+  refine ⟨D, hD, fun {f g} hf hg ↦ ?_⟩
   let T := K.regularizedPower 0
   let F (x : Z) := ENNReal.ofReal (f (postVelStar x.1.1 x.1.2 x.2) ^ 2 *
     (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2)
@@ -273,7 +273,7 @@ theorem exists_lintegral_regularized_postVel_difference_le
   have hH : Measurable H := by unfold H; fun_prop
   have hkin : Measurable T.kin := by
     simpa only [T, CollisionKernel.regularizedPower, zero_div, Real.rpow_zero] using
-      (measurable_const : Measurable (fun _ : ℝ => (1 : ℝ)))
+      (measurable_const : Measurable (fun _ : ℝ ↦ (1 : ℝ)))
   have hswitch :
       (∫⁻ x : Z, H (collisionPair x) ∂T.collisionMeasure) =
         ∫⁻ x : Z, H (collisionPair x).swap ∂T.collisionMeasure := by
@@ -342,7 +342,7 @@ private theorem lintegral_bracket_mul_difference_split (K : CollisionKernel d) (
     refine (mul_le_mul_of_nonneg_left hsq (sq_nonneg _)).trans_eq ?_
     ring
   refine (lintegral_mono hpt).trans_eq ?_
-  have hEF : Measurable (fun x : Z => E x + F x) := hE.add hF
+  have hEF : Measurable (fun x : Z ↦ E x + F x) := hE.add hF
   rw [lintegral_const_mul _ hEF, lintegral_add_left hE]
 
 /-- The weighted second-input difference splits into a collision energy
@@ -355,11 +355,11 @@ theorem HasAngularTailBound.exists_lintegral_postVel_bracket_mul_difference_le
       (∫⁻ x : Z, ENNReal.ofReal (bracket (postVel x.1.1 x.1.2 x.2) ^ (2 * a) *
         f x.1.2 ^ 2 * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2)
         ∂K.collisionMeasure) ≤
-      2 * (collisionDifferenceEnergyWith K (fun v => f v ^ 2) (fun v => bracket v ^ a * g v) +
+      2 * (collisionDifferenceEnergyWith K (fun v ↦ f v ^ 2) (fun v ↦ bracket v ^ a * g v) +
         D * (∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (2 * a) * g v ^ 2)) *
           (∫⁻ vs : Vel d, ENNReal.ofReal (bracket vs ^ (2 * |a - 1| + 2) * f vs ^ 2))) := by
   obtain ⟨D, hD, hmoment⟩ := h.exists_lintegral_sphere_bracket_rpow_sub_sq_le hfwd hd hs a
-  refine ⟨D, hD, fun {f g} hf hg => ?_⟩
+  refine ⟨D, hD, fun {f g} hf hg ↦ ?_⟩
   let S := sphere (0 : Vel d) 1
   let ν : Measure Z := (volume.prod volume).prod (sphereMeasure d)
   let w (v : Vel d) := bracket v ^ a
@@ -372,9 +372,9 @@ theorem HasAngularTailBound.exists_lintegral_postVel_bracket_mul_difference_le
   have hF : Measurable F := by unfold F; fun_prop
   have hsplit := lintegral_bracket_mul_difference_split K a hf hg
   have hEeq : (∫⁻ x : Z, E x ∂K.collisionMeasure) =
-      collisionDifferenceEnergyWith K (fun v => f v ^ 2) u := rfl
+      collisionDifferenceEnergyWith K (fun v ↦ f v ^ 2) u := rfl
   have hkin : Measurable K.kin := by
-    rw [show K.kin = fun _ => 1 from funext hk]
+    rw [show K.kin = fun _ ↦ 1 from funext hk]
     exact measurable_const
   let B (x : Z) := ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)
   let Q (x : Z) := ENNReal.ofReal ((w (q x) - w x.1.1) ^ 2)
@@ -385,7 +385,7 @@ theorem HasAngularTailBound.exists_lintegral_postVel_bracket_mul_difference_le
   have hB : Measurable B :=
     (K.measurable_B_comp hkin h.measurable_ang (by fun_prop) (by fun_prop)).ennreal_ofReal
   have hQ : Measurable Q := (((hw.comp hq).sub (hw.comp (by fun_prop))).pow_const 2).ennreal_ofReal
-  have hBQ : Measurable (fun x : Z => B x * Q x) := hB.mul hQ
+  have hBQ : Measurable (fun x : Z ↦ B x * Q x) := hB.mul hQ
   have hV : Measurable V := ((continuous_bracket_rpow _).measurable.mul
     (hg.pow_const 2)).ennreal_ofReal
   have hW : Measurable W := ((continuous_bracket_rpow _).measurable.mul
@@ -406,7 +406,7 @@ theorem HasAngularTailBound.exists_lintegral_postVel_bracket_mul_difference_le
           ac_rfl
         exact hmul _ _ _ _
       simp_rw [he]
-      have hM : Measurable (fun σ : S => B ((v, vs), σ) * Q ((v, vs), σ)) :=
+      have hM : Measurable (fun σ : S ↦ B ((v, vs), σ) * Q ((v, vs), σ)) :=
         hBQ.comp (measurable_const.prodMk measurable_id)
       rw [lintegral_const_mul _ hM]
       have hrel (σ : S) : B ((v, vs), σ) * Q ((v, vs), σ) =
@@ -423,7 +423,7 @@ theorem HasAngularTailBound.exists_lintegral_postVel_bracket_mul_difference_le
         ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
       dsimp only [X, Y]
       ac_rfl
-    refine (lintegral_mono fun v => lintegral_mono (hpt v)).trans_eq ?_
+    refine (lintegral_mono fun v ↦ lintegral_mono (hpt v)).trans_eq ?_
     simp_rw [← mul_assoc D, lintegral_const_mul _ hW]
     have hm (v : Vel d) : D * V v * (∫⁻ vs, W vs) =
         (D * ∫⁻ vs, W vs) * V v := by ac_rfl
@@ -442,17 +442,17 @@ private theorem exists_postMaxwellian_bracket_envelope (β : ℝ) {ρ : ℝ} (h�
   obtain ⟨L, hL, hRgauss⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le d 0 hρ
   have hRg (w : Vel d) : stdMaxwellian d w ^ ρ ≤ L := by simpa using hRgauss 0 w
   by_cases hβ : 0 ≤ β
-  · refine ⟨2 ^ (|β| / 2) * L, by positivity, fun v vs σ => ?_⟩
+  · refine ⟨2 ^ (|β| / 2) * L, by positivity, fun v vs σ ↦ ?_⟩
     have he := rpow_bracket_le_mul (v - vs) v β
     rw [sub_sub_cancel_left, bracket_neg, abs_of_nonneg hβ] at he
-    rw [if_pos hβ, abs_of_nonneg hβ]
+    rw [ite_eq_left hβ, abs_of_nonneg hβ]
     exact (mul_le_mul he (hRg _) (Real.rpow_nonneg (stdMaxwellian_pos _).le _)
       (mul_nonneg (mul_nonneg (by positivity) (bracket_rpow_nonneg _ _))
         (bracket_rpow_nonneg _ _))).trans_eq (by ring)
   · obtain ⟨M, hM, hneg⟩ := exists_bracket_rpow_mul_maxwellian_rpow_le_of_norm_sub_le
       d (le_of_not_ge hβ) hρ
-    refine ⟨M, hM, fun v vs σ => ?_⟩
-    rw [if_neg hβ, mul_min_of_nonneg _ _ hM]
+    refine ⟨M, hM, fun v vs σ ↦ ?_⟩
+    rw [ite_eq_right hβ, mul_min_of_nonneg _ _ hM]
     have hσ := norm_eq_of_mem_sphere σ
     have hv : ‖v - postVelStar v vs σ‖ ≤ ‖v - vs‖ := by
       rw [sub_postVelStar]
@@ -487,7 +487,7 @@ theorem HasAngularTailBound.exists_lintegral_postMaxwellian_rpow_diff_sq_le
   let J := angularMomentConst d s
   have hJ : 0 ≤ J := angularMomentConst_nonneg hs
   dsimp only
-  refine ⟨(C : ℝ≥0∞) * ENNReal.ofReal (A * (2 * B) * M * J), by finiteness, fun v vs => ?_⟩
+  refine ⟨(C : ℝ≥0∞) * ENNReal.ofReal (A * (2 * B) * M * J), by finiteness, fun v vs ↦ ?_⟩
   let z := v - vs
   let S := sphere (0 : Vel d) 1
   let b (σ : S) := K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖)
@@ -502,7 +502,7 @@ theorem HasAngularTailBound.exists_lintegral_postMaxwellian_rpow_diff_sq_le
     · exact le_min (bracket_rpow_nonneg _ _) (bracket_rpow_nonneg _ _)
   have hD : 0 ≤ D := mul_nonneg (mul_nonneg (mul_nonneg
     (mul_nonneg hA (mul_nonneg (by norm_num) hB)) hM) hW) (bracket_rpow_nonneg _ _)
-  have hm : Measurable (fun σ : S => ENNReal.ofReal (b σ * m σ)) :=
+  have hm : Measurable (fun σ : S ↦ ENNReal.ofReal (b σ * m σ)) :=
     ((h.measurable_ang.comp (by fun_prop)).mul (by unfold m; fun_prop)).ennreal_ofReal
   have hpt (σ : S) :
       ENNReal.ofReal (b σ * bracket z ^ γ * stdMaxwellian d (postVelStar v vs σ) ^ ρ *
@@ -589,14 +589,14 @@ private theorem lintegral_angular_inputProduct_le {β : ℝ} {D : ℝ≥0∞}
       (∫⁻ v, ∫⁻ vs, ∫⁻ σ : S, (U 0 v * V 0 vs) * B v vs σ ∂sphereMeasure d) ≤
         D * ((∫⁻ vs, V c vs) * ∫⁻ v, U b v) by
     by_cases hβ : weightAll
-    · rw [if_pos hβ]
+    · rw [ite_eq_left hβ]
       apply hmain β β
       intro v vs
       rw [lintegral_const_mul _ (hB v vs)]
       have hAng := hangular v vs
       change (∫⁻ σ : S, B v vs σ ∂sphereMeasure d) ≤ D * ENNReal.ofReal
         (if weightAll then bracket v ^ β * bracket vs ^ β else _) at hAng
-      rw [if_pos hβ] at hAng
+      rw [ite_eq_left hβ] at hAng
       refine (mul_le_mul_right hAng _).trans_eq ?_
       dsimp only [U, V]
       rw [Real.rpow_zero, Real.rpow_zero, one_mul, one_mul,
@@ -604,7 +604,7 @@ private theorem lintegral_angular_inputProduct_le {β : ℝ} {D : ℝ≥0∞}
         ENNReal.ofReal_mul (bracket_rpow_nonneg _ _),
         ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
       ac_rfl
-    · rw [if_neg hβ, mul_min]
+    · rw [ite_eq_right hβ, mul_min]
       apply le_min
       · apply hmain β 0
         intro v vs
@@ -612,7 +612,7 @@ private theorem lintegral_angular_inputProduct_le {β : ℝ} {D : ℝ≥0∞}
         have hAng := hangular v vs
         change (∫⁻ σ : S, B v vs σ ∂sphereMeasure d) ≤ D * ENNReal.ofReal
           (if weightAll then _ else min (bracket v ^ β) (bracket vs ^ β)) at hAng
-        rw [if_neg hβ] at hAng
+        rw [ite_eq_right hβ] at hAng
         refine (mul_le_mul_right (hAng.trans
           (mul_le_mul_right (ENNReal.ofReal_le_ofReal (min_le_left _ _)) D)) _).trans_eq ?_
         dsimp only [U, V]
@@ -625,7 +625,7 @@ private theorem lintegral_angular_inputProduct_le {β : ℝ} {D : ℝ≥0∞}
         have hAng := hangular v vs
         change (∫⁻ σ : S, B v vs σ ∂sphereMeasure d) ≤ D * ENNReal.ofReal
           (if weightAll then _ else min (bracket v ^ β) (bracket vs ^ β)) at hAng
-        rw [if_neg hβ] at hAng
+        rw [ite_eq_right hβ] at hAng
         refine (mul_le_mul_right (hAng.trans
           (mul_le_mul_right (ENNReal.ofReal_le_ofReal (min_le_right _ _)) D)) _).trans_eq ?_
         dsimp only [U, V]
@@ -633,7 +633,7 @@ private theorem lintegral_angular_inputProduct_le {β : ℝ} {D : ℝ≥0∞}
         rw [ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
         ac_rfl
   intro b c hpt
-  refine (lintegral_mono fun v => lintegral_mono (hpt v)).trans_eq ?_
+  refine (lintegral_mono fun v ↦ lintegral_mono (hpt v)).trans_eq ?_
   have hl (v : Vel d) : (∫⁻ vs, D * (U b v * V c vs)) =
       (D * (∫⁻ vs, V c vs)) * U b v := by
     simp_rw [← mul_assoc D]
@@ -667,18 +667,18 @@ theorem HasAngularTailBound.exists_lintegral_regularized_maxwellian_rpow_differe
   let R := K.regularizedPower γ
   let S := sphere (0 : Vel d) 1
   obtain ⟨D, hD, hangular⟩ := hangular
-  refine ⟨D, hD, fun {f g} hf hg => ?_⟩
+  refine ⟨D, hD, fun {f g} hf hg ↦ ?_⟩
   let m (v : Vel d) := stdMaxwellian d v ^ ρ
   let q (v : Vel d) := stdMaxwellian d v ^ a
   have hm : Continuous m :=
-    continuous_maxwellian.rpow_const (fun v => Or.inl (stdMaxwellian_pos v).ne')
+    continuous_maxwellian.rpow_const (fun v ↦ Or.inl (stdMaxwellian_pos v).ne')
   have hq : Continuous q :=
-    continuous_maxwellian.rpow_const (fun v => Or.inl (stdMaxwellian_pos v).ne')
+    continuous_maxwellian.rpow_const (fun v ↦ Or.inl (stdMaxwellian_pos v).ne')
   let P (p : (Vel d × Vel d) × (Vel d × Vel d)) :=
     ENNReal.ofReal (m p.1.2 * ((q p.1.2 - q p.2.2) * f p.2.2 * g p.2.1) ^ 2)
   have hP : Measurable P := by unfold P; fun_prop
   have hr : Measurable R.kin := by
-    change Measurable (fun t : ℝ => (1 + t ^ 2) ^ (γ / 2))
+    change Measurable (fun t : ℝ ↦ (1 + t ^ 2) ^ (γ / 2))
     fun_prop
   have hsw :
       (∫⁻ x : Z, P (collisionPair x) ∂(R.collisionMeasure)) =
@@ -694,7 +694,7 @@ theorem HasAngularTailBound.exists_lintegral_regularized_maxwellian_rpow_differe
   have hG : Measurable G :=
     (R.measurable_B_comp hr h.measurable_ang (by fun_prop) (by fun_prop)).ennreal_ofReal
   have hT : Measurable T := hP.comp (continuous_swap.comp continuous_collisionPair).measurable
-  have hGT : Measurable (fun x : Z => G x * T x) := hG.mul hT
+  have hGT : Measurable (fun x : Z ↦ G x * T x) := hG.mul hT
   change (∫⁻ x : Z, T x ∂(R.collisionMeasure)) ≤ _
   unfold CollisionKernel.collisionMeasure
   rw [lintegral_withDensity_eq_lintegral_mul _ hG hT]
@@ -707,7 +707,7 @@ theorem HasAngularTailBound.exists_lintegral_regularized_maxwellian_rpow_differe
     (K.ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖) * bracket (v - vs) ^ γ *
       m (postVelStar v vs σ) * (q vs - q (postVelStar v vs σ)) ^ 2)
   have hB (v vs : Vel d) : Measurable (B v vs) := by
-    have hb : Measurable (fun σ : S => K.ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖)) :=
+    have hb : Measurable (fun σ : S ↦ K.ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖)) :=
       h.measurable_ang.comp (by fun_prop)
     unfold B
     fun_prop

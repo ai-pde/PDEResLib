@@ -64,9 +64,9 @@
           },
           {
             "label": "DivergenceTheorem",
-            "description": "Convert volume divergence into boundary flux.",
+            "description": "Convert volume divergence into boundary flux; on the torus there is no boundary and the integral vanishes.",
             "declarations": [
-              "Library.integral_divergence_annulus"
+              "PeriodicDivergence.integral_divergence_eq_zero"
             ]
           },
           {

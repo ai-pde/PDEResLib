@@ -3,7 +3,7 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Wei
 /-!
 # Weights: the weight `φ₁` (BCGJVY Lemma 4.1)
 
-Part of `LinearStability/Weights.lean`. `Phi1Weight` ((4.1a), (4.1b), (4.2a)), its
+Part of `LinearStability/Weights/Main.lean`. `Phi1Weight` ((4.1a), (4.1b), (4.2a)), its
 consequences (4.4a), and the construction `exists_phi1Weight`.
 -/
 
@@ -50,7 +50,7 @@ structure Phi1Weight (χ : R3 → ℝ) where
   R1_lt_R2 : R1 < R2
   contDiff_φb : ContDiff ℝ ∞ φb
   /-- `y ↦ φ_b(|y|)` is smooth on `ℝ³`. -/
-  contDiff_field : ContDiff ℝ ∞ (fun X : R3 => φb ‖X‖)
+  contDiff_field : ContDiff ℝ ∞ (fun X : R3 ↦ φb ‖X‖)
   φb_pos : ∀ ξ, 0 < φb ξ
   /-- (4.1b): `φ_b = 1` for `|y| ≤ ξ*`. -/
   φb_eq_one : ∀ ξ, |ξ| ≤ sonicPt P → φb ξ = 1
@@ -74,17 +74,19 @@ variable {P} {χ : R3 → ℝ} (w : Phi1Weight P χ)
 /-- The weight `φ₁(X) = φ_b(|X|)^{c₂}(1 + c₃⟨X⟩)` on `ℝ³` (4.1a). -/
 def field (X : R3) : ℝ := phi1Rad w.φb w.c2 w.c3 ‖X‖
 
+/-- `w.field X` is positive. -/
 theorem field_pos (X : R3) : 0 < w.field X := by
   unfold field phi1Rad
   have := w.φb_pos ‖X‖
   have := w.c3_pos
   positivity
 
+/-- `w.field` is smooth. -/
 theorem contDiff_field' : ContDiff ℝ ∞ w.field := by
-  have h1 : ContDiff ℝ ∞ (fun X : R3 => w.φb ‖X‖ ^ w.c2) :=
-    w.contDiff_field.rpow_const_of_ne fun X => (w.φb_pos ‖X‖).ne'
-  have h2 : ContDiff ℝ ∞ (fun X : R3 => √(1 + ‖X‖ ^ 2)) :=
-    (contDiff_const.add (contDiff_norm_sq ℝ)).sqrt fun X => by positivity
+  have h1 : ContDiff ℝ ∞ (fun X : R3 ↦ w.φb ‖X‖ ^ w.c2) :=
+    w.contDiff_field.rpow_const_of_ne fun X ↦ (w.φb_pos ‖X‖).ne'
+  have h2 : ContDiff ℝ ∞ (fun X : R3 ↦ √(1 + ‖X‖ ^ 2)) :=
+    (contDiff_const.add (contDiff_norm_sq ℝ)).sqrt fun X ↦ by positivity
   exact h1.mul (contDiff_const.add (contDiff_const.mul h2))
 
 /-- **(4.4a)**: `φ₁ ≍ ⟨X⟩`. -/
@@ -95,15 +97,15 @@ theorem comparable :
   have hd : Differentiable ℝ w.φb := w.contDiff_φb.differentiable (by simp)
   have hanti : AntitoneOn w.φb (Ici 0) :=
     antitoneOn_of_deriv_nonpos (convex_Ici 0) hd.continuous.continuousOn
-      hd.differentiableOn fun ξ hξ => w.deriv_nonpos ξ (interior_subset hξ)
+      hd.differentiableOn fun ξ hξ ↦ w.deriv_nonpos ξ (interior_subset hξ)
   have h0 : w.φb 0 = 1 := w.φb_eq_one 0 (by simpa using hs.le)
-  have hbnd : ∀ ξ, 0 ≤ ξ → 1 / 2 ≤ w.φb ξ ∧ w.φb ξ ≤ 1 := fun ξ hξ => by
+  have hbnd : ∀ ξ, 0 ≤ ξ → 1 / 2 ≤ w.φb ξ ∧ w.φb ξ ≤ 1 := fun ξ hξ ↦ by
     refine ⟨?_, h0 ▸ hanti (mem_Ici.2 le_rfl) (mem_Ici.2 hξ) hξ⟩
     rcases le_total ξ (w.R2 + 1) with h | h
     · rw [← w.φb_eq_half (w.R2 + 1) (by rw [abs_of_pos hR2])]
       exact hanti (mem_Ici.2 hξ) (mem_Ici.2 hR2.le) h
     · exact (w.φb_eq_half ξ (by rw [abs_of_nonneg hξ]; exact h)).ge
-  refine ⟨(1 / 2) ^ w.c2 * w.c3, 1 + w.c3, mul_pos (by positivity) w.c3_pos, fun X => ?_⟩
+  refine ⟨(1 / 2) ^ w.c2 * w.c3, 1 + w.c3, mul_pos (by positivity) w.c3_pos, fun X ↦ ?_⟩
   obtain ⟨hb1, hb2⟩ := hbnd ‖X‖ (norm_nonneg X)
   have hj1 : 1 ≤ bracket X := by
     unfold bracket; rw [Real.one_le_sqrt]; nlinarith [norm_nonneg X]
@@ -119,23 +121,25 @@ theorem comparable :
   · nlinarith [mul_le_mul_of_nonneg_right hp1 (by positivity : (0 : ℝ) ≤ 1 + w.c3 * bracket X)]
   · nlinarith [mul_le_mul_of_nonneg_right hp2 (by positivity : (0 : ℝ) ≤ 1 + w.c3 * bracket X)]
 
+/-- There exists `K : ℕ → ℝ` such that `(∀ i, 0 ≤ K i)` and for every `X`, `w.field` satisfies the
+pointwise symbol bounds at `X` with amplitude the velocity bracket of `X` and constants `K`. -/
 theorem symb_field :
     ∃ K : ℕ → ℝ, (∀ i, 0 ≤ K i) ∧ ∀ X, SymbAt w.field K (bracket X) X := by
-  have ha : ContDiff ℝ ∞ (fun X : R3 => w.φb ‖X‖ ^ w.c2) :=
-    w.contDiff_field.rpow_const_of_ne fun X => (w.φb_pos ‖X‖).ne'
+  have ha : ContDiff ℝ ∞ (fun X : R3 ↦ w.φb ‖X‖ ^ w.c2) :=
+    w.contDiff_field.rpow_const_of_ne fun X ↦ (w.φb_pos ‖X‖).ne'
   obtain ⟨Ka, hKa0, hKa⟩ := exists_symb_of_eq_const ha (ρ0 := w.R2 + 1)
-    (a := (1 / 2) ^ w.c2) fun X hX => by
+    (a := (1 / 2) ^ w.c2) fun X hX ↦ by
       rw [w.φb_eq_half ‖X‖ (by rwa [abs_of_nonneg (norm_nonneg X)])]
   obtain ⟨Kj, hKj0, hKj⟩ := exists_symb_bracket
   have hc3 := w.c3_pos
   have hj : ContDiff ℝ ∞ (bracket : R3 → ℝ) := by
-    have : (bracket : R3 → ℝ) = fun X : R3 => √(1 + ‖X‖ ^ 2) := rfl
+    have : (bracket : R3 → ℝ) = fun X : R3 ↦ √(1 + ‖X‖ ^ 2) := rfl
     rw [this]
-    exact (contDiff_const.add (contDiff_norm_sq ℝ)).sqrt fun X => by positivity
+    exact (contDiff_const.add (contDiff_norm_sq ℝ)).sqrt fun X ↦ by positivity
   -- `1 + c₃⟨X⟩`
-  set Kf : ℕ → ℝ := fun i => 1 + w.c3 * Kj i
-  have hKf0 : ∀ i, 0 ≤ Kf i := fun i => by have := hKj0 i; positivity
-  have hf : ∀ X, SymbAt (fun y => 1 + w.c3 * bracket y) Kf (bracket X) X := fun X i => by
+  set Kf : ℕ → ℝ := fun i ↦ 1 + w.c3 * Kj i
+  have hKf0 : ∀ i, 0 ≤ Kf i := fun i ↦ by have := hKj0 i; positivity
+  have hf : ∀ X, SymbAt (fun y ↦ 1 + w.c3 * bracket y) Kf (bracket X) X := fun X i ↦ by
     have hρ := rho_nonneg X i
     have hJ := one_le_bracket X
     rcases i with _ | i
@@ -144,10 +148,10 @@ theorem symb_field :
       rw [norm_iteratedFDeriv_zero, Real.norm_eq_abs, abs_of_pos (bracket_pos X)] at this
       simp only [pow_zero, mul_one] at this ⊢
       nlinarith
-    · have hs : ContDiff ℝ ∞ fun y => w.c3 • bracket y := hj.const_smul _
-      have e : iteratedFDeriv ℝ (i + 1) (fun y => 1 + w.c3 * bracket y) X =
-          iteratedFDeriv ℝ (i + 1) (fun y => w.c3 • bracket y) X := by
-        change iteratedFDeriv ℝ (i + 1) (fun y => (1 : ℝ) + w.c3 • bracket y) X = _
+    · have hs : ContDiff ℝ ∞ fun y ↦ w.c3 • bracket y := hj.const_smul _
+      have e : iteratedFDeriv ℝ (i + 1) (fun y ↦ 1 + w.c3 * bracket y) X =
+          iteratedFDeriv ℝ (i + 1) (fun y ↦ w.c3 • bracket y) X := by
+        change iteratedFDeriv ℝ (i + 1) (fun y ↦ (1 : ℝ) + w.c3 • bracket y) X = _
         rw [fun_iteratedFDeriv_add_apply contDiff_const.contDiffAt
           (hs.contDiffAt.of_le (by exact_mod_cast le_top)),
           iteratedFDeriv_const_of_ne (Nat.succ_ne_zero i), Pi.zero_apply, zero_add]
@@ -160,8 +164,8 @@ theorem symb_field :
               by
         simp only [Kf]; ring
       linarith
-  refine ⟨leib Ka Kf, fun n => Finset.sum_nonneg fun i _ =>
-    mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hKa0 i)) (hKf0 _), fun X => ?_⟩
+  refine ⟨leib Ka Kf, fun n ↦ Finset.sum_nonneg fun i _ ↦
+    mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hKa0 i)) (hKf0 _), fun X ↦ ?_⟩
   have := SymbAt.mul ha (contDiff_const.add (contDiff_const.mul hj)) (hKa X) (hf X)
   rw [one_mul] at this
   exact this
@@ -172,7 +176,7 @@ theorem iteratedFDeriv_le (j : ℕ) :
     ∃ K : ℝ, ∀ X : R3, w.field X ^ j * ‖iteratedFDeriv ℝ j w.field X‖ ≤ K * w.field X := by
   obtain ⟨K, hK0, hK⟩ := w.symb_field
   obtain ⟨c, Kc, hc, hcomp⟩ := w.comparable
-  refine ⟨Kc ^ j * K j / c, fun X => ?_⟩
+  refine ⟨Kc ^ j * K j / c, fun X ↦ ?_⟩
   obtain ⟨h1, h2⟩ := hcomp X
   have hJ := bracket_pos X
   have hφ := w.field_pos X
@@ -206,26 +210,29 @@ theorem exists_transition_slope : ∃ x0 δ : ℝ, 0 < δ ∧ δ < x0 ∧
     (Real.smoothTransition.contDiff (n := 1)).continuous_deriv le_rfl
   obtain ⟨ε, hε, hball⟩ := Metric.continuousAt_iff.1 hc.continuousAt (1 / 2) one_half_pos
   refine ⟨x0, min (ε / 2) (x0 / 2), lt_min (by positivity) (by linarith [hx0.1]),
-    (min_le_right _ _).trans_lt (by linarith [hx0.1]), fun x hx => ?_⟩
+    (min_le_right _ _).trans_lt (by linarith [hx0.1]), fun x hx ↦ ?_⟩
   have h1 : dist x x0 < ε := by
     rw [Real.dist_eq]; exact hx.trans_lt ((min_le_left _ _).trans_lt (by linarith))
   have := hball h1
   rw [Real.dist_eq, hD, abs_lt] at this
   linarith [this.1]
 
+/-- If `x < 0`, then the derivative of `Real.smoothTransition` at `x` vanishes. -/
 theorem deriv_smoothTransition_of_neg {x : ℝ} (hx : x < 0) :
     deriv Real.smoothTransition x = 0 := by
-  have h : Real.smoothTransition =ᶠ[nhds x] fun _ => 0 := by
+  have h : Real.smoothTransition =ᶠ[nhds x] fun _ ↦ 0 := by
     filter_upwards [Iio_mem_nhds hx] with y hy
     exact Real.smoothTransition.zero_of_nonpos (le_of_lt hy)
   rw [h.deriv_eq, deriv_const]
 
+/-- The derivative of `fun t ↦ 1 - Real.smoothTransition (t ^ 2 - a) / 2` at `ξ` is `-(ξ * deriv
+Real.smoothTransition (ξ ^ 2 - a))`. -/
 theorem hasDerivAt_transition_sq (a ξ : ℝ) :
-    HasDerivAt (fun t => 1 - Real.smoothTransition (t ^ 2 - a) / 2)
+    HasDerivAt (fun t ↦ 1 - Real.smoothTransition (t ^ 2 - a) / 2)
       (-(ξ * deriv Real.smoothTransition (ξ ^ 2 - a))) ξ := by
   have hd : Differentiable ℝ Real.smoothTransition :=
     (Real.smoothTransition.contDiff (n := 1)).differentiable one_ne_zero
-  have h1 : HasDerivAt (fun t : ℝ => t ^ 2 - a) (2 * ξ) ξ := by
+  have h1 : HasDerivAt (fun t : ℝ ↦ t ^ 2 - a) (2 * ξ) ξ := by
     simpa using (hasDerivAt_pow 2 ξ).sub_const a
   have h2 := ((hd (ξ ^ 2 - a)).hasDerivAt.comp ξ h1).div_const 2
   have h3 := h2.const_sub 1
@@ -235,30 +242,35 @@ theorem hasDerivAt_transition_sq (a ξ : ℝ) :
 theorem hasDerivAt_radAt {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : R3 → F}
     {ξ : ℝ} (hf : DifferentiableAt ℝ f (ξ • eR)) :
     HasDerivAt (radAt f) (fderiv ℝ f (ξ • eR) eR) ξ := by
-  have h : HasDerivAt (fun t : ℝ => t • eR) eR ξ := by
+  have h : HasDerivAt (fun t : ℝ ↦ t • eR) eR ξ := by
     simpa using (hasDerivAt_id ξ).smul_const eR
   exact hf.hasFDerivAt.comp_hasDerivAt ξ h
 
+/-- The norm of `eR` equals one. -/
 theorem norm_eR : ‖eR‖ = 1 := by simp [eR]
 
+/-- If `f` is differentiable at `ξ • eR`, then the absolute value of `deriv (radAt f) ξ` is
+bounded above by the norm of `fderiv ℝ f (ξ • eR)`. -/
 theorem abs_deriv_radAt_le {f : R3 → ℝ} {ξ : ℝ} (hf : DifferentiableAt ℝ f (ξ • eR)) :
     |deriv (radAt f) ξ| ≤ ‖fderiv ℝ f (ξ • eR)‖ := by
   rw [(hasDerivAt_radAt hf).deriv, ← Real.norm_eq_abs]
   exact ((fderiv ℝ f (ξ • eR)).le_opNorm eR).trans (by rw [norm_eR, mul_one])
 
+/-- If `0 < ξ`, then the absolute value of `deriv P.U ξ` is bounded above by the norm of `fderiv ℝ
+(velField P.U) (ξ • eR)`. -/
 theorem abs_deriv_U_le {ξ : ℝ} (hξ : 0 < ξ) :
     |deriv P.U ξ| ≤ ‖fderiv ℝ (velField P.U) (ξ • eR)‖ := by
   have hdv : DifferentiableAt ℝ (velField P.U) (ξ • eR) :=
     P.contDiff_vel.differentiable (by simp) _
   have h1 := hasDerivAt_radAt hdv
-  have heq : radAt (velField P.U) =ᶠ[nhds ξ] fun t => P.U t • eR := by
+  have heq : radAt (velField P.U) =ᶠ[nhds ξ] fun t ↦ P.U t • eR := by
     filter_upwards [Ioi_mem_nhds hξ] with t ht
     have ht' : (0 : ℝ) < t := ht
     simp only [radAt, velField, norm_smul, norm_eR, Real.norm_eq_abs, abs_of_pos ht', mul_one,
       smul_smul]
     congr 1
     field_simp
-  have h2 : HasDerivAt (fun t => P.U t • eR) (deriv P.U ξ • eR) ξ :=
+  have h2 : HasDerivAt (fun t ↦ P.U t • eR) (deriv P.U ξ • eR) ξ :=
     (hasDerivAt_U P ξ).smul_const eR
   have h3 := (h1.congr_of_eventuallyEq heq.symm).unique h2
   calc |deriv P.U ξ| = ‖deriv P.U ξ • eR‖ := by rw [norm_smul, norm_eR, mul_one,
@@ -295,10 +307,10 @@ theorem abs_deriv_CsRad_le_of_lt {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0
     have : R0 ≤ Rs R0 P.cx s := le_mul_of_one_le_right hR0'.le
       (Real.one_le_exp (mul_nonneg (cx_pos P).le hs0))
     linarith
-  have hx := P.modSound_eventuallyEq (fun Y hY => hχ.eq_one Y hY.le) hR0' (s := s)
+  have hx := P.modSound_eventuallyEq (fun Y hY ↦ hχ.eq_one Y hY.le) hR0' (s := s)
     (X := ξ • eR) (by simpa [norm_smul, abs_of_nonneg hξ0] using hRs)
-  have hc : Continuous fun t : ℝ => t • eR := continuous_id.smul continuous_const
-  have hrad : CsRad P χ R0 s =ᶠ[nhds ξ] fun t => P.C |t| := by
+  have hc : Continuous fun t : ℝ ↦ t • eR := continuous_id.smul continuous_const
+  have hrad : CsRad P χ R0 s =ᶠ[nhds ξ] fun t ↦ P.C |t| := by
     have := hx.comp_tendsto (hc.tendsto ξ)
     filter_upwards [this] with t ht
     simp only [Function.comp] at ht
@@ -307,9 +319,13 @@ theorem abs_deriv_CsRad_le_of_lt {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0
   rw [hrad.deriv_eq]
   exact deriv_C_abs_le P ξ hξ0
 
+/-- If `0 ≤ ξ`, then the velocity bracket of `ξ • eR` equals `√(1 + ξ ^ 2)`. -/
 theorem bracket_smul_eR {ξ : ℝ} (hξ : 0 ≤ ξ) : bracket (ξ • eR) = √(1 + ξ ^ 2) := by
   simp [bracket, norm_smul, abs_of_nonneg hξ]
 
+/-- Assume `c0 < D`, `A + B ≤ cx * ξ0 + M`, `0 ≤ A + B`, `0 ≤ g`, `g ≤ c3`, `(cx * ξ0 + M + 1) *
+c3 ≤ c0 / 2`, `μ ≤ c0 / 2`, `0 ≤ μ`, and `1 ≤ J`. Then `(A + B) * g - D` is bounded above by `-(μ
+/ J)`. -/
 theorem coercive_est_near {A B D g c3 cx c0 M ξ0 μ J : ℝ} (hDc : c0 < D)
     (hAB : A + B ≤ cx * ξ0 + M) (hAB0 : 0 ≤ A + B) (hg0 : 0 ≤ g) (hg : g ≤ c3)
     (hc3 : (cx * ξ0 + M + 1) * c3 ≤ c0 / 2) (hμ : μ ≤ c0 / 2) (hμ0 : 0 ≤ μ)
@@ -319,6 +335,8 @@ theorem coercive_est_near {A B D g c3 cx c0 M ξ0 μ J : ℝ} (hDc : c0 < D)
   have h2 : μ / J ≤ μ := div_le_self hμ0 hJ1
   linarith
 
+/-- In the far field the coefficient combination is bounded above by the negative coercivity
+margin divided by `J`. -/
 theorem coercive_est_far {A B D g ξ q J cx K1 E M μ : ℝ} (hDl : cx - K1 * E ≤ D)
     (hKE : K1 * E ≤ cx / 8 / J) (hAB : A + B ≤ cx * ξ + M) (hg0 : 0 ≤ g)
     (hxg : ξ * g ≤ (q - 1) / q) (hMg : M * g ≤ cx / 4 / q) (hqJ : q ≤ 2 * J) (hq0 : 0 < q)
@@ -334,6 +352,8 @@ theorem coercive_est_far {A B D g ξ q J cx K1 E M μ : ℝ} (hDl : cx - K1 * E 
   have e4 : cx / 8 / J = (cx / 4 / J) / 2 := by ring
   linarith
 
+/-- Assume `0 ≤ K1`, `0 ≤ E`, `0 < J`, `0 < cx`, `8 * K1 / cx + 1 ≤ Q`, and `E * Q * J = 1`. Then
+`K1 * E` is bounded above by `cx / 8 / J`. -/
 theorem kE_le {K1 E J cx Q : ℝ} (hK : 0 ≤ K1) (hE : 0 ≤ E) (hJ : 0 < J) (hcx : 0 < cx)
     (hQ : 8 * K1 / cx + 1 ≤ Q) (hEQ : E * Q * J = 1) : K1 * E ≤ cx / 8 / J := by
   rw [le_div_iff₀ hJ]
@@ -347,6 +367,8 @@ theorem kE_le {K1 E J cx Q : ℝ} (hK : 0 ≤ K1) (hE : 0 ≤ E) (hJ : 0 < J) (h
   have h3 : 0 ≤ K1 * E * J := by positivity
   nlinarith
 
+/-- Assume `0 < c3`, `0 ≤ ξ`, `ξ ≤ J`, and `0 < J`. Then `ξ * (c3 * ξ / (J * (1 + c3 * J)))` is
+bounded above by `(1 + c3 * J - 1) / (1 + c3 * J)`. -/
 theorem xg_le {c3 ξ J : ℝ} (hc3 : 0 < c3) (hξ : 0 ≤ ξ) (hξJ : ξ ≤ J) (hJ : 0 < J) :
     ξ * (c3 * ξ / (J * (1 + c3 * J))) ≤ (1 + c3 * J - 1) / (1 + c3 * J) := by
   have hq : 0 < 1 + c3 * J := by positivity
@@ -360,11 +382,11 @@ theorem exists_coercive {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (a : ℝ)
     (ha : a = (sonicPt P + 1) ^ 2) :
     ∃ c3 μ1 R01 : ℝ, 0 < c3 ∧ 0 < μ1 ∧ ∀ R0 s : ℝ, R01 ≤ R0 → 0 ≤ s → ∀ ξ : ℝ, 0 < ξ →
       ∀ i ∈ ({0, 1} : Set ℝ),
-      (P.cx * ξ + P.U ξ) * deriv (phi1Rad (fun t => 1 - Real.smoothTransition (t ^ 2 - a) / 2)
-          1 c3) ξ / phi1Rad (fun t => 1 - Real.smoothTransition (t ^ 2 - a) / 2) 1 c3 ξ +
+      (P.cx * ξ + P.U ξ) * deriv (phi1Rad (fun t ↦ 1 - Real.smoothTransition (t ^ 2 - a) / 2)
+          1 c3) ξ / phi1Rad (fun t ↦ 1 - Real.smoothTransition (t ^ 2 - a) / 2) 1 c3 ξ +
         i * CsRad P χ R0 s ξ * |deriv (phi1Rad
-          (fun t => 1 - Real.smoothTransition (t ^ 2 - a) / 2) 1 c3) ξ| /
-          phi1Rad (fun t => 1 - Real.smoothTransition (t ^ 2 - a) / 2) 1 c3 ξ -
+          (fun t ↦ 1 - Real.smoothTransition (t ^ 2 - a) / 2) 1 c3) ξ| /
+          phi1Rad (fun t ↦ 1 - Real.smoothTransition (t ^ 2 - a) / 2) 1 c3 ξ -
         (P.cx + deriv P.U ξ - i * |deriv (CsRad P χ R0 s) ξ|) ≤ -μ1 / √(1 + ξ ^ 2) := by
   obtain ⟨c0, hc0, hrep⟩ := P.repulsive
   obtain ⟨Kv, hKv⟩ := P.vel_decay 0
@@ -407,12 +429,12 @@ theorem exists_coercive {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (a : ℝ)
   have hR01 : 1 ≤ R0 := (le_max_right _ _).trans ((le_max_left _ _).trans hR0)
   have hR0ξ : ξ0 + 1 ≤ R0 := (le_max_right _ _).trans hR0
   have hR0p : 0 < R0 := by linarith
-  obtain ⟨φb, hφb⟩ : ∃ φb : ℝ → ℝ, φb = fun t => 1 - Real.smoothTransition (t ^ 2 - a) / 2 :=
+  obtain ⟨φb, hφb⟩ : ∃ φb : ℝ → ℝ, φb = fun t ↦ 1 - Real.smoothTransition (t ^ 2 - a) / 2 :=
     ⟨_, rfl⟩
   rw [← hφb]
   have hφd : ∀ ξ, HasDerivAt φb (-(ξ * deriv Real.smoothTransition (ξ ^ 2 - a))) ξ := by
     rw [hφb]; exact hasDerivAt_transition_sq a
-  have hTd0 : ∀ x, 0 ≤ deriv Real.smoothTransition x := fun x =>
+  have hTd0 : ∀ x, 0 ≤ deriv Real.smoothTransition x := fun x ↦
     Real.smoothTransition.monotone.deriv_nonneg
   have hφpos : 0 < φb ξ := by
     rw [hφb]; linarith [Real.smoothTransition.le_one (ξ ^ 2 - a)]
@@ -424,9 +446,9 @@ theorem exists_coercive {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (a : ℝ)
   obtain ⟨q, hq⟩ : ∃ q, q = 1 + c3 * J := ⟨_, rfl⟩
   have hq1 : 1 ≤ q := by rw [hq]; have := mul_pos hc3pos hJ0; linarith
   have hq0 : 0 < q := by linarith
-  have hphi : phi1Rad φb 1 c3 = fun t => φb t * (1 + c3 * √(1 + t ^ 2)) := by
+  have hphi : phi1Rad φb 1 c3 = fun t ↦ φb t * (1 + c3 * √(1 + t ^ 2)) := by
     funext t; simp [phi1Rad, Real.rpow_one]
-  have hJd : HasDerivAt (fun t => √(1 + t ^ 2)) (ξ / J) ξ := by
+  have hJd : HasDerivAt (fun t ↦ √(1 + t ^ 2)) (ξ / J) ξ := by
     have := ((hasDerivAt_pow 2 ξ).const_add 1).sqrt (by positivity)
     refine this.congr_deriv ?_
     rw [← hJdef]; field_simp; push_cast; ring
@@ -444,9 +466,9 @@ theorem exists_coercive {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (a : ℝ)
   obtain ⟨B, hB⟩ : ∃ B, B = CsRad P χ R0 s ξ := ⟨_, rfl⟩
   obtain ⟨D, hD⟩ : ∃ D, D = P.cx + deriv P.U ξ - |deriv (CsRad P χ R0 s) ξ| := ⟨_, rfl⟩
   have hBpos : 0 < B := by
-    rw [hB]; exact P.modSound_pos (fun Y => ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0p s _
+    rw [hB]; exact P.modSound_pos (fun Y ↦ ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0p s _
   have hA0 : 0 ≤ A := by
-    have := repulsive_integrated P (fun t ht => hcxr ▸ hrep t ht) hξ.le
+    have := repulsive_integrated P (fun t ht ↦ hcxr ▸ hrep t ht) hξ.le
     have := mul_pos hc0 hξ
     rw [hA]; linarith
   have hRs1 : 1 ≤ Rs R0 P.cx s := one_le_Rs P hR01 hs0
@@ -576,15 +598,15 @@ theorem exists_phi1Weight {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) : Nonempty
   obtain ⟨c3, μ1, R01, hc3pos, hμ1, hcoer⟩ := exists_coercive P hχ a ha
   have hsa : √a = sonicPt P + 1 := by rw [ha]; exact Real.sqrt_sq (by linarith)
   have ha0 : 0 ≤ a := by rw [ha]; positivity
-  have hφd : ∀ ξ, HasDerivAt (fun t => 1 - Real.smoothTransition (t ^ 2 - a) / 2)
+  have hφd : ∀ ξ, HasDerivAt (fun t ↦ 1 - Real.smoothTransition (t ^ 2 - a) / 2)
       (-(ξ * deriv Real.smoothTransition (ξ ^ 2 - a))) ξ := hasDerivAt_transition_sq a
-  have hTd0 : ∀ x, 0 ≤ deriv Real.smoothTransition x := fun x =>
+  have hTd0 : ∀ x, 0 ≤ deriv Real.smoothTransition x := fun x ↦
     Real.smoothTransition.monotone.deriv_nonneg
   have hcontT : ContDiff ℝ ∞ Real.smoothTransition := Real.smoothTransition.contDiff (n := ⊤)
   have hR1a : sonicPt P + 1 ≤ √(a + x0 - δ) := by
     rw [← hsa]; exact Real.sqrt_le_sqrt (by linarith)
   exact ⟨{
-    φb := fun t => 1 - Real.smoothTransition (t ^ 2 - a) / 2
+    φb := fun t ↦ 1 - Real.smoothTransition (t ^ 2 - a) / 2
     c1 := 1 / 2
     c2 := 1
     c3 := c3
@@ -601,17 +623,17 @@ theorem exists_phi1Weight {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) : Nonempty
     contDiff_φb := contDiff_const.sub
       ((hcontT.comp ((contDiff_id.pow 2).sub contDiff_const)).div_const 2)
     contDiff_field := by
-      show ContDiff ℝ ∞ (fun X : R3 => 1 - Real.smoothTransition (‖X‖ ^ 2 - a) / 2)
+      show ContDiff ℝ ∞ (fun X : R3 ↦ 1 - Real.smoothTransition (‖X‖ ^ 2 - a) / 2)
       exact contDiff_const.sub
         ((hcontT.comp ((contDiff_norm_sq ℝ).sub contDiff_const)).div_const 2)
-    φb_pos := fun ξ => by linarith [Real.smoothTransition.le_one (ξ ^ 2 - a)]
-    φb_eq_one := fun ξ hξ => by
+    φb_pos := fun ξ ↦ by linarith [Real.smoothTransition.le_one (ξ ^ 2 - a)]
+    φb_eq_one := fun ξ hξ ↦ by
       have h1 : ξ ^ 2 ≤ sonicPt P ^ 2 := by
         have := pow_le_pow_left₀ (abs_nonneg _) hξ 2
         rwa [sq_abs] at this
       have : ξ ^ 2 - a ≤ 0 := by rw [ha]; nlinarith
       rw [Real.smoothTransition.zero_of_nonpos this]; norm_num
-    φb_eq_half := fun ξ hξ => by
+    φb_eq_half := fun ξ hξ ↦ by
       have hR2 : 0 ≤ √(a + x0 + δ) := Real.sqrt_nonneg _
       have hR2s : √(a + x0 + δ) ^ 2 = a + x0 + δ := Real.sq_sqrt (by linarith)
       have h1 : (√(a + x0 + δ) + 1) ^ 2 ≤ ξ ^ 2 := by
@@ -619,9 +641,9 @@ theorem exists_phi1Weight {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) : Nonempty
         rwa [sq_abs] at this
       have : 1 ≤ ξ ^ 2 - a := by nlinarith
       rw [Real.smoothTransition.one_of_one_le this]; norm_num
-    deriv_nonpos := fun ξ hξ => by
+    deriv_nonpos := fun ξ hξ ↦ by
       rw [(hφd ξ).deriv]; have := mul_nonneg hξ (hTd0 (ξ ^ 2 - a)); linarith
-    deriv_le := fun ξ hξ => by
+    deriv_le := fun ξ hξ ↦ by
       rw [(hφd ξ).deriv]
       have hR1 : 0 ≤ √(a + x0 - δ) := Real.sqrt_nonneg _
       have hR1s : √(a + x0 - δ) ^ 2 = a + x0 - δ := Real.sq_sqrt (by linarith)

@@ -31,8 +31,8 @@ theorem setLIntegral_ofReal_sq_le {α : Type*} [MeasurableSpace α] {μ : Measur
     (hg : Measurable g) (hg0 : ∀ y, 0 ≤ g y) (S : Set α) :
     (∫⁻ y in S, ENNReal.ofReal (g y) ∂μ) ^ 2 ≤ (∫⁻ y in S, ENNReal.ofReal (g y ^ 2) ∂μ) * μ S := by
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq (μ.restrict S) Real.HolderConjugate.two_two
-    (f := fun y => ENNReal.ofReal (g y)) (g := fun _ => 1) (by fun_prop) aemeasurable_const
-  have e : ∀ y, ENNReal.ofReal (g y) ^ (2 : ℝ) = ENNReal.ofReal (g y ^ 2) := fun y => by
+    (f := fun y ↦ ENNReal.ofReal (g y)) (g := fun _ ↦ 1) (by fun_prop) aemeasurable_const
+  have e : ∀ y, ENNReal.ofReal (g y) ^ (2 : ℝ) = ENNReal.ofReal (g y ^ 2) := fun y ↦ by
     rw [ENNReal.ofReal_rpow_of_nonneg (hg0 y) zero_le_two, Real.rpow_two]
   simp only [Pi.mul_apply, mul_one, ENNReal.one_rpow, lintegral_const, Measure.restrict_apply_univ,
     one_mul, e] at h
@@ -73,7 +73,7 @@ theorem strip_step {u g : ℝ × Y → ℝ} (hu : Measurable u) (hg : Measurable
   filter_upwards [hinfo, hiso] with s hs1 hs2
   set L := μY {x | x ∈ B ∧ u (s, x) ≤ k}
   have hL : ENNReal.ofReal β * μY B ≤ L :=
-    hs1.trans (measure_mono fun x hx => ⟨hx.1, hx.2.out.trans hk₀⟩)
+    hs1.trans (measure_mono fun x hx ↦ ⟨hx.1, hx.2.out.trans hk₀⟩)
   have hL0 : L ≠ 0 := (lt_of_lt_of_le (ENNReal.mul_pos (by simpa using hβ) hB0) hL).ne'
   have hiso := hs2 k h hk hL0
   have hBe0 : μY B ^ (1 - 1 / ν) ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 hB0) hBt).ne'
@@ -107,16 +107,16 @@ theorem measure_inter_lt_strip_le {u g : ℝ × Y → ℝ} (hu : Measurable u) (
     (N : ℝ≥0∞) * (ENNReal.ofReal β ^ (1 - 1 / ν) *
         (volume.prod μY) (Ioc a b ×ˢ B ∩ {y | 1 - θ₀ / 2 ^ N < u y})) ^ 2 ≤
       4 * ENNReal.ofReal c ^ 2 * K * (volume.prod μY) (Ioc a b ×ˢ B) := by
-  set kk : ℕ → ℝ := fun j => 1 - θ₀ / 2 ^ j with hkk
-  have hkmono : Monotone kk := fun i j hij => by
+  set kk : ℕ → ℝ := fun j ↦ 1 - θ₀ / 2 ^ j with hkk
+  have hkmono : Monotone kk := fun i j hij ↦ by
     simp only [hkk]
     have : θ₀ / 2 ^ j ≤ θ₀ / 2 ^ i := div_le_div_of_nonneg_left hθ₀.le (by positivity)
       (pow_le_pow_right₀ (by norm_num) hij)
     linarith
-  have hksucc : ∀ j, kk (j + 1) - kk j = θ₀ / 2 ^ (j + 1) := fun j => by
+  have hksucc : ∀ j, kk (j + 1) - kk j = θ₀ / 2 ^ (j + 1) := fun j ↦ by
     simp only [hkk, pow_succ]; field_simp; ring
   set W := Ioc a b ×ˢ B
-  set D : ℕ → Set (ℝ × Y) := fun j => W ∩ {y | kk j < u y ∧ u y < kk (j + 1)}
+  set D : ℕ → Set (ℝ × Y) := fun j ↦ W ∩ {y | kk j < u y ∧ u y < kk (j + 1)}
   set X := ENNReal.ofReal β ^ (1 - 1 / ν) * (volume.prod μY) (W ∩ {y | kk N < u y})
   have hstep : ∀ j < N, X ^ 2 ≤ 4 * ENNReal.ofReal c ^ 2 * K * (volume.prod μY) (D j) := by
     intro j hj
@@ -127,10 +127,11 @@ theorem measure_inter_lt_strip_le {u g : ℝ × Y → ℝ} (hu : Measurable u) (
     have hCS := setLIntegral_ofReal_sq_le (μ := volume.prod μY) hg hg0 (D j)
     have hD : ∫⁻ y in D j, ENNReal.ofReal (g y ^ 2) ∂(volume.prod μY) ≤
         ENNReal.ofReal ((θ₀ / 2 ^ j) ^ 2) * K :=
-      (lintegral_mono_set (inter_subset_inter_right _ fun y hy => hy.1)).trans (hen j hj)
+      (lintegral_mono_set (show D j ⊆ W ∩ {y | kk j < u y} from
+        inter_subset_inter_right W (fun _ hy ↦ hy.1))).trans (hen j hj)
     have hXle : X ≤ ENNReal.ofReal β ^ (1 - 1 / ν) *
         (volume.prod μY) (W ∩ {y | kk (j + 1) ≤ u y}) :=
-      mul_le_mul_right (measure_mono (inter_subset_inter_right _ fun y hy =>
+      mul_le_mul_right (measure_mono (inter_subset_inter_right _ fun y hy ↦
         (hkmono (by omega : j + 1 ≤ N)).trans hy.out.le)) _
     have hq : ENNReal.ofReal (θ₀ / 2 ^ (j + 1)) ^ 2 * 4 = ENNReal.ofReal ((θ₀ / 2 ^ j) ^ 2) := by
       rw [← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_ofNat 4,
@@ -152,19 +153,19 @@ theorem measure_inter_lt_strip_le {u g : ℝ × Y → ℝ} (hu : Measurable u) (
       _ = _ := by ring
   have hdisj : PairwiseDisjoint (↑(Finset.range N)) D := by
     intro i _ j _ hij
-    refine disjoint_left.2 fun y hi hj => ?_
+    refine disjoint_left.2 fun y hi hj ↦ ?_
     rcases lt_or_gt_of_ne hij with h | h
     · linarith [hi.2.2, hj.2.1, hkmono (show i + 1 ≤ j by omega)]
     · linarith [hj.2.2, hi.2.1, hkmono (show j + 1 ≤ i by omega)]
-  have hDm : ∀ j ∈ Finset.range N, MeasurableSet (D j) := fun j _ =>
+  have hDm : ∀ j ∈ Finset.range N, MeasurableSet (D j) := fun j _ ↦
     (measurableSet_Ioc.prod hB).inter
       ((measurableSet_lt measurable_const hu).inter (measurableSet_lt hu measurable_const))
   calc (N : ℝ≥0∞) * X ^ 2 = ∑ _j ∈ Finset.range N, X ^ 2 := by
         simp [Finset.sum_const, nsmul_eq_mul]
     _ ≤ ∑ j ∈ Finset.range N, 4 * ENNReal.ofReal c ^ 2 * K * (volume.prod μY) (D j) :=
-        Finset.sum_le_sum fun j hj => hstep j (Finset.mem_range.1 hj)
+        Finset.sum_le_sum fun j hj ↦ hstep j (Finset.mem_range.1 hj)
     _ = 4 * ENNReal.ofReal c ^ 2 * K * (volume.prod μY) (⋃ j ∈ Finset.range N, D j) := by
         rw [← Finset.mul_sum, measure_biUnion_finset hdisj hDm]
-    _ ≤ _ := by gcongr; exact iUnion₂_subset fun j _ => inter_subset_left
+    _ ≤ _ := by gcongr; exact iUnion₂_subset fun j _ ↦ inter_subset_left
 
 end EllipticRegularity

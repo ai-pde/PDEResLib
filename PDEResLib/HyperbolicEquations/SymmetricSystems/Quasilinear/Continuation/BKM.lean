@@ -34,13 +34,15 @@ def IsMaximalSolution (hs : (n : ℝ) / 2 + 1 < s) (u₀ : 𝐇ᵣ[n, m] s) (Tma
     ∀ (T : ℝ) (w' : ℝ → 𝐇ᵣ[n, m] s), 0 ≤ T → IsSolutionOn a hs T w' → w' 0 = u₀ →
       ENNReal.ofReal T < Tmax
 
+/-- Assume `0 < n`, `0 < m`, and `(n : ℝ) / 2 + 1 < s`. Then there exists `(Tmax : ℝ≥0∞) (w : ℝ →
+𝐇ᵣ[n, m] s)` such that `Tmax` is positive and `IsMaximalSolution a hs u₀ Tmax w`. -/
 theorem exists_isMaximalSolution (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s)
     (u₀ : 𝐇ᵣ[n, m] s) :
     ∃ (Tmax : ℝ≥0∞) (w : ℝ → 𝐇ᵣ[n, m] s), 0 < Tmax ∧ IsMaximalSolution a hs u₀ Tmax w := by
   obtain ⟨c, -, H⟩ := quasilinear_maximal a hn hm hs
   obtain ⟨Tmax, w, hw0, hpos, hsol, huniq, -, -⟩ := H u₀
-  exact ⟨Tmax, w, zero_le.trans_lt hpos, hw0, fun T hT => (hsol T hT).1,
-    fun T w' hT hw' hw'0 => (huniq T w' hT hw' hw'0).1⟩
+  exact ⟨Tmax, w, zero_le.trans_lt hpos, hw0, fun T hT ↦ (hsol T hT).1,
+    fun T w' hT hw' hw'0 ↦ (huniq T w' hT hw' hw'0).1⟩
 
 variable {a}
 
@@ -56,12 +58,14 @@ private theorem IsMaximalSolution.le {hs : (n : ℝ) / 2 + 1 < s} {u₀ : 𝐇�
   rw [hT] at h
   exact lt_irrefl _ h
 
+/-- Two maximal solutions with the same initial data have the same lifespan and agree at every
+nonnegative time before its endpoint. -/
 theorem IsMaximalSolution.unique {hs : (n : ℝ) / 2 + 1 < s} {u₀ : 𝐇ᵣ[n, m] s}
     {T₁ T₂ : ℝ≥0∞} {w₁ w₂ : ℝ → 𝐇ᵣ[n, m] s} (h₁ : IsMaximalSolution a hs u₀ T₁ w₁)
     (h₂ : IsMaximalSolution a hs u₀ T₂ w₂) :
     T₁ = T₂ ∧ ∀ t : ℝ, 0 ≤ t → ENNReal.ofReal t < T₁ → w₁ t = w₂ t := by
   have hT : T₁ = T₂ := le_antisymm (h₁.le h₂) (h₂.le h₁)
-  refine ⟨hT, fun t ht htT => ?_⟩
+  refine ⟨hT, fun t ht htT ↦ ?_⟩
   have e := isSolutionOn_unique (h₂.2.1 t (hT ▸ htT)) (h₁.2.1 t htT) (by rw [h₁.1, h₂.1])
   exact e t ⟨ht, le_rfl⟩
 
@@ -71,11 +75,11 @@ theorem IsMaximalSolution.lintegral_lipNorm_eq_top (hn : 0 < n) (hm : 0 < m)
     {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsMaximalSolution a hs u₀ Tmax w) (hT : Tmax ≠ ⊤) :
     ∫⁻ t in Ico 0 Tmax.toReal, lipNorm hs (w t : 𝐇[n, m] s) = ⊤ := by
   set L := Tmax.toReal
-  set f : ℝ → ℝ := fun t => (lipNorm hs (w t : 𝐇[n, m] s)).toReal with hf
+  set f : ℝ → ℝ := fun t ↦ (lipNorm hs (w t : 𝐇[n, m] s)).toReal with hf
   obtain ⟨c, hc, hloc⟩ := exists_isSolutionOn a hn hm hs
-  have hlt : ∀ t : ℝ, 0 ≤ t → t < L → ENNReal.ofReal t < Tmax := fun t ht htL =>
+  have hlt : ∀ t : ℝ, 0 ≤ t → t < L → ENNReal.ofReal t < Tmax := fun t ht htL ↦
     (ENNReal.ofReal_lt_iff_lt_toReal ht hT).2 htL
-  have hltL : ∀ t : ℝ, 0 ≤ t → ENNReal.ofReal t < Tmax → t < L := fun t ht htT =>
+  have hltL : ∀ t : ℝ, 0 ≤ t → ENNReal.ofReal t < Tmax → t < L := fun t ht htT ↦
     (ENNReal.ofReal_lt_iff_lt_toReal ht hT).1 htT
   -- `0 < T*`, by local existence
   have hLpos : 0 < L := by
@@ -85,7 +89,7 @@ theorem IsMaximalSolution.lintegral_lipNorm_eq_top (hn : 0 < n) (hm : 0 < m)
   by_contra hI
   set Λ := (∫⁻ t in Ico 0 L, lipNorm hs (w t : 𝐇[n, m] s)).toReal
   obtain ⟨C₁, -, hC₁⟩ := exists_lipNorm_le (m := m) hs
-  have hfin : ∀ t, lipNorm hs (w t : 𝐇[n, m] s) ≠ ⊤ := fun t =>
+  have hfin : ∀ t, lipNorm hs (w t : 𝐇[n, m] s) ≠ ⊤ := fun t ↦
     ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hC₁ _)
   -- `∫₀ᵗ ‖∇U‖_∞ ≤ Λ` on `[0, T*)`
   have hint : ∀ t : ℝ, 0 ≤ t → t < L → ∫ τ in (0 : ℝ)..t, f τ ≤ Λ := by
@@ -94,9 +98,9 @@ theorem IsMaximalSolution.lintegral_lipNorm_eq_top (hn : 0 < n) (hm : 0 < m)
     have hfi : IntegrableOn f (Ioc 0 t) :=
       (hsol.continuousOn_lipNorm.integrableOn_Icc).mono_set Ioc_subset_Icc_self
     rw [intervalIntegral.integral_of_le ht, ← ENNReal.ofReal_le_iff_le_toReal hI,
-      ofReal_integral_eq_lintegral_ofReal hfi (ae_of_all _ fun _ => ENNReal.toReal_nonneg)]
+      ofReal_integral_eq_lintegral_ofReal hfi (ae_of_all _ fun _ ↦ ENNReal.toReal_nonneg)]
     simp only [hf, ENNReal.ofReal_toReal (hfin _)]
-    exact lintegral_mono_set fun τ hτ => ⟨hτ.1.le, hτ.2.trans_lt htL⟩
+    exact lintegral_mono_set fun τ hτ ↦ ⟨hτ.1.le, hτ.2.trans_lt htL⟩
   -- the tame energy bound
   obtain ⟨C, hC, htame⟩ := exists_tame_energy a hs
   set M := C * ‖u₀‖ * Real.exp (C * Λ) with hM
@@ -138,7 +142,7 @@ theorem IsMaximalSolution.eq_top_of_bounded (hn : 0 < n) (hm : 0 < m)
   obtain ⟨C₀, hC₀, hC⟩ := exists_lipNorm_le (m := m) hs₀
   have hle : ∫⁻ t in Ico 0 Tmax.toReal, lipNorm hs (w t : 𝐇[n, m] s) ≤
       ∫⁻ _ in Ico 0 Tmax.toReal, ENNReal.ofReal (C₀ * M) := by
-    refine setLIntegral_mono' measurableSet_Ico fun t ht => ?_
+    refine setLIntegral_mono' measurableSet_Ico fun t ht ↦ ?_
     rw [← lipNorm_incl hs₀ hs h₀]
     refine (hC _).trans (ENNReal.ofReal_le_ofReal ?_)
     exact mul_le_mul_of_nonneg_left

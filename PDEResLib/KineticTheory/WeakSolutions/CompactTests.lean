@@ -39,7 +39,7 @@ def phaseTestFunctions : Submodule ℝ (Vel d × Vel d → ℝ) where
   carrier := {ψ | IsTestFunction ψ}
   add_mem' h₁ h₂ := ⟨h₁.1.add h₂.1, h₁.2.add h₂.2⟩
   zero_mem' := ⟨contDiff_const, HasCompactSupport.zero⟩
-  smul_mem' c _ h := ⟨h.1.const_smul c, h.2.smul_left (f := fun _ => c)⟩
+  smul_mem' c _ h := ⟨h.1.const_smul c, h.2.smul_left (f := fun _ ↦ c)⟩
 
 theorem mem_phaseTestFunctions {ψ : Vel d × Vel d → ℝ} :
     ψ ∈ phaseTestFunctions d ↔ IsTestFunction ψ :=
@@ -75,7 +75,7 @@ theorem inner_phaseTestL2 (f : L²) (φ : phaseTestFunctions d) :
 
 /-- `z ↦ f(z) φ(z)` is integrable for `f ∈ L²` and a test `φ`. -/
 theorem integrable_mul_phaseTest (f : L²) (φ : phaseTestFunctions d) :
-    Integrable (fun z => f z * φ.1 z) volume :=
+    Integrable (fun z ↦ f z * φ.1 z) volume :=
   (Lp.memLp f).integrable_mul (memLp_phaseTest φ 2)
 
 /-- The tests are dense in phase `L²`. -/
@@ -103,7 +103,7 @@ def phaseTestMul {w : Vel d × Vel d → ℝ} (hw : ContDiff ℝ ∞ w) :
 /-- Free transport is the phase derivative in the direction `(v, 0)`. -/
 theorem transportDeriv_eq_fderiv {ψ : Vel d × Vel d → ℝ} (hψ : Differentiable ℝ ψ)
     (p : Vel d × Vel d) : transportDeriv ψ p = fderiv ℝ ψ p (p.2, 0) := by
-  have h : HasFDerivAt (fun y => ψ (y, p.2))
+  have h : HasFDerivAt (fun y ↦ ψ (y, p.2))
       ((fderiv ℝ ψ (p.1, p.2)).comp (ContinuousLinearMap.inl ℝ (Vel d) (Vel d))) p.1 :=
     (hψ (p.1, p.2)).hasFDerivAt.comp p.1 (hasFDerivAt_prodMk_left (𝕜 := ℝ) p.1 p.2)
   rw [transportDeriv, h.fderiv]
@@ -113,17 +113,17 @@ theorem transportDeriv_eq_fderiv {ψ : Vel d × Vel d → ℝ} (hψ : Differenti
 theorem IsTestFunction.transportDeriv {ψ : Vel d × Vel d → ℝ} (hψ : IsTestFunction ψ) :
     IsTestFunction (KineticTheory.transportDeriv ψ) := by
   have hd : Differentiable ℝ ψ := hψ.1.differentiable (by simp)
-  rw [show KineticTheory.transportDeriv ψ = fun p => fderiv ℝ ψ p (p.2, 0) from
+  rw [show KineticTheory.transportDeriv ψ = fun p ↦ fderiv ℝ ψ p (p.2, 0) from
     funext (transportDeriv_eq_fderiv hd)]
   refine ⟨(hψ.1.fderiv_right (m := ∞) (by simp)).clm_apply
-    (contDiff_snd.prodMk contDiff_const), (hψ.2.fderiv (𝕜 := ℝ)).mono fun p hp => ?_⟩
+    (contDiff_snd.prodMk contDiff_const), (hψ.2.fderiv (𝕜 := ℝ)).mono fun p hp ↦ ?_⟩
   intro h
   exact hp (by simp [h])
 
 /-- Free transport `v·∇ₓ` on tests. -/
 def phaseTestTransport : phaseTestFunctions d →ₗ[ℝ] phaseTestFunctions d where
   toFun φ := ⟨transportDeriv φ.1, φ.2.transportDeriv⟩
-  map_add' φ ψ := Subtype.ext (funext fun p => by
+  map_add' φ ψ := Subtype.ext (funext fun p ↦ by
     have hφ : Differentiable ℝ φ.1 := φ.2.1.differentiable (by simp)
     have hψ : Differentiable ℝ ψ.1 := ψ.2.1.differentiable (by simp)
     have hs : Differentiable ℝ (φ.1 + ψ.1) := hφ.add hψ
@@ -131,7 +131,7 @@ def phaseTestTransport : phaseTestFunctions d →ₗ[ℝ] phaseTestFunctions d w
     rw [transportDeriv_eq_fderiv hs, transportDeriv_eq_fderiv hφ, transportDeriv_eq_fderiv hψ,
       fderiv_add (hφ p) (hψ p)]
     rfl)
-  map_smul' c φ := Subtype.ext (funext fun p => by
+  map_smul' c φ := Subtype.ext (funext fun p ↦ by
     have hφ : Differentiable ℝ φ.1 := φ.2.1.differentiable (by simp)
     have hs : Differentiable ℝ (c • φ.1) := hφ.const_smul c
     simp only [Submodule.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]

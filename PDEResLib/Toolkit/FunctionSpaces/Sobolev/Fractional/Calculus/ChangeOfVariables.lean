@@ -82,22 +82,22 @@ theorem fracDiffENorm_comp_measurableEquiv (T : E ≃ᵐ E) {c : ℝ≥0∞} (hc
       Measure.restrict_smul, Measure.prod_smul_left, Measure.prod_smul_right, smul_smul]
   rw [fracDiffENorm, hker, eLpNorm_const_smul, ← hemb.eLpNorm_map_measure, hmap,
     eLpNorm_smul_measure_of_ne_zero (mul_ne_zero hc hc),
-    Real.enorm_eq_ofReal (Real.rpow_nonneg hr.le _), smul_eq_mul, mul_assoc, fracDiffENorm]
+    Real.eNorm_eq_ofReal (Real.rpow_nonneg hr.le _), smul_eq_mul, mul_assoc, fracDiffENorm]
 
 /-- **Translation invariance** for a right-invariant measure, for every `g` and every set `Ω`:
 `[g(· + a)]_{W^{s,p}(Ω - a)} = [g]_{W^{s,p}(Ω)}`. -/
 theorem fracDiffENorm_comp_add_right [MeasurableAdd E] [μ.IsAddRightInvariant] (a : E)
     (Ω : Set E) (g : E → G) :
-    fracDiffENorm μ ((· + a) ⁻¹' Ω) p s (fun x => g (x + a)) = fracDiffENorm μ Ω p s g := by
+    fracDiffENorm μ ((· + a) ⁻¹' Ω) p s (fun x ↦ g (x + a)) = fracDiffENorm μ Ω p s g := by
   have h := fracDiffENorm_comp_measurableEquiv (p := p) (s := s) (MeasurableEquiv.addRight a)
     one_ne_zero (by rw [MeasurableEquiv.coe_addRight, one_smul]; exact map_add_right_eq_self μ a)
-    one_pos (fun x y => by simp) Ω g
+    one_pos (fun x y ↦ by simp) Ω g
   exact h.trans (by simp)
 
 /-- Translation invariance of the seminorm on the whole space. -/
 theorem fracDiffENorm_univ_comp_add_right [MeasurableAdd E] [μ.IsAddRightInvariant] (a : E)
     (g : E → G) :
-    fracDiffENorm μ univ p s (fun x => g (x + a)) = fracDiffENorm μ univ p s g := by
+    fracDiffENorm μ univ p s (fun x ↦ g (x + a)) = fracDiffENorm μ univ p s g := by
   simpa using fracDiffENorm_comp_add_right (μ := μ) (p := p) (s := s) a univ g
 
 /-- **Pullback by a two-sheeted Lipschitz map**: if `Φ` pushes `μ` restricted to the measurable
@@ -112,9 +112,10 @@ theorem fracDiffENorm_comp_le_of_map_le [OpensMeasurableSpace E] [SecondCountabl
       (C * C) ^ (1 / p).toReal * (L : ℝ≥0∞) ^ (s + n * p⁻¹.toReal) * fracDiffENorm μ U p s g := by
   set e := s + n * p⁻¹.toReal
   have he : 0 ≤ e := add_nonneg hs (mul_nonneg (Nat.cast_nonneg _) ENNReal.toReal_nonneg)
-  have hqmp : Measure.QuasiMeasurePreserving Φ (μ.restrict N) (μ.restrict U) :=
-    ⟨hΦ, Measure.absolutelyContinuous_of_le_smul hdom⟩
-  rw [fracDiffENorm_congr_ae (hqmp.ae_eq_comp hg.ae_eq_mk), fracDiffENorm_congr_ae hg.ae_eq_mk]
+  have hqmp : QuasiMeasurePreserving Φ (μ.restrict N) (μ.restrict U) :=
+    ⟨hΦ.aemeasurable, Measure.absolutelyContinuous_of_le_smul hdom⟩
+  have hcomp : g ∘ Φ =ᵐ[μ.restrict N] hg.mk g ∘ Φ := hqmp.ae hg.ae_eq_mk
+  rw [fracDiffENorm_congr_ae hcomp, fracDiffENorm_congr_ae hg.ae_eq_mk]
   have hm := hg.stronglyMeasurable_mk
   set g₀ := hg.mk g
   have hNN : ∀ᵐ z ∂(μ.restrict N).prod (μ.restrict N), z ∈ N ×ˢ N := by
@@ -122,9 +123,10 @@ theorem fracDiffENorm_comp_le_of_map_le [OpensMeasurableSpace E] [SecondCountabl
     exact ae_restrict_mem (hN.prod hN)
   have h₁ : fracDiffENorm μ N p s (g₀ ∘ Φ) ≤ ((L ^ e : ℝ≥0) : ℝ≥0∞) *
       eLpNorm (fracDiffQuot p s g₀ ∘ Prod.map Φ Φ) p ((μ.restrict N).prod (μ.restrict N)) := by
-    refine eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul ?_ p
+    refine eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul
+      ((hm.comp_measurable hΦ).aestronglyMeasurable.fracDiffQuot p s) ?_ p
     filter_upwards [hNN] with z hz
-    rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, NNReal.coe_rpow]
+    rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnNorm, coe_nnNorm, NNReal.coe_rpow]
     exact norm_fracDiffQuot_comp_le he g₀ z (hlip.norm_sub_le hz.1 hz.2)
   have hmap : ((μ.restrict N).prod (μ.restrict N)).map (Prod.map Φ Φ) ≤
       (C * C) • ((μ.restrict U).prod (μ.restrict U)) := by
@@ -171,7 +173,7 @@ local notation "n" => (Module.finrank ℝ E : ℝ)
 /-- **Scaling under dilations**: for `t ≠ 0`, every `g` and every set `Ω`,
 `[g(t ·)]_{W^{s,p}(t⁻¹ Ω)} = |t|^{s - n/p} [g]_{W^{s,p}(Ω)}`. -/
 theorem fracDiffENorm_comp_smul {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g : E → G) :
-    fracDiffENorm μ ((t • ·) ⁻¹' Ω) p s (fun x => g (t • x)) =
+    fracDiffENorm μ ((t • ·) ⁻¹' Ω) p s (fun x ↦ g (t • x)) =
       ENNReal.ofReal (|t| ^ (s - n * p⁻¹.toReal)) * fracDiffENorm μ Ω p s g := by
   have htt : 0 < |t| := abs_pos.2 ht
   have hc : ENNReal.ofReal |(t ^ Module.finrank ℝ E)⁻¹| ≠ 0 := by
@@ -180,7 +182,7 @@ theorem fracDiffENorm_comp_smul {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g : E →
   have h := fracDiffENorm_comp_measurableEquiv (μ := μ) (p := p) (s := s)
     (Homeomorph.smulOfNeZero t ht).toMeasurableEquiv hc
     (by rw [Homeomorph.toMeasurableEquiv_coe]; exact Measure.map_addHaar_smul μ ht) htt
-    (fun x y => by simp [← smul_sub, norm_smul]) Ω g
+    (fun x y ↦ by simp [← smul_sub, norm_smul]) Ω g
   refine h.trans ?_
   congr 1
   rw [← ENNReal.ofReal_mul (by positivity),
@@ -194,46 +196,46 @@ theorem fracDiffENorm_comp_smul {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g : E →
 
 /-- Scaling of the seminorm on the whole space: `[g(t ·)]_{W^{s,p}(E)} = |t|^{s - n/p} [g]`. -/
 theorem fracDiffENorm_univ_comp_smul {t : ℝ} (ht : t ≠ 0) (g : E → G) :
-    fracDiffENorm μ univ p s (fun x => g (t • x)) =
+    fracDiffENorm μ univ p s (fun x ↦ g (t • x)) =
       ENNReal.ofReal (|t| ^ (s - n * p⁻¹.toReal)) * fracDiffENorm μ univ p s g := by
   simpa using fracDiffENorm_comp_smul (μ := μ) (p := p) (s := s) ht univ g
 
 /-- **Scaling under affine maps** `x ↦ b + t x`, `t ≠ 0`, for every `g` and every set `Ω`:
 `[g(b + t ·)]_{W^{s,p}(T⁻¹ Ω)} = |t|^{s - n/p} [g]_{W^{s,p}(Ω)}`. -/
 theorem fracDiffENorm_comp_add_smul (b : E) {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g : E → G) :
-    fracDiffENorm μ ((fun x => b + t • x) ⁻¹' Ω) p s (fun x => g (b + t • x)) =
+    fracDiffENorm μ ((fun x ↦ b + t • x) ⁻¹' Ω) p s (fun x ↦ g (b + t • x)) =
       ENNReal.ofReal (|t| ^ (s - n * p⁻¹.toReal)) * fracDiffENorm μ Ω p s g := by
-  have e₁ : (fun x : E => b + t • x) ⁻¹' Ω = (t • ·) ⁻¹' ((· + b) ⁻¹' Ω) := by
+  have e₁ : (fun x : E ↦ b + t • x) ⁻¹' Ω = (t • ·) ⁻¹' ((· + b) ⁻¹' Ω) := by
     ext x
     simp [add_comm]
-  have e₂ : (fun x => g (b + t • x)) = fun x => (fun y => g (y + b)) (t • x) := by
+  have e₂ : (fun x ↦ g (b + t • x)) = fun x ↦ (fun y ↦ g (y + b)) (t • x) := by
     ext x
     simp [add_comm]
   rw [e₁, e₂]
-  exact (fracDiffENorm_comp_smul ht _ fun y => g (y + b)).trans
+  exact (fracDiffENorm_comp_smul ht _ fun y ↦ g (y + b)).trans
     (by rw [fracDiffENorm_comp_add_right])
 
 omit [NormedSpace ℝ G] in
 /-- **`Lᵖ` norms under affine maps** `x ↦ b + t x`, `t ≠ 0`, for every `g`, every set `Ω` and every
 `p`: `‖g(b + t ·)‖_{Lᵖ(T⁻¹ Ω)} = |t|^{-n/p} ‖g‖_{Lᵖ(Ω)}`. -/
 theorem eLpNorm_comp_add_smul (b : E) {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g : E → G) :
-    eLpNorm (fun x => g (b + t • x)) p (μ.restrict ((fun x => b + t • x) ⁻¹' Ω)) =
+    eLpNorm (fun x ↦ g (b + t • x)) p (μ.restrict ((fun x ↦ b + t • x) ⁻¹' Ω)) =
       ENNReal.ofReal (|t| ^ (-(n * p⁻¹.toReal))) * eLpNorm g p (μ.restrict Ω) := by
   have htt : 0 < |t| := abs_pos.2 ht
   have hc : ENNReal.ofReal |(t ^ Module.finrank ℝ E)⁻¹| ≠ 0 := by
     rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]
     positivity
-  have e₁ : (fun x : E => b + t • x) ⁻¹' Ω = (t • ·) ⁻¹' ((· + b) ⁻¹' Ω) := by
+  have e₁ : (fun x : E ↦ b + t • x) ⁻¹' Ω = (t • ·) ⁻¹' ((· + b) ⁻¹' Ω) := by
     ext x
     simp [add_comm]
-  have e₂ : (fun x => g (b + t • x)) = (fun y => g (y + b)) ∘ fun x => t • x := by
+  have e₂ : (fun x ↦ g (b + t • x)) = (fun y ↦ g (y + b)) ∘ fun x ↦ t • x := by
     ext x
     simp [add_comm]
   have h₁ := eLpNorm_comp_measurableEquiv_of_map_eq (μ := μ) (ν := μ)
     (Homeomorph.smulOfNeZero t ht).toMeasurableEquiv hc
     (by rw [Homeomorph.toMeasurableEquiv_coe]; exact Measure.map_addHaar_smul μ ht) p
-    ((· + b) ⁻¹' Ω) fun y => g (y + b)
-  have h₂ : eLpNorm (fun y => g (y + b)) p (μ.restrict ((· + b) ⁻¹' Ω)) =
+    ((· + b) ⁻¹' Ω) fun y ↦ g (y + b)
+  have h₂ : eLpNorm (fun y ↦ g (y + b)) p (μ.restrict ((· + b) ⁻¹' Ω)) =
       eLpNorm g p (μ.restrict Ω) := by
     have h := eLpNorm_comp_measurableEquiv_of_map_eq (μ := μ) (ν := μ)
       (MeasurableEquiv.addRight b) one_ne_zero
@@ -272,7 +274,7 @@ theorem fracDiffENorm_comp_linearIsometryEquiv (L : E ≃ₗᵢ[ℝ] E) (Ω : Se
     L.toHomeomorph.toMeasurableEquiv one_ne_zero
     (by rw [Homeomorph.toMeasurableEquiv_coe, one_smul]
         exact map_linearIsometryEquiv_eq_self_of_normed L) one_pos
-    (fun x y => by
+    (fun x y ↦ by
       simp only [Homeomorph.toMeasurableEquiv_coe, LinearIsometryEquiv.coe_toHomeomorph]
       rw [← map_sub, L.norm_map, one_mul]) Ω g
   exact h.trans (by simp)

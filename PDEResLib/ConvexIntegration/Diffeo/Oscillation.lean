@@ -35,21 +35,22 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] (Φ : SDiff ι)
 /-- **Improved Hölder inequality with a diffeomorphism** (estimate (30)). -/
 theorem eLpNorm_mul_comp_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic f) (hfc : ContDiff ℝ 1 f)
     (hg : IsPeriodic g) (hgc : Continuous g) {p : ℝ} (hp : 1 ≤ p) {n : ℕ} (hn : n ≠ 0) :
-    eLpNorm (fun x => f x * g ((n : ℝ) • Φ x)) (ENNReal.ofReal p) (vol ι)
+    eLpNorm (fun x ↦ f x * g ((n : ℝ) • Φ x)) (ENNReal.ofReal p) (vol ι)
       ≤ eLpNorm f (ENNReal.ofReal p) (vol ι) * eLpNorm g (ENNReal.ofReal p) (vol ι)
         + ENNReal.ofReal (2 * (p * supNorm f ^ (p - 1) * (supNorm (fderiv ℝ f) * Φ.normDinv)) / n)
           ^ (1 / p) * eLpNorm g (ENNReal.ofReal p) (vol ι) := by
-  set ft : (ι → ℝ) → ℝ := fun y => f (Φ.invFun y) with hft
+  set ft : (ι → ℝ) → ℝ := fun y ↦ f (Φ.invFun y) with hft
   have hftp : IsPeriodic ft := Φ.symm.isPeriodic_comp hf
   have hftc : ContDiff ℝ 1 ft := hfc.comp (Φ.contDiff_invFun.of_le (by exact_mod_cast le_top))
   -- the change of variables `y = Φ x`
-  have e : eLpNorm (fun x => f x * g ((n : ℝ) • Φ x)) (ENNReal.ofReal p) (vol ι)
-      = eLpNorm (fun y => ft y * g ((n : ℝ) • y)) (ENNReal.ofReal p) (vol ι) := by
-    have h := Φ.eLpNorm_comp (f := fun y => ft y * g ((n : ℝ) • y)) (hftp.mul (hg.nsmul n))
+  have e : eLpNorm (fun x ↦ f x * g ((n : ℝ) • Φ x)) (ENNReal.ofReal p) (vol ι)
+      = eLpNorm (fun y ↦ ft y * g ((n : ℝ) • y)) (ENNReal.ofReal p) (vol ι) := by
+    have h := Φ.eLpNorm_comp (f := fun y ↦ ft y * g ((n : ℝ) • y))
+      (hftp.mul (hg.nsmul n)) (hftc.continuous.mul (hgc.comp (continuous_const_smul (n : ℝ))))
       (ENNReal.ofReal_ne_top (r := p))
     simpa [hft] using h
   have hnorm : eLpNorm ft (ENNReal.ofReal p) (vol ι) = eLpNorm f (ENNReal.ofReal p) (vol ι) :=
-    Φ.symm.eLpNorm_comp hf ENNReal.ofReal_ne_top
+    Φ.symm.eLpNorm_comp hf hfc.continuous ENNReal.ofReal_ne_top
   have hsup : supNorm ft = supNorm f := Φ.symm.supNorm_comp f
   have hD : supNorm (fderiv ℝ ft) ≤ supNorm (fderiv ℝ f) * Φ.normDinv :=
     Φ.symm.supNorm_fderiv_comp_le hf hfc
@@ -66,7 +67,7 @@ theorem abs_integral_mul_comp_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeri
     (hg0 : ∫ x, g x ∂(vol ι) = 0) {n : ℕ} (hn : n ≠ 0) :
     |∫ x, f x * g ((n : ℝ) • Φ x) ∂(vol ι)|
       ≤ 2 * (supNorm (fderiv ℝ f) * Φ.normDinv) / n * ∫ x, |g x| ∂(vol ι) := by
-  set ft : (ι → ℝ) → ℝ := fun y => f (Φ.invFun y) with hft
+  set ft : (ι → ℝ) → ℝ := fun y ↦ f (Φ.invFun y) with hft
   have hftp : IsPeriodic ft := Φ.symm.isPeriodic_comp hf
   have hftc : ContDiff ℝ 1 ft := hfc.comp (Φ.contDiff_invFun.of_le (by exact_mod_cast le_top))
   have e : ∫ x, f x * g ((n : ℝ) • Φ x) ∂(vol ι) = ∫ y, ft y * g ((n : ℝ) • y) ∂(vol ι) :=
@@ -75,7 +76,7 @@ theorem abs_integral_mul_comp_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeri
     Φ.symm.supNorm_fderiv_comp_le hf hfc
   have hL0 : 0 ≤ supNorm (fderiv ℝ f) * Φ.normDinv :=
     mul_nonneg (supNorm_nonneg _) Φ.normDinv_nonneg
-  have hL : ∀ x y, |ft x - ft y| ≤ supNorm (fderiv ℝ f) * Φ.normDinv * ‖x - y‖ := fun x y =>
+  have hL : ∀ x y, |ft x - ft y| ≤ supNorm (fderiv ℝ f) * Φ.normDinv * ‖x - y‖ := fun x y ↦
     (hftp.abs_sub_le_supNorm_fderiv_mul hftc x y).trans
       (mul_le_mul_of_nonneg_right hD (norm_nonneg _))
   rw [e]

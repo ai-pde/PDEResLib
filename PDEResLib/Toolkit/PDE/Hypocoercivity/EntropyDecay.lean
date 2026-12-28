@@ -67,19 +67,18 @@ theorem MemW.entropy_le_exp_of_absorb (hab : a < b) (hW : G.MemW a b p q u w) (K
         D (u τ) - κ * (1 / 2 * ‖G.ι (u τ)‖ ^ 2 + ε * inner ℝ (G.ι (K (u τ))) (G.ι (u τ))) + σ τ)
     (hσ : IntervalIntegrable σ volume a b) {t : ℝ} (ht : t ∈ Icc a b) :
     1 / 2 * ‖G.continuousRep a b u t‖ ^ 2 +
-        ε * inner ℝ (G.continuousRep a b (fun τ => K (u τ)) t) (G.continuousRep a b u t) ≤
+        ε * inner ℝ (G.continuousRep a b (fun τ ↦ K (u τ)) t) (G.continuousRep a b u t) ≤
       Real.exp (-κ * (t - a)) * (1 / 2 * ‖G.continuousRep a b u a‖ ^ 2 +
-        ε * inner ℝ (G.continuousRep a b (fun τ => K (u τ)) a) (G.continuousRep a b u a)) +
+        ε * inner ℝ (G.continuousRep a b (fun τ ↦ K (u τ)) a) (G.continuousRep a b u a)) +
       ∫ τ in a..t, Real.exp (-κ * (t - τ)) * σ τ := by
-  set E : ℝ → ℝ := fun s => 1 / 2 * ‖G.continuousRep a b u s‖ ^ 2 +
-    ε * inner ℝ (G.continuousRep a b (fun τ => K (u τ)) s) (G.continuousRep a b u s) with hEdef
-  set e : ℝ → ℝ := fun τ => w τ (u τ) + ε * (Ks (w τ) (u τ) + w τ (K (u τ))) with hedef
+  set E : ℝ → ℝ := fun s ↦ 1 / 2 * ‖G.continuousRep a b u s‖ ^ 2 +
+    ε * inner ℝ (G.continuousRep a b (fun τ ↦ K (u τ)) s) (G.continuousRep a b u s) with hEdef
+  set e : ℝ → ℝ := fun τ ↦ w τ (u τ) + ε * (Ks (w τ) (u τ) + w τ (K (u τ))) with hedef
   have haI : a ∈ Icc a b := ⟨le_rfl, hab.le⟩
   have hbI : b ∈ Icc a b := ⟨hab.le, le_rfl⟩
-  have hE : ∀ s ∈ Icc a b, E s = E a + ∫ τ in a..s, e τ := fun s hs => by
-    have h := hW.entropy_sub_eq hab K Ks hK ε haI hs
-    simp only [hEdef, hedef] at h ⊢
-    linarith
+  have hE : ∀ s ∈ Icc a b, E s = E a + ∫ τ in a..s, e τ := fun s hs ↦ by
+    have h : E s - E a = ∫ τ in a..s, e τ := hW.entropy_sub_eq hab K Ks hK ε haI hs
+    exact (sub_eq_iff_eq_add.mp h).trans (add_comm _ _)
   have he : IntervalIntegrable e volume a b :=
     (hW.intervalIntegrable_apply haI hbI).add
       (((hW.map K Ks hK).intervalIntegrable_cross hW haI hbI).const_mul ε)
@@ -89,9 +88,13 @@ theorem MemW.entropy_le_exp_of_absorb (hab : a < b) (hW : G.MemW a b p q u w) (K
   have hle : ∀ᵐ τ ∂volume.restrict (Ioc a b), e τ ≤ -κ * E τ + σ τ := by
     rw [← Measure.restrict_congr_set Ioo_ae_eq_Ioc]
     filter_upwards [hw, habs, hrep, hrepK] with τ hwτ habsτ hrτ hrKτ
-    have hd := hdiss (u τ)
+    have hd : 𝒜 (u τ) (u τ) + ε * (Ks (𝒜 (u τ)) (u τ) + 𝒜 (u τ) (K (u τ))) ≤ -D (u τ) :=
+      hdiss (u τ)
     simp only [hedef, hEdef, hrτ, hrKτ, hwτ, _root_.add_apply, map_add]
-    linarith
+    linarith only [hd, habsτ]
+  change E t ≤ Real.exp (-κ * (t - a)) * E a +
+    ∫ τ in a..t, Real.exp (-κ * (t - τ)) * σ τ
+  clear_value E e
   exact Gronwall.le_exp_neg_mul_add_integral_of_ae_le hE he hσ hle ht
 
 end GelfandTriple

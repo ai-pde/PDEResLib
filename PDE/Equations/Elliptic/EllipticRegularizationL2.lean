@@ -75,7 +75,7 @@ theorem existsUnique_weakSolutionReg {ε : ℝ} (hε : 0 < ε) (f : Lp ℝ 2 (μ
     ∃! u : H1U0 d U hU, IsWeakSolutionReg ε f u := by
   have h := laxMilgram_of_coercive (regFormCLM (hU := hU) ε) (lt_min hε one_pos)
     (regForm_coercive_bound ε) (L2ToHinvCLM f)
-  refine (existsUnique_congr fun u => forall_congr' fun v => ?_).mp h
+  refine (existsUnique_congr fun u ↦ forall_congr' fun v ↦ ?_).mp h
   rw [regFormCLM_apply, L2ToHinvCLM_apply]
 
 /-- **`L²` contraction**: `‖u_ε‖_{L²} ≤ ‖f‖_{L²}`. -/
@@ -154,7 +154,7 @@ theorem IsWeakSolutionReg.norm_sub_sq_le {ε : ℝ} (hε : 0 < ε) (g : H1U0 d U
 `−εΔu_ε + u_ε = f` for every `ε > 0`, then `u_ε → f` in `L²(U)`. -/
 theorem tendsto_weakSolutionReg (f : Lp ℝ 2 (μU d U)) (u : ℝ → H1U0 d U hU)
     (hu : ∀ ε : ℝ, 0 < ε → IsWeakSolutionReg ε f (u ε)) :
-    Tendsto (fun ε => WkpU.toLp (u ε).val) (𝓝[>] 0) (𝓝 f) := by
+    Tendsto (fun ε ↦ WkpU.toLp (u ε).val) (𝓝[>] 0) (𝓝 f) := by
   rw [Metric.tendsto_nhdsWithin_nhds]
   intro δ hδ
   have hδ3 : 0 < δ / 3 := by positivity
@@ -168,7 +168,7 @@ theorem tendsto_weakSolutionReg (f : Lp ℝ 2 (μU d U)) (u : ℝ → H1U0 d U h
   have hfg : ‖f - WkpU.toLp g.val‖ ≤ δ / 3 := by
     rw [Lp.norm_def]
     have hcongr : eLpNorm (⇑(f - WkpU.toLp g.val)) 2 (μU d U)
-        = eLpNorm (fun x => f x - ψ x) 2 (μU d U) := by
+        = eLpNorm (fun x ↦ f x - ψ x) 2 (μU d U) := by
       apply eLpNorm_congr_ae
       filter_upwards [Lp.coeFn_sub f (WkpU.toLp g.val), hg_coe] with x h1 h2
       rw [h1, Pi.sub_apply, h2]
@@ -176,7 +176,7 @@ theorem tendsto_weakSolutionReg (f : Lp ℝ 2 (μU d U)) (u : ℝ → H1U0 d U h
     exact ENNReal.toReal_le_of_le_ofReal hδ3.le hψf
   set Eg := dirichletEnergy g.val with hEg_def
   have hEg0 : 0 ≤ Eg := dirichletEnergy_nonneg _
-  refine ⟨2 * (δ / 3) ^ 2 / (Eg + 1), by positivity, fun ε hε hεδ => ?_⟩
+  refine ⟨2 * (δ / 3) ^ 2 / (Eg + 1), by positivity, fun ε hε hεδ ↦ ?_⟩
   have hε' : 0 < ε := hε
   rw [Real.dist_eq, sub_zero, abs_of_pos hε'] at hεδ
   obtain ⟨ug, hug, -⟩ := existsUnique_weakSolutionReg (hU := hU) hε' (WkpU.toLp g.val)

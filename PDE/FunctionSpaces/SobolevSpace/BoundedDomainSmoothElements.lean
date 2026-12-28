@@ -32,7 +32,7 @@ theorem measure_lt_top_of_isBounded (hb : Bornology.IsBounded U) : (μU d U) uni
 
 /-- A continuous function on `ℝᵈ` as an element of `Lp_locU d 1 U`. -/
 noncomputable def contClass {φ : (Fin d → ℝ) → ℝ} (hφ : Continuous φ) : Lp_locU d 1 U :=
-  ⟨AEEqFun.mk φ hφ.aestronglyMeasurable, fun C hC hCU =>
+  ⟨AEEqFun.mk φ hφ.aestronglyMeasurable, fun C hC hCU ↦
     (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl) (AEEqFun.coeFn_mk φ _))).mpr
       (memLp_one_iff_integrable.mpr (hφ.continuousOn.integrableOn_compact hC))⟩
 
@@ -43,13 +43,13 @@ theorem contClass_coe {φ : (Fin d → ℝ) → ℝ} (hφ : Continuous φ) :
 /-- A continuous function is in `L²(U)` when `U` is bounded. -/
 theorem contClass_memLp (hb : Bornology.IsBounded U) {φ : (Fin d → ℝ) → ℝ} (hφ : Continuous φ) :
     MemLp ((contClass (U := U) hφ : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) 2 (μU d U) := by
-  haveI : IsFiniteMeasure (μU d U) := ⟨measure_lt_top_of_isBounded hb⟩
+  have : IsFiniteMeasure (μU d U) := ⟨measure_lt_top_of_isBounded hb⟩
   refine (memLp_congr_ae (contClass_coe hφ)).mpr ?_
   obtain ⟨M, hM⟩ := hb.isCompact_closure.exists_bound_of_continuousOn hφ.continuousOn
   refine MemLp.of_bound hφ.aestronglyMeasurable M ?_
   exact ae_mono (Measure.restrict_mono subset_closure le_rfl)
     ((ae_restrict_iff' hb.isCompact_closure.isClosed.measurableSet).mpr
-      (ae_of_all _ (fun x hx => hM x hx)))
+      (ae_of_all _ (fun x hx ↦ hM x hx)))
 
 /-- The classical derivative of `φ` along the multi-index `s : Fin 1 → Fin d`:
 `derivAlong φ s x = D¹φ(x)[e_{s 0}]`. -/
@@ -57,13 +57,13 @@ noncomputable def derivAlong (φ : (Fin d → ℝ) → ℝ) (s : Fin 1 → Fin d
   iteratedFDeriv ℝ 1 φ x (unitSeq s)
 
 theorem derivAlong_eq_partialDeriv (φ : (Fin d → ℝ) → ℝ) (i : Fin d) (x : Fin d → ℝ) :
-    derivAlong φ (fun _ => i) x = partialDeriv i φ x := by
+    derivAlong φ (fun _ ↦ i) x = partialDeriv i φ x := by
   simp only [derivAlong, partialDeriv, iteratedFDeriv_one_apply, unitSeq]
 
 theorem continuous_derivAlong {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ 1 φ) (s : Fin 1 → Fin d) :
     Continuous (derivAlong φ s) := by
   unfold derivAlong
-  exact (ContinuousMultilinearMap.apply ℝ (fun _ => Fin d → ℝ) ℝ (unitSeq s)).continuous.comp
+  exact (ContinuousMultilinearMap.apply ℝ (fun _ ↦ Fin d → ℝ) ℝ (unitSeq s)).continuous.comp
     (hφ.continuous_iteratedFDeriv le_rfl)
 
 set_option maxHeartbeats 800000 in
@@ -77,12 +77,12 @@ theorem isWeakMultiDerivU_contClass (hU : IsOpen U) {φ : (Fin d → ℝ) → �
   have hψsupp : tsupport ψ ⊆ U := hψ.2.1
   have hψsmooth := hψ.2.2
   have hψc1 : ContDiff ℝ 1 ψ := hψsmooth.of_le (by exact_mod_cast le_top)
-  have hDψ : (fun x => (iteratedFDeriv ℝ 1 ψ x) (unitSeq s)) ∈ Cc_inftyU d U :=
+  have hDψ : (fun x ↦ (iteratedFDeriv ℝ 1 ψ x) (unitSeq s)) ∈ Cc_inftyU d U :=
     FderivCcinfty s hψ
   calc ∫ x, (contClass (U := U) hφ.continuous : (Fin d → ℝ) → ℝ) x •
           (iteratedFDeriv ℝ 1 ψ x) (unitSeq s) ∂μU d U
       = ∫ x, φ x • (iteratedFDeriv ℝ 1 ψ x) (unitSeq s) ∂μU d U := by
-        refine integral_congr_ae ((contClass_coe hφ.continuous).mono fun x hx => ?_)
+        refine integral_congr_ae ((contClass_coe hφ.continuous).mono fun x hx ↦ ?_)
         dsimp only; rw [hx]
     _ = ∫ x, (iteratedFDeriv ℝ 1 ψ x) (unitSeq s) • φ x ∂μU d U := by
         congr 1; funext x; rw [smul_eq_mul, smul_eq_mul, mul_comm]
@@ -104,7 +104,7 @@ theorem isWeakMultiDerivU_contClass (hU : IsOpen U) {φ : (Fin d → ℝ) → �
         ∫ x, ψ x • (contClass (U := U) (continuous_derivAlong hφ s) : (Fin d → ℝ) → ℝ) x
           ∂μU d U := by
         rw [pow_one, neg_smul, one_smul]; congr 1
-        refine integral_congr_ae ((contClass_coe (continuous_derivAlong hφ s)).mono fun x hx => ?_)
+        refine integral_congr_ae ((contClass_coe (continuous_derivAlong hφ s)).mono fun x hx ↦ ?_)
         dsimp only; rw [hx]
 
 /-- The `C¹` function `φ` as an element of `H¹(U)` (`U` bounded open). -/
@@ -129,23 +129,23 @@ theorem smoothClass_coe (hU : IsOpen U) (hb : Bornology.IsBounded U) {φ : (Fin 
 
 theorem smoothClass_weakDeriv (hU : IsOpen U) (hb : Bornology.IsBounded U) {φ : (Fin d → ℝ) → ℝ}
     (hφ : ContDiff ℝ 1 φ) (i : Fin d) :
-    (WkpU.weakDeriv (smoothClass hU hb hφ) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ)
+    (WkpU.weakDeriv (smoothClass hU hb hφ) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ)
       =ᵐ[μU d U] partialDeriv i φ := by
   -- The canonical weak derivative agrees a.e. with any other weak derivative
-  have huniq := WeakmultiderivU_unique hU (fun _ => i)
+  have huniq := WeakmultiderivU_unique hU (fun _ ↦ i)
     (contClass (U := U) hφ.continuous)
-    (WkpU.hasWeakDeriv (smoothClass hU hb hφ) 1 le_rfl (fun _ => i))
-    (contClass (U := U) (continuous_derivAlong hφ (fun _ => i)))
-    (isWeakMultiDerivU_contClass hU hφ (fun _ => i))
+    (WkpU.hasWeakDeriv (smoothClass hU hb hφ) 1 le_rfl (fun _ ↦ i))
+    (contClass (U := U) (continuous_derivAlong hφ (fun _ ↦ i)))
+    (isWeakMultiDerivU_contClass hU hφ (fun _ ↦ i))
   -- huniq : WkpU.weakDeriv ... =ᵐ contClass (continuous_derivAlong ...)
-  -- contClass_coe gives: contClass ... =ᵐ derivAlong φ (fun _ => i)
+  -- contClass_coe gives: contClass ... =ᵐ derivAlong φ (fun _ ↦ i)
   -- derivAlong_eq_partialDeriv gives pointwise equality
-  calc (WkpU.weakDeriv (smoothClass hU hb hφ) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d U] (contClass (U := U) (continuous_derivAlong hφ (fun _ => i)) :
+  calc (WkpU.weakDeriv (smoothClass hU hb hφ) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ)
+      =ᵐ[μU d U] (contClass (U := U) (continuous_derivAlong hφ (fun _ ↦ i)) :
         (Fin d → ℝ) → ℝ) := huniq
-    _ =ᵐ[μU d U] derivAlong φ (fun _ => i) := contClass_coe _
+    _ =ᵐ[μU d U] derivAlong φ (fun _ ↦ i) := contClass_coe _
     _ =ᵐ[μU d U] partialDeriv i φ :=
-        ae_of_all _ (fun x => derivAlong_eq_partialDeriv φ i x)
+        ae_of_all _ (fun x ↦ derivAlong_eq_partialDeriv φ i x)
 
 /-- The constant function `c` as an element of `H¹(U)`. -/
 noncomputable def constClass (hU : IsOpen U) (hb : Bornology.IsBounded U) (c : ℝ) :
@@ -155,46 +155,46 @@ noncomputable def constClass (hU : IsOpen U) (hb : Bornology.IsBounded U) (c : �
 /-- The affine function `x ↦ a + Σᵢ bᵢ xᵢ` as an element of `H¹(U)`. -/
 noncomputable def affineClass (hU : IsOpen U) (hb : Bornology.IsBounded U) (a : ℝ) (b : Fin d → ℝ) :
     WkpU d 1 2 U hU :=
-  smoothClass hU hb (φ := fun x => a + ∑ i, b i * x i)
-    (contDiff_const.add (ContDiff.sum fun i _ => contDiff_const.mul (contDiff_apply ℝ ℝ i)))
+  smoothClass hU hb (φ := fun x ↦ a + ∑ i, b i * x i)
+    (contDiff_const.add (ContDiff.sum fun i _ ↦ contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) i)))
 
 theorem constClass_coe (hU : IsOpen U) (hb : Bornology.IsBounded U) (c : ℝ) :
-    ⇑(constClass hU hb c) =ᵐ[μU d U] fun _ => c :=
+    ⇑(constClass hU hb c) =ᵐ[μU d U] fun _ ↦ c :=
   smoothClass_coe hU hb _
 
 theorem affineClass_coe (hU : IsOpen U) (hb : Bornology.IsBounded U) (a : ℝ) (b : Fin d → ℝ) :
-    ⇑(affineClass hU hb a b) =ᵐ[μU d U] fun x => a + ∑ i, b i * x i :=
-  smoothClass_coe hU hb _
+    ⇑(affineClass hU hb a b) =ᵐ[μU d U] fun x ↦ a + ∑ i, b i * x i :=
+  smoothClass_coe hU hb (φ := fun x ↦ a + ∑ i, b i * x i) _
 
 theorem partialDeriv_const (c : ℝ) (i : Fin d) (x : Fin d → ℝ) :
-    partialDeriv i (fun _ : Fin d → ℝ => c) x = 0 := by
-  simp [partialDeriv, fderiv_const]
+    partialDeriv i (fun _ : Fin d → ℝ ↦ c) x = 0 := by
+  simp [partialDeriv]
 
 theorem partialDeriv_affine (a : ℝ) (b : Fin d → ℝ) (i : Fin d) (x : Fin d → ℝ) :
-    partialDeriv i (fun x : Fin d → ℝ => a + ∑ j, b j * x j) x = b i := by
+    partialDeriv i (fun x : Fin d → ℝ ↦ a + ∑ j, b j * x j) x = b i := by
   simp only [partialDeriv]
   set L : (Fin d → ℝ) →L[ℝ] ℝ := ∑ j, b j • ContinuousLinearMap.proj j
-  have hfL : (fun x : Fin d → ℝ => a + ∑ j, b j * x j) = fun y => a + L y := by
-    ext y; simp [L, ContinuousLinearMap.sum_apply, smul_apply,
+  have hfL : (fun x : Fin d → ℝ ↦ a + ∑ j, b j * x j) = fun y ↦ a + L y := by
+    ext y; simp [L, _root_.sum_apply, smul_apply,
       ContinuousLinearMap.proj_apply]
   rw [hfL, fderiv_const_add, ContinuousLinearMap.fderiv]
-  simp [L, ContinuousLinearMap.sum_apply, smul_apply,
+  simp [L, _root_.sum_apply, smul_apply,
     ContinuousLinearMap.proj_apply, Pi.single_apply, Finset.sum_ite_eq', smul_eq_mul]
 
 theorem constClass_weakDeriv (hU : IsOpen U) (hb : Bornology.IsBounded U) (c : ℝ) (i : Fin d) :
-    (WkpU.weakDeriv (constClass hU hb c) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d U] fun _ => 0 := by
+    (WkpU.weakDeriv (constClass hU hb c) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ)
+      =ᵐ[μU d U] fun _ ↦ 0 := by
   have h := smoothClass_weakDeriv hU hb (contDiff_const (c := c)) i
   filter_upwards [h] with x hx
   exact hx.trans (partialDeriv_const c i x)
 
 theorem affineClass_weakDeriv (hU : IsOpen U) (hb : Bornology.IsBounded U) (a : ℝ) (b : Fin d → ℝ)
     (i : Fin d) :
-    (WkpU.weakDeriv (affineClass hU hb a b) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d U] fun _ => b i := by
+    (WkpU.weakDeriv (affineClass hU hb a b) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ)
+      =ᵐ[μU d U] fun _ ↦ b i := by
   have h := smoothClass_weakDeriv hU hb
-    (φ := fun x => a + ∑ i, b i * x i)
-    (contDiff_const.add (ContDiff.sum fun i _ => contDiff_const.mul (contDiff_apply ℝ ℝ i))) i
+    (φ := fun x ↦ a + ∑ i, b i * x i)
+    (contDiff_const.add (ContDiff.sum fun i _ ↦ contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) i))) i
   filter_upwards [h] with x hx
   exact hx.trans (partialDeriv_affine a b i x)
 
@@ -222,38 +222,38 @@ theorem abs_integral_mul_le (hU : IsOpen U) (u v : WkpU d 1 2 U hU) :
 
 /-- `|∫_U (∂ᵢu) v| ≤ ‖u‖_{H¹} ‖v‖_{H¹}`. -/
 theorem abs_integral_weakDeriv_mul_le (hU : IsOpen U) (u v : WkpU d 1 2 U hU) (i : Fin d) :
-    |∫ x, (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x *
+    |∫ x, (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x *
       (⇑v : (Fin d → ℝ) → ℝ) x ∂(μU d U)| ≤ ‖u‖ * ‖v‖ := by
-  have hinner : ⟪WkpU.derivtoLp u 1 le_rfl (fun _ => i), WkpU.toLp v⟫_ℝ =
-      ∫ x, (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x *
+  have hinner : ⟪WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i), WkpU.toLp v⟫_ℝ =
+      ∫ x, (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x *
         (⇑v) x ∂μU d U := by
     rw [L2.inner_def]
     apply integral_congr_ae
-    filter_upwards [(WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).coeFn_toLp,
+    filter_upwards [(WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).coeFn_toLp,
       (WkpU.memLp v).coeFn_toLp] with x hdu hv
-    rw [show (WkpU.derivtoLp u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x =
-          ((WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).toLp
-            (WkpU.weakDeriv u 1 le_rfl (fun _ => i)) : (Fin d → ℝ) → ℝ) x from rfl,
+    rw [show (WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x =
+          ((WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).toLp
+            (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i)) : (Fin d → ℝ) → ℝ) x from rfl,
         show (WkpU.toLp v : (Fin d → ℝ) → ℝ) x =
           ((WkpU.memLp v).toLp v.val.val : (Fin d → ℝ) → ℝ) x from rfl]
     rw [hdu, hv, Real.inner_apply]
   rw [← hinner]
-  calc |⟪WkpU.derivtoLp u 1 le_rfl (fun _ => i), WkpU.toLp v⟫_ℝ|
-      ≤ ‖WkpU.derivtoLp u 1 le_rfl (fun _ => i)‖ * ‖WkpU.toLp v‖ :=
+  calc |⟪WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i), WkpU.toLp v⟫_ℝ|
+      ≤ ‖WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i)‖ * ‖WkpU.toLp v‖ :=
         abs_real_inner_le_norm _ _
-    _ ≤ ‖u‖ * ‖v‖ := mul_le_mul (WkpU.norm_derivtoLp_le u 1 le_rfl (fun _ => i))
+    _ ≤ ‖u‖ * ‖v‖ := mul_le_mul (WkpU.norm_derivtoLp_le u 1 le_rfl (fun _ ↦ i))
         (WkpU.norm_toLp_le v) (norm_nonneg _)
-        (le_trans (norm_nonneg _) (WkpU.norm_derivtoLp_le u 1 le_rfl (fun _ => i)))
+        (le_trans (norm_nonneg _) (WkpU.norm_derivtoLp_le u 1 le_rfl (fun _ ↦ i)))
 
 /-- Products of `H¹(U)` functions (and of a weak derivative with an `H¹` function) are
 integrable. -/
 theorem integrable_mul (hU : IsOpen U) (u v : WkpU d 1 2 U hU) :
-    Integrable (fun x => (⇑u : (Fin d → ℝ) → ℝ) x * (⇑v : (Fin d → ℝ) → ℝ) x) (μU d U) := by
+    Integrable (fun x ↦ (⇑u : (Fin d → ℝ) → ℝ) x * (⇑v : (Fin d → ℝ) → ℝ) x) (μU d U) := by
   exact HkU.integrable_val_mul u v
 
 theorem integrable_weakDeriv_mul (hU : IsOpen U) (u v : WkpU d 1 2 U hU) (i : Fin d) :
-    Integrable (fun x => (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x *
+    Integrable (fun x ↦ (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x *
       (⇑v : (Fin d → ℝ) → ℝ) x) (μU d U) := by
-  exact MemLp.integrable_mul (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)) (WkpU.memLp v)
+  exact MemLp.integrable_mul (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)) (WkpU.memLp v)
 
 end Sobolev

@@ -45,7 +45,7 @@ structure SpatialWeight where
 `⟨X⟩^{η/2+|α|} ⟨V⟩^m ∂^α_X ∂^β_V g ∈ L²(ℝ⁶)` for all `α, β, m` (all `Yⁿ_η`, `Yⁿ_{Λ,η}` norms are
 finite; contains the Schwartz functions). -/
 def IsPhaseRegular (η : ℝ) (g : PhaseFn) : Prop :=
-  ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => g p.1 p.2) ∧
+  ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2) ∧
   ∀ (α β : MI) (m : ℕ), ∫⁻ X, ∫⁻ V,
     ENNReal.ofReal (bracket X ^ (η + 2 * α.abs) * bracket V ^ m * pdXV α β g X V ^ 2) < ⊤
 
@@ -56,15 +56,15 @@ formerly `j ≤ 1`, which does not make the moments `F_E(g)` smooth in `s` (coun
 `rf_FE_family`), with the stronger class `IsSmoothFamily` as a patch. This is the regularity BCGJVY
 Remark 10.3 gives for solutions of (10.1) with data in `⋂ₖ Yᵏ_{η̄}`. -/
 def IsRegularFamily (η : ℝ) (g : ℝ → PhaseFn) : Prop :=
-  ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => g p.1 p.2.1 p.2.2) ∧
+  ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ g p.1 p.2.1 p.2.2) ∧
   ∀ (T : ℝ) (α β : MI) (m j : ℕ), ∫⁻ X, ∫⁻ V, ⨆ s ∈ Icc (-T) T,
     ENNReal.ofReal (bracket X ^ (η + 2 * α.abs) * bracket V ^ m *
-      iteratedDeriv j (fun τ => pdXV α β (g τ) X V) s ^ 2) < ⊤
+      iteratedDeriv j (fun τ ↦ pdXV α β (g τ) X V) s ^ 2) < ⊤
 
 /-- The `j`-th time derivative `∂_s^j F(s)` of a family of phase-space functions (pointwise in
 `(X, V)`). -/
 def iterDtF (j : ℕ) (F : ℝ → PhaseFn) (s : ℝ) : PhaseFn :=
-  fun X V => iteratedDeriv j (fun τ => F τ X V) s
+  fun X V ↦ iteratedDeriv j (fun τ ↦ F τ X V) s
 
 
 /-- `‖g‖²_{Y_η} = ∫ ⟨X⟩^η ‖g(X, ·)‖²_{L²_V} dX` (2.29a). -/
@@ -81,14 +81,14 @@ def Sibling (B' : Background) : Prop := B'.P = B.P ∧ B'.χ = B.χ
 
 /-- The weighted derivative `D_{α,β} g = φ₁^{|α|} C̄_s^{|β|} ∂^α_X ∂^β_V g` (2.24). -/
 def Dab (s : ℝ) (α β : MI) (g : PhaseFn) : PhaseFn :=
-  fun X V => Wt.φ X ^ α.abs * B.Cs s X ^ β.abs * pdXV α β g X V
+  fun X V ↦ Wt.φ X ^ α.abs * B.Cs s X ^ β.abs * pdXV α β g X V
 
 /-- `Λ = C̄_s^{γ+3} ⟨V̊⟩^{gain}` (5.7). -/
 def Lam (s : ℝ) (X V : Vel 3) : ℝ := B.Cs s X ^ (Q.γ + 3) * bracket (B.Vring s X V) ^ Q.gain
 
 /-- The local dissipation norm (2.28) at `(s, X)`: `‖h‖²_σ = C̄_s^{γ+6} ‖h(Ū + C̄_s ·)‖²_{σ,µ}`. -/
 def sigmaNormSq (s : ℝ) (X : Vel 3) (h : Vel 3 → ℝ) : ℝ≥0∞ :=
-  ENNReal.ofReal (B.Cs s X ^ (Q.γ + 6)) * Q.dissNormSq fun W => h (B.Ubar X + B.Cs s X • W)
+  ENNReal.ofReal (B.Cs s X ^ (Q.γ + 6)) * Q.dissNormSq fun W ↦ h (B.Ubar X + B.Cs s X • W)
 
 /-- `‖g‖²_{Y_{Λ,η}} = ∫ ⟨X⟩^η ‖g(X, ·)‖²_σ dX` (2.29a). -/
 def YLamNormSq (s η : ℝ) (g : PhaseFn) : ℝ≥0∞ :=
@@ -125,7 +125,7 @@ end Background
 /-- `Δᵏ f`. -/
 def lapIter {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ) (f : Vel 3 → F) :
     Vel 3 → F :=
-  (fun g : Vel 3 → F => Δ g)^[k] f
+  (fun g : Vel 3 → F ↦ Δ g)^[k] f
 
 /-! ### Iterated Laplacians -/
 
@@ -133,12 +133,14 @@ namespace Background.LapAux
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-theorem lapIter_zero (k : ℕ) : lapIter k (fun _ : Vel 3 => (0 : F)) = fun _ => 0 :=
-  Function.iterate_fixed (f := fun g : Vel 3 → F => Δ g) InnerProductSpace.laplacian_const k
+/-- The iterated Laplacian of `(fun _ : Vel 3 ↦ (0 : F))` at order `k` is given pointwise by `fun
+_ ↦ 0`. -/
+theorem lapIter_zero (k : ℕ) : lapIter k (fun _ : Vel 3 ↦ (0 : F)) = fun _ ↦ 0 :=
+  Function.iterate_fixed (f := fun g : Vel 3 → F ↦ Δ g) InnerProductSpace.laplacian_const k
 
 /-- `Δf = Σᵢ ∂ᵢ∂ᵢ f`. -/
 theorem laplacian_eq_sum {f : Vel 3 → F} :
-    Δ f = fun x => ∑ i : Fin 3, fderiv ℝ (fderiv ℝ f) x (EuclideanSpace.single i 1)
+    Δ f = fun x ↦ ∑ i : Fin 3, fderiv ℝ (fderiv ℝ f) x (EuclideanSpace.single i 1)
       (EuclideanSpace.single i 1) := by
   rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f
     (EuclideanSpace.basisFun (Fin 3) ℝ)]
@@ -146,15 +148,18 @@ theorem laplacian_eq_sum {f : Vel 3 → F} :
   simp only [iteratedFDeriv_two_apply, EuclideanSpace.basisFun_apply]
   rfl
 
+/-- If `f` is smooth, then `Δ f` is smooth. -/
 theorem contDiff_laplacian {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (Δ f) := by
   rw [laplacian_eq_sum]
   have h2 : ContDiff ℝ ∞ (fderiv ℝ (fderiv ℝ f)) :=
     (hf.fderiv_right (m := ∞) le_rfl).fderiv_right (m := ∞) le_rfl
-  exact ContDiff.sum fun i _ => (h2.clm_apply contDiff_const).clm_apply contDiff_const
+  exact ContDiff.sum fun i _ ↦ (h2.clm_apply contDiff_const).clm_apply contDiff_const
 
+/-- The iterated Laplacian of `f` at order `k + 1` equals `Δ (lapIter k f)`. -/
 theorem lapIter_succ (k : ℕ) (f : Vel 3 → F) : lapIter (k + 1) f = Δ (lapIter k f) :=
   Function.iterate_succ_apply' _ _ _
 
+/-- If `f` is smooth, then the iterated Laplacian of `f` at order `k` is smooth. -/
 theorem contDiff_lapIter {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (k : ℕ) :
     ContDiff ℝ ∞ (lapIter k f) := by
   induction k with
@@ -162,18 +167,20 @@ theorem contDiff_lapIter {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (k : ℕ) :
   | succ k ih => rw [lapIter_succ]; exact contDiff_laplacian ih
 
 
+/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ j (Δ f) x` is bounded above by `3 *
+‖iteratedFDeriv ℝ (j + 2) f x‖`. -/
 theorem norm_iteratedFDeriv_laplacian_le {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (j : ℕ)
     (x : Vel 3) :
     ‖iteratedFDeriv ℝ j (Δ f) x‖ ≤ 3 * ‖iteratedFDeriv ℝ (j + 2) f x‖ := by
   rw [laplacian_eq_sum]
   have h2 : ContDiff ℝ ∞ (fderiv ℝ (fderiv ℝ f)) :=
     (hf.fderiv_right (m := ∞) le_rfl).fderiv_right (m := ∞) le_rfl
-  have hi : ∀ i : Fin 3, ContDiff ℝ ∞ (fun x => fderiv ℝ (fderiv ℝ f) x
-      (EuclideanSpace.single i 1)) := fun i => h2.clm_apply contDiff_const
-  rw [iteratedFDeriv_fun_sum_apply (fun i _ => ((hi i).clm_apply contDiff_const).contDiffAt.of_le
+  have hi : ∀ i : Fin 3, ContDiff ℝ ∞ (fun x ↦ fderiv ℝ (fderiv ℝ f) x
+      (EuclideanSpace.single i 1)) := fun i ↦ h2.clm_apply contDiff_const
+  rw [iteratedFDeriv_fun_sum_apply (fun i _ ↦ ((hi i).clm_apply contDiff_const).contDiffAt.of_le
     (by exact_mod_cast le_top))]
   refine (norm_sum_le _ _).trans ?_
-  have hb : ∀ i : Fin 3, ‖iteratedFDeriv ℝ j (fun x => fderiv ℝ (fderiv ℝ f) x
+  have hb : ∀ i : Fin 3, ‖iteratedFDeriv ℝ j (fun x ↦ fderiv ℝ (fderiv ℝ f) x
       (EuclideanSpace.single i 1) (EuclideanSpace.single i 1)) x‖ ≤
       ‖iteratedFDeriv ℝ (j + 2) f x‖ := by
     intro i
@@ -185,9 +192,11 @@ theorem norm_iteratedFDeriv_laplacian_le {f : Vel 3 → F} (hf : ContDiff ℝ �
       (by exact_mod_cast le_top)).trans ?_
     rw [hs, one_mul, norm_iteratedFDeriv_fderiv,
       norm_iteratedFDeriv_fderiv]
-  calc _ ≤ ∑ _i : Fin 3, ‖iteratedFDeriv ℝ (j + 2) f x‖ := Finset.sum_le_sum fun i _ => hb i
+  calc _ ≤ ∑ _i : Fin 3, ‖iteratedFDeriv ℝ (j + 2) f x‖ := Finset.sum_le_sum fun i _ ↦ hb i
     _ = _ := by simp
 
+/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ j (lapIter k f) x` is bounded above by `3
+^ k * ‖iteratedFDeriv ℝ (j + 2 * k) f x‖`. -/
 theorem norm_iteratedFDeriv_lapIter_le {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (k j : ℕ)
     (x : Vel 3) :
     ‖iteratedFDeriv ℝ j (lapIter k f) x‖ ≤ 3 ^ k * ‖iteratedFDeriv ℝ (j + 2 * k) f x‖ := by
@@ -200,6 +209,8 @@ theorem norm_iteratedFDeriv_lapIter_le {f : Vel 3 → F} (hf : ContDiff ℝ ∞ 
     rw [show j + 2 + 2 * k = j + 2 * (k + 1) by ring] at h
     rw [pow_succ]; nlinarith [norm_nonneg (iteratedFDeriv ℝ (j + 2 * (k + 1)) f x)]
 
+/-- If `f` is smooth, then the norm of `lapIter k f x` is bounded above by `3 ^ k *
+‖iteratedFDeriv ℝ (2 * k) f x‖`. -/
 theorem norm_lapIter_le {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (k : ℕ) (x : Vel 3) :
     ‖lapIter k f x‖ ≤ 3 ^ k * ‖iteratedFDeriv ℝ (2 * k) f x‖ := by
   have h := norm_iteratedFDeriv_lapIter_le hf k 0 x
@@ -211,17 +222,17 @@ end Background.LapAux
 two macro fields after applying the same linear operation `T` to each component. -/
 def macroPair (TU : (Vel 3 → Vel 3) → Vel 3 → Vel 3) (TS : (Vel 3 → ℝ) → Vel 3 → ℝ)
     (Wa Wb : MacroField) (X : Vel 3) : ℝ :=
-  ⟪TU (fun Y => (Wa Y).1) X, TU (fun Y => (Wb Y).1) X⟫ +
-    TS (fun Y => (Wa Y).2.1) X * TS (fun Y => (Wb Y).2.1) X +
-    3 / 2 * (TS (fun Y => (Wa Y).2.2) X * TS (fun Y => (Wb Y).2.2) X)
+  ⟪TU (fun Y ↦ (Wa Y).1) X, TU (fun Y ↦ (Wb Y).1) X⟫ +
+    TS (fun Y ↦ (Wa Y).2.1) X * TS (fun Y ↦ (Wb Y).2.1) X +
+    3 / 2 * (TS (fun Y ↦ (Wa Y).2.2) X * TS (fun Y ↦ (Wb Y).2.2) X)
 
 /-- The top-order pairing of (4.6): `Δᵏ` for `n = 2k`, `∇Δᵏ` (summed over directions) for
 `n = 2k + 1`. -/
 def topPair (n : ℕ) (Wa Wb : MacroField) (X : Vel 3) : ℝ :=
   if Even n then macroPair (lapIter (n / 2)) (lapIter (n / 2)) Wa Wb X
   else ∑ i : Fin 3,
-    macroPair (fun f Y => fderiv ℝ (lapIter (n / 2) f) Y (EuclideanSpace.single i 1))
-      (fun f Y => fderiv ℝ (lapIter (n / 2) f) Y (EuclideanSpace.single i 1)) Wa Wb X
+    macroPair (fun f Y ↦ fderiv ℝ (lapIter (n / 2) f) Y (EuclideanSpace.single i 1))
+      (fun f Y ↦ fderiv ℝ (lapIter (n / 2) f) Y (EuclideanSpace.single i 1)) Wa Wb X
 
 /-- The hydrodynamic inner product `⟨W_a, W_b⟩_{Xⁿ_η}` (4.6), `n ≥ 1`:
 `Σ_g w_g ∫ (⟨Dⁿg_a, Dⁿg_b⟩ φ₁^{2n} + ϖ g_a·g_b) ⟨X⟩^η` with `Dⁿ = Δ^{n/2}` or `∇Δ^{(n−1)/2}`.
@@ -241,12 +252,14 @@ def IsMacroRegular (η : ℝ) (W : MacroField) : Prop :=
 
 namespace PhaseCalc
 
+/-- If `p.1.abs + p.2.abs = n`, then the absolute value of `B'.Dab Wt s p.1 p.2 f X V` is bounded
+above by `∑ q ∈ miPairs n, if q.1.abs + q.2.abs = n then |B'.Dab Wt s q.1 q.2 f X V| else 0`. -/
 theorem abs_Dab_le_sum {B' : Background} {Wt : SpatialWeight} {s : ℝ} {f : PhaseFn}
     {X V : Vel 3} {n : ℕ} {p : MI × MI} (hp : p.1.abs + p.2.abs = n) :
     |B'.Dab Wt s p.1 p.2 f X V| ≤ ∑ q ∈ miPairs n, if q.1.abs + q.2.abs = n then
       |B'.Dab Wt s q.1 q.2 f X V| else 0 := by
-  have h := Finset.single_le_sum (f := fun q : MI × MI => if q.1.abs + q.2.abs = n then
-      |B'.Dab Wt s q.1 q.2 f X V| else 0) (fun q _ => by positivity)
+  have h := Finset.single_le_sum (f := fun q : MI × MI ↦ if q.1.abs + q.2.abs = n then
+      |B'.Dab Wt s q.1 q.2 f X V| else 0) (fun q _ ↦ by positivity)
     (mem_miPairs.2 hp.le)
   simpa [hp] using h
 
@@ -258,21 +271,21 @@ end PhaseCalc
 `g(X, ·)` has rapidly decaying `V`-derivatives (`KineticTheory.Implosion.PhaseEmbedding`). -/
 theorem IsPhaseRegular.slice_decay {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (X : Vel 3)
     (k n : ℕ) : ∃ C : ℝ, ∀ V, ‖V‖ ^ k * ‖iteratedFDeriv ℝ n (g X) V‖ ≤ C :=
-  PhaseEmbedding.slice_decay (P := fun α β => pdXV α β g) hg.1
-    (fun α β X V => by rw [PhaseCalc.pdXV_eq hg.1, PhaseCalc.ddL_eq hg.1]; rfl) hg.2 X k n
+  PhaseEmbedding.slice_decay (P := fun α β ↦ pdXV α β g) hg.1
+    (fun α β X V ↦ by rw [PhaseCalc.pdXV_eq hg.1, PhaseCalc.ddL_eq hg.1]; rfl) hg.2 X k n
 
 /-- Phase-regular functions have weighted derivatives bounded locally uniformly in `X`. -/
 theorem IsPhaseRegular.locUnif {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (X₀ : Vel 3)
     (r : ℝ) (m : ℕ) (α β : MI) :
     ∃ C, ∀ X ∈ Metric.ball X₀ r, ∀ V, bracket V ^ m * |pdXV α β g X V| ≤ C :=
-  PhaseEmbedding.locUnif_bound (P := fun α β => pdXV α β g) hg.1
-    (fun α β X V => by rw [PhaseCalc.pdXV_eq hg.1, PhaseCalc.ddL_eq hg.1]; rfl) hg.2 X₀ r m α β
+  PhaseEmbedding.locUnif_bound (P := fun α β ↦ pdXV α β g) hg.1
+    (fun α β X V ↦ by rw [PhaseCalc.pdXV_eq hg.1, PhaseCalc.ddL_eq hg.1]; rfl) hg.2 X₀ r m α β
 
 /-- Phase-regular functions are Schwartz in `V` for each `X` (Sobolev embedding in `(X, V)`). -/
 theorem IsPhaseRegular.schwartzFn {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (X : Vel 3) :
     IsSchwartzFn (g X) := by
   have hs : ContDiff ℝ ∞ (g X) := by
-    have h : ContDiff ℝ ∞ ((fun p : Vel 3 × Vel 3 => g p.1 p.2) ∘ fun V : Vel 3 => (X, V)) :=
+    have h : ContDiff ℝ ∞ ((fun p : Vel 3 × Vel 3 ↦ g p.1 p.2) ∘ fun V : Vel 3 ↦ (X, V)) :=
       hg.1.comp (contDiff_const.prodMk contDiff_id)
     exact h
   exact ⟨⟨g X, hs, hg.slice_decay X⟩, rfl⟩
@@ -282,25 +295,25 @@ theorem IsPhaseRegular.schwartzFn {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular 
 open PhaseCalc in
 /-- The class `IsPhaseRegular η` is closed under addition. -/
 theorem isPhaseRegular_add {η : ℝ} {f g : PhaseFn} (hf : IsPhaseRegular η f)
-    (hg : IsPhaseRegular η g) : IsPhaseRegular η (fun X V => f X V + g X V) := by
+    (hg : IsPhaseRegular η g) : IsPhaseRegular η (fun X V ↦ f X V + g X V) := by
   have hfS : Sm f := hf.1
   have hgS : Sm g := hg.1
-  have hS : Sm (fun X V => f X V + g X V) := hfS.add hgS
-  refine ⟨hS, fun α β m => ?_⟩
-  have e : pdXV α β (fun X V => f X V + g X V) = pdXV α β f + pdXV α β g := by
-    rw [show (fun X V => f X V + g X V) = f + g from rfl, pdXV_eq (hfS.add hgS), ddL_add hfS hgS,
+  have hS : Sm (fun X V ↦ f X V + g X V) := hfS.add hgS
+  refine ⟨hS, fun α β m ↦ ?_⟩
+  have e : pdXV α β (fun X V ↦ f X V + g X V) = pdXV α β f + pdXV α β g := by
+    rw [show (fun X V ↦ f X V + g X V) = f + g from rfl, pdXV_eq (hfS.add hgS), ddL_add hfS hgS,
       ← pdXV_eq hfS, ← pdXV_eq hgS]
-  have hc : ∀ (u : PhaseFn), Sm u → Measurable fun q : Vel 3 × Vel 3 => ENNReal.ofReal
+  have hc : ∀ (u : PhaseFn), Sm u → Measurable fun q : Vel 3 × Vel 3 ↦ ENNReal.ofReal
       (2 * (bracket q.1 ^ (η + 2 * (α.abs : ℝ)) * bracket q.2 ^ m * pdXV α β u q.1 q.2 ^ 2)) := by
     intro u hu
     have h2 : Sm (pdXV α β u) := by rw [pdXV_eq hu]; exact hu.ddLs _
     exact (continuous_const.mul ((((continuous_bracket.comp continuous_fst).rpow_const
-      fun _ => Or.inl (bracket_pos _).ne').mul
+      fun _ ↦ Or.inl (bracket_pos _).ne').mul
       ((continuous_bracket.comp continuous_snd).pow _)).mul
       (h2.continuous.pow 2))).measurable.ennreal_ofReal
   have hpt : ∀ (X : Vel 3) (V : Vel 3), ENNReal.ofReal (bracket X ^ (η + 2 * (α.abs : ℝ)) *
       bracket V ^ m *
-      pdXV α β (fun X V => f X V + g X V) X V ^ 2) ≤
+      pdXV α β (fun X V ↦ f X V + g X V) X V ^ 2) ≤
         ENNReal.ofReal (2 * (bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m *
             pdXV α β f X V ^ 2)) +
         ENNReal.ofReal (2 * (bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m *
@@ -321,22 +334,22 @@ theorem isPhaseRegular_add {η : ℝ} {f g : PhaseFn} (hf : IsPhaseRegular η f)
           (bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m * pdXV α β u X V ^ 2) := by
     intro u hu
     rw [← lintegral_const_mul' _ _ (by simp)]
-    refine lintegral_congr fun X => ?_
+    refine lintegral_congr fun X ↦ ?_
     rw [← lintegral_const_mul' _ _ (by simp)]
-    refine lintegral_congr fun V => ?_
+    refine lintegral_congr fun V ↦ ?_
     rw [ENNReal.ofReal_mul (by norm_num)]; simp
   calc ∫⁻ X, ∫⁻ V, ENNReal.ofReal (bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m *
-        pdXV α β (fun X V => f X V + g X V) X V ^ 2)
+        pdXV α β (fun X V ↦ f X V + g X V) X V ^ 2)
       ≤ ∫⁻ X, ∫⁻ V, (ENNReal.ofReal (2 * (bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m *
           pdXV α β f X V ^ 2)) + ENNReal.ofReal (2 * (bracket X ^ (η + 2 * (α.abs : ℝ)) *
             bracket V ^ m * pdXV α β g X V ^ 2))) :=
-        lintegral_mono fun X => lintegral_mono fun V => hpt X V
+        lintegral_mono fun X ↦ lintegral_mono fun V ↦ hpt X V
     _ = (∫⁻ X, ∫⁻ V, ENNReal.ofReal (2 * (bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m *
           pdXV α β f X V ^ 2))) + ∫⁻ X, ∫⁻ V, ENNReal.ofReal (2 * (bracket X ^ (η + 2 *
               (α.abs : ℝ)) *
             bracket V ^ m * pdXV α β g X V ^ 2)) := by
         rw [← lintegral_add_left ((hc f hfS).lintegral_prod_right')]
-        refine lintegral_congr fun X => ?_
+        refine lintegral_congr fun X ↦ ?_
         exact lintegral_add_left ((hc f hfS).comp measurable_prodMk_left) _
     _ < ⊤ := by
         rw [h2 f hfS, h2 g hgS]

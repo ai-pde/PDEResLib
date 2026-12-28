@@ -62,14 +62,14 @@ theorem enorm_sub_sub_fderiv_le_lintegral_fderiv_fderiv {f : E → F} (hf : Cont
       ∫⁻ t in Icc (0 : ℝ) 1, ‖fderiv ℝ (fderiv ℝ f) (x + t • u)‖ₑ := by
   have hC : Continuous (fderiv ℝ (fderiv ℝ f)) :=
     (hf.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)
-  have hseg : Continuous (fun t : ℝ => x + t • u) := by fun_prop
-  have hm : Measurable (fun t : ℝ => ‖fderiv ℝ (fderiv ℝ f) (x + t • u)‖ₑ) := by
+  have hseg : Continuous (fun t : ℝ ↦ x + t • u) := by fun_prop
+  have hm : Measurable (fun t : ℝ ↦ ‖fderiv ℝ (fderiv ℝ f) (x + t • u)‖ₑ) := by
     simp only [← ofReal_norm]
     exact (hC.comp hseg).norm.measurable.ennreal_ofReal
   rw [sub_sub_fderiv_eq_integral_fderiv_fderiv hf x u,
     intervalIntegral.integral_of_le zero_le_one, ← lintegral_const_mul _ hm]
-  refine (enorm_integral_le_lintegral_enorm _).trans
-    ((setLIntegral_mono' measurableSet_Ioc fun t ht => ?_).trans
+  refine (eNorm_integral_le_lintegral_eNorm _).trans
+    ((setLIntegral_mono' measurableSet_Ioc fun t ht ↦ ?_).trans
       (lintegral_mono_set Ioc_subset_Icc_self))
   let D := fderiv ℝ (fderiv ℝ f) (x + t • u)
   rw [← ofReal_norm, ← ofReal_norm D, ← ENNReal.ofReal_mul (sq_nonneg _)]

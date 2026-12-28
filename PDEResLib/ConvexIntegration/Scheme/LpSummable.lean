@@ -30,10 +30,10 @@ structure LpSummableSeq (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpac
   b : ℕ → ℝ
   /-- `b` is summable. -/
   summable : Summable b
-  /-- For every `q`, for every `t ∈ Icc (0 : ℝ) 1`, `(eLpNorm (fun x => F (q + 1) t x - F q t x) r
+  /-- For every `q`, for every `t ∈ Icc (0 : ℝ) 1`, `(eLpNorm (fun x ↦ F (q + 1) t x - F q t x) r
   (vol (Fin (n + 1)))).toReal` is bounded above by `b q`. -/
   le : ∀ q, ∀ t ∈ Icc (0 : ℝ) 1,
-    (eLpNorm (fun x => F (q + 1) t x - F q t x) r (vol (Fin (n + 1)))).toReal ≤ b q
+    (eLpNorm (fun x ↦ F (q + 1) t x - F q t x) r (vol (Fin (n + 1)))).toReal ≤ b q
   /-- the times where the sequence is constant -/
   Z : Set ℝ
   /-- For every `t ∈ Icc (0 : ℝ) 1`, if `t` belongs to `Z`, then for every `q`, `F q t` equals `F
@@ -51,7 +51,7 @@ noncomputable def FL (q : ℕ) (t : ℝ) : Lp E r (vol (Fin (n + 1))) := (S.smoo
 omit [CompleteSpace E] in
 /-- The increments of the represented paths are locally summable on the closed unit time interval.
 -/
-theorem locallySummable : LocallySummableIncrements S.FL (fun _ => Icc (0 : ℝ) 1) S.b where
+theorem locallySummable : LocallySummableIncrements S.FL (fun _ ↦ Icc (0 : ℝ) 1) S.b where
   mono := monotone_const
   summable := S.summable
   dist_le q t ht := by
@@ -61,10 +61,10 @@ theorem locallySummable : LocallySummableIncrements S.FL (fun _ => Icc (0 : ℝ)
 /-- The limit in `L^r` (meaningful on `[0, 1]`). -/
 noncomputable def lim : ℝ → Lp E r (vol (Fin (n + 1))) := limit S.FL
 
-/-- If `t ∈ Icc (0 : ℝ) 1`, then the map `fun q => S.FL q t` converges to `S.lim t` at infinity.
+/-- If `t ∈ Icc (0 : ℝ) 1`, then the map `fun q ↦ S.FL q t` converges to `S.lim t` at infinity.
 -/
 theorem tendsto_lim {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
-    Tendsto (fun q => S.FL q t) atTop (𝓝 (S.lim t)) :=
+    Tendsto (fun q ↦ S.FL q t) atTop (𝓝 (S.lim t)) :=
   S.locallySummable.tendsto_limit (q := 0) ht
 
 /-- `S.FL` converges uniformly to `S.lim` on `Icc 0 1` along `atTop`. -/
@@ -74,23 +74,23 @@ theorem tendstoUniformlyOn_FL : TendstoUniformlyOn S.FL S.lim atTop (Icc 0 1) :=
 /-- `S.lim` is continuous on `Icc 0 1`. -/
 theorem continuousOn_lim : ContinuousOn S.lim (Icc 0 1) :=
   S.tendstoUniformlyOn_FL.continuousOn
-    (Eventually.of_forall fun q => ((S.smooth q).continuous_toLp r).continuousOn).frequently
+    (Eventually.of_forall fun q ↦ ((S.smooth q).continuous_toLp r).continuousOn).frequently
 
 /-- `‖lim(t) − F_0(t)‖_{L^r} ≤ B` from a bound `B` on the partial sums of `b`. -/
 theorem norm_lim_sub_le {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {B : ℝ}
     (hB : ∀ N, ∑ q ∈ Finset.range N, S.b q ≤ B) : ‖S.lim t - S.FL 0 t‖ ≤ B := by
   rw [← dist_eq_norm, dist_comm]
-  refine S.locallySummable.dist_limit_le_of_forall_sum_le (q := 0) ht fun N => ?_
+  refine S.locallySummable.dist_limit_le_of_forall_sum_le (q := 0) ht fun N ↦ ?_
   calc ∑ q ∈ Finset.range N, dist (S.FL q t) (S.FL (q + 1) t)
       ≤ ∑ q ∈ Finset.range N, S.b q :=
-        Finset.sum_le_sum fun q _ => by
+        Finset.sum_le_sum fun q _ ↦ by
           rw [dist_comm]; exact S.locallySummable.dist_le q t ht
     _ ≤ B := hB N
 
 /-- On `Z` the limit is `F_0(t)`. -/
 theorem lim_eq_of_mem {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (hZ : t ∈ S.Z) : S.lim t = S.FL 0 t := by
   refine tendsto_nhds_unique (S.tendsto_lim ht) ?_
-  have : (fun q => S.FL q t) = fun _ => S.FL 0 t := funext fun q =>
+  have : (fun q ↦ S.FL q t) = fun _ ↦ S.FL 0 t := funext fun q ↦
     (S.smooth q).toLp_congr r (S.smooth 0) (S.const t ht hZ q)
   rw [this]
   exact tendsto_const_nhds
@@ -123,37 +123,40 @@ theorem f_ae_eq {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : S.f t =ᵐ[vol (Fin (n 
 theorem memLp_f {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : MemLp (S.f t) r (vol (Fin (n + 1))) :=
   (Lp.memLp _).ae_eq (S.f_ae_eq ht).symm
 
-/-- If `t ∈ Icc (0 : ℝ) 1` and `t₀ ∈ Icc (0 : ℝ) 1`, then the $L^{r}$ seminorm of `fun x => S.f t
+/-- If `t ∈ Icc (0 : ℝ) 1` and `t₀ ∈ Icc (0 : ℝ) 1`, then the $L^{r}$ seminorm of `fun x ↦ S.f t
 x - S.f t₀ x` for `vol (Fin (n + 1))` equals `edist (S.lim t) (S.lim t₀)`. -/
 theorem eLpNorm_f_sub_f {t t₀ : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (ht₀ : t₀ ∈ Icc (0 : ℝ) 1) :
-    eLpNorm (fun x => S.f t x - S.f t₀ x) r (vol (Fin (n + 1))) = edist (S.lim t) (S.lim t₀) := by
+    eLpNorm (fun x ↦ S.f t x - S.f t₀ x) r (vol (Fin (n + 1))) = edist (S.lim t) (S.lim t₀) := by
   rw [← eLpNorm_coe_sub_coe]
   exact eLpNorm_congr_ae ((S.f_ae_eq ht).sub (S.f_ae_eq ht₀))
 
 /-- `f ∈ C([0,1]; L^r(𝕋^{n+1}))`. -/
 theorem continuousLp_f : ContinuousLp S.f r (Icc 0 1) := by
   intro t₀ ht₀
-  have h1 : Tendsto (fun t => edist (S.lim t) (S.lim t₀)) (𝓝[Icc 0 1] t₀) (𝓝 0) :=
+  have h1 : Tendsto (fun t ↦ edist (S.lim t) (S.lim t₀)) (𝓝[Icc 0 1] t₀) (𝓝 0) :=
     tendsto_iff_edist_tendsto_0.1 (S.continuousOn_lim t₀ ht₀)
   refine h1.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with t ht
-  exact (S.eLpNorm_f_sub_f ht ht₀).symm
+  have hm : AEStronglyMeasurable (fun x ↦ S.f t x - S.f t₀ x) (vol (Fin (n + 1))) :=
+    ((Lp.aestronglyMeasurable (S.lim t)).congr (S.f_ae_eq ht).symm).sub
+      ((Lp.aestronglyMeasurable (S.lim t₀)).congr (S.f_ae_eq ht₀).symm)
+  rw [S.eLpNorm_f_sub_f ht ht₀]
 
 /-- `‖f(t) − F_0(t)‖_{L^r} ≤ B` from a bound `B` on the partial sums of `b`. -/
 theorem eLpNorm_f_sub_le {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {B : ℝ}
     (hB : ∀ N, ∑ q ∈ Finset.range N, S.b q ≤ B) :
-    eLpNorm (fun x => S.f t x - S.F 0 t x) r (vol (Fin (n + 1))) ≤ ENNReal.ofReal B := by
-  have e : eLpNorm (fun x => S.f t x - S.F 0 t x) r (vol (Fin (n + 1)))
-      = eLpNorm (fun x => S.lim t x - S.F 0 t x) r (vol (Fin (n + 1))) :=
+    eLpNorm (fun x ↦ S.f t x - S.F 0 t x) r (vol (Fin (n + 1))) ≤ ENNReal.ofReal B := by
+  have e : eLpNorm (fun x ↦ S.f t x - S.F 0 t x) r (vol (Fin (n + 1)))
+      = eLpNorm (fun x ↦ S.lim t x - S.F 0 t x) r (vol (Fin (n + 1))) :=
     eLpNorm_congr_ae ((S.f_ae_eq ht).sub (ae_eq_refl _))
   rw [e, (S.smooth 0).eLpNorm_coe_sub r _ t, edist_dist, dist_eq_norm]
   exact ENNReal.ofReal_le_ofReal (S.norm_lim_sub_le ht hB)
 
 /-- `‖F_q(t) − f(t)‖_{L^r} → 0` for every `t ∈ [0, 1]`. -/
 theorem tendsto_eLpNorm_sub {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
-    Tendsto (fun q => eLpNorm (fun x => S.F q t x - S.f t x) r (vol (Fin (n + 1)))) atTop
+    Tendsto (fun q ↦ eLpNorm (fun x ↦ S.F q t x - S.f t x) r (vol (Fin (n + 1)))) atTop
       (𝓝 0) := by
-  refine (tendsto_iff_edist_tendsto_0.1 (S.tendsto_lim ht)).congr fun q => ?_
+  refine (tendsto_iff_edist_tendsto_0.1 (S.tendsto_lim ht)).congr fun q ↦ ?_
   rw [FL, ← (S.smooth q).eLpNorm_sub_coe r (S.lim t) t]
   exact eLpNorm_congr_ae ((ae_eq_refl _).sub (S.f_ae_eq ht).symm)
 
@@ -165,17 +168,17 @@ theorem tendstoLocUnifLp_f : TendstoLocUnifLp S.F S.f r := by
   intro a b ha hb
   have hsub : Icc a b ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc ha.le hb.le
   have hU : TendstoUniformlyOn S.FL S.lim atTop (Icc a b) := S.tendstoUniformlyOn_FL.mono hsub
-  refine (tendsto_iSup_edist_of_tendstoUniformlyOn hU).congr fun q => ?_
-  refine iSup_congr fun t => iSup_congr fun ht => ?_
+  refine (tendsto_iSup_edist_of_tendstoUniformlyOn hU).congr fun q ↦ ?_
+  refine iSup_congr fun t ↦ iSup_congr fun ht ↦ ?_
   rw [FL, ← (S.smooth q).eLpNorm_sub_coe r (S.lim t) t]
-  exact (eLpNorm_congr_ae ((ae_eq_refl _).sub (S.f_ae_eq (hsub ht)))).symm
+  exact eLpNorm_congr_ae ((ae_eq_refl (S.F q t)).sub (S.f_ae_eq (hsub ht)).symm)
 
 /-- `f` is bounded in `L^r` on compact subintervals of `(0,1)`. -/
 theorem locBddLp_f : LocBddLp S.f r := by
   intro a b ha hb
   have hsub : Icc a b ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc ha.le hb.le
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (S.continuousOn_lim.mono hsub)
-  refine ⟨max C 0, le_max_right _ _, fun t ht => ?_⟩
+  refine ⟨max C 0, le_max_right _ _, fun t ht ↦ ?_⟩
   rw [eLpNorm_congr_ae (S.f_ae_eq (hsub ht)), ← Lp.norm_def]
   exact (hC t ht).trans (le_max_left _ _)
 

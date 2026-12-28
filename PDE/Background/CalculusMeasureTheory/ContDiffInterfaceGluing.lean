@@ -77,20 +77,20 @@ variable {F : Type*}
 /-- Glue two functions along the vertical axis: use `gp` for `0 ≤ x` and `gm`
 for `x < 0`. -/
 private noncomputable def glue (gp gm : ℝ × ℝ → F) : ℝ × ℝ → F :=
-  fun z => if 0 ≤ z.1 then gp z else gm z
+  fun z ↦ if 0 ≤ z.1 then gp z else gm z
 
 private lemma glue_eqOn_right (gp gm : ℝ × ℝ → F) :
     EqOn (glue gp gm) gp ((Ici (0:ℝ)) ×ˢ (Ici (0:ℝ))) :=
-  fun _ hz => if_pos hz.1
+  fun _ hz ↦ ite_eq_left hz.1
 
 private lemma glue_eqOn_left {gp gm : ℝ × ℝ → F}
     (hmatch : ∀ t : ℝ, 0 ≤ t → gp (0, t) = gm (0, t)) :
     EqOn (glue gp gm) gm ((Iic (0:ℝ)) ×ˢ (Ici (0:ℝ))) := by
   intro z hz
   rcases lt_or_eq_of_le (mem_Iic.mp hz.1) with h | h
-  · exact if_neg (not_le.mpr h)
+  · exact ite_eq_right (not_le.mpr h)
   · have hz0 : z = (0, z.2) := Prod.ext h rfl
-    calc glue gp gm z = gp z := if_pos (le_of_eq h.symm)
+    calc glue gp gm z = gp z := ite_eq_left (le_of_eq h.symm)
       _ = gm z := by rw [hz0]; exact hmatch z.2 hz.2
 
 /-! ### Gluing continuity -/
@@ -106,22 +106,22 @@ private lemma continuousOn_glue {G : Type*} [TopologicalSpace G] {gp gm : ℝ ×
   rcases lt_trichotomy z.1 0 with h | h | h
   · have hzm : z ∈ (Iic (0:ℝ)) ×ˢ (Ici (0:ℝ)) := ⟨h.le, hz.2⟩
     have hl : ContinuousWithinAt (glue gp gm) ((Iic (0:ℝ)) ×ˢ (Ici (0:ℝ))) z :=
-      (hm z hzm).congr (fun y hy => glue_eqOn_left hmatch hy)
+      (hm z hzm).congr (fun y hy ↦ glue_eqOn_left hmatch hy)
         (glue_eqOn_left hmatch hzm)
     exact hl.mono_of_mem_nhdsWithin (left_mem_nhdsWithin h)
   · have hzp : z ∈ (Ici (0:ℝ)) ×ˢ (Ici (0:ℝ)) := ⟨h.ge, hz.2⟩
     have hzm : z ∈ (Iic (0:ℝ)) ×ˢ (Ici (0:ℝ)) := ⟨h.le, hz.2⟩
     have hr : ContinuousWithinAt (glue gp gm) ((Ici (0:ℝ)) ×ˢ (Ici (0:ℝ))) z :=
-      (hp z hzp).congr (fun y hy => glue_eqOn_right gp gm hy)
+      (hp z hzp).congr (fun y hy ↦ glue_eqOn_right gp gm hy)
         (glue_eqOn_right gp gm hzp)
     have hl : ContinuousWithinAt (glue gp gm) ((Iic (0:ℝ)) ×ˢ (Ici (0:ℝ))) z :=
-      (hm z hzm).congr (fun y hy => glue_eqOn_left hmatch hy)
+      (hm z hzm).congr (fun y hy ↦ glue_eqOn_left hmatch hy)
         (glue_eqOn_left hmatch hzm)
     have hu := hl.union hr
     rwa [union_halves] at hu
   · have hzp : z ∈ (Ici (0:ℝ)) ×ˢ (Ici (0:ℝ)) := ⟨h.le, hz.2⟩
     have hr : ContinuousWithinAt (glue gp gm) ((Ici (0:ℝ)) ×ˢ (Ici (0:ℝ))) z :=
-      (hp z hzp).congr (fun y hy => glue_eqOn_right gp gm hy)
+      (hp z hzp).congr (fun y hy ↦ glue_eqOn_right gp gm hy)
         (glue_eqOn_right gp gm hzp)
     exact hr.mono_of_mem_nhdsWithin (right_mem_nhdsWithin h)
 
@@ -176,7 +176,7 @@ private lemma differentiableOn_of_halves {g : ℝ × ℝ → F}
       fderivWithin ℝ g ((Ici (0:ℝ)) ×ˢ (Ici (0:ℝ))) (0, t)
         = fderivWithin ℝ g ((Iic (0:ℝ)) ×ˢ (Ici (0:ℝ))) (0, t)) :
     DifferentiableOn ℝ g ((univ : Set ℝ) ×ˢ (Ici (0:ℝ))) :=
-  fun z hz => (hasFDerivWithinAt_glue hgp hgm hmatch z hz).differentiableWithinAt
+  fun z hz ↦ (hasFDerivWithinAt_glue hgp hgm hmatch z hz).differentiableWithinAt
 
 /-- The within-union derivative is the glued within-half derivative. -/
 private lemma fderivWithin_union_eqOn {g : ℝ × ℝ → F}
@@ -189,7 +189,7 @@ private lemma fderivWithin_union_eqOn {g : ℝ × ℝ → F}
       (glue (fderivWithin ℝ g ((Ici (0:ℝ)) ×ˢ (Ici (0:ℝ))))
         (fderivWithin ℝ g ((Iic (0:ℝ)) ×ˢ (Ici (0:ℝ)))))
       ((univ : Set ℝ) ×ˢ (Ici (0:ℝ))) :=
-  fun z hz => (hasFDerivWithinAt_glue hgp hgm hmatch z hz).fderivWithin
+  fun z hz ↦ (hasFDerivWithinAt_glue hgp hgm hmatch z hz).fderivWithin
     (uniqueDiffOn_whole z hz)
 
 /-- **`C¹` gluing across the interface `{0} × [0,∞)`**: a function that is
@@ -261,7 +261,7 @@ theorem contDiffOn_union_halfPlanes {f : ℝ × ℝ → ℝ}
     refine contDiffOn_one_of_halves
       (hDp1.congr (glue_eqOn_right Dp Dm))
       (hDm1.congr (glue_eqOn_left hd1))
-      (fun t ht => ?_)
+      (fun t ht ↦ ?_)
     have hmem_r : ((0:ℝ), t) ∈ (Ici (0:ℝ)) ×ˢ (Ici (0:ℝ)) :=
       mem_prod.mpr ⟨mem_Ici.mpr le_rfl, mem_Ici.mpr ht⟩
     have hmem_l : ((0:ℝ), t) ∈ (Iic (0:ℝ)) ×ˢ (Ici (0:ℝ)) :=

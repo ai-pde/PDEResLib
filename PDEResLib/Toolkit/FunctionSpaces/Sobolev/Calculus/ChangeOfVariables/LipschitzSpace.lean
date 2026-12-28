@@ -43,9 +43,9 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [Fact (1 ≤ p)] in
 /-- The weak differential of order `0` has the `Lᵖ` norm of the function. -/
 private theorem eLpNorm_weakIteratedFDeriv_zero {Ω : Opens E} (f : E → F) (ν : Measure E) :
-    eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν :=
-  eLpNorm_congr_norm_ae (Eventually.of_forall fun x => by
-    rw [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map])
+    eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν := by
+  rw [weakIteratedFDeriv_zero]
+  exact eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f
 
 namespace WkpSpace
 
@@ -108,8 +108,8 @@ theorem norm_compLipschitzOnₗ_le (u : WkpSpace μ' V p 1 F) :
     rw [eLpNorm_weakIteratedFDeriv_zero, eLpNorm_congr_ae hw]
     have hu0 := toReal_eLpNorm_le_norm u (j := 0) (Nat.zero_le 1)
     rw [eLpNorm_weakIteratedFDeriv_zero] at hu0
-    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hC' u.memWkp.memLp.2.ne)
-      (eLpNorm_comp_le_of_map_le u.memWkp.memLp.1 hΦm hdomV p)).trans ?_
+    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hC' u.memWkp.memLp.eLpNorm_ne_top)
+      (eLpNorm_comp_le_of_map_le u.memWkp.memLp.aestronglyMeasurable hΦm hdomV p)).trans ?_
     rw [ENNReal.toReal_mul]
     gcongr
   have h1 : (eLpNorm (weakIteratedFDeriv μ U 1 w) p (μ.restrict U)).toReal ≤
@@ -119,7 +119,7 @@ theorem norm_compLipschitzOnₗ_le (u : WkpSpace μ' V p 1 F) :
     have hu1 := toReal_eLpNorm_le_norm u (j := 1) le_rfl
     rw [← eLpNorm_weakFDeriv] at hu1
     have hfin : eLpNorm (weakFDeriv μ' V u) p (μ'.restrict V) ≠ ⊤ :=
-      (u.memWkp.memLp_weakFDeriv le_rfl).2.ne
+      (u.memWkp.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
     refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top
       (ENNReal.mul_ne_top hC' hfin)) hb).trans ?_
     rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.coe_toReal]

@@ -37,13 +37,13 @@ def HasSmoothBoundary (Ω : Set (EN m)) : Prop :=
   HasCkBoundary ∞ Ω
 
 theorem HasCkBoundary.mono {k l : WithTop ℕ∞} (hlk : l ≤ k) (h : HasCkBoundary k Ω) :
-    HasCkBoundary l Ω := fun x₀ hx₀ =>
+    HasCkBoundary l Ω := fun x₀ hx₀ ↦
   let ⟨c, hc, hx⟩ := h x₀ hx₀
   ⟨c, hc.of_le hlk, hx⟩
 
 /-- A `Cᵏ` boundary is a `C¹` boundary in the sense of the divergence theorem. -/
 theorem HasCkBoundary.hasC1Boundary {k : WithTop ℕ∞} (h : HasCkBoundary k Ω) :
-    HasC1Boundary Ω := fun x₀ hx₀ =>
+    HasC1Boundary Ω := fun x₀ hx₀ ↦
   let ⟨c, _, hx⟩ := h x₀ hx₀
   ⟨c, hx⟩
 
@@ -59,7 +59,7 @@ theorem HasSmoothBoundary.hasCkBoundary (h : HasSmoothBoundary Ω) (k : ℕ∞) 
 /-- For `k = 1` the chart condition is exactly `HasC1Boundary` (the graph function of a cylinder
 chart is `C¹` by definition). -/
 theorem hasCkBoundary_one_iff : HasCkBoundary 1 Ω ↔ HasC1Boundary Ω :=
-  ⟨HasCkBoundary.hasC1Boundary, fun h x₀ hx₀ =>
+  ⟨HasCkBoundary.hasC1Boundary, fun h x₀ hx₀ ↦
     let ⟨c, hx⟩ := h x₀ hx₀
     ⟨c, c.hg, hx⟩⟩
 

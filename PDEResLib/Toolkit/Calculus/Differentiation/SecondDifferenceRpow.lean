@@ -58,22 +58,22 @@ theorem two_mul_rpow_neg_le {q m : ℝ} (hq : 0 ≤ q) (hm : 1 < m) :
 
 /-- `φ(m) = (m+1)^b + (m−1)^b − 2 m^b` is non-decreasing on `[1, ∞)` for `0 < b ≤ 1`. -/
 theorem monotoneOn_secondDiff {b : ℝ} (hb0 : 0 < b) (hb1 : b ≤ 1) :
-    MonotoneOn (fun m : ℝ => (m + 1) ^ b + (m - 1) ^ b - 2 * m ^ b) (Ici 1) := by
+    MonotoneOn (fun m : ℝ ↦ (m + 1) ^ b + (m - 1) ^ b - 2 * m ^ b) (Ici 1) := by
   have hderiv : ∀ m : ℝ, 1 < m →
-      HasDerivAt (fun m : ℝ => (m + 1) ^ b + (m - 1) ^ b - 2 * m ^ b)
+      HasDerivAt (fun m : ℝ ↦ (m + 1) ^ b + (m - 1) ^ b - 2 * m ^ b)
         (1 * b * (m + 1) ^ (b - 1) + 1 * b * (m - 1) ^ (b - 1) - 2 * (b * m ^ (b - 1))) m := by
     intro m hm
-    have h1 : HasDerivAt (fun x : ℝ => (x + 1) ^ b) (1 * b * (m + 1) ^ (b - 1)) m :=
+    have h1 : HasDerivAt (fun x : ℝ ↦ (x + 1) ^ b) (1 * b * (m + 1) ^ (b - 1)) m :=
       ((hasDerivAt_id m).add_const 1).rpow_const (Or.inl (ne_of_gt (by simp only [id]; linarith)))
-    have h2 : HasDerivAt (fun x : ℝ => (x - 1) ^ b) (1 * b * (m - 1) ^ (b - 1)) m :=
+    have h2 : HasDerivAt (fun x : ℝ ↦ (x - 1) ^ b) (1 * b * (m - 1) ^ (b - 1)) m :=
       ((hasDerivAt_id m).sub_const 1).rpow_const (Or.inl (ne_of_gt (by simp only [id]; linarith)))
-    have h3 : HasDerivAt (fun x : ℝ => 2 * x ^ b) (2 * (b * m ^ (b - 1))) m :=
+    have h3 : HasDerivAt (fun x : ℝ ↦ 2 * x ^ b) (2 * (b * m ^ (b - 1))) m :=
       (Real.hasDerivAt_rpow_const (Or.inl (ne_of_gt (by linarith)))).const_mul 2
     exact (h1.add h2).sub h3
   apply monotoneOn_of_deriv_nonneg (convex_Ici 1)
-  · have hc : ∀ c : ℝ, Continuous fun m : ℝ => (m + c) ^ b := fun c =>
+  · have hc : ∀ c : ℝ, Continuous fun m : ℝ ↦ (m + c) ^ b := fun c ↦
       (Real.continuous_rpow_const hb0.le).comp (continuous_id.add continuous_const)
-    have hc' : Continuous fun m : ℝ => (m - 1) ^ b := by
+    have hc' : Continuous fun m : ℝ ↦ (m - 1) ^ b := by
       simpa [sub_eq_add_neg] using hc (-1)
     exact (((hc 1).add hc').sub
       (continuous_const.mul (Real.continuous_rpow_const hb0.le))).continuousOn

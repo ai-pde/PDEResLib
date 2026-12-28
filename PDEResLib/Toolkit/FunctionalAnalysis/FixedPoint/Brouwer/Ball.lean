@@ -64,7 +64,7 @@ theorem exists_mem_closedBall_fixedPoint_of_mapsTo
     (nonempty_closedBall.mpr zero_le_one) (hf.sub continuousOn_id).norm
   set ε := ‖f x₀ - x₀‖ with hεdef
   have hε : 0 < ε := norm_pos_iff.mpr (sub_ne_zero.mpr (hno x₀ hx₀))
-  have hdisp : ∀ x ∈ Bc, ε ≤ ‖f x - x‖ := fun x hx => hmin hx
+  have hdisp : ∀ x ∈ Bc, ε ≤ ‖f x - x‖ := fun x hx ↦ hmin hx
   -- a smooth approximation of `f` that maps the ball into itself
   obtain ⟨G, hG, hGf⟩ := PDEResLib.exists_contDiff_near (isCompact_closedBall 0 1) hf
     (by positivity : 0 < ε / 4)
@@ -75,9 +75,9 @@ theorem exists_mem_closedBall_fixedPoint_of_mapsTo
     rw [hc, sub_le_iff_le_add, ← sub_le_iff_le_add', inv_eq_one_div,
       le_div_iff₀ (by positivity)]
     nlinarith
-  set g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x => c • G x with hgdef
+  set g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x ↦ c • G x with hgdef
   have hgsmooth : ContDiff ℝ ∞ g := hG.const_smul c
-  have hfx1 : ∀ x ∈ Bc, ‖f x‖ ≤ 1 := fun x hx => mem_closedBall_zero_iff.mp (hmaps hx)
+  have hfx1 : ∀ x ∈ Bc, ‖f x‖ ≤ 1 := fun x hx ↦ mem_closedBall_zero_iff.mp (hmaps hx)
   have hgnorm : ∀ x ∈ Bc, ‖g x‖ ≤ 1 := by
     intro x hx
     calc ‖g x‖ = c * ‖G x‖ := by rw [hgdef, norm_smul, Real.norm_of_nonneg hc0.le]
@@ -114,12 +114,12 @@ theorem exists_mem_closedBall_fixedPoint_of_mapsTo
         _ ≤ ‖x - g x‖ + ‖g x - f x‖ := norm_add_le _ _
     linarith
   -- the explicit ray retraction
-  set d : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x => x - g x with hddef
-  set a : EuclideanSpace ℝ (Fin n) → ℝ := fun x => inner ℝ (x) (d x) with hadef
-  set b : EuclideanSpace ℝ (Fin n) → ℝ := fun x => ‖d x‖ ^ 2 with hbdef
-  set ρ : EuclideanSpace ℝ (Fin n) → ℝ := fun x => a x ^ 2 - b x * (‖x‖ ^ 2 - 1) with hρdef
+  set d : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x ↦ x - g x with hddef
+  set a : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ inner ℝ (x) (d x) with hadef
+  set b : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ ‖d x‖ ^ 2 with hbdef
+  set ρ : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ a x ^ 2 - b x * (‖x‖ ^ 2 - 1) with hρdef
   set r : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) :=
-    fun x => x + ((-a x + Real.sqrt (ρ x)) / b x) • d x with hrdef
+    fun x ↦ x + ((-a x + Real.sqrt (ρ x)) / b x) • d x with hrdef
   have hdsmooth : ContDiff ℝ ∞ d := contDiff_id.sub hgsmooth
   have hasmooth : ContDiff ℝ ∞ a := contDiff_id.inner ℝ hdsmooth
   have hbsmooth : ContDiff ℝ ∞ b := hdsmooth.norm_sq ℝ
@@ -157,13 +157,13 @@ theorem exists_mem_closedBall_fixedPoint_of_mapsTo
   have hrsmooth : ContDiffOn ℝ 1 r U := by
     intro x hx
     refine ContDiffAt.contDiffWithinAt ?_
-    have hsqrt : ContDiffAt ℝ 1 (fun y => Real.sqrt (ρ y)) x :=
+    have hsqrt : ContDiffAt ℝ 1 (fun y ↦ Real.sqrt (ρ y)) x :=
       (hρsmooth.contDiffAt.of_le (by norm_num)).sqrt hx.1.ne'
     exact contDiffAt_id.add
       (((hasmooth.contDiffAt.of_le (by norm_num)).neg.add hsqrt).div
         (hbsmooth.contDiffAt.of_le (by norm_num)) hx.2.ne' |>.smul
         (hdsmooth.contDiffAt.of_le (by norm_num)))
-  have hrnorm : ∀ x ∈ U, ‖r x‖ = 1 := fun x hx =>
+  have hrnorm : ∀ x ∈ U, ‖r x‖ = 1 := fun x hx ↦
     norm_retraction_eq_one (by simpa [hbdef] using hx.2) hx.1.le
   have hrfix : ∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1, r x = x := by
     intro x hx
@@ -180,7 +180,7 @@ theorem exists_mem_closedBall_fixedPoint_of_mapsTo
       exact Real.sqrt_sq hapos.le
     simp [hrdef, hsq]
   exact no_C1_retraction hUopen hBU hrsmooth
-    (fun x hx => hrnorm x (hBU (ball_subset_closedBall hx))) hrfix
+    (fun x hx ↦ hrnorm x (hBU (ball_subset_closedBall hx))) hrfix
 
 /-- **No continuous retraction of the closed ball onto the sphere.** There is no continuous
 `r : B̄ → S` with `r = id` on `S`, for the closed unit ball `B̄` and the unit sphere `S` of `ℝⁿ`.
@@ -192,8 +192,8 @@ theorem not_exists_retraction (n : ℕ) :
         ∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1, r x = x := by
   rintro ⟨r, hr, hmaps, hid⟩
   obtain ⟨x, hx, hfx⟩ :=
-    exists_mem_closedBall_fixedPoint_of_mapsTo (f := fun x => -r x) hr.neg
-      fun y hy => by
+    exists_mem_closedBall_fixedPoint_of_mapsTo (f := fun x ↦ -r x) hr.neg
+      fun y hy ↦ by
     have := hmaps hy
     rw [mem_sphere_zero_iff_norm] at this
     rw [mem_closedBall_zero_iff, norm_neg, this]

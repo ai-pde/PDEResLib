@@ -40,7 +40,7 @@ lemma rieszRepL2_unique {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     {f : Lp ℝ 2 (μU d U)} {u : H1U0 d U hU}
     (h : ∀ v : H1U0 d U hU, L2ToHinvCLM f v = inner ℝ u v) :
     u = rieszRepL2 f :=
-  ext_inner_right ℝ fun v => by rw [← h v, rieszRepL2_spec f v]
+  ext_inner_right ℝ fun v ↦ by rw [← h v, rieszRepL2_spec f v]
 
 /-- The Riesz isometry: `‖u_f‖_{H¹₀} = ‖f‖_{H⁻¹}` (the operator norm of the functional). -/
 lemma norm_rieszRepL2 {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
@@ -81,7 +81,7 @@ theorem riesz_rep_L2ToHinv {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 lemma norm_L2ToHinvCLM_apply_le {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (f : Lp ℝ 2 (μU d U)) :
     ‖L2ToHinvCLM (hU := hU) f‖ ≤ ‖f‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg f) fun v => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg f) fun v ↦ ?_
   rw [L2ToHinvCLM_apply]
   calc ‖inner ℝ f (WkpU.toLp v.val)‖
       ≤ ‖f‖ * ‖WkpU.toLp v.val‖ := norm_inner_le_norm _ _
@@ -111,10 +111,10 @@ theorem exists_subseq_tendsto_L2ToHinvCLM {d : ℕ+} {U : Set (Fin d → ℝ)} {
     (hUbdd : Bornology.IsBounded U)
     (f : ℕ → Lp ℝ 2 (μU d U)) {M : ℝ} (hbdd : ∀ n, ‖f n‖ ≤ M) :
     ∃ (m : ℕ → ℕ) (F : H1U0_dual d U hU), StrictMono m ∧
-      Tendsto (fun j => L2ToHinvCLM (hU := hU) (f (m j))) atTop (𝓝 F) := by
+      Tendsto (fun j ↦ L2ToHinvCLM (hU := hU) (f (m j))) atTop (𝓝 F) := by
   -- the Riesz representatives are bounded in `H¹₀`
-  set u : ℕ → H1U0 d U hU := fun n => rieszRepL2 (f n) with hu_def
-  have hu_bdd : ∀ n, ‖u n‖ ≤ M := fun n =>
+  set u : ℕ → H1U0 d U hU := fun n ↦ rieszRepL2 (f n) with hu_def
+  have hu_bdd : ∀ n, ‖u n‖ ≤ M := fun n ↦
     le_trans (le_of_eq (norm_rieszRepL2 (f n)))
       (le_trans (norm_L2ToHinvCLM_apply_le (f n)) (hbdd n))
   -- Rellich–Kondrachov: an `L²`-convergent subsequence of the representatives
@@ -138,14 +138,14 @@ theorem exists_subseq_tendsto_L2ToHinvCLM {d : ℕ+} {U : Set (Fin d → ℝ)} {
       _ ≤ M + M := add_le_add (hbdd _) (hbdd _)
       _ = 2 * M := by ring
   -- the image subsequence is `H⁻¹`-Cauchy
-  have hcauchy : CauchySeq (fun j => L2ToHinvCLM (hU := hU) (f (m j))) := by
+  have hcauchy : CauchySeq (fun j ↦ L2ToHinvCLM (hU := hU) (f (m j))) := by
     rw [Metric.cauchySeq_iff]
     intro ε hε
     have hM0 : 0 ≤ M := (norm_nonneg _).trans (hbdd 0)
     have hconv_cauchy := hconv.cauchySeq
     rw [Metric.cauchySeq_iff] at hconv_cauchy
     obtain ⟨N, hN⟩ := hconv_cauchy (ε ^ 2 / (2 * M + 1)) (by positivity)
-    refine ⟨N, fun p hp q hq => ?_⟩
+    refine ⟨N, fun p hp q hq ↦ ?_⟩
     rw [dist_eq_norm]
     have hsq : ‖L2ToHinvCLM (hU := hU) (f (m p)) - L2ToHinvCLM (hU := hU) (f (m q))‖ ^ 2
         < ε ^ 2 := by
@@ -186,18 +186,18 @@ theorem isCompactOperator_L2ToHinvCLM {d : ℕ+} {U : Set (Fin d → ℝ)} {hU :
     choose f hf_norm hf_dist using happrox
     obtain ⟨m, F, hm, hconv⟩ := exists_subseq_tendsto_L2ToHinvCLM hUbdd f hf_norm
     refine ⟨F, ?_, m, hm, ?_⟩
-    · refine mem_closure_of_tendsto hconv (Filter.Eventually.of_forall fun j => ?_)
+    · refine mem_closure_of_tendsto hconv (Filter.Eventually.of_forall fun j ↦ ?_)
       exact ⟨f (m j), mem_closedBall_zero_iff.mpr (hf_norm (m j)), rfl⟩
     · rw [tendsto_iff_dist_tendsto_zero]
-      have hg : Tendsto (fun j : ℕ => 1/(j+1 : ℝ)
+      have hg : Tendsto (fun j : ℕ ↦ 1/(j+1 : ℝ)
           + dist (L2ToHinvCLM (hU := hU) (f (m j))) F) atTop (𝓝 0) := by
-        have h1 : Tendsto (fun j : ℕ => 1/(j+1 : ℝ)) atTop (𝓝 0) :=
+        have h1 : Tendsto (fun j : ℕ ↦ 1/(j+1 : ℝ)) atTop (𝓝 0) :=
           tendsto_one_div_add_atTop_nhds_zero_nat
-        have h2 : Tendsto (fun j => dist (L2ToHinvCLM (hU := hU) (f (m j))) F)
+        have h2 : Tendsto (fun j ↦ dist (L2ToHinvCLM (hU := hU) (f (m j))) F)
             atTop (𝓝 0) := tendsto_iff_dist_tendsto_zero.mp hconv
         have h3 := h1.add h2
         rwa [add_zero] at h3
-      refine squeeze_zero (fun j => dist_nonneg) (fun j => ?_) hg
+      refine squeeze_zero (fun j ↦ dist_nonneg) (fun j ↦ ?_) hg
       have htri : dist ((x ∘ m) j) F
           ≤ dist (x (m j)) (L2ToHinvCLM (f (m j)))
             + dist (L2ToHinvCLM (hU := hU) (f (m j))) F := dist_triangle _ _ _

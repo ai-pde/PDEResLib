@@ -5,7 +5,7 @@ import PDEResLib.KineticTheory.Landau.Implosion.Construction.Theorem11
 /-!
 # The bridge to part B: the macroscopic package and Theorem 1.1
 
-Part of `KineticTheory/Equations/Landau/Implosion/Bridge.lean`. Section 5: the moment identity and `A₂`
+Part of `KineticTheory/Landau/Implosion/Bridge.lean`. Section 5: the moment identity and `A₂`
 (`bridge_macro_identity`, `exists_bridgeA2`, both proved), the package
 `bridgeMacro : MacroStability` and `bridge_initialSupport`; section 6: `BridgeLocalWellPosed`
 and `landau_implosion_of_assumptions`.
@@ -58,10 +58,10 @@ theorem bridge_macro_identity (B : KineticTheory.Implosion.Background) (Q : Coll
     ∀ B', B.Sibling B' → ∀ (ε₀ : ℝ) (Ft : ℝ → PhaseFn),
       IsRegularFamily (etaBar B.r) Ft →
       ∀ s, 0 < s → ∀ X,
-        deriv (fun τ => B'.FE τ (Ft τ) X) s - stdLEs B' s (B'.FE s (Ft s)) X -
+        deriv (fun τ ↦ B'.FE τ (Ft τ) X) s - stdLEs B' s (B'.FE s (Ft s)) X -
             B'.microForcing s (B'.projMicro s (Ft s)) X + B'.errorMacro s X =
           B'.FE s (B'.residual Q ε₀ Ft s) X :=
-  fun B' _ ε₀ _ hF _ hs X => MacroId.macro_identity_main B' Q ε₀ hF hs X
+  fun B' _ ε₀ _ hF _ hs X ↦ MacroId.macro_identity_main B' Q ε₀ hF hs X
 
 variable (P : ImplodingProfile) {γ : ℝ} (hadm : Admissible γ P.r) (hc : LandauCoercive γ)
   (ht : LandauTrilinear γ)
@@ -73,17 +73,17 @@ theorem bridge_K_bound : ∃ C : ℝ, ∀ f, IsMacroRegular (etaBar P.r) f →
     XnNorm (stdWt P) (2 * stdK P + 6) (stdEtaLow P γ) (stdData P hadm).ϖ (stdKop P hadm f) ≤
       C * XnNorm (stdWt P) 0 (stdEtaLow P γ) (stdData P hadm).ϖ f := by
   set p := (stdWeight P).par (stdEtaLow P γ) (stdData P hadm).ϖ (stdData P hadm).ϖ_pos
-  set G : Fin (stdData P hadm).N → ℝ := fun i => √(∫ X, bracket X ^ (stdEtaLow P γ) *
+  set G : Fin (stdData P hadm).N → ℝ := fun i ↦ √(∫ X, bracket X ^ (stdEtaLow P γ) *
     wNormSq (((stdData P hadm).g i : R3 → St5) X))
-  set Hn : Fin (stdData P hadm).N → ℝ := fun i =>
+  set Hn : Fin (stdData P hadm).N → ℝ := fun i ↦
     ‖(ofRad ((stdData P hadm).h i) :
       XC p (2 * stdK P + 6))‖
-  refine ⟨∑ i, (stdData P hadm).M * G i * Hn i, fun f hf => ?_⟩
+  refine ⟨∑ i, (stdData P hadm).M * G i * Hn i, fun f hf ↦ ?_⟩
   have hη : (stdEtaLow P γ) ≤ etaBar P.r := (stdEtaLow_mem P hadm).2.le
   have hfi := integrable_macroPair_of_regular hη hf
   have hfc : Continuous f := hf.1.continuous
   set F := ∫ X, bracket X ^ (stdEtaLow P γ) * macroPair id id f f X
-  have hF0 : 0 ≤ F := integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos
+  have hF0 : 0 ≤ F := integral_nonneg fun X ↦ mul_nonneg (Real.rpow_pos_of_pos
     (bracket_pos X) _).le
     (macroPair_self_nonneg f X)
   have hX0 : √F ≤ XnNorm (stdWt P) 0 (stdEtaLow P γ) (stdData P hadm).ϖ f := by
@@ -116,19 +116,19 @@ theorem bridge_K_bound : ∃ C : ℝ, ∀ f, IsMacroRegular (etaBar P.r) f →
     exact mul_le_mul_of_nonneg_left (abs_pair0_le (stdEtaLow P γ)
       ((stdData P hadm).g i).2.1.continuous ((stdData P hadm).g i).2.2.1 hfc hfi)
       (stdData P hadm).M_nonneg
-  have hC0 : 0 ≤ ∑ i, (stdData P hadm).M * G i * Hn i := Finset.sum_nonneg fun i _ =>
+  have hC0 : 0 ≤ ∑ i, (stdData P hadm).M * G i * Hn i := Finset.sum_nonneg fun i _ ↦
     mul_nonneg (mul_nonneg (stdData P hadm).M_nonneg (Real.sqrt_nonneg _)) (norm_nonneg _)
   rw [hofRad]
   calc ‖∑ i, ((c i : ℝ) : ℂ) • (ofRad
         ((stdData P hadm).h i) : XC p
           (2 * stdK P + 6))‖
       ≤ ∑ i, |c i| * Hn i := by
-        refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun i _ => ?_))
+        refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun i _ ↦ ?_))
         rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
     _ ≤ ∑ i, (stdData P hadm).M * G i * √F * Hn i :=
-        Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hc i) (norm_nonneg _)
+        Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (hc i) (norm_nonneg _)
     _ = (∑ i, (stdData P hadm).M * G i * Hn i) * √F := by
-        rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ => by ring
+        rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ ↦ by ring
     _ ≤ (∑ i, (stdData P hadm).M * G i * Hn i) *
           XnNorm (stdWt P) 0 (stdEtaLow P γ) (stdData P hadm).ϖ f :=
         mul_le_mul_of_nonneg_left hX0 hC0
@@ -158,7 +158,7 @@ theorem bridge_coercive_Z : ∃ ϖZ : ℝ, 0 < ϖZ ∧
         (XnInner (stdWt P) (2 * stdK P + 2) (stdEtaLow P γ) (stdData P hadm).ϖ f f +
           ϖZ * XnInner (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ f f) := by
   obtain ⟨ϖZ, hϖZ, htest⟩ := coercive_test P hadm hc ht
-  refine ⟨ϖZ, hϖZ, fun B' hB' hR s hs f hf hr => ?_⟩
+  refine ⟨ϖZ, hϖZ, fun B' hB' hR s hs f hf hr ↦ ?_⟩
   have hχ := isRadialCutoff_stdCutoff P
   have hη : stdEtaLow P γ ≤ etaBar P.r := (stdEtaLow_mem P hadm).2.le
   have hK : IsMacroRegular (etaBar P.r) (stdKop P hadm f) :=
@@ -226,31 +226,31 @@ theorem bridge_critical : ∃ C : ℝ, ∀ B', (stdBackground P).Sibling B' → 
           1)) *
         (‖(f X).1‖ ^ 2 + (f X).2.1 ^ 2 + (f X).2.2 ^ 2) := by
   obtain ⟨C, hC⟩ := critical_test P hadm
-  refine ⟨C, fun B' hB' hR s hs f hf hr => ?_⟩
+  refine ⟨C, fun B' hB' hR s hs f hf hr ↦ ?_⟩
   have hχ := isRadialCutoff_stdCutoff P
   have t1 := tendsto_XnInner_cut hχ (admOp_stdLEs P hB' hs) admOp_id (stdWt P)
     (2 * stdK P + 2) le_rfl (stdData P hadm).ϖ hf (Implosion.isMacroRegular_zero_df _)
     (Implosion.isMacroRegular_zero_df _)
   simp only [id, sub_zero] at t1
-  set w : Vel 3 → ℝ := fun X =>
+  set w : Vel 3 → ℝ := fun X ↦
     bracket X ^ (etaBar P.r - P.r) + B'.Rs s ^ (-P.r + 1) * bracket X ^ (etaBar P.r - 1)
   have hw : Continuous w := (continuous_bracket_rpow _).add (continuous_const.mul
     (continuous_bracket_rpow _))
   have hRs : 0 ≤ B'.Rs s ^ (-P.r + 1) := Real.rpow_nonneg (by
     have := one_le_Rs P B'.one_le_R0 hs
     rw [B'.Rs_eq, hB'.1]; exact zero_le_one.trans this) _
-  have hw0 : ∀ X, 0 ≤ w X := fun X => add_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
+  have hw0 : ∀ X, 0 ≤ w X := fun X ↦ add_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
     (mul_nonneg hRs (Real.rpow_pos_of_pos (bracket_pos X) _).le)
-  have hi : Integrable fun X => w X * qsq (f X) := by
-    have h0 : Integrable fun X => bracket X ^ (etaBar P.r) * ‖f X‖ ^ 2 := by
+  have hi : Integrable fun X ↦ w X * qsq (f X) := by
+    have h0 : Integrable fun X ↦ bracket X ^ (etaBar P.r) * ‖f X‖ ^ 2 := by
       have := hf.2 0
       simp only [CharP.cast_eq_zero, mul_zero, add_zero, norm_iteratedFDeriv_zero] at this
       exact CutoffDensity.integrable_of_lintegral_ofReal ((continuous_bracket_rpow _).mul
-        (hf.1.continuous.norm.pow 2)) (fun X => mul_nonneg
+        (hf.1.continuous.norm.pow 2)) (fun X ↦ mul_nonneg
           (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _)) this
     refine (h0.const_mul (3 * (1 + B'.Rs s ^ (-P.r + 1)))).mono'
       (hw.mul (continuous_qsq.comp hf.1.continuous)).aestronglyMeasurable
-      (Eventually.of_forall fun X => ?_)
+      (Eventually.of_forall fun X ↦ ?_)
     have hj1 := one_le_bracket X
     have hq0 : 0 ≤ qsq (f X) := by unfold qsq; positivity
     have h1 : bracket X ^ (etaBar P.r - P.r) ≤ bracket X ^ (etaBar P.r) :=
@@ -266,7 +266,7 @@ theorem bridge_critical : ∃ C : ℝ, ∀ B', (stdBackground P).Sibling B' → 
           (3 * ‖f X‖ ^ 2) := mul_le_mul h3 h4 hq0 (by positivity)
       _ = _ := by ring
   have t2 := tendsto_wL2_cut hχ hw hf.1.continuous hw0 hi
-  refine le_of_tendsto_of_tendsto' t1 (t2.const_mul C) fun n => ?_
+  refine le_of_tendsto_of_tendsto' t1 (t2.const_mul C) fun n ↦ ?_
   obtain ⟨hmem, hreal⟩ := macroToSt5_cutApprox_mem hχ hf.1 hr n
   have h := hC B' hB' hR s hs _ hmem hreal
   rw [st5ToMacro_macroToSt5] at h
@@ -294,7 +294,7 @@ theorem bridge_error : ∀ (m : ℕ) (η : ℝ), η ∈ Icc (stdEtaLow P γ) (et
           XnNorm (stdWt P) (2 * m + 1) η (stdData P hadm).ϖ f := by
   intro m η hη
   obtain ⟨C, hC⟩ := bridge_error_test P hadm m η hη
-  refine ⟨C, fun B' hB' s hs f hf hr => ?_⟩
+  refine ⟨C, fun B' hB' s hs f hf hr ↦ ?_⟩
   have hχ := isRadialCutoff_stdCutoff P
   have hD := (admOp_stdLEs P hB' hs).sub (admOp_stdLE P)
   have t1 := tendsto_XnInner_cut hχ hD hD (stdWt P) (2 * m) hη.2 (stdData P hadm).ϖ hf
@@ -302,7 +302,7 @@ theorem bridge_error : ∀ (m : ℕ) (η : ℝ), η ∈ Icc (stdEtaLow P γ) (et
   have t2 := tendsto_XnInner_cut hχ admOp_id admOp_id (stdWt P) (2 * m + 1) hη.2
     (stdData P hadm).ϖ hf (Implosion.isMacroRegular_zero_df _) (Implosion.isMacroRegular_zero_df _)
   simp only [id, sub_zero] at t1 t2
-  refine le_of_tendsto_of_tendsto' t1.sqrt (t2.sqrt.const_mul _) fun n => ?_
+  refine le_of_tendsto_of_tendsto' t1.sqrt (t2.sqrt.const_mul _) fun n ↦ ?_
   obtain ⟨hmem, hreal⟩ := macroToSt5_cutApprox_mem hχ hf.1 hr n
   have h := hC B' hB' s hs _ hmem hreal
   rw [st5ToMacro_macroToSt5] at h
@@ -350,7 +350,7 @@ theorem exists_bridgeA2 : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
     (∀ W1, IsMacroFamily (etaBar P.r) W1 →
       IsMacroFamily (etaBar P.r) (A2 W1) ∧ IsMacroFamilyLoc (etaBar P.r) (A2 W1) ∧
       ∀ s, 0 < s → ∀ X,
-        HasDerivAt (fun τ => A2 W1 τ X) (stdLE P (A2 W1 s) X + stdKop P hadm (W1 s) X) s) ∧
+        HasDerivAt (fun τ ↦ A2 W1 τ X) (stdLE P (A2 W1 s) X + stdKop P hadm (W1 s) X) s) ∧
     (∃ C : ℝ, ∀ W1, IsMacroFamily (etaBar P.r) W1 → ∀ M : ℝ,
       (∀ s, 0 ≤ s → Real.exp (2 / 3 * omega γ P.r * s) *
         XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ (W1 s) ≤ M) →
@@ -374,7 +374,7 @@ theorem exists_bridgeA2 : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
         XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ (Wa s) ≤ M) →
       (∃ M, ∀ s, 0 ≤ s → Real.exp (2 / 3 * omega γ P.r * s) *
         XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ (Wb s) ≤ M) →
-      ∀ s, 0 ≤ s → A2 (fun τ => Wa τ - Wb τ) s = A2 Wa s - A2 Wb s) := by
+      ∀ s, 0 ≤ s → A2 (fun τ ↦ Wa τ - Wb τ) s = A2 Wa s - A2 Wb s) := by
   -- all six conjuncts, `A2_uniform` included (`A2Uniform.lean`: explicit formula for `∂ₛʲU`,
   -- uniform pointwise bounds on a fixed ball, `|cᵢ^{(m)}| ≲ ‖∂ₛᵐW₁‖_{X⁰_{η̄}}`)
   exact A2.exists_A2_full P hadm hc ht
@@ -460,42 +460,42 @@ theorem landau_implosion_of_assumptions {γ : ℝ} (hγ : √3 < γ) (hγ2 : γ 
     ∃ εs : ℝ, 0 < εs ∧ ∀ ε₀ : ℝ, 0 < ε₀ → ε₀ ≤ εs →
       ∃ (fin : Vel 3 → Vel 3 → ℝ) (f : ℝ → Vel 3 → Vel 3 → ℝ),
         -- the initial datum
-        ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun p : Vel 3 × Vel 3 => fin p.1 p.2) ∧
+        ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun p : Vel 3 × Vel 3 ↦ fin p.1 p.2) ∧
         (∀ x v, 0 < fin x v) ∧
         (∃ c K : ℝ, 0 < K ∧ ∀ x v, fin x v ≤ c * Real.exp (-K * ‖v‖ ^ 2)) ∧
         (∃ c₁ c₂ : ℝ, 0 < c₁ ∧ ∀ x, c₁ ≤ massDensity fin x ∧ massDensity fin x ≤ c₂) ∧
         (∃ K : ℝ, ∀ x, ‖momentumDensity fin x‖ ≤ K ∧ energyDensity fin x ≤ K) ∧
-        Tendsto (fun x => momentumDensity fin x) (cocompact (Vel 3)) (𝓝 0) ∧
-        (∃ e : ℝ, 0 < e ∧ Tendsto (fun x => energyDensity fin x) (cocompact (Vel 3)) (𝓝 e)) ∧
+        Tendsto (fun x ↦ momentumDensity fin x) (cocompact (Vel 3)) (𝓝 0) ∧
+        (∃ e : ℝ, 0 < e ∧ Tendsto (fun x ↦ energyDensity fin x) (cocompact (Vel 3)) (𝓝 e)) ∧
         -- the solution
         IsLandauSolution γ ε₀ 1 f ∧ (∀ x v, f 0 x v = fin x v) ∧
         -- (a) regularity: bounded, Hölder and gradient blowup at the origin, smooth elsewhere
         (∃ K : ℝ, ∀ t ∈ Ico (0 : ℝ) 1, ∀ x v, f t x v ≤ K) ∧
         (∀ (α : NNReal), 0 < α → α ≤ 1 → ∀ K : NNReal, ∃ t₀ < (1 : ℝ),
-          ∀ t ∈ Ioo t₀ 1, ¬ HolderWith K α (fun x => f t x 0)) ∧
+          ∀ t ∈ Ioo t₀ 1, ¬ HolderWith K α (fun x ↦ f t x 0)) ∧
         (∀ v (M : ℝ), ∃ t₀ < (1 : ℝ), ∀ t ∈ Ioo t₀ 1, ∃ x : Vel 3,
-          ‖x‖ ≤ (1 - t) ^ (1 / P.r) ∧ M < ‖fderiv ℝ (fun y => f t y v) x‖) ∧
+          ‖x‖ ≤ (1 - t) ^ (1 / P.r) ∧ M < ‖fderiv ℝ (fun y ↦ f t y v) x‖) ∧
         (∀ x : Vel 3, x ≠ 0 → ∀ v, ∀ j : ℕ, j ≤ 16 → ∃ K : ℝ, ∀ t ∈ Ico (0 : ℝ) 1,
-          ‖iteratedFDeriv ℝ j (fun p : Vel 3 × Vel 3 => f t p.1 p.2) (x, v)‖ ≤ K) ∧
+          ‖iteratedFDeriv ℝ j (fun p : Vel 3 × Vel 3 ↦ f t p.1 p.2) (x, v)‖ ≤ K) ∧
         -- (b) hydrodynamic limit in self-similar variables (1.6)
         (∀ X V : Vel 3, Tendsto
-          (fun t => f t ((1 - t) ^ (1 / P.r) • X) ((1 - t) ^ (1 / P.r - 1) • V))
+          (fun t ↦ f t ((1 - t) ^ (1 / P.r) • X) ((1 - t) ^ (1 / P.r - 1) • V))
           (𝓝[<] 1) (𝓝 (profileMaxwellian P X V))) ∧
         -- (c) implosion of the hydrodynamic fields (1.7)
         (∀ X : Vel 3, Tendsto
-          (fun t => (1 - t) ^ (3 * (P.r - 1) / P.r) *
+          (fun t ↦ (1 - t) ^ (3 * (P.r - 1) / P.r) *
             massDensity (f t) ((1 - t) ^ (1 / P.r) • X)) (𝓝[<] 1) (𝓝 (P.rho X))) ∧
         (∀ X : Vel 3, Tendsto
-          (fun t => (1 - t) ^ (4 * (P.r - 1) / P.r) •
+          (fun t ↦ (1 - t) ^ (4 * (P.r - 1) / P.r) •
             momentumDensity (f t) ((1 - t) ^ (1 / P.r) • X)) (𝓝[<] 1)
             (𝓝 (P.rho X • P.vel X))) ∧
         (∀ X : Vel 3, Tendsto
-          (fun t => (1 - t) ^ (5 * (P.r - 1) / P.r) *
+          (fun t ↦ (1 - t) ^ (5 * (P.r - 1) / P.r) *
             energyDensity (f t) ((1 - t) ^ (1 / P.r) • X)) (𝓝[<] 1)
             (𝓝 (3 * P.rho X * P.theta X + P.rho X * ‖P.vel X‖ ^ 2))) := by
   have hγ0 := nonneg_of_sqrt3_lt hγ
   have hadm : Admissible γ P.r := ⟨hγ, hγ2, hr, P.r_lt⟩
-  have hc : LandauCoercive γ := hguo.elim fun δ h => landauCoercive_of_guo hγ0 h
+  have hc : LandauCoercive γ := hguo.elim fun δ h ↦ landauCoercive_of_guo hγ0 h
   have ht : LandauTrilinear γ := landauTrilinear_of_le hγ0
   exact landau_implosion_of_framework hγ hγ2 P hr hc ht (stdWt P) (stdParams P hadm hc ht)
     (bridgeMacro P hadm hc ht) (bridge_initialSupport P hadm hc ht)

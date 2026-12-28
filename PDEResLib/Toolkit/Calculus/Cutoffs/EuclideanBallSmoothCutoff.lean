@@ -35,16 +35,19 @@ noncomputable def cutoff (x₀ : E) (R : ℝ) (x : E) : ℝ := H (arg x₀ R x)
 
 theorem contDiff_arg (x₀ : E) (R : ℝ) : ContDiff ℝ ∞ (arg x₀ R) := by
   unfold arg
-  have h1 : ContDiff ℝ ∞ (fun x : E => ‖x - x₀‖ ^ 2) :=
+  have h1 : ContDiff ℝ ∞ (fun x : E ↦ ‖x - x₀‖ ^ 2) :=
     ContDiff.norm_sq ℝ (contDiff_id.sub contDiff_const)
   exact (contDiff_const.sub ((contDiff_const.mul h1).div_const _)).div_const _
 
+/-- `cutoff x₀ R` is smooth. -/
 theorem contDiff_cutoff (x₀ : E) (R : ℝ) : ContDiff ℝ ∞ (cutoff x₀ R) :=
   Real.smoothTransition.contDiff.comp (contDiff_arg x₀ R)
 
+/-- `cutoff x₀ R x` is nonnegative. -/
 theorem cutoff_nonneg (x₀ : E) (R : ℝ) (x : E) : 0 ≤ cutoff x₀ R x :=
   Real.smoothTransition.nonneg _
 
+/-- `cutoff x₀ R x` is bounded above by `1`. -/
 theorem cutoff_le_one (x₀ : E) (R : ℝ) (x : E) : cutoff x₀ R x ≤ 1 :=
   Real.smoothTransition.le_one _
 
@@ -77,6 +80,8 @@ theorem cutoff_eq_zero {x₀ : E} {R : ℝ} (hR : 0 < R) {x : E} (hx : 3 * R / 2
   rw [sub_nonpos, le_div_iff₀ hR2]
   nlinarith
 
+/-- If `0 < R`, then the support of `cutoff x₀ R` is contained in `Metric.closedBall x₀ (3 * R /
+2)`. -/
 theorem support_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
     support (cutoff x₀ R) ⊆ Metric.closedBall x₀ (3 * R / 2) := by
   intro x hx
@@ -84,6 +89,8 @@ theorem support_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
   by_contra h
   exact hx (cutoff_eq_zero hR (le_of_lt (not_le.mp h)))
 
+/-- If `0 < R`, then the topological support of `cutoff x₀ R` is contained in `Metric.closedBall
+x₀ (3 * R / 2)`. -/
 theorem tsupport_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
     tsupport (cutoff x₀ R) ⊆ Metric.closedBall x₀ (3 * R / 2) :=
   closure_minimal (support_cutoff_subset hR) Metric.isClosed_closedBall
@@ -92,6 +99,7 @@ theorem tsupport_cutoff_subset_ball {x₀ : E} {R : ℝ} (hR : 0 < R) :
     tsupport (cutoff x₀ R) ⊆ Metric.ball x₀ (2 * R) :=
   (tsupport_cutoff_subset hR).trans (Metric.closedBall_subset_ball (by linarith))
 
+/-- If `0 < R`, then `cutoff x₀ R` has compact support. -/
 theorem hasCompactSupport_cutoff {x₀ : E} {R : ℝ} (hR : 0 < R) :
     HasCompactSupport (cutoff x₀ R) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall x₀ _)
@@ -103,13 +111,13 @@ theorem hasFDerivAt_arg (x₀ : E) {R : ℝ} (hR : 0 < R) (x : E) :
       ((-(4 / R ^ 2) / 5) • ((2 : ℝ) • (innerSL ℝ (x - x₀)))) x := by
   have h1 := ((hasFDerivAt_id x).sub_const x₀).norm_sq
   have h2 := (h1.const_mul (4 / (5 * R ^ 2) : ℝ)).const_sub (9 / 5 : ℝ)
-  have heq : arg x₀ R = fun y => 9 / 5 - 4 / (5 * R ^ 2) * ‖y - x₀‖ ^ 2 := by
+  have heq : arg x₀ R = fun y ↦ 9 / 5 - 4 / (5 * R ^ 2) * ‖y - x₀‖ ^ 2 := by
     funext y; unfold arg; field_simp
   rw [heq]
   refine HasFDerivAt.congr_fderiv h2 ?_
   ext v
   simp [div_eq_mul_inv]
-  all_goals (try (left; ring))
+  left; ring
 
 /-- Chain rule for the cutoff. -/
 theorem hasFDerivAt_cutoff (x₀ : E) {R : ℝ} (hR : 0 < R) (x : E) :
@@ -164,6 +172,6 @@ theorem exists_deriv_bound :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (x₀ : E) (R : ℝ), 0 < R → ∀ (x : E) (i : Fin n),
       |fderiv ℝ (cutoff x₀ R) x (EuclideanSpace.single i (1 : ℝ))| ≤ C / R := by
   obtain ⟨M, hM0, hM⟩ := SmoothStep.exists_bound_deriv
-  exact ⟨12 * M / 5, by positivity, fun x₀ R hR x i => abs_fderiv_cutoff_le hM x₀ hR x i⟩
+  exact ⟨12 * M / 5, by positivity, fun x₀ R hR x i ↦ abs_fderiv_cutoff_le hM x₀ hR x i⟩
 
 end EuclideanBallCutoff

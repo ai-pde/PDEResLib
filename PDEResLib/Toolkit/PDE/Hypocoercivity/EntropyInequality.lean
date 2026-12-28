@@ -55,16 +55,16 @@ theorem MemW.entropy_sub_eq (hab : a < b) (hW : G.MemW a b p q u w) (K : V →L[
     (Ks : StrongDual ℝ V →L[ℝ] StrongDual ℝ V) (hK : ∀ x, Ks (G.jι x) = G.jι (K x)) (ε : ℝ)
     {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
     (1 / 2 * ‖G.continuousRep a b u t‖ ^ 2 +
-        ε * inner ℝ (G.continuousRep a b (fun τ => K (u τ)) t) (G.continuousRep a b u t)) -
+        ε * inner ℝ (G.continuousRep a b (fun τ ↦ K (u τ)) t) (G.continuousRep a b u t)) -
       (1 / 2 * ‖G.continuousRep a b u s‖ ^ 2 +
-        ε * inner ℝ (G.continuousRep a b (fun τ => K (u τ)) s) (G.continuousRep a b u s)) =
+        ε * inner ℝ (G.continuousRep a b (fun τ ↦ K (u τ)) s) (G.continuousRep a b u s)) =
       ∫ τ in s..t, (w τ (u τ) + ε * (Ks (w τ) (u τ) + w τ (K (u τ)))) := by
-  have h := hW.energy_sub_eq (s := (Finset.univ : Finset Unit)) (c := fun _ => 1 / 2)
-    (P := fun _ => ContinuousLinearMap.id ℝ V) (Ps := fun _ => ContinuousLinearMap.id ℝ _)
-    (s' := (Finset.univ : Finset Unit)) (d := fun _ => ε) (Q := fun _ => K)
-    (R := fun _ => ContinuousLinearMap.id ℝ V) (Qs := fun _ => Ks)
-    (Rs := fun _ => ContinuousLinearMap.id ℝ _) hab (fun _ _ => rfl) (fun _ => hK)
-    (fun _ _ => rfl) hs ht
+  have h := hW.energy_sub_eq (s := (Finset.univ : Finset Unit)) (c := fun _ ↦ 1 / 2)
+    (P := fun _ ↦ ContinuousLinearMap.id ℝ V) (Ps := fun _ ↦ ContinuousLinearMap.id ℝ _)
+    (s' := (Finset.univ : Finset Unit)) (d := fun _ ↦ ε) (Q := fun _ ↦ K)
+    (R := fun _ ↦ ContinuousLinearMap.id ℝ V) (Qs := fun _ ↦ Ks)
+    (Rs := fun _ ↦ ContinuousLinearMap.id ℝ _) hab (fun _ _ ↦ rfl) (fun _ ↦ hK)
+    (fun _ _ ↦ rfl) hs ht
   simp only [Finset.univ_unique, Finset.sum_singleton, ContinuousLinearMap.coe_id', id_eq] at h
   rw [h]
   congr 1
@@ -84,17 +84,17 @@ theorem MemW.entropy_sub_add_integral_le (hab : a < b) (hW : G.MemW a b p q u w)
     (hw : ∀ᵐ τ ∂volume.restrict (Ioo a b), w τ = 𝒜 (u τ) + S τ) (D : V → ℝ)
     (hdiss : ∀ x, 𝒜 x x + ε * (Ks (𝒜 x) x + 𝒜 x (K x)) ≤ -D x)
     {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    (hD : IntervalIntegrable (fun τ => D (u τ)) volume s t)
-    (hS : IntervalIntegrable (fun τ => S τ (u τ) + ε * (Ks (S τ) (u τ) + S τ (K (u τ)))) volume
+    (hD : IntervalIntegrable (fun τ ↦ D (u τ)) volume s t)
+    (hS : IntervalIntegrable (fun τ ↦ S τ (u τ) + ε * (Ks (S τ) (u τ) + S τ (K (u τ)))) volume
       s t) :
     (1 / 2 * ‖G.continuousRep a b u t‖ ^ 2 +
-        ε * inner ℝ (G.continuousRep a b (fun τ => K (u τ)) t) (G.continuousRep a b u t)) -
+        ε * inner ℝ (G.continuousRep a b (fun τ ↦ K (u τ)) t) (G.continuousRep a b u t)) -
       (1 / 2 * ‖G.continuousRep a b u s‖ ^ 2 +
-        ε * inner ℝ (G.continuousRep a b (fun τ => K (u τ)) s) (G.continuousRep a b u s)) +
+        ε * inner ℝ (G.continuousRep a b (fun τ ↦ K (u τ)) s) (G.continuousRep a b u s)) +
       ∫ τ in s..t, D (u τ) ≤
       ∫ τ in s..t, (S τ (u τ) + ε * (Ks (S τ) (u τ) + S τ (K (u τ)))) := by
   rw [hW.entropy_sub_eq hab K Ks hK ε hs ht]
-  have hF : IntervalIntegrable (fun τ => w τ (u τ) + ε * (Ks (w τ) (u τ) + w τ (K (u τ))))
+  have hF : IntervalIntegrable (fun τ ↦ w τ (u τ) + ε * (Ks (w τ) (u τ) + w τ (K (u τ))))
       volume s t :=
     (hW.intervalIntegrable_apply hs ht).add
       (((hW.map K Ks hK).intervalIntegrable_cross hW hs ht).const_mul ε)
@@ -108,7 +108,7 @@ theorem MemW.entropy_sub_add_integral_le (hab : a < b) (hW : G.MemW a b p q u w)
     rw [hτ]
     simp only [_root_.add_apply, _root_.map_add]
     linarith [hdiss (u τ)]
-  rw [intervalIntegral.integral_add (f := fun τ => -D (u τ)) hD.neg hS,
+  rw [intervalIntegral.integral_add (f := fun τ ↦ -D (u τ)) hD.neg hS,
     intervalIntegral.integral_neg] at hle
   linarith
 

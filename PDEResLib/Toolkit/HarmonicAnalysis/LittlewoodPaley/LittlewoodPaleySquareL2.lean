@@ -88,10 +88,10 @@ theorem IsSmoothDecomposition.exists_tsum_fourier_sq_le {ψ : 𝓢(V, ℂ)}
   set M : ℝ := SchwartzMap.seminorm ℂ 0 0 (𝓕 ψ)
   have hM : 0 ≤ M := apply_nonneg _ _
   set L : ℕ := (Int.log 2 (r₂ / r₁) + 2).toNat
-  refine ⟨L * M ^ 2, by positivity, fun ξ => ?_⟩
+  refine ⟨L * M ^ 2, by positivity, fun ξ ↦ ?_⟩
   by_cases hξ : ξ = 0
   · subst hξ
-    have : ∀ k : ℤ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • (0 : V))‖ₑ ^ 2 = 0 := fun k => by
+    have : ∀ k : ℤ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • (0 : V))‖ₑ ^ 2 = 0 := fun k ↦ by
       rw [smul_zero, h.fourier_zero]; simp
     rw [tsum_congr this, tsum_zero]
     exact bot_le
@@ -136,11 +136,11 @@ theorem fourier_proj (ψ : 𝓢(V, ℂ)) (k : ℤ) {f : V → ℂ} (hf : Integra
 /-- **Plancherel on `L¹`**: `‖𝓕 H‖₂ = ‖H‖₂` (in `ℝ≥0∞`) for integrable `H`. -/
 theorem eLpNorm_fourier_eq_of_integrable {H : V → ℂ} (hH : Integrable H) :
     eLpNorm (𝓕 H) 2 volume = eLpNorm H 2 volume := by
-  have hneg : MeasurePreserving (fun x : V => -x) volume volume :=
+  have hneg : MeasurePreserving (fun x : V ↦ -x) volume volume :=
     Measure.measurePreserving_neg volume
-  have hG : Integrable (fun x : V => H (-x)) :=
+  have hG : Integrable (fun x : V ↦ H (-x)) :=
     memLp_one_iff_integrable.mp ((memLp_one_iff_integrable.mpr hH).comp_measurePreserving hneg)
-  have e : 𝓕 H = 𝓕⁻ (fun x : V => H (-x)) := by
+  have e : 𝓕 H = 𝓕⁻ (fun x : V ↦ H (-x)) := by
     rw [Real.fourierInv_eq_fourier_comp_neg]
     congr 1
     funext x
@@ -152,10 +152,14 @@ theorem eLpNorm_fourier_eq_of_integrable {H : V → ℂ} (hH : Integrable H) :
 theorem lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq {H : V → ℂ} (hH : Integrable H) :
     ∫⁻ x, ‖H x‖ₑ ^ 2 = ∫⁻ ξ, ‖𝓕 H ξ‖ₑ ^ 2 := by
   have h := eLpNorm_fourier_eq_of_integrable hH
-  rw [ConvolutionL2.eLpNorm_two_eq, ConvolutionL2.eLpNorm_two_eq] at h
-  have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a => by
+  have hc : Continuous (𝓕 H) :=
+    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+      (by exact continuous_inner (𝕜 := ℝ) (E := V)) hH
+  rw [ConvolutionL2.eLpNorm_two_eq hc.aestronglyMeasurable,
+    ConvolutionL2.eLpNorm_two_eq hH.aestronglyMeasurable] at h
+  have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a ↦ by
     rw [← ENNReal.rpow_mul]; norm_num
-  have := congrArg (fun a : ℝ≥0∞ => a ^ (2 : ℝ)) h
+  have := congrArg (fun a : ℝ≥0∞ ↦ a ^ (2 : ℝ)) h
   simp only [h2] at this
   simp only [ENNReal.rpow_two] at this
   exact this.symm
@@ -165,8 +169,8 @@ theorem lintegral_enorm_proj_sq (ψ : 𝓢(V, ℂ)) (k : ℤ) {f : V → ℂ} (h
     ∫⁻ x, ‖proj ψ k f x‖ₑ ^ 2 =
       ∫⁻ ξ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2 := by
   rw [lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq (integrable_proj ψ k hf)]
-  refine lintegral_congr fun ξ => ?_
-  rw [fourier_proj ψ k hf, enorm_mul, mul_pow]
+  refine lintegral_congr fun ξ ↦ ?_
+  rw [fourier_proj ψ k hf, eNorm_mul, mul_pow]
 
 /-! ### The `L²` bound -/
 
@@ -176,30 +180,30 @@ theorem IsSmoothDecomposition.lintegral_squareFunction_sq_le {ψ : 𝓢(V, ℂ)}
     ∃ A : ℝ, 0 ≤ A ∧ ∀ f : V → ℂ, Integrable f →
       ∫⁻ x, squareFunction ψ f x ^ 2 ≤ ENNReal.ofReal A * ∫⁻ x, ‖f x‖ₑ ^ 2 := by
   obtain ⟨A, hA0, hA⟩ := h.exists_tsum_fourier_sq_le
-  refine ⟨A, hA0, fun f hf => ?_⟩
-  have hmeas₁ : ∀ k : ℤ, AEMeasurable (fun x => ‖proj ψ k f x‖ₑ ^ 2) volume := fun k =>
-    ((continuous_proj_of_integrable ψ k hf).measurable.enorm.pow_const 2).aemeasurable
+  refine ⟨A, hA0, fun f hf ↦ ?_⟩
+  have hmeas₁ : ∀ k : ℤ, AEMeasurable (fun x ↦ ‖proj ψ k f x‖ₑ ^ 2) volume := fun k ↦
+    ((continuous_proj_of_integrable ψ k hf).measurable.eNorm.pow_const 2).aemeasurable
   have hmeas₂ : ∀ k : ℤ,
-      AEMeasurable (fun ξ => ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2) volume := fun k => by
-    have h1 : Continuous fun ξ : V => 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ) :=
+      AEMeasurable (fun ξ ↦ ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2) volume := fun k ↦ by
+    have h1 : Continuous fun ξ : V ↦ 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ) :=
       (𝓕 ψ).continuous.comp (continuous_const_smul _)
     have h2 : Continuous (𝓕 f) := FourierL2.continuous_fourier_of_integrable hf
-    exact ((h1.measurable.enorm.pow_const 2).mul (h2.measurable.enorm.pow_const 2)).aemeasurable
+    exact ((h1.measurable.eNorm.pow_const 2).mul (h2.measurable.eNorm.pow_const 2)).aemeasurable
   calc ∫⁻ x, squareFunction ψ f x ^ 2
       = ∫⁻ x, ∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2 := by
-        refine lintegral_congr fun x => ?_
+        refine lintegral_congr fun x ↦ ?_
         exact squareFunction_sq ψ f x
     _ = ∑' k : ℤ, ∫⁻ x, ‖proj ψ k f x‖ₑ ^ 2 := lintegral_tsum hmeas₁
     _ = ∑' k : ℤ, ∫⁻ ξ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2 := by
-        refine tsum_congr fun k => ?_
+        refine tsum_congr fun k ↦ ?_
         exact lintegral_enorm_proj_sq ψ k hf
     _ = ∫⁻ ξ, ∑' k : ℤ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2 :=
         (lintegral_tsum hmeas₂).symm
     _ = ∫⁻ ξ, (∑' k : ℤ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2) * ‖𝓕 f ξ‖ₑ ^ 2 := by
-        refine lintegral_congr fun ξ => ?_
+        refine lintegral_congr fun ξ ↦ ?_
         exact ENNReal.tsum_mul_right
     _ ≤ ∫⁻ ξ, ENNReal.ofReal A * ‖𝓕 f ξ‖ₑ ^ 2 := by
-        refine lintegral_mono fun ξ => ?_
+        refine lintegral_mono fun ξ ↦ ?_
         gcongr
         exact hA ξ
     _ = ENNReal.ofReal A * ∫⁻ ξ, ‖𝓕 f ξ‖ₑ ^ 2 := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top

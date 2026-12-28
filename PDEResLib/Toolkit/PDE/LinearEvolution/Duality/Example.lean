@@ -34,17 +34,17 @@ def complexRotationExample : LinearEvolutionData ℂ ℂ ℂ where
   skewForm := (innerSL ℝ).comp complexRotation
   skewConst := 0
   skewConst_nonneg := le_rfl
-  abs_skewForm_self_le := abs_apply_self_le_zero_of_skew fun v => by
+  abs_skewForm_self_le := abs_apply_self_le_zero_of_skew fun v ↦ by
     simp [complexRotation, Complex.inner]; ring
-  gardingForm := fun _ => innerSL ℝ
+  gardingForm := fun _ ↦ innerSL ℝ
   memLp_gardingForm :=
     memLp_const (μ := volume.restrict (Ioo (0 : ℝ) 1)) (innerSL ℝ : ℂ →L[ℝ] ℂ →L[ℝ] ℝ)
   gardingConst := 1
   gardingConst_pos := one_pos
   gardingCoeff := 0
   integrableOn_gardingCoeff := integrableOn_zero
-  gardingCoeff_nonneg := Filter.Eventually.of_forall fun _ => le_rfl
-  garding := Filter.Eventually.of_forall fun _ v => by
+  gardingCoeff_nonneg := Filter.Eventually.of_forall fun _ ↦ le_rfl
+  garding := Filter.Eventually.of_forall fun _ v ↦ by
     simp only [ContinuousLinearMap.id_apply, one_mul, Pi.zero_apply, zero_mul, sub_zero]
     exact (real_inner_self_eq_norm_sq v).ge
 

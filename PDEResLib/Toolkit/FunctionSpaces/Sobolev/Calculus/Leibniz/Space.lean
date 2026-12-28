@@ -71,7 +71,7 @@ def smulₗ (hψ : ContDiffOn ℝ k ψ Ω) (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖i
 /-- `smulₗ` is multiplication by `ψ`, a.e. on `Ω`. -/
 theorem coeFn_smulₗ (hψ : ContDiffOn ℝ k ψ Ω)
     (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) (u : WkpSpace μ Ω p k F) :
-    (smulₗ μ Ω p k F hψ hM u : E → F) =ᵐ[μ.restrict Ω] fun x => ψ x • u x :=
+    (smulₗ μ Ω p k F hψ hM u : E → F) =ᵐ[μ.restrict Ω] fun x ↦ ψ x • u x :=
   coeFn_ofMemWkp (u.memWkp.contDiffOn_smul hψ hM)
 
 variable [Fact (1 ≤ p)]
@@ -86,18 +86,21 @@ private theorem norm_derivLp_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
   have hp : 1 ≤ p := Fact.out
   set w := smulₗ μ Ω p k F hψ hM u
   have hw : weakIteratedFDeriv μ Ω j w =ᵐ[μ.restrict Ω]
-      weakIteratedFDeriv μ Ω j (fun x => ψ x • u x) :=
+      weakIteratedFDeriv μ Ω j (fun x ↦ ψ x • u x) :=
     weakIteratedFDeriv_congr_ae (coeFn_smulₗ hψ hM u)
   -- the operator norms of the weak differentials of `u` are bounded by `‖u‖`
   have hu : ∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω) ≤
-      ENNReal.ofReal ‖u‖ := fun i hi => by
-    refine (eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _).trans ?_
+      ENNReal.ofReal ‖u‖ := fun i hi ↦ by
+    refine (eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable
+      (fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _)).trans ?_
     rw [← enorm_derivLp i hi, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (norm_derivLp_le i hi u)
   have h1 : ‖derivLp j hj w‖ₑ ≤ ENNReal.ofReal (√((finrank ℝ E : ℝ) ^ j)) *
       (ENNReal.ofReal M * ∑ _s : Finset (Fin j), ENNReal.ofReal ‖u‖) := by
     rw [enorm_derivLp]
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x =>
+    have hm := FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+      (w.memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
+    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun x ↦
       FrobeniusMultilinear.norm_toFrobenius_le _) p).trans ?_
     rw [eLpNorm_congr_ae hw]
     gcongr
@@ -109,7 +112,7 @@ private theorem norm_derivLp_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
   rw [h2]
   refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (ENNReal.sum_lt_top.2 fun _ _ => ENNReal.ofReal_lt_top).ne)) h1).trans_eq ?_
+      (ENNReal.sum_lt_top.2 fun _ _ ↦ ENNReal.ofReal_lt_top).ne)) h1).trans_eq ?_
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_finset, Fintype.card_fin,
     nsmul_eq_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.sqrt_nonneg _),
     ENNReal.toReal_ofReal (norm_nonneg _), ENNReal.toReal_ofReal', ENNReal.toReal_natCast]
@@ -126,7 +129,7 @@ private theorem norm_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
   refine (PiLp.norm_le_sum_norm _).trans ?_
   rw [Finset.sum_mul, Finset.sum_mul, ← Fin.sum_univ_eq_sum_range]
   simp only [toPiLp_apply]
-  exact Finset.sum_le_sum fun j _ => norm_derivLp_smulₗ_le hψ hM u (Nat.lt_succ_iff.1 j.2)
+  exact Finset.sum_le_sum fun j _ ↦ norm_derivLp_smulₗ_le hψ hM u (Nat.lt_succ_iff.1 j.2)
 
 variable (μ Ω p k F) in
 /-- **Multiplication by a smooth function** `ψ ∈ C^k(Ω)` with `‖D^i ψ‖ ≤ M` on `Ω` (`i ≤ k`), as a
@@ -138,7 +141,7 @@ def smulCLM (hψ : ContDiffOn ℝ k ψ Ω) (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖i
 /-- `smulCLM` is multiplication by `ψ`, a.e. on `Ω`. -/
 theorem coeFn_smulCLM (hψ : ContDiffOn ℝ k ψ Ω)
     (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) (u : WkpSpace μ Ω p k F) :
-    (smulCLM μ Ω p k F hψ hM u : E → F) =ᵐ[μ.restrict Ω] fun x => ψ x • u x :=
+    (smulCLM μ Ω p k F hψ hM u : E → F) =ᵐ[μ.restrict Ω] fun x ↦ ψ x • u x :=
   coeFn_smulₗ hψ hM u
 
 /-- **The Leibniz estimate in `W^{k,p}`**:

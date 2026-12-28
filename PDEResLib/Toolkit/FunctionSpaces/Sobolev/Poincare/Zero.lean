@@ -56,9 +56,9 @@ omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- The order-`1` derivatives dominate the derivatives along `v`:
 `‖Dφ x v - Df x v‖ ≤ ‖v‖ ‖D¹φ x - D¹f x‖`. -/
 theorem norm_fderiv_apply_sub_weakIteratedFDeriv_le (φ : E → F) (x v : E) :
-    ‖fderiv ℝ φ x v - weakIteratedFDeriv μ Ω 1 f x (fun _ => v)‖ ≤
+    ‖fderiv ℝ φ x v - weakIteratedFDeriv μ Ω 1 f x (fun _ ↦ v)‖ ≤
       ‖v‖ * ‖iteratedFDeriv ℝ 1 φ x - weakIteratedFDeriv μ Ω 1 f x‖ := by
-  have h := (iteratedFDeriv ℝ 1 φ x - weakIteratedFDeriv μ Ω 1 f x).le_opNorm fun _ => v
+  have h := (iteratedFDeriv ℝ 1 φ x - weakIteratedFDeriv μ Ω 1 f x).le_opNorm fun _ ↦ v
   simpa [iteratedFDeriv_one_apply, mul_comm] using h
 
 /-- **Poincaré inequality on `W₀^{1,p}` in a slab**: if `Ω ⊆ {a ≤ ℓ x ≤ b}` and `ℓ v = 1`, then
@@ -67,12 +67,12 @@ theorem norm_fderiv_apply_sub_weakIteratedFDeriv_le (φ : E → F) (x v : E) :
 theorem MemWkpZero.eLpNorm_le_of_subset_slab (hf : MemWkpZero μ Ω p 1 f) (hp : 1 ≤ p)
     (ℓ : E →L[ℝ] ℝ) {v : E} (hv : ℓ v = 1) {a b : ℝ} (hΩ : (Ω : Set E) ⊆ ℓ ⁻¹' Icc a b) :
     eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal (b - a) *
-      eLpNorm (fun x => weakIteratedFDeriv μ Ω 1 f x (fun _ => v)) p (μ.restrict Ω) := by
+      eLpNorm (fun x ↦ weakIteratedFDeriv μ Ω 1 f x (fun _ ↦ v)) p (μ.restrict Ω) := by
   have key := hf.eLpNorm_le_of_forall_testFunction (q := p) hp Measure.AbsolutelyContinuous.rfl
     (Nat.zero_le 1) (continuousMultilinearCurryFin0 ℝ E F : (E [×0]→L[ℝ] F) →L[ℝ] F)
-    (Finset.univ : Finset Unit) (j := fun _ => 1) (fun _ _ => le_rfl)
-    (fun _ => ContinuousMultilinearMap.apply ℝ (fun _ : Fin 1 => E) F fun _ => v)
-    (fun _ => Real.toNNReal (b - a)) fun φ => ?_
+    (Finset.univ : Finset Unit) (j := fun _ ↦ 1) (fun _ _ ↦ le_rfl)
+    (fun _ ↦ ContinuousMultilinearMap.apply ℝ (fun _ : Fin 1 ↦ E) F fun _ ↦ v)
+    (fun _ ↦ Real.toNNReal (b - a)) fun φ ↦ ?_
   · simpa [ENNReal.ofReal] using key
   · simpa [ENNReal.ofReal, iteratedFDeriv_one_apply] using
       eLpNorm_testFunction_le_of_subset_slab φ ℓ hv hΩ hp
@@ -83,9 +83,9 @@ theorem MemWkpZero.eLpNorm_le_of_subset_slab (hf : MemWkpZero μ Ω p 1 f) (hp :
 theorem MemWkpZero.eLpNorm_le_of_subset_abs_le (hf : MemWkpZero μ Ω p 1 f) (hp : 1 ≤ p)
     (ℓ : E →L[ℝ] ℝ) {v : E} (hv : ℓ v = 1) {R : ℝ} (hΩ : (Ω : Set E) ⊆ {x | |ℓ x| ≤ R}) :
     eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal (2 * R) *
-      eLpNorm (fun x => weakIteratedFDeriv μ Ω 1 f x (fun _ => v)) p (μ.restrict Ω) := by
+      eLpNorm (fun x ↦ weakIteratedFDeriv μ Ω 1 f x (fun _ ↦ v)) p (μ.restrict Ω) := by
   have h := hf.eLpNorm_le_of_subset_slab hp ℓ hv (a := -R) (b := R)
-    fun x hx => abs_le.1 (hΩ hx)
+    fun x hx ↦ abs_le.1 (hΩ hx)
   rwa [sub_neg_eq_add, ← two_mul] at h
 
 /-- **Poincaré inequality on `W₀^{1,p}` in a slab, full differential**: if `Ω ⊆ {a ≤ ℓ x ≤ b}`
@@ -98,8 +98,11 @@ theorem MemWkpZero.eLpNorm_le_of_subset_slab' (hf : MemWkpZero μ Ω p 1 f) (hp 
   rcases le_or_gt a b with hab | hab
   · rw [ENNReal.ofReal_mul (by linarith), mul_assoc]
     gcongr
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x => ?_) p
-    have h := (weakIteratedFDeriv μ Ω 1 f x).le_opNorm fun _ => v
+    have hm := (hf.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+    have hvm := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 1 ↦ E) F
+      (fun _ ↦ v)).continuous.comp_aestronglyMeasurable hm
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hvm (Eventually.of_forall fun x ↦ ?_) p
+    have h := (weakIteratedFDeriv μ Ω 1 f x).le_opNorm fun _ ↦ v
     simpa [mul_comm] using h
   · simp [ENNReal.ofReal_of_nonpos (by linarith : b - a ≤ 0)]
 
@@ -124,7 +127,7 @@ theorem exists_eLpNorm_le_of_isBounded [Nontrivial E] (hΩ : Bornology.IsBounded
       eLpNorm f p (μ.restrict Ω) ≤
         ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
   obtain ⟨r, hr, hΩr⟩ := hΩ.subset_closedBall_lt 0 0
-  exact ⟨2 * r, by positivity, fun p f hp hf => hf.eLpNorm_le_of_subset_closedBall hp hΩr⟩
+  exact ⟨2 * r, by positivity, fun p f hp hf ↦ hf.eLpNorm_le_of_subset_closedBall hp hΩr⟩
 
 end Slab
 
@@ -147,22 +150,23 @@ theorem WkpZero.exists_norm_toLp_le_of_isBounded [Nontrivial E]
       ‖(u : WkpSpace μ Ω p 1 F).toLp‖ ≤
         C * ‖WkpSpace.derivLp 1 le_rfl (u : WkpSpace μ Ω p 1 F)‖ := by
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_le_of_isBounded (μ := μ) (F := F) hΩ
-  refine ⟨C, hC, fun u => ?_⟩
+  refine ⟨C, hC, fun u ↦ ?_⟩
   set w : WkpSpace μ Ω p 1 F := u.1
   have h1 := h p w Fact.out (mem_WkpZero_iff.1 u.2)
   have h2 : eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω) ≤
       ‖WkpSpace.derivLp 1 le_rfl w‖ₑ := by
     rw [WkpSpace.enorm_derivLp]
-    exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+    exact eLpNorm_mono (w.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+      fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _
   have h3 : eLpNorm w.toLp p (μ.restrict Ω) ≤
       ENNReal.ofReal C * ‖WkpSpace.derivLp 1 le_rfl w‖ₑ :=
     h1.trans (by gcongr)
   rw [Lp.norm_def]
   calc (eLpNorm w.toLp p (μ.restrict Ω)).toReal
       ≤ (ENNReal.ofReal C * ‖WkpSpace.derivLp 1 le_rfl w‖ₑ).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top enorm_ne_top) h3
+        ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top) h3
     _ = C * ‖WkpSpace.derivLp 1 le_rfl w‖ := by
-        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC.le, toReal_enorm]
+        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC.le, toReal_eNorm]
 
 end Bundled
 
@@ -182,7 +186,7 @@ theorem HkZero.exists_norm_toLp_sq_le_of_isBounded [Nontrivial E]
       ‖(u : WkpSpace μ Ω 2 1 F).toLp‖ ^ 2 ≤
         C * ‖WkpSpace.derivLp 1 le_rfl (u : WkpSpace μ Ω 2 1 F)‖ ^ 2 := by
   obtain ⟨C, hC, h⟩ := WkpZero.exists_norm_toLp_le_of_isBounded (μ := μ) (F := F) hΩ (p := 2)
-  refine ⟨C ^ 2, pow_pos hC 2, fun u => ?_⟩
+  refine ⟨C ^ 2, pow_pos hC 2, fun u ↦ ?_⟩
   rw [← mul_pow]
   exact pow_le_pow_left₀ (norm_nonneg _) (h u) 2
 

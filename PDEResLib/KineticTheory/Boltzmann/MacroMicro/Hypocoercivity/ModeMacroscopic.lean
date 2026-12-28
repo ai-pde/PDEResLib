@@ -17,14 +17,14 @@ instance instFiniteDimensionalModeMacroVelocity : FiniteDimensional ℝ modeMacr
   FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
 
 instance instCompleteSpaceModeMacroVelocity : CompleteSpace modeMacroVelocity :=
-  FiniteDimensional.complete ℝ _
+  FiniteDimensional.completeSpace ℝ _
 
 /-- The orthogonal projection agrees with the velocity moment formula. -/
 theorem modeMacroVelocity_starProjection (f : ModeVelocity) :
     modeMacroVelocity.starProjection f = velocityMacroProjection 3 f := by
   apply Submodule.eq_starProjection_of_mem_of_inner_eq_zero
   · rw [velocityMacroProjection_apply]
-    exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+    exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   · intro g hg
     have h : modeMacroVelocity ≤ LinearMap.ker ((innerSL ℝ
         (f - velocityMacroProjection 3 f)).toLinearMap) := by
@@ -42,8 +42,8 @@ def modeMacroSpace : Submodule ℝ VelocityMode :=
 
 instance instCompleteSpaceModeMacroSpace : CompleteSpace modeMacroSpace := by
   have h : IsClosed (modeMacroSpace : Set VelocityMode) :=
-    (modeMacroVelocity.closed_of_finiteDimensional.prod
-      modeMacroVelocity.closed_of_finiteDimensional).preimage
+    (modeMacroVelocity.isClosed_of_finiteDimensional.prod
+      modeMacroVelocity.isClosed_of_finiteDimensional).preimage
         (WithLp.prodContinuousLinearEquiv 2 ℝ ModeVelocity ModeVelocity).continuous
   exact completeSpace_coe_iff_isComplete.mpr h.isComplete
 
@@ -70,7 +70,7 @@ theorem modeMacroSpace_le_transportDomain (ξ : Vel 3) :
   have h : modeMacroVelocity ≤ (modeSpeedOp ξ).domain := Submodule.span_le.2 (by
     rintro _ ⟨i, rfl⟩
     exact schwartz_mem_modeSpeedDomain ξ (macroBasisSchwartz i))
-  exact fun f hf => ⟨h hf.1, h hf.2⟩
+  exact fun f hf ↦ ⟨h hf.1, h hf.2⟩
 
 /-- The vectors representing the coefficient maps in the polynomial basis. -/
 def modeMacroCoefficientVector : HydroIdx 3 → ModeVelocity
@@ -102,7 +102,7 @@ theorem modeMacroCoefficientCLM_apply_starProjection (i : HydroIdx 3) (f : ModeV
 
 /-- The polynomial coefficients of a scalar velocity input. -/
 def modeMacroCoefficients (f : ModeVelocity) : MacroCoefficients :=
-  ⟨modeMacroCoefficientCLM .mass f, fun j => modeMacroCoefficientCLM (.mom j) f,
+  ⟨modeMacroCoefficientCLM .mass f, fun j ↦ modeMacroCoefficientCLM (.mom j) f,
     modeMacroCoefficientCLM .energy f⟩
 
 /-- The polynomial coefficients agree with the physical velocity moment formula. -/
@@ -111,7 +111,7 @@ theorem modeMacroCoefficients_eq (f : ModeVelocity) :
   have h (i : HydroIdx 3) : ⟪macroBasisL2 i, f⟫ = ∫ v, f v * macroBasis 0 1 i v := by
     rw [MeasureTheory.L2.inner_def]
     apply integral_congr_ae
-    filter_upwards [(macroBasisSchwartz i).coeFn_toLp 2 volume] with v hv
+    filter_upwards [(macroBasisSchwartz i).coeFn_toLp two_ne_zero volume] with v hv
     change ⟪(macroBasisSchwartz i).toLp 2 volume v, f v⟫ = _
     rw [hv, macroBasisSchwartz_apply, Real.inner_apply, mul_comm]
   unfold modeMacroCoefficients MacroCoefficients.ofVelocity

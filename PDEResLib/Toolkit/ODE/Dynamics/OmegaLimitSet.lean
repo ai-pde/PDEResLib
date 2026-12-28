@@ -35,14 +35,14 @@ variable {E : Type*} [TopologicalSpace E]
 /-- The ω-limit set of the trajectory `γ` as `t → ∞`: the points `q` for which there is a sequence
 of times `τ j → ∞` with `γ (τ j) → q`. -/
 def omegaLimitSet (γ : ℝ → E) : Set E :=
-  {q | ∃ τ : ℕ → ℝ, Tendsto τ atTop atTop ∧ Tendsto (fun j => γ (τ j)) atTop (𝓝 q)}
+  {q | ∃ τ : ℕ → ℝ, Tendsto τ atTop atTop ∧ Tendsto (fun j ↦ γ (τ j)) atTop (𝓝 q)}
 
 theorem mem_omegaLimitSet {γ : ℝ → E} {q : E} :
     q ∈ omegaLimitSet γ ↔
-      ∃ τ : ℕ → ℝ, Tendsto τ atTop atTop ∧ Tendsto (fun j => γ (τ j)) atTop (𝓝 q) := Iff.rfl
+      ∃ τ : ℕ → ℝ, Tendsto τ atTop atTop ∧ Tendsto (fun j ↦ γ (τ j)) atTop (𝓝 q) := Iff.rfl
 
 theorem mem_omegaLimitSet_of_tendsto {γ : ℝ → E} {q : E} {τ : ℕ → ℝ} (hτ : Tendsto τ atTop atTop)
-    (h : Tendsto (fun j => γ (τ j)) atTop (𝓝 q)) : q ∈ omegaLimitSet γ := ⟨τ, hτ, h⟩
+    (h : Tendsto (fun j ↦ γ (τ j)) atTop (𝓝 q)) : q ∈ omegaLimitSet γ := ⟨τ, hτ, h⟩
 
 /-- The ω-limit set only depends on the forward trajectory `t ≥ 0`. -/
 theorem omegaLimitSet_congr {γ γ' : ℝ → E} (h : ∀ t, 0 ≤ t → γ t = γ' t) :
@@ -53,21 +53,21 @@ theorem omegaLimitSet_congr {γ γ' : ℝ → E} (h : ∀ t, 0 ≤ t → γ t = 
     refine ⟨τ, hτ, hq.congr' ?_⟩
     filter_upwards [hτ.eventually_ge_atTop 0] with j hj
     exact h _ hj
-  exact Subset.antisymm (key h) (key fun t ht => (h t ht).symm)
+  exact Subset.antisymm (key h) (key fun t ht ↦ (h t ht).symm)
 
 /-- If `g ∘ γ → c` along the trajectory then the ω-limit set lies in the level set `{g = c}`. -/
 theorem omegaLimitSet_subset_of_tendsto {X : Type*} [TopologicalSpace X] [T2Space X]
     {γ : ℝ → E} {g : E → X} (hg : Continuous g) {c : X}
-    (h : Tendsto (fun t => g (γ t)) atTop (𝓝 c)) : omegaLimitSet γ ⊆ {q | g q = c} := by
+    (h : Tendsto (fun t ↦ g (γ t)) atTop (𝓝 c)) : omegaLimitSet γ ⊆ {q | g q = c} := by
   rintro q ⟨τ, hτ, hq⟩
-  have h1 : Tendsto (fun j => g (γ (τ j))) atTop (𝓝 (g q)) := (hg.tendsto q).comp hq
-  have h2 : Tendsto (fun j => g (γ (τ j))) atTop (𝓝 c) := h.comp hτ
+  have h1 : Tendsto (fun j ↦ g (γ (τ j))) atTop (𝓝 (g q)) := (hg.tendsto q).comp hq
+  have h2 : Tendsto (fun j ↦ g (γ (τ j))) atTop (𝓝 c) := h.comp hτ
   exact tendsto_nhds_unique h1 h2
 
 /-- A limit `γ t → c` belongs to the ω-limit set (take `τ j = j`). -/
 theorem mem_omegaLimitSet_of_tendsto_atTop {γ : ℝ → E} {c : E} (h : Tendsto γ atTop (𝓝 c)) :
     c ∈ omegaLimitSet γ :=
-  ⟨fun j => (j : ℝ), tendsto_natCast_atTop_atTop, h.comp tendsto_natCast_atTop_atTop⟩
+  ⟨fun j ↦ (j : ℝ), tendsto_natCast_atTop_atTop, h.comp tendsto_natCast_atTop_atTop⟩
 
 /-- A convergent trajectory `γ t → c` has ω-limit set `{c}`. -/
 theorem omegaLimitSet_eq_singleton_of_tendsto [T2Space E] {γ : ℝ → E} {c : E}
@@ -93,15 +93,15 @@ so `cos (θ₀ − ω τ j) = cos φ` and `sin (θ₀ − ω τ j) = sin φ`. -/
 theorem exists_tendsto_atTop_cos_sin_eq {ω : ℝ} (hω : ω ≠ 0) (θ₀ φ : ℝ) :
     ∃ τ : ℕ → ℝ, Tendsto τ atTop atTop ∧
       ∀ j, Real.cos (θ₀ - ω * τ j) = Real.cos φ ∧ Real.sin (θ₀ - ω * τ j) = Real.sin φ := by
-  let k : ℕ → ℤ := fun j => if 0 < ω then (j : ℤ) else -(j : ℤ)
-  refine ⟨fun j => (θ₀ - φ + k j * (2 * Real.pi)) / ω, ?_, fun j => ?_⟩
+  let k : ℕ → ℤ := fun j ↦ if 0 < ω then (j : ℤ) else -(j : ℤ)
+  refine ⟨fun j ↦ (θ₀ - φ + k j * (2 * Real.pi)) / ω, ?_, fun j ↦ ?_⟩
   · have hτ : ∀ j : ℕ, (θ₀ - φ + k j * (2 * Real.pi)) / ω
         = (θ₀ - φ) / ω + (2 * Real.pi / |ω|) * (j : ℝ) := by
       intro j
       rcases lt_or_gt_of_ne hω with hneg | hpos
-      · simp only [k, if_neg (not_lt.2 hneg.le), abs_of_neg hneg, Int.cast_neg, Int.cast_natCast]
+      · simp only [k, ite_eq_right (not_lt.2 hneg.le), abs_of_neg hneg, Int.cast_neg, Int.cast_natCast]
         field_simp
-      · simp only [k, if_pos hpos, abs_of_pos hpos, Int.cast_natCast]
+      · simp only [k, ite_eq_left hpos, abs_of_pos hpos, Int.cast_natCast]
         field_simp
     simp_rw [hτ]
     exact tendsto_atTop_add_const_left _ _
@@ -125,9 +125,9 @@ theorem omegaLimitSet_spiral {γ : ℝ → ℝ × ℝ} {lam : ℝ → ℝ} {ω x
     omegaLimitSet γ = {q | q.1 ^ 2 + q.2 ^ 2 = L ^ 2 * (x₀ ^ 2 + y₀ ^ 2)} := by
   apply Subset.antisymm
   · -- radial convergence: every limit point lies on the circle
-    refine omegaLimitSet_subset_of_tendsto (g := fun q : ℝ × ℝ => q.1 ^ 2 + q.2 ^ 2)
+    refine omegaLimitSet_subset_of_tendsto (g := fun q : ℝ × ℝ ↦ q.1 ^ 2 + q.2 ^ 2)
       (by fun_prop) ?_
-    have : Tendsto (fun t => lam t ^ 2 * (x₀ ^ 2 + y₀ ^ 2)) atTop
+    have : Tendsto (fun t ↦ lam t ^ 2 * (x₀ ^ 2 + y₀ ^ 2)) atTop
         (𝓝 (L ^ 2 * (x₀ ^ 2 + y₀ ^ 2))) := (hlam.pow 2).mul_const _
     refine this.congr' ?_
     filter_upwards [eventually_ge_atTop 0] with t ht
@@ -136,7 +136,7 @@ theorem omegaLimitSet_spiral {γ : ℝ → ℝ × ℝ} {lam : ℝ → ℝ} {ω x
     linear_combination (-(lam t ^ 2 * (x₀ ^ 2 + y₀ ^ 2))) * Real.cos_sq_add_sin_sq (ω * t)
   · -- uniform rotation: every point of the circle is a subsequential limit
     intro q hq
-    simp only [mem_setOf_eq] at hq
+    simp only [mem_ofPred_eq] at hq
     set r₀ := Real.sqrt (x₀ ^ 2 + y₀ ^ 2) with hr₀
     have hr₀pos : 0 < r₀ := Real.sqrt_pos.2 h0
     have hr₀sq : r₀ ^ 2 = x₀ ^ 2 + y₀ ^ 2 := Real.sq_sqrt h0.le
@@ -160,7 +160,7 @@ theorem omegaLimitSet_spiral {γ : ℝ → ℝ × ℝ} {lam : ℝ → ℝ} {ω x
       rw [Real.sin_sub] at hs
       rw [← hc, ← hs, hx₀, hy₀]
       ext <;> simp only <;> ring
-    have hlim : Tendsto (fun j => (lam (τ j) * (r₀ * Real.cos φ), lam (τ j) * (r₀ * Real.sin φ)))
+    have hlim : Tendsto (fun j ↦ (lam (τ j) * (r₀ * Real.cos φ), lam (τ j) * (r₀ * Real.sin φ)))
         atTop (𝓝 (L * (r₀ * Real.cos φ), L * (r₀ * Real.sin φ))) :=
       ((hlam.comp hτ).mul_const _).prodMk_nhds ((hlam.comp hτ).mul_const _)
     have hqeq : q = (L * (r₀ * Real.cos φ), L * (r₀ * Real.sin φ)) := by

@@ -67,7 +67,7 @@ theorem sndFDeriv_comp_clm (hF : ContDiff ℝ 2 F) (L : E3 × ℝ →L[ℝ] E3 �
 
 /-- **Second derivative of a translate**: `D²(F(· + c))(p)[v,w] = D²F(p + c)[v,w]`. -/
 theorem sndFDeriv_comp_add (F : E3 × ℝ → ℝ) (c p v w : E3 × ℝ) :
-    fderiv ℝ (fderiv ℝ (fun z => F (z + c))) p v w = fderiv ℝ (fderiv ℝ F) (p + c) v w := by
+    fderiv ℝ (fderiv ℝ (fun z ↦ F (z + c))) p v w = fderiv ℝ (fderiv ℝ F) (p + c) v w := by
   rw [sndFDeriv_eq_iteratedFDeriv, sndFDeriv_eq_iteratedFDeriv, iteratedFDeriv_comp_add_right]
 
 /-- Symmetry of the second derivative of a `C²` function. -/
@@ -77,23 +77,23 @@ theorem sndFDeriv_symm (hF : ContDiff ℝ 2 F) (p v w : E3 × ℝ) :
 
 /-- The time slice `τ ↦ F(x,τ)` as a composition of a translate with `inr`. -/
 theorem time_slice_eq (F : E3 × ℝ → ℝ) (x : E3) :
-    (fun τ : ℝ => F (x, τ)) = (fun z => F (z + (x, 0))) ∘ (ContinuousLinearMap.inr ℝ E3 ℝ) := by
+    (fun τ : ℝ ↦ F (x, τ)) = (fun z ↦ F (z + (x, 0))) ∘ (ContinuousLinearMap.inr ℝ E3 ℝ) := by
   funext τ
   simp [Prod.mk_add_mk]
 
 /-- The space slice `y ↦ F(y,t)` as a composition of a translate with `inl`. -/
 theorem space_slice_eq (F : E3 × ℝ → ℝ) (t : ℝ) :
-    (fun y : E3 => F (y, t)) = (fun z => F (z + (0, t))) ∘ (ContinuousLinearMap.inl ℝ E3 ℝ) := by
+    (fun y : E3 ↦ F (y, t)) = (fun z ↦ F (z + (0, t))) ∘ (ContinuousLinearMap.inl ℝ E3 ℝ) := by
   funext y
   simp [Prod.mk_add_mk]
 
 /-- `∂ₜₜ F(x,·)(t) = D²F(x,t)[T,T]` for `C²` `F`. -/
 theorem deriv_deriv_time_slice (hF : ContDiff ℝ 2 F) (x : E3) (t : ℝ) :
-    deriv (deriv (fun τ : ℝ => F (x, τ))) t = fderiv ℝ (fderiv ℝ F) (x, t) timeVec timeVec := by
-  have h2 : deriv (deriv (fun τ : ℝ => F (x, τ))) t = iteratedDeriv 2 (fun τ : ℝ => F (x, τ)) t := by
+    deriv (deriv (fun τ : ℝ ↦ F (x, τ))) t = fderiv ℝ (fderiv ℝ F) (x, t) timeVec timeVec := by
+  have h2 : deriv (deriv (fun τ : ℝ ↦ F (x, τ))) t = iteratedDeriv 2 (fun τ : ℝ ↦ F (x, τ)) t := by
     rw [iteratedDeriv_succ, iteratedDeriv_one]
   rw [h2, iteratedDeriv_eq_iteratedFDeriv, time_slice_eq F x]
-  have hG : ContDiff ℝ 2 (fun z : E3 × ℝ => F (z + (x, 0))) :=
+  have hG : ContDiff ℝ 2 (fun z : E3 × ℝ ↦ F (z + (x, 0))) :=
     hF.comp (contDiff_id.add contDiff_const)
   rw [ContinuousLinearMap.iteratedFDeriv_comp_right _ hG t le_rfl,
     ContinuousMultilinearMap.compContinuousLinearMap_apply, iteratedFDeriv_comp_add_right,
@@ -102,13 +102,13 @@ theorem deriv_deriv_time_slice (hF : ContDiff ℝ 2 F) (x : E3) (t : ℝ) :
 
 /-- `Δ (F(·,t)) x = Σᵢ D²F(x,t)[Xᵢ,Xᵢ]` for `C²` `F`. -/
 theorem laplacian_space_slice (hF : ContDiff ℝ 2 F) (x : E3) (t : ℝ) :
-    Δ (fun y : E3 => F (y, t)) x
+    Δ (fun y : E3 ↦ F (y, t)) x
       = ∑ i : Fin 3, fderiv ℝ (fderiv ℝ F) (x, t) (spaceVec i) (spaceVec i) := by
   rw [laplacian_eq_iteratedFDeriv_orthonormalBasis _ (EuclideanSpace.basisFun (Fin 3) ℝ)]
   simp only [EuclideanSpace.basisFun_apply]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [space_slice_eq F t]
-  have hG : ContDiff ℝ 2 (fun z : E3 × ℝ => F (z + (0, t))) :=
+  have hG : ContDiff ℝ 2 (fun z : E3 × ℝ ↦ F (z + (0, t))) :=
     hF.comp (contDiff_id.add contDiff_const)
   rw [ContinuousLinearMap.iteratedFDeriv_comp_right _ hG x le_rfl,
     ContinuousMultilinearMap.compContinuousLinearMap_apply, iteratedFDeriv_comp_add_right,
@@ -117,7 +117,7 @@ theorem laplacian_space_slice (hF : ContDiff ℝ 2 F) (x : E3) (t : ℝ) :
 
 /-- **The d'Alembertian in slice form**: `∂ₜₜ F(x,·)(t) − Δ (F(·,t)) x = □F(x,t)`. -/
 theorem dAlembertian_eq (hF : ContDiff ℝ 2 F) (x : E3) (t : ℝ) :
-    deriv (deriv (fun τ : ℝ => F (x, τ))) t - Δ (fun y : E3 => F (y, t)) x = dAlembertian F (x, t) := by
+    deriv (deriv (fun τ : ℝ ↦ F (x, τ))) t - Δ (fun y : E3 ↦ F (y, t)) x = dAlembertian F (x, t) := by
   rw [deriv_deriv_time_slice hF, laplacian_space_slice hF, dAlembertian]
 
 end SecondDerivative
@@ -174,7 +174,8 @@ theorem lorentz_coords (a : ℝ) (x : E3) (t : ℝ) :
     (lorentz a (x, t)).2 = lorentzFactor a * (t - a * x 0) ∧
     (lorentz a (x, t)).1 0 = lorentzFactor a * (x 0 - a * t) ∧
     (lorentz a (x, t)).1 1 = x 1 ∧ (lorentz a (x, t)).1 2 = x 2 := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [lorentz_apply] <;> ring
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [lorentz_apply]
+  ring
 
 /-- The boost with parameter `−a` inverts the boost with parameter `a`. -/
 theorem lorentz_neg_lorentz {a : ℝ} (ha : |a| < 1) (p : E3 × ℝ) :
@@ -190,12 +191,12 @@ theorem lorentz_neg_lorentz {a : ℝ} (ha : |a| < 1) (p : E3 × ℝ) :
       linear_combination (p.1 0) * hsq
     · simp
   · simp only [lorentz_apply, hγ, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply,
-      smul_eq_mul, if_true]
+      smul_eq_mul, ite_true]
     linear_combination (p.2) * hsq
 
 /-- The boost is surjective (hence a change of coordinates). -/
 theorem lorentz_surjective {a : ℝ} (ha : |a| < 1) : Function.Surjective (lorentz a) :=
-  fun q => ⟨lorentz (-a) q, by
+  fun q ↦ ⟨lorentz (-a) q, by
     have := lorentz_neg_lorentz (a := -a) (by rwa [abs_neg]) q
     rwa [neg_neg] at this⟩
 
@@ -230,7 +231,7 @@ theorem dAlembertian_comp_lorentz {W : E3 × ℝ → ℝ} (hW : ContDiff ℝ 2 W
   set γ := lorentzFactor a with hγ
   have hsq := lorentzFactor_sq_mul a ha
   set B := fderiv ℝ (fderiv ℝ W) (lorentz a p) with hB
-  have hsymm : ∀ v w, B v w = B w v := fun v w => sndFDeriv_symm hW _ v w
+  have hsymm : ∀ v w, B v w = B w v := fun v w ↦ sndFDeriv_symm hW _ v w
   unfold dAlembertian
   simp only [sndFDeriv_comp_clm hW (lorentz a) p]
   rw [← hB, Fin.sum_univ_three, Fin.sum_univ_three, lorentz_timeVec, lorentz_spaceVec_zero,
@@ -249,29 +250,29 @@ section WaveEquation
 `(y, s) = lorentz a (x, t)`. Then `U_ss = Δ_y U` everywhere iff `ũ_tt = Δ_x ũ` everywhere. -/
 theorem waveEq_lorentz_iff {U : E3 → ℝ → ℝ} (hU : ContDiff ℝ 2 (Function.uncurry U)) {a : ℝ}
     (ha : |a| < 1) :
-    (∀ (y : E3) (s : ℝ), deriv (deriv (U y)) s = Δ (fun z => U z s) y) ↔
+    (∀ (y : E3) (s : ℝ), deriv (deriv (U y)) s = Δ (fun z ↦ U z s) y) ↔
       (∀ (x : E3) (t : ℝ),
-        deriv (deriv (fun τ => U (lorentz a (x, τ)).1 (lorentz a (x, τ)).2)) t
-          = Δ (fun y => U (lorentz a (y, t)).1 (lorentz a (y, t)).2) x) := by
+        deriv (deriv (fun τ ↦ U (lorentz a (x, τ)).1 (lorentz a (x, τ)).2)) t
+          = Δ (fun y ↦ U (lorentz a (y, t)).1 (lorentz a (y, t)).2) x) := by
   set W := Function.uncurry U with hW
   have hWL : ContDiff ℝ 2 (W ∘ lorentz a) := hU.comp (lorentz a).contDiff
   -- the transformed function is `W ∘ L` in slice form
   have hslice : ∀ (x : E3) (t : ℝ),
-      deriv (deriv (fun τ => U (lorentz a (x, τ)).1 (lorentz a (x, τ)).2)) t
-        - Δ (fun y => U (lorentz a (y, t)).1 (lorentz a (y, t)).2) x
+      deriv (deriv (fun τ ↦ U (lorentz a (x, τ)).1 (lorentz a (x, τ)).2)) t
+        - Δ (fun y ↦ U (lorentz a (y, t)).1 (lorentz a (y, t)).2) x
         = dAlembertian W (lorentz a (x, t)) := by
     intro x t
-    have h1 : (fun τ => U (lorentz a (x, τ)).1 (lorentz a (x, τ)).2)
-        = fun τ => (W ∘ lorentz a) (x, τ) := rfl
-    have h2 : (fun y => U (lorentz a (y, t)).1 (lorentz a (y, t)).2)
-        = fun y => (W ∘ lorentz a) (y, t) := rfl
+    have h1 : (fun τ ↦ U (lorentz a (x, τ)).1 (lorentz a (x, τ)).2)
+        = fun τ ↦ (W ∘ lorentz a) (x, τ) := rfl
+    have h2 : (fun y ↦ U (lorentz a (y, t)).1 (lorentz a (y, t)).2)
+        = fun y ↦ (W ∘ lorentz a) (y, t) := rfl
     rw [h1, h2, dAlembertian_eq hWL, dAlembertian_comp_lorentz hU ha]
   have hU' : ∀ (y : E3) (s : ℝ),
-      deriv (deriv (U y)) s - Δ (fun z => U z s) y = dAlembertian W (y, s) := fun y s =>
+      deriv (deriv (U y)) s - Δ (fun z ↦ U z s) y = dAlembertian W (y, s) := fun y s ↦
     dAlembertian_eq hU y s
   constructor
   · intro h x t
-    have hU'' : ∀ q : E3 × ℝ, dAlembertian W q = 0 := fun q => by
+    have hU'' : ∀ q : E3 × ℝ, dAlembertian W q = 0 := fun q ↦ by
       rw [← hU' q.1 q.2, h q.1 q.2, sub_self]
     have := hslice x t
     rw [hU''] at this
@@ -303,8 +304,11 @@ theorem lorentz_bijective {a : ℝ} (ha : |a| < 1) : Function.Bijective (lorentz
 /-- **The Lorentz boost as a continuous linear automorphism of space-time** (the source's
 "invertible linear change of spacetime coordinates"), with inverse the boost of parameter `−a`. -/
 noncomputable def lorentzEquiv (a : ℝ) (ha : |a| < 1) : (E3 × ℝ) ≃L[ℝ] (E3 × ℝ) :=
-  ContinuousLinearEquiv.equivOfInverse (lorentz a) (lorentz (-a)) (lorentz_neg_lorentz ha)
-    (lorentz_lorentz_neg ha)
+  ContinuousLinearEquiv.ofContinuousLinearMap (lorentz a) (lorentz (-a))
+    (ContinuousLinearMap.ext fun p ↦
+      (ContinuousLinearMap.comp_apply _ _ p).trans (lorentz_lorentz_neg ha p))
+    (ContinuousLinearMap.ext fun p ↦
+      (ContinuousLinearMap.comp_apply _ _ p).trans (lorentz_neg_lorentz ha p))
 
 @[simp]
 theorem lorentzEquiv_apply (a : ℝ) (ha : |a| < 1) (p : E3 × ℝ) :

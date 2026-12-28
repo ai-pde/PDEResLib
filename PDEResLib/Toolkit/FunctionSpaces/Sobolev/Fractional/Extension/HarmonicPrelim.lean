@@ -67,14 +67,14 @@ theorem sum_dirDerivSymbol_mul_conj {ι : Type*} [Fintype ι]
   set e₁ : WithLp 2 (E × ℝ) := WithLp.toLp 2 (ξ, 0)
   set e₂ : WithLp 2 (E × ℝ) := WithLp.toLp 2 (0, 1)
   have h₁ : ∀ v : WithLp 2 (E × ℝ), ⟪(WithLp.ofLp v).1, ξ⟫ = ⟪v, e₁⟫ :=
-    fun v => by simp [e₁, WithLp.prod_inner_apply]
+    fun v ↦ by simp [e₁, WithLp.prod_inner_apply]
   have h₂ : ∀ v : WithLp 2 (E × ℝ), (WithLp.ofLp v).2 = ⟪v, e₂⟫ :=
-    fun v => by simp [e₂, WithLp.prod_inner_apply]
+    fun v ↦ by simp [e₂, WithLp.prod_inner_apply]
   have key : ∀ i, dirDerivSymbol ξ (b i) a c * starRingEnd ℂ (dirDerivSymbol ξ (b i) a' c') =
       ((⟪e₁, b i⟫ * ⟪b i, e₁⟫ : ℝ) : ℂ) * (4 * Real.pi ^ 2 * a * starRingEnd ℂ a') +
       ((⟪e₁, b i⟫ * ⟪b i, e₂⟫ : ℝ) : ℂ) *
         (2 * Real.pi * I * a * starRingEnd ℂ c' - 2 * Real.pi * I * c * starRingEnd ℂ a') +
-      ((⟪e₂, b i⟫ * ⟪b i, e₂⟫ : ℝ) : ℂ) * (c * starRingEnd ℂ c') := fun i => by
+      ((⟪e₂, b i⟫ * ⟪b i, e₂⟫ : ℝ) : ℂ) * (c * starRingEnd ℂ c') := fun i ↦ by
     simp only [dirDerivSymbol, h₁, h₂, map_add, map_mul, conj_ofReal, conj_I, map_ofNat]
     rw [real_inner_comm e₁, real_inner_comm e₂]
     push_cast
@@ -94,13 +94,13 @@ theorem sum_enorm_dirDerivSymbol_sq {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ (WithLp 2 (E × ℝ))) (ξ : E) (a c : ℂ) :
     ∑ i, ‖dirDerivSymbol ξ (b i) a c‖ₑ ^ 2 =
       ENNReal.ofReal (4 * Real.pi ^ 2 * ‖ξ‖ ^ 2) * ‖a‖ₑ ^ 2 + ‖c‖ₑ ^ 2 := by
-  have hsq : ∀ w : ℂ, ‖w‖ₑ ^ 2 = ENNReal.ofReal (‖w‖ ^ 2) := fun w => by
+  have hsq : ∀ w : ℂ, ‖w‖ₑ ^ 2 = ENNReal.ofReal (‖w‖ ^ 2) := fun w ↦ by
     rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
   have h := congrArg Complex.re (sum_dirDerivSymbol_mul_conj b ξ a c a c)
   simp only [mul_conj, re_sum, ofReal_re, add_re, mul_assoc, re_ofReal_mul,
     normSq_eq_norm_sq] at h
   simp_rw [hsq]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => by positivity, h,
+  rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ by positivity, h,
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity)]
   ring_nf
 
@@ -118,15 +118,15 @@ theorem enorm_sq_eq_sum_enorm_apply_sq (b : OrthonormalBasis ι ℝ V) (L : V �
     ‖L‖ₑ ^ 2 = ∑ i, ‖L (b i)‖ₑ ^ 2 := by
   have h := b.norm_dual L
   rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), h,
-    ENNReal.ofReal_sum_of_nonneg fun i _ => sq_nonneg _]
-  refine Finset.sum_congr rfl fun i _ => ?_
+    ENNReal.ofReal_sum_of_nonneg fun i _ ↦ sq_nonneg _]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]
 
 /-- `⟪∇f, ∇g⟫ = ∑ᵢ ∂_{bᵢ} f ∂_{bᵢ} g` for an orthonormal basis `b`. -/
 theorem inner_gradient_eq_sum [CompleteSpace V] (b : OrthonormalBasis ι ℝ V) (f g : V → ℝ)
     (p : V) : ⟪gradient f p, gradient g p⟫ = ∑ i, fderiv ℝ f p (b i) * fderiv ℝ g p (b i) := by
   rw [← b.sum_inner_mul_inner]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [real_inner_comm _ (b i), gradient, gradient, InnerProductSpace.toDual_symm_apply,
     InnerProductSpace.toDual_symm_apply]
 
@@ -136,7 +136,7 @@ end Basis
 
 /-- The coordinates `(x, z) ↦ (x, z)` of `E × ℝ` map `E × (0, ∞)` onto the upper half-space. -/
 private theorem toLp_preimage_upperHalfSpace {E : Type*} :
-    (fun q : E × ℝ => WithLp.toLp 2 q) ⁻¹' {p : WithLp 2 (E × ℝ) | 0 < (WithLp.ofLp p).2} =
+    (fun q : E × ℝ ↦ WithLp.toLp 2 q) ⁻¹' {p : WithLp 2 (E × ℝ) | 0 < (WithLp.ofLp p).2} =
       Set.univ ×ˢ Set.Ioi 0 := by
   ext q; simp
 
@@ -158,7 +158,7 @@ theorem lintegral_upperHalfSpace {f : WithLp 2 (E × ℝ) → ℝ≥0∞}
   have hg := AEMeasurable.comp_quasiMeasurePreserving hf hR.quasiMeasurePreserving
   rw [toLp_preimage_upperHalfSpace, Measure.volume_eq_prod, ← Measure.prod_restrict,
     Measure.restrict_univ] at hg ⊢
-  exact lintegral_prod_symm (fun q => f (WithLp.toLp 2 q)) hg
+  exact lintegral_prod_symm (fun q ↦ f (WithLp.toLp 2 q)) hg
 
 /-- **Fubini on the upper half-space**: `∫_{z > 0} f = ∫_{z > 0} ∫_x f(x, z)` for `f` integrable
 on the half-space, with values in any Banach space. -/
@@ -197,15 +197,15 @@ any additive Haar measure. -/
 theorem integrable_norm_pow_mul_exp_neg {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
     [μ.IsAddHaarMeasure] {a : ℝ} (ha : 0 < a) (k : ℕ) :
-    Integrable (fun ξ : E => ‖ξ‖ ^ k * Real.exp (-(a * ‖ξ‖))) μ := by
+    Integrable (fun ξ : E ↦ ‖ξ‖ ^ k * Real.exp (-(a * ‖ξ‖))) μ := by
   rcases subsingleton_or_nontrivial E with hE | hE
   · exact Integrable.of_finite
-  · refine (integrable_fun_norm_addHaar μ (f := fun y : ℝ => y ^ k * Real.exp (-(a * y)))).mpr ?_
+  · refine (integrable_fun_norm_addHaar μ (f := fun y : ℝ ↦ y ^ k * Real.exp (-(a * y)))).mpr ?_
     set n := Module.finrank ℝ E - 1
     have hn : (-1 : ℝ) < ((n + k : ℕ) : ℝ) := by
       linarith [Nat.cast_nonneg (α := ℝ) (n + k)]
-    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) hn le_rfl ha
-    refine h.congr_fun (fun y _ => ?_) measurableSet_Ioi
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) hn one_pos ha
+    refine h.congr_fun (fun y _ ↦ ?_) measurableSet_Ioi
     simp only [Real.rpow_natCast, Real.rpow_one, smul_eq_mul, pow_add, neg_mul]
     ring
 
@@ -221,10 +221,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 theorem lintegral_enorm_fourierInv_sq_of_integrable {H : E → ℂ} (hH : Integrable H) :
     ∫⁻ x, ‖𝓕⁻ H x‖ₑ ^ 2 = ∫⁻ ξ, ‖H ξ‖ₑ ^ 2 := by
   have h := ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hH
-  rw [ConvolutionL2.eLpNorm_two_eq, ConvolutionL2.eLpNorm_two_eq] at h
-  have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a => by
+  rw [ConvolutionL2.eLpNorm_two_eq
+      (FourierL2.continuous_fourierInv_of_integrable hH).aestronglyMeasurable,
+    ConvolutionL2.eLpNorm_two_eq hH.aestronglyMeasurable] at h
+  have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a ↦ by
     rw [← ENNReal.rpow_mul]; norm_num
-  have := congrArg (fun a : ℝ≥0∞ => a ^ (2 : ℝ)) h
+  have := congrArg (fun a : ℝ≥0∞ ↦ a ^ (2 : ℝ)) h
   simp only [h2, ENNReal.rpow_two] at this
   exact this
 
@@ -232,24 +234,24 @@ theorem lintegral_enorm_fourierInv_sq_of_integrable {H : E → ℂ} (hH : Integr
 `∫⁻ |𝓕H|² = ∫⁻ |H|²` (both sides may be infinite). -/
 theorem lintegral_enorm_fourier_sq_of_integrable {H : E → ℂ} (hH : Integrable H) :
     ∫⁻ ξ, ‖𝓕 H ξ‖ₑ ^ 2 = ∫⁻ x, ‖H x‖ₑ ^ 2 := by
-  have hneg : MeasurePreserving (fun x : E => -x) volume volume :=
+  have hneg : MeasurePreserving (fun x : E ↦ -x) volume volume :=
     Measure.measurePreserving_neg volume
-  have hG : Integrable (fun x : E => H (-x)) :=
+  have hG : Integrable (fun x : E ↦ H (-x)) :=
     (hneg.integrable_comp_emb (MeasurableEquiv.neg E).measurableEmbedding).mpr hH
-  have e : 𝓕 H = 𝓕⁻ (fun x : E => H (-x)) := by
+  have e : 𝓕 H = 𝓕⁻ (fun x : E ↦ H (-x)) := by
     rw [Real.fourierInv_eq_fourier_comp_neg]
     simp only [neg_neg]
   rw [e, lintegral_enorm_fourierInv_sq_of_integrable hG]
   exact hneg.lintegral_comp_emb (MeasurableEquiv.neg E).measurableEmbedding
-    (fun x => ‖H x‖ₑ ^ 2)
+    (fun x ↦ ‖H x‖ₑ ^ 2)
 
 /-- **Parseval**: `∫ 𝓕⁻H · conj f = ∫ H · conj (𝓕 f)` for integrable `H, f`. -/
 theorem integral_fourierInv_mul_conj {H f : E → ℂ} (hH : Integrable H) (hf : Integrable f) :
     ∫ x, 𝓕⁻ H x * starRingEnd ℂ (f x) = ∫ ξ, H ξ * starRingEnd ℂ (𝓕 f ξ) := by
-  have hconj : 𝓕⁻ (fun x => starRingEnd ℂ (f x)) = fun ξ => starRingEnd ℂ (𝓕 f ξ) := by
+  have hconj : 𝓕⁻ (fun x ↦ starRingEnd ℂ (f x)) = fun ξ ↦ starRingEnd ℂ (𝓕 f ξ) := by
     funext ξ
     rw [Real.fourierInv_eq, Real.fourier_eq, ← integral_conj]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun v => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun v ↦ ?_)
     simp only [Circle.smul_def, smul_eq_mul, map_mul, ← Circle.coe_inv_eq_conj,
       AddChar.map_neg_eq_inv, inv_inv]
   have h := FourierL2.integral_fourierInv_mul_eq hH

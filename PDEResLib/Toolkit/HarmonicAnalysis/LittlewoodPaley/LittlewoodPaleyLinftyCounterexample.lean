@@ -41,14 +41,14 @@ theorem exists_ne_zero_apply_ne_zero [Nontrivial V] (ψ : 𝓢(V, ℂ)) (hψ : �
     ∃ x : V, x ≠ 0 ∧ ψ x ≠ 0 := by
   obtain ⟨x, hx⟩ : ∃ x, ψ x ≠ 0 := by
     by_contra h
-    exact hψ (SchwartzMap.ext fun x => by simpa using not_exists.mp h x)
+    exact hψ (SchwartzMap.ext fun x ↦ by simpa using not_exists.mp h x)
   by_cases hx0 : x = 0
   · subst hx0
     have hcont : ContinuousAt ψ 0 := ψ.continuous.continuousAt
     obtain ⟨ε, hε, hball⟩ := Metric.continuousAt_iff.mp hcont ‖ψ 0‖ (norm_pos_iff.mpr hx)
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
     have hvn : 0 < ‖v‖ := norm_pos_iff.mpr hv
-    refine ⟨(ε / 2 / ‖v‖) • v, smul_ne_zero (by positivity) hv, fun h0 => ?_⟩
+    refine ⟨(ε / 2 / ‖v‖) • v, smul_ne_zero (by positivity) hv, fun h0 ↦ ?_⟩
     have hdist : dist ((ε / 2 / ‖v‖) • v) 0 < ε := by
       rw [dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity),
         div_mul_cancel₀ _ hvn.ne']
@@ -84,7 +84,7 @@ theorem exists_chunk [Nontrivial V] (ψ : 𝓢(V, ℂ)) (hψ : ψ ≠ 0) :
       rw [measureReal_def]
       exact ENNReal.toReal_pos (measure_ball_pos volume _ hδ).ne' hQfin.ne
     have hbound : ‖∫ z in Q, (ψ (-z) - ψ x)‖ ≤ ‖ψ x‖ / 2 * volume.real Q := by
-      refine norm_setIntegral_le_of_norm_le_const hQfin fun z hz => ?_
+      refine norm_setIntegral_le_of_norm_le_const hQfin fun z hz ↦ ?_
       have hd : dist (-z) x < ε := by
         calc dist (-z) x = dist z (-x) := by rw [← dist_neg_neg, neg_neg]
           _ < δ := mem_ball.mp hz
@@ -127,7 +127,7 @@ theorem norm_chunkIntegral_neg_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, 
   have h1 : ‖chunkIntegral ψ Q (-(n : ℤ))‖ ≤
       SchwartzMap.seminorm ℂ 0 0 ψ * volume.real ((2 : ℝ) ^ (-(n : ℤ)) • Q) :=
     norm_setIntegral_le_of_norm_le_const (measure_two_zpow_smul_lt_top hQ _)
-      fun z _ => SchwartzMap.norm_le_seminorm ℂ ψ (-z)
+      fun z _ ↦ SchwartzMap.norm_le_seminorm ℂ ψ (-z)
   rw [measureReal_two_zpow_smul, zpow_neg, zpow_natCast, inv_eq_one_div, ← one_div_pow] at h1
   have h2 : ((1 / 2 : ℝ) ^ n) ^ Module.finrank ℝ V ≤ (1 / 2 : ℝ) ^ n :=
     pow_le_of_le_one (by positivity) (pow_le_one₀ (by norm_num) (by norm_num)) hd.ne'
@@ -265,26 +265,27 @@ theorem pairwise_disjoint_dyadicCopy {Q : Set V} {a₀ b₀ : ℝ} (ha₀ : 0 < 
 
 /-- The counterexample `f = 𝟙_{⋃_j Q_j}`. -/
 def counterexample (Q : Set V) (L : ℕ) : V → ℂ :=
-  (⋃ j, dyadicCopy Q L j).indicator fun _ => (1 : ℂ)
+  (⋃ j, dyadicCopy Q L j).indicator fun _ ↦ (1 : ℂ)
 
 theorem measurable_counterexample {Q : Set V} (hQ : MeasurableSet Q) (L : ℕ) :
     Measurable (counterexample Q L) :=
-  measurable_const.indicator (MeasurableSet.iUnion fun j => measurableSet_dyadicCopy hQ L j)
+  measurable_const.indicator (MeasurableSet.iUnion fun j ↦ measurableSet_dyadicCopy hQ L j)
 
 /-- `f ∈ L¹` (its support `⋃ Q_j` is bounded). -/
 theorem integrable_counterexample {Q : Set V} (hQ : MeasurableSet Q) {b₀ : ℝ}
     (hQb : Q ⊆ ball 0 b₀) (L : ℕ) : Integrable (counterexample Q L) := by
   have hmeasU : MeasurableSet (⋃ j, dyadicCopy Q L j) :=
-    MeasurableSet.iUnion fun j => measurableSet_dyadicCopy hQ L j
+    MeasurableSet.iUnion fun j ↦ measurableSet_dyadicCopy hQ L j
   have hfin : volume (⋃ j, dyadicCopy Q L j) ≠ ∞ :=
-    ((measure_mono (Set.iUnion_subset fun j => dyadicCopy_subset_ball hQb L j)).trans_lt
+    ((measure_mono (Set.iUnion_subset fun j ↦ dyadicCopy_subset_ball hQb L j)).trans_lt
       measure_ball_lt_top).ne
   exact IntegrableOn.integrable_indicator (integrableOn_const hfin) hmeasU
 
 /-- `‖f‖_∞ = 1`. -/
-theorem eLpNorm_top_counterexample {Q : Set V} (hQ : volume Q ≠ 0) (L : ℕ) :
+theorem eLpNorm_top_counterexample {Q : Set V} (hQm : MeasurableSet Q) (hQ : volume Q ≠ 0) (L : ℕ) :
     eLpNorm (counterexample Q L) ∞ volume = 1 := by
-  rw [eLpNorm_exponent_top, counterexample, eLpNormEssSup_indicator_const_eq _ _ ?_, enorm_one]
+  rw [eLpNorm_exponent_top (measurable_counterexample hQm L).aestronglyMeasurable,
+    counterexample, eLpNormEssSup_indicator_const_eq _ _ ?_, eNorm_one]
   refine (measure_pos_of_superset (Set.subset_iUnion (dyadicCopy Q L) 0) ?_).ne'
   rwa [dyadicCopy_zero]
 
@@ -296,11 +297,11 @@ theorem proj_counterexample_zero {Q : Set V} (hQ : MeasurableSet Q) {L : ℕ}
     proj ψ k (counterexample Q L) 0 =
       ∑' i : ℕ, ∫ y in dyadicCopy Q L i, dilatedKernel ψ k (-y) := by
   have hmeas : ∀ i, MeasurableSet (dyadicCopy Q L i) := measurableSet_dyadicCopy hQ L
-  have hint : Integrable fun y => dilatedKernel ψ k (-y) := (dilatedKernel ψ k).integrable.comp_neg
+  have hint : Integrable fun y ↦ dilatedKernel ψ k (-y) := (dilatedKernel ψ k).integrable.comp_neg
   unfold proj counterexample
   simp_rw [zero_sub]
-  have h : ∀ y, dilatedKernel ψ k (-y) * (⋃ j, dyadicCopy Q L j).indicator (fun _ => (1 : ℂ)) y =
-      (⋃ j, dyadicCopy Q L j).indicator (fun y => dilatedKernel ψ k (-y)) y := by
+  have h : ∀ y, dilatedKernel ψ k (-y) * (⋃ j, dyadicCopy Q L j).indicator (fun _ ↦ (1 : ℂ)) y =
+      (⋃ j, dyadicCopy Q L j).indicator (fun y ↦ dilatedKernel ψ k (-y)) y := by
     intro y
     by_cases hy : y ∈ ⋃ j, dyadicCopy Q L j <;> simp [hy]
   simp_rw [h]
@@ -314,7 +315,7 @@ theorem setIntegral_dilatedKernel_dyadicCopy (ψ : 𝓢(V, ℂ)) (Q : Set V) (L 
   have hk0 : ((2 : ℝ) ^ k) ≠ 0 := two_zpow_ne_zero k
   simp_rw [dilatedKernel_apply, smul_neg]
   rw [integral_const_mul]
-  have hcv := Measure.setIntegral_comp_smul volume (fun z => ψ (-z)) (dyadicCopy Q L i) hk0
+  have hcv := Measure.setIntegral_comp_smul volume (fun z ↦ ψ (-z)) (dyadicCopy Q L i) hk0
   rw [hcv, Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul, two_zpow_mul_abs_inv_pow,
     Complex.ofReal_one, one_mul]
   unfold chunkIntegral dyadicCopy
@@ -336,7 +337,7 @@ theorem half_pow_mul_le {L n : ℕ} (hL : 1 ≤ L) (hn : 1 ≤ n) :
 theorem natAbs_neg_natCast_add_one (n : ℕ) : (-((n : ℤ) + 1)).natAbs = n + 1 := by omega
 
 /-- `Σ_{m ∈ ℤ} (1/2)^{|m|} = 3`. -/
-theorem summable_half_pow_natAbs : Summable fun m : ℤ => (1 / 2 : ℝ) ^ m.natAbs := by
+theorem summable_half_pow_natAbs : Summable fun m : ℤ ↦ (1 / 2 : ℝ) ^ m.natAbs := by
   refine Summable.of_nat_of_neg_add_one ?_ ?_
   · simpa only [Int.natAbs_natCast] using summable_geometric_two
   · simp only [natAbs_neg_natCast_add_one, pow_succ]
@@ -361,17 +362,17 @@ theorem norm_proj_counterexample_zero_sub_le {Q : Set V} (hQ : MeasurableSet Q) 
   rw [proj_counterexample_zero hQ hdisj]
   simp_rw [setIntegral_dilatedKernel_dyadicCopy]
   -- the majorant `b(m) = 2K (1/2)^L (1/2)^{|m|}` on `ℤ`
-  set b : ℤ → ℝ := fun m => 2 * K * (1 / 2 : ℝ) ^ L * (1 / 2 : ℝ) ^ m.natAbs with hb
-  have hb_nonneg : ∀ m, 0 ≤ b m := fun m => by positivity
+  set b : ℤ → ℝ := fun m ↦ 2 * K * (1 / 2 : ℝ) ^ L * (1 / 2 : ℝ) ^ m.natAbs with hb
+  have hb_nonneg : ∀ m, 0 ≤ b m := fun m ↦ by positivity
   have hb_summable : Summable b := summable_half_pow_natAbs.mul_left _
   have hb_tsum : ∑' m, b m = 6 * K * (1 / 2 : ℝ) ^ L := by
     simp only [hb]
     rw [tsum_mul_left, tsum_half_pow_natAbs]; ring
-  have hinj : Function.Injective fun i : ℕ => (j : ℤ) - i := fun a b h => by
+  have hinj : Function.Injective fun i : ℕ ↦ (j : ℤ) - i := fun a b h ↦ by
     have : (a : ℤ) = b := by simpa using h
     exact_mod_cast this
   -- the terms with the diagonal removed
-  set t : ℕ → ℂ := fun i =>
+  set t : ℕ → ℂ := fun i ↦
     chunkIntegral ψ Q ((L : ℤ) * ((j : ℤ) - i)) - if i = j then chunkIntegral ψ Q 0 else 0 with ht
   have ht_bound : ∀ i, ‖t i‖ ≤ b ((j : ℤ) - i) := by
     intro i
@@ -380,7 +381,7 @@ theorem norm_proj_counterexample_zero_sub_le {Q : Set V} (hQ : MeasurableSet Q) 
       have h0 : t i = 0 := by simp [ht]
       rw [h0, norm_zero]
       exact hb_nonneg _
-    · simp only [ht, hij, if_false, sub_zero]
+    · simp only [ht, hij, ite_false, sub_zero]
       refine (hK _).trans ?_
       rw [Int.natAbs_mul, Int.natAbs_natCast]
       have hn : 1 ≤ ((j : ℤ) - i).natAbs := by omega
@@ -390,15 +391,15 @@ theorem norm_proj_counterexample_zero_sub_le {Q : Set V} (hQ : MeasurableSet Q) 
           ≤ K * (2 * (1 / 2 : ℝ) ^ L * (1 / 2 : ℝ) ^ ((j : ℤ) - i).natAbs) :=
             mul_le_mul_of_nonneg_left h hK0
         _ = _ := by ring
-  have hbj : Summable fun i : ℕ => b ((j : ℤ) - i) := hb_summable.comp_injective hinj
-  have ht_norm : Summable fun i => ‖t i‖ :=
-    Summable.of_nonneg_of_le (fun i => norm_nonneg _) ht_bound hbj
+  have hbj : Summable fun i : ℕ ↦ b ((j : ℤ) - i) := hb_summable.comp_injective hinj
+  have ht_norm : Summable fun i ↦ ‖t i‖ :=
+    Summable.of_nonneg_of_le (fun i ↦ norm_nonneg _) ht_bound hbj
   have ht_sum : Summable t := ht_norm.of_norm
-  have hite : Summable fun i : ℕ => if i = j then chunkIntegral ψ Q 0 else 0 :=
+  have hite : Summable fun i : ℕ ↦ if i = j then chunkIntegral ψ Q 0 else 0 :=
     (hasSum_ite_eq j _).summable
-  have ha_sum : Summable fun i : ℕ => chunkIntegral ψ Q ((L : ℤ) * ((j : ℤ) - i)) := by
+  have ha_sum : Summable fun i : ℕ ↦ chunkIntegral ψ Q ((L : ℤ) * ((j : ℤ) - i)) := by
     have := ht_sum.add hite
-    refine this.congr fun i => ?_
+    refine this.congr fun i ↦ ?_
     simp only [ht, sub_add_cancel]
   have hsplit : ∑' i : ℕ, chunkIntegral ψ Q ((L : ℤ) * ((j : ℤ) - i)) - chunkIntegral ψ Q 0 =
       ∑' i, t i := by
@@ -408,7 +409,7 @@ theorem norm_proj_counterexample_zero_sub_le {Q : Set V} (hQ : MeasurableSet Q) 
   calc ‖∑' i, t i‖ ≤ ∑' i, ‖t i‖ := norm_tsum_le_tsum_norm ht_norm
     _ ≤ ∑' i : ℕ, b ((j : ℤ) - i) := ht_norm.tsum_le_tsum ht_bound hbj
     _ ≤ ∑' m, b m :=
-        Summable.tsum_le_tsum_of_inj _ hinj (fun m _ => hb_nonneg m) (fun _ => le_rfl) hbj
+        Summable.tsum_le_tsum_of_inj _ hinj (fun m _ ↦ hb_nonneg m) (fun _ ↦ le_rfl) hbj
           hb_summable
     _ = 6 * K * (1 / 2 : ℝ) ^ L := hb_tsum
 
@@ -469,7 +470,7 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
     calc ‖q‖ = ‖w + (q - w)‖ := by rw [add_sub_cancel]
       _ ≤ ‖w‖ + ‖q - w‖ := norm_add_le _ _
       _ < b₀ := by rw [hb₀def]; linarith
-  have hQb : Q ⊆ ball 0 b₀ := fun q hq => mem_ball_zero_iff.mpr (hQab q hq).2
+  have hQb : Q ⊆ ball 0 b₀ := fun q hq ↦ mem_ball_zero_iff.mpr (hQab q hq).2
   have hQmeas : MeasurableSet Q := measurableSet_ball
   have hQne : volume Q ≠ 0 := (measure_ball_pos volume w hδ).ne'
   -- the constant `K`
@@ -499,11 +500,11 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
     nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) L]
   have hdisj := pairwise_disjoint_dyadicCopy ha₀ hQab hLdisj
   refine ⟨counterexample Q L, measurable_counterexample hQmeas L,
-    eLpNorm_top_counterexample hQne L, ?_⟩
+    eLpNorm_top_counterexample hQmeas hQne L, ?_⟩
   have hlow : ∀ j : ℕ, ‖chunkIntegral ψ Q 0‖ / 2 ≤
       ‖proj ψ ((L : ℤ) * j) (counterexample Q L) 0‖ :=
     norm_proj_counterexample_zero_ge hQmeas hL1 hdisj ψ hK0 hK hL6
-  have hcont : ∀ k, Continuous (proj ψ k (counterexample Q L)) := fun k =>
+  have hcont : ∀ k, Continuous (proj ψ k (counterexample Q L)) := fun k ↦
     continuous_proj_of_integrable ψ k (integrable_counterexample hQmeas hQb L)
   apply essSup_eq_top_of_forall_measure_pos
   intro c
@@ -518,15 +519,15 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
       A4 < ‖proj ψ ((L : ℤ) * j) (counterexample Q L) x‖ := by
     rw [eventually_all_finset]
     intro j _
-    have hc : ContinuousAt (fun x => ‖proj ψ ((L : ℤ) * j) (counterexample Q L) x‖) 0 :=
+    have hc : ContinuousAt (fun x ↦ ‖proj ψ ((L : ℤ) * j) (counterexample Q L) x‖) 0 :=
       (hcont _).norm.continuousAt
     exact continuousAt_const.eventually_lt hc (by linarith [hlow j])
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp hev
-  refine lt_of_lt_of_le (measure_ball_pos volume (0 : V) hε) (measure_mono fun x hx => ?_)
+  refine lt_of_lt_of_le (measure_ball_pos volume (0 : V) hε) (measure_mono fun x hx ↦ ?_)
   have hx' := hball (mem_ball.mp hx)
   show ENNReal.ofReal c < squareFunction ψ (counterexample Q L) x
   -- lower bound for `Sf(x)²`
-  have hinjL : Set.InjOn (fun j : ℕ => (L : ℤ) * j) ↑(Finset.range N) := by
+  have hinjL : Set.InjOn (fun j : ℕ ↦ (L : ℤ) * j) ↑(Finset.range N) := by
     intro a _ b _ h
     have hL0 : (L : ℤ) ≠ 0 := by exact_mod_cast (show L ≠ 0 by omega)
     exact_mod_cast mul_left_cancel₀ hL0 h
@@ -536,20 +537,20 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
           rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ENNReal.ofReal_mul (by positivity),
             ENNReal.ofReal_natCast, ENNReal.ofReal_pow hA4pos.le]
       _ ≤ ∑ j ∈ Finset.range N, ‖proj ψ ((L : ℤ) * j) (counterexample Q L) x‖ₑ ^ 2 := by
-          refine Finset.sum_le_sum fun j hj => ?_
+          refine Finset.sum_le_sum fun j hj ↦ ?_
           rw [← ofReal_norm]
-          exact ENNReal.pow_le_pow_left (ENNReal.ofReal_le_ofReal (hx' j hj).le)
-      _ = ∑ k ∈ (Finset.range N).image (fun j : ℕ => (L : ℤ) * j),
+          exact pow_le_pow_left (ENNReal.ofReal_le_ofReal (hx' j hj).le) 2
+      _ = ∑ k ∈ (Finset.range N).image (fun j : ℕ ↦ (L : ℤ) * j),
             ‖proj ψ k (counterexample Q L) x‖ₑ ^ 2 :=
-          (Finset.sum_image (f := fun k => ‖proj ψ k (counterexample Q L) x‖ₑ ^ 2) hinjL).symm
-      _ ≤ ∑' k : ℤ, ‖proj ψ k (counterexample Q L) x‖ₑ ^ 2 := ENNReal.sum_le_tsum _
+          (Finset.sum_image (f := fun k ↦ ‖proj ψ k (counterexample Q L) x‖ₑ ^ 2) hinjL).symm
+      _ ≤ ∑' k : ℤ, ‖proj ψ k (counterexample Q L) x‖ₑ ^ 2 := sum_le_tsum _
   have hlt : ENNReal.ofReal (max c 0) ^ 2 < squareFunction ψ (counterexample Q L) x ^ 2 := by
     refine lt_of_lt_of_le ?_ hsq
     rw [← ENNReal.ofReal_pow (le_max_right _ _)]
     exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hN'
   have hmax : ENNReal.ofReal (max c 0) < squareFunction ψ (counterexample Q L) x := by
     by_contra hcon
-    exact absurd hlt (not_lt.mpr (ENNReal.pow_le_pow_left (not_lt.mp hcon)))
+    exact absurd hlt (not_lt.mpr (pow_le_pow_left (not_lt.mp hcon) 2))
   exact lt_of_le_of_lt (ENNReal.ofReal_le_ofReal (le_max_left _ _)) hmax
 
 end LittlewoodPaleySquare

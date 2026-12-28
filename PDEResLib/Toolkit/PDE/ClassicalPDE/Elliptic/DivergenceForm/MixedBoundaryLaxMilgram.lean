@@ -42,6 +42,8 @@ def IsMixedWeakSolution (A : EllipticCoeffs d lam Lam) (c : EuclideanSpace ℝ (
     (u : WkpSpace volume Ω 2 1 ℝ) : Prop :=
   u ∈ V ∧ ∀ v ∈ V, mixedForm A c u v = ⟪f, v.toLp⟫_ℝ
 
+/-- If `c` is measurable and `∀ x, |c x| ≤ C₁`, then `weightForm` preserves addition in the second
+argument. -/
 private theorem weightForm_add_right {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm : Measurable c)
     {C₁ : ℝ} (hc : ∀ x, |c x| ≤ C₁) (u v w : WkpSpace volume Ω 2 1 ℝ) :
     weightForm c u (v + w) = weightForm c u v + weightForm c u w := by
@@ -52,6 +54,7 @@ private theorem weightForm_add_right {c : EuclideanSpace ℝ (Fin d) → ℝ} (h
   filter_upwards [Lp.coeFn_add v.toLp w.toLp] with x hx
   rw [hx, Pi.add_apply]; ring
 
+/-- `weightForm c u (r • v)` equals `r * weightForm c u v`. -/
 private theorem weightForm_smul_right (c : EuclideanSpace ℝ (Fin d) → ℝ) (r : ℝ)
     (u v : WkpSpace volume Ω 2 1 ℝ) : weightForm c u (r • v) = r * weightForm c u v := by
   simp only [weightForm, WkpSpace.toLp_smul]
@@ -60,11 +63,14 @@ private theorem weightForm_smul_right (c : EuclideanSpace ℝ (Fin d) → ℝ) (
   filter_upwards [Lp.coeFn_smul r v.toLp] with x hx
   rw [hx, Pi.smul_apply, smul_eq_mul]; ring
 
+/-- `weightForm c` is symmetric in its last two arguments. -/
 private theorem weightForm_comm (c : EuclideanSpace ℝ (Fin d) → ℝ)
     (u v : WkpSpace volume Ω 2 1 ℝ) : weightForm c u v = weightForm c v u := by
   simp only [weightForm]
   congr 1; ext x; ring
 
+/-- If `c` is measurable and `∀ x, |c x| ≤ C₁`, then the absolute value of `weightForm c u v` is
+bounded above by `C₁ * ‖u‖ * ‖v‖`. -/
 private theorem abs_weightForm_le {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm : Measurable c)
     {C₁ : ℝ} (hc : ∀ x, |c x| ≤ C₁) (u v : WkpSpace volume Ω 2 1 ℝ) :
     |weightForm c u v| ≤ C₁ * ‖u‖ * ‖v‖ := by
@@ -74,6 +80,7 @@ private theorem abs_weightForm_le {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm 
   exact mul_le_mul_of_nonneg_left
     (mul_le_mul u.norm_toLp_le v.norm_toLp_le (norm_nonneg _) (norm_nonneg _)) hC₁
 
+/-- The square root of `dirichletEnergy u` is bounded above by the norm of `u`. -/
 private lemma sqrt_dirichletEnergy_le (u : WkpSpace volume Ω 2 1 ℝ) :
     Real.sqrt (dirichletEnergy u) ≤ ‖u‖ :=
   calc Real.sqrt (dirichletEnergy u)
@@ -88,7 +95,7 @@ theorem abs_mixedForm_le [NeZero d] (A : EllipticCoeffs d lam Lam) (hlam : 0 ≤
     |mixedForm A c u v| ≤ (Lam + C₁) * ‖u‖ * ‖v‖ := by
   unfold mixedForm
   have hLam_nn : 0 ≤ Lam := by
-    set ξ : Fin d → ℝ := fun _ => 1
+    set ξ : Fin d → ℝ := fun _ ↦ 1
     have h1 := A.upper 0 ξ
     have h2 := A.lower 0 ξ
     have hS : (0 : ℝ) < ∑ i : Fin d, ξ i ^ 2 := by
@@ -120,14 +127,14 @@ theorem mixedForm_self_ge (A : EllipticCoeffs d lam Lam) (hlam : 0 < lam)
   have hcoeff := le_coeffForm_self A hlam.le u
   set φ := u.toLp
   have hC₁ : ∀ x, |c x| ≤ C₁ :=
-    fun x => abs_le.mpr ⟨by linarith [(hc x).1, (hc x).2, hc₀], (hc x).2⟩
+    fun x ↦ abs_le.mpr ⟨by linarith [(hc x).1, (hc x).2, hc₀], (hc x).2⟩
   have hweight : c₀ * ‖φ‖ ^ 2 ≤ weightForm c u u := by
     rw [norm_sq_eq_integral_mul_self, ← integral_const_mul]
     unfold weightForm
     apply integral_mono_ae
     · exact (MemLp.integrable_mul (Lp.memLp φ) (Lp.memLp φ)).const_mul _
     · exact coeff_integrable c hcm hC₁ _ _ (Lp.memLp φ) (Lp.memLp φ)
-    · exact ae_of_all _ fun x => by
+    · exact ae_of_all _ fun x ↦ by
         nlinarith [(hc x).1, mul_self_nonneg (φ x)]
   rw [norm_sq_eq_toLp_add_dirichletEnergy u]
   calc min lam c₀ * (‖φ‖ ^ 2 + dirichletEnergy u)
@@ -138,17 +145,21 @@ theorem mixedForm_self_ge (A : EllipticCoeffs d lam Lam) (hlam : 0 < lam)
     _ ≤ weightForm c u u + coeffForm A u u := add_le_add hweight hcoeff
     _ = coeffForm A u u + weightForm c u u := add_comm _ _
 
+/-- If `c` is measurable and `∀ x, |c x| ≤ C₁`, then `mixedForm` preserves addition in the second
+argument. -/
 private theorem mixedForm_add_right (A : EllipticCoeffs d lam Lam)
     {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm : Measurable c) {C₁ : ℝ} (hc : ∀ x, |c x| ≤ C₁)
     (u v w : WkpSpace volume Ω 2 1 ℝ) :
     mixedForm A c u (v + w) = mixedForm A c u v + mixedForm A c u w := by
   simp only [mixedForm, coeffForm_add_right, weightForm_add_right hcm hc]; ring
 
+/-- `mixedForm A c u (r • v)` equals `r * mixedForm A c u v`. -/
 private theorem mixedForm_smul_right (A : EllipticCoeffs d lam Lam)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (r : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
     mixedForm A c u (r • v) = r * mixedForm A c u v := by
   simp only [mixedForm, coeffForm_smul_right, weightForm_smul_right]; ring
 
+/-- `mixedForm A c` is symmetric in its last two arguments. -/
 private theorem mixedForm_comm (A : EllipticCoeffs d lam Lam)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
     mixedForm A c u v = mixedForm A c v u := by
@@ -159,19 +170,19 @@ noncomputable def mixedBilin [NeZero d] (A : EllipticCoeffs d lam Lam) (hlam : 0
     {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm : Measurable c) {C₁ : ℝ} (hc : ∀ x, |c x| ≤ C₁) :
     WkpSpace volume Ω 2 1 ℝ →L[ℝ] WkpSpace volume Ω 2 1 ℝ →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
-    { toFun := fun u =>
-        { toFun := fun v => mixedForm A c u v
+    { toFun := fun u ↦
+        { toFun := fun v ↦ mixedForm A c u v
           map_add' := mixedForm_add_right A hcm hc u
-          map_smul' := fun r v => mixedForm_smul_right A c r u v }
-      map_add' := fun u u' => LinearMap.ext fun v => by
+          map_smul' := fun r v ↦ mixedForm_smul_right A c r u v }
+      map_add' := fun u u' ↦ LinearMap.ext fun v ↦ by
         show mixedForm A c (u + u') v = mixedForm A c u v + mixedForm A c u' v
         rw [mixedForm_comm, mixedForm_add_right A hcm hc, mixedForm_comm A c v u,
           mixedForm_comm A c v u']
-      map_smul' := fun r u => LinearMap.ext fun v => by
+      map_smul' := fun r u ↦ LinearMap.ext fun v ↦ by
         show mixedForm A c (r • u) v = r * mixedForm A c u v
         rw [mixedForm_comm, mixedForm_smul_right, mixedForm_comm A c v u] }
     (Lam + C₁)
-    (fun u v => by
+    (fun u v ↦ by
       show ‖mixedForm A c u v‖ ≤ _
       rw [Real.norm_eq_abs]
       exact abs_mixedForm_le A hlam hcm hc u v)
@@ -185,9 +196,9 @@ theorem existsUnique_mixedWeakSolution [NeZero d] (A : EllipticCoeffs d lam Lam)
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     ∃! u : WkpSpace volume Ω 2 1 ℝ, IsMixedWeakSolution A c V f u := by
   have hcabs : ∀ x, |c x| ≤ C₁ :=
-    fun x => abs_le.mpr ⟨by linarith [(hc x).1, (hc x).2, hc₀], (hc x).2⟩
+    fun x ↦ abs_le.mpr ⟨by linarith [(hc x).1, (hc x).2, hc₀], (hc x).2⟩
   have h := existsUnique_of_isCoercive_on (mixedBilin A hlam.le hcm hcabs) V hV
-    (lt_min hlam hc₀) (fun v _ => mixedForm_self_ge A hlam hcm hc₀ hc v) 0
+    (lt_min hlam hc₀) (fun v _ ↦ mixedForm_self_ge A hlam hcm hc₀ hc v) 0
     ((innerSL ℝ f).comp (WkpSpace.toLpCLM ℝ volume Ω 2 1 ℝ))
   simp only [sub_zero] at h
   exact h

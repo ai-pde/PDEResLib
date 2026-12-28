@@ -56,7 +56,7 @@ variable (T : H →ₗ.[𝕜] H) (U : Submodule 𝕜 H) [U.HasOrthogonalProjecti
 /-- The **macroscopic transport** `T P`, with domain `{f | P f ∈ D(T)}`. -/
 noncomputable def compStarProjection : H →ₗ.[𝕜] H where
   domain := T.domain.comap (U.starProjection : H →ₗ[𝕜] H)
-  toFun := T.toFun.comp ((U.starProjection : H →ₗ[𝕜] H).restrict fun _ hx => hx)
+  toFun := T.toFun.comp ((U.starProjection : H →ₗ[𝕜] H).restrict fun _ hx ↦ hx)
 
 /-- `(T P) x = T (P x)`. -/
 theorem compStarProjection_apply (x : (T.compStarProjection U).domain) :
@@ -94,10 +94,10 @@ theorem mem_graph_compStarProjection_iff {p : H × H} :
 
 /-- `T P` is closed when `T` is. -/
 theorem isClosed_compStarProjection (hT : T.IsClosed) : (T.compStarProjection U).IsClosed := by
-  have hc : Continuous fun p : H × H => (U.starProjection p.1, p.2) :=
+  have hc : Continuous fun p : H × H ↦ (U.starProjection p.1, p.2) :=
     (U.starProjection.continuous.comp continuous_fst).prodMk continuous_snd
   have : ((T.compStarProjection U).graph : Set (H × H)) =
-      (fun p : H × H => (U.starProjection p.1, p.2)) ⁻¹' (T.graph : Set (H × H)) := by
+      (fun p : H × H ↦ (U.starProjection p.1, p.2)) ⁻¹' (T.graph : Set (H × H)) := by
     ext p
     exact mem_graph_compStarProjection_iff
   change _root_.IsClosed ((T.compStarProjection U).graph : Set (H × H))
@@ -151,7 +151,7 @@ private theorem starProjection_compStarProjection_eq_zero
 theorem compensator_compStarProjection_starProjection (hTP : (T.compStarProjection U).IsClosed)
     (hpar : ∀ u : T.domain, (u : H) ∈ U → U.starProjection (T u) = 0) (f : H) :
     (T.compStarProjection U).compensator (U.starProjection f) = 0 := by
-  have h := eq_compensator_apply hTP (f := U.starProjection f) 0 fun φ => by
+  have h := eq_compensator_apply hTP (f := U.starProjection f) 0 fun φ ↦ by
     rw [Submodule.coe_zero, inner_zero_left, map_zero, inner_zero_left, zero_add,
       U.inner_starProjection_left_eq_right, starProjection_compStarProjection_eq_zero hpar,
       inner_zero_right]

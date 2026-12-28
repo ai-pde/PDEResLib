@@ -83,7 +83,7 @@ structure SDiff (ι : Type*) [Fintype ι] where
 namespace SDiff
 
 /-- Elements of `SDiff ι` can be evaluated as functions of type `(ι → ℝ) → ι → ℝ`. -/
-instance : CoeFun (SDiff ι) fun _ => (ι → ℝ) → ι → ℝ := ⟨SDiff.toFun⟩
+instance : CoeFun (SDiff ι) fun _ ↦ (ι → ℝ) → ι → ℝ := ⟨SDiff.toFun⟩
 
 variable (Φ : SDiff ι)
 
@@ -146,7 +146,7 @@ theorem fderiv_comp_fderiv_invFun (y : ι → ℝ) :
 /-- `DΨ(Φ x) (DΦ(x) v) = v`. -/
 theorem fderiv_invFun_fderiv_apply (x v : ι → ℝ) :
     fderiv ℝ Φ.invFun (Φ x) (fderiv ℝ Φ x v) = v := by
-  have := congrArg (fun L : (ι → ℝ) →L[ℝ] (ι → ℝ) => L v) (Φ.fderiv_invFun_comp_fderiv x)
+  have := congrArg (fun L : (ι → ℝ) →L[ℝ] (ι → ℝ) ↦ L v) (Φ.fderiv_invFun_comp_fderiv x)
   simpa using this
 
 /-- `|det DΨ| = 1`. -/
@@ -158,11 +158,11 @@ theorem abs_det_fderiv_invFun (y : ι → ℝ) : |(fderiv ℝ Φ.invFun y).det| 
   exact h'
 
 /-- `DΦ` is periodic. -/
-theorem isPeriodic_fderiv : IsPeriodic (fderiv ℝ Φ) := fun m x => by
-  have h1 : fderiv ℝ (fun y => Φ (y + latticePt m)) x = fderiv ℝ Φ (x + latticePt m) :=
+theorem isPeriodic_fderiv : IsPeriodic (fderiv ℝ Φ) := fun m x ↦ by
+  have h1 : fderiv ℝ (fun y ↦ Φ (y + latticePt m)) x = fderiv ℝ Φ (x + latticePt m) :=
     fderiv_comp_add_right _
-  have h2 : (fun y => Φ (y + latticePt m)) = fun y => Φ y + latticePt m :=
-    funext fun y => Φ.apply_add_latticePt y m
+  have h2 : (fun y ↦ Φ (y + latticePt m)) = fun y ↦ Φ y + latticePt m :=
+    funext fun y ↦ Φ.apply_add_latticePt y m
   rw [h2, fderiv_add_const] at h1
   exact h1.symm
 
@@ -240,7 +240,7 @@ def trans (Φ' : SDiff ι) : SDiff ι where
     show Φ' (Φ (x + latticePt m)) = Φ' (Φ x) + latticePt m
     rw [Φ.apply_add_latticePt, Φ'.apply_add_latticePt]
   abs_det_fderiv x := by
-    have h : fderiv ℝ (fun x => Φ' (Φ x)) x = (fderiv ℝ Φ' (Φ x)).comp (fderiv ℝ Φ x) :=
+    have h : fderiv ℝ (fun x ↦ Φ' (Φ x)) x = (fderiv ℝ Φ' (Φ x)).comp (fderiv ℝ Φ x) :=
       fderiv_comp x (Φ'.differentiable (Φ x)) (Φ.differentiable x)
     rw [h, det_clm_comp, abs_mul, Φ'.abs_det_fderiv, Φ.abs_det_fderiv, one_mul]
 
@@ -288,8 +288,8 @@ theorem measurableEmbedding : MeasurableEmbedding Φ := Φ.toMeasurableEquiv.mea
 /-- `|Φ(s)| = |s|` (change of variables with `|det DΦ| = 1`). -/
 theorem volume_image {s : Set (ι → ℝ)} (hs : MeasurableSet s) : volume (Φ '' s) = volume s := by
   have h := lintegral_image_eq_lintegral_abs_det_fderiv_mul volume hs
-    (fun x _ => (Φ.differentiable x).hasFDerivAt.hasFDerivWithinAt) Φ.injective.injOn
-    (fun _ => (1 : ℝ≥0∞))
+    (fun x _ ↦ (Φ.differentiable x).hasFDerivAt.hasFDerivWithinAt) Φ.injective.injOn
+    (fun _ ↦ (1 : ℝ≥0∞))
   simp only [Φ.abs_det_fderiv, ENNReal.ofReal_one, mul_one] at h
   rwa [setLIntegral_one, setLIntegral_one] at h
 
@@ -318,7 +318,7 @@ theorem apply_vadd (z : lattice ι) (x : ι → ℝ) : Φ (z +ᵥ x) = z +ᵥ Φ
 
 /-- The composition of a periodic function with `Φ` is periodic. -/
 theorem isPeriodic_comp {α : Type*} {f : (ι → ℝ) → α} (hf : IsPeriodic f) :
-    IsPeriodic fun x => f (Φ x) := fun m x => by
+    IsPeriodic fun x ↦ f (Φ x) := fun m x ↦ by
   simp only [Φ.apply_add_latticePt, hf m]
 
 end SDiff

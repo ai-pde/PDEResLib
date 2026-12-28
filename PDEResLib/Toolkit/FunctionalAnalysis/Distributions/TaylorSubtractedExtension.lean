@@ -48,7 +48,7 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 /-- The Taylor polynomial of degree `k` of `φ` at `0`:
 `P^k_φ(x) = Σ_{j ≤ k} (1/j!) D^jφ(0)[x, …, x]`. -/
 noncomputable def taylorPoly (k : ℕ) (φ : E → ℝ) (x : E) : ℝ :=
-  ∑ j ∈ Finset.range (k + 1), ((j.factorial : ℝ)⁻¹) * iteratedFDeriv ℝ j φ 0 (fun _ => x)
+  ∑ j ∈ Finset.range (k + 1), ((j.factorial : ℝ)⁻¹) * iteratedFDeriv ℝ j φ 0 (fun _ ↦ x)
 
 /-- The Taylor-subtracted extension `F_a^k` of `‖x‖^{-λ}`, as a functional on test functions. -/
 noncomputable def taylorExt (lam : ℝ) (k : ℕ) (a : ℝ) (φ : E → ℝ) : ℝ :=
@@ -59,9 +59,9 @@ noncomputable def taylorExt (lam : ℝ) (k : ℕ) (a : ℝ) (φ : E → ℝ) : �
 
 /-- Derivatives of `φ` along the ray `t ↦ t x`: `(d/dt)^j φ(t x) = D^jφ(t x)[x, …, x]`. -/
 theorem iteratedDeriv_ray {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (x : E) (j : ℕ) (t : ℝ) :
-    iteratedDeriv j (fun s : ℝ => φ (s • x)) t = iteratedFDeriv ℝ j φ (t • x) (fun _ => x) := by
+    iteratedDeriv j (fun s : ℝ ↦ φ (s • x)) t = iteratedFDeriv ℝ j φ (t • x) (fun _ ↦ x) := by
   set L : ℝ →L[ℝ] E := ContinuousLinearMap.toSpanSingleton ℝ x with hL
-  have hfun : (fun s : ℝ => φ (s • x)) = φ ∘ L := by
+  have hfun : (fun s : ℝ ↦ φ (s • x)) = φ ∘ L := by
     funext s
     simp [hL, ContinuousLinearMap.toSpanSingleton_apply]
   rw [hfun, iteratedDeriv_eq_iteratedFDeriv,
@@ -73,19 +73,19 @@ theorem iteratedDeriv_ray {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (x : E) (
 theorem norm_sub_taylorPoly_le {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (k : ℕ) {M : ℝ}
     (hM : ∀ y, ‖iteratedFDeriv ℝ (k + 1) φ y‖ ≤ M) (x : E) :
     |φ x - taylorPoly k φ x| ≤ M * ‖x‖ ^ (k + 1) / (k + 1).factorial := by
-  set g : ℝ → ℝ := fun s => φ (s • x) with hg_def
+  set g : ℝ → ℝ := fun s ↦ φ (s • x) with hg_def
   have hg : ContDiff ℝ ∞ g := hφ.comp (contDiff_id.smul contDiff_const)
   have hI : uIcc (0 : ℝ) 1 = Icc 0 1 := uIcc_of_le zero_le_one
   have hU : UniqueDiffOn ℝ (uIcc (0 : ℝ) 1) := by
     rw [hI]; exact uniqueDiffOn_Icc zero_lt_one
   have hwithin : ∀ j : ℕ, ∀ s ∈ uIcc (0 : ℝ) 1,
-      iteratedDerivWithin j g (uIcc 0 1) s = iteratedDeriv j g s := fun j s hs =>
+      iteratedDerivWithin j g (uIcc 0 1) s = iteratedDeriv j g s := fun j s hs ↦
     iteratedDerivWithin_eq_iteratedDeriv hU (hg.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt hs
   have hcd : ContDiffOn ℝ k g (uIcc 0 1) := (hg.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffOn
   have hdiff : DifferentiableOn ℝ (iteratedDerivWithin k g (uIcc 0 1)) (uIoo 0 1) := by
     have h1 : Differentiable ℝ (iteratedDeriv k g) :=
-      hg.differentiable_iteratedDeriv k (WithTop.coe_lt_coe.mpr (ENat.coe_lt_top k))
-    refine h1.differentiableOn.congr fun s hs => hwithin k s ?_
+      hg.differentiable_iteratedDeriv k (WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top k))
+    refine h1.differentiableOn.congr fun s hs ↦ hwithin k s ?_
     rw [uIoo_of_le zero_le_one] at hs
     rw [hI]
     exact Ioo_subset_Icc_self hs
@@ -94,7 +94,7 @@ theorem norm_sub_taylorPoly_le {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (k :
   have h0I : (0 : ℝ) ∈ uIcc (0 : ℝ) 1 := by rw [hI]; exact ⟨le_rfl, zero_le_one⟩
   have hpoly : taylorWithinEval g k (uIcc 0 1) 0 1 = taylorPoly k φ x := by
     rw [taylor_within_apply, taylorPoly]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [hwithin j 0 h0I, hg_def, iteratedDeriv_ray hφ x j 0]
     simp
   have hx'I : x' ∈ uIcc (0 : ℝ) 1 := by
@@ -102,10 +102,10 @@ theorem norm_sub_taylorPoly_le {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (k :
     rw [hI]
     exact Ioo_subset_Icc_self hx'
   have hrem : iteratedDerivWithin (k + 1) g (uIcc 0 1) x' =
-      iteratedFDeriv ℝ (k + 1) φ (x' • x) (fun _ => x) := by
+      iteratedFDeriv ℝ (k + 1) φ (x' • x) (fun _ ↦ x) := by
     rw [hwithin (k + 1) x' hx'I, hg_def, iteratedDeriv_ray hφ x (k + 1) x']
-  have hbound : ‖iteratedFDeriv ℝ (k + 1) φ (x' • x) (fun _ => x)‖ ≤ M * ‖x‖ ^ (k + 1) := by
-    calc ‖iteratedFDeriv ℝ (k + 1) φ (x' • x) (fun _ => x)‖
+  have hbound : ‖iteratedFDeriv ℝ (k + 1) φ (x' • x) (fun _ ↦ x)‖ ≤ M * ‖x‖ ^ (k + 1) := by
+    calc ‖iteratedFDeriv ℝ (k + 1) φ (x' • x) (fun _ ↦ x)‖
         ≤ ‖iteratedFDeriv ℝ (k + 1) φ (x' • x)‖ * ∏ _i : Fin (k + 1), ‖x‖ :=
           ContinuousMultilinearMap.le_opNorm _ _
       _ = ‖iteratedFDeriv ℝ (k + 1) φ (x' • x)‖ * ‖x‖ ^ (k + 1) := by
@@ -122,33 +122,34 @@ theorem norm_sub_taylorPoly_le {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (k :
 
 /-- `‖x‖^μ` is integrable on balls of `ℝᵈ` when `μ > −d`. -/
 theorem integrableOn_norm_rpow_ball (hd : 1 ≤ d) {μ : ℝ} (hμ : -(d : ℝ) < μ) (a : ℝ) :
-    IntegrableOn (fun x : E => ‖x‖ ^ μ) (Metric.ball (0 : E) a) := by
-  haveI : Nontrivial E := by
+    IntegrableOn (fun x : E ↦ ‖x‖ ^ μ) (Metric.ball (0 : E) a) := by
+  have : Nontrivial E := by
     refine nontrivial_of_ne (EuclideanSpace.single ⟨0, hd⟩ (1 : ℝ)) 0 ?_
     intro h
-    have := congrArg (fun v : E => v ⟨0, hd⟩) h
+    have := congrArg (fun v : E ↦ v ⟨0, hd⟩) h
     simp at this
   have key := MeasureTheory.integrableOn_fun_norm_addHaar (volume : Measure E)
-    (f := fun s : ℝ => s ^ μ) (r := a)
+    (f := fun s : ℝ ↦ s ^ μ) (r := a)
   refine key.mpr ?_
   have hexp : -1 < ((d : ℝ) - 1) + μ := by linarith
-  have h1 : IntegrableOn (fun y : ℝ => y ^ (((d : ℝ) - 1) + μ)) (Ioo 0 a) := by
+  have h1 : IntegrableOn (fun y : ℝ ↦ y ^ (((d : ℝ) - 1) + μ)) (Ioo 0 a) := by
     rcases le_or_gt 0 a with ha | ha
     · exact (intervalIntegrable_iff_integrableOn_Ioo_of_le ha).mp
         (intervalIntegral.intervalIntegrable_rpow' hexp)
     · rw [Ioo_eq_empty (by linarith)]
       exact integrableOn_empty
-  refine h1.congr_fun (fun y hy => ?_) measurableSet_Ioo
+  refine h1.congr_fun (fun y hy ↦ ?_) measurableSet_Ioo
   have hy0 : 0 < y := hy.1
   simp only [finrank_euclideanSpace_fin, smul_eq_mul]
   rw [Real.rpow_add hy0, ← Real.rpow_natCast, Nat.cast_pred hd]
 
+/-- `taylorPoly k φ` is continuous. -/
 theorem continuous_taylorPoly (k : ℕ) (φ : E → ℝ) : Continuous (taylorPoly k φ) := by
   unfold taylorPoly
   apply continuous_finsetSum
   intro j _
   exact continuous_const.mul
-    ((iteratedFDeriv ℝ j φ 0).coe_continuous.comp (continuous_pi fun _ => continuous_id))
+    ((iteratedFDeriv ℝ j φ 0).coe_continuous.comp (continuous_pi fun _ ↦ continuous_id))
 
 /-- Pointwise bound for the inner integrand: `|φ − P^k_φ| ‖x‖^{-λ} ≤ (M/(k+1)!) ‖x‖^{k+1−λ}`. -/
 theorem norm_taylorSub_mul_le {lam : ℝ} (hlam : 0 < lam) {k : ℕ} {φ : E → ℝ}
@@ -176,35 +177,35 @@ theorem norm_taylorSub_mul_le {lam : ℝ} (hlam : 0 < lam) {k : ℕ} {φ : E →
 theorem integrableOn_taylorSub (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : ℝ) < lam) {k : ℕ}
     (hk : lam - d < k + 1) {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (hsupp : HasCompactSupport φ)
     (a : ℝ) :
-    IntegrableOn (fun x : E => (φ x - taylorPoly k φ x) * ‖x‖ ^ (-lam))
+    IntegrableOn (fun x : E ↦ (φ x - taylorPoly k φ x) * ‖x‖ ^ (-lam))
       (Metric.closedBall (0 : E) a) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   obtain ⟨M, hM⟩ : ∃ M, ∀ y, ‖iteratedFDeriv ℝ (k + 1) φ y‖ ≤ M :=
     (hsupp.iteratedFDeriv (k + 1)).exists_bound_of_continuous
       (hφ.continuous_iteratedFDeriv (WithTop.coe_le_coe.mpr le_top))
-  have hker : IntegrableOn (fun x : E => M / (k + 1).factorial * ‖x‖ ^ ((k + 1 : ℝ) - lam))
+  have hker : IntegrableOn (fun x : E ↦ M / (k + 1).factorial * ‖x‖ ^ ((k + 1 : ℝ) - lam))
       (Metric.closedBall (0 : E) a) :=
     ((integrableOn_norm_rpow_ball hd (by linarith) (a + 1)).mono_set
       (Metric.closedBall_subset_ball (lt_add_one a))).const_mul _
-  refine Integrable.mono' hker ?_ (ae_of_all _ fun x => norm_taylorSub_mul_le (by linarith) hφ hM x)
+  refine Integrable.mono' hker ?_ (ae_of_all _ fun x ↦ norm_taylorSub_mul_le (by linarith) hφ hM x)
   exact ((hφ.continuous.sub (continuous_taylorPoly k φ)).measurable.mul
     (measurable_norm.pow_const _)).aestronglyMeasurable
 
 /-- **Integrability of the outer integrand** `φ ‖x‖^{-λ}` on `‖x‖ > a`, `a > 0`. -/
 theorem integrableOn_outer {lam : ℝ} (hlam : 0 ≤ lam) {φ : E → ℝ} (hφc : Continuous φ)
     (hsupp : HasCompactSupport φ) {a : ℝ} (ha : 0 < a) :
-    IntegrableOn (fun x : E => φ x * ‖x‖ ^ (-lam)) (Metric.closedBall (0 : E) a)ᶜ := by
+    IntegrableOn (fun x : E ↦ φ x * ‖x‖ ^ (-lam)) (Metric.closedBall (0 : E) a)ᶜ := by
   obtain ⟨M, hM⟩ := hsupp.exists_bound_of_continuous hφc
   have hM0 : 0 ≤ M := le_trans (norm_nonneg _) (hM 0)
-  have hmeas : AEStronglyMeasurable (fun x : E => φ x * ‖x‖ ^ (-lam)) volume :=
+  have hmeas : AEStronglyMeasurable (fun x : E ↦ φ x * ‖x‖ ^ (-lam)) volume :=
     (hφc.measurable.mul (measurable_norm.pow_const _)).aestronglyMeasurable
-  have hsub : IntegrableOn (fun x : E => φ x * ‖x‖ ^ (-lam))
+  have hsub : IntegrableOn (fun x : E ↦ φ x * ‖x‖ ^ (-lam))
       (tsupport φ ∩ (Metric.closedBall (0 : E) a)ᶜ) := by
     apply Measure.integrableOn_of_bounded (M := M * a ^ (-lam))
     · exact (lt_of_le_of_lt (measure_mono inter_subset_left) hsupp.isCompact.measure_lt_top).ne
     · exact hmeas
     · refine (ae_restrict_iff' ((isClosed_tsupport φ).measurableSet.inter
-        measurableSet_closedBall.compl)).mpr (ae_of_all _ fun x hx => ?_)
+        measurableSet_closedBall.compl)).mpr (ae_of_all _ fun x hx ↦ ?_)
       have hxa : a ≤ ‖x‖ := by
         have := hx.2
         rw [mem_compl_iff, Metric.mem_closedBall, dist_zero_right, not_le] at this
@@ -219,26 +220,29 @@ theorem integrableOn_outer {lam : ℝ} (hlam : 0 ≤ lam) {φ : E → ℝ} (hφc
     rw [← union_inter_distrib_right, union_compl_self, univ_inter]
   rw [hdecomp]
   refine hsub.union ?_
-  refine (integrableOn_zero (μ := volume)).congr_fun (fun x hx => ?_)
+  refine (integrableOn_zero (μ := volume)).congr_fun (fun x hx ↦ ?_)
     ((isClosed_tsupport φ).measurableSet.compl.inter measurableSet_closedBall.compl)
   simp [image_eq_zero_of_notMem_tsupport hx.1]
 
 /-! ## Linearity -/
 
+/-- If `φ` is smooth and `ψ` is smooth, then `taylorPoly k (φ + ψ) x` equals `taylorPoly k φ x +
+taylorPoly k ψ x`. -/
 theorem taylorPoly_add {k : ℕ} {φ ψ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (hψ : ContDiff ℝ ∞ ψ)
     (x : E) : taylorPoly k (φ + ψ) x = taylorPoly k φ x + taylorPoly k ψ x := by
   unfold taylorPoly
   rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [iteratedFDeriv_add_apply (hφ.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt
     (hψ.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt, add_apply]
   ring
 
+/-- If `φ` is smooth, then `taylorPoly k (c • φ) x` equals `c * taylorPoly k φ x`. -/
 theorem taylorPoly_smul {k : ℕ} {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (c : ℝ) (x : E) :
     taylorPoly k (c • φ) x = c * taylorPoly k φ x := by
   unfold taylorPoly
   rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [iteratedFDeriv_const_smul_apply (hφ.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt,
     smul_apply, smul_eq_mul]
   ring
@@ -253,14 +257,14 @@ theorem taylorExt_add (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : ℝ) < lam) {k : �
   have h2 := integrableOn_taylorSub hd hlam hk hψ hψs a
   have h3 := integrableOn_outer (lam := lam) (by linarith) hφ.continuous hφs ha
   have h4 := integrableOn_outer (lam := lam) (by linarith) hψ.continuous hψs ha
-  have e1 : (fun x : E => ((φ + ψ) x - taylorPoly k (φ + ψ) x) * ‖x‖ ^ (-lam)) =
-      fun x => (φ x - taylorPoly k φ x) * ‖x‖ ^ (-lam) +
+  have e1 : (fun x : E ↦ ((φ + ψ) x - taylorPoly k (φ + ψ) x) * ‖x‖ ^ (-lam)) =
+      fun x ↦ (φ x - taylorPoly k φ x) * ‖x‖ ^ (-lam) +
         (ψ x - taylorPoly k ψ x) * ‖x‖ ^ (-lam) := by
     funext x
     rw [taylorPoly_add hφ hψ, Pi.add_apply]
     ring
-  have e2 : (fun x : E => (φ + ψ) x * ‖x‖ ^ (-lam)) =
-      fun x => φ x * ‖x‖ ^ (-lam) + ψ x * ‖x‖ ^ (-lam) := by
+  have e2 : (fun x : E ↦ (φ + ψ) x * ‖x‖ ^ (-lam)) =
+      fun x ↦ φ x * ‖x‖ ^ (-lam) + ψ x * ‖x‖ ^ (-lam) := by
     funext x
     rw [Pi.add_apply]
     ring
@@ -271,12 +275,12 @@ theorem taylorExt_add (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : ℝ) < lam) {k : �
 /-- **`F_a^k` is homogeneous** on `C_c^∞(ℝᵈ)`. -/
 theorem taylorExt_smul {lam : ℝ} {k : ℕ} {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (c : ℝ) (a : ℝ) :
     taylorExt lam k a (c • φ) = c * taylorExt lam k a φ := by
-  have e1 : (fun x : E => ((c • φ) x - taylorPoly k (c • φ) x) * ‖x‖ ^ (-lam)) =
-      fun x => c * ((φ x - taylorPoly k φ x) * ‖x‖ ^ (-lam)) := by
+  have e1 : (fun x : E ↦ ((c • φ) x - taylorPoly k (c • φ) x) * ‖x‖ ^ (-lam)) =
+      fun x ↦ c * ((φ x - taylorPoly k φ x) * ‖x‖ ^ (-lam)) := by
     funext x
     rw [taylorPoly_smul hφ, Pi.smul_apply, smul_eq_mul]
     ring
-  have e2 : (fun x : E => (c • φ) x * ‖x‖ ^ (-lam)) = fun x => c * (φ x * ‖x‖ ^ (-lam)) := by
+  have e2 : (fun x : E ↦ (c • φ) x * ‖x‖ ^ (-lam)) = fun x ↦ c * (φ x * ‖x‖ ^ (-lam)) := by
     funext x
     rw [Pi.smul_apply, smul_eq_mul]
     ring
@@ -298,13 +302,13 @@ theorem abs_taylorExt_le (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : ℝ) < lam) {k 
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hM₀0 : 0 ≤ M₀ := le_trans (abs_nonneg _) (hM₀ 0)
   -- inner term
-  have hker : IntegrableOn (fun x : E => ‖x‖ ^ ((k + 1 : ℝ) - lam)) (Metric.closedBall (0 : E) a) :=
+  have hker : IntegrableOn (fun x : E ↦ ‖x‖ ^ ((k + 1 : ℝ) - lam)) (Metric.closedBall (0 : E) a) :=
     (integrableOn_norm_rpow_ball hd (by linarith) (a + 1)).mono_set
       (Metric.closedBall_subset_ball (lt_add_one a))
   have hinner : ‖∫ x in Metric.closedBall (0 : E) a, (φ x - taylorPoly k φ x) * ‖x‖ ^ (-lam)‖ ≤
       (∫ x in Metric.closedBall (0 : E) a, ‖x‖ ^ ((k + 1 : ℝ) - lam)) / (k + 1).factorial * M := by
     have h := norm_integral_le_of_norm_le (hker.const_mul (M / (k + 1).factorial))
-      (ae_of_all _ fun x => norm_taylorSub_mul_le (by linarith) hφ hM x)
+      (ae_of_all _ fun x ↦ norm_taylorSub_mul_le (by linarith) hφ hM x)
     rw [integral_const_mul] at h
     calc _ ≤ M / (k + 1).factorial *
           ∫ x in Metric.closedBall (0 : E) a, ‖x‖ ^ ((k + 1 : ℝ) - lam) := h
@@ -315,15 +319,15 @@ theorem abs_taylorExt_le (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : ℝ) < lam) {k 
   have houter_eq : ∫ x in (Metric.closedBall (0 : E) a)ᶜ, φ x * ‖x‖ ^ (-lam) =
       ∫ x in tsupport φ ∩ (Metric.closedBall (0 : E) a)ᶜ, φ x * ‖x‖ ^ (-lam) := by
     refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_closedBall.compl
-      inter_subset_right fun x hx => ?_
-    have hx' : x ∉ tsupport φ := fun h => hx.2 ⟨h, hx.1⟩
+      inter_subset_right fun x hx ↦ ?_
+    have hx' : x ∉ tsupport φ := fun h ↦ hx.2 ⟨h, hx.1⟩
     rw [image_eq_zero_of_notMem_tsupport hx', zero_mul]
-  have hkerK : IntegrableOn (fun x : E => ‖x‖ ^ (-lam))
+  have hkerK : IntegrableOn (fun x : E ↦ ‖x‖ ^ (-lam))
       (tsupport φ ∩ (Metric.closedBall (0 : E) a)ᶜ) := by
     apply Measure.integrableOn_of_bounded (M := a ^ (-lam))
     · exact (lt_of_le_of_lt (measure_mono inter_subset_left) hsupp.isCompact.measure_lt_top).ne
     · exact (measurable_norm.pow_const _).aestronglyMeasurable
-    · refine (ae_restrict_iff' hK).mpr (ae_of_all _ fun x hx => ?_)
+    · refine (ae_restrict_iff' hK).mpr (ae_of_all _ fun x hx ↦ ?_)
       have hxa : a ≤ ‖x‖ := by
         have := hx.2
         rw [mem_compl_iff, Metric.mem_closedBall, dist_zero_right, not_le] at this
@@ -360,23 +364,23 @@ theorem taylorExt_eq_of_notMem_tsupport {lam : ℝ} (k : ℕ) {φ : E → ℝ} (
   have hP : ∀ x, taylorPoly k φ x = 0 := by
     intro x
     unfold taylorPoly
-    refine Finset.sum_eq_zero fun j _ => ?_
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
     have : iteratedFDeriv ℝ j φ 0 = 0 :=
-      image_eq_zero_of_notMem_tsupport fun h => h0 (tsupport_iteratedFDeriv_subset j h)
+      image_eq_zero_of_notMem_tsupport fun h ↦ h0 (tsupport_iteratedFDeriv_subset j h)
     rw [this]
     simp
-  have hcont : Continuous (fun x : E => φ x * ‖x‖ ^ (-lam)) := by
+  have hcont : Continuous (fun x : E ↦ φ x * ‖x‖ ^ (-lam)) := by
     rw [continuous_iff_continuousAt]
     intro x
     by_cases hx : x = 0
     · subst hx
-      have hev : (fun x : E => φ x * ‖x‖ ^ (-lam)) =ᶠ[𝓝 0] fun _ => 0 := by
+      have hev : (fun x : E ↦ φ x * ‖x‖ ^ (-lam)) =ᶠ[𝓝 0] fun _ ↦ 0 := by
         filter_upwards [notMem_tsupport_iff_eventuallyEq.mp h0] with y hy
         simp [hy]
       exact continuousAt_const.congr hev.symm
     · exact hφc.continuousAt.mul ((Real.continuousAt_rpow_const ‖x‖ (-lam)
         (Or.inl (norm_ne_zero_iff.mpr hx))).comp continuous_norm.continuousAt)
-  have hint : Integrable (fun x : E => φ x * ‖x‖ ^ (-lam)) :=
+  have hint : Integrable (fun x : E ↦ φ x * ‖x‖ ^ (-lam)) :=
     hcont.integrable_of_hasCompactSupport hsupp.mul_right
   unfold taylorExt
   simp_rw [hP, sub_zero]

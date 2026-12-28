@@ -41,12 +41,12 @@ theorem measurableSet_triangle (t : ℝ) :
 
 /-- **Fubini on the triangle** `{(σ, s) : 0 < s < σ < t}`. -/
 theorem integral_integral_swap_triangle {W : ℝ → ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
-    (hW : IntegrableOn (fun p : ℝ × ℝ => W p.1 p.2)
+    (hW : IntegrableOn (fun p : ℝ × ℝ ↦ W p.1 p.2)
       {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < t} (volume.prod volume)) :
     ∫ s in (0:ℝ)..t, ∫ σ in s..t, W σ s = ∫ σ in (0:ℝ)..t, ∫ s in (0:ℝ)..σ, W σ s := by
   set T : Set (ℝ × ℝ) := {p | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < t} with hT_def
   have hT : MeasurableSet T := measurableSet_triangle t
-  set G : ℝ × ℝ → ℝ := T.indicator (fun p => W p.1 p.2) with hG_def
+  set G : ℝ × ℝ → ℝ := T.indicator (fun p ↦ W p.1 p.2) with hG_def
   have hG : Integrable G (volume.prod volume) := hW.integrable_indicator hT
   -- Step A: the left iterated integral as a double integral of `G`.
   have hA : ∫ s in (0:ℝ)..t, ∫ σ in s..t, W σ s = ∫ s, ∫ σ, G (σ, s) := by
@@ -56,19 +56,19 @@ theorem integral_integral_swap_triangle {W : ℝ → ℝ → ℝ} {t : ℝ} (ht 
     · rw [indicator_of_mem hs, intervalIntegral.integral_of_le hs.2, integral_Ioc_eq_integral_Ioo,
         ← integral_indicator measurableSet_Ioo]
       congr 1; ext σ
-      simp only [G, T, indicator, mem_setOf_eq, mem_Ioo]
+      simp only [G, T, indicator, mem_ofPred_eq, mem_Ioo]
       simp [hs.1]
     · rw [indicator_of_notMem hs]
       have h0 : ∀ σ, G (σ, s) = 0 := by
         intro σ
         simp only [G, indicator]
-        rw [if_neg]
+        rw [ite_eq_right]
         intro h
         exact hs ⟨h.1, le_of_lt (h.2.1.trans h.2.2)⟩
       simp [h0]
   -- Step B: Fubini.
   have hB : ∫ s, ∫ σ, G (σ, s) = ∫ σ, ∫ s, G (σ, s) := by
-    have hswap : Integrable (Function.uncurry fun s σ => G (σ, s)) (volume.prod volume) := hG.swap
+    have hswap : Integrable (Function.uncurry fun s σ ↦ G (σ, s)) (volume.prod volume) := hG.swap
     exact integral_integral_swap hswap
   -- Step C: the right iterated integral as a double integral of `G`.
   have hC : ∫ σ, ∫ s, G (σ, s) = ∫ σ in (0:ℝ)..t, ∫ s in (0:ℝ)..σ, W σ s := by
@@ -82,13 +82,13 @@ theorem integral_integral_swap_triangle {W : ℝ → ℝ → ℝ} {t : ℝ} (ht 
       rw [indicator_of_mem hσ', intervalIntegral.integral_of_le hσ'.1.le,
         integral_Ioc_eq_integral_Ioo, ← integral_indicator measurableSet_Ioo]
       congr 1; ext s
-      simp only [G, T, indicator, mem_setOf_eq, mem_Ioo]
+      simp only [G, T, indicator, mem_ofPred_eq, mem_Ioo]
       simp [hσt]
     · rw [indicator_of_notMem hσ']
       have h0 : ∀ s, G (σ, s) = 0 := by
         intro s
         simp only [G, indicator]
-        rw [if_neg]
+        rw [ite_eq_right]
         intro h
         exact hσ' ⟨h.1.trans h.2.1, h.2.2.le⟩
       simp [h0]
@@ -97,40 +97,40 @@ theorem integral_integral_swap_triangle {W : ℝ → ℝ → ℝ} {t : ℝ} (ht 
 /-- **Integrability on the triangle** of a function continuous on `{s < σ}` and dominated by
 `C (σ − s)^{-1/2}`. -/
 theorem integrableOn_triangle_of_bound {W : ℝ → ℝ → ℝ} {t C : ℝ} (_ht : 0 < t) (hC : 0 ≤ C)
-    (hW : ContinuousOn (fun p : ℝ × ℝ => W p.1 p.2) {p | p.2 < p.1})
+    (hW : ContinuousOn (fun p : ℝ × ℝ ↦ W p.1 p.2) {p | p.2 < p.1})
     (hbound : ∀ σ s, s < σ → |W σ s| ≤ C * (σ - s) ^ (-(1/2:ℝ))) :
-    IntegrableOn (fun p : ℝ × ℝ => W p.1 p.2) {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < t}
+    IntegrableOn (fun p : ℝ × ℝ ↦ W p.1 p.2) {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < t}
       (volume.prod volume) := by
   set T : Set (ℝ × ℝ) := {p | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < t} with hT_def
   have hT : MeasurableSet T := measurableSet_triangle t
-  have hTsub : T ⊆ {p : ℝ × ℝ | p.2 < p.1} := fun p hp => hp.2.1
-  set G : ℝ × ℝ → ℝ := T.indicator (fun p => W p.1 p.2) with hG_def
+  have hTsub : T ⊆ {p : ℝ × ℝ | p.2 < p.1} := fun p hp ↦ hp.2.1
+  set G : ℝ × ℝ → ℝ := T.indicator (fun p ↦ W p.1 p.2) with hG_def
   have hGmeas : AEStronglyMeasurable G (volume.prod volume) :=
     (aestronglyMeasurable_indicator_iff hT).mpr ((hW.mono hTsub).aestronglyMeasurable hT)
   rw [← integrable_indicator_iff hT, integrable_prod_iff hGmeas]
-  have hslice_eq : ∀ σ ∈ Ioo 0 t, (fun s => G (σ, s)) = (Ioo 0 σ).indicator (fun s => W σ s) := by
+  have hslice_eq : ∀ σ ∈ Ioo 0 t, (fun s ↦ G (σ, s)) = (Ioo 0 σ).indicator (fun s ↦ W σ s) := by
     intro σ hσ; ext s
-    simp only [G, T, indicator, mem_setOf_eq, mem_Ioo]
+    simp only [G, T, indicator, mem_ofPred_eq, mem_Ioo]
     simp [hσ.2]
   have hslice_zero : ∀ σ, σ ∉ Ioo 0 t → ∀ s, G (σ, s) = 0 := by
     intro σ hσ s
     simp only [G, indicator]
-    rw [if_neg]
+    rw [ite_eq_right]
     intro h
     exact hσ ⟨h.1.trans h.2.1, h.2.2⟩
   have hbnd_int : ∀ σ ∈ Ioo 0 t,
-      IntegrableOn (fun s => C * (σ - s) ^ (-(1/2:ℝ))) (Ioo 0 σ) := by
+      IntegrableOn (fun s ↦ C * (σ - s) ^ (-(1/2:ℝ))) (Ioo 0 σ) := by
     intro σ hσ
     have h := (SingularIntervalIntegral.intervalIntegrable_sub_rpow_neg_half 0 σ).const_mul C
     rwa [intervalIntegrable_iff_integrableOn_Ioc_of_le hσ.1.le,
       integrableOn_Ioc_iff_integrableOn_Ioo] at h
-  have hWσ_int : ∀ σ ∈ Ioo 0 t, IntegrableOn (fun s => W σ s) (Ioo 0 σ) := by
+  have hWσ_int : ∀ σ ∈ Ioo 0 t, IntegrableOn (fun s ↦ W σ s) (Ioo 0 σ) := by
     intro σ hσ
-    have hcont : ContinuousOn (fun s => W σ s) (Ioo 0 σ) :=
-      hW.comp (continuous_const.prodMk continuous_id).continuousOn (fun s hs => hs.2)
+    have hcont : ContinuousOn (fun s ↦ W σ s) (Ioo 0 σ) :=
+      hW.comp (continuous_const.prodMk continuous_id).continuousOn (fun s hs ↦ hs.2)
     have h := SingularIntervalIntegral.intervalIntegrable_of_bound_Ioo hσ.1.le hcont
       ((SingularIntervalIntegral.intervalIntegrable_sub_rpow_neg_half 0 σ).const_mul C)
-      (fun s hs => hbound σ s hs.2)
+      (fun s hs ↦ hbound σ s hs.2)
     rwa [intervalIntegrable_iff_integrableOn_Ioc_of_le hσ.1.le,
       integrableOn_Ioc_iff_integrableOn_Ioo] at h
   have hWσ_bound : ∀ σ ∈ Ioo 0 t, ∫ s, ‖G (σ, s)‖ ≤ 2 * C * Real.sqrt t := by
@@ -153,19 +153,19 @@ theorem integrableOn_triangle_of_bound {W : ℝ → ℝ → ℝ} {t C : ℝ} (_h
           rw [sub_zero]
           have := Real.sqrt_le_sqrt hσ.2.le
           nlinarith [Real.sqrt_nonneg σ]
-  refine ⟨Eventually.of_forall fun σ => ?_, ?_⟩
+  refine ⟨Eventually.of_forall fun σ ↦ ?_, ?_⟩
   · by_cases hσ : σ ∈ Ioo 0 t
     · rw [hslice_eq σ hσ]; exact (hWσ_int σ hσ).integrable_indicator measurableSet_Ioo
-    · have h0 : (fun s => G (σ, s)) = fun _ => 0 := funext (hslice_zero σ hσ)
+    · have h0 : (fun s ↦ G (σ, s)) = fun _ ↦ 0 := funext (hslice_zero σ hσ)
       rw [h0]; exact integrable_zero _ _ _
-  · have hmeas : AEStronglyMeasurable (fun σ => ∫ s, ‖G (σ, s)‖) volume :=
+  · have hmeas : AEStronglyMeasurable (fun σ ↦ ∫ s, ‖G (σ, s)‖) volume :=
       hGmeas.norm.integral_prod_right'
-    have hdom : Integrable ((Ioo 0 t).indicator (fun _ => 2 * C * Real.sqrt t)) volume :=
+    have hdom : Integrable ((Ioo 0 t).indicator (fun _ ↦ 2 * C * Real.sqrt t)) volume :=
       (integrableOn_const (measure_Ioo_lt_top).ne).integrable_indicator measurableSet_Ioo
-    refine hdom.mono' hmeas (Eventually.of_forall fun σ => ?_)
+    refine hdom.mono' hmeas (Eventually.of_forall fun σ ↦ ?_)
     by_cases hσ : σ ∈ Ioo 0 t
     · rw [indicator_of_mem hσ, Real.norm_eq_abs,
-        abs_of_nonneg (integral_nonneg fun s => norm_nonneg _)]
+        abs_of_nonneg (integral_nonneg fun s ↦ norm_nonneg _)]
       exact hWσ_bound σ hσ
     · rw [indicator_of_notMem hσ]
       have h0 : ∀ s, G (σ, s) = 0 := hslice_zero σ hσ

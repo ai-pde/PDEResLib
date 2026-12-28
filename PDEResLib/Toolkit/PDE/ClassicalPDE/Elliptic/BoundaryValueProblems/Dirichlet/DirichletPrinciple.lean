@@ -66,19 +66,23 @@ theorem norm_sq_eq_toLp_add_dirichletEnergy (u : WkpSpace volume Ω 2 1 ℝ) :
   rw [WkpSpace.norm_sq_eq_sum, Fin.sum_univ_two]
   exact congrArg₂ (· + ·) (by rw [← WkpSpace.norm_derivLp_zero u]; rfl) rfl
 
+/-- `dirichletForm` is symmetric in its last two arguments. -/
 theorem dirichletForm_comm (u w : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm u w = dirichletForm w u :=
   real_inner_comm _ _
 
+/-- `dirichletForm u u` equals `dirichletEnergy u`. -/
 theorem dirichletForm_self (u : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm u u = dirichletEnergy u :=
   real_inner_self_eq_norm_sq _
 
+/-- `dirichletForm` preserves addition in the second argument. -/
 theorem dirichletForm_add_right (u v w : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm u (v + w) = dirichletForm u v + dirichletForm u w := by
   rw [dirichletForm, WkpSpace.derivLp_add, inner_add_right]
   rfl
 
+/-- `dirichletForm u (c • w)` equals `c * dirichletForm u w`. -/
 theorem dirichletForm_smul_right (u : WkpSpace volume Ω 2 1 ℝ) (c : ℝ)
     (w : WkpSpace volume Ω 2 1 ℝ) : dirichletForm u (c • w) = c * dirichletForm u w := by
   rw [dirichletForm, WkpSpace.derivLp_smul, real_inner_smul_right]
@@ -90,6 +94,7 @@ theorem dirichletEnergy_add (u w : WkpSpace volume Ω 2 1 ℝ) :
   rw [dirichletEnergy, WkpSpace.derivLp_add, norm_add_sq_real]
   rfl
 
+/-- `dirichletEnergy u` is nonnegative. -/
 theorem dirichletEnergy_nonneg (u : WkpSpace volume Ω 2 1 ℝ) : 0 ≤ dirichletEnergy u :=
   sq_nonneg _
 
@@ -99,9 +104,9 @@ theorem abs_dirichletForm_le (u w : WkpSpace volume Ω 2 1 ℝ) :
     |dirichletForm u w| ≤ Module.finrank ℝ E * ‖u‖ * ‖w‖ := by
   rcases Nat.eq_zero_or_pos (Module.finrank ℝ E) with h | h
   · have h0 : u.derivLp 1 le_rfl = 0 := by
-      have hA : ∀ A : FrobeniusMultilinear E ℝ 1, A = 0 := fun A => norm_le_zero_iff.1 <| by
+      have hA : ∀ A : FrobeniusMultilinear E ℝ 1, A = 0 := fun A ↦ norm_le_zero_iff.1 <| by
         simpa [h] using FrobeniusMultilinear.norm_le_sqrt_finrank_pow_mul A
-      exact Lp.eq_zero_iff_ae_eq_zero.2 (Eventually.of_forall fun x => hA _)
+      exact Lp.eq_zero_iff_ae_eq_zero.2 (Eventually.of_forall fun x ↦ hA _)
     simp [dirichletForm, h0, h]
   · calc |dirichletForm u w| ≤ ‖u.derivLp 1 le_rfl‖ * ‖w.derivLp 1 le_rfl‖ :=
           abs_real_inner_le_norm _ _
@@ -132,7 +137,7 @@ theorem dirichletForm_eq_integral_sum {ι : Type*} [Fintype ι] (b : Orthonormal
   filter_upwards [WkpSpace.coeFn_derivLp 1 le_rfl u, WkpSpace.coeFn_derivLp 1 le_rfl w]
     with x hu hw
   rw [hu, hw, FrobeniusMultilinear.inner_eq_sum_applyCLM b]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [FrobeniusMultilinear.applyCLM_apply, weakFDeriv_apply, Real.inner_apply]
 
 /-- **The Dirichlet form of `C¹` representatives**: if `u = v` and `w = v'` a.e. on `Ω` with `v`,
@@ -155,21 +160,21 @@ theorem dirichletForm_testFunctionToWkpSpace_eq_neg_integral_mul_laplacian
     dirichletForm u (testFunctionToWkpSpace volume Ω 2 1 ℝ φ) =
       -∫ x in Ω, u x * Δ (φ : E → ℝ) x := by
   set b := stdOrthonormalBasis ℝ E
-  have hmem : ∀ ψ : 𝓓(Ω, ℝ), MemLp (ψ : E → ℝ) 2 (volume.restrict Ω) := fun ψ =>
+  have hmem : ∀ ψ : 𝓓(Ω, ℝ), MemLp (ψ : E → ℝ) 2 (volume.restrict Ω) := fun ψ ↦
     (ψ.continuous.memLp_of_hasCompactSupport ψ.hasCompactSupport).restrict _
-  have hDu : ∀ i, MemLp (fun x => weakFDeriv volume Ω u x (b i)) 2 (volume.restrict Ω) :=
-    fun i => (ContinuousLinearMap.apply ℝ ℝ (b i)).comp_memLp' (u.memWkp.memLp_weakFDeriv le_rfl)
+  have hDu : ∀ i, MemLp (fun x ↦ weakFDeriv volume Ω u x (b i)) 2 (volume.restrict Ω) :=
+    fun i ↦ (ContinuousLinearMap.apply ℝ ℝ (b i)).comp_memLp' (u.memWkp.memLp_weakFDeriv le_rfl)
   have hφ2 : ContDiff ℝ 2 (φ : E → ℝ) :=
     φ.contDiff.of_le (WithTop.coe_le_coe.mpr le_top)
   have h2 : ∀ i x, (∂_{b i} (∂_{b i} φ) : 𝓓(Ω, ℝ)) x =
-      fderiv ℝ (fderiv ℝ (φ : E → ℝ)) x (b i) (b i) := fun i x => by
+      fderiv ℝ (fderiv ℝ (φ : E → ℝ)) x (b i) (b i) := fun i x ↦ by
     rw [testFunction_lineDerivOp_apply, show ((∂_{b i} φ : 𝓓(Ω, ℝ)) : E → ℝ) =
-      fun y => fderiv ℝ φ y (b i) from funext (testFunction_lineDerivOp_apply φ (b i))]
+      fun y ↦ fderiv ℝ φ y (b i) from funext (testFunction_lineDerivOp_apply φ (b i))]
     exact Laplace.fderiv_apply_const
       ((hφ2.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero x) _ _
   -- one direction: `∫_Ω Du(bᵢ) ∂ᵢφ = −∫_Ω u ∂ᵢ∂ᵢφ`
   have hterm : ∀ i, ∫ x in Ω, weakFDeriv volume Ω u x (b i) * (∂_{b i} φ : 𝓓(Ω, ℝ)) x =
-      -∫ x in Ω, u x * (∂_{b i} (∂_{b i} φ) : 𝓓(Ω, ℝ)) x := fun i => by
+      -∫ x in Ω, u x * (∂_{b i} (∂_{b i} φ) : 𝓓(Ω, ℝ)) x := fun i ↦ by
     have h := ((u.memWkp.hasWeakFDeriv_weakFDeriv le_rfl).2 (b i)).2.2 (∂_{b i} φ)
     simp only [smul_eq_mul, ← testFunction_lineDerivOp_apply] at h
     calc ∫ x in Ω, weakFDeriv volume Ω u x (b i) * (∂_{b i} φ : 𝓓(Ω, ℝ)) x
@@ -187,13 +192,13 @@ theorem dirichletForm_testFunctionToWkpSpace_eq_neg_integral_mul_laplacian
     simp only [h1, h3, testFunction_lineDerivOp_apply]
   rw [dirichletForm_eq_integral_sum b, integral_congr_ae hae, integral_finsetSum]
   swap
-  · exact fun i _ => (hDu i).integrable_mul (hmem _)
+  · exact fun i _ ↦ (hDu i).integrable_mul (hmem _)
   simp_rw [hterm]
   rw [Finset.sum_neg_distrib, ← integral_finsetSum]
   swap
-  · exact fun i _ => u.memWkp.memLp.integrable_mul (hmem _)
+  · exact fun i _ ↦ u.memWkp.memLp.integrable_mul (hmem _)
   congr 1
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   simp only [h2]
   rw [← Finset.mul_sum, Laplace.laplacian_eq_sum_fderiv2 b]
 
@@ -226,7 +231,7 @@ theorem partialDerivLp_ae_eq_of_ae_eq (w : WkpSpace volume Ω 2 1 ℝ) {φ : �
     (hw : ⇑w =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] φ) (i : Fin d) :
     (w.partialDerivLp i le_rfl : EuclideanSpace ℝ (Fin d) → ℝ)
       =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))]
-      fun x => fderiv ℝ φ x (EuclideanSpace.single i 1) := by
+      fun x ↦ fderiv ℝ φ x (EuclideanSpace.single i 1) := by
   have hφ : ContDiffOn ℝ 1 (φ : EuclideanSpace ℝ (Fin d) → ℝ) Ω :=
     (φ.contDiff.of_le (by exact_mod_cast le_top)).contDiffOn
   filter_upwards [w.coeFn_partialDerivLp_eq_weakFDeriv i le_rfl, weakFDeriv_congr_ae hw,
@@ -249,11 +254,15 @@ theorem dirichletForm_eq_integral_of_ae_eq (u w : WkpSpace volume Ω 2 1 ℝ) {�
     rw [Real.inner_apply, hx, mul_comm]
   rw [dirichletForm_eq_sum]
   simp only [inner_eq]
-  rw [← integral_finsetSum]
+  rw [integral_finsetSum Finset.univ (f := fun i x ↦
+    u.partialDerivLp i le_rfl x * fderiv ℝ φ x (EuclideanSpace.single i 1))]
   intro i _
-  exact ((Lp.memLp _).integrable_mul (Lp.memLp (w.partialDerivLp i le_rfl))).congr
+  exact ((Lp.memLp (u.partialDerivLp i le_rfl)).integrable_mul
+    (Lp.memLp (w.partialDerivLp i le_rfl))).congr
     ((ae_eq_refl _).mul (partialDerivLp_ae_eq_of_ae_eq w hw i))
 
+/-- `dirichletForm u (testFunctionToWkpSpace volume Ω 2 1 ℝ φ)` is the integral `∫ x in Ω, ∑ i,
+u.partialDerivLp i le_rfl x * fderiv ℝ φ x (EuclideanSpace.single i 1)`. -/
 theorem dirichletForm_testFunctionToWkpSpace (u : WkpSpace volume Ω 2 1 ℝ) (φ : 𝓓(Ω, ℝ)) :
     dirichletForm u (testFunctionToWkpSpace volume Ω 2 1 ℝ φ) =
       ∫ x in Ω, ∑ i, u.partialDerivLp i le_rfl x * fderiv ℝ φ x (EuclideanSpace.single i 1) :=
@@ -304,7 +313,7 @@ theorem isWeaklyHarmonic_iff_isDirichletMinimizer (u : WkpSpace volume Ω 2 1 �
       rw [this]; exact (WkpZero volume Ω 2 1 ℝ).smul_mem _ hw_mem
     -- So E(u) ≤ E(u + s•w) for all s
     have hineq : ∀ s : ℝ, dirichletEnergy u ≤ dirichletEnergy (u + s • w) :=
-      fun s => hmin _ (hmem s)
+      fun s ↦ hmin _ (hmem s)
     -- Expand: E(u + s•w) = E(u) + 2s·a(u,w) + s²·E(w)
     have hexp : ∀ s : ℝ,
         dirichletEnergy (u + s • w) =

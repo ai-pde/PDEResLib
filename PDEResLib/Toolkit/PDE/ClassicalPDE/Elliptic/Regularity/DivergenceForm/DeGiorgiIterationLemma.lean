@@ -92,7 +92,7 @@ theorem tendsto_zero_of_le_mul_rpow {C₀ b ε : ℝ} (hC₀ : 0 < C₀) (hb : 1
             exact mul_le_mul_of_nonneg_left hpow hpos
         _ = δ * q ^ (n + 1) := recurrence_step hC₀ hb hε n
   refine ⟨hbound, ?_⟩
-  have hlim : Tendsto (fun n : ℕ => δ * q ^ n) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun n : ℕ ↦ δ * q ^ n) atTop (𝓝 0) := by
     have := (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul δ
     simpa using this
   exact squeeze_zero hY0 hbound hlim
@@ -105,21 +105,21 @@ theorem exists_delta_tendsto_zero {C₀ b ε : ℝ} (hC₀ : 0 < C₀) (hb : 1 <
       (∀ n, Y (n + 1) ≤ C₀ * b ^ n * (Y n) ^ (1 + ε)) → Y 0 ≤ δ → Tendsto Y atTop (𝓝 0) := by
   have hb0 : 0 < b := by linarith
   refine ⟨C₀ ^ (-1 / ε) * b ^ (-1 / ε ^ 2),
-    mul_pos (Real.rpow_pos_of_pos hC₀ _) (Real.rpow_pos_of_pos hb0 _), fun Y hY0 hrec hinit =>
+    mul_pos (Real.rpow_pos_of_pos hC₀ _) (Real.rpow_pos_of_pos hb0 _), fun Y hY0 hrec hinit ↦
     (tendsto_zero_of_le_mul_rpow hC₀ hb hε hY0 hrec hinit).2⟩
 
 /-- **Chebyshev level-set estimate**: for `k < h` and a measurable set `B`,
 `(h − k)² · μ({x ∈ B : u x > h}) ≤ ∫_B (u − k)₊² dμ`, provided `(u − k)₊² ∈ L¹(B)`. -/
 theorem sq_mul_measure_level_set_le_integral {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {B : Set α} (hB : MeasurableSet B) {u : α → ℝ} {k h : ℝ} (hkh : k < h)
-    (hint : IntegrableOn (fun x => max (u x - k) 0 ^ 2) B μ) :
+    (hint : IntegrableOn (fun x ↦ max (u x - k) 0 ^ 2) B μ) :
     (h - k) ^ 2 * (μ ({x | h < u x} ∩ B)).toReal ≤ ∫ x in B, max (u x - k) 0 ^ 2 ∂μ := by
   have hmarkov := mul_meas_ge_le_integral_of_nonneg (μ := μ.restrict B)
-    (f := fun x => max (u x - k) 0 ^ 2) (Eventually.of_forall fun x => sq_nonneg _) hint
+    (f := fun x ↦ max (u x - k) 0 ^ 2) (Eventually.of_forall fun x ↦ sq_nonneg _) hint
     ((h - k) ^ 2)
   have hsub : {x | h < u x} ⊆ {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} := by
     intro x hx
-    simp only [Set.mem_setOf_eq] at hx ⊢
+    simp only [Set.mem_ofPred_eq] at hx ⊢
     have h1 : h - k ≤ max (u x - k) 0 := le_max_of_le_left (by linarith)
     exact pow_le_pow_left₀ (by linarith) h1 2
   have hle : (μ.restrict B) {x | h < u x} ≤ (μ.restrict B) {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} :=

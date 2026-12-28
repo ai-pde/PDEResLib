@@ -65,9 +65,11 @@ variable {α E : Type*} [MeasurableSpace α] {μ : Measure α} [NormedAddCommGro
 
 /-- The Riesz representatives of a family in `Lᵖ(μ; E')` form a family in `Lᵖ(μ; E)`. -/
 theorem memLp_toDual_symm {g : α → StrongDual ℝ E} {p : ℝ≥0∞} (hg : MemLp g p μ) :
-    MemLp (fun t => (InnerProductSpace.toDual ℝ E).symm (g t)) p μ :=
-  ⟨(InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hg.1,
-    (eLpNorm_congr_norm_ae (Eventually.of_forall fun t => by simp)).trans_lt hg.2⟩
+    MemLp (fun t ↦ (InnerProductSpace.toDual ℝ E).symm (g t)) p μ := by
+  have hgm := hg.aestronglyMeasurable
+  exact hg.congr_norm
+    ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hgm)
+    (Eventually.of_forall fun t ↦ (LinearIsometryEquiv.norm_map _ _).symm)
 
 variable (μ) in
 /-- The **Riesz representative** in `L²(μ; E)` of a family `g ∈ L²(μ; E')` of functionals:
@@ -79,8 +81,8 @@ def l2Rep (g : α → StrongDual ℝ E) : Lp E 2 μ :=
 
 /-- `l2Rep μ g` is a.e. the pointwise Riesz representative of `g`. -/
 theorem l2Rep_ae_eq {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
-    l2Rep μ g =ᵐ[μ] fun t => (InnerProductSpace.toDual ℝ E).symm (g t) := by
-  rw [l2Rep, dif_pos hg]
+    l2Rep μ g =ᵐ[μ] fun t ↦ (InnerProductSpace.toDual ℝ E).symm (g t) := by
+  rw [l2Rep, dite_eq_left hg]
   exact MemLp.coeFn_toLp _
 
 /-- `⟪u, l2Rep μ g⟫ = ∫ g t (u t) dμ`. -/
@@ -96,13 +98,14 @@ theorem norm_l2Rep {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
     ‖l2Rep μ g‖ = (eLpNorm g 2 μ).toReal := by
   rw [Lp.norm_def, eLpNorm_congr_ae (l2Rep_ae_eq hg)]
   congr 1
-  exact eLpNorm_congr_norm_ae (Eventually.of_forall fun t => by simp)
+  exact eLpNorm_congr_norm_ae (memLp_toDual_symm hg).aestronglyMeasurable hg.aestronglyMeasurable
+    (Eventually.of_forall fun t ↦ LinearIsometryEquiv.norm_map _ _)
 
 omit [CompleteSpace E] in
 /-- `‖u‖²_{L²(μ; E)} = ∫ ‖u t‖² dμ`. -/
 theorem norm_sq_eq_integral_norm_sq (u : Lp E 2 μ) : ‖u‖ ^ 2 = ∫ t, ‖u t‖ ^ 2 ∂μ := by
   rw [← real_inner_self_eq_norm_sq, MeasureTheory.L2.inner_def]
-  exact integral_congr_ae (Eventually.of_forall fun t => real_inner_self_eq_norm_sq _)
+  exact integral_congr_ae (Eventually.of_forall fun t ↦ real_inner_self_eq_norm_sq _)
 
 /-- `‖l2Rep μ g‖² = ∫ ‖g t‖² dμ`. -/
 theorem norm_l2Rep_sq {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
@@ -114,7 +117,7 @@ theorem norm_l2Rep_sq {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
 
 /-- The pairing `t ↦ g t (u t)` of `g ∈ L²(μ; E')` and `u ∈ L²(μ; E)` is integrable. -/
 theorem integrable_apply_of_memLp {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) (u : Lp E 2 μ) :
-    Integrable (fun t => g t (u t)) μ := by
+    Integrable (fun t ↦ g t (u t)) μ := by
   refine (MeasureTheory.L2.integrable_inner (𝕜 := ℝ) u (l2Rep μ g)).congr ?_
   filter_upwards [l2Rep_ae_eq hg] with t ht
   rw [ht, real_inner_comm, InnerProductSpace.toDual_symm_apply]
@@ -149,9 +152,9 @@ variable (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V]
 /-- The **backward tests** on `[0, T]`: `C¹` functions `h : ℝ → V` vanishing on `[T, ∞)`. -/
 def backwardTests (T : ℝ) : Submodule ℝ (ℝ → V) where
   carrier := {h | ContDiff ℝ 1 h ∧ ∀ t, T ≤ t → h t = 0}
-  add_mem' := fun hf hg => ⟨hf.1.add hg.1, fun t ht => by simp [hf.2 t ht, hg.2 t ht]⟩
-  zero_mem' := ⟨contDiff_const, fun _ _ => rfl⟩
-  smul_mem' := fun c _ hf => ⟨hf.1.const_smul c, fun t ht => by simp [hf.2 t ht]⟩
+  add_mem' := fun hf hg ↦ ⟨hf.1.add hg.1, fun t ht ↦ by simp [hf.2 t ht, hg.2 t ht]⟩
+  zero_mem' := ⟨contDiff_const, fun _ _ ↦ rfl⟩
+  smul_mem' := fun c _ hf ↦ ⟨hf.1.const_smul c, fun t ht ↦ by simp [hf.2 t ht]⟩
 
 variable {V} {T : ℝ}
 

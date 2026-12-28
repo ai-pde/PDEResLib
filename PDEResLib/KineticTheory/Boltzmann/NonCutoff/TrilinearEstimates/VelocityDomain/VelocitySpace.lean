@@ -48,7 +48,7 @@ f) 2 K.collisionMeasure ^ 2`. -/
 theorem nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq (K : CollisionKernel 3)
     {f : V → ℝ} (hf : Measurable f) :
     nonIsotropicEnergy K f = eLpNorm (velocityCollisionVector f) 2 K.collisionMeasure ^ 2 := by
-  rw [eLpNorm_two_sq]
+  rw [eLpNorm_two_sq (measurable_velocityCollisionVector hf).aestronglyMeasurable]
   exact sliceEnergy_eq_lintegral_collisionVector K (hf.comp measurable_snd) 0
 
 /-- The ambient Hilbert product for the velocity slice of the dissipation
@@ -94,26 +94,26 @@ variable {K : CollisionKernel 3}
 the collision increments of its limiting velocity field. -/
 theorem isClosed_graph (K : CollisionKernel 3) :
     IsClosed (velocityDissipationGraph K : Set (VelocityDissipationProduct K)) := by
-  refine IsSeqClosed.isClosed fun u p hu hp => ?_
+  refine IsSeqClosed.isClosed fun u p hu hp ↦ ?_
   have hp₁ := ((WithLp.continuous_fst 2 _ _).tendsto p).comp hp
   obtain ⟨m, hm, hm'⟩ := (tendstoInMeasure_of_tendsto_Lp hp₁).exists_seq_tendsto_ae
   have hp₂ := (((WithLp.continuous_snd 2 _ _).tendsto p).comp hp).comp hm.tendsto_atTop
   obtain ⟨n, hn, hn'⟩ := (tendstoInMeasure_of_tendsto_Lp hp₂).exists_seq_tendsto_ae
   have he : ∀ᵐ z ∂K.collisionMeasure, ∀ k,
       (u (m (n k))).snd z = velocityCollisionVector (u (m (n k))).fst z :=
-    ae_all_iff.2 fun k => hu (m (n k))
+    ae_all_iff.2 fun k ↦ hu (m (n k))
   filter_upwards [he, hn', ae_collision_velocities K hm'] with z hz h₂ h₁
   let q (v : V) := Real.sqrt (stdMaxwellian 3 v)
   let vPost := postVel z.1.1 z.1.2 z.2
   have hV := h₁.1.comp hn.tendsto_atTop
   have hStar := h₁.2.1.comp hn.tendsto_atTop
   have hPost := h₁.2.2.comp hn.tendsto_atTop
-  have hlim : Tendsto (fun k => velocityCollisionVector (u (m (n k))).fst z) atTop
+  have hlim : Tendsto (fun k ↦ velocityCollisionVector (u (m (n k))).fst z) atTop
       (𝓝 (velocityCollisionVector p.fst z)) :=
     ((WithLp.prod_continuous_toLp 2 ℝ ℝ).tendsto _).comp
       (((hPost.sub hV).const_mul (q z.1.2)).prodMk_nhds
         (hStar.mul_const (q vPost - q z.1.1)))
-  exact tendsto_nhds_unique h₂ (hlim.congr fun k => (hz k).symm)
+  exact tendsto_nhds_unique h₂ (hlim.congr fun k ↦ (hz k).symm)
 
 instance instCompleteSpace (K : CollisionKernel 3) : CompleteSpace (VelocityDissipationSpace K) :=
   (isClosed_graph K).isComplete.completeSpace_coe
@@ -132,7 +132,7 @@ theorem collisionRoot_eq (u : VelocityDissipationSpace K) :
   rw [nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K u.measurable_toL2,
     ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num only [Nat.cast_ofNat, show (2 : ℝ) * (1 / 2) = 1 by norm_num, ENNReal.rpow_one]
-  rw [Lp.enorm_def, eLpNorm_congr_ae u.2]
+  rw [Lp.eNorm_def, eLpNorm_congr_ae u.2]
   rfl
 
 /-- `nonIsotropicEnergy K (u.toL2 : V → ℝ)` is finite. -/
@@ -141,7 +141,7 @@ theorem finite_dissipation (u : VelocityDissipationSpace K) :
   intro h
   have hu := u.collisionRoot_eq
   rw [h, ENNReal.top_rpow_of_pos (by norm_num)] at hu
-  exact enorm_ne_top hu.symm
+  exact eNorm_ne_top hu.symm
 
 end VelocityDissipationSpace
 

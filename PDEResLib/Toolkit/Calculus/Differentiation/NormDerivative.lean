@@ -18,7 +18,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The derivative of the norm at `x ≠ 0` is `h ↦ ⟪x, h⟫/|x|`. -/
 theorem hasStrictFDerivAt_norm {x : E} (hx : x ≠ 0) :
-    HasStrictFDerivAt (fun y : E => ‖y‖) (‖x‖⁻¹ • innerSL ℝ x) x := by
+    HasStrictFDerivAt (fun y : E ↦ ‖y‖) (‖x‖⁻¹ • innerSL ℝ x) x := by
   have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
   have h := (hasStrictFDerivAt_norm_sq x).sqrt (by positivity)
   simp only [Real.sqrt_sq (norm_nonneg _)] at h

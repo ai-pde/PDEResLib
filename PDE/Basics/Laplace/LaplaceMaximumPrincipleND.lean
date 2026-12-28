@@ -15,7 +15,7 @@ toolkit (`local_max_implies_laplacian_nonpos`, `laplacian_add`,
 -/
 
 open MeasureTheory Filter InnerProductSpace Measure Set
-open scoped Topology ENNReal
+open scoped Topology ENNReal Pointwise
 
 open Heat
 
@@ -49,8 +49,8 @@ lemma elliptic_boundary_nonempty
   have h_cl : closure Ω = Ω := subset_antisymm h_empty subset_closure
   have h_clopen : IsClopen Ω := ⟨h_cl ▸ isClosed_closure, hΩ_open⟩
   have h_univ : Ω = Set.univ := h_clopen.eq_univ hΩ_ne
-  haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  haveI : Nontrivial (E n) :=
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have : Nontrivial (E n) :=
     ⟨0, EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ), by
       intro h
       have := congrFun (congrArg (WithLp.equiv 2 (Fin n → ℝ)) h) ⟨0, hn⟩
@@ -218,8 +218,8 @@ lemma elliptic_no_interior_min
     (hv_neg : ∀ x ∈ Ω, laplacian v x < 0) :
     ∀ x₀ ∈ Ω, ¬ IsLocalMin v x₀ := by
   intro x₀ hx₀ h_min
-  refine elliptic_no_interior_max (v := fun x => -v x) (fun x hx => (hv_smooth x hx).neg)
-    (fun x hx => ?_) x₀ hx₀ h_min.neg
+  refine elliptic_no_interior_max (v := fun x ↦ -v x) (fun x hx ↦ (hv_smooth x hx).neg)
+    (fun x hx ↦ ?_) x₀ hx₀ h_min.neg
   rw [laplacian_neg n v x]
   linarith [hv_neg x hx]
 
@@ -242,9 +242,9 @@ theorem superharmonic_exists_boundary_min
     ∃ x₀ ∈ closure Ω \ Ω, ∀ y ∈ closure Ω, u x₀ ≤ u y := by
   obtain ⟨x₀, hx₀, hmin⟩ := (isCompact_boundary hΩ_open hΩ_bdd).exists_isMinOn
     (elliptic_boundary_nonempty hn hΩ_open hΩ_bdd hΩ_ne) (h_cont.mono sdiff_subset)
-  refine ⟨x₀, hx₀, fun y hy => ?_⟩
+  refine ⟨x₀, hx₀, fun y hy ↦ ?_⟩
   have hinf : sInf (u '' (closure Ω \ Ω)) = u x₀ :=
-    IsLeast.csInf_eq ⟨⟨x₀, hx₀, rfl⟩, fun _ ⟨z, hz, hz'⟩ => hz' ▸ hmin hz⟩
+    IsLeast.csInf_eq ⟨⟨x₀, hx₀, rfl⟩, fun _ ⟨z, hz, hz'⟩ ↦ hz' ▸ hmin hz⟩
   rw [← hinf]
   exact superharmonic_ge_boundary_inf hn hΩ_open hΩ_bdd hΩ_ne h_cont h_smooth h_super hy
 
@@ -259,9 +259,9 @@ theorem subharmonic_exists_boundary_max
     (h_sub : ∀ x ∈ Ω, 0 ≤ laplacian u x) :
     ∃ x₀ ∈ closure Ω \ Ω, ∀ y ∈ closure Ω, u y ≤ u x₀ := by
   obtain ⟨x₀, hx₀, h⟩ := superharmonic_exists_boundary_min hn hΩ_open hΩ_bdd hΩ_ne
-    (u := fun x => -u x) h_cont.neg (fun x hx => (h_smooth x hx).neg)
-    (fun x hx => by rw [laplacian_neg n u x]; linarith [h_sub x hx])
-  exact ⟨x₀, hx₀, fun y hy => by linarith [h y hy]⟩
+    (u := fun x ↦ -u x) h_cont.neg (fun x hx ↦ (h_smooth x hx).neg)
+    (fun x hx ↦ by rw [laplacian_neg n u x]; linarith [h_sub x hx])
+  exact ⟨x₀, hx₀, fun y hy ↦ by linarith [h y hy]⟩
 
 /-- **Strict boundary lower bound for strictly superharmonic functions**: if `Δ u < 0` on `Ω`,
 then at interior points `u` is strictly above the infimum of its boundary values. -/
@@ -275,9 +275,9 @@ theorem strict_superharmonic_gt_boundary_inf
     (h_super : ∀ x ∈ Ω, laplacian u x < 0)
     {x : E n} (hx : x ∈ Ω) :
     sInf (u '' (closure Ω \ Ω)) < u x := by
-  have h_super' : ∀ x ∈ Ω, laplacian u x ≤ 0 := fun x hx => (h_super x hx).le
+  have h_super' : ∀ x ∈ Ω, laplacian u x ≤ 0 := fun x hx ↦ (h_super x hx).le
   refine lt_of_le_of_ne (superharmonic_ge_boundary_inf hn hΩ_open hΩ_bdd hΩ_ne h_cont h_smooth
-    h_super' (subset_closure hx)) fun heq => ?_
+    h_super' (subset_closure hx)) fun heq ↦ ?_
   have h_min : IsLocalMin u x := by
     filter_upwards [hΩ_open.mem_nhds hx] with y hy
     rw [← heq]
@@ -302,13 +302,13 @@ theorem harmonic_abs_le_boundary
   rw [abs_le]
   constructor
   · calc -M ≤ sInf (u '' (closure Ω \ Ω)) :=
-          le_csInf h_ne fun _ ⟨y, hy, hy'⟩ => hy' ▸ (abs_le.mp (hM y hy)).1
+          le_csInf h_ne fun _ ⟨y, hy, hy'⟩ ↦ hy' ▸ (abs_le.mp (hM y hy)).1
       _ ≤ u x := superharmonic_ge_boundary_inf hn hΩ_open hΩ_bdd hΩ_ne h_cont h_smooth
-          (fun x hx => (h_harm x hx).le) hx
+          (fun x hx ↦ (h_harm x hx).le) hx
   · calc u x ≤ sSup (u '' (closure Ω \ Ω)) :=
           subharmonic_le_boundary_sup hn hΩ_open hΩ_bdd hΩ_ne h_cont h_smooth
-            (fun x hx => (h_harm x hx).ge) hx
-      _ ≤ M := csSup_le h_ne fun _ ⟨y, hy, hy'⟩ => hy' ▸ (abs_le.mp (hM y hy)).2
+            (fun x hx ↦ (h_harm x hx).ge) hx
+      _ ≤ M := csSup_le h_ne fun _ ⟨y, hy, hy'⟩ ↦ hy' ▸ (abs_le.mp (hM y hy)).2
 
 /-- Unpacking `Tendsto u (cocompact ℝⁿ) (𝓝 0)`: for every `ε > 0` there is a radius `R` such
 that `|u y| < ε` whenever `R < ‖y‖`. -/
@@ -317,10 +317,10 @@ lemma exists_radius_of_tendsto_cocompact
     {ε : ℝ} (hε : 0 < ε) : ∃ R : ℝ, ∀ y : E n, R < ‖y‖ → |u y| < ε := by
   have hev : {y : E n | |u y| < ε} ∈ cocompact (E n) := by
     have := Metric.tendsto_nhds.mp h_decay ε hε
-    exact this.mono fun y hy => by simpa [Real.dist_eq] using hy
+    exact this.mono fun y hy ↦ by simpa [Real.dist_eq] using hy
   obtain ⟨K, hK, hKc⟩ := mem_cocompact.mp hev
   obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall 0
-  refine ⟨R, fun y hy => hKc fun hyK => ?_⟩
+  refine ⟨R, fun y hy ↦ hKc fun hyK ↦ ?_⟩
   have := hR hyK
   rw [Metric.mem_closedBall, dist_zero_right] at this
   linarith
@@ -358,8 +358,8 @@ theorem harmonic_eq_zero_of_tendsto_cocompact
       exact (hR₀ y (by rw [hyR]; linarith [le_max_left R₀ ‖x‖])).le
     exact harmonic_abs_le_boundary hn Metric.isOpen_ball Metric.isBounded_ball
       (Metric.nonempty_ball.mpr hRpos)
-      (fun y _ => (h_smooth y).continuousAt.continuousWithinAt)
-      (fun y _ => h_smooth y) (fun y _ => h_harm y) hbdry (subset_closure hxR)
+      (fun y _ ↦ (h_smooth y).continuousAt.continuousWithinAt)
+      (fun y _ ↦ h_smooth y) (fun y _ ↦ h_harm y) hbdry (subset_closure hxR)
   by_contra h
   have hpos : 0 < |u x| := abs_pos.mpr h
   linarith [key (|u x| / 2) (by positivity)]
@@ -403,14 +403,14 @@ theorem not_isMinOn_of_drift_neg {n : ℕ} {Ω : Set (E n)} (hΩ : IsOpen Ω) {u
 
 /-- Laplacian of the quadratic barrier `a + ε‖x‖²`: `Δ(a + ε‖x‖²) = 2nε`. -/
 theorem laplacian_const_add_norm_sq_smul {n : ℕ} (a ε : ℝ) (x : E n) :
-    laplacian (fun y : E n => a + ε * ‖y‖ ^ 2) x = 2 * (n : ℝ) * ε := by
-  have hconst : laplacian (fun _ : E n => a) x = 0 := by
+    laplacian (fun y : E n ↦ a + ε * ‖y‖ ^ 2) x = 2 * (n : ℝ) * ε := by
+  have hconst : laplacian (fun _ : E n ↦ a) x = 0 := by
     unfold Heat.laplacian Heat.div_field
-    have : gradient (fun _ : E n => a) = fun _ => (0 : E n) := by
+    have : gradient (fun _ : E n ↦ a) = fun _ ↦ (0 : E n) := by
       funext y; exact gradient_fun_const y a
     rw [this, fderiv_fun_const]
     simp
-  rw [laplacian_add n (fun _ => a) (fun y => ε * ‖y‖ ^ 2) x contDiffAt_const
+  rw [laplacian_add n (fun _ ↦ a) (fun y ↦ ε * ‖y‖ ^ 2) x contDiffAt_const
     (contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id)), hconst,
     laplacian_norm_sq_smul, zero_add]
 
@@ -430,15 +430,15 @@ theorem le_boundary_add_source_of_laplacian_ge
   have hεlap : 2 * (n : ℝ) * ε = M := by rw [hε]; field_simp
   have hcl : closure Ω ⊆ Metric.closedBall 0 R :=
     (closure_mono hR).trans Metric.closure_ball_subset_closedBall
-  have hnorm : ∀ y ∈ closure Ω, ‖y‖ ^ 2 ≤ R ^ 2 := fun y hy =>
+  have hnorm : ∀ y ∈ closure Ω, ‖y‖ ^ 2 ≤ R ^ 2 := fun y hy ↦
     pow_le_pow_left₀ (norm_nonneg _) (mem_closedBall_zero_iff.mp (hcl hy)) 2
-  have hc_norm : ∀ y : E n, ContDiffAt ℝ 2 (fun x' : E n ↦ ε * ‖x'‖ ^ 2) y := fun _ =>
+  have hc_norm : ∀ y : E n, ContDiffAt ℝ 2 (fun x' : E n ↦ ε * ‖x'‖ ^ 2) y := fun _ ↦
     contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id)
   have hcont_norm : Continuous (fun x' : E n ↦ ε * ‖x'‖ ^ 2) :=
     continuous_const.mul (continuous_norm.pow 2)
-  set w := fun y : E n => v y + ε * ‖y‖ ^ 2 with hw
+  set w := fun y : E n ↦ v y + ε * ‖y‖ ^ 2 with hw
   have hw_cont : ContinuousOn w (closure Ω) := h_cont.add hcont_norm.continuousOn
-  have hw_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 w x := fun x hx => (h_smooth x hx).add (hc_norm x)
+  have hw_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 w x := fun x hx ↦ (h_smooth x hx).add (hc_norm x)
   have hw_sub : ∀ x ∈ Ω, 0 ≤ laplacian w x := by
     intro x hx
     rw [hw, laplacian_add n _ _ x (h_smooth x hx) (hc_norm x), laplacian_norm_sq_smul, hεlap]
@@ -473,15 +473,15 @@ theorem poisson_abs_le_boundary_add_source
   rw [abs_le]
   constructor
   · have := le_boundary_add_source_of_laplacian_ge hn hΩ_open hΩ_bdd ⟨z, hz⟩ hR
-      (v := fun y => -u y) (G := G) h_cont.neg (fun x hx => (h_smooth x hx).neg) hM0
-      (fun x hx => by
+      (v := fun y ↦ -u y) (G := G) h_cont.neg (fun x hx ↦ (h_smooth x hx).neg) hM0
+      (fun x hx ↦ by
         rw [laplacian_neg n u x]
         linarith [hpde x hx, (abs_le.mp (hM x hx)).1])
-      (fun y hy => by linarith [(abs_le.mp (hG y hy)).1]) hx
+      (fun y hy ↦ by linarith [(abs_le.mp (hG y hy)).1]) hx
     linarith
   · exact le_boundary_add_source_of_laplacian_ge hn hΩ_open hΩ_bdd ⟨z, hz⟩ hR h_cont h_smooth hM0
-      (fun x hx => by linarith [hpde x hx, (abs_le.mp (hM x hx)).2])
-      (fun y hy => (abs_le.mp (hG y hy)).2) hx
+      (fun x hx ↦ by linarith [hpde x hx, (abs_le.mp (hM x hx)).2])
+      (fun y hy ↦ (abs_le.mp (hG y hy)).2) hx
 
 /-- **Sign comparison for subharmonic functions**: `Δu ≥ 0` in `Ω` and `u ≤ 0` on `∂Ω` force
 `u ≤ 0` on `closure Ω` (no nonemptiness hypothesis needed). -/
@@ -555,7 +555,7 @@ theorem eq_zero_of_variable_drift_neg_coeff {n : ℕ} {Ω : Set (E n)} (hΩ : Is
           hmax.filter_mono (Filter.principal_mono.mpr subset_closure)
         exact absurd hmax_Ω
           (not_isMaxOn_of_variable_drift_neg_coeff hΩ hu heq hx₀_int (hc x₀ hx₀_int) hpos)
-      · push_neg at hpos
+      · push Not at hpos
         exact (hmax hx).trans hpos
     · rw [Set.not_nonempty_iff_eq_empty.mp hne] at hx; exact hx.elim
   -- Step 2: show 0 ≤ u x on closure Ω (same argument applied to -u)
@@ -564,10 +564,10 @@ theorem eq_zero_of_variable_drift_neg_coeff {n : ℕ} {Ω : Set (E n)} (hΩ : Is
     have hK : IsCompact (closure Ω) := hb.isCompact_closure
     by_cases hne : (closure Ω).Nonempty
     · -- -u satisfies the same equation
-      have hgrad_neg : ∀ y, gradient (fun z => -u z) y = -gradient u y := by
+      have hgrad_neg : ∀ y, gradient (fun z ↦ -u z) y = -gradient u y := by
         intro y; unfold gradient; rw [fderiv_fun_neg, map_neg]
       have heq_neg : ∀ x ∈ Ω,
-          laplacian (fun y => -u y) x + ⟪b x, gradient (fun y => -u y) x⟫_ℝ +
+          laplacian (fun y ↦ -u y) x + ⟪b x, gradient (fun y ↦ -u y) x⟫_ℝ +
             c x * (-(u x)) = 0 := by
         intro x hx
         rw [laplacian_neg n u x, hgrad_neg, inner_neg_right, mul_neg]
@@ -579,12 +579,12 @@ theorem eq_zero_of_variable_drift_neg_coeff {n : ℕ} {Ω : Set (E n)} (hΩ : Is
           by_contra h
           have hmem : x₀ ∈ closure Ω \ Ω := ⟨hx₀, h⟩
           simp [hbc x₀ hmem] at hpos
-        have hmax_Ω : IsMaxOn (fun y => -u y) Ω x₀ :=
+        have hmax_Ω : IsMaxOn (fun y ↦ -u y) Ω x₀ :=
           hmax.filter_mono (Filter.principal_mono.mpr subset_closure)
         exact absurd hmax_Ω
-          (not_isMaxOn_of_variable_drift_neg_coeff hΩ (fun x hx => (hu x hx).neg)
+          (not_isMaxOn_of_variable_drift_neg_coeff hΩ (fun x hx ↦ (hu x hx).neg)
             heq_neg hx₀_int (hc x₀ hx₀_int) hpos)
-      · push_neg at hpos
+      · push Not at hpos
         have h1 : (-u) x ≤ (-u) x₀ := hmax hx
         change -(u x₀) ≤ 0 at hpos
         change -(u x) ≤ -(u x₀) at h1
@@ -598,16 +598,16 @@ theorem eq_zero_of_variable_drift_neg_coeff {n : ℕ} {Ω : Set (E n)} (hΩ : Is
 
 /-- Laplacian translation invariance: `Δ(g(· − c)) x = Δg(x − c)`. -/
 private lemma laplacian_comp_sub {n : ℕ} (g : E n → ℝ) (c x : E n) :
-    laplacian (fun y => g (y - c)) x = laplacian g (x - c) := by
+    laplacian (fun y ↦ g (y - c)) x = laplacian g (x - c) := by
   simp only [laplacian, div_field]
-  have h_grad : gradient (fun z : E n => g (z - c)) = fun y => gradient g (y - c) :=
-    funext fun y => by simp only [gradient]; rw [fderiv_comp_sub c]
+  have h_grad : gradient (fun z : E n ↦ g (z - c)) = fun y ↦ gradient g (y - c) :=
+    funext fun y ↦ by simp only [gradient]; rw [fderiv_comp_sub c]
   rw [h_grad, fderiv_comp_sub c]
 
 /-- Laplacian of `ε‖· − c‖² = 2nε`. -/
 private lemma laplacian_norm_sq_sub_smul {n : ℕ} {ε : ℝ} (c : E n) (x : E n) :
-    laplacian (fun y : E n => ε * ‖y - c‖ ^ 2) x = 2 * (n : ℝ) * ε :=
-  (laplacian_comp_sub (fun z : E n => ε * ‖z‖ ^ 2) c x).trans (laplacian_norm_sq_smul n (x - c))
+    laplacian (fun y : E n ↦ ε * ‖y - c‖ ^ 2) x = 2 * (n : ℝ) * ε :=
+  (laplacian_comp_sub (fun z : E n ↦ ε * ‖z‖ ^ 2) c x).trans (laplacian_norm_sq_smul n (x - c))
 
 /-- One-sided barrier bound for a ball centred at `x₀`. -/
 private theorem le_boundary_add_source_of_laplacian_ge_ball
@@ -623,16 +623,16 @@ private theorem le_boundary_add_source_of_laplacian_ge_ball
   have hεlap : 2 * (n : ℝ) * ε = M := by rw [hε]; field_simp
   have hcl : closure Ω ⊆ Metric.closedBall x₀ R :=
     (closure_mono hR).trans Metric.closure_ball_subset_closedBall
-  have hnorm : ∀ y ∈ closure Ω, ‖y - x₀‖ ^ 2 ≤ R ^ 2 := fun y hy => by
+  have hnorm : ∀ y ∈ closure Ω, ‖y - x₀‖ ^ 2 ≤ R ^ 2 := fun y hy ↦ by
     have h1 := Metric.mem_closedBall.mp (hcl hy); rw [dist_eq_norm] at h1
     exact pow_le_pow_left₀ (norm_nonneg _) h1 2
-  have hc_norm : ∀ y : E n, ContDiffAt ℝ 2 (fun x' : E n ↦ ε * ‖x' - x₀‖ ^ 2) y := fun _ =>
+  have hc_norm : ∀ y : E n, ContDiffAt ℝ 2 (fun x' : E n ↦ ε * ‖x' - x₀‖ ^ 2) y := fun _ ↦
     contDiffAt_const.mul ((contDiffAt_id.sub contDiffAt_const).norm_sq ℝ)
   have hcont_norm : Continuous (fun x' : E n ↦ ε * ‖x' - x₀‖ ^ 2) :=
     continuous_const.mul ((continuous_id.sub continuous_const).norm.pow 2)
-  set w := fun y : E n => v y + ε * ‖y - x₀‖ ^ 2 with hw
+  set w := fun y : E n ↦ v y + ε * ‖y - x₀‖ ^ 2 with hw
   have hw_cont : ContinuousOn w (closure Ω) := h_cont.add hcont_norm.continuousOn
-  have hw_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 w x := fun x hx => (h_smooth x hx).add (hc_norm x)
+  have hw_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 w x := fun x hx ↦ (h_smooth x hx).add (hc_norm x)
   have hw_sub : ∀ x ∈ Ω, 0 ≤ laplacian w x := by
     intro x hx
     rw [hw, laplacian_add n _ _ x (h_smooth x hx) (hc_norm x), laplacian_norm_sq_sub_smul, hεlap]
@@ -660,43 +660,43 @@ theorem poisson_abs_le_boundary_add_source_of_ball
   obtain ⟨z, hz⟩ := hΩ_ne
   have hM0 : 0 ≤ M := le_trans (abs_nonneg _) (hM z hz)
   rw [abs_le]; constructor
-  · have h_neg : (fun y : E n => -u y) x ≤ G + R ^ 2 / (2 * ↑n) * M :=
+  · have h_neg : (fun y : E n ↦ -u y) x ≤ G + R ^ 2 / (2 * ↑n) * M :=
       le_boundary_add_source_of_laplacian_ge_ball hn hΩ_open hΩ_bdd ⟨z, hz⟩ hR
-        (h_cont.neg) (fun x hx => (h_smooth x hx).neg) hM0
-        (fun x hx => by
-          show -M ≤ laplacian (fun y => -u y) x
+        (h_cont.neg) (fun x hx ↦ (h_smooth x hx).neg) hM0
+        (fun x hx ↦ by
+          show -M ≤ laplacian (fun y ↦ -u y) x
           rw [laplacian_neg n u x]; linarith [hpde x hx, (abs_le.mp (hM x hx)).1])
-        (fun y hy => by show -u y ≤ G; linarith [(abs_le.mp (hG y hy)).1]) hx
+        (fun y hy ↦ by show -u y ≤ G; linarith [(abs_le.mp (hG y hy)).1]) hx
     linarith
   · exact le_boundary_add_source_of_laplacian_ge_ball hn hΩ_open hΩ_bdd ⟨z, hz⟩ hR h_cont h_smooth hM0
-      (fun x hx => by linarith [hpde x hx, (abs_le.mp (hM x hx)).2])
-      (fun y hy => (abs_le.mp (hG y hy)).2) hx
+      (fun x hx ↦ by linarith [hpde x hx, (abs_le.mp (hM x hx)).2])
+      (fun y hy ↦ (abs_le.mp (hG y hy)).2) hx
 
 /-- Laplacian of `y₁(δ − y₁)` is `−2` (for the strip barrier). -/
 private lemma laplacian_coord_barrier {n : ℕ} (hn : 0 < n) (δ : ℝ) (x : E n) :
-    laplacian (fun y : E n => y ⟨0, hn⟩ * (δ - y ⟨0, hn⟩)) x = -2 := by
+    laplacian (fun y : E n ↦ y ⟨0, hn⟩ * (δ - y ⟨0, hn⟩)) x = -2 := by
   set i₀ : Fin n := ⟨0, hn⟩
-  have h1 : ContDiff ℝ 2 (fun y : E n => y i₀) := by fun_prop
-  have hsm : ContDiffAt ℝ 2 (fun y : E n => y i₀ * (δ - y i₀)) x :=
+  have h1 : ContDiff ℝ 2 (fun y : E n ↦ y i₀) := by fun_prop
+  have hsm : ContDiffAt ℝ 2 (fun y : E n ↦ y i₀ * (δ - y i₀)) x :=
     h1.contDiffAt.mul (contDiffAt_const.sub h1.contDiffAt)
   rw [laplacian_eq_sum_deriv n hsm]
   have hcomp : ∀ i : Fin n, ∀ s : ℝ,
     (x + s • (WithLp.equiv 2 (Fin n → ℝ)).symm (Pi.single i (1 : ℝ))) i₀ =
-    x i₀ + s * if i = i₀ then 1 else 0 := fun i s => by simp [eq_comm]
+    x i₀ + s * if i = i₀ then 1 else 0 := fun i s ↦ by simp [eq_comm]
   simp_rw [show ∀ i s, (x + s • (WithLp.equiv 2 (Fin n → ℝ)).symm (Pi.single i (1 : ℝ))) i₀ *
     (δ - (x + s • (WithLp.equiv 2 (Fin n → ℝ)).symm (Pi.single i (1 : ℝ))) i₀) =
     (x i₀ + s * if i = i₀ then 1 else 0) * (δ - (x i₀ + s * if i = i₀ then 1 else 0))
-    from fun i s => by rw [hcomp]]
+    from fun i s ↦ by rw [hcomp]]
   have h_term : ∀ i : Fin n,
-    deriv (fun t => deriv (fun s => (x i₀ + s * if i = i₀ then 1 else 0) *
+    deriv (fun t ↦ deriv (fun s ↦ (x i₀ + s * if i = i₀ then 1 else 0) *
       (δ - (x i₀ + s * if i = i₀ then 1 else 0))) t) 0 =
     if i = i₀ then -2 else 0 := by
     intro i; by_cases hi : i = i₀
     · subst hi; simp only [ite_true, mul_one]; set a := x i₀
-      rw [show (fun s : ℝ => (a + s) * (δ - (a + s))) =
-          (fun s => -s ^ 2 + (δ - 2 * a) * s + a * (δ - a)) from by ext s; ring,
-        show (fun t => deriv (fun s => -s ^ 2 + (δ - 2 * a) * s + a * (δ - a)) t) =
-          (fun t => -2 * t + (δ - 2 * a)) from by ext t; simp [mul_comm]]
+      rw [show (fun s : ℝ ↦ (a + s) * (δ - (a + s))) =
+          (fun s ↦ -s ^ 2 + (δ - 2 * a) * s + a * (δ - a)) from by ext s; ring,
+        show (fun t ↦ deriv (fun s ↦ -s ^ 2 + (δ - 2 * a) * s + a * (δ - a)) t) =
+          (fun t ↦ -2 * t + (δ - 2 * a)) from by ext t; simp [mul_comm]]
       simp [mul_comm]
     · simp only [hi, ite_false, mul_zero, add_zero]; simp [deriv_const]
   simp_rw [h_term, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
@@ -704,10 +704,10 @@ private lemma laplacian_coord_barrier {n : ℕ} (hn : 0 < n) (δ : ℝ) (x : E n
 /-- `Δ(c · f) = c · Δf` for functions on `E n`. -/
 private lemma laplacian_const_mul_n {n : ℕ} (c : ℝ) (f : E n → ℝ) (x : E n)
     (hf : ContDiffAt ℝ 2 f x) :
-    laplacian (fun y => c * f y) x = c * laplacian f x := by
+    laplacian (fun y ↦ c * f y) x = c * laplacian f x := by
   unfold laplacian div_field
-  have hgrad : (fun y => gradient (fun z => c * f z) y) =ᶠ[𝓝 x]
-               (fun y => c • gradient f y) := by
+  have hgrad : (fun y ↦ gradient (fun z ↦ c * f z) y) =ᶠ[𝓝 x]
+               (fun y ↦ c • gradient f y) := by
     filter_upwards [hf.eventually (by norm_num)] with y hy
     exact gradient_const_mul_scalar n (hy.differentiableAt (by norm_num))
   rw [hgrad.fderiv_eq]
@@ -726,21 +726,21 @@ theorem poisson_abs_le_boundary_add_source_of_strip
   obtain ⟨z, hz⟩ := hΩ_ne
   have hM0 : 0 ≤ M := le_trans (abs_nonneg _) (hM z hz)
   set i₀ : Fin n := ⟨0, hn⟩
-  have h_coord_cont : Continuous (fun z : E n => z i₀) := by fun_prop
+  have h_coord_cont : Continuous (fun z : E n ↦ z i₀) := by fun_prop
   have hstrip_lo : ∀ y ∈ closure Ω, 0 ≤ y i₀ :=
-    closure_minimal (fun z hz => le_of_lt (hstrip z hz).1)
+    closure_minimal (fun z hz ↦ le_of_lt (hstrip z hz).1)
       (isClosed_le continuous_const h_coord_cont)
   have hstrip_hi : ∀ y ∈ closure Ω, y i₀ ≤ δ :=
-    closure_minimal (fun z hz => le_of_lt (hstrip z hz).2)
+    closure_minimal (fun z hz ↦ le_of_lt (hstrip z hz).2)
       (isClosed_le h_coord_cont continuous_const)
-  have h1 : ContDiff ℝ 2 (fun y : E n => y i₀) := by fun_prop
-  have hbar_sm : ∀ y : E n, ContDiffAt ℝ 2 (fun z : E n => z i₀ * (δ - z i₀)) y := fun _ =>
+  have h1 : ContDiff ℝ 2 (fun y : E n ↦ y i₀) := by fun_prop
+  have hbar_sm : ∀ y : E n, ContDiffAt ℝ 2 (fun z : E n ↦ z i₀ * (δ - z i₀)) y := fun _ ↦
     h1.contDiffAt.mul (contDiffAt_const.sub h1.contDiffAt)
-  set φ : E n → ℝ := fun y => M / 2 * (y i₀ * (δ - y i₀))
-  have hφ_smooth : ∀ y : E n, ContDiffAt ℝ 2 φ y := fun y => contDiffAt_const.mul (hbar_sm y)
+  set φ : E n → ℝ := fun y ↦ M / 2 * (y i₀ * (δ - y i₀))
+  have hφ_smooth : ∀ y : E n, ContDiffAt ℝ 2 φ y := fun y ↦ contDiffAt_const.mul (hbar_sm y)
   have hφ_cont : Continuous φ := continuous_const.mul (h_coord_cont.mul (continuous_const.sub h_coord_cont))
   have hφ_lap : ∀ y : E n, laplacian φ y = -M := by
-    intro y; show laplacian (fun z => M / 2 * (z i₀ * (δ - z i₀))) y = -M
+    intro y; show laplacian (fun z ↦ M / 2 * (z i₀ * (δ - z i₀))) y = -M
     rw [laplacian_const_mul_n, laplacian_coord_barrier hn]; ring
     exact hbar_sm y
   have hφ_nonneg : ∀ y ∈ closure Ω, 0 ≤ φ y := by
@@ -754,15 +754,15 @@ theorem poisson_abs_le_boundary_add_source_of_strip
   -- Upper bound via subharmonic w = u − φ
   have h_upper : u x ≤ G + δ ^ 2 / 8 * M := by
     by_cases hne : Ω.Nonempty
-    · set w := fun y => u y - φ y
+    · set w := fun y ↦ u y - φ y
       have hw_cont : ContinuousOn w (closure Ω) := h_cont.sub hφ_cont.continuousOn
-      have hw_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 w x := fun x hx =>
+      have hw_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 w x := fun x hx ↦
         (h_smooth x hx).sub (hφ_smooth x)
       have hw_sub : ∀ x ∈ Ω, 0 ≤ laplacian w x := by
         intro x hx
-        show 0 ≤ laplacian (fun y => u y - φ y) x
-        rw [show (fun y : E n => u y - φ y) = (fun y => u y + (-1) * φ y) from by ext; ring]
-        rw [laplacian_add n u (fun y => (-1) * φ y) x (h_smooth x hx)
+        show 0 ≤ laplacian (fun y ↦ u y - φ y) x
+        rw [show (fun y : E n ↦ u y - φ y) = (fun y ↦ u y + (-1) * φ y) from by ext; ring]
+        rw [laplacian_add n u (fun y ↦ (-1) * φ y) x (h_smooth x hx)
             (contDiffAt_const.mul (hφ_smooth x))]
         rw [laplacian_const_mul_n (-1) φ x (hφ_smooth x), hφ_lap]
         linarith [hpde x hx, (abs_le.mp (hM x hx)).2]
@@ -780,15 +780,15 @@ theorem poisson_abs_le_boundary_add_source_of_strip
   -- Lower bound via subharmonic w = −u − φ
   have h_lower : -(G + δ ^ 2 / 8 * M) ≤ u x := by
     by_cases hne : Ω.Nonempty
-    · set w := fun y => -u y - φ y
+    · set w := fun y ↦ -u y - φ y
       have hw_cont : ContinuousOn w (closure Ω) := h_cont.neg.sub hφ_cont.continuousOn
-      have hw_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 w x := fun x hx =>
+      have hw_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 w x := fun x hx ↦
         (h_smooth x hx).neg.sub (hφ_smooth x)
       have hw_sub : ∀ x ∈ Ω, 0 ≤ laplacian w x := by
         intro x hx
-        show 0 ≤ laplacian (fun y => -u y - φ y) x
-        rw [show (fun y : E n => -u y - φ y) = (fun y => (-1) * u y + (-1) * φ y) from by ext; ring]
-        rw [laplacian_add n (fun y => (-1) * u y) (fun y => (-1) * φ y) x
+        show 0 ≤ laplacian (fun y ↦ -u y - φ y) x
+        rw [show (fun y : E n ↦ -u y - φ y) = (fun y ↦ (-1) * u y + (-1) * φ y) from by ext; ring]
+        rw [laplacian_add n (fun y ↦ (-1) * u y) (fun y ↦ (-1) * φ y) x
             (contDiffAt_const.mul (h_smooth x hx)) (contDiffAt_const.mul (hφ_smooth x))]
         rw [laplacian_const_mul_n (-1) u x (h_smooth x hx),
             laplacian_const_mul_n (-1) φ x (hφ_smooth x), hφ_lap]
@@ -808,12 +808,12 @@ theorem poisson_abs_le_boundary_add_source_of_strip
 
 /-- **Laplacian translation invariance**: `Δ(g(· − c))(x) = (Δg)(x − c)`. -/
 theorem laplacian_translate {n : ℕ} (g : E n → ℝ) (c x : E n) :
-    laplacian (fun y => g (y - c)) x = laplacian g (x - c) :=
+    laplacian (fun y ↦ g (y - c)) x = laplacian g (x - c) :=
   laplacian_comp_sub g c x
 
 /-- **Laplacian of shifted norm-squared**: `Δ(ε‖· − c‖²)(x) = 2nε`. -/
 theorem laplacian_norm_sq_translate {n : ℕ} {ε : ℝ} (c : E n) (x : E n) :
-    laplacian (fun y : E n => ε * ‖y - c‖ ^ 2) x = 2 * (n : ℝ) * ε :=
+    laplacian (fun y : E n ↦ ε * ‖y - c‖ ^ 2) x = 2 * (n : ℝ) * ε :=
   laplacian_norm_sq_sub_smul c x
 
 end Laplace

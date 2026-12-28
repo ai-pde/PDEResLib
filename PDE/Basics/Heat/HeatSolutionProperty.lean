@@ -60,23 +60,23 @@ lemma heatKernel_even :
 lemma heatKernel_mass_one_x_sub_y_even
     (x : ℝ) (hα : 0 < α) (ht : 0 < t) : ∫ y, heatKernel α (x - y) t = (1 : ℝ) := by
   have hfun :
-      (fun y : ℝ => heatKernel α (x - y) t)
-        = (fun y : ℝ => heatKernel α (y - x) t) := by
+      (fun y : ℝ ↦ heatKernel α (x - y) t)
+        = (fun y : ℝ ↦ heatKernel α (y - x) t) := by
         unfold heatKernel
         field_simp
-        exact funext fun y => by ring;
+        exact funext fun y ↦ by ring;
   have h_translate :
       ∫ y, heatKernel α (y - x) t = ∫ y, heatKernel α y t := by
     -- `y - x = (-x) + y`
     simp only [sub_eq_add_neg]
     exact MeasureTheory.integral_add_right_eq_self (μ := volume) (g := -x)
-      (f := fun y : ℝ => heatKernel α y t)
+      (f := fun y : ℝ ↦ heatKernel α y t)
   have hMass0 : ∫ y, heatKernel α y t = (1 : ℝ) :=
     integral_heatKernel_one_gaussian (α := α) (t := t) hα ht
   calc
     ∫ y, heatKernel α (x - y) t
         = ∫ y, heatKernel α (y - x) t := by
-              simpa using congrArg (fun (f : ℝ → ℝ) => ∫ y, f y) hfun
+              simpa using congrArg (fun (f : ℝ → ℝ) ↦ ∫ y, f y) hfun
     _   = ∫ y, heatKernel α y t := h_translate
     _   = (1 : ℝ) := hMass0
 
@@ -104,11 +104,11 @@ lemma heat_maximum_principle
     unfold heatConvolutionHK
 
     have hIntR :
-      Integrable (fun y : ℝ => heatKernel α (x - y) t * B) := by
+      Integrable (fun y : ℝ ↦ heatKernel α (x - y) t * B) := by
        exact (integrable_heatKernel_slice hα ht x).mul_const B
 
     have hIntL :
-      Integrable (fun y : ℝ => heatKernel α (x - y) t * |g y|) :=
+      Integrable (fun y : ℝ ↦ heatKernel α (x - y) t * |g y|) :=
       integrable_heatKernel_mul_of_Linfty g hα ht hg_meas hBound
 
     calc
@@ -116,15 +116,15 @@ lemma heat_maximum_principle
          ≤ ∫ y, heatKernel α (x - y) t * |g y| := by
           simp_rw [heatConvolutionHK]
           refine (abs_integral_le_integral_abs
-                (f := fun y => heatKernel α (x - y) t * g y)).trans_eq ?_
+                (f := fun y ↦ heatKernel α (x - y) t * g y)).trans_eq ?_
           simp_rw [abs_mul, abs_of_pos (heatKernel_pos α t hα ht)]
       _ ≤ ∫ y, heatKernel α (x - y) t * B := by
-          refine integral_mono hIntL hIntR (fun y => ?_)
+          refine integral_mono hIntL hIntR (fun y ↦ ?_)
           exact mul_le_mul_of_nonneg_left (hBound y) (heatKernel_pos α t hα ht).le
       _ = (∫ y, heatKernel α (x - y) t) * B := by
           simpa [mul_comm] using
              (integral_const_mul (μ := volume)
-             (r := B) (f := fun y : ℝ => heatKernel α (x - y) t))
+             (r := B) (f := fun y : ℝ ↦ heatKernel α (x - y) t))
       _ = B := by
          simp [heatKernel_mass_one_x_sub_y_even x hα ht, one_mul]
 
@@ -142,11 +142,11 @@ which are needed to prove that the solution converges to the initial data as t �
 lemma heatTail_changeOfVariables
     {α x δ t : ℝ} (hα : 0 < α) (ht : 0 < t) :
   (∫ y, Set.indicator {y : ℝ | δ ≤ |y - x|}
-            (fun y => heatKernel α (x - y) t) y)
+            (fun y ↦ heatKernel α (x - y) t) y)
   = (1 / Real.sqrt Real.pi) *
     ∫ z, Set.indicator
            {z : ℝ | (δ / Real.sqrt (4 * α * t)) ≤ |z|}
-           (fun z => Real.exp (-z^2)) z := by
+           (fun z ↦ Real.exp (-z^2)) z := by
     unfold heatKernel
 
     let s : ℝ := Real.sqrt (4 * α * t)
@@ -155,36 +155,36 @@ lemma heatTail_changeOfVariables
     calc
        ∫ (y : ℝ), {y | δ ≤ |y - x|}.indicator (fun y ↦ 1 / √(4 * Real.pi * α * t) * Real.exp (-(x - y) ^ 2 / (4 * α * t))) y
         = ∫ z, Set.indicator {z : ℝ | δ ≤ |z|}
-               (fun z => 1 / √(4 * Real.pi * α * t) * Real.exp (-z^2 / (4 * α * t))) z := by
+               (fun z ↦ 1 / √(4 * Real.pi * α * t) * Real.exp (-z^2 / (4 * α * t))) z := by
           simp only [abs_sub_comm]
-          exact integral_sub_left_eq_self (fun z =>
-                 Set.indicator {z : ℝ | δ ≤ |z|} (fun z => 1 / √(4 * Real.pi * α * t) * Real.exp (-z^2 / (4 * α * t))) z)
+          exact integral_sub_left_eq_self (fun z ↦
+                 Set.indicator {z : ℝ | δ ≤ |z|} (fun z ↦ 1 / √(4 * Real.pi * α * t) * Real.exp (-z^2 / (4 * α * t))) z)
                  (μ := volume) (x : ℝ)
       _ = ∫ z, Set.indicator {z : ℝ | δ / s ≤ |s⁻¹  * z|}
-               (fun z => 1 / √(4 * Real.pi * α * t) * Real.exp (-(s⁻¹ * z)^2)) z := by
+               (fun z ↦ 1 / √(4 * Real.pi * α * t) * Real.exp (-(s⁻¹ * z)^2)) z := by
             congr 1; ext z;
             simp only [Set.indicator]
             congr 1
-            · simp only [Set.mem_setOf_eq]
+            · simp only [Set.mem_ofPred_eq]
               rw [div_le_iff₀' s_pos, abs_mul, abs_inv, abs_of_pos s_pos]
               field_simp [s_pos.ne.symm]
             · congr 2
               field_simp [s_pos.ne.symm]; rw [Real.sq_sqrt (by positivity)]; ring
       _ = 1 / √(4 * Real.pi * α * t) * ∫ z, Set.indicator {z : ℝ | δ / s ≤ |s⁻¹  * z|}
-               (fun z => Real.exp (-(s⁻¹ * z)^2)) z := by
+               (fun z ↦ Real.exp (-(s⁻¹ * z)^2)) z := by
           simp [Set.indicator_const_mul]
           rw [integral_const_mul]
       _ =  1 / √(4 * Real.pi * α * t) * (s * ∫ z, Set.indicator {z : ℝ | δ / s ≤ |z|}
-               (fun z => Real.exp (-z^2)) z) := by
+               (fun z ↦ Real.exp (-z^2)) z) := by
           congr 1
-          set f : ℝ → ℝ := fun u ↦ {u | δ / s ≤ |u|}.indicator (fun u => Real.exp (-u ^ 2)) u
-          have hf : (fun z ↦ {z | δ / s ≤ |s⁻¹ * z|}.indicator (fun z => Real.exp (-(s⁻¹ * z) ^ 2)) z) =
+          set f : ℝ → ℝ := fun u ↦ {u | δ / s ≤ |u|}.indicator (fun u ↦ Real.exp (-u ^ 2)) u
+          have hf : (fun z ↦ {z | δ / s ≤ |s⁻¹ * z|}.indicator (fun z ↦ Real.exp (-(s⁻¹ * z) ^ 2)) z) =
             (fun z ↦ f (s⁻¹ * z)) := by
             ext z; dsimp [f]; rfl
           rw [hf, integral_comp_mul_left f s⁻¹, inv_inv, abs_of_pos]; rfl; exact s_pos
       _ = (1 / Real.sqrt Real.pi) * ∫ z, Set.indicator
            {z : ℝ | δ / s ≤ |z|}
-           (fun z => Real.exp (-z^2)) z := by
+           (fun z ↦ Real.exp (-z^2)) z := by
              unfold s; rw [← mul_assoc]; field_simp
              rw [ mul_right_comm, mul_comm ];
              rw [ mul_comm, ← Real.sqrt_mul <| by positivity ]
@@ -193,7 +193,7 @@ lemma heatTail_changeOfVariables
 def IsBoundedAbs (g : ℝ → ℝ) : Prop := ∃ B, ∀ y, |g y| ≤ B
 
 /-- Integrability of z² exp(-z²). Used in Gaussian tail bounds. -/
-lemma int_z_sq_exp_z_sq : Integrable (fun z : ℝ => |z|^2 * Real.exp (-z^2)) := by
+lemma int_z_sq_exp_z_sq : Integrable (fun z : ℝ ↦ |z|^2 * Real.exp (-z^2)) := by
       simpa [one_mul] using integrable_rpow_mul_exp_neg_mul_sq (by norm_num : 0 < (1 : ℝ))
           (by norm_num : (-1 : ℝ) < (2 : ℝ))
 
@@ -209,13 +209,13 @@ lemma integral_split_near_far {α x t : ℝ} (g : ℝ → ℝ) (far : Set ℝ)
       (∫ y in farᶜ, heatKernel α (x - y) t * (g y - g x) ∂volume) +
       ∫ y in far,  heatKernel α (x - y) t * (g y - g x) ∂volume := by
 
-  have h_int : Integrable (fun y => heatKernel α (x - y) t * (g y - g x)) := by
-    have h1 : Integrable (fun y => heatKernel α (x - y) t * g y) :=
+  have h_int : Integrable (fun y ↦ heatKernel α (x - y) t * (g y - g x)) := by
+    have h1 : Integrable (fun y ↦ heatKernel α (x - y) t * g y) :=
       integrable_heatKernel_mul_of_L1 g hα ht hg
-    have h2 : Integrable (fun y => heatKernel α (x - y) t * g x) :=
+    have h2 : Integrable (fun y ↦ heatKernel α (x - y) t * g x) :=
       (integrable_heatKernel_slice hα ht (x:= x)).mul_const (g x)
-    have h_eq : (fun y => heatKernel α (x - y) t * (g y - g x)) =
-                (fun y => heatKernel α (x - y) t * g y) - (fun y => heatKernel α (x - y) t * g x) := by
+    have h_eq : (fun y ↦ heatKernel α (x - y) t * (g y - g x)) =
+                (fun y ↦ heatKernel α (x - y) t * g y) - (fun y ↦ heatKernel α (x - y) t * g x) := by
       ext y
       simp [mul_sub]
     rw [h_eq]
@@ -232,7 +232,7 @@ lemma integral_indicator_tail_even {f : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
   -- Split {z | R ≤ |z|} into two parts: (-∞, -R] ∪ [R, ∞)
   have h_split : {z : ℝ | R ≤ |z|} = Set.Iic (-R) ∪ Set.Ici R := by
     ext z
-    simp only [Set.mem_setOf, Set.mem_union, Set.mem_Iic, Set.mem_Ici]
+    simp only [Set.mem_ofPred, Set.mem_union, Set.mem_Iic, Set.mem_Ici]
     constructor
     · intro h
       by_cases hz : z < 0
@@ -240,7 +240,7 @@ lemma integral_indicator_tail_even {f : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
         simp [abs_of_neg hz] at h
         linarith
       · right
-        push_neg at hz
+        push Not at hz
         simp [abs_of_nonneg hz] at h
         exact h
     · intro h
@@ -261,12 +261,11 @@ lemma integral_indicator_tail_even {f : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
   swap; · -- integrability on Iic (-R)
     have h_int_left : IntegrableOn f (Set.Iic (-R)) := by
       rw [← Measure.map_neg_eq_self (volume : Measure ℝ)]
-      let m : MeasurableEmbedding (fun x : ℝ => -x) := (Homeomorph.neg ℝ).measurableEmbedding
+      let m : MeasurableEmbedding (fun x : ℝ ↦ -x) := (Homeomorph.neg ℝ).measurableEmbedding
       rw [m.integrableOn_map_iff]
       simp_rw [Function.comp_def, Set.neg_preimage, Set.neg_Iic, neg_neg]
       convert hint using 2
-      · aesop
-      · exact heven _
+      exact heven _
     rw [integrable_indicator_iff measurableSet_Iic]
     exact h_int_left
 
@@ -313,13 +312,13 @@ lemma integral_mul_exp_neg_sq_Ici_zero : ∫ z in Set.Ici 0, z * Real.exp (-z^2)
     and prove convergence as t → 0. -/
 lemma gaussian_tail_bound_by_weighted {R : ℝ} (hR : 0 < R) :
     ∫ z in Set.Ici R, Real.exp (-z^2) ≤ (1 / R) * ∫ z in Set.Ici 0, z * Real.exp (-z^2) := by
-  have h_gauss_int : Integrable (fun z => Real.exp (-z^2)) := by
+  have h_gauss_int : Integrable (fun z ↦ Real.exp (-z^2)) := by
     have := integrable_exp_neg_mul_sq (by norm_num : (0:ℝ) < 1)
     convert this using 1
     ext z; ring_nf
 
-  have h_weighted_gauss_int : IntegrableOn (fun z => z * Real.exp (-z^2)) (Set.Ici 0) := by
-    have h_full : Integrable (fun z : ℝ => z * Real.exp (-z^2)) := by
+  have h_weighted_gauss_int : IntegrableOn (fun z ↦ z * Real.exp (-z^2)) (Set.Ici 0) := by
+    have h_full : Integrable (fun z : ℝ ↦ z * Real.exp (-z^2)) := by
       have := integrable_mul_exp_neg_mul_sq (by norm_num : (0:ℝ) < 1)
       convert this using 1
       ext z
@@ -342,7 +341,7 @@ lemma gaussian_tail_bound_by_weighted {R : ℝ} (hR : 0 < R) :
         _ ≤ (z / R) * Real.exp (-z^2) := mul_le_mul_of_nonneg_right h_div (by positivity)
         _ = (1 / R) * (z * Real.exp (-z^2)) := by field_simp
 
-    have h_int_right : IntegrableOn (fun z => (1 / R) * (z * Real.exp (-z^2))) (Set.Ici R) := by
+    have h_int_right : IntegrableOn (fun z ↦ (1 / R) * (z * Real.exp (-z^2))) (Set.Ici R) := by
       exact (h_weighted_gauss_int.mono_set (Set.Ici_subset_Ici.mpr (le_of_lt hR))).const_mul (1 / R)
 
     calc ∫ z in Set.Ici R, Real.exp (-z^2)
@@ -357,24 +356,24 @@ lemma gaussian_tail_bound_by_weighted {R : ℝ} (hR : 0 < R) :
 
 lemma heatKernel_tail_tendsto_zero
     {α δ x : ℝ} (hα : 0 < α) (hδ : 0 < δ) :
-  Tendsto (fun t : ℝ =>
+  Tendsto (fun t : ℝ ↦
       ∫ y, Set.indicator {y : ℝ | δ ≤ |y - x|}
-              (fun y => heatKernel α (x - y) t) y)
+              (fun y ↦ heatKernel α (x - y) t) y)
     (𝓝[>] 0) (𝓝 (0 : ℝ)) := by
   classical
   -- Change variables: z = (x - y)/√(4 α t).
   have h_change :
       ∀ᶠ t in 𝓝[>] (0 : ℝ),
         (∫ y, Set.indicator {y : ℝ | δ ≤ |y - x|}
-                (fun y => heatKernel α (x - y) t) y)
+                (fun y ↦ heatKernel α (x - y) t) y)
         =
         (1 / Real.sqrt Real.pi) *
           ∫ z, Set.indicator
                 {z : ℝ | (δ / Real.sqrt (4 * α * t)) ≤ |z|}
-                (fun z => Real.exp (-z^2)) z := by
+                (fun z ↦ Real.exp (-z^2)) z := by
     -- move to implication form on 𝓝 0, then assume ht : 0 < t
     refine (eventually_nhdsWithin_iff).2 ?_
-    refine Eventually.of_forall (fun t => ?_)
+    refine Eventually.of_forall (fun t ↦ ?_)
     intro ht  -- ht : 0 < t
     -- now you’re allowed to use `ht.le` for nonnegativity needs
     simpa using
@@ -385,7 +384,7 @@ lemma heatKernel_tail_tendsto_zero
   -- for `R ≥ 1`,  ∫_{|z| ≥ R} e^{-z^2} ≤ R^{-2} * ∫ |z|^2 e^{-z^2}.
   have gauss_tail_bound :
       ∀ᶠ R in atTop,
-        (∫ z, Set.indicator {z : ℝ | R ≤ |z|} (fun z => Real.exp (-z^2)) z)
+        (∫ z, Set.indicator {z : ℝ | R ≤ |z|} (fun z ↦ Real.exp (-z^2)) z)
           ≤ (1 / (R ^ (2 : ℕ))) * ∫ z, (|z|^2 * Real.exp (-z^2)) := by
     -- eventually for large R
     refine eventually_atTop.2 ⟨(1 : ℝ), ?_⟩
@@ -395,12 +394,12 @@ lemma heatKernel_tail_tendsto_zero
     -- pointwise inequality f ≤ g
     have hpt :
         ∀ z, Set.indicator {z : ℝ | R ≤ |z|}
-                (fun z => Real.exp (-z^2)) z
+                (fun z ↦ Real.exp (-z^2)) z
               ≤ (1 / (R ^ (2 : ℕ))) * (|z| ^ 2 * Real.exp (-z^2)) := by
       intro z
       by_cases hz : R ≤ |z|
       · -- on the set: indicator = exp(-z^2)
-        have hzmem : z ∈ {z : ℝ | R ≤ |z|} := by simpa [Set.mem_setOf_eq] using hz
+        have hzmem : z ∈ {z : ℝ | R ≤ |z|} := by simpa [Set.mem_ofPred_eq] using hz
         -- square inequality: R^2 ≤ |z|^2
         have hz' : R ^ 2 ≤ |z| ^ 2 := by
           have habs : |R| ≤ |z| := by simpa [abs_of_nonneg hRpos.le] using hz
@@ -423,7 +422,7 @@ lemma heatKernel_tail_tendsto_zero
           using this
       · -- off the set: indicator = 0, RHS ≥ 0
         have hznot : z ∉ {z : ℝ | R ≤ |z|} := by
-          simpa [Set.mem_setOf_eq] using hz
+          simpa [Set.mem_ofPred_eq] using hz
         have R2pos : 0 < R ^ 2 := by
           have : 0 < R * R := mul_pos hRpos hRpos
           simpa [pow_two] using this
@@ -441,32 +440,32 @@ lemma heatKernel_tail_tendsto_zero
     -- integrability of both sides
     have measS : MeasurableSet {z : ℝ | R ≤ |z|} :=
       (isClosed_le continuous_const continuous_abs).measurableSet
-    have h_gauss : Integrable (fun z : ℝ => Real.exp (-z^2)) := by
+    have h_gauss : Integrable (fun z : ℝ ↦ Real.exp (-z^2)) := by
       simpa using integrable_exp_neg_mul_sq (by norm_num : (0:ℝ) < 1)
     have hIntL :
-        Integrable (fun z =>
-          Set.indicator {z : ℝ | R ≤ |z|} (fun z => Real.exp (-z^2)) z) :=
+        Integrable (fun z ↦
+          Set.indicator {z : ℝ | R ≤ |z|} (fun z ↦ Real.exp (-z^2)) z) :=
       (h_gauss.indicator measS)
     have hIntR :
-        Integrable (fun z =>
+        Integrable (fun z ↦
           (1 / (R ^ (2 : ℕ))) * (|z| ^ 2 * Real.exp (-z^2))) :=
       int_z_sq_exp_z_sq.const_mul (1 / (R ^ (2 : ℕ)))
 
     -- integrate the pointwise inequality, then pull the constant out
-    calc (∫ z, Set.indicator {z : ℝ | R ≤ |z|} (fun z => Real.exp (-z^2)) z)
+    calc (∫ z, Set.indicator {z : ℝ | R ≤ |z|} (fun z ↦ Real.exp (-z^2)) z)
         ≤ ∫ z, (1 / (R ^ (2 : ℕ))) * (|z| ^ 2 * Real.exp (-z^2)) :=
           integral_mono_ae hIntL hIntR (Eventually.of_forall hpt)
       _ = (1 / (R ^ (2 : ℕ))) * ∫ z, (|z|^2 * Real.exp (-z^2)) :=
           integral_const_mul _ _
   -- Therefore the Gaussian tail → 0 because `R⁻² → 0` and the moment is constant.
   have gauss_tail_to0 :
-      Tendsto (fun R : ℝ =>
-        ∫ z, Set.indicator {z : ℝ | R ≤ |z|} (fun z => Real.exp (-z^2)) z)
+      Tendsto (fun R : ℝ ↦
+        ∫ z, Set.indicator {z : ℝ | R ≤ |z|} (fun z ↦ Real.exp (-z^2)) z)
       atTop (𝓝 (0 : ℝ)) := by
     -- squeeze between 0 and the vanishing upper bound
-    refine squeeze_zero' (Eventually.of_forall (fun R => ?_)) gauss_tail_bound ?_
-    · exact integral_nonneg (Set.indicator_nonneg (fun z _ => (Real.exp_pos _).le))
-    · have h2 : Tendsto (fun R : ℝ => (1 / (R ^ (2 : ℕ)))) atTop (𝓝 (0 : ℝ)) := by
+    refine squeeze_zero' (Eventually.of_forall (fun R ↦ ?_)) gauss_tail_bound ?_
+    · exact integral_nonneg (Set.indicator_nonneg (fun z _ ↦ (Real.exp_pos _).le))
+    · have h2 : Tendsto (fun R : ℝ ↦ (1 / (R ^ (2 : ℕ)))) atTop (𝓝 (0 : ℝ)) := by
         simp only [one_div]
         exact tendsto_inv_atTop_zero.comp (tendsto_pow_atTop (two_ne_zero))
       have hcongr : (∫ z, (|z|^2 * Real.exp (-z^2))) = ∫ z, ((z:ℝ)^2 * Real.exp (-z^2)) := by
@@ -476,26 +475,26 @@ lemma heatKernel_tail_tendsto_zero
       simpa using hbnd
 
   -- The rescaled radius `δ / √(4 α t)` tends to `∞` as `t → 0⁺`.
-  have h_sqrt : Tendsto (fun t : ℝ => Real.sqrt (4 * α * t)) (𝓝[>] 0) (𝓝[>] 0) := by
+  have h_sqrt : Tendsto (fun t : ℝ ↦ Real.sqrt (4 * α * t)) (𝓝[>] 0) (𝓝[>] 0) := by
     apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-    · have hc : Continuous fun t : ℝ => Real.sqrt (4 * α * t) :=
+    · have hc : Continuous fun t : ℝ ↦ Real.sqrt (4 * α * t) :=
         (continuous_const.mul continuous_id).sqrt
       simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
     · filter_upwards [self_mem_nhdsWithin] with t ht
       have ht' : 0 < t := ht
       exact Real.sqrt_pos.mpr (by positivity)
-  have hR : Tendsto (fun t : ℝ => δ / Real.sqrt (4 * α * t)) (𝓝[>] 0) atTop := by
+  have hR : Tendsto (fun t : ℝ ↦ δ / Real.sqrt (4 * α * t)) (𝓝[>] 0) atTop := by
     simpa [div_eq_mul_inv] using
       (tendsto_inv_nhdsGT_zero.comp h_sqrt).const_mul_atTop hδ
 
   -- Put everything together: replace by the eventually equal function from the change-of-vars,
   -- then use the constant factor `(1/√π)`.
   have hmain :
-      Tendsto (fun t : ℝ =>
+      Tendsto (fun t : ℝ ↦
         (1 / Real.sqrt Real.pi) *
           ∫ z, Set.indicator
                 {z : ℝ | (δ / Real.sqrt (4 * α * t)) ≤ |z|}
-                (fun z => Real.exp (-z^2)) z) (𝓝[>] 0) (𝓝 (0 : ℝ)) := by
+                (fun z ↦ Real.exp (-z^2)) z) (𝓝[>] 0) (𝓝 (0 : ℝ)) := by
     simpa using (gauss_tail_to0.comp hR).const_mul (1 / Real.sqrt Real.pi)
   exact (tendsto_congr' h_change).mpr hmain
 
@@ -536,7 +535,7 @@ theorem heatKernel_IVP_limit_textbook
     (g_bounded : IsBoundedAbs g)
     (g_cont : Continuous g)
     (g_int : Integrable g) :
-    Tendsto (fun t : ℝ => heatConvolutionHK α g x t) (𝓝[>] 0) (𝓝 (g x)) := by
+    Tendsto (fun t : ℝ ↦ heatConvolutionHK α g x t) (𝓝[>] 0) (𝓝 (g x)) := by
   classical
   rw [Metric.tendsto_nhds]
   intro ε hε
@@ -561,7 +560,7 @@ theorem heatKernel_IVP_limit_textbook
   ------------------------------------------------------------------
   rcases g_bounded with ⟨B₀, hB₀_bound⟩
   let B := max B₀ 1
-  have hB_bound : ∀ y, |g y| ≤ B := fun y => le_trans (hB₀_bound y) (le_max_left B₀ 1)
+  have hB_bound : ∀ y, |g y| ≤ B := fun y ↦ le_trans (hB₀_bound y) (le_max_left B₀ 1)
   have hB_pos : 0 < B := by
     simp only [B]
     exact zero_lt_one.trans_le (le_max_right B₀ 1)
@@ -608,7 +607,7 @@ theorem heatKernel_IVP_limit_textbook
   let far  : Set ℝ := {y | δ₁ ≤ |y - x|}
 
   have h_far_compl : far = nearᶜ := by
-   simp [near, far, Set.compl_setOf]
+   simp [near, far, Set.compl_ofPred]
 
   have h_meas_near : MeasurableSet near := by
     dsimp [near]
@@ -684,7 +683,7 @@ theorem heatKernel_IVP_limit_textbook
     intro t ht_pos
 
     have hφ_nonneg : ∀ y, 0 ≤ heatKernel α (x - y) t :=
-      fun y => (hk_nonneg t ht_pos y).le
+      fun y ↦ (hk_nonneg t ht_pos y).le
 
     have h_point :
         ∀ y ∈ near,
@@ -698,12 +697,12 @@ theorem heatKernel_IVP_limit_textbook
 
     have h_int_right :
         IntegrableOn
-          (fun y => heatKernel α (x - y) t * (ε / 4)) near := by
+          (fun y ↦ heatKernel α (x - y) t * (ε / 4)) near := by
       exact ((hK_int t ht_pos).mul_const (ε / 4)).integrableOn
 
     have h_int_left :
         IntegrableOn
-          (fun y => heatKernel α (x - y) t * |g y - g x|) near := by
+          (fun y ↦ heatKernel α (x - y) t * |g y - g x|) near := by
       exact (h_integrable t ht_pos).integrableOn
 
     calc
@@ -732,10 +731,10 @@ theorem heatKernel_IVP_limit_textbook
               (∫ y in far, heatKernel α (x - y) t) := by
     intro t ht_pos
 
-    have h_int_left : IntegrableOn (fun y => heatKernel α (x - y) t * |g y - g x|) far := by
+    have h_int_left : IntegrableOn (fun y ↦ heatKernel α (x - y) t * |g y - g x|) far := by
       exact (h_integrable t ht_pos).integrableOn
 
-    have h_int_right : IntegrableOn (fun y => heatKernel α (x - y) t * (2 * B)) far := by
+    have h_int_right : IntegrableOn (fun y ↦ heatKernel α (x - y) t * (2 * B)) far := by
       exact ((hK_int t ht_pos).mul_const (2 * B)).integrableOn
 
     calc
@@ -777,10 +776,10 @@ theorem heatKernel_IVP_limit_textbook
     let R := δ₁ / Real.sqrt (4 * α * t)
     -- Use symmetry to convert two-sided tail to one-sided
     have h_symm_to_one_side :
-      ∫ z, Set.indicator {z : ℝ | R ≤ |z|} (fun z => Real.exp (-z^2)) z
+      ∫ z, Set.indicator {z : ℝ | R ≤ |z|} (fun z ↦ Real.exp (-z^2)) z
       = 2 * ∫ z in Set.Ici R, Real.exp (-z^2) := by
-      refine integral_indicator_tail_even (by positivity) (fun x => by simp) ?_
-      have h_integrable_all : Integrable (fun z : ℝ => Real.exp (-z^2)) := by
+      refine integral_indicator_tail_even (by positivity) (fun x ↦ by simp) ?_
+      have h_integrable_all : Integrable (fun z : ℝ ↦ Real.exp (-z^2)) := by
         have := integrable_exp_neg_mul_sq (by norm_num : (0:ℝ) < 1)
         convert this using 1
         ext z

@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -51,11 +51,11 @@ theorem exists_pos_weights_triangular_le (rank : ι → ℕ) (A : ι → ι → 
   set n : ℝ := (Fintype.card ι : ℝ)
   set M : ℝ := ∑ i, ∑ j, A i j
   have hn : 0 ≤ n := Nat.cast_nonneg _
-  have hrow (i : ι) : 0 ≤ ∑ j, A i j := sum_nonneg fun j _ => hA i j
-  have hM : 0 ≤ M := sum_nonneg fun i _ => hrow i
+  have hrow (i : ι) : 0 ≤ ∑ j, A i j := sum_nonneg fun j _ ↦ hA i j
+  have hM : 0 ≤ M := sum_nonneg fun i _ ↦ hrow i
   have hAM (i j : ι) : A i j ≤ M :=
-    (single_le_sum (fun j _ => hA i j) (mem_univ j)).trans
-      (single_le_sum (f := fun i => ∑ j, A i j) (fun i _ => hrow i) (mem_univ i))
+    (single_le_sum (fun j _ ↦ hA i j) (mem_univ j)).trans
+      (single_le_sum (f := fun i ↦ ∑ j, A i j) (fun i _ ↦ hrow i) (mem_univ i))
   have hden : 0 < n * M + θ := by positivity
   set r : ℝ := θ / (n * M + θ)
   have hr : 0 < r := div_pos hθ hden
@@ -64,7 +64,7 @@ theorem exists_pos_weights_triangular_le (rank : ι → ℕ) (A : ι → ι → 
     rw [show n * M * r = n * M * θ / (n * M + θ) from (mul_div_assoc _ _ _).symm,
       div_le_iff₀ hden]
     nlinarith [mul_nonneg hn hM]
-  refine ⟨fun i => r ^ rank i, fun i => pow_pos hr _, fun D hD => ?_⟩
+  refine ⟨fun i ↦ r ^ rank i, fun i ↦ pow_pos hr _, fun D hD ↦ ?_⟩
   have hpair (i j : ι) : r ^ rank i * (if rank j < rank i then A i j * D j else 0) ≤
       M * r * (r ^ rank j * D j) := by
     split_ifs with hij
@@ -77,12 +77,12 @@ theorem exists_pos_weights_triangular_le (rank : ι → ℕ) (A : ι → ι → 
         _ = M * r * (r ^ rank j * D j) := by ring
     · rw [mul_zero]
       exact mul_nonneg (mul_nonneg hM hr.le) (mul_nonneg (pow_pos hr _).le (hD j))
-  have hS : 0 ≤ ∑ j, r ^ rank j * D j := sum_nonneg fun j _ => mul_nonneg (pow_pos hr _).le (hD j)
+  have hS : 0 ≤ ∑ j, r ^ rank j * D j := sum_nonneg fun j _ ↦ mul_nonneg (pow_pos hr _).le (hD j)
   calc ∑ i, r ^ rank i * ∑ j, (if rank j < rank i then A i j * D j else 0)
       = ∑ i, ∑ j, r ^ rank i * (if rank j < rank i then A i j * D j else 0) := by
         simp only [mul_sum]
     _ ≤ ∑ _i : ι, ∑ j, M * r * (r ^ rank j * D j) :=
-        sum_le_sum fun i _ => sum_le_sum fun j _ => hpair i j
+        sum_le_sum fun i _ ↦ sum_le_sum fun j _ ↦ hpair i j
     _ = n * M * r * ∑ j, r ^ rank j * D j := by
         rw [sum_const, card_univ, nsmul_eq_mul, ← mul_sum]
         ring
@@ -99,8 +99,8 @@ theorem exists_pos_weights_energy_combination (rank : ι → ℕ) (A : ι → ι
         E₀ i + F + ∑ j, (if rank j < rank i then A i j * D j else 0)) →
       ∑ i, η i * E i + (c - θ) * ∑ i, η i * D i ≤ ∑ i, η i * E₀ i + (∑ i, η i) * F := by
   obtain ⟨η, hη, habs⟩ := exists_pos_weights_triangular_le rank A hA hθ
-  refine ⟨η, hη, fun E E₀ D F c hD hE => ?_⟩
-  have hs := sum_le_sum (s := univ) fun i _ => mul_le_mul_of_nonneg_left (hE i) (hη i).le
+  refine ⟨η, hη, fun E E₀ D F c hD hE ↦ ?_⟩
+  have hs := sum_le_sum (s := univ) fun i _ ↦ mul_le_mul_of_nonneg_left (hE i) (hη i).le
   simp only [mul_add, sum_add_distrib, mul_left_comm (η _) c, ← mul_sum] at hs
   rw [← sum_mul] at hs
   linarith [habs D hD]

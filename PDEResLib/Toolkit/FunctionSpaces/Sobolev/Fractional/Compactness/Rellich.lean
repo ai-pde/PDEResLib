@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 
 /-!
@@ -83,7 +83,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- The empty set has the uniform interior shift property. -/
 theorem hasUniformInteriorShift_empty : HasUniformInteriorShift (∅ : Set E) :=
-  ⟨0, 1, one_pos, fun _ _ _ _ hx => hx.elim⟩
+  ⟨0, 1, one_pos, fun _ _ _ _ hx ↦ hx.elim⟩
 
 variable [NormedSpace ℝ E]
 
@@ -94,7 +94,7 @@ theorem HasUniformInteriorShift.of_convex {Ω : Set E} (hΩc : Convex ℝ Ω)
     (hΩb : Bornology.IsBounded Ω) {c : E} {r : ℝ} (hr : 0 < r) (hcr : closedBall c r ⊆ Ω) :
     HasUniformInteriorShift Ω := by
   obtain ⟨R₁, hR₁⟩ := (isBounded_iff_subset_closedBall c).1 hΩb
-  refine ⟨R₁ / r, r, hr, fun ρ hρ hρr x hx => ⟨x + (ρ / r) • (c - x), fun z hz => ?_, ?_⟩⟩
+  refine ⟨R₁ / r, r, hr, fun ρ hρ hρr x hx ↦ ⟨x + (ρ / r) • (c - x), fun z hz ↦ ?_, ?_⟩⟩
   · set t := ρ / r with ht
     have ht0 : 0 < t := div_pos hρ hr
     have ht1 : t ≤ 1 := (div_le_one hr).2 hρr
@@ -148,8 +148,8 @@ private theorem rpow_le_mul_div_of_norm_le {q e D : ℝ} (hq : 0 < q) (he : 0 �
   rcases eq_or_ne x z with rfl | hne
   · simp [hv rfl, ENNReal.zero_rpow_of_pos hq]
   have hd0 : ‖x - z‖ₑ ^ e ≠ 0 :=
-    (ENNReal.rpow_pos (enorm_pos.2 (sub_ne_zero.2 hne)) enorm_ne_top).ne'
-  have hdt : ‖x - z‖ₑ ^ e ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg he enorm_ne_top
+    (ENNReal.rpow_pos (eNorm_pos.2 (sub_ne_zero.2 hne)) eNorm_ne_top).ne'
+  have hdt : ‖x - z‖ₑ ^ e ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg he eNorm_ne_top
   calc ‖v‖ₑ ^ q = ‖v‖ₑ ^ q / ‖x - z‖ₑ ^ e * ‖x - z‖ₑ ^ e := (ENNReal.div_mul_cancel hd0 hdt).symm
     _ ≤ ‖v‖ₑ ^ q / ‖x - z‖ₑ ^ e * ENNReal.ofReal (D ^ e) := by
         gcongr
@@ -162,7 +162,8 @@ let `a x` be, for every `x ∈ Ω`, the average of `g` over a ball `closedBall y
 `‖x - y‖ ≤ R ρ`. Then
 `‖g - a‖ᵖ_{Lᵖ(Ω)} ≤ (R + 1)^{n + σp} ρ^{σp} μ(B(0, 1))⁻¹ [g]ᵖ_{W^{σ,p}(Ω)}`, `n = dim E`. -/
 theorem eLpNorm_sub_rpow_le_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ ∞) (hΩ : MeasurableSet Ω)
-    (hσ : 0 ≤ σ) {g a : E → F} (hg : MemLp g p (μ.restrict Ω)) {R ρ : ℝ} (hR : 0 ≤ R)
+    (hσ : 0 ≤ σ) {g a : E → F} (hg : MemLp g p (μ.restrict Ω))
+    (ham : AEStronglyMeasurable a (μ.restrict Ω)) {R ρ : ℝ} (hR : 0 ≤ R)
     (hρ : 0 < ρ) (ha : ∀ x ∈ Ω, ∃ y, closedBall y ρ ⊆ Ω ∧ ‖x - y‖ ≤ R * ρ ∧
       a x = ⨍ z in closedBall y ρ, g z ∂μ) :
     eLpNorm (g - a) p (μ.restrict Ω) ^ p.toReal ≤
@@ -194,22 +195,22 @@ theorem eLpNorm_sub_rpow_le_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ ∞) (hΩ 
     have hB0 : μ (closedBall y ρ) ≠ 0 := (measure_closedBall_pos μ y hρ).ne'
     have hBt : μ (closedBall y ρ) ≠ ∞ := measure_closedBall_lt_top.ne
     have hgB : IntegrableOn g (closedBall y ρ) μ := by
-      haveI : IsFiniteMeasure (μ.restrict (closedBall y ρ)) := isFiniteMeasure_restrict.2 hBt
+      have : IsFiniteMeasure (μ.restrict (closedBall y ρ)) := isFiniteMeasure_restrict.2 hBt
       exact ((hg.mono_measure (Measure.restrict_mono hyΩ le_rfl)).integrable hp)
     rw [Pi.sub_apply, hax]
     refine (enorm_const_sub_setAverage_rpow_le hB0 hBt hgB hp hp' (g x)).trans ?_
     rw [← hconst y, mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ zero_le
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine (setLIntegral_mono' measurableSet_closedBall fun z hz => ?_).trans
+    refine (setLIntegral_mono' measurableSet_closedBall fun z hz ↦ ?_).trans
       (lintegral_mono_set hyΩ)
-    refine rpow_le_mul_div_of_norm_le hq he0 ?_ fun h => by rw [h, sub_self]
+    refine rpow_le_mul_div_of_norm_le hq he0 ?_ fun h ↦ by rw [h, sub_self]
     rw [mem_closedBall, dist_eq_norm] at hz
     calc ‖x - z‖ = ‖(x - y) + (y - z)‖ := by rw [sub_add_sub_cancel]
       _ ≤ R * ρ + ρ := (norm_add_le _ _).trans (add_le_add hxy (by rwa [norm_sub_rev]))
       _ = (R + 1) * ρ := by ring
   -- integration
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp', ← ENNReal.rpow_mul,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hg.aestronglyMeasurable.sub ham), ← ENNReal.rpow_mul,
     one_div_mul_cancel hq.ne', ENNReal.rpow_one,
     fracDiffENorm_rpow_eq_lintegral hp0 hp' hg.aestronglyMeasurable,
     ← lintegral_const_mul' _ _ hKt]
@@ -230,8 +231,8 @@ theorem exists_measurable_index {N : ℕ} (A : Fin N → Set α) (hA : ∀ i, Me
     ∃ j : α → Fin (N + 1), Measurable j ∧
       ∀ x, (∃ i, x ∈ A i) → ∃ i, x ∈ A i ∧ j x = Fin.castSucc i := by
   classical
-  let P : α → ℕ → Prop := fun x k => N ≤ k ∨ ∃ h : k < N, x ∈ A ⟨k, h⟩
-  have hP : ∀ x, ∃ k, P x k := fun x => ⟨N, Or.inl le_rfl⟩
+  let P : α → ℕ → Prop := fun x k ↦ N ≤ k ∨ ∃ h : k < N, x ∈ A ⟨k, h⟩
+  have hP : ∀ x, ∃ k, P x k := fun x ↦ ⟨N, Or.inl le_rfl⟩
   have hm : ∀ k, MeasurableSet {x | P x k} := by
     intro k
     by_cases hk : N ≤ k
@@ -241,8 +242,8 @@ theorem exists_measurable_index {N : ℕ} (A : Fin N → Set α) (hA : ∀ i, Me
         simp [P, hk, not_le.1 hk]
       rw [h]
       exact hA _
-  refine ⟨fun x => ⟨min (Nat.find (hP x)) N, by omega⟩,
-    (measurable_from_nat (f := fun k : ℕ => (⟨min k N, by omega⟩ : Fin (N + 1)))).comp
+  refine ⟨fun x ↦ ⟨min (Nat.find (hP x)) N, by omega⟩,
+    (measurable_from_nat (f := fun k : ℕ ↦ (⟨min k N, by omega⟩ : Fin (N + 1)))).comp
       (measurable_find hP hm), ?_⟩
   rintro x ⟨i, hi⟩
   have hlt : Nat.find (hP x) < N := (Nat.find_min' (hP x) (Or.inr ⟨i.2, hi⟩)).trans_lt i.2
@@ -281,7 +282,7 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
   set M' := max M 0 with hM'def
   have hM' : 0 ≤ M' := le_max_right _ _
   have hΩt : μ Ω ≠ ∞ := hΩb.measure_lt_top.ne
-  haveI : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩt
+  have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩt
   set S := {u : Lp F p (μ.restrict Ω) | ∃ f : E → F,
       eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
       fracDiffENorm μ Ω p σ f ≤ ENNReal.ofReal M ∧ u =ᵐ[μ.restrict Ω] f} with hSdef
@@ -296,9 +297,9 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
   have hmt : m ≠ ∞ := measure_closedBall_lt_top.ne
   set e : ℝ := Module.finrank ℝ E + σ * q with hedef
   set C : ℝ := (R + 1 + 1) ^ e / m.toReal * M' ^ q with hCdef
-  refine totallyBounded_of_forall_exists_dist_lt fun ε hε => ?_
+  refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ?_
   -- the scale `ρ`
-  have hlim : Tendsto (fun ρ : ℝ => C * ρ ^ (σ * q)) (𝓝[>] 0) (𝓝 0) := by
+  have hlim : Tendsto (fun ρ : ℝ ↦ C * ρ ^ (σ * q)) (𝓝[>] 0) (𝓝 0) := by
     have h := ((Real.continuousAt_rpow_const 0 (σ * q)
       (Or.inr (by positivity))).tendsto).const_mul C
     rw [Real.zero_rpow (by positivity), mul_zero] at h
@@ -310,25 +311,25 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
   obtain ⟨t, htΩ, htf, hcov⟩ := finite_approx_of_totallyBounded
     (hΩb.isCompact_closure.totallyBounded.subset subset_closure) ρ hρ
   obtain ⟨N, xs, -, hxs⟩ := htf.fin_param
-  have hys : ∀ i, ∃ y, closedBall y ρ ⊆ Ω ∧ ‖xs i - y‖ ≤ R₀ * ρ := fun i =>
+  have hys : ∀ i, ∃ y, closedBall y ρ ⊆ Ω ∧ ‖xs i - y‖ ≤ R₀ * ρ := fun i ↦
     hsh ρ hρ hρρ₀ (xs i) (htΩ (hxs ▸ mem_range_self i))
   choose ys hysΩ hxys using hys
-  obtain ⟨j, hj, hjcov⟩ := exists_measurable_index (fun i => ball (xs i) ρ)
-    fun _ => measurableSet_ball
+  obtain ⟨j, hj, hjcov⟩ := exists_measurable_index (fun i ↦ ball (xs i) ρ)
+    fun _ ↦ measurableSet_ball
   -- the step functions on the partition defined by `j`
-  have hmem : ∀ c : Fin (N + 1) → F, MemLp (fun x => c (j x)) p (μ.restrict Ω) := fun c =>
+  have hmem : ∀ c : Fin (N + 1) → F, MemLp (fun x ↦ c (j x)) p (μ.restrict Ω) := fun c ↦
     MemLp.of_bound (StronglyMeasurable.of_discrete.comp_measurable hj).aestronglyMeasurable ‖c‖
-      (ae_of_all _ fun x => norm_le_pi_norm c (j x))
-  set Φ : (Fin (N + 1) → F) → Lp F p (μ.restrict Ω) := fun c => (hmem c).toLp _ with hΦdef
+      (ae_of_all _ fun x ↦ norm_le_pi_norm c (j x))
+  set Φ : (Fin (N + 1) → F) → Lp F p (μ.restrict Ω) := fun c ↦ (hmem c).toLp _ with hΦdef
   have hΦ : LipschitzWith (μ Ω ^ q⁻¹).toNNReal Φ := by
-    refine LipschitzWith.of_dist_le_mul fun c c' => ?_
+    refine LipschitzWith.of_dist_le_mul fun c c' ↦ ?_
     rw [Lp.dist_def, dist_eq_norm, ENNReal.coe_toNNReal_eq_toReal]
-    have hae : ⇑(Φ c) - ⇑(Φ c') =ᵐ[μ.restrict Ω] fun x => (c - c') (j x) := by
+    have hae : ⇑(Φ c) - ⇑(Φ c') =ᵐ[μ.restrict Ω] fun x ↦ (c - c') (j x) := by
       filter_upwards [(hmem c).coeFn_toLp, (hmem c').coeFn_toLp] with x h1 h2
       simp only [Φ, Pi.sub_apply, h1, h2]
     rw [eLpNorm_congr_ae hae]
     have h := eLpNorm_le_of_ae_bound (p := p) (μ := μ.restrict Ω)
-      (ae_of_all _ fun x => norm_le_pi_norm (c - c') (j x))
+      (hmem (c - c')).aestronglyMeasurable (ae_of_all _ fun x ↦ norm_le_pi_norm (c - c') (j x))
     rw [Measure.restrict_apply_univ] at h
     calc _ ≤ (μ Ω ^ q⁻¹ * ENNReal.ofReal ‖c - c'‖).toReal :=
           ENNReal.toReal_mono (ENNReal.mul_ne_top
@@ -338,13 +339,13 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
   set B₀ : ℝ := ((μ (closedBall (0 : E) ρ))⁻¹ *
     (ENNReal.ofReal M' * μ Ω ^ (1 / (1 : ℝ≥0∞).toReal - 1 / q))).toReal with hB₀def
   have hB₀ : 0 ≤ B₀ := ENNReal.toReal_nonneg
-  set avg : Lp F p (μ.restrict Ω) → Fin (N + 1) → F := fun u =>
-    Fin.snoc (fun i : Fin N => ⨍ z in closedBall (ys i) ρ, u z ∂μ) 0 with havgdef
+  set avg : Lp F p (μ.restrict Ω) → Fin (N + 1) → F := fun u ↦
+    Fin.snoc (fun i : Fin N ↦ ⨍ z in closedBall (ys i) ρ, u z ∂μ) 0 with havgdef
   have havg : ∀ u ∈ S, avg u ∈ closedBall (0 : Fin (N + 1) → F) B₀ := by
     intro u hu
     rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg hB₀]
     intro i
-    refine Fin.lastCases ?_ (fun i => ?_) i
+    refine Fin.lastCases ?_ (fun i ↦ ?_) i
     · simp [avg, hB₀]
     simp only [avg, Fin.snoc_castSucc]
     have hexp : 0 ≤ 1 / (1 : ℝ≥0∞).toReal - 1 / q := by
@@ -354,13 +355,13 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
         (ENNReal.ofReal M' * μ Ω ^ (1 / (1 : ℝ≥0∞).toReal - 1 / q)) ≠ ∞ :=
       ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 (measure_closedBall_pos μ 0 hρ).ne')
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.rpow_ne_top_of_nonneg hexp hΩt))
-    rw [← toReal_enorm]
+    rw [← toReal_eNorm]
     refine ENNReal.toReal_mono hne ((enorm_setAverage_le _ _).trans ?_)
     rw [Measure.addHaar_closedBall_center]
     refine mul_le_mul_of_nonneg_left ?_ zero_le
     calc ∫⁻ z in closedBall (ys i) ρ, ‖u z‖ₑ ∂μ ≤ ∫⁻ z in Ω, ‖u z‖ₑ ∂μ :=
           lintegral_mono_set (hysΩ i)
-      _ = eLpNorm u 1 (μ.restrict Ω) := (eLpNorm_one_eq_lintegral_enorm).symm
+      _ = eLpNorm u 1 (μ.restrict Ω) := (eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable u)).symm
       _ ≤ eLpNorm u p (μ.restrict Ω) * (μ.restrict Ω) univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / q) :=
           eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 (Lp.aestronglyMeasurable u)
       _ ≤ _ := by
@@ -368,12 +369,12 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
           gcongr
           exact (hS u hu).1
   refine ⟨Φ '' closedBall 0 B₀, (isCompact_closedBall _ _).totallyBounded.image
-    hΦ.uniformContinuous, fun u hu => ⟨Φ (avg u), mem_image_of_mem _ (havg u hu), ?_⟩⟩
+    hΦ.uniformContinuous, fun u hu ↦ ⟨Φ (avg u), mem_image_of_mem _ (havg u hu), ?_⟩⟩
   -- the distance from `u` to its step function
-  have hae : ⇑u - ⇑(Φ (avg u)) =ᵐ[μ.restrict Ω] ⇑u - fun x => avg u (j x) :=
+  have hae : ⇑u - ⇑(Φ (avg u)) =ᵐ[μ.restrict Ω] ⇑u - fun x ↦ avg u (j x) :=
     EventuallyEq.rfl.sub (hmem _).coeFn_toLp
   have happ := eLpNorm_sub_rpow_le_fracDiffENorm (μ := μ) hp1 hp hΩm hσ.le (Lp.memLp u)
-    (by positivity : 0 ≤ R + 1) hρ (a := fun x => avg u (j x)) fun x hx => by
+    (hmem _).aestronglyMeasurable (by positivity : 0 ≤ R + 1) hρ (a := fun x ↦ avg u (j x)) fun x hx ↦ by
       obtain ⟨y, hyt, hxy⟩ := mem_iUnion₂.1 (hcov hx)
       obtain ⟨i, rfl⟩ : y ∈ range xs := hxs.symm ▸ hyt
       obtain ⟨i', hi', hji'⟩ := hjcov x ⟨i, hxy⟩
@@ -382,7 +383,8 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
       calc ‖x - ys i'‖ = ‖(x - xs i') + (xs i' - ys i')‖ := by rw [sub_add_sub_cancel]
         _ ≤ ρ + R₀ * ρ := (norm_add_le _ _).trans (add_le_add hi'.le (hxys i'))
         _ ≤ (R + 1) * ρ := by nlinarith [le_max_left R₀ 0]
-  have hlt : eLpNorm (⇑u - fun x => avg u (j x)) p (μ.restrict Ω) ^ q < ENNReal.ofReal ε ^ q := by
+  have hm := (Lp.aestronglyMeasurable u).sub (hmem (avg u)).aestronglyMeasurable
+  have hlt : eLpNorm (⇑u - fun x ↦ avg u (j x)) p (μ.restrict Ω) ^ q < ENNReal.ofReal ε ^ q := by
     refine happ.trans_lt ?_
     calc ENNReal.ofReal ((R + 1 + 1) ^ e * ρ ^ (σ * q)) / m * fracDiffENorm μ Ω p σ u ^ q
         ≤ ENNReal.ofReal ((R + 1 + 1) ^ e * ρ ^ (σ * q)) / m * ENNReal.ofReal M' ^ q := by
@@ -408,10 +410,10 @@ theorem exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le (hp : p ≠ ∞) (hΩm
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hsM : ∀ n, fracDiffENorm μ Ω p σ (f n) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
   exists_subseq_tendsto_eLpNorm_of_totallyBounded
     (totallyBounded_setOf_fracDiffENorm_le hp hΩm hΩb hΩ hσ M) hf
-    fun n => ⟨f n, hfM n, hsM n, (hf n).coeFn_toLp⟩
+    fun n ↦ ⟨f n, hfM n, hsM n, (hf n).coeFn_toLp⟩
 
 /-- **`W^{σ,p}(Ω) ⋐ Lᵖ(Ω)` on bounded convex open sets, total boundedness**: for `Ω` bounded,
 convex and open, `1 ≤ p < ∞`, `σ > 0`, `F` finite-dimensional and `M : ℝ`, the `Lᵖ(Ω)`-classes of
@@ -434,7 +436,7 @@ theorem exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le_of_convex (hp : p ≠ 
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hsM : ∀ n, fracDiffENorm μ Ω p σ (f n) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
   exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le hp hΩo.measurableSet hΩb
     (.of_isOpen_convex hΩo hΩc hΩb) hσ hf hfM hsM
 
@@ -488,20 +490,20 @@ theorem MemWkp.exists_subseq_tendsto_of_totallyBounded {P : (E → F) → Prop}
     {f : ℕ → E → F} (hf : ∀ n, MemWkp μ Ω p k (f n)) (hP : ∀ n, P (f n)) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ j ≤ k, ∃ g : E → E [×j]→L[ℝ] F,
       MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
+      Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
         atTop (𝓝 0) := by
   have hc : ∀ j : Fin (k + 1), IsCompact (closure {u : Lp (E [×j]→L[ℝ] F) p (μ.restrict Ω) |
       ∃ f : E → F, MemWkp μ Ω p k f ∧ P f ∧
-        u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f}) := fun j =>
+        u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f}) := fun j ↦
     (hT j (Nat.lt_succ_iff.1 j.2)).closure.isCompact_of_isClosed isClosed_closure
-  set a : ℕ → ∀ j : Fin (k + 1), Lp (E [×j]→L[ℝ] F) p (μ.restrict Ω) := fun n j =>
+  set a : ℕ → ∀ j : Fin (k + 1), Lp (E [×j]→L[ℝ] F) p (μ.restrict Ω) := fun n j ↦
     ((hf n).memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.2)).toLp _ with ha
-  obtain ⟨b, -, φ, hφ, hlim⟩ := (isCompact_univ_pi hc).tendsto_subseq (x := a) fun n j _ =>
+  obtain ⟨b, -, φ, hφ, hlim⟩ := (isCompact_univ_pi hc).tendsto_subseq (x := a) fun n j _ ↦
     subset_closure ⟨f n, hf n, hP n, MemLp.coeFn_toLp _⟩
-  refine ⟨φ, hφ, fun j hj => ⟨b ⟨j, Nat.lt_succ_of_le hj⟩, Lp.memLp _, ?_⟩⟩
+  refine ⟨φ, hφ, fun j hj ↦ ⟨b ⟨j, Nat.lt_succ_of_le hj⟩, Lp.memLp _, ?_⟩⟩
   have h := tendsto_pi_nhds.1 hlim ⟨j, Nat.lt_succ_of_le hj⟩
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at h
-  refine h.congr fun n => eLpNorm_congr_ae ?_
+  refine h.congr fun n ↦ eLpNorm_congr_ae ?_
   filter_upwards [MemLp.coeFn_toLp ((hf (φ n)).memLp_weakIteratedFDeriv hj)] with x hx
   simp [a, Function.comp_apply, hx]
 
@@ -531,7 +533,7 @@ theorem totallyBounded_setOf_weakIteratedFDeriv_of_convex (hp : p ≠ ∞)
       fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M ∧
       u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f} :=
   totallyBounded_setOf_weakIteratedFDeriv_of_totallyBounded
-    (fun _ _ => totallyBounded_setOf_memWkp_of_convex hp hΩc hΩb M)
+    (fun _ _ ↦ totallyBounded_setOf_memWkp_of_convex hp hΩc hΩb M)
     (totallyBounded_setOf_fracDiffENorm_le_of_convex hp Ω.isOpen hΩc hΩb hσ M) hj
 
 /-- **`W^{k+σ,p}(Ω) ⋐ W^{k,p}(Ω)` on bounded convex open sets, sequence form**: let `Ω` be
@@ -546,13 +548,13 @@ theorem MemWkp.exists_subseq_tendsto_of_fracDiffENorm_le_of_convex (hp : p ≠ �
     (hsM : ∀ n, fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k (f n)) ≤ ENNReal.ofReal M) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ j ≤ k, ∃ g : E → E [×j]→L[ℝ] F,
       MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
+      Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
         atTop (𝓝 0) :=
-  MemWkp.exists_subseq_tendsto_of_totallyBounded (P := fun f =>
+  MemWkp.exists_subseq_tendsto_of_totallyBounded (P := fun f ↦
     (∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal M) ∧
-      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun _ hj =>
+      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun _ hj ↦
     (totallyBounded_setOf_weakIteratedFDeriv_of_convex hp hΩc hΩb hσ M hj).subset
-      fun _ ⟨f, hf, hP, hu⟩ => ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n => ⟨hfM n, hsM n⟩
+      fun _ ⟨f, hf, hP, hu⟩ ↦ ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n ↦ ⟨hfM n, hsM n⟩
 
 end HigherOrder
 

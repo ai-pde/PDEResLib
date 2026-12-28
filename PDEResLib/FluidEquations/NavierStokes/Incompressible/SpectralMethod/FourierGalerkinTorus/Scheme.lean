@@ -55,44 +55,53 @@ theorem projSymbol_eq_ofReal (N : ℕ) (k : d → ℤ) :
     TorusSobolev.projSymbol N k = ((if normSq k ≤ (N : ℝ) ^ 2 then 1 else 0 : ℝ) : ℂ) := by
   unfold TorusSobolev.projSymbol; split_ifs <;> simp
 
+/-- `TorusSobolev.projSymbol N k * TorusSobolev.projSymbol N k` equals `TorusSobolev.projSymbol N
+k`. -/
 theorem projSymbol_mul_self (N : ℕ) (k : d → ℤ) :
     TorusSobolev.projSymbol N k * TorusSobolev.projSymbol N k = TorusSobolev.projSymbol N k := by
   unfold TorusSobolev.projSymbol; split_ifs <;> simp
 
+/-- The complex conjugate of `TorusSobolev.projSymbol N k` equals `TorusSobolev.projSymbol N k`.
+-/
 theorem conj_projSymbol (N : ℕ) (k : d → ℤ) : conj (TorusSobolev.projSymbol N k) =
     TorusSobolev.projSymbol N k := by
   unfold TorusSobolev.projSymbol; split_ifs <;> simp
 
+/-- `proj N (proj N u)` equals `proj N u`. -/
 theorem proj_proj (N : ℕ) (u : VectorField d s) : proj N (proj N u) = proj N u :=
-  ext_coeff fun i k => by simp only [coeff_proj, ← mul_assoc, projSymbol_mul_self]
+  ext_coeff fun i k ↦ by simp only [coeff_proj, ← mul_assoc, projSymbol_mul_self]
 
+/-- If `t ≤ s`, then `proj N (projSmooth N h u)` equals `projSmooth N h u`. -/
 theorem proj_projSmooth {t : ℝ} (N : ℕ) (h : t ≤ s) (u : VectorField d t) :
     proj N (projSmooth N h u) = projSmooth N h u :=
-  ext_coeff fun i k => by simp only [coeff_proj, coeff_projSmooth, ← mul_assoc, projSymbol_mul_self]
+  ext_coeff fun i k ↦ by simp only [coeff_proj, coeff_projSmooth, ← mul_assoc, projSymbol_mul_self]
 
 /-- `P_N` is self-adjoint in `Hˢ`. -/
 theorem inner_proj_left (N : ℕ) (u v : VectorField d s) : ⟪proj N u, v⟫_ℂ = ⟪u, proj N v⟫_ℂ := by
   rw [inner_eq_tsum, inner_eq_tsum]
-  refine Finset.sum_congr rfl fun i _ => tsum_congr fun k => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ tsum_congr fun k ↦ ?_
   simp only [coeff_proj, map_mul, conj_projSymbol]
   ring
 
+/-- The norm of `proj N u` is bounded above by the norm of `u`. -/
 theorem norm_proj_le (N : ℕ) (u : VectorField d s) : ‖proj N u‖ ≤ ‖u‖ := by
   have h1 : ‖(TorusSobolev.proj (d := d) (s := s) N)‖ ≤ 1 :=
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => TorusSobolev.norm_mult_le _ _ x
+    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ TorusSobolev.norm_mult_le _ _ x
   show ‖map (TorusSobolev.proj N) u‖ ≤ ‖u‖
   exact (norm_map_le _ u).trans (by nlinarith [norm_nonneg u])
 
+/-- If `t ≤ s` and `x ∈ solenoidal d t`, then `projSmooth N h x` belongs to `solenoidal d s`. -/
 theorem projSmooth_mem_sigma {t : ℝ} (N : ℕ) (h : t ≤ s) {x : VectorField d t}
     (hx : x ∈ solenoidal d t) :
     projSmooth N h x ∈ solenoidal d s := by
   obtain ⟨hr, hd⟩ := hx
-  refine ⟨fun i k => ?_, fun k => ?_⟩
+  refine ⟨fun i k ↦ ?_, fun k ↦ ?_⟩
   · have := (IsReal.proj N hr) i k
     simpa only [coeff_projSmooth, coeff_proj] using this
   · have := (IsDivFree.proj N hd) k
     simpa only [coeff_projSmooth, coeff_proj] using this
 
+/-- If `x ∈ solenoidal d s`, then `proj N x` belongs to `solenoidal d s`. -/
 theorem proj_mem_sigma (N : ℕ) {x : VectorField d s} (hx : x ∈ solenoidal d s) : proj N x ∈
     solenoidal d s :=
   ⟨hx.1.proj N, hx.2.proj N⟩
@@ -101,7 +110,7 @@ theorem proj_mem_sigma (N : ℕ) {x : VectorField d s} (hx : x ∈ solenoidal d 
 theorem incl_projSmooth_of_proj_eq {t : ℝ} (N : ℕ) (h : s ≤ t) {u : VectorField d s}
     (hu : proj N u = u) :
     VectorField.inclusion h (projSmooth N h u) = u :=
-  ext_coeff fun i k => by
+  ext_coeff fun i k ↦ by
     rw [coeff_inclusion, coeff_projSmooth, ← coeff_proj, hu]
 
 /-- **Tail estimate**: `‖(I − P_N) x‖_{L²} ≤ (1 + N²)^{−r/2} ‖x‖_{Hʳ}` for `r ≥ 0`. -/
@@ -139,7 +148,7 @@ theorem norm_incl_sub_proj_le {r : ℝ} (hr : 0 ≤ r) (N : ℕ) (x : VectorFiel
   have hsq : ‖(VectorField.inclusion hr x : VectorField d 0) - proj N (VectorField.inclusion hr x)‖
       ^ 2 ≤ c * ‖x‖ ^ 2 := by
     rw [norm_sq_eq_tsum, norm_sq_eq_tsum, Finset.mul_sum]
-    refine Finset.sum_le_sum fun i _ => ?_
+    refine Finset.sum_le_sum fun i _ ↦ ?_
     rw [← tsum_mul_left]
     exact Summable.tsum_le_tsum (hterm i) (TorusSobolev.summable_norm_sq (component i _))
       ((TorusSobolev.summable_norm_sq (component i x)).mul_left c)
@@ -163,12 +172,15 @@ def galSpace (N : ℕ) : Submodule ℝ (VectorField d s) :=
         →L[ℝ] VectorField d s) :
       VectorField d s →ₗ[ℝ] VectorField d s)
 
+/-- `u` belongs to `galSpace d s N` if and only if `u` belongs to `solenoidal d s` and `proj N u`
+equals `u`. -/
 theorem mem_galSpace {N : ℕ} {u : VectorField d s} : u ∈ galSpace d s N ↔ u ∈ solenoidal d s ∧ proj
     N u = u := by
   simp only [galSpace, Submodule.mem_inf, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
     ContinuousLinearMap.coe_restrictScalars', sub_apply, ContinuousLinearMap.id_apply]
-  exact and_congr_right fun _ => sub_eq_zero.trans eq_comm
+  exact and_congr_right fun _ ↦ sub_eq_zero.trans eq_comm
 
+/-- `(galSpace d s N : Set (VectorField d s))` is closed. -/
 theorem isClosed_galSpace (N : ℕ) : IsClosed (galSpace d s N : Set (VectorField d s)) := by
   rw [galSpace, Submodule.coe_inf]
   exact isClosed_solenoidal.inter (ContinuousLinearMap.isClosed_ker _)
@@ -179,19 +191,23 @@ abbrev GalSpace (N : ℕ) : Type _ := ↥(galSpace d s N)
 
 instance (N : ℕ) : CompleteSpace (GalSpace d s N) := (isClosed_galSpace N).completeSpace_coe
 
+/-- `(u : VectorField d s)` belongs to `solenoidal d s`. -/
 theorem GalSpace.mem_sigma {N : ℕ} (u : GalSpace d s N) : (u : VectorField d s) ∈ solenoidal d s :=
   (mem_galSpace.1 u.2).1
 
+/-- `proj N (u : VectorField d s)` equals `u`. -/
 theorem GalSpace.proj_eq {N : ℕ} (u : GalSpace d s N) : proj N (u : VectorField d s) = u :=
   (mem_galSpace.1 u.2).2
 
 /-- The VectorField.inclusion `V_N ⊂ Hˢ_σ`. -/
 def GalSpace.toSol (N : ℕ) : GalSpace d s N →L[ℝ] Solenoidal d s :=
-  (galSpace d s N).subtypeL.codRestrict (solenoidal d s) fun u => GalSpace.mem_sigma u
+  (galSpace d s N).subtypeL.codRestrict (solenoidal d s) fun u ↦ GalSpace.mem_sigma u
 
+/-- `((GalSpace.toSol N u : Solenoidal d s) : VectorField d s)` equals `u`. -/
 @[simp] theorem GalSpace.coe_toSol {N : ℕ} (u : GalSpace d s N) :
     ((GalSpace.toSol N u : Solenoidal d s) : VectorField d s) = u := rfl
 
+/-- The norm of `GalSpace.toSol N u` equals the norm of `u`. -/
 theorem GalSpace.norm_toSol {N : ℕ} (u : GalSpace d s N) : ‖GalSpace.toSol N u‖ = ‖u‖ := rfl
 
 /-- `P_N u₀ ∈ V_N` for `u₀ ∈ Hˢ_σ`. -/
@@ -213,6 +229,8 @@ def galField (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ) (u :
     (ν • laplacian (u : VectorField d s)
       - VectorField.inclusion (show s - 2 ≤ s - 1 by linarith) (leray (drift hs u u)))
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `galField hs ν N u` belongs to `galSpace d s N`.
+-/
 theorem galField_mem (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ) (u : Solenoidal d s) :
     galField hs ν N u ∈ galSpace d s N := by
   have hu := mem_solenoidal.mp u.2
@@ -228,6 +246,8 @@ def galFieldG (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ) (u 
     GalSpace d s N :=
   ⟨galField hs ν N (GalSpace.toSol N u), galField_mem hs ν N _⟩
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `(galFieldG hs ν N u : VectorField d s)` equals
+`galField hs ν N (GalSpace.toSol N u)`. -/
 @[simp] theorem coe_galFieldG (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ)
     (u : GalSpace d s N) : (galFieldG hs ν N u : VectorField d s) = galField hs ν N
         (GalSpace.toSol N u) :=
@@ -237,14 +257,14 @@ omit [DecidableEq d] in
 /-- `Re ⟨P_N Δu, u⟩_{Hˢ} ≤ 0`. -/
 theorem re_inner_projSmooth_laplace_nonpos (N : ℕ) (h : s - 2 ≤ s) (u : VectorField d s) :
     (⟪projSmooth N h (laplacian u), u⟫_ℂ).re ≤ 0 := by
-  set p : (d → ℤ) → ℝ := fun k => if normSq k ≤ (N : ℝ) ^ 2 then 1 else 0 with hp
-  have hp0 : ∀ k, 0 ≤ p k := fun k => by simp only [hp]; split_ifs <;> norm_num
+  set p : (d → ℤ) → ℝ := fun k ↦ if normSq k ≤ (N : ℝ) ^ 2 then 1 else 0 with hp
+  have hp0 : ∀ k, 0 ≤ p k := fun k ↦ by simp only [hp]; split_ifs <;> norm_num
   have h1 : ⟪projSmooth N h (laplacian u), u⟫_ℂ = ((∑ i, ∑' k, -(bracket k ^ (2 * s) * p k
       * (4 * Real.pi ^ 2 * normSq k) * ‖coeff u i k‖ ^ 2) : ℝ) : ℂ) := by
     rw [inner_eq_tsum, Complex.ofReal_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [Complex.ofReal_tsum]
-    refine tsum_congr fun k => ?_
+    refine tsum_congr fun k ↦ ?_
     have hc : conj (coeff u i k) * coeff u i k = ((‖coeff u i k‖ ^ 2 : ℝ) : ℂ) := by
       rw [RCLike.conj_mul]; norm_cast
     rw [coeff_projSmooth, coeff_laplacian, projSymbol_eq_ofReal, map_mul, map_mul, map_neg,
@@ -254,7 +274,7 @@ theorem re_inner_projSmooth_laplace_nonpos (N : ℕ) (h : s - 2 ≤ s) (u : Vect
           * (conj (coeff u i k) * coeff u i k) := by simp only [hp]; ring
       _ = _ := by rw [hc]; push_cast; ring
   rw [h1, Complex.ofReal_re]
-  refine Finset.sum_nonpos fun i _ => tsum_nonpos fun k => neg_nonpos.2 ?_
+  refine Finset.sum_nonpos fun i _ ↦ tsum_nonpos fun k ↦ neg_nonpos.2 ?_
   have := normSq_nonneg k
   have := (rpow_bracket_pos k (2 * s)).le
   have := hp0 k
@@ -271,14 +291,14 @@ theorem real_inner_galField_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : �
   set U' : VectorField d (s + 1) := projSmooth N (show s ≤ s + 1 by linarith) U with hU'
   have hinc : VectorField.inclusion (show s ≤ s + 1 by linarith) U' = U :=
       incl_projSmooth_of_proj_eq N _ hUp
-  have hcU' : ∀ i m, coeff U' i m = coeff U i m := fun i m => by
+  have hcU' : ∀ i m, coeff U' i m = coeff U i m := fun i m ↦ by
     rw [← coeff_inclusion (show s ≤ s + 1 by linarith), hinc]
   -- the nonlinear term is `P_N ℙ ((U·∇)U')`
   set Tr : VectorField d s := transport (r := s) (by linarith) le_rfl U U' with hTr
   have hNL : projSmooth N (show s - 2 ≤ s by linarith)
       (VectorField.inclusion (show s - 2 ≤ s - 1 by linarith) (leray (drift hs (GalSpace.toSol N u)
         (GalSpace.toSol N u)))) = proj N (leray Tr) := by
-    refine ext_coeff fun i k => ?_
+    refine ext_coeff fun i k ↦ ?_
     simp only [coeff_projSmooth, coeff_inclusion, coeff_leray, coeff_proj, drift_apply,
       coeff_transport, hTr, hcU', GalSpace.coe_toSol, hUdef]
   have hT : (⟪proj N (leray Tr), U⟫_ℂ).re = (⟪Tr, VectorField.inclusion (show s ≤ s + 1 by linarith)
@@ -315,7 +335,7 @@ theorem exists_lipschitzOnWith_galFieldG (hs : (Fintype.card d : ℝ) / 2 + 1 < 
   have hCT0 : 0 ≤ CT := transportConst_nonneg _
   set K : ℝ := P * (|ν| * Lc + CT * (2 * max R 0)) with hK
   have hK0 : 0 ≤ K := by positivity
-  refine ⟨K.toNNReal, LipschitzOnWith.of_dist_le_mul fun a ha b hb => ?_⟩
+  refine ⟨K.toNNReal, LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦ ?_⟩
   rw [Real.coe_toNNReal _ hK0, dist_eq_norm, dist_eq_norm]
   have ha' : ‖a‖ ≤ max R 0 := (mem_closedBall_zero_iff.1 ha).trans (le_max_left _ _)
   have hb' : ‖b‖ ≤ max R 0 := (mem_closedBall_zero_iff.1 hb).trans (le_max_left _ _)
@@ -336,7 +356,7 @@ theorem exists_lipschitzOnWith_galFieldG (hs : (Fintype.card d : ℝ) / 2 + 1 < 
   have hAB : ‖A - B‖ = ‖a - b‖ := by rw [← map_sub]; rfl
   have hA : ‖A‖ = ‖a‖ := rfl
   have hB : ‖B‖ = ‖b‖ := rfl
-  rw [Submodule.coe_norm, Submodule.coe_sub, hsub]
+  rw [← Submodule.norm_coe, Submodule.coe_sub, hsub]
   refine (hP _).trans ?_
   rw [hK, mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ hP0
@@ -381,18 +401,18 @@ theorem norm_le_of_isGalerkinSolution (hs : (Fintype.card d : ℝ) / 2 + 1 < s) 
   set CE := transportEnergyConst d hs with hCE
   have hCE0 : 0 ≤ CE := transportEnergyConst_nonneg hs
   have hu0 := norm_nonneg u₀
-  have hcont : ContinuousOn x (Icc 0 T) := fun t ht => (hx.2 t ht).continuousWithinAt
+  have hcont : ContinuousOn x (Icc 0 T) := fun t ht ↦ (hx.2 t ht).continuousWithinAt
   have h0 : ‖x 0‖ ≤ ‖u₀‖ := by
-    rw [hx.1, Submodule.coe_norm]
+    rw [hx.1, ← Submodule.norm_coe]
     exact norm_proj_le N _
   have hb := Bootstrap.forall_dist_le_of_continuousOn (c := 0) (r := 2 * ‖u₀‖) (R := R)
     (by rw [hR]; linarith) hcont (by rw [dist_zero_right]; linarith) ?_
-  · exact fun t ht => by simpa [dist_zero_right] using hb t ht
+  · exact fun t ht ↦ by simpa [dist_zero_right] using hb t ht
   intro t ht hRt
   simp only [dist_zero_right] at hRt
   -- Grönwall for `‖x‖²` on `[0,t]`
-  have hderiv : ∀ τ ∈ Ioo 0 t, HasDerivAt (fun σ => ‖x σ‖ ^ 2)
-      (2 * ⟪x τ, galFieldG hs ν N (x τ)⟫_ℝ) τ := fun τ hτ =>
+  have hderiv : ∀ τ ∈ Ioo 0 t, HasDerivAt (fun σ ↦ ‖x σ‖ ^ 2)
+      (2 * ⟪x τ, galFieldG hs ν N (x τ)⟫_ℝ) τ := fun τ hτ ↦
     ((hx.2 τ ⟨hτ.1.le, hτ.2.le.trans ht.2⟩).hasDerivAt
       (Icc_mem_nhds hτ.1 (hτ.2.trans_le ht.2))).norm_sq
   have hineq : ∀ τ ∈ Ioo 0 t, 2 * ⟪x τ, galFieldG hs ν N (x τ)⟫_ℝ ≤ (2 * CE * R) * ‖x τ‖ ^ 2 := by
@@ -400,14 +420,14 @@ theorem norm_le_of_isGalerkinSolution (hs : (Fintype.card d : ℝ) / 2 + 1 < s) 
     have h1 := real_inner_galField_le hs hν N (x τ)
     have h2 : ‖x τ‖ ≤ R := hRt τ ⟨hτ.1.le, hτ.2.le⟩
     rw [Submodule.coe_inner, coe_galFieldG]
-    rw [Submodule.coe_norm] at h2
+    rw [← Submodule.norm_coe] at h2
     have h3 : CE * ‖(x τ : VectorField d s)‖ ^ 3 ≤ CE * R * ‖(x τ : VectorField d s)‖ ^ 2 := by
       have := norm_nonneg (x τ : VectorField d s)
       have : ‖(x τ : VectorField d s)‖ ^ 3 = ‖(x τ : VectorField d s)‖ * ‖(x τ : VectorField d s)‖ ^
           2 := by ring
       rw [this, mul_assoc]
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 (by positivity)) hCE0
-    rw [Submodule.coe_norm]
+    rw [← Submodule.norm_coe]
     nlinarith
   have hg := Gronwall.le_mul_exp_of_hasDerivAt_le_Icc ((hcont.mono (Icc_subset_Icc_right
       ht.2)).norm.pow 2)
@@ -434,11 +454,11 @@ theorem exists_galerkinSolution (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : 
     (hsmall : 2 * transportEnergyConst d hs * (2 * ‖u₀‖ + 1) * T ≤ 1) :
     ∃ uN : ℝ → GalSpace d s N, IsGalerkinSolution hs ν N u₀ T uN ∧
       ∀ t ∈ Icc 0 T, ‖uN t‖ ≤ 2 * ‖u₀‖ := by
-  have hF : ODEContinuation.IsLocallyLipschitzField (fun _ => galFieldG hs ν N) 0 :=
+  have hF : ODEContinuation.IsLocallyLipschitzField (fun _ ↦ galFieldG hs ν N) 0 :=
     ODEContinuation.isLocallyLipschitzField_of_lipschitzOnBalls
       (exists_lipschitzOnWith_galFieldG hs ν N) 0
   obtain ⟨x, hx0, hx⟩ := ODEContinuation.exists_forall_hasDerivWithinAt_Icc_of_bound hF
-    (GalSpace.ofProj N u₀) hT (R := 2 * ‖u₀‖) fun T' hT' y hy0 hy =>
+    (GalSpace.ofProj N u₀) hT (R := 2 * ‖u₀‖) fun T' hT' y hy0 hy ↦
       norm_le_of_isGalerkinSolution hs hν N u₀
         (le_trans (by
           have := transportEnergyConst_nonneg (d := d) hs

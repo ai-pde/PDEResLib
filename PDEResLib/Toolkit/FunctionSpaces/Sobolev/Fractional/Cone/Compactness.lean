@@ -57,7 +57,7 @@ the vertex of a cone of height `h` and aperture `θ` inside `Ω`, then for `0 < 
 theorem HasConeCondition.hasUniformInteriorShift (hΩ : HasConeCondition Ω) :
     HasUniformInteriorShift Ω := by
   obtain ⟨h, θ, hh, hθ, hcone⟩ := hΩ
-  refine ⟨2 / θ, h * θ / 4, by positivity, fun ρ hρ hρ₀ x hx => ?_⟩
+  refine ⟨2 / θ, h * θ / 4, by positivity, fun ρ hρ hρ₀ x hx ↦ ?_⟩
   obtain ⟨d, hd, hsub⟩ := hcone x hx
   -- the cone of height `h' = 4ρ/θ ≤ h` contains `ball (x + (h'/2) • d) (2ρ)`
   set h' : ℝ := 4 * ρ / θ with hh'_def
@@ -65,7 +65,7 @@ theorem HasConeCondition.hasUniformInteriorShift (hΩ : HasConeCondition Ω) :
   have hh'h : h' ≤ h := by
     rw [hh'_def, div_le_iff₀ hθ]
     linarith
-  refine ⟨x + (h' / 2) • d, fun y hy => ?_, ?_⟩
+  refine ⟨x + (h' / 2) • d, fun y hy ↦ ?_, ?_⟩
   · refine hsub (finiteCone_mono hh'h le_rfl (ball_subset_finiteCone hh' ?_))
     rw [mem_closedBall] at hy
     rw [mem_ball]
@@ -107,7 +107,7 @@ theorem exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le_of_hasConeCondition (h
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hsM : ∀ n, fracDiffENorm μ Ω p σ (f n) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
   exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le hp hΩm hΩb hΩ.hasUniformInteriorShift hσ hf
     hfM hsM
 
@@ -135,7 +135,7 @@ theorem totallyBounded_setOf_weakIteratedFDeriv_of_hasConeCondition (hp : p ≠ 
       fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M ∧
       u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f} :=
   totallyBounded_setOf_weakIteratedFDeriv_of_totallyBounded
-    (fun _ _ => totallyBounded_setOf_memWkp_of_hasConeCondition hp hΩ hΩb M)
+    (fun _ _ ↦ totallyBounded_setOf_memWkp_of_hasConeCondition hp hΩ hΩb M)
     (totallyBounded_setOf_fracDiffENorm_le_of_hasConeCondition hp Ω.isOpen.measurableSet hΩb hΩ
       hσ M) hj
 
@@ -152,13 +152,13 @@ theorem MemWkp.exists_subseq_tendsto_of_fracDiffENorm_le_of_hasConeCondition (hp
     (hsM : ∀ n, fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k (f n)) ≤ ENNReal.ofReal M) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ j ≤ k, ∃ g : E → E [×j]→L[ℝ] F,
       MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
+      Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
         atTop (𝓝 0) :=
-  MemWkp.exists_subseq_tendsto_of_totallyBounded (P := fun f =>
+  MemWkp.exists_subseq_tendsto_of_totallyBounded (P := fun f ↦
     (∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal M) ∧
-      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun _ hj =>
+      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun _ hj ↦
     (totallyBounded_setOf_weakIteratedFDeriv_of_hasConeCondition hp hΩ hΩb hσ M hj).subset
-      fun _ ⟨f, hf, hP, hu⟩ => ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n => ⟨hfM n, hsM n⟩
+      fun _ ⟨f, hf, hP, hu⟩ ↦ ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n ↦ ⟨hfM n, hsM n⟩
 
 end HigherOrder
 
@@ -179,7 +179,7 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_hasConeCondition 
     (hs : Int.fract s ≠ 0) (hΩ : HasConeCondition (Ω : Set E))
     (hΩb : Bornology.IsBounded (Ω : Set E)) (R : ℝ) :
     TotallyBounded (toWkpSpace '' closedBall (0 : WspSpace μ Ω p s F) R) :=
-  totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded hs fun _ hj =>
+  totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded hs fun _ hj ↦
     totallyBounded_setOf_weakIteratedFDeriv_of_hasConeCondition hp hΩ hΩb
       ((Int.fract_nonneg s).lt_of_ne' hs) R hj
 
@@ -212,7 +212,7 @@ theorem WspSpace.exists_subseq_tendsto_toWkpSpace_of_hasConeCondition (hp : p �
     (hΩb : Bornology.IsBounded (Ω : Set E)) (u : ℕ → WspSpace μ Ω p s F) {C : ℝ}
     (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p ⌊s⌋₊ F), StrictMono φ ∧
-      Tendsto (fun n => (u (φ n)).toWkpSpace) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ (u (φ n)).toWkpSpace) atTop (𝓝 a) :=
   exists_subseq_tendsto_toWkpSpace_of_totallyBounded
     (totallyBounded_toWkpSpace_image_closedBall_of_hasConeCondition hp hs hΩ hΩb) u hC
 
@@ -225,7 +225,7 @@ theorem WspSpace.exists_subseq_tendsto_inclusion_toWkpSpace_of_hasConeCondition 
     (hΩb : Bornology.IsBounded (Ω : Set E)) {k : ℕ} (hk : k ≤ ⌊s⌋₊)
     (u : ℕ → WspSpace μ Ω p s F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p k F), StrictMono φ ∧
-      Tendsto (fun n => WkpSpace.inclusion ℝ μ Ω p F hk (u (φ n)).toWkpSpace) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ WkpSpace.inclusion ℝ μ Ω p F hk (u (φ n)).toWkpSpace) atTop (𝓝 a) :=
   exists_subseq_tendsto_inclusion_toWkpSpace_of_totallyBounded hk
     (totallyBounded_toWkpSpace_image_closedBall_of_hasConeCondition hp hs hΩ hΩb) u hC
 

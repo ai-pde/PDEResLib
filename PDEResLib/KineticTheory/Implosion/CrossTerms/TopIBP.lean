@@ -32,6 +32,8 @@ namespace TopIBP
 
 open PhaseCalc CrossAux
 
+/-- `∑ i, fmCoef w i * fmCoef w' i` equals `5 / 3 * (⟪w.1, w'.1⟫ + w.2.1 * w'.2.1 + 3 / 2 * (w.2.2
+* w'.2.2))`. -/
 theorem sum_fmCoef_mul (w w' : Vel 3 × ℝ × ℝ) :
     ∑ i, fmCoef w i * fmCoef w' i =
       5 / 3 * (⟪w.1, w'.1⟫ + w.2.1 * w'.2.1 + 3 / 2 * (w.2.2 * w'.2.2)) := by
@@ -39,11 +41,11 @@ theorem sum_fmCoef_mul (w w' : Vel 3 × ℝ × ℝ) :
   have hk : (√kappa) ^ 2 = 5 / 3 := by rw [Real.sq_sqrt (by norm_num [kappa])]; rfl
   have hn : ⟪w.1, w'.1⟫ = w.1 0 * w'.1 0 + w.1 1 * w'.1 1 + w.1 2 * w'.1 2 := by
     simp [PiLp.inner_apply, Fin.sum_univ_three]; ring
-  have e0 : ∀ v : Vel 3 × ℝ × ℝ, fmCoef v 0 = v.2.1 + v.2.2 := fun v => rfl
-  have e1 : ∀ v : Vel 3 × ℝ × ℝ, fmCoef v 1 = √kappa * v.1 0 := fun v => rfl
-  have e2 : ∀ v : Vel 3 × ℝ × ℝ, fmCoef v 2 = √kappa * v.1 1 := fun v => rfl
-  have e3 : ∀ v : Vel 3 × ℝ × ℝ, fmCoef v 3 = √kappa * v.1 2 := fun v => rfl
-  have e4 : ∀ v : Vel 3 × ℝ × ℝ, fmCoef v 4 = (2 * v.2.1 - 3 * v.2.2) / √6 := fun v => rfl
+  have e0 : ∀ v : Vel 3 × ℝ × ℝ, fmCoef v 0 = v.2.1 + v.2.2 := fun v ↦ rfl
+  have e1 : ∀ v : Vel 3 × ℝ × ℝ, fmCoef v 1 = √kappa * v.1 0 := fun v ↦ rfl
+  have e2 : ∀ v : Vel 3 × ℝ × ℝ, fmCoef v 2 = √kappa * v.1 1 := fun v ↦ rfl
+  have e3 : ∀ v : Vel 3 × ℝ × ℝ, fmCoef v 3 = √kappa * v.1 2 := fun v ↦ rfl
+  have e4 : ∀ v : Vel 3 × ℝ × ℝ, fmCoef v 4 = (2 * v.2.1 - 3 * v.2.2) / √6 := fun v ↦ rfl
   have hk' : √kappa * √kappa = 5 / 3 := by
     rw [Real.mul_self_sqrt (by norm_num [kappa])]; rfl
   have h6' : (√6)⁻¹ * (√6)⁻¹ = (1 / 6 : ℝ) := by
@@ -58,35 +60,35 @@ theorem topPair_eq₂ {Wa Wb : MacroField} (ha : ContDiff ℝ ∞ Wa) (hb : Cont
     (X : Vel 3) : topPair (2 * n) Wa Wb X =
       3 / 5 * ∑ i, lapIter n (FMAux.wc Wa i) X * lapIter n (FMAux.wc Wb i) X := by
   have h1 : ∀ {W : MacroField}, ContDiff ℝ ∞ W →
-      lapIter n (fun Y => (W Y).1) = fun Y => (lapIter n W Y).1 := fun hW =>
+      lapIter n (fun Y ↦ (W Y).1) = fun Y ↦ (lapIter n W Y).1 := fun hW ↦
     FMAux.lapIter_clm (ContinuousLinearMap.fst ℝ (Vel 3) (ℝ × ℝ)) hW n
   have h2 : ∀ {W : MacroField}, ContDiff ℝ ∞ W →
-      lapIter n (fun Y => (W Y).2.1) = fun Y => (lapIter n W Y).2.1 := fun hW =>
+      lapIter n (fun Y ↦ (W Y).2.1) = fun Y ↦ (lapIter n W Y).2.1 := fun hW ↦
     FMAux.lapIter_clm ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))) hW n
   have h3 : ∀ {W : MacroField}, ContDiff ℝ ∞ W →
-      lapIter n (fun Y => (W Y).2.2) = fun Y => (lapIter n W Y).2.2 := fun hW =>
+      lapIter n (fun Y ↦ (W Y).2.2) = fun Y ↦ (lapIter n W Y).2.2 := fun hW ↦
     FMAux.lapIter_clm ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))) hW n
   have hw : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ∀ i,
-      lapIter n (FMAux.wc W i) X = fmCoef (lapIter n W X) i := fun hW i =>
+      lapIter n (FMAux.wc W i) X = fmCoef (lapIter n W X) i := fun hW i ↦
     congrFun (FMAux.lapIter_clm (FMAux.fmL i) hW n) X
-  simp only [topPair, if_pos (even_two_mul n), Nat.mul_div_cancel_left n two_pos, macroPair,
+  simp only [topPair, ite_eq_left (even_two_mul n), Nat.mul_div_cancel_left n two_pos, macroPair,
     h1 ha, h1 hb, h2 ha, h2 hb, h3 ha, h3 hb, hw ha, hw hb, sum_fmCoef_mul]
   ring
 
 /-- `∫ ⟨X⟩^η φ₁^{4n} Δⁿu Δⁿv` has an integrable integrand. -/
 theorem integrable_lap {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt η v) (n : ℕ) :
-    Integrable (fun X => bracket X ^ η * Wt.φ X ^ (4 * n) * lapIter n u X * lapIter n v X) := by
-  have one_c : Continuous fun _ : Vel 3 => (1 : ℝ) := continuous_const
-  have one_b : ∀ X : Vel 3, |(fun _ : Vel 3 => (1 : ℝ)) X| ≤ 1 := fun X => by simp
-  refine (integrable_finsetSum Finset.univ fun S _ => integrable_finsetSum Finset.univ
-    fun T _ => intP' Wt hu hv (List.ofFn S ++ List.ofFn S) (List.ofFn T ++ List.ofFn T)
+    Integrable (fun X ↦ bracket X ^ η * Wt.φ X ^ (4 * n) * lapIter n u X * lapIter n v X) := by
+  have one_c : Continuous fun _ : Vel 3 ↦ (1 : ℝ) := continuous_const
+  have one_b : ∀ X : Vel 3, |(fun _ : Vel 3 ↦ (1 : ℝ)) X| ≤ 1 := fun X ↦ by simp
+  refine (integrable_finsetSum Finset.univ fun S _ ↦ integrable_finsetSum Finset.univ
+    fun T _ ↦ intP' Wt hu hv (List.ofFn S ++ List.ofFn S) (List.ofFn T ++ List.ofFn T)
       (N := 4 * n) (by simp; ring) one_c one_b).congr
-    (Filter.Eventually.of_forall fun X => ?_)
+    (Filter.Eventually.of_forall fun X ↦ ?_)
   simp only [lapIter_eq_sum n hu.1, lapIter_eq_sum n hv.1, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun S _ => Finset.sum_congr rfl fun T _ => by ring
+  exact Finset.sum_congr rfl fun S _ ↦ Finset.sum_congr rfl fun T _ ↦ by ring
 
 include Q in
 /-- `E_m(cᵢ(mf)) ≲ ‖D^{≤m+1}g‖²_Λ` pointwise. -/
@@ -94,18 +96,18 @@ theorem En_mf_le (hQ : TransportAdmissible Q B.r) (m : ℕ) : ∃ K : ℝ, 0 ≤
     ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ (η : ℝ) (g : PhaseFn), IsPhaseRegular η g →
       ∀ (i : Fin 5) X, FMAux.En Wt m (FMAux.wc (B'.microForcing s g) i) X ≤
         K * B'.DleLamSq Q Wt s (m + 1) g X := by
-  choose C hC0 hC using fun j : ℕ => CrossAux.wc_deriv_le B Q Wt hQ j
-  refine ⟨∑ j ∈ Finset.range (m + 1), (3 : ℝ) ^ j * C j ^ 2, Finset.sum_nonneg fun j _ =>
-    by positivity, fun B' hB' s hs η g hg i X => ?_⟩
+  choose C hC0 hC using fun j : ℕ ↦ CrossAux.wc_deriv_le B Q Wt hQ j
+  refine ⟨∑ j ∈ Finset.range (m + 1), (3 : ℝ) ^ j * C j ^ 2, Finset.sum_nonneg fun j _ ↦
+    by positivity, fun B' hB' s hs η g hg i X ↦ ?_⟩
   have hD := CrossAux.DleLamSq_nonneg Q Wt B' s (m + 1) g X
   unfold FMAux.En
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun j hj => ?_
+  refine Finset.sum_le_sum fun j hj ↦ ?_
   have hjm : j + 1 ≤ m + 1 := by have := Finset.mem_range.1 hj; omega
   calc ∑ r : Fin j → Fin 3, (Wt.φ X ^ j * dXL (List.ofFn r)
         (FMAux.wc (B'.microForcing s g) i) X) ^ 2
       ≤ ∑ _r : Fin j → Fin 3, C j ^ 2 * B'.DleLamSq Q Wt s (m + 1) g X := by
-        refine Finset.sum_le_sum fun r _ => ?_
+        refine Finset.sum_le_sum fun r _ ↦ ?_
         have h := hC j B' hB' s hs η g hg i X r
         have hmono := CrossAux.DleLamSq_mono Q Wt B' s hjm g X
         have hD' := CrossAux.DleLamSq_nonneg Q Wt B' s (j + 1) g X
@@ -125,15 +127,15 @@ theorem lint_PW_le (n : ℕ) (η ϖ : ℝ) (hϖ : 0 < ϖ) : ∃ K : ℝ, 0 ≤ K
   obtain ⟨KE, hKE0, hKE⟩ := FMAux.weighted_elliptic Wt n η
   set cϖ := 5 / 3 * max 1 ϖ⁻¹
   have hcϖ : 0 ≤ cϖ := by positivity
-  refine ⟨KE * cϖ, by positivity, fun W hW => ?_⟩
+  refine ⟨KE * cϖ, by positivity, fun W hW ↦ ?_⟩
   have hWc := hW.1
   obtain ⟨hnn, hint⟩ := FMAux.integrand_facts Wt n η ϖ hϖ.le hW
-  have hEm : ∀ i, Measurable fun X => ENNReal.ofReal (bracket X ^ η * FMAux.En Wt (2 * n)
-      (FMAux.wc W i) X) := fun i => ENNReal.measurable_ofReal.comp
+  have hEm : ∀ i, Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η * FMAux.En Wt (2 * n)
+      (FMAux.wc W i) X) := fun i ↦ ENNReal.measurable_ofReal.comp
     ((contDiff_bracket_rpow η).continuous.mul (FMAux.continuous_En Wt _
       (FMAux.contDiff_wc hWc i))).measurable
-  have hRm : ∀ i, Measurable fun X => ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ (2 * (2 * n)) *
-      lapIter n (FMAux.wc W i) X ^ 2 + FMAux.wc W i X ^ 2)) := fun i =>
+  have hRm : ∀ i, Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ (2 * (2 * n)) *
+      lapIter n (FMAux.wc W i) X ^ 2 + FMAux.wc W i X ^ 2)) := fun i ↦
     ENNReal.measurable_ofReal.comp ((contDiff_bracket_rpow η).continuous.mul
       (((Wt.contDiff.continuous.pow _).mul ((FMAux.contDiff_lapIter_wc hWc n i).continuous.pow
         2)).add ((FMAux.contDiff_wc hWc i).continuous.pow 2))).measurable
@@ -141,7 +143,7 @@ theorem lint_PW_le (n : ℕ) (η ϖ : ℝ) (hϖ : 0 < ϖ) : ∃ K : ℝ, 0 ≤ K
       ∑ i, ENNReal.ofReal (bracket X ^ η * FMAux.En Wt (2 * n) (FMAux.wc W i) X) := by
     intro X
     have hJ := Real.rpow_nonneg (bracket_pos X).le η
-    rw [PW, Finset.mul_sum, ENNReal.ofReal_sum_of_nonneg fun i _ =>
+    rw [PW, Finset.mul_sum, ENNReal.ofReal_sum_of_nonneg fun i _ ↦
       mul_nonneg hJ (FMAux.En_nonneg _ _ _ _)]
   have hsum : ∀ X : Vel 3, ∑ i, ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ (2 * (2 * n)) *
       lapIter n (FMAux.wc W i) X ^ 2 + FMAux.wc W i X ^ 2)) ≤
@@ -151,13 +153,13 @@ theorem lint_PW_le (n : ℕ) (η ϖ : ℝ) (hϖ : 0 < ϖ) : ∃ K : ℝ, 0 ≤ K
     have hJ := Real.rpow_nonneg (bracket_pos X).le η
     have hφ : 0 ≤ Wt.φ X ^ (2 * (2 * n)) := by
       rw [pow_mul]; exact pow_nonneg (sq_nonneg _) _
-    rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => by positivity]
+    rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ by positivity]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [FMAux.topPair_eq hWc n X, FMAux.macroPair_eq W X]
     set T := ∑ i, lapIter n (FMAux.wc W i) X ^ 2
     set M := ∑ i, FMAux.wc W i X ^ 2
-    have hT : 0 ≤ T := Finset.sum_nonneg fun _ _ => sq_nonneg _
-    have hM : 0 ≤ M := Finset.sum_nonneg fun _ _ => sq_nonneg _
+    have hT : 0 ≤ T := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    have hM : 0 ≤ M := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
     have e : ∑ i, bracket X ^ η * (Wt.φ X ^ (2 * (2 * n)) * lapIter n (FMAux.wc W i) X ^ 2 +
         FMAux.wc W i X ^ 2) = bracket X ^ η * (Wt.φ X ^ (2 * (2 * n)) * T + M) := by
       simp only [T, M, Finset.mul_sum, Finset.sum_add_distrib, mul_add]
@@ -174,13 +176,13 @@ theorem lint_PW_le (n : ℕ) (η ϖ : ℝ) (hϖ : 0 < ϖ) : ∃ K : ℝ, 0 ≤ K
       mul_le_mul_of_nonneg_left h3 hJ, mul_nonneg hJ hM]
   calc ∫⁻ X, ENNReal.ofReal (bracket X ^ η * PW Wt (2 * n) W X)
       = ∑ i, ∫⁻ X, ENNReal.ofReal (bracket X ^ η * FMAux.En Wt (2 * n) (FMAux.wc W i) X) := by
-        simp_rw [hpt]; exact lintegral_finsetSum _ fun i _ => hEm i
+        simp_rw [hpt]; exact lintegral_finsetSum _ fun i _ ↦ hEm i
     _ ≤ ∑ i, ENNReal.ofReal KE * ∫⁻ X, ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ (2 * (2 * n)) *
           lapIter n (FMAux.wc W i) X ^ 2 + FMAux.wc W i X ^ 2)) :=
-        Finset.sum_le_sum fun i _ => hKE _ (FMAux.contDiff_wc hWc i)
+        Finset.sum_le_sum fun i _ ↦ hKE _ (FMAux.contDiff_wc hWc i)
     _ = ENNReal.ofReal KE * ∫⁻ X, ∑ i, ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ (2 * (2 * n)) *
           lapIter n (FMAux.wc W i) X ^ 2 + FMAux.wc W i X ^ 2)) := by
-        rw [← Finset.mul_sum, lintegral_finsetSum _ fun i _ => hRm i]
+        rw [← Finset.mul_sum, lintegral_finsetSum _ fun i _ ↦ hRm i]
     _ ≤ ENNReal.ofReal KE * ∫⁻ X, ENNReal.ofReal (cϖ * (bracket X ^ η *
           (Wt.φ X ^ (2 * (2 * n)) * topPair (2 * n) W W X + ϖ * macroPair id id W W X))) := by
         gcongr with X; exact hsum X
@@ -209,13 +211,13 @@ theorem top_cross (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) (hk2 
   have hn : 1 ≤ n := by omega
   rw [show n + n = 2 * n by ring]
   obtain ⟨CM, hCM0, hCM⟩ := lap_pair Wt η n hn
-  choose Cα hCα0 hCα using fun α : MI => alpha_term B Q Wt hQ α η
+  choose Cα hCα0 hCα using fun α : MI ↦ alpha_term B Q Wt hQ α η
   obtain ⟨Kd, hKd0, hKd⟩ := En_mf_le B Q Wt hQ (2 * n - 1)
   obtain ⟨KW, hKW0, hKW⟩ := lint_PW_le Wt n η ϖ hϖ
   obtain ⟨Cl, hCl0, hCl⟩ := CrossAux.lintegral_DleLamSq_le Q Wt
   set SA := ∑ p ∈ miPairs (2 * n), ((2 * n).factorial : ℝ) * Cα p.1 with hSAdef
-  have hSA : 0 ≤ SA := Finset.sum_nonneg fun p _ => mul_nonneg (Nat.cast_nonneg _) (hCα0 _)
-  refine ⟨(5 * (CM * √Kd) + SA) * (√KW * √Cl), fun B' hB' s hs W hW g hg hm => ?_⟩
+  have hSA : 0 ≤ SA := Finset.sum_nonneg fun p _ ↦ mul_nonneg (Nat.cast_nonneg _) (hCα0 _)
+  refine ⟨(5 * (CM * √Kd) + SA) * (√KW * √Cl), fun B' hB' s hs W hW g hg hm ↦ ?_⟩
   have hn1 : 2 * n - 1 + 1 = 2 * n := by omega
   set J := (Jl Q Wt B' s η (2 * n) W g).toReal with hJdef
   have hJ0 : 0 ≤ J := ENNReal.toReal_nonneg
@@ -228,7 +230,7 @@ theorem top_cross (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) (hk2 
     have h1 := Jl_le Q Wt B' s η (2 * n) hW.1 hg.1
     have hA := hKW W hW
     have hfinY : B'.YkLamNormSq Q Wt s ν (2 * n) η g < ⊤ :=
-      ENNReal.sum_lt_top.2 fun p _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+      ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         (B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs p.1 p.2) hs)
     have hB : ∫⁻ X, ENNReal.ofReal (bracket X ^ η * B'.DleLamSq Q Wt s (2 * n) g X) ≤
         ENNReal.ofReal (Cl * YL ^ 2) := by
@@ -253,13 +255,13 @@ theorem top_cross (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) (hk2 
       (FMAux.wc (B'.microForcing s g) i) X ≤ √Kd * J := by
     intro i
     have h := abs_int_le_Jl Q Wt B' hs (2 * n) hW hg (F := Jf Wt η (2 * n) (2 * n - 1)
-      (FMAux.wc W i) (FMAux.wc (B'.microForcing s g) i)) (Real.sqrt_nonneg Kd) (fun X => by
+      (FMAux.wc W i) (FMAux.wc (B'.microForcing s g) i)) (Real.sqrt_nonneg Kd) (fun X ↦ by
         rw [abs_of_nonneg (Jf_nonneg Wt η _ _ _ _ X)]
         have hJ := Real.rpow_nonneg (bracket_pos X).le η
         have h1 : √(FMAux.En Wt (2 * n) (FMAux.wc W i) X) ≤ √(PW Wt (2 * n) W X) :=
           Real.sqrt_le_sqrt (Finset.single_le_sum
-            (f := fun i => FMAux.En Wt (2 * n) (FMAux.wc W i) X)
-            (fun i _ => FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i))
+            (f := fun i ↦ FMAux.En Wt (2 * n) (FMAux.wc W i) X)
+            (fun i _ ↦ FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i))
         have h2 : √(FMAux.En Wt (2 * n - 1) (FMAux.wc (B'.microForcing s g) i) X) ≤
             √Kd * √(B'.DleLamSq Q Wt s (2 * n) g X) := by
           rw [← Real.sqrt_mul hKd0]
@@ -277,20 +279,20 @@ theorem top_cross (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) (hk2 
   have hX : kappa * XnInner Wt (2 * n) η 0 W (B'.microForcing s g) =
       ∑ i, ∫ X, bracket X ^ η * Wt.φ X ^ (4 * n) * lapIter n (FMAux.wc W i) X *
         lapIter n (FMAux.wc (B'.microForcing s g) i) X := by
-    rw [← integral_finsetSum _ fun i _ => integrable_lap Wt (hwc i) (hwm i) n, XnInner,
+    rw [← integral_finsetSum _ fun i _ ↦ integrable_lap Wt (hwc i) (hwm i) n, XnInner,
       ← integral_const_mul]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun X => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun X ↦ ?_)
     simp only
     rw [topPair_eq₂ hW.1 (CrossAux.contDiff_microForcing B Wt hB' hs hg) n X,
       show 2 * (2 * n) = 4 * n by ring]
     have hκ : kappa * (3 / 5) = 1 := by norm_num [kappa]
     simp only [zero_mul, add_zero, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     linear_combination (bracket X ^ η * Wt.φ X ^ (4 * n) * lapIter n (FMAux.wc W i) X *
       lapIter n (FMAux.wc (B'.microForcing s g) i) X) * hκ
   -- regrouping the multi-index sums
-  have one_c : Continuous fun _ : Vel 3 => (1 : ℝ) := continuous_const
-  have one_b : ∀ X : Vel 3, |(fun _ : Vel 3 => (1 : ℝ)) X| ≤ 1 := fun X => by simp
+  have one_c : Continuous fun _ : Vel 3 ↦ (1 : ℝ) := continuous_const
+  have one_b : ∀ X : Vel 3, |(fun _ : Vel 3 ↦ (1 : ℝ)) X| ≤ 1 := fun X ↦ by simp
   have hswap : ∑ i, ∑ p ∈ miPairs (2 * n), (if p.1.abs = 2 * n ∧ p.2 = 0 then
       ((p.1.abs.factorial : ℝ) / p.1.fact) * ∫ X : Vel 3, bracket X ^ η * Wt.φ X ^ (4 * n) *
         dXL (lX p.1) (FMAux.wc W i) X * dXL (lX p.1) (FMAux.wc (B'.microForcing s g) i) X
@@ -298,16 +300,16 @@ theorem top_cross (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) (hk2 
       ((p.1.abs.factorial : ℝ) / p.1.fact) * ∫ X : Vel 3, bracket X ^ η * ∑ i, aC Wt W p.1 i X *
         (Wt.φ X ^ p.1.abs * dXL (lX p.1) (FMAux.wc (B'.microForcing s g) i) X) else 0) := by
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun p _ => ?_
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
     split_ifs with hp
-    · rw [← Finset.mul_sum, ← integral_finsetSum _ fun i _ =>
+    · rw [← Finset.mul_sum, ← integral_finsetSum _ fun i _ ↦
         (intP' Wt (hwc i) (hwm i) (lX p.1) (lX p.1) (N := 4 * n)
           (by rw [length_lX, hp.1]; ring) one_c one_b).congr
-          (Filter.Eventually.of_forall fun X => by simp only [mul_one])]
+          (Filter.Eventually.of_forall fun X ↦ by simp only [mul_one])]
       congr 1
-      refine integral_congr_ae (Filter.Eventually.of_forall fun X => ?_)
+      refine integral_congr_ae (Filter.Eventually.of_forall fun X ↦ ?_)
       simp only [Finset.mul_sum, aC, hp.1]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [show 4 * n = 2 * n + 2 * n by ring, pow_add]; ring
     · simp
   have hdiff : (∑ p ∈ miPairs (2 * n), (if p.1.abs = 2 * n ∧ p.2 = 0 then
@@ -321,11 +323,11 @@ theorem top_cross (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) (hk2 
             B'.Dab Wt s p.1 0 g X V) else 0) := by
     unfold crossTop
     rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun p _ => ?_
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
     split_ifs <;> ring
-  set L : Fin 5 → ℝ := fun i => ∫ X, bracket X ^ η * Wt.φ X ^ (4 * n) * lapIter n (FMAux.wc W i) X *
+  set L : Fin 5 → ℝ := fun i ↦ ∫ X, bracket X ^ η * Wt.φ X ^ (4 * n) * lapIter n (FMAux.wc W i) X *
     lapIter n (FMAux.wc (B'.microForcing s g) i) X with hL
-  set LP : Fin 5 → ℝ := fun i => ∑ p ∈ miPairs (2 * n), (if p.1.abs = 2 * n ∧ p.2 = 0 then
+  set LP : Fin 5 → ℝ := fun i ↦ ∑ p ∈ miPairs (2 * n), (if p.1.abs = 2 * n ∧ p.2 = 0 then
       ((p.1.abs.factorial : ℝ) / p.1.fact) * ∫ X : Vel 3, bracket X ^ η * Wt.φ X ^ (4 * n) *
         dXL (lX p.1) (FMAux.wc W i) X * dXL (lX p.1) (FMAux.wc (B'.microForcing s g) i) X
       else 0) with hLP
@@ -343,7 +345,7 @@ theorem top_cross (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) (hk2 
   have b1 : |∑ i, (L i - LP i)| ≤ 5 * (CM * (√Kd * J)) := by
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     calc ∑ i, |L i - LP i| ≤ ∑ _i : Fin 5, CM * (√Kd * J) := by
-          refine Finset.sum_le_sum fun i _ => ?_
+          refine Finset.sum_le_sum fun i _ ↦ ?_
           exact (hCM _ _ (hwc i) (hwm i)).trans (mul_le_mul_of_nonneg_left (hJf i) hCM0)
       _ = _ := by simp
   have b2 : |∑ p ∈ miPairs (2 * n), (if p.1.abs = 2 * n ∧ p.2 = 0 then
@@ -353,13 +355,13 @@ theorem top_cross (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) (hk2 
             B'.Dab Wt s p.1 0 g X V) else 0)| ≤ SA * J := by
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     rw [hSAdef, Finset.sum_mul]
-    refine Finset.sum_le_sum fun p _ => ?_
+    refine Finset.sum_le_sum fun p _ ↦ ?_
     split_ifs with hp
     · have h := hCα p.1 B' hB' s hs W hW g hg hm
       rw [show Jl Q Wt B' s η p.1.abs W g = Jl Q Wt B' s η (2 * n) W g by rw [hp.1]] at h
       have hf1 : (1 : ℝ) ≤ p.1.fact := by
         exact_mod_cast Nat.one_le_iff_ne_zero.2 (by
-          unfold MI.fact; exact Finset.prod_ne_zero_iff.2 fun i _ => Nat.factorial_ne_zero _)
+          unfold MI.fact; exact Finset.prod_ne_zero_iff.2 fun i _ ↦ Nat.factorial_ne_zero _)
       have hc0 : 0 ≤ ((p.1.abs.factorial : ℝ) / p.1.fact) := by positivity
       have hc1 : ((p.1.abs.factorial : ℝ) / p.1.fact) ≤ (2 * n).factorial := by
         rw [hp.1, div_le_iff₀ (by linarith)]

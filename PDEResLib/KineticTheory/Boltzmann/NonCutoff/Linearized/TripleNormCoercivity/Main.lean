@@ -20,7 +20,7 @@ theorem exists_microscopic_nonIsotropicEnergy_and_weightedSobolev_bounds
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ A B : ℝ≥0∞, 0 < A ∧ A ≠ ⊤ ∧ 0 < B ∧ B ≠ ⊤ ∧ ∀ g : 𝓢(Vel 3, ℝ),
       nonIsotropicEnergy K (subMacroProjSchwartz g) ≤ A * linearizedDirichletForm K g ∧
@@ -37,16 +37,16 @@ theorem exists_microscopic_nonIsotropicEnergy_and_weightedSobolev_bounds
     exists_hasAngularTailBound_and_local_lower_of_tendsto K hs hb₀ hb hmass hasymp
   obtain ⟨A, hA, hlo⟩ := exists_microscopicNonIsotropicEnergy_le_dirichletForm_of_defect
     hγ hs.le ha haπ hc hk (by simpa only [show (3 - 2 : ℕ) = 1 by decide, pow_one] using hlow)
-    (by norm_num) hD fun g => hdefect g g.continuous.measurable
+    (by norm_num) hD fun g ↦ hdefect g g.continuous.measurable
   obtain ⟨B, hB, hSob⟩ :=
     exists_microscopicWeightedSobolev_add_velocityEnergy_le_dirichletForm_of_defect
       K hs hs' hγ hb₀ hfwd hb hmass hk hasymp (by norm_num) hD
-      fun g => hdefect g g.continuous.measurable
+      fun g ↦ hdefect g g.continuous.measurable
   have hpos (C : ℝ≥0∞) : 0 < C + 1 := zero_lt_one.trans_le (le_add_left le_rfl)
-  refine ⟨A + 1, B + 1, hpos A, by finiteness, hpos B, by finiteness, fun g => ?_⟩
+  refine ⟨A + 1, B + 1, hpos A, by finiteness, hpos B, by finiteness, fun g ↦ ?_⟩
   refine ⟨(hlo g).trans (mul_le_mul_left (le_add_right le_rfl) _), ?_,
     (hSob g).trans (mul_le_mul_left (le_add_right le_rfl) _)⟩
-  have hu : (subMacroProjSchwartz g : Vel 3 → ℝ) = fun v => g v - macroProj 0 1 g v :=
+  have hu : (subMacroProjSchwartz g : Vel 3 → ℝ) = fun v ↦ g v - macroProj 0 1 g v :=
     funext (subMacroProjSchwartz_apply g)
   have hup := linearizedDirichletForm_le_two_mul_nonIsotropicEnergy_of_kin_rpow hk hb
     (subMacroProjSchwartz g).continuous.measurable

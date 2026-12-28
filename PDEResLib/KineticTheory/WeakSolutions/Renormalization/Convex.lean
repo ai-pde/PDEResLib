@@ -37,12 +37,12 @@ structure RenormalizingFunction where
 
 namespace RenormalizingFunction
 
-instance : CoeFun RenormalizingFunction fun _ => ℝ → ℝ := ⟨toFun⟩
+instance : CoeFun RenormalizingFunction fun _ ↦ ℝ → ℝ := ⟨toFun⟩
 
 variable (R : RenormalizingFunction)
 
 theorem continuous : Continuous R :=
-  continuous_iff_continuousAt.2 fun x => (R.hasDerivAt x).continuousAt
+  continuous_iff_continuousAt.2 fun x ↦ (R.hasDerivAt x).continuousAt
 
 /-- The tangent line lies below the graph. -/
 theorem add_mul_sub_le (x y : ℝ) : R x + R.derivFun x * (y - x) ≤ R y := by
@@ -88,7 +88,7 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 /-- The superposition operator `g ↦ β'(g)` on `L²`. -/
 def compL2 (g : Lp ℝ 2 μ) : Lp ℝ 2 μ := R.lipschitzWith.compLp R.derivFun_zero g
 
-theorem coeFn_compL2 (g : Lp ℝ 2 μ) : R.compL2 g =ᵐ[μ] fun z => R.derivFun (g z) :=
+theorem coeFn_compL2 (g : Lp ℝ 2 μ) : R.compL2 g =ᵐ[μ] fun z ↦ R.derivFun (g z) :=
   R.lipschitzWith.coeFn_compLp R.derivFun_zero g
 
 theorem continuous_compL2 : Continuous (R.compL2 (μ := μ)) :=
@@ -97,13 +97,13 @@ theorem continuous_compL2 : Continuous (R.compL2 (μ := μ)) :=
 /-- The functional `Φ(g) = ∫ β(g)` on `L²`. -/
 def integralL2 (g : Lp ℝ 2 μ) : ℝ := ∫ z, R (g z) ∂μ
 
-theorem integrable_comp (g : Lp ℝ 2 μ) : Integrable (fun z => R (g z)) μ :=
+theorem integrable_comp (g : Lp ℝ 2 μ) : Integrable (fun z ↦ R (g z)) μ :=
   ((Lp.memLp g).integrable_sq.const_mul R.lipConst).mono'
     (R.continuous.comp_aestronglyMeasurable (Lp.aestronglyMeasurable g))
-    (ae_of_all _ fun z => by rw [Real.norm_eq_abs]; exact R.abs_le _)
+    (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact R.abs_le _)
 
 private theorem integrable_abs_mul_abs (f g : Lp ℝ 2 μ) :
-    Integrable (fun z => |f z| * |g z|) μ := by
+    Integrable (fun z ↦ |f z| * |g z|) μ := by
   have h := (Lp.memLp f).norm.integrable_mul (Lp.memLp g).norm
   simp only [Real.norm_eq_abs] at h
   exact h
@@ -122,7 +122,7 @@ private theorem integral_abs_mul_abs_le (f g : Lp ℝ 2 μ) :
 theorem abs_integralL2_sub_le (f g : Lp ℝ 2 μ) :
     |R.integralL2 f - R.integralL2 g| ≤ R.lipConst * (‖f‖ + ‖g‖) * ‖f - g‖ := by
   have hi := (integrable_abs_mul_abs f (f - g)).add (integrable_abs_mul_abs g (f - g))
-  have hb : Integrable (fun z => R.lipConst * (|f z| * |(f - g) z| + |g z| * |(f - g) z|)) μ :=
+  have hb : Integrable (fun z ↦ R.lipConst * (|f z| * |(f - g) z| + |g z| * |(f - g) z|)) μ :=
     hi.const_mul _
   rw [integralL2, integralL2, ← integral_sub (R.integrable_comp f) (R.integrable_comp g)]
   refine (abs_integral_le_integral_abs).trans ?_
@@ -139,26 +139,26 @@ theorem abs_integralL2_sub_le (f g : Lp ℝ 2 μ) :
     _ = R.lipConst * (‖f‖ + ‖g‖) * ‖f - g‖ := by ring
 
 theorem continuous_integralL2 : Continuous (R.integralL2 (μ := μ)) := by
-  refine continuous_iff_continuousAt.2 fun f => tendsto_iff_norm_sub_tendsto_zero.2 ?_
+  refine continuous_iff_continuousAt.2 fun f ↦ tendsto_iff_norm_sub_tendsto_zero.2 ?_
   have h := ((continuous_const.mul (continuous_norm.add continuous_const)).mul
     (continuous_id.sub continuous_const).norm :
-      Continuous fun g : Lp ℝ 2 μ => R.lipConst * (‖g‖ + ‖f‖) * ‖g - f‖).tendsto' f 0
+      Continuous fun g : Lp ℝ 2 μ ↦ R.lipConst * (‖g‖ + ‖f‖) * ‖g - f‖).tendsto' f 0
         (by simp)
-  exact squeeze_zero (fun _ => norm_nonneg _)
-    (fun g => (Real.norm_eq_abs _).trans_le (R.abs_integralL2_sub_le g f)) h
+  exact squeeze_zero (fun _ ↦ norm_nonneg _)
+    (fun g ↦ (Real.norm_eq_abs _).trans_le (R.abs_integralL2_sub_le g f)) h
 
 /-- **Subgradient inequality**: `Φ(f) + ⟪β'(f), g - f⟫ ≤ Φ(g)`. -/
 theorem integralL2_add_inner_le (f g : Lp ℝ 2 μ) :
     R.integralL2 f + ⟪R.compL2 f, g - f⟫ ≤ R.integralL2 g := by
-  have he : (fun z => ⟪R.compL2 f z, (g - f) z⟫) =ᵐ[μ]
-      fun z => R.derivFun (f z) * (g z - f z) := by
+  have he : (fun z ↦ ⟪R.compL2 f z, (g - f) z⟫) =ᵐ[μ]
+      fun z ↦ R.derivFun (f z) * (g z - f z) := by
     filter_upwards [R.coeFn_compL2 f, Lp.coeFn_sub g f] with z h₁ h₂
     rw [Real.inner_apply, h₁, h₂, Pi.sub_apply, mul_comm]
   have hi := (L2.integrable_inner (R.compL2 f) (g - f)).congr he
   rw [L2.inner_def, integral_congr_ae he, integralL2, integralL2,
     ← integral_add (R.integrable_comp f) hi]
   exact integral_mono ((R.integrable_comp f).add hi) (R.integrable_comp g)
-    fun z => R.add_mul_sub_le _ _
+    fun z ↦ R.add_mul_sub_le _ _
 
 end RenormalizingFunction
 

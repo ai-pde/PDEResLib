@@ -63,7 +63,7 @@ private theorem convex_energySet (L : W →L[ℝ] H) (hc : 0 ≤ c) :
     Convex ℝ (energySet L T c E) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
   have h1 : (a • w₁ + b • w₂ : Lp W 2 (volume.restrict (Ioo 0 T))) =ᵐ[volume.restrict (Ioo 0 T)]
-      fun t => a • w₁ t + b • w₂ t := by
+      fun t ↦ a • w₁ t + b • w₂ t := by
     filter_upwards [Lp.coeFn_add (a • w₁) (b • w₂), Lp.coeFn_smul a w₁, Lp.coeFn_smul b w₂]
       with t h1 h2 h3
     rw [h1, Pi.add_apply, h2, h3, Pi.smul_apply, Pi.smul_apply]
@@ -81,20 +81,19 @@ private theorem convex_energySet (L : W →L[ℝ] H) (hc : 0 ≤ c) :
 private theorem isClosed_energySet (L : W →L[ℝ] H) : IsClosed (energySet L T c E) := by
   rw [← isSeqClosed_iff_isClosed]
   intro w wlim hw hlim
-  have hsn : Tendsto (fun n => eLpNorm (⇑(w n) - ⇑wlim) 2 (volume.restrict (Ioo 0 T))) atTop
+  have hsn : Tendsto (fun n ↦ eLpNorm (⇑(w n) - ⇑wlim) 2 (volume.restrict (Ioo 0 T))) atTop
       (𝓝 0) := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' w wlim).mp hlim
-  have hmeas : TendstoInMeasure (volume.restrict (Ioo 0 T)) (fun n => ⇑(w n)) atTop ⇑wlim :=
-    tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero (fun n => Lp.aestronglyMeasurable (w n))
-      (Lp.aestronglyMeasurable wlim) hsn
+  have hmeas : TendstoInMeasure (volume.restrict (Ioo 0 T)) (fun n ↦ ⇑(w n)) atTop ⇑wlim :=
+    tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero hsn
   obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
   have hall : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ i, ‖L (w (ns i) t)‖ ^ 2 +
       c * ‖LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t) (w (ns i))‖ ^ 2 ≤
         E :=
-    ae_all_iff.mpr fun i => hw (ns i)
+    ae_all_iff.mpr fun i ↦ hw (ns i)
   show ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
   filter_upwards [hae, hall] with t ht hbd
   set R := LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t)
-  have h1 : Tendsto (fun i => ‖L (w (ns i) t)‖ ^ 2 + c * ‖R (w (ns i))‖ ^ 2) atTop
+  have h1 : Tendsto (fun i ↦ ‖L (w (ns i) t)‖ ^ 2 + c * ‖R (w (ns i))‖ ^ 2) atTop
       (𝓝 (‖L (wlim t)‖ ^ 2 + c * ‖R wlim‖ ^ 2)) :=
     (((L.continuous.tendsto _).comp ht).norm.pow 2).add
       ((((R.continuous.tendsto _).comp (hlim.comp hns.tendsto_atTop)).norm.pow 2).const_mul c)
@@ -109,7 +108,7 @@ theorem ae_norm_sq_add_integral_le_of_weakTendsto [CompleteSpace W] (L : W →L[
     (hu : ∀ k, ∀ᵐ t ∂volume.restrict (Ioo 0 T),
       ‖L (u k t)‖ ^ 2 + c * ∫ s in 0..t, ‖u k s‖ ^ 2 ≤ E) :
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖L (ulim t)‖ ^ 2 + c * ∫ s in 0..t, ‖ulim s‖ ^ 2 ≤ E := by
-  have hmem : ∀ k, u k ∈ energySet L T c E := fun k => by
+  have hmem : ∀ k, u k ∈ energySet L T c E := fun k ↦ by
     show ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
     filter_upwards [hu k, ae_restrict_mem measurableSet_Ioo] with t h ht
     rwa [norm_restrict_Ioc_sq ht]

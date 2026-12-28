@@ -25,14 +25,14 @@ private theorem tsum_shifted_enorm_sq_le (V : ℕ → ℕ → ℂ) (X Y : ℕ �
       (D * (1 - q)⁻¹) ^ 2 * ((∑' l, X l ^ 2) * ∑' j, Y j ^ 2) := by
   calc
     _ ≤ (∑' k, ∑' l, D * q ^ k * (X l * Y (l + k))) ^ 2 :=
-      ENNReal.pow_le_pow_left (ENNReal.tsum_le_tsum fun k => ENNReal.tsum_le_tsum (hV k))
+      pow_le_pow_left (tsum_le_tsum fun k ↦ tsum_le_tsum (hV k)) 2
     _ = D ^ 2 * (∑' k, q ^ k * ∑' l, X l * Y (l + k)) ^ 2 := by
       simp_rw [ENNReal.tsum_mul_left, mul_assoc]
       rw [ENNReal.tsum_mul_left, mul_pow]
     _ ≤ _ := by
       rw [mul_pow, ← ENNReal.tsum_geometric]
       exact (mul_le_mul_right (ENNReal.tsum_weighted_shift_mul_sq_le X Y
-        (fun k => q ^ k)) (D ^ 2)).trans_eq (by ac_rfl)
+        (fun k ↦ q ^ k)) (D ^ 2)).trans_eq (by ac_rfl)
 
 /-- A pointwise geometric gap bound with one low and one wide frequency
 projection sums to the corresponding pair of unweighted Sobolev norms. -/
@@ -85,9 +85,9 @@ theorem HasAngularTailBound.exists_tsum_enorm_separated_low_collision_sq_le_of_r
     (hχ : ∀ (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) v, χ (A v) = χ v)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) :
     ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∃ φ : ℕ → ℝ → ℝ,
-      (∀ j, Continuous (φ j) ∧ Integrable (fun z : Vel 3 => (φ j ‖z‖ : ℂ)) ∧
+      (∀ j, Continuous (φ j) ∧ Integrable (fun z : Vel 3 ↦ (φ j ‖z‖ : ℂ)) ∧
         ∀ z : Vel 3, (φ j ‖z‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ j
-          (𝓕 (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v))) z) ∧
+          (𝓕 (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v))) z) ∧
       ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) →
       (∀ v, (f v).im = 0) →
       (∑' k, ∑' l, if 5 ≤ k then
@@ -95,7 +95,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_separated_low_collision_sq_le_of_r
         let G := χ.schwartzBlockOp j g
         let H := χ.schwartzBlockOp l h
         let T := separatedOutputOp χ j f
-        ‖signedWeakCollision K (φ j) (fun v => (G v).re) (fun v => (H v).re) T‖ₑ
+        ‖signedWeakCollision K (φ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T‖ₑ
         else 0) ^ 2 ≤
       A * eLpNorm g 2 volume ^ 2 *
         (‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :
@@ -112,7 +112,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_separated_low_collision_sq_le_of_r
   have hfin : ((C₁ + C₂) * χ.blockConst) ^ 2 ≠ ⊤ :=
     ENNReal.pow_ne_top (ENNReal.mul_ne_top hB' χ.blockConst_ne_top)
   refine ⟨D * ((C₁ + C₂) * χ.blockConst) ^ 2, ENNReal.mul_ne_top hD hfin,
-    φ, fun j =>
+    φ, fun j ↦
       ⟨(hφ j).continuous, (hφ j).integrable, (hφ j).fourierInv_eq⟩, ?_⟩
   intro g h f hg hh hreal
   let Z (l k : ℕ) : ℂ := if 5 ≤ k then
@@ -120,10 +120,10 @@ theorem HasAngularTailBound.exists_tsum_enorm_separated_low_collision_sq_le_of_r
     let G := χ.schwartzBlockOp j g
     let H := χ.schwartzBlockOp l h
     let T := separatedOutputOp χ j f
-    signedWeakCollision K (φ j) (fun v => (G v).re) (fun v => (H v).re) T
+    signedWeakCollision K (φ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T
     else 0
   have hsum' := hsum h f Z ((C₁ + C₂) * (χ.blockConst * eLpNorm g 2 volume)) ?_
-  · simp only [Z, apply_ite (fun z : ℂ => ‖z‖ₑ), enorm_zero] at hsum'
+  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), eNorm_zero] at hsum'
     refine hsum'.trans_eq ?_
     simp only [mul_pow]
     ring
@@ -166,9 +166,9 @@ theorem HasAngularTailBound.exists_tsum_enorm_separated_low_collision_sq_le
     (hχ : ∀ (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) v, χ (A v) = χ v)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) :
     ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∃ φ : ℕ → ℝ → ℝ,
-      (∀ j, Continuous (φ j) ∧ Integrable (fun z : Vel 3 => (φ j ‖z‖ : ℂ)) ∧
+      (∀ j, Continuous (φ j) ∧ Integrable (fun z : Vel 3 ↦ (φ j ‖z‖ : ℂ)) ∧
         ∀ z : Vel 3, (φ j ‖z‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ j
-          (𝓕 (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v))) z) ∧
+          (𝓕 (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v))) z) ∧
       ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) →
       (∀ v, (f v).im = 0) →
       (∑' k, ∑' l, if 5 ≤ k then
@@ -176,7 +176,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_separated_low_collision_sq_le
         let G := χ.schwartzBlockOp j g
         let H := χ.schwartzBlockOp l h
         let T := separatedOutputOp χ j f
-        ‖signedWeakCollision K (φ j) (fun v => (G v).re) (fun v => (H v).re) T‖ₑ
+        ‖signedWeakCollision K (φ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T‖ₑ
         else 0) ^ 2 ≤
       A * eLpNorm g 2 volume ^ 2 *
         (‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :
@@ -198,9 +198,9 @@ theorem HasAngularTailBound.exists_tsum_enorm_small_output_low_collision_sq_le_o
     (hχ : ∀ (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) v, χ (A v) = χ v)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) :
     ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∃ φ : ℕ → ℝ → ℝ,
-      (∀ j, Continuous (φ j) ∧ Integrable (fun z : Vel 3 => (φ j ‖z‖ : ℂ)) ∧
+      (∀ j, Continuous (φ j) ∧ Integrable (fun z : Vel 3 ↦ (φ j ‖z‖ : ℂ)) ∧
         ∀ z : Vel 3, (φ j ‖z‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ j
-          (𝓕 (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v))) z) ∧
+          (𝓕 (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v))) z) ∧
       ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) →
       (∀ v, (f v).im = 0) →
       (∑' k, ∑' l, if 5 ≤ k then
@@ -208,7 +208,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_small_output_low_collision_sq_le_o
         let G := χ.schwartzBlockOp j g
         let H := separatedOutputOp χ j h
         let T := χ.schwartzBlockOp l f
-        ‖signedWeakCollision K (φ j) (fun v => (G v).re) (fun v => (H v).re) T‖ₑ
+        ‖signedWeakCollision K (φ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T‖ₑ
         else 0) ^ 2 ≤
       A * eLpNorm g 2 volume ^ 2 *
         (‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :
@@ -226,17 +226,17 @@ theorem HasAngularTailBound.exists_tsum_enorm_small_output_low_collision_sq_le_o
   have hfin : ((B) * χ.blockConst) ^ 2 ≠ ⊤ :=
     ENNReal.pow_ne_top (ENNReal.mul_ne_top hB' χ.blockConst_ne_top)
   refine ⟨D * ((B) * χ.blockConst) ^ 2, ENNReal.mul_ne_top hD hfin,
-    φ, fun j => ⟨hc j, hi j, hrep j⟩, ?_⟩
+    φ, fun j ↦ ⟨hc j, hi j, hrep j⟩, ?_⟩
   intro g h f hg hh hreal
   let Z (l k : ℕ) : ℂ := if 5 ≤ k then
     let j := l + k
     let G := χ.schwartzBlockOp j g
     let H := separatedOutputOp χ j h
     let T := χ.schwartzBlockOp l f
-    signedWeakCollision K (φ j) (fun v => (G v).re) (fun v => (H v).re) T
+    signedWeakCollision K (φ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T
     else 0
   have hsum' := hsum f h Z ((B) * (χ.blockConst * eLpNorm g 2 volume)) ?_
-  · simp only [Z, apply_ite (fun z : ℂ => ‖z‖ₑ), enorm_zero] at hsum'
+  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), eNorm_zero] at hsum'
     refine hsum'.trans_eq ?_
     simp only [mul_pow]
     ring
@@ -276,9 +276,9 @@ theorem HasAngularTailBound.exists_tsum_enorm_small_output_low_collision_sq_le
     (hχ : ∀ (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) v, χ (A v) = χ v)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) :
     ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∃ φ : ℕ → ℝ → ℝ,
-      (∀ j, Continuous (φ j) ∧ Integrable (fun z : Vel 3 => (φ j ‖z‖ : ℂ)) ∧
+      (∀ j, Continuous (φ j) ∧ Integrable (fun z : Vel 3 ↦ (φ j ‖z‖ : ℂ)) ∧
         ∀ z : Vel 3, (φ j ‖z‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ j
-          (𝓕 (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v))) z) ∧
+          (𝓕 (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v))) z) ∧
       ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) →
       (∀ v, (f v).im = 0) →
       (∑' k, ∑' l, if 5 ≤ k then
@@ -286,7 +286,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_small_output_low_collision_sq_le
         let G := χ.schwartzBlockOp j g
         let H := separatedOutputOp χ j h
         let T := χ.schwartzBlockOp l f
-        ‖signedWeakCollision K (φ j) (fun v => (G v).re) (fun v => (H v).re) T‖ₑ
+        ‖signedWeakCollision K (φ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T‖ₑ
         else 0) ^ 2 ≤
       A * eLpNorm g 2 volume ^ 2 *
         (‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :

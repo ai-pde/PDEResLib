@@ -66,7 +66,7 @@ theorem lintegral_Ioc_rpow_mul_le_of_tail {g : ℝ → ℝ≥0∞} (hg : Measura
   have hnn : 0 ≤ᵐ[ν] id := (withDensity_absolutelyContinuous _ _).ae_le
     (by filter_upwards [ae_restrict_mem measurableSet_Ioc] with θ hθ using hθ.1.le)
   have hbound : ∀ t ∈ Ioi (0 : ℝ), ν {θ | t < id θ} * ENNReal.ofReal (t ^ (a - 1)) ≤
-      (Ioc 0 y).indicator (fun t => C * ENNReal.ofReal (t ^ (a - p - 1))) t := by
+      (Ioc 0 y).indicator (fun t ↦ C * ENNReal.ofReal (t ^ (a - p - 1))) t := by
     intro t ht
     have hset : {θ : ℝ | t < id θ} = Ioi t := rfl
     rw [hset, withDensity_apply _ measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi]
@@ -96,7 +96,7 @@ theorem lintegral_Ioc_rpow_mul_le_of_tail {g : ℝ → ℝ≥0∞} (hg : Measura
   rw [h1, lintegral_rpow_eq_lintegral_meas_lt_mul ν hnn measurable_id.aemeasurable ha]
   calc ENNReal.ofReal a * ∫⁻ t in Ioi 0, ν {θ | t < id θ} * ENNReal.ofReal (t ^ (a - 1))
       ≤ ENNReal.ofReal a * ∫⁻ t in Ioi 0,
-          (Ioc 0 y).indicator (fun t => C * ENNReal.ofReal (t ^ (a - p - 1))) t :=
+          (Ioc 0 y).indicator (fun t ↦ C * ENNReal.ofReal (t ^ (a - p - 1))) t :=
         mul_le_mul_right (setLIntegral_mono' measurableSet_Ioi hbound) _
     _ = ENNReal.ofReal a * (C * ENNReal.ofReal (y ^ (a - p) / (a - p))) := by
         rw [lintegral_indicator measurableSet_Ioc, Measure.restrict_restrict measurableSet_Ioc,
@@ -125,10 +125,10 @@ private theorem sq_div_pi_sq_le_one_sub_cos_div_two {θ : ℝ} (h0 : 0 ≤ θ) (
 private theorem one_sub_cos_div_two_le (θ : ℝ) : (1 - cos θ) / 2 ≤ θ ^ 2 / 4 := by
   linarith [one_sub_sq_div_two_le_cos (x := θ)]
 
-/-- If `K.ang` is measurable, then the map `fun θ => ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos
+/-- If `K.ang` is measurable, then the map `fun θ ↦ ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos
 θ))` is measurable. -/
 private theorem measurable_angDensity {K : CollisionKernel d} (hb : Measurable K.ang) :
-    Measurable fun θ => ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ)) :=
+    Measurable fun θ ↦ ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ)) :=
   ((continuous_sin.measurable.pow_const _).mul (hb.comp continuous_cos.measurable)).ennreal_ofReal
 
 /-- The constant of the minimum moment in `θ`. -/
@@ -155,7 +155,7 @@ theorem lintegral_Ioc_rpow_mul_le (h : HasAngularTailBound K s C) {a y : ℝ} (h
     ∫⁻ θ in Ioc 0 y, ENNReal.ofReal (θ ^ a) * ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ)) ≤
       C * ENNReal.ofReal (a / (a - 2 * s) * y ^ (a - 2 * s)) :=
   lintegral_Ioc_rpow_mul_le_of_tail (measurable_angDensity h.measurable_ang) ha has hy.1
-    fun x hx => (lintegral_mono_set (Ioc_subset_Ioc_right hy.2)).trans (by
+    fun x hx ↦ (lintegral_mono_set (Ioc_subset_Ioc_right hy.2)).trans (by
       simpa only [neg_mul] using h.lintegral_Ioc_le x ⟨hx.1, hx.2.le.trans hy.2⟩)
 
 /-- The minimum moment in `θ`:
@@ -165,15 +165,15 @@ private theorem lintegral_Ioo_min_mul_le (h : HasAngularTailBound K s C) (hs : s
     ∫⁻ θ in Ioo 0 π, ENNReal.ofReal (min ((1 - cos θ) / 2) (ρ ^ 2)) *
         ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ)) ≤
       C * ENNReal.ofReal (thetaMomentConst s * ρ ^ (2 - 2 * s)) := by
-  set G : ℝ → ℝ≥0∞ := fun θ => ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ))
+  set G : ℝ → ℝ≥0∞ := fun θ ↦ ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ))
   have hG : Measurable G := measurable_angDensity h.measurable_ang
   set y := min (π * ρ) π
   have hy : y ∈ Ioc 0 π := ⟨lt_min (by positivity) pi_pos, min_le_right _ _⟩
-  set A : ℝ → ℝ≥0∞ := (Ioc 0 y).indicator fun θ => ENNReal.ofReal (1 / 4) *
+  set A : ℝ → ℝ≥0∞ := (Ioc 0 y).indicator fun θ ↦ ENNReal.ofReal (1 / 4) *
     (ENNReal.ofReal (θ ^ (2 : ℝ)) * G θ)
-  set B : ℝ → ℝ≥0∞ := (Ioc (2 * ρ) π).indicator fun θ => ENNReal.ofReal (ρ ^ 2) * G θ
+  set B : ℝ → ℝ≥0∞ := (Ioc (2 * ρ) π).indicator fun θ ↦ ENNReal.ofReal (ρ ^ 2) * G θ
   have hA : Measurable A := (measurable_const.mul
-    ((by fun_prop : Measurable fun θ : ℝ => ENNReal.ofReal (θ ^ (2 : ℝ))).mul hG)).indicator
+    ((by fun_prop : Measurable fun θ : ℝ ↦ ENNReal.ofReal (θ ^ (2 : ℝ))).mul hG)).indicator
     measurableSet_Ioc
   -- pointwise splitting of the minimum
   have hpt : ∀ θ ∈ Ioo 0 π, ENNReal.ofReal (min ((1 - cos θ) / 2) (ρ ^ 2)) * G θ ≤
@@ -209,7 +209,7 @@ private theorem lintegral_Ioo_min_mul_le (h : HasAngularTailBound K s C) (hs : s
   -- the two pieces
   have h1 : ∫⁻ θ, A θ ≤ C * ENNReal.ofReal (1 / 4 * (2 / (2 - 2 * s) * y ^ (2 - 2 * s))) := by
     rw [lintegral_indicator measurableSet_Ioc, lintegral_const_mul _ (by
-      exact (by fun_prop : Measurable fun θ : ℝ => ENNReal.ofReal (θ ^ (2 : ℝ))).mul hG)]
+      exact (by fun_prop : Measurable fun θ : ℝ ↦ ENNReal.ofReal (θ ^ (2 : ℝ))).mul hG)]
     calc ENNReal.ofReal (1 / 4) * ∫⁻ θ in Ioc 0 y, ENNReal.ofReal (θ ^ (2 : ℝ)) * G θ
         ≤ ENNReal.ofReal (1 / 4) * (C * ENNReal.ofReal (2 / (2 - 2 * s) * y ^ (2 - 2 * s))) :=
           mul_le_mul_right (h.lintegral_Ioc_rpow_mul_le two_pos (by linarith) hy) _
@@ -265,10 +265,10 @@ private theorem lintegral_sphere_comp_inner (hd : 2 ≤ d) {e : Vel d} (he : ‖
   rw [finrank_euclideanSpace_fin] at h
   exact h
 
-/-- `fun σ : sphere (0 : Vel d) 1 => ⟪e, (σ : Vel d)⟫` is measurable. -/
+/-- `fun σ : sphere (0 : Vel d) 1 ↦ ⟪e, (σ : Vel d)⟫` is measurable. -/
 private theorem measurable_inner_sphere (e : Vel d) :
-    Measurable fun σ : sphere (0 : Vel d) 1 => ⟪e, (σ : Vel d)⟫ :=
-  (continuous_const.inner continuous_subtype_val).measurable
+    Measurable fun σ : sphere (0 : Vel d) 1 ↦ ⟪e, (σ : Vel d)⟫ :=
+  (continuous_const.inner continuous_subtypeVal).measurable
 
 /-- If `θ ∈ Ioo 0 π`, then `sin θ ^ (d - 2)` is nonnegative. -/
 private theorem sin_pow_nonneg_of_mem {θ : ℝ} (hθ : θ ∈ Ioo 0 π) : 0 ≤ sin θ ^ (d - 2) :=
@@ -280,11 +280,11 @@ theorem lintegral_sphere_min_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (
     {e : Vel d} (he : ‖e‖ = 1) {ρ : ℝ} (hρ : 0 < ρ) :
     ∫⁻ σ, ENNReal.ofReal (K.ang ⟪e, (σ : Vel d)⟫ * min ((1 - ⟪e, (σ : Vel d)⟫) / 2) (ρ ^ 2))
         ∂sphereMeasure d ≤ C * ENNReal.ofReal (angularMomentConst d s * ρ ^ (2 - 2 * s)) := by
-  rw [lintegral_sphere_comp_inner hd he (F := fun t => ENNReal.ofReal (K.ang t *
+  rw [lintegral_sphere_comp_inner hd he (F := fun t ↦ ENNReal.ofReal (K.ang t *
     min ((1 - t) / 2) (ρ ^ 2))) ((h.measurable_ang.mul (by fun_prop)).ennreal_ofReal)]
-  rw [setLIntegral_congr_fun measurableSet_Ioo (g := fun θ => ENNReal.ofReal
+  rw [setLIntegral_congr_fun measurableSet_Ioo (g := fun θ ↦ ENNReal.ofReal
     (min ((1 - cos θ) / 2) (ρ ^ 2)) * ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ)))
-    fun θ hθ => by
+    fun θ hθ ↦ by
       simp only
       rw [← ENNReal.ofReal_mul (sin_pow_nonneg_of_mem hθ), ← ENNReal.ofReal_mul
         (le_min (by linarith [cos_le_one θ]) (sq_nonneg ρ))]
@@ -310,7 +310,7 @@ theorem lintegral_sphere_min_postVelStar_le (h : HasAngularTailBound K s C) (hd 
       C * ENNReal.ofReal (angularMomentConst d s * r ^ (2 - 2 * s) * ‖z‖ ^ (2 * s)) := by
   rcases eq_or_ne z 0 with rfl | hz
   · have h0 : ∀ σ : sphere (0 : Vel d) 1, ENNReal.ofReal (K.ang (⟪(0 : Vel d), (σ : Vel d)⟫ /
-        ‖(0 : Vel d)‖) * min (‖postVelStar 0 0 (σ : Vel d)‖ ^ 2) (r ^ 2)) = 0 := fun σ => by
+        ‖(0 : Vel d)‖) * min (‖postVelStar 0 0 (σ : Vel d)‖ ^ 2) (r ^ 2)) = 0 := fun σ ↦ by
       have : postVelStar (0 : Vel d) 0 σ = 0 := by simp [postVelStar]
       rw [this, norm_zero, min_eq_left (by simpa using sq_nonneg r)]
       simp
@@ -322,7 +322,7 @@ theorem lintegral_sphere_min_postVelStar_le (h : HasAngularTailBound K s C) (hd 
   have hpt : ∀ σ : sphere (0 : Vel d) 1, ENNReal.ofReal (K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖) *
       min (‖postVelStar z 0 σ‖ ^ 2) (r ^ 2)) = ENNReal.ofReal (‖z‖ ^ 2) *
         ENNReal.ofReal (K.ang ⟪e, (σ : Vel d)⟫ *
-          min ((1 - ⟪e, (σ : Vel d)⟫) / 2) ((r / ‖z‖) ^ 2)) := fun σ => by
+          min ((1 - ⟪e, (σ : Vel d)⟫) / 2) ((r / ‖z‖) ^ 2)) := fun σ ↦ by
     rw [← ENNReal.ofReal_mul (sq_nonneg _), norm_postVelStar_zero_sq_eq z
       (norm_eq_of_mem_sphere σ), inner_div_norm_eq_inner_inv_smul]
     congr 1
@@ -383,7 +383,7 @@ theorem exists_lintegral_sphere_min_postVelStar_ge_of_local_lower
     rw [UnitSphereArea.unitSphereArea_eq _ (by omega)]
     exact div_pos (mul_pos two_pos (rpow_pos_of_pos pi_pos _)) (Gamma_pos_of_pos
       (div_pos (Nat.cast_pos.2 (by omega)) two_pos))
-  refine ⟨P * (c * M / 2), by positivity, fun ξ hξ η hη => ?_⟩
+  refine ⟨P * (c * M / 2), by positivity, fun ξ hξ η hη ↦ ?_⟩
   have hr : 0 < ‖ξ‖ := (inv_pos.mpr ha).trans_le hξ
   let R := K.angularTruncation η
   let t : ℝ := ‖ξ‖⁻¹
@@ -421,7 +421,7 @@ theorem exists_lintegral_sphere_min_postVelStar_ge_of_local_lower
     have hθπ : θ < π := hθ.2.trans_lt htp
     have hR : R.ang (cos θ) = K.ang (cos θ) := by
       change (if η < arccos (cos θ) then K.ang (cos θ) else 0) = K.ang (cos θ)
-      rw [arccos_cos hθ₀.le hθπ.le, if_pos (hηt.trans hθ.1)]
+      rw [arccos_cos hθ₀.le hθπ.le, ite_eq_left (hηt.trans hθ.1)]
     have hsq : (4 * π ^ 2)⁻¹ ≤ ‖ξ‖ ^ 2 * ((1 - cos θ) / 2) := by
       have he₀ : ‖ξ‖ ^ 2 * ((t / 2) ^ 2 / π ^ 2) = (4 * π ^ 2)⁻¹ := by
         dsimp only [t]
@@ -444,7 +444,7 @@ theorem exists_lintegral_sphere_min_postVelStar_ge_of_local_lower
       _ ≤ _ := mul_le_mul ((mul_le_mul_of_nonneg_left hdec hc.le).trans
         (hlow θ ⟨hθ₀, hθ.2.trans hta⟩)) hm hM.le
         (mul_nonneg (sin_pow_nonneg_of_mem ⟨hθ₀, hθπ⟩) (K.ang_nonneg _))
-  have hsub : Ioc (t / 2) t ⊆ Ioo 0 π := fun θ hθ =>
+  have hsub : Ioc (t / 2) t ⊆ Ioo 0 π := fun θ hθ ↦
     ⟨(by positivity : 0 < t / 2).trans hθ.1, hθ.2.trans_lt htp⟩
   have hvol : ENNReal.ofReal (t / 2) = volume (Ioc (t / 2) t) := by
     rw [Real.volume_Ioc, show t - t / 2 = t / 2 by ring]
@@ -468,7 +468,7 @@ theorem lintegral_sphere_gt_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (h
   have hpt : ∀ σ : sphere (0 : Vel d) 1,
       (if r < ‖postVelStar z 0 σ‖ then ENNReal.ofReal (K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖)) else 0) ≤
         ENNReal.ofReal ((r ^ 2)⁻¹) * ENNReal.ofReal (K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖) *
-          min (‖postVelStar z 0 σ‖ ^ 2) (r ^ 2)) := fun σ => by
+          min (‖postVelStar z 0 σ‖ ^ 2) (r ^ 2)) := fun σ ↦ by
     split_ifs with hlt
     · rw [min_eq_right (pow_le_pow_left₀ hr.le hlt.le 2), ← ENNReal.ofReal_mul (by positivity)]
       refine le_of_eq (congrArg ENNReal.ofReal ?_)
@@ -494,7 +494,7 @@ theorem lintegral_sphere_le_mul_sq_le (h : HasAngularTailBound K s C) (hd : 2 �
     ∫⁻ σ, (if ‖postVelStar z 0 σ‖ ≤ r then ENNReal.ofReal (K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖) *
         ‖postVelStar z 0 σ‖ ^ 2) else 0) ∂sphereMeasure d ≤
       C * ENNReal.ofReal (angularMomentConst d s * r ^ (2 - 2 * s) * ‖z‖ ^ (2 * s)) := by
-  refine (lintegral_mono fun σ => ?_).trans (h.lintegral_sphere_min_postVelStar_le hd hs z hr)
+  refine (lintegral_mono fun σ ↦ ?_).trans (h.lintegral_sphere_min_postVelStar_le hd hs z hr)
   split_ifs with hle
   · rw [min_eq_left (pow_le_pow_left₀ (norm_nonneg _) hle 2)]
   · exact bot_le
@@ -505,7 +505,7 @@ theorem lintegral_sphere_angularTruncation_le (h : HasAngularTailBound K s C) (h
     {e : Vel d} (he : ‖e‖ = 1) {ε : ℝ} (hε : 0 < ε) :
     ∫⁻ σ, ENNReal.ofReal ((K.angularTruncation ε).ang ⟪e, (σ : Vel d)⟫) ∂sphereMeasure d ≤
       C * ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1) * ε ^ (-2 * s)) := by
-  set G : ℝ → ℝ≥0∞ := fun θ => ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ))
+  set G : ℝ → ℝ≥0∞ := fun θ ↦ ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ))
   rw [lintegral_sphere_comp_inner hd he
     (K.measurable_angularTruncation_ang h.measurable_ang ε).ennreal_ofReal]
   have hpt : ∀ θ ∈ Ioo 0 π, ENNReal.ofReal (sin θ ^ (d - 2)) *
@@ -540,10 +540,10 @@ theorem lintegral_sphere_arccos_rpow_le (h : HasAngularTailBound K s C) (hd : 2 
         ∂sphereMeasure d ≤
       C * ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1) *
         (a / (a - 2 * s) * π ^ (a - 2 * s))) := by
-  rw [lintegral_sphere_comp_inner hd he (F := fun t => ENNReal.ofReal (K.ang t * arccos t ^ a))
+  rw [lintegral_sphere_comp_inner hd he (F := fun t ↦ ENNReal.ofReal (K.ang t * arccos t ^ a))
     ((h.measurable_ang.mul (continuous_arccos.measurable.pow_const a)).ennreal_ofReal)]
-  rw [setLIntegral_congr_fun measurableSet_Ioo (g := fun θ => ENNReal.ofReal (θ ^ a) *
-    ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ))) fun θ hθ => by
+  rw [setLIntegral_congr_fun measurableSet_Ioo (g := fun θ ↦ ENNReal.ofReal (θ ^ a) *
+    ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ))) fun θ hθ ↦ by
       simp only
       rw [arccos_cos hθ.1.le hθ.2.le, ← ENNReal.ofReal_mul (sin_pow_nonneg_of_mem hθ),
         ← ENNReal.ofReal_mul (rpow_nonneg hθ.1.le _)]
@@ -565,18 +565,18 @@ theorem hasFiniteMomentumTransfer (h : HasAngularTailBound K s C) (hd : 2 ≤ d)
     HasFiniteMomentumTransfer K where
   measurable_ang := h.measurable_ang
   integrable e he := by
-    have hle : ∀ σ : sphere (0 : Vel d) 1, |⟪e, (σ : Vel d)⟫| ≤ 1 := fun σ =>
+    have hle : ∀ σ : sphere (0 : Vel d) 1, |⟪e, (σ : Vel d)⟫| ≤ 1 := fun σ ↦
       (abs_real_inner_le_norm _ _).trans (by rw [he, norm_eq_of_mem_sphere σ, one_mul])
     have hpt : ∀ σ : sphere (0 : Vel d) 1,
         ENNReal.ofReal (K.ang ⟪e, (σ : Vel d)⟫ * (1 - ⟪e, (σ : Vel d)⟫)) = ENNReal.ofReal 2 *
           ENNReal.ofReal (K.ang ⟪e, (σ : Vel d)⟫ * min ((1 - ⟪e, (σ : Vel d)⟫) / 2) (1 ^ 2)) :=
-      fun σ => by
+      fun σ ↦ by
         rw [min_eq_left (by linarith [(abs_le.1 (hle σ)).1]), ← ENNReal.ofReal_mul (by norm_num)]
         congr 1
         ring
     refine ⟨((h.measurable_ang.comp (measurable_inner_sphere e)).mul
       (measurable_const.sub (measurable_inner_sphere e))).aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun σ => mul_nonneg (K.ang_nonneg _)
+    rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun σ ↦ mul_nonneg (K.ang_nonneg _)
       (by linarith [(abs_le.1 (hle σ)).2]))]
     simp only [hpt]
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -590,11 +590,11 @@ theorem remainderWeight_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : 
     (z : Vel d) : remainderWeight K z ≤
       C * angularMomentConst d s * (K.kin ‖z‖ * min (‖z‖ ^ 2) (‖z‖ ^ (2 * s))) := by
   have hc := angularMomentConst_nonneg (d := d) hs
-  have hm : Measurable fun σ : sphere (0 : Vel d) 1 =>
+  have hm : Measurable fun σ : sphere (0 : Vel d) 1 ↦
       K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖) * min (‖postVelStar z 0 σ‖ ^ 2) 1 :=
     (h.measurable_ang.comp ((measurable_inner_sphere z).div_const _)).mul (by fun_prop)
   have hnn : ∀ σ : sphere (0 : Vel d) 1,
-      0 ≤ K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖) * min (‖postVelStar z 0 σ‖ ^ 2) 1 := fun σ =>
+      0 ≤ K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖) * min (‖postVelStar z 0 σ‖ ^ 2) 1 := fun σ ↦
     mul_nonneg (K.ang_nonneg _) (le_min (sq_nonneg _) zero_le_one)
   -- `w = Φ(|z|) (∫⁻ b min(|z⁻|², 1)).toReal`
   have hw : remainderWeight K z = K.kin ‖z‖ * (∫⁻ σ, ENNReal.ofReal
@@ -616,7 +616,7 @@ theorem remainderWeight_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : 
         ENNReal.ofReal (C * angularMomentConst d s * ‖z‖ ^ 2) := by
     rcases eq_or_ne z 0 with rfl | hz
     · have h0 : ∀ σ : sphere (0 : Vel d) 1, ENNReal.ofReal (K.ang (⟪(0 : Vel d), (σ : Vel d)⟫ /
-          ‖(0 : Vel d)‖) * min (‖postVelStar 0 0 (σ : Vel d)‖ ^ 2) 1) = 0 := fun σ => by
+          ‖(0 : Vel d)‖) * min (‖postVelStar 0 0 (σ : Vel d)‖ ^ 2) 1) = 0 := fun σ ↦ by
         have : postVelStar (0 : Vel d) 0 σ = 0 := by simp [postVelStar]
         simp [this]
       simp only [h0, lintegral_zero]
@@ -626,7 +626,7 @@ theorem remainderWeight_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : 
     have hpt : ∀ σ : sphere (0 : Vel d) 1, ENNReal.ofReal (K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖) *
         min (‖postVelStar z 0 σ‖ ^ 2) 1) ≤ ENNReal.ofReal (‖z‖ ^ 2) *
           ENNReal.ofReal (K.ang ⟪e, (σ : Vel d)⟫ *
-            min ((1 - ⟪e, (σ : Vel d)⟫) / 2) (1 ^ 2)) := fun σ => by
+            min ((1 - ⟪e, (σ : Vel d)⟫) / 2) (1 ^ 2)) := fun σ ↦ by
       have hσ := norm_eq_of_mem_sphere σ
       have h1e : |⟪e, (σ : Vel d)⟫| ≤ 1 :=
         (abs_real_inner_le_norm _ _).trans (by rw [he, hσ, one_mul])
@@ -714,17 +714,17 @@ theorem tendsto_weakCollision_angularTruncation (h : HasAngularTailBound K s C) 
     (hs : s < 1) (hk : Measurable K.kin) (hf : AEMeasurable f) (hg : AEMeasurable g)
     (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁)
     (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 *
+    (hfg : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 *
       (K.kin ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s))))) :
-    Tendsto (fun ε => Cutoff.weakCollision (K.angularTruncation ε) f g φ) (𝓝[>] 0)
+    Tendsto (fun ε ↦ Cutoff.weakCollision (K.angularTruncation ε) f g φ) (𝓝[>] 0)
       (𝓝 (weakCollision K f g φ)) := by
   refine Boltzmann.tendsto_weakCollision_angularTruncation (h.hasFiniteMomentumTransfer hd hs)
     hk hf hg hφ hφ₀ hφ₁ hφ₂ ?_
-  have hm : Measurable fun p : Vel d × Vel d => p.1 - p.2 := measurable_fst.sub measurable_snd
+  have hm : Measurable fun p : Vel d × Vel d ↦ p.1 - p.2 := measurable_fst.sub measurable_snd
   refine (hfg.norm.const_mul (C * angularMomentConst d s)).mono'
     (((hf.comp_snd.mul hg.comp_fst).mul ((measurable_const.add hm.norm.inv).mul
       ((measurable_remainderWeight K hk h.measurable_ang).comp hm)).aemeasurable)
-      ).aestronglyMeasurable (ae_of_all _ fun p => ?_)
+      ).aestronglyMeasurable (ae_of_all _ fun p ↦ ?_)
   have hw := remainderWeight_nonneg K (p.1 - p.2)
   rw [norm_mul (f p.2 * g p.1), norm_mul (f p.2 * g p.1),
     Real.norm_of_nonneg (mul_nonneg (by positivity) hw),
@@ -738,17 +738,17 @@ theorem tendsto_weakCollision_angularTruncation (h : HasAngularTailBound K s C) 
 /-- An integrable power moment controls the signed remainder weight. -/
 theorem integrable_signed_remainderWeight_of_moment (h : HasAngularTailBound K s C)
     (hd : 2 ≤ d) (hs : s < 1) (hΦ : Measurable Φ) (hf : AEMeasurable f) (hg : AEMeasurable g)
-    (hfg : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 *
+    (hfg : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 *
       (Φ ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s))))) :
-    Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 *
+    Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 *
       (Φ ‖p.1 - p.2‖ * ((1 + ‖p.1 - p.2‖⁻¹) *
         remainderWeight K.angularKernel (p.1 - p.2)))) (volume.prod volume) := by
-  have hm : Measurable fun p : Vel d × Vel d => p.1 - p.2 := measurable_fst.sub measurable_snd
+  have hm : Measurable fun p : Vel d × Vel d ↦ p.1 - p.2 := measurable_fst.sub measurable_snd
   refine (hfg.norm.const_mul (C * angularMomentConst d s)).mono'
     (((hf.comp_snd.mul hg.comp_fst).mul ((hΦ.comp hm.norm).mul
       ((measurable_const.add hm.norm.inv).mul ((measurable_remainderWeight K.angularKernel
         measurable_const h.measurable_ang).comp hm))).aemeasurable)
-      ).aestronglyMeasurable (ae_of_all _ fun p => ?_)
+      ).aestronglyMeasurable (ae_of_all _ fun p ↦ ?_)
   have hw := remainderWeight_nonneg K.angularKernel (p.1 - p.2)
   have key := one_add_inv_mul_remainderWeight_le h.angularKernel hd hs (p.1 - p.2)
   simp only [CollisionKernel.angularKernel_kin, one_mul] at key
@@ -769,9 +769,9 @@ theorem tendsto_signedWeakCollision_angularTruncation (h : HasAngularTailBound K
     (hd : 2 ≤ d) (hs : s < 1) (hΦ : Measurable Φ) (hf : AEMeasurable f) (hg : AEMeasurable g)
     (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁)
     (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 *
+    (hfg : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 *
       (Φ ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s))))) :
-    Tendsto (fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) Φ f g φ) (𝓝[>] 0)
+    Tendsto (fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) Φ f g φ) (𝓝[>] 0)
       (𝓝 (signedWeakCollision K Φ f g φ)) := by
   exact Boltzmann.tendsto_signedWeakCollision_angularTruncation
     (h.hasFiniteMomentumTransfer hd hs) hΦ hf hg hφ hφ₀ hφ₁ hφ₂
@@ -785,13 +785,13 @@ theorem norm_weakCollision_le_of_forall (h : HasAngularTailBound K s C)
     (hfwd : IsForwardSupported K) (hd : 2 ≤ d) (hs : s < 1) (hk : Measurable K.kin)
     (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Differentiable ℝ φ)
     (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 *
+    (hfg : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 *
       (K.kin ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s))))) {M : ℝ}
     (hM : ∀ K' : CollisionKernel d, K'.kin = K.kin → HasAngularTailBound K' s C →
       IsForwardSupported K' → Cutoff.IsGradCutoff K' → ‖Cutoff.weakCollision K' f g φ‖ ≤ M) :
     ‖weakCollision K f g φ‖ ≤ M :=
   le_of_tendsto (h.tendsto_weakCollision_angularTruncation hd hs hk hf hg hφ hφ₀ hφ₁ hφ₂
-    hfg).norm (eventually_nhdsWithin_of_forall fun ε hε => hM _ rfl (h.angularTruncation ε)
+    hfg).norm (eventually_nhdsWithin_of_forall fun ε hε ↦ hM _ rfl (h.angularTruncation ε)
       (hfwd.angularTruncation ε)
       (K.isGradCutoff_angularTruncation (h.hasFiniteMomentumTransfer hd hs) hε))
 
@@ -802,13 +802,13 @@ theorem norm_signedWeakCollision_le_of_forall (h : HasAngularTailBound K s C)
     (hfwd : IsForwardSupported K) (hd : 2 ≤ d) (hs : s < 1) (hΦ : Measurable Φ)
     (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Differentiable ℝ φ)
     (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 *
+    (hfg : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 *
       (Φ ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s))))) {M : ℝ}
     (hM : ∀ K' : CollisionKernel d, HasAngularTailBound K' s C → IsForwardSupported K' →
       Cutoff.IsGradCutoff K' → ‖Cutoff.signedWeakCollision K' Φ f g φ‖ ≤ M) :
     ‖signedWeakCollision K Φ f g φ‖ ≤ M :=
   le_of_tendsto (h.tendsto_signedWeakCollision_angularTruncation hd hs hΦ hf hg hφ hφ₀ hφ₁ hφ₂
-    hfg).norm (eventually_nhdsWithin_of_forall fun ε hε => hM _ (h.angularTruncation ε)
+    hfg).norm (eventually_nhdsWithin_of_forall fun ε hε ↦ hM _ (h.angularTruncation ε)
       (hfwd.angularTruncation ε)
       (K.isGradCutoff_angularTruncation (h.hasFiniteMomentumTransfer hd hs) hε))
 

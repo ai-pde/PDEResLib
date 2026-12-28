@@ -37,7 +37,7 @@ theorem HasSeparatedMomentEquation.ae_eq_primitive {d : ℕ} {T : ℝ}
       rintro z ⟨c, rfl⟩
       refine ⟨c.2.1.toSchwartzMap c.2.2, c.2.1, ?_⟩
       apply Lp.ext
-      exact ((c.2.1.toSchwartzMap c.2.2).coeFn_toLp 2 volume).trans
+      exact ((c.2.1.toSchwartzMap c.2.2).coeFn_toLp two_ne_zero volume).trans
         (MemLp.coeFn_toLp _).symm)
   apply ae_eq_add_intervalIntegral_of_forall_weak_initial
     (hD.mono (Submodule.subset_span (R := ℝ))) hq hr
@@ -60,16 +60,16 @@ theorem HasSeparatedMomentEquation.ae_eq_primitive {d : ℕ} {T : ℝ}
       rw [hOne s hs, one_mul]
     exact he.deriv_eq
   have hTest := h c hc θ (χ.contDiff.mul hη) χ.hasCompactSupport.mul_right
-    (fun t ht => by
+    (fun t ht ↦ by
       change χ t * η t = 0
       rw [hEnd t ht, mul_zero])
   rw [hθ 0 ⟨le_rfl, hT.le⟩] at hTest
   have hL : (∫ t in Ioo 0 T, ⟪q t, c.toLp 2 volume⟫ * deriv θ t) =
       ∫ t in Ioo 0 T, ⟪q t, c.toLp 2 volume⟫ * deriv η t :=
-    setIntegral_congr_fun measurableSet_Ioo fun t ht => by rw [hderiv t ht]
+    setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ by rw [hderiv t ht]
   have hR : (∫ t in Ioo 0 T, ⟪r t, c.toLp 2 volume⟫ * θ t) =
       ∫ t in Ioo 0 T, ⟪r t, c.toLp 2 volume⟫ * η t :=
-    setIntegral_congr_fun measurableSet_Ioo fun t ht => by rw [hθ t (Ioo_subset_Icc_self ht)]
+    setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ by rw [hθ t (Ioo_subset_Icc_self ht)]
   rwa [hL, hR] at hTest
 
 /-- A separated moment tested with support strictly before the terminal time
@@ -85,11 +85,11 @@ theorem ae_eq_primitive_of_vanishesBeforeEnd {d : ℕ} {T : ℝ}
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), q t = q₀ + ∫ s in 0..t, r s := by
   let J := {b : ℚ // 0 < (b : ℝ) ∧ (b : ℝ) < T}
   let I (b : J) := Ioo (0 : ℝ) (b.1 : ℝ)
-  have hsub (b : J) : I b ⊆ Ioo 0 T := fun _ ht => ⟨ht.1, ht.2.trans b.2.2⟩
+  have hsub (b : J) : I b ⊆ Ioo 0 T := fun _ ht ↦ ⟨ht.1, ht.2.trans b.2.2⟩
   have hcover : Ioo 0 T = ⋃ b : J, I b := by
     ext t
     simp only [mem_iUnion]
-    refine ⟨fun ht => ?_, fun ⟨b, hb⟩ => hsub b hb⟩
+    refine ⟨fun ht ↦ ?_, fun ⟨b, hb⟩ ↦ hsub b hb⟩
     obtain ⟨b, hb, hbT⟩ := exists_rat_btwn ht.2
     exact ⟨⟨b, ht.1.trans hb, hbT⟩, ht.1, hb⟩
   rw [hcover, ae_restrict_iUnion_iff]
@@ -103,16 +103,16 @@ theorem ae_eq_primitive_of_vanishesBeforeEnd {d : ℕ} {T : ℝ}
       exact hEnd s hs.le
     simpa using he.deriv_eq
   have hs (t : ℝ) (ht : t ∈ Ioo 0 T \ I b) : (b.1 : ℝ) ≤ t :=
-    le_of_not_gt fun hb => ht.2 ⟨ht.1.1, hb⟩
+    le_of_not_gt fun hb ↦ ht.2 ⟨ht.1.1, hb⟩
   have hL := setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
-    (f := fun t => ⟪q t, c.toLp 2 volume⟫ * deriv η t)
+    (f := fun t ↦ ⟪q t, c.toLp 2 volume⟫ * deriv η t)
     measurableSet_Ioo.nullMeasurableSet (hsub b) (by
       filter_upwards [volume.ae_ne (b.1 : ℝ)] with t hne
       intro ht
       rw [hη' ((hs t ht).lt_of_ne hne.symm), mul_zero])
   have hR := setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (μ := volume)
-    (f := fun t => ⟪r t, c.toLp 2 volume⟫ * η t)
-    measurableSet_Ioo (hsub b) (fun t ht => by rw [hEnd _ (hs t ht), mul_zero])
+    (f := fun t ↦ ⟪r t, c.toLp 2 volume⟫ * η t)
+    measurableSet_Ioo (hsub b) (fun t ht ↦ by rw [hEnd _ (hs t ht), mul_zero])
   change -(∫ t in I b, ⟪q t, c.toLp 2 volume⟫ * deriv η t) =
     η 0 * ⟪q₀, c.toLp 2 volume⟫ + ∫ t in I b, ⟪r t, c.toLp 2 volume⟫ * η t
   rw [← hL, ← hR]
@@ -133,12 +133,12 @@ theorem HasPhaseWeakEquation.ae_eq_moment_primitive {d : ℕ} {T : ℝ}
       (hEnd : ∃ τ < T, ∀ t ≥ τ, ∀ x, η (t, x) = 0),
       let flux (t : ℝ) := ∑ j : Fin d, ∫ x,
         fderiv ℝ η (t, x) (0, EuclideanSpace.single j 1) *
-          velocityMoment volume (F t) (fun v : Vel d => v j * ψ v) x
-      Integrable (fun z : PhaseSpace d d => F₀ z * (η (0, z.1) * ψ z.2)) volume ∧
+          velocityMoment volume (F t) (fun v : Vel d ↦ v j * ψ v) x
+      Integrable (fun z : PhaseSpace d d ↦ F₀ z * (η (0, z.1) * ψ z.2)) volume ∧
       (∀ᵐ t ∂volume.restrict (Ioo 0 T),
-        Integrable (fun z : PhaseSpace d d =>
+        Integrable (fun z : PhaseSpace d d ↦
           F t z * (fderiv ℝ η (t, z.1) (1, 0) * ψ z.2)) volume ∧
-        ∀ j : Fin d, Integrable (fun z : PhaseSpace d d =>
+        ∀ j : Fin d, Integrable (fun z : PhaseSpace d d ↦
           F t z * (fderiv ℝ η (t, z.1) (0, EuclideanSpace.single j 1) * (z.2 j * ψ z.2)))
             volume) ∧
       IntegrableOn flux (Ioo 0 T) ∧
@@ -159,7 +159,7 @@ theorem HasPhaseWeakEquation.ae_eq_moment_primitive {d : ℕ} {T : ℝ}
       rw [image_eq_zero_of_notMem_tsupport hx, mul_zero]
   obtain ⟨τ, hτ, hτ₀⟩ := hρEnd
   have hEnd : ∃ τ < T, ∀ t ≥ τ, ∀ x, η (t, x) = 0 :=
-    ⟨τ, hτ, fun t ht x => by change ρ t * c x = 0; rw [hτ₀ t ht, zero_mul]⟩
+    ⟨τ, hτ, fun t ht x ↦ by change ρ t * c x = 0; rw [hτ₀ t ht, zero_mul]⟩
   have hd (t : ℝ) (x : Vel d) : fderiv ℝ η (t, x) (1, 0) = deriv ρ t * c x := by
     rw [fderiv_schwartzTensor]
     simp only [fderiv_apply_one_eq_deriv, map_zero, mul_zero, add_zero]
@@ -170,33 +170,33 @@ theorem HasPhaseWeakEquation.ae_eq_moment_primitive {d : ℕ} {T : ℝ}
     rw [mul_comm k]
     congr 1
     apply integral_congr_ae
-    filter_upwards [hv, c.coeFn_toLp 2 volume] with x hx hcx
+    filter_upwards [hv, c.coeFn_toLp two_ne_zero volume] with x hx hcx
     rw [hx, hcx, mul_comm]
   obtain ⟨hi₀, hi, hFlux, hSource⟩ := hTest η hη hEnd
   have hMom := h.moment_identity η ψ hη hψ hEnd hi₀ hi
   have hL : (∫ t in Ioo 0 T, (∫ x, fderiv ℝ η (t, x) (1, 0) *
       velocityMoment volume (F t) ψ x) +
       ∑ j : Fin d, ∫ x, fderiv ℝ η (t, x) (0, EuclideanSpace.single j 1) *
-        velocityMoment volume (F t) (fun v : Vel d => v j * ψ v) x) =
+        velocityMoment volume (F t) (fun v : Vel d ↦ v j * ψ v) x) =
       ∫ t in Ioo 0 T, ⟪q t, c.toLp 2 volume⟫ * deriv ρ t +
       ∑ j : Fin d, ∫ x, fderiv ℝ η (t, x) (0, EuclideanSpace.single j 1) *
-        velocityMoment volume (F t) (fun v : Vel d => v j * ψ v) x := by
+        velocityMoment volume (F t) (fun v : Vel d ↦ v j * ψ v) x := by
     apply integral_congr_ae
     filter_upwards [hQ] with t ht
     simp only [hd, hpair (q t) ht]
-  have hTime : IntegrableOn (fun t => ⟪q t, c.toLp 2 volume⟫ * deriv ρ t) (Ioo 0 T) := by
+  have hTime : IntegrableOn (fun t ↦ ⟪q t, c.toLp 2 volume⟫ * deriv ρ t) (Ioo 0 T) := by
     let D := SchwartzMap.derivCLM ℝ ℝ p
     have hD (t : ℝ) : D t = deriv ρ t := SchwartzMap.derivCLM_apply ℝ p t
     refine (hq.inner_const _).mul_bdd (c := SchwartzMap.seminorm ℝ 0 0 D) ?_ ?_
     · exact D.continuous.aestronglyMeasurable.congr (ae_of_all _ hD)
-    · exact ae_of_all _ fun t => by rw [← hD]; exact SchwartzMap.norm_le_seminorm ℝ D t
+    · exact ae_of_all _ fun t ↦ by rw [← hD]; exact SchwartzMap.norm_le_seminorm ℝ D t
   have hIC : (∫ x, η (0, x) * velocityMoment volume F₀ ψ x) =
       ρ 0 * ⟪q₀, c.toLp 2 volume⟫ := by
     change (∫ x, (ρ 0 * c x) * velocityMoment volume F₀ ψ x) = _
     exact (hpair q₀ h₀ (ρ 0)).trans (mul_comm _ _)
   have hRC : (∫ t in Ioo 0 T, ∫ x, η (t, x) * r t x) =
       ∫ t in Ioo 0 T, ⟪r t, c.toLp 2 volume⟫ * ρ t :=
-    integral_congr_ae (ae_of_all _ fun t => by
+    integral_congr_ae (ae_of_all _ fun t ↦ by
       change (∫ x, (ρ t * c x) * r t x) = _
       exact hpair (r t) EventuallyEq.rfl (ρ t))
   rw [hL, integral_add hTime hFlux, hIC] at hMom

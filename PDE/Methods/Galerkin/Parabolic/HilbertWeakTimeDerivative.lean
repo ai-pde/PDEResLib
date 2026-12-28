@@ -47,14 +47,14 @@ def IsWeakTimeDerivHilbert (T : ℝ) (f f' : Lp H 2 (volume.restrict (Icc (0:ℝ
 /-- The scalar coefficient `t ↦ ⟪f(t), v⟫` of `f ∈ L²(0,T;H)` is integrable on `[0,T]`
 (`L² ⊂ L¹` on the finite interval, Cauchy–Schwarz). -/
 lemma integrable_inner_const (f : Lp H 2 (volume.restrict (Icc (0:ℝ) T))) (v : H) :
-    Integrable (fun t => ⟪f t, v⟫_ℝ) (volume.restrict (Icc (0:ℝ) T)) :=
+    Integrable (fun t ↦ ⟪f t, v⟫_ℝ) (volume.restrict (Icc (0:ℝ) T)) :=
   ((Lp.memLp f).integrable one_le_two).inner_const v
 
 /-- Multiplying the coefficient `t ↦ ⟪f(t), v⟫` by a continuous function keeps it integrable on
 the compact interval `[0,T]`. -/
 lemma integrableOn_mul_inner_const (f : Lp H 2 (volume.restrict (Icc (0:ℝ) T))) (v : H)
     {φ : ℝ → ℝ} (hφ : Continuous φ) :
-    IntegrableOn (fun t => φ t * ⟪f t, v⟫_ℝ) (Icc (0:ℝ) T) :=
+    IntegrableOn (fun t ↦ φ t * ⟪f t, v⟫_ℝ) (Icc (0:ℝ) T) :=
   IntegrableOn.continuousOn_mul hφ.continuousOn (integrable_inner_const f v) isCompact_Icc
 
 /-- Two weak time derivatives of the same `f` have a.e. equal coefficients against every fixed
@@ -63,7 +63,7 @@ lemma IsWeakTimeDerivHilbert.ae_inner_eq {f f₁ f₂ : Lp H 2 (volume.restrict 
     (h₁ : IsWeakTimeDerivHilbert T f f₁) (h₂ : IsWeakTimeDerivHilbert T f f₂) (v : H) :
     ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)), ⟪f₁ t, v⟫_ℝ = ⟪f₂ t, v⟫_ℝ := by
   have hzero : ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)), ⟪f₁ t, v⟫_ℝ - ⟪f₂ t, v⟫_ℝ = 0 := by
-    refine fundamental_lemma_cov (fun t => ⟪f₁ t, v⟫_ℝ - ⟪f₂ t, v⟫_ℝ)
+    refine fundamental_lemma_cov (fun t ↦ ⟪f₁ t, v⟫_ℝ - ⟪f₂ t, v⟫_ℝ)
       ((integrable_inner_const f₁ v).sub (integrable_inner_const f₂ v)) ?_
     intro φ hφ1 hφ2 hφ3
     have e₁ := h₁ v φ ⟨hφ1, hφ2, hφ3⟩
@@ -82,15 +82,15 @@ theorem IsWeakTimeDerivHilbert.unique [TopologicalSpace.SeparableSpace H]
     {f f₁ f₂ : Lp H 2 (volume.restrict (Icc (0:ℝ) T))}
     (h₁ : IsWeakTimeDerivHilbert T f f₁) (h₂ : IsWeakTimeDerivHilbert T f f₂) : f₁ = f₂ := by
   obtain ⟨s, hs_count, hs_dense⟩ := TopologicalSpace.exists_countable_dense H
-  haveI : Countable s := hs_count.to_subtype
+  have : Countable s := hs_count.to_subtype
   have hall : ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)), ∀ v : s, ⟪f₁ t, v⟫_ℝ = ⟪f₂ t, v⟫_ℝ :=
-    ae_all_iff.mpr fun v => h₁.ae_inner_eq h₂ v
+    ae_all_iff.mpr fun v ↦ h₁.ae_inner_eq h₂ v
   have hae : (f₁ : ℝ → H) =ᵐ[volume.restrict (Icc (0:ℝ) T)] f₂ := by
     filter_upwards [hall] with t ht
     -- `⟪f₁ t − f₂ t, v⟫ = 0` on a dense set, hence for all `v`, hence `f₁ t = f₂ t`
     have hdiff : ∀ v : H, ⟪f₁ t - f₂ t, v⟫_ℝ = 0 := by
-      have hcont : Continuous fun v : H => ⟪f₁ t - f₂ t, v⟫_ℝ := continuous_const.inner continuous_id
-      have hzero : s ⊆ {v : H | ⟪f₁ t - f₂ t, v⟫_ℝ = 0} := fun v hv => by
+      have hcont : Continuous fun v : H ↦ ⟪f₁ t - f₂ t, v⟫_ℝ := continuous_const.inner continuous_id
+      have hzero : s ⊆ {v : H | ⟪f₁ t - f₂ t, v⟫_ℝ = 0} := fun v hv ↦ by
         show ⟪f₁ t - f₂ t, v⟫_ℝ = 0
         rw [inner_sub_left, ht ⟨v, hv⟩, sub_self]
       have hsub : closure s ⊆ {v : H | ⟪f₁ t - f₂ t, v⟫_ℝ = 0} :=

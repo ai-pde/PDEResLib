@@ -23,15 +23,15 @@ local notation "Z" => ((V × V) × sphere (0 : V) 1)
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
-/-- `fun v => f v ^ 2` is integrable. -/
-private theorem integrable_sq_schwartz (f : 𝓢(V, ℝ)) : Integrable (fun v => f v ^ 2) := by
-  simpa only [Real.norm_eq_abs, sq_abs] using (f.memLp 2 volume).integrable_norm_pow two_ne_zero
+/-- `fun v ↦ f v ^ 2` is integrable. -/
+private theorem integrable_sq_schwartz (f : 𝓢(V, ℝ)) : Integrable (fun v ↦ f v ^ 2) := by
+  simpa only [Real.norm_eq_abs, sq_abs] using (f.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
 
-/-- `𝓕 (fun v => (f v : ℂ))` is integrable. -/
+/-- `𝓕 (fun v ↦ (f v : ℂ))` is integrable. -/
 private theorem integrable_fourier_ofReal_schwartz (f : 𝓢(V, ℝ)) :
-    Integrable (𝓕 (fun v => (f v : ℂ))) := by
+    Integrable (𝓕 (fun v ↦ (f v : ℂ))) := by
   let F := f.postcompCLM Complex.ofRealCLM
-  rw [show (fun v => (f v : ℂ)) = (F : V → ℂ) from rfl, ← SchwartzMap.fourier_coe]
+  rw [show (fun v ↦ (f v : ℂ)) = (F : V → ℂ) from rfl, ← SchwartzMap.fourier_coe]
   exact (𝓕 F : 𝓢(V, ℂ)).integrable
 
 private theorem regularizedInput_decomposition (R : CollisionKernel 3) {τ : ℝ} (_hτ : 0 < τ)
@@ -52,9 +52,9 @@ private theorem regularizedInput_decomposition (R : CollisionKernel 3) {τ : ℝ
   let m (v : V) := M v ^ (τ / 2)
   let q (v : V) := M v ^ (τ / 4)
   have hm : Measurable m :=
-    (continuous_maxwellian.rpow_const (fun v => Or.inl (stdMaxwellian_pos v).ne')).measurable
+    (continuous_maxwellian.rpow_const (fun v ↦ Or.inl (stdMaxwellian_pos v).ne')).measurable
   have hq : Measurable q :=
-    (continuous_maxwellian.rpow_const (fun v => Or.inl (stdMaxwellian_pos v).ne')).measurable
+    (continuous_maxwellian.rpow_const (fun v ↦ Or.inl (stdMaxwellian_pos v).ne')).measurable
   have hq₂ (v : V) : q v ^ 2 = m v := by
     unfold q m
     rw [← Real.rpow_natCast, ← Real.rpow_mul (stdMaxwellian_pos _).le]
@@ -67,7 +67,7 @@ private theorem regularizedInput_decomposition (R : CollisionKernel 3) {τ : ℝ
     congr 1
     norm_num
   have hsplit := lintegral_weighted_perturbationInputDifference_sq_le R
-    (w := fun _ => 1) measurable_const (fun _ _ => zero_le_one) hq hm hq₂
+    (w := fun _ ↦ 1) measurable_const (fun _ _ ↦ zero_le_one) hq hm hq₂
     f.continuous.measurable g.continuous.measurable
   dsimp only at hsplit
   simp only [one_mul, hm₂] at hsplit
@@ -92,9 +92,9 @@ private theorem exists_regularizedInput_gaussian_remainder {K : CollisionKernel 
   intro β R L Extra Third
   cases hw : weighted
   · simpa only [Third, Extra, hw, Bool.false_eq_true, false_or, Bool.false_eq_true,
-      if_false] using hC.exists_lintegral_regularized_maxwellian_rpow_difference_le
+      ite_false] using hC.exists_lintegral_regularized_maxwellian_rpow_difference_le
         (by decide) hs hs' γ (ρ := τ / 2) (a := τ / 4) (by positivity) (by positivity)
-  · simpa only [Third, hw, true_or, if_true] using
+  · simpa only [Third, hw, true_or, ite_true] using
       hC.exists_lintegral_regularized_maxwellian_rpow_difference_le_weighted
         (by decide) hs hs' (hrange hw) (ρ := τ / 2) (a := τ / 4)
         (by positivity) (by positivity)
@@ -126,7 +126,7 @@ private theorem exists_regularizedInput_first_bound
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {τ : ℝ} (hτ : 0 < τ) :
     let β := γ + 2 * s
     let L (b : ℝ) (f : V → ℝ) := ∫⁻ v, ENNReal.ofReal (bracket v ^ b * f v ^ 2)
@@ -151,7 +151,7 @@ private theorem exists_regularizedInput_first_bound
   obtain ⟨Q, hQ, hloc⟩ := exists_nonIsotropicEnergy_regularizedZero_mul_maxwellianPower_le
     K hs hs' hγ hb₀ hfwd hb hmass hkm hk hasymp (τ / 4) (by positivity)
   let D₁ := A * Q
-  refine ⟨D₁, by unfold D₁; finiteness, fun f g => ?_⟩
+  refine ⟨D₁, by unfold D₁; finiteness, fun f g ↦ ?_⟩
   let F₀ := stdMaxwellianPowerSchwartz 3 (τ / 4) (by positivity)
   let F := (SchwartzMap.smulLeftCLM ℂ (F₀ : V → ℂ)
     (f.postcompCLM Complex.ofRealCLM)).postcompCLM Complex.reCLM
@@ -184,7 +184,7 @@ private theorem exists_regularizedInput_second_bound
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (_hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {τ : ℝ} (hτ : 0 < τ) :
     let β := γ + 2 * s
     let L (b : ℝ) (f : V → ℝ) := ∫⁻ v, ENNReal.ofReal (bracket v ^ b * f v ^ 2)
@@ -214,7 +214,7 @@ private theorem exists_regularizedInput_second_bound
     (by decide) hs hs' hfwd hkT ht htπ hc hlow
   obtain ⟨P, hP, htransfer⟩ := exists_nonIsotropicEnergy_bracket_rpow_le
     K T hs hs' hγ (by norm_num) hb₀ hfwd hb rfl hmass
-    (fun r hr => hk r hr.le) (fun r _ => (hkT r).trans (Real.rpow_zero _).symm) hasymp
+    (fun r hr ↦ hk r hr.le) (fun r _ ↦ (hkT r).trans (Real.rpow_zero _).symm) hasymp
   obtain ⟨U, hU, hloc₁⟩ := exists_lintegral_weighted_maxwellian_rpow_mul_sq_le
     3 (2 * s) β (ρ := τ / 4) (by positivity)
   obtain ⟨W, hW, hloc₂⟩ := exists_lintegral_weighted_maxwellian_rpow_mul_sq_le
@@ -222,7 +222,7 @@ private theorem exists_regularizedInput_second_bound
   obtain ⟨E, hE, hweight⟩ := exists_lintegral_weighted_sq_le_nonIsotropicEnergy
     hb (by decide) hs.le ha haπ hc hlo hk
   let D₂ := (2 * B) * (C₂ * U * P + C₁ * E * W)
-  refine ⟨D₂, by unfold D₂; finiteness, fun f g => ?_⟩
+  refine ⟨D₂, by unfold D₂; finiteness, fun f g ↦ ?_⟩
   let F₀ := stdMaxwellianPowerSchwartz 3 (τ / 4) (by positivity)
   let F := (SchwartzMap.smulLeftCLM ℂ (F₀ : V → ℂ)
     (f.postcompCLM Complex.ofRealCLM)).postcompCLM Complex.reCLM
@@ -241,7 +241,7 @@ private theorem exists_regularizedInput_second_bound
   let Eg := nonIsotropicEnergy K g
   let Fw := L β f
   have hEg : nonIsotropicEnergy T G ≤ P * Eg := by
-    have he : (G : V → ℝ) = fun v => bracket v ^ ((γ - 0) / 2) * g v := by
+    have he : (G : V → ℝ) = fun v ↦ bracket v ^ ((γ - 0) / 2) * g v := by
       simpa only [sub_zero] using funext hG
     rw [he]
     exact htransfer g
@@ -254,8 +254,8 @@ private theorem exists_regularizedInput_second_bound
     simp_rw [← hF] at h
     exact h
   have hLG : L (2 * (γ / 2)) g ≤ E * Eg := by
-    refine (lintegral_mono (g := fun v : V => ENNReal.ofReal (bracket v ^ β * g v ^ 2))
-      (fun v => ?_)).trans (hweight g g.continuous.measurable)
+    refine (lintegral_mono (g := fun v : V ↦ ENNReal.ofReal (bracket v ^ β * g v ^ 2))
+      (fun v ↦ ?_)).trans (hweight g g.continuous.measurable)
     exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
       (bracket_rpow_mono (by unfold β; linarith [hs.le])) (sq_nonneg _))
   have h₂ := hsecond F.continuous.measurable g.continuous.measurable
@@ -267,7 +267,7 @@ private theorem exists_regularizedInput_second_bound
   have hCG := hcor F.continuous.measurable (integrable_sq_schwartz F)
     G.continuous G.integrable (integrable_sq_schwartz G) (integrable_fourier_ofReal_schwartz G)
   have h₂' := h₂.trans (mul_le_mul_right hmoveG B)
-  have h₂bound : B * (2 * (collisionDifferenceEnergyWith T (fun v => F v ^ 2) G +
+  have h₂bound : B * (2 * (collisionDifferenceEnergyWith T (fun v ↦ F v ^ 2) G +
       C₁ * L γ g * L (2 * |γ / 2 - 1| + 2) F)) ≤ D₂ * (Fw * Eg) := by
     refine (mul_le_mul_right (mul_le_mul_right
       (add_le_add (hCG.trans (mul_le_mul' (mul_le_mul_right hLF₁ C₂) hEg))
@@ -284,7 +284,7 @@ private theorem regularized_input_sq_bound
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {τ : ℝ} (hτ : 0 < τ)
     (weighted : Bool) (hrange : weighted = true → -3 * s ≤ γ) :
     let L (b : ℝ) (f : V → ℝ) := ∫⁻ v, ENNReal.ofReal (bracket v ^ b * f v ^ 2)
@@ -314,7 +314,7 @@ private theorem regularized_input_sq_bound
     hb (by decide) hs.le ha haπ hc hlo hk
   let D₃ := J * (1 + E)
   dsimp only
-  refine ⟨3 * (D₁ + D₂ + D₃), by unfold D₃; finiteness, fun f g => ?_⟩
+  refine ⟨3 * (D₁ + D₂ + D₃), by unfold D₃; finiteness, fun f g ↦ ?_⟩
   let Ef := nonIsotropicEnergy K f
   let Eg := nonIsotropicEnergy K g
   let Fw := L β f
@@ -344,7 +344,7 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {τ : ℝ} (hτ : 0 < τ) :
     let L (b : ℝ) (f : V → ℝ) := ∫⁻ v, ENNReal.ofReal (bracket v ^ b * f v ^ 2)
     let β := γ + 2 * s
@@ -354,7 +354,7 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
         ∂(K.regularizedPower γ).collisionMeasure) ≤
         D * (L β f * nonIsotropicEnergy K g + L β g * nonIsotropicEnergy K f +
           min (L 0 f * L β g) (L β f * L 0 g)) := by
-  simpa only [Bool.false_eq_true, if_false] using
+  simpa only [Bool.false_eq_true, ite_false] using
     regularized_input_sq_bound K hs hs' hγ hb₀ hfwd hb hmass hkm hk hasymp hτ false (by simp)
 
 /-- The two weighted terms of the regularized input estimate
@@ -365,7 +365,7 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {τ : ℝ} (hτ : 0 < τ) (hstrong : -3 * s ≤ γ) :
     let L (b : ℝ) (f : V → ℝ) := ∫⁻ v, ENNReal.ofReal (bracket v ^ b * f v ^ 2)
     let β := γ + 2 * s
@@ -374,9 +374,9 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
         perturbationInputDifference f g (collisionPair x) ^ 2)
         ∂(K.regularizedPower γ).collisionMeasure) ≤
         D * (L β f * nonIsotropicEnergy K g + L β g * nonIsotropicEnergy K f) := by
-  simpa only [if_true, add_zero] using
+  simpa only [ite_true, add_zero] using
     regularized_input_sq_bound K hs hs' hγ hb₀ hfwd hb hmass hkm hk hasymp hτ true
-      (fun _ => hstrong)
+      (fun _ ↦ hstrong)
 
 /-- The Gaussian-weighted input square for the regularized kinetic power.
 This is the input estimate shared by the regular arguments of §3.3. -/
@@ -386,18 +386,18 @@ theorem exists_gaussianWeightedInputEnergy_regularizedPower_le
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     let L (b : ℝ) (f : V → ℝ) := ∫⁻ v, ENNReal.ofReal (bracket v ^ b * f v ^ 2)
     let β := γ + 2 * s
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ f g : 𝓢(V, ℝ),
-      gaussianWeightedInputEnergy (K.regularizedPower γ) (fun _ => 1) f g ≤
+      gaussianWeightedInputEnergy (K.regularizedPower γ) (fun _ ↦ 1) f g ≤
         D * (L β f * nonIsotropicEnergy K g + L β g * nonIsotropicEnergy K f +
           min (L 0 f * L β g) (L β f * L 0 g)) := by
   obtain ⟨D, hD, hinput⟩ :=
     exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDifference_sq_le
       K hs hs' hγ hb₀ hfwd hb hmass hkm hk hasymp (τ := 1 / 2) (by norm_num)
-  refine ⟨D, hD, fun f g => ?_⟩
+  refine ⟨D, hD, fun f g ↦ ?_⟩
   simpa only [gaussianWeightedInputEnergy, one_mul, Real.sqrt_eq_rpow] using hinput f g
 
 /-- The regular part of the Gaussian-localized collision pairing is
@@ -408,7 +408,7 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {τ : ℝ} (hτ : 0 < τ) :
     let L (b : ℝ) (f : V → ℝ) := ∫⁻ v, ENNReal.ofReal (bracket v ^ b * f v ^ 2)
     let β := γ + 2 * s
@@ -431,7 +431,7 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
   have hAt : A ^ (1 / 2 : ℝ) ≠ ⊤ := (ENNReal.rpow_lt_top_of_nonneg (by norm_num) hA).ne
   have hBt : B ^ (1 / 2 : ℝ) ≠ ⊤ := (ENNReal.rpow_lt_top_of_nonneg (by norm_num) hB).ne
   refine ⟨ENNReal.ofReal D * A ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ), by finiteness,
-    fun f g h => ?_⟩
+    fun f g h ↦ ?_⟩
   let R := K.regularizedPower γ
   let μ := R.collisionMeasure
   let m (v : V) := M v ^ τ
@@ -439,7 +439,7 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
   let F (x : Z) := ‖perturbationInputDifference f g (collisionPair x)‖ₑ
   let G (x : Z) := ‖h (postVel x.1.1 x.1.2 x.2) - h x.1.1‖ₑ
   have hmc : Continuous m :=
-    continuous_maxwellian.rpow_const (fun v => Or.inl (stdMaxwellian_pos v).ne')
+    continuous_maxwellian.rpow_const (fun v ↦ Or.inl (stdMaxwellian_pos v).ne')
   have hw : Measurable w := (hmc.measurable.comp (by fun_prop)).ennreal_ofReal
   have hF : Measurable F := by unfold F perturbationInputDifference collisionPair; fun_prop
   have hG : Measurable G := by unfold G; fun_prop
@@ -465,10 +465,10 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
       ‖perturbationInputDifference f g (collisionPair x) *
         (h (postVel x.1.1 x.1.2 x.2) - h x.1.1)‖ₑ ≤
       ENNReal.ofReal D * (w x * (F x * G x)) := by
-    rw [ENNReal.ofReal_mul (hm₀ _), enorm_mul, mul_assoc]
+    rw [ENNReal.ofReal_mul (hm₀ _), eNorm_mul, mul_assoc]
     exact mul_le_mul_left (ENNReal.ofReal_le_ofReal (hM _)) _
   refine (lintegral_mono H).trans ?_
-  have hFG : Measurable (fun x : Z => w x * (F x * G x)) := hw.mul (hF.mul hG)
+  have hFG : Measurable (fun x : Z ↦ w x * (F x * G x)) := hw.mul (hF.mul hG)
   rw [lintegral_const_mul _ hFG]
   refine (mul_le_mul_right (hbound.trans he) _).trans_eq ?_
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2),

@@ -62,16 +62,19 @@ local notation "L²(𝕋)" => Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin n)))
 private def sym (α : Fin n → ℕ) (m : Fin n → ℤ) : ℂ :=
   ∏ i, (2 * Real.pi * Complex.I * (m i : ℂ)) ^ α i
 
+/-- `sym 0 m` equals one. -/
 private theorem sym_zero (m : Fin n → ℤ) : sym 0 m = 1 := by simp [sym]
 
+/-- `sym (α + Pi.single i 1) m` equals `2 * Real.pi * Complex.I * (m i : ℂ) * sym α m`. -/
 private theorem sym_add_single (α : Fin n → ℕ) (i : Fin n) (m : Fin n → ℤ) :
     sym (α + Pi.single i 1) m = 2 * Real.pi * Complex.I * (m i : ℂ) * sym α m := by
   simp only [sym, Pi.add_apply, pow_add, Finset.prod_mul_distrib]
   rw [mul_comm]
   congr 1
-  rw [Finset.prod_eq_single i (fun b _ hb => by simp [hb]) (by simp)]
+  rw [Finset.prod_eq_single i (fun b _ hb ↦ by simp [hb]) (by simp)]
   simp
 
+/-- `sym (multiIndexOf s) m` equals `∏ l, 2 * Real.pi * Complex.I * (m (s l) : ℂ)`. -/
 private theorem sym_multiIndexOf {j : ℕ} (s : Fin j → Fin n) (m : Fin n → ℤ) :
     sym (multiIndexOf s) m = ∏ l, 2 * Real.pi * Complex.I * (m (s l) : ℂ) := by
   induction j with
@@ -80,6 +83,7 @@ private theorem sym_multiIndexOf {j : ℕ} (s : Fin j → Fin n) (m : Fin n → 
     rw [← Fin.cons_self_tail s, multiIndexOf_cons, sym_add_single, ih, Fin.prod_univ_succ]
     simp
 
+/-- The norm of `2 * (Real.pi : ℂ) * Complex.I * (t : ℂ)` equals `2 * Real.pi * |(t : ℝ)|`. -/
 private theorem norm_two_pi_I_mul (t : ℤ) :
     ‖2 * (Real.pi : ℂ) * Complex.I * (t : ℂ)‖ = 2 * Real.pi * |(t : ℝ)| := by
   rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real,
@@ -90,15 +94,15 @@ private theorem norm_two_pi_I_mul (t : ℤ) :
 private theorem norm_sym_le (α : Fin n → ℕ) (m : Fin n → ℤ) :
     ‖sym α m‖ ≤ (2 * Real.pi * bracket m) ^ (∑ i, α i) := by
   rw [sym, norm_prod, ← Finset.prod_pow_eq_pow_sum]
-  refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun i _ => ?_
+  refine Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun i _ ↦ ?_
   rw [norm_pow, norm_two_pi_I_mul]
   exact pow_le_pow_left₀ (by positivity)
     (mul_le_mul_of_nonneg_left (abs_le_bracket m i) (by positivity)) _
 
 private theorem summable_sym {u : L²(𝕋)} {k : ℕ} (hu : MemHs (k : ℝ) u) {α : Fin n → ℕ}
     (hα : ∑ i, α i ≤ k) :
-    Summable fun m => ‖sym α m * mFourierCoeff (u : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2 := by
-  refine Summable.of_nonneg_of_le (fun _ => sq_nonneg _) (fun m => ?_)
+    Summable fun m ↦ ‖sym α m * mFourierCoeff (u : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2 := by
+  refine Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) (fun m ↦ ?_)
     (hu.mul_left ((2 * Real.pi) ^ (2 * k)))
   have hb := one_le_bracket m
   have h1 : ‖sym α m‖ ^ 2 ≤ (2 * Real.pi) ^ (2 * k) * bracket m ^ (2 * (k : ℝ)) := by
@@ -115,15 +119,15 @@ private theorem summable_sym {u : L²(𝕋)} {k : ℕ} (hu : MemHs (k : ℝ) u) 
 
 /-- A square-summable sequence is the sequence of Fourier coefficients of a function in `L²`. -/
 private theorem exists_mFourierCoeff_eq {c : (Fin n → ℤ) → ℂ}
-    (hc : Summable fun m => ‖c m‖ ^ 2) :
+    (hc : Summable fun m ↦ ‖c m‖ ^ 2) :
     ∃ g : L²(𝕋), ∀ m, mFourierCoeff (g : UnitAddTorus (Fin n) → ℂ) m = c m :=
-  ⟨l2Equiv (ofCoeff (s := 0) c (by simpa using hc)), fun m => by
+  ⟨l2Equiv (ofCoeff (s := 0) c (by simpa using hc)), fun m ↦ by
     rw [mFourierCoeff_l2Equiv, coeff_ofCoeff]⟩
 
 private theorem eq_of_mFourierCoeff_eq {f g : L²(𝕋)}
     (h : ∀ m, mFourierCoeff (f : UnitAddTorus (Fin n) → ℂ) m =
       mFourierCoeff (g : UnitAddTorus (Fin n) → ℂ) m) : f = g :=
-  mFourierBasis.repr.injective <| lp.ext <| funext fun m => by
+  mFourierBasis.repr.injective <| lp.ext <| funext fun m ↦ by
     rw [mFourierBasis_repr, mFourierBasis_repr, h]
 
 /-! ### Iterated weak derivatives of lifts -/
@@ -152,7 +156,7 @@ private theorem exists_weakPartialDeriv_ae_eq {u : L²(𝕋)} {k : ℕ}
   | zero =>
     intro _ s
     rw [multiIndexOf_of_fin_zero, weakPartialDeriv_zero]
-    exact ⟨u, fun m => by rw [sym_zero, one_mul], EventuallyEq.rfl⟩
+    exact ⟨u, fun m ↦ by rw [sym_zero, one_mul], EventuallyEq.rfl⟩
   | succ j ih =>
     intro hj s
     rw [← Fin.cons_self_tail s, multiIndexOf_cons]
@@ -180,7 +184,7 @@ private theorem hstep_of_memHs {u : L²(𝕋)} {k : ℕ} (hu : MemHs (k : ℝ) u
       simp [Finset.sum_add_distrib]
     omega
   obtain ⟨G', hG'⟩ := exists_mFourierCoeff_eq (summable_sym hu hα')
-  refine ⟨G', hG', hh.ae_eq (hasWeakLineDeriv_comp_toTorus (fun m => ?_) Ω)⟩
+  refine ⟨G', hG', hh.ae_eq (hasWeakLineDeriv_comp_toTorus (fun m ↦ ?_) Ω)⟩
   rw [hG', hG, sym_add_single]
   ring
 
@@ -192,7 +196,7 @@ theorem memWkp_comp_toTorus_of_memHs [NeZero n] {u : L²(𝕋)} {k : ℕ} (hu : 
     {Ω : Opens (EuclideanSpace ℝ (Fin n))} (hΩ : Bornology.IsBounded (Ω : Set 𝔼)) :
     MemWkp volume Ω 2 k ((u : UnitAddTorus (Fin n) → ℂ) ∘ toTorus) := by
   classical
-  let G : (Fin n → ℕ) → L²(𝕋) := fun α =>
+  let G : (Fin n → ℕ) → L²(𝕋) := fun α ↦
     if α = 0 then u else
       if h : ∑ i, α i ≤ k then (exists_mFourierCoeff_eq (summable_sym hu h)).choose else 0
   have hG : ∀ α, ∑ i, α i ≤ k → ∀ m, mFourierCoeff (G α : UnitAddTorus (Fin n) → ℂ) m =
@@ -200,11 +204,11 @@ theorem memWkp_comp_toTorus_of_memHs [NeZero n] {u : L²(𝕋)} {k : ℕ} (hu : 
     intro α hα m
     by_cases h0 : α = 0
     · subst h0; simp [G, sym_zero]
-    · simp only [G, if_neg h0, dif_pos hα]
+    · simp only [G, ite_eq_right h0, dite_eq_left hα]
       exact (exists_mFourierCoeff_eq (summable_sym hu hα)).choose_spec m
-  refine memWkp_iff_exists_multiIndex.2 ⟨fun α => (G α : UnitAddTorus (Fin n) → ℂ) ∘ toTorus,
-    by simp [G], fun α hα i => hasWeakLineDeriv_comp_toTorus (fun m => ?_) Ω,
-    fun α _ => memLp_comp_toTorus (Lp.memLp _) hΩ⟩
+  refine memWkp_iff_exists_multiIndex.2 ⟨fun α ↦ (G α : UnitAddTorus (Fin n) → ℂ) ∘ toTorus,
+    by simp [G], fun α hα i ↦ hasWeakLineDeriv_comp_toTorus (fun m ↦ ?_) Ω,
+    fun α _ ↦ memLp_comp_toTorus (Lp.memLp _) hΩ⟩
   have hα' : ∑ i', (α + Pi.single i 1 : Fin n → ℕ) i' ≤ k := by
     have : ∑ i', (α + Pi.single i 1 : Fin n → ℕ) i' = ∑ i', α i' + 1 := by
       simp [Finset.sum_add_distrib]
@@ -223,10 +227,10 @@ theorem weakPartialDeriv_comp_toTorus_ae_eq [NeZero n] {u : L²(𝕋)} {k : ℕ}
     weakPartialDeriv volume Ω α ((u : UnitAddTorus (Fin n) → ℂ) ∘ toTorus)
       =ᵐ[volume.restrict Ω] (g : UnitAddTorus (Fin n) → ℂ) ∘ toTorus := by
   have h := exists_weakPartialDeriv_ae_eq (memWkp_comp_toTorus_of_memHs hu hΩ)
-    (fun β hβ i G h hG hh _ => hstep_of_memHs hu β hβ i G h hG hh) _ hα (multiIndexTuple α)
+    (fun β hβ i G h hG hh _ ↦ hstep_of_memHs hu β hβ i G h hG hh) _ hα (multiIndexTuple α)
   rw [multiIndexOf_multiIndexTuple] at h
   obtain ⟨G, hG, hae⟩ := h
-  rwa [eq_of_mFourierCoeff_eq fun m => (hG m).trans (hg m).symm] at hae
+  rwa [eq_of_mFourierCoeff_eq fun m ↦ (hG m).trans (hg m).symm] at hae
 
 /-- **`∂ⱼ` on `Hˢ(𝕋ⁿ)` is the weak partial derivative**: for `u ∈ Hˢ(𝕋ⁿ)`, `s ≥ 1`, and a bounded
 open `Ω`, `∂ⱼ ũ = (partialDeriv j u)~` a.e. on `Ω`. -/
@@ -238,10 +242,10 @@ theorem weakPartialDerivSingle_comp_toTorus_ae_eq [NeZero n] {s : ℝ} (hs : 1 �
       =ᵐ[volume.restrict Ω]
         (toL2 (by linarith) (partialDeriv j u) : UnitAddTorus (Fin n) → ℂ) ∘ toTorus := by
   refine weakPartialDeriv_comp_toTorus_ae_eq (k := 1)
-    ((memHs_toL2 (by linarith) u).mono (by exact_mod_cast hs)) (by simp) (fun m => ?_) hΩ
+    ((memHs_toL2 (by linarith) u).mono (by exact_mod_cast hs)) (by simp) (fun m ↦ ?_) hΩ
   rw [mFourierCoeff_toL2, mFourierCoeff_toL2, coeff_partialDeriv]
   congr 1
-  rw [Finset.prod_eq_single j (fun b _ hb => by simp [hb]) (by simp)]
+  rw [Finset.prod_eq_single j (fun b _ hb ↦ by simp [hb]) (by simp)]
   simp
 
 /-! ### From `W^{k,2}` to `Hᵏ(𝕋ⁿ)` -/
@@ -252,14 +256,14 @@ private theorem rpow_bracket_eq_sum (k : ℕ) (m : Fin n → ℤ) :
       ((2 * Real.pi) ^ (2 * j))⁻¹ * ∑ s : Fin j → Fin n, ‖sym (multiIndexOf s) m‖ ^ 2 := by
   rw [show (2 * (k : ℝ)) = ((2 * k : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast, pow_mul,
     bracket_sq, add_comm, add_pow]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   have hs : ∑ s : Fin j → Fin n, ‖sym (multiIndexOf s) m‖ ^ 2 =
       (2 * Real.pi) ^ (2 * j) * normSq m ^ j := by
     calc ∑ s : Fin j → Fin n, ‖sym (multiIndexOf s) m‖ ^ 2
         = ∑ s : Fin j → Fin n, ∏ l, ‖2 * (Real.pi : ℂ) * Complex.I * (m (s l) : ℂ)‖ ^ 2 := by
           simp_rw [sym_multiIndexOf, norm_prod, ← Finset.prod_pow]
       _ = (∑ i, ‖2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)‖ ^ 2) ^ j :=
-          (Fintype.sum_pow (fun i => ‖2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)‖ ^ 2) j).symm
+          (Fintype.sum_pow (fun i ↦ ‖2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)‖ ^ 2) j).symm
       _ = (2 * Real.pi) ^ (2 * j) * normSq m ^ j := by
           simp_rw [norm_two_pi_I_mul, mul_pow, sq_abs]
           rw [← Finset.mul_sum, mul_pow, normSq]
@@ -274,10 +278,10 @@ private theorem rpow_bracket_eq_sum (k : ℕ) (m : Fin n → ℤ) :
 theorem memHs_of_memWkp_comp_toTorus {u : L²(𝕋)} {k : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (hΩ : {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Icc (0 : ℝ) 1} ⊆ Ω)
     (h : MemWkp volume Ω 2 k ((u : UnitAddTorus (Fin n) → ℂ) ∘ toTorus)) : MemHs (k : ℝ) u := by
-  have hpart := exists_weakPartialDeriv_ae_eq h fun α _ i G h' hG hh hmem => by
+  have hpart := exists_weakPartialDeriv_ae_eq h fun α _ i G h' hG hh hmem ↦ by
     obtain ⟨G', hG', hae⟩ := exists_eq_comp_toTorus_of_hasWeakLineDeriv hΩ hh hmem
-    exact ⟨G', fun m => by rw [hG', hG, sym_add_single]; ring, hae⟩
-  have hsum : ∀ j ≤ k, ∀ s : Fin j → Fin n, Summable fun m =>
+    exact ⟨G', fun m ↦ by rw [hG', hG, sym_add_single]; ring, hae⟩
+  have hsum : ∀ j ≤ k, ∀ s : Fin j → Fin n, Summable fun m ↦
       ‖sym (multiIndexOf s) m‖ ^ 2 * ‖mFourierCoeff (u : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2 := by
     intro j hj s
     obtain ⟨G, hG, -⟩ := hpart j hj s
@@ -285,14 +289,14 @@ theorem memHs_of_memWkp_comp_toTorus {u : L²(𝕋)} {k : ℕ} {Ω : Opens (Eucl
   have hpt : ∀ m, bracket m ^ (2 * (k : ℝ)) * ‖mFourierCoeff (u : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2
       = ∑ j ∈ range (k + 1), ∑ s : Fin j → Fin n, (k.choose j : ℝ) *
         ((2 * Real.pi) ^ (2 * j))⁻¹ * (‖sym (multiIndexOf s) m‖ ^ 2 *
-          ‖mFourierCoeff (u : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2) := fun m => by
+          ‖mFourierCoeff (u : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2) := fun m ↦ by
     rw [rpow_bracket_eq_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [Finset.mul_sum, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun s _ => by ring
+    exact Finset.sum_congr rfl fun s _ ↦ by ring
   unfold MemHs
   simp_rw [hpt]
-  exact summable_sum fun j hj => summable_sum fun s _ =>
+  exact summable_sum fun j hj ↦ summable_sum fun s _ ↦
     (hsum j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)) s).mul_left _
 
 /-- The open ball of radius `n + 1` contains the closed unit cube. -/
@@ -301,7 +305,7 @@ theorem cube_subset_ball :
   intro x hx
   rw [Metric.mem_ball, dist_zero_right, EuclideanSpace.norm_eq,
     Real.sqrt_lt' (by positivity)]
-  calc ∑ i, ‖x i‖ ^ 2 ≤ ∑ _i : Fin n, (1 : ℝ) := Finset.sum_le_sum fun i _ => by
+  calc ∑ i, ‖x i‖ ^ 2 ≤ ∑ _i : Fin n, (1 : ℝ) := Finset.sum_le_sum fun i _ ↦ by
         have := hx i
         rw [Set.mem_Icc] at this
         rw [Real.norm_eq_abs, sq_abs]
@@ -315,14 +319,14 @@ theorem memHs_iff_memWkp [NeZero n] {u : L²(𝕋)} {k : ℕ} {Ω : Opens (Eucli
     (hb : Bornology.IsBounded (Ω : Set 𝔼))
     (hΩ : {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Icc (0 : ℝ) 1} ⊆ Ω) :
     MemHs (k : ℝ) u ↔ MemWkp volume Ω 2 k ((u : UnitAddTorus (Fin n) → ℂ) ∘ toTorus) :=
-  ⟨fun hu => memWkp_comp_toTorus_of_memHs hu hb, memHs_of_memWkp_comp_toTorus hΩ⟩
+  ⟨fun hu ↦ memWkp_comp_toTorus_of_memHs hu hb, memHs_of_memWkp_comp_toTorus hΩ⟩
 
 /-- **`Hᵏ(𝕋ⁿ)` is the periodic `W^{k,2}_loc`**: `u ∈ Hᵏ(𝕋ⁿ)` iff the lift `ũ` lies in `W^{k,2}(Ω)`
 for every bounded open `Ω ⊆ ℝⁿ`. -/
 theorem memHs_iff_forall_memWkp [NeZero n] (u : L²(𝕋)) (k : ℕ) :
     MemHs (k : ℝ) u ↔ ∀ Ω : Opens (EuclideanSpace ℝ (Fin n)), Bornology.IsBounded (Ω : Set 𝔼) →
       MemWkp volume Ω 2 k ((u : UnitAddTorus (Fin n) → ℂ) ∘ toTorus) :=
-  ⟨fun hu _ hb => memWkp_comp_toTorus_of_memHs hu hb, fun h =>
+  ⟨fun hu _ hb ↦ memWkp_comp_toTorus_of_memHs hu hb, fun h ↦
     memHs_of_memWkp_comp_toTorus (Ω := ⟨Metric.ball 0 (n + 1), Metric.isOpen_ball⟩)
       cube_subset_ball (h _ Metric.isBounded_ball)⟩
 
@@ -343,12 +347,12 @@ theorem norm_sq_eq_sum_integral [NeZero n] {k : ℕ} (u : TorusSobolev (Fin n) k
   set f := toL2 (Nat.cast_nonneg k) u
   have hu : MemHs (k : ℝ) f := memHs_toL2 _ u
   have hcell : MeasurableSet {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Ioc (0 : ℝ) 1} := by
-    rw [setOf_forall]
-    exact MeasurableSet.iInter fun i =>
+    rw [ofPred_forall]
+    exact MeasurableSet.iInter fun i ↦
       measurableSet_Ioc.preimage (EuclideanSpace.proj i).continuous.measurable
   -- each weak derivative is the lift of an `L²` function with the expected coefficients
   have hG : ∀ j ≤ k, ∀ s : Fin j → Fin n,
-      (Summable fun m => ‖sym (multiIndexOf s) m‖ ^ 2 *
+      (Summable fun m ↦ ‖sym (multiIndexOf s) m‖ ^ 2 *
         ‖mFourierCoeff (f : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2) ∧
       ∫ x in {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Ioc (0 : ℝ) 1},
         ‖weakPartialDeriv volume Ω (multiIndexOf s)
@@ -357,39 +361,39 @@ theorem norm_sq_eq_sum_integral [NeZero n] {k : ℕ} (u : TorusSobolev (Fin n) k
           ‖mFourierCoeff (f : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2 := by
     intro j hj s
     obtain ⟨G, hGc, hae⟩ := exists_weakPartialDeriv_ae_eq (memWkp_comp_toTorus_of_memHs hu hb)
-      (fun β hβ i G h hG hh _ => hstep_of_memHs hu β hβ i G h hG hh) j hj s
+      (fun β hβ i G h hG hh _ ↦ hstep_of_memHs hu β hβ i G h hG hh) j hj s
     have hsq : ∀ m, ‖mFourierCoeff (G : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2 =
         ‖sym (multiIndexOf s) m‖ ^ 2 * ‖mFourierCoeff (f : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2 :=
-      fun m => by rw [hGc, norm_mul, mul_pow]
+      fun m ↦ by rw [hGc, norm_mul, mul_pow]
     refine ⟨by simpa [hsq] using (hasSum_sq_mFourierCoeff G).summable, ?_⟩
-    rw [integral_congr_ae (g := fun x => ‖((G : UnitAddTorus (Fin n) → ℂ) ∘ toTorus) x‖ ^ 2)
-      ((ae_restrict_of_ae_restrict_of_subset hΩ hae).mono fun x hx => by simp only [hx])]
+    rw [integral_congr_ae (g := fun x ↦ ‖((G : UnitAddTorus (Fin n) → ℂ) ∘ toTorus) x‖ ^ 2)
+      ((ae_restrict_of_ae_restrict_of_subset hΩ hae).mono fun x hx ↦ by simp only [hx])]
     refine (setIntegral_cell_comp_toTorus
-      (fun θ => ‖(G : UnitAddTorus (Fin n) → ℂ) θ‖ ^ 2)).trans ?_
+      (fun θ ↦ ‖(G : UnitAddTorus (Fin n) → ℂ) θ‖ ^ 2)).trans ?_
     rw [← (hasSum_sq_mFourierCoeff G).tsum_eq]
     simp only [hsq]
-  set c : ℕ → ℝ := fun j => (k.choose j : ℝ) * ((2 * Real.pi) ^ (2 * j))⁻¹
+  set c : ℕ → ℝ := fun j ↦ (k.choose j : ℝ) * ((2 * Real.pi) ^ (2 * j))⁻¹
   calc ‖u‖ ^ 2 = ∑' m, ∑ j ∈ range (k + 1), ∑ s : Fin j → Fin n, c j *
         (‖sym (multiIndexOf s) m‖ ^ 2 * ‖mFourierCoeff (f : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2) := by
         rw [norm_sq_eq]
-        refine tsum_congr fun m => ?_
+        refine tsum_congr fun m ↦ ?_
         rw [← mFourierCoeff_toL2 (Nat.cast_nonneg k) u, rpow_bracket_eq_sum, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun j _ => ?_
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
         rw [Finset.mul_sum, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun s _ => ?_
+        refine Finset.sum_congr rfl fun s _ ↦ ?_
         ring
     _ = ∑ j ∈ range (k + 1), ∑ s : Fin j → Fin n, c j * ∑' m,
         (‖sym (multiIndexOf s) m‖ ^ 2 * ‖mFourierCoeff (f : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2) := by
-        rw [Summable.tsum_finsetSum fun j hj => summable_sum fun s _ =>
+        rw [Summable.tsum_finsetSum fun j hj ↦ summable_sum fun s _ ↦
           ((hG j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)) s).1.mul_left _)]
-        refine Finset.sum_congr rfl fun j hj => ?_
-        rw [Summable.tsum_finsetSum fun s _ =>
+        refine Finset.sum_congr rfl fun j hj ↦ ?_
+        rw [Summable.tsum_finsetSum fun s _ ↦
           ((hG j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)) s).1.mul_left _)]
-        exact Finset.sum_congr rfl fun s _ => tsum_mul_left
+        exact Finset.sum_congr rfl fun s _ ↦ tsum_mul_left
     _ = _ := by
-        refine Finset.sum_congr rfl fun j hj => ?_
+        refine Finset.sum_congr rfl fun j hj ↦ ?_
         rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun s _ => ?_
+        refine Finset.sum_congr rfl fun s _ ↦ ?_
         rw [(hG j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)) s).2]
 
 end TorusSobolev

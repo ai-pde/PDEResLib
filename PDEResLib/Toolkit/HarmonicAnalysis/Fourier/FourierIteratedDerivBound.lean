@@ -48,50 +48,50 @@ theorem norm_fourierPowSMulRight_innerSL_le (F : V → E) (v : V) (n : ℕ) :
 /-- **Bounded derivatives of a Fourier transform.** If `‖v‖ᵏ ‖F v‖ ∈ L¹` for all `k ≤ n`, then
 `‖Dⁿ(𝓕F)(x)‖ ≤ (2π)ⁿ ∫ ‖v‖ⁿ ‖F v‖ dv` for every `x`. -/
 theorem norm_iteratedFDeriv_fourier_le {F : V → E} (hF : AEStronglyMeasurable F)
-    {n : ℕ} (hmom : ∀ k : ℕ, k ≤ n → Integrable (fun v => ‖v‖ ^ k * ‖F v‖)) (x : V) :
+    {n : ℕ} (hmom : ∀ k : ℕ, k ≤ n → Integrable (fun v ↦ ‖v‖ ^ k * ‖F v‖)) (x : V) :
     ‖iteratedFDeriv ℝ n (𝓕 F) x‖ ≤ (2 * π) ^ n * ∫ v, ‖v‖ ^ n * ‖F v‖ := by
-  have hmom' : ∀ k : ℕ, (k : ℕ∞) ≤ (n : ℕ∞) → Integrable (fun v => ‖v‖ ^ k * ‖F v‖) :=
-    fun k hk => hmom k (by exact_mod_cast hk)
+  have hmom' : ∀ k : ℕ, (k : ℕ∞) ≤ (n : ℕ∞) → Integrable (fun v ↦ ‖v‖ ^ k * ‖F v‖) :=
+    fun k hk ↦ hmom k (by exact_mod_cast hk)
   rw [Real.iteratedFDeriv_fourier (N := (n : ℕ∞)) hmom' hF le_rfl]
   refine (VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _).trans ?_
   rw [← integral_const_mul]
-  refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun v => norm_nonneg _)
-    ((hmom n le_rfl).const_mul _) (Filter.Eventually.of_forall fun v => ?_)
+  refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun v ↦ norm_nonneg _)
+    ((hmom n le_rfl).const_mul _) (Filter.Eventually.of_forall fun v ↦ ?_)
   exact norm_fourierPowSMulRight_innerSL_le F v n
 
 omit [NormedSpace ℂ E] in
 /-- Moments of `F ∘ neg` are moments of `F`. -/
 theorem integrable_pow_mul_norm_comp_neg {F : V → E} {k : ℕ}
-    (h : Integrable (fun v => ‖v‖ ^ k * ‖F v‖)) :
-    Integrable (fun v => ‖v‖ ^ k * ‖F (-v)‖) := by
+    (h : Integrable (fun v ↦ ‖v‖ ^ k * ‖F v‖)) :
+    Integrable (fun v ↦ ‖v‖ ^ k * ‖F (-v)‖) := by
   have := h.comp_neg
   simpa only [norm_neg] using this
 
 /-- **Bounded derivatives of an inverse Fourier transform.** If `‖v‖ᵏ ‖F v‖ ∈ L¹` for all
 `k ≤ n`, then `‖Dⁿ(𝓕⁻F)(x)‖ ≤ (2π)ⁿ ∫ ‖v‖ⁿ ‖F v‖ dv` for every `x`. -/
 theorem norm_iteratedFDeriv_fourierInv_le {F : V → E} (hF : AEStronglyMeasurable F)
-    {n : ℕ} (hmom : ∀ k : ℕ, k ≤ n → Integrable (fun v => ‖v‖ ^ k * ‖F v‖)) (x : V) :
+    {n : ℕ} (hmom : ∀ k : ℕ, k ≤ n → Integrable (fun v ↦ ‖v‖ ^ k * ‖F v‖)) (x : V) :
     ‖iteratedFDeriv ℝ n (𝓕⁻ F) x‖ ≤ (2 * π) ^ n * ∫ v, ‖v‖ ^ n * ‖F v‖ := by
   rw [Real.fourierInv_eq_fourier_comp_neg]
-  have hF' : AEStronglyMeasurable (fun v => F (-v)) :=
+  have hF' : AEStronglyMeasurable (fun v ↦ F (-v)) :=
     hF.comp_measurePreserving (Measure.measurePreserving_neg _)
   have h := norm_iteratedFDeriv_fourier_le hF'
-    (fun k hk => integrable_pow_mul_norm_comp_neg (hmom k hk)) x
+    (fun k hk ↦ integrable_pow_mul_norm_comp_neg (hmom k hk)) x
   refine h.trans (le_of_eq ?_)
   congr 1
   have : ∫ v, ‖v‖ ^ n * ‖F (-v)‖ = ∫ v, ‖-v‖ ^ n * ‖F (-v)‖ := by
     simp only [norm_neg]
-  rw [this, integral_neg_eq_self (fun v => ‖v‖ ^ n * ‖F v‖)]
+  rw [this, integral_neg_eq_self (fun v ↦ ‖v‖ ^ n * ‖F v‖)]
 
 /-- If all moments of `F` are integrable, `𝓕⁻ F` is `C^∞` with all derivatives bounded:
 `‖Dⁿ(𝓕⁻F)(x)‖ ≤ (2π)ⁿ ∫ ‖v‖ⁿ ‖F v‖ dv`. -/
 theorem contDiff_fourierInv_and_bounded {F : V → E} (hF : AEStronglyMeasurable F)
-    (hmom : ∀ k : ℕ, Integrable (fun v => ‖v‖ ^ k * ‖F v‖)) :
+    (hmom : ∀ k : ℕ, Integrable (fun v ↦ ‖v‖ ^ k * ‖F v‖)) :
     ContDiff ℝ ∞ (𝓕⁻ F) ∧
       ∀ n : ℕ, ∀ x : V, ‖iteratedFDeriv ℝ n (𝓕⁻ F) x‖ ≤ (2 * π) ^ n * ∫ v, ‖v‖ ^ n * ‖F v‖ := by
-  refine ⟨?_, fun n x => norm_iteratedFDeriv_fourierInv_le hF (fun k _ => hmom k) x⟩
+  refine ⟨?_, fun n x ↦ norm_iteratedFDeriv_fourierInv_le hF (fun k _ ↦ hmom k) x⟩
   rw [Real.fourierInv_eq_fourier_comp_neg]
-  exact Real.contDiff_fourier (N := ⊤) fun k _ => integrable_pow_mul_norm_comp_neg (hmom k)
+  exact Real.contDiff_fourier (N := ⊤) fun k _ ↦ integrable_pow_mul_norm_comp_neg (hmom k)
 
 end FourierIteratedDerivBound
 

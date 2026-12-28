@@ -61,25 +61,25 @@ theorem norm_iteratedFDeriv_sq_le_wc_mp {W : MacroField} (hW : ContDiff ℝ ∞ 
   set S := 3 / 5 * ∑ i, ‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ ^ 2
   have hS : 0 ≤ S := by positivity
   have he : ∀ i, iteratedFDeriv ℝ n (Background.FMAux.wc W i) X =
-      (Background.FMAux.fmL i).compContinuousMultilinearMap (iteratedFDeriv ℝ n W X) := fun i =>
+      (Background.FMAux.fmL i).compContinuousMultilinearMap (iteratedFDeriv ℝ n W X) := fun i ↦
     (Background.FMAux.fmL i).iteratedFDeriv_comp_left hW.contDiffAt (by exact_mod_cast le_top)
   have hb : ‖iteratedFDeriv ℝ n W X‖ ≤ √S := by
-    refine ContinuousMultilinearMap.opNorm_le_bound (Real.sqrt_nonneg _) fun v => ?_
+    refine ContinuousMultilinearMap.opNorm_le_bound (Real.sqrt_nonneg _) fun v ↦ ?_
     set P := ∏ k, ‖v k‖
-    have hP : 0 ≤ P := Finset.prod_nonneg fun _ _ => norm_nonneg _
+    have hP : 0 ≤ P := Finset.prod_nonneg fun _ _ ↦ norm_nonneg _
     have hc : ∀ i, |Background.fmCoef (iteratedFDeriv ℝ n W X v) i| ≤
-        ‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ * P := fun i => by
+        ‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ * P := fun i ↦ by
       rw [← Background.FMAux.fmL_apply, ← Real.norm_eq_abs, he i]
       exact ((Background.FMAux.fmL i).compContinuousMultilinearMap
         (iteratedFDeriv ℝ n W X)).le_opNorm v
     have h1 := norm_sq_le_fmCoef_mp (iteratedFDeriv ℝ n W X v)
     have hsq : ∀ i, Background.fmCoef (iteratedFDeriv ℝ n W X v) i ^ 2 ≤
-        (‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ * P) ^ 2 := fun i =>
+        (‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ * P) ^ 2 := fun i ↦
       sq_le_sq' (abs_le.1 (hc i)).1 (abs_le.1 (hc i)).2
     have h2 : 3 / 5 * ∑ i, Background.fmCoef (iteratedFDeriv ℝ n W X v) i ^ 2 ≤ S * P ^ 2 := by
       calc 3 / 5 * ∑ i, Background.fmCoef (iteratedFDeriv ℝ n W X v) i ^ 2
           ≤ 3 / 5 * ∑ i : Fin 5, (‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ * P) ^ 2 := by
-            exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => hsq i) (by norm_num)
+            exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ hsq i) (by norm_num)
         _ = S * P ^ 2 := by simp only [S, mul_pow, ← Finset.sum_mul]; ring
     have h3 : ‖iteratedFDeriv ℝ n W X v‖ ^ 2 ≤ (√S * P) ^ 2 := by
       rw [mul_pow, Real.sq_sqrt hS]; linarith
@@ -96,11 +96,11 @@ theorem lintegral_wc_En_le_mp (Wt : SpatialWeight) (K : ℕ) (η ϖ : ℝ) (hϖ 
   obtain ⟨KE, hKE0, hKE⟩ := Background.FMAux.weighted_elliptic Wt K η
   obtain ⟨c2, hc2def⟩ : ∃ c2 : ℝ, c2 = 5 / 3 * max 1 ϖ⁻¹ := ⟨_, rfl⟩
   have hc2 : 0 ≤ c2 := by rw [hc2def]; positivity
-  refine ⟨KE * c2, mul_nonneg hKE0 hc2, fun W hW i => ?_⟩
+  refine ⟨KE * c2, mul_nonneg hKE0 hc2, fun W hW i ↦ ?_⟩
   set w := Background.FMAux.wc W i
   have hwc : ContDiff ℝ ∞ w := Background.FMAux.contDiff_wc hW.1 i
   obtain ⟨hIn, hIi⟩ := Background.FMAux.integrand_facts Wt K η ϖ hϖ.le hW
-  set I : Vel 3 → ℝ := fun X => bracket X ^ η * (Wt.φ X ^ (2 * (2 * K)) *
+  set I : Vel 3 → ℝ := fun X ↦ bracket X ^ η * (Wt.φ X ^ (2 * (2 * K)) *
     topPair (2 * K) W W X + ϖ * macroPair id id W W X)
   have hp : ∀ X : Vel 3, bracket X ^ η * (Wt.φ X ^ (2 * (2 * K)) * lapIter K w X ^ 2 + w X ^ 2) ≤
       c2 * I X := by
@@ -109,21 +109,21 @@ theorem lintegral_wc_En_le_mp (Wt : SpatialWeight) (K : ℕ) (η ϖ : ℝ) (hϖ 
     have hJ := Real.rpow_nonneg (bracket_pos X).le η
     have hφ : 0 ≤ Wt.φ X ^ (2 * (2 * K)) := by rw [pow_mul]; exact pow_nonneg (sq_nonneg _) _
     have hL : lapIter K w X ^ 2 ≤ ∑ j, lapIter K (Background.FMAux.wc W j) X ^ 2 :=
-      Finset.single_le_sum (f := fun j => lapIter K (Background.FMAux.wc W j) X ^ 2)
-        (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+      Finset.single_le_sum (f := fun j ↦ lapIter K (Background.FMAux.wc W j) X ^ 2)
+        (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
     have hw : w X ^ 2 ≤ ∑ j, Background.FMAux.wc W j X ^ 2 :=
-      Finset.single_le_sum (f := fun j => Background.FMAux.wc W j X ^ 2)
-        (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+      Finset.single_le_sum (f := fun j ↦ Background.FMAux.wc W j X ^ 2)
+        (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
     set A := ∑ j, Background.FMAux.wc W j X ^ 2
     set T := ∑ j, lapIter K (Background.FMAux.wc W j) X ^ 2
-    have hA : 0 ≤ A := Finset.sum_nonneg fun _ _ => sq_nonneg _
+    have hA : 0 ≤ A := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
     have hm1 : (1 : ℝ) ≤ max 1 ϖ⁻¹ := le_max_left _ _
     have hm2 : ϖ⁻¹ ≤ max 1 ϖ⁻¹ := le_max_right _ _
     have hA' : A ≤ max 1 ϖ⁻¹ * (ϖ * A) := by
       have : ϖ⁻¹ * (ϖ * A) = A := by field_simp
       nlinarith [mul_le_mul_of_nonneg_right hm2 (mul_nonneg hϖ.le hA)]
     have hT' : Wt.φ X ^ (2 * (2 * K)) * T ≤ max 1 ϖ⁻¹ * (Wt.φ X ^ (2 * (2 * K)) * T) := by
-      nlinarith [mul_nonneg hφ (Finset.sum_nonneg fun j (_ : j ∈ Finset.univ) =>
+      nlinarith [mul_nonneg hφ (Finset.sum_nonneg fun j (_ : j ∈ Finset.univ) ↦
         sq_nonneg (lapIter K (Background.FMAux.wc W j) X))]
     have key : Wt.φ X ^ (2 * (2 * K)) * lapIter K w X ^ 2 + w X ^ 2 ≤
         c2 * (Wt.φ X ^ (2 * (2 * K)) * (3 / 5 * T) + ϖ * (3 / 5 * A)) := by
@@ -142,7 +142,7 @@ theorem lintegral_wc_En_le_mp (Wt : SpatialWeight) (K : ℕ) (η ϖ : ℝ) (hϖ 
       ≤ ENNReal.ofReal KE * ∫⁻ X, ENNReal.ofReal
           (bracket X ^ η * (Wt.φ X ^ (2 * (2 * K)) * lapIter K w X ^ 2 + w X ^ 2)) := hKE w hwc
     _ ≤ ENNReal.ofReal KE * ∫⁻ X, ENNReal.ofReal (c2 * I X) :=
-        mul_le_mul' le_rfl (lintegral_mono fun X => ENNReal.ofReal_le_ofReal (hp X))
+        mul_le_mul' le_rfl (lintegral_mono fun X ↦ ENNReal.ofReal_le_ofReal (hp X))
     _ = ENNReal.ofReal KE * (ENNReal.ofReal c2 * ENNReal.ofReal (∫ X, I X)) := by
         simp_rw [ENNReal.ofReal_mul hc2]
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
@@ -160,13 +160,13 @@ theorem lintegral_bracket_iteratedFDeriv_wc_le_mp (Wt : SpatialWeight) (K : ℕ)
         ENNReal.ofReal (C * XnNorm Wt (2 * K) η ϖ W ^ 2) := by
   obtain ⟨CE, hCE0, hCE⟩ := lintegral_wc_En_le_mp Wt K η ϖ hϖ
   obtain ⟨cφ, Cφ, C1, hcφ, -, hφ⟩ := Background.SpAux.phi_bounds Wt
-  set a : ℕ → ℝ := fun n => 3 ^ n * (cφ⁻¹) ^ (2 * n)
+  set a : ℕ → ℝ := fun n ↦ 3 ^ n * (cφ⁻¹) ^ (2 * n)
   set A : ℝ := ∑ n ∈ Finset.range (2 * K + 1), a n
-  have ha0 : ∀ n, 0 ≤ a n := fun n => by positivity
-  have hA : ∀ n ≤ 2 * K, a n ≤ A := fun n hn =>
-    Finset.single_le_sum (f := a) (fun j _ => ha0 j) (Finset.mem_range.2 (by omega))
-  have hA0 : 0 ≤ A := Finset.sum_nonneg fun j _ => ha0 j
-  refine ⟨A * CE, mul_nonneg hA0 hCE0, fun W hW i n hn => ?_⟩
+  have ha0 : ∀ n, 0 ≤ a n := fun n ↦ by positivity
+  have hA : ∀ n ≤ 2 * K, a n ≤ A := fun n hn ↦
+    Finset.single_le_sum (f := a) (fun j _ ↦ ha0 j) (Finset.mem_range.2 (by omega))
+  have hA0 : 0 ≤ A := Finset.sum_nonneg fun j _ ↦ ha0 j
+  refine ⟨A * CE, mul_nonneg hA0 hCE0, fun W hW i n hn ↦ ?_⟩
   set w := Background.FMAux.wc W i
   have hwc : ContDiff ℝ ∞ w := Background.FMAux.contDiff_wc hW.1 i
   have hp : ∀ X : Vel 3, bracket X ^ (η + 2 * (n : ℝ)) * ‖iteratedFDeriv ℝ n w X‖ ^ 2 ≤
@@ -185,14 +185,14 @@ theorem lintegral_bracket_iteratedFDeriv_wc_le_mp (Wt : SpatialWeight) (K : ℕ)
       have e : Wt.φ X ^ (2 * n) * ∑ r : Fin n → Fin 3, PhaseSpace.dXL (List.ofFn r) w X ^ 2 =
           ∑ r : Fin n → Fin 3, (Wt.φ X ^ n * PhaseSpace.dXL (List.ofFn r) w X) ^ 2 := by
         rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun r _ => ?_
+        refine Finset.sum_congr rfl fun r _ ↦ ?_
         rw [mul_pow, ← pow_mul, mul_comm n 2]
       rw [e]
-      exact Finset.single_le_sum (f := fun j => ∑ r : Fin j → Fin 3,
+      exact Finset.single_le_sum (f := fun j ↦ ∑ r : Fin j → Fin 3,
         (Wt.φ X ^ j * PhaseSpace.dXL (List.ofFn r) w X) ^ 2)
-        (fun j _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.mem_range.2 (by omega))
+        (fun j _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_range.2 (by omega))
     have hS0 : 0 ≤ ∑ r : Fin n → Fin 3, PhaseSpace.dXL (List.ofFn r) w X ^ 2 :=
-      Finset.sum_nonneg fun _ _ => sq_nonneg _
+      Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
     have hE0 := Background.FMAux.En_nonneg Wt (2 * K) w X
     rw [bracket_rpow_add_two_mul]
     calc bracket X ^ η * bracket X ^ (2 * n) * ‖iteratedFDeriv ℝ n w X‖ ^ 2
@@ -209,14 +209,14 @@ theorem lintegral_bracket_iteratedFDeriv_wc_le_mp (Wt : SpatialWeight) (K : ℕ)
           exact mul_le_mul (mul_le_mul_of_nonneg_left (hA n hn) hJη) hsum
             (mul_nonneg hφ2 hS0) (mul_nonneg hJη hA0)
       _ = _ := by ring
-  have hmeas : Measurable fun X => ENNReal.ofReal (bracket X ^ η *
+  have hmeas : Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η *
       Background.FMAux.En Wt (2 * K) w X) :=
     (((contDiff_bracket_rpow η).continuous.mul
       (Background.FMAux.continuous_En Wt _ hwc)).measurable).ennreal_ofReal
   calc ∫⁻ X, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) * ‖iteratedFDeriv ℝ n w X‖ ^ 2)
       ≤ ∫⁻ X, ENNReal.ofReal A * ENNReal.ofReal (bracket X ^ η *
           Background.FMAux.En Wt (2 * K) w X) := by
-        refine lintegral_mono fun X => ?_
+        refine lintegral_mono fun X ↦ ?_
         rw [← ENNReal.ofReal_mul hA0]
         exact ENNReal.ofReal_le_ofReal (hp X)
     _ = ENNReal.ofReal A * ∫⁻ X, ENNReal.ofReal (bracket X ^ η *
@@ -232,29 +232,29 @@ theorem lintegral_bracket_iteratedFDeriv_le_mp (Wt : SpatialWeight) (K : ℕ) (�
       ∫⁻ X, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) * ‖iteratedFDeriv ℝ n W X‖ ^ 2) ≤
         ENNReal.ofReal (C * XnNorm Wt (2 * K) η ϖ W ^ 2) := by
   obtain ⟨C, hC0, hC⟩ := lintegral_bracket_iteratedFDeriv_wc_le_mp Wt K η ϖ hϖ
-  refine ⟨5 * C, by positivity, fun W hW n hn => ?_⟩
-  have hm : ∀ i, Measurable fun X => ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
-      ‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ ^ 2) := fun i =>
+  refine ⟨5 * C, by positivity, fun W hW n hn ↦ ?_⟩
+  have hm : ∀ i, Measurable fun X ↦ ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
+      ‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ ^ 2) := fun i ↦
     (((contDiff_bracket_rpow _).continuous.mul
       (((Background.FMAux.contDiff_wc hW.1 i).continuous_iteratedFDeriv
         (by exact_mod_cast le_top)).norm.pow 2)).measurable).ennreal_ofReal
   calc ∫⁻ X, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) * ‖iteratedFDeriv ℝ n W X‖ ^ 2)
       ≤ ∫⁻ X, ∑ i, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
           ‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ ^ 2) := by
-        refine lintegral_mono fun X => ?_
+        refine lintegral_mono fun X ↦ ?_
         have hJ := Real.rpow_nonneg (bracket_pos X).le (η + 2 * (n : ℝ))
-        rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => mul_nonneg hJ (sq_nonneg _),
+        rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ mul_nonneg hJ (sq_nonneg _),
           ← Finset.mul_sum]
         refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ hJ)
         have h := norm_iteratedFDeriv_sq_le_wc_mp hW.1 n X
         have : 0 ≤ ∑ i, ‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ ^ 2 :=
-          Finset.sum_nonneg fun _ _ => sq_nonneg _
+          Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
         linarith
     _ = ∑ i, ∫⁻ X, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
           ‖iteratedFDeriv ℝ n (Background.FMAux.wc W i) X‖ ^ 2) :=
-        lintegral_finsetSum _ fun i _ => hm i
+        lintegral_finsetSum _ fun i _ ↦ hm i
     _ ≤ ∑ _i : Fin 5, ENNReal.ofReal (C * XnNorm Wt (2 * K) η ϖ W ^ 2) :=
-        Finset.sum_le_sum fun i _ => hC W hW i n hn
+        Finset.sum_le_sum fun i _ ↦ hC W hW i n hn
     _ ≤ _ := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         rw [show ((5 : ℕ) : ℝ≥0∞) = ENNReal.ofReal 5 by simp, ← ENNReal.ofReal_mul (by norm_num)]
@@ -267,16 +267,16 @@ theorem lintegral_bracket_iteratedFDeriv_le_mp (Wt : SpatialWeight) (K : ℕ) (�
 theorem norm_iteratedFDeriv_iteratedFDeriv_apply_le_mp {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {w : Vel 3 → F} (hw : ContDiff ℝ ∞ w) {k : ℕ} (e : Fin k → Vel 3)
     (he : ∀ i, ‖e i‖ ≤ 1) (j : ℕ) (Y : Vel 3) :
-    ‖iteratedFDeriv ℝ j (fun y => iteratedFDeriv ℝ k w y e) Y‖ ≤
+    ‖iteratedFDeriv ℝ j (fun y ↦ iteratedFDeriv ℝ k w y e) Y‖ ≤
       ‖iteratedFDeriv ℝ (j + k) w Y‖ := by
-  refine ContinuousMultilinearMap.opNorm_le_bound (norm_nonneg _) fun v => ?_
+  refine ContinuousMultilinearMap.opNorm_le_bound (norm_nonneg _) fun v ↦ ?_
   rw [PDEResLib.iteratedFDeriv_iteratedFDeriv_apply (hw.contDiffAt.of_le (mod_cast le_top))]
   refine (ContinuousMultilinearMap.le_opNorm _ _).trans ?_
   have hP : ∏ i, ‖Fin.append v e i‖ ≤ ∏ i, ‖v i‖ := by
     rw [Fin.prod_univ_add]
     simp only [Fin.append_left, Fin.append_right]
-    exact mul_le_of_le_one_right (Finset.prod_nonneg fun _ _ => norm_nonneg _)
-      (Finset.prod_le_one (fun _ _ => norm_nonneg _) fun i _ => he i)
+    exact mul_le_of_le_one_right (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _)
+      (Finset.prod_le_one₀ (fun _ _ ↦ norm_nonneg _) fun i _ ↦ he i)
   exact mul_le_mul_of_nonneg_left hP (norm_nonneg _)
 
 /-- **The scalar unit-cube bound**: if `⟨Y⟩^η ≥ c > 0` for `‖Y‖ ≤ R + 2` and
@@ -287,8 +287,8 @@ theorem abs_le_cube_mp {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) {η R c A :
       ENNReal.ofReal A) {X₀ : Vel 3} (hX₀ : ‖X₀‖ ≤ R) : |u X₀| ≤ 8 * √(c⁻¹ * A) := by
   set L : (Fin 3 → ℝ) →L[ℝ] Vel 3 :=
     ((EuclideanSpace.equiv (Fin 3) ℝ).symm : (Fin 3 → ℝ) ≃L[ℝ] Vel 3).toContinuousLinearMap
-  have hL : ∀ y, L y = WithLp.toLp 2 y := fun y => by simp [L]
-  set v : (Fin 3 → ℝ) → ℝ := fun y => u (L y)
+  have hL : ∀ y, L y = WithLp.toLp 2 y := fun y ↦ by simp [L]
+  set v : (Fin 3 → ℝ) → ℝ := fun y ↦ u (L y)
   have hv : ContDiff ℝ ∞ v := hu.comp L.contDiff
   set z : Fin 3 → ℝ := WithLp.ofLp X₀
   have hz : L z = X₀ := by rw [hL]
@@ -296,25 +296,25 @@ theorem abs_le_cube_mp {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) {η R c A :
   have hvol : (volume.restrict (Icc z (z + 1))) univ ≤ 1 := by
     rw [Measure.restrict_apply_univ, PDEResLib.volume_Icc_add_one]
   have hT : ∀ T : Finset (Fin 3), ∫⁻ y in Icc z (z + 1), ‖iteratedFDeriv ℝ T.card v y
-      (fun k => Pi.single (T.equivFin.symm k : Fin 3) (1 : ℝ))‖ₑ ≤
+      (fun k ↦ Pi.single (T.equivFin.symm k : Fin 3) (1 : ℝ))‖ₑ ≤
       ENNReal.ofReal (√(c⁻¹ * A)) := by
     intro T
     refine (PDEResLib.lintegral_le_sqrt_lintegral_sq hvol
-      (PDEResLib.contDiff_iteratedFDeriv_apply hv _ _).continuous.enorm.measurable.aemeasurable
+      (PDEResLib.contDiff_iteratedFDeriv_apply hv _ _).continuous.eNorm.measurable.aemeasurable
       ).trans ?_
-    set F : Vel 3 → ℝ≥0∞ := fun Y => ENNReal.ofReal (c⁻¹ *
+    set F : Vel 3 → ℝ≥0∞ := fun Y ↦ ENNReal.ofReal (c⁻¹ *
       (bracket Y ^ η * ‖iteratedFDeriv ℝ T.card u Y‖ ^ 2))
     have hFm : Measurable F :=
       (continuous_const.mul ((contDiff_bracket_rpow η).continuous.mul
         ((hu.continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm.pow 2))).measurable
         |>.ennreal_ofReal
     have h1 : ∫⁻ y in Icc z (z + 1), ‖iteratedFDeriv ℝ T.card v y
-        (fun k => Pi.single (T.equivFin.symm k : Fin 3) (1 : ℝ))‖ₑ ^ 2 ≤ ∫⁻ y, F (L y) := by
-      refine (setLIntegral_mono' measurableSet_Icc fun y hy => ?_).trans
+        (fun k ↦ Pi.single (T.equivFin.symm k : Fin 3) (1 : ℝ))‖ₑ ^ 2 ≤ ∫⁻ y, F (L y) := by
+      refine (setLIntegral_mono' measurableSet_Icc fun y hy ↦ ?_).trans
         (setLIntegral_le_lintegral _ _)
       have hY : ‖L y‖ ≤ R + 2 := by
         have h2 : ‖L y - X₀‖ ≤ 2 := by
-          refine PhaseEmbedding.norm_sub_le_two fun i => ?_
+          refine PhaseEmbedding.norm_sub_le_two fun i ↦ ?_
           have h1 : z i ≤ y i := hy.1 i
           have h2 : y i ≤ z i + 1 := hy.2 i
           rw [hL]
@@ -322,12 +322,12 @@ theorem abs_le_cube_mp {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) {η R c A :
         have := norm_sub_norm_le (L y) X₀
         linarith
       have hb : ‖iteratedFDeriv ℝ T.card v y
-          (fun k => Pi.single (T.equivFin.symm k : Fin 3) (1 : ℝ))‖ ≤
+          (fun k ↦ Pi.single (T.equivFin.symm k : Fin 3) (1 : ℝ))‖ ≤
           ‖iteratedFDeriv ℝ T.card u (L y)‖ := by
         rw [show v = u ∘ L from rfl, L.iteratedFDeriv_comp_right hu y (by exact_mod_cast le_top),
           ContinuousMultilinearMap.compContinuousLinearMap_apply]
         refine (ContinuousMultilinearMap.le_opNorm _ _).trans (le_of_eq ?_)
-        rw [Finset.prod_eq_one fun k _ => by rw [hL]; simp, mul_one]
+        rw [Finset.prod_eq_one fun k _ ↦ by rw [hL]; simp, mul_one]
       have hcy := hcY _ hY
       rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
       refine ENNReal.ofReal_le_ofReal ?_
@@ -338,7 +338,7 @@ theorem abs_le_cube_mp {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) {η R c A :
           mul_le_mul_of_nonneg_right hq (sq_nonneg _)
         _ = _ := by ring
     have h2 : ∫⁻ y, F (L y) = ∫⁻ Y, F Y := by
-      have e : (fun y => F (L y)) = F ∘ WithLp.toLp 2 := funext fun y => by
+      have e : (fun y ↦ F (L y)) = F ∘ WithLp.toLp 2 := funext fun y ↦ by
         simp only [Function.comp_apply, hL]
       rw [e]
       exact (PiLp.volume_preserving_toLp (Fin 3)).lintegral_comp hFm
@@ -348,7 +348,7 @@ theorem abs_le_cube_mp {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) {η R c A :
       gcongr
       exact hI T.card (by simpa using Finset.card_le_univ T)
     calc (∫⁻ y in Icc z (z + 1), ‖iteratedFDeriv ℝ T.card v y
-          (fun k => Pi.single (T.equivFin.symm k : Fin 3) (1 : ℝ))‖ₑ ^ 2) ^ (1 / 2 : ℝ)
+          (fun k ↦ Pi.single (T.equivFin.symm k : Fin 3) (1 : ℝ))‖ₑ ^ 2) ^ (1 / 2 : ℝ)
         ≤ (ENNReal.ofReal (c⁻¹ * A)) ^ (1 / 2 : ℝ) := by
           gcongr; exact (h1.trans h2.le).trans h3
       _ = ENNReal.ofReal (√(c⁻¹ * A)) := by
@@ -356,8 +356,8 @@ theorem abs_le_cube_mp {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) {η R c A :
   have hsum : ‖v z‖ₑ ≤ ENNReal.ofReal (8 * √(c⁻¹ * A)) := by
     refine key.trans ?_
     calc ∑ T : Finset (Fin 3), ∫⁻ y in Icc z (z + 1), ‖iteratedFDeriv ℝ T.card v y
-          (fun k => Pi.single (T.equivFin.symm k : Fin 3) (1 : ℝ))‖ₑ
-        ≤ ∑ _T : Finset (Fin 3), ENNReal.ofReal (√(c⁻¹ * A)) := Finset.sum_le_sum fun T _ => hT T
+          (fun k ↦ Pi.single (T.equivFin.symm k : Fin 3) (1 : ℝ))‖ₑ
+        ≤ ∑ _T : Finset (Fin 3), ENNReal.ofReal (√(c⁻¹ * A)) := Finset.sum_le_sum fun T _ ↦ hT T
       _ = _ := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_finset, Fintype.card_fin,
             nsmul_eq_mul]
@@ -375,19 +375,19 @@ theorem norm_iteratedFDeriv_le_XnNorm_mp (Wt : SpatialWeight) {K m : ℕ} (hm : 
       ∀ X : Vel 3, ‖X‖ ≤ R → ‖iteratedFDeriv ℝ m W X‖ ≤ C * XnNorm Wt (2 * K) η ϖ W := by
   obtain ⟨CI, hCI0, hCI⟩ := lintegral_bracket_iteratedFDeriv_wc_le_mp Wt K η ϖ hϖ
   obtain ⟨c, hc, hcY⟩ := exists_le_bracket_rpow (E := Vel 3) η (R + 2)
-  refine ⟨5 * 3 ^ m * (8 * √(c⁻¹ * CI)), by positivity, fun W hW X hX => ?_⟩
+  refine ⟨5 * 3 ^ m * (8 * √(c⁻¹ * CI)), by positivity, fun W hW X hX ↦ ?_⟩
   set N := XnNorm Wt (2 * K) η ϖ W
   have hN0 : 0 ≤ N := Real.sqrt_nonneg _
   -- each coordinate, each basis word
   have hword : ∀ (i : Fin 5) (r : Fin m → Fin 3),
       |iteratedFDeriv ℝ m (Background.FMAux.wc W i) X
-        (fun t => EuclideanSpace.single (r t) (1 : ℝ))| ≤ 8 * √(c⁻¹ * CI) * N := by
+        (fun t ↦ EuclideanSpace.single (r t) (1 : ℝ))| ≤ 8 * √(c⁻¹ * CI) * N := by
     intro i r
     set w := Background.FMAux.wc W i
     have hwc : ContDiff ℝ ∞ w := Background.FMAux.contDiff_wc hW.1 i
-    set e : Fin m → Vel 3 := fun t => EuclideanSpace.single (r t) (1 : ℝ)
-    have he : ∀ t, ‖e t‖ ≤ 1 := fun t => by simp [e]
-    have hu : ContDiff ℝ ∞ (fun Y => iteratedFDeriv ℝ m w Y e) :=
+    set e : Fin m → Vel 3 := fun t ↦ EuclideanSpace.single (r t) (1 : ℝ)
+    have he : ∀ t, ‖e t‖ ≤ 1 := fun t ↦ by simp [e]
+    have hu : ContDiff ℝ ∞ (fun Y ↦ iteratedFDeriv ℝ m w Y e) :=
       PDEResLib.contDiff_iteratedFDeriv_apply hwc m e
     have hb := abs_le_cube_mp hu hc (mul_nonneg hCI0 (sq_nonneg N)) hcY (X₀ := X) ?_ hX
     · calc |iteratedFDeriv ℝ m w X e| ≤ 8 * √(c⁻¹ * (CI * N ^ 2)) := hb
@@ -397,7 +397,7 @@ theorem norm_iteratedFDeriv_le_XnNorm_mp (Wt : SpatialWeight) {K m : ℕ} (hm : 
             ring
     · intro j hj
       have hjm : j + m ≤ 2 * K := by omega
-      refine le_trans (lintegral_mono fun Y => ?_) (hCI W hW i (j + m) hjm)
+      refine le_trans (lintegral_mono fun Y ↦ ?_) (hCI W hW i (j + m) hjm)
       refine ENNReal.ofReal_le_ofReal ?_
       have hJ := bracket_pos Y
       have h1 : bracket Y ^ η ≤ bracket Y ^ (η + 2 * ((j + m : ℕ) : ℝ)) :=
@@ -412,9 +412,9 @@ theorem norm_iteratedFDeriv_le_XnNorm_mp (Wt : SpatialWeight) {K m : ℕ} (hm : 
     intro i
     refine (ContinuousMultilinearMap.norm_le_sum_norm_apply_single _).trans ?_
     calc ∑ r : Fin m → Fin 3, ‖iteratedFDeriv ℝ m (Background.FMAux.wc W i) X
-          (fun t => EuclideanSpace.single (r t) (1 : ℝ))‖
+          (fun t ↦ EuclideanSpace.single (r t) (1 : ℝ))‖
         ≤ ∑ _r : Fin m → Fin 3, 8 * √(c⁻¹ * CI) * N :=
-          Finset.sum_le_sum fun r _ => (Real.norm_eq_abs _).trans_le (hword i r)
+          Finset.sum_le_sum fun r _ ↦ (Real.norm_eq_abs _).trans_le (hword i r)
       _ = _ := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
             Fintype.card_fin, nsmul_eq_mul]
@@ -425,7 +425,7 @@ theorem norm_iteratedFDeriv_le_XnNorm_mp (Wt : SpatialWeight) {K m : ℕ} (hm : 
   have h2 : ∑ i, ‖iteratedFDeriv ℝ m (Background.FMAux.wc W i) X‖ ^ 2 ≤ 5 * B ^ 2 := by
     calc ∑ i, ‖iteratedFDeriv ℝ m (Background.FMAux.wc W i) X‖ ^ 2
         ≤ ∑ _i : Fin 5, B ^ 2 :=
-          Finset.sum_le_sum fun i _ => pow_le_pow_left₀ (norm_nonneg _) (hcoord i) 2
+          Finset.sum_le_sum fun i _ ↦ pow_le_pow_left₀ (norm_nonneg _) (hcoord i) 2
       _ = 5 * B ^ 2 := by simp
   have h3 : ‖iteratedFDeriv ℝ m W X‖ ^ 2 ≤ (5 * B) ^ 2 := by nlinarith
   have h4 := (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 h3

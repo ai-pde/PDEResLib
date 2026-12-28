@@ -41,20 +41,20 @@ set_option maxHeartbeats 400000 in
 theorem abs_sub_le_integral_segment {v : E → ℝ} (hv : ContDiff ℝ 1 v) (x y : E) :
     |v y - v x| ≤ ‖y - x‖ * ∫ t in (0:ℝ)..1, ‖fderiv ℝ v (x + t • (y - x))‖ := by
   set d := y - x with hd
-  set φ : ℝ → E := fun t => x + t • d with hφ_def
+  set φ : ℝ → E := fun t ↦ x + t • d with hφ_def
   have hφ_cont : Continuous φ := continuous_const.add (continuous_id'.smul continuous_const)
-  have hφ_deriv : ∀ t : ℝ, HasDerivAt φ d t := fun t =>
+  have hφ_deriv : ∀ t : ℝ, HasDerivAt φ d t := fun t ↦
     (hasDerivAt_iff_hasFDerivAt.mpr
       (ContinuousLinearMap.toSpanSingleton ℝ d).hasFDerivAt).const_add x
   have hdiff : Differentiable ℝ v := hv.differentiable (by norm_num)
   have hg_deriv : ∀ t : ℝ, HasDerivAt (v ∘ φ) (fderiv ℝ v (φ t) d) t :=
-    fun t => (hdiff (φ t)).hasFDerivAt.comp_hasDerivAt t (hφ_deriv t)
+    fun t ↦ (hdiff (φ t)).hasFDerivAt.comp_hasDerivAt t (hφ_deriv t)
   have hcont_fderiv : Continuous (fderiv ℝ v) := hv.continuous_fderiv (by norm_num)
-  have hg'_cont : Continuous (fun t => fderiv ℝ v (φ t) d) :=
+  have hg'_cont : Continuous (fun t ↦ fderiv ℝ v (φ t) d) :=
     (hcont_fderiv.comp hφ_cont).clm_apply continuous_const
   have hFTC : ∫ t in (0:ℝ)..1, fderiv ℝ v (φ t) d = (v ∘ φ) 1 - (v ∘ φ) 0 := by
     exact intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (fun t _ => hg_deriv t) (hg'_cont.intervalIntegrable 0 1)
+      (fun t _ ↦ hg_deriv t) (hg'_cont.intervalIntegrable 0 1)
   have hφ1 : (v ∘ φ) 1 = v y := by
     simp only [Function.comp, hφ_def, one_smul, hd, add_sub_cancel]
   have hφ0 : (v ∘ φ) 0 = v x := by
@@ -94,31 +94,31 @@ private lemma hardy_integral_le (hn : 0 < n) {g : ℝ → ℝ} (hg : Continuous 
     (hg_nn : ∀ s, 0 ≤ g s) {r : ℝ} (hr : 0 ≤ r) :
     ∫ ρ in (0:ℝ)..r, ρ ^ (n - 1 : ℕ) * ∫ s in (0:ℝ)..ρ, g s ≤
       (r ^ n / ↑n) * ∫ s in (0:ℝ)..r, g s := by
-  set G : ℝ → ℝ := fun ρ => ∫ s in (0:ℝ)..ρ, g s
-  have hG_deriv : ∀ ρ : ℝ, HasDerivAt G (g ρ) ρ := fun ρ =>
+  set G : ℝ → ℝ := fun ρ ↦ ∫ s in (0:ℝ)..ρ, g s
+  have hG_deriv : ∀ ρ : ℝ, HasDerivAt G (g ρ) ρ := fun ρ ↦
     integral_hasDerivAt_right (hg.intervalIntegrable 0 ρ)
       (hg.stronglyMeasurableAtFilter volume _) hg.continuousAt
   have hG_cont : Continuous G :=
-    continuous_iff_continuousAt.mpr (fun x => (hG_deriv x).continuousAt)
+    continuous_iff_continuousAt.mpr (fun x ↦ (hG_deriv x).continuousAt)
   -- Product derivative: d/dρ [(ρ^n/n) G(ρ)] = ρ^{n-1} G(ρ) + (ρ^n/n) g(ρ)
-  set f1 : ℝ → ℝ := fun ρ => ρ ^ (n - 1 : ℕ) * G ρ
-  set f2 : ℝ → ℝ := fun ρ => ρ ^ n / ↑n * g ρ
+  set f1 : ℝ → ℝ := fun ρ ↦ ρ ^ (n - 1 : ℕ) * G ρ
+  set f2 : ℝ → ℝ := fun ρ ↦ ρ ^ n / ↑n * g ρ
   have hn_ne : (↑n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-  have hp_deriv : ∀ ρ : ℝ, HasDerivAt (fun x : ℝ => x ^ n / ↑n) (ρ ^ (n-1:ℕ)) ρ := by
+  have hp_deriv : ∀ ρ : ℝ, HasDerivAt (fun x : ℝ ↦ x ^ n / ↑n) (ρ ^ (n-1:ℕ)) ρ := by
     intro ρ
     have hd := (differentiableAt_pow (𝕜 := ℝ) n (x := ρ)).div_const (↑n : ℝ)
-    have hdr : deriv (fun x : ℝ => x ^ n / (↑n : ℝ)) ρ = ρ ^ (n - 1) := by
+    have hdr : deriv (fun x : ℝ ↦ x ^ n / (↑n : ℝ)) ρ = ρ ^ (n - 1) := by
       simp [hn_ne]
     rw [← hdr]; exact hd.hasDerivAt
-  have hprod_deriv : ∀ ρ : ℝ, HasDerivAt (fun ρ => (ρ ^ n / ↑n) * G ρ)
+  have hprod_deriv : ∀ ρ : ℝ, HasDerivAt (fun ρ ↦ (ρ ^ n / ↑n) * G ρ)
       (f1 ρ + f2 ρ) ρ :=
-    fun ρ => (hp_deriv ρ).mul (hG_deriv ρ)
-  have hsum_cont : Continuous (fun ρ => f1 ρ + f2 ρ) :=
+    fun ρ ↦ (hp_deriv ρ).mul (hG_deriv ρ)
+  have hsum_cont : Continuous (fun ρ ↦ f1 ρ + f2 ρ) :=
     ((continuous_pow _).mul hG_cont).add (((continuous_pow n).div_const _).mul hg)
   -- FTC: (r^n/n) G(r) = ∫₀^r [f1 + f2]
   have hFTC0 : r ^ n / ↑n * G r - 0 ^ n / ↑n * G 0 =
       ∫ y in (0:ℝ)..r, (f1 y + f2 y) :=
-    (integral_eq_sub_of_hasDerivAt (fun ρ _ => hprod_deriv ρ)
+    (integral_eq_sub_of_hasDerivAt (fun ρ _ ↦ hprod_deriv ρ)
       (hsum_cont.intervalIntegrable 0 r)).symm
   simp only [zero_pow hn.ne', zero_div, zero_mul, sub_zero] at hFTC0
   have hFTC := hFTC0
@@ -133,7 +133,7 @@ private lemma hardy_integral_le (hn : 0 < n) {g : ℝ → ℝ} (hg : Continuous 
   rw [hsplit] at hFTC
   -- Nonneg remainder
   have hf2_nn : 0 ≤ ∫ y in (0:ℝ)..r, f2 y :=
-    intervalIntegral.integral_nonneg hr (fun ρ hρ =>
+    intervalIntegral.integral_nonneg hr (fun ρ hρ ↦
       mul_nonneg (div_nonneg (pow_nonneg hρ.1 n) (Nat.cast_nonneg n)) (hg_nn ρ))
   linarith
 
@@ -146,7 +146,7 @@ private lemma fubini_swap {F : E → ℝ} (hF : Continuous F) {r : ℝ} (hr : 0 
   set B := Metric.ball (0 : E) r
   set I := Ioc (0 : ℝ) 1
   -- g : E × ℝ → ℝ, g(w, t) = ‖w‖ * F(tw)
-  set g : E × ℝ → ℝ := fun p => ‖p.1‖ * F (p.2 • p.1)
+  set g : E × ℝ → ℝ := fun p ↦ ‖p.1‖ * F (p.2 • p.1)
   have hg_cont : Continuous g :=
     (continuous_norm.comp continuous_fst).mul
       (hF.comp (continuous_snd.smul continuous_fst))
@@ -177,17 +177,19 @@ private lemma subst_integral_mul' (g : ℝ → ℝ) (ρ : ℝ) :
   simp only [mul_zero, mul_one, smul_eq_mul] at h; exact h
 
 -- Pointwise LHS: ‖ρσ‖ * ∫₀¹ F(tρσ) dt = ∫₀^ρ F(sσ) ds  (for ρ ≥ 0)
-set_option maxHeartbeats 800000 in
 private lemma pointwise_LHS_eq {F : E → ℝ} (σ : sphere (0 : E) 1) (ρ : ℝ) (hρ : 0 ≤ ρ) :
     ‖ρ • (σ : E)‖ * ∫ t in (0:ℝ)..1, F (t • (ρ • (σ : E))) =
       ∫ s in (0:ℝ)..ρ, F (s • (σ : E)) := by
-  rcases eq_or_lt_of_le hρ with rfl | hρ_pos
-  · simp
+  rcases eq_or_lt_of_le hρ with hρ0 | hρ_pos
+  · rw [← hρ0, zero_smul, norm_zero, zero_mul, intervalIntegral.integral_same]
   have hσ : ‖(σ : E)‖ = 1 := mem_sphere_zero_iff_norm.mp σ.2
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos hρ_pos, hσ, mul_one]
-  simp_rw [show ∀ t : ℝ, F (t • ρ • (σ : E)) = F ((ρ * t) • (σ : E)) from
-    fun t => by congr 1; rw [smul_smul]; ring_nf]
-  exact subst_integral_mul' (fun s => F (s • ↑σ)) ρ
+  have h := subst_integral_mul' (fun s ↦ F (s • (σ : E))) ρ
+  rw [← h]
+  congr 1
+  refine intervalIntegral.integral_congr fun t _ ↦ ?_
+  show F (t • ρ • (σ : E)) = F ((ρ * t) • (σ : E))
+  rw [smul_smul, mul_comm t ρ]
 
 -- Polar decomposition for continuous f on a ball
 set_option maxHeartbeats 6400000 in
@@ -197,7 +199,7 @@ private lemma ball_integral_eq_polar (hn : 0 < n) {f : E → ℝ} (hf : Continuo
       ∫ σ : sphere (0 : E) 1,
         (∫ ρ in (0:ℝ)..r, ρ ^ (n - 1 : ℕ) * f (ρ • ↑σ))
         ∂(volume : Measure E).toSphere := by
-  haveI : Nontrivial E :=
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   set μ : Measure E := volume
   have hmp := μ.measurePreserving_homeomorphUnitSphereProd
@@ -206,8 +208,8 @@ private lemma ball_integral_eq_polar (hn : 0 < n) {f : E → ℝ} (hf : Continuo
   set g : E → ℝ := (Metric.ball (0:E) r).indicator f
   have h_sub : ∫ x : ({(0:E)}ᶜ : Set E), g x.1 ∂(μ.comap Subtype.val) = ∫ x, g x ∂μ := by
     rw [integral_subtype_comap (measurableSet_singleton _).compl, restrict_compl_singleton]
-  set h : sphere (0:E) 1 × Ioi (0:ℝ) → ℝ := fun p => g (p.2.1 • (p.1 : E))
-  have h_eq : (fun x : ({(0:E)}ᶜ : Set E) => g x.1) = h ∘ homeomorphUnitSphereProd E := by
+  set h : sphere (0:E) 1 × Ioi (0:ℝ) → ℝ := fun p ↦ g (p.2.1 • (p.1 : E))
+  have h_eq : (fun x : ({(0:E)}ᶜ : Set E) ↦ g x.1) = h ∘ homeomorphUnitSphereProd E := by
     ext x; simp only [Function.comp, h, homeomorphUnitSphereProd_apply_fst_coe,
       homeomorphUnitSphereProd_apply_snd_coe, smul_inv_smul₀ (norm_ne_zero_iff.mpr x.2)]
   have h_intble : Integrable h (μ.toSphere.prod (Measure.volumeIoiPow (n - 1))) := by
@@ -227,17 +229,17 @@ private lemma ball_integral_eq_polar (hn : 0 < n) {f : E → ℝ} (hf : Continuo
     ∫ ρ in (0:ℝ)..r, ρ ^ (n-1:ℕ) * f (ρ • ↑σ)
   simp only [Measure.volumeIoiPow, ENNReal.ofReal]
   rw [integral_withDensity_eq_integral_smul
-    (measurable_subtype_coe.pow_const _).real_toNNReal]
-  simp_rw [fun ρ : Ioi (0:ℝ) => show
+    (measurable_subtypeVal.pow_const _).real_toNNReal]
+  simp_rw [fun ρ : Ioi (0:ℝ) ↦ show
       (Real.toNNReal ((ρ:ℝ) ^ (n-1:ℕ))) • g ((ρ:ℝ) • ↑σ) =
         (ρ:ℝ) ^ (n-1:ℕ) * g ((ρ:ℝ) • ↑σ) from by
     rw [NNReal.smul_def, Real.coe_toNNReal _ (pow_nonneg (le_of_lt ρ.2) _), smul_eq_mul]]
-  rw [integral_subtype_comap measurableSet_Ioi (fun ρ : ℝ => ρ ^ (n-1:ℕ) * g (ρ • ↑σ))]
+  rw [integral_subtype_comap measurableSet_Ioi (fun ρ : ℝ ↦ ρ ^ (n-1:ℕ) * g (ρ • ↑σ))]
   have hσ : ‖(σ : E)‖ = 1 := mem_sphere_zero_iff_norm.mp σ.2
-  rw [setIntegral_congr_fun measurableSet_Ioi (fun ρ hρ => by
+  rw [setIntegral_congr_fun measurableSet_Ioi (fun ρ hρ ↦ by
     have h_norm : ‖ρ • (σ : E)‖ = ρ := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_pos hρ, hσ, mul_one]
-    show ρ ^ (n-1:ℕ) * g (ρ • ↑σ) = (Iio r).indicator (fun ρ => ρ ^ (n-1:ℕ) * f (ρ • ↑σ)) ρ
+    show ρ ^ (n-1:ℕ) * g (ρ • ↑σ) = (Iio r).indicator (fun ρ ↦ ρ ^ (n-1:ℕ) * f (ρ • ↑σ)) ρ
     simp only [g, indicator, mem_ball_zero_iff, h_norm, mem_Iio]
     split_ifs with hlt
     · rfl
@@ -250,17 +252,17 @@ private lemma ball_integral_eq_polar (hn : 0 < n) {f : E → ℝ} (hf : Continuo
 set_option maxHeartbeats 3200000 in
 private lemma integrableOn_div_norm_pow (hn : 0 < n) {F : E → ℝ} (hF : Continuous F)
     (hF_nn : ∀ z, 0 ≤ F z) {r : ℝ} (hr : 0 < r) :
-    IntegrableOn (fun z : E => F z / ‖z‖ ^ (n - 1 : ℕ)) (Metric.ball (0 : E) r) volume := by
-  haveI : Nontrivial E :=
+    IntegrableOn (fun z : E ↦ F z / ‖z‖ ^ (n - 1 : ℕ)) (Metric.ball (0 : E) r) volume := by
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
-  have h_recip : IntegrableOn (fun z : E => (1:ℝ) / ‖z‖ ^ (n - 1 : ℕ))
+  have h_recip : IntegrableOn (fun z : E ↦ (1:ℝ) / ‖z‖ ^ (n - 1 : ℕ))
       (Metric.ball (0 : E) r) volume := by
     have key := (integrableOn_fun_norm_addHaar (μ := (volume : Measure E))
-      (f := fun y : ℝ => (1:ℝ) / y ^ (n - 1 : ℕ)) (r := r)).mpr
+      (f := fun y : ℝ ↦ (1:ℝ) / y ^ (n - 1 : ℕ)) (r := r)).mpr
     simp only [finrank_euclideanSpace_fin] at key; apply key
     exact (integrableOn_const (C := (1:ℝ)) (μ := volume) (s := Ioo (0:ℝ) r)
       measure_Ioo_lt_top.ne).congr_fun
-      (fun y hy => by
+      (fun y hy ↦ by
         simp only [mem_Ioo] at hy
         show (1 : ℝ) = y ^ (n - 1 : ℕ) • ((1 : ℝ) / y ^ (n - 1 : ℕ))
         rw [smul_eq_mul, div_eq_mul_inv, one_mul, mul_inv_cancel₀ (pow_ne_zero _ hy.1.ne')])
@@ -270,7 +272,7 @@ private lemma integrableOn_div_norm_pow (hn : 0 < n) {F : E → ℝ} (hF : Conti
   set C := F w
   exact (Integrable.smul C h_recip).mono'
     ((hF.measurable.div (measurable_norm.pow_const _)).aestronglyMeasurable.restrict)
-    (ae_restrict_of_forall_mem measurableSet_ball (fun z hz => by
+    (ae_restrict_of_forall_mem measurableSet_ball (fun z hz ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (hF_nn z) (pow_nonneg (norm_nonneg z) _))]
       simp only [Pi.smul_apply, smul_eq_mul, mul_one_div]
       exact div_le_div_of_nonneg_right (hmax (Metric.ball_subset_closedBall hz))
@@ -280,22 +282,22 @@ private lemma integrableOn_div_norm_pow (hn : 0 < n) {F : E → ℝ} (hF : Conti
 set_option maxHeartbeats 6400000 in
 private lemma rhs_polar_eq (hn : 0 < n) {F : E → ℝ} (hF : Continuous F)
     (hF_nn : ∀ z, 0 ≤ F z) {r : ℝ} (hr : 0 < r)
-    (h_int : IntegrableOn (fun z : E => F z / ‖z‖ ^ (n - 1 : ℕ)) (Metric.ball (0 : E) r) volume) :
+    (h_int : IntegrableOn (fun z : E ↦ F z / ‖z‖ ^ (n - 1 : ℕ)) (Metric.ball (0 : E) r) volume) :
     ∫ z in Metric.ball (0 : E) r, F z / ‖z‖ ^ (n - 1) =
       ∫ σ : sphere (0 : E) 1,
         (∫ ρ in (0:ℝ)..r, F (ρ • ↑σ))
         ∂(volume : Measure E).toSphere := by
-  haveI : Nontrivial E :=
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   set μ : Measure E := volume
   have hmp := μ.measurePreserving_homeomorphUnitSphereProd
   rw [show Module.finrank ℝ E = n from finrank_euclideanSpace_fin] at hmp
   rw [← MeasureTheory.integral_indicator measurableSet_ball]
-  set g : E → ℝ := (Metric.ball (0:E) r).indicator (fun z => F z / ‖z‖ ^ (n-1))
+  set g : E → ℝ := (Metric.ball (0:E) r).indicator (fun z ↦ F z / ‖z‖ ^ (n-1))
   have h_sub : ∫ x : ({(0:E)}ᶜ : Set E), g x.1 ∂(μ.comap Subtype.val) = ∫ x, g x ∂μ := by
     rw [integral_subtype_comap (measurableSet_singleton _).compl, restrict_compl_singleton]
-  set h : sphere (0:E) 1 × Ioi (0:ℝ) → ℝ := fun p => g (p.2.1 • (p.1 : E))
-  have h_eq : (fun x : ({(0:E)}ᶜ : Set E) => g x.1) = h ∘ homeomorphUnitSphereProd E := by
+  set h : sphere (0:E) 1 × Ioi (0:ℝ) → ℝ := fun p ↦ g (p.2.1 • (p.1 : E))
+  have h_eq : (fun x : ({(0:E)}ᶜ : Set E) ↦ g x.1) = h ∘ homeomorphUnitSphereProd E := by
     ext x; simp only [Function.comp, h, homeomorphUnitSphereProd_apply_fst_coe,
       homeomorphUnitSphereProd_apply_snd_coe, smul_inv_smul₀ (norm_ne_zero_iff.mpr x.2)]
   have h_intble : Integrable h (μ.toSphere.prod (Measure.volumeIoiPow (n - 1))) := by
@@ -312,16 +314,16 @@ private lemma rhs_polar_eq (hn : 0 < n) {F : E → ℝ} (hF : Continuous F)
     ∫ ρ in (0:ℝ)..r, F (ρ • ↑σ)
   simp only [Measure.volumeIoiPow, ENNReal.ofReal]
   rw [integral_withDensity_eq_integral_smul
-    (measurable_subtype_coe.pow_const _).real_toNNReal]
-  simp_rw [fun ρ : Ioi (0:ℝ) => show
+    (measurable_subtypeVal.pow_const _).real_toNNReal]
+  simp_rw [fun ρ : Ioi (0:ℝ) ↦ show
       (Real.toNNReal ((ρ:ℝ) ^ (n-1:ℕ))) • g ((ρ:ℝ) • ↑σ) =
         (ρ:ℝ) ^ (n-1:ℕ) * g ((ρ:ℝ) • ↑σ) from by
     rw [NNReal.smul_def, Real.coe_toNNReal _ (pow_nonneg (le_of_lt ρ.2) _), smul_eq_mul]]
-  rw [integral_subtype_comap measurableSet_Ioi (fun ρ : ℝ => ρ ^ (n-1:ℕ) * g (ρ • ↑σ))]
+  rw [integral_subtype_comap measurableSet_Ioi (fun ρ : ℝ ↦ ρ ^ (n-1:ℕ) * g (ρ • ↑σ))]
   have hσ : ‖(σ : E)‖ = 1 := mem_sphere_zero_iff_norm.mp σ.2
   conv_lhs =>
-    rw [setIntegral_congr_fun measurableSet_Ioi (fun ρ (hρ : ρ ∈ Ioi (0:ℝ)) => show
-        ρ ^ (n-1:ℕ) * g (ρ • ↑σ) = (Iio r).indicator (fun ρ => F (ρ • ↑σ)) ρ from by
+    rw [setIntegral_congr_fun measurableSet_Ioi (fun ρ (hρ : ρ ∈ Ioi (0:ℝ)) ↦ show
+        ρ ^ (n-1:ℕ) * g (ρ • ↑σ) = (Iio r).indicator (fun ρ ↦ F (ρ • ↑σ)) ρ from by
       have h_norm : ‖ρ • (σ : E)‖ = ρ := by
         rw [norm_smul, Real.norm_eq_abs, abs_of_pos hρ, hσ, mul_one]
       simp only [g, indicator, mem_ball_zero_iff, h_norm, mem_Iio]
@@ -338,14 +340,14 @@ private lemma core_inequality (hn : 0 < n) {F : E → ℝ} (hF : Continuous F) (
     {r : ℝ} (hr : 0 < r) :
     ∫ w in Metric.ball (0 : E) r, ‖w‖ * ∫ t in (0:ℝ)..1, F (t • w) ≤
       (r ^ n / ↑n) * ∫ z in Metric.ball (0 : E) r, F z / ‖z‖ ^ (n - 1) := by
-  haveI : Nontrivial E :=
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   set μ : Measure E := volume
   -- Continuity of LHS integrand
-  set fLHS : E → ℝ → ℝ := fun w t => F (t • w)
+  set fLHS : E → ℝ → ℝ := fun w t ↦ F (t • w)
   have hfLHS : Continuous (Function.uncurry fLHS) :=
     hF.comp (continuous_snd.smul continuous_fst)
-  have hLHS_cont : Continuous (fun w : E => ‖w‖ * ∫ t in (0:ℝ)..1, F (t • w)) :=
+  have hLHS_cont : Continuous (fun w : E ↦ ‖w‖ * ∫ t in (0:ℝ)..1, F (t • w)) :=
     continuous_norm.mul (continuous_parametric_intervalIntegral_of_continuous' hfLHS 0 1)
   -- Convert LHS to polar coordinates
   rw [ball_integral_eq_polar hn hLHS_cont hr]
@@ -353,17 +355,17 @@ private lemma core_inequality (hn : 0 < n) {F : E → ℝ} (hF : Continuous F) (
     arg 2; ext σ
     rw [show ∫ ρ in (0:ℝ)..r, ρ ^ (n-1:ℕ) * (‖ρ • (σ:E)‖ * ∫ t in (0:ℝ)..1, F (t • (ρ • (σ:E)))) =
         ∫ ρ in (0:ℝ)..r, ρ ^ (n-1:ℕ) * ∫ s in (0:ℝ)..ρ, F (s • (σ:E)) from
-      intervalIntegral.integral_congr (fun ρ hρ => by
+      intervalIntegral.integral_congr (fun ρ hρ ↦ by
         rw [uIcc_of_le hr.le] at hρ; congr 1; exact pointwise_LHS_eq σ ρ hρ.1)]
   -- Convert RHS to polar coordinates
   rw [rhs_polar_eq hn hF hF_nn hr (integrableOn_div_norm_pow hn hF hF_nn hr)]
   -- Continuity of the per-angle function ∫₀ʳ F(ρ•σ) dρ
-  set fRHS : sphere (0:E) 1 → ℝ → ℝ := fun σ ρ => F (ρ • (σ:E))
+  set fRHS : sphere (0:E) 1 → ℝ → ℝ := fun σ ρ ↦ F (ρ • (σ:E))
   have hfRHS : Continuous (Function.uncurry fRHS) :=
-    hF.comp (continuous_snd.smul (continuous_subtype_val.comp continuous_fst))
-  have hg_cont : Continuous (fun σ : sphere (0:E) 1 => ∫ ρ in (0:ℝ)..r, F (ρ • (σ:E))) :=
+    hF.comp (continuous_snd.smul (continuous_subtypeVal.comp continuous_fst))
+  have hg_cont : Continuous (fun σ : sphere (0:E) 1 ↦ ∫ ρ in (0:ℝ)..r, F (ρ • (σ:E))) :=
     continuous_parametric_intervalIntegral_of_continuous' hfRHS 0 r
-  have hg_int : Integrable (fun σ : sphere (0:E) 1 => ∫ ρ in (0:ℝ)..r, F (ρ • (σ:E))) μ.toSphere := by
+  have hg_int : Integrable (fun σ : sphere (0:E) 1 ↦ ∫ ρ in (0:ℝ)..r, F (ρ • (σ:E))) μ.toSphere := by
     rw [← integrableOn_univ]
     exact hg_cont.continuousOn.integrableOn_compact (μ := μ.toSphere) isCompact_univ
   rw [show r ^ n / ↑n * ∫ σ, (∫ ρ in (0:ℝ)..r, F (ρ • ↑σ)) ∂μ.toSphere =
@@ -374,10 +376,10 @@ private lemma core_inequality (hn : 0 < n) {F : E → ℝ} (hF : Continuous F) (
   · filter_upwards with σ
     apply intervalIntegral.integral_nonneg hr.le
     intro ρ hρ
-    exact mul_nonneg (pow_nonneg hρ.1 _) (intervalIntegral.integral_nonneg hρ.1 (fun s _ => hF_nn _))
+    exact mul_nonneg (pow_nonneg hρ.1 _) (intervalIntegral.integral_nonneg hρ.1 (fun s _ ↦ hF_nn _))
   · exact hg_int.const_mul _
   · filter_upwards with σ
-    exact hardy_integral_le hn (hF.comp (continuous_id'.smul continuous_const)) (fun s => hF_nn _) hr.le
+    exact hardy_integral_le hn (hF.comp (continuous_id'.smul continuous_const)) (fun s ↦ hF_nn _) hr.le
 
 set_option maxHeartbeats 1600000 in
 /-- **Local Morrey estimate** for `C¹` functions (`n ≥ 1`). -/
@@ -385,20 +387,20 @@ theorem integral_abs_sub_le_of_contDiff (hn : 0 < n) {v : E → ℝ} (hv : ContD
     {r : ℝ} (hr : 0 < r) :
     ∫ y in Metric.ball x r, |v y - v x| ≤
       (r ^ n / n) * ∫ z in Metric.ball x r, ‖fderiv ℝ v z‖ / ‖x - z‖ ^ (n - 1) := by
-  set F : E → ℝ := fun z => ‖fderiv ℝ v z‖
+  set F : E → ℝ := fun z ↦ ‖fderiv ℝ v z‖
   have hF_cont : Continuous F := (hv.continuous_fderiv (by norm_num)).norm
-  have hF_nn : ∀ z, 0 ≤ F z := fun z => norm_nonneg _
-  have h_abs_cont : Continuous (fun y : E => |v y - v x|) :=
+  have hF_nn : ∀ z, 0 ≤ F z := fun z ↦ norm_nonneg _
+  have h_abs_cont : Continuous (fun y : E ↦ |v y - v x|) :=
     continuous_abs.comp (hv.continuous.sub continuous_const)
-  have h_seg_cont : Continuous (fun y : E =>
+  have h_seg_cont : Continuous (fun y : E ↦
       ‖y - x‖ * ∫ t in (0:ℝ)..1, F (x + t • (y - x))) := by
     apply Continuous.mul (continuous_norm.comp (continuous_id.sub continuous_const))
     apply continuous_parametric_intervalIntegral_of_continuous' (μ := volume)
     exact hF_cont.comp
       (continuous_const.add (continuous_snd.smul (continuous_fst.sub continuous_const)))
-  set F' : E → ℝ := fun z => F (x + z)
+  set F' : E → ℝ := fun z ↦ F (x + z)
   have hF'_cont : Continuous F' := hF_cont.comp (continuous_const.add continuous_id)
-  have hF'_nn : ∀ z, 0 ≤ F' z := fun z => hF_nn (x + z)
+  have hF'_nn : ∀ z, 0 ≤ F' z := fun z ↦ hF_nn (x + z)
   have hcore := core_inequality hn hF'_cont hF'_nn hr
   calc ∫ y in Metric.ball x r, |v y - v x|
       ≤ ∫ y in Metric.ball x r,
@@ -413,7 +415,7 @@ theorem integral_abs_sub_le_of_contDiff (hn : 0 < n) {v : E → ℝ} (hv : ContD
     _ ≤ (r ^ n / ↑n) * ∫ z in Metric.ball (0 : E) r, F' z / ‖z‖ ^ (n - 1) := hcore
     _ = (r ^ n / ↑n) * ∫ z in Metric.ball x r, F z / ‖x - z‖ ^ (n - 1) := by
         congr 1
-        rw [setIntegral_ball_translate x (fun z => F z / ‖x - z‖ ^ (n - 1))]
+        rw [setIntegral_ball_translate x (fun z ↦ F z / ‖x - z‖ ^ (n - 1))]
         congr 1; ext z; show F' z / ‖z‖ ^ (n - 1) = F (x + z) / ‖x - (x + z)‖ ^ (n - 1)
         simp only [F']
         congr 1
@@ -433,7 +435,7 @@ theorem core_inequality_pub (hn : 0 < n) {F : E → ℝ} (hF : Continuous F) (hF
 continuous nonnegative `F`. -/
 theorem integrableOn_div_norm_pow_pub (hn : 0 < n) {F : E → ℝ} (hF : Continuous F)
     (hF_nn : ∀ z, 0 ≤ F z) {r : ℝ} (hr : 0 < r) :
-    IntegrableOn (fun z : E => F z / ‖z‖ ^ (n - 1 : ℕ)) (Metric.ball (0 : E) r) volume :=
+    IntegrableOn (fun z : E ↦ F z / ‖z‖ ^ (n - 1 : ℕ)) (Metric.ball (0 : E) r) volume :=
   integrableOn_div_norm_pow hn hF hF_nn hr
 
 end Morrey

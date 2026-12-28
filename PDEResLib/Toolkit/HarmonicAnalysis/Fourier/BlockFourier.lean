@@ -62,7 +62,7 @@ theorem fourier_helmholtzFst (f : 𝓢(P, ℂ)) (z : P) :
         ⟪(WithLp.ofLp z).1, stdOrthonormalBasis ℝ E i⟫ := by simp [WithLp.prod_inner_apply]
   simp_rw [hi]
   rw [helmholtzWeight, ← sum_real_inner_sq, Finset.sum_congr rfl
-    (fun i _ => show _ = (-4 * (Real.pi : ℂ) ^ 2 * 𝓕 f z) *
+    (fun i _ ↦ show _ = (-4 * (Real.pi : ℂ) ^ 2 * 𝓕 f z) *
       (⟪(WithLp.ofLp z).1, stdOrthonormalBasis ℝ E i⟫ : ℂ) ^ 2 by push_cast; ring),
     ← Finset.mul_sum]
   push_cast
@@ -81,7 +81,7 @@ theorem fourier_helmholtzSnd (f : 𝓢(P, ℂ)) (z : P) :
         ⟪(WithLp.ofLp z).2, stdOrthonormalBasis ℝ E i⟫ := by simp [WithLp.prod_inner_apply]
   simp_rw [hi]
   rw [helmholtzWeight, ← sum_real_inner_sq, Finset.sum_congr rfl
-    (fun i _ => show _ = (-4 * (Real.pi : ℂ) ^ 2 * 𝓕 f z) *
+    (fun i _ ↦ show _ = (-4 * (Real.pi : ℂ) ^ 2 * 𝓕 f z) *
       (⟪(WithLp.ofLp z).2, stdOrthonormalBasis ℝ E i⟫ : ℂ) ^ 2 by push_cast; ring),
     ← Finset.mul_sum]
   push_cast
@@ -95,14 +95,14 @@ theorem lintegral_enorm_sq_fourier_helmholtz (f : 𝓢(P, ℂ)) :
   rw [← lintegral_enorm_sq_fourier_schwartz]
   apply lintegral_congr
   intro z
-  rw [fourier_helmholtzFst, fourier_helmholtzSnd, enorm_mul, enorm_mul, ← mul_assoc]
+  rw [fourier_helmholtzFst, fourier_helmholtzSnd, eNorm_mul, eNorm_mul, ← mul_assoc]
   have h (x : E) : ‖(helmholtzWeight x : ℂ)‖ₑ = ENNReal.ofReal (helmholtzWeight x) := by
     rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (helmholtzWeight_pos x).le]
   rw [h, h]
 
 /-- Inverse Fourier transform of a separated product, on the Hilbert product space. -/
 theorem fourierInv_separated_mul (f g : E → ℂ) (x y : E) :
-    𝓕⁻ (fun z : P => f (WithLp.ofLp z).1 * g (WithLp.ofLp z).2)
+    𝓕⁻ (fun z : P ↦ f (WithLp.ofLp z).1 * g (WithLp.ofLp z).2)
       (WithLp.toLp 2 (x, y)) = 𝓕⁻ f x * 𝓕⁻ g y := by
   simp only [Real.fourierInv_eq, Circle.smul_def, smul_eq_mul]
   rw [← (WithLp.volume_preserving_toLp E E).integral_comp
@@ -117,6 +117,6 @@ theorem fourierInv_separated_mul (f g : E → ℂ) (x y : E) :
     ring
   simp_rw [he]
   exact integral_prod_mul (μ := volume) (ν := volume)
-    (fun v => (𝐞 (⟪v, x⟫) : ℂ) * f v) (fun v => (𝐞 (⟪v, y⟫) : ℂ) * g v)
+    (fun v ↦ (𝐞 (⟪v, x⟫) : ℂ) * f v) (fun v ↦ (𝐞 (⟪v, y⟫) : ℂ) * g v)
 
 end PDEResLib

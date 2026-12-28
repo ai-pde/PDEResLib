@@ -45,20 +45,20 @@ theorem measure_le_mul_measure_cthickening {P : Set (Set X)} (hcount : (P).Count
     (hK : ∀ x ∈ K, ∀ Q ∈ P, x ∈ Q → μ (E ∩ Q) ≤ c * μ Q) :
     μ K ≤ c * μ (Metric.cthickening ρ K) := by
   set S := {Q | Q ∈ P ∧ (K ∩ Q).Nonempty}
-  have hS : S ⊆ P := fun Q hQ => hQ.1
+  have hS : S ⊆ P := fun Q hQ ↦ hQ.1
   calc μ K ≤ μ (⋃ Q ∈ S, K ∩ Q) := by
-        refine measure_mono fun x hx => ?_
+        refine measure_mono fun x hx ↦ ?_
         obtain ⟨Q, hQ, hxQ⟩ := hcover (hKtop hx)
         exact Set.mem_biUnion ⟨hQ, x, hx, hxQ⟩ ⟨hx, hxQ⟩
     _ ≤ ∑' Q : S, μ (K ∩ Q) := measure_biUnion_le μ (hcount.mono hS) _
     _ ≤ ∑' Q : S, c * μ Q := by
-        refine ENNReal.tsum_le_tsum fun Q => ?_
+        refine tsum_le_tsum fun Q ↦ ?_
         obtain ⟨hQ, x, hxK, hxQ⟩ := Q.2
         exact (measure_mono (Set.inter_subset_inter_left _ hKE)).trans (hK x hxK _ hQ hxQ)
     _ = c * μ (⋃ Q ∈ S, Q) := by
         rw [ENNReal.tsum_mul_left]
         exact congrArg _ (measure_biUnion (f := id) (hcount.mono hS) (hdisj.subset hS)
-          fun Q hQ => hmeas Q hQ.1).symm
+          fun Q hQ ↦ hmeas Q hQ.1).symm
     _ ≤ c * μ (Metric.cthickening ρ K) := by
         gcongr
         simp only [Set.iUnion_subset_iff]
@@ -88,21 +88,24 @@ theorem ae_exists_density_gt_of_partition_of_lt_one (htop : Bornology.IsBounded 
     have : B = E ∩ ⋂ k, ⋂ Q ∈ C k, {x | x ∈ Q → μ (E ∩ Q) ≤ c * μ Q} := by
       ext x; simp [B]
     rw [this]
-    refine hE.inter (.iInter fun k => .biInter (hcount k) fun Q hQ => ?_)
+    refine hE.inter (.iInter fun k ↦ .biInter (hcount k) fun Q hQ ↦ ?_)
     by_cases h : μ (E ∩ Q) ≤ c * μ Q
     · simp [h]
     · have : {x | x ∈ Q → μ (E ∩ Q) ≤ c * μ Q} = Qᶜ := by ext; simp [h]
       exact this ▸ (hmeas k Q hQ).compl
   have hB : μ B = 0 := by
     by_contra h0
+    have hBtop : B ⊆ top := by
+      intro x hx
+      exact hEtop hx.1
     obtain ⟨K, hKB, hK, hKpos⟩ := hBm.exists_lt_isCompact_of_ne_top
-      (htop.subset fun x hx => hEtop hx.1).measure_lt_top.ne (pos_iff_ne_zero.2 h0)
-    have hKE : K ⊆ E := fun x hx => (hKB hx).1
+      (htop.subset hBtop).measure_lt_top.ne (pos_iff_ne_zero.2 h0)
+    have hKE : K ⊆ E := fun x hx ↦ (hKB hx).1
     have hlim := ENNReal.Tendsto.const_mul
       ((tendsto_measure_cthickening_of_isCompact (μ := μ) hK).comp hρ) (Or.inr hc.ne_top)
-    have hle : μ K ≤ c * μ K := ge_of_tendsto' hlim fun k =>
+    have hle : μ K ≤ c * μ K := ge_of_tendsto' hlim fun k ↦
       measure_le_mul_measure_cthickening (P := C k) (hcount k) (hmeas k) (hdisj k)
-        (hcover k) (hdiam k) hKE (hKE.trans hEtop) fun x hx => (hKB hx).2 k
+        (hcover k) (hdiam k) hKE (hKE.trans hEtop) fun x hx ↦ (hKB hx).2 k
     exact hKpos.ne' (ennreal_eq_zero_of_le_mul_of_lt_one hK.measure_lt_top.ne hc hle)
   rw [ae_restrict_iff' hE]
   filter_upwards [measure_eq_zero_iff_ae_notMem.1 hB] with x hx hxE
@@ -120,7 +123,7 @@ theorem ae_exists_density_gt_of_partition (htop : Bornology.IsBounded top)
     {E : Set X} (hE : MeasurableSet E) (hEtop : E ⊆ top) :
     ∀ᵐ x ∂μ.restrict E, ∀ δ : ℝ, δ < 1 →
       ∃ k, ∃ Q ∈ C k, x ∈ Q ∧ ENNReal.ofReal δ * μ Q < μ (E ∩ Q) := by
-  have h := fun n : ℕ => ae_exists_density_gt_of_partition_of_lt_one (μ := μ) htop hcount hmeas hdisj
+  have h := fun n : ℕ ↦ ae_exists_density_gt_of_partition_of_lt_one (μ := μ) htop hcount hmeas hdisj
     hcover hρ hdiam hE hEtop (c := ENNReal.ofReal (1 - 1 / (n + 1)))
     (ENNReal.ofReal_lt_one.2 (by have : (0 : ℝ) < 1 / (n + 1) := by positivity
                                  linarith))
@@ -154,7 +157,7 @@ theorem mem_Ico_div_iff {c y : ℝ} (hc : 0 < c) (m : ℤ) :
 theorem mem_parabolicDyadicCube_iff {k : ℕ} {j : ℤ} {m : Fin d → ℤ}
     {p : ℝ × EuclideanSpace ℝ (Fin d)} :
     p ∈ parabolicDyadicCube k j m ↔ ⌊-p.1 * 4 ^ k⌋ = j ∧ ∀ i, ⌊p.2 i * 2 ^ k⌋ = m i := by
-  simp only [parabolicDyadicCube, Set.mem_prod, dyadicCube, dyadicInterval, Set.mem_setOf_eq,
+  simp only [parabolicDyadicCube, Set.mem_prod, dyadicCube, dyadicInterval, Set.mem_ofPred_eq,
     mem_Ioc_neg_div_iff (by positivity : (0 : ℝ) < 4 ^ k),
     mem_Ico_div_iff (by positivity : (0 : ℝ) < 2 ^ k)]
 
@@ -163,28 +166,28 @@ theorem index_eq_of_mem {k : ℕ} {j j' : ℤ} {m m' : Fin d → ℤ} {p : ℝ �
     (h : p ∈ parabolicDyadicCube k j m) (h' : p ∈ parabolicDyadicCube k j' m') :
     j = j' ∧ m = m' := by
   rw [mem_parabolicDyadicCube_iff] at h h'
-  exact ⟨h.1.symm.trans h'.1, funext fun i => (h.2 i).symm.trans (h'.2 i)⟩
+  exact ⟨h.1.symm.trans h'.1, funext fun i ↦ (h.2 i).symm.trans (h'.2 i)⟩
 
 /-- The corner `(−j 4⁻ᵏ, m 2⁻ᵏ)` lies in the cylinder of index `(k, j, m)`. -/
 theorem corner_mem_parabolicDyadicCube (k : ℕ) (j : ℤ) (m : Fin d → ℤ) :
-    ((-(j : ℝ) / 4 ^ k, WithLp.toLp 2 fun i => (m i : ℝ) / 2 ^ k) :
+    ((-(j : ℝ) / 4 ^ k, WithLp.toLp 2 fun i ↦ (m i : ℝ) / 2 ^ k) :
       ℝ × EuclideanSpace ℝ (Fin d)) ∈ parabolicDyadicCube k j m := by
   rw [mem_parabolicDyadicCube_iff]
-  refine ⟨?_, fun i => ?_⟩
+  refine ⟨?_, fun i ↦ ?_⟩
   · rw [neg_div, neg_neg, div_mul_cancel₀ _ (by positivity), Int.floor_intCast]
   · rw [PiLp.toLp_apply, div_mul_cancel₀ _ (by positivity), Int.floor_intCast]
 
 /-- The cylinder of index `(k + n, j, m)` lies in that of index `(k, j / 4ⁿ, m / 2ⁿ)`. -/
 theorem parabolicDyadicCube_subset (k n : ℕ) (j : ℤ) (m : Fin d → ℤ) :
     parabolicDyadicCube (k + n) j m ⊆
-      parabolicDyadicCube k (j / 4 ^ n) (fun i => m i / 2 ^ n) := by
+      parabolicDyadicCube k (j / 4 ^ n) (fun i ↦ m i / 2 ^ n) := by
   intro p hp
   rw [mem_parabolicDyadicCube_iff] at hp ⊢
   have key : ∀ (a : ℝ) (b : ℕ), 0 < b →
       a * (b : ℝ) ^ k = a * (b : ℝ) ^ (k + n) / ((b ^ n : ℕ) : ℝ) := by
     intro a b hb
     rw [Nat.cast_pow, pow_add, ← mul_assoc, mul_div_cancel_right₀ _ (by positivity)]
-  refine ⟨?_, fun i => ?_⟩
+  refine ⟨?_, fun i ↦ ?_⟩
   · have := key (-p.1) 4 (by norm_num)
     simp only [Nat.cast_ofNat] at this
     rw [this, Int.floor_div_natCast, hp.1]
@@ -202,12 +205,12 @@ theorem parabolicDyadicCube_injective {k k' : ℕ} {j j' : ℤ} {m m' : Fin d �
     have hne := (⟨_, corner_mem_parabolicDyadicCube k j m⟩ : (parabolicDyadicCube k j m).Nonempty)
     unfold parabolicDyadicCube at h hne
     have hI := ((Set.prod_eq_prod_iff_of_nonempty hne).1 h).1
-    have hlt : ∀ (k : ℕ) (j : ℤ), -((j : ℝ) + 1) / 4 ^ k < -(j : ℝ) / 4 ^ k := fun k j =>
+    have hlt : ∀ (k : ℕ) (j : ℤ), -((j : ℝ) + 1) / 4 ^ k < -(j : ℝ) / 4 ^ k := fun k j ↦
       div_lt_div_of_pos_right (by linarith) (by positivity)
     have h1 := csSup_Ioc (hlt k j) ▸ csSup_Ioc (hlt k' j') ▸ congrArg sSup hI
     have h2 := csInf_Ioc (hlt k j) ▸ csInf_Ioc (hlt k' j') ▸ congrArg sInf hI
     have e : ∀ (k : ℕ) (j : ℤ), (1 : ℝ) / 4 ^ k = -(j : ℝ) / 4 ^ k - -((j : ℝ) + 1) / 4 ^ k :=
-      fun k j => by ring
+      fun k j ↦ by ring
     have h3 : (1 : ℝ) / 4 ^ k = 1 / 4 ^ k' := by rw [e k j, e k' j', h1, h2]
     rw [one_div, one_div, inv_inj] at h3
     exact pow_right_injective₀ (by norm_num : (0 : ℝ) < 4) (by norm_num) h3
@@ -222,8 +225,8 @@ abbrev parabolicCubes (d : ℕ) (k : ℕ) : Set (Set (ℝ × EuclideanSpace ℝ 
 
 /-- Each generation is countable. -/
 theorem countable_parabolicCubes (k : ℕ) : (parabolicCubes d k).Countable :=
-  (Set.countable_range fun p : ℤ × (Fin d → ℤ) => parabolicDyadicCube k p.1 p.2).mono
-    fun _ ⟨j, m, _, _, h⟩ => Set.mem_range.2 ⟨(j, m), h.symm⟩
+  (Set.countable_range fun p : ℤ × (Fin d → ℤ) ↦ parabolicDyadicCube k p.1 p.2).mono
+    fun _ ⟨j, m, _, _, h⟩ ↦ Set.mem_range.2 ⟨(j, m), h.symm⟩
 
 open Classical in
 /-- The parent of a cylinder: that of index `(k + 1, j, m)` is the one of index
@@ -231,17 +234,17 @@ open Classical in
 def parabolicParent (d : ℕ) (Q : Set (ℝ × EuclideanSpace ℝ (Fin d))) :
     Set (ℝ × EuclideanSpace ℝ (Fin d)) :=
   if h : ∃ p : ℕ × ℤ × (Fin d → ℤ), Q = parabolicDyadicCube (p.1 + 1) p.2.1 p.2.2 then
-    parabolicDyadicCube h.choose.1 (h.choose.2.1 / 4) (fun i => h.choose.2.2 i / 2)
+    parabolicDyadicCube h.choose.1 (h.choose.2.1 / 4) (fun i ↦ h.choose.2.2 i / 2)
   else Q
 
 /-- The parent of the cylinder of index `(k + 1, j, m)` is the one of index `(k, j / 4, m / 2)`. -/
 theorem parabolicParent_parabolicDyadicCube (k : ℕ) (j : ℤ) (m : Fin d → ℤ) :
     parabolicParent d (parabolicDyadicCube (k + 1) j m) =
-      parabolicDyadicCube k (j / 4) (fun i => m i / 2) := by
+      parabolicDyadicCube k (j / 4) (fun i ↦ m i / 2) := by
   have h : ∃ p : ℕ × ℤ × (Fin d → ℤ),
       parabolicDyadicCube (k + 1) j m = parabolicDyadicCube (p.1 + 1) p.2.1 p.2.2 :=
     ⟨(k, j, m), rfl⟩
-  rw [parabolicParent, dif_pos h]
+  rw [parabolicParent, dite_eq_left h]
   have hs := h.choose_spec
   generalize h.choose = p at hs ⊢
   obtain ⟨hk, rfl, rfl⟩ := parabolicDyadicCube_injective hs
@@ -259,13 +262,13 @@ theorem parabolicDyadicCube_subset_top {k : ℕ} {j : ℤ} {m : Fin d → ℤ} (
 
 /-- The cylinders of generation `k` cover `(−1, 0] × [0, 1)ᵈ`. -/
 theorem sUnion_parabolicCubes (k : ℕ) : ⋃₀ parabolicCubes d k = parabolicDyadicCube 0 0 0 := by
-  refine subset_antisymm (Set.sUnion_subset ?_) fun p hp => ?_
+  refine subset_antisymm (Set.sUnion_subset ?_) fun p hp ↦ ?_
   · rintro _ ⟨j, m, hj, hm, rfl⟩
     exact parabolicDyadicCube_subset_top hj hm
   rw [mem_parabolicDyadicCube_iff] at hp
   simp only [pow_zero, mul_one, Int.floor_eq_iff, Pi.zero_apply, Int.cast_zero, zero_add] at hp
-  refine ⟨_, ⟨⌊-p.1 * 4 ^ k⌋, fun i => ⌊p.2 i * 2 ^ k⌋, ⟨?_, ?_⟩, fun i => ⟨?_, ?_⟩, rfl⟩,
-    mem_parabolicDyadicCube_iff.2 ⟨rfl, fun i => rfl⟩⟩
+  refine ⟨_, ⟨⌊-p.1 * 4 ^ k⌋, fun i ↦ ⌊p.2 i * 2 ^ k⌋, ⟨?_, ?_⟩, fun i ↦ ⟨?_, ?_⟩, rfl⟩,
+    mem_parabolicDyadicCube_iff.2 ⟨rfl, fun i ↦ rfl⟩⟩
   · exact Int.floor_nonneg.2 (mul_nonneg hp.1.1 (by positivity))
   · rw [Int.floor_lt]; push_cast
     exact mul_lt_of_lt_one_left (by positivity) hp.1.2
@@ -286,19 +289,19 @@ theorem parabolicDyadicCube_eq_or_disjoint (k : ℕ) (j j' : ℤ) (m m' : Fin d 
 theorem measurableSet_parabolicDyadicCube (k : ℕ) (j : ℤ) (m : Fin d → ℤ) :
     MeasurableSet (parabolicDyadicCube k j m) := by
   refine measurableSet_Ioc.prod ?_
-  have : dyadicCube k m = ⋂ i, (fun x : EuclideanSpace ℝ (Fin d) => x i) ⁻¹'
+  have : dyadicCube k m = ⋂ i, (fun x : EuclideanSpace ℝ (Fin d) ↦ x i) ⁻¹'
       dyadicInterval k (m i) := by
     ext x; simp [dyadicCube]
   rw [this]
-  exact .iInter fun i => (EuclideanSpace.proj i).continuous.measurable measurableSet_Ico
+  exact .iInter fun i ↦ (EuclideanSpace.proj i).continuous.measurable measurableSet_Ico
 
 /-- A parabolic cylinder has positive Lebesgue measure. -/
 theorem measure_parabolicDyadicCube_pos (k : ℕ) (j : ℤ) (m : Fin d → ℤ) :
     0 < volume (parabolicDyadicCube k j m) := by
-  set c : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 fun i => (m i : ℝ) / 2 ^ k + 1 / 2 ^ k / 2
+  set c : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 fun i ↦ (m i : ℝ) / 2 ^ k + 1 / 2 ^ k / 2
   have hsub : Set.Ioo (-((j : ℝ) + 1) / 4 ^ k) (-(j : ℝ) / 4 ^ k) ×ˢ
       Metric.ball c (1 / 2 ^ k / 2) ⊆ parabolicDyadicCube k j m := by
-    refine Set.prod_mono Set.Ioo_subset_Ioc_self fun y hy i => ?_
+    refine Set.prod_mono Set.Ioo_subset_Ioc_self fun y hy i ↦ ?_
     have h := (PiLp.norm_apply_le (y - c) i).trans_lt (mem_ball_iff_norm.1 hy)
     have hci : c.ofLp i = (m i : ℝ) / 2 ^ k + 1 / 2 ^ k / 2 := rfl
     rw [WithLp.ofLp_sub, Pi.sub_apply, hci, Real.norm_eq_abs, abs_lt] at h
@@ -327,7 +330,7 @@ theorem dist_le_of_mem_parabolicDyadicCube {k : ℕ} {j : ℤ} {m : Fin d → �
   have hy : dist p.2 q.2 ≤ √d * (1 / 2 ^ k) := by
     rw [dist_eq_norm, EuclideanSpace.norm_eq]
     calc √(∑ i, ‖(p.2 - q.2).ofLp i‖ ^ 2) ≤ √(∑ _i : Fin d, (1 / 2 ^ k : ℝ) ^ 2) := by
-          refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ => ?_)
+          refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ ↦ ?_)
           have h1 := hp3 i
           have h2 := hq3 i
           rw [dyadicInterval, Set.mem_Ico, add_div] at h1 h2
@@ -343,7 +346,7 @@ theorem dist_le_of_mem_parabolicDyadicCube {k : ℕ} {j : ℤ} {m : Fin d → �
 /-- A parabolic cylinder is bounded. -/
 theorem isBounded_parabolicDyadicCube {k : ℕ} {j : ℤ} {m : Fin d → ℤ} :
     Bornology.IsBounded (parabolicDyadicCube k j m) :=
-  Metric.isBounded_iff.2 ⟨_, fun _ hp _ hq => dist_le_of_mem_parabolicDyadicCube hp hq⟩
+  Metric.isBounded_iff.2 ⟨_, fun _ hp _ hq ↦ dist_le_of_mem_parabolicDyadicCube hp hq⟩
 
 end Cubes
 
@@ -355,14 +358,14 @@ def parabolicUnitCube (d : ℕ) : DyadicSystem (ℝ × EuclideanSpace ℝ (Fin d
   parent := parabolicParent d
   cubes_zero := by
     ext Q
-    simp only [pow_zero, Set.mem_setOf_eq, Set.mem_singleton_iff]
+    simp only [pow_zero, Set.mem_ofPred_eq, Set.mem_singleton_iff]
     constructor
     · rintro ⟨j, m, hj, hm, rfl⟩
       obtain rfl : j = 0 := by omega
-      obtain rfl : m = 0 := funext fun i => by have := hm i; simp only [Pi.zero_apply]; omega
+      obtain rfl : m = 0 := funext fun i ↦ by have := hm i; simp only [Pi.zero_apply]; omega
       rfl
     · rintro rfl
-      exact ⟨0, 0, by norm_num, fun i => by simp, rfl⟩
+      exact ⟨0, 0, by norm_num, fun i ↦ by simp, rfl⟩
   countable_cubes := countable_parabolicCubes
   measurableSet_of_mem := by
     rintro k _ ⟨j, m, -, -, rfl⟩
@@ -375,8 +378,8 @@ def parabolicUnitCube (d : ℕ) : DyadicSystem (ℝ × EuclideanSpace ℝ (Fin d
   parent_mem := by
     rintro k _ ⟨j, m, hj, hm, rfl⟩
     rw [parabolicParent_parabolicDyadicCube]
-    refine ⟨j / 4, fun i => m i / 2, ⟨Int.ediv_nonneg hj.1 (by norm_num), ?_⟩,
-      fun i => ⟨Int.ediv_nonneg (hm i).1 (by norm_num), ?_⟩, rfl⟩
+    refine ⟨j / 4, fun i ↦ m i / 2, ⟨Int.ediv_nonneg hj.1 (by norm_num), ?_⟩,
+      fun i ↦ ⟨Int.ediv_nonneg (hm i).1 (by norm_num), ?_⟩, rfl⟩
     · rw [Int.ediv_lt_iff_lt_mul (by norm_num), ← pow_succ]; exact hj.2
     · rw [Int.ediv_lt_iff_lt_mul (by norm_num), ← pow_succ]; exact (hm i).2
   subset_parent := by
@@ -386,18 +389,18 @@ def parabolicUnitCube (d : ℕ) : DyadicSystem (ℝ × EuclideanSpace ℝ (Fin d
   subset_or_disjoint := by
     rintro k l hkl _ ⟨j, m, -, -, rfl⟩ _ ⟨j', m', -, -, rfl⟩
     obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hkl
-    rcases parabolicDyadicCube_eq_or_disjoint k j (j' / 4 ^ n) m (fun i => m' i / 2 ^ n) with h | h
+    rcases parabolicDyadicCube_eq_or_disjoint k j (j' / 4 ^ n) m (fun i ↦ m' i / 2 ^ n) with h | h
     · exact Or.inl (h ▸ parabolicDyadicCube_subset k n j' m')
     · exact Or.inr (h.mono_right (parabolicDyadicCube_subset k n j' m'))
   density E hE hEtop := by
     refine ae_exists_density_gt_of_partition (C := parabolicCubes d) isBounded_parabolicDyadicCube
       countable_parabolicCubes
-      (fun k => by rintro _ ⟨j, m, -, -, rfl⟩; exact measurableSet_parabolicDyadicCube k j m)
-      (fun k => ?_) (fun k => (sUnion_parabolicCubes k).ge)
+      (fun k ↦ by rintro _ ⟨j, m, -, -, rfl⟩; exact measurableSet_parabolicDyadicCube k j m)
+      (fun k ↦ ?_) (fun k ↦ (sUnion_parabolicCubes k).ge)
       ((tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num)
         (by norm_num)).const_mul
         (1 + √d) |>.trans (by rw [mul_zero]))
-      (fun k => by
+      (fun k ↦ by
         rintro _ ⟨j, m, -, -, rfl⟩ p hp q hq
         exact dist_le_of_mem_parabolicDyadicCube hp hq) hE hEtop
     rintro _ ⟨j, m, -, -, rfl⟩ _ ⟨j', m', -, -, rfl⟩ hne

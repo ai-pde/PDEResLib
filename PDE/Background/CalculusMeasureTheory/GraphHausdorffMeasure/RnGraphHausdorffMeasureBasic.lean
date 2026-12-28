@@ -170,14 +170,14 @@ lemma norm_le_norm_graphMap_sub (z z' : EM m) :
 /-- `Φ` is injective (clear from the horizontal coordinates). -/
 lemma graphMap_injective : Function.Injective (graphMap f) := by
   intro z z' h
-  simpa [graphMap] using congrArg (fun w : EN m => (WithLp.ofLp w).1) h
+  simpa [graphMap] using congrArg (fun w : EN m ↦ (WithLp.ofLp w).1) h
 
 /-- `Φ` is continuous when `f` is; graphs of continuous functions over
 compact sets are compact, which is how measurability of the graph
 pieces is obtained for free in Lean. -/
 lemma continuousOn_graphMap (hf : ContinuousOn f U) :
     ContinuousOn (graphMap f) U := by
-  have h1 : ContinuousOn (fun z : EM m => (z, f z)) U := continuousOn_id.prodMk hf
+  have h1 : ContinuousOn (fun z : EM m ↦ (z, f z)) U := continuousOn_id.prodMk hf
   exact (WithLp.prodContinuousLinearEquiv 2 ℝ (EM m) ℝ).symm.continuous.comp_continuousOn h1
 
 /- ======================= from Build/Affine.lean ======================= -/
@@ -227,12 +227,12 @@ In the planar case this was a bare-hands 2×2 computation; the
 rank-one structure (`f` is scalar-valued, so the outer product has rank
 one) is what keeps the answer `√(1 + ‖∇f‖²)` in *every* dimension. -/
 lemma gram_det :
-    (1 + Matrix.replicateCol Unit (fun i => p i)
-        * Matrix.replicateRow Unit (fun j => p j)).det = 1 + ‖p‖ ^ 2 := by
+    (1 + Matrix.replicateCol Unit (fun i ↦ p i)
+        * Matrix.replicateRow Unit (fun j ↦ p j)).det = 1 + ‖p‖ ^ 2 := by
   rw [Matrix.det_one_add_replicateCol_mul_replicateRow,
     EuclideanSpace.real_norm_sq_eq]
   congr 1
-  exact Finset.sum_congr rfl fun i _ => (sq (p i)).symm
+  exact Finset.sum_congr rfl fun i _ ↦ (sq (p i)).symm
 
 /-- The linear part as a bundled linear map `ℝᵐ →ₗ ℝᵐ⁺¹`. -/
 def affGraphLinₗ : EM m →ₗ[ℝ] EN m :=
@@ -244,7 +244,7 @@ def affGraphLinₗ : EM m →ₗ[ℝ] EN m :=
 /-- `L` is injective (its first component is the identity). -/
 lemma affGraphLinₗ_injective : Function.Injective (affGraphLinₗ p) := by
   intro z z' h
-  simpa [affGraphLinₗ] using congrArg (fun w : EN m => (WithLp.ofLp w).1) h
+  simpa [affGraphLinₗ] using congrArg (fun w : EN m ↦ (WithLp.ofLp w).1) h
 
 /-- **The affine area formula**, for *every* subset `A ⊆ ℝᵐ` — Mathlib
 measures applied to arbitrary sets are outer measures, so no
@@ -261,13 +261,13 @@ theorem affine_area (A : Set (EM m)) :
   -- of `EN m`, and `μHE` is isometry-invariant.
   have step0 : μHE[m] (affGraphMap p c '' A) = μHE[m] (affGraphLin p '' A) := by
     have himg : affGraphMap p c '' A
-        = (fun w : EN m => w + WithLp.toLp 2 ((0 : EM m), c)) '' (affGraphLin p '' A) := by
+        = (fun w : EN m ↦ w + WithLp.toLp 2 ((0 : EM m), c)) '' (affGraphLin p '' A) := by
       rw [Set.image_image]
       apply Set.image_congr
       intro z _
       simp only [affGraphMap, affGraphLin, ← WithLp.toLp_add, Prod.mk_add_mk, add_zero]
-    have hiso : Isometry (fun w : EN m => w + WithLp.toLp 2 ((0 : EM m), c)) :=
-      Isometry.of_dist_eq fun w w' => dist_add_right w w' _
+    have hiso : Isometry (fun w : EN m ↦ w + WithLp.toLp 2 ((0 : EM m), c)) :=
+      Isometry.of_dist_eq fun w w' ↦ dist_add_right w w' _
     rw [himg]
     exact hiso.euclideanHausdorffMeasure_image _
   -- The image hyperplane `P = range L` and its dimension: `L` is
@@ -291,7 +291,7 @@ theorem affine_area (A : Set (EM m)) :
     rw [LinearIsometryEquiv.symm_apply_apply]
     rfl
   have hiso2 : Isometry (Subtype.val ∘ R.symm : EM m → EN m) :=
-    isometry_subtype_coe.comp R.symm.isometry
+    isometry_subtypeVal.comp R.symm.isometry
   -- Step 3 (Gram): `(det T)² = 1 + ‖p‖²` via `MᵀM = I + p pᵀ`.
   have hdet : |LinearMap.det T| = Real.sqrt (1 + ‖p‖ ^ 2) := by
     set b := (EuclideanSpace.basisFun (Fin m) ℝ).toBasis with hbdef
@@ -302,7 +302,7 @@ theorem affine_area (A : Set (EM m)) :
       rw [hbdef, OrthonormalBasis.coe_toBasis]
       exact ((EuclideanSpace.basisFun (Fin m) ℝ).repr_apply_apply x l).symm
     -- Inner products of real numbers are products (definitionally).
-    have hRinner : ∀ s t : ℝ, ⟪s, t⟫ = t * s := fun s t => rfl
+    have hRinner : ∀ s t : ℝ, ⟪s, t⟫ = t * s := fun s t ↦ rfl
     -- The transpose product `MᵀM` is the Gram matrix of the images
     -- `T eᵢ`, whose entries are the inner products `⟪L eᵢ, L eⱼ⟫`
     -- because the flattening `R` preserves inner products.
@@ -314,7 +314,7 @@ theorem affine_area (A : Set (EM m)) :
           OrthonormalBasis.coe_toBasis_repr_apply, EuclideanSpace.basisFun_repr]
       have : (Mᵀ * M) i j = ⟪T (b i), T (b j)⟫ := by
         rw [Matrix.mul_apply, PiLp.inner_apply]
-        refine Finset.sum_congr rfl fun k _ => ?_
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
         rw [Matrix.transpose_apply, hMcol, hMcol, hRinner]
         ring
       rw [this, hTdef]
@@ -323,8 +323,8 @@ theorem affine_area (A : Set (EM m)) :
       rfl
     -- Assemble the Gram matrix `I + p pᵀ` entrywise.
     have hgram : Mᵀ * M
-        = 1 + Matrix.replicateCol Unit (fun i => p i)
-            * Matrix.replicateRow Unit (fun j => p j) := by
+        = 1 + Matrix.replicateCol Unit (fun i ↦ p i)
+            * Matrix.replicateRow Unit (fun j ↦ p j) := by
       -- `⟪L eᵢ, L eⱼ⟫ = ⟪eᵢ, eⱼ⟫ + pᵢ pⱼ`: split the ℓ²-product inner
       -- product into horizontal and vertical parts.
       have hinner : ∀ l l' : Fin m,
@@ -397,7 +397,7 @@ private lemma muHE_le_of_muH_le {m : ℕ} {X : Type*} [EMetricSpace X]
     (h : μH[(m : ℝ)] A ≤ k * μH[(m : ℝ)] B) :
     μHE[m] A ≤ k * μHE[m] B := by
   rw [Measure.euclideanHausdorffMeasure_def]
-  simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
+  simp only [smul_apply, ENNReal.smul_def, smul_eq_mul]
   exact le_trans (mul_le_mul_right h _) (le_of_eq (by ring))
 
 variable {m : ℕ} (f : EM m → ℝ)
@@ -427,7 +427,7 @@ theorem taylor_estimate (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U)
     (hgrad : ∀ z ∈ Q, ‖fderiv ℝ f z - fderiv ℝ f zQ‖ ≤ ε)
     {z z' : EM m} (hz : z ∈ Q) (hz' : z' ∈ Q) :
     |f z - f z' - fderiv ℝ f zQ (z - z')| ≤ ε * ‖z - z'‖ := by
-  have hdiff : ∀ x ∈ Q, HasFDerivWithinAt f (fderiv ℝ f x) Q x := fun x hx =>
+  have hdiff : ∀ x ∈ Q, HasFDerivWithinAt f (fderiv ℝ f x) Q x := fun x hx ↦
     (((hf.differentiableOn one_ne_zero).differentiableAt
       (hU.mem_nhds (hQU hx))).hasFDerivAt).hasFDerivWithinAt
   simpa [Real.norm_eq_abs] using
@@ -498,7 +498,7 @@ theorem local_area_estimate (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U)
   have h1ε : (0 : ℝ) < 1 - ε := by linarith
   -- Identify the tangent map as an affine graph map; its area is exact.
   set p : EM m := (InnerProductSpace.toDual ℝ (EM m)).symm (fderiv ℝ f zQ) with hpdef
-  have hpz : ∀ w, inner ℝ p w = fderiv ℝ f zQ w := fun w =>
+  have hpz : ∀ w, inner ℝ p w = fderiv ℝ f zQ w := fun w ↦
     InnerProductSpace.toDual_symm_apply
   have hjac : jac f zQ = Real.sqrt (1 + ‖p‖ ^ 2) := by
     rw [jac, hpdef, LinearIsometryEquiv.norm_map]
@@ -516,10 +516,10 @@ theorem local_area_estimate (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U)
     rw [himg, affine_area, hjac]
   -- The two transport maps (compose with the horizontal projection).
   have hgcomp : ∀ w : EM m,
-      graphMap f ((WithLp.ofLp (tangentMap f zQ w)).1) = graphMap f w := fun w => rfl
+      graphMap f ((WithLp.ofLp (tangentMap f zQ w)).1) = graphMap f w := fun w ↦ rfl
   -- Upper bound: the forward transport is (1+ε)-Lipschitz.
   have hg_lip : LipschitzOnWith (1 + ε).toNNReal
-      (fun w : EN m => graphMap f ((WithLp.ofLp w).1)) (tangentMap f zQ '' S) := by
+      (fun w : EN m ↦ graphMap f ((WithLp.ofLp w).1)) (tangentMap f zQ '' S) := by
     rw [lipschitzOnWith_iff_dist_le_mul]
     rintro x ⟨zx, hzx, rfl⟩ y ⟨zy, hzy, rfl⟩
     rw [Real.coe_toNNReal _ (by linarith : (0:ℝ) ≤ 1 + ε)]
@@ -529,7 +529,7 @@ theorem local_area_estimate (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U)
     exact (biLipschitz_sandwich hU hf hQ hQU hzQ hgrad (hS hzx) (hS hzy)).2
   -- Lower bound: the backward transport is (1−ε)⁻¹-Lipschitz.
   have hh_lip : LipschitzOnWith (1 - ε)⁻¹.toNNReal
-      (fun w : EN m => tangentMap f zQ ((WithLp.ofLp w).1)) (graph f S) := by
+      (fun w : EN m ↦ tangentMap f zQ ((WithLp.ofLp w).1)) (graph f S) := by
     rw [lipschitzOnWith_iff_dist_le_mul]
     rintro x ⟨zx, hzx, rfl⟩ y ⟨zy, hzy, rfl⟩
     rw [Real.coe_toNNReal _ (by positivity)]
@@ -543,10 +543,10 @@ theorem local_area_estimate (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U)
       _ ≤ (1 - ε)⁻¹ * ‖graphMap f zx - graphMap f zy‖ :=
           mul_le_mul_of_nonneg_left hlow (by positivity)
   -- Images of the transports.
-  have himgg : (fun w : EN m => graphMap f ((WithLp.ofLp w).1)) '' (tangentMap f zQ '' S)
+  have himgg : (fun w : EN m ↦ graphMap f ((WithLp.ofLp w).1)) '' (tangentMap f zQ '' S)
       = graph f S := by
     rw [Set.image_image]; rfl
-  have himgh : (fun w : EN m => tangentMap f zQ ((WithLp.ofLp w).1)) '' (graph f S)
+  have himgh : (fun w : EN m ↦ tangentMap f zQ ((WithLp.ofLp w).1)) '' (graph f S)
       = tangentMap f zQ '' S := by
     rw [graph, Set.image_image]; rfl
   -- Hausdorff-measure comparison (gauge measure `μH`, exponent `m`),
@@ -668,7 +668,7 @@ lemma closedCube_subset_closedBall (z₀ : EM m) {s : ℝ} (hs : 0 ≤ s) :
   have hbound : ∑ i, dist (z i) (z₀ i) ^ 2 ≤ (m : ℝ) * (s / 2) ^ 2 := by
     calc ∑ i, dist (z i) (z₀ i) ^ 2
         ≤ ∑ _i : Fin m, (s / 2) ^ 2 := by
-          refine Finset.sum_le_sum fun i _ => ?_
+          refine Finset.sum_le_sum fun i _ ↦ ?_
           rw [Real.dist_eq]
           have := hz i
           nlinarith [abs_nonneg (z i - z₀ i)]
@@ -687,8 +687,8 @@ lemma isCompact_closedCube (z₀ : EM m) {s : ℝ} (hs : 0 ≤ s) :
     have hrw : closedCube z₀ s = ⋂ i, {z : EM m | |z i - z₀ i| ≤ s / 2} := by
       ext z; simp [closedCube, Set.mem_iInter]
     rw [hrw]
-    refine isClosed_iInter fun i => isClosed_le ?_ continuous_const
-    have : Continuous fun z : EM m => z i :=
+    refine isClosed_iInter fun i ↦ isClosed_le ?_ continuous_const
+    have : Continuous fun z : EM m ↦ z i :=
       (ContinuousLinearMap.continuous (EuclideanSpace.proj (𝕜 := ℝ) i))
     fun_prop
   exact Metric.isCompact_of_isClosed_isBounded hclosed
@@ -699,18 +699,18 @@ with `Fin m → ℝ` and the product formula for boxes. -/
 lemma volume_closedCube (z₀ : EM m) {s : ℝ} (hs : 0 ≤ s) :
     volume (closedCube z₀ s) = ENNReal.ofReal (s ^ m) := by
   have hpre : closedCube z₀ s
-      = WithLp.ofLp ⁻¹' (Set.univ.pi fun i : Fin m =>
+      = WithLp.ofLp ⁻¹' (Set.univ.pi fun i : Fin m ↦
           Set.Icc (z₀ i - s / 2) (z₀ i + s / 2)) := by
     ext z
-    simp only [closedCube, Set.mem_setOf_eq, Set.mem_preimage, Set.mem_pi,
+    simp only [closedCube, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_pi,
       Set.mem_univ, true_implies, Set.mem_Icc]
-    refine forall_congr' fun i => ?_
+    refine forall_congr' fun i ↦ ?_
     rw [abs_le]
     constructor
     · rintro ⟨ha, hb⟩; constructor <;> linarith
     · rintro ⟨ha, hb⟩; constructor <;> linarith
   rw [hpre, (PiLp.volume_preserving_ofLp (Fin m)).measure_preimage
-    ((MeasurableSet.univ_pi fun i => measurableSet_Icc).nullMeasurableSet),
+    ((MeasurableSet.univ_pi fun i ↦ measurableSet_Icc).nullMeasurableSet),
     volume_pi_pi]
   have hval : ∀ i : Fin m, volume (Set.Icc (z₀ i - s / 2) (z₀ i + s / 2))
       = ENNReal.ofReal s := by
@@ -727,32 +727,32 @@ def openCube (z₀ : EM m) (s : ℝ) : Set (EM m) :=
 
 lemma openCube_subset_closedCube (z₀ : EM m) (s : ℝ) :
     openCube z₀ s ⊆ closedCube z₀ s :=
-  fun _z hz i => (hz i).le
+  fun _z hz i ↦ (hz i).le
 
 lemma isOpen_openCube (z₀ : EM m) (s : ℝ) : IsOpen (openCube z₀ s) := by
   have hrw : openCube z₀ s = ⋂ i, {z : EM m | |z i - z₀ i| < s / 2} := by
     ext z; simp [openCube, Set.mem_iInter]
   rw [hrw]
-  refine isOpen_iInter_of_finite fun i => isOpen_lt ?_ continuous_const
-  have : Continuous fun z : EM m => z i :=
+  refine isOpen_iInter_of_finite fun i ↦ isOpen_lt ?_ continuous_const
+  have : Continuous fun z : EM m ↦ z i :=
     (ContinuousLinearMap.continuous (EuclideanSpace.proj (𝕜 := ℝ) i))
   fun_prop
 
 lemma volume_openCube (z₀ : EM m) {s : ℝ} (hs : 0 ≤ s) :
     volume (openCube z₀ s) = ENNReal.ofReal (s ^ m) := by
   have hpre : openCube z₀ s
-      = WithLp.ofLp ⁻¹' (Set.univ.pi fun i : Fin m =>
+      = WithLp.ofLp ⁻¹' (Set.univ.pi fun i : Fin m ↦
           Set.Ioo (z₀ i - s / 2) (z₀ i + s / 2)) := by
     ext z
-    simp only [openCube, Set.mem_setOf_eq, Set.mem_preimage, Set.mem_pi,
+    simp only [openCube, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_pi,
       Set.mem_univ, true_implies, Set.mem_Ioo]
-    refine forall_congr' fun i => ?_
+    refine forall_congr' fun i ↦ ?_
     rw [abs_lt]
     constructor
     · rintro ⟨ha, hb⟩; constructor <;> linarith
     · rintro ⟨ha, hb⟩; constructor <;> linarith
   rw [hpre, (PiLp.volume_preserving_ofLp (Fin m)).measure_preimage
-    ((MeasurableSet.univ_pi fun i => measurableSet_Ioo).nullMeasurableSet),
+    ((MeasurableSet.univ_pi fun i ↦ measurableSet_Ioo).nullMeasurableSet),
     volume_pi_pi]
   have hval : ∀ i : Fin m, volume (Set.Ioo (z₀ i - s / 2) (z₀ i + s / 2))
       = ENNReal.ofReal s := by
@@ -809,12 +809,12 @@ lemma interior_closedCube_subset (z₀ : EM m) {s : ℝ} (hs : 0 < s) :
     have hyl := hy l
     rw [hcoord] at hyl
     rcases (sub_ne_zero.mpr hne).lt_or_gt with hneg | hpos
-    · have hcval : c = -(ε / 2) := by rw [hc, if_neg (by linarith)]
+    · have hcval : c = -(ε / 2) := by rw [hc, ite_eq_right (by linarith)]
       rw [hcval] at hyl
       rw [abs_le] at hyl
       rw [abs_lt]
       constructor <;> linarith
-    · have hcval : c = ε / 2 := by rw [hc, if_pos hpos]
+    · have hcval : c = ε / 2 := by rw [hc, ite_eq_left hpos]
       rw [hcval] at hyl
       rw [abs_le] at hyl
       rw [abs_lt]
@@ -836,7 +836,7 @@ private def dside (σ : ℝ) (k : ℕ) : ℝ := σ / 2 ^ k
 
 /-- Center of the generation-`k` dyadic cube with lattice point `idx`. -/
 private def dctr (σ : ℝ) (k : ℕ) (idx : Fin m → ℤ) : EM m :=
-  (WithLp.toLp 2 (fun l => ((idx l : ℝ) + 1 / 2) * dside σ k) : EM m)
+  (WithLp.toLp 2 (fun l ↦ ((idx l : ℝ) + 1 / 2) * dside σ k) : EM m)
 
 /-- The generation-`k` dyadic cube with lattice point `idx`. -/
 private def dsq (σ : ℝ) (k : ℕ) (idx : Fin m → ℤ) : Set (EM m) :=
@@ -864,8 +864,8 @@ private lemma mem_dsq {k : ℕ} {idx : Fin m → ℤ} {x : EM m} :
     x ∈ dsq σ k idx ↔
       ∀ l, (idx l : ℝ) * dside σ k ≤ x l ∧ x l ≤ ((idx l : ℝ) + 1) * dside σ k := by
   unfold dsq closedCube
-  rw [Set.mem_setOf_eq]
-  refine forall_congr' fun l => ?_
+  rw [Set.mem_ofPred_eq]
+  refine forall_congr' fun l ↦ ?_
   rw [dctr_apply, abs_le]
   constructor
   · rintro ⟨ha, hb⟩; exact ⟨by linarith, by linarith⟩
@@ -876,8 +876,8 @@ private lemma mem_dsq_open {k : ℕ} {idx : Fin m → ℤ} {x : EM m} :
     x ∈ openCube (dctr σ k idx) (dside σ k) ↔
       ∀ l, (idx l : ℝ) * dside σ k < x l ∧ x l < ((idx l : ℝ) + 1) * dside σ k := by
   unfold openCube
-  rw [Set.mem_setOf_eq]
-  refine forall_congr' fun l => ?_
+  rw [Set.mem_ofPred_eq]
+  refine forall_congr' fun l ↦ ?_
   rw [dctr_apply, abs_lt]
   constructor
   · rintro ⟨ha, hb⟩; exact ⟨by linarith, by linarith⟩
@@ -956,7 +956,7 @@ private lemma dsq_eq_of_open_inter (hσ : 0 < σ) {k : ℕ} {idx idx' : Fin m �
 /-- Each dyadic cube is contained in its parent (coordinatewise halving
 of the lattice point). -/
 private lemma dsq_subset_parent (hσ : 0 < σ) (k : ℕ) (idx : Fin m → ℤ) :
-    dsq σ (k + 1) idx ⊆ dsq σ k (fun l => idx l / 2) := by
+    dsq σ (k + 1) idx ⊆ dsq σ k (fun l ↦ idx l / 2) := by
   have hL := dside_succ σ k
   have hL'pos := dside_pos hσ (k + 1)
   intro y hy
@@ -988,13 +988,13 @@ private lemma dsq_subset_parent (hσ : 0 < σ) (k : ℕ) (idx : Fin m → ℤ) :
 parent (for `k > 0`) is not inside `U`. -/
 private def dFam (σ : ℝ) (U : Set (EM m)) : Set (ℕ × (Fin m → ℤ)) :=
   {p | dsq σ p.1 p.2 ⊆ U ∧
-    ∀ k₀, p.1 = k₀ + 1 → ¬ dsq σ k₀ (fun l => p.2 l / 2) ⊆ U}
+    ∀ k₀, p.1 = k₀ + 1 → ¬ dsq σ k₀ (fun l ↦ p.2 l / 2) ⊆ U}
 
 /-- Every point of the open set lies in a member of the greedy family. -/
 private lemma exists_dsq_mem (hσ : 0 < σ) (hU : IsOpen U) {x : EM m} (hx : x ∈ U) :
     ∃ p ∈ dFam σ U, x ∈ dsq σ p.1 p.2 := by
   classical
-  set I : ℕ → Fin m → ℤ := fun k l => ⌊x l / dside σ k⌋ with hI
+  set I : ℕ → Fin m → ℤ := fun k l ↦ ⌊x l / dside σ k⌋ with hI
   have hmem : ∀ k, x ∈ dsq σ k (I k) := by
     intro k
     have hL := dside_pos hσ k
@@ -1009,7 +1009,7 @@ private lemma exists_dsq_mem (hσ : 0 < σ) (hU : IsOpen U) {x : EM m} (hx : x �
   have hsmall : ∃ k, dsq σ k (I k) ⊆ U := by
     obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hU x hx
     obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (σ * Real.sqrt m / r) one_lt_two
-    refine ⟨n, fun y hy => hball ?_⟩
+    refine ⟨n, fun y hy ↦ hball ?_⟩
     have hLn := dside_pos hσ n
     rw [Metric.mem_ball]
     have hx' := hmem n
@@ -1023,7 +1023,7 @@ private lemma exists_dsq_mem (hσ : 0 < σ) (hU : IsOpen U) {x : EM m} (hx : x �
     have hb : ∑ l, dist (y l) (x l) ^ 2 ≤ (m : ℝ) * dside σ n ^ 2 := by
       calc ∑ l, dist (y l) (x l) ^ 2
           ≤ ∑ _l : Fin m, dside σ n ^ 2 := by
-            refine Finset.sum_le_sum fun l _ => ?_
+            refine Finset.sum_le_sum fun l _ ↦ ?_
             rw [Real.dist_eq]
             nlinarith [ecoord l, abs_nonneg (y l - x l)]
         _ = (m : ℝ) * dside σ n ^ 2 := by
@@ -1047,7 +1047,7 @@ private lemma exists_dsq_mem (hσ : 0 < σ) (hU : IsOpen U) {x : EM m} (hx : x �
   intro k₀ hk₀
   have hk : khat = k₀ + 1 := hk₀
   have hmin := Nat.find_min hsmall (show k₀ < khat by omega)
-  have hdiv : (fun l => I khat l / 2) = I k₀ := by
+  have hdiv : (fun l ↦ I khat l / 2) = I k₀ := by
     funext l
     have hstep : x l / dside σ k₀ = x l / dside σ khat / 2 := by
       rw [hk]; unfold dside; rw [pow_succ]; field_simp
@@ -1072,16 +1072,16 @@ private lemma dFam_open_disjoint (hσ : 0 < σ) {p q : ℕ × (Fin m → ℤ)}
     have hidx := dsq_eq_of_open_inter hσ hxp hxq
     exact hpq (by simp [hidx])
   · obtain ⟨k₀, hk₀⟩ : ∃ k₀, q.1 = k₀ + 1 := ⟨q.1 - 1, by omega⟩
-    have hxparent : x ∈ openCube (dctr σ k₀ (fun l => q.2 l / 2)) (dside σ k₀) := by
+    have hxparent : x ∈ openCube (dctr σ k₀ (fun l ↦ q.2 l / 2)) (dside σ k₀) := by
       apply interior_closedCube_subset _ (dside_pos hσ _)
       have hsub : openCube (dctr σ q.1 q.2) (dside σ q.1)
-          ⊆ dsq σ k₀ (fun l => q.2 l / 2) := by
+          ⊆ dsq σ k₀ (fun l ↦ q.2 l / 2) := by
         refine (openCube_subset_closedCube _ _).trans ?_
         intro y hy
         rw [hk₀] at hy
         exact dsq_subset_parent hσ k₀ q.2 hy
       exact interior_maximal hsub (isOpen_openCube _ _) hxq
-    have hsubparent : dsq σ k₀ (fun l => q.2 l / 2) ⊆ dsq σ p.1 p.2 :=
+    have hsubparent : dsq σ k₀ (fun l ↦ q.2 l / 2) ⊆ dsq σ p.1 p.2 :=
       dsq_nest hσ (by omega) hxp hxparent
     exact (hq.2 k₀ hk₀) (hsubparent.trans hp.1)
 
@@ -1098,23 +1098,23 @@ private lemma dFam_infinite (hm : 0 < m) (hσ : 0 < σ) (hU : IsOpen U)
     · intro x hx
       obtain ⟨p, hp, hxp⟩ := exists_dsq_mem hσ hU hx
       exact Set.mem_biUnion hp hxp
-    · exact Set.iUnion₂_subset fun p hp => hp.1
+    · exact Set.iUnion₂_subset fun p hp ↦ hp.1
   have hclosed : IsClosed U := by
     rw [hUeq]
-    exact hfin.isClosed_biUnion fun p _ => (isCompact_closedCube _ (dside_pos hσ _).le).isClosed
+    exact hfin.isClosed_biUnion fun p _ ↦ (isCompact_closedCube _ (dside_pos hσ _).le).isClosed
   have huniv : U = Set.univ := IsClopen.eq_univ ⟨hclosed, hU⟩ hne
   -- Infinitely many generation-0 cubes, distinguished by their first
   -- coordinate.
   have hinf2 : (dFam σ U).Infinite := by
     apply Set.infinite_of_injective_forall_mem
-      (f := fun n : ℕ => ((0 : ℕ),
-        Function.update (fun _ : Fin m => (0 : ℤ)) ⟨0, hm⟩ (n : ℤ)))
+      (f := fun n : ℕ ↦ ((0 : ℕ),
+        Function.update (fun _ : Fin m ↦ (0 : ℤ)) ⟨0, hm⟩ (n : ℤ)))
     · intro a b hab
-      have h2 := congrArg (fun p => (p.2 ⟨0, hm⟩)) hab
+      have h2 := congrArg (fun p ↦ (p.2 ⟨0, hm⟩)) hab
       simp only [Function.update_self] at h2
       exact_mod_cast h2
     · intro n
-      refine ⟨?_, fun k₀ h => absurd h (by omega)⟩
+      refine ⟨?_, fun k₀ h ↦ absurd h (by omega)⟩
       rw [huniv]
       exact Set.subset_univ _
   exact hinf2 hfin
@@ -1126,19 +1126,19 @@ theorem dyadic_decomposition (hm : 0 < m) {U : Set (EM m)} (hU : IsOpen U)
     (hne : U.Nonempty) {σ : ℝ} (hσ : 0 < σ) :
     ∃ (z : ℕ → EM m) (s : ℕ → ℝ),
       (∀ n, 0 < s n ∧ s n ≤ σ ∧ closedCube (z n) (s n) ⊆ U) ∧
-      (Pairwise fun a b =>
+      (Pairwise fun a b ↦
         interior (closedCube (z a) (s a)) ∩
           interior (closedCube (z b) (s b)) = ∅) ∧
       (⋃ n, closedCube (z n) (s n)) = U := by
   have hinf := dFam_infinite hm hσ hU hne
   have hctble : (dFam σ U).Countable := Set.to_countable _
-  haveI := hctble.to_subtype
-  haveI := hinf.to_subtype
+  have := hctble.to_subtype
+  have := hinf.to_subtype
   obtain ⟨d⟩ := nonempty_denumerable ↥(dFam σ U)
   set e : ℕ ≃ ↥(dFam σ U) := (Denumerable.eqv ↥(dFam σ U)).symm with he
-  refine ⟨fun n => dctr σ (e n).1.1 (e n).1.2,
-    fun n => dside σ (e n).1.1,
-    fun n => ⟨dside_pos hσ _, dside_le hσ _, ((e n).2).1⟩, ?_, ?_⟩
+  refine ⟨fun n ↦ dctr σ (e n).1.1 (e n).1.2,
+    fun n ↦ dside σ (e n).1.1,
+    fun n ↦ ⟨dside_pos hσ _, dside_le hσ _, ((e n).2).1⟩, ?_, ?_⟩
   · intro a b hab
     rw [Set.eq_empty_iff_forall_notMem]
     rintro x ⟨hxa, hxb⟩
@@ -1149,7 +1149,7 @@ theorem dyadic_decomposition (hm : 0 < m) {U : Set (EM m)} (hU : IsOpen U)
       exact hab (e.injective (Subtype.ext h))
     exact dFam_open_disjoint hσ (e a).2 (e b).2 hne' hxa' hxb'
   · apply Set.Subset.antisymm
-    · exact Set.iUnion_subset fun n => ((e n).2).1
+    · exact Set.iUnion_subset fun n ↦ ((e n).2).1
     · intro x hx
       obtain ⟨p, hp, hxp⟩ := exists_dsq_mem hσ hU hx
       refine Set.mem_iUnion.mpr ⟨e.symm ⟨p, hp⟩, ?_⟩

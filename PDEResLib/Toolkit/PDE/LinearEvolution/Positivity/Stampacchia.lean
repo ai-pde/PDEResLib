@@ -162,24 +162,24 @@ theorem le_mul_exp_of_isViscousWeakSolution (hF : MemLp F 2 P.μ) (hu : MemLp u 
   have hae := hW.continuousRep_ae_eq hT
   have h0 := P.continuousRep_zero_of_isViscousWeakSolution hF hu hM hsol
   set ũ := P.gelfand.continuousRep 0 P.T u
-  set f : ℝ → ℝ := fun s => Φ (ũ s) with hfdef
+  set f : ℝ → ℝ := fun s ↦ Φ (ũ s) with hfdef
   have hf : ContinuousOn f (Icc 0 P.T) := hΦ.comp_continuousOn hc
   have hsub' : ∀ v y, Φ (P.gelfand.ι v) + 2 * ⟪P.gelfand.ι (N v), y - P.gelfand.ι v⟫ ≤ Φ y :=
-    fun v y => by simpa only [gelfand_ι] using hsub v y
-  have hchain := fun τ (hτ : τ ∈ Icc 0 P.T) =>
+    fun v y ↦ by simpa only [gelfand_ι] using hsub v y
+  have hchain := fun τ (hτ : τ ∈ Icc 0 P.T) ↦
     hW.le_add_two_mul_integral_of_subgradient hT hΦ hN hNC hsub' hτ
   -- integrability
-  have hz : MemLp (fun s => N (u s)) 2 P.μ := MemLp.of_le_mul hu
-    (hN.comp_aestronglyMeasurable hu.1) (Eventually.of_forall fun s => hNC (u s))
-  have hwz : IntegrableOn (fun s => P.viscousDeriv κ r F u s (N (u s))) (Ioo 0 P.T) :=
+  have hz : MemLp (fun s ↦ N (u s)) 2 P.μ := MemLp.of_le_mul hu
+    (hN.comp_aestronglyMeasurable hu.aestronglyMeasurable) (Eventually.of_forall fun s ↦ hNC (u s))
+  have hwz : IntegrableOn (fun s ↦ P.viscousDeriv κ r F u s (N (u s))) (Ioo 0 P.T) :=
     ((P.memLp_viscousDeriv hF hu hM).norm.integrable_mul hz.norm).mono'
       ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
-        (P.memLp_viscousDeriv hF hu hM).1 hz.1)
-      (Eventually.of_forall fun s => ContinuousLinearMap.le_opNorm _ _)
-  have hβf : IntegrableOn (fun s => β s * f s) (Ioo 0 P.T) :=
+        (P.memLp_viscousDeriv hF hu hM).aestronglyMeasurable hz.aestronglyMeasurable)
+      (Eventually.of_forall fun s ↦ ContinuousLinearMap.le_opNorm _ _)
+  have hβf : IntegrableOn (fun s ↦ β s * f s) (Ioo 0 P.T) :=
     hβ.mul_continuousOn_of_subset hf measurableSet_Ioo isCompact_Icc Ioo_subset_Icc_self
   have hii : ∀ {φ : ℝ → ℝ}, IntegrableOn φ (Ioo 0 P.T) → ∀ τ ∈ Icc 0 P.T,
-      IntervalIntegrable φ volume 0 τ := fun hφ τ hτ => by
+      IntervalIntegrable φ volume 0 τ := fun hφ τ hτ ↦ by
     refine (IntegrableOn.mono_set ?_ (uIcc_subset_Icc ⟨le_rfl, hT.le⟩ hτ)).intervalIntegrable
     rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]
     exact hφ
@@ -200,7 +200,7 @@ theorem le_mul_exp_of_isViscousWeakSolution (hF : MemLp F 2 P.μ) (hu : MemLp u 
       exact hs1
     have e : ∫ s in (0 : ℝ)..τ, 2 * β s * f s = 2 * ∫ s in (0 : ℝ)..τ, β s * f s := by
       rw [← intervalIntegral.integral_const_mul]
-      exact intervalIntegral.integral_congr fun s _ => by ring
+      exact intervalIntegral.integral_congr fun s _ ↦ by ring
     rw [e]
     simp only [hfdef]
     linarith
@@ -209,9 +209,9 @@ theorem le_mul_exp_of_isViscousWeakSolution (hF : MemLp F 2 P.μ) (hu : MemLp u 
     (intervalIntegrable_iff_integrableOn_Ioo_of_le hT.le).2 hβ
   have hβ0' : ∀ᵐ s ∂volume.restrict (Icc 0 P.T), 0 ≤ 2 * β s := by
     rw [← restrict_Ioo_eq_restrict_Icc]
-    exact hβ0.mono fun s hs => by linarith
+    exact hβ0.mono fun s hs ↦ by linarith
   have hgr := le_mul_exp_of_le_add_integral_mul_const (hβI.const_mul 2) hβ0'
-    (((hii hβf P.T ⟨hT.le, le_rfl⟩).const_mul 2).congr fun s _ => by ring) hG ht
+    (((hii hβf P.T ⟨hT.le, le_rfl⟩).const_mul 2).congr fun s _ ↦ by ring) hG ht
   have hexp : ∫ s in (0 : ℝ)..t, 2 * β s ≤ 2 * ∫ s in Ioo 0 P.T, β s := by
     rw [intervalIntegral.integral_const_mul, ← intervalIntegral_eq_setIntegral_Ioo hT.le]
     refine mul_le_mul_of_nonneg_left (intervalIntegral.integral_mono_interval le_rfl ht.1 ht.2
@@ -224,13 +224,13 @@ theorem le_mul_exp_of_isViscousWeakSolution (hF : MemLp F 2 P.μ) (hu : MemLp u 
 `u ∈ L²(0, T; V)`: it is the pairing of `u(t)` with the adjoint image of the test. -/
 theorem integrableOn_viscous_integrand (hu : MemLp u 2 P.μ) {h : ℝ → V}
     (hh : h ∈ TimeDependent.backwardTests V P.T) :
-    IntegrableOn (fun t => -⟪P.ι (u t), P.ι (deriv h t)⟫ - P.skewForm (h t) (P.ι (u t)) +
+    IntegrableOn (fun t ↦ -⟪P.ι (u t), P.ι (deriv h t)⟫ - P.skewForm (h t) (P.ι (u t)) +
       P.gardingForm t (P.incVW (u t)) (h t) + κ * r (u t) (h t)) (Ioo 0 P.T) := by
   have hA := P.memLp_viscousAdjointDual κ r hh
   refine ((hA.norm.integrable_mul hu.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hA.1 hu.1)
-    (Eventually.of_forall fun t => ContinuousLinearMap.le_opNorm _ _)).congr ?_
-  exact Eventually.of_forall fun t => by simp only [ContinuousLinearMap.id_apply,
+    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hA.aestronglyMeasurable hu.aestronglyMeasurable)
+    (Eventually.of_forall fun t ↦ ContinuousLinearMap.le_opNorm _ _)).congr ?_
+  exact Eventually.of_forall fun t ↦ by simp only [ContinuousLinearMap.id_apply,
     viscousAdjointDual_apply]
 
 /-- **Linearity**: the difference of two weak solutions of the regularized problem is the weak
@@ -255,7 +255,7 @@ theorem IsViscousWeakSolution.sub {u₀' : H} {F' : ℝ → StrongDual ℝ W} {u
     rw [integral_sub (P.integrable_source hF' hc) (P.integrable_source hF hc)]
     ring
   rw [hd, ← e]
-  refine integral_congr_ae (Eventually.of_forall fun t => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
   simp only [Pi.sub_apply, map_sub, inner_sub_left, sub_apply]
   ring
 
@@ -355,20 +355,20 @@ theorem nonneg_continuousRep_of_isViscousWeakSolution {Cr : ℝ} (hκ : 0 ≤ κ
     (hr : ∀ v, 0 ≤ r (v - n.negPart v) (n.negPart v))
     (hF0 : ∀ᵐ t ∂P.μ, ∀ v, F t (P.incVW (n.negPart v)) ≤ 0) (hu₀ : 0 ≤ u₀) {t : ℝ}
     (ht : t ∈ Icc 0 P.T) : 0 ≤ P.gelfand.continuousRep 0 P.T u t := by
-  set β : ℝ → ℝ := fun s => P.gardingCoeff s + P.skewConst + κ * Cr
+  set β : ℝ → ℝ := fun s ↦ P.gardingCoeff s + P.skewConst + κ * Cr
   have hβ : IntegrableOn β (Ioo 0 P.T) :=
     (P.integrableOn_gardingCoeff.add (integrableOn_const (by simp))).add
       (integrableOn_const (by simp))
-  have hβ0 : ∀ᵐ s ∂P.μ, 0 ≤ β s := P.gardingCoeff_nonneg.mono fun s hs =>
+  have hβ0 : ∀ᵐ s ∂P.μ, 0 ≤ β s := P.gardingCoeff_nonneg.mono fun s hs ↦
     add_nonneg (add_nonneg hs P.skewConst_nonneg) (mul_nonneg hκ hCr)
   have hsub : ∀ v y, ‖P.ι v ⊓ 0‖ ^ 2 + 2 * ⟪P.ι (n.negPart v), y - P.ι v⟫ ≤ ‖y ⊓ 0‖ ^ 2 :=
-    fun v y => by
+    fun v y ↦ by
       rw [n.ι_negPart]
       exact L2.norm_inf_zero_sq_add_two_mul_inner_le _ _
   have hineq := n.viscousDeriv_negPart_le (u := u) hκ hrc hskew hb hr hF0
   have key := P.le_mul_exp_of_isViscousWeakSolution hF hu hM hsol
-    (Φ := fun y => ‖y ⊓ 0‖ ^ 2) ((continuous_id.inf continuous_const).norm.pow 2)
-    (fun y => sq_nonneg _) n.continuous_negPart n.norm_negPart_le hsub hβ hβ0 hineq ht
+    (Φ := fun y ↦ ‖y ⊓ 0‖ ^ 2) ((continuous_id.inf continuous_const).norm.pow 2)
+    (fun y ↦ sq_nonneg _) n.continuous_negPart n.norm_negPart_le hsub hβ hβ0 hineq ht
   have hu₀' : u₀ ⊓ 0 = 0 := inf_eq_right.2 hu₀
   simp only [hu₀', norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
     zero_mul] at key
@@ -414,7 +414,7 @@ theorem ae_le_of_isViscousWeakSolution {Cr : ℝ} (hκ : 0 ≤ κ) (hCr : 0 ≤ 
   have h := n.ae_nonneg_of_isViscousWeakSolution hκ hCr hrc
     (MemLp.sub (E := StrongDual ℝ W) hF' hF) (hu'.sub hu) hM
     (IsViscousWeakSolution.sub P hF hF' hu hu' hsol hsol') hskew hb hr
-    (hFF.mono fun t ht v => by
+    (hFF.mono fun t ht v ↦ by
       simp only [Pi.sub_apply, sub_apply]
       linarith [ht v]) (sub_nonneg.2 hu₀)
   filter_upwards [h] with t ht

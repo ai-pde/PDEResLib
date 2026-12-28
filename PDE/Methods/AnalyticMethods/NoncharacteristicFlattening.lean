@@ -57,11 +57,11 @@ local notation "⟪" x ", " y "⟫" => inner ℝ x y
 
 /-- The characteristic direction `D_pF(p, z, x)`: the gradient of `F` in its first argument. -/
 noncomputable def charDir (F : 𝔼 → ℝ → 𝔼 → ℝ) (p : 𝔼) (z : ℝ) (x : 𝔼) : 𝔼 :=
-  gradient (fun p => F p z x) p
+  gradient (fun p ↦ F p z x) p
 
 /-- `D_pF · v` is the directional derivative of `F` in `p`. -/
 theorem inner_charDir (F : 𝔼 → ℝ → 𝔼 → ℝ) (p : 𝔼) (z : ℝ) (x : 𝔼) (v : 𝔼) :
-    ⟪charDir F p z x, v⟫ = fderiv ℝ (fun p => F p z x) p v := by
+    ⟪charDir F p z x, v⟫ = fderiv ℝ (fun p ↦ F p z x) p v := by
   unfold charDir
   rw [← toDual_apply_apply (𝕜 := ℝ), toDual_gradient]
 
@@ -76,7 +76,7 @@ theorem isNoncharacteristicAt_smul_iff (F : 𝔼 → ℝ → 𝔼 → ℝ) (p : 
     IsNoncharacteristicAt F p z x (c • ν) ↔ IsNoncharacteristicAt F p z x ν := by
   unfold IsNoncharacteristicAt
   rw [inner_smul_right, mul_ne_zero_iff]
-  exact ⟨fun h => h.2, fun h => ⟨hc, h⟩⟩
+  exact ⟨fun h ↦ h.2, fun h ↦ ⟨hc, h⟩⟩
 
 /-- The condition does not depend on the sign of the normal. -/
 theorem isNoncharacteristicAt_neg_iff (F : 𝔼 → ℝ → 𝔼 → ℝ) (p : 𝔼) (z : ℝ) (x : 𝔼) (ν : 𝔼) :
@@ -101,7 +101,7 @@ noncharacteristic condition is `∂F/∂pᵢ(p, z, x) ≠ 0`. -/
 theorem isNoncharacteristicAt_single_iff (F : 𝔼 → ℝ → 𝔼 → ℝ) (p : 𝔼) (z : ℝ) (x : 𝔼)
     (i : Fin n) :
     IsNoncharacteristicAt F p z x (EuclideanSpace.single i 1) ↔
-      fderiv ℝ (fun p => F p z x) p (EuclideanSpace.single i 1) ≠ 0 := by
+      fderiv ℝ (fun p ↦ F p z x) p (EuclideanSpace.single i 1) ≠ 0 := by
   unfold IsNoncharacteristicAt
   rw [inner_charDir]
 
@@ -116,23 +116,23 @@ noncomputable def flattenedEq (F : 𝔼 → ℝ → 𝔼 → ℝ) (Φ Ψ : 𝔼 
 /-- The derivative of the transformed equation in `q`, in the direction `v`:
 `D_qG(q, w, y) v = D_pF(p, w, x) ((DΦ(x))* v)` with `x = Ψ y`, `p = (DΦ(x))* q`. -/
 theorem fderiv_flattenedEq (F : 𝔼 → ℝ → 𝔼 → ℝ) (Φ Ψ : 𝔼 → 𝔼) (q : 𝔼) (w : ℝ) (y : 𝔼)
-    (hF : DifferentiableAt ℝ (fun p => F p w (Ψ y))
+    (hF : DifferentiableAt ℝ (fun p ↦ F p w (Ψ y))
       (ContinuousLinearMap.adjoint (fderiv ℝ Φ (Ψ y)) q)) (v : 𝔼) :
-    fderiv ℝ (fun q => flattenedEq F Φ Ψ q w y) q v =
+    fderiv ℝ (fun q ↦ flattenedEq F Φ Ψ q w y) q v =
       ⟪charDir F (ContinuousLinearMap.adjoint (fderiv ℝ Φ (Ψ y)) q) w (Ψ y),
         ContinuousLinearMap.adjoint (fderiv ℝ Φ (Ψ y)) v⟫ := by
   set A := ContinuousLinearMap.adjoint (fderiv ℝ Φ (Ψ y)) with hA
-  have hcomp : (fun q => flattenedEq F Φ Ψ q w y) = (fun p => F p w (Ψ y)) ∘ A := rfl
+  have hcomp : (fun q ↦ flattenedEq F Φ Ψ q w y) = (fun p ↦ F p w (Ψ y)) ∘ A := rfl
   rw [hcomp, fderiv_comp q hF A.differentiableAt, A.fderiv, ContinuousLinearMap.comp_apply,
     inner_charDir]
 
 /-- The `i`-th component of `DΦ(x) d` is the derivative of the coordinate `Φⁱ = x ↦ Φ x i`, i.e.
 `⟪∇Φⁱ(x), d⟫`. -/
 theorem fderiv_apply_coord {Φ : 𝔼 → 𝔼} {x : 𝔼} (hΦ : DifferentiableAt ℝ Φ x) (i : Fin n)
-    (d : 𝔼) : fderiv ℝ Φ x d i = ⟪gradient (fun x => Φ x i) x, d⟫ := by
+    (d : 𝔼) : fderiv ℝ Φ x d i = ⟪gradient (fun x ↦ Φ x i) x, d⟫ := by
   rw [← toDual_apply_apply (𝕜 := ℝ), toDual_gradient]
-  have hcomp : (fun x => Φ x i) = (PiLp.proj 2 (fun _ : Fin n => ℝ) i : 𝔼 →L[ℝ] ℝ) ∘ Φ := rfl
-  rw [hcomp, fderiv_comp x (PiLp.proj 2 (fun _ : Fin n => ℝ) i).differentiableAt hΦ,
+  have hcomp : (fun x ↦ Φ x i) = (PiLp.proj 2 (fun _ : Fin n ↦ ℝ) i : 𝔼 →L[ℝ] ℝ) ∘ Φ := rfl
+  rw [hcomp, fderiv_comp x (PiLp.proj 2 (fun _ : Fin n ↦ ℝ) i).differentiableAt hΦ,
     ContinuousLinearMap.fderiv]
   rfl
 
@@ -140,11 +140,11 @@ theorem fderiv_apply_coord {Φ : 𝔼 → 𝔼} {x : 𝔼} (hΦ : Differentiable
 with `x = Ψ y`, `p = (DΦ(x))* q`. -/
 theorem fderiv_flattenedEq_single (F : 𝔼 → ℝ → 𝔼 → ℝ) {Φ : 𝔼 → 𝔼} (Ψ : 𝔼 → 𝔼) (q : 𝔼) (w : ℝ)
     (y : 𝔼) (hΦ : DifferentiableAt ℝ Φ (Ψ y))
-    (hF : DifferentiableAt ℝ (fun p => F p w (Ψ y))
+    (hF : DifferentiableAt ℝ (fun p ↦ F p w (Ψ y))
       (ContinuousLinearMap.adjoint (fderiv ℝ Φ (Ψ y)) q)) (i : Fin n) :
-    fderiv ℝ (fun q => flattenedEq F Φ Ψ q w y) q (EuclideanSpace.single i 1) =
+    fderiv ℝ (fun q ↦ flattenedEq F Φ Ψ q w y) q (EuclideanSpace.single i 1) =
       ⟪charDir F (ContinuousLinearMap.adjoint (fderiv ℝ Φ (Ψ y)) q) w (Ψ y),
-        gradient (fun x => Φ x i) (Ψ y)⟫ := by
+        gradient (fun x ↦ Φ x i) (Ψ y)⟫ := by
   rw [fderiv_flattenedEq F Φ Ψ q w y hF, ContinuousLinearMap.adjoint_inner_right,
     EuclideanSpace.inner_single_right, fderiv_apply_coord hΦ]
   simp only [conj_trivial, one_mul]
@@ -155,16 +155,16 @@ theorem fderiv_flattenedEq_single (F : 𝔼 → ℝ → 𝔼 → ℝ) {Φ : 𝔼
 theorem inner_gradient_coord_tangent {Φ : 𝔼 → 𝔼} {γ : ℝ → 𝔼} {γ' : 𝔼}
     (hΦ : DifferentiableAt ℝ Φ (γ 0)) (hγ : HasDerivAt γ γ' 0) (i : Fin n)
     (hΓ : ∀ᶠ t in nhds 0, Φ (γ t) i = 0) :
-    ⟪gradient (fun x => Φ x i) (γ 0), γ'⟫ = 0 := by
-  have hcoord : DifferentiableAt ℝ (fun x => Φ x i) (γ 0) := by
-    have hcomp : (fun x => Φ x i) = (PiLp.proj 2 (fun _ : Fin n => ℝ) i : 𝔼 →L[ℝ] ℝ) ∘ Φ := rfl
+    ⟪gradient (fun x ↦ Φ x i) (γ 0), γ'⟫ = 0 := by
+  have hcoord : DifferentiableAt ℝ (fun x ↦ Φ x i) (γ 0) := by
+    have hcomp : (fun x ↦ Φ x i) = (PiLp.proj 2 (fun _ : Fin n ↦ ℝ) i : 𝔼 →L[ℝ] ℝ) ∘ Φ := rfl
     rw [hcomp]
-    exact (PiLp.proj 2 (fun _ : Fin n => ℝ) i).differentiableAt.comp _ hΦ
-  have h1 : HasDerivAt (fun t => Φ (γ t) i)
-      (fderiv ℝ (fun x => Φ x i) (γ 0) γ') 0 :=
+    exact (PiLp.proj 2 (fun _ : Fin n ↦ ℝ) i).differentiableAt.comp _ hΦ
+  have h1 : HasDerivAt (fun t ↦ Φ (γ t) i)
+      (fderiv ℝ (fun x ↦ Φ x i) (γ 0) γ') 0 :=
     hcoord.hasFDerivAt.comp_hasDerivAt 0 hγ
-  have h2 : HasDerivAt (fun t => Φ (γ t) i) 0 0 :=
-    (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq (hΓ.mono fun t ht => ht)
+  have h2 : HasDerivAt (fun t ↦ Φ (γ t) i) 0 0 :=
+    (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq (hΓ.mono fun t ht ↦ ht)
   have h3 := h1.unique h2
   rw [← toDual_apply_apply (𝕜 := ℝ), toDual_gradient]
   exact h3
@@ -176,11 +176,11 @@ condition `G_{qᵢ}(q⁰, z⁰, y⁰) ≠ 0` for the transformed equation holds 
 `D_pF(p⁰, z⁰, x⁰) · ν ≠ 0`. -/
 theorem isNoncharacteristicAt_iff_flattened (F : 𝔼 → ℝ → 𝔼 → ℝ) {Φ : 𝔼 → 𝔼} (Ψ : 𝔼 → 𝔼)
     (q : 𝔼) (z : ℝ) (y : 𝔼) (hΦ : DifferentiableAt ℝ Φ (Ψ y))
-    (hF : DifferentiableAt ℝ (fun p => F p z (Ψ y))
+    (hF : DifferentiableAt ℝ (fun p ↦ F p z (Ψ y))
       (ContinuousLinearMap.adjoint (fderiv ℝ Φ (Ψ y)) q)) (i : Fin n) {c : ℝ} (hc : c ≠ 0)
-    {ν : 𝔼} (hν : ν = c • gradient (fun x => Φ x i) (Ψ y)) :
+    {ν : 𝔼} (hν : ν = c • gradient (fun x ↦ Φ x i) (Ψ y)) :
     IsNoncharacteristicAt F (ContinuousLinearMap.adjoint (fderiv ℝ Φ (Ψ y)) q) z (Ψ y) ν ↔
-      fderiv ℝ (fun q => flattenedEq F Φ Ψ q z y) q (EuclideanSpace.single i 1) ≠ 0 := by
+      fderiv ℝ (fun q ↦ flattenedEq F Φ Ψ q z y) q (EuclideanSpace.single i 1) ≠ 0 := by
   rw [hν, isNoncharacteristicAt_smul_iff F _ _ _ hc, fderiv_flattenedEq_single F Ψ q z y hΦ hF i]
   rfl
 
@@ -214,10 +214,11 @@ theorem fderiv_comp_fderiv_eq_id_of_eventually {Φ : E → F} {Ψ : F → E} {x�
 
 /-- Velocity of the image curve `t ↦ Ψ (y₀ + t • w)` at `t = 0`: `DΨ(y₀) w`. -/
 theorem hasDerivAt_comp_const_add_smul {Ψ : F → E} {y₀ : F} (hΨ : DifferentiableAt ℝ Ψ y₀)
-    (w : F) : HasDerivAt (fun t : ℝ => Ψ (y₀ + t • w)) (fderiv ℝ Ψ y₀ w) 0 := by
-  have h0 : HasFDerivAt Ψ (fderiv ℝ Ψ y₀) ((fun t : ℝ => y₀ + t • w) 0) := by
+    (w : F) : HasDerivAt (fun t : ℝ ↦ Ψ (y₀ + t • w)) (fderiv ℝ Ψ y₀ w) 0 := by
+  have h0 : HasFDerivAt Ψ (fderiv ℝ Ψ y₀) ((fun t : ℝ ↦ y₀ + t • w) 0) := by
     simpa using hΨ.hasFDerivAt
-  exact h0.comp_hasDerivAt 0 (DirectionalDerivative.hasDerivAt_line y₀ w 0)
+  exact h0.comp_hasDerivAt (f := fun t : ℝ ↦ y₀ + t • w) 0
+    (DirectionalDerivative.hasDerivAt_line y₀ w 0)
 
 end General
 
@@ -225,7 +226,7 @@ end General
 gradient of the `i`-th coordinate function. -/
 theorem adjoint_fderiv_single {Φ : 𝔼 → 𝔼} {x : 𝔼} (hΦ : DifferentiableAt ℝ Φ x) (i : Fin n) :
     ContinuousLinearMap.adjoint (fderiv ℝ Φ x) (EuclideanSpace.single i 1) =
-      gradient (fun x => Φ x i) x := by
+      gradient (fun x ↦ Φ x i) x := by
   apply ext_inner_right ℝ
   intro d
   rw [ContinuousLinearMap.adjoint_inner_left, EuclideanSpace.inner_single_left,
@@ -234,8 +235,8 @@ theorem adjoint_fderiv_single {Φ : 𝔼 → 𝔼} {x : 𝔼} (hΦ : Differentia
 
 /-- The gradient of the coordinate function `x ↦ xᵢ` is `eᵢ`. -/
 theorem gradient_coord (i : Fin n) (x : 𝔼) :
-    gradient (fun x : 𝔼 => x i) x = EuclideanSpace.single i 1 := by
-  have h := adjoint_fderiv_single (Φ := fun x : 𝔼 => x) differentiableAt_id i (x := x)
+    gradient (fun x : 𝔼 ↦ x i) x = EuclideanSpace.single i 1 := by
+  have h := adjoint_fderiv_single (Φ := fun x : 𝔼 ↦ x) differentiableAt_id i (x := x)
   simpa [fderiv_fun_id, ContinuousLinearMap.adjoint_id] using h.symm
 
 /-! ## Curves in a straightened hypersurface -/
@@ -248,10 +249,10 @@ theorem eventually_mem_of_flattening {Φ Ψ : 𝔼 → 𝔼} {Γ : Set 𝔼} {x�
     (hΦΨ : ∀ᶠ y in 𝓝 (Φ x₀), Φ (Ψ y) = y) (hflat : ∀ᶠ x in 𝓝 x₀, x ∈ Γ ↔ Φ x i = 0)
     (hΨΦ₀ : Ψ (Φ x₀) = x₀) {w : 𝔼} (hw : w i = 0) :
     ∀ᶠ t in 𝓝 (0 : ℝ), Ψ (Φ x₀ + t • w) ∈ Γ := by
-  have hline : Tendsto (fun t : ℝ => Φ x₀ + t • w) (𝓝 0) (𝓝 (Φ x₀)) := by
+  have hline : Tendsto (fun t : ℝ ↦ Φ x₀ + t • w) (𝓝 0) (𝓝 (Φ x₀)) := by
     have := (DirectionalDerivative.hasDerivAt_line (Φ x₀) w 0).continuousAt.tendsto
     simpa using this
-  have hcurve : Tendsto (fun t : ℝ => Ψ (Φ x₀ + t • w)) (𝓝 0) (𝓝 x₀) := by
+  have hcurve : Tendsto (fun t : ℝ ↦ Ψ (Φ x₀ + t • w)) (𝓝 0) (𝓝 x₀) := by
     have := hΨc.tendsto.comp hline
     rwa [hΨΦ₀] at this
   have h0 : Φ x₀ i = 0 := (hflat.self_of_nhds).mp hx₀
@@ -266,13 +267,13 @@ theorem mem_curveTangentSpace_of_inner_gradient_eq_zero {Φ Ψ : 𝔼 → 𝔼} 
     (hΦ : DifferentiableAt ℝ Φ x₀) (hΨ : DifferentiableAt ℝ Ψ (Φ x₀))
     (hΨΦ : ∀ᶠ x in 𝓝 x₀, Ψ (Φ x) = x) (hΦΨ : ∀ᶠ y in 𝓝 (Φ x₀), Φ (Ψ y) = y)
     (hflat : ∀ᶠ x in 𝓝 x₀, x ∈ Γ ↔ Φ x i = 0) {v : 𝔼}
-    (hv : ⟪gradient (fun x => Φ x i) x₀, v⟫ = 0) : v ∈ curveTangentSpace Γ x₀ := by
+    (hv : ⟪gradient (fun x ↦ Φ x i) x₀, v⟫ = 0) : v ∈ curveTangentSpace Γ x₀ := by
   have hΨΦ₀ : Ψ (Φ x₀) = x₀ := hΨΦ.self_of_nhds
   refine mem_curveTangentSpace.mpr
-    ⟨fun t => Ψ (Φ x₀ + t • fderiv ℝ Φ x₀ v), by simpa using hΨΦ₀, ?_, ?_⟩
+    ⟨fun t ↦ Ψ (Φ x₀ + t • fderiv ℝ Φ x₀ v), by simpa using hΨΦ₀, ?_, ?_⟩
   · have h := hasDerivAt_comp_const_add_smul hΨ (fderiv ℝ Φ x₀ v)
     have hid : fderiv ℝ Ψ (Φ x₀) (fderiv ℝ Φ x₀ v) = v := by
-      have := congrArg (fun L : 𝔼 →L[ℝ] 𝔼 => L v)
+      have := congrArg (fun L : 𝔼 →L[ℝ] 𝔼 ↦ L v)
         (fderiv_comp_fderiv_eq_id_of_eventually hΦ hΨ hΨΦ)
       simpa using this
     rwa [hid] at h
@@ -284,7 +285,7 @@ theorem mem_curveTangentSpace_of_inner_gradient_eq_zero {Φ Ψ : 𝔼 → 𝔼} 
 theorem inner_gradient_coord_eq_zero_of_mem {Φ : 𝔼 → 𝔼} {Γ : Set 𝔼} {x₀ : 𝔼} {i : Fin n}
     (hΦ : DifferentiableAt ℝ Φ x₀)
     (hflat : ∀ᶠ x in 𝓝 x₀, x ∈ Γ → Φ x i = 0) {v : 𝔼} (hv : v ∈ curveTangentSpace Γ x₀) :
-    ⟪gradient (fun x => Φ x i) x₀, v⟫ = 0 := by
+    ⟪gradient (fun x ↦ Φ x i) x₀, v⟫ = 0 := by
   obtain ⟨γ, hγ0, hγ, hγΓ⟩ := hv
   subst hγ0
   apply inner_gradient_coord_tangent hΦ hγ i
@@ -300,7 +301,7 @@ theorem eq_smul_gradient_coord_of_orthogonal {Φ Ψ : 𝔼 → 𝔼} {Γ : Set �
     (hflat : ∀ᶠ x in 𝓝 x₀, x ∈ Γ ↔ Φ x i = 0) {ν : 𝔼}
     (hν : ∀ v ∈ curveTangentSpace Γ x₀, ⟪v, ν⟫ = 0) :
     ν = ⟪ν, fderiv ℝ Ψ (Φ x₀) (EuclideanSpace.single i 1)⟫ •
-      gradient (fun x => Φ x i) x₀ := by
+      gradient (fun x ↦ Φ x i) x₀ := by
   set A := fderiv ℝ Φ x₀ with hA
   set B := fderiv ℝ Ψ (Φ x₀) with hB
   have hBA : B.comp A = ContinuousLinearMap.id ℝ 𝔼 :=
@@ -318,7 +319,7 @@ theorem eq_smul_gradient_coord_of_orthogonal {Φ Ψ : 𝔼 → 𝔼} {Γ : Set �
     · subst hj; simp
     · have hmem : B (EuclideanSpace.single j 1) ∈ curveTangentSpace Γ x₀ := by
         refine mem_curveTangentSpace.mpr
-          ⟨fun t => Ψ (Φ x₀ + t • EuclideanSpace.single j 1), by simpa using hΨΦ₀,
+          ⟨fun t ↦ Ψ (Φ x₀ + t • EuclideanSpace.single j 1), by simpa using hΨΦ₀,
           hasDerivAt_comp_const_add_smul hΨ _, ?_⟩
         exact eventually_mem_of_flattening hx₀ hΨ.continuousAt hΦΨ hflat hΨΦ₀
           (by simp [EuclideanSpace.single, hj])
@@ -329,12 +330,12 @@ theorem eq_smul_gradient_coord_of_orthogonal {Φ Ψ : 𝔼 → 𝔼} {Γ : Set �
       simp only [conj_trivial, one_mul] at h0
       simp [h0, EuclideanSpace.single, hj]
   have hν' : ν = ContinuousLinearMap.adjoint A (ContinuousLinearMap.adjoint B ν) := by
-    have := congrArg (fun L : 𝔼 →L[ℝ] 𝔼 => L ν) hadj
+    have := congrArg (fun L : 𝔼 →L[ℝ] 𝔼 ↦ L ν) hadj
     simpa using this.symm
   have hc : (ContinuousLinearMap.adjoint B ν) i = ⟪ν, B (EuclideanSpace.single i 1)⟫ := by
     rw [← ContinuousLinearMap.adjoint_inner_left]
     simp [EuclideanSpace.inner_single_right]
-  have key : ν = (ContinuousLinearMap.adjoint B ν) i • gradient (fun x => Φ x i) x₀ := by
+  have key : ν = (ContinuousLinearMap.adjoint B ν) i • gradient (fun x ↦ Φ x i) x₀ := by
     conv_lhs => rw [hν', hBν]
     rw [map_smul, adjoint_fderiv_single hΦ i]
   rwa [hc] at key
@@ -347,7 +348,7 @@ theorem exists_smul_gradient_coord_of_orthogonal {Φ Ψ : 𝔼 → 𝔼} {Γ : S
     (hΨΦ : ∀ᶠ x in 𝓝 x₀, Ψ (Φ x) = x) (hΦΨ : ∀ᶠ y in 𝓝 (Φ x₀), Φ (Ψ y) = y)
     (hflat : ∀ᶠ x in 𝓝 x₀, x ∈ Γ ↔ Φ x i = 0) {ν : 𝔼} (hν0 : ν ≠ 0)
     (hν : ∀ v ∈ curveTangentSpace Γ x₀, ⟪v, ν⟫ = 0) :
-    ∃ c : ℝ, c ≠ 0 ∧ ν = c • gradient (fun x => Φ x i) x₀ := by
+    ∃ c : ℝ, c ≠ 0 ∧ ν = c • gradient (fun x ↦ Φ x i) x₀ := by
   have h := eq_smul_gradient_coord_of_orthogonal hx₀ hΦ hΨ hΨΦ hΦΨ hflat hν
   refine ⟨_, ?_, h⟩
   rintro hc
@@ -385,14 +386,14 @@ theorem isNoncharacteristicAt_iff_flattened_of_orthogonal (F : 𝔼 → ℝ → 
     (hΦ : DifferentiableAt ℝ Φ x₀) (hΨ : DifferentiableAt ℝ Ψ (Φ x₀))
     (hΨΦ : ∀ᶠ x in 𝓝 x₀, Ψ (Φ x) = x) (hΦΨ : ∀ᶠ y in 𝓝 (Φ x₀), Φ (Ψ y) = y)
     (hflat : ∀ᶠ x in 𝓝 x₀, x ∈ Γ ↔ Φ x i = 0) (q : 𝔼) (z : ℝ)
-    (hF : DifferentiableAt ℝ (fun p => F p z x₀) (ContinuousLinearMap.adjoint (fderiv ℝ Φ x₀) q))
+    (hF : DifferentiableAt ℝ (fun p ↦ F p z x₀) (ContinuousLinearMap.adjoint (fderiv ℝ Φ x₀) q))
     {ν : 𝔼} (hν0 : ν ≠ 0) (hν : ∀ v ∈ curveTangentSpace Γ x₀, ⟪v, ν⟫ = 0) :
     IsNoncharacteristicAt F (ContinuousLinearMap.adjoint (fderiv ℝ Φ x₀) q) z x₀ ν ↔
-      fderiv ℝ (fun q => flattenedEq F Φ Ψ q z (Φ x₀)) q (EuclideanSpace.single i 1) ≠ 0 := by
+      fderiv ℝ (fun q ↦ flattenedEq F Φ Ψ q z (Φ x₀)) q (EuclideanSpace.single i 1) ≠ 0 := by
   have hΨΦ₀ : Ψ (Φ x₀) = x₀ := hΨΦ.self_of_nhds
   obtain ⟨c, hc, hνc⟩ := exists_smul_gradient_coord_of_orthogonal hx₀ hΦ hΨ hΨΦ hΦΨ hflat hν0 hν
   have hΦ' : DifferentiableAt ℝ Φ (Ψ (Φ x₀)) := by rwa [hΨΦ₀]
-  have hF' : DifferentiableAt ℝ (fun p => F p z (Ψ (Φ x₀)))
+  have hF' : DifferentiableAt ℝ (fun p ↦ F p z (Ψ (Φ x₀)))
       (ContinuousLinearMap.adjoint (fderiv ℝ Φ (Ψ (Φ x₀))) q) := by rwa [hΨΦ₀]
   have key := isNoncharacteristicAt_iff_flattened F Ψ q z (Φ x₀) hΦ' hF' i hc (ν := ν)
     (by rw [hΨΦ₀]; exact hνc)

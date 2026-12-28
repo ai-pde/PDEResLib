@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Landau.Equation
+import PDEResLib.KineticTheory.Landau.Operator.Equation
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.Profile
 
 /-!

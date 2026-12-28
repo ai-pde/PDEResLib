@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Complex.OperatorNorm
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.BoundedMultiplierLpTruncation
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.BoundedMultiplierLpTruncation
 
 /-!
 # The Mikhlin–Hörmander multiplier theorem
@@ -59,11 +59,11 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 /-- Composition with a continuous linear map of norm `≤ 1` preserves symbols of order `0`. -/
 theorem _root_.SymbolClassZero.IsSymbolZero.comp_clm {a : V → F} (ha : IsSymbolZero N A a)
     (L : F →L[ℝ] G)
-    (hL : ‖L‖ ≤ 1) : IsSymbolZero N A (fun w => L (a w)) where
+    (hL : ‖L‖ ≤ 1) : IsSymbolZero N A (fun w ↦ L (a w)) where
   contDiffOn := L.contDiff.comp_contDiffOn ha.contDiffOn
   bound := by
     intro j hj w hw
-    have hfun : (fun w => L (a w)) = L ∘ a := rfl
+    have hfun : (fun w ↦ L (a w)) = L ∘ a := rfl
     rw [hfun, L.iteratedFDerivWithin_comp_left (ha.contDiffOn.contDiffWithinAt (mem_punctured hw))
       uniqueDiffOn_punctured
       (mem_punctured hw) (by exact_mod_cast hj)]
@@ -74,12 +74,14 @@ theorem _root_.SymbolClassZero.IsSymbolZero.comp_clm {a : V → F} (ha : IsSymbo
       _ = ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖ := by rw [one_mul]
       _ ≤ A j := ha.bound j hj w hw
 
+/-- The real part of an order-zero symbol satisfies the same symbol estimates. -/
 theorem _root_.SymbolClassZero.IsSymbolZero.re {a : V → ℂ} (ha : IsSymbolZero N A a) :
-    IsSymbolZero N A (fun w => (a w).re) :=
+    IsSymbolZero N A (fun w ↦ (a w).re) :=
   ha.comp_clm Complex.reCLM (by rw [Complex.reCLM_norm])
 
+/-- The imaginary part of an order-zero symbol satisfies the same symbol estimates. -/
 theorem _root_.SymbolClassZero.IsSymbolZero.im {a : V → ℂ} (ha : IsSymbolZero N A a) :
-    IsSymbolZero N A (fun w => (a w).im) :=
+    IsSymbolZero N A (fun w ↦ (a w).im) :=
   ha.comp_clm Complex.imCLM (by rw [Complex.imCLM_norm])
 
 end CompLeft
@@ -104,12 +106,12 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le_real (hn : 0 < n) {p : ℝ≥0�
     ∃ C : ℝ, ∀ m : (EuclideanSpace ℝ (Fin n)) → ℝ,
       (∀ w, w ≠ 0 → ContDiffAt ℝ ∞ m w) → IsSymbolZero (n + 2) A m →
       ∀ F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
-        eLpNorm (𝓕⁻ (fun w => ((m w : ℝ) : ℂ) * 𝓕 (F : (EuclideanSpace ℝ (Fin n)) → ℂ) w))
+        eLpNorm (𝓕⁻ (fun w ↦ ((m w : ℝ) : ℂ) * 𝓕 (F : (EuclideanSpace ℝ (Fin n)) → ℂ) w))
           p volume ≤
           ENNReal.ofReal C * eLpNorm (F : (EuclideanSpace ℝ (Fin n)) → ℂ) p volume := by
-  haveI : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
-    refine ⟨⟨EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ), 0, fun h => ?_⟩⟩
-    simpa using congrArg (fun v : EuclideanSpace ℝ (Fin n) => v ⟨0, hn⟩) h
+  have : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
+    refine ⟨⟨EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ), 0, fun h ↦ ?_⟩⟩
+    simpa using congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v ⟨0, hn⟩) h
   have hfr : Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) = n := finrank_euclideanSpace_fin
   obtain ⟨η, hη⟩ := CZLaplacianSchwartz.exists_isProfile
   -- uniform symbol constants for the truncations `Ψ_ε m`
@@ -122,27 +124,27 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le_real (hn : 0 < n) {p : ℝ≥0�
   obtain ⟨B', hB'1, hB'⟩ := abs_cutoff_le (V := EuclideanSpace ℝ (Fin n)) hη
   obtain ⟨C, hC⟩ := CZKernel.exists_eLpNorm_fourierInv_mul_fourier_le n hp1 hp2 (max C₁ C₂)
     (B' * A 0)
-  refine ⟨C, fun m hsm hsym F => ?_⟩
+  refine ⟨C, fun m hsm hsym F ↦ ?_⟩
   have hmeas : Measurable m := measurable_of_continuousOn_compl_singleton 0
-    fun w hw => (hsm w hw).continuousAt.continuousWithinAt
-  have hbd : ∀ w, w ≠ 0 → |m w| ≤ A 0 := fun w hw => by
+    fun w hw ↦ (hsm w hw).continuousAt.continuousWithinAt
+  have hbd : ∀ w, w ≠ 0 → |m w| ≤ A 0 := fun w hw ↦ by
     simpa [Real.norm_eq_abs] using IsSymbolZero.norm_le hsym hw
   refine BoundedMultiplierLp.eLpNorm_fourierInv_mul_fourier_le_of_cutoff hη hmeas
-    (B := max (A 0) |m 0|) (fun w => ?_) (fun ε hε F => ?_) F
+    (B := max (A 0) |m 0|) (fun w ↦ ?_) (fun ε hε F ↦ ?_) F
   · by_cases hw : w = 0
     · rw [hw]; exact le_max_right _ _
     · exact (hbd w hw).trans (le_max_left _ _)
   -- the truncated symbol
-  set t : (EuclideanSpace ℝ (Fin n)) → ℂ := fun w => ((cutoff η ε w * m w : ℝ) : ℂ) with ht
+  set t : (EuclideanSpace ℝ (Fin n)) → ℂ := fun w ↦ ((cutoff η ε w * m w : ℝ) : ℂ) with ht
   have htsm : ContDiff ℝ ∞ t := Complex.ofRealCLM.contDiff.comp (contDiff_cutoff_mul hη hε hsm)
   have htcs : HasCompactSupport t :=
     (hasCompactSupport_cutoff_mul hη hε m).comp_left Complex.ofReal_zero
-  have htsym : IsSymbolZero (n + 2) A' t := (((hA₁ ε hε).mul hsym).ofReal).congr fun w => rfl
+  have htsym : IsSymbolZero (n + 2) A' t := (((hA₁ ε hε).mul hsym).ofReal).congr fun w ↦ rfl
   have hfr1 : IsSymbolZero (Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) + 1) A' t := by
     rw [hfr]; exact htsym.of_le (by omega)
   have hfr2 : IsSymbolZero (Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) + 2) A' t := by
     rw [hfr]; exact htsym
-  have hbound : ∀ w, ‖t w‖ ≤ B' * A 0 := fun w => by
+  have hbound : ∀ w, ‖t w‖ ≤ B' * A 0 := fun w ↦ by
     rw [ht, Complex.norm_real, Real.norm_eq_abs, abs_mul]
     by_cases hw : w = 0
     · have h0 : cutoff η ε w = 0 := cutoff_eq_zero_of_le hη hε (by rw [hw, norm_zero]; positivity)
@@ -167,9 +169,11 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le_real (hn : 0 < n) {p : ℝ≥0�
 
 /-! ### Complex symbols -/
 
+/-- If `m` is measurable and `∀ w, |m w| ≤ B`, then `fun w ↦ ((m w : ℝ) : ℂ) * 𝓕 (F :
+(EuclideanSpace ℝ (Fin n)) → ℂ) w` is integrable. -/
 theorem integrable_mul_fourier {m : (EuclideanSpace ℝ (Fin n)) → ℝ} (hm : Measurable m) {B : ℝ}
     (hb : ∀ w, |m w| ≤ B) (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
-    Integrable (fun w => ((m w : ℝ) : ℂ) * 𝓕 (F : (EuclideanSpace ℝ (Fin n)) → ℂ) w) :=
+    Integrable (fun w ↦ ((m w : ℝ) : ℂ) * 𝓕 (F : (EuclideanSpace ℝ (Fin n)) → ℂ) w) :=
   BoundedMultiplierL2.integrable_mul_fourier hm hb F
 
 /-- **The Mikhlin–Hörmander multiplier theorem.** For `n ≥ 1`, `1 < p < ∞` and symbol constants
@@ -181,39 +185,39 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le (hn : 0 < n) {p : ℝ≥0∞} (
     ∃ C : ℝ, ∀ m : (EuclideanSpace ℝ (Fin n)) → ℂ,
       (∀ w, w ≠ 0 → ContDiffAt ℝ ∞ m w) → IsSymbolZero (n + 2) A m →
       ∀ F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
-        eLpNorm (𝓕⁻ (fun w => m w * 𝓕 (F : (EuclideanSpace ℝ (Fin n)) → ℂ) w)) p volume ≤
+        eLpNorm (𝓕⁻ (fun w ↦ m w * 𝓕 (F : (EuclideanSpace ℝ (Fin n)) → ℂ) w)) p volume ≤
           ENNReal.ofReal C * eLpNorm (F : (EuclideanSpace ℝ (Fin n)) → ℂ) p volume := by
   obtain ⟨C, hC⟩ := exists_eLpNorm_fourierInv_mul_fourier_le_real hn hp1 hp2 A
-  refine ⟨2 * max C 0, fun m hsm hsym F => ?_⟩
+  refine ⟨2 * max C 0, fun m hsm hsym F ↦ ?_⟩
   set G : (EuclideanSpace ℝ (Fin n)) → ℂ := 𝓕 (F : (EuclideanSpace ℝ (Fin n)) → ℂ) with hG
-  set mr : (EuclideanSpace ℝ (Fin n)) → ℝ := fun w => (m w).re with hmr
-  set mi : (EuclideanSpace ℝ (Fin n)) → ℝ := fun w => (m w).im with hmi
-  have hsr : ∀ w, w ≠ 0 → ContDiffAt ℝ ∞ mr w := fun w hw =>
+  set mr : (EuclideanSpace ℝ (Fin n)) → ℝ := fun w ↦ (m w).re with hmr
+  set mi : (EuclideanSpace ℝ (Fin n)) → ℝ := fun w ↦ (m w).im with hmi
+  have hsr : ∀ w, w ≠ 0 → ContDiffAt ℝ ∞ mr w := fun w hw ↦
     Complex.reCLM.contDiff.contDiffAt.comp w (hsm w hw)
-  have hsi : ∀ w, w ≠ 0 → ContDiffAt ℝ ∞ mi w := fun w hw =>
+  have hsi : ∀ w, w ≠ 0 → ContDiffAt ℝ ∞ mi w := fun w hw ↦
     Complex.imCLM.contDiff.contDiffAt.comp w (hsm w hw)
   have hmeas : ∀ g : (EuclideanSpace ℝ (Fin n)) → ℝ, (∀ w, w ≠ 0 → ContDiffAt ℝ ∞ g w) →
-      Measurable g := fun g hg => measurable_of_continuousOn_compl_singleton 0
-    fun w hw => (hg w hw).continuousAt.continuousWithinAt
+      Measurable g := fun g hg ↦ measurable_of_continuousOn_compl_singleton 0
+    fun w hw ↦ (hg w hw).continuousAt.continuousWithinAt
   have hbd : ∀ g : (EuclideanSpace ℝ (Fin n)) → ℝ, IsSymbolZero (n + 2) A g →
-      ∀ w, |g w| ≤ max (A 0) |g 0| := fun g hg w => by
+      ∀ w, |g w| ≤ max (A 0) |g 0| := fun g hg w ↦ by
     by_cases hw : w = 0
     · rw [hw]; exact le_max_right _ _
     · exact (by simpa [Real.norm_eq_abs] using IsSymbolZero.norm_le hg hw :
         |g w| ≤ A 0).trans (le_max_left _ _)
   have hir := integrable_mul_fourier (hmeas mr hsr) (hbd mr hsym.re) F
   have hii := integrable_mul_fourier (hmeas mi hsi) (hbd mi hsym.im) F
-  have hsplit : (fun w => m w * G w) =
-      (fun w => ((mr w : ℝ) : ℂ) * G w) + Complex.I • (fun w => ((mi w : ℝ) : ℂ) * G w) := by
+  have hsplit : (fun w ↦ m w * G w) =
+      (fun w ↦ ((mr w : ℝ) : ℂ) * G w) + Complex.I • (fun w ↦ ((mi w : ℝ) : ℂ) * G w) := by
     funext w
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hmr, hmi]
     conv_lhs => rw [← Complex.re_add_im (m w)]
     ring
-  have hlin : 𝓕⁻ (fun w => m w * G w) =
-      𝓕⁻ (fun w => ((mr w : ℝ) : ℂ) * G w) + Complex.I • 𝓕⁻ (fun w => ((mi w : ℝ) : ℂ) * G w) := by
+  have hlin : 𝓕⁻ (fun w ↦ m w * G w) =
+      𝓕⁻ (fun w ↦ ((mr w : ℝ) : ℂ) * G w) + Complex.I • 𝓕⁻ (fun w ↦ ((mi w : ℝ) : ℂ) * G w) := by
     rw [hsplit, SymbolZeroKernel.fourierInv_add hir (hii.smul Complex.I)]
-    congr 1
-    ext x
+    refine congrArg (fun f ↦ 𝓕⁻ (fun w ↦ ((mr w : ℝ) : ℂ) * G w) + f) ?_
+    funext x
     simp only [Real.fourierInv_eq, Pi.smul_apply]
     simp_rw [smul_comm _ Complex.I]
     exact integral_smul _ _
@@ -222,16 +226,13 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le (hn : 0 < n) {p : ℝ≥0∞} (
   have h1 := hC mr hsr hsym.re F
   have h2 := hC mi hsi hsym.im F
   rw [hlin]
-  calc eLpNorm (𝓕⁻ (fun w => ((mr w : ℝ) : ℂ) * G w) +
-        Complex.I • 𝓕⁻ (fun w => ((mi w : ℝ) : ℂ) * G w)) p volume
-      ≤ eLpNorm (𝓕⁻ (fun w => ((mr w : ℝ) : ℂ) * G w)) p volume +
-          eLpNorm (Complex.I • 𝓕⁻ (fun w => ((mi w : ℝ) : ℂ) * G w)) p volume :=
-        eLpNorm_add_le (FourierCutoffApproxIdentity.continuous_fourierInv hir).aestronglyMeasurable
-          ((FourierCutoffApproxIdentity.continuous_fourierInv hii).aestronglyMeasurable.const_smul
-            _)
-          (hp1.le)
-    _ = eLpNorm (𝓕⁻ (fun w => ((mr w : ℝ) : ℂ) * G w)) p volume +
-          eLpNorm (𝓕⁻ (fun w => ((mi w : ℝ) : ℂ) * G w)) p volume := by
+  calc eLpNorm (𝓕⁻ (fun w ↦ ((mr w : ℝ) : ℂ) * G w) +
+        Complex.I • 𝓕⁻ (fun w ↦ ((mi w : ℝ) : ℂ) * G w)) p volume
+      ≤ eLpNorm (𝓕⁻ (fun w ↦ ((mr w : ℝ) : ℂ) * G w)) p volume +
+          eLpNorm (Complex.I • 𝓕⁻ (fun w ↦ ((mi w : ℝ) : ℂ) * G w)) p volume :=
+        eLpNorm_add_le hp1.le
+    _ = eLpNorm (𝓕⁻ (fun w ↦ ((mr w : ℝ) : ℂ) * G w)) p volume +
+          eLpNorm (𝓕⁻ (fun w ↦ ((mi w : ℝ) : ℂ) * G w)) p volume := by
         rw [eLpNorm_const_smul, ← ofReal_norm, Complex.norm_I, ENNReal.ofReal_one, one_mul]
     _ ≤ ENNReal.ofReal (max C 0) * eLpNorm (F : (EuclideanSpace ℝ (Fin n)) → ℂ) p volume +
           ENNReal.ofReal (max C 0) * eLpNorm (F : (EuclideanSpace ℝ (Fin n)) → ℂ) p volume :=

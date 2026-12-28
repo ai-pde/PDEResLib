@@ -25,7 +25,7 @@ local notation "μ" => Measure.prod (volume : Measure V) (volume.prod (sphereMea
 local notation "μ₀" => Measure.prod (Measure.prod (volume : Measure V) volume) (sphereMeasure 3)
 local notation "Hnorm(" s ", " h ")" =>
   ‖(BesselPotentialSpace.ofSchwartz (SchwartzMap.postcompCLM Complex.ofRealCLM h) :
-    BesselPotentialSpace V ℂ s 2)‖ₑ
+    PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ
 
 /-- The coefficient of the two incoming factors in the signed term in
 AMUXY JFA 2012, Proposition 3.13. -/
@@ -48,7 +48,7 @@ private theorem exists_local_incoming_weight_le (ℓ : ℝ) :
         ‖localCommutatorGaussian v u‖ ≤ B := by
   obtain ⟨A, hA, hA₁, _⟩ := exists_localCommutatorGaussian_bounds (|ℓ - 2| + ℓ - 2)
   obtain ⟨D, hD, hD₁, _⟩ := exists_localCommutatorGaussian_bounds (ℓ - 1)
-  refine ⟨2 ^ |ℓ - 2| * A + D, by positivity, fun v u hr => ?_⟩
+  refine ⟨2 ^ |ℓ - 2| * A + D, by positivity, fun v u hr ↦ ?_⟩
   rw [add_mul]
   refine add_le_add ?_ (hD₁ v u hr)
   calc
@@ -70,7 +70,7 @@ private theorem exists_enorm_localIncomingWeightIncrement_le
         D * supportedRelativePower (a + 1) (v, u) := by
   obtain ⟨A, hA, hang⟩ := exists_enorm_integral_angular_weightIncrement_le C hs ℓ
   obtain ⟨D, hD, hW⟩ := exists_local_incoming_weight_le ℓ
-  refine ⟨A * ENNReal.ofReal D, by finiteness, fun {ε} hε v u => ?_⟩
+  refine ⟨A * ENNReal.ofReal D, by finiteness, fun {ε} hε v u ↦ ?_⟩
   let z := v - u
   let J := K.angularTruncation ε
   by_cases hr : ‖z‖ ∈ Ioc 0 1
@@ -85,16 +85,16 @@ private theorem exists_enorm_localIncomingWeightIncrement_le
     obtain ⟨T, hT⟩ := isCompact_univ.exists_bound_of_continuousOn hXc.continuousOn
     have hi : Integrable b (sphereMeasure 3) := integrable_cutoff_angularWeight ht hε hz
     have hiW := hi.mul_bdd (c := U) hWc.aestronglyMeasurable
-      (ae_of_all _ fun σ => hU σ (mem_univ σ))
-    have hiX := hi.smul_bdd T hXc.aestronglyMeasurable (ae_of_all _ fun σ => hT σ (mem_univ σ))
+      (ae_of_all _ fun σ ↦ hU σ (mem_univ σ))
+    have hiX := hi.smul_bdd T hXc.aestronglyMeasurable (ae_of_all _ fun σ ↦ hT σ (mem_univ σ))
     have hb := hang (ht.angularTruncation ε) (hfwd.angularTruncation ε) v u
       (sub_ne_zero.mp hz) hiW hiX
     have he : localIncomingWeightIncrement J γ ℓ v u =
         ‖z‖ ^ γ * localCommutatorGaussian v u * ∫ σ : Ω, b σ * W σ ∂sphereMeasure 3 := by
       rw [localIncomingWeightIncrement, ← integral_const_mul]
-      exact integral_congr_ae (ae_of_all _ fun σ => by
-        simp only [localAngularDensity, if_pos hr, b, W, z]; ring)
-    rw [he, enorm_mul, enorm_mul, Real.enorm_of_nonneg (Real.rpow_nonneg hr.1.le _)]
+      exact integral_congr_ae (ae_of_all _ fun σ ↦ by
+        simp only [localAngularDensity, ite_eq_left hr, b, W, z]; ring)
+    rw [he, eNorm_mul, eNorm_mul, Real.eNorm_of_nonneg (Real.rpow_nonneg hr.1.le _)]
     refine (mul_le_mul_right hb _).trans ?_
     have hG : ‖localCommutatorGaussian v u‖ *
         (bracket u ^ |ℓ - 2| * bracket v ^ (ℓ - 2) * ‖z‖ ^ 2 +
@@ -114,7 +114,7 @@ private theorem exists_enorm_localIncomingWeightIncrement_le
     have hp : ENNReal.ofReal (‖z‖ ^ γ) * ENNReal.ofReal ‖z‖ ≤
         supportedRelativePower (a + 1) (v, u) := by
       change _ ≤ if ‖z‖ ∈ Ioc 0 1 then ‖z‖ₑ ^ (a + 1) else 0
-      rw [if_pos hr]
+      rw [ite_eq_left hr]
       rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hr.1,
         ← ENNReal.ofReal_mul (Real.rpow_nonneg hr.1.le _)]
       apply ENNReal.ofReal_le_ofReal
@@ -127,9 +127,9 @@ private theorem exists_enorm_localIncomingWeightIncrement_le
       _ ≤ _ := (le_of_eq (by ac_rfl)).trans (mul_le_mul_right hp _)
   · have he : localIncomingWeightIncrement J γ ℓ v u = 0 := by
       simp only [localIncomingWeightIncrement, localAngularDensity,
-        if_neg (show ‖v - u‖ ∉ Ioc 0 1 from hr), zero_mul, integral_zero]
+        ite_eq_right (show ‖v - u‖ ∉ Ioc 0 1 from hr), zero_mul, integral_zero]
     change ‖localIncomingWeightIncrement J γ ℓ v u‖ₑ ≤ _
-    rw [he, enorm_zero]
+    rw [he, eNorm_zero]
     exact bot_le
 
 /-- The signed local gain with both factors and the residual Gaussian
@@ -161,7 +161,7 @@ theorem exists_enorm_integral_localIncomingFrozen_le
   obtain ⟨A, hA, hcoef⟩ := exists_enorm_localIncomingWeightIncrement_le ht hfwd hs ha ℓ
   obtain ⟨B, hB, hrad⟩ := exists_lintegral_supportedRelativePower_test_le hamin
     (by linarith) hβmin
-  refine ⟨A * B, by finiteness, fun {ε} hε f g h hi => ?_⟩
+  refine ⟨A * B, by finiteness, fun {ε} hε f g h hi ↦ ?_⟩
   let J := K.angularTruncation ε
   let G (x : Z) := localIncomingFrozen J γ ℓ f g h (collisionPartnerFirst x)
   let F (p : V × V) := f p.2 * g p.1 * h p.1
@@ -177,17 +177,17 @@ theorem exists_enorm_integral_localIncomingFrozen_le
   change ‖∫ x, G x ∂μ₀‖ₑ ≤ _
   rw [integral_prod _ hG]
   simp_rw [he]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   let R (p : V × V) := supportedRelativePower (a + 1) p *
     ‖f p.2‖ₑ * ‖g p.1‖ₑ * ‖h p.1‖ₑ
   have hR : Measurable R := ((((measurable_supportedRelativePower _).mul
-    (f.continuous.measurable.comp measurable_snd).enorm).mul
-    (g.continuous.measurable.comp measurable_fst).enorm).mul
-    (h.continuous.measurable.comp measurable_fst).enorm)
-  refine (lintegral_mono (g := fun p => A * R p) fun p => ?_).trans ?_
-  · rw [enorm_mul]
+    (f.continuous.measurable.comp measurable_snd).eNorm).mul
+    (g.continuous.measurable.comp measurable_fst).eNorm).mul
+    (h.continuous.measurable.comp measurable_fst).eNorm)
+  refine (lintegral_mono (g := fun p ↦ A * R p) fun p ↦ ?_).trans ?_
+  · rw [eNorm_mul]
     refine (mul_le_mul_right (hcoef hε p.1 p.2) _).trans_eq ?_
-    simp only [F, R, enorm_mul]
+    simp only [F, R, eNorm_mul]
     ac_rfl
   · rw [lintegral_const_mul _ hR]
     exact (mul_le_mul_right (hrad f g h) A).trans_eq (by ac_rfl)

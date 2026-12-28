@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Extension.HigherOrder
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Reflection
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.Reflection
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.DiffeoHigher
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Zero
 
@@ -70,8 +70,8 @@ include hv
 /-- The shear `x ↦ x - (g (π x) - c) • v` is of class `C^k` for `g` of class `C^k`. -/
 theorem contDiff_shearAlong {k : WithTop ℕ∞} (hg : ContDiff ℝ k g) (c : ℝ) :
     ContDiff ℝ k (shearAlong ℓ hv g c) := by
-  have : (shearAlong ℓ hv g c : E → E) = fun x => x - (g (kerProjAlong ℓ hv x) - c) • v :=
-    funext fun x => shearAlong_apply ℓ hv g c x
+  have : (shearAlong ℓ hv g c : E → E) = fun x ↦ x - (g (kerProjAlong ℓ hv x) - c) • v :=
+    funext fun x ↦ shearAlong_apply ℓ hv g c x
   rw [this]
   exact contDiff_id.sub (((hg.comp (kerProjAlong ℓ hv).contDiff).sub contDiff_const).smul
     contDiff_const)
@@ -79,8 +79,8 @@ theorem contDiff_shearAlong {k : WithTop ℕ∞} (hg : ContDiff ℝ k g) (c : �
 /-- The inverse shear is of class `C^k` for `g` of class `C^k`. -/
 theorem contDiff_shearAlong_symm {k : WithTop ℕ∞} (hg : ContDiff ℝ k g) (c : ℝ) :
     ContDiff ℝ k (shearAlong ℓ hv g c).symm := by
-  have : ((shearAlong ℓ hv g c).symm : E → E) = fun x => x + (g (kerProjAlong ℓ hv x) - c) • v :=
-    funext fun x => shearAlong_symm_apply ℓ hv g c x
+  have : ((shearAlong ℓ hv g c).symm : E → E) = fun x ↦ x + (g (kerProjAlong ℓ hv x) - c) • v :=
+    funext fun x ↦ shearAlong_symm_apply ℓ hv g c x
   rw [this]
   exact contDiff_id.add (((hg.comp (kerProjAlong ℓ hv).contDiff).sub contDiff_const).smul
     contDiff_const)
@@ -89,7 +89,7 @@ omit hv in
 /-- In finite dimension, flat cylinders are bounded. -/
 theorem isBounded_graphCylinder_zero [FiniteDimensional ℝ E] (hv : ℓ v = 1) (c : E) (ρ η : ℝ) :
     IsBounded (graphCylinder ℓ hv 0 c ρ η) := by
-  refine (isBounded_closedBall (x := c) (r := ρ + (η + |ℓ c|) * ‖v‖)).subset fun x hx => ?_
+  refine (isBounded_closedBall (x := c) (r := ρ + (η + |ℓ c|) * ‖v‖)).subset fun x hx ↦ ?_
   rw [mem_graphCylinder, Pi.zero_apply, sub_zero] at hx
   rw [mem_closedBall, dist_eq_norm]
   refine (norm_sub_le_kerProjAlong_add_abs (hv := hv) c x).trans ?_
@@ -169,7 +169,7 @@ theorem GraphChart.babichPiece_smul {S : Set E} (c : GraphChart R S) {F : Type*}
 variable {Ω : Opens E} (c : GraphChart R (Ω : Set E))
 
 theorem GraphChart.mapsTo_shearAlong :
-    MapsTo (shearAlong c.ℓ c.hv c.g 0) c.openCylinder c.flatCylinder := fun x hx => by
+    MapsTo (shearAlong c.ℓ c.hv c.g 0) c.openCylinder c.flatCylinder := fun x hx ↦ by
   obtain ⟨h₁, h₂⟩ := hx
   refine ⟨?_, ?_⟩
   · rw [map_sub, kerProjAlong_shearAlong, ← map_sub]
@@ -179,7 +179,7 @@ theorem GraphChart.mapsTo_shearAlong :
 
 theorem GraphChart.mapsTo_shearAlong_symm :
     MapsTo (shearAlong c.ℓ c.hv c.g 0).symm (c.flatCylinder ⊓ openHalfSpace c.ℓ : Opens E)
-      (Ω ⊓ c.openCylinder : Opens E) := fun z hz => by
+      (Ω ⊓ c.openCylinder : Opens E) := fun z hz ↦ by
   obtain ⟨⟨h₁, h₂⟩, h₃⟩ := hz
   rw [Pi.zero_apply, sub_zero] at h₂
   have h₃ : 0 < c.ℓ z := h₃
@@ -194,7 +194,7 @@ theorem GraphChart.mapsTo_shearAlong_symm :
   linarith
 
 theorem GraphChart.mapsTo_flatScale {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
-    MapsTo (flatScale c.ℓ c.v a) c.flatCylinder c.flatCylinder := fun z hz => by
+    MapsTo (flatScale c.ℓ c.v a) c.flatCylinder c.flatCylinder := fun z hz ↦ by
   obtain ⟨h₁, h₂⟩ := hz
   refine ⟨?_, ?_⟩
   · rwa [map_sub, kerProjAlong_flatScale c.hv, ← map_sub]
@@ -234,7 +234,7 @@ theorem GraphChart.memWkp_babichPiece {k n : ℕ} (hg : ContDiff ℝ k c.g) (hn 
       ((isBounded_graphCylinder_zero c.hv _ _ _).subset inter_subset_left)
       c.mapsTo_shearAlong_symm ENNReal.one_ne_top (map_restrict_le_one_smul hS'm)
   have h₂ := h₁.babichExtension c.hv hn
-    (fun j => c.mapsTo_flatScale (babichScale_pos j) (babichScale_le_one j)) hp
+    (fun j ↦ c.mapsTo_flatScale (babichScale_pos j) (babichScale_le_one j)) hp
   exact h₂.comp_contDiff_of_isBounded (contDiff_shearAlong c.hv hgn 0)
     (c.isBounded_cylinder _ _) c.mapsTo_shearAlong ENNReal.one_ne_top
     (map_restrict_le_one_smul hSm)
@@ -264,7 +264,7 @@ theorem GraphChart.eLpNorm_babichPiece_le (k : ℕ) {p : ℝ≥0∞} (hp : 1 ≤
       (map_restrict_le_one_smul hSm)
   have hw := hf.comp_of_map_le hS'm.measurable.aemeasurable hdom'
   obtain ⟨hm, hb⟩ := eLpNorm_babichExtension_le c.hv (k := k)
-    (fun j => c.mapsTo_flatScale (babichScale_pos j) (babichScale_le_one j)) hp hw
+    (fun j ↦ c.mapsTo_flatScale (babichScale_pos j) (babichScale_le_one j)) hp hw
   refine ⟨hm.comp_of_map_le hSm.measurable.aemeasurable hdom, ?_⟩
   refine (eLpNorm_comp_le_of_map_le hm hSm.measurable.aemeasurable hdom p).trans ?_
   rw [ENNReal.one_rpow, one_mul]
@@ -295,13 +295,13 @@ variable (F) in
 `GraphAtlas.atlasOperator` of the piece maps `babichPieceMap k o`). -/
 def GraphAtlas.babichExtension (A : GraphAtlas R (Ω : Set E)) (k : ℕ) :
     (E → F) →ₗ[ℝ] (E → F) :=
-  A.atlasOperator fun o =>
+  A.atlasOperator fun o ↦
     { toFun := A.babichPieceMap k o
-      map_add' := fun f g => by
+      map_add' := fun f g ↦ by
         cases o with
         | none => rfl
         | some i => exact (A.chart i).babichPiece_add k f g
-      map_smul' := fun a f => by
+      map_smul' := fun a f ↦ by
         cases o with
         | none => rfl
         | some i => exact (A.chart i).babichPiece_smul k a f }
@@ -313,7 +313,7 @@ theorem GraphAtlas.babichExtension_apply (A : GraphAtlas R (Ω : Set E)) (k : �
 /-- **The higher-order extension agrees with `f` on `Ω`** (everywhere). -/
 theorem GraphAtlas.babichExtension_apply_of_mem (A : GraphAtlas R (Ω : Set E)) (k : ℕ)
     (f : E → F) {x : E} (hx : x ∈ (Ω : Set E)) : A.babichExtension F k f x = f x := by
-  refine A.atlasOperator_apply_of_mem f hx fun o hxs => ?_
+  refine A.atlasOperator_apply_of_mem f hx fun o hxs ↦ ?_
   cases o with
   | none => rfl
   | some i =>
@@ -354,7 +354,7 @@ private theorem eLpNorm_babichPieceMap_le (A : GraphAtlas R (Ω : Set E)) (k : �
       (by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal (one_le_babichConst k))⟩
   | some i =>
     have e : A.foldDomain (some i) = ((A.chart i).openCylinder : Set E) :=
-      congrArg (fun U : Opens E => (U : Set E)) (foldDomainOpens_some A i)
+      congrArg (fun U : Opens E ↦ (U : Set E)) (foldDomainOpens_some A i)
     rw [e]
     obtain ⟨h₁, h₂⟩ := (A.chart i).eLpNorm_babichPiece_le k hp
       (hf.mono_measure (Measure.restrict_mono inter_subset_left le_rfl))
@@ -371,10 +371,10 @@ theorem GraphAtlas.eLpNorm_babichExtension_le (A : GraphAtlas R (Ω : Set E)) (k
       eLpNorm (A.babichExtension F k f) p μ ≤
         Fintype.card (Option A.ι) * ENNReal.ofReal (babichConst k) *
           eLpNorm f p (μ.restrict Ω) := by
-  have h := fun o => eLpNorm_babichPieceMap_le (μ := μ) A k o hp hf
-  refine ⟨A.aestronglyMeasurable_atlasOperator fun o => (h o).1, ?_⟩
+  have h := fun o ↦ eLpNorm_babichPieceMap_le (μ := μ) A k o hp hf
+  refine ⟨A.aestronglyMeasurable_atlasOperator fun o ↦ (h o).1, ?_⟩
   rw [mul_assoc]
-  exact A.eLpNorm_atlasOperator_le hp (fun o => (h o).1) fun o => (h o).2
+  exact A.eLpNorm_atlasOperator_le hp (fun o ↦ (h o).1) fun o ↦ (h o).2
 
 /-- **The higher-order extension respects equality a.e. on `Ω`**. -/
 theorem GraphAtlas.babichExtension_ae_eq (A : GraphAtlas R (Ω : Set E)) (k : ℕ) {f g : E → F}
@@ -386,7 +386,7 @@ theorem GraphAtlas.babichExtension_ae_eq (A : GraphAtlas R (Ω : Set E)) (k : �
     aestronglyMeasurable_zero.congr h0.symm
   obtain ⟨h₁, h₂⟩ := A.eLpNorm_babichExtension_le k le_rfl hm
   rw [eLpNorm_congr_ae h0, eLpNorm_zero, mul_zero, nonpos_iff_eq_zero,
-    eLpNorm_eq_zero_iff h₁ one_ne_zero, map_sub] at h₂
+    eLpNorm_eq_zero_iff one_ne_zero, map_sub] at h₂
   filter_upwards [h₂] with x hx
   rw [Pi.sub_apply, Pi.zero_apply, sub_eq_zero] at hx
   exact hx
@@ -399,18 +399,18 @@ theorem GraphAtlas.memWkp_babichExtension (A : GraphAtlas R (Ω : Set E)) {k n :
     (hA : ∀ i, ContDiff ℝ k (A.chart i).g) (hn : n ≤ k) {p : ℝ≥0∞} (hp : 1 ≤ p) {f : E → F}
     (hf : MemWkp μ Ω p n f) : MemWkp μ ⊤ p n (A.babichExtension F k f) := by
   have e : A.babichExtension F k f = ∑ o, (A.foldDomain o).indicator
-      (fun x => A.partition o x • A.babichPieceMap k o f x) := by
+      (fun x ↦ A.partition o x • A.babichPieceMap k o f x) := by
     funext x
     rw [A.babichExtension_apply, Finset.sum_apply]
-    refine Finset.sum_congr rfl fun o _ => ?_
+    refine Finset.sum_congr rfl fun o _ ↦ ?_
     exact congrFun (A.partition_smul_eq_indicator o _) x
   rw [e]
-  refine Finset.sum_induction _ (fun g => MemWkp μ ⊤ p n g) (fun _ _ ha hb => ha.add hb)
-    memWkp_zero fun o _ => ?_
+  refine Finset.sum_induction _ (fun g ↦ MemWkp μ ⊤ p n g) (fun _ _ ha hb ↦ ha.add hb)
+    memWkp_zero fun o _ ↦ ?_
   have hfo : MemWkp μ (foldDomainOpens A o) p n (A.babichPieceMap k o f) := by
     cases o with
     | none =>
-      exact hf.mono_set (show foldDomainOpens A none ≤ Ω from fun x hx => interior_subset hx)
+      exact hf.mono_set (show foldDomainOpens A none ≤ Ω from fun x hx ↦ interior_subset hx)
     | some i =>
       rw [foldDomainOpens_some]
       exact (A.chart i).memWkp_babichPiece (hA i) hn hp (hf.mono_set inf_le_left)
@@ -444,23 +444,23 @@ theorem HasCkBoundary.exists_extension_memWkp {k : ℕ} (hC : HasCkBoundary k (�
         AEStronglyMeasurable (T f) μ ∧ eLpNorm (T f) p μ ≤ C * eLpNorm f p (μ.restrict Ω)) ∧
       ∀ p, 1 ≤ p → ∀ n ≤ k, ∀ f, MemWkp μ Ω p n f → MemWkp μ ⊤ p n (T f) := by
   obtain ⟨A⟩ := hC.nonempty_ckAtlas hb
-  have hA : ∀ i, ContDiff ℝ k (A.chart i).g := fun i => (A.chart i).mem_class
+  have hA : ∀ i, ContDiff ℝ k (A.chart i).g := fun i ↦ (A.chart i).mem_class
   obtain ⟨χ, hχ, hχc, hχV, hχ1, hχI⟩ :=
     exists_contDiff_eqOn_one_tsupport_subset_mem_Icc hb.isCompact_closure hV hΩV
   set B := A.toGraphAtlas.babichExtension F k
   let T : (E → F) →ₗ[ℝ] (E → F) :=
-    { toFun := fun f x => χ x • B f x
-      map_add' := fun f g => by
+    { toFun := fun f x ↦ χ x • B f x
+      map_add' := fun f g ↦ by
         funext x
         simp only [map_add, Pi.add_apply, smul_add]
-      map_smul' := fun a f => by
+      map_smul' := fun a f ↦ by
         funext x
         simp only [map_smul, Pi.smul_apply, RingHom.id_apply]
         exact smul_comm _ _ _ }
-  have hT : ∀ f x, T f x = χ x • B f x := fun _ _ => rfl
-  refine ⟨T, tsupport χ, hχc, hχV, fun f x hx => ?_, fun f x hx => ?_, fun f g hfg => ?_,
-    ⟨(Fintype.card (Option A.ι) : ℝ≥0) * (babichConst k).toNNReal, fun p hp f hf => ⟨?_, ?_⟩⟩,
-    fun p hp n hn f hf => ?_⟩
+  have hT : ∀ f x, T f x = χ x • B f x := fun _ _ ↦ rfl
+  refine ⟨T, tsupport χ, hχc, hχV, fun f x hx ↦ ?_, fun f x hx ↦ ?_, fun f g hfg ↦ ?_,
+    ⟨(Fintype.card (Option A.ι) : ℝ≥0) * (babichConst k).toNNReal, fun p hp f hf ↦ ⟨?_, ?_⟩⟩,
+    fun p hp n hn f hf ↦ ?_⟩
   · rw [hT, A.toGraphAtlas.babichExtension_apply_of_mem k f hx, hχ1 (subset_closure hx),
       Pi.one_apply, one_smul]
   · rw [hT, image_eq_zero_of_notMem_tsupport hx, zero_smul]
@@ -468,7 +468,9 @@ theorem HasCkBoundary.exists_extension_memWkp {k : ℕ} (hC : HasCkBoundary k (�
     rw [hT, hT, hx]
   · exact hχ.continuous.aestronglyMeasurable.smul
       (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).1
-  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono fun x => by
+  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono
+          (hχ.continuous.aestronglyMeasurable.smul
+            (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).1) fun x ↦ by
           rw [hT, norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχI x).1]
           exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
       _ ≤ _ := (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).2

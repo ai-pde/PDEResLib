@@ -19,15 +19,15 @@ theorem isCompactOperator_circleIntegral {f : ℂ → X →L[ℂ] X} {c : ℂ} {
     IsCompactOperator (∮ z in C(c, R), f z : X →L[ℂ] X) := by
   set Sm : Submodule ℝ (X →L[ℂ] X) :=
     (compactOperator (RingHom.id ℂ) X X).restrictScalars ℝ with hSm
-  have hSc : IsClosed (Sm : Set (X →L[ℂ] X)) := isClosed_setOf_isCompactOperator
-  let g : ℝ → X →L[ℂ] X := fun θ =>
+  have hSc : IsClosed (Sm : Set (X →L[ℂ] X)) := isClosed_setOfPred_isCompactOperator
+  let g : ℝ → X →L[ℂ] X := fun θ ↦
     deriv (circleMap c R) θ • f (circleMap c R θ)
-  have hgS : ∀ θ, g θ ∈ Sm := fun θ =>
+  have hgS : ∀ θ, g θ ∈ Sm := fun θ ↦
     (compactOperator (RingHom.id ℂ) X X).smul_mem _ (hK _ (circleMap_mem_sphere c hR θ))
   have hgc : Continuous g := by
-    have h1 : Continuous fun θ => f (circleMap c R θ) :=
-      hf.comp_continuous (continuous_circleMap c R) fun θ => circleMap_mem_sphere c hR θ
-    have h2 : Continuous fun θ => deriv (circleMap c R) θ := by
+    have h1 : Continuous fun θ ↦ f (circleMap c R θ) :=
+      hf.comp_continuous (continuous_circleMap c R) fun θ ↦ circleMap_mem_sphere c hR θ
+    have h2 : Continuous fun θ ↦ deriv (circleMap c R) θ := by
       simp only [deriv_circleMap]; fun_prop
     exact h2.smul h1
   change IsCompactOperator (∫ θ in (0 : ℝ)..2 * Real.pi, g θ : X →L[ℂ] X)
@@ -38,8 +38,8 @@ theorem isCompactOperator_circleIntegral {f : ℂ → X →L[ℂ] X} {c : ℂ} {
   have hν0 : ν Set.univ ≠ 0 := by
     rw [hνu]; exact ENNReal.ofReal_ne_zero_iff.mpr (by positivity)
   have hνt : ν Set.univ ≠ ⊤ := by rw [hνu]; exact ENNReal.ofReal_ne_top
-  haveI : IsFiniteMeasure ν := ⟨lt_top_iff_ne_top.mpr hνt⟩
-  haveI : NeZero ν := ⟨fun h => hν0 (by rw [h]; rfl)⟩
+  have : IsFiniteMeasure ν := ⟨lt_top_iff_ne_top.mpr hνt⟩
+  have : NeZero ν := ⟨fun h ↦ hν0 (by rw [h]; rfl)⟩
   have hgi : Integrable g ν := hgc.integrableOn_Ioc
   have hμ : (∫ θ, g θ ∂((ν Set.univ)⁻¹ • ν)) ∈ Sm :=
     Convex.integral_mem Sm.convex hSc (Filter.Eventually.of_forall hgS)
@@ -61,7 +61,7 @@ theorem finiteDimensional_range_of_compact_idempotent {Q : X →L[ℂ] X} (hQ : 
     rw [hQQ]
   have hYeq : (Y : Set X) = {y | Q y = y} := by
     ext y
-    exact ⟨fun hy => hfix y hy, fun hy => ⟨y, hy⟩⟩
+    exact ⟨fun hy ↦ hfix y hy, fun hy ↦ ⟨y, hy⟩⟩
   have hYc : IsClosed (Y : Set X) := by rw [hYeq]; exact isClosed_eq Q.continuous continuous_id
   refine FiniteDimensional.of_isCompact_closedBall₀ (𝕜 := ℂ) one_pos ?_
   have hK : IsCompact (closure ((Q : X →ₗ[ℂ] X) '' closedBall (0 : X) 1)) :=
@@ -76,7 +76,7 @@ theorem finiteDimensional_range_of_compact_idempotent {Q : X →L[ℂ] X} (hQ : 
       exact ⟨⟨y, hyY⟩, by simpa using hy, rfl⟩
   rw [himg]
   exact hK.of_isClosed_subset (isClosed_closedBall.inter hYc)
-    fun y hy => subset_closure ⟨y, hy.1, hfix y hy.2⟩
+    fun y hy ↦ subset_closure ⟨y, hy.1, hfix y hy.2⟩
 
 
 end Spectral

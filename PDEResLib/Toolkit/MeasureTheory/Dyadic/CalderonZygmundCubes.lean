@@ -2,7 +2,7 @@ import PDEResLib.Toolkit.MeasureTheory.Dyadic.DyadicCubes
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Covering.Differentiation
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Data.Int.LeastGreatest
+import Mathlib.Order.Int.LeastGreatest
 import Mathlib.Data.Int.Log
 
 /-!
@@ -50,17 +50,21 @@ variable {f : EuclideanSpace ℝ (Fin n) → ℂ} {l : ℝ}
 
 theorem mem_czCubes_iff {Q : DyadicCube n} : Q ∈ czCubes f l ↔ IsCZCube f l Q := Iff.rfl
 
+/-- The selected Calderón–Zygmund cubes form a countable family. -/
 theorem countable_czCubes : (czCubes f l).Countable := Set.to_countable _
 
+/-- `x` belongs to `czSet f l` if and only if there exists `Q ∈ czCubes f l` such that `x` belongs
+to `Q.set`. -/
 theorem mem_czSet_iff {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ czSet f l ↔ ∃ Q ∈ czCubes f l, x ∈ Q.set := by
   simp only [czSet, Set.mem_iUnion, exists_prop]
 
+/-- If `Q ∈ czCubes f l`, then `Q.set` is contained in `czSet f l`. -/
 theorem set_subset_czSet {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) : Q.set ⊆ czSet f l :=
-  Set.subset_biUnion_of_mem (u := fun Q : DyadicCube n => Q.set) hQ
+  Set.subset_biUnion_of_mem (u := fun Q : DyadicCube n ↦ Q.set) hQ
 
 theorem measurableSet_czSet : MeasurableSet (czSet f l) :=
-  MeasurableSet.biUnion countable_czCubes fun Q _ => Q.measurableSet_set
+  MeasurableSet.biUnion countable_czCubes fun Q _ ↦ Q.measurableSet_set
 
 /-- Two distinct Calderón–Zygmund cubes are disjoint (ordered case). -/
 theorem disjoint_of_mem_czCubes_of_le {Q Q' : DyadicCube n} (hQ : Q ∈ czCubes f l)
@@ -80,11 +84,11 @@ theorem czCubes_pairwiseDisjoint : (czCubes f l).PairwiseDisjoint DyadicCube.set
   · exact (disjoint_of_mem_czCubes_of_le hQ' hQ (Ne.symm hne) hj).symm
 
 theorem pairwise_disjoint_czCubes_subtype :
-    Pairwise fun Q Q' : czCubes f l => Disjoint (Q : DyadicCube n).set (Q' : DyadicCube n).set :=
-  fun Q Q' hne => czCubes_pairwiseDisjoint Q.2 Q'.2 fun h => hne (Subtype.ext h)
+    Pairwise fun Q Q' : czCubes f l ↦ Disjoint (Q : DyadicCube n).set (Q' : DyadicCube n).set :=
+  fun Q Q' hne ↦ czCubes_pairwiseDisjoint Q.2 Q'.2 fun h ↦ hne (Subtype.ext h)
 
 theorem iUnion_czCubes_subtype : ⋃ Q : czCubes f l, (Q : DyadicCube n).set = czSet f l :=
-  (Set.biUnion_eq_iUnion (czCubes f l) fun Q _ => Q.set).symm
+  (Set.biUnion_eq_iUnion (czCubes f l) fun Q _ ↦ Q.set).symm
 
 /-- **Upper bound on the averages**: `∫_Q ‖f‖ ≤ 2^n l |Q|` for a Calderón–Zygmund cube (via the
 parent cube). -/
@@ -106,14 +110,14 @@ theorem volume_le_of_mem_czCubes (hl : 0 < l) {Q : DyadicCube n} (hQ : Q ∈ czC
 /-- The integral of `‖f‖` over `Ω` is the sum over the Calderón–Zygmund cubes. -/
 theorem lintegral_czSet (g : EuclideanSpace ℝ (Fin n) → ℝ≥0∞) :
     ∫⁻ x in czSet f l, g x = ∑' Q : czCubes f l, ∫⁻ x in (Q : DyadicCube n).set, g x :=
-  lintegral_biUnion countable_czCubes (fun Q _ => Q.measurableSet_set) czCubes_pairwiseDisjoint g
+  lintegral_biUnion countable_czCubes (fun Q _ ↦ Q.measurableSet_set) czCubes_pairwiseDisjoint g
 
 /-- **Total measure**: `∑_Q |Q| ≤ ‖f‖₁ / l`. -/
 theorem tsum_volume_czCubes_le (hl : 0 < l) :
     ∑' Q : czCubes f l, volume (Q : DyadicCube n).set ≤ (∫⁻ x, ‖f x‖ₑ) / ENNReal.ofReal l := by
   calc ∑' Q : czCubes f l, volume (Q : DyadicCube n).set
       ≤ ∑' Q : czCubes f l, (∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l :=
-        ENNReal.tsum_le_tsum fun Q => volume_le_of_mem_czCubes hl Q.2
+        tsum_le_tsum fun Q ↦ volume_le_of_mem_czCubes hl Q.2
     _ = (∑' Q : czCubes f l, ∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l := by
         simp only [div_eq_mul_inv]; exact ENNReal.tsum_mul_right
     _ = (∫⁻ x in czSet f l, ‖f x‖ₑ) / ENNReal.ofReal l := by rw [lintegral_czSet]
@@ -123,7 +127,7 @@ theorem tsum_volume_czCubes_le (hl : 0 < l) :
 /-- **Measure of the exceptional set**: `|Ω| ≤ ‖f‖₁ / l`. -/
 theorem volume_czSet_le (hl : 0 < l) :
     volume (czSet f l) ≤ (∫⁻ x, ‖f x‖ₑ) / ENNReal.ofReal l :=
-  (measure_biUnion_le volume countable_czCubes fun Q : DyadicCube n => Q.set).trans
+  (measure_biUnion_le volume countable_czCubes fun Q : DyadicCube n ↦ Q.set).trans
     (tsum_volume_czCubes_le hl)
 
 /-! ### Maximal ancestors -/
@@ -163,14 +167,14 @@ theorem exists_mem_czCubes_of_lt (hn : 0 < n) (hf : Integrable f) (hl : 0 < l) {
     ∃ Q' ∈ czCubes f l, Q.set ⊆ Q'.set := by
   set x := Q.corner
   -- the generations `j' ≥ Q.j` at which the cube of `x` has large average
-  let P : ℤ → Prop := fun j' => Q.j ≤ j' ∧
+  let P : ℤ → Prop := fun j' ↦ Q.j ≤ j' ∧
     ENNReal.ofReal l * volume (DyadicCube.cubeAt j' x).set <
       ∫⁻ y in (DyadicCube.cubeAt j' x).set, ‖f y‖ₑ
   have hP0 : P Q.j := ⟨le_rfl, by rw [DyadicCube.cubeAt_eq_of_mem Q.corner_mem_set]; exact hQ⟩
   have hbdd : ∃ b : ℤ, ∀ j', P j' → j' ≤ b :=
-    ⟨max 0 (Int.log 2 ((∫⁻ x, ‖f x‖ₑ).toReal / l)), fun j' hj' => j_le_of_lt hn hf hl hj'.2⟩
+    ⟨max 0 (Int.log 2 ((∫⁻ x, ‖f x‖ₑ).toReal / l)), fun j' hj' ↦ j_le_of_lt hn hf hl hj'.2⟩
   obtain ⟨j₀, hj₀, hmax⟩ := Int.exists_greatest_of_bdd hbdd ⟨Q.j, hP0⟩
-  refine ⟨DyadicCube.cubeAt j₀ x, ⟨hj₀.2, fun Q' hlt hsub => ?_⟩, ?_⟩
+  refine ⟨DyadicCube.cubeAt j₀ x, ⟨hj₀.2, fun Q' hlt hsub ↦ ?_⟩, ?_⟩
   · -- a strict ancestor `Q'` of `cubeAt j₀ x` is `cubeAt Q'.j x`, with `Q'.j > j₀`: by maximality
     -- its average is at most `l`
     have hxQ' : x ∈ Q'.set := hsub (DyadicCube.mem_cubeAt j₀ x)
@@ -202,7 +206,7 @@ def vitaliConst (n : ℕ) : ℝ≥0 :=
 theorem frequently_closedBall_le (x : EuclideanSpace ℝ (Fin n)) :
     ∃ᶠ r in 𝓝[>] (0 : ℝ), volume (closedBall x (3 * r)) ≤
       (vitaliConst n : ℝ≥0∞) * volume (closedBall x r) := by
-  refine (eventually_nhdsWithin_of_forall (s := Ioi 0) fun r hr => ?_).frequently
+  refine (eventually_nhdsWithin_of_forall (s := Ioi 0) fun r hr ↦ ?_).frequently
   have hr : 0 < r := hr
   rw [Measure.addHaar_closedBall volume x (by positivity), Measure.addHaar_closedBall volume x hr.le,
     finrank_euclideanSpace_fin, mul_pow, ENNReal.ofReal_mul (by positivity)]
@@ -219,14 +223,14 @@ theorem frequently_closedBall_le (x : EuclideanSpace ℝ (Fin n)) :
 
 /-- The Vitali family of closed sets comparable to balls in `ℝⁿ`. -/
 def vitaliFamily (n : ℕ) : VitaliFamily (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
-  Vitali.vitaliFamily volume (vitaliConst n) frequently_closedBall_le
+  Vitali.vitaliFamily volume (fun _ ↦ vitaliConst n) frequently_closedBall_le
 
 theorem mem_vitaliFamily_setsAt_iff {x : EuclideanSpace ℝ (Fin n)}
     {a : Set (EuclideanSpace ℝ (Fin n))} :
     a ∈ (vitaliFamily n).setsAt x ↔ IsClosed a ∧ (interior a).Nonempty ∧
       ∃ r, a ⊆ closedBall x r ∧
-        volume (closedBall x (3 * r)) ≤ (vitaliConst n : ℝ≥0∞) * volume a :=
-  Iff.rfl
+        volume (closedBall x (3 * r)) ≤ (vitaliConst n : ℝ≥0∞) * volume a := by
+  rfl
 
 /-- The closed dyadic cube of generation `j` containing `x` belongs to the Vitali family at `x`. -/
 theorem closedSet_cubeAt_mem_setsAt (x : EuclideanSpace ℝ (Fin n)) (j : ℤ) :
@@ -262,7 +266,7 @@ theorem eventually_closedSet_cubeAt_subset (x : EuclideanSpace ℝ (Fin n)) {ε 
         (by norm_num)
       exact ⟨J, by rw [lt_div_iff₀ (by exact_mod_cast hpos)] at hJ; linarith⟩
   rw [Filter.eventually_atTop]
-  refine ⟨J, fun j hj => ?_⟩
+  refine ⟨J, fun j hj ↦ ?_⟩
   refine (DyadicCube.closedSet_subset_closedBall (DyadicCube.mem_cubeAt _ x)).trans
     (closedBall_subset_closedBall ?_)
   rw [DyadicCube.cubeAt_j, zpow_neg, zpow_natCast, inv_eq_one_div, ← one_div_pow]
@@ -273,18 +277,18 @@ theorem eventually_closedSet_cubeAt_subset (x : EuclideanSpace ℝ (Fin n)) {ε 
 
 /-- The closed dyadic cubes of generation `-j` containing `x` converge to `x` in the Vitali family. -/
 theorem closedCubes_tendsto_filterAt (x : EuclideanSpace ℝ (Fin n)) :
-    Tendsto (fun j : ℕ => (DyadicCube.cubeAt (-(j : ℤ)) x).closedSet) atTop
+    Tendsto (fun j : ℕ ↦ (DyadicCube.cubeAt (-(j : ℤ)) x).closedSet) atTop
       ((vitaliFamily n).filterAt x) := by
   rw [VitaliFamily.tendsto_filterAt_iff]
-  exact ⟨Filter.Eventually.of_forall fun j => closedSet_cubeAt_mem_setsAt x _,
-    fun ε hε => eventually_closedSet_cubeAt_subset x hε⟩
+  exact ⟨Filter.Eventually.of_forall fun j ↦ closedSet_cubeAt_mem_setsAt x _,
+    fun ε hε ↦ eventually_closedSet_cubeAt_subset x hε⟩
 
 /-- **Lebesgue differentiation along dyadic cubes**: for a.e. `x`, the averages of `‖f‖` over the
 closed dyadic cubes of generation `-j` containing `x` converge to `‖f x‖`. -/
 theorem ae_tendsto_closedSet_cubeAt (hf : Integrable f) :
-    ∀ᵐ x, Tendsto (fun j : ℕ => (∫⁻ y in (DyadicCube.cubeAt (-(j : ℤ)) x).closedSet, ‖f y‖ₑ) /
+    ∀ᵐ x, Tendsto (fun j : ℕ ↦ (∫⁻ y in (DyadicCube.cubeAt (-(j : ℤ)) x).closedSet, ‖f y‖ₑ) /
       volume (DyadicCube.cubeAt (-(j : ℤ)) x).closedSet) atTop (𝓝 ‖f x‖ₑ) := by
-  filter_upwards [(vitaliFamily n).ae_tendsto_lintegral_div hf.aestronglyMeasurable.enorm
+  filter_upwards [(vitaliFamily n).ae_tendsto_lintegral_div hf.aestronglyMeasurable.eNorm
     hf.hasFiniteIntegral.ne] with x hx
   exact hx.comp (closedCubes_tendsto_filterAt x)
 
@@ -292,7 +296,7 @@ theorem ae_tendsto_closedSet_cubeAt (hf : Integrable f) :
 theorem ae_enorm_le_of_notMem_czSet (hn : 0 < n) (hf : Integrable f) (hl : 0 < l) :
     ∀ᵐ x, x ∉ czSet f l → ‖f x‖ₑ ≤ ENNReal.ofReal l := by
   filter_upwards [ae_tendsto_closedSet_cubeAt hf] with x hx hxΩ
-  refine le_of_tendsto' hx fun j => ?_
+  refine le_of_tendsto' hx fun j ↦ ?_
   rw [DyadicCube.setLIntegral_closedSet, DyadicCube.volume_closedSet]
   exact ENNReal.div_le_of_le_mul (lintegral_cubeAt_le_of_notMem_czSet hn hf hl hxΩ _)
 

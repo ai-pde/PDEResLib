@@ -52,7 +52,7 @@ theorem deriv (h : IsBumpProfile φ) : IsBumpProfile (_root_.deriv φ) := by
   · intro s hs
     have hzero : ∀ y : ℝ, (y < 0 ∨ 1 < y) → _root_.deriv φ y = 0 := by
       intro y hy
-      have hev : φ =ᶠ[𝓝 y] fun _ => 0 := by
+      have hev : φ =ᶠ[𝓝 y] fun _ ↦ 0 := by
         rcases hy with hy | hy
         · filter_upwards [Iio_mem_nhds hy] with z hz
           by_contra hne
@@ -68,11 +68,11 @@ theorem deriv (h : IsBumpProfile φ) : IsBumpProfile (_root_.deriv φ) := by
     · by_contra hle
       push Not at hle
       have hmem : s ∈ closure (Iio (0 : ℝ)) := by rw [closure_Iio]; exact hle
-      exact hs ((hclosed.closure_subset_iff.2 fun y hy => hzero y (Or.inl hy)) hmem)
+      exact hs ((hclosed.closure_subset_iff.2 fun y hy ↦ hzero y (Or.inl hy)) hmem)
     · by_contra hle
       push Not at hle
       have hmem : s ∈ closure (Ioi (1 : ℝ)) := by rw [closure_Ioi]; exact hle
-      exact hs ((hclosed.closure_subset_iff.2 fun y hy => hzero y (Or.inr hy)) hmem)
+      exact hs ((hclosed.closure_subset_iff.2 fun y hy ↦ hzero y (Or.inr hy)) hmem)
 
 /-- If `φ` is a bump profile, then `_root_.deriv^[k] φ` is a bump profile. -/
 theorem iterate_deriv (h : IsBumpProfile φ) (k : ℕ) : IsBumpProfile (_root_.deriv^[k] φ) := by
@@ -89,8 +89,8 @@ theorem continuous (h : IsBumpProfile φ) : Continuous φ := h.smooth.continuous
 theorem exists_bound (h : IsBumpProfile φ) : ∃ K, 0 ≤ K ∧ ∀ s, |φ s| ≤ K := by
   obtain ⟨C, hC⟩ := h.continuous.bounded_above_of_compact_support
     (HasCompactSupport.of_support_subset_isCompact (isCompact_Icc (a := (0 : ℝ)) (b := 1))
-      fun s hs => Ioo_subset_Icc_self (h.support s hs))
-  exact ⟨max C 0, le_max_right _ _, fun s => by
+      fun s hs ↦ Ioo_subset_Icc_self (h.support s hs))
+  exact ⟨max C 0, le_max_right _ _, fun s ↦ by
     have := hC s
     rw [Real.norm_eq_abs] at this
     exact this.trans (le_max_left _ _)⟩
@@ -108,17 +108,17 @@ noncomputable def gbump (φs : Fin d → ℝ → ℝ) (μ lam : ℝ) (c : Fin d 
 
 /-- The shift of the `j`-th bump at time `t` for speed `κ`: `(κ t + j/d) eⱼ`. -/
 noncomputable def mshift (κ t : ℝ) (j : Fin d) : Fin d → ℝ :=
-  fun i => if i = j then κ * t + (j : ℝ) / d else 0
+  fun i ↦ if i = j then κ * t + (j : ℝ) / d else 0
 
 section helpers
 
 variable {φ ψ : ℝ → ℝ} {μ : ℝ}
 
 /-- Assume `φ` is a bump profile, `2 ≤ μ`, and the derivative of `g` at `t` is `g'`. Then the
-derivative of `fun s => pbump μ φ (g s)` at `t` is `μ * pbump μ (deriv φ) (g t) * g'`. -/
+derivative of `fun s ↦ pbump μ φ (g s)` at `t` is `μ * pbump μ (deriv φ) (g t) * g'`. -/
 private lemma hasDerivAt_pbump_comp (hφ : IsBumpProfile φ) (hμ : 2 ≤ μ) {g : ℝ → ℝ}
     {g' t : ℝ} (hg : HasDerivAt g g' t) :
-    HasDerivAt (fun s => pbump μ φ (g s)) (μ * pbump μ (deriv φ) (g t) * g') t := by
+    HasDerivAt (fun s ↦ pbump μ φ (g s)) (μ * pbump μ (deriv φ) (g t) * g') t := by
   have hd : HasDerivAt (pbump μ φ) (deriv (pbump μ φ) (g t)) (g t) :=
     ((pbump.contDiff hφ.smooth hφ.support hμ).differentiable (by simp) _).hasDerivAt
   rw [pbump.deriv_eq hφ.smooth hφ.support hμ] at hd
@@ -140,7 +140,7 @@ private lemma gbump_update (φs : Fin d → ℝ → ℝ) (ψ : ℝ → ℝ) (μ 
       * ∏ k ∈ Finset.univ.erase i, pbump μ (φs k) (lam * x k - c k) := by
   rw [gbump_eq_mul_prod_erase _ _ _ _ _ i, Function.update_self]
   congr 1
-  refine Finset.prod_congr rfl fun k hk => ?_
+  refine Finset.prod_congr rfl fun k hk ↦ ?_
   rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
 
 /-- `∫₀¹ h(λ t − c) dt = ∫₀¹ h` for continuous `1`-periodic `h` and `λ ∈ ℕ`, `λ ≠ 0`. -/
@@ -152,7 +152,7 @@ private lemma integral_Ico_comp_mul_sub {h : ℝ → ℝ} (hc : Continuous h)
   have hlam0 : (lam : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hlam
   rw [intervalIntegral.integral_comp_mul_sub h hlam0 c]
   have h1 := hper.intervalIntegral_add_zsmul_eq (lam : ℤ) (-c)
-    (fun _ _ => hc.intervalIntegrable _ _)
+    (fun _ _ ↦ hc.intervalIntegrable _ _)
   have h2 := hper.intervalIntegral_add_eq (-c) 0
   rw [show (lam : ℝ) * 0 - c = -c by ring,
     show (lam : ℝ) * 1 - c = -c + (lam : ℤ) • (1 : ℝ) by simp; ring, h1, h2, zero_add,
@@ -168,7 +168,7 @@ private lemma integral_Ico_comp_mul {F : ℝ → ℝ} (hF : ∀ s, F s ≠ 0 →
     intervalIntegral.integral_comp_mul_left F hμ0.ne', mul_zero, mul_one, smul_eq_mul]
   congr 1
   rw [intervalIntegral.integral_of_le hμ0.le]
-  refine setIntegral_eq_integral_of_forall_compl_eq_zero fun s hs => ?_
+  refine setIntegral_eq_integral_of_forall_compl_eq_zero fun s hs ↦ ?_
   by_contra h
   have h' := hF _ h
   exact hs ⟨h'.1, h'.2.le.trans hμ⟩
@@ -181,19 +181,19 @@ private lemma integral_Ico_pbump2 (hφ : IsBumpProfile φ) (hψ : IsBumpProfile 
     (hlam : lam ≠ 0) (c : ℝ) :
     ∫ t in Ico (0 : ℝ) 1, H (pbump μ φ (lam * t - c)) (pbump μ ψ (lam * t - c))
       = μ⁻¹ * ∫ s, H (φ s) (ψ s) := by
-  have hcont : Continuous fun t => H (pbump μ φ t) (pbump μ ψ t) :=
+  have hcont : Continuous fun t ↦ H (pbump μ φ t) (pbump μ ψ t) :=
     hH.comp ((pbump.continuous hφ.smooth hφ.support hμ).prodMk
       (pbump.continuous hψ.smooth hψ.support hμ))
-  have hper : Function.Periodic (fun t => H (pbump μ φ t) (pbump μ ψ t)) 1 := fun t => by
+  have hper : Function.Periodic (fun t ↦ H (pbump μ φ t) (pbump μ ψ t)) 1 := fun t ↦ by
     show H (pbump μ φ (t + 1)) (pbump μ ψ (t + 1)) = _
     rw [pbump.periodic, pbump.periodic]
-  rw [integral_Ico_comp_mul_sub (h := fun t => H (pbump μ φ t) (pbump μ ψ t)) hcont hper hlam c]
+  rw [integral_Ico_comp_mul_sub (h := fun t ↦ H (pbump μ φ t) (pbump μ ψ t)) hcont hper hlam c]
   have : ∫ t in Ico (0 : ℝ) 1, H (pbump μ φ t) (pbump μ ψ t)
       = ∫ t in Ico (0 : ℝ) 1, H (φ (μ * t)) (ψ (μ * t)) :=
-    setIntegral_congr_fun measurableSet_Ico fun t ht => by
+    setIntegral_congr_fun measurableSet_Ico fun t ht ↦ by
       simp only [pbump.apply_of_mem_Ico ht]
   rw [this]
-  refine integral_Ico_comp_mul (F := fun s => H (φ s) (ψ s)) (fun s hs => ?_) (by linarith)
+  refine integral_Ico_comp_mul (F := fun s ↦ H (φ s) (ψ s)) (fun s hs ↦ ?_) (by linarith)
   apply hφ.support s
   intro h0
   apply hs
@@ -257,15 +257,15 @@ variable {φs φs' : Fin d → ℝ → ℝ} {μ : ℝ}
 /-- If `∀ i, IsBumpProfile (φs i)` and `2 ≤ μ`, then `gbump φs μ lam c` is smooth. -/
 theorem contDiff_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : ℝ)
     (c : Fin d → ℝ) : ContDiff ℝ ∞ (gbump φs μ lam c) := by
-  show ContDiff ℝ ∞ (fun x : Fin d → ℝ => ∏ i, pbump μ (φs i) (lam * x i - c i))
-  exact contDiff_prod fun i _ => (pbump.contDiff (hφ i).smooth (hφ i).support hμ).comp
-    ((contDiff_const.mul (contDiff_apply ℝ ℝ i)).sub contDiff_const)
+  show ContDiff ℝ ∞ (fun x : Fin d → ℝ ↦ ∏ i, pbump μ (φs i) (lam * x i - c i))
+  exact contDiff_prod fun i _ ↦ (pbump.contDiff (hφ i).smooth (hφ i).support hμ).comp
+    ((contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) i)).sub contDiff_const)
 
 /-- `gbump φs μ lam c` is periodic. -/
 theorem isPeriodic_gbump (lam : ℕ) (c : Fin d → ℝ) : IsPeriodic (gbump φs μ lam c) := by
   intro m x
   unfold gbump
-  refine Finset.prod_congr rfl fun i _ => ?_
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
   have := (pbump.periodic μ (φs i)).int_mul ((lam : ℤ) * m i) ((lam : ℝ) * x i - c i)
   simp only [Pi.add_apply, latticePt_apply]
   rw [← this]
@@ -276,17 +276,17 @@ theorem isPeriodic_gbump (lam : ℕ) (c : Fin d → ℝ) : IsPeriodic (gbump φs
 /-- Joint smoothness in `(t, x)` for a smoothly moving shift. -/
 theorem isSmoothPeriodic_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : ℕ)
     {c : ℝ → Fin d → ℝ} (hc : ContDiff ℝ ∞ c) :
-    IsSmoothPeriodic fun t x => gbump φs μ lam (c t) x := by
-  refine ⟨?_, fun t => isPeriodic_gbump lam (c t)⟩
+    IsSmoothPeriodic fun t x ↦ gbump φs μ lam (c t) x := by
+  refine ⟨?_, fun t ↦ isPeriodic_gbump lam (c t)⟩
   show ContDiff ℝ ∞
-    (fun p : ℝ × (Fin d → ℝ) => ∏ i, pbump μ (φs i) ((lam : ℝ) * p.2 i - c p.1 i))
-  exact contDiff_prod fun i _ => (pbump.contDiff (hφ i).smooth (hφ i).support hμ).comp
-    ((contDiff_const.mul ((contDiff_apply ℝ ℝ i).comp contDiff_snd)).sub
-      ((contDiff_apply ℝ ℝ i).comp (hc.comp contDiff_fst)))
+    (fun p : ℝ × (Fin d → ℝ) ↦ ∏ i, pbump μ (φs i) ((lam : ℝ) * p.2 i - c p.1 i))
+  exact contDiff_prod fun i _ ↦ (pbump.contDiff (hφ i).smooth (hφ i).support hμ).comp
+    ((contDiff_const.mul ((contDiff_apply ℝ (fun _ ↦ ℝ) i).comp contDiff_snd)).sub
+      ((contDiff_apply ℝ (fun _ ↦ ℝ) i).comp (hc.comp contDiff_fst)))
 
-/-- The map `fun t => mshift κ t j` is smooth. -/
-theorem contDiff_mshift (κ : ℝ) (j : Fin d) : ContDiff ℝ ∞ fun t => mshift κ t j := by
-  refine contDiff_pi.2 fun i => ?_
+/-- The map `fun t ↦ mshift κ t j` is smooth. -/
+theorem contDiff_mshift (κ : ℝ) (j : Fin d) : ContDiff ℝ ∞ fun t ↦ mshift κ t j := by
+  refine contDiff_pi.2 fun i ↦ ?_
   unfold mshift
   split_ifs
   · exact (contDiff_const.mul contDiff_id).add contDiff_const
@@ -296,28 +296,28 @@ theorem contDiff_mshift (κ : ℝ) (j : Fin d) : ContDiff ℝ ∞ fun t => mshif
 theorem pd_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : ℝ) (c : Fin d → ℝ)
     (i : Fin d) :
     pd i (gbump φs μ lam c)
-      = fun x => lam * μ * gbump (Function.update φs i (deriv (φs i))) μ lam c x := by
+      = fun x ↦ lam * μ * gbump (Function.update φs i (deriv (φs i))) μ lam c x := by
   funext x
   have hg : ∀ k ∈ (Finset.univ : Finset (Fin d)),
-      DifferentiableAt ℝ (fun x : Fin d → ℝ => pbump μ (φs k) (lam * x k - c k)) x := fun k _ =>
+      DifferentiableAt ℝ (fun x : Fin d → ℝ ↦ pbump μ (φs k) (lam * x k - c k)) x := fun k _ ↦
     ((pbump.contDiff (hφ k).smooth (hφ k).support hμ).comp
-      ((contDiff_const.mul (contDiff_apply ℝ ℝ k)).sub contDiff_const)).differentiable
+      ((contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) k)).sub contDiff_const)).differentiable
       (by simp) x
-  show fderiv ℝ (fun x => ∏ k, pbump μ (φs k) (lam * x k - c k)) x (Pi.single i 1) = _
+  show fderiv ℝ (fun x ↦ ∏ k, pbump μ (φs k) (lam * x k - c k)) x (Pi.single i 1) = _
   rw [fderiv_finsetProd hg]
   simp only [sum_apply, smul_apply, smul_eq_mul]
-  have hfd : ∀ k, fderiv ℝ (fun x : Fin d → ℝ => pbump μ (φs k) (lam * x k - c k)) x
+  have hfd : ∀ k, fderiv ℝ (fun x : Fin d → ℝ ↦ pbump μ (φs k) (lam * x k - c k)) x
       (Pi.single i 1) = if k = i then lam * μ * pbump μ (deriv (φs k)) (lam * x k - c k)
         else 0 := by
     intro k
-    have hin : HasDerivAt (fun t => lam * t - c k) lam (x k) := by
+    have hin : HasDerivAt (fun t ↦ lam * t - c k) lam (x k) := by
       simpa using ((hasDerivAt_id (x k)).const_mul lam).sub_const (c k)
     have h1 := hasDerivAt_pbump_comp (hφ k) hμ hin
-    have h2 : HasFDerivAt (fun x : Fin d → ℝ => x k)
+    have h2 : HasFDerivAt (fun x : Fin d → ℝ ↦ x k)
         (ContinuousLinearMap.proj k : (Fin d → ℝ) →L[ℝ] ℝ) x := hasFDerivAt_apply k x
     have := (h1.comp_hasFDerivAt x h2).fderiv
-    rw [show (fun x : Fin d → ℝ => pbump μ (φs k) (lam * x k - c k))
-      = (fun t => pbump μ (φs k) (lam * t - c k)) ∘ fun x => x k from rfl, this]
+    rw [show (fun x : Fin d → ℝ ↦ pbump μ (φs k) (lam * x k - c k))
+      = (fun t ↦ pbump μ (φs k) (lam * t - c k)) ∘ fun x ↦ x k from rfl, this]
     by_cases hki : k = i
     · subst hki
       simp
@@ -325,7 +325,7 @@ theorem pd_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : �
     · simp [hki]
   simp_rw [hfd, mul_ite, mul_zero]
   rw [Finset.sum_ite_eq' Finset.univ i]
-  simp only [Finset.mem_univ, if_true]
+  simp only [Finset.mem_univ, ite_true]
   rw [gbump_update]
   ring
 
@@ -333,7 +333,7 @@ theorem pd_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : �
 theorem iterate_pd_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : ℝ)
     (c : Fin d → ℝ) (i : Fin d) (k : ℕ) :
     (pd i)^[k] (gbump φs μ lam c)
-      = fun x => (lam * μ) ^ k * gbump (Function.update φs i (deriv^[k] (φs i))) μ lam c x := by
+      = fun x ↦ (lam * μ) ^ k * gbump (Function.update φs i (deriv^[k] (φs i))) μ lam c x := by
   induction k with
   | zero =>
     funext x
@@ -350,7 +350,7 @@ theorem iterate_pd_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (
         exact hφ j
     have hdiff := (contDiff_gbump hφk hμ lam c).differentiable (by simp)
     have := pd_const_smul hdiff ((lam * μ) ^ k) i
-    rw [show (fun x => (lam * μ) ^ k * gbump (Function.update φs i (deriv^[k] (φs i))) μ lam c x)
+    rw [show (fun x ↦ (lam * μ) ^ k * gbump (Function.update φs i (deriv^[k] (φs i))) μ lam c x)
       = (lam * μ) ^ k • gbump (Function.update φs i (deriv^[k] (φs i))) μ lam c from rfl, this,
       pd_gbump hφk hμ lam c i]
     funext x
@@ -361,19 +361,19 @@ theorem iterate_pd_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (
 /-- Time derivative along the moving shift `mshift κ t j`. -/
 theorem hasDerivAt_gbump_mshift (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam κ : ℝ)
     (j : Fin d) (x : Fin d → ℝ) (t : ℝ) :
-    HasDerivAt (fun s => gbump φs μ lam (mshift κ s j) x)
+    HasDerivAt (fun s ↦ gbump φs μ lam (mshift κ s j) x)
       (-(κ * μ) * gbump (Function.update φs j (deriv (φs j))) μ lam (mshift κ t j) x) t := by
   set C := ∏ k ∈ Finset.univ.erase j, pbump μ (φs k) (lam * x k) with hCdef
   have hC : ∀ s, ∏ k ∈ Finset.univ.erase j, pbump μ (φs k) (lam * x k - mshift κ s j k) = C :=
-    fun s => Finset.prod_congr rfl fun k hk => by
+    fun s ↦ Finset.prod_congr rfl fun k hk ↦ by
       simp [mshift, Finset.ne_of_mem_erase hk]
-  have hj : ∀ s, mshift κ s j j = κ * s + (j : ℝ) / d := fun s => by simp [mshift]
-  have hfun : (fun s => gbump φs μ lam (mshift κ s j) x)
-      = fun s => pbump μ (φs j) (lam * x j - (κ * s + (j : ℝ) / d)) * C := by
+  have hj : ∀ s, mshift κ s j j = κ * s + (j : ℝ) / d := fun s ↦ by simp [mshift]
+  have hfun : (fun s ↦ gbump φs μ lam (mshift κ s j) x)
+      = fun s ↦ pbump μ (φs j) (lam * x j - (κ * s + (j : ℝ) / d)) * C := by
     funext s
     rw [gbump_eq_mul_prod_erase _ _ _ _ _ j, hC, hj]
   rw [hfun, gbump_update, hC, hj]
-  have hin : HasDerivAt (fun s => lam * x j - (κ * s + (j : ℝ) / d)) (-κ) t := by
+  have hin : HasDerivAt (fun s ↦ lam * x j - (κ * s + (j : ℝ) / d)) (-κ) t := by
     simpa using (((hasDerivAt_id t).const_mul κ).add_const ((j : ℝ) / d)).const_sub (lam * x j)
   refine ((hasDerivAt_pbump_comp (hφ j) hμ hin).mul_const C).congr_deriv ?_
   ring
@@ -385,13 +385,13 @@ theorem integral_abs_gbump_rpow (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 �
   have hprod : ∀ x : Fin d → ℝ, |gbump φs μ lam c x| ^ r
       = ∏ i, |pbump μ (φs i) ((lam : ℝ) * x i - c i)| ^ r := by
     intro x
-    rw [gbump, Finset.abs_prod, Real.finsetProd_rpow _ _ fun i _ => abs_nonneg _]
+    rw [gbump, Finset.abs_prod, Real.finsetProd_rpow _ _ fun i _ ↦ abs_nonneg _]
   simp_rw [hprod]
-  rw [integral_cube_prod (fun i t => |pbump μ (φs i) ((lam : ℝ) * t - c i)| ^ r)]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  exact integral_Ico_pbump2 (hφ i) (hφ i) hμ (H := fun a _ => |a| ^ r)
-    ((continuous_abs.comp continuous_fst).rpow_const fun _ => Or.inr hr.le)
-    (fun _ => by simp [Real.zero_rpow hr.ne']) hlam (c i)
+  rw [integral_cube_prod (fun i t ↦ |pbump μ (φs i) ((lam : ℝ) * t - c i)| ^ r)]
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  exact integral_Ico_pbump2 (hφ i) (hφ i) hμ (H := fun a _ ↦ |a| ^ r)
+    ((continuous_abs.comp continuous_fst).rpow_const fun _ ↦ Or.inr hr.le)
+    (fun _ ↦ by simp [Real.zero_rpow hr.ne']) hlam (c i)
 
 /-- `∫_𝕋 gbump φs · gbump φs' = ∏ᵢ μ⁻¹ ∫_ℝ φsᵢ φs'ᵢ` (same dilation and shift). -/
 theorem integral_gbump_mul_gbump (hφ : ∀ i, IsBumpProfile (φs i))
@@ -403,11 +403,11 @@ theorem integral_gbump_mul_gbump (hφ : ∀ i, IsBumpProfile (φs i))
     intro x
     rw [gbump, gbump, Finset.prod_mul_distrib]
   simp_rw [hprod]
-  rw [integral_cube_prod (fun i t =>
+  rw [integral_cube_prod (fun i t ↦
     pbump μ (φs i) ((lam : ℝ) * t - c i) * pbump μ (φs' i) ((lam : ℝ) * t - c i))]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  exact integral_Ico_pbump2 (hφ i) (hφ' i) hμ (H := fun a b => a * b)
-    (continuous_fst.mul continuous_snd) (fun _ => by simp) hlam (c i)
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  exact integral_Ico_pbump2 (hφ i) (hφ' i) hμ (H := fun a b ↦ a * b)
+    (continuous_fst.mul continuous_snd) (fun _ ↦ by simp) hlam (c i)
 
 /-- If `∀ i s, |φs i s| ≤ K`, then the absolute value of `gbump φs μ lam c x` is bounded above by
 `K ^ d`. -/
@@ -415,7 +415,7 @@ theorem abs_gbump_le {K : ℝ} (hK : ∀ i s, |φs i s| ≤ K) (lam : ℝ) (c : 
     (x : Fin d → ℝ) : |gbump φs μ lam c x| ≤ K ^ d := by
   rw [gbump, Finset.abs_prod]
   calc ∏ i, |pbump μ (φs i) (lam * x i - c i)| ≤ ∏ _i : Fin d, K :=
-        Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => by unfold pbump; exact hK i _)
+        Finset.prod_le_prod₀ (fun i _ ↦ abs_nonneg _) (fun i _ ↦ by unfold pbump; exact hK i _)
     _ = K ^ d := by simp [Finset.prod_const]
 
 /-- `‖gbump‖_{L^r} ≤ μ^{−d/r} K^d` when `|φsᵢ| ≤ K`. -/
@@ -431,27 +431,27 @@ theorem eLpNorm_gbump_le (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) {
     intro i
     have hK0 : 0 ≤ K := (abs_nonneg _).trans (hK i 0)
     have heq : ∫ s in Ioo (0 : ℝ) 1, |φs i s| ^ r = ∫ s, |φs i s| ^ r := by
-      refine setIntegral_eq_integral_of_forall_compl_eq_zero fun s hs => ?_
+      refine setIntegral_eq_integral_of_forall_compl_eq_zero fun s hs ↦ ?_
       have : φs i s = 0 := by
         by_contra h
         exact hs ((hφ i).support s h)
       simp [this, Real.zero_rpow hr0.ne']
     rw [← heq]
     have := norm_setIntegral_le_of_norm_le_const (s := Ioo (0 : ℝ) 1) (μ := volume)
-      (f := fun s => |φs i s| ^ r) (C := K ^ r) (by simp) (fun s _ => by
+      (f := fun s ↦ |φs i s| ^ r) (C := K ^ r) (by simp) (fun s _ ↦ by
         rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
         exact Real.rpow_le_rpow (abs_nonneg _) (hK i s) hr0.le)
     simp only [measureReal_def, Real.volume_Ioo, sub_zero, ENNReal.toReal_ofReal zero_le_one,
       mul_one] at this
     exact (le_abs_self _).trans (by simpa [Real.norm_eq_abs] using this)
-  have hfac0 : ∀ i, 0 ≤ μ⁻¹ * ∫ s, |φs i s| ^ r := fun i =>
-    mul_nonneg (inv_nonneg.2 hμ0.le) (integral_nonneg fun s => Real.rpow_nonneg (abs_nonneg _) _)
+  have hfac0 : ∀ i, 0 ≤ μ⁻¹ * ∫ s, |φs i s| ^ r := fun i ↦
+    mul_nonneg (inv_nonneg.2 hμ0.le) (integral_nonneg fun s ↦ Real.rpow_nonneg (abs_nonneg _) _)
   have hX : ∏ i, (μ⁻¹ * ∫ s, |φs i s| ^ r) ≤ (μ⁻¹ * K ^ r) ^ d := by
     calc ∏ i, (μ⁻¹ * ∫ s, |φs i s| ^ r) ≤ ∏ _i : Fin d, (μ⁻¹ * K ^ r) :=
-          Finset.prod_le_prod (fun i _ => hfac0 i)
-            (fun i _ => mul_le_mul_of_nonneg_left (hI i) (inv_nonneg.2 hμ0.le))
+          Finset.prod_le_prod₀ (fun i _ ↦ hfac0 i)
+            (fun i _ ↦ mul_le_mul_of_nonneg_left (hI i) (inv_nonneg.2 hμ0.le))
       _ = (μ⁻¹ * K ^ r) ^ d := by simp [Finset.prod_const]
-  have hX0 : 0 ≤ ∏ i, (μ⁻¹ * ∫ s, |φs i s| ^ r) := Finset.prod_nonneg fun i _ => hfac0 i
+  have hX0 : 0 ≤ ∏ i, (μ⁻¹ * ∫ s, |φs i s| ^ r) := Finset.prod_nonneg fun i _ ↦ hfac0 i
   calc ENNReal.ofReal (∏ i, (μ⁻¹ * ∫ s, |φs i s| ^ r)) ^ (1 / r)
       ≤ ENNReal.ofReal ((μ⁻¹ * K ^ r) ^ d) ^ (1 / r) :=
         ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hX) (by positivity)
@@ -482,13 +482,13 @@ theorem gbump_mul_gbump_eq_zero (hφ : ∀ i, IsBumpProfile (φs i))
   have hA := left_ne_zero_of_mul hne
   have hB := right_ne_zero_of_mul hne
   have f : ∀ ψs : Fin d → ℝ → ℝ, (∀ k, IsBumpProfile (ψs k)) → ∀ c : Fin d → ℝ,
-      gbump ψs μ lam c x ≠ 0 → ∀ k, Int.fract (lam * x k - c k) < μ⁻¹ := fun ψs hψ c hc k =>
+      gbump ψs μ lam c x ≠ 0 → ∀ k, Int.fract (lam * x k - c k) < μ⁻¹ := fun ψs hψ c hc k ↦
     pbump.fract_lt_of_ne_zero (hψ k).support hμ0 (Finset.prod_ne_zero_iff.1 hc k (Finset.mem_univ k))
   have e1 := f φs hφ _ hA i
   have e2 := f φs hφ _ hA j
   have e3 := f φs' hφ' _ hB i
   have e4 := f φs' hφ' _ hB j
-  simp only [mshift, if_neg hij, if_neg hij.symm, sub_zero] at e1 e2 e3 e4
+  simp only [mshift, ite_eq_right hij, ite_eq_right hij.symm, sub_zero] at e1 e2 e3 e4
   obtain ⟨n, hn⟩ := fract_four e1 e3 e2 e4
   rw [← sub_div] at hn
   exact near_int_contra hij hμ n hn

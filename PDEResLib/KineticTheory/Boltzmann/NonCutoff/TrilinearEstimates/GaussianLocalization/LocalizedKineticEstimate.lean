@@ -31,12 +31,12 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_localized_power_le
       (∀ z : Vel 3, φ ‖z‖ = ‖z‖ ^ γ * χ.block 0 z) ∧
       ∀ f g k : 𝓢(Vel 3, ℂ), (∀ v, (f v).im = 0) →
         (∀ v, (g v).im = 0) → (∀ v, (k v).im = 0) →
-        ‖signedWeakCollision K φ (fun v => (f v).re) (fun v => (g v).re) k‖ₑ ≤
+        ‖signedWeakCollision K φ (fun v ↦ (f v).re) (fun v ↦ (g v).re) k‖ₑ ≤
           D * (eLpNorm f 1 volume + eLpNorm f 2 volume) *
             (‖(BesselPotentialSpace.ofSchwartz g :
-              BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
+              PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
             ‖(BesselPotentialSpace.ofSchwartz k :
-              BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ) := by
+              PDEResLib.BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ) := by
   let r := min (γ + 2 * s + 3 / 2) (3 / 4)
   have hr : 0 < r := lt_min (by linarith) (by norm_num)
   have hr₁ : r < 1 := (min_le_right _ _).trans_lt (by norm_num)
@@ -44,7 +44,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_localized_power_le
     h.exists_enorm_signedWeakCollision_low_kineticPower_le_of_rates
       (r := r) (R := r) hf hs₀ hs hγ hβ le_rfl hr h hs₀ hs hβ (min_le_left _ _)
       hr₁ (by linarith) (by linarith) hb hab χ hχ hρ
-  refine ⟨D, hD, φ, hφ, hφrep, fun f g k hf hg hk => (hbound f g k hf hg hk).trans ?_⟩
+  refine ⟨D, hD, φ, hφ, hφrep, fun f g k hf hg hk ↦ (hbound f g k hf hg hk).trans ?_⟩
   gcongr
   split_ifs
   · exact le_add_self
@@ -60,18 +60,18 @@ theorem exists_enorm_signedWeakCollision_localized_maxwellianPower_le
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {p q r : ℝ} (hp : 0 < p) (hq : 0 < q) (hr : 0 < r)
     (χ : Besov.Cutoff (Vel 3))
     (hχ : ∀ (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) v, χ (A v) = χ v)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∃ φ : ℝ → ℝ, Measurable φ ∧
       (∀ z : Vel 3, φ ‖z‖ = ‖z‖ ^ γ * χ.block 0 z) ∧ ∀ f g k : 𝓢(Vel 3, ℝ),
-      ‖signedWeakCollision K φ (fun v => stdMaxwellian 3 v ^ p * f v)
-          (fun v => stdMaxwellian 3 v ^ q * g v)
+      ‖signedWeakCollision K φ (fun v ↦ stdMaxwellian 3 v ^ p * f v)
+          (fun v ↦ stdMaxwellian 3 v ^ q * g v)
           (SchwartzMap.smulLeftCLM ℂ (stdMaxwellianPowerSchwartz 3 r hr : Vel 3 → ℂ)
             (k.postcompCLM Complex.ofRealCLM))‖ₑ ≤
-        D * eLpNorm (fun v => bracket v ^ (s + γ / 2) * f v) 2 volume *
+        D * eLpNorm (fun v ↦ bracket v ^ (s + γ / 2) * f v) 2 volume *
           ((nonIsotropicEnergy K g) ^ (1 / 2 : ℝ) * (nonIsotropicEnergy K k) ^ (1 / 2 : ℝ)) := by
   obtain ⟨C, hC, _⟩ := exists_hasAngularTailBound_and_local_lower_of_tendsto
     K hs hb₀ hb hmass hasymp
@@ -85,7 +85,7 @@ theorem exists_enorm_signedWeakCollision_localized_maxwellianPower_le
   have hBroot : B ^ (1 / 2 : ℝ) ≠ ⊤ := ne_of_lt (ENNReal.rpow_lt_top_of_nonneg (by norm_num) hB)
   have hLroot : L ^ (1 / 2 : ℝ) ≠ ⊤ := ne_of_lt (ENNReal.rpow_lt_top_of_nonneg (by norm_num) hL)
   refine ⟨D * A * B ^ (1 / 2 : ℝ) * L ^ (1 / 2 : ℝ), by finiteness,
-    φ, hφ, hrep, fun f g k => ?_⟩
+    φ, hφ, hrep, fun f g k ↦ ?_⟩
   let F (z : ℝ) (hz : 0 < z) (u : 𝓢(Vel 3, ℝ)) :=
     SchwartzMap.smulLeftCLM ℂ (stdMaxwellianPowerSchwartz 3 z hz : Vel 3 → ℂ)
       (u.postcompCLM Complex.ofRealCLM)
@@ -96,7 +96,7 @@ theorem exists_enorm_signedWeakCollision_localized_maxwellianPower_le
       stdMaxwellianPowerSchwartz_apply, smul_eq_mul, Complex.ofReal_mul]
     rfl
   have hre (z : ℝ) (hz : 0 < z) (u : 𝓢(Vel 3, ℝ)) :
-      (fun v => (F z hz u v).re) = fun v => stdMaxwellian 3 v ^ z * u v := by
+      (fun v ↦ (F z hz u v).re) = fun v ↦ stdMaxwellian 3 v ^ z * u v := by
     funext v
     rw [hF, Complex.ofReal_re]
   have him (z : ℝ) (hz : 0 < z) (u : 𝓢(Vel 3, ℝ)) (v : Vel 3) :

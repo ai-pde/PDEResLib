@@ -28,7 +28,7 @@ noncomputable def wnorm (F : α → E) (p : ℝ) (μ : Measure α) : ℝ≥0∞ 
 /-- `λ · μ{‖F‖ > λ}^{1/p} ≤ ‖F‖_{WL^p}` for every `λ > 0`. -/
 theorem le_wnorm (F : α → E) (p : ℝ) (μ : Measure α) {l : ℝ} (hl : 0 < l) :
     ENNReal.ofReal l * μ {x | l < ‖F x‖} ^ (1 / p) ≤ wnorm F p μ :=
-  le_iSup₂ (f := fun (l : ℝ) (_ : 0 < l) => ENNReal.ofReal l * μ {x | l < ‖F x‖} ^ (1 / p)) l hl
+  le_iSup₂ (f := fun (l : ℝ) (_ : 0 < l) ↦ ENNReal.ofReal l * μ {x | l < ‖F x‖} ^ (1 / p)) l hl
 
 /-- `‖F‖_{WL^p} ≤ B` iff `λ · μ{‖F‖ > λ}^{1/p} ≤ B` for every `λ > 0`. -/
 theorem wnorm_le_iff {F : α → E} {p : ℝ} {μ : Measure α} {B : ℝ≥0∞} :
@@ -39,24 +39,23 @@ theorem wnorm_le_iff {F : α → E} {p : ℝ} {μ : Measure α} {B : ℝ≥0∞}
 theorem wnorm_congr_ae {F G : α → E} {p : ℝ} {μ : Measure α} (h : F =ᵐ[μ] G) :
     wnorm F p μ = wnorm G p μ := by
   unfold wnorm
-  refine iSup_congr fun l => iSup_congr fun _ => ?_
+  refine iSup_congr fun l ↦ iSup_congr fun _ ↦ ?_
   congr 2
   refine measure_congr ?_
   filter_upwards [h] with x hx
-  show (l < ‖F x‖) = (l < ‖G x‖)
   rw [hx]
 
 /-- **Chebyshev**: `‖F‖_{WL^p} ≤ ‖F‖_{L^p}` for `0 < p < ∞` and a.e.-strongly measurable `F`. -/
 theorem wnorm_le_eLpNorm {F : α → E} {p : ℝ} {μ : Measure α} (hp : 0 < p)
     (hF : AEStronglyMeasurable F μ) :
     wnorm F p μ ≤ eLpNorm F (ENNReal.ofReal p) μ := by
-  refine wnorm_le_iff.mpr fun l hl => ?_
+  refine wnorm_le_iff.mpr fun l hl ↦ ?_
   have hp0 : ENNReal.ofReal p ≠ 0 := by simpa using hp
   have hpt : (ENNReal.ofReal p).toReal = p := ENNReal.toReal_ofReal hp.le
-  have hcheb := mul_meas_ge_le_pow_eLpNorm' μ hp0 ENNReal.ofReal_ne_top hF (ENNReal.ofReal l)
+  have hcheb := mul_meas_ge_le_pow_eLpNorm' μ (f := F) hp0 ENNReal.ofReal_ne_top (ENNReal.ofReal l)
   rw [hpt] at hcheb
   have hsub : μ {x | l < ‖F x‖} ≤ μ {x | ENNReal.ofReal l ≤ ‖F x‖ₑ} := by
-    refine measure_mono fun x hx => ?_
+    refine measure_mono fun x hx ↦ ?_
     have hx' : l < ‖F x‖ := hx
     show ENNReal.ofReal l ≤ ‖F x‖ₑ
     rw [← ofReal_norm]

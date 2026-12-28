@@ -13,7 +13,7 @@ variable {dx dv : ℕ}
 
 /-- A family of weighted components, with the sum-of-squares Hilbert norm. -/
 abbrev PhaseComponents (I : PhaseDerivativeSet dx dv) :=
-  PiLp 2 (fun _ : PhaseDerivativeIndex I => PhaseL2 dx dv)
+  PiLp 2 (fun _ : PhaseDerivativeIndex I ↦ PhaseL2 dx dv)
 
 /-- A coordinate derivative with a target in the admissible index family. -/
 structure PhaseDerivativeStep (I : PhaseDerivativeSet dx dv) where
@@ -32,7 +32,7 @@ def target {I : PhaseDerivativeSet dx dv} (e : PhaseDerivativeStep I) : PhaseDer
 
 /-- The source multi-index is admissible because it precedes the target. -/
 def source {I : PhaseDerivativeSet dx dv} (e : PhaseDerivativeStep I) : PhaseDerivativeIndex I :=
-  ⟨e.index, I.downward_closed (fun _ => Nat.le_add_right _ _) e.target_mem⟩
+  ⟨e.index, I.downward_closed (fun _ ↦ Nat.le_add_right _ _) e.target_mem⟩
 
 end PhaseDerivativeStep
 
@@ -74,8 +74,8 @@ is continuous in the weighted coordinates. -/
 theorem isClosed_phaseSobolevGraph (I : PhaseDerivativeSet dx dv) (weight : PhaseWeight dx dv) :
     IsClosed (phaseSobolevGraph I weight : Set (PhaseComponents I)) := by
   simp only [phaseSobolevGraph, Submodule.coe_iInf]
-  exact isClosed_iInter fun e =>
-    isClosed_iInter fun φ => (phaseDerivativeResidual weight e φ).isClosed_ker
+  exact isClosed_iInter fun e ↦
+    isClosed_iInter fun φ ↦ (phaseDerivativeResidual weight e φ).isClosed_ker
 
 open Classical in
 /-- The unweighted representatives of the stored components. Indices beyond
@@ -92,7 +92,7 @@ theorem phaseComponentRepresentative_apply {I : PhaseDerivativeSet dx dv}
     (u : PhaseComponents I) (a : PhaseDerivativeIndex I) :
     phaseComponentRepresentative weight u a.val = unweightPhase (weight a.val) (u a) := by
   rcases a with ⟨a, ha⟩
-  rw [phaseComponentRepresentative, dif_pos ha]
+  rw [phaseComponentRepresentative, dite_eq_left ha]
 
 /-- The residual equations are exactly the weak derivative equations of the
 unweighted component representatives. -/

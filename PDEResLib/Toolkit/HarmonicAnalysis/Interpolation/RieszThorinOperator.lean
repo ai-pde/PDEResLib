@@ -53,7 +53,7 @@ theorem MemLpSum.of_memLp_right {f : X → ℂ} {p₀ p₁ : ℝ≥0∞} {μ : M
 theorem MemLpSum.aestronglyMeasurable {f : X → ℂ} {p₀ p₁ : ℝ≥0∞} {μ : Measure X}
     (hf : MemLpSum f p₀ p₁ μ) : AEStronglyMeasurable f μ := by
   obtain ⟨f₀, f₁, h₀, h₁, rfl⟩ := hf
-  exact h₀.1.add h₁.1
+  exact h₀.aestronglyMeasurable.add h₁.aestronglyMeasurable
 
 /-- **Riesz–Thorin interpolation theorem** for the operator `T` on `L^{p₀}(μ) + L^{p₁}(μ)`, as a
 predicate: if `1 ≤ p₀, q₀, p₁, q₁ ≤ ∞`, `T` is (a.e.) linear on `L^{p₀} + L^{p₁}` with a.e.

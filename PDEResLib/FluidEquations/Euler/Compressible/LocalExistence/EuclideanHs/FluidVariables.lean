@@ -45,7 +45,7 @@ def density (κ γ σc : ℝ) (U : ℝ → Sp n → Fin (n + 1) → ℝ) (t : �
 /-- The velocity `u = ū + u'` of a perturbation `U = (σ', u')`. -/
 def velocity (uc : Fin n → ℝ) (U : ℝ → Sp n → Fin (n + 1) → ℝ) (t : ℝ) (x : Sp n) :
     Fin n → ℝ :=
-  fun k => uc k + U t x k.succ
+  fun k ↦ uc k + U t x k.succ
 
 /-- The lifespan `c min(1, m₀)/(1 + N)²`. -/
 def eulerTime (c m₀ N : ℝ) : ℝ := c * min 1 m₀ / (1 + N) ^ 2
@@ -60,38 +60,38 @@ the fluid variables of `U` is the classical system `∂ₜU = −Σₖ Aₖ(U) �
 theorem isEulerAt_iff_hasDerivAt (hκ : 0 < κ) (hγ : 1 < γ) (σc : ℝ) (uc : Fin n → ℝ)
     {U : ℝ → Sp n → Fin (n + 1) → ℝ} {t : ℝ} {x : Sp n}
     (hpt : ∀ᶠ τ in 𝓝 t, 0 < σc + U τ x 0) (hpx : ∀ᶠ y in 𝓝 x, 0 < σc + U t y 0)
-    (hUt : DifferentiableAt ℝ (fun τ => U τ x) t) (hUx : DifferentiableAt ℝ (U t) x) :
+    (hUt : DifferentiableAt ℝ (fun τ ↦ U τ x) t) (hUx : DifferentiableAt ℝ (U t) x) :
     IsEulerAt κ γ (density κ γ σc U) (velocity uc U) t x ↔
-      HasDerivAt (fun τ => U τ x) (-classicalOp (eulerCoeff γ σc uc) (U t) x) t := by
-  have hct : ∀ c, DifferentiableAt ℝ (fun τ => U τ x c) t := differentiableAt_pi.1 hUt
-  have hcx : ∀ c, DifferentiableAt ℝ (fun y => U t y c) x := differentiableAt_pi.1 hUx
-  have hS := isSoundSystemAt_iff_isEulerAt (κ := κ) hκ hγ (σ := fun τ y => σc + U τ y 0)
+      HasDerivAt (fun τ ↦ U τ x) (-classicalOp (eulerCoeff γ σc uc) (U t) x) t := by
+  have hct : ∀ c, DifferentiableAt ℝ (fun τ ↦ U τ x c) t := differentiableAt_pi.1 hUt
+  have hcx : ∀ c, DifferentiableAt ℝ (fun y ↦ U t y c) x := differentiableAt_pi.1 hUx
+  have hS := isSoundSystemAt_iff_isEulerAt (κ := κ) hκ hγ (σ := fun τ y ↦ σc + U τ y 0)
     (u := velocity uc U) hpt hpx ((hct 0).const_add σc) ((hcx 0).const_add σc)
-    (fun i => (hct i.succ).const_add (uc i)) (fun i => (hcx i.succ).const_add (uc i))
+    (fun i ↦ (hct i.succ).const_add (uc i)) (fun i ↦ (hcx i.succ).const_add (uc i))
   refine hS.symm.trans ((isSoundSystemAt_iff_matrix _ _ t x).trans ?_)
   set V : Fin (n + 1) → ℝ := Fin.cons σc uc with hV
   have hst : ∀ τ y c,
-      state (fun τ y => σc + U τ y 0) (velocity uc U) τ y c = V c + U τ y c := by
+      state (fun τ y ↦ σc + U τ y 0) (velocity uc U) τ y c = V c + U τ y c := by
     intro τ y c
-    refine Fin.cases ?_ (fun i => ?_) c
+    refine Fin.cases ?_ (fun i ↦ ?_) c
     · simp [state, V]
     · simp [state, V, velocity]
-  have hdt : ∀ c, dt (fun τ y => state (fun τ y => σc + U τ y 0) (velocity uc U) τ y c) t x =
-      deriv (fun τ => U τ x) t c := by
+  have hdt : ∀ c, dt (fun τ y ↦ state (fun τ y ↦ σc + U τ y 0) (velocity uc U) τ y c) t x =
+      deriv (fun τ ↦ U τ x) t c := by
     intro c
     simp only [dt, hst]
     rw [deriv_const_add, deriv_pi hct]
-  have hdx : ∀ c k, dx (fun τ y => state (fun τ y => σc + U τ y 0) (velocity uc U) τ y c) t x k =
-      fderiv ℝ (fun y => U t y c) x (ek k) := by
+  have hdx : ∀ c k, dx (fun τ y ↦ state (fun τ y ↦ σc + U τ y 0) (velocity uc U) τ y c) t x k =
+      fderiv ℝ (fun y ↦ U t y c) x (ek k) := by
     intro c k
     simp only [dx, hst]
     rw [fderiv_const_add]
   have hM : ∀ k, eulerMatrix γ (σc + U t x 0) (velocity uc U t x) k =
-      (eulerCoeff γ σc uc).eval k (U t x) := fun k => (eulerCoeff_eval' σc uc k (U t x)).symm
+      (eulerCoeff γ σc uc).eval k (U t x) := fun k ↦ (eulerCoeff_eval' σc uc k (U t x)).symm
   simp only [hdt, hdx, hM]
   constructor
   · intro h
-    have e : deriv (fun τ => U τ x) t = -classicalOp (eulerCoeff γ σc uc) (U t) x := by
+    have e : deriv (fun τ ↦ U τ x) t = -classicalOp (eulerCoeff γ σc uc) (U t) x := by
       funext c
       simp only [classicalOp, Pi.neg_apply, Finset.sum_apply]
       linarith [h c]
@@ -110,18 +110,18 @@ theorem isentropicEuler_fluidWellPosed (hκ : 0 < κ) (hγ : 1 < γ) (σc : ℝ)
         (∀ t ∈ Icc 0 (eulerTime c m₀ ‖U₀‖), ‖w t‖ ≤ 2 * ‖U₀‖ + 1) ∧
         (∀ t ∈ Icc 0 (eulerTime c m₀ ‖U₀‖), ∀ x, m₀ / 2 ≤ σc + pathState hs w t x 0) ∧
         (∀ t, ContDiff ℝ 1 (pathState hs w t)) ∧
-        (∀ x, ContinuousOn (fun t => pathState hs w t x) (Icc 0 (eulerTime c m₀ ‖U₀‖))) ∧
+        (∀ x, ContinuousOn (fun t ↦ pathState hs w t x) (Icc 0 (eulerTime c m₀ ‖U₀‖))) ∧
         (∀ t ∈ Ioo 0 (eulerTime c m₀ ‖U₀‖), ∀ x,
-          DifferentiableAt ℝ (fun τ => pathState hs w τ x) t) ∧
+          DifferentiableAt ℝ (fun τ ↦ pathState hs w τ x) t) ∧
         (∀ t ∈ Ioo 0 (eulerTime c m₀ ‖U₀‖), ∀ x,
           IsEulerAt κ γ (density κ γ σc (pathState hs w)) (velocity uc (pathState hs w)) t x) ∧
         ∀ w' : ℝ → 𝐇ᵣ[n, n + 1] s, w' 0 = U₀ →
           AEStronglyMeasurable w' (volume.restrict (Ioc 0 (eulerTime c m₀ ‖U₀‖))) →
           (∃ R, ∀ t ∈ Icc 0 (eulerTime c m₀ ‖U₀‖), ‖w' t‖ ≤ R) →
           (∀ t ∈ Icc 0 (eulerTime c m₀ ‖U₀‖), ∀ x, 0 < σc + pathState hs w' t x 0) →
-          (∀ x, ContinuousOn (fun t => pathState hs w' t x) (Icc 0 (eulerTime c m₀ ‖U₀‖))) →
+          (∀ x, ContinuousOn (fun t ↦ pathState hs w' t x) (Icc 0 (eulerTime c m₀ ‖U₀‖))) →
           (∀ t ∈ Ioo 0 (eulerTime c m₀ ‖U₀‖), ∀ x,
-            DifferentiableAt ℝ (fun τ => pathState hs w' τ x) t) →
+            DifferentiableAt ℝ (fun τ ↦ pathState hs w' τ x) t) →
           (∀ t ∈ Ioo 0 (eulerTime c m₀ ‖U₀‖), ∀ x,
             IsEulerAt κ γ (density κ γ σc (pathState hs w')) (velocity uc (pathState hs w')) t x) →
           ∀ t ∈ Icc 0 (eulerTime c m₀ ‖U₀‖), w' t = w t := by
@@ -166,23 +166,23 @@ theorem isentropicEuler_fluidWellPosed (hκ : 0 < κ) (hγ : 1 < γ) (σc : ℝ)
     linarith
   have hloc : ∀ w' : ℝ → 𝐇ᵣ[n, n + 1] s,
       (∀ t ∈ Icc 0 T, ∀ x, 0 < σc + pathState hs w' t x 0) →
-      ∀ t ∈ Ioo 0 T, ∀ x, DifferentiableAt ℝ (fun τ => pathState hs w' τ x) t →
+      ∀ t ∈ Ioo 0 T, ∀ x, DifferentiableAt ℝ (fun τ ↦ pathState hs w' τ x) t →
       (IsEulerAt κ γ (density κ γ σc (pathState hs w')) (velocity uc (pathState hs w')) t x ↔
-        HasDerivAt (fun τ => pathState hs w' τ x)
+        HasDerivAt (fun τ ↦ pathState hs w' τ x)
           (-classicalOp (eulerCoeff γ σc uc) (pathState hs w' t) x) t) := by
     intro w' hp t ht x hdt
     refine isEulerAt_iff_hasDerivAt hκ hγ σc uc ?_ ?_ hdt
       ((contDiff_pointwise hs _).differentiable one_ne_zero x)
     · filter_upwards [Ioo_mem_nhds ht.1 ht.2] with τ hτ
       exact hp τ (Ioo_subset_Icc_self hτ) x
-    · exact Eventually.of_forall fun y => hp t (Ioo_subset_Icc_self ht) y
+    · exact Eventually.of_forall fun y ↦ hp t (Ioo_subset_Icc_self ht) y
   have hpos' : ∀ t ∈ Icc 0 T, ∀ x, 0 < σc + pathState hs w t x 0 :=
-    fun t ht x => (half_pos hm₀).trans_le (hpos t ht x)
-  refine ⟨w, hw0, hmeas, hbd, hpos, fun t => contDiff_pointwise hs _, hcl.1,
-    fun t ht x => (hcl.2 t ht x).2.differentiableAt,
-    fun t ht x => (hloc w hpos' t ht x (hcl.2 t ht x).2.differentiableAt).2 (hcl.2 t ht x).2, ?_⟩
+    fun t ht x ↦ (half_pos hm₀).trans_le (hpos t ht x)
+  refine ⟨w, hw0, hmeas, hbd, hpos, fun t ↦ contDiff_pointwise hs _, hcl.1,
+    fun t ht x ↦ (hcl.2 t ht x).2.differentiableAt,
+    fun t ht x ↦ (hloc w hpos' t ht x (hcl.2 t ht x).2.differentiableAt).2 (hcl.2 t ht x).2, ?_⟩
   intro w' hw'0 hmeas' hR' hpos'' hcont' hdt' heul'
-  refine huniq w' hmeas' hR' hw'0 ⟨hcont', fun t ht x => ⟨?_, ?_⟩⟩
+  refine huniq w' hmeas' hR' hw'0 ⟨hcont', fun t ht x ↦ ⟨?_, ?_⟩⟩
   · exact (contDiff_pointwise hs _).differentiable one_ne_zero x
   · exact (hloc w' hpos'' t ht x (hdt' t ht x)).1 (heul' t ht x)
 

@@ -36,13 +36,16 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def co (y : V) : ℂ := 1 - (χ y : ℂ)
 
 omit [FiniteDimensional ℝ V] in
+/-- If `‖y‖ ≤ 1`, then `χ.co y` vanishes. -/
 theorem co_eq_zero {y : V} (hy : ‖y‖ ≤ 1) : χ.co y = 0 := by
   simp [co, χ.eq_one y hy]
 
-theorem co_eq_const_sub : χ.co = (fun _ => (1 : ℂ)) - ⇑(χ.lowSchwartz 0) := by
+/-- `χ.co` equals `(fun _ ↦ (1 : ℂ)) - ⇑(χ.lowSchwartz 0)`. -/
+theorem co_eq_const_sub : χ.co = (fun _ ↦ (1 : ℂ)) - ⇑(χ.lowSchwartz 0) := by
   funext y
   simp [co, low]
 
+/-- `χ.co` is smooth. -/
 theorem contDiff_co : ContDiff ℝ ∞ χ.co := by
   rw [co_eq_const_sub]
   exact contDiff_const.sub ((χ.lowSchwartz 0).smooth ⊤)
@@ -59,7 +62,7 @@ theorem norm_iteratedFDeriv_co_le (i : ℕ) (y : V) :
 
 /-- `‖D^i [η(c ·)](x)‖ ≤ c B_i (1 + ‖x‖)` for `0 < c ≤ 1`. -/
 theorem norm_iteratedFDeriv_co_comp_le {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (i : ℕ) (x : V) :
-    ‖iteratedFDeriv ℝ i (fun y => χ.co (c • y)) x‖ ≤
+    ‖iteratedFDeriv ℝ i (fun y ↦ χ.co (c • y)) x‖ ≤
       c * (1 + SchwartzMap.seminorm ℝ 0 i (χ.lowSchwartz 0)) * (1 + ‖x‖) := by
   set B := 1 + SchwartzMap.seminorm ℝ 0 i (χ.lowSchwartz 0) with hB
   have hB0 : 0 ≤ B := by positivity
@@ -78,9 +81,9 @@ theorem norm_iteratedFDeriv_co_comp_le {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (
     have hLn : ‖L‖ ≤ c := by
       rw [hL, norm_smul, Real.norm_of_nonneg hc0.le]
       exact mul_le_of_le_one_right hc0.le ContinuousLinearMap.norm_id_le
-    have hcomp : (fun y => χ.co (c • y)) = χ.co ∘ L := rfl
+    have hcomp : (fun y ↦ χ.co (c • y)) = χ.co ∘ L := rfl
     rw [hcomp, L.iteratedFDeriv_comp_right χ.contDiff_co x (by exact_mod_cast le_top)]
-    calc ‖(iteratedFDeriv ℝ i χ.co (L x)).compContinuousLinearMap fun _ => L‖
+    calc ‖(iteratedFDeriv ℝ i χ.co (L x)).compContinuousLinearMap fun _ ↦ L‖
         ≤ ‖iteratedFDeriv ℝ i χ.co (L x)‖ * ∏ _ : Fin i, ‖L‖ :=
           ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
       _ ≤ B * c ^ i := by
@@ -95,25 +98,25 @@ theorem norm_iteratedFDeriv_co_comp_le {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (
 
 /-- Every Schwartz seminorm of `η(c ·) φ` is `O(c)`. -/
 theorem seminorm_co_smul_le (φ : 𝓢(V, ℂ)) (k n : ℕ) {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (x : V) :
-    ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (fun y => χ.co (c • y) • φ y) x‖ ≤
+    ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (fun y ↦ χ.co (c • y) • φ y) x‖ ≤
       c * ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
         (1 + SchwartzMap.seminorm ℝ 0 i (χ.lowSchwartz 0)) *
         (SchwartzMap.seminorm ℝ k (n - i) φ + SchwartzMap.seminorm ℝ (k + 1) (n - i) φ) := by
-  have hg : ContDiff ℝ ∞ fun y => χ.co (c • y) :=
+  have hg : ContDiff ℝ ∞ fun y ↦ χ.co (c • y) :=
     χ.contDiff_co.comp (contDiff_const_smul c)
   have hL := norm_iteratedFDeriv_smul_le hg (φ.smooth ⊤) x (n := n) (by exact_mod_cast le_top)
   rw [Finset.mul_sum]
-  calc ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (fun y => χ.co (c • y) • φ y) x‖
+  calc ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (fun y ↦ χ.co (c • y) • φ y) x‖
       ≤ ‖x‖ ^ k * ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
-          ‖iteratedFDeriv ℝ i (fun y => χ.co (c • y)) x‖ * ‖iteratedFDeriv ℝ (n - i) φ x‖ :=
+          ‖iteratedFDeriv ℝ i (fun y ↦ χ.co (c • y)) x‖ * ‖iteratedFDeriv ℝ (n - i) φ x‖ :=
         mul_le_mul_of_nonneg_left hL (by positivity)
     _ = ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
-          ‖iteratedFDeriv ℝ i (fun y => χ.co (c • y)) x‖ *
+          ‖iteratedFDeriv ℝ i (fun y ↦ χ.co (c • y)) x‖ *
             (‖x‖ ^ k * ‖iteratedFDeriv ℝ (n - i) φ x‖) := by
         rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => by ring
+        refine Finset.sum_congr rfl fun i _ ↦ by ring
     _ ≤ _ := by
-        refine Finset.sum_le_sum fun i _ => ?_
+        refine Finset.sum_le_sum fun i _ ↦ ?_
         set B := 1 + SchwartzMap.seminorm ℝ 0 i (χ.lowSchwartz 0)
         have h1 := χ.norm_iteratedFDeriv_co_comp_le hc0 hc1 i x
         have h2 := SchwartzMap.le_seminorm ℝ k (n - i) φ x
@@ -121,7 +124,7 @@ theorem seminorm_co_smul_le (φ : 𝓢(V, ℂ)) (k n : ℕ) {c : ℝ} (hc0 : 0 <
         have hD : 0 ≤ ‖iteratedFDeriv ℝ (n - i) φ x‖ := norm_nonneg _
         have hxk : 0 ≤ ‖x‖ ^ k := by positivity
         have hch : (0 : ℝ) ≤ n.choose i := Nat.cast_nonneg _
-        calc (n.choose i : ℝ) * ‖iteratedFDeriv ℝ i (fun y => χ.co (c • y)) x‖ *
+        calc (n.choose i : ℝ) * ‖iteratedFDeriv ℝ i (fun y ↦ χ.co (c • y)) x‖ *
               (‖x‖ ^ k * ‖iteratedFDeriv ℝ (n - i) φ x‖)
             ≤ (n.choose i : ℝ) * (c * B * (1 + ‖x‖)) *
               (‖x‖ ^ k * ‖iteratedFDeriv ℝ (n - i) φ x‖) := by gcongr
@@ -132,16 +135,16 @@ theorem seminorm_co_smul_le (φ : 𝓢(V, ℂ)) (k n : ℕ) {c : ℝ} (hc0 : 0 <
 
 /-- **Cutoff approximation in `𝓢`**: `χ(2^{-N} ·) φ → φ` in the Schwartz topology. -/
 theorem tendsto_smulLeft_lowSchwartz (φ : 𝓢(V, ℂ)) :
-    Tendsto (fun N => SchwartzMap.smulLeftCLM ℂ (χ.lowSchwartz N : V → ℂ) φ) atTop (𝓝 φ) := by
+    Tendsto (fun N ↦ SchwartzMap.smulLeftCLM ℂ (χ.lowSchwartz N : V → ℂ) φ) atTop (𝓝 φ) := by
   rw [(schwartz_withSeminorms ℂ V ℂ).tendsto_nhds _ φ]
   rintro ⟨k, n⟩ ε hε
   set M := ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
     (1 + SchwartzMap.seminorm ℝ 0 i (χ.lowSchwartz 0)) *
     (SchwartzMap.seminorm ℝ k (n - i) φ + SchwartzMap.seminorm ℝ (k + 1) (n - i) φ) with hM
-  have hM0 : 0 ≤ M := Finset.sum_nonneg fun i _ => by positivity
+  have hM0 : 0 ≤ M := Finset.sum_nonneg fun i _ ↦ by positivity
   -- `2^{-N} M → 0`
-  have hlim : Tendsto (fun N : ℕ => ((2 : ℝ) ^ N)⁻¹ * M) atTop (𝓝 0) := by
-    have : Tendsto (fun N : ℕ => ((1 : ℝ) / 2) ^ N) atTop (𝓝 0) :=
+  have hlim : Tendsto (fun N : ℕ ↦ ((2 : ℝ) ^ N)⁻¹ * M) atTop (𝓝 0) := by
+    have : Tendsto (fun N : ℕ ↦ ((1 : ℝ) / 2) ^ N) atTop (𝓝 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
     simpa [one_div, inv_pow] using this.mul_const M
   filter_upwards [hlim.eventually (gt_mem_nhds hε)] with N hN
@@ -149,14 +152,14 @@ theorem tendsto_smulLeft_lowSchwartz (φ : 𝓢(V, ℂ)) :
   have hc0 : 0 < c := by positivity
   have hc1 : c ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by norm_num))
   have hfun : ⇑(SchwartzMap.smulLeftCLM ℂ (χ.lowSchwartz N : V → ℂ) φ - φ) =
-      -fun y => χ.co (c • y) • φ y := by
+      -fun y ↦ χ.co (c • y) • φ y := by
     funext y
     rw [sub_apply, SchwartzMap.smulLeftCLM_apply_apply
       (χ.lowSchwartz N).hasTemperateGrowth]
     simp only [lowSchwartz_apply, low, co, Pi.neg_apply, smul_eq_mul, hc]
     ring
   refine lt_of_le_of_lt ?_ hN
-  refine SchwartzMap.seminorm_le_bound ℂ k n _ (by positivity) fun x => ?_
+  refine SchwartzMap.seminorm_le_bound ℂ k n _ (by positivity) fun x ↦ ?_
   rw [hfun, iteratedFDeriv_neg_apply, norm_neg]
   exact χ.seminorm_co_smul_le φ k n hc0 hc1 x
 

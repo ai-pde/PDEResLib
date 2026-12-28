@@ -31,7 +31,7 @@ lemma dotL_apply (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
 noncomputable def qn (k : Fin (n + 1) → ℤ) : ℝ := ∑ i, ((k i : ℝ)) ^ 2
 
 /-- `qn k` is nonnegative. -/
-lemma qn_nonneg (k : Fin (n + 1) → ℤ) : 0 ≤ qn k := Finset.sum_nonneg fun _ _ => sq_nonneg _
+lemma qn_nonneg (k : Fin (n + 1) → ℤ) : 0 ≤ qn k := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- If `k ≠ 0`, then `1` is bounded above by `qn k`. -/
 lemma one_le_qn {k : Fin (n + 1) → ℤ} (hk : k ≠ 0) : 1 ≤ qn k := by
@@ -41,15 +41,15 @@ lemma one_le_qn {k : Fin (n + 1) → ℤ} (hk : k ≠ 0) : 1 ≤ qn k := by
       nlinarith [Int.one_le_abs hi, sq_abs (k i)]
     exact_mod_cast this
   calc (1 : ℝ) ≤ (k i : ℝ) ^ 2 := h1
-    _ ≤ qn k := Finset.single_le_sum (f := fun i => ((k i : ℝ)) ^ 2)
-        (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+    _ ≤ qn k := Finset.single_le_sum (f := fun i ↦ ((k i : ℝ)) ^ 2)
+        (fun j _ ↦ sq_nonneg _) (Finset.mem_univ i)
 
 /-- If `k ≠ 0`, then `qn k` is positive. -/
 lemma qn_pos {k : Fin (n + 1) → ℤ} (hk : k ≠ 0) : 0 < qn k := lt_of_lt_of_le one_pos (one_le_qn hk)
 
 /-- `∑ i, |(k i : ℝ)|` is bounded above by `qn k`. -/
 lemma abs_le_qn (k : Fin (n + 1) → ℤ) : ∑ i, |(k i : ℝ)| ≤ qn k := by
-  refine Finset.sum_le_sum fun i _ => ?_
+  refine Finset.sum_le_sum fun i _ ↦ ?_
   have : (|k i| : ℤ) ≤ k i ^ 2 := by
     rcases eq_or_ne (k i) 0 with h | h
     · simp [h]
@@ -61,11 +61,11 @@ lemma abs_le_qn (k : Fin (n + 1) → ℤ) : ∑ i, |(k i : ℝ)| ≤ qn k := by
 
 /-- The norm of `dotL k` is bounded above by `qn k`. -/
 lemma norm_dotL_le (k : Fin (n + 1) → ℤ) : ‖dotL k‖ ≤ qn k := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (qn_nonneg k) fun x => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (qn_nonneg k) fun x ↦ ?_
   rw [dotL_apply, Real.norm_eq_abs]
   calc |∑ i, (k i : ℝ) * x i| ≤ ∑ i, |(k i : ℝ) * x i| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ i, |(k i : ℝ)| * ‖x‖ := by
-        refine Finset.sum_le_sum fun i _ => ?_
+        refine Finset.sum_le_sum fun i _ ↦ ?_
         rw [abs_mul]
         exact mul_le_mul_of_nonneg_left (norm_le_pi_norm x i) (abs_nonneg _)
     _ = (∑ i, |(k i : ℝ)|) * ‖x‖ := by rw [Finset.sum_mul]
@@ -85,14 +85,14 @@ noncomputable def csin (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) : ℝ
   Real.sin (2 * Real.pi * dotL k x)
 
 /-- `ccos k` is periodic. -/
-lemma isPeriodic_ccos (k : Fin (n + 1) → ℤ) : IsPeriodic (ccos k) := fun m x => by
+lemma isPeriodic_ccos (k : Fin (n + 1) → ℤ) : IsPeriodic (ccos k) := fun m x ↦ by
   simp only [ccos, map_add, dotL_latticePt, mul_add]
   rw [show 2 * Real.pi * ((∑ i, k i * m i : ℤ) : ℝ) = ((∑ i, k i * m i : ℤ) : ℝ) * (2 * Real.pi)
     by ring]
   exact Real.cos_add_int_mul_two_pi _ _
 
 /-- `csin k` is periodic. -/
-lemma isPeriodic_csin (k : Fin (n + 1) → ℤ) : IsPeriodic (csin k) := fun m x => by
+lemma isPeriodic_csin (k : Fin (n + 1) → ℤ) : IsPeriodic (csin k) := fun m x ↦ by
   simp only [csin, map_add, dotL_latticePt, mul_add]
   rw [show 2 * Real.pi * ((∑ i, k i * m i : ℤ) : ℝ) = ((∑ i, k i * m i : ℤ) : ℝ) * (2 * Real.pi)
     by ring]
@@ -112,24 +112,24 @@ lemma dotL_single (k : Fin (n + 1) → ℤ) (j : Fin (n + 1)) :
   rw [dotL_apply]
   simp [Pi.single_apply]
 
-/-- The partial derivative of `fun x => c * ccos k x` in direction `j` is given pointwise by `fun
+/-- The partial derivative of `fun x ↦ c * ccos k x` in direction `j` is given pointwise by `fun
 x => -(c * (2 * Real.pi * k j)) * csin k x`. -/
 lemma pd_mul_ccos (k : Fin (n + 1) → ℤ) (c : ℝ) (j : Fin (n + 1)) :
-    pd j (fun x => c * ccos k x) = fun x => -(c * (2 * Real.pi * k j)) * csin k x := by
+    pd j (fun x ↦ c * ccos k x) = fun x ↦ -(c * (2 * Real.pi * k j)) * csin k x := by
   funext x
-  have h : HasFDerivAt (fun x => c * ccos k x)
+  have h : HasFDerivAt (fun x ↦ c * ccos k x)
       (c • (-Real.sin (2 * Real.pi * dotL k x) • ((2 * Real.pi) • dotL k))) x :=
     (((dotL k).hasFDerivAt.const_mul (2 * Real.pi)).cos).const_mul c
   rw [pd_apply, h.fderiv]
   simp [dotL_single, csin]
   ring
 
-/-- The partial derivative of `fun x => c * csin k x` in direction `j` is given pointwise by `fun
+/-- The partial derivative of `fun x ↦ c * csin k x` in direction `j` is given pointwise by `fun
 x => (c * (2 * Real.pi * k j)) * ccos k x`. -/
 lemma pd_mul_csin (k : Fin (n + 1) → ℤ) (c : ℝ) (j : Fin (n + 1)) :
-    pd j (fun x => c * csin k x) = fun x => (c * (2 * Real.pi * k j)) * ccos k x := by
+    pd j (fun x ↦ c * csin k x) = fun x ↦ (c * (2 * Real.pi * k j)) * ccos k x := by
   funext x
-  have h : HasFDerivAt (fun x => c * csin k x)
+  have h : HasFDerivAt (fun x ↦ c * csin k x)
       (c • (Real.cos (2 * Real.pi * dotL k x) • ((2 * Real.pi) • dotL k))) x :=
     (((dotL k).hasFDerivAt.const_mul (2 * Real.pi)).sin).const_mul c
   rw [pd_apply, h.fderiv]
@@ -140,30 +140,30 @@ lemma pd_mul_csin (k : Fin (n + 1) → ℤ) (c : ℝ) (j : Fin (n + 1)) :
 /-- `(2 : WithTop ℕ∞)` is bounded above by `∞`. -/
 lemma two_le_infty : (2 : WithTop ℕ∞) ≤ ∞ := WithTop.coe_le_coe.2 le_top
 
-/-- The Laplacian of `ccos k` is given pointwise by `fun x => -(4 * Real.pi ^ 2 * qn k) * ccos k
+/-- The Laplacian of `ccos k` is given pointwise by `fun x ↦ -(4 * Real.pi ^ 2 * qn k) * ccos k
 x`. -/
 lemma lap_ccos (k : Fin (n + 1) → ℤ) :
-    lap (ccos k) = fun x => -(4 * Real.pi ^ 2 * qn k) * ccos k x := by
-  have h1 : ccos k = fun x => 1 * ccos k x := by funext x; simp
+    lap (ccos k) = fun x ↦ -(4 * Real.pi ^ 2 * qn k) * ccos k x := by
+  have h1 : ccos k = fun x ↦ 1 * ccos k x := by funext x; simp
   funext x
   unfold Schauder.lap
   rw [h1]
   simp only [pd_mul_ccos, pd_mul_csin, qn, Finset.mul_sum]
   rw [← Finset.sum_neg_distrib, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   ring
 
-/-- The Laplacian of `csin k` is given pointwise by `fun x => -(4 * Real.pi ^ 2 * qn k) * csin k
+/-- The Laplacian of `csin k` is given pointwise by `fun x ↦ -(4 * Real.pi ^ 2 * qn k) * csin k
 x`. -/
 lemma lap_csin (k : Fin (n + 1) → ℤ) :
-    lap (csin k) = fun x => -(4 * Real.pi ^ 2 * qn k) * csin k x := by
-  have h1 : csin k = fun x => 1 * csin k x := by funext x; simp
+    lap (csin k) = fun x ↦ -(4 * Real.pi ^ 2 * qn k) * csin k x := by
+  have h1 : csin k = fun x ↦ 1 * csin k x := by funext x; simp
   funext x
   unfold Schauder.lap
   rw [h1]
   simp only [pd_mul_ccos, pd_mul_csin, qn, Finset.mul_sum]
   rw [← Finset.sum_neg_distrib, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   ring
 
 /-- Green's identity `∫ g Δf = ∫ f Δg` on the torus. -/
@@ -246,7 +246,7 @@ lemma sC_lap_iter (hg : ContDiff ℝ ∞ g) (hp : IsPeriodic g) (k : Fin (n + 1)
 /-- If `∀ x, |g x| ≤ B`, then the absolute value of `cC g k` is bounded above by `B`. -/
 lemma abs_cC_le {B : ℝ} (hB : ∀ x, |g x| ≤ B) (k : Fin (n + 1) → ℤ) : |cC g k| ≤ B := by
   have h := norm_integral_le_of_norm_le_const (μ := vol (Fin (n + 1)))
-    (f := fun x => g x * ccos k x) (C := B) (Eventually.of_forall fun x => by
+    (f := fun x ↦ g x * ccos k x) (C := B) (Eventually.of_forall fun x ↦ by
       rw [Real.norm_eq_abs, abs_mul]
       exact (mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _)).trans (hB x))
   simpa [cC] using h
@@ -254,7 +254,7 @@ lemma abs_cC_le {B : ℝ} (hB : ∀ x, |g x| ≤ B) (k : Fin (n + 1) → ℤ) : 
 /-- If `∀ x, |g x| ≤ B`, then the absolute value of `sC g k` is bounded above by `B`. -/
 lemma abs_sC_le {B : ℝ} (hB : ∀ x, |g x| ≤ B) (k : Fin (n + 1) → ℤ) : |sC g k| ≤ B := by
   have h := norm_integral_le_of_norm_le_const (μ := vol (Fin (n + 1)))
-    (f := fun x => g x * csin k x) (C := B) (Eventually.of_forall fun x => by
+    (f := fun x ↦ g x * csin k x) (C := B) (Eventually.of_forall fun x ↦ by
       rw [Real.norm_eq_abs, abs_mul]
       exact (mul_le_of_le_one_right (abs_nonneg _) (Real.abs_sin_le_one _)).trans (hB x))
   simpa [sC] using h
@@ -282,15 +282,15 @@ lemma abs_sC_mul_le (hg : ContDiff ℝ ∞ g) (hp : IsPeriodic g) {M : ℕ} {B :
 
 open ConvexIntegration
 
-/-- If `F` is smooth and periodic, then the map `fun t => lap (F t)` is smooth and periodic. -/
+/-- If `F` is smooth and periodic, then the map `fun t ↦ lap (F t)` is smooth and periodic. -/
 lemma isSmoothPeriodic_lap {F : ℝ → (Fin (n + 1) → ℝ) → ℝ} (hF : IsSmoothPeriodic F) :
-    IsSmoothPeriodic fun t => lap (F t) :=
-  IsSmoothPeriodic.sum Finset.univ fun i _ => (hF.pd i).pd i
+    IsSmoothPeriodic fun t ↦ lap (F t) :=
+  IsSmoothPeriodic.sum Finset.univ fun i _ ↦ (hF.pd i).pd i
 
-/-- If `F` is smooth and periodic, then the map `fun t => lap^[M] (F t)` is smooth and periodic.
+/-- If `F` is smooth and periodic, then the map `fun t ↦ lap^[M] (F t)` is smooth and periodic.
 -/
 lemma isSmoothPeriodic_lap_iter {F : ℝ → (Fin (n + 1) → ℝ) → ℝ} (hF : IsSmoothPeriodic F)
-    (M : ℕ) : IsSmoothPeriodic fun t => lap^[M] (F t) := by
+    (M : ℕ) : IsSmoothPeriodic fun t ↦ lap^[M] (F t) := by
   induction M with
   | zero => simpa using hF
   | succ M ih =>
@@ -318,7 +318,7 @@ lemma dt_iter_eq_zero {F : ℝ → (Fin (n + 1) → ℝ) → ℝ} {a b : ℝ}
 
 /-- The Laplacian of `(0 : (Fin (n + 1) → ℝ) → ℝ)` vanishes. -/
 lemma lap_zero : lap (0 : (Fin (n + 1) → ℝ) → ℝ) = 0 := by
-  have h : ∀ i, pd i (0 : (Fin (n + 1) → ℝ) → ℝ) = 0 := fun i => pd_const (0 : ℝ) i
+  have h : ∀ i, pd i (0 : (Fin (n + 1) → ℝ) → ℝ) = 0 := fun i ↦ pd_const (0 : ℝ) i
   funext x
   simp [Schauder.lap, h]
 

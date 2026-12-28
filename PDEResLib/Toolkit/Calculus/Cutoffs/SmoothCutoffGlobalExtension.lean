@@ -22,7 +22,7 @@ means `u` is `Cⁿ` on an open neighbourhood `O ⊇ closure Ω`. Many Mathlib le
   derivatives there;
 * `iteratedFDeriv_succ_apply_const`, `iteratedFDeriv_two_apply_const`,
   `iteratedFDeriv_four_apply_const` — the `n`-th derivative along a fixed direction `e`
-  (`iteratedFDeriv ℝ n f x (fun _ => e)`) as nested directional derivatives
+  (`iteratedFDeriv ℝ n f x (fun _ ↦ e)`) as nested directional derivatives
   `∂ₑ(∂ₑ(⋯ f))`, for globally `Cⁿ` functions.
 -/
 
@@ -37,13 +37,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- A `C^k` cutoff supported in an open set `O` times a function `C^k` on `O` is `C^k`. -/
 theorem contDiff_smul_of_tsupport_subset {k : WithTop ℕ∞} {ψ : E → ℝ}
     (hψ : ContDiff ℝ k ψ) {O : Set E} (hO : IsOpen O) (hψO : tsupport ψ ⊆ O) {φ : E → F}
-    (hφ : ContDiffOn ℝ k φ O) : ContDiff ℝ k fun x => ψ x • φ x := by
+    (hφ : ContDiffOn ℝ k φ O) : ContDiff ℝ k fun x ↦ ψ x • φ x := by
   rw [contDiff_iff_contDiffAt]
   intro x
   by_cases hx : x ∈ O
   · exact hψ.contDiffAt.smul (hφ.contDiffAt (hO.mem_nhds hx))
-  · have : (fun x => ψ x • φ x) =ᶠ[𝓝 x] fun _ => 0 := by
-      filter_upwards [(isClosed_tsupport ψ).isOpen_compl.mem_nhds fun h => hx (hψO h)] with y hy
+  · have : (fun x ↦ ψ x • φ x) =ᶠ[𝓝 x] fun _ ↦ 0 := by
+      filter_upwards [(isClosed_tsupport ψ).isOpen_compl.mem_nhds fun h ↦ hx (hψO h)] with y hy
       simp [image_eq_zero_of_notMem_tsupport hy]
     exact contDiffAt_const.congr_of_eventuallyEq this
 
@@ -56,18 +56,18 @@ theorem exists_smooth_cutoff {K O : Set E} (hK : IsCompact K) (hO : IsOpen O) (h
       EqOn φ 1 K ∧ ∀ x, φ x ∈ Icc (0 : ℝ) 1 := by
   obtain ⟨L, hL, hKL, hLO⟩ := exists_compact_between hK hO hKO
   have hdisj : Disjoint (interior L)ᶜ K :=
-    Set.disjoint_left.mpr fun x hx hxK => hx (hKL hxK)
+    Set.disjoint_left.mpr fun x hx hxK ↦ hx (hKL hxK)
   obtain ⟨f, hf0, hf1, hf01⟩ :=
     exists_contMDiffMap_zero_one_of_isClosed (n := (⊤ : ℕ∞)) 𝓘(ℝ, E)
       isOpen_interior.isClosed_compl hK.isClosed hdisj
   refine ⟨f, contMDiff_iff_contDiff.mp f.contMDiff, ?_, ?_, hf1, hf01⟩
-  · refine HasCompactSupport.intro hL fun x hx => ?_
-    have hmem : x ∈ (interior L)ᶜ := fun hint => hx (interior_subset hint)
+  · refine HasCompactSupport.intro hL fun x hx ↦ ?_
+    have hmem : x ∈ (interior L)ᶜ := fun hint ↦ hx (interior_subset hint)
     simpa using hf0 hmem
   · refine subset_trans (closure_minimal ?_ hL.isClosed) hLO
     intro x hx
     by_contra hxL
-    have hmem : x ∈ (interior L)ᶜ := fun hint => hxL (interior_subset hint)
+    have hmem : x ∈ (interior L)ᶜ := fun hint ↦ hxL (interior_subset hint)
     exact hx (by simpa using hf0 hmem)
 
 omit [FiniteDimensional ℝ E] in
@@ -75,7 +75,7 @@ omit [FiniteDimensional ℝ E] in
 on `O` is globally `Cⁿ`. -/
 theorem contDiff_cutoff_mul_of_contDiffOn {n : WithTop ℕ∞} {φ u : E → ℝ} {O : Set E}
     (hO : IsOpen O) (hφ : ContDiff ℝ n φ) (hφO : tsupport φ ⊆ O) (hu : ContDiffOn ℝ n u O) :
-    ContDiff ℝ n (fun y => φ y * u y) :=
+    ContDiff ℝ n (fun y ↦ φ y * u y) :=
   contDiff_smul_of_tsupport_subset hφ hO hφO hu
 
 /-- **Global `Cⁿ` extension**: a function which is `Cⁿ` on an open set `O` containing a compact
@@ -85,8 +85,8 @@ theorem exists_contDiff_eqOn_nhds_of_contDiffOn {n : ℕ∞} {u : E → ℝ} {K 
     ∃ (v : E → ℝ) (W : Set E), ContDiff ℝ n v ∧ IsOpen W ∧ K ⊆ W ∧ W ⊆ O ∧ EqOn v u W := by
   obtain ⟨L, hL, hKL, hLO⟩ := exists_compact_between hK hO hKO
   obtain ⟨φ, hφ, -, hφO, hφ1, -⟩ := exists_smooth_cutoff hL hO hLO
-  refine ⟨fun y => φ y * u y, interior L, ?_, isOpen_interior, hKL,
-    interior_subset.trans hLO, fun y hy => ?_⟩
+  refine ⟨fun y ↦ φ y * u y, interior L, ?_, isOpen_interior, hKL,
+    interior_subset.trans hLO, fun y hy ↦ ?_⟩
   · exact contDiff_cutoff_mul_of_contDiffOn hO (hφ.of_le (WithTop.coe_le_coe.mpr le_top)) hφO hu
   · show φ y * u y = u y
     rw [hφ1 (interior_subset hy), Pi.one_apply, one_mul]
@@ -103,11 +103,11 @@ theorem iteratedFDeriv_eq_of_eqOn_isOpen {F : Type*} [NormedAddCommGroup F] [Nor
 
 omit [FiniteDimensional ℝ E] in
 /-- **Peeling one derivative along a fixed direction**: for `f ∈ C^{n+1}`,
-`∂ₑ^{n+1} f = ∂ₑ^{n} (∂ₑ f)` where `∂ₑ^{k} f x = iteratedFDeriv ℝ k f x (fun _ => e)`. -/
+`∂ₑ^{n+1} f = ∂ₑ^{n} (∂ₑ f)` where `∂ₑ^{k} f x = iteratedFDeriv ℝ k f x (fun _ ↦ e)`. -/
 theorem iteratedFDeriv_succ_apply_const {f : E → ℝ} {n : ℕ} (hf : ContDiff ℝ (n + 1) f)
     (x e : E) :
-    iteratedFDeriv ℝ (n + 1) f x (fun _ => e)
-      = iteratedFDeriv ℝ n (fun y => fderiv ℝ f y e) x (fun _ => e) := by
+    iteratedFDeriv ℝ (n + 1) f x (fun _ ↦ e)
+      = iteratedFDeriv ℝ n (fun y ↦ fderiv ℝ f y e) x (fun _ ↦ e) := by
   rw [iteratedFDeriv_succ_apply_right]
   have hc : ContDiff ℝ n (fderiv ℝ f) := hf.fderiv_right le_rfl
   rw [iteratedFDeriv_clm_apply_const_apply hc le_rfl]
@@ -116,17 +116,17 @@ theorem iteratedFDeriv_succ_apply_const {f : E → ℝ} {n : ℕ} (hf : ContDiff
 omit [FiniteDimensional ℝ E] in
 /-- The second derivative along `e` of a `C²` function as a nested directional derivative. -/
 theorem iteratedFDeriv_two_apply_const {f : E → ℝ} (hf : ContDiff ℝ 2 f) (x e : E) :
-    iteratedFDeriv ℝ 2 f x (fun _ => e) = fderiv ℝ (fun y => fderiv ℝ f y e) x e := by
+    iteratedFDeriv ℝ 2 f x (fun _ ↦ e) = fderiv ℝ (fun y ↦ fderiv ℝ f y e) x e := by
   rw [iteratedFDeriv_succ_apply_const hf, iteratedFDeriv_one_apply]
 
 omit [FiniteDimensional ℝ E] in
 /-- The fourth derivative along `e` of a `C⁴` function as four nested directional derivatives. -/
 theorem iteratedFDeriv_four_apply_const {f : E → ℝ} (hf : ContDiff ℝ 4 f) (x e : E) :
-    iteratedFDeriv ℝ 4 f x (fun _ => e)
-      = fderiv ℝ (fun y => fderiv ℝ (fun z => fderiv ℝ (fun w => fderiv ℝ f w e) z e) y e) x e := by
-  have h3 : ContDiff ℝ 3 (fun y => fderiv ℝ f y e) :=
+    iteratedFDeriv ℝ 4 f x (fun _ ↦ e)
+      = fderiv ℝ (fun y ↦ fderiv ℝ (fun z ↦ fderiv ℝ (fun w ↦ fderiv ℝ f w e) z e) y e) x e := by
+  have h3 : ContDiff ℝ 3 (fun y ↦ fderiv ℝ f y e) :=
     (hf.fderiv_right (m := 3) le_rfl).clm_apply contDiff_const
-  have h2 : ContDiff ℝ 2 (fun z => fderiv ℝ (fun y => fderiv ℝ f y e) z e) :=
+  have h2 : ContDiff ℝ 2 (fun z ↦ fderiv ℝ (fun y ↦ fderiv ℝ f y e) z e) :=
     (h3.fderiv_right (m := 2) le_rfl).clm_apply contDiff_const
   rw [iteratedFDeriv_succ_apply_const hf, iteratedFDeriv_succ_apply_const h3,
     iteratedFDeriv_two_apply_const h2]
@@ -134,7 +134,7 @@ theorem iteratedFDeriv_four_apply_const {f : E → ℝ} (hf : ContDiff ℝ 4 f) 
 omit [FiniteDimensional ℝ E] in
 /-- A directional derivative of a `C^{n+1}` function is `Cⁿ`. -/
 theorem contDiff_fderiv_apply {f : E → ℝ} {n : WithTop ℕ∞} (hf : ContDiff ℝ (n + 1) f) (e : E) :
-    ContDiff ℝ n (fun y => fderiv ℝ f y e) :=
+    ContDiff ℝ n (fun y ↦ fderiv ℝ f y e) :=
   (hf.fderiv_right le_rfl).clm_apply contDiff_const
 
 end PDEResLib

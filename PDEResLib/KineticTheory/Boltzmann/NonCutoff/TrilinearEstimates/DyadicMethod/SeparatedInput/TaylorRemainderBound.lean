@@ -26,17 +26,17 @@ theorem HasAngularTailBound.enorm_integral_small_inputDifference_le
     {M : ℝ} (hM : 0 ≤ M) (hΦ : ∀ u > 0, |Φ u| ≤ M * u ^ (-2 * s))
     {g : Vel d → ℝ} (hg : ContDiff ℝ 2 g) {f : Vel d → ℂ} (hf : Continuous f) :
     let μ := (volume : Measure (Vel d)).prod (sphereMeasure d)
-    let vPost := fun x : Vel d × sphere (0 : Vel d) 1 => postVel x.1 vs x.2
-    let ψ := fun a : ℝ => if a ≤ r then (1 : ℝ) else 0
-    let W := fun x : Vel d × sphere (0 : Vel d) 1 =>
+    let vPost := fun x : Vel d × sphere (0 : Vel d) 1 ↦ postVel x.1 vs x.2
+    let ψ := fun a : ℝ ↦ if a ≤ r then (1 : ℝ) else 0
+    let W := fun x : Vel d × sphere (0 : Vel d) 1 ↦
       Φ ‖x.1 - vs‖ * K.ang (⟪x.1 - vs, x.2⟫ / ‖x.1 - vs‖) * ψ ‖vPost x - x.1‖
-    let D := fun x => (W x * (g x.1 - g (vPost x))) • f (vPost x)
-    let L := fun x => (W x * fderiv ℝ g (vPost x) (x.1 - vPost x)) • f (vPost x)
+    let D := fun x ↦ (W x * (g x.1 - g (vPost x))) • f (vPost x)
+    let L := fun x ↦ (W x * fderiv ℝ g (vPost x) (x.1 - vPost x)) • f (vPost x)
     Integrable D μ → Integrable L μ →
       ‖∫ x, D x ∂μ‖ₑ ≤
         ENNReal.ofReal M *
           (displacementConst d s C * ENNReal.ofReal (2 ^ (1 - s) * r ^ (2 - 2 * s))) *
-          (eLpNorm (fun v => ‖fderiv ℝ (fderiv ℝ g) v‖) 2 volume * eLpNorm f 2 volume) := by
+          (eLpNorm (fun v ↦ ‖fderiv ℝ (fderiv ℝ g) v‖) 2 volume * eLpNorm f 2 volume) := by
   intro μ vPost ψ W D L hD hL
   let S := sphere (0 : Vel d) 1
   let G (v : Vel d) := ‖fderiv ℝ (fderiv ℝ g) v‖
@@ -54,22 +54,22 @@ theorem HasAngularTailBound.enorm_integral_small_inputDifference_le
       ENNReal.ofReal (K.ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖) *
         (‖postVel v vs σ - v‖ ^ 2 * |Φ ‖v - vs‖|)) else 0) *
     (‖G (lineMap (postVel v vs σ) v t)‖ₑ * ‖f (postVel v vs σ)‖ₑ)
-  have hJ : Measurable (fun p : ℝ × Vel d × S => J p.1 p.2.1 p.2.2) := by
+  have hJ : Measurable (fun p : ℝ × Vel d × S ↦ J p.1 p.2.1 p.2.2) := by
     let P (p : ℝ × Vel d × S) := postVel p.2.1 vs p.2.2
     have hP : Continuous P := by unfold P postVel; fun_prop
-    have hV : Continuous (fun p : ℝ × Vel d × S => p.2.1) := by fun_prop
+    have hV : Continuous (fun p : ℝ × Vel d × S ↦ p.2.1) := by fun_prop
     have hD := (hP.sub hV).norm.measurable
-    have hΦabs : Measurable (fun p : ℝ × Vel d × S => |Φ ‖p.2.1 - vs‖|) :=
+    have hΦabs : Measurable (fun p : ℝ × Vel d × S ↦ |Φ ‖p.2.1 - vs‖|) :=
       continuous_abs.measurable.comp
         (hΦm.comp (hV.sub (continuous_const (y := vs))).norm.measurable)
-    have hline : Continuous (fun p : ℝ × Vel d × S => lineMap (P p) p.2.1 p.1) := by
+    have hline : Continuous (fun p : ℝ × Vel d × S ↦ lineMap (P p) p.2.1 p.1) := by
       simp only [lineMap_apply_module']
       fun_prop
     apply Measurable.mul
     · refine Measurable.ite (measurableSet_le hD measurable_const) ?_ measurable_const
       exact ((h.measurable_ang.comp (by fun_prop)).mul
         ((hD.pow_const _).mul hΦabs)).ennreal_ofReal
-    · exact (hG.comp hline).enorm.measurable.mul (hf.comp hP).enorm.measurable
+    · exact (hG.comp hline).eNorm.measurable.mul (hf.comp hP).eNorm.measurable
   let V (x : Vel d × S) := ∫⁻ t in Icc (0 : ℝ) 1, J t x.1 x.2
   have hV : Measurable V :=
     (measurable_swap_iff.mpr hJ).lintegral_prod_right' (ν := volume.restrict (Icc 0 1))
@@ -82,7 +82,7 @@ theorem HasAngularTailBound.enorm_integral_small_inputDifference_le
         rw [lineMap_apply_module', add_comm]
       have hG₀ : 0 ≤ G (lineMap (vPost x) x.1 t) :=
         norm_nonneg (fderiv ℝ (fderiv ℝ g) (lineMap (vPost x) x.1 t))
-      rw [← ofReal_norm (U x t), Real.enorm_eq_ofReal hG₀,
+      rw [← ofReal_norm (U x t), Real.eNorm_eq_ofReal hG₀,
         ← ENNReal.ofReal_mul (sq_nonneg _), hline]
       apply ENNReal.ofReal_le_ofReal
       dsimp only [U, G]
@@ -103,10 +103,10 @@ theorem HasAngularTailBound.enorm_integral_small_inputDifference_le
         _ = _ := by ring
     let B := ENNReal.ofReal (‖vPost x - x.1‖ ^ 2)
     let Y (t : ℝ) := ‖G (lineMap (vPost x) x.1 t)‖ₑ
-    have hY : Measurable Y := (hG.comp lineMap_continuous).enorm.measurable
+    have hY : Measurable Y := (hG.comp lineMap_continuous).eNorm.measurable
     have hI : ‖∫ t in (0 : ℝ)..1, U x t‖ₑ ≤ B * ∫⁻ t in Icc (0 : ℝ) 1, Y t := by
       rw [intervalIntegral.integral_of_le zero_le_one, ← lintegral_const_mul _ hY]
-      refine (enorm_integral_le_lintegral_enorm _).trans
+      refine (eNorm_integral_le_lintegral_eNorm _).trans
         ((setLIntegral_mono' measurableSet_Ioc hτ).trans ?_)
       exact lintegral_mono_set (Ioc_subset_Icc_self)
     have hK := K.ang_nonneg (⟪x.1 - vs, (x.2 : Vel d)⟫ / ‖x.1 - vs‖)
@@ -118,7 +118,7 @@ theorem HasAngularTailBound.enorm_integral_small_inputDifference_le
           simp [W, ψ, hcut, Real.norm_eq_abs, abs_of_nonneg hK, mul_comm]
         change (if ‖vPost x - x.1‖ ≤ r then _ else 0) *
           (Y t * ‖f (vPost x)‖ₑ) = _
-        rw [if_pos hcut, hnorm]
+        rw [ite_eq_left hcut, hnorm]
         dsimp only [B]
         rw [← ENNReal.ofReal_mul (mul_nonneg hK (abs_nonneg _))]
         rw [show K.ang (⟪x.1 - vs, (x.2 : Vel d)⟫ / ‖x.1 - vs‖) *
@@ -130,13 +130,13 @@ theorem HasAngularTailBound.enorm_integral_small_inputDifference_le
     change ‖R x‖ₑ ≤ ∫⁻ t in Icc (0 : ℝ) 1, J t x.1 x.2
     simp_rw [hJform, lintegral_const_mul _ hY]
     rw [show ‖R x‖ₑ = (‖W x‖ₑ * ‖∫ t in (0 : ℝ)..1, U x t‖ₑ) * ‖f (vPost x)‖ₑ by
-      simp only [R, enorm_smul, enorm_mul]]
+      simp only [R, eNorm_smul, eNorm_mul]]
     exact (mul_le_mul_left (mul_le_mul_right hI _) _).trans_eq (by ac_rfl)
   calc
-    _ ≤ ∫⁻ x, ‖R x‖ₑ ∂μ := enorm_integral_le_lintegral_enorm R
+    _ ≤ ∫⁻ x, ‖R x‖ₑ ∂μ := eNorm_integral_le_lintegral_eNorm R
     _ ≤ ∫⁻ x, V x ∂μ := lintegral_mono hpoint
     _ ≤ _ := by
-      have hV' : AEMeasurable (Function.uncurry fun v (σ : S) => V (v, σ)) μ :=
+      have hV' : AEMeasurable (Function.uncurry fun v (σ : S) ↦ V (v, σ)) μ :=
         hV.aemeasurable
       refine (lintegral_lintegral hV').ge.trans ?_
       exact h.lintegral_small_inputDifference_segment_le hforward hd hs vs hr hΦm hM hΦ hG hf

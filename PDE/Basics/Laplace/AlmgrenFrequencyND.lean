@@ -68,13 +68,13 @@ noncomputable def sphereUrSq (u : EN m → ℝ) (r : ℝ) : ℝ :=
   ∫ x in Metric.sphere (0 : EN m) r, ⟪gradient u x, (1 / r) • x⟫ ^ 2 ∂μHE[m]
 
 theorem sphereL2_nonneg (u : EN m → ℝ) (r : ℝ) : 0 ≤ sphereL2 u r :=
-  setIntegral_nonneg (MeanValueND.measurableSet_sphere' 0 r) fun x _ => sq_nonneg (u x)
+  setIntegral_nonneg (MeanValueND.measurableSet_sphere' 0 r) fun x _ ↦ sq_nonneg (u x)
 
 theorem dirichletEnergy_nonneg (u : EN m → ℝ) (r : ℝ) : 0 ≤ dirichletEnergy u r :=
-  setIntegral_nonneg Metric.isOpen_ball.measurableSet fun _ _ => sq_nonneg _
+  setIntegral_nonneg Metric.isOpen_ball.measurableSet fun _ _ ↦ sq_nonneg _
 
 theorem sphereUrSq_nonneg (u : EN m → ℝ) (r : ℝ) : 0 ≤ sphereUrSq u r :=
-  setIntegral_nonneg (MeanValueND.measurableSet_sphere' 0 r) fun _ _ => sq_nonneg _
+  setIntegral_nonneg (MeanValueND.measurableSet_sphere' 0 r) fun _ _ ↦ sq_nonneg _
 
 /-! ### Integrability on spheres -/
 
@@ -91,24 +91,24 @@ theorem continuousOn_u_sphere : ContinuousOn u (Metric.sphere (0 : EN m) r) :=
 
 omit hr in
 theorem continuousOn_ur_sphere :
-    ContinuousOn (fun x => ⟪gradient u x, (1 / r) • x⟫) (Metric.sphere (0 : EN m) r) := by
-  have hGc : ContinuousOn (fun y => gradient u y) (Metric.sphere (0 : EN m) r) :=
+    ContinuousOn (fun x ↦ ⟪gradient u x, (1 / r) • x⟫) (Metric.sphere (0 : EN m) r) := by
+  have hGc : ContinuousOn (fun y ↦ gradient u y) (Metric.sphere (0 : EN m) r) :=
     (contDiffOn_gradient hU hu).continuousOn.mono (Metric.sphere_subset_closedBall.trans hU')
-  have hν : Continuous (fun x : EN m => (1 / r) • x) := by fun_prop
+  have hν : Continuous (fun x : EN m ↦ (1 / r) • x) := by fun_prop
   exact hGc.inner hν.continuousOn
 
 theorem integrableOn_sq_sphere (hm : 0 < m) :
-    IntegrableOn (fun x => u x ^ 2) (Metric.sphere (0 : EN m) r) μHE[m] :=
+    IntegrableOn (fun x ↦ u x ^ 2) (Metric.sphere (0 : EN m) r) μHE[m] :=
   MeanValueND.integrableOn_sphere_of_continuousOn hm 0 hr
     ((continuousOn_u_sphere hu hU').pow 2)
 
 theorem integrableOn_ur_sq_sphere (hm : 0 < m) :
-    IntegrableOn (fun x => ⟪gradient u x, (1 / r) • x⟫ ^ 2) (Metric.sphere (0 : EN m) r) μHE[m] :=
+    IntegrableOn (fun x ↦ ⟪gradient u x, (1 / r) • x⟫ ^ 2) (Metric.sphere (0 : EN m) r) μHE[m] :=
   MeanValueND.integrableOn_sphere_of_continuousOn hm 0 hr
     ((continuousOn_ur_sphere hU hu hU').pow 2)
 
 theorem integrableOn_u_mul_ur_sphere (hm : 0 < m) :
-    IntegrableOn (fun x => u x * ⟪gradient u x, (1 / r) • x⟫) (Metric.sphere (0 : EN m) r) μHE[m] :=
+    IntegrableOn (fun x ↦ u x * ⟪gradient u x, (1 / r) • x⟫) (Metric.sphere (0 : EN m) r) μHE[m] :=
   MeanValueND.integrableOn_sphere_of_continuousOn hm 0 hr
     ((continuousOn_u_sphere hu hU').mul (continuousOn_ur_sphere hU hu hU'))
 
@@ -126,7 +126,7 @@ theorem dirichletEnergy_eq_flux (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u
   have hgreen := BallND.green_first_identity_ball hm (0 : EN m) hr hU hU' hu1 hu
   have hl : ∫ x in Metric.ball (0 : EN m) r, (u x * laplacian u x + ⟪gradient u x, gradient u x⟫)
       = ∫ x in Metric.ball (0 : EN m) r, ‖gradient u x‖ ^ 2 := by
-    refine setIntegral_congr_fun Metric.isOpen_ball.measurableSet fun x hx => ?_
+    refine setIntegral_congr_fun Metric.isOpen_ball.measurableSet fun x hx ↦ ?_
     show u x * laplacian u x + ⟪gradient u x, gradient u x⟫ = ‖gradient u x‖ ^ 2
     rw [hharm x (hU' (Metric.ball_subset_closedBall hx)), mul_zero, zero_add,
       real_inner_self_eq_norm_sq]
@@ -161,40 +161,40 @@ theorem hasDerivAt_sphereL2 (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u : E
     (hr : 0 < r) (hrR : r < R) :
     HasDerivAt (sphereL2 u) ((m : ℝ) / r * sphereL2 u r + 2 * fluxUUr u r) r := by
   have hu1 : ContDiffOn ℝ 1 u U := hu.of_le (by norm_num)
-  have hsq : ContDiffOn ℝ 1 (fun x => u x ^ 2) U := hu1.pow 2
-  set ψ := MeanValueND.sphericalMean (fun x => u x ^ 2) (0 : EN m) with hψ_def
+  have hsq : ContDiffOn ℝ 1 (fun x ↦ u x ^ 2) U := hu1.pow 2
+  set ψ := MeanValueND.sphericalMean (fun x ↦ u x ^ 2) (0 : EN m) with hψ_def
   have hψ : HasDerivAt ψ
-      (∫ ω in Metric.sphere (0 : EN m) 1, fderiv ℝ (fun x => u x ^ 2) (0 + r • ω) ω ∂μHE[m]) r :=
+      (∫ ω in Metric.sphere (0 : EN m) 1, fderiv ℝ (fun x ↦ u x ^ 2) (0 + r • ω) ω ∂μHE[m]) r :=
     MeanValueND.hasDerivAt_sphericalMean hm hU hU' hsq (by rw [abs_of_pos hr]; exact hrR)
-  have hpow : HasDerivAt (fun ρ : ℝ => ρ ^ m) ((m : ℝ) * r ^ (m - 1)) r := hasDerivAt_pow m r
+  have hpow : HasDerivAt (fun ρ : ℝ ↦ ρ ^ m) ((m : ℝ) * r ^ (m - 1)) r := hasDerivAt_pow m r
   have hprod := hpow.mul hψ
-  have hev : sphereL2 u =ᶠ[𝓝 r] fun ρ => ρ ^ m * ψ ρ := by
+  have hev : sphereL2 u =ᶠ[𝓝 r] fun ρ ↦ ρ ^ m * ψ ρ := by
     filter_upwards [Ioi_mem_nhds hr] with ρ hρ
-    exact MeanValueND.integral_sphere_eq_sphericalMean (fun x => u x ^ 2) 0 hρ
+    exact MeanValueND.integral_sphere_eq_sphericalMean (fun x ↦ u x ^ 2) 0 hρ
   refine (hprod.congr_of_eventuallyEq hev).congr_deriv ?_
   -- the integrand of `ψ'`
   have hkey : ∀ ω ∈ Metric.sphere (0 : EN m) 1,
-      fderiv ℝ (fun x => u x ^ 2) (0 + r • ω) ω
+      fderiv ℝ (fun x ↦ u x ^ 2) (0 + r • ω) ω
         = 2 * (u (0 + r • ω) * ⟪gradient u (0 + r • ω), (1 / r) • (0 + r • ω)⟫) := by
     intro ω hω
     have hmem : (0 : EN m) + r • ω ∈ U :=
       hU' (MeanValueND.add_smul_mem_closedBall 0 hω (by rw [abs_of_pos hr]; exact hrR.le))
     have hdu : DifferentiableAt ℝ u (0 + r • ω) := differentiableAt_of_contDiffOn hU hu1 hmem
-    have h1 : (fun x => u x ^ 2) = fun x => u x * u x := funext fun x => sq (u x)
+    have h1 : (fun x ↦ u x ^ 2) = fun x ↦ u x * u x := funext fun x ↦ sq (u x)
     rw [h1, fderiv_fun_mul hdu hdu, inner_gradient_apply]
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul,
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul,
       zero_add, smul_smul, one_div_mul_cancel hr.ne', one_smul]
     ring
-  have hψ' : ∫ ω in Metric.sphere (0 : EN m) 1, fderiv ℝ (fun x => u x ^ 2) (0 + r • ω) ω ∂μHE[m]
+  have hψ' : ∫ ω in Metric.sphere (0 : EN m) 1, fderiv ℝ (fun x ↦ u x ^ 2) (0 + r • ω) ω ∂μHE[m]
       = 2 * ∫ ω in Metric.sphere (0 : EN m) 1,
           u (0 + r • ω) * ⟪gradient u (0 + r • ω), (1 / r) • (0 + r • ω)⟫ ∂μHE[m] := by
     rw [← integral_const_mul]
     exact setIntegral_congr_fun (MeanValueND.measurableSet_sphere' 0 1) hkey
   have hI : fluxUUr u r = r ^ m * ∫ ω in Metric.sphere (0 : EN m) 1,
       u (0 + r • ω) * ⟪gradient u (0 + r • ω), (1 / r) • (0 + r • ω)⟫ ∂μHE[m] :=
-    MeanValueND.integral_sphere_dil 0 hr (fun x => u x * ⟪gradient u x, (1 / r) • x⟫)
+    MeanValueND.integral_sphere_dil 0 hr (fun x ↦ u x * ⟪gradient u x, (1 / r) • x⟫)
   have hH : sphereL2 u r = r ^ m * ψ r :=
-    MeanValueND.integral_sphere_eq_sphericalMean (fun x => u x ^ 2) 0 hr
+    MeanValueND.integral_sphere_eq_sphericalMean (fun x ↦ u x ^ 2) 0 hr
   rw [hψ', hI, hH]
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   simp only [Nat.add_sub_cancel]
@@ -223,19 +223,19 @@ theorem sphereL2_deriv_nonneg (hm : 0 < m) {u : EN m → ℝ} {r : ℝ} (hr : 0 
 
 /-- **Cauchy–Schwarz inequality for integrals**: `(∫ f g)² ≤ (∫ f²)(∫ g²)`. -/
 theorem sq_integral_mul_le {X : Type*} [MeasurableSpace X] {μ : Measure X} {f g : X → ℝ}
-    (hf : Integrable (fun x => f x ^ 2) μ) (hg : Integrable (fun x => g x ^ 2) μ)
-    (hfg : Integrable (fun x => f x * g x) μ) :
+    (hf : Integrable (fun x ↦ f x ^ 2) μ) (hg : Integrable (fun x ↦ g x ^ 2) μ)
+    (hfg : Integrable (fun x ↦ f x * g x) μ) :
     (∫ x, f x * g x ∂μ) ^ 2 ≤ (∫ x, f x ^ 2 ∂μ) * ∫ x, g x ^ 2 ∂μ := by
   set A := ∫ x, f x ^ 2 ∂μ
   set B := ∫ x, f x * g x ∂μ
   set C := ∫ x, g x ^ 2 ∂μ
   have h : ∀ t : ℝ, 0 ≤ A * (t * t) + (-2 * B) * t + C := by
     intro t
-    have hnn : 0 ≤ ∫ x, (t * f x - g x) ^ 2 ∂μ := integral_nonneg fun x => sq_nonneg _
-    have heq : (fun x => (t * f x - g x) ^ 2)
-        = fun x => (t ^ 2 * f x ^ 2 - 2 * t * (f x * g x)) + g x ^ 2 :=
-      funext fun x => by ring
-    have hi1 : Integrable (fun x => t ^ 2 * f x ^ 2 - 2 * t * (f x * g x)) μ :=
+    have hnn : 0 ≤ ∫ x, (t * f x - g x) ^ 2 ∂μ := integral_nonneg fun x ↦ sq_nonneg _
+    have heq : (fun x ↦ (t * f x - g x) ^ 2)
+        = fun x ↦ (t ^ 2 * f x ^ 2 - 2 * t * (f x * g x)) + g x ^ 2 :=
+      funext fun x ↦ by ring
+    have hi1 : Integrable (fun x ↦ t ^ 2 * f x ^ 2 - 2 * t * (f x * g x)) μ :=
       (hf.const_mul _).sub (hfg.const_mul _)
     have e1 : ∫ x, ((t ^ 2 * f x ^ 2 - 2 * t * (f x * g x)) + g x ^ 2) ∂μ
         = (∫ x, (t ^ 2 * f x ^ 2 - 2 * t * (f x * g x)) ∂μ) + ∫ x, g x ^ 2 ∂μ :=
@@ -282,7 +282,7 @@ theorem hasDerivAt_frequency (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u : 
   have hH' := hasDerivAt_sphereL2_of_harmonic hm hU hu hharm hU' hr hrR
   have hrD := (hasDerivAt_id r).mul hD
   have hdiv := hrD.div hH' hH
-  have hfreq : frequency u = fun ρ => ρ * dirichletEnergy u ρ / sphereL2 u ρ := rfl
+  have hfreq : frequency u = fun ρ ↦ ρ * dirichletEnergy u ρ / sphereL2 u ρ := rfl
   rw [hfreq]
   refine hdiv.congr_deriv ?_
   have hrel := rellich_sphere hm hU hu hharm hr hUr
@@ -313,12 +313,12 @@ theorem frequency_monotoneOn (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u : 
     MonotoneOn (frequency u) (Icc a b) := by
   have hderiv : ∀ r ∈ Icc a b, HasDerivAt (frequency u)
       (2 * r / sphereL2 u r ^ 2 * (sphereL2 u r * sphereUrSq u r - dirichletEnergy u r ^ 2)) r :=
-    fun r hr => hasDerivAt_frequency hm hU hu hharm hU' (ha.trans_le hr.1) (hr.2.trans_lt hbR)
+    fun r hr ↦ hasDerivAt_frequency hm hU hu hharm hU' (ha.trans_le hr.1) (hr.2.trans_lt hbR)
       (hH r hr).ne'
   refine monotoneOn_of_deriv_nonneg (convex_Icc a b)
-    (fun r hr => (hderiv r hr).continuousAt.continuousWithinAt)
-    (fun r hr => (hderiv r (interior_subset hr)).differentiableAt.differentiableWithinAt)
-    fun r hr => ?_
+    (fun r hr ↦ (hderiv r hr).continuousAt.continuousWithinAt)
+    (fun r hr ↦ (hderiv r (interior_subset hr)).differentiableAt.differentiableWithinAt)
+    fun r hr ↦ ?_
   have hr' := interior_subset hr
   rw [(hderiv r hr').deriv]
   exact frequency_deriv_nonneg hm hU hu hharm (ha.trans_le hr'.1)
@@ -337,7 +337,7 @@ theorem sphereL2_ge_of_frequency_le (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U
   have hb : 0 < b := ha.trans_le hab
   have hHb := hH b ⟨hab, le_rfl⟩
   -- `φ(ρ) = log H(ρ) − β log ρ` is antitone on `[a, b]`
-  set φ : ℝ → ℝ := fun ρ => Real.log (sphereL2 u ρ) - ((m : ℝ) + 2 * frequency u b) * Real.log ρ
+  set φ : ℝ → ℝ := fun ρ ↦ Real.log (sphereL2 u ρ) - ((m : ℝ) + 2 * frequency u b) * Real.log ρ
     with hφ
   have hderiv : ∀ ρ ∈ Icc a b, HasDerivAt φ
       (((m : ℝ) / ρ * sphereL2 u ρ + 2 * dirichletEnergy u ρ) / sphereL2 u ρ
@@ -368,9 +368,9 @@ theorem sphereL2_ge_of_frequency_le (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U
     exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.mpr hN)
   have hanti : AntitoneOn φ (Icc a b) := by
     refine antitoneOn_of_deriv_nonpos (convex_Icc a b)
-      (fun ρ hρ => (hderiv ρ hρ).continuousAt.continuousWithinAt)
-      (fun ρ hρ => (hderiv ρ (interior_subset hρ)).differentiableAt.differentiableWithinAt)
-      fun ρ hρ => ?_
+      (fun ρ hρ ↦ (hderiv ρ hρ).continuousAt.continuousWithinAt)
+      (fun ρ hρ ↦ (hderiv ρ (interior_subset hρ)).differentiableAt.differentiableWithinAt)
+      fun ρ hρ ↦ ?_
     rw [(hderiv ρ (interior_subset hρ)).deriv]
     exact hnonpos ρ (interior_subset hρ)
   have hφ_le : φ b ≤ φ r := hanti hr ⟨hab, le_rfl⟩ hr.2
@@ -406,13 +406,13 @@ theorem eqOn_closedBall_of_sphereL2_eq_zero (hm : 0 < m) {U : Set (EN m)} (hU : 
     exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp (le_antisymm h (sq_nonneg _))
   -- `∇u = 0` on the open ball
   have hgrad : ∀ x ∈ Metric.ball (0 : EN m) r, gradient u x = 0 := by
-    have hcont : ContinuousOn (fun x => ‖gradient u x‖ ^ 2) (Metric.closedBall (0 : EN m) r) :=
+    have hcont : ContinuousOn (fun x ↦ ‖gradient u x‖ ^ 2) (Metric.closedBall (0 : EN m) r) :=
       ((contDiffOn_gradient hU hu).continuousOn.mono hU').norm.pow 2
-    have hint : IntegrableOn (fun x => ‖gradient u x‖ ^ 2) (Metric.ball (0 : EN m) r) volume :=
+    have hint : IntegrableOn (fun x ↦ ‖gradient u x‖ ^ 2) (Metric.ball (0 : EN m) r) volume :=
       (hcont.integrableOn_compact (isCompact_closedBall 0 r)).mono_set
         Metric.ball_subset_closedBall
-    have hae : (fun x => ‖gradient u x‖ ^ 2) =ᵐ[volume.restrict (Metric.ball (0 : EN m) r)] 0 :=
-      (setIntegral_eq_zero_iff_of_nonneg_ae (Eventually.of_forall fun x => sq_nonneg _) hint).mp
+    have hae : (fun x ↦ ‖gradient u x‖ ^ 2) =ᵐ[volume.restrict (Metric.ball (0 : EN m) r)] 0 :=
+      (setIntegral_eq_zero_iff_of_nonneg_ae (Eventually.of_forall fun x ↦ sq_nonneg _) hint).mp
         hD0
     have heq := Measure.eqOn_open_of_ae_eq hae Metric.isOpen_ball
       (hcont.mono Metric.ball_subset_closedBall) continuousOn_const
@@ -422,10 +422,10 @@ theorem eqOn_closedBall_of_sphereL2_eq_zero (hm : 0 < m) {U : Set (EN m)} (hU : 
   -- `u` is constant on the open ball
   have hconst : ∀ x ∈ Metric.ball (0 : EN m) r, u x = u 0 := by
     intro x hx
-    have hdiff : DifferentiableOn ℝ u (Metric.ball (0 : EN m) r) := fun y hy =>
+    have hdiff : DifferentiableOn ℝ u (Metric.ball (0 : EN m) r) := fun y hy ↦
       DifferentiableAt.differentiableWithinAt
         (differentiableAt_of_contDiffOn hU hu1 (hU' (Metric.ball_subset_closedBall hy)))
-    refine (convex_ball (0 : EN m) r).is_const_of_fderivWithin_eq_zero hdiff (fun y hy => ?_) hx
+    refine (convex_ball (0 : EN m) r).is_const_of_fderivWithin_eq_zero hdiff (fun y hy ↦ ?_) hx
       (Metric.mem_ball_self hr)
     rw [fderivWithin_of_isOpen Metric.isOpen_ball hy]
     ext w
@@ -434,14 +434,14 @@ theorem eqOn_closedBall_of_sphereL2_eq_zero (hm : 0 < m) {U : Set (EN m)} (hU : 
   -- and on the closed ball, by continuity
   have hconst' : ∀ x ∈ Metric.closedBall (0 : EN m) r, u x = u 0 := by
     have hcu : ContinuousOn u (Metric.closedBall (0 : EN m) r) := hu1.continuousOn.mono hU'
-    exact Set.EqOn.of_subset_closure (f := u) (g := fun _ => u 0) hconst hcu continuousOn_const
+    exact Set.EqOn.of_subset_closure (f := u) (g := fun _ ↦ u 0) hconst hcu continuousOn_const
       Metric.ball_subset_closedBall (by rw [closure_ball (0 : EN m) hr.ne'])
   -- `H(r) = u(0)² σ(∂B)`, hence `u 0 = 0`
   have hu0 : u 0 = 0 := by
     have hHeq : sphereL2 u r = u 0 ^ 2 * MeanValueND.sphereMeasure (0 : EN m) r := by
       unfold sphereL2 MeanValueND.sphereMeasure
-      have hEq : EqOn (fun x => u x ^ 2) (fun _ => u 0 ^ 2) (Metric.sphere (0 : EN m) r) :=
-        fun x hx => by
+      have hEq : EqOn (fun x ↦ u x ^ 2) (fun _ ↦ u 0 ^ 2) (Metric.sphere (0 : EN m) r) :=
+        fun x hx ↦ by
           show u x ^ 2 = u 0 ^ 2
           rw [hconst' x (Metric.sphere_subset_closedBall hx)]
       rw [setIntegral_congr_fun (MeanValueND.measurableSet_sphere' 0 r) hEq, setIntegral_const,
@@ -463,7 +463,7 @@ theorem sphereL2_pos (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u : EN m →
   obtain ⟨x₀, hx₀R, hx₀⟩ := hne
   by_contra hcon
   have hH0 : sphereL2 u r = 0 := le_antisymm (not_lt.mp hcon) (sphereL2_nonneg u r)
-  have hsub : ∀ ρ : ℝ, ρ ≤ R → Metric.closedBall (0 : EN m) ρ ⊆ U := fun ρ hρ =>
+  have hsub : ∀ ρ : ℝ, ρ ≤ R → Metric.closedBall (0 : EN m) ρ ⊆ U := fun ρ hρ ↦
     (Metric.closedBall_subset_closedBall hρ).trans hU'
   have hu1 : ContDiffOn ℝ 1 u U := hu.of_le (by norm_num)
   -- `r < ‖x₀‖ < R`
@@ -481,10 +481,10 @@ theorem sphereL2_pos (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u : EN m →
   have hrZ : r ∈ Z :=
     ⟨⟨le_rfl, by linarith⟩, eqOn_closedBall_of_sphereL2_eq_zero hm hU hu hharm hr (hsub r hrR.le) hH0⟩
   have hZne : Z.Nonempty := ⟨r, hrZ⟩
-  have hZbdd : BddAbove Z := ⟨R', fun ρ hρ => hρ.1.2⟩
+  have hZbdd : BddAbove Z := ⟨R', fun ρ hρ ↦ hρ.1.2⟩
   set r₁ : ℝ := sSup Z with hr₁
   have hr₁ge : r ≤ r₁ := le_csSup hZbdd hrZ
-  have hr₁le : r₁ ≤ R' := csSup_le hZne fun ρ hρ => hρ.1.2
+  have hr₁le : r₁ ≤ R' := csSup_le hZne fun ρ hρ ↦ hρ.1.2
   have hr₁pos : 0 < r₁ := hr.trans_le hr₁ge
   -- `u` vanishes on `B̄(0,r₁)`
   have hr₁Z : ∀ x ∈ Metric.closedBall (0 : EN m) r₁, u x = 0 := by
@@ -494,7 +494,7 @@ theorem sphereL2_pos (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u : EN m →
       exact hρZ.2 x (mem_closedBall_zero_iff.mpr hρ.le)
     have hcu : ContinuousOn u (Metric.closedBall (0 : EN m) r₁) :=
       hu1.continuousOn.mono (hsub r₁ (hr₁le.trans hR'2.le))
-    exact Set.EqOn.of_subset_closure (f := u) (g := fun _ => 0) hopen hcu continuousOn_const
+    exact Set.EqOn.of_subset_closure (f := u) (g := fun _ ↦ 0) hopen hcu continuousOn_const
       Metric.ball_subset_closedBall (by rw [closure_ball (0 : EN m) hr₁pos.ne'])
   -- `r₁ < ‖x₀‖ < R'`
   have hr₁x₀ : r₁ < ‖x₀‖ := by
@@ -515,18 +515,18 @@ theorem sphereL2_pos (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u : EN m →
       sphereL2 u R' * (a / R') ^ ((m : ℝ) + 2 * frequency u R') ≤ sphereL2 u a := by
     intro a ha1 ha2
     exact sphereL2_ge_of_frequency_le hm hU hu hharm hU' (hr₁pos.trans ha1) ha2.le hR'2
-      (fun ρ hρ => hHpos ρ (ha1.trans_le hρ.1) hρ.2) a ⟨le_rfl, ha2.le⟩
+      (fun ρ hρ ↦ hHpos ρ (ha1.trans_le hρ.1) hρ.2) a ⟨le_rfl, ha2.le⟩
   -- let `a ↓ r₁`, using the continuity of `H` at `r₁`
   have hHcont : ContinuousAt (sphereL2 u) r₁ :=
     (hasDerivAt_sphereL2 hm hU hu hU' hr₁pos (hr₁le.trans_lt hR'2)).continuousAt
-  have hφcont : ContinuousAt (fun a : ℝ => sphereL2 u R' * (a / R') ^ ((m : ℝ) + 2 * frequency u R'))
+  have hφcont : ContinuousAt (fun a : ℝ ↦ sphereL2 u R' * (a / R') ^ ((m : ℝ) + 2 * frequency u R'))
       r₁ := by
-    have h1 : ContinuousAt (fun a : ℝ => a / R') r₁ := continuousAt_id.div_const R'
-    have h2 : ContinuousAt (fun x : ℝ => x ^ ((m : ℝ) + 2 * frequency u R')) (r₁ / R') :=
+    have h1 : ContinuousAt (fun a : ℝ ↦ a / R') r₁ := continuousAt_id.div_const R'
+    have h2 : ContinuousAt (fun x : ℝ ↦ x ^ ((m : ℝ) + 2 * frequency u R')) (r₁ / R') :=
       Real.continuousAt_rpow_const _ _ (Or.inl (div_pos hr₁pos hR'pos).ne')
     exact continuousAt_const.mul
-      (ContinuousAt.comp (g := fun x : ℝ => x ^ ((m : ℝ) + 2 * frequency u R'))
-        (f := fun a : ℝ => a / R') h2 h1)
+      (ContinuousAt.comp (g := fun x : ℝ ↦ x ^ ((m : ℝ) + 2 * frequency u R'))
+        (f := fun a : ℝ ↦ a / R') h2 h1)
   have hlim : sphereL2 u R' * (r₁ / R') ^ ((m : ℝ) + 2 * frequency u R') ≤ sphereL2 u r₁ := by
     have hev : ∀ᶠ a in 𝓝[>] r₁,
         sphereL2 u R' * (a / R') ^ ((m : ℝ) + 2 * frequency u R') ≤ sphereL2 u a := by
@@ -538,7 +538,7 @@ theorem sphereL2_pos (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u : EN m →
   -- but `H(r₁) = 0`
   have hHr₁ : sphereL2 u r₁ = 0 := by
     unfold sphereL2
-    refine setIntegral_eq_zero_of_forall_eq_zero fun x hx => ?_
+    refine setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ ?_
     rw [hr₁Z x (Metric.sphere_subset_closedBall hx)]
     ring
   have hpos : 0 < sphereL2 u R' * (r₁ / R') ^ ((m : ℝ) + 2 * frequency u R') :=
@@ -553,7 +553,7 @@ theorem eqOn_ball_of_eqOn_ball (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u 
     (h0 : ∀ x ∈ Metric.ball (0 : EN m) r₀, u x = 0) :
     ∀ x ∈ Metric.ball (0 : EN m) R, u x = 0 := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   set ρ : ℝ := min r₀ R / 2 with hρ
   have hρpos : 0 < ρ := by rw [hρ]; exact half_pos (lt_min hr₀ hR)
   have hρR : ρ < R := by
@@ -565,7 +565,7 @@ theorem eqOn_ball_of_eqOn_ball (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u 
   have hpos := sphereL2_pos hm hU hu hharm hU' hcon hρpos hρR
   have hzero : sphereL2 u ρ = 0 := by
     unfold sphereL2
-    refine setIntegral_eq_zero_of_forall_eq_zero fun x hx => ?_
+    refine setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ ?_
     rw [h0 x (by rw [mem_ball_zero_iff, mem_sphere_zero_iff_norm.mp hx]; exact hρr₀)]
     ring
   linarith
@@ -574,14 +574,14 @@ theorem eqOn_ball_of_eqOn_ball (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u 
 
 /-- The gradient commutes with translations. -/
 theorem gradient_comp_add_right (u : EN m → ℝ) (z x : EN m) :
-    gradient (fun y => u (y + z)) x = gradient u (x + z) := by
+    gradient (fun y ↦ u (y + z)) x = gradient u (x + z) := by
   rw [gradient, gradient, fderiv_comp_add_right]
 
 /-- The Laplacian commutes with translations. -/
 theorem laplacian_comp_add_right (u : EN m → ℝ) (z x : EN m) :
-    laplacian (fun y => u (y + z)) x = laplacian u (x + z) := by
-  have hg : (fun y => gradient (fun y' => u (y' + z)) y) = fun y => gradient u (y + z) :=
-    funext fun y => gradient_comp_add_right u z y
+    laplacian (fun y ↦ u (y + z)) x = laplacian u (x + z) := by
+  have hg : (fun y ↦ gradient (fun y' ↦ u (y' + z)) y) = fun y ↦ gradient u (y + z) :=
+    funext fun y ↦ gradient_comp_add_right u z y
   unfold laplacian div
   rw [hg]
   simp only [fderiv_comp_add_right]
@@ -594,7 +594,7 @@ theorem exists_ne_zero_on_ball_of_preconnected (hm : 0 < m) {U : Set (EN m)} (hU
     {ε : ℝ} (hε : 0 < ε) :
     ∃ x ∈ Metric.ball z ε, u x ≠ 0 := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   obtain ⟨x₁, hx₁U, hx₁⟩ := hne
   -- the open set of points near which `u` vanishes
   set W : Set (EN m) := {y | ∃ δ > 0, Metric.ball y δ ⊆ U ∧ ∀ x ∈ Metric.ball y δ, u x = 0}
@@ -602,7 +602,7 @@ theorem exists_ne_zero_on_ball_of_preconnected (hm : 0 < m) {U : Set (EN m)} (hU
   have hWopen : IsOpen W := by
     rw [Metric.isOpen_iff]
     rintro y ⟨δ, hδ, hδU, hδ0⟩
-    refine ⟨δ / 2, by positivity, fun y' hy' => ⟨δ / 2, by positivity, ?_, ?_⟩⟩
+    refine ⟨δ / 2, by positivity, fun y' hy' ↦ ⟨δ / 2, by positivity, ?_, ?_⟩⟩
     · have hsub : Metric.ball y' (δ / 2) ⊆ Metric.ball y δ :=
         Metric.ball_subset_ball' (by linarith [Metric.mem_ball.mp hy'])
       exact hsub.trans hδU
@@ -611,7 +611,7 @@ theorem exists_ne_zero_on_ball_of_preconnected (hm : 0 < m) {U : Set (EN m)} (hU
   have hWne : (U ∩ W).Nonempty := by
     obtain ⟨δ, hδ, hδU⟩ := Metric.isOpen_iff.mp hU z hz
     exact ⟨z, hz, min δ ε, lt_min hδ hε, (Metric.ball_subset_ball (min_le_left _ _)).trans hδU,
-      fun x hx => hcon x (Metric.ball_subset_ball (min_le_right _ _) hx)⟩
+      fun x hx ↦ hcon x (Metric.ball_subset_ball (min_le_right _ _) hx)⟩
   -- `closure W ∩ U ⊆ W` by unique continuation on balls (centred at a nearby point of `W`)
   have hclos : closure W ∩ U ⊆ W := by
     rintro y ⟨hyW, hyU⟩
@@ -619,12 +619,12 @@ theorem exists_ne_zero_on_ball_of_preconnected (hm : 0 < m) {U : Set (EN m)} (hU
     obtain ⟨w, hwW, hwy⟩ := Metric.mem_closure_iff.mp hyW (ρ / 4) (by positivity)
     obtain ⟨δ, hδ, -, hδ0⟩ := hwW
     -- translate the centre to `w`
-    set v : EN m → ℝ := fun x => u (x + w) with hv
-    set U' : Set (EN m) := (fun x => x + w) ⁻¹' U with hU'def
+    set v : EN m → ℝ := fun x ↦ u (x + w) with hv
+    set U' : Set (EN m) := (fun x ↦ x + w) ⁻¹' U with hU'def
     have hU'open : IsOpen U' := hU.preimage (continuous_id.add continuous_const)
     have hv2 : ContDiffOn ℝ 2 v U' :=
-      hu.comp (contDiff_id.add contDiff_const).contDiffOn (fun x hx => hx)
-    have hvharm : ∀ x ∈ U', laplacian v x = 0 := fun x hx => by
+      hu.comp (contDiff_id.add contDiff_const).contDiffOn (fun x hx ↦ hx)
+    have hvharm : ∀ x ∈ U', laplacian v x = 0 := fun x hx ↦ by
       rw [hv, laplacian_comp_add_right]
       exact hharm _ hx
     have hball : Metric.closedBall (0 : EN m) (ρ / 2) ⊆ U' := by
@@ -636,7 +636,7 @@ theorem exists_ne_zero_on_ball_of_preconnected (hm : 0 < m) {U : Set (EN m)} (hU
       calc dist (x + w) y ≤ dist (x + w) w + dist w y := dist_triangle _ _ _
         _ = ‖x‖ + dist y w := by rw [dist_eq_norm, add_sub_cancel_right, dist_comm]
         _ < ρ := by linarith
-    have hv0 : ∀ x ∈ Metric.ball (0 : EN m) δ, v x = 0 := fun x hx =>
+    have hv0 : ∀ x ∈ Metric.ball (0 : EN m) δ, v x = 0 := fun x hx ↦
       hδ0 (x + w) (by
         rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_right]
         exact mem_ball_zero_iff.mp hx)

@@ -34,25 +34,25 @@ variable {ι 𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGrou
 
 /-- A family of continuous linear maps with uniformly bounded norms is equicontinuous. -/
 theorem equicontinuous_of_norm_le {T : ι → E →L[𝕜] F} {C : ℝ} (hT : ∀ i, ‖T i‖ ≤ C) :
-    Equicontinuous fun i => ⇑(T i) :=
-  ((NormedSpace.equicontinuous_TFAE T).out 5 1).1 (⟨C, hT⟩ : ∃ C, ∀ i, ‖T i‖ ≤ C)
+    Equicontinuous fun i ↦ ⇑(T i) :=
+  ((NormedSpace.equicontinuous_tfae T).out 6 2).1 (⟨C, hT⟩ : ∃ C, ∀ i, ‖T i‖ ≤ C)
 
 /-- Strong convergence of a uniformly bounded family on a dense set extends to every point. -/
 theorem tendsto_apply_of_dense {T : ι → E →L[𝕜] F} {T' : E →L[𝕜] F} {C : ℝ}
     (hT : ∀ i, ‖T i‖ ≤ C) {D : Set E} (hD : Dense D)
-    (h : ∀ y ∈ D, Tendsto (fun i => T i y) l (𝓝 (T' y))) (y : E) :
-    Tendsto (fun i => T i y) l (𝓝 (T' y)) := by
-  have hcl := (equicontinuous_of_norm_le hT).isClosed_setOf_tendsto (l := l) T'.continuous
+    (h : ∀ y ∈ D, Tendsto (fun i ↦ T i y) l (𝓝 (T' y))) (y : E) :
+    Tendsto (fun i ↦ T i y) l (𝓝 (T' y)) := by
+  have hcl := (equicontinuous_of_norm_le hT).isClosed_setOfPred_tendsto (l := l) T'.continuous
   exact hcl.closure_subset_iff.2 h (hD y)
 
 /-- Strong convergence of a uniformly bounded family is uniform on compact sets. -/
 theorem tendstoUniformlyOn_apply_of_isCompact {T : ι → E →L[𝕜] F} {T' : E → F} {C : ℝ}
-    (hT : ∀ i, ‖T i‖ ≤ C) (h : ∀ y, Tendsto (fun i => T i y) l (𝓝 (T' y))) {K : Set E}
-    (hK : IsCompact K) : TendstoUniformlyOn (fun i y => T i y) T' l K := by
+    (hT : ∀ i, ‖T i‖ ≤ C) (h : ∀ y, Tendsto (fun i ↦ T i y) l (𝓝 (T' y))) {K : Set E}
+    (hK : IsCompact K) : TendstoUniformlyOn (fun i y ↦ T i y) T' l K := by
   have hiff := EquicontinuousOn.tendsto_uniformOnFun_iff_pi' (𝔖 := {K})
-    (by simpa using hK) (fun _ _ => (equicontinuous_of_norm_le hT).equicontinuousOn _) l T'
-  have hpi : Tendsto ((⋃₀ {K}).restrict ∘ fun i => ⇑(T i)) l (𝓝 ((⋃₀ {K}).restrict T')) :=
-    tendsto_pi_nhds.2 fun y => h y
+    (by simpa using hK) (fun _ _ ↦ (equicontinuous_of_norm_le hT).equicontinuousOn _) l T'
+  have hpi : Tendsto ((⋃₀ {K}).domRestrict ∘ fun i ↦ ⇑(T i)) l (𝓝 ((⋃₀ {K}).domRestrict T')) :=
+    tendsto_pi_nhds.2 fun y ↦ h y
   exact (UniformOnFun.tendsto_iff_tendstoUniformlyOn.1 (hiff.2 hpi)) K rfl
 
 /-- **Parametric density argument.** Let `G i a` and `G' a` be bounded by `C` for `a ∈ s`. If
@@ -60,8 +60,8 @@ theorem tendstoUniformlyOn_apply_of_isCompact {T : ι → E →L[𝕜] F} {T' : 
 theorem tendstoUniformlyOn_apply_of_dense {α : Type*} {s : Set α} {G : ι → α → E →L[𝕜] F}
     {G' : α → E →L[𝕜] F} {C : ℝ} (hG : ∀ i, ∀ a ∈ s, ‖G i a‖ ≤ C)
     (hG' : ∀ a ∈ s, ‖G' a‖ ≤ C) {D : Set E} (hD : Dense D)
-    (h : ∀ y ∈ D, TendstoUniformlyOn (fun i a => G i a y) (fun a => G' a y) l s) (y : E) :
-    TendstoUniformlyOn (fun i a => G i a y) (fun a => G' a y) l s := by
+    (h : ∀ y ∈ D, TendstoUniformlyOn (fun i a ↦ G i a y) (fun a ↦ G' a y) l s) (y : E) :
+    TendstoUniformlyOn (fun i a ↦ G i a y) (fun a ↦ G' a y) l s := by
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
   set δ := ε / (3 * (|C| + 1)) with hδ
@@ -73,7 +73,7 @@ theorem tendstoUniformlyOn_apply_of_dense {α : Type*} {s : Set α} {G : ι → 
   obtain ⟨z, hzD, hyz⟩ := hD.exists_dist_lt y hδ0
   filter_upwards [Metric.tendstoUniformlyOn_iff.1 (h z hzD) (ε / 3) (by positivity)]
     with i hi a ha
-  have hb : ∀ L : E →L[𝕜] F, ‖L‖ ≤ C → dist (L y) (L z) < ε / 3 := fun L hL => by
+  have hb : ∀ L : E →L[𝕜] F, ‖L‖ ≤ C → dist (L y) (L z) < ε / 3 := fun L hL ↦ by
     rw [dist_eq_norm, ← map_sub]
     refine (L.le_opNorm _).trans_lt (lt_of_le_of_lt ?_ hCδ)
     rw [← dist_eq_norm]
@@ -91,19 +91,19 @@ theorem tendstoUniformlyOn_apply_of_dense {α : Type*} {s : Set α} {G : ι → 
 /-- If `T i → T'` strongly with `‖T i‖ ≤ C` and `u i → u₀`, then `T i (u i) → T' u₀`. -/
 theorem tendsto_apply_apply_of_norm_le {T : ι → E →L[𝕜] F} {T' : E → F} {C : ℝ}
     (hT : ∀ i, ‖T i‖ ≤ C) {u : ι → E} {u₀ : E} (hu : Tendsto u l (𝓝 u₀))
-    (h : Tendsto (fun i => T i u₀) l (𝓝 (T' u₀))) :
-    Tendsto (fun i => T i (u i)) l (𝓝 (T' u₀)) := by
-  have h1 : Tendsto (fun i => T i (u i - u₀)) l (𝓝 0) :=
-    squeeze_zero_norm (fun i => (T i).le_of_opNorm_le (hT i) _)
+    (h : Tendsto (fun i ↦ T i u₀) l (𝓝 (T' u₀))) :
+    Tendsto (fun i ↦ T i (u i)) l (𝓝 (T' u₀)) := by
+  have h1 : Tendsto (fun i ↦ T i (u i - u₀)) l (𝓝 0) :=
+    squeeze_zero_norm (fun i ↦ (T i).le_of_opNorm_le (hT i) _)
       (by simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hu).const_mul C)
   have h2 := h1.add h
   rw [zero_add] at h2
-  exact h2.congr fun i => by rw [map_sub, sub_add_cancel]
+  exact h2.congr fun i ↦ by rw [map_sub, sub_add_cancel]
 
 /-- Strong convergence of a uniformly bounded family passes to powers. -/
 theorem tendsto_pow_apply_of_norm_le {T : ι → E →L[𝕜] E} {T' : E →L[𝕜] E} {C : ℝ}
-    (hT : ∀ i, ‖T i‖ ≤ C) (h : ∀ x, Tendsto (fun i => T i x) l (𝓝 (T' x))) (n : ℕ) (x : E) :
-    Tendsto (fun i => (T i ^ n) x) l (𝓝 ((T' ^ n) x)) := by
+    (hT : ∀ i, ‖T i‖ ≤ C) (h : ∀ x, Tendsto (fun i ↦ T i x) l (𝓝 (T' x))) (n : ℕ) (x : E) :
+    Tendsto (fun i ↦ (T i ^ n) x) l (𝓝 ((T' ^ n) x)) := by
   induction n generalizing x with
   | zero => simpa using tendsto_const_nhds
   | succ n ih =>
@@ -113,17 +113,17 @@ theorem tendsto_pow_apply_of_norm_le {T : ι → E →L[𝕜] E} {T' : E →L[�
 /-- The strong limit of a uniformly bounded family of continuous linear maps is a continuous
 linear map. -/
 theorem exists_coe_eq_of_tendsto [l.NeBot] {T : ι → E →L[𝕜] F} {f : E → F} {C : ℝ}
-    (hT : ∀ i, ‖T i‖ ≤ C) (h : ∀ x, Tendsto (fun i => T i x) l (𝓝 (f x))) :
+    (hT : ∀ i, ‖T i‖ ≤ C) (h : ∀ x, Tendsto (fun i ↦ T i x) l (𝓝 (f x))) :
     ∃ L : E →L[𝕜] F, ⇑L = f :=
-  ⟨(linearMapOfTendsto f (fun i => (T i : E →ₗ[𝕜] F)) (tendsto_pi_nhds.2 h)).mkContinuous C
-    fun x => le_of_tendsto (h x).norm (Eventually.of_forall fun i =>
+  ⟨(linearMapOfTendsto f (fun i ↦ (T i : E →ₗ[𝕜] F)) (tendsto_pi_nhds.2 h)).mkContinuous C
+    fun x ↦ le_of_tendsto (h x).norm (Eventually.of_forall fun i ↦
       (T i).le_of_opNorm_le (hT i) x), rfl⟩
 
 /-- A strong limit of a family bounded by `C ≥ 0` is bounded by `C`. -/
 theorem opNorm_le_of_tendsto [l.NeBot] {T : ι → E →L[𝕜] F} {L : E →L[𝕜] F} {C : ℝ}
-    (hC : 0 ≤ C) (hT : ∀ i, ‖T i‖ ≤ C) (h : ∀ x, Tendsto (fun i => T i x) l (𝓝 (L x))) :
+    (hC : 0 ≤ C) (hT : ∀ i, ‖T i‖ ≤ C) (h : ∀ x, Tendsto (fun i ↦ T i x) l (𝓝 (L x))) :
     ‖L‖ ≤ C :=
-  L.opNorm_le_bound hC fun x => le_of_tendsto (h x).norm (Eventually.of_forall fun i =>
+  L.opNorm_le_bound hC fun x ↦ le_of_tendsto (h x).norm (Eventually.of_forall fun i ↦
     (T i).le_of_opNorm_le (hT i) x)
 
 end ContinuousLinearMap

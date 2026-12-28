@@ -1,5 +1,5 @@
-import PDEResLib.Galerkin.Abstract.Core.BasisExistence
-import PDEResLib.Galerkin.Abstract.Hyperbolic.FirstOrder.Pointwise
+import PDEResLib.Galerkin.BasisExistence
+import PDEResLib.Galerkin.Hyperbolic.FirstOrder.Pointwise
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Quasilinear.Energy
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Quasilinear.EnergyIdentity
 import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
@@ -38,10 +38,11 @@ variable (n m) in
 def realTriple (s : ℝ) : GelfandTriple (𝐇ᵣ[n, m] (s + 1)) (𝐇ᵣ[n, m] s) :=
   ⟨realInclusion (by linarith), realInclusion_injective _, denseRange_realInclusion _⟩
 
+/-- If `0 < n` and `0 < m`, then `Basis (realTriple n m s)` is nonempty. -/
 theorem exists_realBasis (hn : 0 < n) (hm : 0 < m) : Nonempty (Basis (realTriple n m s)) := by
-  haveI : Nontrivial (Sp n) :=
+  have : Nontrivial (Sp n) :=
     ⟨⟨EuclideanSpace.single (⟨0, hn⟩ : Fin n) 1, 0, by simp⟩⟩
-  haveI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
   exact exists_basis _ not_finiteDimensional_realSubmodule
 
 /-- The drift `h ↦ Σₖ Aₖ(v)∂ₖh : Hˢ_ℝ → H^{s−1}`. -/
@@ -52,16 +53,21 @@ def drift (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇ᵣ[n, m] 
     ((inclusion _ (s' := s - 1 + 1) (s := s) (by linarith)).restrictScalars ℝ)).comp
     (realSubmodule (Sp n) s (Fin m)).subtypeL
 
+/-- The drift in the real Gelfand triple is the quasilinear operator on the underlying Sobolev
+fields, with one derivative lost. -/
 theorem drift_apply (hs : (n : ℝ) / 2 + 1 < s) (v h : 𝐇ᵣ[n, m] s) :
     drift a hs v h = quasiOp a (r := s - 1) (by linarith) (by linarith) (v : 𝐇[n, m] s)
       (inclusion _ (s' := s - 1 + 1) (by linarith) (h : 𝐇[n, m] s)) := rfl
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then there exists `C₀ C₁ : ℝ` such that `C₀` is nonnegative and `C₁`
+is nonnegative and for every `v h : 𝐇ᵣ[n, m] s`, the norm of `drift a hs v h` is bounded above by
+`(C₀ + C₁ * ‖v‖) * ‖h‖`. -/
 theorem exists_norm_drift_le (hs : (n : ℝ) / 2 + 1 < s) :
     ∃ C₀ C₁ : ℝ, 0 ≤ C₀ ∧ 0 ≤ C₁ ∧
       ∀ v h : 𝐇ᵣ[n, m] s, ‖drift a hs v h‖ ≤ (C₀ + C₁ * ‖v‖) * ‖h‖ := by
   obtain ⟨C₀, hC₀, h₀⟩ := exists_norm_opConst_le a
   obtain ⟨C₁, hC₁, h₁⟩ := exists_norm_opVar_le a (r := s - 1) (s := s) (by linarith) (by linarith)
-  refine ⟨C₀, C₁, hC₀, hC₁, fun v h => ?_⟩
+  refine ⟨C₀, C₁, hC₀, hC₁, fun v h ↦ ?_⟩
   set X := inclusion _ (s' := s - 1 + 1) (by linarith) (h : 𝐇[n, m] s) with hX
   have hi : ‖X‖ ≤ ‖h‖ := norm_inclusion_apply_le _ _
   have e1 : ‖opConst a (s - 1) X‖ ≤ C₀ * ‖X‖ := h₀ _ _
@@ -77,6 +83,7 @@ theorem exists_norm_drift_le (hs : (n : ℝ) / 2 + 1 < s) :
   rw [e4]
   nlinarith [mul_le_mul_of_nonneg_left hi (mul_nonneg hC₁ hv)]
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `drift a hs v h` is real. -/
 theorem isReal_drift (hs : (n : ℝ) / 2 + 1 < s) (v h : 𝐇ᵣ[n, m] s) :
     IsRealVector (drift a hs v h) := by
   rw [drift_apply]
@@ -88,12 +95,16 @@ def linForm (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s) (v : ℝ → 𝐇
   (rpair (E := Sp n) (F := EuclideanSpace ℂ (Fin m)) (s := s)).bilinearComp (drift a hs (v t))
     (realSubmodule (Sp n) (s + 1) (Fin m)).subtypeL
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `linForm a hs v t h w` equals `(pair (drift a hs (v t) h) (w :
+𝐇[n, m] (s + 1))).re`. -/
 theorem linForm_apply (hs : (n : ℝ) / 2 + 1 < s) (v : ℝ → 𝐇ᵣ[n, m] s) (t : ℝ)
     (h : 𝐇ᵣ[n, m] s) (w : 𝐇ᵣ[n, m] (s + 1)) :
     linForm a hs v t h w = (pair (drift a hs (v t) h) (w : 𝐇[n, m] (s + 1))).re := by
   rw [linForm, ContinuousLinearMap.bilinearComp_apply]
   exact rpair_apply _ _
 
+/-- The embedding in the real Gelfand triple is the ordinary inclusion lowering the Sobolev order
+by one. -/
 theorem realTriple_ι (w : 𝐇ᵣ[n, m] (s + 1)) :
     ((realTriple n m s).ι w : 𝐇[n, m] s) = inclusion _ (by linarith) (w : 𝐇[n, m] (s + 1))
     := coe_realInclusion _ _
@@ -104,9 +115,9 @@ theorem hyperbolicForm_lin (hs : (n : ℝ) / 2 + 1 < s) {v : ℝ → 𝐇ᵣ[n, 
     ∃ M : ℝ, HyperbolicForm (realTriple n m s) (linForm a hs v) M (quasiEnergyConst a hs * K) := by
   obtain ⟨C₀, C₁, hC₀, hC₁, hD⟩ := exists_norm_drift_le a hs (m := m)
   have hC0 := quasiEnergyConst_nonneg a hs
-  refine ⟨C₀ + C₁ * K, fun h w => ?_, fun t h w => ?_, fun t w => ?_⟩
+  refine ⟨C₀ + C₁ * K, fun h w ↦ ?_, fun t h w ↦ ?_, fun t w ↦ ?_⟩
   · -- measurability
-    have hc : Continuous fun x : 𝐇ᵣ[n, m] s =>
+    have hc : Continuous fun x : 𝐇ᵣ[n, m] s ↦
         rpair (drift a hs x h) (w : 𝐇[n, m] (s + 1)) := by
       simp only [drift_apply, quasiOp_apply]
       fun_prop
@@ -172,7 +183,7 @@ theorem intervalIntegral_mem_realSubmodule {r a b : ℝ} {g : ℝ → 𝐇[n, m]
   · set P := (realSubmodule (Sp n) r (Fin m)).starProjection
     have h0 : (ContinuousLinearMap.id ℝ (𝐇[n, m] r) - P) (∫ τ in a..b, g τ) = 0 := by
       rw [← ContinuousLinearMap.intervalIntegral_comp_comm _ hgi]
-      have : ∀ τ, (ContinuousLinearMap.id ℝ (𝐇[n, m] r) - P) (g τ) = 0 := fun τ => by
+      have : ∀ τ, (ContinuousLinearMap.id ℝ (𝐇[n, m] r) - P) (g τ) = 0 := fun τ ↦ by
         rw [sub_apply, ContinuousLinearMap.id_apply,
           Submodule.starProjection_eq_self_iff.2 (hg τ), sub_self]
       simp only [this, intervalIntegral.integral_zero]
@@ -190,7 +201,7 @@ theorem isLinSolution_of_pointwise (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
     (hu : IsPointwiseSolutionHyperbolic (realTriple n m s) (linForm a hs v) f u₀ T u) :
     IsLinSolution a hs v f u₀ T u := by
   obtain ⟨hu, hz2, -, hprim⟩ := hu
-  haveI : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
     isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   have hui : Integrable u (volume.restrict (Ioc 0 T)) := hu.integrable one_le_two
   have hfi : Integrable f (volume.restrict (Ioc 0 T)) := hf.integrable one_le_two
@@ -200,26 +211,26 @@ theorem isLinSolution_of_pointwise (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
   obtain ⟨Φ, hΦ⟩ : ∃ Φ : 𝐇ᵣ[n, m] s →L[ℝ] 𝐇[n, m] (s - 1),
       ∀ x, Φ x = inclusion _ (s' := s - 1) (by linarith) (x : 𝐇[n, m] s) :=
     ⟨((inclusion (St m) (E := Sp n) (s' := s - 1) (s := s) (by linarith)).restrictScalars ℝ).comp
-      (realSubmodule (Sp n) s (Fin m)).subtypeL, fun _ => rfl⟩
-  have hΦr : ∀ x, Φ x ∈ realSubmodule (Sp n) (s - 1) (Fin m) := fun x => by
+      (realSubmodule (Sp n) s (Fin m)).subtypeL, fun _ ↦ rfl⟩
+  have hΦr : ∀ x, Φ x ∈ realSubmodule (Sp n) (s - 1) (Fin m) := fun x ↦ by
     rw [hΦ]; exact (mem_realSubmodule.1 x.2).inclusion _
   -- (i) integrability of the right-hand side
   have hRm : AEStronglyMeasurable (linRhs a hs v f u) (volume.restrict (Ioc 0 T)) := by
-    have hc : Continuous fun p : 𝐇ᵣ[n, m] s × 𝐇ᵣ[n, m] s × 𝐇ᵣ[n, m] s =>
+    have hc : Continuous fun p : 𝐇ᵣ[n, m] s × 𝐇ᵣ[n, m] s × 𝐇ᵣ[n, m] s ↦
         drift a hs p.1 p.2.1 - inclusion _ (s' := s - 1) (by linarith) (p.2.2 : 𝐇[n, m] s) := by
       simp only [drift_apply, quasiOp_apply]
       fun_prop
     have he : linRhs a hs v f u
-        = (fun p : 𝐇ᵣ[n, m] s × 𝐇ᵣ[n, m] s × 𝐇ᵣ[n, m] s =>
+        = (fun p : 𝐇ᵣ[n, m] s × 𝐇ᵣ[n, m] s × 𝐇ᵣ[n, m] s ↦
           drift a hs p.1 p.2.1 - inclusion _ (s' := s - 1) (by linarith) (p.2.2 : 𝐇[n, m] s)) ∘
-          fun t => (v t, u t, f t) := by
+          fun t ↦ (v t, u t, f t) := by
       funext t
       simp only [linRhs, Function.comp_apply]
     rw [he]
-    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.1.prodMk hf.1))
+    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
   have hRi : IntegrableOn (linRhs a hs v f u) (Ioc 0 T) := by
     refine Integrable.mono' ((hui.norm.const_mul (C₀ + C₁ * K)).add hfi.norm) hRm
-      (.of_forall fun t => ?_)
+      (.of_forall fun t ↦ ?_)
     calc ‖linRhs a hs v f u t‖
         ≤ ‖drift a hs (v t) (u t)‖
           + ‖inclusion _ (s' := s - 1) (by linarith) (f t : 𝐇[n, m] s)‖ := norm_sub_le _ _
@@ -227,7 +238,7 @@ theorem isLinSolution_of_pointwise (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
       _ ≤ (C₀ + C₁ * K) * ‖u t‖ + ‖f t‖ := by
           gcongr
           exact hK t
-  have hRr : ∀ τ, linRhs a hs v f u τ ∈ realSubmodule (Sp n) (s - 1) (Fin m) := fun τ =>
+  have hRr : ∀ τ, linRhs a hs v f u τ ∈ realSubmodule (Sp n) (s - 1) (Fin m) := fun τ ↦
     sub_mem (isReal_drift a hs _ _) ((mem_realSubmodule.1 (f τ).2).inclusion _)
   -- (ii) evaluate the primitive identity at every `w ∈ H^{s+1}_ℝ`
   refine ⟨hu, hRi, ?_⟩
@@ -236,24 +247,24 @@ theorem isLinSolution_of_pointwise (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
   have hRt : IntervalIntegrable (linRhs a hs v f u) volume 0 t :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2 (hRi.mono_set hIoc)
   have hzt : IntervalIntegrable
-      (fun τ => (realTriple n m s).j (f τ) - linForm a hs v τ (u τ)) volume 0 t :=
+      (fun τ ↦ (realTriple n m s).j (f τ) - linForm a hs v τ (u τ)) volume 0 t :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2 (IntegrableOn.mono_set hzi hIoc)
   obtain ⟨z, hz_def⟩ : ∃ z, z = Φ (u t) - Φ u₀ + ∫ τ in (0 : ℝ)..t, linRhs a hs v f u τ :=
     ⟨_, rfl⟩
   have hzr : z ∈ realSubmodule (Sp n) (s - 1) (Fin m) := hz_def ▸
     add_mem (sub_mem (hΦr _) (hΦr _)) (intervalIntegral_mem_realSubmodule hRr)
-  have hz : z = 0 := eq_zero_of_re_pair_of_isRealVector hzr fun w hw => by
+  have hz : z = 0 := eq_zero_of_re_pair_of_isRealVector hzr fun w hw ↦ by
     obtain ⟨W, rfl⟩ : ∃ W : 𝐇ᵣ[n, m] (s + 1), (W : 𝐇[n, m] (s + 1)) = w := ⟨⟨w, hw⟩, rfl⟩
     obtain ⟨L, hLapp⟩ : ∃ L : 𝐇[n, m] (s - 1) →L[ℝ] ℝ,
-        ∀ F, L F = rpair F (W : 𝐇[n, m] (s + 1)) := ⟨rpair.flip _, fun _ => rfl⟩
+        ∀ F, L F = rpair F (W : 𝐇[n, m] (s + 1)) := ⟨rpair.flip _, fun _ ↦ rfl⟩
     have hgL : ∀ x : 𝐇ᵣ[n, m] s, (realTriple n m s).j x W = L (Φ x) :=
-      fun x => by rw [GelfandTriple.j_apply, hLapp, hΦ]; exact inner_eq_rpair_lin x W
+      fun x ↦ by rw [GelfandTriple.j_apply, hLapp, hΦ]; exact inner_eq_rpair_lin x W
     have hpt : ∀ τ, ((realTriple n m s).j (f τ) - linForm a hs v τ (u τ)) W
-        = -L (linRhs a hs v f u τ) := fun τ => by
+        = -L (linRhs a hs v f u τ) := fun τ ↦ by
       rw [sub_apply, hgL, linForm_apply, ← rpair_apply, hLapp, hLapp, linRhs,
         map_sub, sub_apply, hΦ]
       ring
-    have h1 := congrArg (fun φ : StrongDual ℝ (𝐇ᵣ[n, m] (s + 1)) => φ W) ht
+    have h1 := congrArg (fun φ : StrongDual ℝ (𝐇ᵣ[n, m] (s + 1)) ↦ φ W) ht
     simp only [add_apply] at h1
     have hev := (ContinuousLinearMap.apply ℝ ℝ W).intervalIntegral_comp_comm hzt
     simp only [ContinuousLinearMap.apply_apply] at hev
@@ -297,13 +308,13 @@ theorem lin_uniqueness (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {v f : ℝ → �
   have hC0 := quasiL2Const_nonneg a hs
   have hμ : volume.restrict (Ioc (0 : ℝ) T) = volume.restrict (Icc (0 : ℝ) T) :=
     Measure.restrict_congr_set Ioc_ae_eq_Icc
-  set w : ℝ → 𝐇[n, m] s := fun t => ((u₁ t - u₂ t : 𝐇ᵣ[n, m] s) : 𝐇[n, m] s)
+  set w : ℝ → 𝐇[n, m] s := fun t ↦ ((u₁ t - u₂ t : 𝐇ᵣ[n, m] s) : 𝐇[n, m] s)
     with hw_def
-  set g : ℝ → 𝐇[n, m] (s - 1) := fun τ => linRhs a hs v f u₁ τ - linRhs a hs v f u₂ τ
+  set g : ℝ → 𝐇[n, m] (s - 1) := fun τ ↦ linRhs a hs v f u₁ τ - linRhs a hs v f u₂ τ
     with hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) :=
-    continuous_subtype_val.comp_aestronglyMeasurable (h₁.1.1.sub h₂.1.1)
+    continuous_subtypeVal.comp_aestronglyMeasurable (h₁.1.aestronglyMeasurable.sub h₂.1.aestronglyMeasurable)
   have hprim : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
       inclusion _ (s' := s - 1) (by linarith) (w t)
         = inclusion _ (by linarith) (0 : 𝐇[n, m] s) - ∫ τ in (0 : ℝ)..t, g τ := by
@@ -321,8 +332,8 @@ theorem lin_uniqueness (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {v f : ℝ → �
     abel
   -- the `L²` bound on the drift term
   obtain ⟨y, hy⟩ : ∃ y : ℝ → ℝ,
-      ∀ τ, y τ = ‖(inclusion _ (s' := 0) h0 (w τ) : 𝐇[n, m] 0)‖ ^ 2 := ⟨_, fun _ => rfl⟩
-  have hy0 : ∀ τ, 0 ≤ y τ := fun τ => by rw [hy]; positivity
+      ∀ τ, y τ = ‖(inclusion _ (s' := 0) h0 (w τ) : 𝐇[n, m] 0)‖ ^ 2 := ⟨_, fun _ ↦ rfl⟩
+  have hy0 : ∀ τ, 0 ≤ y τ := fun τ ↦ by rw [hy]; positivity
   have hlow : ∀ τ, -(quasiL2Const a hs * K * y τ)
       ≤ (⟪(inclusion _ (s' := 0) (by linarith) (g τ) : 𝐇[n, m] 0),
           inclusion _ (s' := 0) h0 (w τ)⟫_ℂ).re := by
@@ -343,7 +354,7 @@ theorem lin_uniqueness (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {v f : ℝ → �
   -- `y(t) ≤ 2 C K ∫₀ᵗ y`
   have hyI : IntervalIntegrable y volume 0 T := by
     refine (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 ?_
-    have hm : MemLp (fun τ => (inclusion _ (s' := 0) h0 (w τ) : 𝐇[n, m] 0)) (2 : ℕ)
+    have hm : MemLp (fun τ ↦ (inclusion _ (s' := 0) h0 (w τ) : 𝐇[n, m] 0)) (2 : ℕ)
         (volume.restrict (Ioc 0 T)) := by
       have := (((inclusion (St m) (E := Sp n) (s' := 0) (s := s) h0).restrictScalars ℝ).comp
         (realSubmodule (Sp n) s (Fin m)).subtypeL).comp_memLp' (h₁.1.sub h₂.1)
@@ -353,17 +364,17 @@ theorem lin_uniqueness (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {v f : ℝ → �
     exact this
   set K' : ℝ := 2 * quasiL2Const a hs * K with hK'
   have hK'0 : 0 ≤ K' := by positivity
-  set η : ℝ → ℝ := fun t => ∫ τ in (0 : ℝ)..t, y τ with hη
+  set η : ℝ → ℝ := fun t ↦ ∫ τ in (0 : ℝ)..t, y τ with hη
   have hle : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), y t ≤ K' * η t := by
     filter_upwards [hE, ae_restrict_mem measurableSet_Ioc] with t ht htI
     rw [map_zero, norm_zero, ← hy] at ht
-    have hη0 : 0 ≤ η t := intervalIntegral.integral_nonneg htI.1.le fun τ _ => hy0 τ
-    by_cases hi : IntervalIntegrable (fun τ => (⟪(inclusion _ (s' := 0) (by linarith) (g τ) :
+    have hη0 : 0 ≤ η t := intervalIntegral.integral_nonneg htI.1.le fun τ _ ↦ hy0 τ
+    by_cases hi : IntervalIntegrable (fun τ ↦ (⟪(inclusion _ (s' := 0) (by linarith) (g τ) :
         𝐇[n, m] 0), inclusion _ (s' := 0) h0 (w τ)⟫_ℂ).re) volume 0 t
     · have hyt : IntervalIntegrable y volume 0 t := hyI.mono_set
         (uIcc_subset_uIcc left_mem_uIcc (by rw [uIcc_of_le hT.le]; exact Ioc_subset_Icc_self htI))
       have hmono := intervalIntegral.integral_mono_on htI.1.le
-        (hyt.const_mul (quasiL2Const a hs * K)).neg hi fun τ _ => hlow τ
+        (hyt.const_mul (quasiL2Const a hs * K)).neg hi fun τ _ ↦ hlow τ
       simp only [Pi.neg_apply, intervalIntegral.integral_neg,
         intervalIntegral.integral_const_mul] at hmono
       rw [ht, hK']
@@ -376,14 +387,14 @@ theorem lin_uniqueness (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {v f : ℝ → �
     hyI.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
   have hineq : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) T)), deriv η t ≤ K' * η t + 0 := by
     have hder := (ae_restrict_iff' measurableSet_Icc).2
-      (hyI.ae_hasDerivAt_integral.mono fun t ht htI => ht (by rwa [uIcc_of_le hT.le]))
+      (hyI.ae_hasDerivAt_integral.mono fun t ht htI ↦ ht (by rwa [uIcc_of_le hT.le]))
     rw [← hμ] at hder ⊢
     filter_upwards [hder, hle] with t ht1 ht2
     rw [(ht1 0 left_mem_uIcc).deriv, add_zero]
     exact ht2
-  have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral (φ := fun _ => (0 : ℝ))
+  have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral (φ := fun _ ↦ (0 : ℝ))
       (δ := 0) hT.le hK'0 hηac
-    intervalIntegrable_const hineq (fun _ _ => le_rfl) (by simp [hη]) le_rfl
+    intervalIntegrable_const hineq (fun _ _ ↦ le_rfl) (by simp [hη]) le_rfl
   filter_upwards [hle, ae_restrict_mem measurableSet_Ioc] with t ht htI
   have h1 := hgr t (Ioc_subset_Icc_self htI)
   simp only [intervalIntegral.integral_zero, add_zero, mul_zero] at h1

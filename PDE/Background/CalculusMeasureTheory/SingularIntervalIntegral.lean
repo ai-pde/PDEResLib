@@ -41,14 +41,14 @@ theorem intervalIntegrable_of_bound_Ioo {F bound : ℝ → ℝ} {a b : ℝ} (hab
     integrableOn_Ioc_iff_integrableOn_Ioo] at hbound
   refine hbound.mono' (hF.aestronglyMeasurable measurableSet_Ioo) ?_
   rw [ae_restrict_iff' measurableSet_Ioo]
-  exact Eventually.of_forall fun s hs => by rw [Real.norm_eq_abs]; exact hle s hs
+  exact Eventually.of_forall fun s hs ↦ by rw [Real.norm_eq_abs]; exact hle s hs
 
 /-- `τ ↦ τ^{-1/2}` is continuous on `(0,∞)`. -/
-theorem continuousOn_rpow_neg_half : ContinuousOn (fun τ : ℝ => τ ^ (-(1/2:ℝ))) (Ioi 0) :=
-  continuousOn_id.rpow_const (fun _ hτ => Or.inl (ne_of_gt hτ))
+theorem continuousOn_rpow_neg_half : ContinuousOn (fun τ : ℝ ↦ τ ^ (-(1/2:ℝ))) (Ioi 0) :=
+  continuousOn_id.rpow_const (fun _ hτ ↦ Or.inl (ne_of_gt hτ))
 
 theorem intervalIntegrable_rpow_neg_half (a b : ℝ) :
-    IntervalIntegrable (fun τ : ℝ => τ ^ (-(1/2:ℝ))) volume a b :=
+    IntervalIntegrable (fun τ : ℝ ↦ τ ^ (-(1/2:ℝ))) volume a b :=
   intervalIntegrable_rpow' (by norm_num)
 
 /-- `∫₀ᵀ τ^{-1/2} dτ = 2√T`. -/
@@ -60,40 +60,40 @@ theorem integral_rpow_neg_half {T : ℝ} (_hT : 0 ≤ T) :
 
 /-- `s ↦ (t − s)^{-1/2}` is interval integrable on `a..t`. -/
 theorem intervalIntegrable_sub_rpow_neg_half (a t : ℝ) :
-    IntervalIntegrable (fun s : ℝ => (t - s) ^ (-(1/2:ℝ))) volume a t := by
+    IntervalIntegrable (fun s : ℝ ↦ (t - s) ^ (-(1/2:ℝ))) volume a t := by
   have h := (intervalIntegrable_rpow_neg_half 0 (t - a)).comp_sub_left t
   rw [sub_zero, sub_sub_cancel] at h
   exact h.symm
 
 /-- `σ ↦ (σ − s)^{-1/2}` is interval integrable on `s..t`. -/
 theorem intervalIntegrable_rpow_neg_half_sub (s t : ℝ) :
-    IntervalIntegrable (fun σ : ℝ => (σ - s) ^ (-(1/2:ℝ))) volume s t := by
+    IntervalIntegrable (fun σ : ℝ ↦ (σ - s) ^ (-(1/2:ℝ))) volume s t := by
   have h := (intervalIntegrable_rpow_neg_half 0 (t - s)).comp_sub_right s
   rwa [zero_add, sub_add_cancel] at h
 
 /-- `∫ₛᵗ (σ − s)^{-1/2} dσ = 2√(t − s)`. -/
 theorem integral_rpow_neg_half_sub {s t : ℝ} (hst : s ≤ t) :
     ∫ σ in s..t, (σ - s) ^ (-(1/2:ℝ)) = 2 * Real.sqrt (t - s) := by
-  rw [integral_comp_sub_right (fun τ : ℝ => τ ^ (-(1/2:ℝ))) s, sub_self]
+  rw [integral_comp_sub_right (fun τ : ℝ ↦ τ ^ (-(1/2:ℝ))) s, sub_self]
   exact integral_rpow_neg_half (by linarith)
 
 /-- `∫ₐᵗ (t − s)^{-1/2} ds = 2√(t − a)`. -/
 theorem integral_sub_rpow_neg_half {a t : ℝ} (hat : a ≤ t) :
     ∫ s in a..t, (t - s) ^ (-(1/2:ℝ)) = 2 * Real.sqrt (t - a) := by
-  rw [integral_comp_sub_left (fun τ : ℝ => τ ^ (-(1/2:ℝ))) t, sub_self]
+  rw [integral_comp_sub_left (fun τ : ℝ ↦ τ ^ (-(1/2:ℝ))) t, sub_self]
   exact integral_rpow_neg_half (by linarith)
 
 /-- `s ↦ (t − s)^r` is interval integrable on `a..t` for every exponent `r > −1` (the Duhamel
 majorant `(t − s)^{α/2 − 1}`, `α > 0`, is the case `r = α/2 − 1`). -/
 theorem intervalIntegrable_sub_rpow {r : ℝ} (hr : -1 < r) (a t : ℝ) :
-    IntervalIntegrable (fun s : ℝ => (t - s) ^ r) volume a t := by
+    IntervalIntegrable (fun s : ℝ ↦ (t - s) ^ r) volume a t := by
   have h := (intervalIntegrable_rpow' (a := 0) (b := t - a) hr).comp_sub_left t
   rw [sub_zero, sub_sub_cancel] at h
   exact h.symm
 
 /-- The Duhamel majorant `s ↦ (t − s)^r`, `r > −1`, is integrable on `(0, t)`. -/
 theorem integrableOn_Ioo_sub_rpow {r : ℝ} (hr : -1 < r) {t : ℝ} (ht : 0 ≤ t) :
-    IntegrableOn (fun s : ℝ => (t - s) ^ r) (Ioo 0 t) := by
+    IntegrableOn (fun s : ℝ ↦ (t - s) ^ r) (Ioo 0 t) := by
   rw [← intervalIntegrable_iff_integrableOn_Ioo_of_le ht]
   exact intervalIntegrable_sub_rpow hr 0 t
 
@@ -112,20 +112,20 @@ and integrable on every `[0, M]`, and `e` is continuous with `e p₀ > 0`, then
 theorem continuousAt_intervalIntegral_singular {X : Type*} [TopologicalSpace X]
     [FirstCountableTopology X]
     {H : X → ℝ → ℝ} {e : X → ℝ} {bnd : ℝ → ℝ}
-    (hH : ContinuousOn (fun q : X × ℝ => H q.1 q.2) {q | 0 < q.2})
+    (hH : ContinuousOn (fun q : X × ℝ ↦ H q.1 q.2) {q | 0 < q.2})
     (hbound : ∀ p τ, 0 < τ → |H p τ| ≤ bnd τ)
     (hbnd_cont : ContinuousOn bnd (Ioi 0))
     (hbnd_int : ∀ M, 0 < M → IntervalIntegrable bnd volume 0 M)
     (he : Continuous e) {p₀ : X} (hp₀ : 0 < e p₀) :
-    ContinuousAt (fun p => ∫ τ in (0:ℝ)..e p, H p τ) p₀ := by
+    ContinuousAt (fun p ↦ ∫ τ in (0:ℝ)..e p, H p τ) p₀ := by
   set T := e p₀ with hT
-  have hslice : ∀ p, ContinuousOn (fun τ => H p τ) (Ioi 0) := fun p =>
-    hH.comp (continuous_const.prodMk continuous_id).continuousOn (fun τ hτ => hτ)
-  have hint : ∀ p, ∀ M, 0 < M → IntervalIntegrable (fun τ => H p τ) volume 0 M :=
-    fun p M hM => intervalIntegrable_of_bound_Ioo hM.le ((hslice p).mono Ioo_subset_Ioi_self)
-      (hbnd_int M hM) (fun τ hτ => hbound p τ hτ.1)
+  have hslice : ∀ p, ContinuousOn (fun τ ↦ H p τ) (Ioi 0) := fun p ↦
+    hH.comp (continuous_const.prodMk continuous_id).continuousOn (fun τ hτ ↦ hτ)
+  have hint : ∀ p, ∀ M, 0 < M → IntervalIntegrable (fun τ ↦ H p τ) volume 0 M :=
+    fun p M hM ↦ intervalIntegrable_of_bound_Ioo hM.le ((hslice p).mono Ioo_subset_Ioi_self)
+      (hbnd_int M hM) (fun τ hτ ↦ hbound p τ hτ.1)
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := T/2) (b := 2*T)).exists_bound_of_continuousOn
-    (hbnd_cont.mono (fun τ hτ => lt_of_lt_of_le (half_pos hp₀) hτ.1))
+    (hbnd_cont.mono (fun τ hτ ↦ lt_of_lt_of_le (half_pos hp₀) hτ.1))
   have hev : ∀ᶠ p in 𝓝 p₀, e p ∈ Ioo (T/2) (2*T) :=
     he.continuousAt.preimage_mem_nhds (Ioo_mem_nhds (by linarith) (by linarith))
   -- decomposition `∫₀^{e p} = ∫₀ᵀ + ∫_T^{e p}`
@@ -134,27 +134,27 @@ theorem continuousAt_intervalIntegral_singular {X : Type*} [TopologicalSpace X]
     filter_upwards [hev] with p hp
     rw [integral_add_adjacent_intervals (hint p T hp₀)]
     apply ContinuousOn.intervalIntegrable
-    refine (hslice p).mono fun τ hτ => ?_
+    refine (hslice p).mono fun τ hτ ↦ ?_
     rcases mem_uIcc.mp hτ with ⟨h1, _⟩ | ⟨h1, _⟩
     · exact lt_of_lt_of_le hp₀ h1
-    · exact lt_of_lt_of_le (by linarith [hp.1]) h1
+    · exact lt_of_lt_of_le ((half_pos hp₀).trans hp.1) h1
   -- the frozen part is continuous by dominated convergence
-  have hA : ContinuousAt (fun p => ∫ τ in (0:ℝ)..T, H p τ) p₀ := by
+  have hA : ContinuousAt (fun p ↦ ∫ τ in (0:ℝ)..T, H p τ) p₀ := by
     refine continuousAt_of_dominated_interval (bound := bnd) ?_ ?_ (hbnd_int T hp₀) ?_
-    · exact Eventually.of_forall fun p =>
+    · exact Eventually.of_forall fun p ↦
         aestronglyMeasurable_uIoc_of_continuousOn_Ioo hp₀.le ((hslice p).mono Ioo_subset_Ioi_self)
-    · refine Eventually.of_forall fun p => Eventually.of_forall fun τ hτ => ?_
+    · refine Eventually.of_forall fun p ↦ Eventually.of_forall fun τ hτ ↦ ?_
       rw [uIoc_of_le hp₀.le] at hτ
       rw [Real.norm_eq_abs]; exact hbound p τ hτ.1
-    · refine Eventually.of_forall fun τ hτ => ?_
+    · refine Eventually.of_forall fun τ hτ ↦ ?_
       rw [uIoc_of_le hp₀.le] at hτ
-      have h1 : ContinuousAt (fun q : X × ℝ => H q.1 q.2) (p₀, τ) :=
+      have h1 : ContinuousAt (fun q : X × ℝ ↦ H q.1 q.2) (p₀, τ) :=
         hH.continuousAt ((isOpen_lt continuous_const continuous_snd).mem_nhds hτ.1)
-      have h2 : ContinuousAt (fun p : X => (p, τ)) p₀ :=
+      have h2 : ContinuousAt (fun p : X ↦ (p, τ)) p₀ :=
         (continuous_id.prodMk continuous_const).continuousAt
-      exact ContinuousAt.comp (g := fun q : X × ℝ => H q.1 q.2) (f := fun p : X => (p, τ)) h1 h2
+      exact ContinuousAt.comp (g := fun q : X × ℝ ↦ H q.1 q.2) (f := fun p : X ↦ (p, τ)) h1 h2
   -- the remainder is `O(|e p − T|)`
-  have hR : Tendsto (fun p => ∫ τ in T..e p, H p τ) (𝓝 p₀) (𝓝 0) := by
+  have hR : Tendsto (fun p ↦ ∫ τ in T..e p, H p τ) (𝓝 p₀) (𝓝 0) := by
     have hbnd_le : ∀ᶠ p in 𝓝 p₀, ‖∫ τ in T..e p, H p τ‖ ≤ C * |e p - T| := by
       filter_upwards [hev] with p hp
       apply intervalIntegral.norm_integral_le_of_norm_le_const
@@ -168,15 +168,15 @@ theorem continuousAt_intervalIntegral_singular {X : Type*} [TopologicalSpace X]
         _ ≤ bnd τ := hbound p τ hτpos
         _ ≤ ‖bnd τ‖ := le_abs_self _
         _ ≤ C := hC τ hτ'
-    have hlim : Tendsto (fun p => C * |e p - T|) (𝓝 p₀) (𝓝 0) := by
-      have h1 : Tendsto (fun p => e p - T) (𝓝 p₀) (𝓝 (e p₀ - T)) := (he.tendsto p₀).sub_const T
+    have hlim : Tendsto (fun p ↦ C * |e p - T|) (𝓝 p₀) (𝓝 0) := by
+      have h1 : Tendsto (fun p ↦ e p - T) (𝓝 p₀) (𝓝 (e p₀ - T)) := (he.tendsto p₀).sub_const T
       rw [← hT, sub_self] at h1
       have h2 := (h1.abs).const_mul C
       simpa using h2
     exact squeeze_zero_norm' hbnd_le hlim
-  have hlimAR : Tendsto (fun p => (∫ τ in (0:ℝ)..T, H p τ) + ∫ τ in T..e p, H p τ) (𝓝 p₀)
+  have hlimAR : Tendsto (fun p ↦ (∫ τ in (0:ℝ)..T, H p τ) + ∫ τ in T..e p, H p τ) (𝓝 p₀)
       (𝓝 ((∫ τ in (0:ℝ)..T, H p₀ τ) + 0)) := hA.tendsto.add hR
   rw [add_zero] at hlimAR
-  exact hlimAR.congr' (hdecomp.mono fun p hp => hp.symm)
+  exact hlimAR.congr' (hdecomp.mono fun p hp ↦ hp.symm)
 
 end SingularIntervalIntegral

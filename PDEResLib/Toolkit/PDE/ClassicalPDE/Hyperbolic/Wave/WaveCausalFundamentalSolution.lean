@@ -105,10 +105,10 @@ theorem measurable_symbol (d : ℕ) (t : ℝ) : Measurable (symbol d t) := by
 
 /-- The symbol is an `L^∞` function of `ξ`. -/
 theorem memLp_top_symbol (d : ℕ) (t : ℝ) :
-    MemLp (fun ξ : EuclideanSpace ℝ (Fin d) => (symbol d t ξ : ℂ)) ⊤ volume :=
+    MemLp (fun ξ : EuclideanSpace ℝ (Fin d) ↦ (symbol d t ξ : ℂ)) ⊤ volume :=
   memLp_top_of_bound (Complex.measurable_ofReal.comp (measurable_symbol d t)).aestronglyMeasurable
     ((2 * π) ^ (-(d : ℝ) / 2) * |t|)
-    (ae_of_all _ fun ξ => by rw [Complex.norm_real, Real.norm_eq_abs]; exact abs_symbol_le d t ξ)
+    (ae_of_all _ fun ξ ↦ by rw [Complex.norm_real, Real.norm_eq_abs]; exact abs_symbol_le d t ξ)
 
 /-- The symbol as an element of `L^∞(ℝᵈ)`. -/
 def symbolLp (d : ℕ) (t : ℝ) : Lp ℂ ⊤ (volume : Measure (EuclideanSpace ℝ (Fin d))) :=
@@ -148,17 +148,17 @@ theorem unitaryFT_unitaryFTInv (ψ : 𝓢(V, ℂ)) (ξ : V) :
     unitaryFT (unitaryFTInv (ψ : V → ℂ)) ξ = ψ ξ := by
   have h2π : (0 : ℝ) < 2 * π := by positivity
   have hfun : unitaryFTInv (ψ : V → ℂ) =
-      fun x => (unitaryConst V : ℂ) • (𝓕⁻ (ψ : V → ℂ)) ((2 * π)⁻¹ • x) := by
+      fun x ↦ (unitaryConst V : ℂ) • (𝓕⁻ (ψ : V → ℂ)) ((2 * π)⁻¹ • x) := by
     funext x
     rw [unitaryFTInv_eq, Complex.coe_smul]
   rw [unitaryFT_eq, hfun]
-  have hlin : 𝓕 (fun x : V => ((unitaryConst V : ℂ) • (𝓕⁻ (ψ : V → ℂ)) ((2 * π)⁻¹ • x) : ℂ))
+  have hlin : 𝓕 (fun x : V ↦ ((unitaryConst V : ℂ) • (𝓕⁻ (ψ : V → ℂ)) ((2 * π)⁻¹ • x) : ℂ))
         ((2 * π)⁻¹ • ξ)
       = (unitaryConst V : ℂ) •
-        𝓕 (fun x : V => ((𝓕⁻ (ψ : V → ℂ)) ((2 * π)⁻¹ • x) : ℂ)) ((2 * π)⁻¹ • ξ) := by
+        𝓕 (fun x : V ↦ ((𝓕⁻ (ψ : V → ℂ)) ((2 * π)⁻¹ • x) : ℂ)) ((2 * π)⁻¹ • ξ) := by
     simp only [Real.fourier_eq]
     rw [← integral_smul]
-    refine congrArg (fun g : V → ℂ => ∫ x, g x) ?_
+    refine congrArg (fun g : V → ℂ ↦ ∫ x, g x) ?_
     funext x
     rw [smul_comm]
   rw [hlin, fourier_comp_smul_apply _ (inv_ne_zero h2π.ne'), inv_inv, smul_inv_smul₀ h2π.ne',
@@ -205,8 +205,8 @@ def HasCausalSymbol (E : (d : ℕ) → ℝ → 𝓢'(EuclideanSpace ℝ (Fin d),
       ∫ ξ, (((2 * π) ^ (-(d : ℝ) / 2) * (if 0 < t then 1 else 0) *
         (Real.sin (t * ‖ξ‖) / ‖ξ‖) : ℝ) : ℂ) * ψ ξ
 
-theorem hasCausalSymbol_causalFS : HasCausalSymbol (fun d t => causalFS d t) :=
-  fun d _ t ψ => causalFS_apply_unitaryS d t ψ
+theorem hasCausalSymbol_causalFS : HasCausalSymbol (fun d t ↦ causalFS d t) :=
+  fun d _ t ψ ↦ causalFS_apply_unitaryS d t ψ
 
 /-- The hypothesis is satisfiable: the causal fundamental solution exists. -/
 theorem exists_hasCausalSymbol : ∃ E : (d : ℕ) → ℝ → 𝓢'(EuclideanSpace ℝ (Fin d), ℂ),
@@ -251,13 +251,13 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- The time slice `x ↦ Φ(t, x)` of a test function on `ℝ × V` is smooth. -/
 theorem contDiff_slice (Φ : 𝓓((⊤ : TopologicalSpace.Opens (ℝ × V)), ℂ)) (t : ℝ) :
-    ContDiff ℝ ∞ fun x : V => Φ (t, x) :=
+    ContDiff ℝ ∞ fun x : V ↦ Φ (t, x) :=
   Φ.contDiff.comp (contDiff_const.prodMk contDiff_id)
 
 /-- The time slice of a test function has compact support. -/
 theorem hasCompactSupport_slice (Φ : 𝓓((⊤ : TopologicalSpace.Opens (ℝ × V)), ℂ)) (t : ℝ) :
-    HasCompactSupport fun x : V => Φ (t, x) := by
-  refine HasCompactSupport.intro (Φ.hasCompactSupport.image continuous_snd) fun x hx => ?_
+    HasCompactSupport fun x : V ↦ Φ (t, x) := by
+  refine HasCompactSupport.intro (Φ.hasCompactSupport.image continuous_snd) fun x hx ↦ ?_
   by_contra h
   exact hx ⟨(t, x), subset_tsupport _ h, rfl⟩
 
@@ -285,11 +285,11 @@ theorem isVanishingOn_spacetime_neg {E : ℝ → 𝓢'(V, ℂ)} (hE : ∀ t, t �
     Distribution.IsVanishingOn (spacetime E) {p : ℝ × V | p.1 < 0} := by
   intro Φ hΦ
   unfold spacetime
-  refine integral_eq_zero_of_ae (ae_of_all _ fun t => ?_)
+  refine integral_eq_zero_of_ae (ae_of_all _ fun t ↦ ?_)
   show E t (sliceSchwartz Φ t) = 0
   rcases le_or_gt t 0 with ht | ht
   · rw [hE t ht]; rfl
-  · rw [sliceSchwartz_eq_zero (fun x => ?_), map_zero]
+  · rw [sliceSchwartz_eq_zero (fun x ↦ ?_), map_zero]
     by_contra h
     have hmem : (t, x) ∈ tsupport Φ := subset_tsupport _ h
     exact absurd (hΦ hmem) (not_lt.mpr ht.le)
@@ -303,7 +303,7 @@ theorem dsupport_spacetime_subset_nonneg {E : ℝ → 𝓢'(V, ℂ)} (hE : ∀ t
   intro p hp
   by_contra h
   have hp' : p ∈ {p : ℝ × V | p.1 < 0} := by
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     exact not_le.mp h
   exact Set.disjoint_left.mp hdisj hp' hp
 
@@ -314,7 +314,7 @@ theorem HasCausalSymbol.dsupport_spacetime_subset_nonneg
     {E : (d : ℕ) → ℝ → 𝓢'(EuclideanSpace ℝ (Fin d), ℂ)} (hE : HasCausalSymbol E) {d : ℕ}
     (hd : 1 ≤ d) :
     Distribution.dsupport (spacetime (E d)) ⊆ {p : ℝ × EuclideanSpace ℝ (Fin d) | 0 ≤ p.1} :=
-  CausalFS.dsupport_spacetime_subset_nonneg fun _ ht => hE.eq_zero_of_nonpos hd ht
+  CausalFS.dsupport_spacetime_subset_nonneg fun _ ht ↦ hE.eq_zero_of_nonpos hd ht
 
 /-! ### Radial test functions and the dimension shift `ℝᵈ → ℝ^{d+2}` -/
 
@@ -328,13 +328,13 @@ def extendZero (d : ℕ) : EuclideanSpace ℝ (Fin d) →ₗᵢ[ℝ] EuclideanSp
   map_add' x y := by
     ext j
     simp only [WithLp.ofLp_add, PiLp.add_apply]
-    refine Fin.addCases (fun i => ?_) (fun i => ?_) j
+    refine Fin.addCases (fun i ↦ ?_) (fun i ↦ ?_) j
     · simp [Fin.append_left]
     · simp [Fin.append_right]
   map_smul' c x := by
     ext j
     simp only [WithLp.ofLp_smul, PiLp.smul_apply, RingHom.id_apply, smul_eq_mul]
-    refine Fin.addCases (fun i => ?_) (fun i => ?_) j
+    refine Fin.addCases (fun i ↦ ?_) (fun i ↦ ?_) j
     · simp [Fin.append_left]
     · simp [Fin.append_right]
   norm_map' x := by
@@ -356,8 +356,8 @@ theorem norm_extendZero (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) : ‖extendZe
 
 theorem hasTemperateGrowth_ofReal_norm_sq {W : Type*} [NormedAddCommGroup W]
     [InnerProductSpace ℝ W] :
-    (fun x : W => ((‖x‖ ^ 2 : ℝ) : ℂ)).HasTemperateGrowth :=
-  Function.HasTemperateGrowth.comp Function.Complex.hasTemperateGrowth_ofReal
+    (fun x : W ↦ ((‖x‖ ^ 2 : ℝ) : ℂ)).HasTemperateGrowth :=
+  Function.HasTemperateGrowth.comp Complex.hasTemperateGrowth_ofReal
     (Function.hasTemperateGrowth_norm_sq W)
 
 /-- The **dimension-shift test function**: for `φ ∈ 𝓢(ℝ^{d+2})`,
@@ -367,17 +367,17 @@ the same profile against `dimShiftTest d φ` (polar coordinates, `ω_{d+1}/ω_{d
 def dimShiftTest (d : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin (d + 2)), ℂ)) :
     𝓢(EuclideanSpace ℝ (Fin d), ℂ) :=
   ((2 * π / d : ℝ) : ℂ) •
-    smulLeftCLM ℂ (fun x : EuclideanSpace ℝ (Fin d) => ((‖x‖ ^ 2 : ℝ) : ℂ))
+    smulLeftCLM ℂ (fun x : EuclideanSpace ℝ (Fin d) ↦ ((‖x‖ ^ 2 : ℝ) : ℂ))
       (compCLMOfAntilipschitz ℂ (extendZero d).toContinuousLinearMap.hasTemperateGrowth
-        (extendZero d).antilipschitz φ)
+        (extendZero d).antilipschitzWith φ)
 
 theorem dimShiftTest_apply (d : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin (d + 2)), ℂ))
     (x : EuclideanSpace ℝ (Fin d)) :
     dimShiftTest d φ x = ((2 * π / d : ℝ) : ℂ) * ((‖x‖ ^ 2 : ℝ) : ℂ) * φ (extendZero d x) := by
   have h1 : dimShiftTest d φ x = ((2 * π / d : ℝ) : ℂ) •
-      (smulLeftCLM ℂ (fun x : EuclideanSpace ℝ (Fin d) => ((‖x‖ ^ 2 : ℝ) : ℂ))
+      (smulLeftCLM ℂ (fun x : EuclideanSpace ℝ (Fin d) ↦ ((‖x‖ ^ 2 : ℝ) : ℂ))
         (compCLMOfAntilipschitz ℂ (extendZero d).toContinuousLinearMap.hasTemperateGrowth
-          (extendZero d).antilipschitz φ)) x := rfl
+          (extendZero d).antilipschitzWith φ)) x := rfl
   rw [h1, smulLeftCLM_apply_apply hasTemperateGrowth_ofReal_norm_sq]
   change _ • (_ • φ (extendZero d x)) = _
   rw [smul_eq_mul, smul_eq_mul, mul_assoc]
@@ -403,7 +403,7 @@ theorem unitBall_volume_real_succ_succ {d : ℕ} (hd : 1 ≤ d) :
       (volume : Measure (EuclideanSpace ℝ (Fin m))).real (Metric.ball 0 1)
         = √π ^ m / Real.Gamma ((m : ℝ) / 2 + 1) := by
     intro m hm
-    haveI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+    have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
     rw [measureReal_def, EuclideanSpace.volume_ball, Fintype.card_fin, ENNReal.ofReal_one, one_pow,
       one_mul, ENNReal.toReal_ofReal]
     positivity
@@ -427,8 +427,8 @@ theorem integral_fun_norm_euclidean {m : ℕ} (hm : 1 ≤ m) (f : ℝ → ℂ) :
     ∫ x : EuclideanSpace ℝ (Fin m), f ‖x‖ =
       ((m : ℝ) * (volume : Measure (EuclideanSpace ℝ (Fin m))).real (Metric.ball 0 1)) •
         ∫ r in Set.Ioi (0 : ℝ), r ^ (m - 1) • f r := by
-  haveI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
-  haveI : Nontrivial (EuclideanSpace ℝ (Fin m)) := inferInstance
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  have : Nontrivial (EuclideanSpace ℝ (Fin m)) := inferInstance
   rw [MeasureTheory.integral_fun_norm_addHaar, finrank_euclideanSpace_fin,
     ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
 
@@ -442,15 +442,15 @@ theorem integral_radial_mul_eq_integral_dimShiftTest {d : ℕ} (hd : 1 ≤ d) (u
   -- the radial profile of `φ`
   set e : EuclideanSpace ℝ (Fin (d + 2)) := EuclideanSpace.single (0 : Fin (d + 2)) (1 : ℝ) with he
   have hnorm_e : ‖e‖ = 1 := by rw [he]; simp
-  set φ₀ : ℝ → ℂ := fun r => φ (r • e) with hφ₀
+  set φ₀ : ℝ → ℂ := fun r ↦ φ (r • e) with hφ₀
   have hprof : ∀ y : EuclideanSpace ℝ (Fin (d + 2)), φ y = φ₀ ‖y‖ := by
     intro y
     apply hφ
     rw [norm_smul, hnorm_e, mul_one, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg y)]
   set c : ℝ := 2 * π / d with hc
   -- the `ℝᵈ`-side integrand is `(2π/d) r^{d+1} u r φ₀ r`
-  have h3 : (fun r : ℝ => r ^ (d - 1) • (u r * ((c : ℂ) * ((r ^ 2 : ℝ) : ℂ) * φ₀ r)))
-      = fun r : ℝ => c • (r ^ (d + 2 - 1) • (u r * φ₀ r)) := by
+  have h3 : (fun r : ℝ ↦ r ^ (d - 1) • (u r * ((c : ℂ) * ((r ^ 2 : ℝ) : ℂ) * φ₀ r)))
+      = fun r : ℝ ↦ c • (r ^ (d + 2 - 1) • (u r * φ₀ r)) := by
     funext r
     simp only [Complex.real_smul, Complex.ofReal_pow]
     have hpow : (r : ℂ) ^ (d - 1) * (r : ℂ) ^ 2 = (r : ℂ) ^ (d + 2 - 1) := by
@@ -463,14 +463,14 @@ theorem integral_radial_mul_eq_integral_dimShiftTest {d : ℕ} (hd : 1 ≤ d) (u
   have hdpos : (0 : ℝ) < d := by exact_mod_cast hd
   have hvol := unitBall_volume_real_succ_succ hd
   calc ∫ y : EuclideanSpace ℝ (Fin (d + 2)), u ‖y‖ * φ y
-      = ∫ y : EuclideanSpace ℝ (Fin (d + 2)), (fun r => u r * φ₀ r) ‖y‖ := by
+      = ∫ y : EuclideanSpace ℝ (Fin (d + 2)), (fun r ↦ u r * φ₀ r) ‖y‖ := by
         congr 1
         funext y
         simp only [hprof y]
     _ = (((d + 2 : ℕ) : ℝ) *
           (volume : Measure (EuclideanSpace ℝ (Fin (d + 2)))).real (Metric.ball 0 1)) •
           ∫ r in Set.Ioi (0 : ℝ), r ^ (d + 2 - 1) • (u r * φ₀ r) :=
-        integral_fun_norm_euclidean (m := d + 2) (by omega) (fun r => u r * φ₀ r)
+        integral_fun_norm_euclidean (m := d + 2) (by omega) (fun r ↦ u r * φ₀ r)
     _ = ((d : ℝ) * (volume : Measure (EuclideanSpace ℝ (Fin d))).real (Metric.ball 0 1)) •
           ∫ r in Set.Ioi (0 : ℝ),
             r ^ (d - 1) • (u r * ((c : ℂ) * ((r ^ 2 : ℝ) : ℂ) * φ₀ r)) := by
@@ -479,9 +479,9 @@ theorem integral_radial_mul_eq_integral_dimShiftTest {d : ℕ} (hd : 1 ≤ d) (u
         rw [hvol, hc]
         field_simp
     _ = ∫ x : EuclideanSpace ℝ (Fin d),
-          (fun r : ℝ => u r * ((c : ℂ) * ((r ^ 2 : ℝ) : ℂ) * φ₀ r)) ‖x‖ :=
+          (fun r : ℝ ↦ u r * ((c : ℂ) * ((r ^ 2 : ℝ) : ℂ) * φ₀ r)) ‖x‖ :=
         (integral_fun_norm_euclidean hd
-          (fun r : ℝ => u r * ((c : ℂ) * ((r ^ 2 : ℝ) : ℂ) * φ₀ r))).symm
+          (fun r : ℝ ↦ u r * ((c : ℂ) * ((r ^ 2 : ℝ) : ℂ) * φ₀ r))).symm
     _ = ∫ x : EuclideanSpace ℝ (Fin d), u ‖x‖ * dimShiftTest d φ x := by
         congr 1
         funext x
@@ -493,9 +493,9 @@ theorem integral_radial_mul_eq_integral_dimShiftTest {d : ℕ} (hd : 1 ≤ d) (u
 /-- `∂_t [(2π)^{-d/2} sin(tρ)/ρ] = (2π)^{-d/2} cos(tρ)` for `ρ ≠ 0`: the time derivative of the
 symbol produces no delta term since `sin(tρ)/ρ` vanishes at `t = 0`. -/
 theorem symbol_hasDerivAt_time (d : ℕ) {ρ : ℝ} (hρ : ρ ≠ 0) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => (2 * π) ^ (-(d : ℝ) / 2) * (Real.sin (s * ρ) / ρ))
+    HasDerivAt (fun s : ℝ ↦ (2 * π) ^ (-(d : ℝ) / 2) * (Real.sin (s * ρ) / ρ))
       ((2 * π) ^ (-(d : ℝ) / 2) * Real.cos (t * ρ)) t := by
-  have h1 : HasDerivAt (fun s : ℝ => s * ρ) ρ t := by
+  have h1 : HasDerivAt (fun s : ℝ ↦ s * ρ) ρ t := by
     simpa using (hasDerivAt_id t).mul_const ρ
   have h2 := (h1.sin).div_const ρ
   rw [mul_div_cancel_right₀ _ hρ] at h2
@@ -505,9 +505,9 @@ theorem symbol_hasDerivAt_time (d : ℕ) {ρ : ℝ} (hρ : ρ ≠ 0) (t : ℝ) :
 the dimension-raising identity (7) applied to the time derivative of the symbol in dimension `d`
 returns the symbol in dimension `d + 2`. -/
 theorem symbol_hasDerivAt_dimension_shift (d : ℕ) {t : ℝ} (ht : t ≠ 0) {ρ : ℝ} (hρ : ρ ≠ 0) :
-    HasDerivAt (fun r : ℝ => (2 * π) ^ (-(d : ℝ) / 2) * Real.cos (t * r) / (2 * π * t))
+    HasDerivAt (fun r : ℝ ↦ (2 * π) ^ (-(d : ℝ) / 2) * Real.cos (t * r) / (2 * π * t))
       (-(ρ * ((2 * π) ^ (-((d + 2 : ℕ) : ℝ) / 2) * (Real.sin (t * ρ) / ρ)))) ρ := by
-  have h1 : HasDerivAt (fun r : ℝ => t * r) t ρ := by
+  have h1 : HasDerivAt (fun r : ℝ ↦ t * r) t ρ := by
     simpa using (hasDerivAt_id ρ).const_mul t
   have h2 := ((h1.cos).const_mul ((2 * π) ^ (-(d : ℝ) / 2))).div_const (2 * π * t)
   refine h2.congr_deriv ?_

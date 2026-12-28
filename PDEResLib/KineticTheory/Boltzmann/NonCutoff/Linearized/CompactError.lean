@@ -55,15 +55,15 @@ equals the squared norm of `u`. -/
 private theorem lintegral_Lp_sq_toReal (u : H) :
     (∫⁻ v, ENNReal.ofReal (u v ^ 2)) ≠ ⊤ ∧ (∫⁻ v, ENNReal.ofReal (u v ^ 2)).toReal = ‖u‖ ^ 2 := by
   have he (v : Vel d) : ENNReal.ofReal (u v ^ 2) = ‖u v‖ₑ ^ (2 : ℕ) := by
-    rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
+    rw [← eNorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
   constructor
   · simp_rw [he]
-    rw [← eLpNorm_two_sq]
+    rw [← eLpNorm_two_sq (by fun_prop)]
     exact ENNReal.pow_ne_top (Lp.eLpNorm_ne_top u)
   · rw [L2NormSq.norm_sq_eq_integral]
     simp_rw [Real.norm_eq_abs, sq_abs]
     exact (integral_eq_lintegral_of_nonneg_ae
-      (Filter.Eventually.of_forall fun v => sq_nonneg (u v))
+      (Filter.Eventually.of_forall fun v ↦ sq_nonneg (u v))
       ((Lp.stronglyMeasurable u).measurable.pow_const 2).aestronglyMeasurable).symm
 
 /-- The joint near-grazing lower bound of Mouhot–Strain, Proposition 4.1, gives
@@ -128,7 +128,7 @@ theorem exists_compact_error_linearizedDirichletForm (hd : 2 ≤ d) {K : Collisi
   let B := 8 / mA.toReal + L / mB.toReal
   refine ⟨κ.toReal, B, ENNReal.toReal_pos hκ.ne' hκt,
     add_pos_of_pos_of_nonneg hKA (div_nonneg hL ENNReal.toReal_nonneg), L • T,
-    hT.smul L, fun u hfin => ?_⟩
+    hT.smul L, fun u hfin ↦ ?_⟩
   let g := removeVelocityWeight p u
   let Q := (linearizedDirichletForm K g).toReal
   let F (v : Vel d) := ENNReal.ofReal (u v ^ 2)
@@ -142,7 +142,7 @@ theorem exists_compact_error_linearizedDirichletForm (hd : 2 ≤ d) {K : Collisi
   obtain ⟨hAt, hA⟩ := model_energy_toReal_le_of_smul_measure_le hmA hmAt hμA g hfin
   obtain ⟨hDt, hD⟩ := model_energy_toReal_le_of_smul_measure_le hmB hmBt hμB g hfin
   have hS : MeasurableSet S := measurableSet_le continuous_norm.measurable measurable_const
-  have hSS' : S ⊆ S' := fun _ hx => (show _ ≤ r from hx).trans (le_max_left r 0)
+  have hSS' : S ⊆ S' := fun _ hx ↦ (show _ ≤ r from hx).trans (le_max_left r 0)
   have hI := lintegral_mono_set (f := F) (μ := (volume : Measure (Vel d))) hSS'
   have hfull := lintegral_Lp_sq_toReal u
   have hIt : I ≠ ⊤ := ne_top_of_le_ne_top hfull.1 (lintegral_mono' Measure.restrict_le_self le_rfl)

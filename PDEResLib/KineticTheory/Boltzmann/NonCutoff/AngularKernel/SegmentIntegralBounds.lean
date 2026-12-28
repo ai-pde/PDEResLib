@@ -38,7 +38,7 @@ theorem lintegral_lintegral_mul_comp_lineMap_postVel_le {d : ℕ}
   let W (v : Vel d) (σ : S) := B ‖v - vs‖ (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖)
   let J (k : ℝ) (v : Vel d) (σ : S) := W v σ * F (lineMap v (postVel v vs σ) k)
   have hW : Measurable (Function.uncurry W) := by
-    refine show Measurable (Function.uncurry B ∘ (fun p : Vel d × S =>
+    refine show Measurable (Function.uncurry B ∘ (fun p : Vel d × S ↦
       (‖p.1 - vs‖, ⟪p.1 - vs, (p.2 : Vel d)⟫ / ‖p.1 - vs‖))) from hB.comp (by fun_prop)
   have hJ (k : ℝ) : Measurable (Function.uncurry (J k)) := by
     apply hW.mul
@@ -52,14 +52,14 @@ theorem lintegral_lintegral_mul_comp_lineMap_postVel_le {d : ℕ}
     let U (σ : S) (w : Vel d) :=
       smulAddNormSmulInv (1 - k / 2) (k / 2) (σ : Vel d) (w - vs)
     let W' (w : Vel d) (σ : S) := B ‖U σ w‖ (⟪U σ w, (σ : Vel d)⟫ / ‖U σ w‖)
-    have hU : Measurable (fun p : Vel d × S => U p.2 p.1) := by
+    have hU : Measurable (fun p : Vel d × S ↦ U p.2 p.1) := by
       unfold U smulAddNormSmulInv
       fun_prop
     have hW' : Measurable (Function.uncurry W') := by
-      refine show Measurable (Function.uncurry B ∘ (fun p : Vel d × S =>
+      refine show Measurable (Function.uncurry B ∘ (fun p : Vel d × S ↦
         (‖U p.2 p.1‖, ⟪U p.2 p.1, (p.2 : Vel d)⟫ / ‖U p.2 p.1‖))) from
         hB.comp (hU.norm.prodMk ((hU.inner (by fun_prop)).div hU.norm))
-    have hswap : AEMeasurable (Function.uncurry fun w σ => W' w σ * F w)
+    have hswap : AEMeasurable (Function.uncurry fun w σ ↦ W' w σ * F w)
         (volume.prod (sphereMeasure d)) :=
       (hW'.mul (hF.measurable.comp measurable_fst)).aemeasurable
     calc
@@ -77,7 +77,7 @@ theorem lintegral_lintegral_mul_comp_lineMap_postVel_le {d : ℕ}
           have hlo := (abs_le.mp (abs_inner_div_norm_le_one (v - vs) hσ)).1
           simp [J, W, hzero _ _ hlo (div_neg_of_neg_of_pos hneg hn)]
         dsimp only
-        rw [← setLIntegral_eq_of_support_subset (s := H) (fun v hv => by
+        rw [← setLIntegral_eq_of_support_subset (s := H) (fun v hv ↦ by
           by_contra h
           exact hv (hJzero v h))]
         exact lintegral_kernel_mul_comp_lineMap_postVel_le (norm_eq_of_mem_sphere σ) hk vs B F
@@ -105,14 +105,14 @@ theorem lintegral_lintegral_mul_comp_lineMap_postVel_le {d : ℕ}
       exact ⟨sub_nonneg.mpr (inv_le_one_of_one_le₀ hn),
         sub_lt_self _ (inv_pos.mpr (by positivity))⟩
     have hlim : Filter.Tendsto u Filter.atTop (𝓝 (1 : ℝ)) := by
-      have hdil : Filter.Tendsto (fun n : ℕ => (n : ℝ) + 1) Filter.atTop Filter.atTop :=
+      have hdil : Filter.Tendsto (fun n : ℕ ↦ (n : ℝ) + 1) Filter.atTop Filter.atTop :=
         Filter.tendsto_atTop_add_const_right _ (1 : ℝ) tendsto_natCast_atTop_atTop
       have hl := (tendsto_inv_atTop_zero (𝕜 := ℝ)).comp hdil
       simpa only [u, sub_zero, Function.comp_def] using (tendsto_const_nhds (x := (1 : ℝ))).sub hl
     let μ := (volume : Measure (Vel d)).prod (sphereMeasure d)
     have hlimJ (p : Vel d × S) :
-        Filter.Tendsto (fun n => J (u n) p.1 p.2) Filter.atTop (𝓝 (J 1 p.1 p.2)) := by
-      have hline : Continuous fun k : ℝ => lineMap p.1 (postVel p.1 vs p.2) k :=
+        Filter.Tendsto (fun n ↦ J (u n) p.1 p.2) Filter.atTop (𝓝 (J 1 p.1 p.2)) := by
+      have hline : Continuous fun k : ℝ ↦ lineMap p.1 (postVel p.1 vs p.2) k :=
         lineMap_continuous
       have hmul := ENNReal.continuous_const_mul (a := W p.1 p.2) (hBfin _ _)
       exact ((hmul.comp (hF.comp hline)).tendsto 1).comp hlim
@@ -122,9 +122,9 @@ theorem lintegral_lintegral_mul_comp_lineMap_postVel_le {d : ℕ}
     change ∫⁻ v, ∫⁻ σ, J 1 v σ ∂sphereMeasure d ≤ _
     refine (lintegral_lintegral (hJ 1).aemeasurable).le.trans ?_
     calc
-      _ = ∫⁻ p : Vel d × S, Filter.liminf (fun n => J (u n) p.1 p.2) Filter.atTop ∂μ :=
-        lintegral_congr fun p => (hlimJ p).liminf_eq.symm
-      _ ≤ _ := (lintegral_liminf_le fun n => hJ (u n)).trans
+      _ = ∫⁻ p : Vel d × S, Filter.liminf (fun n ↦ J (u n) p.1 p.2) Filter.atTop ∂μ :=
+        lintegral_congr fun p ↦ (hlimJ p).liminf_eq.symm
+      _ ≤ _ := (lintegral_liminf_le fun n ↦ hJ (u n)).trans
         (Filter.liminf_le_of_frequently_le' (Filter.Frequently.of_forall hbound))
   · exact hinterior κ ⟨hκ.1, lt_of_le_of_ne hκ.2 he⟩
 
@@ -153,19 +153,19 @@ theorem lintegral_lintegral_comp_lineMap_postVel_mul_le {d : ℕ} (vs : Vel d)
   let V : Vel d × S → ℝ≥0∞ := G ∘ X l
   have hU : Continuous U := hF.comp (hX k)
   have hV : Continuous V := hG.comp (hX l)
-  have hhF : Continuous (fun w => F w ^ (2 : ℝ)) :=
+  have hhF : Continuous (fun w ↦ F w ^ (2 : ℝ)) :=
     ENNReal.continuous_rpow_const.comp hF
-  have hhG : Continuous (fun w => G w ^ (2 : ℝ)) :=
+  have hhG : Continuous (fun w ↦ G w ^ (2 : ℝ)) :=
     ENNReal.continuous_rpow_const.comp hG
-  have hM₁ : Measurable (fun p : Vel d × S => W p.1 p.2 * U p ^ (2 : ℝ)) :=
+  have hM₁ : Measurable (fun p : Vel d × S ↦ W p.1 p.2 * U p ^ (2 : ℝ)) :=
     hW.mul (hhF.measurable.comp (hX k).measurable)
-  have hM₂ : Measurable (fun p : Vel d × S => W p.1 p.2 * V p ^ (2 : ℝ)) :=
+  have hM₂ : Measurable (fun p : Vel d × S ↦ W p.1 p.2 * V p ^ (2 : ℝ)) :=
     hW.mul (hhG.measurable.comp (hX l).measurable)
   have h₁ : ∫⁻ p : Vel d × S, W p.1 p.2 * U p ^ (2 : ℝ) ∂μ ≤
       A * ∫⁻ w, F w ^ (2 : ℝ) := (lintegral_lintegral hM₁.aemeasurable).ge.trans (hA hk hhF)
   have h₂ : ∫⁻ p : Vel d × S, W p.1 p.2 * V p ^ (2 : ℝ) ∂μ ≤
       A * ∫⁻ w, G w ^ (2 : ℝ) := (lintegral_lintegral hM₂.aemeasurable).ge.trans (hA hl hhG)
-  have hM : Measurable (fun p : Vel d × S => W p.1 p.2 * (U p * V p)) :=
+  have hM : Measurable (fun p : Vel d × S ↦ W p.1 p.2 * (U p * V p)) :=
     hW.mul (hU.measurable.mul hV.measurable)
   refine (lintegral_lintegral hM.aemeasurable).le.trans
     ((Inequalities.lintegral_mul_mul_le (μ := μ) hW.aemeasurable
@@ -210,7 +210,7 @@ theorem lintegral_lintegral_relative_mul_comp_lineMap_postVel_eq {d : ℕ}
         ∫⁻ p, J vs p ∂μ := by
     simp_rw [htrans]
     have hshift' := lintegral_add_left_eq_self (μ := (volume : Measure (Vel d)))
-      (fun u : Vel d => ∫⁻ σ : S, J vs (u, σ) ∂ν) (-vs)
+      (fun u : Vel d ↦ ∫⁻ σ : S, J vs (u, σ) ∂ν) (-vs)
     change (∫⁻ v, ∫⁻ σ, J vs (v - vs, σ) ∂ν) = _
     calc
       _ = ∫⁻ u, ∫⁻ σ, J vs (u, σ) ∂ν := by
@@ -220,20 +220,20 @@ theorem lintegral_lintegral_relative_mul_comp_lineMap_postVel_eq {d : ℕ}
   rw [lintegral_lintegral_swap hJ.aemeasurable]
   have hmass (p : Vel d × S) : ∫⁻ vs, J vs p = B p.1 p.2 * ∫⁻ w, F w := by
     unfold J
-    have hm : Measurable (fun v : Vel d => F (v + T p)) :=
+    have hm : Measurable (fun v : Vel d ↦ F (v + T p)) :=
       hF.comp (measurable_id.add_const _)
     rw [lintegral_const_mul (B p.1 p.2) hm, lintegral_add_right_eq_self]
   simp_rw [hmass]
   change (∫⁻ p, Function.uncurry B p * (∫⁻ w, F w) ∂μ) = _
   rw [lintegral_mul_const _ hB]
-  exact congrArg (fun x => x * ∫⁻ w, F w)
+  exact congrArg (fun x ↦ x * ∫⁻ w, F w)
     (lintegral_lintegral (μ := (volume : Measure (Vel d))) (ν := ν) hB.aemeasurable).symm
 
 /-- A bound uniform in the Taylor parameter can be integrated over the
 unit segment before the collision variables. -/
 theorem lintegral_lintegral_segmentParameter_le {d : ℕ}
     (G : ℝ → Vel d → sphere (0 : Vel d) 1 → ℝ≥0∞)
-    (hG : Measurable (fun p : ℝ × Vel d × sphere (0 : Vel d) 1 => G p.1 p.2.1 p.2.2))
+    (hG : Measurable (fun p : ℝ × Vel d × sphere (0 : Vel d) 1 ↦ G p.1 p.2.1 p.2.2))
     {A : ℝ≥0∞} (hA : ∀ t ∈ Icc (0 : ℝ) 1,
       ∫⁻ v, ∫⁻ σ, G t v σ ∂sphereMeasure d ≤ A) :
     ∫⁻ v, ∫⁻ σ, (∫⁻ t in Icc (0 : ℝ) 1, G t v σ) ∂sphereMeasure d ≤ A := by
@@ -306,13 +306,13 @@ theorem HasAngularTailBound.lintegral_lintegral_small_displacement_comp_postVel_
          B ‖u‖ (⟪u, (σ : Vel d)⟫ / ‖u‖)) ∂sphereMeasure d ≤
         C * ENNReal.ofReal (2 ^ (1 - s) * angularMomentConst d s * r ^ (2 - 2 * s)) := by
     have he := h.lintegral_sphere_smulAddNormSmulInv_le hforward hd hs hb hba hab w hψ
-      (fun x hx => if_neg (not_le.mpr hx)) hr (r := 1) (by norm_num)
+      (fun x hx ↦ ite_eq_right (not_le.mpr hx)) hr (r := 1) (by norm_num)
     simp only [div_one, mul_one] at he
-    refine (lintegral_mono fun σ => ?_).trans he
+    refine (lintegral_mono fun σ ↦ ?_).trans he
     dsimp only [B, ψ]
     rw [one_mul]
     split_ifs <;> simp
-  refine (lintegral_mono fun v => lintegral_mono fun σ => ?_).trans
+  refine (lintegral_mono fun v ↦ lintegral_mono fun σ ↦ ?_).trans
     (lintegral_lintegral_mul_comp_lineMap_postVel_le hB hfin hzero hsmall vs hF hκ)
   gcongr
   rw [norm_postVel_sub_eq_mul_sqrt v vs (norm_eq_of_mem_sphere σ)]
@@ -361,11 +361,10 @@ theorem HasAngularTailBound.lintegral_lintegral_large_displacement_comp_postVel_
     simp [B, hforward.ang_eq_zero ⟨ht, ht'⟩]
   have hlarge (a b : ℝ) (hb : 0 ≤ b) (hba : b < a) (hab : a + b = 1) (w : Vel d) :=
     h.lintegral_sphere_smulAddNormSmulInv_gt_le hforward hd hs₀ hs hb hba hab w hr
-  refine (lintegral_mono fun v => lintegral_mono fun σ => ?_).trans
+  refine (lintegral_mono fun v ↦ lintegral_mono fun σ ↦ ?_).trans
     (lintegral_lintegral_mul_comp_lineMap_postVel_le hB hfin hzero hlarge vs hF hκ)
   rw [norm_postVel_sub_eq_mul_sqrt v vs (norm_eq_of_mem_sphere σ)]
 
-set_option maxHeartbeats 400000 in
 /-- The normalized minimum moment controls a test anywhere on the collision
 segment. It is the sum of the small-displacement weight and the
 large-displacement weight multiplied by `r²`. -/
@@ -410,14 +409,14 @@ theorem HasAngularTailBound.lintegral_lintegral_relative_min_comp_postVel_le
     have hB : 0 ≤ B v σ := K.ang_nonneg _
     by_cases hh : D v σ ≤ r
     · have hD : D v σ ^ 2 ≤ r ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hh _
-      simp only [N, L, if_pos hh, if_neg (not_lt_of_ge hh), zero_mul, mul_zero, add_zero,
+      simp only [N, L, ite_eq_left hh, ite_eq_right (not_lt_of_ge hh), zero_mul, mul_zero, add_zero,
         min_eq_left hD]
       rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg hB (sq_nonneg _))]
       congr 2
       ring
     · have hh' : r < D v σ := lt_of_not_ge hh
       have hD : r ^ 2 ≤ D v σ ^ 2 := pow_le_pow_left₀ hr.le hh'.le _
-      simp only [N, L, R, if_neg hh, if_pos hh', zero_mul, zero_add, min_eq_right hD]
+      simp only [N, L, R, ite_eq_right hh, ite_eq_left hh', zero_mul, zero_add, min_eq_right hD]
       rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg hB (sq_nonneg _)), ← mul_assoc,
         ← ENNReal.ofReal_mul (sq_nonneg _)]
       congr 2
@@ -432,14 +431,14 @@ theorem HasAngularTailBound.lintegral_lintegral_relative_min_comp_postVel_le
   have hsum (v : Vel d) :
       (∫⁻ σ, N v σ + R * L v σ ∂sphereMeasure d) =
         (∫⁻ σ, N v σ ∂sphereMeasure d) + R * (∫⁻ σ, L v σ ∂sphereMeasure d) := by
-    have hm : Measurable (fun σ : S => (v, σ)) := measurable_const.prodMk measurable_id
+    have hm : Measurable (fun σ : S ↦ (v, σ)) := measurable_const.prodMk measurable_id
     have hNv : Measurable (N v) := by
       simpa only [Function.uncurry, Function.comp_def] using hN.comp hm
-    exact (lintegral_add_left hNv (fun σ => R * L v σ)).trans
-      (congrArg (fun x => (∫⁻ σ, N v σ ∂sphereMeasure d) + x)
+    exact (lintegral_add_left hNv (fun σ ↦ R * L v σ)).trans
+      (congrArg (fun x ↦ (∫⁻ σ, N v σ ∂sphereMeasure d) + x)
         (lintegral_const_mul' (μ := sphereMeasure d) R (L v) hR))
   simp_rw [hsum]
-  have hn' : Measurable (fun v => ∫⁻ σ, N v σ ∂sphereMeasure d) := hN.lintegral_prod_right'
+  have hn' : Measurable (fun v ↦ ∫⁻ σ, N v σ ∂sphereMeasure d) := hN.lintegral_prod_right'
   rw [lintegral_add_left hn', lintegral_const_mul' R _ hR]
   refine (add_le_add hn (mul_le_mul_right hl R)).trans_eq ?_
   have hpow : r ^ 2 * r ^ (-2 * s) = r ^ (2 - 2 * s) := by

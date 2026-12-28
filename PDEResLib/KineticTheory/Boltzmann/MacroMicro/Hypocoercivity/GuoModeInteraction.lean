@@ -1,6 +1,6 @@
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeMacroscopic
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.DualTests
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.MomentumStress
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Moments.DualTests
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Stress.MomentumStress
 
 /-! # The mode of the Guo interaction functional in JFA (6.8) -/
 
@@ -23,7 +23,7 @@ private def modeStress {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 private theorem modeStress_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (r : MacroMomentIdx → E →L[ℝ] ℝ) (i j : Fin 3) (f : E) :
-    modeStress r i j f = macroMomentumStress (fun k => r k f) i j := by
+    modeStress r i j f = macroMomentumStress (fun k ↦ r k f) i j := by
   unfold modeStress macroMomentumStress
   split_ifs <;> simp [nsmul_eq_mul]
 
@@ -66,7 +66,7 @@ theorem guoVelocityInteraction_mem (ξ : Vel 3) (δ : ℝ) (f : ModeVelocity) :
   · apply modeMacroVelocity.add_mem
     · exact modeMacroVelocity.smul_mem _ (modeMacroVelocity.smul_mem _
         (modeMacroCoefficientVector_mem .mass))
-    · exact Submodule.sum_mem _ fun i _ => modeMacroVelocity.smul_mem _
+    · exact Submodule.sum_mem _ fun i _ ↦ modeMacroVelocity.smul_mem _
         (modeMacroCoefficientVector_mem (.mom i))
   · exact modeMacroVelocity.smul_mem _ (modeMacroCoefficientVector_mem .energy)
 
@@ -74,7 +74,7 @@ theorem guoVelocityInteraction_mem (ξ : Vel 3) (δ : ℝ) (f : ModeVelocity) :
 theorem inner_guoVelocityInteraction (ξ : Vel 3) (δ : ℝ) (f g : ModeVelocity) :
     ⟪guoVelocityInteraction ξ δ f, g⟫ = guoModeWeight ξ * (
       δ * (∑ j, ξ j * modeDualMoment (.linear j) f) * modeMacroCoefficientCLM .mass g +
-      (∑ i, (∑ j, ξ j * macroMomentumStress (fun k => modeDualMoment k f) i j) *
+      (∑ i, (∑ j, ξ j * macroMomentumStress (fun k ↦ modeDualMoment k f) i j) *
         modeMacroCoefficientCLM (.mom i) g) +
       (∑ j, ξ j * modeDualMoment (.cubic j) f) * modeMacroCoefficientCLM .energy g) := by
   simp only [guoVelocityInteraction, guoVelocityInteractionOf, smul_apply, add_apply, sum_apply,

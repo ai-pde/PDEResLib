@@ -40,11 +40,11 @@ profile, an integrable partner input and a positive angular truncation. -/
 theorem HasAngularTailBound.integrable_cutoff_mul_partner_mul_bounded
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) {ε : ℝ} (hε : 0 < ε)
-    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     {g : Vel d → ℝ} (hg : Integrable g)
     {p : Vel d × Vel d × sphere (0 : Vel d) 1 → ℂ} (hp : Measurable p)
     {M : ℝ} (hM : ∀ x, ‖p x‖ ≤ M) :
-    Integrable (fun x : Vel d × Vel d × sphere (0 : Vel d) 1 =>
+    Integrable (fun x : Vel d × Vel d × sphere (0 : Vel d) 1 ↦
       (g x.1 * (φ ‖x.2.1 - x.1‖ * (K.angularTruncation ε).ang
         (⟪x.2.1 - x.1, (x.2.2 : Vel d)⟫ / ‖x.2.1 - x.1‖))) • p x)
       (volume.prod (volume.prod (sphereMeasure d))) := by
@@ -56,7 +56,7 @@ theorem HasAngularTailBound.integrable_cutoff_mul_partner_mul_bounded
   have hQ : Integrable Q (ν.prod σ) := by
     simpa only [Q, sub_zero, mul_one] using
       h.integrable_cutoff_mul_bounded hd hε hφ hΦ (0 : V)
-        (p := fun _ => 1) measurable_const (M := 1) (by simp)
+        (p := fun _ ↦ 1) measurable_const (M := 1) (by simp)
   let e (x : V × V × sphere (0 : V) 1) := (x.1, x.2.1 - x.1, x.2.2)
   have he : MeasurePreserving e (ν.prod (ν.prod σ)) (ν.prod (ν.prod σ)) := by
     let A := (MeasurableEquiv.prodAssoc : (V × V) × sphere (0 : V) 1 ≃ᵐ V × V × sphere (0 : V) 1)
@@ -76,7 +76,7 @@ tail bound and the integrable kinetic profile. -/
 theorem HasAngularTailBound.signedWeakCollision_angularTruncation_eq_partner_first
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) {ε : ℝ} (hε : 0 < ε)
-    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     {g : Vel d → ℝ} (hg : Integrable g) (H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
     Cutoff.signedWeakCollision (K.angularTruncation ε) φ g H T =
       partnerInputDifference (K.angularTruncation ε) φ g H T +
@@ -97,11 +97,11 @@ theorem HasAngularTailBound.signedWeakCollision_angularTruncation_eq_partner_fir
   let p (y : V × X) := (H y.2.1 - H (W y)) • T (W y)
   let q (y : V × X) := H (W y) • T (W y) - H y.2.1 • T y.2.1
   have hW : Continuous W := by
-    change Continuous (fun y : V × V × sphere (0 : V) 1 =>
+    change Continuous (fun y : V × V × sphere (0 : V) 1 ↦
       postVel y.2.1 y.1 (y.2.2 : V))
     unfold postVel
     fun_prop
-  have hv : Continuous (fun y : V × X => y.2.1) := continuous_fst.comp continuous_snd
+  have hv : Continuous (fun y : V × X ↦ y.2.1) := continuous_fst.comp continuous_snd
   have hp : Measurable p :=
     (((H.continuous.comp hv).sub (H.continuous.comp hW)).smul (T.continuous.comp hW)).measurable
   have hq : Measurable q :=
@@ -144,8 +144,8 @@ theorem HasAngularTailBound.signedWeakCollision_angularTruncation_eq_partner_fir
   have eJ : (∫ y, J (E y) ∂μ) = ∫ y, J y ∂μ :=
     he.integral_comp E.measurableEmbedding J
   have hE (y : V × X) : E y = (y.2.1, y.1, y.2.2) := rfl
-  have hi' : Integrable (fun y => I (E y)) μ := he.integrable_comp_of_integrable hi
-  have hj' : Integrable (fun y => J (E y)) μ := he.integrable_comp_of_integrable hj
+  have hi' : Integrable (fun y ↦ I (E y)) μ := he.integrable_comp_of_integrable hi
+  have hj' : Integrable (fun y ↦ J (E y)) μ := he.integrable_comp_of_integrable hj
   have eq := Cutoff.signedWeakCollision_eq_add_inputDifference_productDifference
     (K.angularTruncation ε) φ g H T
     (by simpa only [I, B, p, W, w, hE, CollisionKernel.angularKernel_B, mul_comm (g _)] using hi')
@@ -164,7 +164,7 @@ in the cancellation-kernel bound, with the real product `p = H · Re T`. -/
 theorem HasAngularTailBound.partnerProductDifference_angularTruncation_eq_ofReal
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) {ε : ℝ} (hε : 0 < ε)
-    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     (g : Vel d → ℝ) (H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) (hT : ∀ v, (T v).im = 0) :
     partnerProductDifference (K.angularTruncation ε) φ g H T =
       (↑(∫ vs, g vs * ∫ v, ∫ σ : sphere (0 : Vel d) 1,
@@ -186,12 +186,12 @@ theorem HasAngularTailBound.partnerProductDifference_angularTruncation_eq_ofReal
     change H v • T v = ((H v * (T v).re : ℝ) : ℂ)
     rw [Complex.ofReal_mul, hr, Complex.real_smul]
   rw [← integral_complex_ofReal]
-  refine integral_congr_ae (ae_of_all _ fun vs => ?_)
+  refine integral_congr_ae (ae_of_all _ fun vs ↦ ?_)
   dsimp only
   rw [Complex.ofReal_mul, Complex.real_smul]
   congr 1
   have hw : Continuous (w vs) := by
-    change Continuous (fun x : Vel d × sphere (0 : Vel d) 1 => postVel x.1 vs x.2)
+    change Continuous (fun x : Vel d × sphere (0 : Vel d) 1 ↦ postVel x.1 vs x.2)
     unfold postVel
     fun_prop
   have hp : Continuous p := H.continuous.mul (Complex.continuous_re.comp T.continuous)
@@ -211,7 +211,7 @@ theorem HasAngularTailBound.partnerProductDifference_angularTruncation_eq_ofReal
         ∂sphereMeasure d :=
     integral_prod _ hi
   rw [← he, ← integral_complex_ofReal]
-  refine integral_congr_ae (ae_of_all _ fun x => ?_)
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   dsimp only
   rw [hP, hP]
   change (↑(B vs x) : ℂ) * ((p (w vs x) : ℂ) - (p x.1 : ℂ)) = _

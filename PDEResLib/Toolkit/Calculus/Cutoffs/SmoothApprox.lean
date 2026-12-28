@@ -39,20 +39,21 @@ def smoothRestrict (K : Set E) : Subalgebra ℝ C(K, ℝ) where
   carrier := {h | ∃ G : E → ℝ, ContDiff ℝ ∞ G ∧ ∀ x : K, h x = G x}
   mul_mem' := by
     rintro a b ⟨G, hG, ha⟩ ⟨H, hH, hb⟩
-    exact ⟨fun x => G x * H x, hG.mul hH, fun x => by simp [ha, hb]⟩
+    exact ⟨fun x ↦ G x * H x, hG.mul hH, fun x ↦ by simp [ha, hb]⟩
   add_mem' := by
     rintro a b ⟨G, hG, ha⟩ ⟨H, hH, hb⟩
-    exact ⟨fun x => G x + H x, hG.add hH, fun x => by simp [ha, hb]⟩
-  algebraMap_mem' := fun c => ⟨fun _ => c, contDiff_const, fun x => by simp⟩
+    exact ⟨fun x ↦ G x + H x, hG.add hH, fun x ↦ by simp [ha, hb]⟩
+  algebraMap_mem' := fun c ↦ ⟨fun _ ↦ c, contDiff_const, fun x ↦ by simp⟩
 
+/-- Restrictions of smooth functions to the compact set separate its points. -/
 theorem smoothRestrict_separatesPoints (K : Set E) : (smoothRestrict K).SeparatesPoints := by
   intro x y hxy
   have hne : ‖(x : E) - y‖ ≠ 0 := by
     rw [norm_ne_zero_iff, sub_ne_zero]
-    exact fun h => hxy (Subtype.ext h)
+    exact fun h ↦ hxy (Subtype.ext h)
   obtain ⟨g, -, hg⟩ := exists_dual_vector ℝ ((x : E) - y) hne
-  refine ⟨fun z => g z, ⟨⟨fun z : K => g z, by fun_prop⟩, ⟨fun z => g z, g.contDiff,
-    fun z => rfl⟩, rfl⟩, ?_⟩
+  refine ⟨fun z ↦ g z, ⟨⟨fun z : K ↦ g z, by fun_prop⟩, ⟨fun z ↦ g z, g.contDiff,
+    fun z ↦ rfl⟩, rfl⟩, ?_⟩
   intro h
   simp only at h
   rw [← sub_eq_zero, ← map_sub, hg] at h
@@ -62,13 +63,14 @@ theorem smoothRestrict_separatesPoints (K : Set E) : (smoothRestrict K).Separate
 theorem exists_contDiff_near_real {K : Set E} (hK : IsCompact K) {f : E → ℝ}
     (hf : ContinuousOn f K) {ε : ℝ} (hε : 0 < ε) :
     ∃ G : E → ℝ, ContDiff ℝ ∞ G ∧ ∀ x ∈ K, ‖G x - f x‖ < ε := by
-  haveI : CompactSpace K := isCompact_iff_compactSpace.mp hK
+  have : CompactSpace K := isCompact_iff_compactSpace.mp hK
   obtain ⟨⟨h, G, hG, hhG⟩, hh⟩ :=
     ContinuousMap.exists_mem_subalgebra_near_continuous_of_separatesPoints (smoothRestrict K)
-      (smoothRestrict_separatesPoints K) (K.restrict f) (continuousOn_iff_continuous_restrict.mp hf)
+      (smoothRestrict_separatesPoints K) (K.domRestrict f) (continuousOn_iff_continuous_domRestrict.mp hf)
       ε hε
-  refine ⟨G, hG, fun x hx => ?_⟩
+  refine ⟨G, hG, fun x hx ↦ ?_⟩
   have := hh ⟨x, hx⟩
+  change |h ⟨x, hx⟩ - f x| < ε at this
   simpa [hhG] using this
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
@@ -81,14 +83,14 @@ theorem exists_contDiff_near {K : Set E} (hK : IsCompact K) {f : E → F}
   classical
   set b := Module.finBasis ℝ F
   set S : ℝ := ∑ i, ‖b i‖ with hS
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => norm_nonneg _
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ ↦ norm_nonneg _
   set η : ℝ := ε / (S + 1) with hη
   have hη0 : 0 < η := by positivity
-  have hcoord : ∀ i, ContinuousOn (fun x => b.coord i (f x)) K := fun i =>
+  have hcoord : ∀ i, ContinuousOn (fun x ↦ b.coord i (f x)) K := fun i ↦
     (LinearMap.continuous_of_finiteDimensional (b.coord i)).comp_continuousOn hf
-  choose G hG hGK using fun i => exists_contDiff_near_real hK (hcoord i) hη0
-  refine ⟨fun x => ∑ i, G i x • b i, ContDiff.sum fun i _ => (hG i).smul contDiff_const,
-    fun x hx => ?_⟩
+  choose G hG hGK using fun i ↦ exists_contDiff_near_real hK (hcoord i) hη0
+  refine ⟨fun x ↦ ∑ i, G i x • b i, ContDiff.sum fun i _ ↦ (hG i).smul contDiff_const,
+    fun x hx ↦ ?_⟩
   have hfx : f x = ∑ i, b.coord i (f x) • b i := by
     simp only [Module.Basis.coord_apply]
     exact (b.sum_repr (f x)).symm
@@ -96,7 +98,7 @@ theorem exists_contDiff_near {K : Set E} (hK : IsCompact K) {f : E → F}
   simp_rw [← sub_smul]
   calc ‖∑ i, (G i x - b.coord i (f x)) • b i‖
       ≤ ∑ i, ‖(G i x - b.coord i (f x)) • b i‖ := norm_sum_le _ _
-    _ ≤ ∑ i, η * ‖b i‖ := Finset.sum_le_sum fun i _ => by
+    _ ≤ ∑ i, η * ‖b i‖ := Finset.sum_le_sum fun i _ ↦ by
         rw [norm_smul]
         exact mul_le_mul_of_nonneg_right (hGK i x hx).le (norm_nonneg _)
     _ = η * S := by rw [hS, Finset.mul_sum]

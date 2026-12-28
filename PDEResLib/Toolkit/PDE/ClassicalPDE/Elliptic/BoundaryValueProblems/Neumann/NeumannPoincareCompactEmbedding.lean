@@ -47,7 +47,7 @@ theorem exists_norm_toLp_sq_le_mul_dirichletEnergy_of_mem_meanZero
     (volume_toReal_pos hb hΩc.nonempty).ne'
   refine exists_norm_toLp_sq_le_mul_dirichletEnergy_of_isClosed hΩc.isPreconnected hcpt
     (meanZero hb)
-    (isClosed_meanZero hb) fun v hv c hc => ?_
+    (isClosed_meanZero hb) fun v hv c hc ↦ ?_
   have hv' : meanCLM hb v = 0 := by
     rw [meanCLM_apply]; exact (mem_meanZero_iff hb v).mp hv
   rw [eq_smul_oneH1_of_ae_eq_const hb hc, map_smul, smul_eq_mul, meanCLM_oneH1] at hv'
@@ -61,7 +61,7 @@ theorem exists_norm_toLp_sq_le_mul_dirichletEnergy_of_integral_eq_zero
     ∃ Cp : ℝ, 0 ≤ Cp ∧ ∀ v : WkpSpace volume Ω 2 1 ℝ, ∫ x in Ω, v x = 0 →
       ‖v.toLp‖ ^ 2 ≤ Cp * dirichletEnergy v := by
   obtain ⟨Cp, hCp, hP⟩ := exists_norm_toLp_sq_le_mul_dirichletEnergy_of_mem_meanZero hb hΩc hcpt
-  exact ⟨Cp, hCp, fun v hv => hP v ((mem_meanZero_iff hb v).mpr hv)⟩
+  exact ⟨Cp, hCp, fun v hv ↦ hP v ((mem_meanZero_iff hb v).mpr hv)⟩
 
 /-! ### Poincaré–Wirtinger inequality -/
 
@@ -72,19 +72,19 @@ theorem exists_eLpNorm_sub_setAverage_sq_le_mul_dirichletEnergy
     (hΩc : IsConnected (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hcpt : IsCompactOperator (WkpSpace.toLpCLM ℝ volume Ω 2 1 ℝ)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : WkpSpace volume Ω 2 1 ℝ,
-      (eLpNorm (fun x => u x - ⨍ y in Ω, u y) 2
+      (eLpNorm (fun x ↦ u x - ⨍ y in Ω, u y) 2
           (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal ^ 2
         ≤ C * dirichletEnergy u := by
   obtain ⟨C, hC0, hC⟩ := exists_norm_toLp_sq_le_mul_dirichletEnergy_of_mem_meanZero hb hΩc hcpt
-  refine ⟨C, hC0, fun u => ?_⟩
-  haveI := isFiniteMeasure_restrict_of_isBounded hb
+  refine ⟨C, hC0, fun u ↦ ?_⟩
+  have := isFiniteMeasure_restrict_of_isBounded hb
   have hvol : volume.real (Ω : Set (EuclideanSpace ℝ (Fin d))) ≠ 0 := by
     rw [measureReal_def]
     exact (volume_toReal_pos hb hΩc.nonempty).ne'
   set c : ℝ := ⨍ y in Ω, u y with hc
   set w : WkpSpace volume Ω 2 1 ℝ := u - c • oneH1 hb with hw
   have hw_coe : (⇑w : EuclideanSpace ℝ (Fin d) → ℝ)
-      =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun x => u x - c := by
+      =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun x ↦ u x - c := by
     filter_upwards [Lp.coeFn_sub u.toLp (c • oneH1 hb).toLp,
       Lp.coeFn_smul c (oneH1 hb).toLp, oneH1_coeFn hb] with x h1 h2 h3
     rw [hw, WkpSpace.coeFn_def, WkpSpace.toLp_sub, h1, Pi.sub_apply, WkpSpace.toLp_smul, h2,

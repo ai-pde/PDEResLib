@@ -41,15 +41,14 @@ theorem exists_theta {γ δ : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) :
     _ = 1 + δ := by
         rw [← Real.rpow_mul (by linarith), show -γ⁻¹ * -γ = 1 by field_simp, Real.rpow_one]
 
-set_option maxHeartbeats 800000 in
 variable (d) in
 /-- **The core Harnack estimate** (CS Theorem 10.1). -/
 theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam)
     (hlL : lam ≤ Lam) (hσ₀ : 0 < σ₀) :
     ∃ R₀ T₀ γ : ℝ, 0 < R₀ ∧ R₀ ≤ 1 / 2 ∧ 0 ≤ T₀ ∧ 0 < γ ∧ ∀ σ, σ₀ ≤ σ → σ < 2 →
       ∀ (C₀ : ℝ) (u : E → ℝ), 0 ≤ C₀ → C₀ ≤ 1 →
-      IsNonlocalPucciSub σ lam Lam (fun _ => -C₀) (ball 0 1) u →
-      IsNonlocalPucciSuper σ lam Lam (fun _ => C₀) (ball 0 1) u → (∀ x, 0 ≤ u x) → u 0 ≤ 1 →
+      IsNonlocalPucciSub σ lam Lam (fun _ ↦ -C₀) (ball 0 1) u →
+      IsNonlocalPucciSuper σ lam Lam (fun _ ↦ C₀) (ball 0 1) u → (∀ x, 0 ≤ u x) → u 0 ≤ 1 →
       ∀ x ∈ closedBall (0 : E) R₀, u x * (R₀ - ‖x‖) ^ γ ≤ T₀ := by
   obtain ⟨ε, CL, K, hε, hCL, hK, hLE⟩ := lEps_isNonlocalPucciSuper d hd hl hlL hσ₀
   obtain ⟨C₁, hC₁, hTP⟩ := exists_tail_point d hd hl hlL hσ₀
@@ -86,9 +85,9 @@ theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
   intro σ hσ hσ2 C₀ u hC₀ hC₀1 hsub hsup hu0 hu00
   have hσ0 : 0 < σ := hσ₀.trans_le hσ
   have hR₀ball : closedBall (0 : E) R₀ ⊆ ball 0 1 := closedBall_subset_ball (by linarith)
-  have hcont : ContinuousOn (fun x : E => u x * (R₀ - ‖x‖) ^ γ) (closedBall 0 R₀) :=
+  have hcont : ContinuousOn (fun x : E ↦ u x * (R₀ - ‖x‖) ^ γ) (closedBall 0 R₀) :=
     (hsup.2.1.mono hR₀ball).mul ((continuous_const.sub continuous_norm).continuousOn.rpow_const
-      fun _ _ => Or.inr hγ.le)
+      fun _ _ ↦ Or.inr hγ.le)
   obtain ⟨x₀, hx₀, hmax⟩ := (isCompact_closedBall (0 : E) R₀).exists_isMaxOn
     (nonempty_closedBall.2 hR₀.le) hcont
   intro x hx
@@ -136,7 +135,7 @@ theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
       rw [e]; linarith
     have hpos : 0 < d₀ * (1 - θ / 2) := mul_pos hd₀ (by linarith)
     have hfy := hmax (mem_closedBall_zero_iff.2 hy1.le)
-    simp only [mem_setOf_eq] at hfy
+    simp only [mem_ofPred_eq] at hfy
     have h1 : (R₀ - ‖y‖) ^ (-γ) ≤ (d₀ * (1 - θ / 2)) ^ (-γ) :=
       Real.rpow_le_rpow_of_nonpos hpos hRy (by linarith)
     have h2 : u y = u y * (R₀ - ‖y‖) ^ γ * (R₀ - ‖y‖) ^ (-γ) := by
@@ -148,8 +147,8 @@ theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
           rw [hc_def, hux₀, Real.mul_rpow hd₀.le (by linarith)]; ring
   clear_value c r d₀ t
   -- Step A: the `L^ε` lemma for `u` at `0`
-  have hsupA : IsNonlocalPucciSuper σ lam Lam (fun _ => C₀) (ball 0 (K * R₀)) u :=
-    hsup.mono (ball_subset_ball (by rw [hKR₀]; norm_num)) fun _ _ => le_rfl
+  have hsupA : IsNonlocalPucciSuper σ lam Lam (fun _ ↦ C₀) (ball 0 (K * R₀)) u :=
+    hsup.mono (ball_subset_ball (by rw [hKR₀]; norm_num)) fun _ _ ↦ le_rfl
   have hC₀R : C₀ * R₀ ^ σ ≤ 1 := by
     have : R₀ ^ σ ≤ 1 := Real.rpow_le_one hR₀.le (by linarith) hσ0.le
     calc C₀ * R₀ ^ σ ≤ 1 * 1 := mul_le_mul hC₀1 this (by positivity) zero_le_one
@@ -164,11 +163,11 @@ theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
   have hθr : θ * r ≤ 1 / 4 := (mul_le_of_le_one_left hr.le hθ1).trans hr1
   have hρ1 : ρ ≤ 1 := by linarith
   have hρθr : ρ ≤ θ * r := by linarith
-  have hballρ : ball x₀ ρ ⊆ ball (0 : E) 1 := fun y hy => by
+  have hballρ : ball x₀ ρ ⊆ ball (0 : E) 1 := fun y hy ↦ by
     rw [mem_ball_zero_iff]
     linarith [(hcU y (ball_subset_ball hρθr hy)).1]
-  have hv : IsNonlocalPucciSuper σ lam Lam (fun _ => C₀) (ball x₀ ρ) (fun z => -u z + c) :=
-    ((hsub.neg).add_const hσ0 c).mono hballρ fun _ _ => by simp
+  have hv : IsNonlocalPucciSuper σ lam Lam (fun _ ↦ C₀) (ball x₀ ρ) (fun z ↦ -u z + c) :=
+    ((hsub.neg).add_const hσ0 c).mono hballρ fun _ _ ↦ by simp
   set T := 2 * Lam * (2 / ρ) ^ (d + 2) * C₁ with hT_def
   have hT : 0 < T := by positivity
   have htail : ∀ x ∈ ball x₀ ρ, ENNReal.ofReal (2 * (2 - σ) * Lam) *
@@ -176,17 +175,17 @@ theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
     intro x hx
     have hxR : ‖x‖ < R₀ := (hcU x (ball_subset_ball hρθr hx)).1
     have hxx : ‖x - x₁‖ ≤ 1 := by linarith [norm_sub_le x x₁]
-    have hvan : ∀ y : E, ‖y‖ < ρ → max (u (x + y) - c) 0 ≤ 0 := fun y hy => by
+    have hvan : ∀ y : E, ‖y‖ < ρ → max (u (x + y) - c) 0 ≤ 0 := fun y hy ↦ by
       have hxy : x + y ∈ ball x₀ (θ * r) := by
         rw [mem_ball, dist_eq_norm] at hx ⊢
         have : x + y - x₀ = (x - x₀) + y := by abel
         rw [this]; linarith [norm_add_le (x - x₀) y]
       exact max_le (by linarith [(hcU _ hxy).2]) le_rfl
-    have hs := lintegral_shift_le hd hσ0.le hσ2.le (g := fun z => max (u z - c) 0)
-      (g₂ := fun z => max (u z - 2) 0) (fun z => max_le_max (by linarith) le_rfl) hρ hρ1 hxx
+    have hs := lintegral_shift_le hd hσ0.le hσ2.le (g := fun z ↦ max (u z - c) 0)
+      (g₂ := fun z ↦ max (u z - 2) 0) (fun z ↦ max_le_max (by linarith) le_rfl) hρ hρ1 hxx
       hvan
-    have heq : (fun y => ENNReal.ofReal (max (-(-u (x + y) + c)) 0 * nlKernel d σ y)) =
-        fun y => ENNReal.ofReal (max (u (x + y) - c) 0 * nlKernel d σ y) := by
+    have heq : (fun y ↦ ENNReal.ofReal (max (-(-u (x + y) + c)) 0 * nlKernel d σ y)) =
+        fun y ↦ ENNReal.ofReal (max (u (x + y) - c) 0 * nlKernel d σ y) := by
       funext y; congr 3; ring
     rw [heq]
     calc ENNReal.ofReal (2 * (2 - σ) * Lam) *
@@ -205,7 +204,7 @@ theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
       _ = ENNReal.ofReal T := by
           rw [← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 2 * Lam * (2 / ρ) ^ (d + 2))]
   have hw := hv.max_zero hd hσ0 hσ2 hl hlL (U := ball x₀ (θ * r)) (ball_subset_ball hρθr)
-    (fun y hy => by have := (hcU y hy).2; linarith) hC₀ hT.le htail
+    (fun y hy ↦ by have := (hcU y hy).2; linarith) hC₀ hT.le htail
   -- Step D: the `L^ε` lemma for `w` at `x₀`
   set ρ' := ρ / K with hρ'_def
   have hρ' : 0 < ρ' := by positivity
@@ -217,8 +216,8 @@ theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
   set η := max (-u x₀ + c) 0 + (C₀ + T) * ρ' ^ σ with hη_def
   have hρ'σ : 0 < ρ' ^ σ := Real.rpow_pos_of_pos hρ' σ
   have hη : 0 < η := add_pos_of_nonneg_of_pos (le_max_right _ _) (by positivity)
-  have hD := hLE σ hσ hσ2 x₀ ρ' (C₀ + T) η (fun y => max (-u y + c) 0) hρ' (by positivity) hη
-    (by rw [hKρ']; exact hw) (fun x => le_max_right _ _)
+  have hD := hLE σ hσ hσ2 x₀ ρ' (C₀ + T) η (fun y ↦ max (-u y + c) 0) hρ' (by positivity) hη
+    (by rw [hKρ']; exact hw) (fun x ↦ le_max_right _ _)
     (le_add_of_nonneg_right (by positivity)) (le_add_of_nonneg_left (le_max_right _ _))
     (u x₀ / 2) (by positivity)
   -- Step E: `B_{ρ'}(x₀)` is covered by the two small sets

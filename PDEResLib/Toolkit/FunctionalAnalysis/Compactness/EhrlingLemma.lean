@@ -39,20 +39,20 @@ theorem exists_norm_le_mul_add_mul_norm_comp {i : X →L[ℝ] Y} (hi : IsCompact
   by_contra hcon
   push Not at hcon
   -- for every `n` there is `u` violating the inequality with `C = n`
-  have hseq : ∀ n : ℕ, ∃ u : X, ε * ‖u‖ + (n : ℝ) * ‖j (i u)‖ < ‖i u‖ := fun n =>
+  have hseq : ∀ n : ℕ, ∃ u : X, ε * ‖u‖ + (n : ℝ) * ‖j (i u)‖ < ‖i u‖ := fun n ↦
     hcon n (Nat.cast_nonneg n)
   choose u hu using hseq
   -- normalise: `v n = u n / ‖i (u n)‖`
-  have hpos : ∀ n, 0 < ‖i (u n)‖ := fun n => by
+  have hpos : ∀ n, 0 < ‖i (u n)‖ := fun n ↦ by
     have := hu n
     have h1 : 0 ≤ ε * ‖u n‖ := by positivity
     have h2 : 0 ≤ (n : ℝ) * ‖j (i (u n))‖ := by positivity
     linarith
-  set v : ℕ → X := fun n => (‖i (u n)‖)⁻¹ • u n with hv
-  have hiv : ∀ n, ‖i (v n)‖ = 1 := fun n => by
+  set v : ℕ → X := fun n ↦ (‖i (u n)‖)⁻¹ • u n with hv
+  have hiv : ∀ n, ‖i (v n)‖ = 1 := fun n ↦ by
     simp only [hv, map_smul, norm_smul, norm_inv, norm_norm]
     exact inv_mul_cancel₀ (hpos n).ne'
-  have hvbound : ∀ n, ‖v n‖ < ε⁻¹ := fun n => by
+  have hvbound : ∀ n, ‖v n‖ < ε⁻¹ := fun n ↦ by
     have h := hu n
     have h2 : 0 ≤ (n : ℝ) * ‖j (i (u n))‖ := by positivity
     have hlt : ε * ‖u n‖ < ‖i (u n)‖ := by linarith
@@ -60,7 +60,7 @@ theorem exists_norm_le_mul_add_mul_norm_comp {i : X →L[ℝ] Y} (hi : IsCompact
     rw [← div_eq_inv_mul, div_lt_iff₀ (hpos n)]
     calc ‖u n‖ = ε⁻¹ * (ε * ‖u n‖) := by field_simp
       _ < ε⁻¹ * ‖i (u n)‖ := by gcongr
-  have hjv : ∀ n : ℕ, (n : ℝ) * ‖j (i (v n))‖ < 1 := fun n => by
+  have hjv : ∀ n : ℕ, (n : ℝ) * ‖j (i (v n))‖ < 1 := fun n ↦ by
     have h := hu n
     have h1 : 0 ≤ ε * ‖u n‖ := by positivity
     have hlt : (n : ℝ) * ‖j (i (u n))‖ < ‖i (u n)‖ := by linarith
@@ -74,25 +74,25 @@ theorem exists_norm_le_mul_add_mul_norm_comp {i : X →L[ℝ] Y} (hi : IsCompact
     exact ⟨ε⁻¹, by rintro _ ⟨n, rfl⟩; simpa using (hvbound n).le⟩
   have hK : IsCompact (closure (i '' Set.range v)) :=
     hi.isCompact_closure_image_of_bounded hbdd
-  obtain ⟨y, -, φ, hφ, hlim⟩ := hK.tendsto_subseq (x := fun n => i (v n))
-    fun n => subset_closure ⟨v n, ⟨n, rfl⟩, rfl⟩
+  obtain ⟨y, -, φ, hφ, hlim⟩ := hK.tendsto_subseq (x := fun n ↦ i (v n))
+    fun n ↦ subset_closure ⟨v n, ⟨n, rfl⟩, rfl⟩
   -- `‖y‖ = 1`
   have hnorm : ‖y‖ = 1 := by
     have h := (continuous_norm.tendsto y).comp hlim
-    have : Tendsto (fun n => ‖i (v (φ n))‖) atTop (𝓝 1) := by
+    have : Tendsto (fun n ↦ ‖i (v (φ n))‖) atTop (𝓝 1) := by
       simp only [hiv]; exact tendsto_const_nhds
     exact tendsto_nhds_unique h this
   -- `j y = 0`
   have hjy : j y = 0 := by
-    have h1 : Tendsto (fun n => j (i (v (φ n)))) atTop (𝓝 (j y)) :=
+    have h1 : Tendsto (fun n ↦ j (i (v (φ n)))) atTop (𝓝 (j y)) :=
       (j.continuous.tendsto y).comp hlim
-    have h2 : Tendsto (fun n => j (i (v (φ n)))) atTop (𝓝 0) := by
+    have h2 : Tendsto (fun n ↦ j (i (v (φ n)))) atTop (𝓝 0) := by
       rw [tendsto_zero_iff_norm_tendsto_zero]
-      have hφ' : Tendsto (fun n => ((φ n : ℕ) : ℝ)) atTop atTop :=
+      have hφ' : Tendsto (fun n ↦ ((φ n : ℕ) : ℝ)) atTop atTop :=
         tendsto_natCast_atTop_atTop.comp hφ.tendsto_atTop
-      have hlim0 : Tendsto (fun n => ((φ n : ℕ) : ℝ)⁻¹) atTop (𝓝 0) :=
+      have hlim0 : Tendsto (fun n ↦ ((φ n : ℕ) : ℝ)⁻¹) atTop (𝓝 0) :=
         tendsto_inv_atTop_zero.comp hφ'
-      refine squeeze_zero' (Eventually.of_forall fun n => norm_nonneg _) ?_ hlim0
+      refine squeeze_zero' (Eventually.of_forall fun n ↦ norm_nonneg _) ?_ hlim0
       filter_upwards [eventually_ge_atTop 1] with n hn
       have hφn : (1 : ℝ) ≤ φ n := by
         have : 1 ≤ φ n := le_trans hn (hφ.id_le n)
@@ -123,7 +123,7 @@ theorem exists_norm_equiv_add_norm_comp {i : X →L[ℝ] Y} (hi : IsCompactOpera
       ∀ u : X, c₁ * (A u + ‖j (i u)‖) ≤ ‖u‖ ∧ ‖u‖ ≤ c₂ * (A u + ‖j (i u)‖) := by
   obtain ⟨C, hC0, hC⟩ :=
     hi.exists_norm_le_mul_add_mul_norm_comp j hj (ε := 1 / 2) (by norm_num)
-  refine ⟨1 / (1 + K), 2 * (1 + C), by positivity, by positivity, fun u => ?_⟩
+  refine ⟨1 / (1 + K), 2 * (1 + C), by positivity, by positivity, fun u ↦ ?_⟩
   constructor
   · rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     have := hA1 u

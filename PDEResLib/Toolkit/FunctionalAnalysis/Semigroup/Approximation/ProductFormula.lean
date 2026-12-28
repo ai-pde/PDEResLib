@@ -57,18 +57,17 @@ def poissonWeight (a : ℝ) (k : ℕ) : ℝ := Real.exp (-a) * (a ^ k / k.factor
 
 /-- `∑ₖ aᵏ / k! = e^a`. -/
 private theorem hasSum_pow_div_factorial (a : ℝ) :
-    HasSum (fun k : ℕ => a ^ k / k.factorial) (Real.exp a) := by
+    HasSum (fun k : ℕ ↦ a ^ k / k.factorial) (Real.exp a) := by
   rw [Real.exp_eq_exp_ℝ]
   exact NormedSpace.expSeries_div_hasSum_exp a
 
 /-- `∑ₖ k aᵏ / k! = a e^a`. -/
 private theorem hasSum_mul_pow_div_factorial (a : ℝ) :
-    HasSum (fun k : ℕ => k * a ^ k / k.factorial) (a * Real.exp a) := by
+    HasSum (fun k : ℕ ↦ k * a ^ k / k.factorial) (a * Real.exp a) := by
   refine (hasSum_nat_add_iff' 1).1 ?_
   simp only [Finset.range_one, Finset.sum_singleton, CharP.cast_eq_zero, zero_mul, zero_div,
     sub_zero]
   convert (hasSum_pow_div_factorial a).mul_left a using 1
-  all_goals try rfl
   funext k
   rw [Nat.factorial_succ]
   push_cast
@@ -77,12 +76,11 @@ private theorem hasSum_mul_pow_div_factorial (a : ℝ) :
 
 /-- `∑ₖ k (k − 1) aᵏ / k! = a² e^a`. -/
 private theorem hasSum_mul_sub_one_mul_pow_div_factorial (a : ℝ) :
-    HasSum (fun k : ℕ => k * (k - 1) * a ^ k / k.factorial) (a ^ 2 * Real.exp a) := by
+    HasSum (fun k : ℕ ↦ k * (k - 1) * a ^ k / k.factorial) (a ^ 2 * Real.exp a) := by
   refine (hasSum_nat_add_iff' 2).1 ?_
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, CharP.cast_eq_zero,
     zero_mul, zero_div, Nat.cast_one, sub_self, mul_zero, add_zero, sub_zero]
   convert (hasSum_pow_div_factorial a).mul_left (a ^ 2) using 1
-  all_goals try rfl
   funext k
   rw [Nat.factorial_succ, Nat.factorial_succ]
   push_cast
@@ -96,13 +94,12 @@ theorem hasSum_poissonWeight (a : ℝ) : HasSum (poissonWeight a) 1 := by
 
 /-- The variance of the Poisson weights is `a`: `∑ p_k(a) (k − a)² = a`. -/
 theorem hasSum_poissonWeight_mul_sq (a : ℝ) :
-    HasSum (fun k : ℕ => poissonWeight a k * ((k : ℝ) - a) ^ 2) a := by
+    HasSum (fun k : ℕ ↦ poissonWeight a k * ((k : ℝ) - a) ^ 2) a := by
   have h := (((hasSum_mul_sub_one_mul_pow_div_factorial a).add
     (hasSum_mul_pow_div_factorial a)).sub (((hasSum_mul_pow_div_factorial a).mul_left (2 * a)).sub
       ((hasSum_pow_div_factorial a).mul_left (a ^ 2)))).mul_left (Real.exp (-a))
   have he : Real.exp (-a) * Real.exp a = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   convert h using 1
-  all_goals try rfl
   · funext k
     simp only [poissonWeight]
     ring
@@ -131,14 +128,14 @@ private theorem exp_ofReal (r : ℝ) : NormedSpace.exp ((r : ℝ) : 𝕜) = ((Re
 
 /-- `exp (a (L − 1)) x = ∑ₖ p_k(a) Lᵏ x`, with the Poisson weights `p_k(a) = e^{-a} aᵏ / k!`. -/
 theorem hasSum_poissonWeight_smul_pow_apply (L : X →L[𝕜] X) (a : ℝ) (x : X) :
-    HasSum (fun k : ℕ => poissonWeight a k • (L ^ k) x)
+    HasSum (fun k : ℕ ↦ poissonWeight a k • (L ^ k) x)
       (NormedSpace.exp ((a : 𝕜) • (L - 1)) x) := by
   have hsplit : (a : 𝕜) • (L - 1) = (a : 𝕜) • L + algebraMap 𝕜 (X →L[𝕜] X) (-(a : 𝕜)) := by
     rw [Algebra.algebraMap_eq_smul_one, smul_sub, neg_smul, sub_eq_add_neg]
   have hexp : NormedSpace.exp ((a : 𝕜) • (L - 1)) =
       NormedSpace.exp ((a : 𝕜) • L) * algebraMap 𝕜 (X →L[𝕜] X) ((Real.exp (-a) : ℝ) : 𝕜) := by
     have hb : ∀ y : X →L[𝕜] X, y ∈ Metric.eball (0 : X →L[𝕜] X)
-        (NormedSpace.expSeries 𝕜 (X →L[𝕜] X)).radius := fun y => by
+        (NormedSpace.expSeries 𝕜 (X →L[𝕜] X)).radius := fun y ↦ by
       rw [NormedSpace.expSeries_radius_eq_top]; exact Metric.mem_eball.2 (edist_lt_top _ _)
     rw [hsplit, NormedSpace.exp_add_of_commute_of_mem_ball
       (Algebra.commute_algebraMap_right _ _) (hb _) (hb _),
@@ -201,7 +198,7 @@ theorem norm_exp_smul_sub_one_apply_sub_pow_apply_le {L : X →L[𝕜] X} {M : �
   have hg := (((hasSum_poissonWeight_mul_sq a).add ((hasSum_poissonWeight a).mul_right a)).mul_right
     c)
   rw [one_smul] at hd
-  refine (hd.norm_le_of_bounded hg fun k => ?_).trans (le_of_eq ?_)
+  refine (hd.norm_le_of_bounded hg fun k ↦ ?_).trans (le_of_eq ?_)
   · rw [← smul_sub, norm_smul, Real.norm_of_nonneg (poissonWeight_nonneg ha0.le k)]
     refine le_of_le_of_eq (mul_le_mul_of_nonneg_left ?_ (poissonWeight_nonneg ha0.le k))
       (by ring : poissonWeight a k * ((((k : ℝ) - a) ^ 2 + a) * c) = _)
@@ -223,9 +220,9 @@ theorem norm_exp_smul_sub_one_apply_sub_pow_apply_le {L : X →L[𝕜] X} {M : �
 theorem norm_exp_smul_sub_one_le {L : X →L[𝕜] X} {M : ℝ} (hL : ∀ k, ‖L ^ k‖ ≤ M) {s : ℝ}
     (hs : 0 ≤ s) : ‖NormedSpace.exp ((s : 𝕜) • (L - 1))‖ ≤ M := by
   have hM : 0 ≤ M := (norm_nonneg _).trans (hL 0)
-  refine ContinuousLinearMap.opNorm_le_bound _ hM fun x => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ hM fun x ↦ ?_
   refine ((hasSum_poissonWeight_smul_pow_apply L s x).norm_le_of_bounded
-    ((hasSum_poissonWeight s).mul_right (M * ‖x‖)) fun k => ?_).trans (by rw [one_mul])
+    ((hasSum_poissonWeight s).mul_right (M * ‖x‖)) fun k ↦ ?_).trans (by rw [one_mul])
   rw [norm_smul, Real.norm_of_nonneg (poissonWeight_nonneg hs k)]
   exact mul_le_mul_of_nonneg_left ((L ^ k).le_of_opNorm_le (hL k) x) (poissonWeight_nonneg hs k)
 
@@ -266,26 +263,26 @@ private theorem tendstoUniformlyOn_pow_of_norm_pow_le {G : ℝ → X →L[𝕜] 
     {MT ωT lam : ℝ} (hT : T.IsBound MT ωT) (hlam : max 0 ωT < lam) {D : Set X} (hD : Dense D)
     (hdense : Dense {y | ∃ x ∈ D, ∃ z, T.HasGenAt x z ∧ lam • x - z = y})
     (hA : ∀ x ∈ D, ∃ z, T.HasGenAt x z ∧
-      Tendsto (fun h : ℝ => h⁻¹ • (G h x - x)) (𝓝[>] 0) (𝓝 z)) (x : X) (τ : ℝ) :
-    TendstoUniformlyOn (fun (n : ℕ) t => (G (t / n) ^ n) x) (fun t => T t x) atTop
+      Tendsto (fun h : ℝ ↦ h⁻¹ • (G h x - x)) (𝓝[>] 0) (𝓝 z)) (x : X) (τ : ℝ) :
+    TendstoUniformlyOn (fun (n : ℕ) t ↦ (G (t / n) ^ n) x) (fun t ↦ T t x) atTop
       (Icc 0 τ) := by
   have hM : 0 ≤ M := (norm_nonneg _).trans (hG 0 le_rfl 0)
-  have hSb : ∀ h, (ofBounded (chernoffGenerator G h)).IsBound (max M MT) (max 0 ωT) := fun h =>
+  have hSb : ∀ h, (ofBounded (chernoffGenerator G h)).IsBound (max M MT) (max 0 ωT) := fun h ↦
     (isBound_ofBounded_chernoffGenerator hG h).mono (le_max_left _ _) (le_max_left _ _)
   have hTb : T.IsBound (max M MT) (max 0 ωT) := hT.mono (le_max_right _ _) (le_max_right _ _)
   have hTK := tendstoUniformlyOn_of_hasGenAt (l := 𝓝[>] (0 : ℝ)) hSb hTb hlam hdense
-    (fun x hx => by
+    (fun x hx ↦ by
       obtain ⟨z, hz, hlim⟩ := hA x hx
-      refine ⟨z, hz, fun h => chernoffGenerator G h x,
-        Eventually.of_forall fun h => ofBounded_hasGenAt _ x, hlim.congr' ?_⟩
+      refine ⟨z, hz, fun h ↦ chernoffGenerator G h x,
+        Eventually.of_forall fun h ↦ ofBounded_hasGenAt _ x, hlim.congr' ?_⟩
       filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
       rw [chernoffGenerator, max_eq_left hh.le, smul_apply, RCLike.real_smul_eq_coe_smul (K := 𝕜)]
       rfl)
   refine ContinuousLinearMap.tendstoUniformlyOn_apply_of_dense
-    (G := fun (n : ℕ) t => G (t / n) ^ n) (G' := fun t => T t)
-    (C := max M (MT * Real.exp (|ωT| * τ)))
-    (fun n t ht => (hG _ (div_nonneg ht.1 n.cast_nonneg) n).trans (le_max_left _ _))
-    (fun t ht => (hT.norm_le_of_mem_Icc ht).trans (le_max_right _ _)) hD (fun x hx => ?_) x
+    (G := fun (n : ℕ) t ↦ G (t / n) ^ n) (G' := fun t ↦ T t)
+    (s := Icc 0 τ) (C := max M (MT * Real.exp (|ωT| * τ)))
+    (fun n t ht ↦ (hG _ (div_nonneg ht.1 n.cast_nonneg) n).trans (le_max_left _ _))
+    (fun t ht ↦ (hT.norm_le_of_mem_Icc ht).trans (le_max_right _ _)) hD (fun x hx ↦ ?_) x
   obtain ⟨z, -, hlim⟩ := hA x hx
   have hTKx := Metric.tendstoUniformlyOn_iff.1 (hTK x τ)
   rw [Metric.tendstoUniformlyOn_iff]
@@ -296,7 +293,7 @@ private theorem tendstoUniformlyOn_pow_of_norm_pow_le {G : ℝ → X →L[𝕜] 
     (hlim.norm.eventually (gt_mem_nhds (lt_add_one ‖z‖)))
   have hm : 0 < min h0 h1 := lt_min hh0 hh1
   have hn1 := (tendsto_const_div_atTop_nhds_zero_nat |τ|).eventually (gt_mem_nhds hm)
-  have hsq : Tendsto (fun n : ℕ => M * K * |τ| * (√(n : ℝ))⁻¹) atTop (𝓝 0) := by
+  have hsq : Tendsto (fun n : ℕ ↦ M * K * |τ| * (√(n : ℝ))⁻¹) atTop (𝓝 0) := by
     have h := ((Real.continuous_sqrt.tendsto 0).comp
       (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ))).const_mul (M * K * |τ|)
     simpa [Function.comp_def, Real.sqrt_inv] using h
@@ -339,16 +336,16 @@ private theorem tendstoUniformlyOn_pow_of_norm_pow_le {G : ℝ → X →L[𝕜] 
 theorem tendstoUniformlyOn_pow_of_hasCore {F : ℝ → X →L[𝕜] X} {M ω : ℝ} (hF0 : F 0 = 1)
     (hF : ∀ h, 0 ≤ h → ∀ n : ℕ, ‖F h ^ n‖ ≤ M * Real.exp (ω * n * h)) {T : C0Semigroup 𝕜 X}
     {D : Submodule 𝕜 X} (hD : T.generator.HasCore D)
-    (hA : ∀ x (hx : x ∈ D), Tendsto (fun h : ℝ => h⁻¹ • (F h x - x)) (𝓝[>] 0)
+    (hA : ∀ x (hx : x ∈ D), Tendsto (fun h : ℝ ↦ h⁻¹ • (F h x - x)) (𝓝[>] 0)
       (𝓝 (T.generator ⟨x, hD.le_domain hx⟩)))
     (x : X) (τ : ℝ) :
-    TendstoUniformlyOn (fun (n : ℕ) t => (F (t / n) ^ n) x) (fun t => T t x) atTop
+    TendstoUniformlyOn (fun (n : ℕ) t ↦ (F (t / n) ^ n) x) (fun t ↦ T t x) atTop
       (Icc 0 τ) := by
   obtain ⟨MT, ωT, -, -, hT⟩ := T.exists_isBound
-  set G : ℝ → X →L[𝕜] X := fun h => ((Real.exp (-(ω * h)) : ℝ) : 𝕜) • F h with hGdef
+  set G : ℝ → X →L[𝕜] X := fun h ↦ ((Real.exp (-(ω * h)) : ℝ) : 𝕜) • F h with hGdef
   have hGpow : ∀ h (n : ℕ), G h ^ n = ((Real.exp (-(ω * n * h)) : ℝ) : 𝕜) • F h ^ n := by
     intro h n
-    rw [hGdef, smul_pow, ← RCLike.ofReal_pow, ← Real.exp_nat_mul]
+    rw [hGdef, smul_pow, ← RCLike.ofReal_pow, ← Real.exp_natCast_mul]
     congr 3
     ring
   have hG0 : G 0 = 1 := by simp [hGdef, hF0]
@@ -370,23 +367,23 @@ theorem tendstoUniformlyOn_pow_of_hasCore {F : ℝ → X →L[𝕜] X} {M ω : �
       simp only [add_smul]
       abel
   have hA' : ∀ x ∈ (D : Set X), ∃ z, (T.rescale ω).HasGenAt x z ∧
-      Tendsto (fun h : ℝ => h⁻¹ • (G h x - x)) (𝓝[>] 0) (𝓝 z) := by
+      Tendsto (fun h : ℝ ↦ h⁻¹ • (G h x - x)) (𝓝[>] 0) (𝓝 z) := by
     intro x hx
     refine ⟨_, (T.hasGenAt_generator ⟨x, hD.le_domain hx⟩).rescale (μ := ω), ?_⟩
-    have hder : HasDerivAt (fun h : ℝ => Real.exp (-(ω * h))) (-ω) 0 := by
+    have hder : HasDerivAt (fun h : ℝ ↦ Real.exp (-(ω * h))) (-ω) 0 := by
       have := ((hasDerivAt_id (0 : ℝ)).const_mul ω).neg.exp
       simpa using this
-    have hexp : Tendsto (fun h : ℝ => h⁻¹ * (Real.exp (-(ω * h)) - 1)) (𝓝[>] 0) (𝓝 (-ω)) := by
+    have hexp : Tendsto (fun h : ℝ ↦ h⁻¹ * (Real.exp (-(ω * h)) - 1)) (𝓝[>] 0) (𝓝 (-ω)) := by
       have := (hasDerivAt_iff_tendsto_slope.1 hder).mono_left
-        (nhdsWithin_mono (0 : ℝ) fun h (hh : 0 < h) => hh.ne')
-      refine this.congr fun h => ?_
+        (nhdsWithin_mono (0 : ℝ) (show Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hh ↦ hh.ne'))
+      refine this.congr fun h ↦ ?_
       simp [slope_def_field]
       ring
-    have hc1 : Tendsto (fun h : ℝ => Real.exp (-(ω * h))) (𝓝[>] 0) (𝓝 1) := by
+    have hc1 : Tendsto (fun h : ℝ ↦ Real.exp (-(ω * h))) (𝓝[>] 0) (𝓝 1) := by
       simpa using hder.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
     have hlim := (hc1.smul (hA x hx)).add (hexp.smul_const x)
     rw [one_smul, neg_smul, ← sub_eq_add_neg] at hlim
-    refine hlim.congr fun h => ?_
+    refine hlim.congr fun h ↦ ?_
     simp only [hGdef, smul_apply, ← RCLike.real_smul_eq_coe_smul (K := 𝕜)]
     module
   have hmain := tendstoUniformlyOn_pow_of_norm_pow_le hG0 hG (IsBound.rescale T hT ω) hlam
@@ -427,11 +424,11 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 /-- If `y h → b` as `h → 0⁺`, then `S h (y h) → b` (joint continuity of `(t, x) ↦ S t x`). -/
 theorem tendsto_apply_of_tendsto (S : C0Semigroup 𝕜 X) {y : ℝ → X} {b : X}
-    (hy : Tendsto y (𝓝[>] 0) (𝓝 b)) : Tendsto (fun h => S h (y h)) (𝓝[>] 0) (𝓝 b) := by
+    (hy : Tendsto y (𝓝[>] 0) (𝓝 b)) : Tendsto (fun h ↦ S h (y h)) (𝓝[>] 0) (𝓝 b) := by
   have hc := (S.continuousOn_uncurry (0, b) ⟨self_mem_Ici, mem_univ _⟩).tendsto
-  have hp : Tendsto (fun h => (h, y h)) (𝓝[>] (0 : ℝ)) (𝓝[Ici 0 ×ˢ univ] ((0 : ℝ), b)) :=
+  have hp : Tendsto (fun h ↦ (h, y h)) (𝓝[>] (0 : ℝ)) (𝓝[Ici 0 ×ˢ univ] ((0 : ℝ), b)) :=
     tendsto_nhdsWithin_iff.2 ⟨(nhdsWithin_le_nhds.trans_eq rfl |> tendsto_id.mono_left).prodMk_nhds
-      hy, eventually_nhdsWithin_of_forall fun h (hh : 0 < h) => ⟨mem_Ici.2 hh.le, mem_univ _⟩⟩
+      hy, eventually_nhdsWithin_of_forall fun h (hh : 0 < h) ↦ ⟨mem_Ici.2 hh.le, mem_univ _⟩⟩
   have h := hc.comp hp
   rw [map_zero_apply] at h
   exact h
@@ -445,13 +442,13 @@ theorem tendstoUniformlyOn_mul_pow_of_hasCore (S U T : C0Semigroup 𝕜 X) {M ω
     {D : Submodule 𝕜 X} (hD : T.generator.HasCore D)
     (hsum : ∀ x ∈ D, ∃ a b, S.HasGenAt x a ∧ U.HasGenAt x b ∧ T.HasGenAt x (a + b))
     (x : X) (τ : ℝ) :
-    TendstoUniformlyOn (fun (n : ℕ) t => ((S (t / n) * U (t / n)) ^ n) x) (fun t => T t x) atTop
+    TendstoUniformlyOn (fun (n : ℕ) t ↦ ((S (t / n) * U (t / n)) ^ n) x) (fun t ↦ T t x) atTop
       (Icc 0 τ) := by
-  refine tendstoUniformlyOn_pow_of_hasCore (F := fun h => S h * U h) (by simp) hstab hD
-    (fun x hx => ?_) x τ
+  refine tendstoUniformlyOn_pow_of_hasCore (F := fun h ↦ S h * U h) (by simp) hstab hD
+    (fun x hx ↦ ?_) x τ
   obtain ⟨a, b, ha, hb, hab⟩ := hsum x hx
   rw [T.generator_eq_of_hasGenAt (hD.le_domain hx) hab, add_comm]
-  refine ((S.tendsto_apply_of_tendsto hb).add ha).congr fun h => ?_
+  refine ((S.tendsto_apply_of_tendsto hb).add ha).congr fun h ↦ ?_
   simp only [mul_apply_eq_comp, ContinuousLinearMap.map_smul_of_tower, _root_.map_sub]
   module
 
@@ -461,9 +458,9 @@ theorem tendstoUniformlyOn_mul_pow_of_hasCore_of_isBound {S U T : C0Semigroup �
     (hS : S.IsBound 1 ω) (hU : U.IsBound 1 ω') {D : Submodule 𝕜 X} (hD : T.generator.HasCore D)
     (hsum : ∀ x ∈ D, ∃ a b, S.HasGenAt x a ∧ U.HasGenAt x b ∧ T.HasGenAt x (a + b))
     (x : X) (τ : ℝ) :
-    TendstoUniformlyOn (fun (n : ℕ) t => ((S (t / n) * U (t / n)) ^ n) x) (fun t => T t x) atTop
+    TendstoUniformlyOn (fun (n : ℕ) t ↦ ((S (t / n) * U (t / n)) ^ n) x) (fun t ↦ T t x) atTop
       (Icc 0 τ) := by
-  refine tendstoUniformlyOn_mul_pow_of_hasCore S U T (M := 1) (ω := ω + ω') (fun h hh n => ?_)
+  refine tendstoUniformlyOn_mul_pow_of_hasCore S U T (M := 1) (ω := ω + ω') (fun h hh n ↦ ?_)
     hD hsum x τ
   have hSU : ‖S h * U h‖ ≤ Real.exp ((ω + ω') * h) := by
     refine (norm_mul_le _ _).trans ?_
@@ -474,7 +471,7 @@ theorem tendstoUniformlyOn_mul_pow_of_hasCore_of_isBound {S U T : C0Semigroup �
   · simpa [ContinuousLinearMap.one_def] using ContinuousLinearMap.norm_id_le
   · refine (norm_pow_le' _ n.succ_pos).trans ?_
     rw [one_mul, show (ω + ω') * ((n + 1 : ℕ) : ℝ) * h = ((n + 1 : ℕ) : ℝ) * ((ω + ω') * h) by ring,
-      Real.exp_nat_mul]
+      Real.exp_natCast_mul]
     exact pow_le_pow_left₀ (norm_nonneg _) hSU _
 
 end Trotter

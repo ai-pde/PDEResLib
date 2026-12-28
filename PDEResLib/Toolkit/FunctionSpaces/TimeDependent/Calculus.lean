@@ -67,7 +67,7 @@ theorem absolutelyContinuousOnInterval_of_sub_eq_integral (hab : a ≤ b) {P p :
     (intervalIntegrable_iff_integrableOn_Ioo_of_le hab).2 hp
   refine AbsolutelyContinuousOnInterval.of_dist_le_mul
     (hpI.norm.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc) zero_le_one
-    fun x hx y hy => ?_
+    fun x hx y hy ↦ ?_
   rw [uIcc_of_le hab] at hx hy
   rw [one_mul, dist_eq_norm, hP y hy x hx, Real.dist_eq,
     intervalIntegral.integral_interval_sub_left (hpI.norm.mono_set (by
@@ -83,7 +83,7 @@ theorem ae_hasDerivAt_of_sub_eq_integral [CompleteSpace X] {P p : ℝ → X}
     ∀ᵐ x, x ∈ Ioo a b → HasDerivAt P (p x) x := by
   rcases lt_or_ge a b with hab | hab
   swap
-  · exact Eventually.of_forall fun x hx => absurd (hx.1.trans hx.2) (not_lt.2 hab)
+  · exact Eventually.of_forall fun x hx ↦ absurd (hx.1.trans hx.2) (not_lt.2 hab)
   have hpI : IntervalIntegrable p volume a b :=
     (intervalIntegrable_iff_integrableOn_Ioo_of_le hab.le).2 hp
   have ha : a ∈ Icc a b := left_mem_Icc.2 hab.le
@@ -100,7 +100,7 @@ interval integrable on `[a, b]` (`Q` is continuous, hence bounded, on `[a, b]`).
 theorem intervalIntegrable_bilinear_of_sub_eq_integral (hab : a ≤ b) (B : X →L[ℝ] Y →L[ℝ] Z)
     {p : ℝ → X} {Q q : ℝ → Y} (hp : IntegrableOn p (Ioo a b)) (hq : IntegrableOn q (Ioo a b))
     (hQ : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, Q t - Q s = ∫ τ in s..t, q τ) :
-    IntervalIntegrable (fun τ => B (p τ) (Q τ)) volume a b := by
+    IntervalIntegrable (fun τ ↦ B (p τ) (Q τ)) volume a b := by
   have hQac := absolutelyContinuousOnInterval_of_sub_eq_integral hab hq hQ
   obtain ⟨MQ, hMQ⟩ := hQac.exists_bound
   have hpI : IntervalIntegrable p volume a b :=
@@ -109,7 +109,7 @@ theorem intervalIntegrable_bilinear_of_sub_eq_integral (hab : a ≤ b) (B : X �
     (hQac.continuousOn.mono uIoc_subset_uIcc).aestronglyMeasurable measurableSet_uIoc
   refine (hpI.norm.mul_const (‖B‖ * MQ)).mono_fun' (B.aestronglyMeasurable_comp₂
     hpI.def'.aestronglyMeasurable hQm) ?_
-  refine (ae_restrict_iff' measurableSet_uIoc).2 (Eventually.of_forall fun τ hτ => ?_)
+  refine (ae_restrict_iff' measurableSet_uIoc).2 (Eventually.of_forall fun τ hτ ↦ ?_)
   calc ‖B (p τ) (Q τ)‖ ≤ ‖B‖ * ‖p τ‖ * ‖Q τ‖ := B.le_opNorm₂ _ _
     _ ≤ ‖B‖ * ‖p τ‖ * MQ := by gcongr; exact hMQ τ (uIoc_subset_uIcc hτ)
     _ = ‖p τ‖ * (‖B‖ * MQ) := by ring
@@ -138,22 +138,22 @@ theorem integral_eq_sub_of_bilinear [CompleteSpace X] [CompleteSpace Y] [Complet
   have hqI : IntervalIntegrable q volume a b :=
     (intervalIntegrable_iff_integrableOn_Ioo_of_le hab).2 hq
   -- the integrand
-  set g : ℝ → Z := fun τ => B (p τ) (Q τ) + B (P τ) (q τ) with hg
+  set g : ℝ → Z := fun τ ↦ B (p τ) (Q τ) + B (P τ) (q τ) with hg
   have hgI : IntervalIntegrable g volume a b :=
     (intervalIntegrable_bilinear_of_sub_eq_integral hab B hp hq hQ).add
       (intervalIntegrable_bilinear_of_sub_eq_integral hab B.flip hq hp hP)
   have hgIoo : IntegrableOn g (Ioo a b) :=
     (intervalIntegrable_iff_integrableOn_Ioo_of_le hab).1 hgI
-  have hii : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, IntervalIntegrable g volume x y := fun x hx y hy =>
+  have hii : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, IntervalIntegrable g volume x y := fun x hx y hy ↦
     hgI.mono_set (by rw [hu]; exact uIcc_subset_Icc hx hy)
   have ha : a ∈ Icc a b := left_mem_Icc.2 hab
   -- `B (P τ) (Q τ)` is absolutely continuous
-  set N : ℝ → ℝ := fun τ => ∫ r in a..τ, (‖p r‖ + ‖q r‖) with hN
-  have hNI : IntervalIntegrable (fun r => ‖p r‖ + ‖q r‖) volume a b := hpI.norm.add hqI.norm
+  set N : ℝ → ℝ := fun τ ↦ ∫ r in a..τ, (‖p r‖ + ‖q r‖) with hN
+  have hNI : IntervalIntegrable (fun r ↦ ‖p r‖ + ‖q r‖) volume a b := hpI.norm.add hqI.norm
   have hNac : AbsolutelyContinuousOnInterval N a b :=
     hNI.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
-  have hBac : AbsolutelyContinuousOnInterval (fun τ => B (P τ) (Q τ)) a b := by
-    refine hNac.of_dist_le_mul (C := ‖B‖ * (MP + MQ)) (by positivity) fun x hx y hy => ?_
+  have hBac : AbsolutelyContinuousOnInterval (fun τ ↦ B (P τ) (Q τ)) a b := by
+    refine hNac.of_dist_le_mul (C := ‖B‖ * (MP + MQ)) (by positivity) fun x hx y hy ↦ ?_
     rw [hu] at hx hy
     have hNxy : N x - N y = ∫ r in y..x, (‖p r‖ + ‖q r‖) :=
       intervalIntegral.integral_interval_sub_left (hNI.mono_set (by
@@ -164,19 +164,19 @@ theorem integral_eq_sub_of_bilinear [CompleteSpace X] [CompleteSpace Y] [Complet
     have hQxy : ‖Q x - Q y‖ ≤ |∫ r in y..x, ‖q r‖| := by
       rw [hQ y hy x hx]; exact intervalIntegral.norm_integral_le_abs_integral_norm
     have hsum : |∫ r in y..x, ‖p r‖| + |∫ r in y..x, ‖q r‖| = |N x - N y| := by
-      have hpyx : IntervalIntegrable (fun r => ‖p r‖) volume y x :=
+      have hpyx : IntervalIntegrable (fun r ↦ ‖p r‖) volume y x :=
         hpI.norm.mono_set (by rw [hu]; exact uIcc_subset_Icc hy hx)
-      have hqyx : IntervalIntegrable (fun r => ‖q r‖) volume y x :=
+      have hqyx : IntervalIntegrable (fun r ↦ ‖q r‖) volume y x :=
         hqI.norm.mono_set (by rw [hu]; exact uIcc_subset_Icc hy hx)
       rw [hNxy, intervalIntegral.integral_add hpyx hqyx]
       rcases le_total y x with hyx | hxy
-      · rw [abs_of_nonneg (intervalIntegral.integral_nonneg hyx fun _ _ => norm_nonneg _),
-          abs_of_nonneg (intervalIntegral.integral_nonneg hyx fun _ _ => norm_nonneg _),
-          abs_of_nonneg (add_nonneg (intervalIntegral.integral_nonneg hyx fun _ _ => norm_nonneg _)
-            (intervalIntegral.integral_nonneg hyx fun _ _ => norm_nonneg _))]
+      · rw [abs_of_nonneg (intervalIntegral.integral_nonneg hyx fun _ _ ↦ norm_nonneg _),
+          abs_of_nonneg (intervalIntegral.integral_nonneg hyx fun _ _ ↦ norm_nonneg _),
+          abs_of_nonneg (add_nonneg (intervalIntegral.integral_nonneg hyx fun _ _ ↦ norm_nonneg _)
+            (intervalIntegral.integral_nonneg hyx fun _ _ ↦ norm_nonneg _))]
       · simp only [intervalIntegral.integral_symm x y]
-        have h1 := intervalIntegral.integral_nonneg (μ := volume) hxy fun r _ => norm_nonneg (p r)
-        have h2 := intervalIntegral.integral_nonneg (μ := volume) hxy fun r _ => norm_nonneg (q r)
+        have h1 := intervalIntegral.integral_nonneg (μ := volume) hxy fun r _ ↦ norm_nonneg (p r)
+        have h2 := intervalIntegral.integral_nonneg (μ := volume) hxy fun r _ ↦ norm_nonneg (q r)
         rw [abs_neg, abs_neg, abs_of_nonneg h1, abs_of_nonneg h2, ← neg_add, abs_neg,
           abs_of_nonneg (add_nonneg h1 h2)]
     have hsplit : B (P x) (Q x) - B (P y) (Q y) = B (P x - P y) (Q x) + B (P y) (Q x - Q y) := by
@@ -195,20 +195,20 @@ theorem integral_eq_sub_of_bilinear [CompleteSpace X] [CompleteSpace Y] [Complet
             (abs_nonneg (∫ r in y..x, ‖q r‖))
           nlinarith
   -- `E τ = B (P τ) (Q τ) - ∫_a^τ g` is constant
-  have hGac : AbsolutelyContinuousOnInterval (fun τ => ∫ r in a..τ, g r) a b :=
-    absolutelyContinuousOnInterval_of_sub_eq_integral hab hgIoo fun x hx y hy =>
+  have hGac : AbsolutelyContinuousOnInterval (fun τ ↦ ∫ r in a..τ, g r) a b :=
+    absolutelyContinuousOnInterval_of_sub_eq_integral hab hgIoo fun x hx y hy ↦
       intervalIntegral.integral_interval_sub_left (hii a ha y hy) (hii a ha x hx)
   have hEac := hBac.sub hGac
-  have hE0 : ∀ᵐ x, x ∈ uIcc a b → HasDerivAt (fun τ => B (P τ) (Q τ) - ∫ r in a..τ, g r) 0 x := by
+  have hE0 : ∀ᵐ x, x ∈ uIcc a b → HasDerivAt (fun τ ↦ B (P τ) (Q τ) - ∫ r in a..τ, g r) 0 x := by
     have h0 : ∀ᵐ x : ℝ, x ≠ a := by rw [ae_iff]; simp
     have h1 : ∀ᵐ x : ℝ, x ≠ b := by rw [ae_iff]; simp
     filter_upwards [ae_hasDerivAt_of_sub_eq_integral hp hP, ae_hasDerivAt_of_sub_eq_integral hq hQ,
-      ae_hasDerivAt_of_sub_eq_integral hgIoo (fun x hx y hy =>
+      ae_hasDerivAt_of_sub_eq_integral hgIoo (fun x hx y hy ↦
         intervalIntegral.integral_interval_sub_left (hii a ha y hy) (hii a ha x hx)), h0, h1]
       with x hPd hQd hGd hxa hxb hx
     rw [hu] at hx
     have hxI : x ∈ Ioo a b := ⟨lt_of_le_of_ne hx.1 (Ne.symm hxa), lt_of_le_of_ne hx.2 hxb⟩
-    refine ((B.hasDerivAt_of_bilinear (fun _ => hPd hxI) (fun _ => hQd hxI)).sub
+    refine ((B.hasDerivAt_of_bilinear (fun _ ↦ hPd hxI) (fun _ ↦ hQd hxI)).sub
       (hGd hxI)).congr_deriv ?_
     simp only [hg]
     abel
@@ -230,7 +230,7 @@ theorem two_mul_integral_eq_sub_of_bilinear_symm [CompleteSpace X] (B : X →L[�
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
     2 * ∫ τ in s..t, B (p τ) (P τ) = B (P t) (P t) - B (P s) (P s) := by
   rw [← integral_eq_sub_of_bilinear B hp hp hP hP hs ht, ← intervalIntegral.integral_const_mul]
-  refine intervalIntegral.integral_congr fun τ _ => ?_
+  refine intervalIntegral.integral_congr fun τ _ ↦ ?_
   simp only [hB (P τ) (p τ)]
   ring
 
@@ -252,7 +252,7 @@ variable [p.HolderConjugate q]
 
 /-- The pairing `t ↦ ⟨w t, u t⟩` is interval integrable on `[s, t] ⊆ [a, b]`. -/
 theorem intervalIntegrable_apply (h : G.MemW a b p q u w) {s t : ℝ} (hs : s ∈ Icc a b)
-    (ht : t ∈ Icc a b) : IntervalIntegrable (fun τ => w τ (u τ)) volume s t := by
+    (ht : t ∈ Icc a b) : IntervalIntegrable (fun τ ↦ w τ (u τ)) volume s t := by
   refine (IntegrableOn.mono_set ?_ (uIcc_subset_Icc hs ht)).intervalIntegrable
   rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]
   exact h.integrableOn_apply
@@ -268,32 +268,32 @@ theorem norm_continuousRep_sq_sub_eq (hab : a < b)
 
 /-- **`‖ũ‖²` is absolutely continuous** on `[a, b]`, `ũ = G.continuousRep a b u`. -/
 theorem absolutelyContinuousOnInterval_norm_sq (hab : a < b) (h : G.MemW a b p q u w) :
-    AbsolutelyContinuousOnInterval (fun t => ‖G.continuousRep a b u t‖ ^ 2) a b :=
+    AbsolutelyContinuousOnInterval (fun t ↦ ‖G.continuousRep a b u t‖ ^ 2) a b :=
   absolutelyContinuousOnInterval_of_sub_eq_integral hab.le (h.integrableOn_apply.const_mul 2)
-    fun _ hs _ ht => h.norm_continuousRep_sq_sub_eq hab hs ht
+    fun _ hs _ ht ↦ h.norm_continuousRep_sq_sub_eq hab hs ht
 
 /-- **Product rule, a.e. form**: `d/dt ‖ũ t‖² = 2 ⟨w t, u t⟩` for a.e. `t ∈ (a, b)`,
 `ũ = G.continuousRep a b u`. -/
 theorem ae_hasDerivAt_norm_sq (hab : a < b) (h : G.MemW a b p q u w) :
     ∀ᵐ t ∂volume.restrict (Ioo a b),
-      HasDerivAt (fun t => ‖G.continuousRep a b u t‖ ^ 2) (2 * w t (u t)) t :=
+      HasDerivAt (fun t ↦ ‖G.continuousRep a b u t‖ ^ 2) (2 * w t (u t)) t :=
   (ae_restrict_iff' measurableSet_Ioo).2 <| ae_hasDerivAt_of_sub_eq_integral
-    (h.integrableOn_apply.const_mul 2) fun _ hs _ ht =>
+    (h.integrableOn_apply.const_mul 2) fun _ hs _ ht ↦
       h.norm_continuousRep_sq_sub_eq hab hs ht
 
 /-- **Product rule, weak form**: on `(a, b)`, the weak derivative of `t ↦ ‖ι (u t)‖²` is
 `t ↦ 2 ⟨w t, u t⟩`. -/
 theorem hasWeakLineDeriv_norm_sq (hab : a < b) (h : G.MemW a b p q u w) :
-    HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => ‖G.ι (u t)‖ ^ 2) 1
-      (fun t => 2 * w t (u t)) := by
+    HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ ‖G.ι (u t)‖ ^ 2) 1
+      (fun t ↦ 2 * w t (u t)) := by
   have hc : (a + b) / 2 ∈ Ioo a b := ⟨by linarith, by linarith⟩
   have hP := hasWeakLineDeriv_intervalIntegral (Ω := ⟨Ioo a b, isOpen_Ioo⟩) isPreconnected_Ioo hc
     (IntegrableOn.locallyIntegrableOn (h.integrableOn_apply.const_mul 2))
   have hC : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩
-      (fun _ => ‖G.continuousRep a b u ((a + b) / 2)‖ ^ 2) 1 0 :=
+      (fun _ ↦ ‖G.continuousRep a b u ((a + b) / 2)‖ ^ 2) 1 0 :=
     (hasWeakLineDeriv_of_contDiffOn contDiffOn_const 1).congr_ae EventuallyEq.rfl
-      (Eventually.of_forall fun t => by simp)
-  refine (hC.add hP).congr_ae ?_ (Eventually.of_forall fun t => by simp)
+      (Eventually.of_forall fun t ↦ by simp)
+  refine (hC.add hP).congr_ae ?_ (Eventually.of_forall fun t ↦ by simp)
   filter_upwards [h.continuousRep_ae_eq hab, ae_restrict_mem measurableSet_Ioo] with t ht htI
   simp only [Pi.add_apply]
   rw [← ht, ← h.norm_continuousRep_sq_sub_eq hab (Ioo_subset_Icc_self hc)
@@ -333,7 +333,7 @@ theorem inner_continuousRep_eq (hab : a < b)
       2 * ∫ τ in s..t, (w₁ τ (u₂ τ) + w₂ τ (u₁ τ)) := by
     rw [← intervalIntegral.integral_sub (hadd.intervalIntegrable_apply hs ht)
       (hsub.intervalIntegrable_apply hs ht), ← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun τ _ => ?_
+    refine intervalIntegral.integral_congr fun τ _ ↦ ?_
     simp only [Pi.add_apply, Pi.sub_apply, map_add, map_sub, add_apply, sub_apply]
     ring
   linarith

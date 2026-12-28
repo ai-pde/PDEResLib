@@ -31,14 +31,14 @@ variable {u : Vel 3} {θ : ℝ}
 theorem mm_odd3 (a b c : Vel 3) :
     ∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * (⟪b, v - u⟫ * ⟪c, v - u⟫)) = 0 := by
   have h := integral_maxwellian_mul_odd (ρ := 1) (θ := θ) (u := u)
-    (fun w => ⟪a, w⟫ * (⟪b, w⟫ * ⟪c, w⟫)) (fun w => by simp only [inner_neg_right]; ring)
+    (fun w ↦ ⟪a, w⟫ * (⟪b, w⟫ * ⟪c, w⟫)) (fun w ↦ by simp only [inner_neg_right]; ring)
   simpa using h
 
 /-- `∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * ‖v - u‖ ^ 4)` vanishes. -/
 theorem mm_odd5 (a : Vel 3) :
     ∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * ‖v - u‖ ^ 4) = 0 := by
   have h := integral_maxwellian_mul_odd (ρ := 1) (θ := θ) (u := u)
-    (fun w => ⟪a, w⟫ * ‖w‖ ^ 4) (fun w => by simp only [inner_neg_right, norm_neg]; ring)
+    (fun w ↦ ⟪a, w⟫ * ‖w‖ ^ 4) (fun w ↦ by simp only [inner_neg_right, norm_neg]; ring)
   simpa using h
 
 /-- `∑ₖ ⟪eₖ, E eₖ⟫`. -/
@@ -49,16 +49,16 @@ def trc (E : Vel 3 →L[ℝ] Vel 3) : ℝ :=
 theorem mmQ (hθ : 0 < θ) (E : Vel 3 →L[ℝ] Vel 3) :
     ∫ v, maxwellian 1 u θ v * ⟪v - u, E (v - u)⟫ = θ * trc E := by
   simp_rw [Background.inner_clm_self E, Finset.mul_sum]
-  rw [integral_finsetSum _ fun i _ => by maxwellian_integrable]
+  rw [integral_finsetSum _ fun i _ ↦ by maxwellian_integrable]
   simp_rw [integral_maxwellian_mul_inner_sub_mul_inner_sub hθ, trc, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun k _ => by rw [real_inner_comm]; ring
+  refine Finset.sum_congr rfl fun k _ ↦ by rw [real_inner_comm]; ring
 
 /-- If `0 < θ`, then `∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * ⟪v - u, E (v - u)⟫)` vanishes. -/
 theorem mmQ1 (hθ : 0 < θ) (E : Vel 3 →L[ℝ] Vel 3) (a : Vel 3) :
     ∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * ⟪v - u, E (v - u)⟫) = 0 := by
   simp_rw [Background.inner_clm_self E, Finset.mul_sum]
-  rw [integral_finsetSum _ fun i _ => by maxwellian_integrable]
-  exact Finset.sum_eq_zero fun k _ => mm_odd3 _ _ _
+  rw [integral_finsetSum _ fun i _ ↦ by maxwellian_integrable]
+  exact Finset.sum_eq_zero fun k _ ↦ mm_odd3 _ _ _
 
 /-- If `0 < θ`, then `∫ v, maxwellian 1 u θ v * (‖v - u‖ ^ 2 * ⟪v - u, E (v - u)⟫)` equals `5 * θ
 ^ 2 * trc E`. -/
@@ -68,18 +68,18 @@ theorem mmQN (hθ : 0 < θ) (E : Vel 3 →L[ℝ] Vel 3) :
       ∑ k : Fin 3, maxwellian 1 u θ v * (⟪EuclideanSpace.single k (1 : ℝ), v - u⟫ *
         (⟪E (EuclideanSpace.single k 1), v - u⟫ * ‖v - u‖ ^ 2)) := by
     intro v; rw [Background.inner_clm_self E, Finset.mul_sum, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun k _ => by ring
+    exact Finset.sum_congr rfl fun k _ ↦ by ring
   simp_rw [e]
-  rw [integral_finsetSum _ fun i _ => by maxwellian_integrable]
+  rw [integral_finsetSum _ fun i _ ↦ by maxwellian_integrable]
   simp_rw [integral_maxwellian_mul_inner_sub_mul_inner_sub_mul_norm_sub_sq hθ, trc,
     Finset.mul_sum]
-  refine Finset.sum_congr rfl fun k _ => by push_cast; ring
+  refine Finset.sum_congr rfl fun k _ ↦ by push_cast; ring
 
 
-/-- `fun v : Vel 3 => ⟪v - u, E (v - u)⟫` is continuous and grows at most polynomially in
+/-- `fun v : Vel 3 ↦ ⟪v - u, E (v - u)⟫` is continuous and grows at most polynomially in
 velocity. -/
-theorem pg_quad (E : Vel 3 →L[ℝ] Vel 3) : PolyGrowth fun v : Vel 3 => ⟪v - u, E (v - u)⟫ := by
-  refine ⟨by fun_prop, ‖E‖ * (1 + ‖u‖) ^ 2, 2, fun v => ?_⟩
+theorem pg_quad (E : Vel 3 →L[ℝ] Vel 3) : PolyGrowth fun v : Vel 3 ↦ ⟪v - u, E (v - u)⟫ := by
+  refine ⟨by fun_prop, ‖E‖ * (1 + ‖u‖) ^ 2, 2, fun v ↦ ?_⟩
   have h1 : ‖v - u‖ ≤ (1 + ‖u‖) * (1 + ‖v‖) := by
     have := norm_sub_le v u; nlinarith [norm_nonneg u, norm_nonneg v]
   rw [Real.norm_eq_abs]
@@ -104,11 +104,11 @@ theorem int6 (hθ : 0 < θ) {T0 T1 T2 T3 T4 T5 : Vel 3 → ℝ} (h0 : PolyGrowth
   have i4 := h4.integrable_maxwellian_mul (ρ := 1) (u := u) hθ
   have i5 := h5.integrable_maxwellian_mul (ρ := 1) (u := u) hθ
   set M := maxwellian 1 u θ
-  have j1 : Integrable (fun v => M v * T0 v + M v * T1 v) := i0.add i1
-  have j2 : Integrable (fun v => M v * T0 v + M v * T1 v + M v * T2 v) := j1.add i2
-  have j3 : Integrable (fun v => M v * T0 v + M v * T1 v + M v * T2 v + M v * T3 v) :=
+  have j1 : Integrable (fun v ↦ M v * T0 v + M v * T1 v) := i0.add i1
+  have j2 : Integrable (fun v ↦ M v * T0 v + M v * T1 v + M v * T2 v) := j1.add i2
+  have j3 : Integrable (fun v ↦ M v * T0 v + M v * T1 v + M v * T2 v + M v * T3 v) :=
     j2.add i3
-  have j4 : Integrable (fun v => M v * T0 v + M v * T1 v + M v * T2 v + M v * T3 v +
+  have j4 : Integrable (fun v ↦ M v * T0 v + M v * T1 v + M v * T2 v + M v * T3 v +
     M v * T4 v) := j3.add i4
   simp only [mul_add]
   rw [integral_add j4 i5, integral_add j3 i4, integral_add j2 i3, integral_add j1 i2,
@@ -126,10 +126,10 @@ variable (e0 : ℝ) (e1 : Vel 3) (e2 : ℝ) (f1 f2 : Vel 3) (E : Vel 3 →L[ℝ]
 theorem mmA (hθ : 0 < θ) :
     ∫ v, maxwellian 1 u θ v * phiP e0 e1 e2 f1 f2 E e3 (v - u) =
       e0 + 3 * θ * e2 + θ * ⟪f1, f2⟫ + θ * trc E := by
-  rw [show (fun v => maxwellian 1 u θ v * phiP e0 e1 e2 f1 f2 E e3 (v - u)) = fun v =>
-      maxwellian 1 u θ v * ((fun _ => e0) v + (fun v => ⟪e1, v - u⟫) v +
-        (fun v => e2 * ‖v - u‖ ^ 2) v + (fun v => ⟪f1, v - u⟫ * ⟪f2, v - u⟫) v +
-        (fun v => ⟪v - u, E (v - u)⟫) v + (fun v => ⟪e3, v - u⟫ * ‖v - u‖ ^ 2) v) from rfl,
+  rw [show (fun v ↦ maxwellian 1 u θ v * phiP e0 e1 e2 f1 f2 E e3 (v - u)) = fun v ↦
+      maxwellian 1 u θ v * ((fun _ ↦ e0) v + (fun v ↦ ⟪e1, v - u⟫) v +
+        (fun v ↦ e2 * ‖v - u‖ ^ 2) v + (fun v ↦ ⟪f1, v - u⟫ * ⟪f2, v - u⟫) v +
+        (fun v ↦ ⟪v - u, E (v - u)⟫) v + (fun v ↦ ⟪e3, v - u⟫ * ‖v - u‖ ^ 2) v) from rfl,
     int6 hθ (by poly_growth) (by poly_growth) (by poly_growth) (by poly_growth) (pg_quad E)
       (by poly_growth)]
   have h1 : ∫ v, maxwellian 1 u θ v * (e2 * ‖v - u‖ ^ 2) = 3 * θ * e2 := by
@@ -146,15 +146,15 @@ equals `θ * ⟪a, e1⟫ + 5 * θ ^ 2 * ⟪a, e3⟫`. -/
 theorem mma (hθ : 0 < θ) (a : Vel 3) :
     ∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * phiP e0 e1 e2 f1 f2 E e3 (v - u)) =
       θ * ⟪a, e1⟫ + 5 * θ ^ 2 * ⟪a, e3⟫ := by
-  have key := int6 hθ (u := u) (T0 := fun v => ⟪a, v - u⟫ * e0)
-    (T1 := fun v => ⟪a, v - u⟫ * ⟪e1, v - u⟫) (T2 := fun v => ⟪a, v - u⟫ * (e2 * ‖v - u‖ ^ 2))
-    (T3 := fun v => ⟪a, v - u⟫ * (⟪f1, v - u⟫ * ⟪f2, v - u⟫))
-    (T4 := fun v => ⟪a, v - u⟫ * ⟪v - u, E (v - u)⟫)
-    (T5 := fun v => ⟪a, v - u⟫ * (⟪e3, v - u⟫ * ‖v - u‖ ^ 2)) (by poly_growth)
+  have key := int6 hθ (u := u) (T0 := fun v ↦ ⟪a, v - u⟫ * e0)
+    (T1 := fun v ↦ ⟪a, v - u⟫ * ⟪e1, v - u⟫) (T2 := fun v ↦ ⟪a, v - u⟫ * (e2 * ‖v - u‖ ^ 2))
+    (T3 := fun v ↦ ⟪a, v - u⟫ * (⟪f1, v - u⟫ * ⟪f2, v - u⟫))
+    (T4 := fun v ↦ ⟪a, v - u⟫ * ⟪v - u, E (v - u)⟫)
+    (T5 := fun v ↦ ⟪a, v - u⟫ * (⟪e3, v - u⟫ * ‖v - u‖ ^ 2)) (by poly_growth)
     (by poly_growth) (by poly_growth) (by poly_growth)
-    ((by poly_growth : PolyGrowth fun v : Vel 3 => ⟪a, v - u⟫).mul (pg_quad E))
+    ((by poly_growth : PolyGrowth fun v : Vel 3 ↦ ⟪a, v - u⟫).mul (pg_quad E))
     (by poly_growth)
-  refine (integral_congr_ae (Filter.Eventually.of_forall fun v => ?_)).trans (key.trans ?_)
+  refine (integral_congr_ae (Filter.Eventually.of_forall fun v ↦ ?_)).trans (key.trans ?_)
   · simp only [phiP]; ring
   have h0 : ∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * e0) = 0 := by
     simp_rw [← mul_assoc]; rw [integral_mul_const, integral_maxwellian_mul_inner_sub hθ,
@@ -173,15 +173,15 @@ equals `3 * θ * e0 + 15 * θ ^ 2 * e2 + 5 * θ ^ 2 * ⟪f1, f2⟫ + 5 * θ ^ 2 
 theorem mmc (hθ : 0 < θ) :
     ∫ v, maxwellian 1 u θ v * (‖v - u‖ ^ 2 * phiP e0 e1 e2 f1 f2 E e3 (v - u)) =
       3 * θ * e0 + 15 * θ ^ 2 * e2 + 5 * θ ^ 2 * ⟪f1, f2⟫ + 5 * θ ^ 2 * trc E := by
-  have key := int6 hθ (u := u) (T0 := fun v => e0 * ‖v - u‖ ^ 2)
-    (T1 := fun v => ⟪e1, v - u⟫ * ‖v - u‖ ^ 2) (T2 := fun v => e2 * ‖v - u‖ ^ 4)
-    (T3 := fun v => ⟪f1, v - u⟫ * (⟪f2, v - u⟫ * ‖v - u‖ ^ 2))
-    (T4 := fun v => ‖v - u‖ ^ 2 * ⟪v - u, E (v - u)⟫)
-    (T5 := fun v => ⟪e3, v - u⟫ * ‖v - u‖ ^ 4) (by poly_growth)
+  have key := int6 hθ (u := u) (T0 := fun v ↦ e0 * ‖v - u‖ ^ 2)
+    (T1 := fun v ↦ ⟪e1, v - u⟫ * ‖v - u‖ ^ 2) (T2 := fun v ↦ e2 * ‖v - u‖ ^ 4)
+    (T3 := fun v ↦ ⟪f1, v - u⟫ * (⟪f2, v - u⟫ * ‖v - u‖ ^ 2))
+    (T4 := fun v ↦ ‖v - u‖ ^ 2 * ⟪v - u, E (v - u)⟫)
+    (T5 := fun v ↦ ⟪e3, v - u⟫ * ‖v - u‖ ^ 4) (by poly_growth)
     (by poly_growth) (by poly_growth) (by poly_growth)
-    ((by poly_growth : PolyGrowth fun v : Vel 3 => ‖v - u‖ ^ 2).mul (pg_quad E))
+    ((by poly_growth : PolyGrowth fun v : Vel 3 ↦ ‖v - u‖ ^ 2).mul (pg_quad E))
     (by poly_growth)
-  refine (integral_congr_ae (Filter.Eventually.of_forall fun v => ?_)).trans (key.trans ?_)
+  refine (integral_congr_ae (Filter.Eventually.of_forall fun v ↦ ?_)).trans (key.trans ?_)
   · simp only [phiP]; ring
   simp_rw [mul_left_comm _ e0, mul_left_comm _ e2]
   rw [integral_const_mul, integral_const_mul, integral_maxwellian_mul_norm_sub_sq hθ,
@@ -197,23 +197,23 @@ theorem mm_master (hθ : 0 < θ) (A : ℝ) (a : Vel 3) (c : ℝ) :
       A * (e0 + 3 * θ * e2 + θ * ⟪f1, f2⟫ + θ * trc E) +
         (θ * ⟪a, e1⟫ + 5 * θ ^ 2 * ⟪a, e3⟫) +
         c * (3 * θ * e0 + 15 * θ ^ 2 * e2 + 5 * θ ^ 2 * ⟪f1, f2⟫ + 5 * θ ^ 2 * trc E) := by
-  have hp : PolyGrowth (fun v : Vel 3 => phiP e0 e1 e2 f1 f2 E e3 (v - u)) := by
-    have h := ((((((by poly_growth : PolyGrowth fun v : Vel 3 => e0 + ⟪e1, v - u⟫ +
+  have hp : PolyGrowth (fun v : Vel 3 ↦ phiP e0 e1 e2 f1 f2 E e3 (v - u)) := by
+    have h := ((((((by poly_growth : PolyGrowth fun v : Vel 3 ↦ e0 + ⟪e1, v - u⟫ +
       e2 * ‖v - u‖ ^ 2 + ⟪f1, v - u⟫ * ⟪f2, v - u⟫)).add (pg_quad E (u := u))).add
-      (by poly_growth : PolyGrowth fun v : Vel 3 => ⟪e3, v - u⟫ * ‖v - u‖ ^ 2))))
+      (by poly_growth : PolyGrowth fun v : Vel 3 ↦ ⟪e3, v - u⟫ * ‖v - u‖ ^ 2))))
     exact h
   have i1 := hp.integrable_maxwellian_mul (ρ := 1) (u := u) hθ
-  have i2 := ((by poly_growth : PolyGrowth fun v : Vel 3 => ⟪a, v - u⟫).mul
+  have i2 := ((by poly_growth : PolyGrowth fun v : Vel 3 ↦ ⟪a, v - u⟫).mul
     hp).integrable_maxwellian_mul (ρ := 1) (u := u) hθ
-  have i3 := ((by poly_growth : PolyGrowth fun v : Vel 3 => ‖v - u‖ ^ 2).mul
+  have i3 := ((by poly_growth : PolyGrowth fun v : Vel 3 ↦ ‖v - u‖ ^ 2).mul
     hp).integrable_maxwellian_mul (ρ := 1) (u := u) hθ
   have e : ∀ v, maxwellian 1 u θ v * ((A + ⟪a, v - u⟫ + c * ‖v - u‖ ^ 2) *
       phiP e0 e1 e2 f1 f2 E e3 (v - u)) =
       A * (maxwellian 1 u θ v * phiP e0 e1 e2 f1 f2 E e3 (v - u)) +
       maxwellian 1 u θ v * (⟪a, v - u⟫ * phiP e0 e1 e2 f1 f2 E e3 (v - u)) +
       c * (maxwellian 1 u θ v * (‖v - u‖ ^ 2 * phiP e0 e1 e2 f1 f2 E e3 (v - u))) :=
-    fun v => by ring
-  have j1 : Integrable (fun v => A * (maxwellian 1 u θ v * phiP e0 e1 e2 f1 f2 E e3 (v - u)) +
+    fun v ↦ by ring
+  have j1 : Integrable (fun v ↦ A * (maxwellian 1 u θ v * phiP e0 e1 e2 f1 f2 E e3 (v - u)) +
       maxwellian 1 u θ v * (⟪a, v - u⟫ * phiP e0 e1 e2 f1 f2 E e3 (v - u))) :=
     (i1.const_mul A).add i2
   simp_rw [e]
@@ -256,14 +256,14 @@ theorem sqrtM1_FM (V : Vel 3) :
 
 /-- `M₁^{1/2}F_M(W) φ` is integrable for `φ` of polynomial growth. -/
 theorem integrable_FM_mul {φ : Vel 3 → ℝ} (hφ : PolyGrowth φ) :
-    Integrable (fun V => √(B.M1 s Y V) * B.FM s W Y V * φ V) := by
-  have hq : PolyGrowth fun V : Vel 3 =>
+    Integrable (fun V ↦ √(B.M1 s Y V) * B.FM s W Y V * φ V) := by
+  have hq : PolyGrowth fun V : Vel 3 ↦
       (((W Y).2.1 + (W Y).2.2 - (2 * (W Y).2.1 - 3 * (W Y).2.2) / 2) +
         ⟪(kappa / B.Cs s Y) • (W Y).1, V - B.Ubar Y⟫ +
         (2 * (W Y).2.1 - 3 * (W Y).2.2) * kappa / (6 * B.Cs s Y ^ 2) * ‖V - B.Ubar Y‖ ^ 2) := by
     poly_growth
   refine ((hq.mul hφ).integrable_maxwellian_mul (ρ := 1) (u := B.Ubar Y)
-    (B.thetaS_pos s Y)).congr (Filter.Eventually.of_forall fun V => ?_)
+    (B.thetaS_pos s Y)).congr (Filter.Eventually.of_forall fun V ↦ ?_)
   simp only
   rw [sqrtM1_FM]; ring
 
@@ -281,7 +281,7 @@ theorem gauss_reduce {φ : Vel 3 → ℝ} (e0 : ℝ) (e1 : Vel 3) (e2 : ℝ) (f1
           (3 * B.thetaS s Y * e0 + 15 * B.thetaS s Y ^ 2 * e2 +
             5 * B.thetaS s Y ^ 2 * ⟪f1, f2⟫ + 5 * B.thetaS s Y ^ 2 * trc E) := by
   rw [← mm_master e0 e1 e2 f1 f2 E e3 (B.thetaS_pos s Y)]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun V ↦ ?_)
   simp only
   rw [sqrtM1_FM, hφ]; ring
 
@@ -290,7 +290,7 @@ s Y * (W Y).1 k`. -/
 theorem gauss_one (k : Fin 3) :
     ∫ V, √(B.M1 s Y V) * B.FM s W Y V * V k =
       B.Ubar Y k * ((W Y).2.1 + (W Y).2.2) + B.Cs s Y * (W Y).1 k := by
-  rw [gauss_reduce B s W Y (B.Ubar Y k) (EuclideanSpace.single k 1) 0 0 0 0 0 (fun V => by
+  rw [gauss_reduce B s W Y (B.Ubar Y k) (EuclideanSpace.single k 1) 0 0 0 0 0 (fun V ↦ by
     simp [GaussAux.phiP, EuclideanSpace.inner_single_left])]
   have hC := (B.Cs_pos s Y).ne'
   simp [GaussAux.trc, Background.thetaS, inner_smul_left, kappa,
@@ -305,7 +305,7 @@ theorem gauss_vec (k j : Fin 3) :
       B.Ubar Y k * (W Y).1 j + if k = j then B.Cs s Y * (W Y).2.1 else 0 := by
   have hC := (B.Cs_pos s Y).ne'
   rw [gauss_reduce B s W Y 0 ((B.Ubar Y k * (B.Cs s Y)⁻¹) • EuclideanSpace.single j 1) 0
-    ((B.Cs s Y)⁻¹ • EuclideanSpace.single k 1) (EuclideanSpace.single j 1) 0 0 (fun V => by
+    ((B.Cs s Y)⁻¹ • EuclideanSpace.single k 1) (EuclideanSpace.single j 1) 0 0 (fun V ↦ by
     simp [GaussAux.phiP, EuclideanSpace.inner_single_left, inner_smul_left, Background.Vring]
     ring)]
   simp [GaussAux.trc, Background.thetaS, inner_smul_left, inner_smul_right, kappa,
@@ -321,7 +321,7 @@ theorem gauss_P (k : Fin 3) :
       B.Ubar Y k * (W Y).2.1 + B.Cs s Y * (W Y).1 k := by
   have hC := (B.Cs_pos s Y).ne'
   rw [gauss_reduce B s W Y 0 0 (B.Ubar Y k * (B.Cs s Y)⁻¹ ^ 2 / 3) 0 0 0
-    (((B.Cs s Y)⁻¹ ^ 2 / 3) • EuclideanSpace.single k 1) (fun V => by
+    (((B.Cs s Y)⁻¹ ^ 2 / 3) • EuclideanSpace.single k 1) (fun V ↦ by
     simp [GaussAux.phiP, EuclideanSpace.inner_single_left, inner_smul_left, Background.Vring,
       norm_smul, mul_pow]
     ring)]
@@ -345,7 +345,7 @@ theorem gauss_dvec (j : Fin 3) :
       (B.Cs s Y)⁻¹ • ContinuousLinearMap.adjoint (fderiv ℝ B.Ubar Y)
         (EuclideanSpace.single j 1)) 0
     (-((B.Cs s Y)⁻¹ ^ 2 • gradient (B.Cs s) Y)) (EuclideanSpace.single j 1) 0 0
-    (fun V => ?_)]
+    (fun V ↦ ?_)]
   · simp only [GaussAux.trc, Background.thetaS, inner_smul_left, inner_smul_right, kappa,
       EuclideanSpace.inner_single_right, inner_sub_right, inner_neg_left, inner_neg_right,
       ContinuousLinearMap.adjoint_inner_right, RCLike.conj_to_real, map_smul,
@@ -374,7 +374,7 @@ theorem gauss_dP :
   rw [gauss_reduce B s W Y 0 (-(2 / 3 * (B.Cs s Y)⁻¹ ^ 2) • fderiv ℝ B.Ubar Y (B.Ubar Y))
     (-(2 / 3) * (B.Cs s Y)⁻¹ ^ 3 * ⟪gradient (B.Cs s) Y, B.Ubar Y⟫) 0 0
     (-(2 / 3 * (B.Cs s Y)⁻¹ ^ 2) • fderiv ℝ B.Ubar Y)
-    (-(2 / 3 * (B.Cs s Y)⁻¹ ^ 3) • gradient (B.Cs s) Y) (fun V => ?_)]
+    (-(2 / 3 * (B.Cs s Y)⁻¹ ^ 3) • gradient (B.Cs s) Y) (fun V ↦ ?_)]
   · have hdiv : div3 B.Ubar Y = GaussAux.trc (fderiv ℝ B.Ubar Y) := by
       simp only [div3, GaussAux.trc, EuclideanSpace.inner_single_left, map_one, one_mul]
     simp only [GaussAux.trc, Background.thetaS, inner_smul_left, inner_smul_right, kappa,

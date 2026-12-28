@@ -62,12 +62,12 @@ theorem exists_iterates_tendsto_of_contraction {X Y : Type*} [MetricSpace Y] [Co
     (hdist : ∀ f ∈ A, ∀ g ∈ A, dist (I f) (I g) ^ 2 ≤ D f g)
     (hstep : ∀ f ∈ A, ∀ g ∈ A, ∀ h ∈ A, step f g → step g h → D g h ≤ ρ * D f g) :
     ∃ (f : ℕ → X) (y : Y), f 0 = f₀ ∧ (∀ n, f n ∈ A) ∧
-      (∀ n, step (f n) (f (n + 1))) ∧ Tendsto (fun n => I (f n)) atTop (𝓝 y) := by
+      (∀ n, step (f n) (f (n + 1))) ∧ Tendsto (fun n ↦ I (f n)) atTop (𝓝 y) := by
   classical
-  let B := fun v : A => Classical.choose (hex v.val v.property)
+  let B := fun v : A ↦ Classical.choose (hex v.val v.property)
   have hB (v : A) : B v ∈ A ∧ step v.val (B v) :=
     Classical.choose_spec (hex v.val v.property)
-  let F : ℕ → A := Nat.rec ⟨f₀, hf₀⟩ fun _ v => ⟨B v, (hB v).1⟩
+  let F : ℕ → A := Nat.rec ⟨f₀, hf₀⟩ fun _ v ↦ ⟨B v, (hB v).1⟩
   let f (n : ℕ) := (F n).val
   have hf (n : ℕ) : f n ∈ A := (F n).property
   have hstep' (n : ℕ) : step (f n) (f (n + 1)) := (hB (F n)).2
@@ -92,9 +92,9 @@ theorem exists_tendsto_lift_of_contraction
     (d : ℕ → ℝ) (hd : ∀ n, ‖J (f n) - J (f (n + 1))‖ ^ 2 ≤ d n)
     (h₀ : d 0 ≤ C) (hstep : ∀ n, d (n + 1) ≤ ρ * d n)
     {S : Set Y} (hS : IsClosed S) (hf : ∀ n, J (f n) ∈ S) :
-    ∃ u : V, Tendsto (fun n => J (f n)) atTop (𝓝 (J u)) ∧ ‖u‖ ≤ M ∧ J u ∈ S := by
-  have h := cauchySeq_of_sq_dist_le_contracting (f := fun n => J (f n)) hρ₀ hρ hC d
-    (fun n => by simpa only [dist_eq_norm] using hd n) h₀ hstep
+    ∃ u : V, Tendsto (fun n ↦ J (f n)) atTop (𝓝 (J u)) ∧ ‖u‖ ≤ M ∧ J u ∈ S := by
+  have h := cauchySeq_of_sq_dist_le_contracting (f := fun n ↦ J (f n)) hρ₀ hρ hC d
+    (fun n ↦ by simpa only [dist_eq_norm] using hd n) h₀ hstep
   obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete h
   obtain ⟨u, hu, hub⟩ := PDEResLib.exists_lift_of_tendsto_of_norm_le J hM hy
   exact ⟨u, hu.symm ▸ hy, hub, hu.symm ▸ hS.mem_of_tendsto hy (Eventually.of_forall hf)⟩
@@ -103,7 +103,7 @@ theorem exists_tendsto_lift_of_contraction
 then `f = g`. -/
 theorem eq_of_sq_norm_sub_le_contracting {Y : Type*} [NormedAddCommGroup Y]
     {f g : Y} {ρ e : ℝ} (hρ : ρ < 1) (hD : ‖f - g‖ ^ 2 ≤ e) (h : e ≤ ρ * e) : f = g := by
-  have he : e ≤ 0 := le_of_not_gt fun hp =>
+  have he : e ≤ 0 := le_of_not_gt fun hp ↦
     (not_lt_of_ge h) (mul_lt_of_lt_one_left hp hρ)
   have hz : ‖f - g‖ = 0 := by
     have hs := hD.trans he

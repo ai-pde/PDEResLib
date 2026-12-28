@@ -28,21 +28,21 @@ by an integrable `A`, then `d/ds ∫ w F(s)² = ∫ w · 2 F(s) F'(s)`. -/
 theorem hasDerivAt_integral_weighted_sq {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {w : α → ℝ} (hw : ∀ x, 0 ≤ w x) {F F' : ℝ → α → ℝ} {s ε : ℝ} (hε : 0 < ε) {A : α → ℝ}
     (hA : Integrable A μ)
-    (hm : ∀ τ ∈ ball s ε, AEStronglyMeasurable (fun x => w x * F τ x ^ 2) μ)
-    (hm' : AEStronglyMeasurable (fun x => w x * (2 * F s x * F' s x)) μ)
-    (hd : ∀ x, ∀ τ ∈ ball s ε, HasDerivAt (fun τ => F τ x) (F' τ x) τ)
+    (hm : ∀ τ ∈ ball s ε, AEStronglyMeasurable (fun x ↦ w x * F τ x ^ 2) μ)
+    (hm' : AEStronglyMeasurable (fun x ↦ w x * (2 * F s x * F' s x)) μ)
+    (hd : ∀ x, ∀ τ ∈ ball s ε, HasDerivAt (fun τ ↦ F τ x) (F' τ x) τ)
     (hb : ∀ᵐ x ∂μ, ∀ τ ∈ ball s ε, w x * F τ x ^ 2 ≤ A x ∧ w x * F' τ x ^ 2 ≤ A x) :
-    Integrable (fun x => w x * (2 * F s x * F' s x)) μ ∧
-    HasDerivAt (fun τ => ∫ x, w x * F τ x ^ 2 ∂μ) (∫ x, w x * (2 * F s x * F' s x) ∂μ) s := by
+    Integrable (fun x ↦ w x * (2 * F s x * F' s x)) μ ∧
+    HasDerivAt (fun τ ↦ ∫ x, w x * F τ x ^ 2 ∂μ) (∫ x, w x * (2 * F s x * F' s x) ∂μ) s := by
   have hs : s ∈ ball s ε := mem_ball_self hε
-  have hFm : ∀ᶠ τ in 𝓝 s, AEStronglyMeasurable (fun x => w x * F τ x ^ 2) μ :=
+  have hFm : ∀ᶠ τ in 𝓝 s, AEStronglyMeasurable (fun x ↦ w x * F τ x ^ 2) μ :=
     eventually_of_mem (ball_mem_nhds s hε) hm
-  have hint : Integrable (fun x => w x * F s x ^ 2) μ := by
-    refine hA.mono' (hm s hs) (hb.mono fun x hx => ?_)
+  have hint : Integrable (fun x ↦ w x * F s x ^ 2) μ := by
+    refine hA.mono' (hm s hs) (hb.mono fun x hx ↦ ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hw x) (sq_nonneg _))]
     exact (hx s hs).1
   have hbd : ∀ᵐ x ∂μ, ∀ τ ∈ ball s ε, ‖w x * (2 * F τ x * F' τ x)‖ ≤ 2 * A x := by
-    refine hb.mono fun x hx τ hτ => ?_
+    refine hb.mono fun x hx τ hτ ↦ ?_
     obtain ⟨h1, h2⟩ := hx τ hτ
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw x)]
     have : |2 * F τ x * F' τ x| ≤ F τ x ^ 2 + F' τ x ^ 2 := by
@@ -52,8 +52,8 @@ theorem hasDerivAt_integral_weighted_sq {α : Type*} [MeasurableSpace α] {μ : 
           mul_le_mul_of_nonneg_left this (hw x)
       _ ≤ 2 * A x := by nlinarith
   have hdiff : ∀ᵐ x ∂μ, ∀ τ ∈ ball s ε,
-      HasDerivAt (fun τ => w x * F τ x ^ 2) (w x * (2 * F τ x * F' τ x)) τ := by
-    refine Eventually.of_forall fun x τ hτ => ?_
+      HasDerivAt (fun τ ↦ w x * F τ x ^ 2) (w x * (2 * F τ x * F' τ x)) τ := by
+    refine Eventually.of_forall fun x τ hτ ↦ ?_
     have h := ((hd x τ hτ).pow 2).const_mul (w x)
     exact h.congr_deriv (by norm_num)
   obtain ⟨h1, h2⟩ := hasDerivAt_integral_of_dominated_loc_of_deriv_le (ball_mem_nhds s hε) hFm
@@ -64,8 +64,8 @@ theorem hasDerivAt_integral_weighted_sq {α : Type*} [MeasurableSpace α] {μ : 
 /-- The supremum over `τ ∈ S` of continuous functions is measurable (lower semicontinuity). -/
 theorem measurable_biSup_ofReal {Z : Type*} [TopologicalSpace Z] [MeasurableSpace Z]
     [OpensMeasurableSpace Z] {h : ℝ → Z → ℝ} (hc : ∀ τ, Continuous (h τ)) (S : Set ℝ) :
-    Measurable fun z => ⨆ τ ∈ S, ENNReal.ofReal (h τ z) :=
-  (lowerSemicontinuous_biSup (p := fun τ => τ ∈ S) fun τ _ =>
+    Measurable fun z ↦ ⨆ τ ∈ S, ENNReal.ofReal (h τ z) :=
+  (lowerSemicontinuous_biSup (p := fun τ ↦ τ ∈ S) fun τ _ ↦
     (ENNReal.continuous_ofReal.comp (hc τ)).lowerSemicontinuous).measurable
 
 /-- A member of a finite supremum is below its real value. -/
@@ -73,7 +73,7 @@ theorem le_toReal_biSup {S : Set ℝ} {f : ℝ → ℝ}
     (hfin : (⨆ τ ∈ S, ENNReal.ofReal (f τ)) ≠ ⊤) {τ : ℝ} (hτ : τ ∈ S) :
     f τ ≤ (⨆ τ ∈ S, ENNReal.ofReal (f τ)).toReal :=
   (ENNReal.ofReal_le_iff_le_toReal hfin).1
-    (le_iSup₂ (f := fun τ (_ : τ ∈ S) => ENNReal.ofReal (f τ)) τ hτ)
+    (le_iSup₂ (f := fun τ (_ : τ ∈ S) ↦ ENNReal.ofReal (f τ)) τ hτ)
 
 
 namespace Background
@@ -82,11 +82,11 @@ variable (B : Background) (Wt : SpatialWeight)
 
 /-- `|∂_s C̄_s| ≲ C̄_s`, uniformly in `s ≥ 0` and `X` (from `Cs_ss_le` and `Cs_fderiv_le`). -/
 theorem Cs_time_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ s, 0 ≤ s → ∀ X,
-    |fderiv ℝ (fun p : ℝ × Vel 3 => B.Cs p.1 p.2) (s, X) (1, 0)| ≤ K * B.Cs s X := by
+    |fderiv ℝ (fun p : ℝ × Vel 3 ↦ B.Cs p.1 p.2) (s, X) (1, 0)| ≤ K * B.Cs s X := by
   obtain ⟨K, hK0, hK⟩ := SpAux.Cs_ss_le B
   obtain ⟨CC, hCC0, hCC⟩ := SpAux.Cs_fderiv_le B
   have hsib : B.Sibling B := ⟨rfl, rfl⟩
-  refine ⟨K + |B.cx| * CC + |B.cv|, by positivity, fun s hs X => ?_⟩
+  refine ⟨K + |B.cx| * CC + |B.cv|, by positivity, fun s hs X ↦ ?_⟩
   have hC := B.Cs_pos s X
   have hj := bracket_pos X
   have hj1 : (bracket X)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_bracket X)
@@ -118,49 +118,49 @@ open PhaseCalc in
 locally uniform bounds of `IsRegularFamily` (`j = 0, 1`). -/
 theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g) {s : ℝ}
     (hs : 0 < s) (α β : MI) :
-    (Continuous fun p : Vel 3 × Vel 3 => deriv (fun τ => B.Dab Wt τ α β (g τ) p.1 p.2) s) ∧
-    Integrable (fun p : Vel 3 × Vel 3 => bracket p.1 ^ η * (2 * B.Dab Wt s α β (g s) p.1 p.2 *
-      deriv (fun τ => B.Dab Wt τ α β (g τ) p.1 p.2) s)) (volume.prod volume) ∧
-    HasDerivAt (fun τ => (YNormSq η (B.Dab Wt τ α β (g τ))).toReal)
+    (Continuous fun p : Vel 3 × Vel 3 ↦ deriv (fun τ ↦ B.Dab Wt τ α β (g τ) p.1 p.2) s) ∧
+    Integrable (fun p : Vel 3 × Vel 3 ↦ bracket p.1 ^ η * (2 * B.Dab Wt s α β (g s) p.1 p.2 *
+      deriv (fun τ ↦ B.Dab Wt τ α β (g τ) p.1 p.2) s)) (volume.prod volume) ∧
+    HasDerivAt (fun τ ↦ (YNormSq η (B.Dab Wt τ α β (g τ))).toReal)
       (∫ X, ∫ V, bracket X ^ η * (2 * B.Dab Wt s α β (g s) X V *
-        deriv (fun τ => B.Dab Wt τ α β (g τ) X V) s)) s := by
+        deriv (fun τ ↦ B.Dab Wt τ α β (g τ) X V) s)) s := by
   set a := α.abs
   set b := β.abs
-  have hP : SmT (fun τ => pdXV α β (g τ)) := SmT.pdXVs hg.1 α β
-  set P' : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z =>
-    fderiv ℝ (jtT fun τ => pdXV α β (g τ)) (τ, z) (1, 0) with hP'
-  set C' : ℝ → Vel 3 → ℝ := fun τ X =>
-    fderiv ℝ (fun p : ℝ × Vel 3 => B.Cs p.1 p.2) (τ, X) (1, 0) with hC'
-  set w : Vel 3 × Vel 3 → ℝ := fun z => bracket z.1 ^ η with hw
-  set F : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z => B.Dab Wt τ α β (g τ) z.1 z.2 with hF
-  set F' : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z => Wt.φ z.1 ^ a *
+  have hP : SmT (fun τ ↦ pdXV α β (g τ)) := SmT.pdXVs hg.1 α β
+  set P' : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z ↦
+    fderiv ℝ (jtT fun τ ↦ pdXV α β (g τ)) (τ, z) (1, 0) with hP'
+  set C' : ℝ → Vel 3 → ℝ := fun τ X ↦
+    fderiv ℝ (fun p : ℝ × Vel 3 ↦ B.Cs p.1 p.2) (τ, X) (1, 0) with hC'
+  set w : Vel 3 × Vel 3 → ℝ := fun z ↦ bracket z.1 ^ η with hw
+  set F : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z ↦ B.Dab Wt τ α β (g τ) z.1 z.2 with hF
+  set F' : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z ↦ Wt.φ z.1 ^ a *
     ((b * B.Cs τ z.1 ^ (b - 1) * C' τ z.1) * pdXV α β (g τ) z.1 z.2 +
       B.Cs τ z.1 ^ b * P' τ z) with hF'
   have hdP : ∀ τ (z : Vel 3 × Vel 3),
-      HasDerivAt (fun τ => pdXV α β (g τ) z.1 z.2) (P' τ z) τ :=
-    fun τ z => hasDerivAt_T hP τ z.1 z.2
-  have hd : ∀ z, ∀ τ, HasDerivAt (fun τ => F τ z) (F' τ z) τ := by
+      HasDerivAt (fun τ ↦ pdXV α β (g τ) z.1 z.2) (P' τ z) τ :=
+    fun τ z ↦ hasDerivAt_T hP τ z.1 z.2
+  have hd : ∀ z, ∀ τ, HasDerivAt (fun τ ↦ F τ z) (F' τ z) τ := by
     intro z τ
     have h := (((B.hasDerivAt_Cs_time τ z.1).pow b).mul (hdP τ z)).const_mul (Wt.φ z.1 ^ a)
-    refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun τ => ?_)
+    refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun τ ↦ ?_)
     · simp only [hF', hC', Pi.pow_apply]
     · simp only [hF, Dab, Pi.mul_apply, Pi.pow_apply]; ring
   -- continuity
-  have cP : ∀ τ, Continuous fun z : Vel 3 × Vel 3 => pdXV α β (g τ) z.1 z.2 :=
-    fun τ => (hP.slice τ).continuous
-  have cP' : ∀ τ, Continuous (P' τ) := fun τ =>
+  have cP : ∀ τ, Continuous fun z : Vel 3 × Vel 3 ↦ pdXV α β (g τ) z.1 z.2 :=
+    fun τ ↦ (hP.slice τ).continuous
+  have cP' : ∀ τ, Continuous (P' τ) := fun τ ↦
     ((hP.continuous_fderiv (by simp)).comp (continuous_const.prodMk continuous_id)).clm_apply
       continuous_const
-  have cC' : ∀ τ, Continuous (C' τ) := fun τ =>
+  have cC' : ∀ τ, Continuous (C' τ) := fun τ ↦
     ((B.contDiff_Cs.continuous_fderiv (by simp)).comp
       (continuous_const.prodMk continuous_id)).clm_apply continuous_const
   have cw : Continuous w :=
-    (continuous_bracket.rpow_const fun X => Or.inl (bracket_pos X).ne').comp continuous_fst
-  have cφ : Continuous fun z : Vel 3 × Vel 3 => Wt.φ z.1 := Wt.contDiff.continuous.comp
+    (continuous_bracket.rpow_const fun X ↦ Or.inl (bracket_pos X).ne').comp continuous_fst
+  have cφ : Continuous fun z : Vel 3 × Vel 3 ↦ Wt.φ z.1 := Wt.contDiff.continuous.comp
     continuous_fst
-  have cC : ∀ τ, Continuous fun z : Vel 3 × Vel 3 => B.Cs τ z.1 := fun τ =>
+  have cC : ∀ τ, Continuous fun z : Vel 3 × Vel 3 ↦ B.Cs τ z.1 := fun τ ↦
     (B.continuous_Cs_ml τ).comp continuous_fst
-  have cF : ∀ τ, Continuous (F τ) := fun τ => ((cφ.pow a).mul ((cC τ).pow b)).mul (cP τ)
+  have cF : ∀ τ, Continuous (F τ) := fun τ ↦ ((cφ.pow a).mul ((cC τ).pow b)).mul (cP τ)
   have cF' : Continuous (F' s) := (cφ.pow a).mul ((((continuous_const.mul ((cC s).pow _)).mul
     ((cC' s).comp continuous_fst)).mul (cP s)).add (((cC s).pow b).mul (cP' s)))
   -- the locally uniform bounds
@@ -169,18 +169,18 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
   obtain ⟨K1, hK10, hK1⟩ := B.Cs_time_le
   have hsib : B.Sibling B := ⟨rfl, rfl⟩
   set T := 2 * s
-  set H0 : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z =>
+  set H0 : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z ↦
     bracket z.1 ^ (η + 2 * (a : ℝ)) * pdXV α β (g τ) z.1 z.2 ^ 2 with hH0
-  set H1 : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z => bracket z.1 ^ (η + 2 * (a : ℝ)) * P' τ z ^ 2
+  set H1 : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z ↦ bracket z.1 ^ (η + 2 * (a : ℝ)) * P' τ z ^ 2
     with hH1
-  have cJ : Continuous fun z : Vel 3 × Vel 3 => bracket z.1 ^ (η + 2 * (a : ℝ)) :=
-    (continuous_bracket.rpow_const fun X => Or.inl (bracket_pos X).ne').comp continuous_fst
-  set S0 := fun z => ⨆ τ ∈ Icc (-T) T, ENNReal.ofReal (H0 τ z) with hS0
-  set S1 := fun z => ⨆ τ ∈ Icc (-T) T, ENNReal.ofReal (H1 τ z) with hS1
+  have cJ : Continuous fun z : Vel 3 × Vel 3 ↦ bracket z.1 ^ (η + 2 * (a : ℝ)) :=
+    (continuous_bracket.rpow_const fun X ↦ Or.inl (bracket_pos X).ne').comp continuous_fst
+  set S0 := fun z ↦ ⨆ τ ∈ Icc (-T) T, ENNReal.ofReal (H0 τ z) with hS0
+  set S1 := fun z ↦ ⨆ τ ∈ Icc (-T) T, ENNReal.ofReal (H1 τ z) with hS1
   have mS0 : Measurable S0 :=
-    measurable_biSup_ofReal (fun τ => cJ.mul ((cP τ).pow 2)) _
+    measurable_biSup_ofReal (fun τ ↦ cJ.mul ((cP τ).pow 2)) _
   have mS1 : Measurable S1 :=
-    measurable_biSup_ofReal (fun τ => cJ.mul ((cP' τ).pow 2)) _
+    measurable_biSup_ofReal (fun τ ↦ cJ.mul ((cP' τ).pow 2)) _
   have fin0 : ∫⁻ z, S0 z ≠ ⊤ := by
     have h := hg.2 T α β 0 0
     simp only [pow_zero, mul_one, iteratedDeriv_zero] at h
@@ -189,12 +189,12 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
   have fin1 : ∫⁻ z, S1 z ≠ ⊤ := by
     have h := hg.2 T α β 0 1
     simp only [pow_zero, mul_one, iteratedDeriv_one] at h
-    simp_rw [show ∀ τ X V, deriv (fun τ => pdXV α β (g τ) X V) τ = P' τ (X, V) from
-      fun τ X V => (hdP τ (X, V)).deriv] at h
+    simp_rw [show ∀ τ X V, deriv (fun τ ↦ pdXV α β (g τ) X V) τ = P' τ (X, V) from
+      fun τ X V ↦ (hdP τ (X, V)).deriv] at h
     rw [Measure.volume_eq_prod, lintegral_prod _ mS1.aemeasurable]
     exact h.ne
   set D := 2 * Cφ ^ (2 * a) * Kc ^ (2 * b) * (b ^ 2 * K1 ^ 2 + 1)
-  set A : Vel 3 × Vel 3 → ℝ := fun z => D * ((S0 z).toReal + (S1 z).toReal)
+  set A : Vel 3 × Vel 3 → ℝ := fun z ↦ D * ((S0 z).toReal + (S1 z).toReal)
   have hA : Integrable A :=
     ((integrable_toReal_of_lintegral_ne_top mS0.aemeasurable fin0).add
       (integrable_toReal_of_lintegral_ne_top mS1.aemeasurable fin1)).const_mul D
@@ -208,8 +208,8 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
     rw [mem_ball, Real.dist_eq, abs_lt] at hτ
     have hτ0 : 0 < τ := by linarith [hτ.1]
     have hτT : τ ∈ Icc (-T) T := ⟨by linarith [hτ.1], by linarith [hτ.2]⟩
-    have e0 : H0 τ z ≤ (S0 z).toReal := le_toReal_biSup (f := fun τ => H0 τ z) h0.ne hτT
-    have e1 : H1 τ z ≤ (S1 z).toReal := le_toReal_biSup (f := fun τ => H1 τ z) h1.ne hτT
+    have e0 : H0 τ z ≤ (S0 z).toReal := le_toReal_biSup (f := fun τ ↦ H0 τ z) h0.ne hτT
+    have e1 : H1 τ z ≤ (S1 z).toReal := le_toReal_biSup (f := fun τ ↦ H1 τ z) h1.ne hτT
     have s0 : 0 ≤ (S0 z).toReal := ENNReal.toReal_nonneg
     have s1 : 0 ≤ (S1 z).toReal := ENNReal.toReal_nonneg
     have hJ : 0 < bracket z.1 := bracket_pos _
@@ -310,22 +310,22 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
             2 * (Cφ ^ (2 * a) * Kc ^ (2 * b) * ((b : ℝ) ^ 2 * K1 ^ 2) * (S1 z).toReal) := by
         ring
       linarith
-  have hm : ∀ τ ∈ ball s (s / 2), AEStronglyMeasurable (fun z => w z * F τ z ^ 2) :=
-    fun τ _ => (cw.mul ((cF τ).pow 2)).aestronglyMeasurable
-  have hm' : AEStronglyMeasurable (fun z => w z * (2 * F s z * F' s z)) :=
+  have hm : ∀ τ ∈ ball s (s / 2), AEStronglyMeasurable (fun z ↦ w z * F τ z ^ 2) :=
+    fun τ _ ↦ (cw.mul ((cF τ).pow 2)).aestronglyMeasurable
+  have hm' : AEStronglyMeasurable (fun z ↦ w z * (2 * F s z * F' s z)) :=
     (cw.mul ((continuous_const.mul (cF s)).mul cF')).aestronglyMeasurable
   obtain ⟨hI, hD⟩ := hasDerivAt_integral_weighted_sq (μ := volume) (w := w)
-    (fun z => Real.rpow_nonneg (bracket_pos _).le _) hε hA hm hm' (fun z τ _ => hd z τ) hb
-  have hint : ∀ τ ∈ ball s (s / 2), Integrable (fun z => w z * F τ z ^ 2) := by
+    (fun z ↦ Real.rpow_nonneg (bracket_pos _).le _) hε hA hm hm' (fun z τ _ ↦ hd z τ) hb
+  have hint : ∀ τ ∈ ball s (s / 2), Integrable (fun z ↦ w z * F τ z ^ 2) := by
     intro τ hτ
-    refine hA.mono' (hm τ hτ) (hb.mono fun z hz => ?_)
+    refine hA.mono' (hm τ hτ) (hb.mono fun z hz ↦ ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Real.rpow_nonneg (bracket_pos _).le _)
       (sq_nonneg _))]
     exact (hz τ hτ).1
-  have hder : ∀ z : Vel 3 × Vel 3, deriv (fun τ => F τ z) s = F' s z := fun z => (hd z s).deriv
-  refine ⟨cF'.congr fun z => (hder z).symm, ?_, (hD.congr_of_eventuallyEq ?_).congr_deriv ?_⟩
+  have hder : ∀ z : Vel 3 × Vel 3, deriv (fun τ ↦ F τ z) s = F' s z := fun z ↦ (hd z s).deriv
+  refine ⟨cF'.congr fun z ↦ (hder z).symm, ?_, (hD.congr_of_eventuallyEq ?_).congr_deriv ?_⟩
   · rw [← Measure.volume_eq_prod]
-    refine hI.congr (Eventually.of_forall fun z => ?_)
+    refine hI.congr (Eventually.of_forall fun z ↦ ?_)
     show w z * (2 * F s z * F' s z) = _
     rw [← hder z]
   · filter_upwards [ball_mem_nhds s hε] with τ hτ
@@ -338,10 +338,10 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
   · have h := integral_prod _ hI
     rw [← Measure.volume_eq_prod] at h
     rw [h]
-    refine integral_congr_ae (Eventually.of_forall fun X => ?_)
-    refine integral_congr_ae (Eventually.of_forall fun V => ?_)
+    refine integral_congr_ae (Eventually.of_forall fun X ↦ ?_)
+    refine integral_congr_ae (Eventually.of_forall fun V ↦ ?_)
     show w (X, V) * (2 * F s (X, V) * F' s (X, V)) =
-      bracket X ^ η * (2 * B.Dab Wt s α β (g s) X V * deriv (fun τ => F τ (X, V)) s)
+      bracket X ^ η * (2 * B.Dab Wt s α β (g s) X V * deriv (fun τ ↦ F τ (X, V)) s)
     rw [(hd (X, V) s).deriv]
 
 

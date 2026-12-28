@@ -42,30 +42,30 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
 /-- The time slice `s ↦ G (x, s)` of a function differentiable at `(x, t)` has derivative
 `DG(x,t)(0,1)` at `t`. -/
 theorem hasDerivAt_timeSlice (hG : DifferentiableAt ℝ G (x, t)) :
-    HasDerivAt (fun s => G (x, s)) (fderiv ℝ G (x, t) (0, 1)) t :=
+    HasDerivAt (fun s ↦ G (x, s)) (fderiv ℝ G (x, t) (0, 1)) t :=
   hG.hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_const t x).prodMk (hasDerivAt_id t))
 
 /-- `∂ₜ G(x,t) = DG(x,t)(0,1)` for `G` differentiable at `(x, t)`. -/
 theorem deriv_timeSlice (hG : DifferentiableAt ℝ G (x, t)) :
-    deriv (fun s => G (x, s)) t = fderiv ℝ G (x, t) (0, 1) :=
+    deriv (fun s ↦ G (x, s)) t = fderiv ℝ G (x, t) (0, 1) :=
   (hasDerivAt_timeSlice hG).deriv
 
 /-- `∂ₜ G(x,t)` as the first iterated derivative of `G` evaluated at `(0,1)`. -/
 theorem deriv_timeSlice_eq_iteratedFDeriv_one (hG : DifferentiableAt ℝ G (x, t)) :
-    deriv (fun s => G (x, s)) t = iteratedFDeriv ℝ 1 G (x, t) ![(0, 1)] := by
+    deriv (fun s ↦ G (x, s)) t = iteratedFDeriv ℝ 1 G (x, t) ![(0, 1)] := by
   rw [deriv_timeSlice hG, iteratedFDeriv_one_apply]
   simp
 
 /-- If `G` is `C²` at `(x, t)`, it is `C²` at `(x, s)` for all `s` near `t`. -/
 theorem eventually_contDiffAt_timeSlice (hG : ContDiffAt ℝ 2 G (x, t)) :
     ∀ᶠ s in 𝓝 t, ContDiffAt ℝ 2 G (x, s) :=
-  ((continuous_const.prodMk continuous_id : Continuous fun s : ℝ => (x, s)).tendsto t).eventually
+  ((continuous_const.prodMk continuous_id : Continuous fun s : ℝ ↦ (x, s)).tendsto t).eventually
     (hG.eventually (by simp))
 
 /-- If `G` is `C²` at `(x, t)`, it is `C²` at `(y, t)` for all `y` near `x`. -/
 theorem eventually_contDiffAt_spaceSlice (hG : ContDiffAt ℝ 2 G (x, t)) :
     ∀ᶠ y in 𝓝 x, ContDiffAt ℝ 2 G (y, t) :=
-  ((continuous_id.prodMk continuous_const : Continuous fun y : E => (y, t)).tendsto x).eventually
+  ((continuous_id.prodMk continuous_const : Continuous fun y : E ↦ (y, t)).tendsto x).eventually
     (hG.eventually (by simp))
 
 /-- The Fréchet derivative of a function which is `C²` at a point is differentiable there. -/
@@ -76,13 +76,13 @@ theorem differentiableAt_fderiv_of_contDiffAt_two (hG : ContDiffAt ℝ 2 G (x, t
 /-- Second time derivative of the time slice: `∂ₜₜ G(x,t) = D²G(x,t)[(0,1),(0,1)]` for `G` of class
 `C²` at `(x, t)`. -/
 theorem deriv_deriv_timeSlice (hG : ContDiffAt ℝ 2 G (x, t)) :
-    deriv (deriv (fun s => G (x, s))) t = iteratedFDeriv ℝ 2 G (x, t) ![(0, 1), (0, 1)] := by
-  have hev : deriv (fun s => G (x, s)) =ᶠ[𝓝 t] fun s => fderiv ℝ G (x, s) (0, 1) :=
-    (eventually_contDiffAt_timeSlice hG).mono fun s hs =>
+    deriv (deriv (fun s ↦ G (x, s))) t = iteratedFDeriv ℝ 2 G (x, t) ![(0, 1), (0, 1)] := by
+  have hev : deriv (fun s ↦ G (x, s)) =ᶠ[𝓝 t] fun s ↦ fderiv ℝ G (x, s) (0, 1) :=
+    (eventually_contDiffAt_timeSlice hG).mono fun s hs ↦
       deriv_timeSlice (hs.differentiableAt (by simp))
-  have h1 : HasDerivAt (fun s => fderiv ℝ G (x, s)) (fderiv ℝ (fderiv ℝ G) (x, t) (0, 1)) t :=
+  have h1 : HasDerivAt (fun s ↦ fderiv ℝ G (x, s)) (fderiv ℝ (fderiv ℝ G) (x, t) (0, 1)) t :=
     hasDerivAt_timeSlice (differentiableAt_fderiv_of_contDiffAt_two hG)
-  have h2 : HasDerivAt (fun s => fderiv ℝ G (x, s) (0, 1))
+  have h2 : HasDerivAt (fun s ↦ fderiv ℝ G (x, s) (0, 1))
       (fderiv ℝ (fderiv ℝ G) (x, t) (0, 1) (0, 1)) t :=
     (ContinuousLinearMap.apply ℝ F ((0 : E), (1 : ℝ))).hasFDerivAt.comp_hasDerivAt t h1
   rw [hev.deriv_eq, h2.deriv, iteratedFDeriv_two_apply]
@@ -93,28 +93,28 @@ theorem deriv_deriv_timeSlice (hG : ContDiffAt ℝ 2 G (x, t)) :
 /-- The space slice `y ↦ G (y, t)` of a function differentiable at `(x, t)` has Fréchet derivative
 `DG(x,t) ∘ inl` at `x`. -/
 theorem hasFDerivAt_spaceSlice (hG : DifferentiableAt ℝ G (x, t)) :
-    HasFDerivAt (fun y => G (y, t))
+    HasFDerivAt (fun y ↦ G (y, t))
       ((fderiv ℝ G (x, t)).comp (ContinuousLinearMap.inl ℝ E ℝ)) x :=
   hG.hasFDerivAt.comp x (hasFDerivAt_prodMk_left x t)
 
 /-- `D(G(·,t))(x) = DG(x,t) ∘ inl` for `G` differentiable at `(x, t)`. -/
 theorem fderiv_spaceSlice (hG : DifferentiableAt ℝ G (x, t)) :
-    fderiv ℝ (fun y => G (y, t)) x = (fderiv ℝ G (x, t)).comp (ContinuousLinearMap.inl ℝ E ℝ) :=
+    fderiv ℝ (fun y ↦ G (y, t)) x = (fderiv ℝ G (x, t)).comp (ContinuousLinearMap.inl ℝ E ℝ) :=
   (hasFDerivAt_spaceSlice hG).fderiv
 
 /-- Second derivative of the space slice: `D²(G(·,t))(x)[v,w] = D²G(x,t)[(v,0),(w,0)]` for `G` of
 class `C²` at `(x, t)`. -/
 theorem iteratedFDeriv_two_spaceSlice (hG : ContDiffAt ℝ 2 G (x, t)) (v w : E) :
-    iteratedFDeriv ℝ 2 (fun y => G (y, t)) x ![v, w] =
+    iteratedFDeriv ℝ 2 (fun y ↦ G (y, t)) x ![v, w] =
       iteratedFDeriv ℝ 2 G (x, t) ![(v, 0), (w, 0)] := by
-  have hev : fderiv ℝ (fun y => G (y, t)) =ᶠ[𝓝 x]
-      fun y => (fderiv ℝ G (y, t)).comp (ContinuousLinearMap.inl ℝ E ℝ) :=
-    (eventually_contDiffAt_spaceSlice hG).mono fun y hy =>
+  have hev : fderiv ℝ (fun y ↦ G (y, t)) =ᶠ[𝓝 x]
+      fun y ↦ (fderiv ℝ G (y, t)).comp (ContinuousLinearMap.inl ℝ E ℝ) :=
+    (eventually_contDiffAt_spaceSlice hG).mono fun y hy ↦
       fderiv_spaceSlice (hy.differentiableAt (by simp))
-  have h1 : HasFDerivAt (fun y => fderiv ℝ G (y, t))
+  have h1 : HasFDerivAt (fun y ↦ fderiv ℝ G (y, t))
       ((fderiv ℝ (fderiv ℝ G) (x, t)).comp (ContinuousLinearMap.inl ℝ E ℝ)) x :=
     hasFDerivAt_spaceSlice (differentiableAt_fderiv_of_contDiffAt_two hG)
-  have h2 : HasFDerivAt (fun y => (fderiv ℝ G (y, t)).comp (ContinuousLinearMap.inl ℝ E ℝ))
+  have h2 : HasFDerivAt (fun y ↦ (fderiv ℝ G (y, t)).comp (ContinuousLinearMap.inl ℝ E ℝ))
       (((ContinuousLinearMap.compL ℝ E (E × ℝ) F).flip (ContinuousLinearMap.inl ℝ E ℝ)).comp
         ((fderiv ℝ (fderiv ℝ G) (x, t)).comp (ContinuousLinearMap.inl ℝ E ℝ))) x :=
     ((ContinuousLinearMap.compL ℝ E (E × ℝ) F).flip
@@ -147,15 +147,15 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 `Δ(G(·,t))(x) = ∑ᵢ D²G(x,t)[(bᵢ,0),(bᵢ,0)]` for `G` of class `C²` at `(x, t)`. -/
 theorem laplacian_spaceSlice {G : E × ℝ → F} (hG : ContDiffAt ℝ 2 G (x, t))
     (b : OrthonormalBasis ι ℝ E) :
-    Δ (fun y => G (y, t)) x = ∑ i, iteratedFDeriv ℝ 2 G (x, t) ![(b i, 0), (b i, 0)] := by
-  rw [laplacian_eq_iteratedFDeriv_orthonormalBasis (fun y => G (y, t)) b]
-  exact Finset.sum_congr rfl fun i _ => iteratedFDeriv_two_spaceSlice hG (b i) (b i)
+    Δ (fun y ↦ G (y, t)) x = ∑ i, iteratedFDeriv ℝ 2 G (x, t) ![(b i, 0), (b i, 0)] := by
+  rw [laplacian_eq_iteratedFDeriv_orthonormalBasis (fun y ↦ G (y, t)) b]
+  exact Finset.sum_congr rfl fun i _ ↦ iteratedFDeriv_two_spaceSlice hG (b i) (b i)
 
 /-- Laplacian in the space variable of a curried function `u : E → ℝ → F` via an orthonormal basis:
 `Δ(u(·,t))(x) = ∑ᵢ D²(uncurry u)(x,t)[(bᵢ,0),(bᵢ,0)]` for `uncurry u` of class `C²` at `(x, t)`. -/
 theorem laplacian_uncurry {u : E → ℝ → F} (hu : ContDiffAt ℝ 2 (Function.uncurry u) (x, t))
     (b : OrthonormalBasis ι ℝ E) :
-    Δ (fun y => u y t) x =
+    Δ (fun y ↦ u y t) x =
       ∑ i, iteratedFDeriv ℝ 2 (Function.uncurry u) (x, t) ![(b i, 0), (b i, 0)] :=
   laplacian_spaceSlice hu b
 

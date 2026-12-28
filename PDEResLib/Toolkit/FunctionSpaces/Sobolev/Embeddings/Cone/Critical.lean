@@ -9,7 +9,7 @@ Let `E` be a finite-dimensional real normed space of dimension `n` with an addit
 `μ`, `F` a real Banach space, `1 < p < n` and `p* = np/(n - p)` (`PDEResLib.sobolevConjugate`).
 This file proves the Sobolev embedding at the critical exponent,
 `‖f‖_{L^{p*}(Ω)} ≤ C (‖f‖_{Lᵖ(Ω)} + ‖Df‖_{Lᵖ(Ω)})`, for open sets `Ω` with the cone condition
-(`Sobolev/Domains/Cone.lean`). The constant depends only on `μ`, the cone constants `h, θ`
+(`Sobolev/Domains/Cone/Basic.lean`). The constant depends only on `μ`, the cone constants `h, θ`
 and `p`; `Ω` need not be bounded.
 
 ## Main results
@@ -94,9 +94,9 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
   have hpt : (p : ℝ≥0∞) ≠ ⊤ := ENNReal.coe_ne_top
   have hpe0 : (p : ℝ≥0∞) ≠ 0 := by simpa using hp0.ne'
   -- the representative
-  set g := hf.memLp.1.mk f
-  have hg : StronglyMeasurable g := hf.memLp.1.stronglyMeasurable_mk
-  have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.1.ae_eq_mk
+  set g := hf.memLp.aestronglyMeasurable.mk f
+  have hg : StronglyMeasurable g := hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk
+  have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.aestronglyMeasurable.ae_eq_mk
   have hgW : MemWkp μ U p 1 g := hf.congr_ae hfg
   have hUm : MeasurableSet (U : Set E) := U.isOpen.measurableSet
   rw [eLpNorm_congr_ae (ae_restrict_of_ae_restrict_of_subset hAU hfg),
@@ -116,16 +116,16 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
   have hsub : eLpNorm (g - T) p (μ.restrict A) ≤ K₁ * b :=
     MemWkp.eLpNorm_sub_coneAverage_le μ F hgW hp1 hpt hr hρ (half_lt_self hh) hA hAU hcone
   -- the average term
-  have hBU : ∀ x ∈ A, ∀ y ∈ coneBall c r ρ, x + y ∈ (U : Set E) := fun x hx y hy =>
+  have hBU : ∀ x ∈ A, ∀ y ∈ coneBall c r ρ, x + y ∈ (U : Set E) := fun x hx y hy ↦
     hcone x hx (add_mem_finiteCone_of_mem_coneBall hρ (half_lt_self hh) hy)
-  have hm : ∀ x ∈ A, ‖T x‖ₑ ≤ M * a := fun x hx =>
-    enorm_coneAverage_le hr hρ (hBU x hx) (integrableOn_comp_add_of_memLp hg hp1 hgW.memLp
+  have hm : ∀ x ∈ A, ‖T x‖ₑ ≤ M * a := fun x hx ↦
+    enorm_coneAverage_le hg.aestronglyMeasurable hr hρ (hBU x hx) (integrableOn_comp_add_of_memLp hg hp1 hgW.memLp
       (measure_coneBall_ne_top μ c r ρ) (hBU x hx)) hp1 hpt
   have hTp : eLpNorm T p (μ.restrict A) ≤ a + K₁ * b := by
     have hTg : T = g - (g - T) := by abel
     calc eLpNorm T p (μ.restrict A) = eLpNorm (g - (g - T)) p (μ.restrict A) := by rw [← hTg]
       _ ≤ eLpNorm g p (μ.restrict A) + eLpNorm (g - T) p (μ.restrict A) :=
-          eLpNorm_sub_le hg.aestronglyMeasurable (hg.sub hT).aestronglyMeasurable hp1
+          eLpNorm_sub_le hp1
       _ ≤ a + K₁ * b := add_le_add (eLpNorm_mono_measure _ (Measure.restrict_mono hAU le_rfl))
           hsub
   have hθ0 : 0 ≤ (p : ℝ≥0∞).toReal / (q : ℝ≥0∞).toReal := by positivity
@@ -137,31 +137,34 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
     refine (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hTp hθ0)).trans ?_
     exact rpow_mul_rpow_le_add _ _ hθ0 hθ1
   -- the potential term
-  set G : E → ℝ≥0∞ := (U : Set E).indicator fun z => ‖weakFDeriv μ U g z‖ₑ
+  set G : E → ℝ≥0∞ := (U : Set E).indicator fun z ↦ ‖weakFDeriv μ U g z‖ₑ
   have hG : AEMeasurable G μ :=
-    (aemeasurable_indicator_iff hUm).2 (hgW.memLp_weakFDeriv le_rfl).1.enorm
+    (aemeasurable_indicator_iff hUm).2 
+      (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable.eNorm
   have hpot := hgW.ae_enorm_sub_coneAverage_le_rieszPotential hp1 hpt hn2 hr hh hA hAU hcone
   have hrest : eLpNorm (g - T) q (μ.restrict A) ≤ K₂ * b := by
     calc eLpNorm (g - T) q (μ.restrict A)
-        ≤ eLpNorm (fun x => Λ * rieszPotential μ 1 G x) q (μ.restrict A) := by
-          refine eLpNorm_mono_enorm_ae ?_
+        ≤ eLpNorm (fun x ↦ Λ * rieszPotential μ 1 G x) q (μ.restrict A) := by
+          refine eLpNorm_mono_eNorm_ae (by fun_prop) ?_
           filter_upwards [hpot] with x hx
-          simp only [Pi.sub_apply, enorm_eq_self]
+          simp only [Pi.sub_apply, eNorm_eq_self]
           exact hx
-      _ ≤ eLpNorm (fun x => Λ * rieszPotential μ 1 G x) q μ :=
+      _ ≤ eLpNorm (fun x ↦ Λ * rieszPotential μ 1 G x) q μ :=
           eLpNorm_mono_measure _ Measure.restrict_le_self
       _ = Λ * eLpNorm (rieszPotential μ 1 G) q μ :=
-          eLpNorm_const_mul_ennreal ENNReal.ofReal_ne_top _ hq0 ENNReal.coe_ne_top
+          eLpNorm_const_mul_ennreal ENNReal.ofReal_ne_top
+            (measurable_rieszPotential_of_aemeasurable hG).aemeasurable hq0 ENNReal.coe_ne_top
       _ ≤ Λ * (rieszPotentialConst μ 1 p * eLpNorm G p μ) := by
           gcongr
           exact eLpNorm_rieszPotential_le one_pos (by exact_mod_cast hn2) hp hpq hG
       _ = K₂ * b := by
-          rw [eLpNorm_indicator_eq_eLpNorm_restrict hUm, eLpNorm_enorm, mul_assoc]
+          rw [eLpNorm_indicator_eq_eLpNorm_restrict hUm.nullMeasurableSet,
+            eLpNorm_eNorm _ (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable, mul_assoc]
   -- conclusion
   have hgT : g = T + (g - T) := by abel
   calc eLpNorm g q (μ.restrict A) = eLpNorm (T + (g - T)) q (μ.restrict A) := by rw [← hgT]
     _ ≤ eLpNorm T q (μ.restrict A) + eLpNorm (g - T) q (μ.restrict A) :=
-        eLpNorm_add_le hT.aestronglyMeasurable (hg.sub hT).aestronglyMeasurable
+        eLpNorm_add_le
           (hp1.trans hpq_le)
     _ ≤ M * a + (a + K₁ * b) + K₂ * b := add_le_add hTq hrest
     _ = (M + 1) * a + (K₁ + K₂) * b := by ring
@@ -199,14 +202,14 @@ theorem exists_eLpNorm_sobolevConjugate_restrict_le_of_coneConditionOn {h θ : �
       eLpNorm f (sobolevConjugate (finrank ℝ E) p) (μ.restrict A) ≤
         C * (eLpNorm f p (μ.restrict U) + eLpNorm (weakFDeriv μ U f) p (μ.restrict U)) := by
   obtain ⟨D, -, hD⟩ := exists_finset_forall_coneConditionOn (E := E) hθ
-  set Cd : E → ℝ≥0∞ := fun d => (μ (coneBall d (θ / 2) (h / 2)))⁻¹ ^ (1 / (p : ℝ)) + 1 +
+  set Cd : E → ℝ≥0∞ := fun d ↦ (μ (coneBall d (θ / 2) (h / 2)))⁻¹ ^ (1 / (p : ℝ)) + 1 +
     ENNReal.ofReal (h / 2 * (‖d‖ + θ / 2)) +
     ENNReal.ofReal (2 ^ (3 * finrank ℝ E + 1) * (‖d‖ + θ / 2) ^ (2 * finrank ℝ E) /
       (μ.real (ball (0 : E) 1) * (θ / 2) ^ (2 * finrank ℝ E))) * rieszPotentialConst μ 1 p
-  refine ⟨∑ d ∈ D, Cd d, ENNReal.sum_lt_top.2 fun d _ =>
-    coneCriticalConst_lt_top μ d (half_pos hθ) hh hp hpn, fun U A f hA hAU hcone hf => ?_⟩
-  set B : E → Set E := fun d => A ∩ {x | finiteCone x d h (θ / 2) ⊆ U}
-  have hB : A ⊆ ⋃ d ∈ D, B d := fun x hx => by
+  refine ⟨∑ d ∈ D, Cd d, ENNReal.sum_lt_top.2 fun d _ ↦
+    coneCriticalConst_lt_top μ d (half_pos hθ) hh hp hpn, fun U A f hA hAU hcone hf ↦ ?_⟩
+  set B : E → Set E := fun d ↦ A ∩ {x | finiteCone x d h (θ / 2) ⊆ U}
+  have hB : A ⊆ ⋃ d ∈ D, B d := fun x hx ↦ by
     obtain ⟨d, hd, hxd⟩ := mem_iUnion₂.1 (hD U A h hcone hx)
     exact mem_iUnion₂.2 ⟨d, hd, hx, hxd⟩
   have hq1 : (1 : ℝ≥0∞) ≤ (sobolevConjugate (finrank ℝ E) p : ℝ≥0∞) := by
@@ -215,10 +218,10 @@ theorem exists_eLpNorm_sobolevConjugate_restrict_le_of_coneConditionOn {h θ : �
     exact_mod_cast (hp.trans this).le
   refine (eLpNorm_restrict_le_sum D B hB f hq1).trans ?_
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun d _ => ?_
+  refine Finset.sum_le_sum fun d _ ↦ ?_
   exact eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset μ F d (half_pos hθ) hh
     hp hpn (hA.inter (isClosed_setOf_finiteCone_subset (U : Set E) d h (θ / 2)).measurableSet)
-    (inter_subset_left.trans hAU) (fun x hx => hx.2) hf
+    (inter_subset_left.trans hAU) (fun x hx ↦ hx.2) hf
 
 /-- **The critical Sobolev embedding `W^{1,p}(Ω) ↪ L^{p*}(Ω)` on open sets with the cone
 condition**, `1 < p < n`: there is `C < ∞` with
@@ -232,7 +235,7 @@ theorem HasConeCondition.exists_eLpNorm_sobolevConjugate_le {Ω : Opens E}
   obtain ⟨h, θ, hh, hθ, hc⟩ := hΩ
   obtain ⟨C, hC, hmain⟩ :=
     exists_eLpNorm_sobolevConjugate_restrict_le_of_coneConditionOn μ F hh hθ hp hpn
-  exact ⟨C, hC, fun f hf => hmain Ω Ω f Ω.isOpen.measurableSet subset_rfl hc hf⟩
+  exact ⟨C, hC, fun f hf ↦ hmain Ω Ω f Ω.isOpen.measurableSet subset_rfl hc hf⟩
 
 /-- **`W^{1,p}(Ω) ⊆ L^{p*}(Ω)`** for open `Ω` with the cone condition and `1 < p < n`. -/
 theorem MemWkp.memLp_sobolevConjugate_of_hasConeCondition {Ω : Opens E}
@@ -240,7 +243,9 @@ theorem MemWkp.memLp_sobolevConjugate_of_hasConeCondition {Ω : Opens E}
     {f : E → F} (hf : MemWkp μ Ω p 1 f) :
     MemLp f (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) := by
   obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_sobolevConjugate_le μ F hp hpn
-  refine ⟨hf.memLp.1, (hmain f hf).trans_lt (ENNReal.mul_lt_top hC ?_)⟩
+  refine (memLp_iff_eLpNorm_of_ne_zero (ENNReal.coe_ne_zero.2
+    (sobolevConjugate_pos (zero_lt_one.trans hp) (by exact_mod_cast hpn)).ne')).2
+    ((hmain f hf).trans_lt (ENNReal.mul_lt_top hC ?_))
   exact ENNReal.add_lt_top.2 ⟨hf.memLp.eLpNorm_lt_top,
     (hf.memLp_weakFDeriv le_rfl).eLpNorm_lt_top⟩
 
@@ -262,7 +267,7 @@ theorem HasConeCondition.exists_eLpNorm_sobolevConjugate_le_enorm {Ω : Opens E}
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F,
       eLpNorm u (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
   obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_sobolevConjugate_le μ F hp hpn
-  refine ⟨2 * C, ENNReal.mul_lt_top ENNReal.ofNat_lt_top hC, fun u => ?_⟩
+  refine ⟨2 * C, ENNReal.mul_lt_top ENNReal.ofNat_lt_top hC, fun u ↦ ?_⟩
   have h₀ : eLpNorm u p (μ.restrict Ω) ≤ ‖u‖ₑ := by
     have := WkpSpace.homogeneousWkpENorm_le_enorm u (Nat.zero_le k)
     rwa [homogeneousWkpENorm_zero_order] at this
@@ -270,7 +275,8 @@ theorem HasConeCondition.exists_eLpNorm_sobolevConjugate_le_enorm {Ω : Opens E}
     refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
     rw [eLpNorm_weakFDeriv,
       homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-    exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+    exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x ↦
+      FrobeniusMultilinear.norm_le_norm_toFrobenius _
   calc eLpNorm u (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω)
       ≤ C * (eLpNorm u p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω)) :=
         hmain u (u.memWkp.of_le hk)

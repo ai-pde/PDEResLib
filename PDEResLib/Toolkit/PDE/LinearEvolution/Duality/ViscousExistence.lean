@@ -41,7 +41,7 @@ private theorem le_sqrt_mul_of_sq_le {a g K : ℝ} (ha : 0 ≤ a) (hg : 0 ≤ g)
 
 /-- The test `h` composed with `V → W`, as an element of `L²(0, T; W)`. -/
 private theorem memLp_incVW_comp {h : ℝ → V} (hc : Continuous h) :
-    MemLp (fun t => P.incVW (h t)) 2 P.μ :=
+    MemLp (fun t ↦ P.incVW (h t)) 2 P.μ :=
   memLp_of_continuousOn_Icc (P.incVW.continuous.comp hc).continuousOn
 
 /-- The source term of the data functional is the `L²` pairing of `F` with the test. -/
@@ -64,13 +64,13 @@ private theorem norm_toLp_incVW_sq {h : ℝ → V} (hc : Continuous h) :
 
 /-- The source term `t ↦ ⟨F(t), h(t)⟩` is integrable for `F ∈ L²(0, T; W')`, `h` continuous. -/
 theorem integrable_source {F : ℝ → StrongDual ℝ W} (hF : MemLp F 2 P.μ) {h : ℝ → V}
-    (hc : Continuous h) : Integrable (fun t => F t (P.incVW (h t))) P.μ := by
+    (hc : Continuous h) : Integrable (fun t ↦ F t (P.incVW (h t))) P.μ := by
   have hc' := P.incVW.continuous.comp hc
   obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn (hc'.continuousOn (s := Icc 0 P.T))
   refine ((hF.integrable one_le_two).norm.mul_const S).mono'
-    (Continuous.comp_aestronglyMeasurable₂ (g := fun (L : StrongDual ℝ W) (w : W) => L w)
-      (continuous_fst.clm_apply continuous_snd) hF.1 hc'.aestronglyMeasurable) ?_
-  refine ae_restrict_of_forall_mem measurableSet_Ioo fun t ht => ?_
+    (Continuous.comp_aestronglyMeasurable₂ (g := fun (L : StrongDual ℝ W) (w : W) ↦ L w)
+      (continuous_fst.clm_apply continuous_snd) hF.aestronglyMeasurable hc'.aestronglyMeasurable) ?_
+  refine ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ ?_
   exact ((F t).le_opNorm _).trans
     (mul_le_mul_of_nonneg_left (hS t (Ioo_subset_Icc_self ht)) (norm_nonneg _))
 
@@ -107,7 +107,7 @@ theorem exists_viscous_weak_solution {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ C
   have hFn : ‖l2Rep P.μ F‖ = Fn := norm_l2Rep hF
   obtain ⟨u, hu, hub⟩ := LinearMap.exists_inner_eq_of_norm_le (P.viscousAdjoint κ r)
     (P.dataLinear u₀ hF) (C := √K * (‖u₀‖ + Fn / √(2 * P.gardingConst))) (by positivity)
-    (fun h => by
+    (fun h ↦ by
       have hc := (differentiable_of_mem_backwardTests h.2).continuous
       have hB := P.backward_energy_le hκ hCr r hr h.2
       set G := P.viscousAdjoint κ r h
@@ -116,7 +116,7 @@ theorem exists_viscous_weak_solution {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ C
       have hX := P.norm_toLp_incVW_sq hc
       set X := (P.memLp_incVW_comp hc).toLp _
       have hN : 0 ≤ κ * ∫ t in Ioo 0 P.T, ‖(h : ℝ → V) t‖ ^ 2 :=
-        mul_nonneg hκ.le (setIntegral_nonneg measurableSet_Ioo fun _ _ => by positivity)
+        mul_nonneg hκ.le (setIntegral_nonneg measurableSet_Ioo fun _ _ ↦ by positivity)
       have h0 : ‖P.ι ((h : ℝ → V) 0)‖ ≤ √K * ‖G‖ :=
         le_sqrt_mul_of_sq_le (norm_nonneg _) (norm_nonneg _) hK (by nlinarith [norm_nonneg X])
       have h1 : ‖X‖ ≤ √(K / (2 * P.gardingConst)) * ‖G‖ :=
@@ -135,12 +135,12 @@ theorem exists_viscous_weak_solution {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ C
             gcongr
         _ = √K * (‖u₀‖ + Fn / √(2 * P.gardingConst)) * ‖G‖ := by
             rw [hsq]; ring)
-  refine ⟨u, fun h hh => ?_, hub⟩
+  refine ⟨u, fun h hh ↦ ?_, hub⟩
   have e := hu ⟨h, hh⟩
   rw [viscousAdjoint_apply, inner_l2Rep (P.memLp_viscousAdjointDual κ r hh)] at e
   change _ = P.dataFunctional u₀ F h at e
   rw [← e]
-  refine integral_congr_ae (Eventually.of_forall fun t => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
   simp only [viscousAdjointDual_apply]
 
 end LinearEvolutionData

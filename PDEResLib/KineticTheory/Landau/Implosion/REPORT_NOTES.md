@@ -541,7 +541,7 @@ Order: P0 measure → P1 W1+W2 → P2 W3 pilot → P3 W3 scale-up → P4 W4+W5 �
 Read-only agent (≈ 14 min) + coordinator spot checks (cone membership of `compact_perturbation`,
 `exists_c0Semigroup_LE`, `exists_phi1Weight`, `landau_comparison`, `sigmaLocSq_comparable`,
 `exists_unstable_correction`, `interp_B2`, `collision_maxwellian_self`; `chain_mem_range` off path,
-Lemma 4.8 false as stated per `LinearStability/Semigroup.lean`). 38 results used without proof:
+Lemma 4.8 false as stated per `LinearStability/Semigroup/Main.lean`). 38 results used without proof:
 17 proved in this project, 6 by pre-existing pde_ai libraries, 2 Mathlib, 6 assumed (profile 1,
 Guo 1, §10 LWP 4), 4 avoided by a different route, 3 not needed. Cone of `landau_implosion`: 73,329
 constants, no sorry. PDF: `~/Downloads/landau-cited-results.pdf` (6 pp.); source

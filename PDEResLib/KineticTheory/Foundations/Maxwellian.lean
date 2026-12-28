@@ -21,7 +21,7 @@ BCGJVY §2.2 (eq. (2.4)–(2.5)).
 * `PolyGrowth F`: `F` is continuous with `‖F v‖ ≤ C (1 + |v|)^k`; such weights are integrable
   against every Maxwellian;
 * tactics `poly_growth` (proves `PolyGrowth F` for polynomial-type expressions) and
-  `maxwellian_integrable` (proves `Integrable (fun v => M v * P v)` and linear combinations).
+  `maxwellian_integrable` (proves `Integrable (fun v ↦ M v * P v)` and linear combinations).
 
 ## Main statements
 
@@ -65,11 +65,11 @@ theorem integral_maxwellian (hθ : 0 < θ) : ∫ v, maxwellian ρ u θ v = ρ :=
   have hb : 0 < (2 * θ)⁻¹ := by positivity
   have hc : 0 < 2 * π * θ := by positivity
   have hG : ∫ v : Vel d, Real.exp (-‖v - u‖ ^ 2 / (2 * θ)) = (2 * π * θ) ^ ((d : ℝ) / 2) := by
-    rw [integral_sub_right_eq_self (fun v : Vel d => Real.exp (-‖v‖ ^ 2 / (2 * θ))) u]
+    rw [integral_sub_right_eq_self (fun v : Vel d ↦ Real.exp (-‖v‖ ^ 2 / (2 * θ))) u]
     have h := GaussianFourier.integral_rexp_neg_mul_sq_norm (V := Vel d) hb
     rw [finrank_euclideanSpace_fin, div_inv_eq_mul] at h
-    have hfun : (fun v : Vel d => Real.exp (-‖v‖ ^ 2 / (2 * θ))) =
-        fun v => Real.exp (-(2 * θ)⁻¹ * ‖v‖ ^ 2) := by
+    have hfun : (fun v : Vel d ↦ Real.exp (-‖v‖ ^ 2 / (2 * θ))) =
+        fun v ↦ Real.exp (-(2 * θ)⁻¹ * ‖v‖ ^ 2) := by
       funext v; congr 1; ring
     rw [hfun, h]; congr 1; ring
   unfold maxwellian
@@ -78,10 +78,13 @@ theorem integral_maxwellian (hθ : 0 < θ) : ∫ v, maxwellian ρ u θ v = ρ :=
 
 /-! ### Algebraic identities -/
 
+/-- `maxwellian ρ u θ v` equals `ρ * (2 * π * θ) ^ (-(d : ℝ) / 2) * Real.exp (-‖v - u‖ ^ 2 / (2 *
+θ))`. -/
 theorem maxwellian_def (ρ : ℝ) (u : Vel d) (θ : ℝ) (v : Vel d) :
     maxwellian ρ u θ v = ρ * (2 * π * θ) ^ (-(d : ℝ) / 2) * Real.exp (-‖v - u‖ ^ 2 / (2 * θ)) :=
   rfl
 
+/-- If `0 ≤ ρ` and `0 ≤ θ`, then `maxwellian ρ u θ v` is nonnegative. -/
 theorem maxwellian_nonneg (hρ : 0 ≤ ρ) (hθ : 0 ≤ θ) (v : Vel d) : 0 ≤ maxwellian ρ u θ v :=
   mul_nonneg (mul_nonneg hρ (Real.rpow_nonneg (by positivity) _)) (Real.exp_pos _).le
 
@@ -98,13 +101,16 @@ theorem maxwellian_eq_sub (ρ : ℝ) (u : Vel d) (θ : ℝ) (v : Vel d) :
 /-- The standard Gaussian `μ(w) = (2π)^{−d/2} e^{−|w|²/2}`, i.e. `maxwellian 1 0 1`. -/
 def stdMaxwellian (d : ℕ) (w : Vel d) : ℝ := maxwellian 1 0 1 w
 
+/-- `stdMaxwellian d w` equals `(2 * π) ^ (-(d : ℝ) / 2) * Real.exp (-‖w‖ ^ 2 / 2)`. -/
 theorem stdMaxwellian_def (w : Vel d) :
     stdMaxwellian d w = (2 * π) ^ (-(d : ℝ) / 2) * Real.exp (-‖w‖ ^ 2 / 2) := by
   simp [stdMaxwellian, maxwellian]
 
+/-- `stdMaxwellian d w` is positive. -/
 theorem stdMaxwellian_pos (w : Vel d) : 0 < stdMaxwellian d w :=
   maxwellian_pos one_pos one_pos w
 
+/-- `∫ w, stdMaxwellian d w` equals one. -/
 theorem integral_stdMaxwellian : ∫ w, stdMaxwellian d w = 1 :=
   integral_maxwellian one_pos
 
@@ -139,9 +145,9 @@ theorem integral_maxwellian_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace
     (hθ : 0 < θ) (F : Vel d → E) :
     ∫ v, maxwellian ρ u θ v • F v = ρ • ∫ w, stdMaxwellian d w • F (u + √θ • w) := by
   have hs : 0 < √θ := Real.sqrt_pos.2 hθ
-  rw [← integral_add_left_eq_self (fun v => maxwellian ρ u θ v • F v) u]
+  rw [← integral_add_left_eq_self (fun v ↦ maxwellian ρ u θ v • F v) u]
   have h := Measure.integral_comp_smul (volume : Measure (Vel d))
-    (fun v => maxwellian ρ u θ (u + v) • F (u + v)) √θ
+    (fun v ↦ maxwellian ρ u θ (u + v) • F (u + v)) √θ
   rw [finrank_euclideanSpace_fin, abs_inv, abs_pow, abs_of_pos hs] at h
   rw [eq_inv_smul_iff₀ (pow_ne_zero _ hs.ne')] at h
   rw [← h, ← integral_smul, ← integral_smul]
@@ -159,7 +165,7 @@ theorem integral_maxwellian_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace
 theorem hasFDerivAt_maxwellian (ρ : ℝ) (u : Vel d) (θ : ℝ) (v : Vel d) :
     HasFDerivAt (maxwellian ρ u θ)
       (-(maxwellian ρ u θ v / θ) • innerSL ℝ (v - u)) v := by
-  have h1 : HasFDerivAt (fun v : Vel d => ‖v - u‖ ^ 2) (2 • innerSL ℝ (v - u)) v := by
+  have h1 : HasFDerivAt (fun v : Vel d ↦ ‖v - u‖ ^ 2) (2 • innerSL ℝ (v - u)) v := by
     have := ((hasFDerivAt_id v).sub_const u).norm_sq
     simpa using this
   have h2 := ((h1.const_mul (-(2 * θ)⁻¹)).exp).const_mul (ρ * (2 * π * θ) ^ (-(d : ℝ) / 2))
@@ -172,14 +178,16 @@ theorem hasFDerivAt_maxwellian (ρ : ℝ) (u : Vel d) (θ : ℝ) (v : Vel d) :
     · simp
     · field_simp; ring
 
+/-- `fderiv ℝ (maxwellian ρ u θ) v h` equals `-(maxwellian ρ u θ v / θ) * ⟪v - u, h⟫`. -/
 theorem fderiv_maxwellian_apply (v h : Vel d) :
     fderiv ℝ (maxwellian ρ u θ) v h = -(maxwellian ρ u θ v / θ) * ⟪v - u, h⟫ := by
   rw [(hasFDerivAt_maxwellian ρ u θ v).fderiv]; simp [inner_sub_left]
 
+/-- The gradient of `maxwellian ρ u θ` at `v` is `-(maxwellian ρ u θ v / θ) • (v - u)`. -/
 theorem hasGradientAt_maxwellian (v : Vel d) :
     HasGradientAt (maxwellian ρ u θ) (-(maxwellian ρ u θ v / θ) • (v - u)) v := by
   rw [hasGradientAt_iff_hasFDerivAt]
-  refine (hasFDerivAt_maxwellian ρ u θ v).congr_fderiv (ContinuousLinearMap.ext fun h => ?_)
+  refine (hasFDerivAt_maxwellian ρ u θ v).congr_fderiv (ContinuousLinearMap.ext fun h ↦ ?_)
   simp
 
 /-- `∇_v M = −(v − u)/θ · M`. -/
@@ -187,26 +195,29 @@ theorem gradient_maxwellian (v : Vel d) :
     gradient (maxwellian ρ u θ) v = -(maxwellian ρ u θ v / θ) • (v - u) :=
   (hasGradientAt_maxwellian v).gradient
 
+/-- `maxwellian (d := d) ρ u θ` is differentiable. -/
 theorem differentiable_maxwellian : Differentiable ℝ (maxwellian (d := d) ρ u θ) :=
-  fun v => (hasFDerivAt_maxwellian ρ u θ v).differentiableAt
+  fun v ↦ (hasFDerivAt_maxwellian ρ u θ v).differentiableAt
 
+/-- `maxwellian (d := d) ρ u θ` is continuous. -/
 theorem continuous_maxwellian : Continuous (maxwellian (d := d) ρ u θ) :=
   differentiable_maxwellian.continuous
 
 /-- Density derivative: `∂_ρ M = M_{1,u,θ}` (`= M/ρ` for `ρ ≠ 0`). -/
 theorem hasDerivAt_maxwellian_density (u : Vel d) (θ : ℝ) (v : Vel d) (ρ : ℝ) :
-    HasDerivAt (fun ρ => maxwellian ρ u θ v) (maxwellian 1 u θ v) ρ := by
+    HasDerivAt (fun ρ ↦ maxwellian ρ u θ v) (maxwellian 1 u θ v) ρ := by
   have := (hasDerivAt_id ρ).mul_const (maxwellian 1 u θ v)
   simp only [id, one_mul] at this
   exact this.congr_of_eventuallyEq (by filter_upwards with r; exact maxwellian_eq_mul r u θ v)
 
+/-- If `ρ ≠ 0`, then `maxwellian 1 u θ v` equals `maxwellian ρ u θ v / ρ`. -/
 theorem maxwellian_one_eq_div (hρ : ρ ≠ 0) (v : Vel d) :
     maxwellian 1 u θ v = maxwellian ρ u θ v / ρ := by
   rw [maxwellian_eq_mul ρ, mul_div_cancel_left₀ _ hρ]
 
 /-- Mean-velocity derivative: `∇_u M = (v − u)/θ · M`. -/
 theorem hasFDerivAt_maxwellian_bulk (ρ θ : ℝ) (v u : Vel d) :
-    HasFDerivAt (fun u => maxwellian ρ u θ v)
+    HasFDerivAt (fun u ↦ maxwellian ρ u θ v)
       ((maxwellian ρ u θ v / θ) • innerSL ℝ (v - u)) u := by
   have h := (hasFDerivAt_maxwellian ρ 0 θ (v - u)).comp u
     ((hasFDerivAt_const v u).sub (hasFDerivAt_id u))
@@ -216,33 +227,35 @@ theorem hasFDerivAt_maxwellian_bulk (ρ θ : ℝ) (v u : Vel d) :
   · ext h
     simp [← maxwellian_eq_sub]
 
+/-- The gradient of the map `fun u ↦ maxwellian ρ u θ v` at `u` is `(maxwellian ρ u θ v / θ) • (v
+- u)`. -/
 theorem hasGradientAt_maxwellian_bulk (ρ θ : ℝ) (v u : Vel d) :
-    HasGradientAt (fun u => maxwellian ρ u θ v) ((maxwellian ρ u θ v / θ) • (v - u)) u := by
+    HasGradientAt (fun u ↦ maxwellian ρ u θ v) ((maxwellian ρ u θ v / θ) • (v - u)) u := by
   rw [hasGradientAt_iff_hasFDerivAt]
   refine (hasFDerivAt_maxwellian_bulk ρ θ v u).congr_fderiv
-    (ContinuousLinearMap.ext fun h => ?_)
+    (ContinuousLinearMap.ext fun h ↦ ?_)
   simp
 
 /-- Temperature derivative: `∂_θ M = M (|v − u|²/(2θ²) − d/(2θ))` for `θ > 0`. -/
 theorem hasDerivAt_maxwellian_temperature (ρ : ℝ) (u v : Vel d) (hθ : 0 < θ) :
-    HasDerivAt (fun θ => maxwellian ρ u θ v)
+    HasDerivAt (fun θ ↦ maxwellian ρ u θ v)
       (maxwellian ρ u θ v * (‖v - u‖ ^ 2 / (2 * θ ^ 2) - d / (2 * θ))) θ := by
   have hc : 0 < 2 * π * θ := by positivity
-  have h1 : HasDerivAt (fun θ => (2 * π * θ) ^ (-(d : ℝ) / 2))
+  have h1 : HasDerivAt (fun θ ↦ (2 * π * θ) ^ (-(d : ℝ) / 2))
       (2 * π * (-(d : ℝ) / 2) * (2 * π * θ) ^ (-(d : ℝ) / 2 - 1)) θ := by
     have := ((hasDerivAt_id θ).const_mul (2 * π)).rpow_const (p := -(d : ℝ) / 2)
       (Or.inl hc.ne')
     simpa using this
-  have h2 : HasDerivAt (fun θ => -‖v - u‖ ^ 2 / (2 * θ))
+  have h2 : HasDerivAt (fun θ ↦ -‖v - u‖ ^ 2 / (2 * θ))
       (‖v - u‖ ^ 2 / (2 * θ ^ 2)) θ := by
     have h := (hasDerivAt_inv hθ.ne').const_mul (-‖v - u‖ ^ 2 / 2)
-    have e : (fun y : ℝ => -‖v - u‖ ^ 2 / 2 * y⁻¹) = fun θ => -‖v - u‖ ^ 2 / (2 * θ) := by
+    have e : (fun y : ℝ ↦ -‖v - u‖ ^ 2 / 2 * y⁻¹) = fun θ ↦ -‖v - u‖ ^ 2 / (2 * θ) := by
       funext t; ring
     rw [e] at h
     exact h.congr_deriv (by ring)
   have h := (h1.const_mul ρ).mul h2.exp
-  have e : (fun θ => maxwellian ρ u θ v) = ((fun y => ρ * (2 * π * y) ^ (-(d : ℝ) / 2)) *
-      fun x => Real.exp (-‖v - u‖ ^ 2 / (2 * x))) := rfl
+  have e : (fun θ ↦ maxwellian ρ u θ v) = ((fun y ↦ ρ * (2 * π * y) ^ (-(d : ℝ) / 2)) *
+      fun x ↦ Real.exp (-‖v - u‖ ^ 2 / (2 * x))) := rfl
   rw [e]
   refine h.congr_deriv ?_
   rw [Real.rpow_sub_one hc.ne']
@@ -305,7 +318,7 @@ theorem exists_abs_maxwellian_le_of_isCompact {K : Set (ℝ × Vel d × ℝ)} (h
     linarith
   have hRpos : 0 < R := hθ₀.trans_le hθR
   refine ⟨R * (2 * π * θ₀) ^ (-(d : ℝ) / 2) * Real.exp (R ^ 2 / (2 * θ₀)), 1 / (4 * R),
-    by positivity, fun p hp v => ?_⟩
+    by positivity, fun p hp v ↦ ?_⟩
   have hpR := hR p hp
   have h := abs_maxwellian_le (R := R) (U := R) (θ₁ := R) (u := p.2.1) (ρ := p.1) hθ₀
     (by rw [← Real.norm_eq_abs]; exact (norm_fst_le p).trans hpR)
@@ -318,7 +331,7 @@ theorem exists_abs_maxwellian_le_of_isCompact {K : Set (ℝ × Vel d × ℝ)} (h
 /-- `(1 + r)^k ≤ K e^{c r²}` for `r ≥ 0`. -/
 theorem exists_one_add_pow_le_exp {c : ℝ} (hc : 0 < c) (k : ℕ) :
     ∃ K : ℝ, ∀ r : ℝ, 0 ≤ r → (1 + r) ^ k ≤ K * Real.exp (c * r ^ 2) := by
-  refine ⟨(4 / c) ^ k * k.factorial * Real.exp (c / 2), fun r hr => ?_⟩
+  refine ⟨(4 / c) ^ k * k.factorial * Real.exp (c / 2), fun r hr ↦ ?_⟩
   set x := c * (1 + r) ^ 2 / 4
   have hx : 0 ≤ x := by positivity
   have h1 : (1 + r) ^ k ≤ ((1 + r) ^ 2) ^ k := by
@@ -337,14 +350,16 @@ theorem exists_one_add_pow_le_exp {c : ℝ} (hc : 0 < c) (k : ℕ) :
         gcongr; exact h3.trans (by gcongr)
     _ = _ := by ring
 
+/-- If `0 < θ`, then `maxwellian (d := d) ρ u θ` is integrable. -/
 theorem integrable_maxwellian (hθ : 0 < θ) : Integrable (maxwellian (d := d) ρ u θ) := by
   by_cases hρ : ρ = 0
-  · have h0 : maxwellian (d := d) ρ u θ = 0 := funext fun v => by simp [maxwellian_def, hρ]
+  · have h0 : maxwellian (d := d) ρ u θ = 0 := funext fun v ↦ by simp [maxwellian_def, hρ]
     rw [h0]; exact integrable_zero _ _ _
   · exact Integrable.of_integral_ne_zero (by rw [integral_maxwellian hθ]; exact hρ)
 
+/-- If `0 < c`, then `(fun v : Vel d ↦ Real.exp (-c * ‖v‖ ^ 2))` is integrable. -/
 theorem integrable_exp_neg_mul_sq_norm {c : ℝ} (hc : 0 < c) :
-    Integrable (fun v : Vel d => Real.exp (-c * ‖v‖ ^ 2)) := by
+    Integrable (fun v : Vel d ↦ Real.exp (-c * ‖v‖ ^ 2)) := by
   apply Integrable.of_integral_ne_zero
   rw [GaussianFourier.integral_rexp_neg_mul_sq_norm hc]
   exact (Real.rpow_pos_of_pos (by positivity) _).ne'
@@ -360,91 +375,119 @@ integrable against a Maxwellian (`PolyGrowth.integrable_maxwellian_smul`). -/
 def PolyGrowth (F : Vel d → E) : Prop :=
   Continuous F ∧ ∃ (C : ℝ) (k : ℕ), ∀ v, ‖F v‖ ≤ C * (1 + ‖v‖) ^ k
 
+/-- If `F` is continuous and grows at most polynomially in velocity, then there exists `(C : ℝ) (k
+: ℕ)` such that `C` is nonnegative and for every `v`, the norm of `F v` is bounded above by `C *
+(1 + ‖v‖) ^ k`. -/
 theorem PolyGrowth.exists_nonneg {F : Vel d → E} (hF : PolyGrowth F) :
     ∃ (C : ℝ) (k : ℕ), 0 ≤ C ∧ ∀ v, ‖F v‖ ≤ C * (1 + ‖v‖) ^ k := by
   obtain ⟨-, C, k, h⟩ := hF
-  exact ⟨max C 0, k, le_max_right _ _, fun v =>
+  exact ⟨max C 0, k, le_max_right _ _, fun v ↦
     (h v).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))⟩
 
-theorem PolyGrowth.const (c : E) : PolyGrowth (fun _ : Vel d => c) :=
+/-- `(fun _ : Vel d ↦ c)` is continuous and grows at most polynomially in velocity. -/
+theorem PolyGrowth.const (c : E) : PolyGrowth (fun _ : Vel d ↦ c) :=
   ⟨continuous_const, ‖c‖, 0, by simp⟩
 
-theorem PolyGrowth.id : PolyGrowth (fun v : Vel d => v) :=
-  ⟨continuous_id, 1, 1, fun v => by simp⟩
+/-- `(fun v : Vel d ↦ v)` is continuous and grows at most polynomially in velocity. -/
+theorem PolyGrowth.id : PolyGrowth (fun v : Vel d ↦ v) :=
+  ⟨continuous_id, 1, 1, fun v ↦ by simp⟩
 
+/-- Assume `F` is continuous and grows at most polynomially in velocity and `G` is continuous and
+grows at most polynomially in velocity. Then the map `fun v ↦ F v + G v` is continuous and grows
+at most polynomially in velocity. -/
 theorem PolyGrowth.add {F G : Vel d → E} (hF : PolyGrowth F) (hG : PolyGrowth G) :
-    PolyGrowth (fun v => F v + G v) := by
+    PolyGrowth (fun v ↦ F v + G v) := by
   obtain ⟨C₁, k₁, hC₁, h₁⟩ := hF.exists_nonneg
   obtain ⟨C₂, k₂, hC₂, h₂⟩ := hG.exists_nonneg
-  refine ⟨hF.1.add hG.1, C₁ + C₂, k₁ + k₂, fun v => ?_⟩
+  refine ⟨hF.1.add hG.1, C₁ + C₂, k₁ + k₂, fun v ↦ ?_⟩
   have hv : (1 : ℝ) ≤ 1 + ‖v‖ := by simp
   calc ‖F v + G v‖ ≤ ‖F v‖ + ‖G v‖ := norm_add_le _ _
     _ ≤ C₁ * (1 + ‖v‖) ^ k₁ + C₂ * (1 + ‖v‖) ^ k₂ := add_le_add (h₁ v) (h₂ v)
     _ ≤ C₁ * (1 + ‖v‖) ^ (k₁ + k₂) + C₂ * (1 + ‖v‖) ^ (k₁ + k₂) := by
-        gcongr <;> first | exact hv | omega
+        gcongr <;> omega
     _ = _ := by ring
 
-theorem PolyGrowth.neg {F : Vel d → E} (hF : PolyGrowth F) : PolyGrowth (fun v => -F v) :=
-  ⟨hF.1.neg, by obtain ⟨-, C, k, h⟩ := hF; exact ⟨C, k, fun v => by simpa using h v⟩⟩
+/-- If `F` is continuous and grows at most polynomially in velocity, then the map `fun v ↦ -F v`
+is continuous and grows at most polynomially in velocity. -/
+theorem PolyGrowth.neg {F : Vel d → E} (hF : PolyGrowth F) : PolyGrowth (fun v ↦ -F v) :=
+  ⟨hF.1.neg, by obtain ⟨-, C, k, h⟩ := hF; exact ⟨C, k, fun v ↦ by simpa using h v⟩⟩
 
+/-- Assume `F` is continuous and grows at most polynomially in velocity and `G` is continuous and
+grows at most polynomially in velocity. Then the map `fun v ↦ F v - G v` is continuous and grows
+at most polynomially in velocity. -/
 theorem PolyGrowth.sub {F G : Vel d → E} (hF : PolyGrowth F) (hG : PolyGrowth G) :
-    PolyGrowth (fun v => F v - G v) := by
+    PolyGrowth (fun v ↦ F v - G v) := by
   simpa [sub_eq_add_neg] using hF.add hG.neg
 
+/-- Assume `f` is continuous and grows at most polynomially in velocity and `G` is continuous and
+grows at most polynomially in velocity. Then the map `fun v ↦ f v • G v` is continuous and grows
+at most polynomially in velocity. -/
 theorem PolyGrowth.smul [NormedSpace ℝ E] {f : Vel d → ℝ} {G : Vel d → E} (hf : PolyGrowth f)
     (hG : PolyGrowth G) :
-    PolyGrowth (fun v => f v • G v) := by
+    PolyGrowth (fun v ↦ f v • G v) := by
   obtain ⟨C₁, k₁, hC₁, h₁⟩ := hf.exists_nonneg
   obtain ⟨C₂, k₂, hC₂, h₂⟩ := hG.exists_nonneg
-  refine ⟨hf.1.smul hG.1, C₁ * C₂, k₁ + k₂, fun v => ?_⟩
+  refine ⟨hf.1.smul hG.1, C₁ * C₂, k₁ + k₂, fun v ↦ ?_⟩
   rw [norm_smul, pow_add]
   calc ‖f v‖ * ‖G v‖ ≤ (C₁ * (1 + ‖v‖) ^ k₁) * (C₂ * (1 + ‖v‖) ^ k₂) :=
         mul_le_mul (h₁ v) (h₂ v) (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
+/-- Assume `f` is continuous and grows at most polynomially in velocity and `g` is continuous and
+grows at most polynomially in velocity. Then the map `fun v ↦ f v * g v` is continuous and grows
+at most polynomially in velocity. -/
 theorem PolyGrowth.mul {f g : Vel d → ℝ} (hf : PolyGrowth f) (hg : PolyGrowth g) :
-    PolyGrowth (fun v => f v * g v) :=
+    PolyGrowth (fun v ↦ f v * g v) :=
   hf.smul hg
 
+/-- Assume `F` is continuous and grows at most polynomially in velocity and `G` is continuous and
+grows at most polynomially in velocity. Then the map `fun v ↦ ⟪F v, G v⟫` is continuous and grows
+at most polynomially in velocity. -/
 theorem PolyGrowth.inner {F G : Vel d → Vel d} (hF : PolyGrowth F) (hG : PolyGrowth G) :
-    PolyGrowth (fun v => ⟪F v, G v⟫) := by
+    PolyGrowth (fun v ↦ ⟪F v, G v⟫) := by
   obtain ⟨C₁, k₁, hC₁, h₁⟩ := hF.exists_nonneg
   obtain ⟨C₂, k₂, hC₂, h₂⟩ := hG.exists_nonneg
-  refine ⟨hF.1.inner hG.1, C₁ * C₂, k₁ + k₂, fun v => ?_⟩
+  refine ⟨hF.1.inner hG.1, C₁ * C₂, k₁ + k₂, fun v ↦ ?_⟩
   rw [Real.norm_eq_abs, pow_add]
   calc |⟪F v, G v⟫| ≤ ‖F v‖ * ‖G v‖ := abs_real_inner_le_norm _ _
     _ ≤ (C₁ * (1 + ‖v‖) ^ k₁) * (C₂ * (1 + ‖v‖) ^ k₂) :=
         mul_le_mul (h₁ v) (h₂ v) (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
-theorem PolyGrowth.norm {F : Vel d → E} (hF : PolyGrowth F) : PolyGrowth (fun v => ‖F v‖) :=
-  ⟨hF.1.norm, by obtain ⟨-, C, k, h⟩ := hF; exact ⟨C, k, fun v => by simpa using h v⟩⟩
+/-- If `F` is continuous and grows at most polynomially in velocity, then the map `fun v ↦ ‖F v‖`
+is continuous and grows at most polynomially in velocity. -/
+theorem PolyGrowth.norm {F : Vel d → E} (hF : PolyGrowth F) : PolyGrowth (fun v ↦ ‖F v‖) :=
+  ⟨hF.1.norm, by obtain ⟨-, C, k, h⟩ := hF; exact ⟨C, k, fun v ↦ by simpa using h v⟩⟩
 
+/-- If `f` is continuous and grows at most polynomially in velocity, then the map `fun v ↦ f v ^
+n` is continuous and grows at most polynomially in velocity. -/
 theorem PolyGrowth.pow {f : Vel d → ℝ} (hf : PolyGrowth f) (n : ℕ) :
-    PolyGrowth (fun v => f v ^ n) := by
+    PolyGrowth (fun v ↦ f v ^ n) := by
   induction n with
   | zero => simpa using PolyGrowth.const (1 : ℝ)
   | succ n ih => simpa [pow_succ] using ih.mul hf
 
+/-- If `∀ i ∈ s, PolyGrowth (F i)`, then `(fun v ↦ ∑ i ∈ s, F i v)` is continuous and grows at
+most polynomially in velocity. -/
 theorem PolyGrowth.sum {ι : Type*} (s : Finset ι) {F : ι → Vel d → E}
-    (hF : ∀ i ∈ s, PolyGrowth (F i)) : PolyGrowth (fun v => ∑ i ∈ s, F i v) := by
+    (hF : ∀ i ∈ s, PolyGrowth (F i)) : PolyGrowth (fun v ↦ ∑ i ∈ s, F i v) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using PolyGrowth.const (0 : E)
   | insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]
-    exact (hF a (by simp)).add (ih fun i hi => hF i (by simp [hi]))
+    exact (hF a (by simp)).add (ih fun i hi ↦ hF i (by simp [hi]))
 
 /-- Polynomially growing functions are integrable against Maxwellians. -/
 theorem PolyGrowth.integrable_maxwellian_smul [NormedSpace ℝ E] {F : Vel d → E} (hF : PolyGrowth F)
-    (hθ : 0 < θ) : Integrable (fun v => maxwellian ρ u θ v • F v) := by
+    (hθ : 0 < θ) : Integrable (fun v ↦ maxwellian ρ u θ v • F v) := by
   obtain ⟨C, k, hC, hb⟩ := hF.exists_nonneg
   have hc : 0 < 1 / (8 * θ) := by positivity
   obtain ⟨K, hK⟩ := exists_one_add_pow_le_exp hc k
   set A := |ρ| * (2 * π * θ) ^ (-(d : ℝ) / 2) * Real.exp (‖u‖ ^ 2 / (2 * θ))
   refine ((integrable_exp_neg_mul_sq_norm hc).const_mul (A * C * K)).mono'
     (continuous_maxwellian.smul hF.1).aestronglyMeasurable (Filter.Eventually.of_forall
-      fun v => ?_)
+      fun v ↦ ?_)
   have hM := abs_maxwellian_le (R := |ρ|) (U := ‖u‖) (u := u) hθ le_rfl le_rfl le_rfl le_rfl v
   have hA : 0 ≤ A := by positivity
   rw [norm_smul, Real.norm_eq_abs]
@@ -457,16 +500,20 @@ theorem PolyGrowth.integrable_maxwellian_smul [NormedSpace ℝ E] {F : Vel d →
     _ = A * C * K * Real.exp (-(1 / (8 * θ)) * ‖v‖ ^ 2) := by
         rw [← Real.exp_add]; congr 2; field_simp; ring
 
+/-- If `f` is continuous and grows at most polynomially in velocity and `0 < θ`, then `fun v ↦
+maxwellian ρ u θ v * f v` is integrable. -/
 theorem PolyGrowth.integrable_maxwellian_mul {f : Vel d → ℝ} (hf : PolyGrowth f) (hθ : 0 < θ) :
-    Integrable (fun v => maxwellian ρ u θ v * f v) :=
+    Integrable (fun v ↦ maxwellian ρ u θ v * f v) :=
   hf.integrable_maxwellian_smul hθ
 
+/-- If `f` is integrable and `g` is integrable, then `fun v ↦ f v + g v` is integrable. -/
 theorem PolyGrowth.integrable_add {f g : Vel d → ℝ} (hf : Integrable f) (hg : Integrable g) :
-    Integrable (fun v => f v + g v) :=
+    Integrable (fun v ↦ f v + g v) :=
   hf.add hg
 
+/-- If `f` is integrable and `g` is integrable, then `fun v ↦ f v - g v` is integrable. -/
 theorem PolyGrowth.integrable_sub {f g : Vel d → ℝ} (hf : Integrable f) (hg : Integrable g) :
-    Integrable (fun v => f v - g v) :=
+    Integrable (fun v ↦ f v - g v) :=
   hf.sub hg
 
 section Tactic
@@ -530,12 +577,12 @@ where
 /-- Proves `PolyGrowth F` for `F` built from constants, `v`, `+`, `-`, `*`, `•`, `⟪·, ·⟫`, `‖·‖`
 and natural powers. -/
 elab "poly_growth" : tactic => do
-  liftMetaTactic fun g => do polyGrowthCore g; pure []
+  liftMetaTactic fun g ↦ do polyGrowthCore g; pure []
 
-/-- Proves `Integrable (fun v => …)` for sums, differences and constant multiples of
+/-- Proves `Integrable (fun v ↦ …)` for sums, differences and constant multiples of
 `M v * P v` with `P` polynomial-type, using a hypothesis `0 < θ` from the context. -/
 elab "maxwellian_integrable" : tactic => do
-  liftMetaTactic fun g => do maxwellianIntegrableCore g; pure []
+  liftMetaTactic fun g ↦ do maxwellianIntegrableCore g; pure []
 
 end Tactic
 

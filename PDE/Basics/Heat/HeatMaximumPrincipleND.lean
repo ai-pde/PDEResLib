@@ -7,7 +7,7 @@ import Mathlib.Analysis.Calculus.TangentCone.Pi
 
 
 open MeasureTheory Filter InnerProductSpace Measure Set
-open scoped Topology ENNReal Interval
+open scoped Topology ENNReal Interval Pointwise
 
 namespace Heat
 
@@ -169,29 +169,29 @@ lemma perturb_dt
 
 lemma gradient_add_eventually {f g : E n → ℝ} {x : E n}
     (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
-    (fun y => gradient (fun z => f z + g z) y) =ᶠ[𝓝 x] (fun y => gradient f y + gradient g y) := by
+    (fun y ↦ gradient (fun z ↦ f z + g z) y) =ᶠ[𝓝 x] (fun y ↦ gradient f y + gradient g y) := by
   filter_upwards [hf.eventually (by norm_num), hg.eventually (by norm_num)] with y hyf hyg
   unfold gradient
   erw [fderiv_add (hyf.differentiableAt (by norm_num)) (hyg.differentiableAt (by norm_num)), map_add]
 
 lemma laplacian_add (f g : E n → ℝ) (x : E n)
     (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
-    laplacian (fun y => f y + g y) x = laplacian f x + laplacian g x := by
+    laplacian (fun y ↦ f y + g y) x = laplacian f x + laplacian g x := by
   unfold laplacian div_field
   erw [EventuallyEq.fderiv_eq (gradient_add_eventually n hf hg),
     fderiv_add (differentiableAt_gradient_of_contDiffAt n f x hf) (differentiableAt_gradient_of_contDiffAt n g x hg),
     map_add]
 
 lemma diff_shifted_f (f : E n → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (y x' : E n) :
-  DifferentiableAt ℝ (fun x'' => f (x'' - y)) x' := by
+  DifferentiableAt ℝ (fun x'' ↦ f (x'' - y)) x' := by
   exact Differentiable.differentiableAt ((hf_smooth.differentiable (by exact WithTop.top_ne_zero)).comp (differentiable_id.sub (differentiable_const y)))
 
 lemma gradient_const_mul (Φ f : E n → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (y : E n) (x' : E n) :
-    gradient (fun x'' => Φ y * f (x'' - y)) x' = Φ y • gradient (fun x'' => f (x'' - y)) x' := by
+    gradient (fun x'' ↦ Φ y * f (x'' - y)) x' = Φ y • gradient (fun x'' ↦ f (x'' - y)) x' := by
   simp_rw [← smul_eq_mul]
   unfold gradient
   rw [fderiv_fun_const_smul (diff_shifted_f n f hf_smooth y x') (Φ y)]
-  exact map_smul (InnerProductSpace.toDual ℝ (E n)).symm (Φ y) (fderiv ℝ (fun x'' => f (x'' - y)) x')
+  exact map_smul (InnerProductSpace.toDual ℝ (E n)).symm (Φ y) (fderiv ℝ (fun x'' ↦ f (x'' - y)) x')
 
 lemma gradient_const_mul_scalar {c : ℝ} {f : E n → ℝ} {x : E n} (hf : DifferentiableAt ℝ f x) :
     gradient (fun x' ↦ c * f x') x = c • gradient f x := by
@@ -328,7 +328,8 @@ lemma continuousOn_second_spatial_fderiv {n : ℕ} {l T : ℝ} {u : E n → ℝ 
     h_smooth.fderivWithin h_unique_T (by norm_num)
   have h_u1_C1 : ContDiffOn ℝ 1 u_1 (Ω_T n l T) :=
     (CompL1.contDiff.contDiffOn.comp h_fderiv_u_C1 (Set.mapsTo_univ _ _)).congr h_u1_eq
-  let CompL1_u1 := (ContinuousLinearMap.compL ℝ (E n) (E n × ℝ) (E n →L[ℝ] ℝ)).flip (ContinuousLinearMap.inl ℝ (E n) ℝ)
+  let CompL1_u1 : ((E n × ℝ) →L[ℝ] (E n →L[ℝ] ℝ)) →L[ℝ] (E n →L[ℝ] (E n →L[ℝ] ℝ)) :=
+    ContinuousLinearMap.precomp (E n →L[ℝ] ℝ) (ContinuousLinearMap.inl ℝ (E n) ℝ)
   have h_partial_u1_eq : Set.EqOn (fun p ↦ fderivWithin ℝ (fun x' ↦ u_1 (x', p.2)) (Ω_spatial n l) p.1)
       (fun p ↦ CompL1_u1 (fderivWithin ℝ u_1 (Ω_T n l T) p)) (Ω_T n l T) := by
     intro p hp
@@ -525,11 +526,11 @@ lemma heat_equation_no_interior_max
     exact (h_smooth.contDiffAt (h_int_nhds _ h_int)).add (contDiffAt_const.mul <| ContDiffAt.norm_sq ℝ contDiffAt_fst)
   have h_v_t_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 :=
     IsLocalMax.hasDerivAt_eq_zero
-      (h_local_max.comp_tendsto (g := fun t' ↦ (x₀, t')) ((continuous_const.prodMk continuous_id).tendsto t₀))
+      (h_local_max.comp_of_tendsto (g := fun t' ↦ (x₀, t')) ((continuous_const.prodMk continuous_id).tendsto t₀))
       ((hc_v.comp t₀ (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by norm_num)).hasDerivAt
   have h_v_lapl_nonpos : laplacian (fun x' ↦ v x' t₀) x₀ ≤ 0 :=
     local_max_implies_laplacian_nonpos n (hc_v.comp x₀ (contDiffAt_id.prodMk contDiffAt_const))
-      (h_local_max.comp_tendsto (g := fun x' ↦ (x', t₀)) ((continuous_id.prodMk continuous_const).tendsto x₀))
+      (h_local_max.comp_of_tendsto (g := fun x' ↦ (x', t₀)) ((continuous_id.prodMk continuous_const).tendsto x₀))
   have h_ineq := h_v_pde_ineq x₀ t₀ h_int
   rw [h_v_t_zero] at h_ineq
   nlinarith
@@ -595,17 +596,20 @@ lemma heat_equation_no_top_edge_max
   have h_nhds : Ω_spatial_int n l ∈ 𝓝 x₀ := h_open_int.mem_nhds hx0_int
   have h_vxx_le : laplacian (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ ≤ 0 := by
     have h_map : Set.MapsTo (fun x' ↦ (x', T)) (Ω_spatial_int n l) (Ω_T n l T) := fun x' hx' ↦ Set.mk_mem_prod (mem_Omega_spatial_of_int n hx') (Set.right_mem_Icc.mpr hT.le)
-    have hc_u : ContDiffAt ℝ 2 (fun x' ↦ u x' T) x₀ := (h_smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn h_map).contDiffAt h_nhds
+    have hc_u : ContDiffAt ℝ 2 (fun x' ↦ u x' T) x₀ := (h_smooth.comp (f := fun x' ↦ (x', T))
+      (contDiff_id.prodMk contDiff_const).contDiffOn h_map).contDiffAt h_nhds
     have hc_v : ContDiffAt ℝ 2 (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ := hc_u.add (contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id))
     have h_max_x : IsLocalMax (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ :=
-      (show IsMaxOn (fun x ↦ u x T + ε * ‖x‖ ^ 2) (Ω_spatial_int n l) x₀ from fun x hx ↦ hmax (Set.mk_mem_prod (mem_Omega_spatial_of_int n hx) (Set.right_mem_Icc.mpr hT.le))).isLocalMax h_nhds
+      (isMaxOn_iff.2 fun x hx ↦ isMaxOn_iff.1 hmax (x, T) (Set.mk_mem_prod
+        (mem_Omega_spatial_of_int n hx) (Set.right_mem_Icc.mpr hT.le))).isLocalMax h_nhds
     exact local_max_implies_laplacian_nonpos n hc_v h_max_x
   have h_vt_ge : 0 ≤ derivWithin (fun t ↦ u x₀ t + ε * ‖x₀‖ ^ 2) (Iic T) T := by
-    erw [derivWithin_congr_set' T (eventually_of_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT)) fun y hy ↦ propext (Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h) (fun (h : y ∈ Icc 0 T) ↦ h.2)))]
+    erw [derivWithin_congr_set' T (eventually_of_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT)) fun y hy ↦ (Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h) (fun (h : y ∈ Icc 0 T) ↦ h.2)))]
     apply deriv_nonneg_of_isLocalMaxOn_Icc_right_S hT
     · have h_map_t : Set.MapsTo (fun t ↦ (x₀, t)) (Icc 0 T) (Ω_T n l T) := fun t ht ↦ Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht
-      exact ((h_smooth.comp (contDiff_const.prodMk contDiff_id).contDiffOn h_map_t).of_le (by norm_num)).add contDiffOn_const
-    · exact eventually_of_mem self_mem_nhdsWithin fun t ht ↦ hmax (Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht)
+      exact ((h_smooth.comp (f := fun t ↦ (x₀, t)) (contDiff_const.prodMk contDiff_id).contDiffOn h_map_t).of_le (by norm_num)).add contDiffOn_const
+    · exact eventually_of_mem self_mem_nhdsWithin fun t ht ↦ isMaxOn_iff.1 hmax (x₀, t)
+        (Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht)
   have hpde_eq := pde_boundary_val (ε := ε) n hT hl hx0_int h_smooth h_pde
   change derivWithin (fun t ↦ u x₀ t + ε * ‖x₀‖ ^ 2) (Iic T) T - α * laplacian (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ = -2 * (n : ℝ) * α * ε at hpde_eq
   have hn_pos : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
@@ -895,13 +899,13 @@ lemma parabolic_no_interior_max
     hv_smooth.contDiffAt h_cyl_nhds
   have h_v_t_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 :=
     IsLocalMax.hasDerivAt_eq_zero
-      (h_local_max.comp_tendsto (g := fun t' ↦ (x₀, t'))
+      (h_local_max.comp_of_tendsto (g := fun t' ↦ (x₀, t'))
         ((continuous_const.prodMk continuous_id).tendsto t₀))
       ((hc_v.comp t₀ (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt
         (by norm_num)).hasDerivAt
   have h_v_lapl_nonpos : laplacian (fun x' ↦ v x' t₀) x₀ ≤ 0 :=
     local_max_implies_laplacian_nonpos n (hc_v.comp x₀ (contDiffAt_id.prodMk contDiffAt_const))
-      (h_local_max.comp_tendsto (g := fun x' ↦ (x', t₀))
+      (h_local_max.comp_of_tendsto (g := fun x' ↦ (x', t₀))
         ((continuous_id.prodMk continuous_const).tendsto x₀))
   have h_ineq := h_v_pde_ineq x₀ t₀ ⟨h_int.1, Set.Ioo_subset_Ioc_self h_int.2⟩
   rw [derivWithin_of_mem_nhds (Iic_mem_nhds h_int.2.2), h_v_t_zero] at h_ineq
@@ -1000,7 +1004,7 @@ lemma parabolic_no_top_edge_max
   -- time slice: one-sided derivative from below is nonnegative at the max
   have h_vt_ge : 0 ≤ derivWithin (fun t ↦ v x₀ t) (Set.Iic T) T := by
     erw [derivWithin_congr_set' T (eventually_of_mem
-      (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT2)) fun y hy ↦ propext
+      (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT2)) fun y hy ↦
       (Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h)
         (fun (h : y ∈ Icc (T / 2) T) ↦ h.2)))]
     apply deriv_nonneg_of_isLocalMaxOn_Icc_right_general hT2
@@ -1408,13 +1412,13 @@ lemma parabolic_no_interior_max_of_slice_regularity
     (h_time x₀ t₀ h_cyl_mem).differentiableAt (Iic_mem_nhds h_int.2.2)
   have h_v_t_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 :=
     IsLocalMax.hasDerivAt_eq_zero
-      (h_local_max.comp_tendsto (g := fun t' ↦ (x₀, t'))
+      (h_local_max.comp_of_tendsto (g := fun t' ↦ (x₀, t'))
         ((continuous_const.prodMk continuous_id).tendsto t₀))
       h_t_diff.hasDerivAt
   -- space slice: the laplacian is nonpositive at the local max
   have h_v_lapl_nonpos : laplacian (fun x' ↦ v x' t₀) x₀ ≤ 0 :=
     local_max_implies_laplacian_nonpos n (h_space x₀ t₀ h_cyl_mem)
-      (h_local_max.comp_tendsto (g := fun x' ↦ (x', t₀))
+      (h_local_max.comp_of_tendsto (g := fun x' ↦ (x', t₀))
         ((continuous_id.prodMk continuous_const).tendsto x₀))
   have h_ineq := h_v_pde_ineq x₀ t₀ h_cyl_mem
   rw [derivWithin_of_mem_nhds (Iic_mem_nhds h_int.2.2), h_v_t_zero] at h_ineq

@@ -71,20 +71,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 `frontier s`: there is `z ∈ frontier s` with `‖y - z‖ ≤ t ‖w‖`. -/
 theorem exists_mem_frontier_dist_le {s : Set E} {y w : E} {t : ℝ} (ht : 0 ≤ t)
     (h : (y - t • w ∈ s) ≠ (y ∈ s)) : ∃ z ∈ frontier s, ‖y - z‖ ≤ t * ‖w‖ := by
-  haveI : Fact (0 ≤ t) := ⟨ht⟩
-  let γ : Icc (0 : ℝ) t → E := fun r => y - (r : ℝ) • w
-  have hγ : Continuous γ := continuous_const.sub (continuous_subtype_val.smul continuous_const)
+  have : Fact (0 ≤ t) := ⟨ht⟩
+  let γ : Icc (0 : ℝ) t → E := fun r ↦ y - (r : ℝ) • w
+  have hγ : Continuous γ := continuous_const.sub (continuous_subtypeVal.smul continuous_const)
   have hfr : (frontier (γ ⁻¹' s)).Nonempty := by
     rw [nonempty_frontier_iff]
     have h0 : γ ⟨0, left_mem_Icc.2 ht⟩ = y := by simp [γ]
     have h1 : γ ⟨t, right_mem_Icc.2 ht⟩ = y - t • w := rfl
     by_cases hy : y ∈ s
-    · have hy' : y - t • w ∉ s := fun h' => h (by simp [h', hy])
-      refine ⟨⟨_, show γ _ ∈ s by rw [h0]; exact hy⟩, fun he => hy' ?_⟩
+    · have hy' : y - t • w ∉ s := fun h' ↦ h (by simp [h', hy])
+      refine ⟨⟨_, show γ _ ∈ s by rw [h0]; exact hy⟩, fun he ↦ hy' ?_⟩
       have := Set.eq_univ_iff_forall.1 he ⟨t, right_mem_Icc.2 ht⟩
       rwa [mem_preimage, h1] at this
-    · have hy' : y - t • w ∈ s := by_contra fun h' => h (by simp [h', hy])
-      refine ⟨⟨_, show γ ⟨t, right_mem_Icc.2 ht⟩ ∈ s from hy'⟩, fun he => hy ?_⟩
+    · have hy' : y - t • w ∈ s := by_contra fun h' ↦ h (by simp [h', hy])
+      refine ⟨⟨_, show γ ⟨t, right_mem_Icc.2 ht⟩ ∈ s from hy'⟩, fun he ↦ hy ?_⟩
       have := Set.eq_univ_iff_forall.1 he ⟨0, left_mem_Icc.2 ht⟩
       rwa [mem_preimage, h0] at this
   obtain ⟨r, hr⟩ := hfr
@@ -158,33 +158,33 @@ theorem GraphChart.lintegral_band_le_boundaryMeasure (c : GraphChart R Ω) {μ :
             Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)))
               (ball (kerProjAlong c.ℓ c.hv c.center) c.r)) := by
   set ν := (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)))
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
   set B := ball (kerProjAlong c.ℓ c.hv c.center) c.r
   set Φ := graphAlong c.ℓ c.v c.g
   set Q : ℝ≥0∞ := K * ENNReal.ofReal η * ‖c.v‖ₑ
-  have hψm : Measurable fun x => ‖ψ x‖ₑ := hψ.continuous.enorm.measurable
+  have hψm : Measurable fun x ↦ ‖ψ x‖ₑ := hψ.continuous.eNorm.measurable
   rw [setLIntegral_graphRegion_eq c.hv c.continuous_g.measurable hμ measurableSet_ball
     measurableSet_Icc hψm]
   -- the inner integral along the transversal segment
   have hin : ∀ y : LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ),
       ∫⁻ s in Icc (-η) η, ‖ψ ((y : E) + (c.g y + s) • c.v)‖ₑ ≤
-      ENNReal.ofReal (2 * η) * (‖ψ (Φ y)‖ₑ + Q) := fun y => by
+      ENNReal.ofReal (2 * η) * (‖ψ (Φ y)‖ₑ + Q) := fun y ↦ by
     have hpt : ∀ s ∈ Icc (-η) η, ‖ψ ((y : E) + (c.g y + s) • c.v)‖ₑ ≤ ‖ψ (Φ y)‖ₑ + Q := by
       intro s hs
       have he : (y : E) + (c.g y + s) • c.v = Φ y + s • c.v := by
         rw [show Φ y = (y : E) + c.g y • c.v from rfl, add_smul, add_assoc]
       rw [he]
       calc ‖ψ (Φ y + s • c.v)‖ₑ ≤ ‖ψ (Φ y)‖ₑ + ‖ψ (Φ y + s • c.v) - ψ (Φ y)‖ₑ := by
-            simpa using enorm_add_le (ψ (Φ y)) (ψ (Φ y + s • c.v) - ψ (Φ y))
+            simpa using eNorm_add_le (ψ (Φ y)) (ψ (Φ y + s • c.v) - ψ (Φ y))
         _ ≤ ‖ψ (Φ y)‖ₑ + K * ‖s • c.v‖ₑ := by
             gcongr
-            simpa [edist_eq_enorm_sub] using hψ.edist_le_mul (Φ y + s • c.v) (Φ y)
+            simpa [eDist_eq_eNorm_sub] using hψ.edist_le_mul (Φ y + s • c.v) (Φ y)
         _ ≤ ‖ψ (Φ y)‖ₑ + Q := by
             gcongr
-            rw [enorm_smul, ← mul_assoc]
+            rw [eNorm_smul, ← mul_assoc]
             change _ ≤ (K : ℝ≥0∞) * ENNReal.ofReal η * ‖c.v‖ₑ
             gcongr
-            rw [Real.enorm_eq_ofReal_abs]
+            rw [Real.eNorm_eq_ofReal_abs]
             exact ENNReal.ofReal_le_ofReal (abs_le.2 hs)
     calc ∫⁻ s in Icc (-η) η, ‖ψ ((y : E) + (c.g y + s) • c.v)‖ₑ
         ≤ ∫⁻ _ in Icc (-η) η, (‖ψ (Φ y)‖ₑ + Q) := setLIntegral_mono' measurableSet_Icc hpt
@@ -264,17 +264,17 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 private theorem enorm_setIntegral_add_sub_le {μ : Measure E} [μ.IsAddHaarMeasure] {U : Set E}
     (hU : MeasurableSet U) {ψ : E → F} (hψ : Integrable ψ μ) (a : E) :
     ‖∫ x in U, ψ (x + a) ∂μ - ∫ x in U, ψ x ∂μ‖ₑ ≤
-      ∫⁻ x in ((fun y => y - a) ⁻¹' U) ∆ U, ‖ψ x‖ₑ ∂μ := by
-  have hUa : MeasurableSet ((fun y => y - a) ⁻¹' U) := (measurable_id.sub_const a) hU
-  have h1 : ∫ x in U, ψ (x + a) ∂μ = ∫ y, ((fun y => y - a) ⁻¹' U).indicator ψ y ∂μ := by
+      ∫⁻ x in ((fun y ↦ y - a) ⁻¹' U) ∆ U, ‖ψ x‖ₑ ∂μ := by
+  have hUa : MeasurableSet ((fun y ↦ y - a) ⁻¹' U) := (measurable_id.sub_const a) hU
+  have h1 : ∫ x in U, ψ (x + a) ∂μ = ∫ y, ((fun y ↦ y - a) ⁻¹' U).indicator ψ y ∂μ := by
     rw [← integral_indicator hU, ← integral_add_right_eq_self (μ := μ)
-      (fun y => ((fun y => y - a) ⁻¹' U).indicator ψ y) a]
+      (fun y ↦ ((fun y ↦ y - a) ⁻¹' U).indicator ψ y) a]
     congr 1
     ext x
     by_cases hx : x ∈ U <;> simp [indicator, hx]
   rw [h1, ← integral_indicator hU, ← integral_sub (hψ.indicator hUa) (hψ.indicator hU),
     ← lintegral_indicator (hUa.symmDiff hU)]
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun y => ?_)
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun y ↦ ?_)
   by_cases h1 : y - a ∈ U <;> by_cases h2 : y ∈ U <;>
     simp [indicator, h1, h2, mem_symmDiff]
 
@@ -287,63 +287,63 @@ of `ψ` is needed. -/
 theorem HasLipschitzBoundary.exists_limsup_enorm_setIntegral_sub_le
     (h : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
     ∃ C : ℝ≥0, ∀ (ψ : E → F) (K : ℝ≥0), LipschitzWith K ψ → HasCompactSupport ψ → ∀ w : E,
-      limsup (fun t : ℝ => ‖t⁻¹ • (∫ x in Ω, ψ (x + t • w) ∂μ - ∫ x in Ω, ψ x ∂μ)‖ₑ) (𝓝[>] 0) ≤
+      limsup (fun t : ℝ ↦ ‖t⁻¹ • (∫ x in Ω, ψ (x + t • w) ∂μ - ∫ x in Ω, ψ x ∂μ)‖ₑ) (𝓝[>] 0) ≤
         C * ‖w‖ₑ * ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω := by
   obtain ⟨A⟩ := h.nonempty_atlas hb
-  haveI := A.fintype
+  have := A.fintype
   -- the data of the charts
-  let π := fun i => kerProjAlong (A.chart i).ℓ (A.chart i).hv
-  let ν := fun i => (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker ((A.chart i).ℓ : E →ₗ[ℝ] ℝ)))
-  have hν : ∀ i, (ν i).IsAddHaarMeasure := fun i =>
+  let π := fun i ↦ kerProjAlong (A.chart i).ℓ (A.chart i).hv
+  let ν := fun i ↦ (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker ((A.chart i).ℓ : E →ₗ[ℝ] ℝ)))
+  have hν : ∀ i, (ν i).IsAddHaarMeasure := fun i ↦
     isAddHaarMeasure_euclideanHausdorffMeasure_ker (A.chart i).hv
   have hc₀ : ∀ i, ∃ c₀ : ℝ≥0, μ.map (kerProdEquivAlong (A.chart i).ℓ (A.chart i).hv) =
-      c₀ • (ν i).prod volume := fun i => by
-    haveI := hν i
+      c₀ • (ν i).prod volume := fun i ↦ by
+    have := hν i
     obtain ⟨c₀, -, hc⟩ := exists_map_kerProdEquivAlong_eq_smul (A.chart i).hv μ (ν i)
     exact ⟨c₀, hc⟩
   choose c₀ hc₀ using hc₀
-  let a : A.ι → ℝ≥0 := fun i => ‖(A.chart i).ℓ‖₊ + A.L * ‖π i‖₊
-  let P : A.ι → ℝ≥0 := fun i => ‖π i‖₊ ^ (finrank ℝ E - 1)
-  refine ⟨∑ i, c₀ i * 2 * a i * P i, fun ψ K hlip hψc w => ?_⟩
+  let a : A.ι → ℝ≥0 := fun i ↦ ‖(A.chart i).ℓ‖₊ + A.L * ‖π i‖₊
+  let P : A.ι → ℝ≥0 := fun i ↦ ‖π i‖₊ ^ (finrank ℝ E - 1)
+  refine ⟨∑ i, c₀ i * 2 * a i * P i, fun ψ K hlip hψc w ↦ ?_⟩
   set I := ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω
   set U := interior Ω
   have hUm : MeasurableSet U := isOpen_interior.measurableSet
   rw [A.toGraphAtlas.restrict_eq_restrict_interior μ]
   have hψint : Integrable ψ μ := hlip.continuous.integrable_of_hasCompactSupport hψc
-  set Q : ℝ → F := fun t => t⁻¹ • (∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ)
+  set Q : ℝ → F := fun t ↦ t⁻¹ • (∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ)
   -- the band estimates
-  let η : A.ι → ℝ → ℝ := fun i t => t * ‖w‖ * (‖(A.chart i).ℓ‖ + A.L * ‖π i‖)
+  let η : A.ι → ℝ → ℝ := fun i t ↦ t * ‖w‖ * (‖(A.chart i).ℓ‖ + A.L * ‖π i‖)
   have hη : ∀ i, ∀ t, 0 ≤ t → ENNReal.ofReal (η i t) = ENNReal.ofReal t * (‖w‖ₑ * a i) := by
     intro i t ht
     have ha : ‖(A.chart i).ℓ‖ + A.L * ‖π i‖ = (a i : ℝ) := by simp [a]
     simp only [η]
     rw [ha, ENNReal.ofReal_mul (mul_nonneg ht (norm_nonneg _)), ENNReal.ofReal_mul ht,
       ofReal_norm, ENNReal.ofReal_coe_nnreal, mul_assoc]
-  let Rr : A.ι → ℝ≥0∞ := fun i => c₀ i * (2 * (‖w‖ₑ * a i)) * (K * (‖w‖ₑ * a i) *
+  let Rr : A.ι → ℝ≥0∞ := fun i ↦ c₀ i * (2 * (‖w‖ₑ * a i)) * (K * (‖w‖ₑ * a i) *
     ‖(A.chart i).v‖ₑ * ν i (ball (π i (A.chart i).center) (A.chart i).r))
-  have hRr : ∀ i, Rr i ≠ ⊤ := fun i => by
-    haveI := hν i
+  have hRr : ∀ i, Rr i ≠ ⊤ := fun i ↦ by
+    have := hν i
     have hB : ν i (ball (π i (A.chart i).center) (A.chart i).r) ≠ ⊤ := measure_ball_lt_top.ne
     simp only [Rr]
     finiteness
   have hsmall : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ i, t * ‖w‖ * ‖π i‖ ≤ A.r / 2 := by
-    refine eventually_all.2 fun i => ?_
-    have hc : Tendsto (fun t : ℝ => t * ‖w‖ * ‖π i‖) (𝓝 0) (𝓝 0) := by
-      have hcont : Continuous fun t : ℝ => t * ‖w‖ * ‖π i‖ := by fun_prop
+    refine eventually_all.2 fun i ↦ ?_
+    have hc : Tendsto (fun t : ℝ ↦ t * ‖w‖ * ‖π i‖) (𝓝 0) (𝓝 0) := by
+      have hcont : Continuous fun t : ℝ ↦ t * ‖w‖ * ‖π i‖ := by fun_prop
       simpa using hcont.tendsto 0
     exact hc.eventually (Iic_mem_nhds (half_pos A.r_pos))
   have hbound : ∀ᶠ t in 𝓝[>] (0 : ℝ), ‖Q t‖ₑ ≤
       ∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I + ENNReal.ofReal t * Rr i) := by
     filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hsmall] with t (ht : 0 < t) hts
-    have hD : ((fun y => y - t • w) ⁻¹' U) ∆ U ⊆ ⋃ i, {x | kerProjAlong (A.chart i).ℓ
+    have hD : ((fun y ↦ y - t • w) ⁻¹' U) ∆ U ⊆ ⋃ i, {x | kerProjAlong (A.chart i).ℓ
         (A.chart i).hv x ∈ ball (kerProjAlong (A.chart i).ℓ (A.chart i).hv (A.chart i).center)
           (A.chart i).r ∧ (A.chart i).ℓ x - (A.chart i).g (kerProjAlong (A.chart i).ℓ
             (A.chart i).hv x) ∈ Icc (-η i t) (η i t)} := by
       intro y hy
       have hne : (y - t • w ∈ U) ≠ (y ∈ U) := by
         rcases hy with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact fun he => h2 (he ▸ h1)
-        · exact fun he => h2 (he ▸ h1)
+        · exact fun he ↦ h2 (he ▸ h1)
+        · exact fun he ↦ h2 (he ▸ h1)
       obtain ⟨z, hz, hyz⟩ := exists_mem_frontier_dist_le ht.le hne
       exact mem_iUnion.2 (A.exists_mem_band (frontier_interior_subset hz) hyz hts)
     have hX : ‖∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ‖ₑ ≤
@@ -351,7 +351,7 @@ theorem HasLipschitzBoundary.exists_limsup_enorm_setIntegral_sub_le
       refine (enorm_setIntegral_add_sub_le hUm hψint (t • w)).trans ((lintegral_mono_set hD).trans
         ((lintegral_iUnion_le _ _).trans ?_))
       rw [tsum_fintype, Finset.mul_sum]
-      refine Finset.sum_le_sum fun i _ =>
+      refine Finset.sum_le_sum fun i _ ↦
         ((A.chart i).lintegral_band_le_boundaryMeasure (hc₀ i) hlip (η i t)).trans ?_
       have hJ : ∫⁻ x in (A.chart i).cylinder (A.chart i).r (A.chart i).h, ‖ψ x‖ₑ
           ∂boundaryMeasure Ω ≤ I := setLIntegral_le_lintegral _ _
@@ -368,19 +368,19 @@ theorem HasLipschitzBoundary.exists_limsup_enorm_setIntegral_sub_le
             exact le_rfl
         _ = _ := by simp only [Rr]; ring
     have hinv : ‖t⁻¹‖ₑ = (ENNReal.ofReal t)⁻¹ := by
-      rw [Real.enorm_eq_ofReal (inv_nonneg.2 ht.le), ENNReal.ofReal_inv_of_pos ht]
+      rw [Real.eNorm_eq_ofReal (inv_nonneg.2 ht.le), ENNReal.ofReal_inv_of_pos ht]
     calc ‖Q t‖ₑ = (ENNReal.ofReal t)⁻¹ *
-          ‖∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ‖ₑ := by rw [enorm_smul, hinv]
+          ‖∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ‖ₑ := by rw [eNorm_smul, hinv]
       _ ≤ (ENNReal.ofReal t)⁻¹ * (ENNReal.ofReal t *
           ∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I + ENNReal.ofReal t * Rr i)) := by gcongr
       _ = _ := by
           rw [← mul_assoc, ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 ht).ne'
             ENNReal.ofReal_ne_top, one_mul]
   -- passing to the limit
-  have hlimR : Tendsto (fun t => ∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I +
+  have hlimR : Tendsto (fun t ↦ ∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I +
       ENNReal.ofReal t * Rr i)) (𝓝[>] 0) (𝓝 (∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I + 0))) := by
-    refine tendsto_finsetSum _ fun i _ => tendsto_const_nhds.add ?_
-    have h0 : Tendsto (fun t : ℝ => ENNReal.ofReal t) (𝓝[>] 0) (𝓝 0) := by
+    refine tendsto_finsetSum _ fun i _ ↦ tendsto_const_nhds.add ?_
+    have h0 : Tendsto (fun t : ℝ ↦ ENNReal.ofReal t) (𝓝[>] 0) (𝓝 0) := by
       simpa using ENNReal.tendsto_ofReal (tendsto_nhdsWithin_of_tendsto_nhds
         (tendsto_id (x := 𝓝 (0 : ℝ))))
     simpa using ENNReal.Tendsto.mul_const h0 (Or.inr (hRr i))
@@ -397,49 +397,49 @@ private theorem exists_enorm_setIntegral_fderiv_apply_le_aux
     ∃ C : ℝ≥0, ∀ ψ : E → F, ContDiff ℝ 1 ψ → HasCompactSupport ψ → ∀ w : E,
       ‖∫ x in Ω, fderiv ℝ ψ x w ∂μ‖ₑ ≤ C * ‖w‖ₑ * ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω := by
   obtain ⟨C, hC⟩ := h.exists_limsup_enorm_setIntegral_sub_le (F := F) μ hb
-  refine ⟨C, fun ψ hψ hψc w => ?_⟩
+  refine ⟨C, fun ψ hψ hψc w ↦ ?_⟩
   obtain ⟨A⟩ := h.nonempty_atlas hb
   set U := interior Ω
   obtain ⟨M, hM⟩ := (hψ.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
     (hψc.fderiv ℝ)
   set K : ℝ≥0 := ⟨max M 0, le_max_right _ _⟩
-  have hlip : LipschitzWith K ψ := lipschitzWith_of_nnnorm_fderiv_le
-    (hψ.differentiable one_ne_zero) fun x => by
-      rw [← NNReal.coe_le_coe, coe_nnnorm]
+  have hlip : LipschitzWith K ψ := lipschitzWith_of_nnNorm_fderiv_le
+    (hψ.differentiable one_ne_zero) fun x ↦ by
+      rw [← NNReal.coe_le_coe, coe_nnNorm]
       exact (hM x).trans (le_max_left _ _)
   have hψint : Integrable ψ μ := hψ.continuous.integrable_of_hasCompactSupport hψc
-  haveI : IsFiniteMeasure (μ.restrict U) :=
+  have : IsFiniteMeasure (μ.restrict U) :=
     isFiniteMeasure_restrict.2 ((hb.subset interior_subset).measure_lt_top (μ := μ)).ne
   have hCψ := hC ψ K hlip hψc w
   rw [A.toGraphAtlas.restrict_eq_restrict_interior μ] at hCψ ⊢
   -- the difference quotients converge to the integral of the derivative
-  set Q : ℝ → F := fun t => t⁻¹ • (∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ)
-  have hQ : Q = fun t => ∫ x in U, t⁻¹ • (ψ (x + t • w) - ψ x) ∂μ := funext fun t => by
+  set Q : ℝ → F := fun t ↦ t⁻¹ • (∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ)
+  have hQ : Q = fun t ↦ ∫ x in U, t⁻¹ • (ψ (x + t • w) - ψ x) ∂μ := funext fun t ↦ by
     rw [integral_smul, integral_sub ((hψint.comp_add_right (t • w)).integrableOn)
       hψint.integrableOn]
   have hlim : Tendsto Q (𝓝[>] 0) (𝓝 (∫ x in U, fderiv ℝ ψ x w ∂μ)) := by
     rw [hQ]
-    refine tendsto_integral_filter_of_dominated_convergence (fun _ => (K : ℝ) * ‖w‖) ?_ ?_
+    refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ (K : ℝ) * ‖w‖) ?_ ?_
       (integrable_const _) ?_
-    · exact Eventually.of_forall fun t => (((hψ.continuous.comp
+    · exact Eventually.of_forall fun t ↦ (((hψ.continuous.comp
         (continuous_id.add continuous_const)).sub hψ.continuous).const_smul _).aestronglyMeasurable
     · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
-      refine Eventually.of_forall fun x => ?_
+      refine Eventually.of_forall fun x ↦ ?_
       have h1 := hlip.dist_le_mul (x + t • w) x
       rw [dist_eq_norm, dist_eq_norm, add_sub_cancel_left, norm_smul,
         Real.norm_of_nonneg ht.le] at h1
       rw [norm_smul, norm_inv, Real.norm_of_nonneg ht.le]
       calc t⁻¹ * ‖ψ (x + t • w) - ψ x‖ ≤ t⁻¹ * (K * (t * ‖w‖)) := by gcongr
         _ = K * ‖w‖ := by field_simp
-    · refine Eventually.of_forall fun x => ?_
-      have h1 : HasDerivAt (fun s : ℝ => x + s • w) w 0 := by
+    · refine Eventually.of_forall fun x ↦ ?_
+      have h1 : HasDerivAt (fun s : ℝ ↦ x + s • w) w 0 := by
         simpa using ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add x
-      have hd : HasDerivAt (fun s : ℝ => ψ (x + s • w)) (fderiv ℝ ψ x w) 0 := by
+      have hd : HasDerivAt (fun s : ℝ ↦ ψ (x + s • w)) (fderiv ℝ ψ x w) 0 := by
         have h2 := (hψ.differentiable one_ne_zero (x + (0 : ℝ) • w)).hasFDerivAt.comp_hasDerivAt
           (0 : ℝ) h1
         simpa [Function.comp_def] using h2
       simpa using hd.tendsto_slope_zero_right
-  exact ((continuous_enorm.tendsto _ |>.comp hlim).limsup_eq).symm.le.trans hCψ
+  exact ((continuous_eNorm.tendsto _ |>.comp hlim).limsup_eq).symm.le.trans hCψ
 
 /-- **Gauss–Green inequality** on a bounded Lipschitz domain (lower-integral form): there is `C`
 with `‖∫_Ω Dψ(x) w dμ‖ ≤ C ‖w‖ ∫_{∂Ω} ‖ψ‖ dσ` for every `C¹` function `ψ : E → F` and every
@@ -449,23 +449,23 @@ theorem HasLipschitzBoundary.exists_enorm_setIntegral_fderiv_apply_le
     ∃ C : ℝ≥0, ∀ ψ : E → F, ContDiff ℝ 1 ψ → ∀ w : E,
       ‖∫ x in Ω, fderiv ℝ ψ x w ∂μ‖ₑ ≤ C * ‖w‖ₑ * ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω := by
   obtain ⟨C, hC⟩ := exists_enorm_setIntegral_fderiv_apply_le_aux (F := F) μ h hb
-  refine ⟨C, fun ψ hψ w => ?_⟩
+  refine ⟨C, fun ψ hψ w ↦ ?_⟩
   -- cut `ψ` off outside a ball containing `closure Ω`
   obtain ⟨R, hR⟩ := hb.closure.subset_ball 0
   set R' := max R 1
   let χ : ContDiffBump (0 : E) := ⟨R', R' + 1, by positivity, by linarith⟩
-  set ψ' : E → F := fun x => (χ : E → ℝ) x • ψ x
+  set ψ' : E → F := fun x ↦ (χ : E → ℝ) x • ψ x
   have hψ' : ContDiff ℝ 1 ψ' := (χ.contDiff (n := 1)).smul hψ
   have hψ'c : HasCompactSupport ψ' := χ.hasCompactSupport.smul_right
   have hB : closure Ω ⊆ ball (0 : E) R' := hR.trans (ball_subset_ball (le_max_left _ _))
-  have heq : ∀ x ∈ ball (0 : E) R', ψ' x = ψ x := fun x hx => by
+  have heq : ∀ x ∈ ball (0 : E) R', ψ' x = ψ x := fun x hx ↦ by
     simp [ψ', χ.one_of_mem_closedBall (ball_subset_closedBall hx)]
   have hD : ∀ᵐ x ∂μ.restrict Ω, fderiv ℝ ψ' x w = fderiv ℝ ψ x w := by
     refine ae_mono (Measure.restrict_mono (subset_closure.trans hB) le_rfl)
-      ((ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall fun x hx => ?_))
+      ((ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall fun x hx ↦ ?_))
     rw [Filter.EventuallyEq.fderiv_eq (Filter.eventuallyEq_of_mem (isOpen_ball.mem_nhds hx) heq)]
   have hσ : ∫⁻ x, ‖ψ' x‖ₑ ∂boundaryMeasure Ω = ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω :=
-    lintegral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx => by
+    lintegral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ by
       simp only [heq x (hB (frontier_subset_closure hx))])
   rw [← integral_congr_ae hD, ← hσ]
   exact hC ψ' hψ' hψ'c w
@@ -477,11 +477,11 @@ theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_apply_le
     ∃ C : ℝ≥0, ∀ ψ : E → F, ContDiff ℝ 1 ψ → ∀ w : E,
       ‖∫ x in Ω, fderiv ℝ ψ x w ∂μ‖ ≤ C * ‖w‖ * ∫ x, ‖ψ x‖ ∂boundaryMeasure Ω := by
   obtain ⟨C, hC⟩ := h.exists_enorm_setIntegral_fderiv_apply_le (F := F) μ hb
-  refine ⟨C, fun ψ hψ w => ?_⟩
+  refine ⟨C, fun ψ hψ w ↦ ?_⟩
   have hint : Integrable ψ (boundaryMeasure Ω) :=
     memLp_one_iff_integrable.1 (h.memLp_boundaryMeasure hb hψ.continuous.continuousOn 1)
   have h1 := hC ψ hψ w
-  rw [← ofReal_integral_norm_eq_lintegral_enorm hint, ← ofReal_norm, ← ofReal_norm,
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm hint, ← ofReal_norm, ← ofReal_norm,
     ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul C.coe_nonneg,
     ← ENNReal.ofReal_mul (by positivity)] at h1
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
@@ -493,9 +493,9 @@ theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_le [CompleteSpace F]
     ∃ C : ℝ≥0, ∀ ψ : E → F, ContDiff ℝ 1 ψ →
       ‖∫ x in Ω, fderiv ℝ ψ x ∂μ‖ ≤ C * ∫ x, ‖ψ x‖ ∂boundaryMeasure Ω := by
   obtain ⟨C, hC⟩ := h.exists_norm_setIntegral_fderiv_apply_le (F := F) μ hb
-  refine ⟨C, fun ψ hψ => ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w => ?_⟩
+  refine ⟨C, fun ψ hψ ↦ ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w ↦ ?_⟩
   have hint : Integrable (fderiv ℝ ψ) (μ.restrict Ω) := by
-    haveI : IsFiniteMeasure (μ.restrict Ω) :=
+    have : IsFiniteMeasure (μ.restrict Ω) :=
       isFiniteMeasure_restrict.2 (hb.measure_lt_top (μ := μ)).ne
     obtain ⟨M, hM⟩ := (hb.isCompact_closure).exists_bound_of_continuousOn
       (hψ.continuous_fderiv one_ne_zero).continuousOn
@@ -516,16 +516,16 @@ theorem HasLipschitzBoundary.exists_abs_setIntegral_divergence_le (h : HasLipsch
   obtain ⟨C, hC⟩ := h.exists_norm_setIntegral_fderiv_le (F := E) μ hb
   let tr : (E →L[ℝ] E) →L[ℝ] ℝ :=
     LinearMap.toContinuousLinearMap (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ)
-  refine ⟨‖tr‖₊ * C, fun V hV => ?_⟩
+  refine ⟨‖tr‖₊ * C, fun V hV ↦ ?_⟩
   have hint : Integrable (fderiv ℝ V) (μ.restrict Ω) := by
-    haveI : IsFiniteMeasure (μ.restrict Ω) :=
+    have : IsFiniteMeasure (μ.restrict Ω) :=
       isFiniteMeasure_restrict.2 (hb.measure_lt_top (μ := μ)).ne
     obtain ⟨M, hM⟩ := (hb.isCompact_closure).exists_bound_of_continuousOn
       (hV.continuous_fderiv one_ne_zero).continuousOn
     refine Integrable.of_bound (hV.continuous_fderiv one_ne_zero).aestronglyMeasurable M ?_
     exact ae_mono (Measure.restrict_mono subset_closure le_rfl)
       ((ae_restrict_iff' isClosed_closure.measurableSet).2 (Eventually.of_forall hM))
-  have htr : ∀ A : E →L[ℝ] E, tr A = LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) := fun _ => rfl
+  have htr : ∀ A : E →L[ℝ] E, tr A = LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) := fun _ ↦ rfl
   simp_rw [← htr]
   rw [tr.integral_comp_comm hint, ← Real.norm_eq_abs]
   calc ‖tr (∫ x in Ω, fderiv ℝ V x ∂μ)‖ ≤ ‖tr‖ * ‖∫ x in Ω, fderiv ℝ V x ∂μ‖ := tr.le_opNorm _
@@ -539,7 +539,7 @@ theorem HasLipschitzBoundary.setIntegral_fderiv_eq_zero [CompleteSpace F]
     (hψ0 : ∀ x ∈ frontier Ω, ψ x = 0) : ∫ x in Ω, fderiv ℝ ψ x ∂μ = 0 := by
   obtain ⟨C, hC⟩ := h.exists_norm_setIntegral_fderiv_le (F := F) μ hb
   have h0 : ∫ x, ‖ψ x‖ ∂boundaryMeasure Ω = 0 := integral_eq_zero_of_ae
-    (ae_mem_frontier_boundaryMeasure.mono fun x hx => by simp [hψ0 x hx])
+    (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ by simp [hψ0 x hx])
   exact norm_le_zero_iff.1 ((hC ψ hψ).trans_eq (by rw [h0, mul_zero]))
 
 /-- **Zero boundary values**, divergence form: on a bounded Lipschitz domain, `∫_Ω div V dμ = 0`
@@ -549,7 +549,7 @@ theorem HasLipschitzBoundary.setIntegral_divergence_eq_zero (h : HasLipschitzBou
     ∫ x in Ω, LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) ∂μ = 0 := by
   obtain ⟨C, hC⟩ := h.exists_abs_setIntegral_divergence_le μ hb
   have h0 : ∫ x, ‖V x‖ ∂boundaryMeasure Ω = 0 := integral_eq_zero_of_ae
-    (ae_mem_frontier_boundaryMeasure.mono fun x hx => by simp [hV0 x hx])
+    (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ by simp [hV0 x hx])
   exact abs_nonpos_iff.1 ((hC V hV).trans_eq (by rw [h0, mul_zero]))
 
 end GaussGreen

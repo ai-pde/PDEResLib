@@ -18,16 +18,16 @@ noncomputable def uapproxLift
     (h_cont : ∀ k, Continuous (dCoeffs k)) :
     L2TH10U d U hU T := by
   -- (1) `uapprox G dCoeffs` is continuous in `t`: finite sum of continuous things.
-  have h_uapprox_cont : Continuous (fun t => uapprox G dCoeffs t) := by
+  have h_uapprox_cont : Continuous (fun t ↦ uapprox G dCoeffs t) := by
     unfold uapprox
-    exact continuous_finsetSum _ (fun k _ => (h_cont k).smul continuous_const)
+    exact continuous_finsetSum _ (fun k _ ↦ (h_cont k).smul continuous_const)
   -- (2) On the compact interval `[0, T]`, `‖uapprox _ _ _‖` is bounded above.
   -- Use `Classical.choose` since we are eliminating `∃` into a `Type`-valued goal.
   have h_bdd_above :
-      BddAbove ((fun t => ‖uapprox G dCoeffs t‖) '' Set.Icc (0:ℝ) T) :=
+      BddAbove ((fun t ↦ ‖uapprox G dCoeffs t‖) '' Set.Icc (0:ℝ) T) :=
     (isCompact_Icc.image_of_continuousOn h_uapprox_cont.norm.continuousOn).bddAbove
   let C : ℝ := Classical.choose h_bdd_above
-  have hC : C ∈ upperBounds ((fun t => ‖uapprox G dCoeffs t‖) '' Set.Icc (0:ℝ) T) :=
+  have hC : C ∈ upperBounds ((fun t ↦ ‖uapprox G dCoeffs t‖) '' Set.Icc (0:ℝ) T) :=
     Classical.choose_spec h_bdd_above
   -- (3) The bound holds a.e. on `volume.restrict (Set.Icc 0 T)`.
   have h_ae_bound :
@@ -39,13 +39,13 @@ noncomputable def uapproxLift
   -- (4) Strong measurability follows from continuity.
 
   have h_aesm :
-      AEStronglyMeasurable (fun t => uapprox G dCoeffs t)
+      AEStronglyMeasurable (fun t ↦ uapprox G dCoeffs t)
         (volume.restrict (Set.Icc (0:ℝ) T)) := by
-    haveI : SecondCountableTopologyEither ℝ (H1U0 d U hU) := ⟨Or.inl inferInstance⟩
+    have : SecondCountableTopologyEither ℝ (H1U0 d U hU) := ⟨Or.inl inferInstance⟩
     exact h_uapprox_cont.aestronglyMeasurable
   -- (5) Bounded + AE-measurable on a finite-measure space ⟹ `MemLp`.
   have h_memLp :
-      MemLp (fun t => uapprox G dCoeffs t) 2
+      MemLp (fun t ↦ uapprox G dCoeffs t) 2
         (volume.restrict (Set.Icc (0:ℝ) T)) :=
     MemLp.of_bound h_aesm C h_ae_bound
   -- (6) Package as an `Lp` element.
@@ -61,10 +61,10 @@ noncomputable def u'approxLift
   -- longer continuous, so this is not a compactness/boundedness argument any more: the `L²`
   -- bound is `GalerkinRegular.derivMemLp`, which comes from the Galerkin ODE itself.
   have h_memLp :
-      MemLp (fun t => u'approx G dCoeffs t) 2
+      MemLp (fun t ↦ u'approx G dCoeffs t) 2
         (volume.restrict (Set.Icc (0:ℝ) T)) := by
     unfold u'approx
-    exact memLp_finsetSum _ (fun k _ => (hreg.derivMemLp k).smul_const (G.w (k : ℕ)))
+    exact memLp_finsetSum _ (fun k _ ↦ (hreg.derivMemLp k).smul_const (G.w (k : ℕ)))
   let vL2 : L2TH10U d U hU T := h_memLp.toLp _
   exact ContinuousLinearMap.compLp H1U0_inclusion_Hinv vL2
 
@@ -72,7 +72,7 @@ noncomputable def u'approxLift
 lemma uapproxLift_coeFn (G : GalerkinBasis d U hU) (T : ℝ) {m : ℕ} (dCoeffs : Fin m → ℝ → ℝ)
     (h_cont : ∀ k, Continuous (dCoeffs k)) :
     (uapproxLift G T dCoeffs h_cont)
-      =ᵐ[volume.restrict (Set.Icc (0:ℝ) T)] fun t => uapprox G dCoeffs t := by
+      =ᵐ[volume.restrict (Set.Icc (0:ℝ) T)] fun t ↦ uapprox G dCoeffs t := by
   unfold uapproxLift
   exact MemLp.coeFn_toLp _
 
@@ -101,27 +101,27 @@ lemma galerkin_H1U0_infinite (G : GalerkinBasis d U hU) :
       rw [hv]; exact norm_zero
     rw [h1, h0] at hle
     linarith
-  have horth : Orthonormal ℝ (fun k : ℕ => (‖G.w k‖)⁻¹ • G.w k) := by
+  have horth : Orthonormal ℝ (fun k : ℕ ↦ (‖G.w k‖)⁻¹ • G.w k) := by
     rw [orthonormal_iff_ite]
     intro i j
     rw [real_inner_smul_left, real_inner_smul_right]
     by_cases hij : i = j
     · subst hij
       have hi : ‖G.w i‖ ≠ 0 := (hne i).ne'
-      rw [if_pos rfl, real_inner_self_eq_norm_sq]
+      rw [ite_eq_left rfl, real_inner_self_eq_norm_sq]
       field_simp
-    · rw [if_neg hij, G.orthogonal_H1 hij, mul_zero, mul_zero]
+    · rw [ite_eq_right hij, G.orthogonal_H1 hij, mul_zero, mul_zero]
   intro hfd
-  haveI := hfd
+  have := hfd
   exact Module.Finite.not_linearIndependent_of_infinite _ horth.linearIndependent
 
 /-- Infinite dimesionality of Basis otherwise Galerkin approx fails (NEED TO CONSTRUCT GALERKIN BASIS IN SOBOLEV) -/
 lemma galerkin_L2TH10U_infinite (G : GalerkinBasis d U hU) (T : ℝ) (hT : 0 < T) :
     ¬ FiniteDimensional ℝ (L2TH10U d U hU T) := by
-  haveI hfin : IsFiniteMeasure (volume.restrict (Set.Icc (0:ℝ) T)) :=
+  have hfin : IsFiniteMeasure (volume.restrict (Set.Icc (0:ℝ) T)) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact measure_Icc_lt_top⟩
-  haveI hnz : NeZero (volume.restrict (Set.Icc (0:ℝ) T)) := by
-    refine ⟨fun h => ?_⟩
+  have hnz : NeZero (volume.restrict (Set.Icc (0:ℝ) T)) := by
+    refine ⟨fun h ↦ ?_⟩
     have h0 : (volume.restrict (Set.Icc (0:ℝ) T)) Set.univ = 0 := by rw [h]; rfl
     rw [Measure.restrict_apply_univ, Real.volume_Icc, sub_zero, ENNReal.ofReal_eq_zero] at h0
     linarith
@@ -145,7 +145,7 @@ lemma galerkin_L2TH10U_infinite (G : GalerkinBasis d U hU) (T : ℝ) (hT : 0 < T
       · exact absurd h hpos.ne'
     exact norm_eq_zero.mp hc_zero
   intro hfd
-  haveI := hfd
+  have := hfd
   exact galerkin_H1U0_infinite G (FiniteDimensional.of_injective _ hinj)
 
 /-- dual is infinite dimensional -/
@@ -162,27 +162,27 @@ lemma galerkin_H1U0_dual_infinite (G : GalerkinBasis d U hU) :
       rw [hv]; exact norm_zero
     rw [h1, h0] at hle
     linarith
-  have horth : Orthonormal ℝ (fun k : ℕ => HkU0_riesz ((‖G.w k‖)⁻¹ • G.w k)) := by
+  have horth : Orthonormal ℝ (fun k : ℕ ↦ HkU0_riesz ((‖G.w k‖)⁻¹ • G.w k)) := by
     rw [orthonormal_iff_ite]
     intro i j
     rw [HkU0_riesz_inner, real_inner_smul_left, real_inner_smul_right]
     by_cases hij : i = j
     · subst hij
       have hi : ‖G.w i‖ ≠ 0 := (hne i).ne'
-      rw [if_pos rfl, real_inner_self_eq_norm_sq]
+      rw [ite_eq_left rfl, real_inner_self_eq_norm_sq]
       field_simp
-    · rw [if_neg hij, G.orthogonal_H1 hij, mul_zero, mul_zero]
+    · rw [ite_eq_right hij, G.orthogonal_H1 hij, mul_zero, mul_zero]
   intro hfd
-  haveI := hfd
+  have := hfd
   exact Module.Finite.not_linearIndependent_of_infinite _ horth.linearIndependent
 
 /-- Bochner of galerkin dual infinite dimensional-/
 lemma galerkin_L2TH10U_dual_infinite (G : GalerkinBasis d U hU) (T : ℝ) (hT : 0 < T) :
     ¬ FiniteDimensional ℝ (L2TH10U_dual d U hU T) := by
-  haveI hfin : IsFiniteMeasure (volume.restrict (Set.Icc (0:ℝ) T)) :=
+  have hfin : IsFiniteMeasure (volume.restrict (Set.Icc (0:ℝ) T)) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact measure_Icc_lt_top⟩
-  haveI hnz : NeZero (volume.restrict (Set.Icc (0:ℝ) T)) := by
-    refine ⟨fun h => ?_⟩
+  have hnz : NeZero (volume.restrict (Set.Icc (0:ℝ) T)) := by
+    refine ⟨fun h ↦ ?_⟩
     have h0 : (volume.restrict (Set.Icc (0:ℝ) T)) Set.univ = 0 := by rw [h]; rfl
     rw [Measure.restrict_apply_univ, Real.volume_Icc, sub_zero, ENNReal.ofReal_eq_zero] at h0
     linarith
@@ -206,7 +206,7 @@ lemma galerkin_L2TH10U_dual_infinite (G : GalerkinBasis d U hU) (T : ℝ) (hT : 
       · exact absurd h hpos.ne'
     exact norm_eq_zero.mp hc_zero
   intro hfd
-  haveI := hfd
+  have := hfd
   exact galerkin_H1U0_dual_infinite G (FiniteDimensional.of_injective _ hinj)
 
 /-- `u'approx` is `MemLp 2` on `[0,T]`, from the square integrability of the coefficient
@@ -214,21 +214,21 @@ derivatives (`GalerkinRegular.derivMemLp`).  Named so `u'approxLift_coeFn` can r
 `toLp`. -/
 lemma u'approx_memLp (G : GalerkinBasis d U hU) (T : ℝ) {m : ℕ}
     (dCoeffs : Fin m → ℝ → ℝ) (hreg : GalerkinRegular T dCoeffs) :
-    MemLp (fun t => u'approx G dCoeffs t) 2 (volume.restrict (Set.Icc (0:ℝ) T)) := by
+    MemLp (fun t ↦ u'approx G dCoeffs t) 2 (volume.restrict (Set.Icc (0:ℝ) T)) := by
   unfold u'approx
-  exact memLp_finsetSum _ (fun k _ => (hreg.derivMemLp k).smul_const (G.w (k : ℕ)))
+  exact memLp_finsetSum _ (fun k _ ↦ (hreg.derivMemLp k).smul_const (G.w (k : ℕ)))
 
 /-- The `u'approxLift` coerces to the pointwise Gelfand image `t ↦ H1U0_inclusion_Hinv (u'ₘ t)`. -/
 lemma u'approxLift_coeFn (G : GalerkinBasis d U hU) (T : ℝ) {m : ℕ}
     (dCoeffs : Fin m → ℝ → ℝ) (hreg : GalerkinRegular T dCoeffs) :
     (u'approxLift G T dCoeffs hreg)
       =ᵐ[volume.restrict (Set.Icc (0:ℝ) T)]
-      fun t => H1U0_inclusion_Hinv (u'approx G dCoeffs t) := by
+      fun t ↦ H1U0_inclusion_Hinv (u'approx G dCoeffs t) := by
   unfold u'approxLift
   dsimp only
   refine (ContinuousLinearMap.coeFn_compLp' H1U0_inclusion_Hinv _).trans ?_
   filter_upwards [MemLp.coeFn_toLp (u'approx_memLp G T dCoeffs hreg)] with t ht
-  exact congrArg (fun x => H1U0_inclusion_Hinv x) ht
+  exact congrArg (fun x ↦ H1U0_inclusion_Hinv x) ht
 
 /-- `‖u'approxLift‖²_{L²(0,T;H⁻¹)} = ∫₀ᵀ hinvNormOfH1(u'ₘ(t))²` - the identity E2 bounds. -/
 lemma u'approxLift_norm_sq (G : GalerkinBasis d U hU) (T : ℝ) {m : ℕ}
@@ -247,44 +247,44 @@ lemma galerkin_approx_isWeakTimeDeriv (G : GalerkinBasis d U hU) (T : ℝ) (hT :
       (u'approxLift G T dCoeffs hreg) := by
   intro v φ hφ
   obtain ⟨hφC1, hφsupp, hφsub⟩ := hφ
-  set A : ℝ → ℝ := fun t => ∑ k : Fin m,
+  set A : ℝ → ℝ := fun t ↦ ∑ k : Fin m,
     dCoeffs k t * inner ℝ (WkpU.toLp (G.w (k : ℕ)).val) (WkpU.toLp v.val) with hA
-  set B : ℝ → ℝ := fun t => ∑ k : Fin m,
+  set B : ℝ → ℝ := fun t ↦ ∑ k : Fin m,
     deriv (dCoeffs k) t * inner ℝ (WkpU.toLp (G.w (k : ℕ)).val) (WkpU.toLp v.val) with hB
   -- The two pairings against `v` are `A` and `B`.
   have ha : ∀ t, inner ℝ (WkpU.toLp (uapprox G dCoeffs t).val) (WkpU.toLp v.val) = A t :=
-    fun t => by
+    fun t ↦ by
       show inner ℝ (WkpU.toLp (uapprox G dCoeffs t).val) (WkpU.toLp v.val)
         = ∑ k : Fin m, dCoeffs k t * inner ℝ (WkpU.toLp (G.w (k : ℕ)).val) (WkpU.toLp v.val)
       unfold uapprox; rw [galerkin_combo_toLp, sum_inner]
-      exact Finset.sum_congr rfl (fun k _ => by rw [real_inner_smul_left])
+      exact Finset.sum_congr rfl (fun k _ ↦ by rw [real_inner_smul_left])
   have hb : ∀ t, inner ℝ (WkpU.toLp (u'approx G dCoeffs t).val) (WkpU.toLp v.val) = B t :=
-    fun t => by
+    fun t ↦ by
       show inner ℝ (WkpU.toLp (u'approx G dCoeffs t).val) (WkpU.toLp v.val)
         = ∑ k : Fin m, deriv (dCoeffs k) t *
             inner ℝ (WkpU.toLp (G.w (k : ℕ)).val) (WkpU.toLp v.val)
       unfold u'approx; rw [galerkin_combo_toLp, sum_inner]
-      exact Finset.sum_congr rfl (fun k _ => by rw [real_inner_smul_left])
+      exact Finset.sum_congr rfl (fun k _ ↦ by rw [real_inner_smul_left])
   -- `A` is absolutely continuous with `deriv A = B` a.e. - the `C¹`-free replacement for
   -- "`A` is `C¹` with `A' = B`".
   have hAeq : A = ∑ k : Fin m,
-      (fun z => dCoeffs k z * inner ℝ (WkpU.toLp (G.w (k : ℕ)).val) (WkpU.toLp v.val)) := by
+      (fun z ↦ dCoeffs k z * inner ℝ (WkpU.toLp (G.w (k : ℕ)).val) (WkpU.toLp v.val)) := by
     funext y; simp only [hA, Finset.sum_apply]
   have hAac : AbsolutelyContinuousOnInterval A 0 T := by
     rw [hA]
-    exact AbsolutelyContinuousOnInterval.sum Finset.univ (fun k _ =>
-      ((hreg.ac k).const_mul _).congr_of_eqOn (fun t _ => mul_comm _ _))
+    exact AbsolutelyContinuousOnInterval.sum Finset.univ (fun k _ ↦
+      ((hreg.ac k).const_mul _).congr_of_eqOn (fun t _ ↦ mul_comm _ _))
   have hAaeD : ∀ᵐ t ∂(volume.restrict (Set.Icc (0:ℝ) T)), deriv A t = B t := by
     filter_upwards [hreg.ae_differentiableAt hT] with t hdt
     have hd : HasDerivAt A (B t) t := by
       rw [hAeq]
-      exact HasDerivAt.sum (fun k _ => ((hdt k).hasDerivAt).mul_const _)
+      exact HasDerivAt.sum (fun k _ ↦ ((hdt k).hasDerivAt).mul_const _)
     exact hd.deriv
   -- `φ` vanishes at the endpoints (outside `Ioo 0 T`, hence outside `tsupport`).
   have hφ0 : φ 0 = 0 :=
-    image_eq_zero_of_notMem_tsupport (fun h => absurd (hφsub h).1 (lt_irrefl 0))
+    image_eq_zero_of_notMem_tsupport (fun h ↦ absurd (hφsub h).1 (lt_irrefl 0))
   have hφT : φ T = 0 :=
-    image_eq_zero_of_notMem_tsupport (fun h => absurd (hφsub h).2 (lt_irrefl T))
+    image_eq_zero_of_notMem_tsupport (fun h ↦ absurd (hφsub h).2 (lt_irrefl T))
   -- Rewrite both integrals to the scalar `A`, `B`.
   have hLHS : (∫ t in Set.Icc (0:ℝ) T, deriv φ t *
         ((H1U0_inclusion_Hinv ((uapproxLift G T dCoeffs hreg.cont) t)) v))
@@ -299,7 +299,7 @@ lemma galerkin_approx_isWeakTimeDeriv (G : GalerkinBasis d U hU) (T : ℝ) (hT :
     rw [ht, H1U0_inclusion_Hinv_apply, hb t]
   rw [hLHS, hRHS]
   -- Scalar integration by parts on `[0,T]`.
-  have hconv : ∀ g : ℝ → ℝ, (∫ t in Set.Icc (0:ℝ) T, g t) = ∫ t in (0:ℝ)..T, g t := fun g => by
+  have hconv : ∀ g : ℝ → ℝ, (∫ t in Set.Icc (0:ℝ) T, g t) = ∫ t in (0:ℝ)..T, g t := fun g ↦ by
     rw [intervalIntegral.integral_of_le hT, MeasureTheory.integral_Icc_eq_integral_Ioc]
   rw [hconv, hconv]
   -- **Integration by parts for absolutely continuous functions** (Mathlib), replacing the
@@ -345,9 +345,9 @@ lemma isWeakTimeDeriv_of_weak_limits {T : ℝ}
     {u : L2TH10U d U hU T} {w : L2TH10U_dual d U hU T}
     (hpair : ∀ n, IsWeakTimeDeriv T (Useq n) (Wseq n))
     (hu : ∀ ψ : L2TH10U d U hU T,
-      Tendsto (fun n => inner ℝ (Useq n) ψ) atTop (𝓝 (inner ℝ u ψ)))
+      Tendsto (fun n ↦ inner ℝ (Useq n) ψ) atTop (𝓝 (inner ℝ u ψ)))
     (hw : ∀ ψ : L2TH10U d U hU T,
-      Tendsto (fun n => ∫ t in Set.Icc (0:ℝ) T, (Wseq n t) (ψ t)) atTop
+      Tendsto (fun n ↦ ∫ t in Set.Icc (0:ℝ) T, (Wseq n t) (ψ t)) atTop
         (𝓝 (∫ t in Set.Icc (0:ℝ) T, (w t) (ψ t)))) :
     IsWeakTimeDeriv T u w := by
   intro v φ hφ
@@ -356,20 +356,20 @@ lemma isWeakTimeDeriv_of_weak_limits {T : ℝ}
 
   have hderiv_cont : Continuous (deriv φ) := ContDiff.continuous_deriv_one hφ_C1
   have hderiv_supp : HasCompactSupport (deriv φ) := HasCompactSupport.deriv hφ_supp
-  have hVφ_cont : Continuous (fun t : ℝ => φ t • v) :=
+  have hVφ_cont : Continuous (fun t : ℝ ↦ φ t • v) :=
     Continuous.smul (ContDiff.continuous hφ_C1) continuous_const
-  have hVφ_supp : HasCompactSupport (fun t : ℝ => φ t • v) :=
-    HasCompactSupport.comp_left (g := fun s : ℝ => s • v) hφ_supp (zero_smul ℝ v)
+  have hVφ_supp : HasCompactSupport (fun t : ℝ ↦ φ t • v) :=
+    HasCompactSupport.comp_left (g := fun s : ℝ ↦ s • v) hφ_supp (zero_smul ℝ v)
   have hderiv_mem : MemLp (deriv φ) 2 (volume.restrict (Set.Icc (0:ℝ) T)) :=
     Continuous.memLp_of_hasCompactSupport hderiv_cont hderiv_supp
-  have hVφ_mem : MemLp (fun t : ℝ => φ t • v) 2 (volume.restrict (Set.Icc (0:ℝ) T)) :=
+  have hVφ_mem : MemLp (fun t : ℝ ↦ φ t • v) 2 (volume.restrict (Set.Icc (0:ℝ) T)) :=
     Continuous.memLp_of_hasCompactSupport hVφ_cont hVφ_supp
   -- `let` (not `set`): `set` runs `kabstract` over the goal, which holds the deep
   -- `H1U0_inclusion_Hinv (u t) v` and is ruinously expensive to scan; `let` just binds.
   let φ'Lp : Lp ℝ 2 (volume.restrict (Set.Icc (0:ℝ) T)) := MemLp.toLp (deriv φ) hderiv_mem
-  let Vφ : L2TH10U d U hU T := MemLp.toLp (fun t : ℝ => φ t • v) hVφ_mem
+  let Vφ : L2TH10U d U hU T := MemLp.toLp (fun t : ℝ ↦ φ t • v) hVφ_mem
   have hφ'_ae : φ'Lp =ᵐ[volume.restrict (Set.Icc (0:ℝ) T)] deriv φ := MemLp.coeFn_toLp hderiv_mem
-  have hVφ_ae : Vφ =ᵐ[volume.restrict (Set.Icc (0:ℝ) T)] fun t : ℝ => φ t • v :=
+  have hVφ_ae : Vφ =ᵐ[volume.restrict (Set.Icc (0:ℝ) T)] fun t : ℝ ↦ φ t • v :=
     MemLp.coeFn_toLp hVφ_mem
   -- (B) RHS rewrite: `∫ (W t)(Vφ t) = ∫ φ(t)·(W t v)`.
   have hVφ_rhs : ∀ (W : L2TH10U_dual d U hU T),
@@ -385,10 +385,10 @@ lemma isWeakTimeDeriv_of_weak_limits {T : ℝ}
       (ContinuousLinearMap.compLpL 2 (volume.restrict (Set.Icc (0:ℝ) T))
         (H1U0_inclusion_Hinv v))
   have hΛ_eq : ∀ x : L2TH10U d U hU T,
-      Λ x = ∫ t in Set.Icc (0:ℝ) T, deriv φ t * ((H1U0_inclusion_Hinv (x t)) v) := fun x =>
+      Λ x = ∫ t in Set.Icc (0:ℝ) T, deriv φ t * ((H1U0_inclusion_Hinv (x t)) v) := fun x ↦
     gelfand_pairing_clm_apply v φ'Lp (deriv φ) hφ'_ae x
   -- (D) Per-`n` IBP identity, as an explicit term.
-  have hkey : ∀ n, Λ (Useq n) = - ∫ t in Set.Icc (0:ℝ) T, (Wseq n t) (Vφ t) := fun n =>
+  have hkey : ∀ n, Λ (Useq n) = - ∫ t in Set.Icc (0:ℝ) T, (Wseq n t) (Vφ t) := fun n ↦
     Eq.trans (hΛ_eq (Useq n))
       (Eq.trans (hpair n v φ ⟨hφ_C1, hφ_supp, hφ_sub⟩)
         (congrArg Neg.neg (Eq.symm (hVφ_rhs (Wseq n)))))
@@ -411,7 +411,7 @@ lemma uapproxLift_norm_bound
     (hreg : ∀ m, GalerkinRegular T (dCoeffsSeq m)) :
     ∃ B : ℝ, ∀ m, ‖uapproxLift G T (dCoeffsSeq m) (hreg m).cont‖ ≤ B := by
   obtain ⟨C₂, hC₂nn, hC₂⟩ := galerkin_bound_H1_integral hθ hMpos G P T hT hP_para hP_bdd
-  exact ⟨Real.sqrt (C₂ * (‖f‖ ^ 2 + ‖g‖ ^ 2)), fun m =>
+  exact ⟨Real.sqrt (C₂ * (‖f‖ ^ 2 + ‖g‖ ^ 2)), fun m ↦
     norm_le_sqrt_of_sq_le
       (by rw [uapproxLift_norm_sq]; exact hC₂ f g (dCoeffsSeq m) (hreg m) (h_galerkin m))⟩
 
@@ -427,7 +427,7 @@ lemma u'approxLift_norm_bound
     (hreg : ∀ m, GalerkinRegular T (dCoeffsSeq m)) :
     ∃ B : ℝ, ∀ m, ‖u'approxLift G T (dCoeffsSeq m) (hreg m)‖ ≤ B := by
   obtain ⟨C₃, hC₃nn, hC₃⟩ := galerkin_bound_Hinv_integral hθ hMpos G P T hT hP_para hP_bdd
-  exact ⟨Real.sqrt (C₃ * (‖f‖ ^ 2 + ‖g‖ ^ 2)), fun m =>
+  exact ⟨Real.sqrt (C₃ * (‖f‖ ^ 2 + ‖g‖ ^ 2)), fun m ↦
     norm_le_sqrt_of_sq_le
       (by rw [u'approxLift_norm_sq]; exact hC₃ f g (dCoeffsSeq m) (hreg m) (h_galerkin m))⟩
 
@@ -450,7 +450,7 @@ lemma galerkin_seq_extract_limits_inner
     ∃ (u : L2TH10U d U hU T) (w : L2TH10U_dual d U hU T),
       (∀ ψ : L2TH10U d U hU T,
         Tendsto
-          (fun k => inner ℝ
+          (fun k ↦ inner ℝ
                       (uapproxLift G T (dCoeffsSeq (subseq k))
                         (hreg (subseq k)).cont) ψ)
           atTop
@@ -458,11 +458,11 @@ lemma galerkin_seq_extract_limits_inner
       ∧
       (∀ φ : L2TH10U_dual d U hU T,
         Tendsto
-          (fun k => inner ℝ (u'approxLift G T (dCoeffsSeq (subseq k)) (hreg (subseq k))) φ)
+          (fun k ↦ inner ℝ (u'approxLift G T (dCoeffsSeq (subseq k)) (hreg (subseq k))) φ)
           atTop
           (𝓝 (inner ℝ w φ))) := by
-  haveI := G.separableSpace_H1U0
-  haveI := G.separableSpace_H1U0_dual
+  have := G.separableSpace_H1U0
+  have := G.separableSpace_H1U0_dual
   obtain ⟨B₁, hbx⟩ := uapproxLift_norm_bound G P T hT hθ hMpos hP_para hP_bdd f g dCoeffsSeq h_galerkin hreg
   obtain ⟨B₂, hby⟩ := u'approxLift_norm_bound G P T hT hθ hMpos hP_para hP_bdd f g dCoeffsSeq h_galerkin hreg
   obtain ⟨s, hsmono, ⟨u, hu⟩, ⟨w, hw⟩⟩ :=
@@ -485,7 +485,7 @@ lemma galerkin_uapprox_weak_subseq
     ∃ (u : L2TH10U d U hU T),
       (∀ ψ : L2TH10U d U hU T,
         Tendsto
-          (fun k => inner ℝ
+          (fun k ↦ inner ℝ
                       (uapproxLift G T (dCoeffsSeq (subseq k))
                         (hreg (subseq k)).cont) ψ)
           atTop
@@ -508,7 +508,7 @@ lemma galerkin_uprime_weak_subseq
     ∃ (w : L2TH10U_dual d U hU T),
       (∀ φ : L2TH10U_dual d U hU T,
         Tendsto
-          (fun k => inner ℝ (u'approxLift G T (dCoeffsSeq (subseq k)) (hreg (subseq k))) φ)
+          (fun k ↦ inner ℝ (u'approxLift G T (dCoeffsSeq (subseq k)) (hreg (subseq k))) φ)
           atTop
           (𝓝 (inner ℝ w φ))) := by
   obtain ⟨s, hsmono, u, w, _, h2⟩ :=
@@ -544,7 +544,7 @@ lemma galerkin_seq_extract_limits
       -- u_m → u weakly in L²(0,T; H¹₀): Hilbert weak convergence
       (∀ ψ : L2TH10U d U hU T,
         Tendsto
-          (fun k => inner ℝ
+          (fun k ↦ inner ℝ
                       (uapproxLift G T (dCoeffsSeq (subseq k))
                         (hreg (subseq k)).cont) ψ)
           atTop
@@ -553,7 +553,7 @@ lemma galerkin_seq_extract_limits
       -- u'_m → w weakly in L²(0,T; H⁻¹): Gelfand-triple pairing against L²H¹₀
       (∀ v : L2TH10U d U hU T,
         Tendsto
-          (fun k =>
+          (fun k ↦
             ∫ t in Set.Icc (0:ℝ) T,
               (u'approxLift G T (dCoeffsSeq (subseq k)) (hreg (subseq k)) t) (v t))
           atTop
@@ -576,15 +576,15 @@ lemma galerkinProj_basis (G : GalerkinBasis d U hU) {m : ℕ} (k : Fin m) :
   have hcoef : ∀ j : Fin m,
       (inner ℝ (WkpU.toLp (G.w (k : ℕ)).val) (WkpU.toLp (G.w (j : ℕ)).val) : ℝ)
         = if (k : ℕ) = (j : ℕ) then 1 else 0 :=
-    fun j => orthonormal_iff_ite.mp G.orthonormal_L2 (k : ℕ) (j : ℕ)
+    fun j ↦ orthonormal_iff_ite.mp G.orthonormal_L2 (k : ℕ) (j : ℕ)
   unfold galerkinProj
   rw [Finset.sum_eq_single k
-    (fun j _ hjk => by
+    (fun j _ hjk ↦ by
       rw [hcoef j,
-        if_neg (show ¬((k : ℕ) = (j : ℕ)) from fun h => hjk (Fin.val_injective h).symm),
+        ite_eq_right (show ¬((k : ℕ) = (j : ℕ)) from fun h ↦ hjk (Fin.val_injective h).symm),
         zero_smul])
-    (fun hk => absurd (Finset.mem_univ k) hk)]
-  rw [hcoef k, if_pos rfl, one_smul]
+    (fun hk ↦ absurd (Finset.mem_univ k) hk)]
+  rw [hcoef k, ite_eq_left rfl, one_smul]
 
 /-- Galerkin identity for basis functions (pairing form).For a solution of the finite
 Galerkin ODE, the `L²`-pairing of `u'ₘ` against a basis vector `wₖ` (`k < m`) plus the bilinear
@@ -615,13 +615,13 @@ noncomputable def parabilinform_clm {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : I
     (P : ParabolicCoeffs d) {M : ℝ} (hP_bdd : P.IsBounded M) (u : H1U0 d U hU) :
     H1U0 d U hU →L[ℝ] ℝ :=
   LinearMap.mkContinuous
-    { toFun := fun v => parabilinform P u v
+    { toFun := fun v ↦ parabilinform P u v
       map_add' := parabilinform_add_right (P := P) hP_bdd u
-      map_smul' := fun k v => by
+      map_smul' := fun k v ↦ by
         simp only [RingHom.id_apply, smul_eq_mul]
         exact parabilinform_smul_right (P := P) k u v }
     (M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖)
-    (fun v => by
+    (fun v ↦ by
       rw [Real.norm_eq_abs]
       exact parabilinform_bound (P := P) M hP_bdd u v)
 
@@ -652,7 +652,7 @@ lemma weaksol_of_basis
       Λ x = (u' t) x + parabilinform (P t) (u t) x - inner ℝ (f t) (WkpU.toLp x.val) := by
     intro x
     rw [hΛ]
-    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.add_apply,
+    simp only [_root_.sub_apply, _root_.add_apply,
       parabilinform_clm_apply, L2ToHinvCLM_apply]
   -- `Λ` vanishes on every basis vector, hence on `span (range w) ≤ ker Λ`.
   have hker : Submodule.span ℝ (Set.range G.w)
@@ -682,12 +682,12 @@ lemma parabilinform_time_integrable {T M : ℝ}
     (P : ℝ → ParabolicCoeffs d) (hP_bdd : ∀ t, (P t).IsBounded M)
     (z : L2TH10U d U hU T) (w0 : H1U0 d U hU) (φ : ℝ → ℝ)
     (hφm : Measurable φ) (C : ℝ) (hφb : ∀ t, |φ t| ≤ C)
-    (hmeas : AEStronglyMeasurable (fun t => parabilinform (P t) (z t) w0)
+    (hmeas : AEStronglyMeasurable (fun t ↦ parabilinform (P t) (z t) w0)
       (volume.restrict (Set.Icc (0:ℝ) T))) :
-    IntegrableOn (fun t => φ t * parabilinform (P t) (z t) w0) (Set.Icc (0:ℝ) T) := by
-  have hz_int : Integrable (fun t => ‖z t‖) (volume.restrict (Set.Icc (0:ℝ) T)) :=
+    IntegrableOn (fun t ↦ φ t * parabilinform (P t) (z t) w0) (Set.Icc (0:ℝ) T) := by
+  have hz_int : Integrable (fun t ↦ ‖z t‖) (volume.restrict (Set.Icc (0:ℝ) T)) :=
     ((MeasureTheory.Lp.memLp z).integrable (by norm_num)).norm
-  have hg_int : Integrable (fun t => parabilinform (P t) (z t) w0)
+  have hg_int : Integrable (fun t ↦ parabilinform (P t) (z t) w0)
       (volume.restrict (Set.Icc (0:ℝ) T)) := by
     refine Integrable.mono' (hz_int.const_mul (M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖w0‖)) hmeas ?_
     filter_upwards with t
@@ -708,7 +708,7 @@ lemma galerkin_bilinear_weak_limit
     (G : GalerkinBasis d U hU) (P : ℝ → ParabolicCoeffs d) (T : ℝ) {M : ℝ}
     (hP_bdd : ∀ t, (P t).IsBounded M)
     (hP_tmeas : ∀ (z : L2TH10U d U hU T) (w0 : H1U0 d U hU),
-      AEStronglyMeasurable (fun t => parabilinform (P t) (z t) w0)
+      AEStronglyMeasurable (fun t ↦ parabilinform (P t) (z t) w0)
         (volume.restrict (Set.Icc (0:ℝ) T)))
     (hP_riesz : ∀ (φ : ℝ → ℝ) (w0 : H1U0 d U hU),
       ∃ R : L2TH10U d U hU T, ∀ (z : L2TH10U d U hU T),
@@ -717,15 +717,15 @@ lemma galerkin_bilinear_weak_limit
     (dCoeffsSeq : (m : ℕ) → Fin m → ℝ → ℝ) (hreg : ∀ m, GalerkinRegular T (dCoeffsSeq m))
     (subseq : ℕ → ℕ) (u : L2TH10U d U hU T) (u' : L2TH10U_dual d U hU T)
     (hconv_u : ∀ ψ : L2TH10U d U hU T,
-      Tendsto (fun j => inner ℝ (uapproxLift G T (dCoeffsSeq (subseq j))
+      Tendsto (fun j ↦ inner ℝ (uapproxLift G T (dCoeffsSeq (subseq j))
         (hreg (subseq j)).cont) ψ) atTop (𝓝 (inner ℝ u ψ)))
     (hconv_u' : ∀ v : L2TH10U d U hU T,
-      Tendsto (fun j => ∫ t in Set.Icc (0:ℝ) T,
+      Tendsto (fun j ↦ ∫ t in Set.Icc (0:ℝ) T,
         (u'approxLift G T (dCoeffsSeq (subseq j)) (hreg (subseq j)) t) (v t)) atTop
         (𝓝 (∫ t in Set.Icc (0:ℝ) T, (u' t) (v t))))
     (k : ℕ) (φ : ℝ → ℝ) (hφcont : Continuous φ) (hφm : Measurable φ)
     (Cφ : ℝ) (hCφ : ∀ t, |φ t| ≤ Cφ) :
-    Tendsto (fun j => ∫ t in Set.Icc (0:ℝ) T,
+    Tendsto (fun j ↦ ∫ t in Set.Icc (0:ℝ) T,
         φ t * (inner ℝ (WkpU.toLp (u'approx G (dCoeffsSeq (subseq j)) t).val)
                   (WkpU.toLp (G.w k).val)
                 + parabilinform (P t) (uapprox G (dCoeffsSeq (subseq j)) t) (G.w k)))
@@ -734,7 +734,7 @@ lemma galerkin_bilinear_weak_limit
   -- B-term limit via the Riesz representative `R` of the bilinear-form functional + `hconv_u`.
   obtain ⟨R, hR⟩ := hP_riesz φ (G.w k)
   have hBterm : Tendsto
-      (fun j => ∫ t in Set.Icc (0:ℝ) T,
+      (fun j ↦ ∫ t in Set.Icc (0:ℝ) T,
         φ t * parabilinform (P t) (uapprox G (dCoeffsSeq (subseq j)) t) (G.w k))
       atTop (𝓝 (∫ t in Set.Icc (0:ℝ) T, φ t * parabilinform (P t) (u t) (G.w k))) := by
     have heqj : ∀ j, (∫ t in Set.Icc (0:ℝ) T,
@@ -752,19 +752,19 @@ lemma galerkin_bilinear_weak_limit
     exact hconv_u R
   -- u'-term limit (test `hconv_u'` against the L²-lift of `t ↦ φ(t)·wₖ`).
   have hu'term : Tendsto
-      (fun j => ∫ t in Set.Icc (0:ℝ) T,
+      (fun j ↦ ∫ t in Set.Icc (0:ℝ) T,
         φ t * inner ℝ (WkpU.toLp (u'approx G (dCoeffsSeq (subseq j)) t).val)
           (WkpU.toLp (G.w k).val))
       atTop (𝓝 (∫ t in Set.Icc (0:ℝ) T, φ t * (u' t) (G.w k))) := by
-    haveI : SecondCountableTopologyEither ℝ (H1U0 d U hU) := ⟨Or.inl inferInstance⟩
-    have hVmem : MemLp (fun t => φ t • G.w k) 2 (volume.restrict (Set.Icc (0:ℝ) T)) := by
+    have : SecondCountableTopologyEither ℝ (H1U0 d U hU) := ⟨Or.inl inferInstance⟩
+    have hVmem : MemLp (fun t ↦ φ t • G.w k) 2 (volume.restrict (Set.Icc (0:ℝ) T)) := by
       refine MemLp.of_bound (hφcont.smul continuous_const).aestronglyMeasurable
         (Cφ * ‖G.w k‖) ?_
       filter_upwards with t
       rw [norm_smul, Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_right (hCφ t) (norm_nonneg _)
     let V : L2TH10U d U hU T := hVmem.toLp _
-    have hVcoe : ⇑V =ᵐ[volume.restrict (Set.Icc (0:ℝ) T)] fun t => φ t • G.w k :=
+    have hVcoe : ⇑V =ᵐ[volume.restrict (Set.Icc (0:ℝ) T)] fun t ↦ φ t • G.w k :=
       MemLp.coeFn_toLp _
     have hrhs : (∫ t in Set.Icc (0:ℝ) T, (u' t) (V t))
         = ∫ t in Set.Icc (0:ℝ) T, φ t * (u' t) (G.w k) := by
@@ -786,23 +786,23 @@ lemma galerkin_bilinear_weak_limit
     exact hconv_u' V
   -- Split `∫ φ·(A + B)` and add the two limits.
   have hφA_int : ∀ j, IntegrableOn
-      (fun t => φ t * inner ℝ (WkpU.toLp (u'approx G (dCoeffsSeq (subseq j)) t).val)
+      (fun t ↦ φ t * inner ℝ (WkpU.toLp (u'approx G (dCoeffsSeq (subseq j)) t).val)
         (WkpU.toLp (G.w k).val)) (Set.Icc (0:ℝ) T) := by
     intro j
-    have huj : Integrable (fun t => (u'approxLift G T (dCoeffsSeq (subseq j))
+    have huj : Integrable (fun t ↦ (u'approxLift G T (dCoeffsSeq (subseq j))
         (hreg (subseq j)) t) (G.w k)) (volume.restrict (Set.Icc (0:ℝ) T)) :=
       ((MeasureTheory.Lp.memLp (u'approxLift G T (dCoeffsSeq (subseq j))
         (hreg (subseq j)))).integrable (by norm_num)).apply_continuousLinearMap (G.w k)
     refine (dominated_time_integrable φ
-      (fun t => (u'approxLift G T (dCoeffsSeq (subseq j)) (hreg (subseq j)) t) (G.w k))
-      (fun t => ‖(u'approxLift G T (dCoeffsSeq (subseq j)) (hreg (subseq j)) t) (G.w k)‖)
+      (fun t ↦ (u'approxLift G T (dCoeffsSeq (subseq j)) (hreg (subseq j)) t) (G.w k))
+      (fun t ↦ ‖(u'approxLift G T (dCoeffsSeq (subseq j)) (hreg (subseq j)) t) (G.w k)‖)
       Cφ hφm hCφ huj.aestronglyMeasurable huj.norm
-      (ae_of_all _ (fun t => le_of_eq (Real.norm_eq_abs _).symm))).congr ?_
+      (ae_of_all _ (fun t ↦ le_of_eq (Real.norm_eq_abs _).symm))).congr ?_
     filter_upwards [u'approxLift_coeFn G T (dCoeffsSeq (subseq j))
       (hreg (subseq j))] with t ht
     rw [ht, H1U0_inclusion_Hinv_apply]
   have hφB_int : ∀ j, IntegrableOn
-      (fun t => φ t * parabilinform (P t) (uapprox G (dCoeffsSeq (subseq j)) t) (G.w k))
+      (fun t ↦ φ t * parabilinform (P t) (uapprox G (dCoeffsSeq (subseq j)) t) (G.w k))
       (Set.Icc (0:ℝ) T) := by
     intro j
     refine (parabilinform_time_integrable P hP_bdd
@@ -813,33 +813,33 @@ lemma galerkin_bilinear_weak_limit
     filter_upwards [uapproxLift_coeFn G T (dCoeffsSeq (subseq j))
       (hreg (subseq j)).cont] with t ht
     rw [ht]
-  have hφu'_int : IntegrableOn (fun t => φ t * (u' t) (G.w k)) (Set.Icc (0:ℝ) T) := by
-    have hui : Integrable (fun t => (u' t) (G.w k)) (volume.restrict (Set.Icc (0:ℝ) T)) :=
+  have hφu'_int : IntegrableOn (fun t ↦ φ t * (u' t) (G.w k)) (Set.Icc (0:ℝ) T) := by
+    have hui : Integrable (fun t ↦ (u' t) (G.w k)) (volume.restrict (Set.Icc (0:ℝ) T)) :=
       ((MeasureTheory.Lp.memLp u').integrable (by norm_num)).apply_continuousLinearMap (G.w k)
-    exact dominated_time_integrable φ (fun t => (u' t) (G.w k))
-      (fun t => ‖(u' t) (G.w k)‖) Cφ hφm hCφ hui.aestronglyMeasurable hui.norm
-      (ae_of_all _ (fun t => le_of_eq (Real.norm_eq_abs _).symm))
+    exact dominated_time_integrable φ (fun t ↦ (u' t) (G.w k))
+      (fun t ↦ ‖(u' t) (G.w k)‖) Cφ hφm hCφ hui.aestronglyMeasurable hui.norm
+      (ae_of_all _ (fun t ↦ le_of_eq (Real.norm_eq_abs _).symm))
   have hφBu_int : IntegrableOn
-      (fun t => φ t * parabilinform (P t) (u t) (G.w k)) (Set.Icc (0:ℝ) T) :=
+      (fun t ↦ φ t * parabilinform (P t) (u t) (G.w k)) (Set.Icc (0:ℝ) T) :=
     parabilinform_time_integrable P hP_bdd u (G.w k) φ hφm Cφ hCφ (hP_tmeas u (G.w k))
-  have hLsplit : (fun j => ∫ t in Set.Icc (0:ℝ) T,
+  have hLsplit : (fun j ↦ ∫ t in Set.Icc (0:ℝ) T,
         φ t * (inner ℝ (WkpU.toLp (u'approx G (dCoeffsSeq (subseq j)) t).val)
                   (WkpU.toLp (G.w k).val)
                 + parabilinform (P t) (uapprox G (dCoeffsSeq (subseq j)) t) (G.w k)))
-      = fun j => (∫ t in Set.Icc (0:ℝ) T,
+      = fun j ↦ (∫ t in Set.Icc (0:ℝ) T,
             φ t * inner ℝ (WkpU.toLp (u'approx G (dCoeffsSeq (subseq j)) t).val)
               (WkpU.toLp (G.w k).val))
           + ∫ t in Set.Icc (0:ℝ) T,
               φ t * parabilinform (P t) (uapprox G (dCoeffsSeq (subseq j)) t) (G.w k) := by
     funext j
     rw [← integral_add (hφA_int j) (hφB_int j)]
-    exact integral_congr_ae (ae_of_all _ (fun t => by ring))
+    exact integral_congr_ae (ae_of_all _ (fun t ↦ by ring))
   have htarget : (∫ t in Set.Icc (0:ℝ) T,
         φ t * ((u' t) (G.w k) + parabilinform (P t) (u t) (G.w k)))
       = (∫ t in Set.Icc (0:ℝ) T, φ t * (u' t) (G.w k))
         + ∫ t in Set.Icc (0:ℝ) T, φ t * parabilinform (P t) (u t) (G.w k) := by
     rw [← integral_add hφu'_int hφBu_int]
-    exact integral_congr_ae (ae_of_all _ (fun t => by ring))
+    exact integral_congr_ae (ae_of_all _ (fun t ↦ by ring))
   rw [hLsplit, htarget]
   exact hu'term.add hBterm
 
@@ -851,14 +851,14 @@ lemma galerkin_defect_integrable
     (G : GalerkinBasis d U hU) (P : ℝ → ParabolicCoeffs d) (T : ℝ) {M : ℝ}
     (hP_bdd : ∀ t, (P t).IsBounded M)
     (hP_tmeas : ∀ (z : L2TH10U d U hU T) (w0 : H1U0 d U hU),
-      AEStronglyMeasurable (fun t => parabilinform (P t) (z t) w0)
+      AEStronglyMeasurable (fun t ↦ parabilinform (P t) (z t) w0)
         (volume.restrict (Set.Icc (0:ℝ) T)))
     (f : L2TL2 d U T) (u : L2TH10U d U hU T) (u' : L2TH10U_dual d U hU T) (k : ℕ) :
-    Integrable (fun t => (u' t) (G.w k) + parabilinform (P t) (u t) (G.w k)
+    Integrable (fun t ↦ (u' t) (G.w k) + parabilinform (P t) (u t) (G.w k)
         - inner ℝ (f t) (WkpU.toLp (G.w k).val)) (volume.restrict (Set.Icc (0:ℝ) T)) := by
-  have hui : Integrable (fun t => (u' t) (G.w k)) (volume.restrict (Set.Icc (0:ℝ) T)) :=
+  have hui : Integrable (fun t ↦ (u' t) (G.w k)) (volume.restrict (Set.Icc (0:ℝ) T)) :=
     ((MeasureTheory.Lp.memLp u').integrable (by norm_num)).apply_continuousLinearMap (G.w k)
-  have hBu : Integrable (fun t => parabilinform (P t) (u t) (G.w k))
+  have hBu : Integrable (fun t ↦ parabilinform (P t) (u t) (G.w k))
       (volume.restrict (Set.Icc (0:ℝ) T)) := by
     refine Integrable.mono'
       (((MeasureTheory.Lp.memLp u).integrable (by norm_num)).norm.const_mul
@@ -869,7 +869,7 @@ lemma galerkin_defect_integrable
         ≤ M * ((d:ℝ)^2 + (d:ℝ) + 1) * ‖u t‖ * ‖G.w k‖ :=
           parabilinform_bound (P := P t) M (hP_bdd t) (u t) (G.w k)
       _ = M * ((d:ℝ)^2 + (d:ℝ) + 1) * ‖G.w k‖ * ‖u t‖ := by ring
-  have hfi : Integrable (fun t => inner ℝ (f t) (WkpU.toLp (G.w k).val))
+  have hfi : Integrable (fun t ↦ inner ℝ (f t) (WkpU.toLp (G.w k).val))
       (volume.restrict (Set.Icc (0:ℝ) T)) := by
     refine Integrable.mono'
       (((MeasureTheory.Lp.memLp f).integrable (by norm_num)).norm.mul_const
@@ -897,7 +897,7 @@ lemma galerkin_tested_eventually_exact
                 + parabilinform (P t) (uapprox G (dCoeffsSeq (subseq j)) t) (G.w k)))
         = ∫ t in Set.Icc (0:ℝ) T, φ t * inner ℝ (f t) (WkpU.toLp (G.w k).val) := by
   rw [Filter.eventually_atTop]
-  refine ⟨k + 1, fun j hj => ?_⟩
+  refine ⟨k + 1, fun j hj ↦ ?_⟩
   have hjk : k < subseq j :=
     lt_of_lt_of_le (Nat.lt_of_succ_le hj) hmono.le_apply
   refine integral_congr_ae ?_
@@ -915,7 +915,7 @@ lemma galerkin_tested_defect_split
     (G : GalerkinBasis d U hU) (P : ℝ → ParabolicCoeffs d) (T : ℝ) {M : ℝ}
     (hP_bdd : ∀ t, (P t).IsBounded M)
     (hP_tmeas : ∀ (z : L2TH10U d U hU T) (w0 : H1U0 d U hU),
-      AEStronglyMeasurable (fun t => parabilinform (P t) (z t) w0)
+      AEStronglyMeasurable (fun t ↦ parabilinform (P t) (z t) w0)
         (volume.restrict (Set.Icc (0:ℝ) T)))
     (f : L2TL2 d U T) (u : L2TH10U d U hU T) (u' : L2TH10U_dual d U hU T)
     (k : ℕ) (φ : ℝ → ℝ) (hφm : Measurable φ) (Cφ : ℝ) (hCφ : ∀ t, |φ t| ≤ Cφ) :
@@ -925,34 +925,34 @@ lemma galerkin_tested_defect_split
       = (∫ t in Set.Icc (0:ℝ) T,
           φ t * ((u' t) (G.w k) + parabilinform (P t) (u t) (G.w k)))
         - ∫ t in Set.Icc (0:ℝ) T, φ t * inner ℝ (f t) (WkpU.toLp (G.w k).val) := by
-  have hui : Integrable (fun t => (u' t) (G.w k)) (volume.restrict (Set.Icc (0:ℝ) T)) :=
+  have hui : Integrable (fun t ↦ (u' t) (G.w k)) (volume.restrict (Set.Icc (0:ℝ) T)) :=
     ((MeasureTheory.Lp.memLp u').integrable (by norm_num)).apply_continuousLinearMap (G.w k)
-  have h1 : IntegrableOn (fun t => φ t * (u' t) (G.w k)) (Set.Icc (0:ℝ) T) :=
-    dominated_time_integrable φ (fun t => (u' t) (G.w k)) (fun t => ‖(u' t) (G.w k)‖)
+  have h1 : IntegrableOn (fun t ↦ φ t * (u' t) (G.w k)) (Set.Icc (0:ℝ) T) :=
+    dominated_time_integrable φ (fun t ↦ (u' t) (G.w k)) (fun t ↦ ‖(u' t) (G.w k)‖)
       Cφ hφm hCφ hui.aestronglyMeasurable hui.norm
-      (ae_of_all _ (fun t => le_of_eq (Real.norm_eq_abs _).symm))
-  have h2 : IntegrableOn (fun t => φ t * parabilinform (P t) (u t) (G.w k))
+      (ae_of_all _ (fun t ↦ le_of_eq (Real.norm_eq_abs _).symm))
+  have h2 : IntegrableOn (fun t ↦ φ t * parabilinform (P t) (u t) (G.w k))
       (Set.Icc (0:ℝ) T) :=
     parabilinform_time_integrable P hP_bdd u (G.w k) φ hφm Cφ hCφ (hP_tmeas u (G.w k))
   have hφX_int : IntegrableOn
-      (fun t => φ t * ((u' t) (G.w k) + parabilinform (P t) (u t) (G.w k)))
+      (fun t ↦ φ t * ((u' t) (G.w k) + parabilinform (P t) (u t) (G.w k)))
       (Set.Icc (0:ℝ) T) :=
-    (h1.add h2).congr (ae_of_all _ (fun t => by simp only [Pi.add_apply]; ring))
+    (h1.add h2).congr (ae_of_all _ (fun t ↦ by simp only [Pi.add_apply]; ring))
   have hφY_int : IntegrableOn
-      (fun t => φ t * inner ℝ (f t) (WkpU.toLp (G.w k).val)) (Set.Icc (0:ℝ) T) :=
-    dominated_time_integrable φ (fun t => inner ℝ (f t) (WkpU.toLp (G.w k).val))
-      (fun t => ‖f t‖ * ‖WkpU.toLp (G.w k).val‖) Cφ hφm hCφ
+      (fun t ↦ φ t * inner ℝ (f t) (WkpU.toLp (G.w k).val)) (Set.Icc (0:ℝ) T) :=
+    dominated_time_integrable φ (fun t ↦ inner ℝ (f t) (WkpU.toLp (G.w k).val))
+      (fun t ↦ ‖f t‖ * ‖WkpU.toLp (G.w k).val‖) Cφ hφm hCφ
       ((MeasureTheory.Lp.aestronglyMeasurable f).inner aestronglyMeasurable_const)
       ((((MeasureTheory.Lp.memLp f).integrable (by norm_num)).norm).mul_const _)
-      (ae_of_all _ (fun t => abs_real_inner_le_norm _ _))
+      (ae_of_all _ (fun t ↦ abs_real_inner_le_norm _ _))
   rw [← integral_sub hφX_int hφY_int]
-  exact integral_congr_ae (ae_of_all _ (fun t => by ring))
+  exact integral_congr_ae (ae_of_all _ (fun t ↦ by ring))
 
 lemma galerkin_tested_defect_eq_zero
     (G : GalerkinBasis d U hU) (P : ℝ → ParabolicCoeffs d) (T : ℝ) {M : ℝ}
     (hP_bdd : ∀ t, (P t).IsBounded M)
     (hP_tmeas : ∀ (z : L2TH10U d U hU T) (w0 : H1U0 d U hU),
-      AEStronglyMeasurable (fun t => parabilinform (P t) (z t) w0)
+      AEStronglyMeasurable (fun t ↦ parabilinform (P t) (z t) w0)
         (volume.restrict (Set.Icc (0:ℝ) T)))
     (hP_riesz : ∀ (φ : ℝ → ℝ) (w0 : H1U0 d U hU),
       ∃ R : L2TH10U d U hU T, ∀ (z : L2TH10U d U hU T),
@@ -964,10 +964,10 @@ lemma galerkin_tested_defect_eq_zero
     (subseq : ℕ → ℕ) (hmono : StrictMono subseq)
     (u : L2TH10U d U hU T) (u' : L2TH10U_dual d U hU T)
     (hconv_u : ∀ ψ : L2TH10U d U hU T,
-      Tendsto (fun j => inner ℝ (uapproxLift G T (dCoeffsSeq (subseq j))
+      Tendsto (fun j ↦ inner ℝ (uapproxLift G T (dCoeffsSeq (subseq j))
         (hreg (subseq j)).cont) ψ) atTop (𝓝 (inner ℝ u ψ)))
     (hconv_u' : ∀ v : L2TH10U d U hU T,
-      Tendsto (fun j => ∫ t in Set.Icc (0:ℝ) T,
+      Tendsto (fun j ↦ ∫ t in Set.Icc (0:ℝ) T,
         (u'approxLift G T (dCoeffsSeq (subseq j)) (hreg (subseq j)) t) (v t)) atTop
         (𝓝 (∫ t in Set.Icc (0:ℝ) T, (u' t) (v t))))
     (k : ℕ) (φ : ℝ → ℝ) (hφc : ContDiff ℝ 1 φ) (hφcs : HasCompactSupport φ) :
@@ -979,14 +979,14 @@ lemma galerkin_tested_defect_eq_zero
   -- `φ` is bounded (continuous with compact support).
   obtain ⟨Cφ, hCφ⟩ : ∃ C : ℝ, ∀ t, |φ t| ≤ C := by
     obtain ⟨C, hC⟩ := (hφcs.image_of_continuousOn hφcont.abs.continuousOn).bddAbove
-    refine ⟨max C 0, fun t => ?_⟩
+    refine ⟨max C 0, fun t ↦ ?_⟩
     by_cases ht : t ∈ tsupport φ
     · exact le_trans (hC ⟨t, ht, rfl⟩) (le_max_left _ _)
     · rw [image_eq_zero_of_notMem_tsupport ht, abs_zero]; exact le_max_right _ _
   -- Eventually-exact tested identity; both sides converge; limits are unique.
   have hev := galerkin_tested_eventually_exact G P T hP_bdd f g dCoeffsSeq h_galerkin
     subseq hmono k φ
-  have hLC : Tendsto (fun j => ∫ t in Set.Icc (0:ℝ) T,
+  have hLC : Tendsto (fun j ↦ ∫ t in Set.Icc (0:ℝ) T,
       φ t * (inner ℝ (WkpU.toLp (u'approx G (dCoeffsSeq (subseq j)) t).val)
                 (WkpU.toLp (G.w k).val)
               + parabilinform (P t) (uapprox G (dCoeffsSeq (subseq j)) t) (G.w k))) atTop
@@ -1004,7 +1004,7 @@ lemma galerkin_weaklimit_basis
     (G : GalerkinBasis d U hU) (P : ℝ → ParabolicCoeffs d) (T : ℝ) {M : ℝ}
     (hP_bdd : ∀ t, (P t).IsBounded M)
     (hP_tmeas : ∀ (z : L2TH10U d U hU T) (w0 : H1U0 d U hU),
-      AEStronglyMeasurable (fun t => parabilinform (P t) (z t) w0)
+      AEStronglyMeasurable (fun t ↦ parabilinform (P t) (z t) w0)
         (volume.restrict (Set.Icc (0:ℝ) T)))
     (hP_riesz : ∀ (φ : ℝ → ℝ) (w0 : H1U0 d U hU),
       ∃ R : L2TH10U d U hU T, ∀ (z : L2TH10U d U hU T),
@@ -1016,10 +1016,10 @@ lemma galerkin_weaklimit_basis
     (subseq : ℕ → ℕ) (hmono : StrictMono subseq)
     (u : L2TH10U d U hU T) (u' : L2TH10U_dual d U hU T)
     (hconv_u : ∀ ψ : L2TH10U d U hU T,
-      Tendsto (fun j => inner ℝ (uapproxLift G T (dCoeffsSeq (subseq j))
+      Tendsto (fun j ↦ inner ℝ (uapproxLift G T (dCoeffsSeq (subseq j))
         (hreg (subseq j)).cont) ψ) atTop (𝓝 (inner ℝ u ψ)))
     (hconv_u' : ∀ v : L2TH10U d U hU T,
-      Tendsto (fun j => ∫ t in Set.Icc (0:ℝ) T,
+      Tendsto (fun j ↦ ∫ t in Set.Icc (0:ℝ) T,
         (u'approxLift G T (dCoeffsSeq (subseq j)) (hreg (subseq j)) t) (v t)) atTop
         (𝓝 (∫ t in Set.Icc (0:ℝ) T, (u' t) (v t)))) :
     ∀ k : ℕ, ∀ᵐ t ∂(volume.restrict (Set.Icc (0:ℝ) T)),

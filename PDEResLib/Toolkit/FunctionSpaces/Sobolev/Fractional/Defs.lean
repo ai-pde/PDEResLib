@@ -36,7 +36,7 @@ definitions are vector-valued and basis-free.
 
 ## Implementation notes
 
-* **Junk-free.** `fracDiffENorm` is an `eLpNorm`, hence a lower integral, defined for every `g`.
+* **Junk-free.** `fracDiffENorm` uses the lower-integral formula for the extended Lᵖ seminorm.
   The identities which hold for every `g` (a.e. congruence, homogeneity, restriction, linear
   changes of variables) need no measurability; the triangle inequality and Fatou's lemma need
   `AEStronglyMeasurable g (μ.restrict Ω)` (`Sobolev/Fractional/Seminorm.lean`).
@@ -104,7 +104,7 @@ def homogeneousWspENorm (μ : Measure E) (Ω : Opens E) (p : ℝ≥0∞) (s : �
   if Int.fract s = 0 then homogeneousWkpENorm μ Ω p ⌊s⌋₊ f
   else if ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D then
     fracDiffENorm μ Ω p (Int.fract s)
-      (fun x => FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ f x))
+      (fun x ↦ FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ f x))
   else ⊤
 
 end Homogeneous

@@ -40,9 +40,9 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Complet
 def IsPointwiseSolutionHyperbolic (G : GelfandTriple V H) (b : ℝ → H →L[ℝ] V →L[ℝ] ℝ)
     (f : ℝ → H) (u₀ : H) (T : ℝ) (u : ℝ → H) : Prop :=
   MemLp u 2 (volume.restrict (Ioc (0 : ℝ) T)) ∧
-  MemLp (fun t => G.j (f t) - b t (u t)) 2 (volume.restrict (Ioc (0 : ℝ) T)) ∧
-  PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t => G.j (u t)) 1
-    (fun t => G.j (f t) - b t (u t)) ∧
+  MemLp (fun t ↦ G.j (f t) - b t (u t)) 2 (volume.restrict (Ioc (0 : ℝ) T)) ∧
+  PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t ↦ G.j (u t)) 1
+    (fun t ↦ G.j (f t) - b t (u t)) ∧
   ∀ᵐ t ∂(volume.restrict (Ioc (0 : ℝ) T)),
     G.j (u t) = G.j u₀ + ∫ τ in (0 : ℝ)..t, (G.j (f τ) - b τ (u τ))
 
@@ -56,11 +56,11 @@ theorem isPointwiseSolutionHyperbolic_of_weak (B : Basis G) (hb : HyperbolicForm
   set μ := volume.restrict (Ioc (0 : ℝ) T)
   set r := (InnerProductSpace.toDual ℝ V).symm
   -- `B(t)u = b(t; u, ·) ∈ L²(0,T; V')`: Pettis in `V` along `span (wₖ)ₖ<n`
-  have hBm : AEStronglyMeasurable (fun t => b t (u t)) μ := by
-    let K : ℕ → Submodule ℝ V := fun n => Submodule.span ℝ (Set.range fun i : Fin n => B.w i)
-    haveI : ∀ n, FiniteDimensional ℝ (K n) := fun n =>
+  have hBm : AEStronglyMeasurable (fun t ↦ b t (u t)) μ := by
+    let K : ℕ → Submodule ℝ V := fun n ↦ Submodule.span ℝ (Set.range fun i : Fin n ↦ B.w i)
+    have : ∀ n, FiniteDimensional ℝ (K n) := fun n ↦
       FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
-    have hmono : Monotone K := fun n n' hnn' => Submodule.span_mono (by
+    have hmono : Monotone K := fun n n' hnn' ↦ Submodule.span_mono (by
       rintro _ ⟨i, rfl⟩; exact ⟨Fin.castLE hnn' i, rfl⟩)
     have hdense : ⊤ ≤ (⨆ n, K n).topologicalClosure := by
       rw [← B.dense]
@@ -68,21 +68,21 @@ theorem isPointwiseSolutionHyperbolic_of_weak (B : Basis G) (hb : HyperbolicForm
       rintro _ ⟨k, rfl⟩
       exact Submodule.mem_iSup_of_mem (k + 1) (Submodule.subset_span ⟨⟨k, Nat.lt_succ_self k⟩, rfl⟩)
     have hg := UniquenessAux.aestronglyMeasurable_of_inner (μ := μ) K hmono hdense
-      (g := fun t => r (b t (u t))) fun v => by
-        simpa [r, InnerProductSpace.toDual_symm_apply] using hb.aestronglyMeasurable_apply B hu.1 v
+      (g := fun t ↦ r (b t (u t))) fun v ↦ by
+        simpa [r, InnerProductSpace.toDual_symm_apply] using hb.aestronglyMeasurable_apply B hu.aestronglyMeasurable v
     simpa [r] using (InnerProductSpace.toDual ℝ V).continuous.comp_aestronglyMeasurable hg
-  have hBu : MemLp (fun t => b t (u t)) 2 μ :=
-    hu.of_le_mul (c := |M|) hBm (ae_of_all _ fun t => (b t (u t)).opNorm_le_bound (by positivity)
-      fun x => by rw [Real.norm_eq_abs]; exact hb.abs_apply_le t _ _)
+  have hBu : MemLp (fun t ↦ b t (u t)) 2 μ :=
+    hu.of_le_mul (c := |M|) hBm (ae_of_all _ fun t ↦ (b t (u t)).opNorm_le_bound (by positivity)
+      fun x ↦ by rw [Real.norm_eq_abs]; exact hb.abs_apply_le t _ _)
   -- `z = ιᵀf − B(t)u ∈ L²(0,T; V')`
-  set z : ℝ → StrongDual ℝ V := fun t => G.j (f t) - b t (u t) with hz_def
+  set z : ℝ → StrongDual ℝ V := fun t ↦ G.j (f t) - b t (u t) with hz_def
   have hz : MemLp z 2 μ := (G.j.comp_memLp' hf).sub hBu
-  have hzv : ∀ v, IntegrableOn (fun t => z t v) (Ioc 0 T) := fun v =>
+  have hzv : ∀ v, IntegrableOn (fun t ↦ z t v) (Ioc 0 T) := fun v ↦
     (hz.integrable one_le_two).apply_continuousLinearMap v
-  have hgv : ∀ v, IntegrableOn (fun t => ⟪u t, G.ι v⟫) (Ioc 0 T) := fun v =>
+  have hgv : ∀ v, IntegrableOn (fun t ↦ ⟪u t, G.ι v⟫) (Ioc 0 T) := fun v ↦
     (hu.integrable one_le_two).inner_const _
   have hII : ∀ {g : ℝ → ℝ}, IntegrableOn g (Ioc 0 T) → ∀ {φ : ℝ → ℝ}, Continuous φ →
-      IntervalIntegrable (fun t => φ t * g t) volume 0 T := fun hg _ hφ =>
+      IntervalIntegrable (fun t ↦ φ t * g t) volume 0 T := fun hg _ hφ ↦
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hg).continuousOn_mul hφ.continuousOn
   have hsplit : ∀ v φ, Continuous φ → ∫ t in (0 : ℝ)..T, φ t * z t v =
       (∫ t in (0 : ℝ)..T, φ t * ⟪f t, G.ι v⟫) - ∫ t in (0 : ℝ)..T, φ t * b t (u t) v := by
@@ -94,17 +94,17 @@ theorem isPointwiseSolutionHyperbolic_of_weak (B : Basis G) (hb : HyperbolicForm
   have hd' : ∀ v ψ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ → tsupport ψ ⊆ Ioo 0 T →
       ∫ t in (0 : ℝ)..T, deriv ψ t * ⟪u t, G.ι v⟫ = -∫ t in (0 : ℝ)..T, ψ t * z t v := by
     intro v ψ hψ hc hs
-    have hψ0 : ψ 0 = 0 := image_eq_zero_of_notMem_tsupport fun h => lt_irrefl _ (hs h).1
-    have hW := h v ψ ⟨hψ.of_le (by exact_mod_cast le_top), fun t ht =>
-      image_eq_zero_of_notMem_tsupport fun h => absurd (hs h).2 (not_lt.2 ht)⟩
+    have hψ0 : ψ 0 = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ lt_irrefl _ (hs h).1
+    have hW := h v ψ ⟨hψ.of_le (by exact_mod_cast le_top), fun t ht ↦
+      image_eq_zero_of_notMem_tsupport fun h ↦ absurd (hs h).2 (not_lt.2 ht)⟩
     rw [hψ0, zero_mul, add_zero] at hW
     rw [hsplit v ψ hψ.continuous]
     linarith
   have hd : ∀ v, PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩
-      (fun t => ⟪u t, G.ι v⟫) 1 (fun t => z t v) := fun v =>
+      (fun t ↦ ⟪u t, G.ι v⟫) 1 (fun t ↦ z t v) := fun v ↦
     PDEResLib.hasWeakLineDeriv_Ioo_of_integrableOn (hgv v) (hzv v) (hd' v)
-  have hu' : MemLp (fun t => G.j (u t)) 2 μ := G.j.comp_memLp' hu
-  have hdual : PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t => G.j (u t)) 1 z :=
+  have hu' : MemLp (fun t ↦ G.j (u t)) 2 μ := G.j.comp_memLp' hu
+  have hdual : PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t ↦ G.j (u t)) 1 z :=
     PDEResLib.TimeDependent.hasWeakLineDeriv_iff_forall_apply.2
       ⟨(IntegrableOn.mono_set (hu'.integrable one_le_two) Ioo_subset_Ioc_self).locallyIntegrableOn,
         (IntegrableOn.mono_set (hz.integrable one_le_two) Ioo_subset_Ioc_self).locallyIntegrableOn,
@@ -124,16 +124,17 @@ theorem isPointwiseSolutionHyperbolic_of_weak (B : Basis G) (hb : HyperbolicForm
       have hzI : IntervalIntegrable z volume 0 t :=
         (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2
           (IntegrableOn.mono_set (hz.integrable one_le_two) (Ioc_subset_Ioc_right htI.2))
-      rw [← G.j_apply, ht, add_apply]
-      exact congrArg _ ((ContinuousLinearMap.apply ℝ ℝ v).intervalIntegral_comp_comm hzI)
-    have hgc : ContinuousOn (fun t => ℓ v + ∫ τ in (0 : ℝ)..t, z τ v) (Icc 0 T) := by
+      have he : (∫ τ in (0 : ℝ)..t, z τ) v = ∫ τ in (0 : ℝ)..t, z τ v :=
+        ((ContinuousLinearMap.apply ℝ ℝ v).intervalIntegral_comp_comm hzI).symm
+      rw [← G.j_apply, ht, add_apply, he]
+    have hgc : ContinuousOn (fun t ↦ ℓ v + ∫ τ in (0 : ℝ)..t, z τ v) (Icc 0 T) := by
       have hp := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0 : ℝ))
-        (b := T) (f := fun τ => z τ v) (by
+        (b := T) (f := fun τ ↦ z τ v) (by
           rw [uIcc_of_le hT.le]; exact (hzv v).congr_set_ae Ioc_ae_eq_Icc.symm)
       rw [uIcc_of_le hT.le] at hp
       exact continuousOn_const.add hp
     let ψ : ContDiffBump (0 : ℝ) := ⟨T / 3, T / 2, by positivity, by linarith⟩
-    have hψT : ∀ t, T ≤ t → ψ t = 0 := fun t ht => ψ.zero_of_le_dist (by
+    have hψT : ∀ t, T ≤ t → ψ t = 0 := fun t ht ↦ ψ.zero_of_le_dist (by
       rw [Real.dist_eq, sub_zero]; exact (by linarith : T / 2 ≤ t).trans (le_abs_self t))
     have hψ0 : ψ 0 = 1 := ψ.one_of_mem_closedBall (by simp [ψ.rIn_pos.le])
     have hψ1 : ContDiff ℝ 1 ψ := ψ.contDiff

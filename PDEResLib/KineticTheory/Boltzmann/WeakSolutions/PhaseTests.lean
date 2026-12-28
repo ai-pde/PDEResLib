@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.PhaseSobolev.WeakDerivatives
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.MomentWeakForm
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.WeakTransport.MomentWeakForm
 
 /-! # Compact tests and separated velocity moments for the Boltzmann weak equation -/
 
@@ -29,19 +29,19 @@ def PhaseTest.freeDerivative {d : ℕ} {T : ℝ} (φ : PhaseTest d T)
 
 /-- The transport derivative of a smooth phase test is continuous. -/
 theorem PhaseTest.continuous_freeDerivative {d : ℕ} {T : ℝ} (φ : PhaseTest d T) :
-    Continuous (fun y : ℝ × PhaseSpace d d => φ.freeDerivative y.1 y.2) := by
+    Continuous (fun y : ℝ × PhaseSpace d d ↦ φ.freeDerivative y.1 y.2) := by
   have hD : Continuous (fderiv ℝ φ.toFun) := φ.smooth.continuous_fderiv (by simp)
   unfold PhaseTest.freeDerivative
-  exact (hD.clm_apply continuous_const).add (continuous_finsetSum _ fun j _ =>
-    (by fun_prop : Continuous fun y : ℝ × PhaseSpace d d => y.2.2 j).mul
+  exact (hD.clm_apply continuous_const).add (continuous_finsetSum _ fun j _ ↦
+    (by fun_prop : Continuous fun y : ℝ × PhaseSpace d d ↦ y.2.2 j).mul
       (hD.clm_apply continuous_const))
 
 /-- Free transport differentiation preserves compact support of a phase test. -/
 theorem PhaseTest.hasCompactSupport_freeDerivative {d : ℕ} {T : ℝ} (φ : PhaseTest d T) :
-    HasCompactSupport (fun y : ℝ × PhaseSpace d d => φ.freeDerivative y.1 y.2) := by
+    HasCompactSupport (fun y : ℝ × PhaseSpace d d ↦ φ.freeDerivative y.1 y.2) := by
   unfold PhaseTest.freeDerivative
   apply (φ.compact.fderiv_apply (𝕜 := ℝ) (1, 0)).add
-  suffices ∀ J : Finset (Fin d), HasCompactSupport (fun y : ℝ × PhaseSpace d d =>
+  suffices ∀ J : Finset (Fin d), HasCompactSupport (fun y : ℝ × PhaseSpace d d ↦
       ∑ j ∈ J, y.2.2 j * fderiv ℝ φ.toFun y (0, phaseDirection (.inl j))) from
     this Finset.univ
   intro J
@@ -73,7 +73,7 @@ def PhaseTest.moment {d : ℕ} {T : ℝ} (η : 𝓢(ℝ × Vel d, ℝ)) (ψ : �
     exact ⟨subset_tsupport _ (left_ne_zero_of_mul h), subset_tsupport _ (right_ne_zero_of_mul h)⟩
   vanishesBeforeEnd := by
     obtain ⟨τ, hτ, h⟩ := hEnd
-    exact ⟨τ, hτ, fun t ht z => by rw [schwartzMomentTest_apply, h t ht z.1, zero_mul]⟩
+    exact ⟨τ, hτ, fun t ht z ↦ by rw [schwartzMomentTest_apply, h t ht z.1, zero_mul]⟩
 
 /-- Free transport of a separated test differentiates only the spacetime factor. -/
 theorem PhaseTest.freeDerivative_moment {d : ℕ} {T : ℝ}
@@ -89,6 +89,6 @@ theorem PhaseTest.freeDerivative_moment {d : ℕ} {T : ℝ}
       (0, (EuclideanSpace.single j 1, 0)) = _
   simp only [fderiv_schwartzMomentTest_spacetime]
   congr 1
-  exact Finset.sum_congr rfl fun j _ => by ring
+  exact Finset.sum_congr rfl fun j _ ↦ by ring
 
 end KineticTheory.Boltzmann.WeakSolutions

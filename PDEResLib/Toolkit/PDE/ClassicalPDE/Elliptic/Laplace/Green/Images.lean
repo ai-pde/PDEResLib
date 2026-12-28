@@ -46,29 +46,29 @@ def IsDirichletGreenFunction (D : Set E) (G : E → E → ℝ) : Prop :=
 
 /-- The fundamental solution `Φ(x − y)` is the Green function of the whole space. -/
 theorem isDirichletGreenFunction_univ :
-    IsDirichletGreenFunction (univ : Set E) (fun x y => fundamentalSolution (x - y)) := by
+    IsDirichletGreenFunction (univ : Set E) (fun x y ↦ fundamentalSolution (x - y)) := by
   intro y _
-  refine ⟨⟨fun _ => 0, continuousOn_const, fun x _ => contDiffAt_const,
-    fun x _ => by simp, fun x _ _ => (add_zero _).symm⟩, fun x hx => absurd hx (by simp)⟩
+  refine ⟨⟨fun _ ↦ 0, continuousOn_const, fun x _ ↦ contDiffAt_const,
+    fun x _ ↦ by simp, fun x _ _ ↦ (add_zero _).symm⟩, fun x hx ↦ absurd hx (by simp)⟩
 
 /-! ## The ball -/
 
 /-- **The Green function of the ball** `B(0,R)` is a Dirichlet Green function:
 `(x, y) ↦ G(y, x) = Φ(x − y) − Φ((‖y‖/R)(x − y*))`. -/
 theorem isDirichletGreenFunction_ball {R : ℝ} (hR : 0 < R) :
-    IsDirichletGreenFunction (ball (0 : E) R) (fun x y => green R y x) := by
+    IsDirichletGreenFunction (ball (0 : E) R) (fun x y ↦ green R y x) := by
   intro y hy
   have hcl : closure (ball (0 : E) R) = closedBall 0 R := closure_ball 0 hR.ne'
   have hfr : frontier (ball (0 : E) R) = sphere 0 R := frontier_ball 0 hR.ne'
   have hdom := closedBall_subset_correctorDomain hR hy
-  have hsm : ∀ x ∈ closedBall (0 : E) R, ContDiffAt ℝ 2 (corrector R y) x := fun x hx =>
+  have hsm : ∀ x ∈ closedBall (0 : E) R, ContDiffAt ℝ 2 (corrector R y) x := fun x hx ↦
     ((contDiffOn_corrector R y).contDiffAt ((isOpen_correctorDomain R y).mem_nhds
       (hdom hx))).of_le (WithTop.coe_le_coe.mpr le_top)
-  refine ⟨⟨fun x => -corrector R y x, ?_, fun x hx => (hsm x (ball_subset_closedBall hx)).neg,
-    fun x hx => ?_, fun x _ _ => ?_⟩, fun x hx => ?_⟩
+  refine ⟨⟨fun x ↦ -corrector R y x, ?_, fun x hx ↦ (hsm x (ball_subset_closedBall hx)).neg,
+    fun x hx ↦ ?_, fun x _ _ ↦ ?_⟩, fun x hx ↦ ?_⟩
   · rw [hcl]
-    exact fun x hx => (hsm x hx).continuousAt.continuousWithinAt.neg
-  · rw [show (fun x => -corrector R y x) = -corrector R y from rfl, laplacian_neg, Pi.neg_apply,
+    exact fun x hx ↦ (hsm x hx).continuousAt.continuousWithinAt.neg
+  · rw [show (fun x ↦ -corrector R y x) = -corrector R y from rfl, laplacian_neg, Pi.neg_apply,
       laplacian_corrector R y (hdom (ball_subset_closedBall hx)), neg_zero]
   · dsimp only
     rw [green, sub_eq_add_neg]
@@ -90,7 +90,7 @@ theorem norm_smul_sub_inversion_sq {R : ℝ} (hR : R ≠ 0) {x : E} (hx : x ≠ 
 omit [FiniteDimensional ℝ E] in
 /-- **Symmetry of the Green function of the ball**: `G(x, y) = G(y, x)`. -/
 theorem green_comm {R : ℝ} (hR : 0 < R) (x y : E) : green R x y = green R y x := by
-  have hzero : ∀ z : E, z ≠ 0 → corrector R z 0 = fundamentalSolutionRadial E R := fun z hz => by
+  have hzero : ∀ z : E, z ≠ 0 → corrector R z 0 = fundamentalSolutionRadial E R := fun z hz ↦ by
     rw [corrector_of_ne R hz, fundamentalSolution, zero_sub, norm_smul, norm_neg,
       show ‖inversion (0 : E) R z‖ = R ^ 2 / ‖z‖ by
         simpa using dist_inversion_center (0 : E) z R, Real.norm_of_nonneg (by positivity)]
@@ -127,13 +127,13 @@ omit [FiniteDimensional ℝ E] in
 `G(A x, A y) = G(x, y)`. -/
 theorem green_map (R : ℝ) (A : E →ₗ[ℝ] E) (hA : ∀ x, ‖A x‖ = ‖x‖) (x y : E) :
     green R (A x) (A y) = green R x y := by
-  have hinj : ∀ z, A z = 0 → z = 0 := fun z hz => norm_eq_zero.mp (by rw [← hA, hz, norm_zero])
-  have hΦ : ∀ z, fundamentalSolution (A z) = fundamentalSolution z := fun z => by
+  have hinj : ∀ z, A z = 0 → z = 0 := fun z hz ↦ norm_eq_zero.mp (by rw [← hA, hz, norm_zero])
+  have hΦ : ∀ z, fundamentalSolution (A z) = fundamentalSolution z := fun z ↦ by
     rw [fundamentalSolution, fundamentalSolution, hA]
   by_cases hx : x = 0
   · subst hx
     rw [map_zero, green, green, corrector_zero, corrector_zero, sub_zero, sub_zero, hΦ]
-  · have hAx : A x ≠ 0 := fun h => hx (hinj x h)
+  · have hAx : A x ≠ 0 := fun h ↦ hx (hinj x h)
     rw [green, green, corrector_of_ne R hAx, corrector_of_ne R hx, ← map_sub, hΦ, hA x,
       inversion_zero_map R A hA, ← map_sub, ← map_smul, hΦ]
 
@@ -150,7 +150,7 @@ theorem IsDirichletGreenFunction.reflect {D P : Set E} (hD : IsOpen D) (hP : IsO
     {G : E → E → ℝ} (hG : IsDirichletGreenFunction D G) (R : E → E)
     (hRD : ∀ y ∈ D, R y ∈ D) (hsym : ∀ x y, G (R x) (R y) = G x y)
     (hRP : ∀ y ∈ D ∩ P, R y ∉ closure (D ∩ P)) (hfix : ∀ x ∈ frontier P, R x = x) :
-    IsDirichletGreenFunction (D ∩ P) (fun x y => G x y - G x (R y)) := by
+    IsDirichletGreenFunction (D ∩ P) (fun x y ↦ G x y - G x (R y)) := by
   intro y hy
   obtain ⟨⟨H, hHc, hHs, hHl, hHeq⟩, hHb⟩ := hG y hy.1
   obtain ⟨⟨H₂, hH₂c, hH₂s, hH₂l, hH₂eq⟩, hH₂b⟩ := hG (R y) (hRD y hy.1)
@@ -158,24 +158,24 @@ theorem IsDirichletGreenFunction.reflect {D P : Set E} (hD : IsOpen D) (hP : IsO
   have hclS : closure (D ∩ P) ⊆ closure D := closure_mono inter_subset_left
   have hS : IsOpen (D ∩ P) := hD.inter hP
   -- on `closure (D ∩ P)` the second pole `R y` is never hit
-  have hne : ∀ x ∈ closure (D ∩ P), x ≠ R y := fun x hx h => hRy (h ▸ hx)
+  have hne : ∀ x ∈ closure (D ∩ P), x ≠ R y := fun x hx h ↦ hRy (h ▸ hx)
   have hΦ : ∀ x ∈ closure (D ∩ P),
-      ContDiffAt ℝ 2 (fun x' => fundamentalSolution (x' - R y)) x := fun x hx =>
+      ContDiffAt ℝ 2 (fun x' ↦ fundamentalSolution (x' - R y)) x := fun x hx ↦
     (((contDiffOn_fundamentalSolution_sub (R y)).contDiffAt
       (isOpen_ne.mem_nhds (hne x hx))).of_le (WithTop.coe_le_coe.mpr le_top))
   have hGRy : ∀ x ∈ closure (D ∩ P),
       G x (R y) = fundamentalSolution (x - R y) + H₂ x :=
-    fun x hx => hH₂eq x (hclS hx) (hne x hx)
-  have hev : ∀ x ∈ D ∩ P, (fun x' => G x' (R y)) =ᶠ[𝓝 x]
-      fun x' => fundamentalSolution (x' - R y) + H₂ x' := by
+    fun x hx ↦ hH₂eq x (hclS hx) (hne x hx)
+  have hev : ∀ x ∈ D ∩ P, (fun x' ↦ G x' (R y)) =ᶠ[𝓝 x]
+      fun x' ↦ fundamentalSolution (x' - R y) + H₂ x' := by
     intro x hx
     filter_upwards [hS.mem_nhds hx] with z hz
     exact hGRy z (subset_closure hz)
-  refine ⟨⟨fun x => H x - G x (R y), ?_, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨fun x ↦ H x - G x (R y), ?_, ?_, ?_, ?_⟩, ?_⟩
   · -- continuity on the closure
     refine (hHc.mono hclS).sub ?_
-    refine ContinuousOn.congr ?_ (fun x hx => hGRy x hx)
-    exact ContinuousOn.add (fun x hx => (hΦ x hx).continuousAt.continuousWithinAt)
+    refine ContinuousOn.congr ?_ (fun x hx ↦ hGRy x hx)
+    exact ContinuousOn.add (fun x hx ↦ (hΦ x hx).continuousAt.continuousWithinAt)
       (hH₂c.mono hclS)
   · -- `C²` in the interior
     intro x hx
@@ -184,12 +184,12 @@ theorem IsDirichletGreenFunction.reflect {D P : Set E} (hD : IsOpen D) (hP : IsO
   · -- harmonic in the interior
     intro x hx
     have hx' : x ≠ R y := hne x (subset_closure hx)
-    have h2 : ContDiffAt ℝ 2 (fun x' => G x' (R y)) x :=
+    have h2 : ContDiffAt ℝ 2 (fun x' ↦ G x' (R y)) x :=
       ((hΦ x (subset_closure hx)).add (hH₂s x hx.1)).congr_of_eventuallyEq (hev x hx)
-    rw [show (fun x => H x - G x (R y)) = H - fun x => G x (R y) from rfl,
+    rw [show (fun x ↦ H x - G x (R y)) = H - fun x ↦ G x (R y) from rfl,
       (hHs x hx.1).laplacian_sub h2, hHl x hx.1, (laplacian_congr_nhds (hev x hx)).eq_of_nhds,
-      show (fun x' => fundamentalSolution (x' - R y) + H₂ x') =
-        (fun x' => fundamentalSolution (x' - R y)) + H₂ from rfl,
+      show (fun x' ↦ fundamentalSolution (x' - R y) + H₂ x') =
+        (fun x' ↦ fundamentalSolution (x' - R y)) + H₂ from rfl,
       (hΦ x (subset_closure hx)).laplacian_add (hH₂s x hx.1),
       laplacian_fundamentalSolution_sub hx', hH₂l x hx.1]
     ring

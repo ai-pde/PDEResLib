@@ -1,7 +1,7 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.ModifiedProfile
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.WeightedEnergy
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Weights.ModifiedProfile
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Energy.WeightedEnergy
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Energy
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.LaplacianLeibniz
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.LaplacianLeibniz
 
 /-!
 # Weighted `L²` coercivity (BCGJVY §4.1, (4.16), (4.17))
@@ -34,12 +34,13 @@ theorem coeffSmooth_limBg : CoeffSmooth (limBg P) 0 where
   Cs := P.contDiff_sound
   Cs_pos := P.soundField_pos
   EC := by
-    rw [show (limBg P).EC 0 = fun _ => 0 from funext (limBg_EC P 0)]
+    rw [show (limBg P).EC 0 = fun _ ↦ 0 from funext (limBg_EC P 0)]
     exact contDiff_const
   EU := by
-    rw [show (limBg P).EU 0 = fun _ => 0 from funext (limBg_EU P 0)]
+    rw [show (limBg P).EU 0 = fun _ ↦ 0 from funext (limBg_EU P 0)]
     exact contDiff_const
 
+/-- The absolute value of `P.cx` is bounded above by `1`. -/
 theorem abs_cx_le_one : |P.cx| ≤ 1 := by
   rw [abs_of_pos (cx_pos P)]
   unfold ImplodingProfile.cx
@@ -57,14 +58,14 @@ theorem coercivity_l2_LE (hr : P.r ≤ 2) :
           wNormSq (W X) := by
   obtain ⟨K, hK1, hb⟩ := exists_profile_bounds P
   set Kη := 6 + |etaBar P|
-  refine ⟨errConst K Kη, fun η hη W hW => ?_⟩
+  refine ⟨errConst K Kη, fun η hη W hW ↦ ?_⟩
   have hηK : |η| ≤ Kη := by
     rcases hη with ⟨h1, h2⟩
     rw [abs_le]; constructor <;> linarith [le_abs_self (etaBar P), neg_abs_le (etaBar P)]
-  have h := re_l2Inner_opE_le (coeffSmooth_limBg P) η hW (E := fun X =>
+  have h := re_l2Inner_opE_le (coeffSmooth_limBg P) η hW (E := fun X ↦
     errConst K Kη * (bracket X ^ (-P.r) + 0 * bracket X ^ (-1 : ℝ)))
     (continuous_const.mul ((continuous_bracket_rpow _).add
-      (continuous_const.mul (continuous_bracket_rpow _)))) fun X => by
+      (continuous_const.mul (continuous_bracket_rpow _)))) fun X ↦ by
       obtain ⟨b1, b2, b3, b4⟩ := hb X
       refine errFun_le (limBg P) 0 η X hr (by linarith) hηK le_rfl
         ((abs_cx_le_one P).trans hK1) b1 b2 b3 (by rw [add_zero]; exact b4) ?_ b3 ?_ ?_
@@ -83,7 +84,7 @@ theorem coeffSmooth_modBg {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ}
   Ub := P.contDiff_vel
   C := P.contDiff_sound
   Cs := contDiff_modSound P hχ R0 s
-  Cs_pos := P.modSound_pos (fun Y => ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0 s
+  Cs_pos := P.modSound_pos (fun Y ↦ ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0 s
   EC := (contDiff_EC_EU P hχ hR0 s).1
   EU := (contDiff_EC_EU P hχ hR0 s).2
 
@@ -109,7 +110,7 @@ theorem errFun_modBg_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (hr : P.r �
   have hL0 : 0 ≤ L := by linarith
   have hKη0 : 0 ≤ Kη := by positivity
   have hEC0 : 0 ≤ errConst L Kη := by unfold errConst; positivity
-  refine ⟨errConst L Kη * (1 + L), by positivity, fun η hη R0 s hR0 hs X => ?_⟩
+  refine ⟨errConst L Kη * (1 + L), by positivity, fun η hη R0 s hR0 hs X ↦ ?_⟩
   have hηK : |η| ≤ Kη := by
     rcases hη with ⟨h1, h2⟩
     rw [abs_le]; constructor <;> linarith [le_abs_self (etaBar P), neg_abs_le (etaBar P)]
@@ -118,9 +119,9 @@ theorem errFun_modBg_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (hr : P.r �
   have hρ : 0 ≤ ρ := (Real.rpow_pos_of_pos (Rs_pos hR0' _ _) _).le
   obtain ⟨b1, b2, b3, b4⟩ := hb X
   have hj := bracket_pos X
-  have hp : ∀ a : ℝ, 0 ≤ bracket X ^ a := fun a => (Real.rpow_pos_of_pos hj a).le
+  have hp : ∀ a : ℝ, 0 ≤ bracket X ^ a := fun a ↦ (Real.rpow_pos_of_pos hj a).le
   have hcX := hcomp R0 s hR0 hs X
-  have hCs_pos := P.modSound_pos (fun Y => ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0' s X
+  have hCs_pos := P.modSound_pos (fun Y ↦ ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0' s X
   have e1 : ‖fderiv ℝ (modSound P χ R0 s) X‖ ≤ L * bracket X ^ (-P.r) := by
     have := hK1' R0 s hR0 hs X
     exact this.trans (mul_le_mul_of_nonneg_right hK1L (hp _))
@@ -175,8 +176,8 @@ theorem coercivity_l2 {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (hr : P.r ≤ 
               bracket X ^ η *
             wNormSq (W X) := by
   obtain ⟨C, -, hC⟩ := errFun_modBg_le P hχ hr
-  refine ⟨C, fun η hη R0 s hR0 hs W hW => ?_⟩
-  exact re_l2Inner_opE_le (coeffSmooth_modBg P hχ (by linarith) s) η hW (E := fun X =>
+  refine ⟨C, fun η hη R0 s hR0 hs W hW ↦ ?_⟩
+  exact re_l2Inner_opE_le (coeffSmooth_modBg P hχ (by linarith) s) η hW (E := fun X ↦
     C * (bracket X ^ (-P.r) + Rs R0 P.cx s ^ (-P.r + 1) * bracket X ^ (-1 : ℝ)))
     (continuous_const.mul ((continuous_bracket_rpow _).add
       (continuous_const.mul (continuous_bracket_rpow _)))) (hC η hη R0 s hR0 hs)
@@ -198,7 +199,7 @@ theorem coercivity_l2_local {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (hr : P.
   set Rη := 4 * A / lam + 1
   have hRη : 0 < Rη := by positivity
   set B := √(1 + Rη ^ 2) ^ |η|
-  refine ⟨Rη, 3 * A * B, hRη, fun R0 s hR0 hs W hW => ?_⟩
+  refine ⟨Rη, 3 * A * B, hRη, fun R0 s hR0 hs W hW ↦ ?_⟩
   have hR0' : (0 : ℝ) < R0 := by linarith
   have h1 := hC η ⟨hη.1, hη.2.le⟩ R0 s hR0 hs W hW
   set ρ := Rs R0 P.cx s ^ (-P.r + 1)
@@ -215,7 +216,7 @@ theorem coercivity_l2_local {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (hr : P.
   have hpt : ∀ X, (3 * P.cv + P.cx / 2 * (η + 3) +
       C * (bracket X ^ (-P.r) + ρ * bracket X ^ (-1 : ℝ))) * bracket X ^ η * wNormSq (W X) ≤
       -(3 / 2) * lam * (bracket X ^ η * wNormSq (W X)) +
-        (Metric.closedBall (0 : R3) Rη).indicator (fun X => 3 * A * B * ‖W X‖ ^ 2) X := by
+        (Metric.closedBall (0 : R3) Rη).indicator (fun X ↦ 3 * A * B * ‖W X‖ ^ 2) X := by
     intro X
     have hj1 := one_le_bracket X
     have hj0 : 0 < bracket X := by linarith
@@ -248,7 +249,7 @@ theorem coercivity_l2_local {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (hr : P.
         exact Real.sqrt_le_sqrt (by nlinarith [norm_nonneg X])
       have hwW : wNormSq (W X) ≤ 3 / 2 * ‖W X‖ ^ 2 := by
         rw [wNormSq, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
-        exact Finset.sum_le_sum fun c _ => mul_le_mul_of_nonneg_right
+        exact Finset.sum_le_sum fun c _ ↦ mul_le_mul_of_nonneg_right
           (by unfold wt; split_ifs <;> norm_num) (sq_nonneg _)
       have h2A : 2 * A / bracket X ≤ 2 * A := div_le_self (by positivity) hj1
       have hB0 : 0 ≤ B := by positivity
@@ -269,18 +270,18 @@ theorem coercivity_l2_local {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (hr : P.
       nlinarith [mul_le_mul_of_nonneg_right (he.trans hlt) (mul_nonneg hp hwN),
         mul_nonneg hp hwN]
   -- integrate
-  have hint1 : Integrable fun X => bracket X ^ η * wNormSq (W X) :=
+  have hint1 : Integrable fun X ↦ bracket X ^ η * wNormSq (W X) :=
     ((continuous_bracket_rpow η).mul (by unfold wNormSq; fun_prop)).integrable_of_hasCompactSupport
-      (hasCompactSupport_of_zero hW.2 fun X h0 => by simp [h0, wNormSq])
-  have hint2 : Integrable fun X => 3 * A * B * ‖W X‖ ^ 2 :=
+      (hasCompactSupport_of_zero hW.2 fun X h0 ↦ by simp [h0, wNormSq])
+  have hint2 : Integrable fun X ↦ 3 * A * B * ‖W X‖ ^ 2 :=
     (continuous_const.mul (hcW.norm.pow 2)).integrable_of_hasCompactSupport
-      (hasCompactSupport_of_zero hW.2 fun X h0 => by simp [h0])
-  have hint0 : Integrable fun X => (3 * P.cv + P.cx / 2 * (η + 3) +
+      (hasCompactSupport_of_zero hW.2 fun X h0 ↦ by simp [h0])
+  have hint0 : Integrable fun X ↦ (3 * P.cv + P.cx / 2 * (η + 3) +
       C * (bracket X ^ (-P.r) + ρ * bracket X ^ (-1 : ℝ))) * bracket X ^ η * wNormSq (W X) :=
     (((continuous_const.add (continuous_const.mul ((continuous_bracket_rpow _).add
       (continuous_const.mul (continuous_bracket_rpow _))))).mul (continuous_bracket_rpow η)).mul
       (by unfold wNormSq; fun_prop)).integrable_of_hasCompactSupport
-      (hasCompactSupport_of_zero hW.2 fun X h0 => by simp [h0, wNormSq])
+      (hasCompactSupport_of_zero hW.2 fun X h0 ↦ by simp [h0, wNormSq])
   have hre : RCLike.re (l2Inner η W W) = ∫ X, bracket X ^ η * wNormSq (W X) := by
     unfold l2Inner
     simp only [wInner_self, ← Complex.ofReal_mul]
@@ -295,31 +296,40 @@ theorem coercivity_l2_local {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (hr : P.
 
 /-! ### Auxiliary facts on the forms -/
 
+/-- If `1 ≤ k`, then `xInner φ1 η ϖ (2 * k) V W` equals `topInner φ1 η (2 * k) V W + (ϖ : ℂ) *
+l2Inner η V W`. -/
 theorem xInner_two_mul (φ1 : R3 → ℝ) (η ϖ : ℝ) {k : ℕ} (hk : 1 ≤ k) (V W : R3 → St5) :
     xInner φ1 η ϖ (2 * k) V W = topInner φ1 η (2 * k) V W + (ϖ : ℂ) * l2Inner η V W := by
   obtain ⟨m, hm⟩ : ∃ m, 2 * k = m + 1 := ⟨2 * k - 1, by omega⟩
   rw [hm]; rfl
 
+/-- If `1 ≤ k`, then the real part of `xInner φ1 η ϖ (2 * k) V W` equals `RCLike.re (topInner φ1 η
+(2 * k) V W) + ϖ * RCLike.re (l2Inner η V W)`. -/
 theorem re_xInner_two_mul (φ1 : R3 → ℝ) (η ϖ : ℝ) {k : ℕ} (hk : 1 ≤ k) (V W : R3 → St5) :
     RCLike.re (xInner φ1 η ϖ (2 * k) V W) =
       RCLike.re (topInner φ1 η (2 * k) V W) + ϖ * RCLike.re (l2Inner η V W) := by
   rw [xInner_two_mul φ1 η ϖ hk, map_add, RCLike.re_to_complex, RCLike.re_to_complex,
     RCLike.re_to_complex, Complex.re_ofReal_mul]
 
+/-- The real part of `topInner φ1 η n W W` is nonnegative. -/
 theorem re_topInner_self_nonneg (φ1 : R3 → ℝ) (η : ℝ) (n : ℕ) (W : R3 → St5) :
     0 ≤ RCLike.re (topInner φ1 η n W W) := by
   obtain ⟨T, hT, he⟩ := topInner_self φ1 η n W
   rw [he]; simpa using hT
 
+/-- The real part of `l2Inner η W W` is the integral `∫ X, bracket X ^ η * wNormSq (W X)`. -/
 theorem re_l2Inner_self (η : ℝ) (W : R3 → St5) :
     RCLike.re (l2Inner η W W) = ∫ X, bracket X ^ η * wNormSq (W X) := by
   rw [l2Inner_self]; simp
 
+/-- `wNormSq v` is bounded above by `3 / 2 * ‖v‖ ^ 2`. -/
 theorem wNormSq_le (v : St5) : wNormSq v ≤ 3 / 2 * ‖v‖ ^ 2 := by
   rw [wNormSq, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
-  exact Finset.sum_le_sum fun c _ => mul_le_mul_of_nonneg_right
+  exact Finset.sum_le_sum fun c _ ↦ mul_le_mul_of_nonneg_right
     (by unfold wt; split_ifs <;> norm_num) (sq_nonneg _)
 
+/-- Assume `f` is continuous, `W` has compact support, and `∀ X, W X = 0 → f X = 0`. Then `f` is
+integrable. -/
 theorem integrable_of_test {f : R3 → ℝ} (hf : Continuous f) {W : R3 → St5}
     (hW : HasCompactSupport W) (h : ∀ X, W X = 0 → f X = 0) : Integrable f :=
   hf.integrable_of_hasCompactSupport (hasCompactSupport_of_zero hW h)
@@ -330,15 +340,16 @@ theorem integral_bracket_sub_le (η : ℝ) {W : R3 → St5} (hW : IsTestField W)
   rw [re_l2Inner_self]
   have hc := hW.1.continuous
   refine integral_mono (integrable_of_test ((continuous_bracket_rpow _).mul (hc.norm.pow 2)) hW.2
-    fun X h0 => by simp [h0]) (integrable_of_test ((continuous_bracket_rpow _).mul
-      (LinearStability.continuous_wNormSq' hc)) hW.2 fun X h0 => by simp [h0, wNormSq]) fun X => ?_
+    fun X h0 ↦ by simp [h0]) (integrable_of_test ((continuous_bracket_rpow _).mul
+      (LinearStability.continuous_wNormSq' hc)) hW.2 fun X h0 ↦ by simp [h0, wNormSq]) fun X ↦ ?_
   exact mul_le_mul (Real.rpow_le_rpow_of_exponent_le (one_le_bracket X)
     (by linarith [P.one_lt_r])) (norm_sq_le_wNormSq _) (sq_nonneg _)
     (Real.rpow_pos_of_pos (bracket_pos X) _).le
 
+/-- `∫ X, bracket X ^ a * ‖W X‖ ^ 2` is nonnegative. -/
 theorem integral_bracket_sub_nonneg (a : ℝ) (W : R3 → St5) :
     0 ≤ ∫ X, bracket X ^ a * ‖W X‖ ^ 2 :=
-  integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _)
+  integral_nonneg fun X ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _)
 
 end LinearStability
 

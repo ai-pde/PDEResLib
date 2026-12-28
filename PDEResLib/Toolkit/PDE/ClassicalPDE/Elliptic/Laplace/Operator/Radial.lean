@@ -36,7 +36,7 @@ theorem laplacian_eq_trace_fderiv_gradient (u : E → ℝ) (x : E) :
     Δ u x = LinearMap.trace ℝ E (fderiv ℝ (gradient u) x : E →ₗ[ℝ] E) := by
   rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis u,
     LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℝ E)]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [iteratedFDeriv_two_apply]
   have hgrad : gradient u = ⇑(toDual ℝ E).symm ∘ fderiv ℝ u := rfl
   rw [hgrad, LinearIsometryEquiv.comp_fderiv, real_inner_comm]
@@ -45,7 +45,7 @@ theorem laplacian_eq_trace_fderiv_gradient (u : E → ℝ) (x : E) :
 /-- **Radial chain rule**: if `φ : ℝ → ℝ` has derivative `φ'` at `‖x‖` and `x ≠ 0`, then
 `y ↦ φ ‖y‖` has gradient `(φ' / ‖x‖) • x` at `x`. -/
 theorem hasGradientAt_comp_norm {x : E} (hx : x ≠ 0) {φ : ℝ → ℝ} {φ' : ℝ}
-    (hφ : HasDerivAt φ φ' ‖x‖) : HasGradientAt (fun y : E => φ ‖y‖) ((φ' / ‖x‖) • x) x := by
+    (hφ : HasDerivAt φ φ' ‖x‖) : HasGradientAt (fun y : E ↦ φ ‖y‖) ((φ' / ‖x‖) • x) x := by
   rw [hasGradientAt_iff_hasFDerivAt]
   refine (hφ.comp_hasFDerivAt x (hasStrictFDerivAt_norm hx).hasFDerivAt).congr_fderiv ?_
   ext v
@@ -56,9 +56,9 @@ omit [FiniteDimensional ℝ E] in
 `g(‖x‖) • id + (g'(‖x‖)/‖x‖) • (x ⊗ x)`, with `x ⊗ x = (innerSL x).smulRight x`. -/
 theorem hasFDerivAt_radial_field {x : E} (hx : x ≠ 0) {g : ℝ → ℝ} {g' : ℝ}
     (hg : HasDerivAt g g' ‖x‖) :
-    HasFDerivAt (fun y : E => g ‖y‖ • y)
+    HasFDerivAt (fun y : E ↦ g ‖y‖ • y)
       (g ‖x‖ • ContinuousLinearMap.id ℝ E + ((g' / ‖x‖) • innerSL ℝ x).smulRight x) x := by
-  have hc : HasFDerivAt (fun y : E => g ‖y‖) ((g' / ‖x‖) • innerSL ℝ x) x := by
+  have hc : HasFDerivAt (fun y : E ↦ g ‖y‖) ((g' / ‖x‖) • innerSL ℝ x) x := by
     refine (hg.comp_hasFDerivAt x (hasStrictFDerivAt_norm hx).hasFDerivAt).congr_fderiv ?_
     rw [smul_smul, div_eq_mul_inv]
   exact hc.smul (hasFDerivAt_id x)
@@ -77,16 +77,16 @@ theorem trace_radial_field_deriv (x : E) (a b : ℝ) :
 /-- **The radial Laplacian**: for `x ≠ 0` and `φ` of class `C²` near `‖x‖`,
 `Δ(φ ∘ ‖·‖)(x) = φ''(‖x‖) + (n − 1) φ'(‖x‖) / ‖x‖`, `n = dim E`. -/
 theorem laplacian_comp_norm {φ : ℝ → ℝ} {x : E} (hx : x ≠ 0) (hφ : ContDiffAt ℝ 2 φ ‖x‖) :
-    Δ (fun y : E => φ ‖y‖) x =
+    Δ (fun y : E ↦ φ ‖y‖) x =
       deriv (deriv φ) ‖x‖ + ((finrank ℝ E : ℝ) - 1) * deriv φ ‖x‖ / ‖x‖ := by
   have hr : (0 : ℝ) < ‖x‖ := norm_pos_iff.mpr hx
   have hφ'_diff : DifferentiableAt ℝ (deriv φ) ‖x‖ :=
     ((hφ.fderiv_right (m := 1) (by norm_num)).clm_apply contDiffAt_const).differentiableAt
       one_ne_zero
-  set g : ℝ → ℝ := fun r => deriv φ r / r
-  have hgrad_eq : gradient (fun y : E => φ ‖y‖) =ᶠ[𝓝 x] fun y : E => g ‖y‖ • y := by
+  set g : ℝ → ℝ := fun r ↦ deriv φ r / r
+  have hgrad_eq : gradient (fun y : E ↦ φ ‖y‖) =ᶠ[𝓝 x] fun y : E ↦ g ‖y‖ • y := by
     have hd : ∀ᶠ r in 𝓝 ‖x‖, DifferentiableAt ℝ φ r :=
-      (hφ.eventually (by simp)).mono fun r hr => hr.differentiableAt (by norm_num)
+      (hφ.eventually (by simp)).mono fun r hr ↦ hr.differentiableAt (by norm_num)
     filter_upwards [isOpen_ne.mem_nhds hx, continuous_norm.continuousAt.eventually hd]
       with y hy hyd
     exact (hasGradientAt_comp_norm hy hyd.hasDerivAt).gradient

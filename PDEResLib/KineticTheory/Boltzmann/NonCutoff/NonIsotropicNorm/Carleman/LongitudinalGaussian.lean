@@ -20,7 +20,7 @@ theorem exists_exp_sub_sq_le_bracket_rpow (q : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
       Real.exp (-(ρ * (a - t) ^ 2)) ≤ C * bracket a ^ (-q) := by
   obtain ⟨D, hD, hdec⟩ := bracket_pow_mul_exp_le (E := ℝ) (2 * ⌈|q|⌉₊)
     (show 0 < ρ / 2 by positivity)
-  refine ⟨Real.exp ρ * D, by positivity, fun a t ht => ?_⟩
+  refine ⟨Real.exp ρ * D, by positivity, fun a t ht ↦ ?_⟩
   have hsq : a ^ 2 / 2 ≤ (a - t) ^ 2 + 1 := by
     have ht2 := pow_le_pow_left₀ (abs_nonneg _) ht 2
     rw [sq_abs, one_pow] at ht2
@@ -50,10 +50,10 @@ theorem exists_lintegral_Ioo_rpow_mul_exp_sub_sq_le {δ ρ : ℝ}
         C * ENNReal.ofReal (bracket a ^ (-q)) := by
   obtain ⟨D, hD, hd⟩ := exists_exp_sub_sq_le_bracket_rpow q hρ
   refine ⟨ENNReal.ofReal (2 * D) * ENNReal.ofReal (1 / δ),
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top, fun a => ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top, fun a ↦ ?_⟩
   have hzero : Real.exp (-(ρ * a ^ 2)) ≤ D * bracket a ^ (-q) := by
     simpa only [sub_zero] using hd a 0 (by simp)
-  have hm : Measurable fun t : ℝ => ENNReal.ofReal (t ^ (δ - 1)) := by fun_prop
+  have hm : Measurable fun t : ℝ ↦ ENNReal.ofReal (t ^ (δ - 1)) := by fun_prop
   calc
     _ ≤ ∫⁻ t in Ioo (0 : ℝ) 1, ENNReal.ofReal (t ^ (δ - 1)) *
         (ENNReal.ofReal (2 * D) * ENNReal.ofReal (bracket a ^ (-q))) := by
@@ -87,7 +87,7 @@ theorem exists_lintegral_Ioi_rpow_mul_exp_sub_sq_le {q ρ : ℝ} (hq : 1 < q) (h
   let C := ENNReal.ofReal ((2 : ℝ) ^ q)
   refine ⟨C * B + T * ENNReal.ofReal D,
     ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top hB,
-      ENNReal.mul_ne_top hT ENNReal.ofReal_ne_top⟩, fun a => ?_⟩
+      ENNReal.mul_ne_top hT ENNReal.ofReal_ne_top⟩, fun a ↦ ?_⟩
   let P (t : ℝ) := ENNReal.ofReal (t ^ (-q) * Real.exp (-(ρ * (a - t) ^ 2)))
   let Q (t : ℝ) := ENNReal.ofReal (t ^ (-q) * Real.exp (-(ρ * a ^ 2)))
   have hP : Measurable P := by unfold P; fun_prop
@@ -134,7 +134,7 @@ theorem exists_lintegral_Ioi_rpow_mul_exp_sub_sq_le {q ρ : ℝ} (hq : 1 < q) (h
       apply setLIntegral_congr_fun measurableSet_Ioi
       intro t ht
       exact ENNReal.ofReal_mul (Real.rpow_nonneg (zero_le_one.trans ht.le) _)
-    have hm : Measurable fun t : ℝ => ENNReal.ofReal (t ^ (-q)) := by fun_prop
+    have hm : Measurable fun t : ℝ ↦ ENNReal.ofReal (t ^ (-q)) := by fun_prop
     rw [he, lintegral_mul_const _ hm, mul_assoc, ← ENNReal.ofReal_mul hD]
     exact mul_le_mul_right (ENNReal.ofReal_le_ofReal (by simpa using hd a 0 (by simp))) _
   rw [setLIntegral_congr_fun measurableSet_Ioi hsum]

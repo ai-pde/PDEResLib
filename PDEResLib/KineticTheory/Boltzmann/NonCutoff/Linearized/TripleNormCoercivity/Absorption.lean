@@ -22,7 +22,7 @@ theorem exists_joint_kernel_lower_of_angular_lower {K : CollisionKernel 3}
         K.B z σ := by
   let p := (-2 - 2 * s)
   have hp : p ≤ 0 := by dsimp [p]; linarith
-  refine ⟨c * Real.pi ^ p, by positivity, fun z σ hz hσ hθ => ?_⟩
+  refine ⟨c * Real.pi ^ p, by positivity, fun z σ hz hσ hθ ↦ ?_⟩
   let θ := deviationAngle z σ
   have ht : 0 < θ := hθ.1
   have htπ : θ ≤ Real.pi := hθ.2.trans haπ
@@ -71,9 +71,9 @@ theorem exists_weightedVelocityEnergy_sub_macroProj_le_dirichletForm
     (hlow : ∀ θ ∈ Ioc 0 a, c * θ ^ (-1 - 2 * s) ≤
       Real.sin θ * K.ang (Real.cos θ)) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ {g : Vel 3 → ℝ}, Measurable g → MemLp g 2 volume →
-      MemLp (fun v => bracket v ^ ((γ + 2 * s) / 2) * (g v - macroProj 0 1 g v))
+      MemLp (fun v ↦ bracket v ^ ((γ + 2 * s) / 2) * (g v - macroProj 0 1 g v))
         2 volume →
-      weightedVelocityEnergy (γ + 2 * s) (fun v => g v - macroProj 0 1 g v) ≤
+      weightedVelocityEnergy (γ + 2 * s) (fun v ↦ g v - macroProj 0 1 g v) ≤
         D * linearizedDirichletForm K g := by
   obtain ⟨k, hk₀, hjoint⟩ := exists_joint_kernel_lower_of_angular_lower hs ha haπ hc hk hlow
   obtain ⟨δ, hδ, hgap⟩ := exists_weighted_coercivity_sub_macroProj
@@ -81,7 +81,7 @@ theorem exists_weightedVelocityEnergy_sub_macroProj_le_dirichletForm
     ha hk₀ hjoint
   let A := ENNReal.ofReal δ
   have hA : A ≠ 0 := (ENNReal.ofReal_pos.mpr hδ).ne'
-  refine ⟨A⁻¹, ENNReal.inv_ne_top.mpr hA, fun {g} hg hg₂ hgW => ?_⟩
+  refine ⟨A⁻¹, ENNReal.inv_ne_top.mpr hA, fun {g} hg hg₂ hgW ↦ ?_⟩
   have h := mul_le_mul_right (hgap hg hg₂ hgW) A⁻¹
   rw [← mul_assoc, ENNReal.inv_mul_cancel hA ENNReal.ofReal_ne_top, one_mul] at h
   exact h

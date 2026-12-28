@@ -106,13 +106,13 @@ def hsMeasure (s : ℝ) : Measure V := volume.withDensity (SchwartzHs.weight s)
 theorem lintegral_hsMeasure (s : ℝ) (g : V → ℝ≥0∞) :
     ∫⁻ ξ, g ξ ∂hsMeasure V s = ∫⁻ ξ, SchwartzHs.weight s ξ * g ξ := by
   rw [hsMeasure, lintegral_withDensity_eq_lintegral_mul_non_measurable _
-    (FourierSobolevL2.measurable_weight s) (ae_of_all _ fun ξ => weight_lt_top s ξ)]
+    (FourierSobolevL2.measurable_weight s) (ae_of_all _ fun ξ ↦ weight_lt_top s ξ)]
   rfl
 
 theorem ae_hsMeasure_iff (s : ℝ) {p : V → Prop} :
     (∀ᵐ ξ ∂hsMeasure V s, p ξ) ↔ ∀ᵐ ξ, p ξ := by
   rw [hsMeasure, ae_withDensity_iff (FourierSobolevL2.measurable_weight s)]
-  exact ⟨fun h => h.mono fun ξ hξ => hξ (weight_ne_zero s ξ), fun h => h.mono fun ξ hξ _ => hξ⟩
+  exact ⟨fun h ↦ h.mono fun ξ hξ ↦ hξ (weight_ne_zero s ξ), fun h ↦ h.mono fun ξ hξ _ ↦ hξ⟩
 
 theorem hsMeasure_absolutelyContinuous (s : ℝ) : hsMeasure V s ≪ volume :=
   withDensity_absolutelyContinuous _ _
@@ -123,7 +123,7 @@ theorem absolutelyContinuous_hsMeasure (s : ℝ) : (volume : Measure V) ≪ hsMe
   exact (ae_hsMeasure_iff s).mp hS
 
 theorem hsMeasure_eq_withDensity_ofReal (s : ℝ) :
-    hsMeasure V s = volume.withDensity fun ξ => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) := by
+    hsMeasure V s = volume.withDensity fun ξ ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) := by
   unfold hsMeasure
   congr 1
   funext ξ
@@ -131,8 +131,8 @@ theorem hsMeasure_eq_withDensity_ofReal (s : ℝ) :
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem continuous_one_add_norm_sq_rpow (s : ℝ) :
-    Continuous fun ξ : V => (1 + ‖ξ‖ ^ 2) ^ s :=
-  (continuous_const.add (continuous_norm.pow 2)).rpow_const fun ξ =>
+    Continuous fun ξ : V ↦ (1 + ‖ξ‖ ^ 2) ^ s :=
+  (continuous_const.add (continuous_norm.pow 2)).rpow_const fun ξ ↦
     Or.inl (show (1 : ℝ) + ‖ξ‖ ^ 2 ≠ 0 by positivity)
 
 instance instIsLocallyFiniteMeasure (s : ℝ) : IsLocallyFiniteMeasure (hsMeasure V s) := by
@@ -140,7 +140,7 @@ instance instIsLocallyFiniteMeasure (s : ℝ) : IsLocallyFiniteMeasure (hsMeasur
   exact IsLocallyFiniteMeasure.withDensity_ofReal (continuous_one_add_norm_sq_rpow s)
 
 instance instIsOpenPosMeasure (s : ℝ) : (hsMeasure V s).IsOpenPosMeasure :=
-  ⟨fun _U hU hne h0 => hU.measure_ne_zero volume hne (absolutelyContinuous_hsMeasure s h0)⟩
+  ⟨fun _U hU hne h0 ↦ hU.measure_ne_zero volume hne (absolutelyContinuous_hsMeasure s h0)⟩
 
 /-- The weighted measure has temperate growth: `(1 + |ξ|)^{-n} (1 + |ξ|²)ˢ` is integrable for
 `n > 2 max(s,0) + dim V`. -/
@@ -148,15 +148,15 @@ instance instHasTemperateGrowth (s : ℝ) : (hsMeasure V s).HasTemperateGrowth :
   set n : ℕ := ⌈2 * max s 0⌉₊ + Module.finrank ℝ V + 1 with hn
   refine ⟨⟨n, ?_⟩⟩
   rw [hsMeasure, integrable_withDensity_iff (FourierSobolevL2.measurable_weight s)
-    (ae_of_all _ fun ξ => weight_lt_top s ξ)]
+    (ae_of_all _ fun ξ ↦ weight_lt_top s ξ)]
   simp_rw [weight_toReal]
   have hr : (Module.finrank ℝ V : ℝ) < (n : ℝ) - 2 * max s 0 := by
     rw [hn]
     push_cast
     linarith [Nat.le_ceil (2 * max s 0)]
   have hint := integrable_one_add_norm (E := V) (μ := volume) hr
-  refine hint.mono' ?_ (ae_of_all _ fun ξ => ?_)
-  · exact (((continuous_const.add continuous_norm).rpow_const fun ξ =>
+  refine hint.mono' ?_ (ae_of_all _ fun ξ ↦ ?_)
+  · exact (((continuous_const.add continuous_norm).rpow_const fun ξ ↦
       Or.inl (show (1 : ℝ) + ‖ξ‖ ≠ 0 by positivity)).mul
       (continuous_one_add_norm_sq_rpow s)).aestronglyMeasurable
   · have h0 : (0 : ℝ) < 1 + ‖ξ‖ := by positivity
@@ -170,10 +170,10 @@ instance instHasTemperateGrowth (s : ℝ) : (hsMeasure V s).HasTemperateGrowth :
           ring
 
 /-- The `L²(⟨ξ⟩^{2s} dξ)` seminorm of a function is `(∫ (1 + |ξ|²)ˢ |F(ξ)|² dξ)^{1/2}`. -/
-theorem eLpNorm_two_hsMeasure (s : ℝ) (F : V → ℂ) :
+theorem eLpNorm_two_hsMeasure (s : ℝ) {F : V → ℂ} (hF : AEStronglyMeasurable F (hsMeasure V s)) :
     eLpNorm F 2 (hsMeasure V s) =
       (∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hF]
   simp only [ENNReal.toReal_ofNat]
   rw [lintegral_hsMeasure]
 
@@ -192,11 +192,11 @@ example (s : ℝ) : CompleteSpace (Hs V s) := inferInstance
 /-- `‖F‖_{Hˢ} = (∫ (1 + |ξ|²)ˢ |F(ξ)|² dξ)^{1/2}`. -/
 theorem enorm_eq {s : ℝ} (F : Hs V s) :
     ‖F‖ₑ = (∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [Lp.enorm_def, eLpNorm_two_hsMeasure]
+  rw [Lp.eNorm_def, eLpNorm_two_hsMeasure _ (Lp.aestronglyMeasurable F)]
 
 theorem norm_eq {s : ℝ} (F : Hs V s) :
     ‖F‖ = ((∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)).toReal := by
-  rw [← toReal_enorm, enorm_eq]
+  rw [← toReal_eNorm, enorm_eq]
 
 theorem enorm_sq_eq {s : ℝ} (F : Hs V s) :
     ‖F‖ₑ ^ (2 : ℝ) = ∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ) := by
@@ -214,22 +214,22 @@ theorem ofSchwartz_apply (s : ℝ) (φ : 𝓢(V, ℂ)) :
 
 theorem coeFn_ofSchwartz (s : ℝ) (φ : 𝓢(V, ℂ)) :
     (ofSchwartz s φ : V → ℂ) =ᵐ[hsMeasure V s] fourierTransformCLM ℂ φ :=
-  SchwartzMap.coeFn_toLp _ _ _
+  SchwartzMap.coeFn_toLp _ two_ne_zero _
 
 /-- `‖𝓕φ‖_{Hˢ} = ‖φ‖_{Hˢ}` (the Schwartz `Hˢ` norm `SchwartzHs.hsENorm`). -/
 theorem enorm_ofSchwartz (s : ℝ) (φ : 𝓢(V, ℂ)) :
     ‖ofSchwartz s φ‖ₑ = SchwartzHs.hsENorm s φ := by
-  rw [ofSchwartz_apply, Lp.enorm_def, eLpNorm_congr_ae (SchwartzMap.coeFn_toLp _ _ _),
-    eLpNorm_two_hsMeasure]
+  rw [ofSchwartz_apply, Lp.eNorm_def, eLpNorm_congr_ae (SchwartzMap.coeFn_toLp _ two_ne_zero _),
+    eLpNorm_two_hsMeasure _ (SchwartzMap.continuous _).aestronglyMeasurable]
   rfl
 
 theorem norm_ofSchwartz (s : ℝ) (φ : 𝓢(V, ℂ)) :
     ‖ofSchwartz s φ‖ = (SchwartzHs.hsENorm s φ).toReal := by
-  rw [← toReal_enorm, enorm_ofSchwartz]
+  rw [← toReal_eNorm, enorm_ofSchwartz]
 
 theorem hsENorm_ne_top (s : ℝ) (φ : 𝓢(V, ℂ)) : SchwartzHs.hsENorm s φ ≠ ⊤ := by
   rw [← enorm_ofSchwartz]
-  exact enorm_ne_top
+  exact eNorm_ne_top
 
 theorem fourierTransformCLM_injective :
     Function.Injective (fourierTransformCLM ℂ : 𝓢(V, ℂ) → 𝓢(V, ℂ)) := by
@@ -239,18 +239,18 @@ theorem fourierTransformCLM_injective :
     FourierPair.fourierInv_fourier_eq] at h1
 
 theorem fourierTransformCLM_surjective :
-    Function.Surjective (fourierTransformCLM ℂ : 𝓢(V, ℂ) → 𝓢(V, ℂ)) := fun g =>
+    Function.Surjective (fourierTransformCLM ℂ : 𝓢(V, ℂ) → 𝓢(V, ℂ)) := fun g ↦
   ⟨𝓕⁻ g, by rw [fourierTransformCLM_apply, FourierInvPair.fourier_fourierInv_eq]⟩
 
 theorem ofSchwartz_injective (s : ℝ) : Function.Injective (ofSchwartz (V := V) s) :=
-  (SchwartzMap.injective_toLp 2 (hsMeasure V s)).comp fourierTransformCLM_injective
+  (SchwartzMap.injective_toLp two_ne_zero (hsMeasure V s)).comp fourierTransformCLM_injective
 
 /-- **Density of Schwartz functions in `Hˢ(V)`**, for every real `s`. -/
 theorem denseRange_ofSchwartz (s : ℝ) : DenseRange (ofSchwartz (V := V) s) := by
-  have h1 : DenseRange (fun φ : 𝓢(V, ℂ) => φ.toLp 2 (hsMeasure V s)) :=
+  have h1 : DenseRange (fun φ : 𝓢(V, ℂ) ↦ φ.toLp 2 (hsMeasure V s)) :=
     SchwartzMap.denseRange_toLpCLM (F := ℂ) (μ := hsMeasure V s) ENNReal.ofNat_ne_top
   have h2 : (ofSchwartz (V := V) s : 𝓢(V, ℂ) → Hs V s) =
-      (fun φ : 𝓢(V, ℂ) => φ.toLp 2 (hsMeasure V s)) ∘ (fourierTransformCLM ℂ) := rfl
+      (fun φ : 𝓢(V, ℂ) ↦ φ.toLp 2 (hsMeasure V s)) ∘ (fourierTransformCLM ℂ) := rfl
   unfold DenseRange
   rw [h2, fourierTransformCLM_surjective.range_comp]
   exact h1
@@ -264,7 +264,7 @@ variable {s : ℝ}
 theorem volume_le_hsMeasure (hs : 0 ≤ s) : (volume : Measure V) ≤ hsMeasure V s := by
   have h : (volume : Measure V) = volume.withDensity 1 := withDensity_one.symm
   rw [h, hsMeasure]
-  exact withDensity_mono (ae_of_all _ fun ξ => one_le_weight hs ξ)
+  exact withDensity_mono (ae_of_all _ fun ξ ↦ one_le_weight hs ξ)
 
 theorem memLp_volume (hs : 0 ≤ s) (F : Hs V s) : MemLp (F : V → ℂ) 2 volume :=
   (Lp.memLp F).mono_measure (volume_le_hsMeasure hs)
@@ -321,7 +321,7 @@ theorem hsENormSq_toL2 (hs : 0 ≤ s) (F : Hs V s) :
 /-- `𝓕⁻F ∈ Hˢ` in the sense of `FourierSobolevL2.MemHs`. -/
 theorem memHs_toL2 (hs : 0 ≤ s) (F : Hs V s) : FourierSobolevL2.MemHs s (toL2 V hs F) := by
   rw [FourierSobolevL2.MemHs, hsENormSq_toL2]
-  exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) enorm_ne_top
+  exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) eNorm_ne_top
 
 /-- `‖𝓕⁻F‖_{Hˢ} = ‖F‖`. -/
 theorem hsENorm_toL2 (hs : 0 ≤ s) (F : Hs V s) :
@@ -350,8 +350,9 @@ theorem toL2_injective (hs : 0 ≤ s) : Function.Injective (toL2 V hs) := by
 
 theorem memLp_fourierFn {f : Lp ℂ 2 (volume : Measure V)} (hf : FourierSobolevL2.MemHs s f) :
     MemLp (FourierSobolevL2.fourierFn f) 2 (hsMeasure V s) := by
-  refine ⟨(Lp.memLp _).1.mono_ac (hsMeasure_absolutelyContinuous s), ?_⟩
-  rw [eLpNorm_two_hsMeasure]
+  refine ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_)
+  rw [eLpNorm_two_hsMeasure _ ((Lp.aestronglyMeasurable _).mono_ac
+    (hsMeasure_absolutelyContinuous s))]
   exact FourierSobolevL2.hsENorm_lt_top hf
 
 /-- The element of `Hˢ(V)` (namely `𝓕f`) of an `L²` function `f` with finite `Hˢ` norm. -/
@@ -365,7 +366,8 @@ theorem coeFn_ofMemHs {f : Lp ℂ 2 (volume : Measure V)} (hf : FourierSobolevL2
 /-- `‖ofMemHs hf‖ = ‖f‖_{Hˢ}`. -/
 theorem enorm_ofMemHs {f : Lp ℂ 2 (volume : Measure V)} (hf : FourierSobolevL2.MemHs s f) :
     ‖ofMemHs hf‖ₑ = FourierSobolevL2.hsENorm s f := by
-  rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_ofMemHs hf), eLpNorm_two_hsMeasure]
+  rw [Lp.eNorm_def, eLpNorm_congr_ae (coeFn_ofMemHs hf),
+    eLpNorm_two_hsMeasure _ (memLp_fourierFn hf).aestronglyMeasurable]
   rfl
 
 theorem toL2_ofMemHs (hs : 0 ≤ s) {f : Lp ℂ 2 (volume : Measure V)}
@@ -390,7 +392,7 @@ theorem toL2_ofSchwartz (hs : 0 ≤ s) (φ : 𝓢(V, ℂ)) : toL2 V hs (ofSchwar
     unfold toL2Fourier
     refine Lp.ext ((MemLp.coeFn_toLp _).trans ?_)
     refine ((absolutelyContinuous_hsMeasure s).ae_eq (coeFn_ofSchwartz s φ)).trans ?_
-    exact (SchwartzMap.coeFn_toLp _ _ _).symm
+    exact (SchwartzMap.coeFn_toLp _ two_ne_zero _).symm
   rw [h, fourierTransformCLM_apply, ← SchwartzMap.toLp_fourier_eq,
     FourierPair.fourierInv_fourier_eq]
 
@@ -404,8 +406,11 @@ variable {s : ℝ}
 
 theorem memLp_fourier_of_integrable {g : V → ℂ} (hg : Integrable g)
     (h : HsMultiplication.hsENormSqFn s g < ⊤) : MemLp (𝓕 g) 2 (hsMeasure V s) := by
-  refine ⟨(FourierL2.continuous_fourier_of_integrable hg).aestronglyMeasurable, ?_⟩
-  rw [eLpNorm_two_hsMeasure]
+  refine ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_)
+  have hcont : Continuous (𝓕 g) :=
+    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+      (L := innerₗ V) continuous_inner hg
+  rw [eLpNorm_two_hsMeasure _ hcont.aestronglyMeasurable]
   exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h.ne
 
 /-- The element `𝓕g ∈ Hˢ(V)` of an integrable function `g` with finite Fourier-side `Hˢ` norm
@@ -422,18 +427,19 @@ theorem coeFn_ofIntegrable {g : V → ℂ} (hg : Integrable g)
 theorem enorm_ofIntegrable {g : V → ℂ} (hg : Integrable g)
     (h : HsMultiplication.hsENormSqFn s g < ⊤) :
     ‖ofIntegrable hg h‖ₑ = HsMultiplication.hsENormFn s g := by
-  rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_ofIntegrable hg h), eLpNorm_two_hsMeasure]
+  rw [Lp.eNorm_def, eLpNorm_congr_ae (coeFn_ofIntegrable hg h),
+    eLpNorm_two_hsMeasure _ (memLp_fourier_of_integrable hg h).aestronglyMeasurable]
   rfl
 
 theorem norm_ofIntegrable {g : V → ℂ} (hg : Integrable g)
     (h : HsMultiplication.hsENormSqFn s g < ⊤) :
     ‖ofIntegrable hg h‖ = (HsMultiplication.hsENormFn s g).toReal := by
-  rw [← toReal_enorm, enorm_ofIntegrable]
+  rw [← toReal_eNorm, enorm_ofIntegrable]
 
 theorem ofIntegrable_schwartz (φ : 𝓢(V, ℂ)) (h : HsMultiplication.hsENormSqFn s (φ : V → ℂ) < ⊤) :
     ofIntegrable φ.integrable h = ofSchwartz s φ := by
   have h1 : 𝓕 (φ : V → ℂ) =ᵐ[hsMeasure V s] (fourierTransformCLM ℂ φ : V → ℂ) :=
-    Filter.Eventually.of_forall fun ξ => rfl
+    Filter.Eventually.of_forall fun ξ ↦ rfl
   exact Lp.ext ((coeFn_ofIntegrable _ h).trans (h1.trans (coeFn_ofSchwartz s φ).symm))
 
 theorem fourier_add_of_integrable {g₁ g₂ : V → ℂ} (hg₁ : Integrable g₁) (hg₂ : Integrable g₂) :
@@ -492,26 +498,26 @@ theorem dense_schwartzRange (s : ℝ) : Dense (schwartzRange V s : Set (Hs V s))
   exact h
 
 theorem denseRange_subtypeL (s : ℝ) : DenseRange (schwartzRange V s).subtypeL :=
-  (dense_schwartzRange s).denseRange_val
+  (dense_schwartzRange s).denseRange_subtypeVal
 
 theorem isUniformInducing_subtypeL (s : ℝ) : IsUniformInducing (schwartzRange V s).subtypeL :=
-  isUniformEmbedding_subtype_val.isUniformInducing
+  isUniformEmbedding_subtypeVal.isUniformInducing
 
 /-- A linear map `T : 𝓢(V, ℂ) → F` with `‖T φ‖ ≤ C ‖φ‖_{Hˢ}`, transported to the subspace
 `𝓕(𝓢) ⊂ Hˢ(V)` as a continuous linear map. -/
 def restrictCLM (T : 𝓢(V, ℂ) →ₗ[ℂ] F) (C : ℝ) (hT : ∀ φ, ‖T φ‖ ≤ C * ‖ofSchwartz s φ‖) :
     schwartzRange V s →L[ℂ] F :=
-  (T ∘ₗ (schwartzEquiv V s).symm.toLinearMap).mkContinuous C fun x => by
+  (T ∘ₗ (schwartzEquiv V s).symm.toLinearMap).mkContinuous C fun x ↦ by
     obtain ⟨φ, rfl⟩ := (schwartzEquiv V s).surjective x
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
-      Submodule.coe_norm, coe_schwartzEquiv]
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
+      ← Submodule.norm_coe, coe_schwartzEquiv]
     exact hT φ
 
 omit [CompleteSpace F] in
 theorem restrictCLM_apply (T : 𝓢(V, ℂ) →ₗ[ℂ] F) (C : ℝ)
     (hT : ∀ φ, ‖T φ‖ ≤ C * ‖ofSchwartz s φ‖) (φ : 𝓢(V, ℂ)) :
     restrictCLM T C hT (schwartzEquiv V s φ) = T φ := by
-  rw [restrictCLM, LinearMap.mkContinuous_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [restrictCLM, LinearMap.mkContinuous_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply]
 
 omit [CompleteSpace F] in
@@ -538,7 +544,7 @@ theorem extend_ofSchwartz (T : 𝓢(V, ℂ) →ₗ[ℂ] F) (C : ℝ)
 theorem norm_extend_le (T : 𝓢(V, ℂ) →ₗ[ℂ] F) {C : ℝ} (hC : 0 ≤ C)
     (hT : ∀ φ, ‖T φ‖ ≤ C * ‖ofSchwartz s φ‖) : ‖extend T C hT‖ ≤ C := by
   have h1 := ContinuousLinearMap.opNorm_extend_le (restrictCLM T C hT) (N := 1)
-    (denseRange_subtypeL s) (fun x => by rw [NNReal.coe_one, one_mul]; exact le_rfl)
+    (denseRange_subtypeL s) (fun x ↦ by rw [NNReal.coe_one, one_mul]; exact le_rfl)
   calc ‖extend T C hT‖ ≤ ((1 : NNReal) : ℝ) * ‖restrictCLM T C hT‖ := h1
     _ ≤ C := by rw [NNReal.coe_one, one_mul]; exact norm_restrictCLM_le T hC hT
 
@@ -559,7 +565,7 @@ theorem extend_unique (T : 𝓢(V, ℂ) →ₗ[ℂ] F) (C : ℝ) (hT : ∀ φ, �
 theorem existsUnique_extension (T : 𝓢(V, ℂ) →ₗ[ℂ] F) (C : ℝ)
     (hT : ∀ φ, ‖T φ‖ ≤ C * ‖ofSchwartz s φ‖) :
     ∃! T' : Hs V s →L[ℂ] F, ∀ φ, T' (ofSchwartz s φ) = T φ :=
-  ⟨extend T C hT, extend_ofSchwartz T C hT, fun g hg => extend_unique T C hT g hg⟩
+  ⟨extend T C hT, extend_ofSchwartz T C hT, fun g hg ↦ extend_unique T C hT g hg⟩
 
 /-- Converting an `ℝ≥0∞` estimate `‖ψ‖_{Hʳ} ≤ C ‖φ‖_{Hˢ}` between Schwartz functions (on possibly
 different spaces) into the real estimate on `Hˢ` norms needed by `extend`. -/

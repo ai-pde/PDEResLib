@@ -44,7 +44,7 @@ noncomputable section
 namespace HyperbolicEquations
 
 /-- The tuple `(e_{i 0}, …, e_{i (r-1)})` of coordinate vectors. -/
-local notation "𝐞[" i "]" => fun l => EuclideanSpace.single (i l) (1 : ℝ)
+local notation "𝐞[" i "]" => fun l ↦ EuclideanSpace.single (i l) (1 : ℝ)
 
 namespace SymmetricSystem
 
@@ -68,35 +68,35 @@ theorem exists_closure_eq_of_approx_inj (T : H →L[ℂ] K) (hT : Function.Injec
     intro v hv
     have hc : IsClosed {w : K | ⟪v, w⟫_ℂ = 0} :=
       isClosed_eq (continuous_const.inner continuous_id) continuous_const
-    have : ⟪v, v⟫_ℂ = 0 := hd.induction_on (p := fun w => ⟪v, w⟫_ℂ = 0) v hc hv
+    have : ⟪v, v⟫_ℂ = 0 := hd.induction_on (p := fun w ↦ ⟪v, w⟫_ℂ = 0) v hc hv
     exact inner_self_eq_zero.mp this
   -- the weak graph is closed and is a graph
   set G : Submodule ℂ (H × H) :=
     { carrier := {p | ∀ e, ⟪T p.2, d e⟫_ℂ = ⟪T p.1, d' e⟫_ℂ}
-      add_mem' := fun {p q} hp hq e => by
+      add_mem' := fun {p q} hp hq e ↦ by
         simp only [Prod.fst_add, Prod.snd_add, map_add, inner_add_left, hp e, hq e]
-      zero_mem' := fun e => by simp
-      smul_mem' := fun c p hp e => by
+      zero_mem' := fun e ↦ by simp
+      smul_mem' := fun c p hp e ↦ by
         simp only [Prod.smul_fst, Prod.smul_snd, map_smul, inner_smul_left, hp e] }
   have hGc : IsClosed (G : Set (H × H)) := by
     change IsClosed {p : H × H | ∀ e, ⟪T p.2, d e⟫_ℂ = ⟪T p.1, d' e⟫_ℂ}
-    simp only [Set.setOf_forall]
-    exact isClosed_iInter fun e => isClosed_eq
+    simp only [Set.ofPred_forall]
+    exact isClosed_iInter fun e ↦ isClosed_eq
       ((T.continuous.comp continuous_snd).inner continuous_const)
       ((T.continuous.comp continuous_fst).inner continuous_const)
   have hPG : (P.graph.topologicalClosure : Set (H × H)) ⊆ G := by
     rw [Submodule.topologicalClosure_coe]
-    refine closure_minimal (fun p hp e => ?_) hGc
+    refine closure_minimal (fun p hp e ↦ ?_) hGc
     obtain ⟨x, h1, h2⟩ := (LinearPMap.mem_graph_iff _).mp hp
     rw [← h1, ← h2]
     exact hP x e
   have hcl : P.IsClosable := by
     refine ⟨P.graph.topologicalClosure.toLinearPMap,
-      (Submodule.toLinearPMap_graph_eq _ fun x hx hx0 => ?_).symm⟩
+      (Submodule.toLinearPMap_graph_eq _ fun x hx hx0 ↦ ?_).symm⟩
     have h := hPG hx
     refine hT ?_
     rw [map_zero]
-    refine hzero _ fun e => ?_
+    refine hzero _ fun e ↦ ?_
     rw [h e, hx0, map_zero, inner_zero_left]
   -- `T'(d e)` is dense in `H`
   have hdense : ∀ b : H, ∀ δ > 0, ∃ e, ‖b - T' (d e)‖ < δ := by
@@ -128,7 +128,7 @@ theorem exists_closure_eq_of_approx_inj (T : H →L[ℂ] K) (hT : Function.Injec
   have key : ∀ a b : H, (∀ x : P.domain, ⟪(x : H), a⟫_ℂ + ⟪P x, b⟫_ℂ = 0) →
       ⟪U, a⟫_ℂ + ⟪F, b⟫_ℂ = 0 := by
     intro a b hab
-    refine norm_le_zero_iff.mp (le_of_forall_pos_le_add fun θ hθ => ?_)
+    refine norm_le_zero_iff.mp (le_of_forall_pos_le_add fun θ hθ ↦ ?_)
     rw [zero_add]
     set M' := ‖F‖ + |M| + 1 with hM'
     have hM'0 : 0 < M' := by positivity
@@ -171,7 +171,7 @@ theorem exists_closure_eq_of_approx_inj (T : H →L[ℂ] K) (hT : Function.Injec
     intro w hw
     rw [Submodule.mem_orthogonal] at hw
     rw [inner_eq_zero_symm, WithLp.prod_inner_apply]
-    refine key _ _ fun x => ?_
+    refine key _ _ fun x ↦ ?_
     have := hw (WithLp.toLp 2 ((x : H), P x)) (by
       simp [Kg, LinearPMap.mem_graph_iff])
     rwa [WithLp.prod_inner_apply] at this
@@ -179,7 +179,7 @@ theorem exists_closure_eq_of_approx_inj (T : H →L[ℂ] K) (hT : Function.Injec
   have hmem : (U, F) ∈ P.graph.topologicalClosure := by
     rw [← SetLike.mem_coe, Submodule.topologicalClosure_coe] at hK ⊢
     simpa using map_mem_closure (f := WithLp.ofLp) (t := (P.graph : Set (H × H)))
-      (WithLp.prod_continuous_ofLp 2 H H) hK fun w hw => hw
+      (WithLp.prod_continuous_ofLp 2 H H) hK fun w hw ↦ hw
   rw [hcl.graph_closure_eq_closure_graph, LinearPMap.mem_graph_iff] at hmem
   obtain ⟨⟨y, hyd⟩, hy1, hy2⟩ := hmem
   simp only at hy1 hy2
@@ -201,9 +201,11 @@ private def toLpT : 𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] L2 n m where
   map_add' U V := testToLp_add (isTest_testFunction U) (isTest_testFunction V)
   map_smul' c U := testToLp_const_smul (isTest_testFunction U) c
 
+/-- `toLpT U` equals `testToLp (isTest_testFunction U)`. -/
 @[simp] private theorem toLpT_apply (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     toLpT U = testToLp (isTest_testFunction U) := rfl
 
+/-- `⟪toLpT U, toLpT V⟫_ℂ` is the integral `∫ x, ⟪(U : Sp n → St m) x, (V : Sp n → St m) x⟫_ℂ`. -/
 private theorem inner_toLpT (U V : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ⟪toLpT U, toLpT V⟫_ℂ = ∫ x, ⟪(U : Sp n → St m) x, (V : Sp n → St m) x⟫_ℂ :=
   SymmetricSystem.inner_testToLp (isTest_testFunction U) (isTest_testFunction V)
@@ -211,36 +213,44 @@ private theorem inner_toLpT (U V : 𝓓((⊤ : Opens (Sp n)), St m)) :
 /-- `∂ᵢ` on test functions. -/
 private def derivT {r : ℕ} (i : Fin r → Fin n) :
     𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((⊤ : Opens (Sp n)), St m) where
-  toFun U := ⟨fun x => iteratedFDeriv ℝ r (U : Sp n → St m) x 𝐞[i],
+  toFun U := ⟨fun x ↦ iteratedFDeriv ℝ r (U : Sp n → St m) x 𝐞[i],
     contDiff_iteratedFDeriv_apply U.contDiff r _,
     hasCompactSupport_iteratedFDeriv_apply U.hasCompactSupport r _, by simp⟩
-  map_add' U V := TestFunction.ext fun x => by
+  map_add' U V := TestFunction.ext fun x ↦ by
     change iteratedFDeriv ℝ r ((U : Sp n → St m) + (V : Sp n → St m)) x 𝐞[i] =
       iteratedFDeriv ℝ r (U : Sp n → St m) x 𝐞[i] + iteratedFDeriv ℝ r (V : Sp n → St m) x 𝐞[i]
     rw [iteratedFDeriv_add_apply (contDiff_infty.1 U.contDiff r).contDiffAt
       (contDiff_infty.1 V.contDiff r).contDiffAt]
     rfl
-  map_smul' c U := TestFunction.ext fun x => by
+  map_smul' c U := TestFunction.ext fun x ↦ by
     change iteratedFDeriv ℝ r (c • (U : Sp n → St m)) x 𝐞[i] =
       c • iteratedFDeriv ℝ r (U : Sp n → St m) x 𝐞[i]
     rw [iteratedFDeriv_const_smul_apply (contDiff_infty.1 U.contDiff r).contDiffAt]
     rfl
 
+/-- `((derivT i U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m)` is given pointwise by `fun x ↦
+iteratedFDeriv ℝ r (U : Sp n → St m) x 𝐞[i]`. -/
 @[simp] private theorem coe_derivT {r : ℕ} (i : Fin r → Fin n)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ((derivT i U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) =
-      fun x => iteratedFDeriv ℝ r (U : Sp n → St m) x 𝐞[i] := rfl
+      fun x ↦ iteratedFDeriv ℝ r (U : Sp n → St m) x 𝐞[i] := rfl
 
+/-- If `f` is a smooth compactly supported test function, then the squared norm of `testToLp hf`
+is the integral `∫ x, ‖f x‖ ^ 2`. -/
 private theorem norm_testToLp_sq {f : Sp n → St m} (hf : IsTest f) :
     ‖testToLp hf‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 := by
-  rw [testToLp, norm_toLp_two_eq_sqrt_integral, Real.sq_sqrt (integral_nonneg fun _ => sq_nonneg _)]
+  rw [testToLp, norm_toLp_two_eq_sqrt_integral, Real.sq_sqrt (integral_nonneg fun _ ↦ sq_nonneg _)]
 
+/-- The squared Sobolev norm of a test function is the sum of the squared $L^2$ norms of its
+coordinate derivatives through order `k`. -/
 private theorem norm_ofTest_sq_eq (k : ℕ) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ‖(ofTestFunction U : Hk n m k)‖ ^ 2 = ∑ r ∈ Finset.range (k + 1), ∑ i : Fin r → Fin n,
       ‖toLpT (derivT i U)‖ ^ 2 := by
   rw [HkMollAux.norm_ofTest_sq_eq]
   simp only [toLpT_apply, norm_testToLp_sq, coe_derivT]
 
+/-- If `r ≤ k`, then the norm of `toLpT (derivT i U)` is bounded above by the norm of
+`(ofTestFunction U : Hk n m k)`. -/
 private theorem norm_toLpT_derivT_le {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ‖toLpT (derivT i U)‖ ≤ ‖(ofTestFunction U : Hk n m k)‖ := by
@@ -258,37 +268,43 @@ private theorem exists_ext {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X
 
 /-- The derivative `∂ᵢ : Hᵏ → L²`, `|i| ≤ k`. -/
 private def dL2 {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n) : Hk n m k →L[ℂ] L2 n m :=
-  (exists_ext k (toLpT ∘ₗ derivT i) (C := 1) fun U => by
+  (exists_ext k (toLpT ∘ₗ derivT i) (C := 1) fun U ↦ by
     rw [one_mul]; exact norm_toLpT_derivT_le hr i U).choose
 
+/-- If `r ≤ k`, then `dL2 hr i (ofTestFunction U : Hk n m k)` equals `toLpT (derivT i U)`. -/
 private theorem dL2_ofTest {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     dL2 hr i (ofTestFunction U : Hk n m k) = toLpT (derivT i U) :=
-  (exists_ext k (toLpT ∘ₗ derivT i) (C := 1) fun U => by
+  (exists_ext k (toLpT ∘ₗ derivT i) (C := 1) fun U ↦ by
     rw [one_mul]; exact norm_toLpT_derivT_le hr i U).choose_spec.1 U
 
+/-- If `r ≤ k`, then the norm of `dL2 hr i u` is bounded above by the norm of `u`. -/
 private theorem norm_dL2_le {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n) (u : Hk n m k) :
     ‖dL2 hr i u‖ ≤ ‖u‖ := by
-  have := (exists_ext k (toLpT ∘ₗ derivT i) (C := 1) fun U => by
+  have := (exists_ext k (toLpT ∘ₗ derivT i) (C := 1) fun U ↦ by
     rw [one_mul]; exact norm_toLpT_derivT_le hr i U).choose_spec.2 u
   rwa [one_mul] at this
 
 /-! ### Integration by parts -/
 
+/-- Assume `f` is a smooth compactly supported test function and `g` is a smooth compactly
+supported test function. Then `fun x ↦ ⟪f x, g x⟫_ℂ` is integrable. -/
 private theorem integrable_inner_tt {f g : Sp n → St m} (hf : IsTest f) (hg : IsTest g) :
-    Integrable (fun x => ⟪f x, g x⟫_ℂ) :=
+    Integrable (fun x ↦ ⟪f x, g x⟫_ℂ) :=
   SymmetricSystem.integrable_inner_of_isTest_right hf.1.continuous hg
 
+/-- Assume `f` is a smooth compactly supported test function and `g` is a smooth compactly
+supported test function. Then `∫ x, ⟪pd a f x, g x⟫_ℂ` equals `-∫ x, ⟪f x, pd a g x⟫_ℂ`. -/
 private theorem integral_inner_pd {f g : Sp n → St m} (hf : IsTest f) (hg : IsTest g) (a : Fin n) :
     ∫ x, ⟪pd a f x, g x⟫_ℂ = -∫ x, ⟪f x, pd a g x⟫_ℂ := by
   have hfd : Differentiable ℝ f := hf.1.differentiable (by simp)
   have hgd : Differentiable ℝ g := hg.1.differentiable (by simp)
-  have hφ : ContDiff ℝ ∞ fun y => ⟪f y, g y⟫_ℂ := hf.1.inner ℂ hg.1
-  have hφc : HasCompactSupport fun y => ⟪f y, g y⟫_ℂ :=
-    hg.2.mono fun x hx h0 => hx (by simp [h0])
+  have hφ : ContDiff ℝ ∞ fun y ↦ ⟪f y, g y⟫_ℂ := hf.1.inner ℂ hg.1
+  have hφc : HasCompactSupport fun y ↦ ⟪f y, g y⟫_ℂ :=
+    hg.2.mono fun x hx h0 ↦ hx (by simp [h0])
   have h0 := SymmetricSystem.integral_fderiv_apply_eq_zero_of_isTestScalar hφ hφc
     (EuclideanSpace.single a 1)
-  simp only [fun x => fderiv_inner_apply ℂ (hfd x) (hgd x)] at h0
+  simp only [fun x ↦ fderiv_inner_apply ℂ (hfd x) (hgd x)] at h0
   have i1 := integrable_inner_tt ⟨hf.contDiff_pd a, hf.2.fderiv_apply (𝕜 := ℝ) _⟩ hg
   have i2 := integrable_inner_tt hf ⟨hg.contDiff_pd a, hg.2.fderiv_apply (𝕜 := ℝ) _⟩
   simp only [pd] at i1 i2 ⊢
@@ -304,15 +320,15 @@ private theorem integral_inner_iteratedFDeriv {f g : Sp n → St m} (hf : IsTest
   | zero => simp
   | succ r ih =>
     obtain ⟨a, t, rfl⟩ : ∃ a t, i = Fin.cons a t := ⟨i 0, Fin.tail i, (Fin.cons_self_tail i).symm⟩
-    have hft : IsTest (fun y => iteratedFDeriv ℝ r f y 𝐞[t]) :=
+    have hft : IsTest (fun y ↦ iteratedFDeriv ℝ r f y 𝐞[t]) :=
       ⟨contDiff_iteratedFDeriv_apply hf.1 r _, hasCompactSupport_iteratedFDeriv_apply hf.2 r _⟩
     have hga : IsTest (pd a g) := ⟨hg.contDiff_pd a, hg.2.fderiv_apply (𝕜 := ℝ) _⟩
     have e1 : ∀ x, iteratedFDeriv ℝ (r + 1) f x 𝐞[(Fin.cons a t : Fin (r + 1) → Fin n)] =
-        pd a (fun y => iteratedFDeriv ℝ r f y 𝐞[t]) x := fun x =>
+        pd a (fun y ↦ iteratedFDeriv ℝ r f y 𝐞[t]) x := fun x ↦
       iteratedFDeriv_cons_apply
         ((hf.1.differentiable_iteratedFDeriv (by exact_mod_cast WithTop.coe_lt_top _)) x) a t
     have e2 : ∀ x, iteratedFDeriv ℝ r (pd a g) x 𝐞[t] =
-        iteratedFDeriv ℝ (r + 1) g x 𝐞[(Fin.cons a t : Fin (r + 1) → Fin n)] := fun x =>
+        iteratedFDeriv ℝ (r + 1) g x 𝐞[(Fin.cons a t : Fin (r + 1) → Fin n)] := fun x ↦
       SymmetricSystem.iteratedFDeriv_pd_apply (contDiff_infty.1 hg.1 (r + 1)).contDiffAt a t
     simp_rw [e1]
     rw [integral_inner_pd hft hg, ih hga t]
@@ -325,8 +341,8 @@ private theorem inner_dL2_test {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n) 
     (φ : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ⟪dL2 hr i u, toLpT φ⟫_ℂ = (-1 : ℂ) ^ r * ⟪toL2one k u, toLpT (derivT i φ)⟫_ℂ := by
   refine (denseRange_ofTestFunction_hk k).induction_on
-    (p := fun u => ⟪dL2 hr i u, toLpT φ⟫_ℂ = (-1 : ℂ) ^ r * ⟪toL2one k u, toLpT (derivT i φ)⟫_ℂ)
-    u (isClosed_eq (by fun_prop) (by fun_prop)) fun U => ?_
+    (p := fun u ↦ ⟪dL2 hr i u, toLpT φ⟫_ℂ = (-1 : ℂ) ^ r * ⟪toL2one k u, toLpT (derivT i φ)⟫_ℂ)
+    u (isClosed_eq (by fun_prop) (by fun_prop)) fun U ↦ ?_
   rw [dL2_ofTest, toL2one_ofTestFunction, ← toLpT_apply, inner_toLpT, inner_toLpT]
   exact integral_inner_iteratedFDeriv (isTest_testFunction U) (isTest_testFunction φ) i
 
@@ -343,15 +359,20 @@ private def gammaT {r : ℕ} (i : Fin r → Fin n) :
     𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((⊤ : Opens (Sp n)), St m) :=
   derivT i ∘ₗ S.opTest - S.opTest ∘ₗ derivT i
 
+/-- `(gammaT S i U : Sp n → St m) x` equals `-(∑ l, commut (S.A l) i (pd l (U : Sp n → St m)) x +
+commut S.B i (U : Sp n → St m) x)`. -/
 private theorem coe_gammaT {r : ℕ} (i : Fin r → Fin n) (U : 𝓓((⊤ : Opens (Sp n)), St m))
     (x : Sp n) :
     (gammaT S i U : Sp n → St m) x =
       -(∑ l, commut (S.A l) i (pd l (U : Sp n → St m)) x + commut S.B i (U : Sp n → St m) x) := by
   change iteratedFDeriv ℝ r (S.op (U : Sp n → St m)) x 𝐞[i] -
-    S.op (fun y => iteratedFDeriv ℝ r (U : Sp n → St m) y 𝐞[i]) x = _
+    S.op (fun y ↦ iteratedFDeriv ℝ r (U : Sp n → St m) y 𝐞[i]) x = _
   rw [S.iteratedFDeriv_op_apply (by exact_mod_cast contDiff_infty.1 U.contDiff (r + 1)) i x]
   abel
 
+/-- Assume `f` belongs to $L^2$ with respect to `volume`, `0 ≤ c`, `0 ≤ N`, and `∫ x, ‖f x‖ ^ 2 ≤
+c * N ^ 2`. Then the $L^2$ seminorm of `f` for `volume` is bounded above by the nonnegative
+extended-real value of `√c * N`. -/
 private theorem eLpNorm_le_of_integral_sq_le {f : Sp n → St m} (hf : MemLp f 2 volume) {c N : ℝ}
     (hc : 0 ≤ c) (hN : 0 ≤ N) (h : ∫ x, ‖f x‖ ^ 2 ≤ c * N ^ 2) :
     eLpNorm f 2 volume ≤ ENNReal.ofReal (√c * N) := by
@@ -361,6 +382,8 @@ private theorem eLpNorm_le_of_integral_sq_le {f : Sp n → St m} (hf : MemLp f 2
   calc √(∫ x, ‖f x‖ ^ 2) ≤ √(c * N ^ 2) := Real.sqrt_le_sqrt h
     _ = √c * N := by rw [Real.sqrt_mul hc, Real.sqrt_sq hN]
 
+/-- If `f` is continuous and `f` has compact support, then `f` belongs to $L^2$ with respect to
+`volume`. -/
 private theorem memLp_of_continuous {f : Sp n → St m} (hf : Continuous f)
     (hc : HasCompactSupport f) :
     MemLp f 2 volume :=
@@ -374,29 +397,29 @@ private theorem exists_norm_gammaT_le {C : ℝ} {k : ℕ} (hA : ∀ j, CoeffBoun
   set w := ContinuousWeight.one (⊤ : Opens (Sp n))
   have hGA : ∀ l : Fin n, 1 ≤ r → ∀ U : 𝓓((⊤ : Opens (Sp n)), St m),
       hkNormSq (r - 1) w (pdT l U : Sp n → St m) ≤ hkNormSq k w (U : Sp n → St m) :=
-    fun l hj U => by
+    fun l hj U ↦ by
       have h := hkNormSq_pd_le (r - 1)
         (by exact_mod_cast contDiff_infty.1 U.contDiff (r - 1 + 1)) w l
       rw [Nat.sub_add_cancel hj] at h
       exact h.trans (hkNormSq_mono hr _ _)
-  choose CA hCA0 hCA using fun l => exists_integral_commut_le (hA l) w hr (pdT l) (hGA l)
+  choose CA hCA0 hCA using fun l ↦ exists_integral_commut_le (hA l) w hr (pdT l) (hGA l)
   obtain ⟨CB, hCB0, hCB⟩ := exists_integral_commut_le hB w hr id
-    (fun _ U => hkNormSq_mono (by omega) _ _)
-  refine ⟨∑ l, √(CA l) + √CB, by positivity, fun i U => ?_⟩
+    (fun _ U ↦ hkNormSq_mono (by omega) _ _)
+  refine ⟨∑ l, √(CA l) + √CB, by positivity, fun i U ↦ ?_⟩
   have hU : ContDiff ℝ r (U : Sp n → St m) := contDiff_infty.1 U.contDiff r
   have hUc := U.hasCompactSupport
   set N := ‖(ofTestFunction U : Hk n m k)‖
   have hN : N ^ 2 = hkNormSq k w (U : Sp n → St m) := norm_sq_ofTestFunction_eq_hkNormSq _ k U
-  have cA : ∀ l, Continuous (commut (S.A l) i (pd l (U : Sp n → St m))) := fun l =>
+  have cA : ∀ l, Continuous (commut (S.A l) i (pd l (U : Sp n → St m))) := fun l ↦
     continuous_commut (contDiff_infty.1 (S.contDiff_A l) r)
       (contDiff_infty.1 (contDiff_pd_of_contDiff U.contDiff l) r) i
-  have sA : ∀ l, HasCompactSupport (commut (S.A l) i (pd l (U : Sp n → St m))) := fun l =>
+  have sA : ∀ l, HasCompactSupport (commut (S.A l) i (pd l (U : Sp n → St m))) := fun l ↦
     hasCompactSupport_commut _ (hUc.fderiv_apply (𝕜 := ℝ) _) i
   have cB : Continuous (commut S.B i (U : Sp n → St m)) :=
     continuous_commut (contDiff_infty.1 S.contDiff_B r) hU i
   have sB : HasCompactSupport (commut S.B i (U : Sp n → St m)) := hasCompactSupport_commut _ hUc i
   have eA : ∀ l, eLpNorm (commut (S.A l) i (pd l (U : Sp n → St m))) 2 volume ≤
-      ENNReal.ofReal (√(CA l) * N) := fun l => by
+      ENNReal.ofReal (√(CA l) * N) := fun l ↦ by
     refine eLpNorm_le_of_integral_sq_le (memLp_of_continuous (cA l) (sA l)) (hCA0 l)
       (norm_nonneg _) ?_
     rw [hN]
@@ -413,17 +436,16 @@ private theorem exists_norm_gammaT_le {C : ℝ} {k : ℕ} (hA : ∀ j, CoeffBoun
     rw [coe_gammaT]
     simp [Finset.sum_apply]
   rw [hfun, eLpNorm_neg]
-  refine (eLpNorm_add_le (Finset.aestronglyMeasurable_sum _ fun l _ =>
-    (cA l).aestronglyMeasurable) cB.aestronglyMeasurable one_le_two).trans ?_
-  refine (add_le_add (eLpNorm_sum_le (fun l _ => (cA l).aestronglyMeasurable) one_le_two)
+  refine (eLpNorm_add_le one_le_two).trans ?_
+  refine (add_le_add (eLpNorm_sum_le one_le_two)
     eB).trans ?_
   calc ∑ l, eLpNorm (commut (S.A l) i (pd l (U : Sp n → St m))) 2 volume +
         ENNReal.ofReal (√CB * N)
       ≤ ∑ l, ENNReal.ofReal (√(CA l) * N) + ENNReal.ofReal (√CB * N) := by
         gcongr with l; exact eA l
     _ = ENNReal.ofReal ((∑ l, √(CA l) + √CB) * N) := by
-        rw [← ENNReal.ofReal_sum_of_nonneg (fun l _ => by positivity),
-          ← ENNReal.ofReal_add (Finset.sum_nonneg fun l _ => by positivity) (by positivity),
+        rw [← ENNReal.ofReal_sum_of_nonneg (fun l _ ↦ by positivity),
+          ← ENNReal.ofReal_add (Finset.sum_nonneg fun l _ ↦ by positivity) (by positivity),
           add_mul, Finset.sum_mul]
 
 /-- `∂ᵢ L − L ∂ᵢ`, extended to a bounded map `Hᵏ → L²`. -/
@@ -432,8 +454,9 @@ private theorem exists_gamma {C : ℝ} {k : ℕ} (hA : ∀ j, CoeffBound (S.A j)
     ∃ CΓ, 0 ≤ CΓ ∧ ∀ i : Fin r → Fin n, ∃ Γ : Hk n m k →L[ℂ] L2 n m,
       (∀ U, Γ (ofTestFunction U) = toLpT (gammaT S i U)) ∧ ∀ u, ‖Γ u‖ ≤ CΓ * ‖u‖ := by
   obtain ⟨CΓ, hCΓ0, hCΓ⟩ := S.exists_norm_gammaT_le hA hB hr
-  exact ⟨CΓ, hCΓ0, fun i => exists_ext k (toLpT ∘ₗ gammaT S i) (hCΓ i)⟩
+  exact ⟨CΓ, hCΓ0, fun i ↦ exists_ext k (toLpT ∘ₗ gammaT S i) (hCΓ i)⟩
 
+/-- `⟪toLpT (S.opTest U), toLpT V⟫_ℂ` equals `⟪toLpT U, toLpT (S.adjoint.opTest V)⟫_ℂ`. -/
 private theorem inner_toLpT_op (U V : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ⟪toLpT (S.opTest U), toLpT V⟫_ℂ = ⟪toLpT U, toLpT (S.adjoint.opTest V)⟫_ℂ :=
   S.inner_testToLp_op (isTest_testFunction U) (isTest_testFunction V)
@@ -446,10 +469,10 @@ private theorem inner_dL2_adjoint {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin 
       (-1 : ℂ) ^ r * ⟪toL2one k u, toLpT (S.adjoint.opTest (derivT i φ))⟫_ℂ -
         ⟪Γ u, toLpT φ⟫_ℂ := by
   refine (denseRange_ofTestFunction_hk k).induction_on
-    (p := fun u => ⟪dL2 hr i u, toLpT (S.adjoint.opTest φ)⟫_ℂ =
+    (p := fun u ↦ ⟪dL2 hr i u, toLpT (S.adjoint.opTest φ)⟫_ℂ =
       (-1 : ℂ) ^ r * ⟪toL2one k u, toLpT (S.adjoint.opTest (derivT i φ))⟫_ℂ -
         ⟪Γ u, toLpT φ⟫_ℂ)
-    u (isClosed_eq (by fun_prop) (by fun_prop)) fun U => ?_
+    u (isClosed_eq (by fun_prop) (by fun_prop)) fun U ↦ ?_
   rw [dL2_ofTest, toL2one_ofTestFunction, ← toLpT_apply, hΓ, ← inner_toLpT_op,
     ← inner_toLpT_op, gammaT, LinearMap.sub_apply, map_sub, inner_sub_left,
     LinearMap.comp_apply, LinearMap.comp_apply, inner_toLpT, inner_toLpT (derivT i (S.opTest U))]
@@ -480,38 +503,40 @@ variable {n m : ℕ}
 /-- Multiplication by a bounded continuous matrix function on `L²`. -/
 private theorem exists_mulL2 {a : Sp n → (St m →L[ℂ] St m)} (ha : Continuous a) {c : ℝ}
     (hc : ∀ x, ‖a x‖ ≤ c) :
-    ∃ M : L2 n m →L[ℂ] L2 n m, ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => a x (g x) := by
-  have hm : ∀ g : L2 n m, AEStronglyMeasurable (fun x => a x (g x)) volume := fun g =>
+    ∃ M : L2 n m →L[ℂ] L2 n m, ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x ↦ a x (g x) := by
+  have hm : ∀ g : L2 n m, AEStronglyMeasurable (fun x ↦ a x (g x)) volume := fun g ↦
     (continuous_fst.clm_apply continuous_snd).comp_aestronglyMeasurable
       (ha.aestronglyMeasurable.prodMk (Lp.aestronglyMeasurable g))
-  have hb : ∀ (g : L2 n m) x, ‖a x (g x)‖ ≤ c * ‖g x‖ := fun g x =>
+  have hb : ∀ (g : L2 n m) x, ‖a x (g x)‖ ≤ c * ‖g x‖ := fun g x ↦
     ((a x).le_opNorm _).trans (by gcongr; exact hc x)
-  have hL : ∀ g : L2 n m, MemLp (fun x => a x (g x)) 2 volume := fun g =>
+  have hL : ∀ g : L2 n m, MemLp (fun x ↦ a x (g x)) 2 volume := fun g ↦
     (Lp.memLp g).of_le_mul (hm g) (ae_of_all _ (hb g))
   let f : L2 n m →ₗ[ℂ] L2 n m :=
-    { toFun := fun g => (hL g).toLp _
-      map_add' := fun g h => by
+    { toFun := fun g ↦ (hL g).toLp _
+      map_add' := fun g h ↦ by
         rw [← MemLp.toLp_add]
         refine MemLp.toLp_congr _ _ ?_
         filter_upwards [Lp.coeFn_add g h] with x hx
         simp only [Pi.add_apply]
         rw [hx, Pi.add_apply, map_add]
-      map_smul' := fun z g => by
+      map_smul' := fun z g ↦ by
         rw [← MemLp.toLp_const_smul]
         refine MemLp.toLp_congr _ _ ?_
         filter_upwards [Lp.coeFn_smul z g] with x hx
         simp only [Pi.smul_apply]
         rw [hx, Pi.smul_apply, map_smul]
         rfl }
-  refine ⟨f.mkContinuous c fun g => ?_, fun g => (hL g).coeFn_toLp⟩
+  refine ⟨f.mkContinuous c fun g ↦ ?_, fun g ↦ (hL g).coeFn_toLp⟩
   refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
   filter_upwards [(hL g).coeFn_toLp] with x hx
   change ‖((hL g).toLp _ : Sp n → St m) x‖ ≤ _
   rw [hx]
   exact hb g x
 
+/-- If `∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x ↦ a x (g x)`, then `⟪M g, h⟫_ℂ` is the integral
+`∫ x, ⟪a x (g x), h x⟫_ℂ`. -/
 private theorem inner_mulL2_left {a : Sp n → (St m →L[ℂ] St m)} {M : L2 n m →L[ℂ] L2 n m}
-    (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => a x (g x)) (g h : L2 n m) :
+    (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x ↦ a x (g x)) (g h : L2 n m) :
     ⟪M g, h⟫_ℂ = ∫ x, ⟪a x (g x), h x⟫_ℂ := by
   rw [L2.inner_def]
   refine integral_congr_ae ?_
@@ -521,10 +546,10 @@ private theorem inner_mulL2_left {a : Sp n → (St m →L[ℂ] St m)} {M : L2 n 
 /-- Multiplication by a pointwise self-adjoint matrix function is symmetric. -/
 private theorem inner_mulL2_symm {a : Sp n → (St m →L[ℂ] St m)} (hsa : ∀ x, IsSelfAdjoint (a x))
     {M : L2 n m →L[ℂ] L2 n m}
-    (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => a x (g x)) (g h : L2 n m) :
+    (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x ↦ a x (g x)) (g h : L2 n m) :
     ⟪M g, h⟫_ℂ = ⟪g, M h⟫_ℂ := by
   rw [inner_mulL2_left hM, ← inner_conj_symm, inner_mulL2_left hM, ← integral_conj]
-  refine integral_congr_ae (ae_of_all _ fun x => ?_)
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   change ⟪a x (g x), h x⟫_ℂ = (starRingEnd ℂ) ⟪a x (h x), g x⟫_ℂ
   rw [inner_conj_symm]
   exact ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 (hsa x) _ _
@@ -532,19 +557,23 @@ private theorem inner_mulL2_symm {a : Sp n → (St m →L[ℂ] St m)} (hsa : ∀
 /-- Multiplication by a smooth matrix function on test functions. -/
 private def mulT {a : Sp n → (St m →L[ℂ] St m)} (ha : ContDiff ℝ ∞ a) :
     𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((⊤ : Opens (Sp n)), St m) where
-  toFun U := ⟨fun x => a x ((U : Sp n → St m) x), contDiff_clm_apply_complex ha U.contDiff,
-    U.hasCompactSupport.mono fun x hx h0 => hx (by simp [h0]), by simp⟩
-  map_add' U V := TestFunction.ext fun x => by simp
-  map_smul' c U := TestFunction.ext fun x => by simp
+  toFun U := ⟨fun x ↦ a x ((U : Sp n → St m) x), contDiff_clm_apply_complex ha U.contDiff,
+    U.hasCompactSupport.mono fun x hx h0 ↦ hx (by simp [h0]), by simp⟩
+  map_add' U V := TestFunction.ext fun x ↦ by simp
+  map_smul' c U := TestFunction.ext fun x ↦ by simp
 
+/-- If `a` is smooth, then `((mulT ha U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m)` is given
+pointwise by `fun x ↦ a x ((U : Sp n → St m) x)`. -/
 @[simp] private theorem coe_mulT {a : Sp n → (St m →L[ℂ] St m)} (ha : ContDiff ℝ ∞ a)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ((mulT ha U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) =
-      fun x => a x ((U : Sp n → St m) x) := rfl
+      fun x ↦ a x ((U : Sp n → St m) x) := rfl
 
+/-- If `a` is smooth and `∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x ↦ a x (g x)`, then `toLpT
+(mulT ha U)` equals `M (toLpT U)`. -/
 private theorem toLpT_mulT {a : Sp n → (St m →L[ℂ] St m)} (ha : ContDiff ℝ ∞ a)
     {M : L2 n m →L[ℂ] L2 n m}
-    (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => a x (g x))
+    (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x ↦ a x (g x))
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     toLpT (mulT ha U) = M (toLpT U) := by
   refine Lp.ext ?_
@@ -557,7 +586,7 @@ private theorem toLpT_mulT {a : Sp n → (St m →L[ℂ] St m)} (ha : ContDiff �
 private theorem integral_iteratedFDeriv_mul_le {k : ℕ} {C : ℝ} {a : Sp n → (St m →L[ℂ] St m)}
     (ha : ContDiff ℝ ∞ a) (hab : ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j a x‖ ≤ C) {r : ℕ}
     (hr : r ≤ k) (i : Fin r → Fin n) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
-    ∫ x, ‖iteratedFDeriv ℝ r (fun y => a y ((U : Sp n → St m) y)) x 𝐞[i]‖ ^ 2 ≤
+    ∫ x, ‖iteratedFDeriv ℝ r (fun y ↦ a y ((U : Sp n → St m) y)) x 𝐞[i]‖ ^ 2 ≤
       (2 * C ^ 2 + 2 * commCst n r C) *
         hkNormSq k (ContinuousWeight.one (⊤ : Opens (Sp n))) (U : Sp n → St m) := by
   have hU := U.contDiff
@@ -565,50 +594,50 @@ private theorem integral_iteratedFDeriv_mul_le {k : ℕ} {C : ℝ} {a : Sp n →
   set u : Sp n → St m := (U : Sp n → St m)
   set w := ContinuousWeight.one (⊤ : Opens (Sp n))
   have hC : 0 ≤ C := (norm_nonneg _).trans (hab 0 (Nat.zero_le _) 0)
-  have hcb : CoeffBound a k C := ⟨contDiff_infty.1 ha k, fun j _ hjk x => hab j hjk x⟩
-  have hax : ∀ x, ‖a x‖ ≤ C := fun x => by simpa using hab 0 (Nat.zero_le _) x
+  have hcb : CoeffBound a k C := ⟨contDiff_infty.1 ha k, fun j _ hjk x ↦ hab j hjk x⟩
+  have hax : ∀ x, ‖a x‖ ≤ C := fun x ↦ by simpa using hab 0 (Nat.zero_le _) x
   set K := commCst n r C
   have hK : 0 ≤ K := commCst_nonneg n r C
-  have hsq : ∀ (s : ℕ) (i' : Fin s → Fin n), Integrable fun x =>
+  have hsq : ∀ (s : ℕ) (i' : Fin s → Fin n), Integrable fun x ↦
       ‖iteratedFDeriv ℝ s u x 𝐞[i']‖ ^ 2 :=
-    fun s i' => integrable_norm_sq_of_hasCompactSupport
+    fun s i' ↦ integrable_norm_sq_of_hasCompactSupport
       (continuous_iteratedFDeriv_apply (contDiff_infty.1 hU s) _)
       (hasCompactSupport_iteratedFDeriv_apply hUc s _)
-  have hpt : ∀ x, ‖iteratedFDeriv ℝ r (fun y => a y (u y)) x 𝐞[i]‖ ^ 2 ≤
+  have hpt : ∀ x, ‖iteratedFDeriv ℝ r (fun y ↦ a y (u y)) x 𝐞[i]‖ ^ 2 ≤
       2 * C ^ 2 * ‖iteratedFDeriv ℝ r u x 𝐞[i]‖ ^ 2 + 2 * K *
         ∑ s ∈ Finset.range r, ∑ i' : Fin s → Fin n, ‖iteratedFDeriv ℝ s u x 𝐞[i']‖ ^ 2 := by
     intro x
-    have h1 : ‖iteratedFDeriv ℝ r (fun y => a y (u y)) x 𝐞[i] -
+    have h1 : ‖iteratedFDeriv ℝ r (fun y ↦ a y (u y)) x 𝐞[i] -
         a x (iteratedFDeriv ℝ r u x 𝐞[i])‖ ^ 2 ≤
         K * ∑ s ∈ Finset.range r, ∑ i' : Fin s → Fin n, ‖iteratedFDeriv ℝ s u x 𝐞[i']‖ ^ 2 :=
       norm_commut_sq_le hcb (contDiff_infty.1 hU r) hr i x
     have h2 : ‖a x (iteratedFDeriv ℝ r u x 𝐞[i])‖ ≤ C * ‖iteratedFDeriv ℝ r u x 𝐞[i]‖ :=
       ((a x).le_opNorm _).trans (by gcongr; exact hax x)
-    have h3 : ‖iteratedFDeriv ℝ r (fun y => a y (u y)) x 𝐞[i]‖ ≤
-        ‖a x (iteratedFDeriv ℝ r u x 𝐞[i])‖ + ‖iteratedFDeriv ℝ r (fun y => a y (u y)) x 𝐞[i] -
+    have h3 : ‖iteratedFDeriv ℝ r (fun y ↦ a y (u y)) x 𝐞[i]‖ ≤
+        ‖a x (iteratedFDeriv ℝ r u x 𝐞[i])‖ + ‖iteratedFDeriv ℝ r (fun y ↦ a y (u y)) x 𝐞[i] -
           a x (iteratedFDeriv ℝ r u x 𝐞[i])‖ :=
       norm_le_insert' _ _
     have h4 := norm_nonneg (a x (iteratedFDeriv ℝ r u x 𝐞[i]))
-    have h5 := norm_nonneg (iteratedFDeriv ℝ r (fun y => a y (u y)) x 𝐞[i] -
+    have h5 := norm_nonneg (iteratedFDeriv ℝ r (fun y ↦ a y (u y)) x 𝐞[i] -
       a x (iteratedFDeriv ℝ r u x 𝐞[i]))
     have h6 : ‖a x (iteratedFDeriv ℝ r u x 𝐞[i])‖ ^ 2 ≤
         C ^ 2 * ‖iteratedFDeriv ℝ r u x 𝐞[i]‖ ^ 2 := by
       rw [← mul_pow]; exact pow_le_pow_left₀ h4 h2 2
     have h7 := pow_le_pow_left₀ (norm_nonneg _) h3 2
     nlinarith [sq_nonneg (‖a x (iteratedFDeriv ℝ r u x 𝐞[i])‖ -
-      ‖iteratedFDeriv ℝ r (fun y => a y (u y)) x 𝐞[i] - a x (iteratedFDeriv ℝ r u x 𝐞[i])‖)]
-  have hI2 : Integrable fun x => ∑ s ∈ Finset.range r, ∑ i' : Fin s → Fin n,
+      ‖iteratedFDeriv ℝ r (fun y ↦ a y (u y)) x 𝐞[i] - a x (iteratedFDeriv ℝ r u x 𝐞[i])‖)]
+  have hI2 : Integrable fun x ↦ ∑ s ∈ Finset.range r, ∑ i' : Fin s → Fin n,
       ‖iteratedFDeriv ℝ s u x 𝐞[i']‖ ^ 2 :=
-    integrable_finsetSum _ fun s _ => integrable_finsetSum _ fun i' _ => hsq s i'
-  have hint : Integrable fun x => 2 * C ^ 2 * ‖iteratedFDeriv ℝ r u x 𝐞[i]‖ ^ 2 + 2 * K *
+    integrable_finsetSum _ fun s _ ↦ integrable_finsetSum _ fun i' _ ↦ hsq s i'
+  have hint : Integrable fun x ↦ 2 * C ^ 2 * ‖iteratedFDeriv ℝ r u x 𝐞[i]‖ ^ 2 + 2 * K *
       ∑ s ∈ Finset.range r, ∑ i' : Fin s → Fin n, ‖iteratedFDeriv ℝ s u x 𝐞[i']‖ ^ 2 :=
     ((hsq r i).const_mul _).add (hI2.const_mul _)
-  refine (integral_mono_of_nonneg (ae_of_all _ fun x => sq_nonneg _) hint
+  refine (integral_mono_of_nonneg (ae_of_all _ fun x ↦ sq_nonneg _) hint
     (ae_of_all _ hpt)).trans ?_
   rw [integral_add ((hsq r i).const_mul _) (hI2.const_mul _), integral_const_mul,
     integral_const_mul,
-    integral_finsetSum _ fun s _ => integrable_finsetSum _ fun i' _ => hsq s i']
-  simp_rw [integral_finsetSum _ fun i' _ => hsq _ i']
+    integral_finsetSum _ fun s _ ↦ integrable_finsetSum _ fun i' _ ↦ hsq s i']
+  simp_rw [integral_finsetSum _ fun i' _ ↦ hsq _ i']
   have hN := hkNormSq_nonneg' k w u
   have e1 : ∫ x, ‖iteratedFDeriv ℝ r u x 𝐞[i]‖ ^ 2 ≤ hkNormSq k w u := by
     simpa [w] using integral_le_hkNormSq hr w i u
@@ -617,7 +646,7 @@ private theorem integral_iteratedFDeriv_mul_le {k : ℕ} {C : ℝ} {a : Sp n →
     rw [hkNormSq]
     simp only [w, ContinuousWeight.one_apply, one_mul]
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.2 (by omega))
-      fun s _ _ => Finset.sum_nonneg fun i' _ => integral_nonneg fun x => sq_nonneg _
+      fun s _ _ ↦ Finset.sum_nonneg fun i' _ ↦ integral_nonneg fun x ↦ sq_nonneg _
   nlinarith [mul_le_mul_of_nonneg_left e1 (by positivity : (0 : ℝ) ≤ 2 * C ^ 2),
     mul_le_mul_of_nonneg_left e2 (by positivity : (0 : ℝ) ≤ 2 * K)]
 
@@ -628,26 +657,26 @@ private theorem exists_mulHk_bound (k : ℕ) (C : ℝ) :
       (∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j a x‖ ≤ C) →
       ∃ Ma : Hk n m k →L[ℂ] Hk n m k,
         (∀ U, Ma (ofTestFunction U) = ofTestFunction (mulT ha U)) ∧ ∀ u, ‖Ma u‖ ≤ K * ‖u‖ := by
-  set Kr : ℕ → ℝ := fun r => 2 * C ^ 2 + 2 * commCst n r C
-  have hKr : ∀ r, 0 ≤ Kr r := fun r => by
+  set Kr : ℕ → ℝ := fun r ↦ 2 * C ^ 2 + 2 * commCst n r C
+  have hKr : ∀ r, 0 ≤ Kr r := fun r ↦ by
     have := commCst_nonneg n r C
     positivity
   set Km := ∑ r ∈ Finset.range (k + 1), Kr r
-  have hKm : ∀ r ∈ Finset.range (k + 1), Kr r ≤ Km := fun r hr =>
-    Finset.single_le_sum (fun s _ => hKr s) hr
+  have hKm : ∀ r ∈ Finset.range (k + 1), Kr r ≤ Km := fun r hr ↦
+    Finset.single_le_sum (fun s _ ↦ hKr s) hr
   set Kt := ∑ r ∈ Finset.range (k + 1), ∑ _i : Fin r → Fin n, Km
-  have hKt : 0 ≤ Kt := Finset.sum_nonneg fun r _ => Finset.sum_nonneg fun _ _ =>
-    Finset.sum_nonneg fun s _ => hKr s
-  refine ⟨√Kt, Real.sqrt_nonneg _, fun a ha hab => ?_⟩
+  have hKt : 0 ≤ Kt := Finset.sum_nonneg fun r _ ↦ Finset.sum_nonneg fun _ _ ↦
+    Finset.sum_nonneg fun s _ ↦ hKr s
+  refine ⟨√Kt, Real.sqrt_nonneg _, fun a ha hab ↦ ?_⟩
   refine exists_ext k (testFunctionToWeightedWkpSpace ℂ volume
-    (ContinuousWeight.one (⊤ : Opens (Sp n))) 2 k (St m) ∘ₗ mulT ha) fun U => ?_
+    (ContinuousWeight.one (⊤ : Opens (Sp n))) 2 k (St m) ∘ₗ mulT ha) fun U ↦ ?_
   change ‖(ofTestFunction (mulT ha U) : Hk n m k)‖ ≤ _
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
   rw [mul_pow, Real.sq_sqrt hKt, norm_ofTest_sq_eq, norm_sq_ofTestFunction_eq_hkNormSq,
     Finset.sum_mul]
-  refine Finset.sum_le_sum fun r hr => ?_
+  refine Finset.sum_le_sum fun r hr ↦ ?_
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun i _ => ?_
+  refine Finset.sum_le_sum fun i _ ↦ ?_
   rw [toLpT_apply, norm_testToLp_sq]
   have hrk : r ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hr)
   refine (integral_iteratedFDeriv_mul_le ha hab hrk i U).trans ?_
@@ -667,80 +696,89 @@ variable {n m : ℕ} (S : SymmetricSystem n m)
 private def chiM (R : ℝ) (x : Sp n) : St m →L[ℂ] St m :=
   (cutoffFn R x : ℂ) • ContinuousLinearMap.id ℂ (St m)
 
+/-- `chiM (n := n) (m := m) R` is smooth. -/
 private theorem contDiff_chiM (R : ℝ) : ContDiff ℝ ∞ (chiM (n := n) (m := m) R) :=
   (Complex.ofRealCLM.contDiff.comp (contDiff_cutoffFn R)).smul contDiff_const
 
+/-- The norm of `chiM (m := m) R x` is bounded above by `1`. -/
 private theorem norm_chiM_le (R : ℝ) (x : Sp n) : ‖chiM (m := m) R x‖ ≤ 1 := by
   rw [chiM, norm_smul, Complex.norm_real, cutoffFn, Real.norm_of_nonneg
     (EuclideanBallCutoff.cutoff_nonneg _ _ _)]
-  exact mul_le_one₀ (EuclideanBallCutoff.cutoff_le_one _ _ _) (norm_nonneg _)
-    ContinuousLinearMap.norm_id_le
+  exact (mul_le_of_le_one_left (norm_nonneg _) (EuclideanBallCutoff.cutoff_le_one _ _ _)).trans ContinuousLinearMap.norm_id_le
 
+/-- `chiM (m := m) R x` is self-adjoint. -/
 private theorem isSelfAdjoint_chiM (R : ℝ) (x : Sp n) : IsSelfAdjoint (chiM (m := m) R x) := by
-  refine ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 fun u v => ?_
+  refine ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 fun u v ↦ ?_
   change ⟪chiM R x u, v⟫_ℂ = ⟪u, chiM R x v⟫_ℂ
   simp only [chiM, smul_apply, ContinuousLinearMap.id_apply, inner_smul_left,
     inner_smul_right, Complex.conj_ofReal]
 
+/-- `smulTest (cutoffFn R) (contDiff_cutoffFn R) U` equals `mulT (contDiff_chiM R) U`. -/
 private theorem smulTest_eq_mulT (R : ℝ) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     smulTest (cutoffFn R) (contDiff_cutoffFn R) U = mulT (contDiff_chiM R) U :=
-  TestFunction.ext fun x => by simp [chiM, Complex.coe_smul]
+  TestFunction.ext fun x ↦ by simp [chiM, Complex.coe_smul]
 
 /-- `T (M_a u) = a · T u`, from the identity on test functions. -/
 private theorem toL2one_comm {k : ℕ} {a : Sp n → (St m →L[ℂ] St m)} (ha : ContDiff ℝ ∞ a)
     {M : L2 n m →L[ℂ] L2 n m}
-    (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => a x (g x))
+    (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x ↦ a x (g x))
     {Ma : Hk n m k →L[ℂ] Hk n m k}
     (hMa : ∀ U, Ma (ofTestFunction U) = ofTestFunction (mulT ha U))
     (u : Hk n m k) : toL2one k (Ma u) = M (toL2one k u) := by
   refine (denseRange_ofTestFunction_hk k).induction_on
-    (p := fun u => toL2one k (Ma u) = M (toL2one k u)) u
-    (isClosed_eq (by fun_prop) (by fun_prop)) fun U => ?_
+    (p := fun u ↦ toL2one k (Ma u) = M (toL2one k u)) u
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun U ↦ ?_
   rw [hMa, toL2one_ofTestFunction, toL2one_ofTestFunction, ← toLpT_apply, ← toLpT_apply,
     toLpT_mulT ha hM]
 
+/-- If `0 < R` and `∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x ↦ chiM R x (g x)`, then `toL2one k
+(cutMul k R u)` equals `M (toL2one k u)`. -/
 private theorem toL2one_cutMul {k : ℕ} {R : ℝ} (hR : 0 < R) {M : L2 n m →L[ℂ] L2 n m}
-    (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => chiM R x (g x)) (u : Hk n m k) :
+    (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x ↦ chiM R x (g x)) (u : Hk n m k) :
     toL2one k (cutMul k R u) = M (toL2one k u) :=
-  toL2one_comm (contDiff_chiM R) hM (fun U => by rw [cutMul_ofTest k hR, smulTest_eq_mulT]) u
+  toL2one_comm (contDiff_chiM R) hM (fun U ↦ by rw [cutMul_ofTest k hR, smulTest_eq_mulT]) u
 
 /-- The commutator `[L, χ_R] = −Σₗ (∂ₗχ_R) Aₗ`, up to sign. -/
 private def errFn (R : ℝ) (x : Sp n) : St m →L[ℂ] St m :=
   ∑ l, fderiv ℝ (cutoffFn R) x (EuclideanSpace.single l 1) • S.A l x
 
+/-- The map `fun x ↦ fderiv ℝ (cutoffFn (n := n) R) x (EuclideanSpace.single l 1)` is smooth. -/
 private theorem contDiff_pd_cutoffFn (R : ℝ) (l : Fin n) :
-    ContDiff ℝ ∞ fun x => fderiv ℝ (cutoffFn (n := n) R) x (EuclideanSpace.single l 1) :=
+    ContDiff ℝ ∞ fun x ↦ fderiv ℝ (cutoffFn (n := n) R) x (EuclideanSpace.single l 1) :=
   ((contDiff_cutoffFn R).fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
 
+/-- `S.errFn R` is smooth. -/
 private theorem contDiff_errFn (R : ℝ) : ContDiff ℝ ∞ (S.errFn R) :=
-  ContDiff.sum fun l _ => (contDiff_pd_cutoffFn R l).smul (S.contDiff_A l)
+  ContDiff.sum fun l _ ↦ (contDiff_pd_cutoffFn R l).smul (S.contDiff_A l)
 
+/-- `S.errFn R x v` expands as the sum `∑ l, fderiv ℝ (cutoffFn R) x (EuclideanSpace.single l 1) •
+S.A l x v`. -/
 private theorem errFn_apply (R : ℝ) (x : Sp n) (v : St m) :
     S.errFn R x v = ∑ l, fderiv ℝ (cutoffFn R) x (EuclideanSpace.single l 1) • S.A l x v := by
   simp [errFn]
 
+/-- `S.errFn R x` is self-adjoint. -/
 private theorem isSelfAdjoint_errFn (R : ℝ) (x : Sp n) : IsSelfAdjoint (S.errFn R x) := by
-  refine ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 fun u v => ?_
+  refine ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 fun u v ↦ ?_
   change ⟪S.errFn R x u, v⟫_ℂ = ⟪u, S.errFn R x v⟫_ℂ
   rw [errFn_apply, errFn_apply, sum_inner, inner_sum]
-  refine Finset.sum_congr rfl fun l _ => ?_
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
   rw [← Complex.coe_smul, ← Complex.coe_smul, inner_smul_left, inner_smul_right,
     Complex.conj_ofReal, S.inner_A_left]
 
 /-- Derivatives of `∂ₗχ_R` vanish outside `‖x‖ ≤ 3R`. -/
 private theorem iteratedFDeriv_pd_cutoffFn_eq_zero {R : ℝ} (hR : 0 < R) (l : Fin n) (p : ℕ)
     {x : Sp n} (hx : 3 * R < ‖x‖) :
-    iteratedFDeriv ℝ p (fun y => fderiv ℝ (cutoffFn (n := n) R) y (EuclideanSpace.single l 1))
+    iteratedFDeriv ℝ p (fun y ↦ fderiv ℝ (cutoffFn (n := n) R) y (EuclideanSpace.single l 1))
       x = 0 := by
-  have h1 : cutoffFn (n := n) R =ᶠ[𝓝 x] fun _ => 0 := by
+  have h1 : cutoffFn (n := n) R =ᶠ[𝓝 x] fun _ ↦ 0 := by
     filter_upwards [continuous_norm.continuousAt.eventually (lt_mem_nhds hx)] with y hy
     exact cutoffFn_eq_zero hR hy.le
-  have h2 : (fun y => fderiv ℝ (cutoffFn (n := n) R) y (EuclideanSpace.single l 1)) =ᶠ[𝓝 x]
-      fun _ => 0 := by
+  have h2 : (fun y ↦ fderiv ℝ (cutoffFn (n := n) R) y (EuclideanSpace.single l 1)) =ᶠ[𝓝 x]
+      fun _ ↦ 0 := by
     filter_upwards [h1.fderiv (𝕜 := ℝ)] with y hy
     simp [hy]
   rw [(h2.iteratedFDeriv ℝ p).eq_of_nhds, iteratedFDeriv_fun_zero]
-  rfl
 
 /-- `‖Dʲ(Σₗ (∂ₗχ_R) Aₗ)‖ ≤ C_E` for `j ≤ k` and `R ≥ 1` (`Aₗ` grows linearly, `∂χ_R = O(1/R)`
 is supported in `‖x‖ ≤ 3R`). -/
@@ -750,15 +788,15 @@ private theorem exists_norm_iteratedFDeriv_errFn_le {C : ℝ} (hS : S.Regular C)
   obtain ⟨Cχ, hCχ⟩ := exists_norm_iteratedFDeriv_cutoffFn_le (n := n)
   have hC := hS.nonneg
   set Cm := ∑ p ∈ Finset.range (k + 2), |Cχ p|
-  have hCm : 0 ≤ Cm := Finset.sum_nonneg fun _ _ => abs_nonneg _
-  set Q : Fin n → ℝ := fun l => 2 ^ k * Cm * (‖S.A l 0‖ + 4 * C)
-  have hQ : ∀ l, 0 ≤ Q l := fun l =>
+  have hCm : 0 ≤ Cm := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+  set Q : Fin n → ℝ := fun l ↦ 2 ^ k * Cm * (‖S.A l 0‖ + 4 * C)
+  have hQ : ∀ l, 0 ≤ Q l := fun l ↦
     mul_nonneg (mul_nonneg (by positivity) hCm) (by have := norm_nonneg (S.A l 0); linarith)
-  refine ⟨∑ l, (k + 1) * Q l, fun R hR j hj x => ?_⟩
+  refine ⟨∑ l, (k + 1) * Q l, fun R hR j hj x ↦ ?_⟩
   have hR0 : 0 < R := by linarith
   -- bounds for the factors
   have hf : ∀ (l : Fin n) (p : ℕ), p ≤ k →
-      ‖iteratedFDeriv ℝ p (fun y => fderiv ℝ (cutoffFn (n := n) R) y
+      ‖iteratedFDeriv ℝ p (fun y ↦ fderiv ℝ (cutoffFn (n := n) R) y
         (EuclideanSpace.single l 1)) x‖ ≤ Cm / R := by
     intro l p hp
     refine (norm_iteratedFDeriv_clm_apply_const (((contDiff_cutoffFn R).fderiv_right (m := ∞)
@@ -767,8 +805,8 @@ private theorem exists_norm_iteratedFDeriv_errFn_le {C : ℝ} (hS : S.Regular C)
     rw [hs, one_mul, norm_iteratedFDeriv_fderiv]
     refine (hCχ (p + 1) R hR x).trans ?_
     have h1 : Cχ (p + 1) ≤ Cm :=
-      (le_abs_self _).trans (Finset.single_le_sum (f := fun p => |Cχ p|)
-        (fun _ _ => abs_nonneg _) (Finset.mem_range.2 (by omega)))
+      (le_abs_self _).trans (Finset.single_le_sum (f := fun p ↦ |Cχ p|)
+        (fun _ _ ↦ abs_nonneg _) (Finset.mem_range.2 (by omega)))
     have h2 : R ≤ R ^ (p + 1) := by
       calc R = R ^ 1 := (pow_one R).symm
         _ ≤ R ^ (p + 1) := pow_le_pow_right₀ hR (by omega)
@@ -788,18 +826,18 @@ private theorem exists_norm_iteratedFDeriv_errFn_le {C : ℝ} (hS : S.Regular C)
       have := norm_nonneg x
       nlinarith
   have hsum : iteratedFDeriv ℝ j (S.errFn R) x = ∑ l, iteratedFDeriv ℝ j
-      (fun y => fderiv ℝ (cutoffFn R) y (EuclideanSpace.single l 1) • S.A l y) x := by
-    rw [show S.errFn R = fun y => ∑ l, fderiv ℝ (cutoffFn R) y (EuclideanSpace.single l 1) •
+      (fun y ↦ fderiv ℝ (cutoffFn R) y (EuclideanSpace.single l 1) • S.A l y) x := by
+    rw [show S.errFn R = fun y ↦ ∑ l, fderiv ℝ (cutoffFn R) y (EuclideanSpace.single l 1) •
       S.A l y from rfl]
-    exact iteratedFDeriv_fun_sum_apply fun l _ =>
+    exact iteratedFDeriv_fun_sum_apply fun l _ ↦
       ((contDiff_pd_cutoffFn R l).smul (S.contDiff_A l)).contDiffAt.of_le (mod_cast le_top)
   rw [hsum]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun l _ => ?_)
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun l _ ↦ ?_)
   refine (norm_iteratedFDeriv_smul_le (contDiff_pd_cutoffFn R l) (S.contDiff_A l) x
     (mod_cast le_top)).trans ?_
   by_cases hx : ‖x‖ ≤ 3 * R
   · have hterm : ∀ p ∈ Finset.range (j + 1), (j.choose p : ℝ) *
-        ‖iteratedFDeriv ℝ p (fun y => fderiv ℝ (cutoffFn (n := n) R) y
+        ‖iteratedFDeriv ℝ p (fun y ↦ fderiv ℝ (cutoffFn (n := n) R) y
           (EuclideanSpace.single l 1)) x‖ * ‖iteratedFDeriv ℝ (j - p) (S.A l) x‖ ≤ Q l := by
       intro p hp
       have hp' : p ≤ j := Nat.lt_succ_iff.1 (Finset.mem_range.1 hp)
@@ -812,7 +850,7 @@ private theorem exists_norm_iteratedFDeriv_errFn_le {C : ℝ} (hS : S.Regular C)
         rw [div_le_iff₀ hR0]
         have := norm_nonneg (S.A l 0)
         nlinarith
-      calc (j.choose p : ℝ) * ‖iteratedFDeriv ℝ p (fun y => fderiv ℝ (cutoffFn (n := n) R) y
+      calc (j.choose p : ℝ) * ‖iteratedFDeriv ℝ p (fun y ↦ fderiv ℝ (cutoffFn (n := n) R) y
             (EuclideanSpace.single l 1)) x‖ * ‖iteratedFDeriv ℝ (j - p) (S.A l) x‖
           ≤ 2 ^ k * (Cm / R) * (‖S.A l 0‖ + C + C * ‖x‖) :=
             mul_le_mul (mul_le_mul h1 h2 (norm_nonneg _) (by positivity)) h3 (norm_nonneg _)
@@ -833,6 +871,7 @@ section CutoffWeak
 
 variable {n m : ℕ} (S : SymmetricSystem n m)
 
+/-- `chiM R x v` equals `cutoffFn R x • v`. -/
 private theorem chiM_apply (R : ℝ) (x : Sp n) (v : St m) : chiM R x v = cutoffFn R x • v := by
   simp [chiM, Complex.coe_smul]
 
@@ -840,9 +879,9 @@ private theorem chiM_apply (R : ℝ) (x : Sp n) (v : St m) : chiM R x v = cutoff
 private theorem mulT_chiM_adjoint (R : ℝ) (φ : 𝓓((⊤ : Opens (Sp n)), St m)) :
     mulT (contDiff_chiM R) (S.adjoint.opTest φ) =
       S.adjoint.opTest (mulT (contDiff_chiM R) φ) - mulT (S.contDiff_errFn R) φ := by
-  refine TestFunction.ext fun x => ?_
+  refine TestFunction.ext fun x ↦ ?_
   have e : ((mulT (contDiff_chiM R) φ : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) =
-      fun y => cutoffFn R y • (φ : Sp n → St m) y := funext fun y => chiM_apply R y _
+      fun y ↦ cutoffFn R y • (φ : Sp n → St m) y := funext fun y ↦ chiM_apply R y _
   change chiM R x (S.adjoint.op (φ : Sp n → St m) x) =
     S.adjoint.op ((mulT (contDiff_chiM R) φ : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) x -
       S.errFn R x ((φ : Sp n → St m) x)
@@ -854,9 +893,9 @@ private theorem inner_cutoff_weak {k : ℕ} {U F : Hk n m k}
     (h : ∀ φ : 𝓓((⊤ : Opens (Sp n)), St m),
       ⟪toL2one k U, toLpT (S.adjoint.opTest φ)⟫_ℂ = ⟪toL2one k F, toLpT φ⟫_ℂ)
     (R : ℝ) {Mχ : L2 n m →L[ℂ] L2 n m}
-    (hMχ : ∀ g, (Mχ g : Sp n → St m) =ᵐ[volume] fun x => chiM R x (g x))
+    (hMχ : ∀ g, (Mχ g : Sp n → St m) =ᵐ[volume] fun x ↦ chiM R x (g x))
     {ME : L2 n m →L[ℂ] L2 n m}
-    (hME : ∀ g, (ME g : Sp n → St m) =ᵐ[volume] fun x => S.errFn R x (g x))
+    (hME : ∀ g, (ME g : Sp n → St m) =ᵐ[volume] fun x ↦ S.errFn R x (g x))
     (φ : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ⟪Mχ (toL2one k U), toLpT (S.adjoint.opTest φ)⟫_ℂ =
       ⟪Mχ (toL2one k F) - ME (toL2one k U), toLpT φ⟫_ℂ := by
@@ -877,7 +916,7 @@ variable {n m : ℕ}
 private theorem iteratedFDeriv_cons_apply_real {r : ℕ} (a : Fin n) (i : Fin r → Fin n)
     {κ : Sp n → ℝ} (hκ : ContDiff ℝ ∞ κ) (z : Sp n) :
     iteratedFDeriv ℝ (r + 1) κ z 𝐞[(Fin.cons a i : Fin (r + 1) → Fin n)] =
-      fderiv ℝ (fun y => iteratedFDeriv ℝ r κ y 𝐞[i]) z (EuclideanSpace.single a 1) := by
+      fderiv ℝ (fun y ↦ iteratedFDeriv ℝ r κ y 𝐞[i]) z (EuclideanSpace.single a 1) := by
   rw [single_comp_cons, iteratedFDeriv_succ_apply_cons
     ((hκ.differentiable_iteratedFDeriv (by exact_mod_cast WithTop.coe_lt_top _)) z)]
 
@@ -885,8 +924,8 @@ private theorem iteratedFDeriv_cons_apply_real {r : ℕ} (a : Fin n) (i : Fin r 
 private theorem iteratedFDeriv_convolution_left {κ : Sp n → ℝ} (hκc : HasCompactSupport κ)
     (hκ : ContDiff ℝ ∞ κ) {g : Sp n → St m} (hg : LocallyIntegrable g volume) {r : ℕ}
     (i : Fin r → Fin n) :
-    (fun x => iteratedFDeriv ℝ r (κ ⋆[lsmul ℝ ℝ, volume] g) x 𝐞[i]) =
-      (fun z => iteratedFDeriv ℝ r κ z 𝐞[i]) ⋆[lsmul ℝ ℝ, volume] g := by
+    (fun x ↦ iteratedFDeriv ℝ r (κ ⋆[lsmul ℝ ℝ, volume] g) x 𝐞[i]) =
+      (fun z ↦ iteratedFDeriv ℝ r κ z 𝐞[i]) ⋆[lsmul ℝ ℝ, volume] g := by
   induction r with
   | zero =>
     funext x
@@ -908,17 +947,17 @@ private theorem iteratedFDeriv_convolution_left {κ : Sp n → ℝ} (hκc : HasC
 /-- Derivatives of the reflected kernel `y ↦ κ(x − y) e`. -/
 private theorem iteratedFDeriv_kernel {κ : Sp n → ℝ} (hκ : ContDiff ℝ ∞ κ) (x : Sp n) (e : St m)
     {r : ℕ} (i : Fin r → Fin n) :
-    (fun y => iteratedFDeriv ℝ r (fun y => κ (x - y) • e) y 𝐞[i]) =
-      fun y => ((-1 : ℝ) ^ r * iteratedFDeriv ℝ r κ (x - y) 𝐞[i]) • e := by
+    (fun y ↦ iteratedFDeriv ℝ r (fun y ↦ κ (x - y) • e) y 𝐞[i]) =
+      fun y ↦ ((-1 : ℝ) ^ r * iteratedFDeriv ℝ r κ (x - y) 𝐞[i]) • e := by
   induction r with
   | zero =>
     funext y
     simp
   | succ r ih =>
     obtain ⟨a, t, rfl⟩ : ∃ a t, i = Fin.cons a t := ⟨i 0, Fin.tail i, (Fin.cons_self_tail i).symm⟩
-    have hφ : ContDiff ℝ ∞ (fun y => κ (x - y) • e) :=
+    have hφ : ContDiff ℝ ∞ (fun y ↦ κ (x - y) • e) :=
       (hκ.comp (contDiff_const.sub contDiff_id)).smul contDiff_const
-    have hκ₁ : ContDiff ℝ ∞ (fun z => (-1 : ℝ) ^ r * iteratedFDeriv ℝ r κ z 𝐞[t]) :=
+    have hκ₁ : ContDiff ℝ ∞ (fun z ↦ (-1 : ℝ) ^ r * iteratedFDeriv ℝ r κ z 𝐞[t]) :=
       contDiff_const.mul (contDiff_iteratedFDeriv_apply hκ r _)
     funext y
     rw [iteratedFDeriv_cons_apply ((hφ.differentiable_iteratedFDeriv
@@ -935,13 +974,14 @@ section Moll
 
 variable {n m : ℕ}
 
+/-- `(g : Sp n → St m)` is locally integrable with respect to `volume`. -/
 private theorem locallyIntegrable_L2 (g : L2 n m) : LocallyIntegrable (g : Sp n → St m) volume :=
   (Lp.memLp g).locallyIntegrable one_le_two
 
 /-- `∂ᵢ(ρ_ε ⋆ u) = ρ_ε ⋆ ∂ᵢu` for `u ∈ Hᵏ`, `|i| ≤ k`. -/
 private theorem iteratedFDeriv_convolution_toL2one {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n)
     (u : Hk n m k) {ε : ℝ} (_hε : 0 < ε) :
-    (fun x => iteratedFDeriv ℝ r ((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume]
+    (fun x ↦ iteratedFDeriv ℝ r ((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume]
         (toL2one k u : Sp n → St m)) x 𝐞[i]) =
       (bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (dL2 hr i u : Sp n → St m) := by
   set ρ := (bumpOfRadius (Sp n) ε).normed volume
@@ -950,11 +990,11 @@ private theorem iteratedFDeriv_convolution_toL2one {k r : ℕ} (hr : r ≤ k) (i
   have hg := locallyIntegrable_L2 (toL2one k u)
   rw [iteratedFDeriv_convolution_left hρc hρ hg i]
   funext x
-  refine ext_inner_left ℂ fun e => ?_
+  refine ext_inner_left ℂ fun e ↦ ?_
   have hφ := isTest_kernel hρc hρ x e
   set φT : 𝓓((⊤ : Opens (Sp n)), St m) := hφ.toTestFunction
   have hφT : ((derivT i φT : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) =
-      fun y => ((-1 : ℝ) ^ r * iteratedFDeriv ℝ r ρ (x - y) 𝐞[i]) • e :=
+      fun y ↦ ((-1 : ℝ) ^ r * iteratedFDeriv ℝ r ρ (x - y) 𝐞[i]) • e :=
     iteratedFDeriv_kernel hρ x e i
   have hsgn : ((-1 : ℂ) ^ r) * ((-1 : ℂ) ^ r) = 1 := by
     rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
@@ -970,7 +1010,7 @@ private theorem iteratedFDeriv_convolution_toL2one {k r : ℕ} (hr : r ≤ k) (i
   have hpt : ∀ y, ⟪((-1 : ℝ) ^ r * iteratedFDeriv ℝ r ρ (x - y) 𝐞[i]) • e,
       (toL2one k u : Sp n → St m) y⟫_ℂ =
       (-1 : ℂ) ^ r * ⟪iteratedFDeriv ℝ r ρ (x - y) 𝐞[i] • e, (toL2one k u : Sp n → St m) y⟫_ℂ :=
-    fun y => by
+    fun y ↦ by
       rw [mul_smul, ← Complex.coe_smul, inner_smul_left, Complex.conj_ofReal]
       push_cast
       ring
@@ -983,7 +1023,7 @@ private theorem isTest_convolution_of_ae {g : Sp n → St m} (hg : LocallyIntegr
     IsTest ((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] g) := by
   refine ⟨(bumpOfRadius (Sp n) ε).hasCompactSupport_normed.contDiff_convolution_left _ (n := ⊤)
       ((bumpOfRadius (Sp n) ε).contDiff_normed (n := ⊤)) hg,
-    HasCompactSupport.intro (isCompact_closedBall (0 : Sp n) (R + ε)) fun x hx => ?_⟩
+    HasCompactSupport.intro (isCompact_closedBall (0 : Sp n) (R + ε)) fun x hx ↦ ?_⟩
   rw [Metric.mem_closedBall, dist_zero_right, not_le] at hx
   rw [convolution_lsmul_swap]
   refine integral_eq_zero_of_ae ?_
@@ -995,7 +1035,7 @@ private theorem isTest_convolution_of_ae {g : Sp n → St m} (hg : LocallyIntegr
       have := norm_sub_norm_le x y
       linarith
     have h0 : (bumpOfRadius (Sp n) ε).normed volume (x - y) = 0 :=
-      Function.notMem_support.mp fun h => by
+      Function.notMem_support.mp fun h ↦ by
         have := PDEResLib.support_bumpOfRadius_normed_subset hε h
         rw [Metric.mem_closedBall, dist_zero_right] at this
         linarith
@@ -1025,7 +1065,7 @@ theorem exists_eLpNorm_op_convolution_le {C : ℝ} (hS : S.Regular C) :
     (ENNReal.ofReal_toReal (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       measure_ball_lt_top.ne)).symm
   have hB0 : 0 ≤ B := ENNReal.toReal_nonneg
-  refine ⟨B, hB0, fun V G h ε hε => ?_⟩
+  refine ⟨B, hB0, fun V G h ε hε ↦ ?_⟩
   set ρ := (bumpOfRadius (Sp n) ε).normed volume
   have hρc : HasCompactSupport ρ := (bumpOfRadius (Sp n) ε).hasCompactSupport_normed
   set v := ρ ⋆[lsmul ℝ ℝ, volume] (V : Sp n → St m)
@@ -1034,21 +1074,23 @@ theorem exists_eLpNorm_op_convolution_le {C : ℝ} (hS : S.Regular C) :
   have hcG := hρc.continuous_convolution_left (lsmul ℝ ℝ)
     (bumpOfRadius (Sp n) ε).continuous_normed (locallyIntegrable_L2 G)
   have hsplit : S.op v = ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m) +
-      fun x => S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) x := by
+      fun x ↦ S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) x := by
     funext x; simp
   have hVe : eLpNorm (V : Sp n → St m) 2 volume = ENNReal.ofReal ‖V‖ := by
     rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top V)]
   have hGe : eLpNorm (G : Sp n → St m) 2 volume = ENNReal.ofReal ‖G‖ := by
     rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top G)]
   rw [hsplit]
-  refine (eLpNorm_add_le hcG.aestronglyMeasurable
-    ((S.continuous_op hv).sub hcG).aestronglyMeasurable one_le_two).trans ?_
+  refine (eLpNorm_add_le one_le_two).trans ?_
   have h1 : eLpNorm (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) 2 volume ≤ ENNReal.ofReal ‖G‖ :=
     (PDEResLib.eLpNorm_normed_convolution_le _ one_le_two
       (Lp.aestronglyMeasurable G)).trans hGe.le
-  have h2 : eLpNorm (fun x => S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) x) 2
+  have h2 : eLpNorm (fun x ↦ S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) x) 2
       volume ≤ ENNReal.ofReal (B * ‖V‖) := by
-    refine (PDEResLib.eLpNorm_le_of_enorm_le_boxKernel one_le_two hK'0 hε
+    have hm : AEStronglyMeasurable
+        (fun x ↦ S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) x) :=
+      ((S.continuous_op hv).sub hcG).aestronglyMeasurable
+    refine (PDEResLib.eLpNorm_le_of_enorm_le_boxKernel one_le_two hK'0 hε hm
       (Lp.aestronglyMeasurable V) (Filter.Eventually.of_forall
         (S.enorm_op_convolution_sub_le h hS hε hM₀' hM₁' (hM₀ ε hε) (hM₁ ε hε)))).trans
       (le_of_eq ?_)
@@ -1087,9 +1129,9 @@ private theorem norm_toLpT_derivT_opTest_le {k : ℕ} {B : ℝ} (hB0 : 0 ≤ B)
   set V := dL2 hrk i W
   set G := dL2 hrk i Y - Γ W
   have hVG : ∀ (φ : Sp n → St m) (hφ : IsTest φ),
-      ⟪V, testToLp (IsTest.op S.adjoint hφ)⟫_ℂ = ⟪G, testToLp hφ⟫_ℂ := fun φ hφ =>
+      ⟪V, testToLp (IsTest.op S.adjoint hφ)⟫_ℂ = ⟪G, testToLp hφ⟫_ℂ := fun φ hφ ↦
     S.inner_dL2_weak hrk i Γ hΓ1 hWY hφ.toTestFunction
-  have hiψ : (fun x => iteratedFDeriv ℝ r (ψ : Sp n → St m) x 𝐞[i]) =
+  have hiψ : (fun x ↦ iteratedFDeriv ℝ r (ψ : Sp n → St m) x 𝐞[i]) =
       (bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (V : Sp n → St m) := by
     rw [hψ]
     exact iteratedFDeriv_convolution_toL2one hrk i W hε
@@ -1101,7 +1143,7 @@ private theorem norm_toLpT_derivT_opTest_le {k : ℕ} {B : ℝ} (hB0 : 0 ≤ B)
     rw [toLpT_apply]
     refine norm_testToLp_le (isTest_testFunction _)
       (add_nonneg (norm_nonneg _) (mul_nonneg hB0 (norm_nonneg _))) ?_
-    change eLpNorm (S.op (fun x => iteratedFDeriv ℝ r (ψ : Sp n → St m) x 𝐞[i])) 2 volume ≤ _
+    change eLpNorm (S.op (fun x ↦ iteratedFDeriv ℝ r (ψ : Sp n → St m) x 𝐞[i])) 2 volume ≤ _
     rw [hiψ]
     exact hBf V G hVG ε hε
   have h2 : ‖toLpT (gammaT S i ψ)‖ ≤ CΓ * ‖W‖ := by
@@ -1134,12 +1176,12 @@ private theorem exists_test_approx_hk {C : ℝ} (hS : S.Regular C) {k : ℕ}
     intro r
     by_cases hr : r ≤ k
     · obtain ⟨CΓ, h0, h1⟩ := S.exists_gamma hA hB hr
-      exact ⟨CΓ, h0, fun _ => h1⟩
-    · exact ⟨0, le_rfl, fun h => absurd h hr⟩
+      exact ⟨CΓ, h0, fun _ ↦ h1⟩
+    · exact ⟨0, le_rfl, fun h ↦ absurd h hr⟩
   choose CΓ hCΓ0 hΓ using hΓ
   have hCχ0 : 0 ≤ Cχ := (ContinuousLinearMap.opNorm_nonneg _).trans (hCχ 1 le_rfl)
-  set Mr : ℕ → ℝ := fun r => Cχ * ‖F‖ + KE * ‖U‖ + 2 * CΓ r * (Cχ * ‖U‖) + B * (Cχ * ‖U‖)
-  refine ⟨√(∑ r ∈ Finset.range (k + 1), ∑ _i : Fin r → Fin n, Mr r ^ 2), fun η hη => ?_⟩
+  set Mr : ℕ → ℝ := fun r ↦ Cχ * ‖F‖ + KE * ‖U‖ + 2 * CΓ r * (Cχ * ‖U‖) + B * (Cχ * ‖U‖)
+  refine ⟨√(∑ r ∈ Finset.range (k + 1), ∑ _i : Fin r → Fin n, Mr r ^ 2), fun η hη ↦ ?_⟩
   -- the parameters `R` and `ε`
   obtain ⟨R, hR1, hRU⟩ : ∃ R : ℝ, 1 ≤ R ∧ ‖cutMul k R U - U‖ < η / 2 := by
     obtain ⟨R, h1, h2⟩ := (((tendsto_iff_norm_sub_tendsto_zero.1 (tendsto_cutMul k U)).eventually
@@ -1155,7 +1197,7 @@ private theorem exists_test_approx_hk {C : ℝ} (hS : S.Regular C) {k : ℕ}
     exists_mulL2 (contDiff_chiM (n := n) (m := m) R).continuous (norm_chiM_le R)
   have hEb : ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j (S.errFn R) x‖ ≤ CE := hCE R hR1
   obtain ⟨ME, hME⟩ := exists_mulL2 (S.contDiff_errFn R).continuous (c := CE)
-    (fun x => by simpa using hEb 0 (Nat.zero_le _) x)
+    (fun x ↦ by simpa using hEb 0 (Nat.zero_le _) x)
   obtain ⟨Ea, hEa, hEab⟩ := hKE (S.errFn R) (S.contDiff_errFn R) hEb
   -- the cut-off solution `L W = Y`
   set W := cutMul k R U
@@ -1166,10 +1208,10 @@ private theorem exists_test_approx_hk {C : ℝ} (hS : S.Regular C) {k : ℕ}
       (toL2one_cutMul hR0 hMχ F) (toL2one_comm (S.contDiff_errFn R) hME hEa U))
   have hWY : ∀ φ : 𝓓((⊤ : Opens (Sp n)), St m),
       ⟪toL2one k W, toLpT (S.adjoint.opTest φ)⟫_ℂ =
-      ⟪toL2one k Y, toLpT φ⟫_ℂ := fun φ =>
-    (congrArg (fun z => ⟪z, toLpT (S.adjoint.opTest φ)⟫_ℂ) hTW).trans
+      ⟪toL2one k Y, toLpT φ⟫_ℂ := fun φ ↦
+    (congrArg (fun z ↦ ⟪z, toLpT (S.adjoint.opTest φ)⟫_ℂ) hTW).trans
       ((S.inner_cutoff_weak h R hMχ hME φ).trans
-        (congrArg (fun z => ⟪z, toLpT φ⟫_ℂ) hTY).symm)
+        (congrArg (fun z ↦ ⟪z, toLpT φ⟫_ℂ) hTY).symm)
   have hW : ‖W‖ ≤ Cχ * ‖U‖ :=
     ((cutMul k R).le_opNorm U).trans (mul_le_mul_of_nonneg_right (hCχ R hR1) (norm_nonneg U))
   have hY : ‖Y‖ ≤ Cχ * ‖F‖ + KE * ‖U‖ :=
@@ -1178,7 +1220,7 @@ private theorem exists_test_approx_hk {C : ℝ} (hS : S.Regular C) {k : ℕ}
   -- the test function `ψ = ρ_ε ⋆ W`
   have hsupp : ∀ᵐ y ∂volume, 3 * R < ‖y‖ → (toL2one k W : Sp n → St m) y = 0 := by
     filter_upwards [hMχ (toL2one k U)] with y hy hyR
-    refine (congrArg (fun f : L2 n m => (f : Sp n → St m) y) hTW).trans ?_
+    refine (congrArg (fun f : L2 n m ↦ (f : Sp n → St m) y) hTW).trans ?_
     rw [hy, chiM_apply, cutoffFn_eq_zero hR0 hyR.le, zero_smul]
   have hψ := isTest_convolution_of_ae (locallyIntegrable_L2 (toL2one k W)) hsupp hε
   set ψ : 𝓓((⊤ : Opens (Sp n)), St m) := hψ.toTestFunction
@@ -1189,7 +1231,7 @@ private theorem exists_test_approx_hk {C : ℝ} (hS : S.Regular C) {k : ℕ}
     filter_upwards [(isTest_testFunction ψ).memLp.coeFn_toLp, toL2one_moll k hε W] with x h1 h2
     rw [testToLp, h1, h2]
     rfl
-  have hmoll : ∀ v : Hk n m k, ‖moll k ε v‖ ≤ ‖v‖ := fun v =>
+  have hmoll : ∀ v : Hk n m k, ‖moll k ε v‖ ≤ ‖v‖ := fun v ↦
     ((moll k ε).le_opNorm v).trans (mul_le_of_le_one_left (norm_nonneg _) (norm_moll_le k hε))
   have hψn : ‖(ofTestFunction ψ : Hk n m k)‖ ≤ ‖W‖ := (congrArg norm hψW).trans_le (hmoll W)
   refine ⟨ψ, ?_, ?_⟩
@@ -1200,9 +1242,9 @@ private theorem exists_test_approx_hk {C : ℝ} (hS : S.Regular C) {k : ℕ}
     rw [e]
     linarith
   · refine (pow_le_pow_iff_left₀ (norm_nonneg _) (Real.sqrt_nonneg _) two_ne_zero).1 ?_
-    rw [Real.sq_sqrt (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _),
+    rw [Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
       norm_ofTest_sq_eq]
-    refine Finset.sum_le_sum fun r hr => Finset.sum_le_sum fun i _ => ?_
+    refine Finset.sum_le_sum fun r hr ↦ Finset.sum_le_sum fun i _ ↦ ?_
     have hrk : r ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hr)
     refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
     refine (S.norm_toLpT_derivT_opTest_le hB0 hBf hrk i (hCΓ0 r) (hΓ r hrk i) hWY hε ψ rfl
@@ -1224,12 +1266,12 @@ theorem mem_closure_preOpHk {C : ℝ} (hS : S.Regular C) {k : ℕ} (hA : ∀ j, 
     ∃ hU : U ∈ (S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).closure.domain,
       (S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).closure ⟨U, hU⟩ = F := by
   have h' : ∀ φ : 𝓓((⊤ : Opens (Sp n)), St m), ⟪toL2one k U, toLpT (S.adjoint.opTest φ)⟫_ℂ =
-      ⟪toL2one k F, toLpT φ⟫_ℂ := fun φ => h φ (isTest_testFunction φ)
+      ⟪toL2one k F, toLpT φ⟫_ℂ := fun φ ↦ h φ (isTest_testFunction φ)
   obtain ⟨M, hM⟩ := S.exists_test_approx_hk hS hA hB h'
-  have hd : DenseRange (fun φ : 𝓓((⊤ : Opens (Sp n)), St m) => toLpT φ) :=
+  have hd : DenseRange (fun φ : 𝓓((⊤ : Opens (Sp n)), St m) ↦ toLpT φ) :=
     (dense_testDomain n m).mono (by rintro _ ⟨u, hu, rfl⟩; exact ⟨hu.toTestFunction, rfl⟩)
   refine exists_closure_eq_of_approx_inj (toL2one k) (toL2one_injective k)
-    (fun φ => toLpT φ) (fun φ => toLpT (S.adjoint.opTest φ)) hd ?_ (fun φ => (h' φ).symm)
+    (fun φ ↦ toLpT φ) (fun φ ↦ toLpT (S.adjoint.opTest φ)) hd ?_ (fun φ ↦ (h' φ).symm)
     (M := M) ?_
   · rintro ⟨_, u, rfl⟩ φ
     have e := S.preOpHk_apply k (ContinuousWeight.one (⊤ : Opens (Sp n))) u

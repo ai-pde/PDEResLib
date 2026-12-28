@@ -24,7 +24,7 @@ theorem norm_sq_eq_integral (g : Lp F 2 μ) : ‖g‖ ^ 2 = ∫ x, ‖g x‖ ^ 2
   rw [Lp.norm_def, h, ENNReal.toReal_ofReal (by positivity)]
   simp only [ENNReal.toReal_ofNat]
   have := Real.rpow_inv_natCast_pow (x := ∫ x, ‖g x‖ ^ 2 ∂μ) (n := 2)
-    (integral_nonneg fun x => by positivity) two_ne_zero
+    (integral_nonneg fun x ↦ by positivity) two_ne_zero
   simpa using this
 
 /-- `‖toLp g‖² = ∫ ‖g x‖² dμ` for `g ∈ L²(μ, F)` given as a function. -/

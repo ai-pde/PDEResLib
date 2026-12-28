@@ -52,7 +52,7 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
       Cn * Real.toNNReal (p * ((finrank ℝ E : ℝ) - 1) / ((finrank ℝ E : ℝ) - p)) *
         eLpNorm (fderiv ℝ u) p μ := by
   by_cases hp'0 : p' = 0
-  · simp [hp'0]
+  · simp [hp'0, eLpNorm_exponent_zero hu.continuous.aestronglyMeasurable]
   set n := finrank ℝ E
   have h1n : (1 : ℝ) < n := by exact_mod_cast hn.lt
   have hp1 : (1 : ℝ) < p := by exact_mod_cast hp
@@ -84,11 +84,11 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
     simp [field, this]
   have h4γ : (γ : ℝ) ≠ 0 := (zero_lt_one.trans h1γ).ne'
   by_cases h3u : ∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ = 0
-  · rw [eLpNorm_nnreal_eq_lintegral hp'0, h3u, ENNReal.zero_rpow_of_pos] <;> positivity
+  · rw [eLpNorm_nnreal_eq_lintegral hp'0 hu.continuous.aestronglyMeasurable, h3u, ENNReal.zero_rpow_of_pos] <;> positivity
   have h4u : ∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ ≠ ∞ := by
-    refine lintegral_rpow_enorm_lt_top_of_eLpNorm'_lt_top
+    refine lintegral_rpow_eNorm_lt_top_of_eLpNorm'_lt_top
       ((NNReal.coe_pos.trans pos_iff_ne_zero).mpr hp'0) ?_ |>.ne
-    rw [← eLpNorm_nnreal_eq_eLpNorm' hp'0]
+    rw [← eLpNorm_nnreal_eq_eLpNorm' hp'0 hu.continuous.aestronglyMeasurable]
     exact hu.continuous.memLp_of_hasCompactSupport (μ := μ) h2u |>.eLpNorm_lt_top
   have h5u : (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / q) ≠ 0 :=
     ENNReal.rpow_pos (pos_iff_ne_zero.mpr h3u) h4u |>.ne'
@@ -99,16 +99,15 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
   have h2v : HasCompactSupport v := h2u.norm.rpow_const h4γ
   have :=
   calc (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / (n' : ℝ)) = eLpNorm v n' μ := by
-        rw [← h2γ, eLpNorm_nnreal_eq_lintegral hn.symm.pos.ne']
-        simp (discharger := positivity) [v, Real.enorm_rpow_of_nonneg, ENNReal.rpow_mul]
+        rw [← h2γ, eLpNorm_nnreal_eq_lintegral hn.symm.pos.ne' (by fun_prop)]
+        simp (discharger := positivity) [v, Real.eNorm_rpow_of_nonneg, ENNReal.rpow_mul]
     _ ≤ Cn * eLpNorm (fderiv ℝ v) 1 μ := hend v hv h2v
-    _ = Cn * ∫⁻ x, ‖fderiv ℝ v x‖ₑ ∂μ := by rw [eLpNorm_one_eq_lintegral_enorm]
+    _ = Cn * ∫⁻ x, ‖fderiv ℝ v x‖ₑ ∂μ := by rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop)]
     _ ≤ Cn * γ * ∫⁻ x, ‖u x‖ₑ ^ ((γ : ℝ) - 1) * ‖fderiv ℝ u x‖ₑ ∂μ := by
       rw [mul_assoc, ← lintegral_const_mul γ]
       · gcongr
         simp_rw [← mul_assoc]
-        exact enorm_fderiv_norm_rpow_le (hu.differentiable one_ne_zero) h1γ
-      dsimp [enorm]
+        exact eNorm_fderiv_norm_rpow_le (hu.differentiable one_ne_zero) h1γ
       fun_prop
     _ ≤ Cn * γ * ((∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / q) *
         (∫⁻ x, ‖fderiv ℝ u x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 / (p : ℝ))) := by
@@ -126,11 +125,11 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
     rw [← NNReal.coe_inj, h0γ, Real.coe_toNNReal _ (by positivity)]
   calc
     eLpNorm u p' μ
-      = (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / (p' : ℝ)) := eLpNorm_nnreal_eq_lintegral hp'0
+      = (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / (p' : ℝ)) := eLpNorm_nnreal_eq_lintegral hp'0 (by fun_prop)
     _ ≤ Cn * γ * (∫⁻ x, ‖fderiv ℝ u x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 / (p : ℝ)) := by
       rwa [← h2q, ENNReal.rpow_sub _ _ h3u h4u, ENNReal.div_le_iff h5u h6u]
     _ = _ := by
-      rw [eLpNorm_nnreal_eq_lintegral (zero_lt_one.trans hp).ne', ← hγ]
+      rw [eLpNorm_nnreal_eq_lintegral (zero_lt_one.trans hp).ne' (by fun_prop), ← hγ]
 
 /-- **Gagliardo–Nirenberg–Sobolev on `W^{1,p}(E; F)` from the endpoint inequality on
 `W^{1,1}(E)`**: if `‖v‖_{L^{n'}} ≤ Cₙ ‖Dv‖_{L¹}` for every real `v ∈ W^{1,1}(E)` (`n'` the Hölder
@@ -146,10 +145,10 @@ theorem MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint
       Cn * Real.toNNReal (p * ((finrank ℝ E : ℝ) - 1) / ((finrank ℝ E : ℝ) - p)) *
         eLpNorm (weakIteratedFDeriv μ ⊤ 1 u) p μ :=
   hu.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp.le) ENNReal.coe_ne_top _
-    fun _ hφ hφc => by
+    fun _ hφ hφc ↦ by
       push_cast
       exact eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint hn
-        (fun _ hv hvc => eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp hend hv hvc) hφ hφc hp hp'
+        (fun _ hv hvc ↦ eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp hend hv hvc) hφ hφc hp hp'
 
 /-- **Gagliardo–Nirenberg–Sobolev on `W₀^{1,p}(Ω; F)` from the endpoint inequality on
 `W^{1,1}(E)`**: under the hypotheses of `MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint`,
@@ -163,9 +162,9 @@ theorem MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint {Ω : Opens
     eLpNorm u p' (μ.restrict Ω) ≤
       Cn * Real.toNNReal (p * ((finrank ℝ E : ℝ) - 1) / ((finrank ℝ E : ℝ) - p)) *
         eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) :=
-  hu.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp.le) _ fun _ hφ hφc => by
+  hu.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp.le) _ fun _ hφ hφc ↦ by
     push_cast
     exact eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint hn
-      (fun _ hv hvc => eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp hend hv hvc) hφ hφc hp hp'
+      (fun _ hv hvc ↦ eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp hend hv hvc) hφ hφc hp hp'
 
 end PDEResLib

@@ -34,9 +34,9 @@ theorem exists_besovNorm_besselPotential_le (σ : ℝ) :
       χ.besovNorm (s - σ) p q (besselPotential V ℂ σ u) ≤
         3 * (ENNReal.ofReal ((2 : ℝ) ^ |s|) * C) * χ.besovNorm s p q u := by
   obtain ⟨C, hC, hbound⟩ := χ.exists_eLpNorm_fourierInv_besselBlock_le σ
-  refine ⟨C, hC, fun s p q _ hq u => ?_⟩
+  refine ⟨C, hC, fun s p q _ hq u ↦ ?_⟩
   exact χ.besovNorm_fourierMultiplierCLM_le (by fun_prop) (χ.besselBlockSchwartz σ)
-    (fun j ξ => χ.besselBlockSchwartz_apply σ j ξ) (fun j => hbound j) hq u
+    (fun j ξ ↦ χ.besselBlockSchwartz_apply σ j ξ) (fun j ↦ hbound j) hq u
 
 /-- **Lifting, reverse inequality**: `‖u‖_{B^s_{p,q}} ≤ C ‖J^σ u‖_{B^{s−σ}_{p,q}}`. -/
 theorem exists_besovNorm_le_besselPotential (σ : ℝ) :
@@ -45,7 +45,7 @@ theorem exists_besovNorm_le_besselPotential (σ : ℝ) :
         3 * (ENNReal.ofReal ((2 : ℝ) ^ |s - σ|) * C) *
           χ.besovNorm (s - σ) p q (besselPotential V ℂ σ u) := by
   obtain ⟨C, hC, hbound⟩ := χ.exists_besovNorm_besselPotential_le (-σ)
-  refine ⟨C, hC, fun s p q _ hq u => ?_⟩
+  refine ⟨C, hC, fun s p q _ hq u ↦ ?_⟩
   have h := hbound (s - σ) p q hq (besselPotential V ℂ σ u)
   rwa [besselPotential_besselPotential_apply, add_neg_cancel, besselPotential_zero,
     ContinuousLinearMap.id_apply, sub_neg_eq_add, sub_add_cancel] at h

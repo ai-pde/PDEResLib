@@ -36,11 +36,11 @@ theorem exists_wholeSpace_estimate {n : ℕ} (hn : 1 ≤ n) {α : ℝ≥0} (hα0
       ContDiff ℝ ∞ w → HasCompactSupport w →
         eHolderNorm α (CZLaplacian.coordHessian w ij.1 ij.2)
           ≤ C * eHolderNorm α (CZLaplacian.laplacianCoord w) :=
-    fun ij => WholeSpaceAux.exists_holder_pair hn hα0 hα1 ij.1 ij.2
+    fun ij ↦ WholeSpaceAux.exists_holder_pair hn hα0 hα1 ij.1 ij.2
   choose Cf hCf using hall
-  refine ⟨∑ ij : Fin n × Fin n, Cf ij, fun w hw hwc i j => ?_⟩
+  refine ⟨∑ ij : Fin n × Fin n, Cf ij, fun w hw hwc i j ↦ ?_⟩
   have hle : Cf (i, j) ≤ ∑ ij : Fin n × Fin n, Cf ij :=
-    Finset.single_le_sum (f := Cf) (fun _ _ => bot_le) (Finset.mem_univ (i, j))
+    Finset.single_le_sum (f := Cf) (fun _ _ ↦ bot_le) (Finset.mem_univ (i, j))
   calc eHolderNorm α (CZLaplacian.coordHessian w i j)
       ≤ Cf (i, j) * eHolderNorm α (CZLaplacian.laplacianCoord w) := hCf (i, j) w hw hwc
     _ ≤ _ := by gcongr

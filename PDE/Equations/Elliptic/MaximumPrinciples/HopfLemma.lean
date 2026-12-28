@@ -34,21 +34,20 @@ private lemma hasFDerivAt_φ (y : EuclideanSpace ℝ (Fin n)) (lam : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     HasFDerivAt (φ y lam)
       ((-2 * lam * φ y lam x) • (innerSL ℝ (x - y) : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)) x := by
-  have h1 := (hasStrictFDerivAt_norm_sq (x - y)).hasFDerivAt.comp x
-    ((hasFDerivAt_id x).sub (hasFDerivAt_const y x))
-  have h2 := (hasDerivAt_exp (-lam * ‖x - y‖ ^ 2)).comp_hasFDerivAt x
-    (((hasFDerivAt_id (‖x - y‖ ^ 2)).const_mul (-lam)).comp x h1)
+  have h1 := (hasStrictFDerivAt_norm_sq (x - y)).hasFDerivAt.comp (f := fun z ↦ z - y) x
+    ((hasFDerivAt_id x).fun_sub (hasFDerivAt_const y x))
+  have h2 := (h1.const_mul (-lam)).exp
   refine h2.congr_fderiv ?_
   ext v
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.id_apply, smul_eq_mul, sub_zero, φ]
+  simp only [_root_.smul_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.id_apply, smul_eq_mul, sub_zero, φ, Function.comp_apply]
   ring
 
 private lemma hasFDerivAt_coord_sub (y x : EuclideanSpace ℝ (Fin n)) (j : Fin n) :
-    HasFDerivAt (fun z : EuclideanSpace ℝ (Fin n) => (z - y) j)
+    HasFDerivAt (fun z : EuclideanSpace ℝ (Fin n) ↦ (z - y) j)
       (EuclideanSpace.proj (𝕜 := ℝ) j : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) x :=
   ((EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt (x := x) |>.sub
-    (hasFDerivAt_const (y j) x)).congr_fderiv (by ext v; simp [PiLp.sub_apply])
+    (hasFDerivAt_const (y j) x)).congr_fderiv (by ext v; simp)
 
 private lemma innerSL_single (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     (innerSL ℝ x : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) (EuclideanSpace.single i 1) = x i := by
@@ -73,19 +72,19 @@ private lemma hessianEntry_φ (y : EuclideanSpace ℝ (Fin n)) (lam : ℝ)
   have h_eq : ∀ z, fderiv ℝ (φ y lam) z (EuclideanSpace.single j 1)
       = -2 * lam * ((z - y) j * φ y lam z) := by
     intro z; rw [(hasFDerivAt_φ y lam z).fderiv, smul_apply, smul_eq_mul, innerSL_single]; ring
-  have hg : HasFDerivAt (fun z => -2 * lam * ((z - y) j * φ y lam z))
+  have hg : HasFDerivAt (fun z ↦ -2 * lam * ((z - y) j * φ y lam z))
       ((-2 * lam) • ((x - y) j • ((-2 * lam * φ y lam x) •
           (innerSL ℝ (x - y) : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ))
        + φ y lam x • (EuclideanSpace.proj (𝕜 := ℝ) j))) x :=
     ((hasFDerivAt_coord_sub y x j).mul (hasFDerivAt_φ y lam x)).const_mul (-2 * lam)
   set L : (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) →L[ℝ] ℝ :=
     ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single j 1)
-  have h_chain : HasFDerivAt (fun z => fderiv ℝ (φ y lam) z (EuclideanSpace.single j 1))
+  have h_chain : HasFDerivAt (fun z ↦ fderiv ℝ (φ y lam) z (EuclideanSpace.single j 1))
       (L.comp (fderiv ℝ (fderiv ℝ (φ y lam)) x)) x := by
     show HasFDerivAt (L ∘ fderiv ℝ (φ y lam)) _ x
     exact L.hasFDerivAt.comp x (hcd1.differentiableAt one_ne_zero).hasFDerivAt
-  rw [show (fun z => fderiv ℝ (φ y lam) z (EuclideanSpace.single j 1))
-      = (fun z => -2 * lam * ((z - y) j * φ y lam z)) from funext h_eq] at h_chain
+  rw [show (fun z ↦ fderiv ℝ (φ y lam) z (EuclideanSpace.single j 1))
+      = (fun z ↦ -2 * lam * ((z - y) j * φ y lam z)) from funext h_eq] at h_chain
   have step := congr_fun (congr_arg DFunLike.coe (h_chain.unique hg))
       (EuclideanSpace.single i 1)
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply, L] at step
@@ -99,7 +98,7 @@ private lemma hessianEntry_φ (y : EuclideanSpace ℝ (Fin n)) (lam : ℝ)
 /-! ### Barrier properties -/
 
 private lemma hopfBarrier_eq_φ_add (y : EuclideanSpace ℝ (Fin n)) (r lam : ℝ) :
-    hopfBarrier y r lam = φ y lam + (fun _ => -exp (-lam * r ^ 2)) := by
+    hopfBarrier y r lam = φ y lam + (fun _ ↦ -exp (-lam * r ^ 2)) := by
   ext z; simp only [hopfBarrier, φ, Pi.add_apply]; ring
 
 private lemma contDiff_hopfBarrier (y : EuclideanSpace ℝ (Fin n)) (r lam : ℝ)
@@ -130,8 +129,8 @@ private lemma coord_abs_le_norm (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
   calc |x i| = Real.sqrt (‖x i‖ ^ 2) := by rw [← Real.norm_eq_abs, Real.sqrt_sq (norm_nonneg _)]
     _ ≤ Real.sqrt (∑ j, ‖x j‖ ^ 2) := by
         apply Real.sqrt_le_sqrt
-        exact Finset.single_le_sum (f := fun j => ‖x j‖ ^ 2)
-          (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+        exact Finset.single_le_sum (f := fun j ↦ ‖x j‖ ^ 2)
+          (fun j _ ↦ sq_nonneg _) (Finset.mem_univ i)
 
 /-! ### ellipticOp of barrier on annulus -/
 
@@ -148,7 +147,7 @@ private lemma ellipticOp_hopfBarrier_neg
     (hx_ann : r / 2 ≤ ‖x - y‖) (hx_ann' : ‖x - y‖ ≤ r)
     {lam : ℝ} (hlam : 0 < lam)
     (hlam_large : n * K + n * M' * r < lam * θ * r ^ 2 / 4) :
-    ellipticOp A b (fun _ => 0) (hopfBarrier y r lam) x < 0 := by
+    ellipticOp A b (fun _ ↦ 0) (hopfBarrier y r lam) x < 0 := by
   have hφ_pos : 0 < φ y lam x := exp_pos _
   -- Step 1: Rewrite each hessian entry
   have hentry : ∀ i j : Fin n,
@@ -163,8 +162,8 @@ private lemma ellipticOp_hopfBarrier_neg
       -2 * lam * φ y lam x * (b x i * (x - y) i) := by
     intro i; rw [fderiv_hopfBarrier_single, fderiv_φ_single]; ring
   -- Step 3: Ellipticity
-  have h_ell := hA.2 x hx (fun i => (x - y) i)
-  simp only [dotProduct, Matrix.mulVec, Finset.sum_mul] at h_ell
+  have h_ell := hA.2 x hx (fun i ↦ (x - y) i)
+  simp only [dotProduct, Matrix.mulVec] at h_ell
   -- h_ell : θ * ∑ v_i² ≤ ∑ v_i * ∑ A_ij * v_j
   -- Step 4: Norm-squared identity
   have h_norm_lb : θ * (r / 2) ^ 2 ≤ ∑ i, (x - y) i * ∑ j, A x i j * (x - y) j := by
@@ -176,13 +175,13 @@ private lemma ellipticOp_hopfBarrier_neg
   -- Step 5: Trace bound
   have h_trace_bd : |∑ i, A x i i| ≤ ↑n * K := by
     calc |∑ i, A x i i| ≤ ∑ i, |A x i i| := Finset.abs_sum_le_sum_abs _ _
-       _ ≤ ∑ _i : Fin n, K := Finset.sum_le_sum (fun i _ => hAbd x hx i i)
+       _ ≤ ∑ _i : Fin n, K := Finset.sum_le_sum (fun i _ ↦ hAbd x hx i i)
        _ = ↑n * K := by simp [Finset.sum_const, nsmul_eq_mul]
   -- Step 6: Drift bound
   have h_drift_bd : |∑ i, b x i * (x - y) i| ≤ ↑n * M' * r := by
     calc |∑ i, b x i * (x - y) i|
         ≤ ∑ i, |b x i * (x - y) i| := Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ i, M' * r := Finset.sum_le_sum (fun i _ => by
+      _ ≤ ∑ i, M' * r := Finset.sum_le_sum (fun i _ ↦ by
           rw [abs_mul]
           exact mul_le_mul (hb x hx i) (by
             calc |((x - y) i)| ≤ ‖x - y‖ := coord_abs_le_norm _ _
@@ -200,7 +199,7 @@ private lemma ellipticOp_hopfBarrier_neg
         - (if i = j then φ y lam x * (2 * lam) * A x i j else 0) := by
       intro j; rw [hentry i j]; split <;> ring
     simp_rw [this, Finset.sum_sub_distrib, ← Finset.mul_sum,
-      Finset.sum_ite_eq Finset.univ i, if_pos (Finset.mem_univ _)]
+      Finset.sum_ite_eq Finset.univ i, ite_eq_left (Finset.mem_univ _)]
   have h_trace : ∑ i, ∑ j, A x i j * hessianEntry (hopfBarrier y r lam) x i j =
       φ y lam x * (4 * lam ^ 2) * (∑ i, (x - y) i * ∑ j, A x i j * (x - y) j)
       - φ y lam x * (2 * lam) * ∑ i, A x i i := by
@@ -231,14 +230,14 @@ private lemma fderiv_hopfBarrier_dir (y : EuclideanSpace ℝ (Fin n)) (r lam : �
     (x₀ : EuclideanSpace ℝ (Fin n)) (hx₀ : ‖x₀ - y‖ = r) :
     fderiv ℝ (hopfBarrier y r lam) x₀ (y - x₀) =
       2 * lam * r ^ 2 * exp (-lam * r ^ 2) := by
-  have hconst : (fderiv ℝ (fun _ : EuclideanSpace ℝ (Fin n) => -exp (-lam * r ^ 2)) x₀) (y - x₀) = 0 := by
-    rw [show (fun _ : EuclideanSpace ℝ (Fin n) => -exp (-lam * r ^ 2)) =
+  have hconst : (fderiv ℝ (fun _ : EuclideanSpace ℝ (Fin n) ↦ -exp (-lam * r ^ 2)) x₀) (y - x₀) = 0 := by
+    rw [show (fun _ : EuclideanSpace ℝ (Fin n) ↦ -exp (-lam * r ^ 2)) =
         Function.const _ (-exp (-lam * r ^ 2)) from rfl, fderiv_const]
     simp
   rw [hopfBarrier_eq_φ_add,
     fderiv_add ((contDiff_φ y lam (m := 1)).contDiffAt.differentiableAt (by norm_num))
       (differentiableAt_const _)]
-  simp only [ContinuousLinearMap.add_apply]
+  simp only [_root_.add_apply]
   rw [hconst, add_zero]
   rw [(hasFDerivAt_φ y lam x₀).fderiv, smul_apply, smul_eq_mul]
   have : (innerSL ℝ (x₀ - y) : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) (y - x₀) =
@@ -261,7 +260,7 @@ theorem hopf_boundary_point
     {u : EuclideanSpace ℝ (Fin n) → ℝ}
     (hu_cont : ContinuousOn u (closure U))
     (hu_smooth : ∀ x ∈ U, ContDiffAt ℝ 2 u x)
-    (hsub : ∀ x ∈ U, ellipticOp A b (fun _ => 0) u x ≤ 0)
+    (hsub : ∀ x ∈ U, ellipticOp A b (fun _ ↦ 0) u x ≤ 0)
     {x₀ y : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 < r)
     (hball : Metric.ball y r ⊆ U) (hx₀ : x₀ ∈ Metric.sphere y r)
     (hx₀U : x₀ ∈ closure U)
@@ -277,12 +276,12 @@ theorem hopf_boundary_point
     have : ‖x₀ - y‖ = 0 := by simp [EuclideanSpace.norm_eq, Finset.sum_empty]
     linarith
   have hn' : 0 < n := Nat.pos_of_ne_zero hn
-  haveI : Nonempty (Fin n) := ⟨⟨0, hn'⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, hn'⟩⟩
   have hcb_cl : Metric.closedBall y r ⊆ closure U := by
     rw [← closure_ball y (ne_of_gt hr)]; exact closure_mono hball
   have hu_le : ∀ x ∈ Metric.closedBall y r, u x ≤ u x₀ := by
     intro x hx
-    exact le_on_closure (fun z hz => le_of_lt (hstrict z hz))
+    exact le_on_closure (fun z hz ↦ le_of_lt (hstrict z hz))
       (hu_cont.mono (closure_mono hball)) continuousOn_const
       (by rwa [closure_ball y (ne_of_gt hr)])
   have hsphere_cl_U : Metric.sphere y (r / 2) ⊆ closure U :=
@@ -332,19 +331,19 @@ theorem hopf_boundary_point
     exact ⟨p', by rw [Metric.mem_ball, hp_dist]; linarith,
       by rw [Metric.mem_closedBall, not_le, hp_dist]; linarith⟩
   have hDU : D ⊆ U := sdiff_subset.trans hball
-  set v := fun x => u x + ε * hopfBarrier y r lam x
+  set v := fun x ↦ u x + ε * hopfBarrier y r lam x
   have hv_cont : ContinuousOn v (closure D) :=
     (hu_cont.mono (closure_mono hDU)).add
       ((hw_cont.continuousOn.mono (subset_univ _)).const_mul ε)
   have hcda : ∀ x, ContDiffAt ℝ 2 (hopfBarrier y r lam) x :=
-    fun x => (contDiff_hopfBarrier y r lam (m := 2)).contDiffAt
-  have hv_smooth : ∀ x ∈ D, ContDiffAt ℝ 2 v x := fun x hx =>
+    fun x ↦ (contDiff_hopfBarrier y r lam (m := 2)).contDiffAt
+  have hv_smooth : ∀ x ∈ D, ContDiffAt ℝ 2 v x := fun x hx ↦
     (hu_smooth x (hDU hx)).add ((hcda x).const_smul ε)
-  have hAD : IsUniformlyElliptic A D θ := ⟨hA.1, fun x hx => hA.2 x (hDU hx)⟩
-  have hAsymmD : ∀ x ∈ D, (A x).IsSymm := fun x hx => hAsymm x (hDU hx)
-  have hLv : ∀ x ∈ D, ellipticOp A b (fun _ => 0) v x < 0 := by
+  have hAD : IsUniformlyElliptic A D θ := ⟨hA.1, fun x hx ↦ hA.2 x (hDU hx)⟩
+  have hAsymmD : ∀ x ∈ D, (A x).IsSymm := fun x hx ↦ hAsymm x (hDU hx)
+  have hLv : ∀ x ∈ D, ellipticOp A b (fun _ ↦ 0) v x < 0 := by
     intro x hx
-    rw [show v = fun z => u z + ε * hopfBarrier y r lam z from rfl,
+    rw [show v = fun z ↦ u z + ε * hopfBarrier y r lam z from rfl,
       ellipticOp_add_mul (hu_smooth x (hDU hx)) (hcda x) ε]
     have hx_sdiff := hx; rw [Set.mem_sdiff] at hx_sdiff
     have hx_ann : r / 2 ≤ ‖x - y‖ := by
@@ -376,7 +375,7 @@ theorem hopf_boundary_point
       linarith [hu_le xmax hxmax_cb, show ε * hopfBarrier y r lam xmax = 0 from by rw [hw_zero]; ring]
     · have hxmax_sphere : xmax ∈ Metric.sphere y (r / 2) := by
         rw [Metric.mem_closedBall] at hinner; rw [Metric.mem_sphere]
-        by_contra h; push_neg at h
+        by_contra h; push Not at h
         have hlt : dist xmax y < r / 2 := lt_of_le_of_ne hinner h
         have hball_sub : Metric.ball xmax (r / 2 - dist xmax y) ⊆
             Metric.closedBall y (r / 2) := by
@@ -397,7 +396,7 @@ theorem hopf_boundary_point
       linarith [show (δ / W) * W = δ from div_mul_cancel₀ δ (ne_of_gt hW_pos)]
   have hcomp : ∀ x ∈ D, ε * hopfBarrier y r lam x ≤ u x₀ - u x := by
     intro x hx; linarith [(hxmax_max (subset_closure hx)).trans hv_fr_le]
-  have hder : HasDerivAt (fun s : ℝ => hopfBarrier y r lam (x₀ + s • (y - x₀)))
+  have hder : HasDerivAt (fun s : ℝ ↦ hopfBarrier y r lam (x₀ + s • (y - x₀)))
       (fderiv ℝ (hopfBarrier y r lam) x₀ (y - x₀)) 0 := by
     have heq : x₀ + (0 : ℝ) • (y - x₀) = x₀ := by simp
     have hd : HasFDerivAt (hopfBarrier y r lam)
@@ -406,7 +405,7 @@ theorem hopf_boundary_point
       rw [heq]
       exact ((contDiff_hopfBarrier y r lam (m := 1)).contDiffAt.differentiableAt
         (by norm_num)).hasFDerivAt
-    have hline : HasDerivAt (fun s : ℝ => x₀ + s • (y - x₀))
+    have hline : HasDerivAt (fun s : ℝ ↦ x₀ + s • (y - x₀))
         ((0 : EuclideanSpace ℝ (Fin n)) + (1 : ℝ) • (y - x₀)) 0 :=
       (hasDerivAt_const 0 x₀).add ((hasDerivAt_id (0 : ℝ)).smul_const (y - x₀))
     simp only [zero_add, one_smul] at hline
@@ -422,7 +421,7 @@ theorem hopf_boundary_point
         |hopfBarrier y r lam (x₀ + h • (y - x₀)) - h * c| ≤ c / 2 * |h| := by
       have hiso := hder.isLittleO
       simp only [zero_smul, add_zero, sub_zero, smul_eq_mul, hw_at_x₀] at hiso
-      exact (hiso.def (show (0 : ℝ) < c / 2 by linarith)).mono fun h hh => by
+      exact (hiso.def (show (0 : ℝ) < c / 2 by linarith)).mono fun h hh ↦ by
         rwa [norm_eq_abs, norm_eq_abs] at hh
     filter_upwards [hmain.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with s hs hs_pos
     rw [Set.mem_Ioi] at hs_pos; rw [abs_of_pos hs_pos] at hs
@@ -466,19 +465,19 @@ theorem strong_max_principle
     {u : EuclideanSpace ℝ (Fin n) → ℝ}
     (hu_cont : ContinuousOn u (closure U))
     (hu_smooth : ∀ x ∈ U, ContDiffAt ℝ 2 u x)
-    (hsub : ∀ x ∈ U, ellipticOp A b (fun _ => 0) u x ≤ 0)
+    (hsub : ∀ x ∈ U, ellipticOp A b (fun _ ↦ 0) u x ≤ 0)
     {xm : EuclideanSpace ℝ (Fin n)} (hxm : xm ∈ U)
     (hmax : ∀ x ∈ U, u x ≤ u xm) :
     ∀ x ∈ U, u x = u xm := by
   -- Proof by contradiction using the Hopf boundary-point lemma.
-  by_contra h; push_neg at h
+  by_contra h; push Not at h
   obtain ⟨x₁, hx₁U, hx₁ne⟩ := h
   have hx₁lt : u x₁ < u xm := lt_of_le_of_ne (hmax x₁ hx₁U) hx₁ne
   -- Degenerate case n = 0
   by_cases hn : n = 0
-  · subst hn; exact absurd (Subsingleton.elim x₁ xm) fun heq => hx₁ne (by rw [heq])
+  · subst hn; exact absurd (Subsingleton.elim x₁ xm) fun heq ↦ hx₁ne (by rw [heq])
   have hn' : 0 < n := Nat.pos_of_ne_zero hn
-  haveI : Nonempty (Fin n) := ⟨⟨0, hn'⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, hn'⟩⟩
   -- Step 1: W = {x ∈ U | u x = u xm} is not open (otherwise U is disconnected).
   set W := {x ∈ U | u x = u xm} with hW_def
   have hu_cont_U : ContinuousOn u U := hu_cont.mono subset_closure
@@ -496,8 +495,8 @@ theorem strong_max_principle
     exact absurd hyeq (ne_of_lt hylt)
   -- Step 2: Find x₀ ∈ W \ interior(W), and a nearby z with u(z) < u(xm).
   obtain ⟨x₀, hx₀W, hx₀_not_int⟩ : ∃ x₀ ∈ W, x₀ ∉ interior W := by
-    by_contra hall; push_neg at hall
-    have : W ⊆ interior W := fun x hx => hall x hx
+    by_contra hall; push Not at hall
+    have : W ⊆ interior W := fun x hx ↦ hall x hx
     exact hW_not_open (interior_eq_iff_isOpen.mp (le_antisymm interior_subset this))
   have hx₀U : x₀ ∈ U := hx₀W.1
   have hx₀eq : u x₀ = u xm := hx₀W.2
@@ -508,11 +507,11 @@ theorem strong_max_principle
     have hε' : 0 < min ε δ₀ := lt_min hε hδ₀
     have hball_sub : Metric.ball x₀ (min ε δ₀) ⊆ U :=
       (Metric.ball_subset_ball (min_le_right _ _)).trans hball_U
-    have : ¬(Metric.ball x₀ (min ε δ₀) ⊆ W) := fun h =>
+    have : ¬(Metric.ball x₀ (min ε δ₀) ⊆ W) := fun h ↦
       hx₀_not_int (mem_interior.mpr ⟨_, h, isOpen_ball, Metric.mem_ball_self hε'⟩)
     obtain ⟨z, hz_ball, hz_notW⟩ := Set.not_subset.mp this
     have hz_U := hball_sub hz_ball
-    have hz_ne : u z ≠ u xm := fun heq => hz_notW ⟨hz_U, heq⟩
+    have hz_ne : u z ≠ u xm := fun heq ↦ hz_notW ⟨hz_U, heq⟩
     exact ⟨z, ⟨Metric.ball_subset_ball (min_le_left _ _) hz_ball, hz_U⟩,
       lt_of_le_of_ne (hmax z hz_U) hz_ne⟩
   obtain ⟨z, ⟨hz_ball, hz_U⟩, hz_lt⟩ := hx₀_acc (δ₀ / 4) (by linarith)
@@ -527,7 +526,7 @@ theorem strong_max_principle
       |>.trans hball_U |>.trans subset_closure)).preimage_isClosed_of_isClosed
       Metric.isClosed_closedBall isClosed_singleton
   set r := Metric.infDist z C
-  have hz_not_C : z ∉ C := fun ⟨_, heq⟩ =>
+  have hz_not_C : z ∉ C := fun ⟨_, heq⟩ ↦
     absurd (Set.mem_singleton_iff.mp heq) (ne_of_lt hz_lt)
   have hr : 0 < r := (hC_compact.isClosed.notMem_iff_infDist_pos hC_ne).mp hz_not_C
   obtain ⟨x', hx'C, hx'dist⟩ := hC_compact.exists_infDist_eq_dist hC_ne z
@@ -538,7 +537,7 @@ theorem strong_max_principle
     calc r = Metric.infDist z C := rfl
       _ ≤ dist z x₀ := Metric.infDist_le_dist_of_mem hx₀_in_C
   have hr_lt : r < δ₀ / 4 := lt_of_le_of_lt hr_le hz_x₀
-  have hball_sub_U : Metric.ball z r ⊆ U := fun w hw =>
+  have hball_sub_U : Metric.ball z r ⊆ U := fun w hw ↦
     hball_U (Metric.mem_ball.mpr (calc dist w x₀ ≤ dist w z + dist z x₀ := dist_triangle w z x₀
       _ < r + δ₀ / 4 := add_lt_add_of_lt_of_le (Metric.mem_ball.mp hw) hz_x₀.le
       _ < δ₀ := by linarith))
@@ -551,7 +550,7 @@ theorem strong_max_principle
       linarith [dist_comm w z]
     have hw_cb : w ∈ Metric.closedBall x₀ (δ₀ / 2) :=
       Metric.mem_closedBall.mpr (by linarith [dist_triangle w z x₀])
-    exact lt_of_le_of_ne (hmax w (hball_sub_U hw)) fun heq =>
+    exact lt_of_le_of_ne (hmax w (hball_sub_U hw)) fun heq ↦
       hw_not_C ⟨hw_cb, Set.mem_singleton_iff.mpr heq⟩
   have hx'U : x' ∈ U := by
     apply hball_U; rw [Metric.mem_ball]
@@ -560,24 +559,24 @@ theorem strong_max_principle
   -- Step 4: Apply Hopf boundary-point lemma.
   obtain ⟨κ, hκ_pos, hκ_evt⟩ := hopf_boundary_point hUopen hA hAsymm hAbd hb
     hu_cont hu_smooth hsub hr hball_sub_U hx'_sphere (subset_closure hx'U)
-    (fun w hw => by rw [hx'eq]; exact hu_strict w hw)
+    (fun w hw ↦ by rw [hx'eq]; exact hu_strict w hw)
   -- Step 5: x' is a local max, so fderiv = 0 at x'.
   have hlocmax : IsLocalMax u x' :=
     eventually_iff_exists_mem.mpr ⟨U, hUopen.mem_nhds hx'U,
-      fun y hy => by rw [hx'eq]; exact hmax y hy⟩
+      fun y hy ↦ by rw [hx'eq]; exact hmax y hy⟩
   have hfderiv_zero : fderiv ℝ u x' = 0 := hlocmax.fderiv_eq_zero
   have hdiff_u : DifferentiableAt ℝ u x' :=
     (hu_smooth x' hx'U).differentiableAt (by norm_num : (2 : WithTop ℕ∞) ≠ 0)
   -- HasDerivAt along ray from x' toward z gives derivative 0.
-  have hder_u : HasDerivAt (fun s : ℝ => u (x' + s • (z - x'))) 0 0 := by
-    have hg' : HasDerivAt (fun s : ℝ => x' + s • (z - x')) (z - x') 0 := by
+  have hder_u : HasDerivAt (fun s : ℝ ↦ u (x' + s • (z - x'))) 0 0 := by
+    have hg' : HasDerivAt (fun s : ℝ ↦ x' + s • (z - x')) (z - x') 0 := by
       have := (hasDerivAt_const 0 x').add ((hasDerivAt_id (0 : ℝ)).smul_const (z - x'))
       simp only [zero_add, one_smul] at this; exact this
     have hfda : HasFDerivAt u (fderiv ℝ u x') x' := hdiff_u.hasFDerivAt
     rw [show x' = x' + (0 : ℝ) • (z - x') from by simp] at hfda
     have hfd := hfda.comp_hasDerivAt 0 hg'
     simp only [show x' + (0 : ℝ) • (z - x') = x' from by simp] at hfd
-    rw [hfderiv_zero, ContinuousLinearMap.zero_apply] at hfd
+    rw [hfderiv_zero, _root_.zero_apply] at hfd
     exact hfd
   -- isLittleO from HasDerivAt gives |u(x'+s(z-x')) - u(x')| = o(s).
   have hiso := hder_u.isLittleO
@@ -586,7 +585,7 @@ theorem strong_max_principle
   -- Upper bound: u(x') - u(x'+s(z-x')) ≤ (κ/2)|s| for small s
   have h_upper : ∀ᶠ s in nhdsWithin (0 : ℝ) (Set.Ioi 0),
       u x' - u (x' + s • (z - x')) ≤ κ / 2 * s := by
-    have h_bound := (hiso.def (by linarith : (0 : ℝ) < κ / 2)).mono fun s hs => by
+    have h_bound := (hiso.def (by linarith : (0 : ℝ) < κ / 2)).mono fun s hs ↦ by
       rwa [norm_eq_abs, norm_eq_abs] at hs
     filter_upwards [h_bound.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin]
       with s hs hs_pos

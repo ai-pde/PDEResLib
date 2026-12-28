@@ -67,10 +67,10 @@ theorem abs_rpow_sub_rpow_le {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (m : ℝ) :
     rwa [abs_sub_comm, max_comm, abs_sub_comm y] at h
   rcases hyx.eq_or_lt with rfl | hlt
   · simp
-  obtain ⟨c, hc, hd⟩ := exists_hasDerivAt_eq_slope (fun t => t ^ m) (fun t => m * t ^ (m - 1))
-    hlt (fun t ht => (Real.continuousAt_rpow_const _ _
+  obtain ⟨c, hc, hd⟩ := exists_hasDerivAt_eq_slope (fun t ↦ t ^ m) (fun t ↦ m * t ^ (m - 1))
+    hlt (fun t ht ↦ (Real.continuousAt_rpow_const _ _
       (Or.inl (hy.trans_le ht.1).ne')).continuousWithinAt)
-    (fun t ht => Real.hasDerivAt_rpow_const (Or.inl (hy.trans ht.1).ne'))
+    (fun t ht ↦ Real.hasDerivAt_rpow_const (Or.inl (hy.trans ht.1).ne'))
   have hc0 : 0 < c := hy.trans hc.1
   have hcmax : c ^ (m - 1) ≤ max (x ^ (m - 1)) (y ^ (m - 1)) := by
     rcases le_total 0 (m - 1) with h | h
@@ -131,13 +131,13 @@ theorem bracket_smul_le {c : ℝ} (hc : |c| ≤ 1) (ξ : E) : bracket (c • ξ)
 /-- **Dilation**: for `t > 0`, the Fourier transform of `ϕ(t⁻¹ ·)` is `t^d 𝓕ϕ(t ·)`, so
 `∫ w(ζ) |𝓕(ϕ(t⁻¹ ·))(ζ)| dζ = ∫ w(t⁻¹ u) |𝓕ϕ(u)| du` for every weight `w`. -/
 theorem lintegral_mul_enorm_fourier_comp_smul (w : E → ℝ≥0∞) (ϕ : E → ℂ) {t : ℝ} (ht : 0 < t) :
-    ∫⁻ ζ, w ζ * ‖𝓕 (fun v => ϕ (t⁻¹ • v)) ζ‖ₑ = ∫⁻ u, w (t⁻¹ • u) * ‖𝓕 ϕ u‖ₑ := by
-  set h : E → ℝ≥0∞ := fun u => w (t⁻¹ • u) * ‖𝓕 ϕ u‖ₑ
+    ∫⁻ ζ, w ζ * ‖𝓕 (fun v ↦ ϕ (t⁻¹ • v)) ζ‖ₑ = ∫⁻ u, w (t⁻¹ • u) * ‖𝓕 ϕ u‖ₑ := by
+  set h : E → ℝ≥0∞ := fun u ↦ w (t⁻¹ • u) * ‖𝓕 ϕ u‖ₑ
   have htd : 0 < t ^ Module.finrank ℝ E := pow_pos ht _
-  have hpt : ∀ ζ, w ζ * ‖𝓕 (fun v => ϕ (t⁻¹ • v)) ζ‖ₑ =
-      ENNReal.ofReal (t ^ Module.finrank ℝ E) * h (t • ζ) := fun ζ => by
-    rw [FourierSchwartz.fourier_comp_smul_apply ϕ (inv_ne_zero ht.ne') ζ, inv_inv, enorm_smul,
-      Real.enorm_eq_ofReal_abs, inv_pow, inv_inv]
+  have hpt : ∀ ζ, w ζ * ‖𝓕 (fun v ↦ ϕ (t⁻¹ • v)) ζ‖ₑ =
+      ENNReal.ofReal (t ^ Module.finrank ℝ E) * h (t • ζ) := fun ζ ↦ by
+    rw [FourierSchwartz.fourier_comp_smul_apply ϕ (inv_ne_zero ht.ne') ζ, inv_inv, eNorm_smul,
+      Real.eNorm_eq_ofReal_abs, inv_pow, inv_inv]
     simp only [h, smul_smul, inv_mul_cancel₀ ht.ne', one_smul]
     have e1 : ENNReal.ofReal |t ^ Module.finrank ℝ E| = ENNReal.ofReal (t ^ Module.finrank ℝ E) :=
       congrArg ENNReal.ofReal (abs_of_pos htd)
@@ -145,7 +145,7 @@ theorem lintegral_mul_enorm_fourier_comp_smul (w : E → ℝ≥0∞) (ϕ : E →
     ring
   set e : E ≃ᵐ E := (Homeomorph.smulOfNeZero t ht.ne').toMeasurableEquiv
   have hmap := Measure.map_addHaar_smul (volume : Measure E) ht.ne'
-  calc ∫⁻ ζ, w ζ * ‖𝓕 (fun v => ϕ (t⁻¹ • v)) ζ‖ₑ
+  calc ∫⁻ ζ, w ζ * ‖𝓕 (fun v ↦ ϕ (t⁻¹ • v)) ζ‖ₑ
       = ENNReal.ofReal (t ^ Module.finrank ℝ E) * ∫⁻ ζ, h (e ζ) := by
         simp_rw [hpt]
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -205,29 +205,29 @@ theorem lintegral_enorm_besselCommConv_sq_le (m s : ℝ) {G₁ : E → F₁} {G�
   set a : ℝ := |m - 1| + |s|
   have i₁ : ∫⁻ η, ENNReal.ofReal (‖η‖ * bracket η ^ a) * ‖G₁ η‖ₑ =
       ∫⁻ η, ENNReal.ofReal (‖η‖ * bracket η ^ a) * ‖hG₁.mk G₁ η‖ₑ :=
-    lintegral_congr_ae (hG₁.ae_eq_mk.mono fun η h => by simp only [h])
+    lintegral_congr_ae (hG₁.ae_eq_mk.mono fun η h ↦ by simp only [h])
   have i₂ : ∫⁻ η, ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ (s + m - 1)) * ‖G₂ η‖ₑ ^ 2 =
       ∫⁻ η, ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ (s + m - 1)) * ‖hG₂.mk G₂ η‖ₑ ^ 2 :=
-    lintegral_congr_ae (hG₂.ae_eq_mk.mono fun η h => by simp only [h])
+    lintegral_congr_ae (hG₂.ae_eq_mk.mono fun η h ↦ by simp only [h])
   rw [besselCommConv_congr B hG₁.ae_eq_mk hG₂.ae_eq_mk, i₁, i₂]
   set g₁ := hG₁.mk G₁
   set g₂ := hG₂.mk G₂
-  set K : E → ℝ≥0∞ := fun η => ENNReal.ofReal (‖η‖ * bracket η ^ a) * ‖g₁ η‖ₑ
-  set G : E → ℝ≥0∞ := fun η => ENNReal.ofReal (bracket η ^ (s + m - 1)) * ‖g₂ η‖ₑ
+  set K : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (‖η‖ * bracket η ^ a) * ‖g₁ η‖ₑ
+  set G : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (bracket η ^ (s + m - 1)) * ‖g₂ η‖ₑ
   have hK : AEMeasurable K := ((ENNReal.measurable_ofReal.comp ((continuous_norm.mul
-    (continuous_bracket_rpow a)).measurable)).mul hG₁.stronglyMeasurable_mk.enorm).aemeasurable
+    (continuous_bracket_rpow a)).measurable)).mul hG₁.stronglyMeasurable_mk.eNorm).aemeasurable
   have hG : Measurable G := (ENNReal.measurable_ofReal.comp
-    (continuous_bracket_rpow _).measurable).mul hG₂.stronglyMeasurable_mk.enorm
+    (continuous_bracket_rpow _).measurable).mul hG₂.stronglyMeasurable_mk.eNorm
   have hpt : ∀ ξ, ENNReal.ofReal (bracket ξ ^ s) * ‖besselCommConv B m g₁ g₂ ξ‖ₑ ≤
-      ENNReal.ofReal C₀ * ‖B‖ₑ * ∫⁻ η, K η * G (ξ - η) := fun ξ => by
+      ENNReal.ofReal C₀ * ‖B‖ₑ * ∫⁻ η, K η * G (ξ - η) := fun ξ ↦ by
     rw [← lintegral_const_mul' _ _ (by finiteness)]
-    refine (mul_le_mul_right (enorm_integral_le_lintegral_enorm _) _).trans ?_
+    refine (mul_le_mul_right (eNorm_integral_le_lintegral_eNorm _) _).trans ?_
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_mono fun η => ?_
+    refine lintegral_mono fun η ↦ ?_
     have h := bracket_rpow_mul_abs_bracket_rpow_sub_le m s ξ η
     have hC : 0 ≤ C₀ := by positivity
     have hz : 0 ≤ ‖η‖ * bracket η ^ a := mul_nonneg (norm_nonneg _) (bracket_rpow_pos _ _).le
-    rw [enorm_smul, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, ← mul_assoc,
+    rw [eNorm_smul, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, ← mul_assoc,
       ← ENNReal.ofReal_mul (bracket_rpow_pos _ _).le]
     calc ENNReal.ofReal (bracket ξ ^ s * |bracket ξ ^ m - bracket (ξ - η) ^ m|) *
           ‖B (g₁ η) (g₂ (ξ - η))‖ₑ
@@ -240,15 +240,15 @@ theorem lintegral_enorm_besselCommConv_sq_le (m s : ℝ) {G₁ : E → F₁} {G�
           ring
   have hG2 : ∫⁻ η, G η ^ 2 =
       ∫⁻ η, ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ (s + m - 1)) * ‖g₂ η‖ₑ ^ 2 := by
-    refine lintegral_congr fun η => ?_
+    refine lintegral_congr fun η ↦ ?_
     rw [mul_pow, ofReal_one_add_norm_sq_rpow_eq_sq, bracket_rpow_eq]
   rw [← hG2]
   calc ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖besselCommConv B m g₁ g₂ ξ‖ₑ ^ 2
       = ∫⁻ ξ, (ENNReal.ofReal (bracket ξ ^ s) * ‖besselCommConv B m g₁ g₂ ξ‖ₑ) ^ 2 := by
-        refine lintegral_congr fun ξ => ?_
+        refine lintegral_congr fun ξ ↦ ?_
         rw [mul_pow, ofReal_one_add_norm_sq_rpow_eq_sq, bracket_rpow_eq]
     _ ≤ ∫⁻ ξ, (ENNReal.ofReal C₀ * ‖B‖ₑ) ^ 2 * (∫⁻ η, K η * G (ξ - η)) ^ 2 :=
-        lintegral_mono fun ξ => by
+        lintegral_mono fun ξ ↦ by
           rw [← mul_pow]
           exact pow_le_pow_left₀ bot_le (hpt ξ) 2
     _ = (ENNReal.ofReal C₀ * ‖B‖ₑ) ^ 2 * ∫⁻ ξ, (∫⁻ η, K η * G (ξ - η)) ^ 2 :=
@@ -272,6 +272,9 @@ def besselPotentialCommutator (m : ℝ) (φ : 𝓢(E, ℂ)) : 𝓢(E, F) →L[�
     SchwartzMap.smulLeftCLM F (φ : E → ℂ) ∘L SchwartzMap.fourierMultiplierCLM F (bracketWeight m)
 
 omit [CompleteSpace F] in
+/-- `besselPotentialCommutator F m φ f` equals `SchwartzMap.fourierMultiplierCLM F (bracketWeight
+m) (SchwartzMap.smulLeftCLM F (φ : E → ℂ) f) - SchwartzMap.smulLeftCLM F (φ : E → ℂ)
+(SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f)`. -/
 theorem besselPotentialCommutator_apply (m : ℝ) (φ : 𝓢(E, ℂ)) (f : 𝓢(E, F)) :
     besselPotentialCommutator F m φ f =
       SchwartzMap.fourierMultiplierCLM F (bracketWeight m) (SchwartzMap.smulLeftCLM F (φ : E → ℂ) f)
@@ -286,21 +289,22 @@ theorem fourier_smulLeftCLM_apply [NormedSpace ℂ F] [CompleteSpace F] (φ : �
     (g : 𝓢(E, F)) (ξ : E) :
     𝓕 (SchwartzMap.smulLeftCLM F (φ : E → ℂ) g) ξ = ∫ ζ, 𝓕 φ ζ • 𝓕 g (ξ - ζ) := by
   have hfun : (SchwartzMap.smulLeftCLM F (φ : E → ℂ) g : E → F) =
-      fun x => 𝓕⁻ (𝓕 (φ : E → ℂ)) x • g x := by
+      fun x ↦ 𝓕⁻ (𝓕 (φ : E → ℂ)) x • g x := by
     funext x
     rw [SchwartzMap.smulLeftCLM_apply_apply φ.hasTemperateGrowth,
       TemperedFourierInversion.fourierInv_fourier_schwartz]
   rw [SchwartzMap.fourier_coe, hfun, fourier_fourierInv_smul_eq_integral
-    ((𝓕 φ).integrable.congr (ae_of_all _ fun ζ => by rw [SchwartzMap.fourier_coe])) g.integrable]
+    ((𝓕 φ).integrable.congr (ae_of_all _ fun ζ ↦ by rw [SchwartzMap.fourier_coe])) g.integrable]
   simp only [SchwartzMap.fourier_coe]
 
 omit [InnerProductSpace ℂ F] [CompleteSpace F] in
+/-- `fun ζ ↦ q ζ • g (ξ - ζ)` is integrable. -/
 theorem integrable_smul_comp_sub [NormedSpace ℂ F] (q : 𝓢(E, ℂ)) (g : 𝓢(E, F)) (ξ : E) :
-    Integrable fun ζ => q ζ • g (ξ - ζ) := by
-  refine Integrable.smul_of_top_left (f := fun ζ => g (ξ - ζ)) q.integrable ?_
+    Integrable fun ζ ↦ q ζ • g (ξ - ζ) := by
+  refine Integrable.smul_of_top_left (f := fun ζ ↦ g (ξ - ζ)) q.integrable ?_
   exact memLp_top_of_bound
     ((g.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable)
-    (SchwartzMap.seminorm ℂ 0 0 g) (ae_of_all _ fun ζ => SchwartzMap.norm_le_seminorm ℂ g _)
+    (SchwartzMap.seminorm ℂ 0 0 g) (ae_of_all _ fun ζ ↦ SchwartzMap.norm_le_seminorm ℂ g _)
 
 /-- **The commutator on the Fourier side**: `𝓕([⟨D⟩^m, φ] f)` is the commutator kernel
 `besselCommConv` of `B = (·) • (·)`, `G₁ = 𝓕φ`, `G₂ = 𝓕f`:
@@ -310,14 +314,14 @@ theorem fourier_besselPotentialCommutator_apply (m : ℝ) (φ : 𝓢(E, ℂ)) (f
       besselCommConv (ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F) m
         ((𝓕 φ : 𝓢(E, ℂ)) : E → ℂ) ((𝓕 f : 𝓢(E, F)) : E → F) ξ := by
   set g := SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f
-  have h1 : Integrable fun ζ => bracketWeight m ξ • (𝓕 φ ζ • 𝓕 f (ξ - ζ)) :=
+  have h1 : Integrable fun ζ ↦ bracketWeight m ξ • (𝓕 φ ζ • 𝓕 f (ξ - ζ)) :=
     Integrable.smul (bracketWeight m ξ) (integrable_smul_comp_sub (𝓕 φ) (𝓕 f) ξ)
   have h2 := integrable_smul_comp_sub (𝓕 φ) (𝓕 g) ξ
   rw [besselPotentialCommutator_apply, sub_eq_add_neg, FourierTransform.fourier_add,
     FourierTransform.fourier_neg, add_apply, neg_apply, ← sub_eq_add_neg,
     fourier_fourierMultiplierCLM_bracketWeight, fourier_smulLeftCLM_apply,
     fourier_smulLeftCLM_apply, ← integral_smul, ← integral_sub h1 h2, besselCommConv]
-  refine integral_congr_ae (ae_of_all _ fun ζ => ?_)
+  refine integral_congr_ae (ae_of_all _ fun ζ ↦ ?_)
   simp only [g, fourier_fourierMultiplierCLM_bracketWeight, ContinuousLinearMap.lsmul_apply,
     bracketWeight_eq, Complex.ofReal_sub, sub_smul]
   rw [smul_comm (((bracket (ξ - ζ) ^ m : ℝ) : ℂ))]
@@ -361,10 +365,10 @@ theorem enorm_ofSchwartz_besselPotentialCommutator_le_of_dilate (m s : ℝ) {ϕ 
   refine (enorm_ofSchwartz_besselPotentialCommutator_le m s φ f).trans ?_
   rw [mul_assoc (ENNReal.ofReal _) (ENNReal.ofReal t⁻¹)]
   gcongr
-  have hfun : (φ : E → ℂ) = fun v => ϕ (t⁻¹ • v) := funext hφ
+  have hfun : (φ : E → ℂ) = fun v ↦ ϕ (t⁻¹ • v) := funext hφ
   rw [hfun, lintegral_mul_enorm_fourier_comp_smul _ _ ht0,
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun u => ?_
+  refine lintegral_mono fun u ↦ ?_
   rw [← mul_assoc, ← ENNReal.ofReal_mul (inv_nonneg.2 ht0.le)]
   refine mul_le_mul_left (ENNReal.ofReal_le_ofReal ?_) _
   rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 ht0.le), mul_assoc]
@@ -380,9 +384,9 @@ theorem lintegral_norm_mul_bracket_rpow_mul_enorm_fourier_lt_top [InnerProductSp
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (a : ℝ) (ϕ : 𝓢(E, ℂ)) :
     ∫⁻ u, ENNReal.ofReal (‖u‖ * bracket u ^ a) * ‖𝓕 (ϕ : E → ℂ) u‖ₑ < ⊤ := by
   have hi := (integrable_one_add_norm_sq_rpow_mul_norm (a + 1) (𝓕 ϕ)).2
-  refine lt_of_le_of_lt (lintegral_mono fun u => ?_) hi
+  refine lt_of_le_of_lt (lintegral_mono fun u ↦ ?_) hi
   dsimp only
-  rw [← SchwartzMap.fourier_coe, Real.enorm_eq_ofReal (mul_nonneg (by positivity) (norm_nonneg _)),
+  rw [← SchwartzMap.fourier_coe, Real.eNorm_eq_ofReal (mul_nonneg (by positivity) (norm_nonneg _)),
     ← ofReal_norm, ← ENNReal.ofReal_mul (mul_nonneg (norm_nonneg _) (bracket_rpow_pos _ _).le),
     ← bracket_rpow_eq]
   refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
@@ -400,12 +404,12 @@ theorem exists_enorm_ofSchwartz_besselPotentialCommutator_blockSchwartz_le
         C * ((2 : ℝ≥0∞) ^ j)⁻¹ *
           ‖(BesselPotentialSpace.ofSchwartz f : BesselPotentialSpace E F (s + m - 1) 2)‖ₑ := by
   set C₀ := ENNReal.ofReal (|m| * 2 ^ (|m - 1| / 2) * 2 ^ (|s| / 2))
-  set M : 𝓢(E, ℂ) → ℝ≥0∞ := fun ϕ =>
+  set M : 𝓢(E, ℂ) → ℝ≥0∞ := fun ϕ ↦
     ∫⁻ u, ENNReal.ofReal (‖u‖ * bracket u ^ (|m - 1| + |s|)) * ‖𝓕 (ϕ : E → ℂ) u‖ₑ
-  have hM : ∀ ϕ, M ϕ ≠ ⊤ := fun ϕ =>
+  have hM : ∀ ϕ, M ϕ ≠ ⊤ := fun ϕ ↦
     (lintegral_norm_mul_bracket_rpow_mul_enorm_fourier_lt_top _ ϕ).ne
   refine ⟨C₀ * (M (χ.blockSchwartz 0) + 2 * M (χ.blockSchwartz 1)), by
-    have := hM (χ.blockSchwartz 0); have := hM (χ.blockSchwartz 1); finiteness, fun j f => ?_⟩
+    have := hM (χ.blockSchwartz 0); have := hM (χ.blockSchwartz 1); finiteness, fun j f ↦ ?_⟩
   rcases j with _ | k
   · refine (enorm_ofSchwartz_besselPotentialCommutator_le m s _ f).trans ?_
     simp only [pow_zero, inv_one, mul_one]
@@ -413,7 +417,7 @@ theorem exists_enorm_ofSchwartz_besselPotentialCommutator_blockSchwartz_le
     exact le_self_add
   · have ht : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ one_le_two
     refine (enorm_ofSchwartz_besselPotentialCommutator_le_of_dilate m s
-      (ϕ := χ.blockSchwartz 1) ht (fun v => by
+      (ϕ := χ.blockSchwartz 1) ht (fun v ↦ by
         rw [Besov.Cutoff.blockSchwartz_apply, Besov.Cutoff.blockSchwartz_apply,
           Besov.Cutoff.block_succ_eq]) f).trans ?_
     gcongr ?_ * _

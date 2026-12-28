@@ -35,18 +35,18 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Complet
 private lemma inner_primitive {s : ℝ} (hs : 0 ≤ s) {y q : ℝ → V}
     (hy : IntervalIntegrable y volume 0 s) (hq : IntervalIntegrable q volume 0 s) (c : V)
     {v : ℝ → V} (hv : ∀ t, v t = c + ∫ τ in (0:ℝ)..t, q τ) :
-    IntervalIntegrable (fun t => ⟪y t, v t⟫ + ⟪∫ τ in (0:ℝ)..t, y τ, q t⟫) volume 0 s ∧
+    IntervalIntegrable (fun t ↦ ⟪y t, v t⟫ + ⟪∫ τ in (0:ℝ)..t, y τ, q t⟫) volume 0 s ∧
       ∫ t in (0:ℝ)..s, (⟪y t, v t⟫ + ⟪∫ τ in (0:ℝ)..t, y τ, q t⟫)
         = ⟪∫ τ in (0:ℝ)..s, y τ, v s⟫ := by
   have hyI : IntegrableOn y (Ioo 0 s) := (intervalIntegrable_iff_integrableOn_Ioo_of_le hs).1 hy
   have hqI : IntegrableOn q (Ioo 0 s) := (intervalIntegrable_iff_integrableOn_Ioo_of_le hs).1 hq
   have hsub : ∀ {g : ℝ → V}, IntervalIntegrable g volume 0 s → ∀ x ∈ Icc 0 s, ∀ t ∈ Icc 0 s,
-      (∫ τ in (0:ℝ)..t, g τ) - ∫ τ in (0:ℝ)..x, g τ = ∫ τ in x..t, g τ := fun hg x hx t ht =>
+      (∫ τ in (0:ℝ)..t, g τ) - ∫ τ in (0:ℝ)..x, g τ = ∫ τ in x..t, g τ := fun hg x hx t ht ↦
     intervalIntegral.integral_interval_sub_left
       (hg.mono_set (uIcc_subset_uIcc left_mem_uIcc (by rw [uIcc_of_le hs]; exact ht)))
       (hg.mono_set (uIcc_subset_uIcc left_mem_uIcc (by rw [uIcc_of_le hs]; exact hx)))
   have hP := hsub hy
-  have hQ : ∀ x ∈ Icc 0 s, ∀ t ∈ Icc 0 s, v t - v x = ∫ τ in x..t, q τ := fun x hx t ht => by
+  have hQ : ∀ x ∈ Icc 0 s, ∀ t ∈ Icc 0 s, v t - v x = ∫ τ in x..t, q τ := fun x hx t ht ↦ by
     rw [hv t, hv x, add_sub_add_left_eq_sub, hsub hq x hx t ht]
   have h0 : (0 : ℝ) ∈ Icc 0 s := left_mem_Icc.2 hs
   refine ⟨(PDEResLib.TimeDependent.intervalIntegrable_bilinear_of_sub_eq_integral hs (innerSL ℝ)
@@ -65,36 +65,36 @@ private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
     (hlip : ∀ s t x y, |a t x y - a s x y| ≤ K * |t - s| * ‖x‖ * ‖y‖)
     {r s : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) {q : ℝ → V} (hq : IntervalIntegrable q volume 0 s)
     (c : V) {v : ℝ → V} (hv : ∀ t, v t = c + ∫ τ in (0:ℝ)..t, q τ) :
-    IntervalIntegrable (fun t => a t (q t) (v t)) volume r s ∧
+    IntervalIntegrable (fun t ↦ a t (q t) (v t)) volume r s ∧
       |a s (v s) (v s) - a r (v r) (v r) - 2 * ∫ t in r..s, a t (q t) (v t)|
         ≤ |K| * ∫ t in r..s, ‖v t‖ ^ 2 := by
   have hs : 0 ≤ s := hr.trans hrs
-  have hlip' : ∀ s t x y, |a t x y - a s x y| ≤ |K| * ‖x‖ * ‖y‖ * |t - s| := fun s t x y =>
+  have hlip' : ∀ s t x y, |a t x y - a s x y| ≤ |K| * ‖x‖ * ‖y‖ * |t - s| := fun s t x y ↦
     (hlip s t x y).trans (by
       calc _ ≤ |K| * |t - s| * ‖x‖ * ‖y‖ := by gcongr; exact le_abs_self K
         _ = _ := by ring)
-  have hmeas : ∀ x y, Measurable fun t => a t x y := fun x y =>
-    (LipschitzWith.of_dist_le_mul (f := fun t => a t x y)
-      (K := Real.toNNReal (|K| * ‖x‖ * ‖y‖)) fun t t' => by
+  have hmeas : ∀ x y, Measurable fun t ↦ a t x y := fun x y ↦
+    (LipschitzWith.of_dist_le_mul (f := fun t ↦ a t x y)
+      (K := Real.toNNReal (|K| * ‖x‖ * ‖y‖)) fun t t' ↦ by
         rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ (by positivity)]
         exact hlip' t' t _ _).continuous.measurable
-  have hb' : ∀ t x y, |a t x y| ≤ |M| * ‖x‖ * ‖y‖ := fun t x y =>
+  have hb' : ∀ t x y, |a t x y| ≤ |M| * ‖x‖ * ‖y‖ := fun t x y ↦
     (hb t x y).trans (by gcongr; exact le_abs_self M)
   have hvc : ContinuousOn v (uIcc 0 s) := by
     have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0:ℝ))
       (b := s) (f := q) ((intervalIntegrable_iff_integrableOn_Icc_of_le hs).1 hq |>.mono_set
         (by rw [uIcc_of_le hs]))
-    exact (continuousOn_const.add h).congr fun t _ => hv t
+    exact (continuousOn_const.add h).congr fun t _ ↦ hv t
   obtain ⟨R, hR⟩ := isCompact_uIcc.exists_bound_of_continuousOn hvc
   have hR0 : 0 ≤ R := (norm_nonneg _).trans (hR 0 left_mem_uIcc)
   have hrI : uIcc r s ⊆ uIcc 0 s := uIcc_subset_uIcc (by rw [uIcc_of_le hs]; exact ⟨hr, hrs⟩)
     right_mem_uIcc
   -- integrability of `a(q, v)`
-  have hI : IntervalIntegrable (fun t => a t (q t) (v t)) volume 0 s := by
+  have hI : IntervalIntegrable (fun t ↦ a t (q t) (v t)) volume 0 s := by
     refine (hq.norm.mul_const (|M| * R)).mono_fun' ?_ ?_
     · exact UniquenessAux.aestronglyMeasurable_apply_apply a hmeas hq.def'.aestronglyMeasurable
         ((hvc.mono uIoc_subset_uIcc).aestronglyMeasurable measurableSet_uIoc)
-    · refine (ae_restrict_iff' measurableSet_uIoc).2 (Eventually.of_forall fun τ hτ => ?_)
+    · refine (ae_restrict_iff' measurableSet_uIoc).2 (Eventually.of_forall fun τ hτ ↦ ?_)
       show ‖a τ (q τ) (v τ)‖ ≤ ‖q τ‖ * (|M| * R)
       rw [Real.norm_eq_abs]
       calc |a τ (q τ) (v τ)| ≤ |M| * ‖q τ‖ * ‖v τ‖ := hb' _ _ _
@@ -103,11 +103,11 @@ private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
   have hIrs := hI.mono_set hrI
   refine ⟨hIrs, ?_⟩
   -- absolute continuity of `E(t) = a(t; v t, v t)` on `[r, s]`
-  set E : ℝ → ℝ := fun t => a t (v t) (v t) with hE
+  set E : ℝ → ℝ := fun t ↦ a t (v t) (v t) with hE
   have hqrs := hq.mono_set hrI
-  have hg : IntervalIntegrable (fun τ => |K| * R ^ 2 + 2 * |M| * R * ‖q τ‖) volume r s :=
+  have hg : IntervalIntegrable (fun τ ↦ |K| * R ^ 2 + 2 * |M| * R * ‖q τ‖) volume r s :=
     intervalIntegrable_const.add (hqrs.norm.const_mul _)
-  set N : ℝ → ℝ := fun x => ∫ τ in r..x, (|K| * R ^ 2 + 2 * |M| * R * ‖q τ‖) with hN
+  set N : ℝ → ℝ := fun x ↦ ∫ τ in r..x, (|K| * R ^ 2 + 2 * |M| * R * ‖q τ‖) with hN
   have hNac : AbsolutelyContinuousOnInterval N r s :=
     hg.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
   have hkey : ∀ x ∈ uIcc r s, ∀ y ∈ uIcc r s, y ≤ x → |E x - E y| ≤ N x - N y := by
@@ -142,11 +142,11 @@ private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
         · exact h1.trans (by rw [abs_of_nonneg (sub_nonneg.2 hyx)]; gcongr)
         · exact h2.trans (mul_le_mul (mul_le_mul_of_nonneg_left hd (abs_nonneg _)) hvx
             (norm_nonneg _) (mul_nonneg (abs_nonneg _)
-              (intervalIntegral.integral_nonneg hyx fun _ _ => norm_nonneg _)))
+              (intervalIntegral.integral_nonneg hyx fun _ _ ↦ norm_nonneg _)))
         · exact h3.trans (by gcongr)
       _ = _ := by ring
   have hEac : AbsolutelyContinuousOnInterval E r s := by
-    refine hNac.of_dist_le_mul zero_le_one fun x hx y hy => ?_
+    refine hNac.of_dist_le_mul zero_le_one fun x hx y hy ↦ ?_
     rw [Real.dist_eq, Real.dist_eq]
     rcases le_total y x with h | h
     · exact (hkey x hx y hy h).trans (by rw [one_mul]; exact le_abs_self _)
@@ -160,15 +160,15 @@ private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
     have hvd : HasDerivAt v (q t) t := by
       have := (h1 (hrI htI) 0 left_mem_uIcc).const_add c
       rwa [← funext hv] at this
-    have hgd := (a t).hasDerivAt_of_bilinear (fun _ => hvd) (fun _ => hvd)
+    have hgd := (a t).hasDerivAt_of_bilinear (fun _ ↦ hvd) (fun _ ↦ hvd)
     rw [hsymm t (v t) (q t), ← two_mul] at hgd
     have hd := (h2 htI).hasDerivAt.sub hgd
-    refine le_of_forall_pos_le_add fun ε hε => ?_
+    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
     have hev : ∀ᶠ x in 𝓝 t, ‖v x‖ ^ 2 < ‖v t‖ ^ 2 + ε / (|K| + 1) :=
       (hvd.continuousAt.norm.pow 2).eventually_lt continuousAt_const
         (lt_add_of_pos_right _ (by positivity))
     have hle := hd.le_of_lip' (C := |K| * (‖v t‖ ^ 2 + ε / (|K| + 1))) (by positivity)
-      (hev.mono fun x hx => by
+      (hev.mono fun x hx ↦ by
         rw [Real.norm_eq_abs, Real.norm_eq_abs]
         have h := hlip' t x (v x) (v x)
         calc |E x - a t (v x) (v x) - (E t - a t (v t) (v t))|
@@ -182,7 +182,7 @@ private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
       _ = _ := by ring
   -- integrate
   have hD := hEac.intervalIntegrable_deriv
-  have hbd : IntervalIntegrable (fun t => |K| * ‖v t‖ ^ 2) volume r s :=
+  have hbd : IntervalIntegrable (fun t ↦ |K| * ‖v t‖ ^ 2) volume r s :=
     ((hvc.mono hrI).norm.pow 2).intervalIntegrable.const_mul _
   have h := intervalIntegral.norm_integral_le_of_norm_le hrs hderiv hbd
   rw [intervalIntegral.integral_sub hD (hIrs.const_mul 2), hEac.integral_deriv_eq_sub,
@@ -196,8 +196,8 @@ omit [CompleteSpace V] in
 private lemma ae_eq_zero_of_forall [TopologicalSpace.SeparableSpace V] {μ : Measure ℝ}
     {L : ℝ → StrongDual ℝ V} (h : ∀ x, ∀ᵐ t ∂μ, L t x = 0) : ∀ᵐ t ∂μ, L t = 0 := by
   obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense V
-  filter_upwards [(ae_ball_iff hDc).2 fun x _ => h x] with t ht
-  exact ContinuousLinearMap.ext fun x =>
+  filter_upwards [(ae_ball_iff hDc).2 fun x _ ↦ h x] with t ht
+  exact ContinuousLinearMap.ext fun x ↦
     congrFun (Continuous.ext_on hDd (L t).continuous continuous_const ht) x
 
 /-- **Uniqueness for the principal part**: zero data and zero forcing force `u = 0`. -/
@@ -206,7 +206,7 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
     {T : ℝ} (hT : 0 < T) {u : ℝ → V}
     (hu : IsPointwiseSolutionSecondOrder G a₀ 0 0 0 0 T u) :
     u =ᵐ[volume.restrict (Ioc (0 : ℝ) T)] 0 := by
-  haveI := B.separableSpace
+  have := B.separableSpace
   obtain ⟨hu, w, z, hw, hz, hvel, hd, heq, ⟨uc, hucc, huc_ae, huc0⟩, ⟨wc, hwcc, hwc_ae, hwc0⟩⟩ := hu
   rw [map_zero] at huc0
   have hμ : volume.restrict (Ioc (0 : ℝ) T) = volume.restrict (Icc (0 : ℝ) T) :=
@@ -216,9 +216,9 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 (hu.integrable one_le_two)
   -- the equation `z = −A₀u` in `V'`, a.e.
   have heq' : ∀ᵐ t ∂(volume.restrict (Ioc (0 : ℝ) T)), z t + a₀ t (u t) = 0 :=
-    ae_eq_zero_of_forall fun x => (heq x).mono fun t ht => by simpa using ht
+    ae_eq_zero_of_forall fun x ↦ (heq x).mono fun t ht ↦ by simpa using ht
   -- `wc(t) = ∫₀ᵗ z` in `V'`, written with the Riesz representative `zr` of `z`
-  set zr : ℝ → V := fun t => (InnerProductSpace.toDual ℝ V).symm (z t) with hzr
+  set zr : ℝ → V := fun t ↦ (InnerProductSpace.toDual ℝ V).symm (z t) with hzr
   have hzrI : IntervalIntegrable zr volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 ((ContinuousLinearMap.comp_memLp'
       (InnerProductSpace.toDual ℝ V).symm.toLinearIsometry.toContinuousLinearMap hz).integrable
@@ -230,21 +230,21 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
         (hzrI.mono_set (uIcc_subset_uIcc left_mem_uIcc (hTI ▸ ht)))
       simp only [innerSL_apply_apply] at h
       rw [real_inner_comm, ← h]
-      exact intervalIntegral.integral_congr fun τ _ => by
+      exact intervalIntegral.integral_congr fun τ _ ↦ by
         rw [real_inner_comm, hzr, InnerProductSpace.toDual_symm_apply]
-    have hFc : ContinuousOn (fun t => ∫ τ in (0:ℝ)..t, zr τ) (Icc 0 T) := by
+    have hFc : ContinuousOn (fun t ↦ ∫ τ in (0:ℝ)..t, zr τ) (Icc 0 T) := by
       have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0:ℝ))
         (b := T) (f := zr)
         ((intervalIntegrable_iff_integrableOn_Icc_of_le hT.le).1 hzrI |>.mono_set (by rw [hTI]))
       rwa [hTI] at h
     intro t ht x
-    have hzx : IntegrableOn (fun t => z t x) (Ioc 0 T) :=
+    have hzx : IntegrableOn (fun t ↦ z t x) (Ioc 0 T) :=
       (hz.integrable one_le_two).apply_continuousLinearMap x
     obtain ⟨c, hc⟩ := ((PDEResLib.TimeDependent.hasWeakLineDeriv_iff_forall_apply.1 hd).2.2
       x).exists_ae_eq_add_intervalIntegral_of_integrableOn hT (hzx.mono_set Ioo_subset_Ioc_self)
     rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc] at hc
-    have hae : (fun t => wc t x) =ᵐ[volume.restrict (Icc (0:ℝ) T)]
-        fun t => c + ⟪∫ τ in (0:ℝ)..t, zr τ, x⟫ := by
+    have hae : (fun t ↦ wc t x) =ᵐ[volume.restrict (Icc (0:ℝ) T)]
+        fun t ↦ c + ⟪∫ τ in (0:ℝ)..t, zr τ, x⟫ := by
       rw [← hμ]
       filter_upwards [hwc_ae, hc, ae_restrict_mem measurableSet_Ioc] with t h1 h2 h3
       rw [h1, h2, hF x t (Ioc_subset_Icc_self h3)]
@@ -255,9 +255,9 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
       add_zero] at h0
     simpa [← h0] using hEq ht
   -- `½‖uc(s)‖² = ∫₀ˢ ⟪w, ιu⟫` (Lions–Magenes energy identity)
-  have hwL : MemLp (fun t => G.j (w t)) 2 (volume.restrict (Ioc (0 : ℝ) T)) :=
+  have hwL : MemLp (fun t ↦ G.j (w t)) 2 (volume.restrict (Ioc (0 : ℝ) T)) :=
     G.j.comp_memLp' hw
-  obtain ⟨ũ, hũc, hũae, hũE⟩ := (show G.MemW 0 T 2 2 u (fun t => G.j (w t)) from
+  obtain ⟨ũ, hũc, hũae, hũE⟩ := (show G.MemW 0 T 2 2 u (fun t ↦ G.j (w t)) from
     ⟨by rw [restrict_Ioo_eq_restrict_Ioc]; exact hu,
       by rw [restrict_Ioo_eq_restrict_Ioc]; exact hwL,
       hvel.continuousLinearMap_comp G.j⟩).exists_continuousOn_norm_sq_eq hT
@@ -269,18 +269,18 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
     have h := hũE 0 (left_mem_Icc.2 hT.le) s hs
     rwa [hũ hs, hũ (left_mem_Icc.2 hT.le), huc0, norm_zero, zero_pow two_ne_zero,
       zero_add] at h
-  have hzx : ∀ t x, ⟪zr t, x⟫ = z t x := fun t x => InnerProductSpace.toDual_symm_apply
-  have hwuI : IntervalIntegrable (fun t => ⟪w t, G.ι (u t)⟫) volume 0 T := by
+  have hzx : ∀ t x, ⟪zr t, x⟫ = z t x := fun t x ↦ InnerProductSpace.toDual_symm_apply
+  have hwuI : IntervalIntegrable (fun t ↦ ⟪w t, G.ι (u t)⟫) volume 0 T := by
     refine (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
       (((hw.norm.integrable_mul hu.norm).mul_const ‖G.ι‖).mono'
         (hw.aestronglyMeasurable.inner
           (G.ι.continuous.comp_aestronglyMeasurable hu.aestronglyMeasurable))
-        (Eventually.of_forall fun t => ?_))
+        (Eventually.of_forall fun t ↦ ?_))
     calc ‖⟪w t, G.ι (u t)⟫‖ ≤ ‖w t‖ * ‖G.ι (u t)‖ := norm_inner_le_norm _ _
       _ ≤ ‖w t‖ * (‖G.ι‖ * ‖u t‖) := by gcongr; exact G.ι.le_opNorm _
       _ = ‖w t‖ * ‖u t‖ * ‖G.ι‖ := by ring
   -- the primitive `W(t) = ∫₀ᵗ u`
-  set W : ℝ → V := fun t => ∫ τ in (0:ℝ)..t, u τ with hW
+  set W : ℝ → V := fun t ↦ ∫ τ in (0:ℝ)..t, u τ with hW
   have hWc : ContinuousOn W (Icc 0 T) := by
     have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0:ℝ))
       (b := T) (f := u) ((intervalIntegrable_iff_integrableOn_Icc_of_le hT.le).1 huI |>.mono_set
@@ -295,7 +295,7 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
     have hsI : uIcc 0 s ⊆ uIcc 0 T :=
       uIcc_subset_uIcc left_mem_uIcc (by rw [hTI]; exact ⟨hs0, hsT⟩)
     have hus : IntervalIntegrable u volume 0 s := huI.mono_set hsI
-    have hv : ∀ t, W s - W t = W s + ∫ τ in (0:ℝ)..t, -u τ := fun t => by
+    have hv : ∀ t, W s - W t = W s + ∫ τ in (0:ℝ)..t, -u τ := fun t ↦ by
       rw [intervalIntegral.integral_neg, sub_eq_add_neg]
     obtain ⟨-, hP⟩ := inner_primitive hs0 (hzrI.mono_set hsI) hus.neg (W s) hv
     obtain ⟨hAI, -⟩ := form_energy ha.bound₀ ha.symm₀ ha.lipschitz₀ le_rfl hs0 hus.neg (W s) hv
@@ -307,7 +307,7 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
       filter_upwards [(ae_restrict_iff' measurableSet_Ioc).1 (heq'.and hwc_ae)] with t h ht
       have htT : t ∈ Ioc 0 T := ⟨ht.1, ht.2.trans hsT⟩
       obtain ⟨h1, h2⟩ := h htT
-      have h3 := congrArg (fun ℓ : StrongDual ℝ V => ℓ (W s - W t)) h1
+      have h3 := congrArg (fun ℓ : StrongDual ℝ V ↦ ℓ (W s - W t)) h1
       simp only [add_apply, zero_apply] at h3
       rw [inner_neg_right, ← hwcF t (Ioc_subset_Icc_self htT), h2, GelfandTriple.j_apply, hzx,
         map_neg,
@@ -323,10 +323,10 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
         (hAI.mono_set (uIcc_subset_uIcc left_mem_uIcc hrI))
         (hAI.mono_set (uIcc_subset_uIcc hrI right_mem_uIcc))]
       have h0 : ∫ t in (0:ℝ)..r, a₀ t (-u t) (W s - W t) = 0 := by
-        rw [intervalIntegral.integral_congr_ae (g := fun _ => (0:ℝ)),
+        rw [intervalIntegral.integral_congr_ae (g := fun _ ↦ (0:ℝ)),
           intervalIntegral.integral_zero]
         rw [uIoc_of_le hr]
-        exact ((ae_restrict_iff' measurableSet_Ioc).1 hu0).mono fun t h ht => by simp [h ht]
+        exact ((ae_restrict_iff' measurableSet_Ioc).1 hu0).mono fun t h ht ↦ by simp [h ht]
       rw [h0, zero_add]
     have h3 := hen s ⟨hs0, hsT⟩
     rw [sub_self, hWr, sub_zero, map_zero] at hA
@@ -362,7 +362,7 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
       exact G.injective (by rw [← h1, (hzero t (Ioc_subset_Icc_self h2)).1, map_zero])
     obtain ⟨s, hs, hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.2 hrR)
       ((hucc.mono hRsub).norm.add (hWc.mono hRsub).norm)
-    have hmax' : ∀ t ∈ Icc r R, ‖uc t‖ + ‖W t‖ ≤ ‖uc s‖ + ‖W s‖ := fun t ht => hmax ht
+    have hmax' : ∀ t ∈ Icc r R, ‖uc t‖ + ‖W t‖ ≤ ‖uc s‖ + ‖W s‖ := fun t ht ↦ hmax ht
     have hsT : s ≤ T := hs.2.trans hRT
     have hsr : s - r ≤ δ := by have := hs.2.trans (min_le_left _ _); linarith
     have hk := hkey r s hr.1 hs.1 hsT hu0 hWr
@@ -384,7 +384,7 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
         filter_upwards [(ae_restrict_iff' measurableSet_Ioc).1 huc_ae] with t h ht
         exact (h ⟨hr.1.trans_lt ht.1, ht.2.trans hsT⟩).symm
       rw [h2]
-      refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := ρ) fun t ht => ?_).trans ?_
+      refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := ρ) fun t ht ↦ ?_).trans ?_
       · rw [uIoc_of_le hs.1] at ht
         linarith [hmax' t ⟨ht.1.le, ht.2.trans hs.2⟩, norm_nonneg (W t)]
       · rw [abs_of_nonneg (sub_nonneg.2 hs.1), mul_comm]
@@ -394,7 +394,7 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
       refine (le_abs_self _).trans ?_
       rw [← Real.norm_eq_abs]
       refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := (2 * ρ) ^ 2)
-        fun t ht => ?_).trans ?_
+        fun t ht ↦ ?_).trans ?_
       · rw [uIoc_of_le hs.1] at ht
         have h1 := hmax' t ⟨ht.1.le, ht.2.trans hs.2⟩
         rw [norm_pow, norm_norm]

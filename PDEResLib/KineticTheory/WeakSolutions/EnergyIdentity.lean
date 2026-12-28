@@ -37,14 +37,14 @@ local notation "L²" => Lp ℝ 2 (volume : Measure (Vel d × Vel d))
 theorem exists_inner_eq_integral_mul {c : Vel d × Vel d → ℝ} (hc : AEStronglyMeasurable c volume)
     {m : Vel d → ℝ} (hm : Continuous m) (hcm : ∀ z, |c z| ≤ m z.2) (φ : phaseTestFunctions d) :
     ∃ p : L², ∀ f : L², ∫ z, c z * f z * φ.1 z = ⟪f, p⟫ := by
-  have hg : MemLp (fun z : Vel d × Vel d => m z.2 * φ.1 z) 2 volume :=
+  have hg : MemLp (fun z : Vel d × Vel d ↦ m z.2 * φ.1 z) 2 volume :=
     ((hm.comp continuous_snd).mul φ.2.1.continuous).memLp_of_hasCompactSupport φ.2.2.mul_left
-  have hcφ : MemLp (fun z => c z * φ.1 z) 2 volume :=
-    hg.of_le (hc.mul φ.2.1.continuous.aestronglyMeasurable) (ae_of_all _ fun z => by
+  have hcφ : MemLp (fun z ↦ c z * φ.1 z) 2 volume :=
+    hg.of_le (hc.mul φ.2.1.continuous.aestronglyMeasurable) (ae_of_all _ fun z ↦ by
       rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul,
         abs_of_nonneg ((abs_nonneg _).trans (hcm z))]
       exact mul_le_mul_of_nonneg_right (hcm z) (abs_nonneg _))
-  refine ⟨hcφ.toLp _, fun f => ?_⟩
+  refine ⟨hcφ.toLp _, fun f ↦ ?_⟩
   rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [hcφ.coeFn_toLp] with z hz
@@ -58,8 +58,8 @@ theorem integral_mul_transportDeriv (f : L²) (φ : phaseTestFunctions d) :
 /-- A function in `L²(0, T)` times a continuous compactly supported function is integrable. -/
 private theorem integrableOn_mul_of_memLp {T : ℝ} {g : ℝ → ℝ}
     (hg : MemLp g 2 (volume.restrict (Ioo 0 T))) {b : ℝ → ℝ} (hb : Continuous b)
-    (hbc : HasCompactSupport b) : IntegrableOn (fun t => g t * b t) (Ioo 0 T) := by
-  haveI : IsFiniteMeasure (volume.restrict (Ioo (0 : ℝ) T)) :=
+    (hbc : HasCompactSupport b) : IntegrableOn (fun t ↦ g t * b t) (Ioo 0 T) := by
+  have : IsFiniteMeasure (volume.restrict (Ioo (0 : ℝ) T)) :=
     isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   obtain ⟨C, hC⟩ := hb.bounded_above_of_compact_support hbc
   exact (hg.integrable one_le_two).mul_bdd hb.aestronglyMeasurable (ae_of_all _ hC)
@@ -74,14 +74,14 @@ theorem IsWeakSolution.exists_continuousOn_energy_eq {u₀ : L²} (h : E.IsWeakS
     (hT : 0 < T) (hu : MemLp u 2 (volume.restrict (Ioo 0 T)))
     (hF : MemLp F 2 (volume.restrict (Ioo 0 T))) :
     ∃ ũ : ℝ → L², ContinuousOn ũ (Icc 0 T) ∧
-      (ũ =ᵐ[volume.restrict (Ioo 0 T)] fun t => E.toL2 (u t)) ∧ ũ 0 = u₀ ∧
+      (ũ =ᵐ[volume.restrict (Ioo 0 T)] fun t ↦ E.toL2 (u t)) ∧ ũ 0 = u₀ ∧
       ∀ t ∈ Icc 0 T, ‖ũ t‖ ^ 2 = ‖u₀‖ ^ 2 + 2 * ∫ τ in 0..t, F τ (u τ) := by
   obtain ⟨C, hC⟩ := E.norm_regularize_le
   refine E.toGelfandTriple.exists_continuousOn_energy_eq_of_testRegularization hT E.ofTest
-    (E.denseRange_ofTest.mono Submodule.subset_span) (fun φ => phaseTestL2 (phaseTestTransport φ))
-    hu hF (fun φ η hη hηc hτ => ?_) E.regularize E.regularizeL2
-    (fun k => (E.commutatorL2 k).comp E.toL2) E.regularizeTest E.regularize_ofTest
-    E.toL2_regularize E.inner_regularizeL2 (fun k v φ => ?_) (fun k m v => ?_) hC
+    (E.denseRange_ofTest.mono Submodule.subset_span) (fun φ ↦ phaseTestL2 (phaseTestTransport φ))
+    hu hF (fun φ η hη hηc hτ ↦ ?_) E.regularize E.regularizeL2
+    (fun k ↦ (E.commutatorL2 k).comp E.toL2) E.regularizeTest E.regularize_ofTest
+    E.toL2_regularize E.inner_regularizeL2 (fun k v φ ↦ ?_) (fun k m v ↦ ?_) hC
     E.tendsto_regularize (E.tendsto_regularizeL2 u₀)
   · have e := h φ η hη hηc hτ
     simp only [Pi.zero_apply, zero_mul, integral_zero, add_zero] at e
@@ -120,12 +120,12 @@ theorem IsWeakSolution.sub {c : Vel d × Vel d → ℝ} {F₁ F₂ : ℝ → Str
   simp only [← inner_phaseTestL2, integral_mul_transportDeriv, hp] at e₁ e₂ ⊢
   simp only [Pi.sub_apply, map_sub, inner_sub_left, sub_apply]
   have hi (v : ℝ → W) (hv : MemLp v 2 (volume.restrict (Ioo 0 T))) (q : L²) :
-      MemLp (fun t => ⟪E.toL2 (v t), q⟫) 2 (volume.restrict (Ioo 0 T)) := by
+      MemLp (fun t ↦ ⟪E.toL2 (v t), q⟫) 2 (volume.restrict (Ioo 0 T)) := by
     simpa only [Function.comp_def, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
       real_inner_comm] using ((innerSL ℝ q).comp E.toL2).comp_memLp' hv
   have hG (G : ℝ → StrongDual ℝ W) (hG : MemLp G 2 (volume.restrict (Ioo 0 T))) (v : ℝ → W)
       (hv : MemLp v 2 (volume.restrict (Ioo 0 T))) :
-      MemLp (fun t => G t (E.ofTest φ) + ⟪E.toL2 (v t), p⟫ + ⟪E.toL2 (v t), P'⟫) 2
+      MemLp (fun t ↦ G t (E.ofTest φ) + ⟪E.toL2 (v t), p⟫ + ⟪E.toL2 (v t), P'⟫) 2
         (volume.restrict (Ioo 0 T)) :=
     ((((ContinuousLinearMap.apply ℝ ℝ (E.ofTest φ)).comp_memLp' hG)).add (hi v hv p)).add
       (hi v hv P')
@@ -135,13 +135,13 @@ theorem IsWeakSolution.sub {c : Vel d × Vel d → ℝ} {F₁ F₂ : ℝ → Str
   have hr := integral_sub (integrableOn_mul_of_memLp (hG F₁ hF₁ u₁ hu₁) hη.continuous hηc)
     (integrableOn_mul_of_memLp (hG F₂ hF₂ u₂ hu₂) hη.continuous hηc)
   simp only [← sub_mul] at hl hr
-  rw [show (fun t => (⟪E.toL2 (u₁ t), P⟫ - ⟪E.toL2 (u₂ t), P⟫) * deriv η t) =
-      fun t => (⟪E.toL2 (u₁ t), P⟫ - ⟪E.toL2 (u₂ t), P⟫) * deriv η t from rfl, hl]
-  rw [show (fun t => (F₁ t (E.ofTest φ) - F₂ t (E.ofTest φ) +
+  rw [show (fun t ↦ (⟪E.toL2 (u₁ t), P⟫ - ⟪E.toL2 (u₂ t), P⟫) * deriv η t) =
+      fun t ↦ (⟪E.toL2 (u₁ t), P⟫ - ⟪E.toL2 (u₂ t), P⟫) * deriv η t from rfl, hl]
+  rw [show (fun t ↦ (F₁ t (E.ofTest φ) - F₂ t (E.ofTest φ) +
       (⟪E.toL2 (u₁ t), p⟫ - ⟪E.toL2 (u₂ t), p⟫) + (⟪E.toL2 (u₁ t), P'⟫ - ⟪E.toL2 (u₂ t), P'⟫)) *
-        η t) = fun t => (F₁ t (E.ofTest φ) + ⟪E.toL2 (u₁ t), p⟫ + ⟪E.toL2 (u₁ t), P'⟫ -
+        η t) = fun t ↦ (F₁ t (E.ofTest φ) + ⟪E.toL2 (u₁ t), p⟫ + ⟪E.toL2 (u₁ t), P'⟫ -
           (F₂ t (E.ofTest φ) + ⟪E.toL2 (u₂ t), p⟫ + ⟪E.toL2 (u₂ t), P'⟫)) * η t from
-      funext fun t => by ring, hr]
+      funext fun t ↦ by ring, hr]
   linear_combination e₁ - e₂
 
 /-- **Energy identity for differences**, with a continuous representative. -/
@@ -151,11 +151,11 @@ theorem IsWeakSolution.exists_continuousOn_energy_eq_sub {F₁ F₂ : ℝ → St
     (hu₁ : MemLp u₁ 2 (volume.restrict (Ioo 0 T))) (hu₂ : MemLp u₂ 2 (volume.restrict (Ioo 0 T)))
     (hF₁ : MemLp F₁ 2 (volume.restrict (Ioo 0 T))) (hF₂ : MemLp F₂ 2 (volume.restrict (Ioo 0 T))) :
     ∃ ũ : ℝ → L², ContinuousOn ũ (Icc 0 T) ∧
-      (ũ =ᵐ[volume.restrict (Ioo 0 T)] fun t => E.toL2 (u₁ t) - E.toL2 (u₂ t)) ∧
+      (ũ =ᵐ[volume.restrict (Ioo 0 T)] fun t ↦ E.toL2 (u₁ t) - E.toL2 (u₂ t)) ∧
       ũ 0 = u₀₁ - u₀₂ ∧ ∀ t ∈ Icc 0 T, ‖ũ t‖ ^ 2 =
         ‖u₀₁ - u₀₂‖ ^ 2 + 2 * ∫ τ in 0..t, (F₁ τ - F₂ τ) (u₁ τ - u₂ τ) := by
   have h := (h₁.sub E h₂ hu₁ hu₂ hF₁ hF₂ aestronglyMeasurable_const continuous_const
-    (m := fun _ => 0) fun z => by simp).exists_continuousOn_energy_eq E hT (hu₁.sub hu₂)
+    (m := fun _ ↦ 0) fun z ↦ by simp).exists_continuousOn_energy_eq E hT (hu₁.sub hu₂)
     (hF₁.sub hF₂)
   simpa only [Pi.sub_apply, map_sub] using h
 

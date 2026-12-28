@@ -51,7 +51,7 @@ instance : Measure.IsAddHaarMeasure (volume : Measure (ℝ × ℝ)) :=
 
 /-- The formal adjoint of `∂_t + a(x) ∂_x` acting on a test function: `φ ↦ φ_t + (a φ)_x`. -/
 noncomputable def adjointTransportOp (a : ℝ → ℝ) (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
-  fderiv ℝ φ p ((0 : ℝ), (1 : ℝ)) + fderiv ℝ (fun q => a q.1 * φ q) p ((1 : ℝ), (0 : ℝ))
+  fderiv ℝ φ p ((0 : ℝ), (1 : ℝ)) + fderiv ℝ (fun q ↦ a q.1 * φ q) p ((1 : ℝ), (0 : ℝ))
 
 /-- **Weak solution of `u_t + a(x) u_x = 0`** on an open set `Q ⊆ ℝ²`: `u ∈ L¹_loc(Q)` and
 `∬_Q u (φ_t + (a φ)_x) = 0` for every smooth `φ` compactly supported in `Q`. -/
@@ -63,15 +63,15 @@ def IsWeakTransportSolution (a : ℝ → ℝ) (Q : Set (ℝ × ℝ)) (u : ℝ ×
 /-! ## Bookkeeping for `a(x) φ` and the adjoint operator -/
 
 theorem contDiff_coeff_mul {a : ℝ → ℝ} (ha : ContDiff ℝ 1 a) {φ : ℝ × ℝ → ℝ}
-    (hφ : ContDiff ℝ 1 φ) : ContDiff ℝ 1 (fun q : ℝ × ℝ => a q.1 * φ q) :=
+    (hφ : ContDiff ℝ 1 φ) : ContDiff ℝ 1 (fun q : ℝ × ℝ ↦ a q.1 * φ q) :=
   (ha.comp contDiff_fst).mul hφ
 
 theorem hasCompactSupport_coeff_mul (a : ℝ → ℝ) {φ : ℝ × ℝ → ℝ} (hφc : HasCompactSupport φ) :
-    HasCompactSupport (fun q : ℝ × ℝ => a q.1 * φ q) :=
+    HasCompactSupport (fun q : ℝ × ℝ ↦ a q.1 * φ q) :=
   hφc.mul_left
 
 theorem tsupport_coeff_mul_subset (a : ℝ → ℝ) (φ : ℝ × ℝ → ℝ) :
-    tsupport (fun q : ℝ × ℝ => a q.1 * φ q) ⊆ tsupport φ :=
+    tsupport (fun q : ℝ × ℝ ↦ a q.1 * φ q) ⊆ tsupport φ :=
   tsupport_mul_subset_right
 
 theorem tsupport_adjointTransportOp_subset (a : ℝ → ℝ) (φ : ℝ × ℝ → ℝ) :
@@ -81,11 +81,11 @@ theorem tsupport_adjointTransportOp_subset (a : ℝ → ℝ) (φ : ℝ × ℝ �
   by_contra hp'
   apply hp
   have h1 := image_eq_zero_of_notMem_tsupport
-    (f := fun q => fderiv ℝ φ q ((0 : ℝ), (1 : ℝ)))
-    (fun h => hp' (tsupport_dirDeriv_subset φ _ h))
+    (f := fun q ↦ fderiv ℝ φ q ((0 : ℝ), (1 : ℝ)))
+    (fun h ↦ hp' (tsupport_dirDeriv_subset φ _ h))
   have h2 := image_eq_zero_of_notMem_tsupport
-    (f := fun q => fderiv ℝ (fun q : ℝ × ℝ => a q.1 * φ q) q ((1 : ℝ), (0 : ℝ)))
-    (fun h => hp' ((tsupport_dirDeriv_subset _ _).trans (tsupport_coeff_mul_subset a φ) h))
+    (f := fun q ↦ fderiv ℝ (fun q : ℝ × ℝ ↦ a q.1 * φ q) q ((1 : ℝ), (0 : ℝ)))
+    (fun h ↦ hp' ((tsupport_dirDeriv_subset _ _).trans (tsupport_coeff_mul_subset a φ) h))
   simp only [adjointTransportOp, h1, h2, add_zero]
 
 theorem hasCompactSupport_adjointTransportOp (a : ℝ → ℝ) {φ : ℝ × ℝ → ℝ}
@@ -105,32 +105,32 @@ theorem isWeakTransportSolution_of_classical {a : ℝ → ℝ} (ha : ContDiff �
     {Q : Set (ℝ × ℝ)} (hQ : IsOpen Q) {u : ℝ × ℝ → ℝ} (hu : ContDiffOn ℝ 1 u Q)
     (hpde : ∀ p ∈ Q, fderiv ℝ u p ((0 : ℝ), (1 : ℝ)) + a p.1 * fderiv ℝ u p ((1 : ℝ), (0 : ℝ)) = 0) :
     IsWeakTransportSolution a Q u := by
-  refine ⟨hu.continuousOn.locallyIntegrableOn hQ.measurableSet, fun φ hφ hφc hφQ => ?_⟩
+  refine ⟨hu.continuousOn.locallyIntegrableOn hQ.measurableSet, fun φ hφ hφc hφQ ↦ ?_⟩
   have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by exact_mod_cast le_top)
-  have hψ1 : ContDiff ℝ 1 (fun q : ℝ × ℝ => a q.1 * φ q) := contDiff_coeff_mul ha hφ1
+  have hψ1 : ContDiff ℝ 1 (fun q : ℝ × ℝ ↦ a q.1 * φ q) := contDiff_coeff_mul ha hφ1
   have hψc := hasCompactSupport_coeff_mul a hφc
-  have hψQ : tsupport (fun q : ℝ × ℝ => a q.1 * φ q) ⊆ Q :=
+  have hψQ : tsupport (fun q : ℝ × ℝ ↦ a q.1 * φ q) ⊆ Q :=
     (tsupport_coeff_mul_subset a φ).trans hφQ
   rw [show (∫ p in Q, u p * adjointTransportOp a φ p) = ∫ p, u p * adjointTransportOp a φ p from
-    setIntegral_eq_integral_of_forall_compl_eq_zero fun p hp => by
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun p hp ↦ by
       rw [image_eq_zero_of_notMem_tsupport
-        (fun h => hp ((tsupport_adjointTransportOp_subset a φ).trans hφQ h)), mul_zero]]
-  have h1 : Integrable (fun p => u p * fderiv ℝ φ p ((0 : ℝ), (1 : ℝ))) :=
+        (fun h ↦ hp ((tsupport_adjointTransportOp_subset a φ).trans hφQ h)), mul_zero]]
+  have h1 : Integrable (fun p ↦ u p * fderiv ℝ φ p ((0 : ℝ), (1 : ℝ))) :=
     integrable_mul_of_continuousOn_of_tsupport_subset hQ hu.continuousOn
       (contDiff_dirDeriv (n := 0) hφ1 _).continuous (hasCompactSupport_dirDeriv hφc _)
       ((tsupport_dirDeriv_subset φ _).trans hφQ)
   have h2 : Integrable
-      (fun p => u p * fderiv ℝ (fun q : ℝ × ℝ => a q.1 * φ q) p ((1 : ℝ), (0 : ℝ))) :=
+      (fun p ↦ u p * fderiv ℝ (fun q : ℝ × ℝ ↦ a q.1 * φ q) p ((1 : ℝ), (0 : ℝ))) :=
     integrable_mul_of_continuousOn_of_tsupport_subset hQ hu.continuousOn
       (contDiff_dirDeriv (n := 0) hψ1 _).continuous (hasCompactSupport_dirDeriv hψc _)
       ((tsupport_dirDeriv_subset _ _).trans hψQ)
   simp only [adjointTransportOp, mul_add]
   rw [integral_add h1 h2, integral_mul_dirDeriv_eq_neg hQ hu hφ1 hφc hφQ,
     integral_mul_dirDeriv_eq_neg hQ hu hψ1 hψc hψQ]
-  have h3 : Integrable (fun p => fderiv ℝ u p ((0 : ℝ), (1 : ℝ)) * φ p) :=
+  have h3 : Integrable (fun p ↦ fderiv ℝ u p ((0 : ℝ), (1 : ℝ)) * φ p) :=
     integrable_mul_of_continuousOn_of_tsupport_subset hQ
       (continuousOn_dirDeriv_of_isOpen hQ hu _) hφ1.continuous hφc hφQ
-  have h4 : Integrable (fun p => fderiv ℝ u p ((1 : ℝ), (0 : ℝ)) * (a p.1 * φ p)) :=
+  have h4 : Integrable (fun p ↦ fderiv ℝ u p ((1 : ℝ), (0 : ℝ)) * (a p.1 * φ p)) :=
     integrable_mul_of_continuousOn_of_tsupport_subset hQ
       (continuousOn_dirDeriv_of_isOpen hQ hu _) hψ1.continuous hψc hψQ
   rw [← neg_add, ← integral_add h3 h4]
@@ -140,7 +140,7 @@ theorem isWeakTransportSolution_of_classical {a : ℝ → ℝ} (ha : ContDiff �
     by_cases hp : p ∈ Q
     · have := hpde p hp
       linear_combination φ p * this
-    · rw [image_eq_zero_of_notMem_tsupport (fun h => hp (hφQ h))]
+    · rw [image_eq_zero_of_notMem_tsupport (fun h ↦ hp (hφQ h))]
       ring
   simp [hzero]
 
@@ -161,7 +161,7 @@ integrable on `ℝ²`. -/
 theorem integrable_piecewiseAcross_mul {s : ℝ → ℝ} (hs : Continuous s) {uL uR : ℝ × ℝ → ℝ}
     (hL : Continuous uL) (hR : Continuous uR) {w : ℝ × ℝ → ℝ} (hw : Continuous w)
     (hwc : HasCompactSupport w) :
-    Integrable (fun p => piecewiseAcross s uL uR p * w p) := by
+    Integrable (fun p ↦ piecewiseAcross s uL uR p * w p) := by
   -- Bound |piecewiseAcross s uL uR p * w p| ≤ M * |w p| where M bounds |uL|, |uR| on tsupport w
   have hK : IsCompact (tsupport w) := hwc
   have hLK := hK.exists_bound_of_continuousOn hL.continuousOn
@@ -181,7 +181,7 @@ theorem integrable_piecewiseAcross_mul {s : ℝ → ℝ} (hs : Continuous s) {uL
     · simp [image_eq_zero_of_notMem_tsupport hp]
   exact ((hw.integrable_of_hasCompactSupport hwc).norm.const_mul M).mono
     ((measurable_piecewiseAcross hs hL hR).mul hw.measurable).aestronglyMeasurable
-    (ae_of_all _ fun p => by
+    (ae_of_all _ fun p ↦ by
       calc ‖piecewiseAcross s uL uR p * w p‖ ≤ M * ‖w p‖ := hbnd p
         _ ≤ ‖M * ‖w p‖‖ := le_abs_self _)
 
@@ -194,51 +194,51 @@ theorem integral_piecewiseAcross_mul_eq {s : ℝ → ℝ} (hs : Continuous s) {u
       ∫ t, ((∫ x in α..s t, uL (x, t) * w (x, t)) + ∫ x in s t..β, uR (x, t) * w (x, t)) := by
   have hint := integrable_piecewiseAcross_mul hs hL hR hw hwc
   -- Fubini: convert to iterated integral
-  have hprod : Integrable (fun p => piecewiseAcross s uL uR p * w p)
+  have hprod : Integrable (fun p ↦ piecewiseAcross s uL uR p * w p)
       ((volume : Measure ℝ).prod volume) := by rwa [Measure.volume_eq_prod] at hint
   conv_lhs => rw [Measure.volume_eq_prod (α := ℝ) (β := ℝ)]
   rw [integral_prod _ hprod, integral_integral_swap hprod]
   congr 1; ext t
   -- Slice helpers
-  have mk_cont (u : ℝ × ℝ → ℝ) (hu : Continuous u) : Continuous (fun x => u (x, t) * w (x, t)) :=
+  have mk_cont (u : ℝ × ℝ → ℝ) (hu : Continuous u) : Continuous (fun x ↦ u (x, t) * w (x, t)) :=
     (hu.comp (continuous_id.prodMk continuous_const)).mul
       (hw.comp (continuous_id.prodMk continuous_const))
   have mk_int (u : ℝ × ℝ → ℝ) (hu : Continuous u) :
-      Integrable (fun x => u (x, t) * w (x, t)) (volume : Measure ℝ) :=
+      Integrable (fun x ↦ u (x, t) * w (x, t)) (volume : Measure ℝ) :=
     (mk_cont u hu).integrable_of_hasCompactSupport
-      (.of_support_subset_isCompact isCompact_Icc fun x hx =>
+      (.of_support_subset_isCompact isCompact_Icc fun x hx ↦
         hsupp (x, t) (right_ne_zero_of_mul (Function.mem_support.mp hx)))
-  have hfint : Integrable (fun x => piecewiseAcross s uL uR (x, t) * w (x, t))
+  have hfint : Integrable (fun x ↦ piecewiseAcross s uL uR (x, t) * w (x, t))
       (volume : Measure ℝ) := by
-    have hm : AEStronglyMeasurable (fun x => piecewiseAcross s uL uR (x, t) * w (x, t))
+    have hm : AEStronglyMeasurable (fun x ↦ piecewiseAcross s uL uR (x, t) * w (x, t))
         (volume : Measure ℝ) :=
       Measurable.aestronglyMeasurable
         ((measurable_piecewiseAcross hs hL hR).comp (measurable_id.prodMk measurable_const)
           |>.mul (hw.measurable.comp (measurable_id.prodMk measurable_const)))
-    exact ((mk_int uL hL).norm.add (mk_int uR hR).norm).mono hm (ae_of_all _ fun x => by
+    exact ((mk_int uL hL).norm.add (mk_int uR hR).norm).mono hm (ae_of_all _ fun x ↦ by
       simp only [Pi.add_apply]
       rw [Real.norm_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
       unfold piecewiseAcross; split_ifs
       · exact le_add_of_nonneg_right (norm_nonneg _)
       · exact le_add_of_nonneg_left (norm_nonneg _))
   -- Full integral → interval integral [α, β]
-  set f := fun x => piecewiseAcross s uL uR (x, t) * w (x, t) with hfdef
-  have hvan : ∀ x, x ∉ Icc α β → f x = 0 := fun x hx => by
+  set f := fun x ↦ piecewiseAcross s uL uR (x, t) * w (x, t) with hfdef
+  have hvan : ∀ x, x ∉ Icc α β → f x = 0 := fun x hx ↦ by
     simp only [hfdef]; apply mul_eq_zero_of_right
     by_contra hw'; exact hx (hsupp (x, t) hw')
   have hfull : ∫ x, f x = ∫ x in α..β, f x := by
     rcases le_total α β with hab | hab
     · rw [intervalIntegral.integral_of_le hab]; symm
       exact (setIntegral_congr_set Ioc_ae_eq_Icc).trans
-        (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => hvan x hx)
+        (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ hvan x hx)
     · -- beta <= alpha: support has measure 0, everything is 0
       have hmeas : volume (Icc α β) = 0 := by
         rw [Real.volume_Icc]; exact ENNReal.ofReal_of_nonpos (sub_nonpos.mpr hab)
       have hae : ∀ᵐ x ∂(volume : Measure ℝ), f x = 0 :=
-        ae_iff.mpr (measure_mono_null (fun x (hx : f x ≠ 0) =>
+        ae_iff.mpr (measure_mono_null (fun x (hx : f x ≠ 0) ↦
           show x ∈ Icc α β from by by_contra h; exact hx (hvan x h)) hmeas)
       have h_int : ∫ x in α..β, f x = 0 := by
-        have : ∀ᵐ x, x ∈ uIoc α β → f x = (0 : ℝ) := hae.mono fun x hx _ => hx
+        have : ∀ᵐ x, x ∈ uIoc α β → f x = (0 : ℝ) := hae.mono fun x hx _ ↦ hx
         rw [intervalIntegral.integral_congr_ae this]; exact intervalIntegral.integral_zero
       linarith [integral_eq_zero_of_ae hae]
   -- Split at s t
@@ -255,14 +255,14 @@ theorem integral_piecewiseAcross_mul_eq {s : ℝ → ℝ} (hs : Continuous s) {u
     refine ae_iff.mpr (measure_mono_null (t := ({s t} : Set ℝ) ∪ ({α} : Set ℝ)) ?_
       (measure_union_null Real.volume_singleton Real.volume_singleton))
     intro x hx
-    simp only [mem_compl_iff, mem_setOf_eq, not_forall, Classical.not_imp] at hx
+    simp only [mem_ofPred_eq, not_forall] at hx
     obtain ⟨hx_mem, hx_ne⟩ := hx
     simp only [hfdef] at hx_ne
     unfold piecewiseAcross at hx_ne
     by_cases hlt : x < s t
     · simp [hlt] at hx_ne
-    · push_neg at hlt
-      rw [if_neg (not_lt.mpr hlt)] at hx_ne
+    · push Not at hlt
+      rw [ite_eq_right (not_lt.mpr hlt)] at hx_ne
       by_cases hw0 : w (x, t) = 0
       · simp [hw0] at hx_ne
       · rcases le_total α (s t) with hαs | hsα
@@ -283,41 +283,41 @@ theorem integral_piecewiseAcross_mul_eq {s : ℝ → ℝ} (hs : Continuous s) {u
         rcases le_total (s t) β with hab | hab
         · exact absurd hlt (not_lt.mpr (min_eq_left hab ▸ hx.1).le)
         · linarith [(min_eq_right hab ▸ hx.1 : β < x), (hsupp (x, t) hw).2]
-      rw [if_pos hlt, hw0, mul_zero, mul_zero]
-    · rw [if_neg hlt]
+      rw [ite_eq_left hlt, hw0, mul_zero, mul_zero]
+    · rw [ite_eq_right hlt]
   rw [hfull, hsplit, hL_ae, hR_pw]
 
 /-- The adjoint operator on a product test function `χ(x) ψ(t)`:
 `(χψ)_t + (a χ ψ)_x = χ ψ' + (aχ)' ψ`. -/
 theorem adjointTransportOp_prod {a : ℝ → ℝ} (ha : ContDiff ℝ 1 a) {χ ψ : ℝ → ℝ}
     (hχ : ContDiff ℝ 1 χ) (hψ : ContDiff ℝ 1 ψ) (x t : ℝ) :
-    adjointTransportOp a (fun p => χ p.1 * ψ p.2) (x, t) =
-      χ x * deriv ψ t + deriv (fun x => a x * χ x) x * ψ t := by
+    adjointTransportOp a (fun p ↦ χ p.1 * ψ p.2) (x, t) =
+      χ x * deriv ψ t + deriv (fun x ↦ a x * χ x) x * ψ t := by
   unfold adjointTransportOp
-  have hχψ_diff : DifferentiableAt ℝ (fun p : ℝ × ℝ => χ p.1 * ψ p.2) (x, t) :=
+  have hχψ_diff : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ χ p.1 * ψ p.2) (x, t) :=
     ((hχ.comp contDiff_fst).mul (hψ.comp contDiff_snd)).differentiable one_ne_zero (x, t)
-  have haχψ_diff : DifferentiableAt ℝ (fun q : ℝ × ℝ => a q.1 * (χ q.1 * ψ q.2)) (x, t) :=
+  have haχψ_diff : DifferentiableAt ℝ (fun q : ℝ × ℝ ↦ a q.1 * (χ q.1 * ψ q.2)) (x, t) :=
     ((ha.comp contDiff_fst).mul ((hχ.comp contDiff_fst).mul (hψ.comp contDiff_snd))).differentiable
       one_ne_zero (x, t)
-  have h1 : fderiv ℝ (fun p : ℝ × ℝ => χ p.1 * ψ p.2) (x, t) ((0 : ℝ), (1 : ℝ)) =
+  have h1 : fderiv ℝ (fun p : ℝ × ℝ ↦ χ p.1 * ψ p.2) (x, t) ((0 : ℝ), (1 : ℝ)) =
       χ x * deriv ψ t := by
-    have hγ : HasDerivAt (fun s => (x, s)) ((0 : ℝ), (1 : ℝ)) t :=
+    have hγ : HasDerivAt (fun s ↦ (x, s)) ((0 : ℝ), (1 : ℝ)) t :=
       (hasDerivAt_const t x).prodMk (hasDerivAt_id t)
     have hchain := hχψ_diff.hasFDerivAt.comp_hasDerivAt t hγ
-    have : ((fun p : ℝ × ℝ => χ p.1 * ψ p.2) ∘ (fun s => (x, s))) = fun s => χ x * ψ s := by
+    have : ((fun p : ℝ × ℝ ↦ χ p.1 * ψ p.2) ∘ (fun s ↦ (x, s))) = fun s ↦ χ x * ψ s := by
       ext s; simp
     rw [this] at hchain
     exact hchain.unique ((hψ.differentiable one_ne_zero t).hasDerivAt.const_mul (χ x))
-  have h2 : fderiv ℝ (fun q : ℝ × ℝ => a q.1 * (χ q.1 * ψ q.2)) (x, t) ((1 : ℝ), (0 : ℝ)) =
-      deriv (fun x => a x * χ x) x * ψ t := by
-    have hγ : HasDerivAt (fun s => (s, t)) ((1 : ℝ), (0 : ℝ)) x :=
+  have h2 : fderiv ℝ (fun q : ℝ × ℝ ↦ a q.1 * (χ q.1 * ψ q.2)) (x, t) ((1 : ℝ), (0 : ℝ)) =
+      deriv (fun x ↦ a x * χ x) x * ψ t := by
+    have hγ : HasDerivAt (fun s ↦ (s, t)) ((1 : ℝ), (0 : ℝ)) x :=
       (hasDerivAt_id x).prodMk (hasDerivAt_const x t)
     have hchain := haχψ_diff.hasFDerivAt.comp_hasDerivAt x hγ
-    have : ((fun q : ℝ × ℝ => a q.1 * (χ q.1 * ψ q.2)) ∘ (fun s => (s, t))) =
-        fun s => a s * χ s * ψ t := by ext s; simp [mul_assoc]
+    have : ((fun q : ℝ × ℝ ↦ a q.1 * (χ q.1 * ψ q.2)) ∘ (fun s ↦ (s, t))) =
+        fun s ↦ a s * χ s * ψ t := by ext s; simp [mul_assoc]
     rw [this] at hchain
-    have hd : HasDerivAt (fun s => a s * χ s * ψ t)
-        (deriv (fun x => a x * χ x) x * ψ t) x := by
+    have hd : HasDerivAt (fun s ↦ a s * χ s * ψ t)
+        (deriv (fun x ↦ a x * χ x) x * ψ t) x := by
       have := ((ha.mul hχ).differentiable one_ne_zero x).hasDerivAt.mul_const (ψ t)
       exact this.congr_deriv (by ring)
     exact hchain.unique hd
@@ -326,31 +326,31 @@ theorem adjointTransportOp_prod {a : ℝ → ℝ} (ha : ContDiff ℝ 1 a) {χ ψ
 /-- Integration by parts in `x` on a smooth piece against `(aχ)'`. -/
 theorem integral_mul_deriv_coeff_eq {a : ℝ → ℝ} (ha : ContDiff ℝ 1 a) {χ : ℝ → ℝ}
     (hχ : ContDiff ℝ 1 χ) {v : ℝ × ℝ → ℝ} (hv : ContDiff ℝ 1 v) (α β t : ℝ) :
-    ∫ x in α..β, v (x, t) * deriv (fun x => a x * χ x) x =
+    ∫ x in α..β, v (x, t) * deriv (fun x ↦ a x * χ x) x =
       v (β, t) * (a β * χ β) - v (α, t) * (a α * χ α) -
         ∫ x in α..β, fderiv ℝ v (x, t) ((1 : ℝ), (0 : ℝ)) * (a x * χ x) := by
-  have hg : ContDiff ℝ 1 (fun x => a x * χ x) := ha.mul hχ
-  have hf'c : Continuous (fun x => fderiv ℝ v (x, t) ((1 : ℝ), (0 : ℝ))) :=
+  have hg : ContDiff ℝ 1 (fun x ↦ a x * χ x) := ha.mul hχ
+  have hf'c : Continuous (fun x ↦ fderiv ℝ v (x, t) ((1 : ℝ), (0 : ℝ))) :=
     ((hv.continuous_fderiv one_ne_zero).comp
       (continuous_id.prodMk continuous_const)).clm_apply continuous_const
-  have hg'c : Continuous (fun x => deriv (fun x => a x * χ x) x) := hg.continuous_deriv le_rfl
-  have hfc : Continuous (fun x => v (x, t)) :=
+  have hg'c : Continuous (fun x ↦ deriv (fun x ↦ a x * χ x) x) := hg.continuous_deriv le_rfl
+  have hfc : Continuous (fun x ↦ v (x, t)) :=
     hv.continuous.comp (continuous_id.prodMk continuous_const)
   have hftc : ∫ y in α..β, (fderiv ℝ v (y, t) (1, 0) * (a y * χ y) +
-      v (y, t) * deriv (fun x => a x * χ x) y) =
+      v (y, t) * deriv (fun x ↦ a x * χ x) y) =
       v (β, t) * (a β * χ β) - v (α, t) * (a α * χ α) :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (fun x hx => (Hyperbolic.hasDerivAt_slice_x hv x t).mul
+      (fun x hx ↦ (Hyperbolic.hasDerivAt_slice_x hv x t).mul
         ((hg.differentiable one_ne_zero x).hasDerivAt))
       (((hf'c.mul hg.continuous).add (hfc.mul hg'c)).intervalIntegrable _ _)
-  have hint1 : IntervalIntegrable (fun y => fderiv ℝ v (y, t) (1, 0) * (a y * χ y)) volume α β :=
+  have hint1 : IntervalIntegrable (fun y ↦ fderiv ℝ v (y, t) (1, 0) * (a y * χ y)) volume α β :=
     (hf'c.mul hg.continuous).intervalIntegrable _ _
-  have hint2 : IntervalIntegrable (fun y => v (y, t) * deriv (fun x => a x * χ x) y) volume α β :=
+  have hint2 : IntervalIntegrable (fun y ↦ v (y, t) * deriv (fun x ↦ a x * χ x) y) volume α β :=
     (hfc.mul hg'c).intervalIntegrable _ _
   have hsplit : ∫ y in α..β, (fderiv ℝ v (y, t) (1, 0) * (a y * χ y) +
-      v (y, t) * deriv (fun x => a x * χ x) y) =
+      v (y, t) * deriv (fun x ↦ a x * χ x) y) =
       (∫ y in α..β, fderiv ℝ v (y, t) (1, 0) * (a y * χ y)) +
-        ∫ y in α..β, v (y, t) * deriv (fun x => a x * χ x) y :=
+        ∫ y in α..β, v (y, t) * deriv (fun x ↦ a x * χ x) y :=
     intervalIntegral.integral_add hint1 hint2
   linarith
 
@@ -358,44 +358,44 @@ theorem integral_mul_deriv_coeff_eq {a : ℝ → ℝ} (ha : ContDiff ℝ 1 a) {�
 theorem hasDerivAt_piecewise_mass {uL uR : ℝ × ℝ → ℝ} (hL : ContDiff ℝ 1 uL)
     (hR : ContDiff ℝ 1 uR) {s : ℝ → ℝ} (hs : ContDiff ℝ 1 s) {χ : ℝ → ℝ} (hχ : ContDiff ℝ 1 χ)
     (α β t : ℝ) :
-    HasDerivAt (fun τ => (∫ x in α..s τ, uL (x, τ) * χ x) + ∫ x in s τ..β, uR (x, τ) * χ x)
+    HasDerivAt (fun τ ↦ (∫ x in α..s τ, uL (x, τ) * χ x) + ∫ x in s τ..β, uR (x, τ) * χ x)
       ((uL (s t, t) - uR (s t, t)) * χ (s t) * deriv s t +
         (∫ x in α..s t, fderiv ℝ uL (x, t) ((0 : ℝ), (1 : ℝ)) * χ x) +
         ∫ x in s t..β, fderiv ℝ uR (x, t) ((0 : ℝ), (1 : ℝ)) * χ x) t := by
-  have hvL : ContDiff ℝ 1 (fun p : ℝ × ℝ => uL p * χ p.1) := hL.mul (hχ.comp contDiff_fst)
-  have hvR : ContDiff ℝ 1 (fun p : ℝ × ℝ => uR p * χ p.1) := hR.mul (hχ.comp contDiff_fst)
+  have hvL : ContDiff ℝ 1 (fun p : ℝ × ℝ ↦ uL p * χ p.1) := hL.mul (hχ.comp contDiff_fst)
+  have hvR : ContDiff ℝ 1 (fun p : ℝ × ℝ ↦ uR p * χ p.1) := hR.mul (hχ.comp contDiff_fst)
   have hs' : HasDerivAt s (deriv s t) t := (hs.differentiable one_ne_zero t).hasDerivAt
   have hL_leib := LeibnizIntegralRule.hasDerivAt_intervalIntegral_moving hvL
     (hasDerivAt_const t α) hs'
   have hR_leib := LeibnizIntegralRule.hasDerivAt_intervalIntegral_moving hvR
     hs' (hasDerivAt_const t β)
-  have hfvL : ∀ x, fderiv ℝ (fun p : ℝ × ℝ => uL p * χ p.1) (x, t) (0, 1) =
+  have hfvL : ∀ x, fderiv ℝ (fun p : ℝ × ℝ ↦ uL p * χ p.1) (x, t) (0, 1) =
       fderiv ℝ uL (x, t) (0, 1) * χ x := by
     intro x
     have h1 := LeibnizIntegralRule.hasDerivAt_slice_t hvL x t
-    have heq : (fun t' => (fun p : ℝ × ℝ => uL p * χ p.1) (x, t')) =
-        fun t' => uL (x, t') * χ x := rfl
+    have heq : (fun t' ↦ (fun p : ℝ × ℝ ↦ uL p * χ p.1) (x, t')) =
+        fun t' ↦ uL (x, t') * χ x := rfl
     rw [heq] at h1
     exact h1.unique ((LeibnizIntegralRule.hasDerivAt_slice_t hL x t).mul_const _)
-  have hfvR : ∀ x, fderiv ℝ (fun p : ℝ × ℝ => uR p * χ p.1) (x, t) (0, 1) =
+  have hfvR : ∀ x, fderiv ℝ (fun p : ℝ × ℝ ↦ uR p * χ p.1) (x, t) (0, 1) =
       fderiv ℝ uR (x, t) (0, 1) * χ x := by
     intro x
     have h1 := LeibnizIntegralRule.hasDerivAt_slice_t hvR x t
-    have heq : (fun t' => (fun p : ℝ × ℝ => uR p * χ p.1) (x, t')) =
-        fun t' => uR (x, t') * χ x := rfl
+    have heq : (fun t' ↦ (fun p : ℝ × ℝ ↦ uR p * χ p.1) (x, t')) =
+        fun t' ↦ uR (x, t') * χ x := rfl
     rw [heq] at h1
     exact h1.unique ((LeibnizIntegralRule.hasDerivAt_slice_t hR x t).mul_const _)
   refine (hL_leib.add hR_leib).congr_deriv ?_
   simp only [mul_zero, sub_zero, zero_sub]
-  rw [intervalIntegral.integral_congr (fun x _ => hfvL x),
-      intervalIntegral.integral_congr (fun x _ => hfvR x)]
+  rw [intervalIntegral.integral_congr (fun x _ ↦ hfvL x),
+      intervalIntegral.integral_congr (fun x _ ↦ hfvR x)]
   ring
 
 private theorem eq_zero_of_continuous_of_zero_on_Ioo {f : ℝ → ℝ} (hf : Continuous f) {a b : ℝ}
     (hab : a < b) (hzero : ∀ x ∈ Ioo a b, f x = 0) : ∀ x ∈ Icc a b, f x = 0 := by
   intro x hx
   have hset : closure (Ioo a b) ⊆ f ⁻¹' {0} :=
-    closure_minimal (fun y hy => by simp [hzero y hy]) (isClosed_singleton.preimage hf)
+    closure_minimal (fun y hy ↦ by simp [hzero y hy]) (isClosed_singleton.preimage hf)
   rw [closure_Ioo hab.ne] at hset
   exact mem_singleton_iff.mp (hset hx)
 
@@ -412,8 +412,8 @@ theorem flux_sub_deriv_mass_eq {a : ℝ → ℝ} (ha : ContDiff ℝ 1 a) {Q : Se
       fderiv ℝ uR p ((0 : ℝ), (1 : ℝ)) + a p.1 * fderiv ℝ uR p ((1 : ℝ), (0 : ℝ)) = 0)
     {χ : ℝ → ℝ} (hχ : ContDiff ℝ 1 χ) {α β t : ℝ} (hχα : χ α = 0) (hχβ : χ β = 0)
     (hseg : ∀ x ∈ Icc α β, (x, t) ∈ Q) (hin : α < s t ∧ s t < β) :
-    ((∫ x in α..s t, uL (x, t) * deriv (fun x => a x * χ x) x) +
-        ∫ x in s t..β, uR (x, t) * deriv (fun x => a x * χ x) x) -
+    ((∫ x in α..s t, uL (x, t) * deriv (fun x ↦ a x * χ x) x) +
+        ∫ x in s t..β, uR (x, t) * deriv (fun x ↦ a x * χ x) x) -
       ((uL (s t, t) - uR (s t, t)) * χ (s t) * deriv s t +
         (∫ x in α..s t, fderiv ℝ uL (x, t) ((0 : ℝ), (1 : ℝ)) * χ x) +
         ∫ x in s t..β, fderiv ℝ uR (x, t) ((0 : ℝ), (1 : ℝ)) * χ x) =
@@ -421,7 +421,7 @@ theorem flux_sub_deriv_mass_eq {a : ℝ → ℝ} (ha : ContDiff ℝ 1 a) {Q : Se
   rw [integral_mul_deriv_coeff_eq ha hχ hL α (s t) t,
       integral_mul_deriv_coeff_eq ha hχ hR (s t) β t]
   simp only [hχα, hχβ, mul_zero]
-  have mk_cont (u : ℝ × ℝ → ℝ) (hu : ContDiff ℝ 1 u) : Continuous (fun x =>
+  have mk_cont (u : ℝ × ℝ → ℝ) (hu : ContDiff ℝ 1 u) : Continuous (fun x ↦
       fderiv ℝ u (x, t) ((0 : ℝ), (1 : ℝ)) * χ x +
       fderiv ℝ u (x, t) ((1 : ℝ), (0 : ℝ)) * (a x * χ x)) :=
     (((hu.continuous_fderiv one_ne_zero).comp (continuous_id.prodMk continuous_const)).clm_apply
@@ -431,47 +431,47 @@ theorem flux_sub_deriv_mass_eq {a : ℝ → ℝ} (ha : ContDiff ℝ 1 a) {Q : Se
   have hzeroL : ∀ x ∈ Icc α (s t),
       fderiv ℝ uL (x, t) ((0 : ℝ), (1 : ℝ)) * χ x +
       fderiv ℝ uL (x, t) ((1 : ℝ), (0 : ℝ)) * (a x * χ x) = 0 :=
-    eq_zero_of_continuous_of_zero_on_Ioo (mk_cont uL hL) hin.1 fun x ⟨hα, hxs⟩ => by
+    eq_zero_of_continuous_of_zero_on_Ioo (mk_cont uL hL) hin.1 fun x ⟨hα, hxs⟩ ↦ by
       have := hpdeL (x, t) (hseg x ⟨hα.le, hxs.le.trans hin.2.le⟩) hxs
       linear_combination χ x * this
   have hzeroR : ∀ x ∈ Icc (s t) β,
       fderiv ℝ uR (x, t) ((0 : ℝ), (1 : ℝ)) * χ x +
       fderiv ℝ uR (x, t) ((1 : ℝ), (0 : ℝ)) * (a x * χ x) = 0 :=
-    eq_zero_of_continuous_of_zero_on_Ioo (mk_cont uR hR) hin.2 fun x ⟨hsx, hβ⟩ => by
+    eq_zero_of_continuous_of_zero_on_Ioo (mk_cont uR hR) hin.2 fun x ⟨hsx, hβ⟩ ↦ by
       have := hpdeR (x, t) (hseg x ⟨hin.1.le.trans hsx.le, hβ.le⟩) hsx
       linear_combination χ x * this
-  have hfc (u : ℝ × ℝ → ℝ) (hu : ContDiff ℝ 1 u) : Continuous (fun x =>
+  have hfc (u : ℝ × ℝ → ℝ) (hu : ContDiff ℝ 1 u) : Continuous (fun x ↦
       fderiv ℝ u (x, t)) :=
     (hu.continuous_fderiv one_ne_zero).comp (continuous_id.prodMk continuous_const)
   have intL_eq : ∫ x in α..s t, fderiv ℝ uL (x, t) ((1 : ℝ), (0 : ℝ)) * (a x * χ x) =
       -(∫ x in α..s t, fderiv ℝ uL (x, t) ((0 : ℝ), (1 : ℝ)) * χ x) := by
-    have hiL1 : IntervalIntegrable (fun x => fderiv ℝ uL (x, t) ((0:ℝ), (1:ℝ)) * χ x)
+    have hiL1 : IntervalIntegrable (fun x ↦ fderiv ℝ uL (x, t) ((0:ℝ), (1:ℝ)) * χ x)
         volume α (s t) :=
       ((hfc uL hL).clm_apply continuous_const |>.mul hχ.continuous).intervalIntegrable _ _
-    have hiL2 : IntervalIntegrable (fun x => fderiv ℝ uL (x, t) ((1:ℝ), (0:ℝ)) * (a x * χ x))
+    have hiL2 : IntervalIntegrable (fun x ↦ fderiv ℝ uL (x, t) ((1:ℝ), (0:ℝ)) * (a x * χ x))
         volume α (s t) :=
       ((hfc uL hL).clm_apply continuous_const |>.mul
         (ha.continuous.mul hχ.continuous)).intervalIntegrable _ _
     have h0 : (∫ x in α..s t, fderiv ℝ uL (x, t) ((0 : ℝ), (1 : ℝ)) * χ x) +
         (∫ x in α..s t, fderiv ℝ uL (x, t) ((1 : ℝ), (0 : ℝ)) * (a x * χ x)) = 0 := by
       rw [← intervalIntegral.integral_add hiL1 hiL2,
-          intervalIntegral.integral_congr fun x hx =>
+          intervalIntegral.integral_congr fun x hx ↦
             hzeroL x (uIcc_of_le hin.1.le ▸ hx),
           intervalIntegral.integral_zero]
     linarith
   have intR_eq : ∫ x in s t..β, fderiv ℝ uR (x, t) ((1 : ℝ), (0 : ℝ)) * (a x * χ x) =
       -(∫ x in s t..β, fderiv ℝ uR (x, t) ((0 : ℝ), (1 : ℝ)) * χ x) := by
-    have hiR1 : IntervalIntegrable (fun x => fderiv ℝ uR (x, t) ((0:ℝ), (1:ℝ)) * χ x)
+    have hiR1 : IntervalIntegrable (fun x ↦ fderiv ℝ uR (x, t) ((0:ℝ), (1:ℝ)) * χ x)
         volume (s t) β :=
       ((hfc uR hR).clm_apply continuous_const |>.mul hχ.continuous).intervalIntegrable _ _
-    have hiR2 : IntervalIntegrable (fun x => fderiv ℝ uR (x, t) ((1:ℝ), (0:ℝ)) * (a x * χ x))
+    have hiR2 : IntervalIntegrable (fun x ↦ fderiv ℝ uR (x, t) ((1:ℝ), (0:ℝ)) * (a x * χ x))
         volume (s t) β :=
       ((hfc uR hR).clm_apply continuous_const |>.mul
         (ha.continuous.mul hχ.continuous)).intervalIntegrable _ _
     have h0 : (∫ x in s t..β, fderiv ℝ uR (x, t) ((0 : ℝ), (1 : ℝ)) * χ x) +
         (∫ x in s t..β, fderiv ℝ uR (x, t) ((1 : ℝ), (0 : ℝ)) * (a x * χ x)) = 0 := by
       rw [← intervalIntegral.integral_add hiR1 hiR2,
-          intervalIntegral.integral_congr fun x hx =>
+          intervalIntegral.integral_congr fun x hx ↦
             hzeroR x (uIcc_of_le hin.2.le ▸ hx),
           intervalIntegral.integral_zero]
     linarith
@@ -517,7 +517,7 @@ theorem IsWeakTransportSolution.deriv_eq_of_jump {a : ℝ → ℝ} (ha : ContDif
     · rw [Real.dist_eq]; simp only [α, β] at hx; rw [abs_lt]; constructor <;> linarith [hx.1, hx.2]
     · exact lt_of_lt_of_le (lt_of_lt_of_le ht (min_le_right _ _)) (by linarith)
   -- Step 3: The function G(t) = (a(st) - s'(t)) * (uL - uR)(st,t) is continuous
-  set G : ℝ → ℝ := fun t => (a (s t) - deriv s t) * (uL (s t, t) - uR (s t, t))
+  set G : ℝ → ℝ := fun t ↦ (a (s t) - deriv s t) * (uL (s t, t) - uR (s t, t))
   have hGcont : Continuous G := by
     exact (((ha.continuous.comp hs.continuous).sub (hs.continuous_deriv le_rfl)).mul
       ((hL.continuous.comp (hs.continuous.prodMk continuous_id)).sub
@@ -547,7 +547,7 @@ theorem IsWeakTransportSolution.deriv_eq_of_jump {a : ℝ → ℝ} (ha : ContDif
     have := abs_le.mp this
     exact ⟨by simp only [α]; linarith [this.1], by simp only [β]; linarith [this.2]⟩
   -- Step 5: Define H(t) = (a(st) - s'(t)) * χ(st) * (uL - uR)(st, t)
-  set H : ℝ → ℝ := fun t =>
+  set H : ℝ → ℝ := fun t ↦
     (a (s t) - deriv s t) * (bmp : ℝ → ℝ) (s t) * (uL (s t, t) - uR (s t, t))
   have hHcont : Continuous H :=
     ((ha.continuous.comp hs.continuous).sub (hs.continuous_deriv le_rfl)).mul
@@ -561,7 +561,7 @@ theorem IsWeakTransportSolution.deriv_eq_of_jump {a : ℝ → ℝ} (ha : ContDif
     -- For each smooth ψ with tsupport ψ ⊆ ball(t₀, δ): ∫ ψ • H = 0
     intro ψ hψ hψc hψQ
     -- Product test function φ(x,t) = bmp(x) * ψ(t)
-    set φ : ℝ × ℝ → ℝ := fun p => (bmp : ℝ → ℝ) p.1 * ψ p.2
+    set φ : ℝ × ℝ → ℝ := fun p ↦ (bmp : ℝ → ℝ) p.1 * ψ p.2
     have hφtop : ContDiff ℝ ∞ φ := (bmp.contDiff.comp contDiff_fst).mul (hψ.comp contDiff_snd)
     have hφ1 : ContDiff ℝ 1 φ := hφtop.of_le (by exact_mod_cast le_top)
     have hψ1 : ContDiff ℝ 1 ψ := hψ.of_le (by exact_mod_cast le_top)
@@ -582,9 +582,9 @@ theorem IsWeakTransportSolution.deriv_eq_of_jump {a : ℝ → ℝ} (ha : ContDif
       exact hseg t (Metric.mem_ball.mpr (Metric.mem_ball.mp (hψQ ht))) x hx_in
     -- Weak formulation gives ∫ pw * adjoint φ = 0
     have h_weak := hweak_test φ hφtop hφc hφQ
-    rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun p hp => by
+    rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun p hp ↦ by
       rw [image_eq_zero_of_notMem_tsupport
-        (fun h => hp ((tsupport_adjointTransportOp_subset a φ).trans hφQ h)), mul_zero])] at h_weak
+        (fun h ↦ hp ((tsupport_adjointTransportOp_subset a φ).trans hφQ h)), mul_zero])] at h_weak
     -- Fubini: rewrite as iterated integral
     have hw_supp : ∀ p, adjointTransportOp a φ p ≠ 0 → p.1 ∈ Icc α β := by
       intro p hp
@@ -596,18 +596,18 @@ theorem IsWeakTransportSolution.deriv_eq_of_jump {a : ℝ → ℝ} (ha : ContDif
       (continuous_adjointTransportOp ha hφ1) (hasCompactSupport_adjointTransportOp a hφc)
       hw_supp] at h_weak
     -- Define mass F and flux J functions
-    set F : ℝ → ℝ := fun τ =>
+    set F : ℝ → ℝ := fun τ ↦
       (∫ x in α..s τ, uL (x, τ) * (bmp : ℝ → ℝ) x) +
       ∫ x in s τ..β, uR (x, τ) * (bmp : ℝ → ℝ) x
-    set J : ℝ → ℝ := fun τ =>
-      (∫ x in α..s τ, uL (x, τ) * deriv (fun x => a x * (bmp : ℝ → ℝ) x) x) +
-      ∫ x in s τ..β, uR (x, τ) * deriv (fun x => a x * (bmp : ℝ → ℝ) x) x
-    set F' : ℝ → ℝ := fun τ =>
+    set J : ℝ → ℝ := fun τ ↦
+      (∫ x in α..s τ, uL (x, τ) * deriv (fun x ↦ a x * (bmp : ℝ → ℝ) x) x) +
+      ∫ x in s τ..β, uR (x, τ) * deriv (fun x ↦ a x * (bmp : ℝ → ℝ) x) x
+    set F' : ℝ → ℝ := fun τ ↦
       (uL (s τ, τ) - uR (s τ, τ)) * (bmp : ℝ → ℝ) (s τ) * deriv s τ +
         (∫ x in α..s τ, fderiv ℝ uL (x, τ) ((0 : ℝ), (1 : ℝ)) * (bmp : ℝ → ℝ) x) +
         ∫ x in s τ..β, fderiv ℝ uR (x, τ) ((0 : ℝ), (1 : ℝ)) * (bmp : ℝ → ℝ) x
     have hF_deriv : ∀ τ, HasDerivAt F (F' τ) τ :=
-      fun τ => hasDerivAt_piecewise_mass hL hR hs hbmp1 α β τ
+      fun τ ↦ hasDerivAt_piecewise_mass hL hR hs hbmp1 α β τ
     -- Rewrite inner integrals: ∫ uL * w + ∫ uR * w = ψ' F + ψ J
     have hinner_eq : ∀ τ,
         (∫ x in α..s τ, uL (x, τ) * adjointTransportOp a φ (x, τ)) +
@@ -615,36 +615,36 @@ theorem IsWeakTransportSolution.deriv_eq_of_jump {a : ℝ → ℝ} (ha : ContDif
         deriv ψ τ * F τ + ψ τ * J τ := by
       intro τ
       have hadj : ∀ x, adjointTransportOp a φ (x, τ) =
-          (bmp : ℝ → ℝ) x * deriv ψ τ + deriv (fun x => a x * (bmp : ℝ → ℝ) x) x * ψ τ :=
-        fun x => adjointTransportOp_prod ha hbmp1 hψ1 x τ
-      have hLb : Continuous (fun x => uL (x, τ) * (bmp : ℝ → ℝ) x) :=
+          (bmp : ℝ → ℝ) x * deriv ψ τ + deriv (fun x ↦ a x * (bmp : ℝ → ℝ) x) x * ψ τ :=
+        fun x ↦ adjointTransportOp_prod ha hbmp1 hψ1 x τ
+      have hLb : Continuous (fun x ↦ uL (x, τ) * (bmp : ℝ → ℝ) x) :=
         (hL.continuous.comp (continuous_id.prodMk continuous_const)).mul bmp.continuous
-      have hRb : Continuous (fun x => uR (x, τ) * (bmp : ℝ → ℝ) x) :=
+      have hRb : Continuous (fun x ↦ uR (x, τ) * (bmp : ℝ → ℝ) x) :=
         (hR.continuous.comp (continuous_id.prodMk continuous_const)).mul bmp.continuous
-      have hab' : Continuous (fun x => deriv (fun x => a x * (bmp : ℝ → ℝ) x) x) :=
+      have hab' : Continuous (fun x ↦ deriv (fun x ↦ a x * (bmp : ℝ → ℝ) x) x) :=
         (ha.mul hbmp1).continuous_deriv le_rfl
-      have hLab : Continuous (fun x => uL (x, τ) * deriv (fun x => a x * (bmp : ℝ → ℝ) x) x) :=
+      have hLab : Continuous (fun x ↦ uL (x, τ) * deriv (fun x ↦ a x * (bmp : ℝ → ℝ) x) x) :=
         (hL.continuous.comp (continuous_id.prodMk continuous_const)).mul hab'
-      have hRab : Continuous (fun x => uR (x, τ) * deriv (fun x => a x * (bmp : ℝ → ℝ) x) x) :=
+      have hRab : Continuous (fun x ↦ uR (x, τ) * deriv (fun x ↦ a x * (bmp : ℝ → ℝ) x) x) :=
         (hR.continuous.comp (continuous_id.prodMk continuous_const)).mul hab'
       have hL_eq : ∫ x in α..s τ, uL (x, τ) * adjointTransportOp a φ (x, τ) =
           deriv ψ τ * (∫ x in α..s τ, uL (x, τ) * (bmp : ℝ → ℝ) x) +
-          ψ τ * (∫ x in α..s τ, uL (x, τ) * deriv (fun x => a x * (bmp : ℝ → ℝ) x) x) := by
+          ψ τ * (∫ x in α..s τ, uL (x, τ) * deriv (fun x ↦ a x * (bmp : ℝ → ℝ) x) x) := by
         rw [show (∫ x in α..s τ, uL (x, τ) * adjointTransportOp a φ (x, τ)) =
           ∫ x in α..s τ, (uL (x, τ) * (bmp : ℝ → ℝ) x * deriv ψ τ +
-            uL (x, τ) * deriv (fun x => a x * (bmp : ℝ → ℝ) x) x * ψ τ) from
-          intervalIntegral.integral_congr (fun x _ => by rw [hadj]; ring),
+            uL (x, τ) * deriv (fun x ↦ a x * (bmp : ℝ → ℝ) x) x * ψ τ) from
+          intervalIntegral.integral_congr (fun x _ ↦ by rw [hadj]; ring),
           intervalIntegral.integral_add
             ((hLb.mul_const (deriv ψ τ)).intervalIntegrable _ _)
             ((hLab.mul_const (ψ τ)).intervalIntegrable _ _),
           intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]; ring
       have hR_eq : ∫ x in s τ..β, uR (x, τ) * adjointTransportOp a φ (x, τ) =
           deriv ψ τ * (∫ x in s τ..β, uR (x, τ) * (bmp : ℝ → ℝ) x) +
-          ψ τ * (∫ x in s τ..β, uR (x, τ) * deriv (fun x => a x * (bmp : ℝ → ℝ) x) x) := by
+          ψ τ * (∫ x in s τ..β, uR (x, τ) * deriv (fun x ↦ a x * (bmp : ℝ → ℝ) x) x) := by
         rw [show (∫ x in s τ..β, uR (x, τ) * adjointTransportOp a φ (x, τ)) =
           ∫ x in s τ..β, (uR (x, τ) * (bmp : ℝ → ℝ) x * deriv ψ τ +
-            uR (x, τ) * deriv (fun x => a x * (bmp : ℝ → ℝ) x) x * ψ τ) from
-          intervalIntegral.integral_congr (fun x _ => by rw [hadj]; ring),
+            uR (x, τ) * deriv (fun x ↦ a x * (bmp : ℝ → ℝ) x) x * ψ τ) from
+          intervalIntegral.integral_congr (fun x _ ↦ by rw [hadj]; ring),
           intervalIntegral.integral_add
             ((hRb.mul_const (deriv ψ τ)).intervalIntegrable _ _)
             ((hRab.mul_const (ψ τ)).intervalIntegrable _ _),
@@ -655,31 +655,31 @@ theorem IsWeakTransportSolution.deriv_eq_of_jump {a : ℝ → ℝ} (ha : ContDif
     -- Setup: interval [γ, δ'] containing support of ψ
     set γ := t₀ - δ - 1; set δ' := t₀ + δ + 1
     have hγδ : γ < δ' := by simp only [γ, δ']; linarith
-    have hψγ : ψ γ = 0 := image_eq_zero_of_notMem_tsupport (fun h => by
+    have hψγ : ψ γ = 0 := image_eq_zero_of_notMem_tsupport (fun h ↦ by
       have hm := hψQ h; rw [Metric.mem_ball, Real.dist_eq] at hm; simp only [γ] at hm
       linarith [(abs_lt.mp hm).1])
-    have hψδ : ψ δ' = 0 := image_eq_zero_of_notMem_tsupport (fun h => by
+    have hψδ : ψ δ' = 0 := image_eq_zero_of_notMem_tsupport (fun h ↦ by
       have hm := hψQ h; rw [Metric.mem_ball, Real.dist_eq] at hm; simp only [δ'] at hm
       linarith [(abs_lt.mp hm).2])
     have hψ_van : ∀ t, t ∉ tsupport ψ → ψ t = 0 :=
-      fun t ht => image_eq_zero_of_notMem_tsupport (fun h => absurd h ht)
+      fun t ht ↦ image_eq_zero_of_notMem_tsupport (fun h ↦ absurd h ht)
     have hψ'_van : ∀ t, t ∉ tsupport ψ → deriv ψ t = 0 := by
       intro t ht
-      have : ψ =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+      have : ψ =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
         filter_upwards [(isOpen_compl_iff.mpr (isClosed_tsupport _)).mem_nhds ht] with x hx
-        exact image_eq_zero_of_notMem_tsupport (fun h => hx h)
+        exact image_eq_zero_of_notMem_tsupport (fun h ↦ hx h)
       rw [this.deriv_eq, deriv_const]
     have h_supp_in : tsupport ψ ⊆ Icc γ δ' := by
       intro t ht; have := hψQ ht; rw [Metric.mem_ball, Real.dist_eq] at this
       have := abs_lt.mp this
       exact ⟨by simp only [γ]; linarith [this.1], by simp only [δ']; linarith [this.2]⟩
     -- F' is continuous using continuous_parametric_intervalIntegral_of_continuous
-    have hFdiff : Differentiable ℝ F := fun τ => (hF_deriv τ).differentiableAt
-    have hfderiv_uL_bmp_cont : Continuous (fun p : ℝ × ℝ =>
+    have hFdiff : Differentiable ℝ F := fun τ ↦ (hF_deriv τ).differentiableAt
+    have hfderiv_uL_bmp_cont : Continuous (fun p : ℝ × ℝ ↦
         fderiv ℝ uL (p.2, p.1) ((0 : ℝ), (1 : ℝ)) * (bmp : ℝ → ℝ) p.2) :=
       ((hL.continuous_fderiv one_ne_zero).comp continuous_swap |>.clm_apply
         continuous_const).mul (bmp.continuous.comp continuous_snd)
-    have hfderiv_uR_bmp_cont : Continuous (fun p : ℝ × ℝ =>
+    have hfderiv_uR_bmp_cont : Continuous (fun p : ℝ × ℝ ↦
         fderiv ℝ uR (p.2, p.1) ((0 : ℝ), (1 : ℝ)) * (bmp : ℝ → ℝ) p.2) :=
       ((hR.continuous_fderiv one_ne_zero).comp continuous_swap |>.clm_apply
         continuous_const).mul (bmp.continuous.comp continuous_snd)
@@ -687,31 +687,31 @@ theorem IsWeakTransportSolution.deriv_eq_of_jump {a : ℝ → ℝ} (ha : ContDif
       have hterm1 := ((hL.continuous.comp (hs.continuous.prodMk continuous_id)).sub
         (hR.continuous.comp (hs.continuous.prodMk continuous_id))).mul
         (bmp.continuous.comp hs.continuous) |>.mul (hs.continuous_deriv le_rfl)
-      have hterm2 : Continuous (fun τ =>
+      have hterm2 : Continuous (fun τ ↦
           ∫ x in α..s τ, fderiv ℝ uL (x, τ) ((0 : ℝ), (1 : ℝ)) * (bmp : ℝ → ℝ) x) :=
         intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
           hfderiv_uL_bmp_cont hs.continuous
-      have hterm3 : Continuous (fun τ =>
+      have hterm3 : Continuous (fun τ ↦
           ∫ x in s τ..β, fderiv ℝ uR (x, τ) ((0 : ℝ), (1 : ℝ)) * (bmp : ℝ → ℝ) x) := by
-        have : (fun τ => ∫ x in s τ..β, fderiv ℝ uR (x, τ) (0, 1) * (bmp : ℝ → ℝ) x) =
-            fun τ => -(∫ x in β..s τ, fderiv ℝ uR (x, τ) (0, 1) * (bmp : ℝ → ℝ) x) :=
-          funext fun τ => intervalIntegral.integral_symm _ _
+        have : (fun τ ↦ ∫ x in s τ..β, fderiv ℝ uR (x, τ) (0, 1) * (bmp : ℝ → ℝ) x) =
+            fun τ ↦ -(∫ x in β..s τ, fderiv ℝ uR (x, τ) (0, 1) * (bmp : ℝ → ℝ) x) :=
+          funext fun τ ↦ intervalIntegral.integral_symm _ _
         rw [this]
         exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
           hfderiv_uR_bmp_cont hs.continuous).neg
       exact hterm1.add hterm2 |>.add hterm3
     -- FTC: ∫_γ^δ' (ψ' F + ψ F') = ψ(δ') F(δ') - ψ(γ) F(γ) = 0
-    have h_ibp_cont : Continuous (fun t => deriv ψ t * F t + ψ t * F' t) :=
+    have h_ibp_cont : Continuous (fun t ↦ deriv ψ t * F t + ψ t * F' t) :=
       (hψ1.continuous_deriv le_rfl |>.mul hFdiff.continuous).add (hψ1.continuous.mul hF'cont)
     have h_ftc : ∫ t in γ..δ', (deriv ψ t * F t + ψ t * F' t) = 0 := by
       rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
-        (fun t _ => (hψ1.differentiable one_ne_zero t).hasDerivAt.mul (hF_deriv t))
+        (fun t _ ↦ (hψ1.differentiable one_ne_zero t).hasDerivAt.mul (hF_deriv t))
         (h_ibp_cont.intervalIntegrable _ _)]
       simp only [Pi.mul_apply, hψγ, hψδ, zero_mul, sub_self]
     -- Convert FTC result to full integral: ∫_ℝ (ψ' F + ψ F') = 0
     have h_ibp : ∫ t, (deriv ψ t * F t + ψ t * F' t) = 0 := by
-      rw [(setIntegral_eq_integral_of_forall_compl_eq_zero (s := Icc γ δ') (fun t ht => by
-        have h_not_ts : t ∉ tsupport ψ := fun h => ht (h_supp_in h)
+      rw [(setIntegral_eq_integral_of_forall_compl_eq_zero (s := Icc γ δ') (fun t ht ↦ by
+        have h_not_ts : t ∉ tsupport ψ := fun h ↦ ht (h_supp_in h)
         rw [hψ'_van t h_not_ts, hψ_van t h_not_ts]; ring)).symm,
         (setIntegral_congr_set Ioc_ae_eq_Icc).symm,
         (intervalIntegral.integral_of_le hγδ.le).symm]
@@ -725,31 +725,31 @@ theorem IsWeakTransportSolution.deriv_eq_of_jump {a : ℝ → ℝ} (ha : ContDif
         have hflux := flux_sub_deriv_mass_eq ha hL hR hpdeL hpdeR hbmp1 hbmpα hbmpβ
           (hseg t ht) (hin t ht)
         linear_combination ψ t * hflux
-      · have h_not_ts : t ∉ tsupport ψ := fun h => ht (Metric.mem_ball.mp (hψQ h))
+      · have h_not_ts : t ∉ tsupport ψ := fun h ↦ ht (Metric.mem_ball.mp (hψQ h))
         rw [hψ'_van t h_not_ts, hψ_van t h_not_ts]; ring
     simp_rw [h_split] at h_weak
     -- h_weak : ∫ t, ((ψ' F + ψ F') + ψ H) = 0
     -- Split and use h_ibp to conclude ∫ ψ H = 0
-    have hsup_ibp : Function.support (fun t => deriv ψ t * F t + ψ t * F' t) ⊆ Icc γ δ' := by
+    have hsup_ibp : Function.support (fun t ↦ deriv ψ t * F t + ψ t * F' t) ⊆ Icc γ δ' := by
       intro t ht; by_contra h_not
       exact Function.mem_support.mp ht (by
-        have h_not_ts : t ∉ tsupport ψ := fun h => h_not (h_supp_in h)
+        have h_not_ts : t ∉ tsupport ψ := fun h ↦ h_not (h_supp_in h)
         rw [hψ'_van t h_not_ts, hψ_van t h_not_ts]; ring)
-    have hint_ibp : Integrable (fun t => deriv ψ t * F t + ψ t * F' t) :=
+    have hint_ibp : Integrable (fun t ↦ deriv ψ t * F t + ψ t * F' t) :=
       h_ibp_cont.integrable_of_hasCompactSupport
         (isCompact_Icc.of_isClosed_subset (isClosed_tsupport _) (closure_minimal hsup_ibp isClosed_Icc))
-    have hsup_ψH : Function.support (fun t => ψ t * H t) ⊆ Icc γ δ' := by
+    have hsup_ψH : Function.support (fun t ↦ ψ t * H t) ⊆ Icc γ δ' := by
       intro t ht; by_contra h_not
       exact Function.mem_support.mp ht (by
-        have h_not_ts : t ∉ tsupport ψ := fun h => h_not (h_supp_in h)
+        have h_not_ts : t ∉ tsupport ψ := fun h ↦ h_not (h_supp_in h)
         rw [hψ_van t h_not_ts, zero_mul])
-    have hint_ψH : Integrable (fun t => ψ t * H t) :=
+    have hint_ψH : Integrable (fun t ↦ ψ t * H t) :=
       (hψ.continuous.mul hHcont).integrable_of_hasCompactSupport
         (isCompact_Icc.of_isClosed_subset (isClosed_tsupport _) (closure_minimal hsup_ψH isClosed_Icc))
     rw [integral_add hint_ibp hint_ψH, h_ibp, zero_add] at h_weak
     -- h_weak : ∫ ψ * H = 0; convert to smul form
     rw [show (∫ t, ψ t • H t) = ∫ t, ψ t * H t from
-      integral_congr_ae (ae_of_all _ fun t => smul_eq_mul _ _)]
+      integral_congr_ae (ae_of_all _ fun t ↦ smul_eq_mul _ _)]
     exact h_weak
   -- Step 7: H = 0 a.e. on ball(t₀, δ) + H continuous → H(t₀) = 0
   -- The set {t ∈ ball | H t ≠ 0} is open with measure 0, hence empty

@@ -35,19 +35,19 @@ theorem integrable_of_integral_ne_zero {α : Type*} [MeasurableSpace α] {μ : M
 /-- `∫_{B_r} |y|^{b−d} dy = d |B_1| r^b / b`. -/
 theorem integral_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
     ∫ y in ball (0 : E) r, ‖y‖ ^ (b - d) = d * volume.real (ball (0 : E) 1) * r ^ b / b := by
-  haveI := nontrivial_euclidean hd
+  have := nontrivial_euclidean hd
   rw [← integral_indicator measurableSet_ball]
-  have h1 : (ball (0 : E) r).indicator (fun y => ‖y‖ ^ (b - d)) =
-      fun y => (Iio r).indicator (fun s : ℝ => s ^ (b - d)) ‖y‖ := by
+  have h1 : (ball (0 : E) r).indicator (fun y ↦ ‖y‖ ^ (b - d)) =
+      fun y ↦ (Iio r).indicator (fun s : ℝ ↦ s ^ (b - d)) ‖y‖ := by
     funext y; simp [indicator]
   rw [h1, integral_fun_norm_addHaar volume, finrank_euclideanSpace_fin]
-  have h2 : ∫ s in Ioi (0 : ℝ), s ^ (d - 1) • (Iio r).indicator (fun s : ℝ => s ^ (b - d)) s =
+  have h2 : ∫ s in Ioi (0 : ℝ), s ^ (d - 1) • (Iio r).indicator (fun s : ℝ ↦ s ^ (b - d)) s =
       ∫ s in Ioo (0 : ℝ) r, s ^ (b - 1) := by
-    have : (fun s : ℝ => s ^ (d - 1) • (Iio r).indicator (fun s : ℝ => s ^ (b - d)) s) =
-        (Iio r).indicator (fun s : ℝ => s ^ (d - 1) * s ^ (b - d)) := by
+    have : (fun s : ℝ ↦ s ^ (d - 1) • (Iio r).indicator (fun s : ℝ ↦ s ^ (b - d)) s) =
+        (Iio r).indicator (fun s : ℝ ↦ s ^ (d - 1) * s ^ (b - d)) := by
       funext s; by_cases hs : s ∈ Iio r <;> simp [hs]
     rw [this, setIntegral_indicator measurableSet_Iio, Ioi_inter_Iio]
-    refine setIntegral_congr_fun measurableSet_Ioo fun s hs => ?_
+    refine setIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
     rw [← Real.rpow_natCast, ← Real.rpow_add hs.1, Nat.cast_sub (by omega)]
     congr 1; push_cast; ring
   rw [h2, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hr.le,
@@ -57,7 +57,7 @@ theorem integral_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
 
 /-- Integrability of `|y|^{b−d}` on balls (`b > 0`). -/
 theorem integrableOn_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
-    IntegrableOn (fun y : E => ‖y‖ ^ (b - d)) (ball 0 r) :=
+    IntegrableOn (fun y : E ↦ ‖y‖ ^ (b - d)) (ball 0 r) :=
   integrable_of_integral_ne_zero (by
     rw [integral_ball_rpow hd hb hr]
     have := volume_real_ball_pos d
@@ -68,21 +68,21 @@ theorem integrableOn_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r
 theorem integral_compl_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
     ∫ y in (ball (0 : E) r)ᶜ, ‖y‖ ^ (-((d : ℝ) + b)) =
       d * volume.real (ball (0 : E) 1) * r ^ (-b) / b := by
-  haveI := nontrivial_euclidean hd
+  have := nontrivial_euclidean hd
   rw [← integral_indicator measurableSet_ball.compl]
-  have h1 : (ball (0 : E) r)ᶜ.indicator (fun y => ‖y‖ ^ (-((d : ℝ) + b))) =
-      fun y => (Ici r).indicator (fun s : ℝ => s ^ (-((d : ℝ) + b))) ‖y‖ := by
+  have h1 : (ball (0 : E) r)ᶜ.indicator (fun y ↦ ‖y‖ ^ (-((d : ℝ) + b))) =
+      fun y ↦ (Ici r).indicator (fun s : ℝ ↦ s ^ (-((d : ℝ) + b))) ‖y‖ := by
     funext y; simp [indicator]
   rw [h1, integral_fun_norm_addHaar volume, finrank_euclideanSpace_fin]
   have h2 : ∫ s in Ioi (0 : ℝ), s ^ (d - 1) •
-      (Ici r).indicator (fun s : ℝ => s ^ (-((d : ℝ) + b))) s = ∫ s in Ioi r, s ^ (-b - 1) := by
-    have : (fun s : ℝ => s ^ (d - 1) • (Ici r).indicator (fun s : ℝ => s ^ (-((d : ℝ) + b))) s) =
-        (Ici r).indicator (fun s : ℝ => s ^ (d - 1) * s ^ (-((d : ℝ) + b))) := by
+      (Ici r).indicator (fun s : ℝ ↦ s ^ (-((d : ℝ) + b))) s = ∫ s in Ioi r, s ^ (-b - 1) := by
+    have : (fun s : ℝ ↦ s ^ (d - 1) • (Ici r).indicator (fun s : ℝ ↦ s ^ (-((d : ℝ) + b))) s) =
+        (Ici r).indicator (fun s : ℝ ↦ s ^ (d - 1) * s ^ (-((d : ℝ) + b))) := by
       funext s; by_cases hs : s ∈ Ici r <;> simp [hs]
     rw [this, setIntegral_indicator measurableSet_Ici,
       show Ioi (0 : ℝ) ∩ Ici r = Ici r from inter_eq_right.2 (Ici_subset_Ioi.2 hr),
       integral_Ici_eq_integral_Ioi]
-    refine setIntegral_congr_fun measurableSet_Ioi fun s hs => ?_
+    refine setIntegral_congr_fun measurableSet_Ioi fun s hs ↦ ?_
     have hs0 : 0 < s := hr.trans hs
     rw [← Real.rpow_natCast, ← Real.rpow_add hs0, Nat.cast_sub (by omega)]
     congr 1; push_cast; ring
@@ -92,7 +92,7 @@ theorem integral_compl_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 <
 
 /-- Integrability of `|y|^{−d−b}` outside balls (`b > 0`). -/
 theorem integrableOn_compl_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
-    IntegrableOn (fun y : E => ‖y‖ ^ (-((d : ℝ) + b))) (ball 0 r)ᶜ :=
+    IntegrableOn (fun y : E ↦ ‖y‖ ^ (-((d : ℝ) + b))) (ball 0 r)ᶜ :=
   integrable_of_integral_ne_zero (by
     rw [integral_compl_ball_rpow hd hb hr]
     have := volume_real_ball_pos d
@@ -102,7 +102,7 @@ theorem integrableOn_compl_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr :
 
 /-- Almost every point is nonzero (`d > 0`). -/
 theorem ae_ne_zero (hd : 0 < d) : ∀ᵐ y ∂(volume : Measure E), y ≠ 0 := by
-  haveI := nontrivial_euclidean hd
+  have := nontrivial_euclidean hd
   rw [ae_iff]; simp
 
 /-- `|y|² |y|^{−d−σ} = |y|^{(2−σ)−d}` away from `0`. -/
@@ -116,15 +116,15 @@ theorem integral_ball_kernel_sq (hd : 0 < d) {σ r : ℝ} (hσ : σ < 2) (hr : 0
     (2 - σ) * ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y =
       d * volume.real (ball (0 : E) 1) * r ^ (2 - σ) := by
   rw [setIntegral_congr_ae measurableSet_ball
-      ((ae_ne_zero hd).mono fun y hy _ => sq_mul_nlKernel hy),
+      ((ae_ne_zero hd).mono fun y hy _ ↦ sq_mul_nlKernel hy),
     integral_ball_rpow hd (by linarith) hr]
   field_simp [(by linarith : (2 : ℝ) - σ ≠ 0)]
 
 /-- Integrability of `|y|² |y|^{−d−σ}` on balls (`σ < 2`). -/
 theorem integrableOn_ball_kernel_sq (hd : 0 < d) {σ r : ℝ} (hσ : σ < 2) (hr : 0 < r) :
-    IntegrableOn (fun y : E => ‖y‖ ^ 2 * nlKernel d σ y) (ball 0 r) :=
+    IntegrableOn (fun y : E ↦ ‖y‖ ^ 2 * nlKernel d σ y) (ball 0 r) :=
   (integrableOn_ball_rpow hd (by linarith : 0 < 2 - σ) hr).congr_fun_ae
-    ((ae_restrict_of_ae (ae_ne_zero hd)).mono fun y hy => (sq_mul_nlKernel hy).symm)
+    ((ae_restrict_of_ae (ae_ne_zero hd)).mono fun y hy ↦ (sq_mul_nlKernel hy).symm)
 
 /-- `∫_{ℝᵈ ∖ B_r} |y|^{−d−σ} dy = d |B_1| r^{−σ} / σ`. -/
 theorem integral_compl_ball_kernel (hd : 0 < d) {σ r : ℝ} (hσ : 0 < σ) (hr : 0 < r) :
@@ -133,7 +133,7 @@ theorem integral_compl_ball_kernel (hd : 0 < d) {σ r : ℝ} (hσ : 0 < σ) (hr 
 
 /-- Integrability of `|y|^{−d−σ}` outside balls (`σ > 0`). -/
 theorem integrableOn_compl_ball_kernel (hd : 0 < d) {σ r : ℝ} (hσ : 0 < σ) (hr : 0 < r) :
-    IntegrableOn (fun y : E => nlKernel d σ y) (ball 0 r)ᶜ :=
+    IntegrableOn (fun y : E ↦ nlKernel d σ y) (ball 0 r)ᶜ :=
   integrableOn_compl_ball_rpow hd hσ hr
 
 /-! ### Dyadic rings -/
@@ -157,13 +157,13 @@ theorem lintegral_dyAnnulus {r₀ : ℝ} (hr₀ : 0 < r₀) (f : E → ℝ≥0�
   induction K with
   | zero =>
     have : dyAnnulus d r₀ 0 = ∅ := by
-      ext y; simp only [dyAnnulus, pow_zero, div_one, mem_setOf_eq, mem_empty_iff_false,
-        iff_false, not_and, not_lt]; exact fun h => h
+      ext y; simp only [dyAnnulus, pow_zero, div_one, mem_ofPred_eq, mem_empty_iff_false,
+        iff_false, not_and, not_lt]; exact fun h ↦ h
     simp [this]
   | succ K ih =>
     have hU : dyAnnulus d r₀ (K + 1) = dyAnnulus d r₀ K ∪ dyRing d r₀ K := by
       ext y
-      simp only [dyAnnulus, dyRing, mem_setOf_eq, mem_union]
+      simp only [dyAnnulus, dyRing, mem_ofPred_eq, mem_union]
       have h1 : r₀ / 2 ^ (K + 1) ≤ r₀ / 2 ^ K :=
         div_le_div_of_nonneg_left hr₀.le (by positivity) (pow_le_pow_right₀ (by norm_num)
           (Nat.le_succ K))
@@ -190,7 +190,7 @@ theorem volume_dyRing_ge (hd : 0 < d) {r₀ : ℝ} (hr₀ : 0 < r₀) (j : ℕ) 
   have hρ : 0 < ρ := by positivity
   have hring : dyRing d r₀ j = ball (0 : E) ρ \ ball 0 (ρ / 2) := by
     ext y
-    simp only [dyRing, mem_setOf_eq, mem_sdiff, mem_ball_zero_iff, not_lt, pow_succ, ρ]
+    simp only [dyRing, mem_ofPred_eq, mem_sdiff, mem_ball_zero_iff, not_lt, pow_succ, ρ]
     rw [div_mul_eq_div_div]; tauto
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
   rw [hring, measure_sdiff (ball_subset_ball (by linarith)) measurableSet_ball.nullMeasurableSet

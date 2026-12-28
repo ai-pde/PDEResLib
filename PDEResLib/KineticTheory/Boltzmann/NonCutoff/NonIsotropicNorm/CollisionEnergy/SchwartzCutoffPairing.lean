@@ -28,7 +28,7 @@ theorem HasAngularTailBound.integrable_incoming_schwartz_angularTruncation
     (hγ : -(d : ℝ) < γ) (hk : Measurable K.kin)
     {A : ℝ} (hA : 0 ≤ A) (hkin : ∀ r ≥ 0, K.kin r ≤ A * r ^ γ)
     {ε : ℝ} (hε : 0 < ε) (f g : 𝓢(Vel d, ℝ)) :
-    Integrable (fun x : Z => f x.1.2 * g x.1.1) (K.angularTruncation ε).collisionMeasure := by
+    Integrable (fun x : Z ↦ f x.1.2 * g x.1.1) (K.angularTruncation ε).collisionMeasure := by
   let J := K.angularTruncation ε
   let U (p : P) := ‖p.1 - p.2‖ ^ γ
   let D (x : Z) := ENNReal.ofReal (J.ang
@@ -42,7 +42,7 @@ theorem HasAngularTailBound.integrable_incoming_schwartz_angularTruncation
   have hJ : Measurable J.ang := K.measurable_angularTruncation_ang h.measurable_ang ε
   have hD : Measurable D := (hJ.comp (by fun_prop)).ennreal_ofReal
   have hF : Measurable F := by unfold F U; fun_prop
-  have hInt : Integrable (fun p : P => f p.2 * g p.1 * U p) (volume.prod volume) := by
+  have hInt : Integrable (fun p : P ↦ f p.2 * g p.1 * U p) (volume.prod volume) := by
     apply integrable_schwartz_mul_schwartz_relative_rpow f g
     simpa [Vel, finrank_euclideanSpace] using hγ
   have hAM (p : P) : (∫⁻ σ : sphere (0 : Vel d) 1, D (p, σ) ∂sphereMeasure d) ≤ T := by
@@ -60,37 +60,40 @@ theorem HasAngularTailBound.integrable_incoming_schwartz_angularTruncation
   rw [integrable_collisionMeasure_iff J hk hJ]
   refine ⟨by
     have hB := J.measurable_B_comp hk hJ
-      (show Measurable (fun x : Z => x.1.1 - x.1.2) by fun_prop)
-      (show Measurable (fun x : Z => (x.2 : Vel d)) by fun_prop)
-    exact (hB.smul (by fun_prop)).aestronglyMeasurable, ?_⟩
-  apply hasFiniteIntegral_iff_enorm.mpr
+      (show Measurable (fun x : Z ↦ x.1.1 - x.1.2) by fun_prop)
+      (show Measurable (fun x : Z ↦ (x.2 : Vel d)) by fun_prop)
+    have hfg : Measurable (fun x : Z ↦ f x.1.2 * g x.1.1) :=
+      (f.continuous.measurable.comp measurable_fst.snd).mul
+        (g.continuous.measurable.comp measurable_fst.fst)
+    exact (hB.smul hfg).aestronglyMeasurable, ?_⟩
+  apply hasFiniteIntegral_iff_eNorm.mpr
   have hpt (x : Z) : ‖J.B (x.1.1 - x.1.2) x.2 • (f x.1.2 * g x.1.1)‖ₑ ≤
       F x.1 * D x := by
     have hu : ‖U x.1‖ₑ = ENNReal.ofReal (U x.1) := by
       rw [← ofReal_norm, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
-    rw [enorm_smul, ← ofReal_norm, Real.norm_of_nonneg (J.B_nonneg _ _)]
+    rw [eNorm_smul, ← ofReal_norm, Real.norm_of_nonneg (J.B_nonneg _ _)]
     dsimp only [CollisionKernel.B, D, F]
     rw [ENNReal.ofReal_mul (J.kin_nonneg _)]
     have hh : ENNReal.ofReal (J.kin ‖x.1.1 - x.1.2‖) ≤
         ENNReal.ofReal A * ENNReal.ofReal (U x.1) := by
       rw [← ENNReal.ofReal_mul hA]
       exact ENNReal.ofReal_le_ofReal (hkin _ (norm_nonneg _))
-    rw [enorm_mul (f x.1.2 * g x.1.1), hu]
+    rw [eNorm_mul (f x.1.2 * g x.1.1), hu]
     exact (mul_le_mul_left (mul_le_mul_left hh _) _).trans_eq (by ac_rfl)
   refine (lintegral_mono hpt).trans_lt ?_
-  have hFD : Measurable (fun x : Z => F x.1 * D x) :=
+  have hFD : Measurable (fun x : Z ↦ F x.1 * D x) :=
     (hF.comp measurable_fst).mul hD
   rw [lintegral_prod _ hFD.aemeasurable]
   have he (p : P) : (∫⁻ σ : sphere (0 : Vel d) 1, F p * D (p, σ) ∂sphereMeasure d) =
       F p * ∫⁻ σ : sphere (0 : Vel d) 1, D (p, σ) ∂sphereMeasure d :=
     lintegral_const_mul _ (hD.comp (measurable_const.prodMk measurable_id))
   simp_rw [he]
-  refine (lintegral_mono fun p => mul_le_mul_right (hAM p) _).trans_lt ?_
+  refine (lintegral_mono fun p ↦ mul_le_mul_right (hAM p) _).trans_lt ?_
   rw [lintegral_mul_const _ hF]
-  have hFm : Measurable (fun p : P => ‖f p.2 * g p.1 * U p‖ₑ) := by unfold U; fun_prop
+  have hFm : Measurable (fun p : P ↦ ‖f p.2 * g p.1 * U p‖ₑ) := by unfold U; fun_prop
   unfold F
   rw [lintegral_const_mul _ hFm]
   exact ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (hasFiniteIntegral_iff_enorm.mp hInt.hasFiniteIntegral)) hT.lt_top
+    (hasFiniteIntegral_iff_eNorm.mp hInt.hasFiniteIntegral)) hT.lt_top
 
 end KineticTheory.Boltzmann.NonCutoff

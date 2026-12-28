@@ -40,7 +40,7 @@ lemma ek_neg_eq (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
   ring
 
 /-- `ek k` is periodic. -/
-lemma isPeriodic_ek (k : Fin (n + 1) → ℤ) : IsPeriodic (ek k) := fun m x => by
+lemma isPeriodic_ek (k : Fin (n + 1) → ℤ) : IsPeriodic (ek k) := fun m x ↦ by
   rw [ek_eq, ek_eq, isPeriodic_ccos k m x, isPeriodic_csin k m x]
 
 /-- The complex Fourier coefficient. -/
@@ -66,20 +66,20 @@ open UnitAddTorus
 
 /-- The projection `ℝ^{n+1} → 𝕋^{n+1}`. -/
 noncomputable def torusProj : (Fin (n + 1) → ℝ) → UnitAddTorus (Fin (n + 1)) :=
-  Pi.map fun _ => (QuotientAddGroup.mk : ℝ → AddCircle (1 : ℝ))
+  Pi.map fun _ ↦ (QuotientAddGroup.mk : ℝ → AddCircle (1 : ℝ))
 
 /-- `torusProj (n := n)` is a quotient map. -/
 lemma isQuotientMap_torusProj : Topology.IsQuotientMap (torusProj (n := n)) :=
-  (IsOpenQuotientMap.piMap fun _ => QuotientAddGroup.isOpenQuotientMap_mk).isQuotientMap
+  (IsOpenQuotientMap.piMap fun _ ↦ QuotientAddGroup.isOpenQuotientMap_mk).isQuotientMap
 
 /-- `mFourier k (torusProj x)` equals `ek k x`. -/
 lemma mFourier_torusProj (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
     mFourier k (torusProj x) = ek k x := by
   simp only [mFourier, ContinuousMap.coe_mk, torusProj, Pi.map_apply]
   rw [ek, dotL_apply]
-  have : ∀ i, fourier (T := 1) (k i) ((x i : ℝ) : AddCircle (1 : ℝ))
-      = Complex.exp (((2 * Real.pi * ((k i : ℝ) * x i) : ℝ) : ℂ) * I) := fun i => by
-    rw [fourier_coe_apply]; push_cast; ring_nf
+  have : ∀ i, AddCircle.fourier (T := 1) (k i) ((x i : ℝ) : AddCircle (1 : ℝ))
+      = Complex.exp (((2 * Real.pi * ((k i : ℝ) * x i) : ℝ) : ℂ) * I) := fun i ↦ by
+    rw [AddCircle.fourier_coe_apply]; push_cast; ring_nf
   simp_rw [this, ← Complex.exp_sum, ← Finset.sum_mul, ← Complex.ofReal_sum, ← Finset.mul_sum]
 
 /-- `∫ x in {x : Fin (n + 1) → ℝ | ∀ i, x i ∈ Ioc ((0 : Fin (n + 1) → ℝ) i) ((0 : Fin (n + 1) → ℝ)
@@ -90,9 +90,9 @@ lemma integral_box_eq_cube {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
       ((0 : Fin (n + 1) → ℝ) i + 1)}, f x = ∫ x, f x ∂(vol (Fin (n + 1))) := by
   have h1 : {x : Fin (n + 1) → ℝ | ∀ i, x i ∈ Ioc ((0 : Fin (n + 1) → ℝ) i)
       ((0 : Fin (n + 1) → ℝ) i + 1)}
-      = Set.pi univ fun i => Ioc ((0 : Fin (n + 1) → ℝ) i) ((1 : Fin (n + 1) → ℝ) i) := by
+      = Set.pi univ fun i ↦ Ioc ((0 : Fin (n + 1) → ℝ) i) ((1 : Fin (n + 1) → ℝ) i) := by
     ext x; simp
-  have h2 : ∫ x in Set.pi univ (fun i => Ioc ((0 : Fin (n + 1) → ℝ) i) ((1 : Fin (n + 1) → ℝ) i)),
+  have h2 : ∫ x in Set.pi univ (fun i ↦ Ioc ((0 : Fin (n + 1) → ℝ) i) ((1 : Fin (n + 1) → ℝ) i)),
       f x = ∫ x in Icc (0 : Fin (n + 1) → ℝ) 1, f x :=
     setIntegral_congr_set (μ := volume) Measure.univ_pi_Ioc_ae_eq_Icc
   rw [h1, h2, vol, setIntegral_cube_eq_Icc]
@@ -103,18 +103,18 @@ lemma mFourierCoeff_lift {g : (Fin (n + 1) → ℝ) → ℝ} (hc : Continuous g)
     (G : C(UnitAddTorus (Fin (n + 1)), ℂ)) (hG : ∀ x, G (torusProj x) = g x)
     (k : Fin (n + 1) → ℤ) : mFourierCoeff G k = ghat g k := by
   rw [mFourierCoeff_eq_integral G k 0]
-  have h : ∀ x : Fin (n + 1) → ℝ, mFourier (-k) (fun i => (x i : UnitAddCircle)) •
-      G (fun i => (x i : UnitAddCircle))
-      = ((g x * ccos k x : ℝ) : ℂ) - ((g x * csin k x : ℝ) : ℂ) * I := fun x => by
+  have h : ∀ x : Fin (n + 1) → ℝ, mFourier (-k) (fun i ↦ (x i : UnitAddCircle)) •
+      G (fun i ↦ (x i : UnitAddCircle))
+      = ((g x * ccos k x : ℝ) : ℂ) - ((g x * csin k x : ℝ) : ℂ) * I := fun x ↦ by
     change mFourier (-k) (torusProj x) • G (torusProj x) = _
     rw [mFourier_torusProj, hG, ek_neg_eq, smul_eq_mul]
     push_cast; ring
   simp_rw [h]
   rw [integral_box_eq_cube]
-  have hi1 : Integrable (fun x => ((g x * ccos k x : ℝ) : ℂ)) (vol (Fin (n + 1))) :=
+  have hi1 : Integrable (fun x ↦ ((g x * ccos k x : ℝ) : ℂ)) (vol (Fin (n + 1))) :=
     integrable_vol_of_continuous (Complex.continuous_ofReal.comp
       (hc.mul (contDiff_ccos k).continuous))
-  have hi2 : Integrable (fun x => ((g x * csin k x : ℝ) : ℂ) * I) (vol (Fin (n + 1))) :=
+  have hi2 : Integrable (fun x ↦ ((g x * csin k x : ℝ) : ℂ) * I) (vol (Fin (n + 1))) :=
     integrable_vol_of_continuous ((Complex.continuous_ofReal.comp
       (hc.mul (contDiff_csin k).continuous)).mul continuous_const)
   rw [integral_sub hi1 hi2, integral_mul_const, integral_complex_ofReal, integral_complex_ofReal]
@@ -122,15 +122,15 @@ lemma mFourierCoeff_lift {g : (Fin (n + 1) → ℝ) → ℝ} (hc : Continuous g)
 
 /-- **Fourier inversion** for continuous periodic functions with summable coefficients. -/
 theorem hasSum_ghat {g : (Fin (n + 1) → ℝ) → ℝ} (hc : Continuous g) (hp : IsPeriodic g)
-    (hs : Summable fun k => ‖ghat g k‖) (x : Fin (n + 1) → ℝ) :
-    HasSum (fun k => ghat g k * ek k x) (g x : ℂ) := by
-  set g' : C(Fin (n + 1) → ℝ, ℂ) := ⟨fun x => (g x : ℂ), Complex.continuous_ofReal.comp hc⟩
+    (hs : Summable fun k ↦ ‖ghat g k‖) (x : Fin (n + 1) → ℝ) :
+    HasSum (fun k ↦ ghat g k * ek k x) (g x : ℂ) := by
+  set g' : C(Fin (n + 1) → ℝ, ℂ) := ⟨fun x ↦ (g x : ℂ), Complex.continuous_ofReal.comp hc⟩
   set π' : C(Fin (n + 1) → ℝ, UnitAddTorus (Fin (n + 1))) :=
     ⟨torusProj, isQuotientMap_torusProj.continuous⟩
   have hπ' : Topology.IsQuotientMap π' := isQuotientMap_torusProj
   have hfac : Function.FactorsThrough g' π' := by
     intro a b hab
-    have : ∀ i, ∃ m : ℤ, b i = a i + m := fun i => by
+    have : ∀ i, ∃ m : ℤ, b i = a i + m := fun i ↦ by
       have hi := congrFun hab i
       simp only [π', ContinuousMap.coe_mk, torusProj, Pi.map_apply] at hi
       obtain ⟨m, hm⟩ := AddSubgroup.mem_zmultiples_iff.1 (QuotientAddGroup.eq.1 hi)
@@ -139,7 +139,7 @@ theorem hasSum_ghat {g : (Fin (n + 1) → ℝ) → ℝ} (hc : Continuous g) (hp 
     have hb : b = a + latticePt m := by funext i; simp [hm i, latticePt]
     simp only [g', ContinuousMap.coe_mk, hb, hp m a]
   set G := hπ'.lift g' hfac
-  have hG : ∀ x, G (torusProj x) = g x := fun x =>
+  have hG : ∀ x, G (torusProj x) = g x := fun x ↦
     DFunLike.congr_fun (hπ'.lift_comp g' hfac) x
   have hcoef : mFourierCoeff G = ghat g := funext (mFourierCoeff_lift hc G hG)
   have h := hasSum_mFourier_series_apply_of_summable (f := G)
@@ -151,36 +151,36 @@ end inversion
 
 /-! ### Summability over `ℤ^{n+1}` -/
 
-/-- `fun m : ℤ => ((1 + (m : ℝ) ^ 2))⁻¹` is summable. -/
-lemma summable_int_weight : Summable fun m : ℤ => ((1 + (m : ℝ) ^ 2))⁻¹ := by
+/-- `fun m : ℤ ↦ ((1 + (m : ℝ) ^ 2))⁻¹` is summable. -/
+lemma summable_int_weight : Summable fun m : ℤ ↦ ((1 + (m : ℝ) ^ 2))⁻¹ := by
   refine Summable.of_norm_bounded_eventually (Real.summable_one_div_int_pow.2 one_lt_two) ?_
   filter_upwards [eventually_cofinite_ne 0] with m hm
   have hm' : (0 : ℝ) < (m : ℝ) ^ 2 := by positivity
   rw [Real.norm_eq_abs, abs_of_pos (by positivity), one_div]
   exact inv_anti₀ hm' (by linarith)
 
-/-- `fun k : Fin d → ℤ => ∏ i, ((1 + ((k i : ℤ) : ℝ) ^ 2))⁻¹` is summable. -/
+/-- `fun k : Fin d → ℤ ↦ ∏ i, ((1 + ((k i : ℤ) : ℝ) ^ 2))⁻¹` is summable. -/
 lemma summable_prod_weight (d : ℕ) :
-    Summable fun k : Fin d → ℤ => ∏ i, ((1 + ((k i : ℤ) : ℝ) ^ 2))⁻¹ := by
+    Summable fun k : Fin d → ℤ ↦ ∏ i, ((1 + ((k i : ℤ) : ℝ) ^ 2))⁻¹ := by
   induction d with
   | zero => exact Summable.of_finite
   | succ d ih =>
-    rw [← (Fin.consEquiv fun _ : Fin (d + 1) => ℤ).summable_iff]
-    have h := Summable.mul_of_nonneg summable_int_weight ih (fun m => by positivity)
-      (fun k => Finset.prod_nonneg fun i _ => by positivity)
-    refine h.congr fun p => ?_
+    rw [← (Fin.consEquiv fun _ : Fin (d + 1) ↦ ℤ).summable_iff]
+    have h := Summable.mul_of_nonneg summable_int_weight ih (fun m ↦ by positivity)
+      (fun k ↦ Finset.prod_nonneg fun i _ ↦ by positivity)
+    refine h.congr fun p ↦ ?_
     simp [Fin.consEquiv, Fin.prod_univ_succ, mul_comm]
 
-/-- `fun k : Fin (n + 1) → ℤ => ((1 + qn k) ^ (n + 1))⁻¹` is summable. -/
-lemma summable_weight : Summable fun k : Fin (n + 1) → ℤ => ((1 + qn k) ^ (n + 1))⁻¹ := by
-  refine Summable.of_nonneg_of_le (fun k => by have := qn_nonneg k; positivity) (fun k => ?_)
+/-- `fun k : Fin (n + 1) → ℤ ↦ ((1 + qn k) ^ (n + 1))⁻¹` is summable. -/
+lemma summable_weight : Summable fun k : Fin (n + 1) → ℤ ↦ ((1 + qn k) ^ (n + 1))⁻¹ := by
+  refine Summable.of_nonneg_of_le (fun k ↦ by have := qn_nonneg k; positivity) (fun k ↦ ?_)
     (summable_prod_weight (n + 1))
   rw [show ((1 + qn k) ^ (n + 1))⁻¹ = ∏ _i : Fin (n + 1), (1 + qn k)⁻¹ by
     rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, inv_pow]]
-  refine Finset.prod_le_prod (fun i _ => by have := qn_nonneg k; positivity) fun i _ => ?_
+  refine Finset.prod_le_prod₀ (fun i _ ↦ by have := qn_nonneg k; positivity) fun i _ ↦ ?_
   refine inv_anti₀ (by positivity) ?_
-  have : ((k i : ℤ) : ℝ) ^ 2 ≤ qn k := Finset.single_le_sum (f := fun i => ((k i : ℝ)) ^ 2)
-    (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+  have : ((k i : ℤ) : ℝ) ^ 2 ≤ qn k := Finset.single_le_sum (f := fun i ↦ ((k i : ℝ)) ^ 2)
+    (fun j _ ↦ sq_nonneg _) (Finset.mem_univ i)
   linarith
 
 /-! ### Rapidly decreasing sequences -/
@@ -188,12 +188,12 @@ lemma summable_weight : Summable fun k : Fin (n + 1) → ℤ => ((1 + qn k) ^ (n
 /-- Rapid decay of a coefficient sequence. -/
 def RD (a : (Fin (n + 1) → ℤ) → ℂ) : Prop := ∀ N : ℕ, ∃ C, ∀ k, ‖a k‖ * (1 + qn k) ^ N ≤ C
 
-/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => ‖a k‖ * (1 + qn k)
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k ↦ ‖a k‖ * (1 + qn k)
 ^ N` is summable. -/
 lemma RD.summable_mul {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (N : ℕ) :
-    Summable fun k => ‖a k‖ * (1 + qn k) ^ N := by
+    Summable fun k ↦ ‖a k‖ * (1 + qn k) ^ N := by
   obtain ⟨C, hC⟩ := ha (N + (n + 1))
-  refine Summable.of_nonneg_of_le (fun k => by have := qn_nonneg k; positivity) (fun k => ?_)
+  refine Summable.of_nonneg_of_le (fun k ↦ by have := qn_nonneg k; positivity) (fun k ↦ ?_)
     (summable_weight.mul_left C)
   have hq : 0 < 1 + qn k := by have := qn_nonneg k; linarith
   have h := hC k
@@ -201,18 +201,18 @@ lemma RD.summable_mul {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (N : ℕ) 
   rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)]
   exact h
 
-/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => ‖a k‖` is
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k ↦ ‖a k‖` is
 summable. -/
-lemma RD.summable_norm {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) : Summable fun k => ‖a k‖ := by
+lemma RD.summable_norm {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) : Summable fun k ↦ ‖a k‖ := by
   simpa using ha.summable_mul 0
 
 /-- If `a` is a rapidly decreasing coefficient sequence and `∀ k, ‖b k‖ ≤ D * (1 + qn k) ^ p`,
-then the map `fun k => a k * b k` is a rapidly decreasing coefficient sequence. -/
+then the map `fun k ↦ a k * b k` is a rapidly decreasing coefficient sequence. -/
 lemma RD.mul {a b : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) {D : ℝ} {p : ℕ}
-    (hb : ∀ k, ‖b k‖ ≤ D * (1 + qn k) ^ p) : RD fun k => a k * b k := by
+    (hb : ∀ k, ‖b k‖ ≤ D * (1 + qn k) ^ p) : RD fun k ↦ a k * b k := by
   intro N
   obtain ⟨C, hC⟩ := ha (N + p)
-  refine ⟨|D| * C, fun k => ?_⟩
+  refine ⟨|D| * C, fun k ↦ ?_⟩
   have hq : 0 ≤ 1 + qn k := by have := qn_nonneg k; linarith
   rw [norm_mul]
   calc ‖a k‖ * ‖b k‖ * (1 + qn k) ^ N ≤ ‖a k‖ * (|D| * (1 + qn k) ^ p) * (1 + qn k) ^ N := by
@@ -263,7 +263,7 @@ absolute value of `(lap^[M] g) x` is bounded above by `B`. -/
 lemma exists_abs_le_lap_iter {g : (Fin (n + 1) → ℝ) → ℝ} (hg : ContDiff ℝ ∞ g)
     (hp : IsPeriodic g) (M : ℕ) : ∃ B, ∀ x, |(lap^[M] g) x| ≤ B := by
   obtain ⟨B, hB⟩ := (isPeriodic_lap_iter hp M).exists_bound (contDiff_lap_iter hg M).continuous
-  exact ⟨B, fun x => by simpa [Real.norm_eq_abs] using hB x⟩
+  exact ⟨B, fun x ↦ by simpa [Real.norm_eq_abs] using hB x⟩
 
 /-- If `g` is smooth and `g` is periodic, then `ghat g` is a rapidly decreasing coefficient
 sequence. -/
@@ -272,7 +272,7 @@ lemma RD_ghat {g : (Fin (n + 1) → ℝ) → ℝ} (hg : ContDiff ℝ ∞ g) (hp 
   intro N
   obtain ⟨B₀, hB₀⟩ := exists_abs_le_lap_iter hg hp 0
   obtain ⟨B, hB⟩ := exists_abs_le_lap_iter hg hp N
-  exact ⟨_, norm_ghat_mul_le hg hp (fun x => by simpa using hB₀ x) hB⟩
+  exact ⟨_, norm_ghat_mul_le hg hp (fun x ↦ by simpa using hB₀ x) hB⟩
 
 /-- The multiplier `-1/(4π²|k|²)` (and `0` at `k = 0`). -/
 noncomputable def cfac (k : Fin (n + 1) → ℤ) : ℂ :=
@@ -292,7 +292,7 @@ lemma norm_cfac_le (k : Fin (n + 1) → ℤ) : ‖cfac k‖ ≤ 1 := by
 /-- If `k ≠ 0`, then `cfac k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ)` equals one. -/
 lemma cfac_mul {k : Fin (n + 1) → ℤ} (hk : k ≠ 0) :
     cfac k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ) = 1 := by
-  rw [cfac, if_neg hk, ← Complex.ofReal_mul, inv_mul_cancel₀, Complex.ofReal_one]
+  rw [cfac, ite_eq_right hk, ← Complex.ofReal_mul, inv_mul_cancel₀, Complex.ofReal_one]
   have := qn_pos hk
   have := Real.pi_pos
   have : 0 < 4 * Real.pi ^ 2 * qn k := by positivity

@@ -37,22 +37,22 @@ def _root_.Distribution.IsReal (u : 𝓓'^{n}(Ω, ℂ)) : Prop :=
   ∀ φ : 𝓓^{n}(Ω, ℝ), u φ = conj (u φ)
 
 theorem _root_.Distribution.isReal_zero : (0 : 𝓓'^{n}(Ω, ℂ)).IsReal :=
-  fun φ => by simp
+  fun φ ↦ by simp
 
 variable {u v : 𝓓'^{n}(Ω, ℂ)}
 
 theorem _root_.Distribution.IsReal.add (hu : u.IsReal) (hv : v.IsReal) : (u + v).IsReal :=
-  fun φ => by simp [← hu φ, ← hv φ]
+  fun φ ↦ by simp [← hu φ, ← hv φ]
 
 theorem _root_.Distribution.IsReal.smul (c : ℝ) (hu : u.IsReal) : (c • u).IsReal :=
-  fun φ => by
+  fun φ ↦ by
     simp only [smul_apply, Complex.real_smul, map_mul, Complex.conj_ofReal, ← hu φ]
 
 theorem _root_.Distribution.IsReal.neg (hu : u.IsReal) : (-u).IsReal :=
-  fun φ => by simp [← hu φ]
+  fun φ ↦ by simp [← hu φ]
 
 theorem _root_.Distribution.IsReal.sub (hu : u.IsReal) (hv : v.IsReal) : (u - v).IsReal :=
-  fun φ => by simp [← hu φ, ← hv φ]
+  fun φ ↦ by simp [← hu φ, ← hv φ]
 
 theorem _root_.Distribution.isReal_sum {ι : Type*} (S : Finset ι) {u : ι → 𝓓'^{n}(Ω, ℂ)}
     (hu : ∀ i ∈ S, (u i).IsReal) : (∑ i ∈ S, u i).IsReal := by
@@ -62,18 +62,18 @@ theorem _root_.Distribution.isReal_sum {ι : Type*} (S : Finset ι) {u : ι → 
   | insert a S ha ih =>
     rw [Finset.sum_insert ha]
     exact (hu a (Finset.mem_insert_self a S)).add
-      (ih fun i hi => hu i (Finset.mem_insert_of_mem hi))
+      (ih fun i hi ↦ hu i (Finset.mem_insert_of_mem hi))
 
 /-- Real distributions form a closed set. -/
 theorem _root_.Distribution.isClosed_setOf_isReal : IsClosed {u : 𝓓'^{n}(Ω, ℂ) | u.IsReal} := by
-  simp only [Distribution.IsReal, Set.setOf_forall]
-  exact isClosed_iInter fun φ => isClosed_eq (continuous_eval_const _)
+  simp only [Distribution.IsReal, Set.ofPred_forall]
+  exact isClosed_iInter fun φ ↦ isClosed_eq (continuous_eval_const _)
     (Complex.continuous_conj.comp (continuous_eval_const _))
 
 /-- Derivatives of real distributions are real. -/
 theorem _root_.Distribution.IsReal.lineDerivCLM (w : E) {u : 𝓓'^{k}(Ω, ℂ)} (hu : u.IsReal) :
     (Distribution.lineDerivCLM w u : 𝓓'^{n}(Ω, ℂ)).IsReal :=
-  fun φ => by rw [Distribution.lineDerivCLM_apply, map_neg, ← hu]
+  fun φ ↦ by rw [Distribution.lineDerivCLM_apply, map_neg, ← hu]
 
 /-- **Realness, function side**: for `f` locally integrable on `Ω`, the distribution `T_f` is real
 iff `f` is real-valued `μ`-almost everywhere on `Ω`. -/
@@ -81,13 +81,13 @@ theorem _root_.Distribution.isReal_toDistribution_iff [MeasurableSpace E] [Borel
     [FiniteDimensional ℝ E] {μ : Measure E} {f : E → ℂ} (hf : LocallyIntegrableOn f Ω μ) :
     (toDistribution μ Ω f : 𝓓'^{n}(Ω, ℂ)).IsReal ↔ ∀ᵐ x ∂μ.restrict Ω, (f x).im = 0 := by
   let C : ℂ →L[ℝ] ℂ := Complex.conjCLE
-  have hc : LocallyIntegrableOn (fun x => C (f x)) Ω μ := C.locallyIntegrableOn_comp hf
+  have hc : LocallyIntegrableOn (fun x ↦ C (f x)) Ω μ := C.locallyIntegrableOn_comp hf
   have e : (toDistribution μ Ω f : 𝓓'^{n}(Ω, ℂ)).IsReal ↔
-      (toDistribution μ Ω f : 𝓓'^{n}(Ω, ℂ)) = toDistribution μ Ω (fun x => C (f x)) := by
+      (toDistribution μ Ω f : 𝓓'^{n}(Ω, ℂ)) = toDistribution μ Ω (fun x ↦ C (f x)) := by
     rw [← mapCLM_toDistribution C hf, DFunLike.ext_iff]
     rfl
   rw [e, toDistribution_inj hf hc]
-  exact ⟨fun h => h.mono fun x hx => Complex.conj_eq_iff_im.1 hx.symm,
-    fun h => h.mono fun x hx => (Complex.conj_eq_iff_im.2 hx).symm⟩
+  exact ⟨fun h ↦ h.mono fun x hx ↦ Complex.conj_eq_iff_im.1 hx.symm,
+    fun h ↦ h.mono fun x hx ↦ (Complex.conj_eq_iff_im.2 hx).symm⟩
 
 end PDEResLib

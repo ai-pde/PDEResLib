@@ -61,7 +61,7 @@ theorem exists_contDiffOn_ae_eq_of_local {m : ℕ∞} {u : E → G}
   choose! r hr hrΩ g hg hgu using h
   -- two local representatives agree on the intersection of their balls
   have hcomp : ∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E),
-      EqOn (g x) (g y) (ball x (r x) ∩ ball y (r y)) := fun x hx y hy => by
+      EqOn (g x) (g y) (ball x (r x) ∩ ball y (r y)) := fun x hx y hy ↦ by
     have hU : IsOpen (ball x (r x) ∩ ball y (r y)) := isOpen_ball.inter isOpen_ball
     refine Measure.eqOn_open_of_ae_eq (μ := μ) ?_ hU
       ((hg x hx).continuousOn.mono inter_subset_left)
@@ -71,10 +71,10 @@ theorem exists_contDiffOn_ae_eq_of_local {m : ℕ∞} {u : E → G}
     have h2 : u =ᵐ[μ.restrict (ball x (r x) ∩ ball y (r y))] g y :=
       ae_restrict_of_ae_restrict_of_subset inter_subset_right (hgu y hy)
     exact h1.symm.trans h2
-  set G' : E → G := fun y => g y y
-  have hGeq : ∀ x ∈ (Ω : Set E), EqOn G' (g x) (ball x (r x)) := fun x hx z hz =>
+  set G' : E → G := fun y ↦ g y y
+  have hGeq : ∀ x ∈ (Ω : Set E), EqOn G' (g x) (ball x (r x)) := fun x hx z hz ↦
     hcomp z (hrΩ x hx hz) x hx ⟨mem_ball_self (hr z (hrΩ x hx hz)), hz⟩
-  refine ⟨G', fun x hx => ?_, ?_⟩
+  refine ⟨G', fun x hx ↦ ?_, ?_⟩
   · -- near `x`, `G'` is the local representative at `x`
     have hev : G' =ᶠ[𝓝 x] g x :=
       eventually_of_mem (isOpen_ball.mem_nhds (mem_ball_self (hr x hx))) (hGeq x hx)
@@ -82,10 +82,10 @@ theorem exists_contDiffOn_ae_eq_of_local {m : ℕ∞} {u : E → G}
       (mem_ball_self (hr x hx)))).congr_of_eventuallyEq hev).contDiffWithinAt
   · -- a countable subcover of `Ω` (Lindelöf)
     obtain ⟨T, hTc, hTU⟩ := TopologicalSpace.isOpen_iUnion_countable
-      (fun x : (Ω : Set E) => ball (x : E) (r x)) fun _ => isOpen_ball
+      (fun x : (Ω : Set E) ↦ ball (x : E) (r x)) fun _ ↦ isOpen_ball
     have hΩU : (Ω : Set E) ⊆ ⋃ x ∈ T, ball (x : E) (r x) := by
       rw [hTU]
-      exact fun x hx => mem_iUnion.2 ⟨⟨x, hx⟩, mem_ball_self (hr x hx)⟩
+      exact fun x hx ↦ mem_iUnion.2 ⟨⟨x, hx⟩, mem_ball_self (hr x hx)⟩
     refine ae_restrict_of_ae_restrict_of_subset hΩU ?_
     rw [ae_restrict_biUnion_iff _ hTc]
     intro x _
@@ -127,8 +127,8 @@ theorem MemWkp.exists_continuousOn_ae_eq_of_lt {p : ℝ≥0∞} {k : ℕ} {u : E
   have hnq : (n : ℝ) < (m + 1) * q := by
     rw [hqR, mul_div_assoc', lt_div_iff₀ (by positivity)]
     nlinarith [mul_pos hnR (by linarith : (0 : ℝ) < 4 * m + 3 - 2 * n)]
-  refine (exists_contDiffOn_ae_eq_of_local (μ := μ) (m := 0) fun x hx => ?_).imp
-    fun g hg => ⟨hg.1.continuousOn, hg.2⟩
+  refine (exists_contDiffOn_ae_eq_of_local (μ := μ) (m := 0) fun x hx ↦ ?_).imp
+    fun g hg ↦ ⟨hg.1.continuousOn, hg.2⟩
   obtain ⟨ε, hε, hεΩ⟩ := Metric.isOpen_iff.1 Ω.isOpen x hx
   set B : Opens E := ⟨ball x ε, isOpen_ball⟩
   have hBΩ : (B : Set E) ⊆ Ω := hεΩ
@@ -140,7 +140,7 @@ theorem MemWkp.exists_continuousOn_ae_eq_of_lt {p : ℝ≥0∞} {k : ℕ} {u : E
   have h1 := hu.memWkp_indicator_contDiffOn_smul (hχ.of_le (by exact_mod_cast le_top)).contDiffOn
     hχc hχΩ B
   have h2 := h1.mono_exponent hq2 measure_ball_lt_top.ne
-  have h3 := h2.memWkp_indicator_of_ae_eq_zero hχc hχB (ae_of_all _ fun y hy => by
+  have h3 := h2.memWkp_indicator_of_ae_eq_zero hχc hχB (ae_of_all _ fun y hy ↦ by
     simp [image_eq_zero_of_notMem_tsupport hy]) ⊤
   obtain ⟨g, hg, hgf, -⟩ := MemWkp.exists_contDiff_holder (i := 0) (m := m) (p := q)
     (h3.of_le (by omega)) hq1 hmq hnq
@@ -165,17 +165,17 @@ theorem MemWkp.exists_contDiffOn_ae_eq {p : ℝ≥0∞} {k N : ℕ} {f : E → F
           G =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f := by
   obtain ⟨g, hgc, hfg⟩ := hf.exists_continuousOn_ae_eq_of_lt hp hn (by omega)
   have hrep : ∀ j : ℕ, ∃ G : E → E [×j]→L[ℝ] F, j ≤ N → ContinuousOn G Ω ∧
-      G =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f := fun j => by
+      G =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f := fun j ↦ by
     by_cases hj : j ≤ N
     · obtain ⟨G, hGc, hG⟩ := (hf.weakIteratedFDeriv_memWkp (j := j) (k := k - j) (by omega))
         |>.exists_continuousOn_ae_eq_of_lt hp hn (by omega)
-      exact ⟨G, fun _ => ⟨hGc, hG.symm⟩⟩
-    · exact ⟨0, fun h => absurd h hj⟩
+      exact ⟨G, fun _ ↦ ⟨hGc, hG.symm⟩⟩
+    · exact ⟨0, fun h ↦ absurd h hj⟩
   choose G hG using hrep
   have hD := (hf.of_le (by omega : N ≤ k)).hasWeakFTaylorSeriesUpTo
-  obtain ⟨hcd, hder⟩ := hD.contDiffOn_of_ae_eq hfg.symm hgc (fun j _ hj => (hG j hj).2)
-    (fun j _ hj => (hG j hj).1)
-  exact ⟨g, hcd, hfg, fun j hj x hx h1 => ⟨G j, hder j h1 hj x hx, (hG j hj).2⟩⟩
+  obtain ⟨hcd, hder⟩ := hD.contDiffOn_of_ae_eq hfg.symm hgc (fun j _ hj ↦ (hG j hj).2)
+    (fun j _ hj ↦ (hG j hj).1)
+  exact ⟨g, hcd, hfg, fun j hj x hx h1 ↦ ⟨G j, hder j h1 hj x hx, (hG j hj).2⟩⟩
 
 /-- **`⋂ₖ W^{k,p}(Ω; F) ⊆ C^∞(Ω; F)`**: for `n = dim E ≥ 1` and `p ≥ 2`, a function lying in
 `W^{k,p}(Ω; F)` for every `k` agrees a.e. on `Ω` with a function smooth on `Ω`. -/
@@ -183,10 +183,10 @@ theorem exists_contDiffOn_infty_ae_eq {p : ℝ≥0∞} {f : E → F} (hf : ∀ k
     (hp : 2 ≤ p) (hn : 0 < finrank ℝ E) :
     ∃ g : E → F, ContDiffOn ℝ ∞ g Ω ∧ f =ᵐ[μ.restrict Ω] g := by
   obtain ⟨g, hgc, hfg⟩ := (hf (finrank ℝ E)).exists_continuousOn_ae_eq_of_lt hp hn (by omega)
-  refine ⟨g, contDiffOn_infty.2 fun N => ?_, hfg⟩
+  refine ⟨g, contDiffOn_infty.2 fun N ↦ ?_, hfg⟩
   obtain ⟨gN, hgN, hfgN, -⟩ := (hf (finrank ℝ E + N + 1)).exists_contDiffOn_ae_eq hp hn
     (N := N) (by omega)
-  refine hgN.congr fun x hx => ?_
+  refine hgN.congr fun x hx ↦ ?_
   exact (Measure.eqOn_open_of_ae_eq (μ := μ) (hfg.symm.trans hfgN) Ω.isOpen hgc
     hgN.continuousOn hx)
 

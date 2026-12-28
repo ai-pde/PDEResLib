@@ -81,7 +81,7 @@ def maximalCubes (good : Set X → Prop) : Set (Set X) :=
 
 /-- The maximal good cubes form a countable family. -/
 lemma countable_maximalCubes (good : Set X → Prop) : (D.maximalCubes good).Countable :=
-  (Set.countable_iUnion D.countable_cubes).mono fun _ ⟨k, hP, _⟩ => Set.mem_iUnion.2 ⟨k, hP⟩
+  (Set.countable_iUnion D.countable_cubes).mono fun _ ⟨k, hP, _⟩ ↦ Set.mem_iUnion.2 ⟨k, hP⟩
 
 /-- The maximal good cubes are measurable. -/
 lemma measurableSet_of_mem_maximalCubes {good : Set X → Prop} {P : Set X}
@@ -102,7 +102,7 @@ lemma exists_mem_maximalCubes {good : Set X → Prop} {x : X}
     (hx : ∃ k, ∃ Q ∈ D.cubes k, good Q ∧ x ∈ Q) : ∃ P ∈ D.maximalCubes good, x ∈ P := by
   classical
   obtain ⟨P, hP, hgP, hxP⟩ := Nat.find_spec hx
-  refine ⟨P, ⟨Nat.find hx, hP, hgP, fun j hj Q hQ hgQ => ?_⟩, hxP⟩
+  refine ⟨P, ⟨Nat.find hx, hP, hgP, fun j hj Q hQ hgQ ↦ ?_⟩, hxP⟩
   by_contra hQP
   have hPQ := (D.subset_or_disjoint j _ hj.le Q hQ P hP).resolve_right hQP
   exact Nat.find_min hx hj ⟨Q, hQ, hgQ, hPQ hxP⟩
@@ -140,8 +140,8 @@ theorem measure_le_mul_of_dyadic {X : Type*} [MeasurableSpace X] {μ : Measure X
     μ E ≤ ENNReal.ofReal δ * μ F := by
   set δ' := ENNReal.ofReal δ
   -- `𝓖`: the maximal cubes `P ⊆ F` in which `E` has density `≤ δ`
-  set 𝓖 := D.maximalCubes fun P => P ⊆ F ∧ μ (E ∩ P) ≤ δ' * μ P
-  have hcount := D.countable_maximalCubes fun P => P ⊆ F ∧ μ (E ∩ P) ≤ δ' * μ P
+  set 𝓖 := D.maximalCubes fun P ↦ P ⊆ F ∧ μ (E ∩ P) ≤ δ' * μ P
+  have hcount := D.countable_maximalCubes fun P ↦ P ⊆ F ∧ μ (E ∩ P) ≤ δ' * μ P
   -- a.e. point of `E` lies in a cube of `𝓖`
   have hcover : ∀ᵐ x ∂μ.restrict E, x ∈ ⋃₀ 𝓖 := by
     filter_upwards [D.density E hE (hEF.trans hF0)] with x hx
@@ -151,17 +151,17 @@ theorem measure_le_mul_of_dyadic {X : Type*} [MeasurableSpace X] {μ : Measure X
     exact ⟨P, hP, hxP⟩
   rw [ae_restrict_iff' hE] at hcover
   calc μ E ≤ μ (⋃ P ∈ 𝓖, E ∩ P) := by
-        refine measure_mono_ae (hcover.mono fun x hx hxE => ?_)
+        refine measure_mono_ae (hcover.mono fun x hx hxE ↦ ?_)
         obtain ⟨P, hP, hxP⟩ := hx hxE
         exact Set.mem_iUnion₂.2 ⟨P, hP, hxE, hxP⟩
     _ ≤ ∑' P : 𝓖, μ (E ∩ P) := measure_biUnion_le μ hcount _
-    _ ≤ ∑' P : 𝓖, δ' * μ P := ENNReal.tsum_le_tsum fun P =>
+    _ ≤ ∑' P : 𝓖, δ' * μ P := tsum_le_tsum fun P ↦
         let ⟨_, _, ⟨_, h⟩, _⟩ := P.2; h
     _ = δ' * μ (⋃₀ 𝓖) := by
         rw [ENNReal.tsum_mul_left, measure_sUnion hcount (D.pairwise_disjoint_maximalCubes _)
-          fun _ => D.measurableSet_of_mem_maximalCubes]
+          fun _ ↦ D.measurableSet_of_mem_maximalCubes]
     _ ≤ δ' * μ F := by
         gcongr
-        exact Set.sUnion_subset fun P ⟨_, _, ⟨h, _⟩, _⟩ => h
+        exact Set.sUnion_subset fun P ⟨_, _, ⟨h, _⟩, _⟩ ↦ h
 
 end EllipticRegularity

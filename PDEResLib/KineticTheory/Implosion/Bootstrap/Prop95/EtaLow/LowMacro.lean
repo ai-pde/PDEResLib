@@ -75,9 +75,9 @@ theorem low_macro_core_gen_lw (hQ : TransportAdmissible Q B.r) (H : MacroStabili
     (hloc : IsMacroFamilyLoc (etaBar B.r) W1) (hW2 : IsMacroRegular (etaBar B.r) W2)
     (hLEr : IsMacroRegular (etaBar B.r) (H.LE W2)) (hDr : IsMacroRegular P.etaLow Df)
     (hg : IsPhaseRegular P.etaLow g)
-    (hWeq : ∀ X, HasDerivAt (fun τ => W1 τ X) (H.LEs B' s (W1 s) X - H.K (W1 s) X +
+    (hWeq : ∀ X, HasDerivAt (fun τ ↦ W1 τ X) (H.LEs B' s (W1 s) X - H.K (W1 s) X +
       (H.LEs B' s W2 X - H.LE W2 X) + B'.microForcing s g X - Df X) s) :
-    HasDerivAt (fun τ => H.ZNormSq (W1 τ))
+    HasDerivAt (fun τ ↦ H.ZNormSq (W1 τ))
       (2 * (XnInner Wt (2 * P.k + 2) P.etaLow (H.ϖ (2 * P.k + 2) P.etaLow) (dtW W1 s) (W1 s) +
         H.ϖZ * XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (dtW W1 s) (W1 s))) s ∧
     XnInner Wt (2 * P.k + 2) P.etaLow (H.ϖ (2 * P.k + 2) P.etaLow) (dtW W1 s) (W1 s) +
@@ -153,7 +153,7 @@ theorem low_macro_core_lw (hQ : TransportAdmissible Q B.r) (H : MacroStability B
     {W1hat W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} {T s : ℝ}
     (hW : IsMacroFamily (etaBar B.r) W1hat) (hsys : H.IsSystemOn B' ε₀ W1hat W1 Fm T)
     (hs : s ∈ Ioo 0 T) :
-    HasDerivAt (fun τ => H.ZNormSq (W1 τ))
+    HasDerivAt (fun τ ↦ H.ZNormSq (W1 τ))
       (2 * (XnInner Wt (2 * P.k + 2) P.etaLow (H.ϖ (2 * P.k + 2) P.etaLow) (dtW W1 s) (W1 s) +
         H.ϖZ * XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (dtW W1 s) (W1 s))) s ∧
     XnInner Wt (2 * P.k + 2) P.etaLow (H.ϖ (2 * P.k + 2) P.etaLow) (dtW W1 s) (W1 s) +

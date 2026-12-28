@@ -1,5 +1,5 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.GraphCoordinates
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.Basic
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.GraphCoordinates
 import Mathlib.Geometry.Euclidean.Volume.Measure
 
 /-!
@@ -76,7 +76,7 @@ variable {X Y : Type*} [EMetricSpace X] [MeasurableSpace X] [BorelSpace X]
 theorem _root_.LipschitzWith.euclideanHausdorffMeasure_image_le {K : ℝ≥0} {f : X → Y}
     (hf : LipschitzWith K f) (d : ℕ) (s : Set X) :
     μHE[d] (f '' s) ≤ (K : ℝ≥0∞) ^ d * μHE[d] s := by
-  simp only [euclideanHausdorffMeasure_def, Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
+  simp only [euclideanHausdorffMeasure_def, smul_apply, ENNReal.smul_def, smul_eq_mul]
   have h := hf.hausdorffMeasure_image_le (d := (d : ℝ)) (Nat.cast_nonneg d) s
   rw [ENNReal.rpow_natCast] at h
   calc _ ≤ _ * ((K : ℝ≥0∞) ^ d * μH[(d : ℝ)] s) := mul_le_mul_right h _
@@ -86,7 +86,7 @@ theorem _root_.LipschitzWith.euclideanHausdorffMeasure_image_le {K : ℝ≥0} {f
 theorem _root_.AntilipschitzWith.le_euclideanHausdorffMeasure_image {K : ℝ≥0} {f : X → Y}
     (hf : AntilipschitzWith K f) (d : ℕ) (s : Set X) :
     μHE[d] s ≤ (K : ℝ≥0∞) ^ d * μHE[d] (f '' s) := by
-  simp only [euclideanHausdorffMeasure_def, Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
+  simp only [euclideanHausdorffMeasure_def, smul_apply, ENNReal.smul_def, smul_eq_mul]
   have h := hf.le_hausdorffMeasure_image (d := (d : ℝ)) (Nat.cast_nonneg d) s
   rw [ENNReal.rpow_natCast] at h
   calc _ ≤ _ * ((K : ℝ≥0∞) ^ d * μH[(d : ℝ)] (f '' s)) := mul_le_mul_right h _
@@ -109,6 +109,7 @@ noncomputable abbrev boundaryMeasure (Ω : Set E) : Measure E :=
 
 variable {Ω : Set E}
 
+/-- `boundaryMeasure Ω s` equals `μHE[finrank ℝ E - 1] (s ∩ frontier Ω)`. -/
 theorem boundaryMeasure_apply (s : Set E) :
     boundaryMeasure Ω s = μHE[finrank ℝ E - 1] (s ∩ frontier Ω) :=
   restrict_apply' isClosed_frontier.measurableSet
@@ -117,6 +118,8 @@ theorem boundaryMeasure_apply (s : Set E) :
 theorem boundaryMeasure_compl_frontier : boundaryMeasure Ω (frontier Ω)ᶜ = 0 := by
   simp [boundaryMeasure_apply]
 
+/-- For almost every `x` with respect to `boundaryMeasure Ω`, `x` belongs to the boundary of `Ω`.
+-/
 theorem ae_mem_frontier_boundaryMeasure : ∀ᵐ x ∂boundaryMeasure Ω, x ∈ frontier Ω :=
   ae_restrict_mem isClosed_frontier.measurableSet
 
@@ -136,28 +139,32 @@ variable (ℓ : E →L[ℝ] ℝ) (v : E) (g : LinearMap.ker (ℓ : E →ₗ[ℝ]
 /-- The **graph map** `y ↦ y + g y • v` of `g : ker ℓ → ℝ` along `v`. -/
 def graphAlong (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) : E := (y : E) + g y • v
 
+/-- `graphAlong ℓ v g y` equals `(y : E) + g y • v`. -/
 theorem graphAlong_apply (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
     graphAlong ℓ v g y = (y : E) + g y • v := rfl
 
 variable {ℓ v g}
 
+/-- If `ℓ v = 1`, then `kerProjAlong ℓ hv (graphAlong ℓ v g y)` equals `y`. -/
 @[simp]
 theorem kerProjAlong_graphAlong (hv : ℓ v = 1) (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
     kerProjAlong ℓ hv (graphAlong ℓ v g y) = y :=
   kerProjAlong_coe_add_smul hv y (g y)
 
+/-- If `ℓ v = 1`, then `ℓ (graphAlong ℓ v g y)` equals `g y`. -/
 @[simp]
 theorem apply_graphAlong (hv : ℓ v = 1) (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
     ℓ (graphAlong ℓ v g y) = g y := by
   simp [graphAlong, hv]
 
+/-- If `g` is continuous, then `graphAlong ℓ v g` is continuous. -/
 theorem continuous_graphAlong (hg : Continuous g) : Continuous (graphAlong ℓ v g) :=
-  continuous_subtype_val.add (hg.smul continuous_const)
+  continuous_subtypeVal.add (hg.smul continuous_const)
 
 /-- For an `L`-Lipschitz `g`, the graph map is `(1 + L ‖v‖)`-Lipschitz. -/
 theorem lipschitzWith_graphAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (1 + L * ‖v‖₊) (graphAlong ℓ v g) := by
-  refine LipschitzWith.of_dist_le_mul fun y y' => ?_
+  refine LipschitzWith.of_dist_le_mul fun y y' ↦ ?_
   have h1 : |g y - g y'| ≤ L * dist y y' := by
     rw [← Real.dist_eq]
     exact hg.dist_le_mul y y'
@@ -179,10 +186,10 @@ theorem lipschitzWith_graphAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
 `π ∘ graphAlong = id`. -/
 theorem antilipschitzWith_graphAlong (hv : ℓ v = 1) :
     AntilipschitzWith ‖kerProjAlong ℓ hv‖₊ (graphAlong ℓ v g) := by
-  refine AntilipschitzWith.of_le_mul_dist fun y y' => ?_
+  refine AntilipschitzWith.of_le_mul_dist fun y y' ↦ ?_
   calc dist y y' = dist (kerProjAlong ℓ hv (graphAlong ℓ v g y))
         (kerProjAlong ℓ hv (graphAlong ℓ v g y')) := by simp
-    _ ≤ _ := (kerProjAlong ℓ hv).lipschitz.dist_le_mul _ _
+    _ ≤ _ := (kerProjAlong ℓ hv).lipschitzWith.dist_le_mul _ _
 
 end Graph
 
@@ -197,7 +204,7 @@ theorem finrank_ker_eq (hv : ℓ v = 1) :
     finrank ℝ (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) = finrank ℝ E - 1 := by
   have h := LinearMap.finrank_range_add_finrank_ker (ℓ : E →ₗ[ℝ] ℝ)
   have hr : LinearMap.range (ℓ : E →ₗ[ℝ] ℝ) = ⊤ :=
-    LinearMap.range_eq_top.2 fun t => ⟨t • v, by simp [hv]⟩
+    LinearMap.range_eq_top.2 fun t ↦ ⟨t • v, by simp [hv]⟩
   rw [hr, finrank_top, finrank_self] at h
   omega
 
@@ -298,6 +305,9 @@ private theorem restrict_cylinder_apply (c : GraphChart R Ω) {A : Set E} (hA : 
   simp only [mem_inter_iff]
   tauto
 
+/-- If `A` is measurable, then `(ν.restrict (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).map
+(graphAlong c.ℓ c.v c.g) A` equals `ν (graphAlong c.ℓ c.v c.g ⁻¹' A ∩ ball (kerProjAlong c.ℓ c.hv
+c.center) ρ)`. -/
 private theorem map_restrict_ball_apply (c : GraphChart R Ω) {A : Set E} (hA : MeasurableSet A)
     (ν : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))) (ρ : ℝ) :
     (ν.restrict (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).map (graphAlong c.ℓ c.v c.g) A =
@@ -328,8 +338,8 @@ theorem LipschitzChart.boundaryMeasure_restrict_cylinder_le (c : LipschitzChart 
       ((1 + c.L * ‖c.v‖₊ : ℝ≥0) : ℝ≥0∞) ^ (finrank ℝ E - 1) •
         ((μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))).restrict
           (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).map (graphAlong c.ℓ c.v c.g) := by
-  refine Measure.le_iff.2 fun A hA => ?_
-  rw [restrict_cylinder_apply c.toGraphChart hA hρ hη0 hη, Measure.smul_apply, smul_eq_mul,
+  refine Measure.le_iff.2 fun A hA ↦ ?_
+  rw [restrict_cylinder_apply c.toGraphChart hA hρ hη0 hη, smul_apply, smul_eq_mul,
     map_restrict_ball_apply c.toGraphChart hA]
   exact c.boundaryMeasure_image_le _
 
@@ -343,8 +353,8 @@ theorem GraphChart.map_le_boundaryMeasure_restrict_cylinder (c : GraphChart R Ω
         (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).map (graphAlong c.ℓ c.v c.g) ≤
       (‖kerProjAlong c.ℓ c.hv‖₊ : ℝ≥0∞) ^ (finrank ℝ E - 1) •
         (boundaryMeasure Ω).restrict (c.cylinder ρ η) := by
-  refine Measure.le_iff.2 fun A hA => ?_
-  rw [map_restrict_ball_apply c hA, Measure.smul_apply, smul_eq_mul,
+  refine Measure.le_iff.2 fun A hA ↦ ?_
+  rw [map_restrict_ball_apply c hA, smul_apply, smul_eq_mul,
     restrict_cylinder_apply c hA hρ hη0 hη]
   exact c.le_boundaryMeasure_image ((image_mono inter_subset_right).trans
     (c.image_ball_subset_frontier hρ hη0 hη))
@@ -361,8 +371,8 @@ variable [MeasurableSpace E] [BorelSpace E] {R : ∀ H : Submodule ℝ E, (H →
 /-- **The frontier of a set with a (finite) atlas is null** for every additive Haar measure. -/
 theorem GraphAtlas.addHaar_frontier_eq_zero [FiniteDimensional ℝ E] (A : GraphAtlas R Ω)
     (μ : Measure E) [μ.IsAddHaarMeasure] : μ (frontier Ω) = 0 := by
-  haveI := A.fintype
-  refine measure_mono_null (fun x hx => ?_) (measure_iUnion_null fun i =>
+  have := A.fintype
+  refine measure_mono_null (fun x hx ↦ ?_) (measure_iUnion_null fun i ↦
     addHaar_graph_eq_zero (A.chart i).hv μ (A.chart i).continuous_g.measurable)
   obtain ⟨i, hi⟩ := mem_iUnion.1 (A.frontier_subset hx)
   have hr : A.r / 2 ≤ (A.chart i).r := by rw [A.chart_r]; linarith [A.r_pos]
@@ -381,7 +391,7 @@ theorem GraphAtlas.restrict_eq_restrict_interior {R : ∀ H : Submodule ℝ E, (
     (A : GraphAtlas R Ω) (μ : Measure E) [μ.IsAddHaarMeasure] :
     μ.restrict Ω = μ.restrict (interior Ω) :=
   restrict_congr_set (ae_eq_set.2 ⟨measure_mono_null (show Ω \ interior Ω ⊆ frontier Ω from
-    fun x hx => ⟨subset_closure hx.1, hx.2⟩) (A.addHaar_frontier_eq_zero μ),
+    fun x hx ↦ ⟨subset_closure hx.1, hx.2⟩) (A.addHaar_frontier_eq_zero μ),
       by rw [sdiff_eq_empty.2 interior_subset, measure_empty]⟩)
 
 end Interior
@@ -396,11 +406,11 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
 /-- The boundary measure of a subcylinder of a chart (positive radius and height) is positive. -/
 theorem GraphChart.boundaryMeasure_cylinder_pos (c : GraphChart R Ω) {ρ η : ℝ} (hρ0 : 0 < ρ)
     (hρ : ρ ≤ c.r) (hη0 : 0 < η) (hη : η ≤ c.h) : 0 < boundaryMeasure Ω (c.cylinder ρ η) := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
   have hS := c.image_ball_subset_frontier hρ hη0 hη
   have h := c.le_boundaryMeasure_image hS
   rw [← c.boundaryMeasure_cylinder_eq hρ hη0 hη] at h
-  refine pos_iff_ne_zero.2 fun h0 => ?_
+  refine pos_iff_ne_zero.2 fun h0 ↦ ?_
   rw [h0, mul_zero] at h
   exact (measure_ball_pos _ _ hρ0).ne' (le_antisymm h bot_le)
 
@@ -415,7 +425,7 @@ theorem HasGraphBoundary.boundaryMeasure_pos (h : HasGraphBoundary R Ω) {x : E}
 /-- The boundary measure of a subcylinder of a Lipschitz chart is finite. -/
 theorem LipschitzChart.boundaryMeasure_cylinder_lt_top (c : LipschitzChart Ω) {ρ η : ℝ}
     (hρ : ρ ≤ c.r) (hη0 : 0 < η) (hη : η ≤ c.h) : boundaryMeasure Ω (c.cylinder ρ η) < ∞ := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
   rw [c.boundaryMeasure_cylinder_eq hρ hη0 hη]
   exact (c.boundaryMeasure_image_le _).trans_lt
     (ENNReal.mul_lt_top (ENNReal.pow_lt_top ENNReal.coe_lt_top) measure_ball_lt_top)
@@ -423,7 +433,7 @@ theorem LipschitzChart.boundaryMeasure_cylinder_lt_top (c : LipschitzChart Ω) {
 /-- **The boundary measure of a Lipschitz domain is locally finite.** -/
 theorem HasLipschitzBoundary.isLocallyFiniteMeasure_boundaryMeasure
     (h : HasLipschitzBoundary Ω) : IsLocallyFiniteMeasure (boundaryMeasure Ω) := by
-  refine ⟨fun x => ?_⟩
+  refine ⟨fun x ↦ ?_⟩
   by_cases hx : x ∈ frontier Ω
   · obtain ⟨c, rfl, -⟩ := h.exists_chart hx univ_mem
     exact ⟨_, (c.isOpen_cylinder c.r c.h).mem_nhds (c.center_mem_cylinder c.r_pos c.h_pos),
@@ -441,7 +451,7 @@ theorem HasLipschitzBoundary.isFiniteMeasure_boundaryMeasure (h : HasLipschitzBo
     rw [boundaryMeasure_apply, boundaryMeasure_apply, univ_inter, inter_self]
   rw [hfr]
   refine (measure_mono A.frontier_subset).trans_lt ((measure_iUnion_fintype_le _ _).trans_lt
-    (ENNReal.sum_lt_top.2 fun i _ => ?_))
+    (ENNReal.sum_lt_top.2 fun i _ ↦ ?_))
   have hr : A.r / 2 ≤ (A.lipschitzChart i).r := by
     change A.r / 2 ≤ (A.chart i).r
     rw [A.chart_r]
@@ -457,7 +467,7 @@ continuous on `frontier Ω` lies in `Lᵖ(boundaryMeasure Ω)` for every `p`. -/
 theorem HasLipschitzBoundary.memLp_boundaryMeasure (h : HasLipschitzBoundary Ω)
     (hb : IsBounded Ω) {F : Type*} [NormedAddCommGroup F] {u : E → F}
     (hu : ContinuousOn u (frontier Ω)) (p : ℝ≥0∞) : MemLp u p (boundaryMeasure Ω) := by
-  haveI := h.isFiniteMeasure_boundaryMeasure hb
+  have := h.isFiniteMeasure_boundaryMeasure hb
   have hc : IsCompact (frontier Ω) :=
     hb.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure
   obtain ⟨C, hC⟩ := hc.exists_bound_of_continuousOn hu

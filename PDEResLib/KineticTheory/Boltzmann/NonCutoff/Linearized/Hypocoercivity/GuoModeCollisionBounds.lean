@@ -16,20 +16,23 @@ open NonCutoff
 
 private theorem modeWeightedMicroscopic_norm_sq (q : ℝ) (hq : q / 2 ≤ 0) (f : ModeVelocity) :
     ‖modeVelocityWeight (q / 2) hq (f - modeMacroVelocity.starProjection f)‖ ^ 2 =
-      (weightedVelocityEnergy q (fun v => f v - macroProj 0 1 f v)).toReal := by
+      (weightedVelocityEnergy q (fun v ↦ f v - macroProj 0 1 f v)).toReal := by
   let w := f - modeMacroVelocity.starProjection f
   have hp : (modeMacroVelocity.starProjection f : Vel 3 → ℝ) =ᵐ[volume] macroProj 0 1 f := by
     rw [modeMacroVelocity_starProjection]
     exact velocityMacroProjection_apply_ae f
   have he : (modeVelocityWeight (q / 2) hq w : Vel 3 → ℝ) =ᵐ[volume]
-      fun v => bracket v ^ (q / 2) * (f v - macroProj 0 1 f v) := by
+      fun v ↦ bracket v ^ (q / 2) * (f v - macroProj 0 1 f v) := by
     refine (coeFn_modeVelocityWeight (q / 2) hq w).trans ?_
     filter_upwards [Lp.coeFn_sub f (modeMacroVelocity.starProjection f), hp] with v hv hP
-    change bracket v ^ (q / 2) * w v = _
     rw [show w v = _ from hv, Pi.sub_apply, hP]
-  rw [weightedVelocityEnergy_eq_eLpNorm_sq, ENNReal.toReal_pow]
+  have hm : AEStronglyMeasurable (fun v ↦ f v - macroProj 0 1 f v) volume :=
+    (Lp.aestronglyMeasurable f).sub
+      ((Lp.aestronglyMeasurable (modeMacroVelocity.starProjection f)).congr hp)
+  rw [weightedVelocityEnergy_eq_eLpNorm_sq _ hm, ENNReal.toReal_pow]
   change ‖modeVelocityWeight (q / 2) hq w‖ ^ 2 = _
-  rw [Lp.norm_def, eLpNorm_congr_ae he]
+  rw [Lp.norm_def,
+    eLpNorm_congr_ae he]
 
 /-- JFA microscopic coercivity supplies the soft-potential seminorm bound in the abstract
 modified-entropy estimate. -/
@@ -54,7 +57,7 @@ theorem exists_modeMicroscopicSeminorm_le_dissipation {K : CollisionKernel 3} {s
       ne_top_of_le_ne_top (ENNReal.mul_ne_top (by norm_num) h.formDomain) he.2
     have hP : Measurable (macroProj 0 1 (u : Vel 3 → ℝ)) := by
       unfold macroProj
-      exact Finset.measurable_sum _ fun i _ =>
+      exact Finset.measurable_sum _ fun i _ ↦
         measurable_const.mul (continuous_macroBasis (u := (0 : Vel 3)) (θ := 1) i).measurable
     have hw := (hWeight (hu.sub hP)).trans
       (mul_le_mul' le_rfl he.1)
@@ -62,7 +65,7 @@ theorem exists_modeMicroscopicSeminorm_le_dissipation {K : CollisionKernel 3} {s
     rw [← mul_assoc, ENNReal.toReal_mul] at hh
     rw [modeWeightedMicroscopic_norm_sq q hp u]
     exact hh
-  refine ⟨(1 + C)⁻¹, by positivity, fun {f l} h => ?_⟩
+  refine ⟨(1 + C)⁻¹, by positivity, fun {f l} h ↦ ?_⟩
   let Y := modeCollisionDissipation K f
   have hY := modeCollisionDissipation_nonneg K f
   have hm : modeMicroscopicSeminorm (q / 2) hp f ^ 2 ≤ C * Y := by
@@ -82,25 +85,25 @@ private theorem exists_norm_guoVelocityInteraction_collision_le {K : CollisionKe
     {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) (ξ : Vel 3) (δ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {u l : ModeVelocity}, IsModeVelocityCollisionAction K u l →
       ‖guoVelocityInteraction ξ δ l‖ ≤ C * Real.sqrt (linearizedDirichletForm K u).toReal := by
-  choose c hc h using fun i : MacroMomentIdx =>
+  choose c hc h using fun i : MacroMomentIdx ↦
     exists_modeVelocityCollisionMoment_le hK (macroMomentDual i)
   let M := EuclideanSpace ℝ MacroMomentIdx
-  let B := guoVelocityInteractionOf (fun i => EuclideanSpace.proj (𝕜 := ℝ) (ι := MacroMomentIdx) i)
+  let B := guoVelocityInteractionOf (fun i ↦ EuclideanSpace.proj (𝕜 := ℝ) (ι := MacroMomentIdx) i)
     ξ δ
   let C := Real.sqrt (∑ i, c i ^ 2)
-  refine ⟨‖B‖ * C, by positivity, fun {u l} hl => ?_⟩
+  refine ⟨‖B‖ * C, by positivity, fun {u l} hl ↦ ?_⟩
   let D := (linearizedDirichletForm K u).toReal
-  let v : M := WithLp.toLp 2 (fun i => modeDualMoment i l)
+  let v : M := WithLp.toLp 2 (fun i ↦ modeDualMoment i l)
   have e : B v = guoVelocityInteraction ξ δ l :=
-    guoVelocityInteractionOf_apply_eq (fun _ => rfl) ξ δ
+    guoVelocityInteractionOf_apply_eq (fun _ ↦ rfl) ξ δ
   have hD : 0 ≤ D := ENNReal.toReal_nonneg
   have hC := Real.sqrt_nonneg (∑ i, c i ^ 2)
   have hv : ‖v‖ ≤ C * Real.sqrt D := by
     apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hC (Real.sqrt_nonneg _))).mp
     rw [PiLp.norm_sq_eq_of_L2, mul_pow, Real.sq_sqrt hD,
-      show C ^ 2 = ∑ i, c i ^ 2 from Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _),
+      show C ^ 2 = ∑ i, c i ^ 2 from Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
       Finset.sum_mul]
-    refine Finset.sum_le_sum fun i _ => ?_
+    refine Finset.sum_le_sum fun i _ ↦ ?_
     have h' := pow_le_pow_left₀ (abs_nonneg _) (h i hl) 2
     rw [sq_abs, mul_pow, Real.sq_sqrt hD] at h'
     rw [Real.norm_eq_abs, sq_abs]
@@ -115,7 +118,7 @@ theorem exists_norm_guoModeInteraction_collision_le {K : CollisionKernel 3} {s �
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {u l : VelocityMode}, IsModeCollisionAction K u l →
       ‖guoModeInteraction ξ δ l‖ ≤ C * Real.sqrt (modeCollisionDissipation K u) := by
   obtain ⟨C, hC, h⟩ := exists_norm_guoVelocityInteraction_collision_le hK ξ δ
-  refine ⟨C, hC, fun {u l} hu => ?_⟩
+  refine ⟨C, hC, fun {u l} hu ↦ ?_⟩
   apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hC (Real.sqrt_nonneg _))).mp
   rw [guoModeInteraction_apply, WithLp.prod_norm_sq_eq_of_L2, mul_pow,
     Real.sq_sqrt (modeCollisionDissipation_nonneg K u)]

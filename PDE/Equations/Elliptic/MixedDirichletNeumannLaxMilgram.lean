@@ -69,19 +69,19 @@ theorem existsUnique_mixedDNWeakSolution_of_poincare (V : Submodule ℝ (HkU d 1
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   obtain ⟨u, ⟨hu_mem, hu_V⟩, huniq⟩ := existsUnique_of_isCoercive_on (helmholtzBilin (hU := hU) 0)
     V hV (by positivity : (0 : ℝ) < 1 / (1 + Cp))
-    (fun v hv => dirichletForm_coercive_on_subspace V hCp hP v hv) 0 (l2RHS f)
+    (fun v hv ↦ dirichletForm_coercive_on_subspace V hCp hP v hv) 0 (l2RHS f)
   rw [sub_zero] at hu_mem
-  refine ⟨u, ⟨hu_mem, fun v hv => ?_⟩, fun u' ⟨hu'_mem, hu'⟩ => ?_⟩
+  refine ⟨u, ⟨hu_mem, fun v hv ↦ ?_⟩, fun u' ⟨hu'_mem, hu'⟩ ↦ ?_⟩
   · have h := hu_V v hv
     rw [helmholtzBilin_apply, helmholtzForm, zero_mul, add_zero, l2RHS_apply] at h
     exact h
-  · refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ hφ => ?_⟩
+  · refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ hφ ↦ ?_⟩
     rw [helmholtzBilin_apply, helmholtzForm, zero_mul, add_zero, l2RHS_apply]
     exact hu' φ hφ
 
 /-- An element of `H¹(U)` which is a.e. equal to the constant `c` is `c • 1`. -/
 theorem eq_smul_oneH1_of_ae_eq_const (hb : Bornology.IsBounded U) {v : HkU d 1 U hU} {c : ℝ}
-    (hc : (v : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun _ => c) :
+    (hc : (v : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun _ ↦ c) :
     v = c • oneH1 (hU := hU) hb := by
   apply Subtype.ext; apply Subtype.ext
   apply AEEqFun.ext
@@ -105,19 +105,19 @@ theorem exists_poincare_const_of_ker_trace (hb : Bornology.IsBounded U) (hUc : I
     ∃ Cp : ℝ, 0 ≤ Cp ∧ ∀ v ∈ LinearMap.ker (T : HkU d 1 U hU →ₗ[ℝ] Γ),
       ‖WkpU.toLp v‖ ^ 2 ≤ Cp * dirichletEnergy v := by
   have hV0 : ∀ v ∈ LinearMap.ker (T : HkU d 1 U hU →ₗ[ℝ] Γ), ∀ c : ℝ,
-      ((v : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun _ => c) → c = 0 := by
+      ((v : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun _ ↦ c) → c = 0 := by
     intro v hv c hc
     rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, eq_smul_oneH1_of_ae_eq_const hb hc,
       map_smul, smul_eq_zero] at hv
     exact hv.resolve_right hT1
   obtain ⟨C, hC⟩ := exists_poincare_const_of_closed_subspace hUc hcpt
     (LinearMap.ker (T : HkU d 1 U hU →ₗ[ℝ] Γ)) T.isClosed_ker hV0
-  refine ⟨max C 0, le_max_right _ _, fun v hv => ?_⟩
+  refine ⟨max C 0, le_max_right _ _, fun v hv ↦ ?_⟩
   have h := hC v hv
-  have hE : dirichletEnergy v = ∑ i, ‖WkpU.derivtoLp v 1 le_rfl (fun _ => i)‖ ^ 2 := rfl
+  have hE : dirichletEnergy v = ∑ i, ‖WkpU.derivtoLp v 1 le_rfl (fun _ ↦ i)‖ ^ 2 := rfl
   rw [hE]
   exact h.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
-    (Finset.sum_nonneg fun i _ => sq_nonneg _))
+    (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
 
 /-- **Existence and uniqueness for the mixed Dirichlet–Neumann problem.** For `U` bounded,
 connected and open with compact embedding `H¹(U) ↪ L²(U)`, a bounded trace operator
@@ -151,13 +151,13 @@ theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hm : 0 < m) (hΩ
     (hpde : ∀ x ∈ Ω, -laplacian u x = f x) (hψC₁ : ∀ x ∈ C₁, ψ x = 0)
     (hweak : ∫ x in Ω, ⟪gradient u x, gradient ψ x⟫ = ∫ x in Ω, f x * ψ x) :
     ∫ x in C₂, ψ x * ⟪gradient u x, ν x⟫ ∂μHE[m] = 0 := by
-  have hG := green_identity_drift (B := fun _ => (0 : EN m)) (c := fun _ => (0 : ℝ))
-    (f := fun x => -f x) hm hΩ hb hC1 hO hΩO hν hu hψ continuousOn_const continuousOn_const
-    hf.neg (fun x hx => by simp only [inner_zero_left, zero_mul, add_zero]; linarith [hpde x hx])
-  have hint : ∫ x in Ω, (-f x - ⟪(fun _ => (0 : EN m)) x, gradient u x⟫ -
-      (fun _ => (0 : ℝ)) x * u x) * ψ x = -∫ x in Ω, f x * ψ x := by
+  have hG := green_identity_drift (B := fun _ ↦ (0 : EN m)) (c := fun _ ↦ (0 : ℝ))
+    (f := fun x ↦ -f x) hm hΩ hb hC1 hO hΩO hν hu hψ continuousOn_const continuousOn_const
+    hf.neg (fun x hx ↦ by simp only [inner_zero_left, zero_mul, add_zero]; linarith [hpde x hx])
+  have hint : ∫ x in Ω, (-f x - ⟪(fun _ ↦ (0 : EN m)) x, gradient u x⟫ -
+      (fun _ ↦ (0 : ℝ)) x * u x) * ψ x = -∫ x in Ω, f x * ψ x := by
     rw [← integral_neg]
-    refine setIntegral_congr_fun hΩ.measurableSet fun x _ => ?_
+    refine setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
     simp only [inner_zero_left, sub_zero, zero_mul]
     ring
   rw [hint, hweak, add_neg_cancel] at hG
@@ -165,7 +165,7 @@ theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hm : 0 < m) (hΩ
   have hsub : ∫ x in frontier Ω, ψ x * ⟪gradient u x, ν x⟫ ∂μHE[m] =
       ∫ x in C₂, ψ x * ⟪gradient u x, ν x⟫ ∂μHE[m] := by
     refine setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
-      isClosed_frontier.measurableSet.nullMeasurableSet hC₂ (Eventually.of_forall fun x hx => ?_)
+      isClosed_frontier.measurableSet.nullMeasurableSet hC₂ (Eventually.of_forall fun x hx ↦ ?_)
     have hx1 : x ∈ C₁ := by
       have := hx.1
       rw [hbd] at this

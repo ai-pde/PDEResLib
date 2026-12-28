@@ -50,13 +50,13 @@ private theorem eLpNorm_collisionEnergyVector_eq (K : CollisionKernel d) {g : V 
     simp only [collisionEnergyVector, WithLp.toLp_fst, WithLp.toLp_snd, Real.norm_eq_abs,
       sq_abs, mul_pow, Real.sq_sqrt (stdMaxwellian_pos _).le]
     exact ENNReal.ofReal_add (mul_nonneg (stdMaxwellian_pos _).le (sq_nonneg _)) (by positivity)
-  have hM : Measurable (fun x : Z =>
+  have hM : Measurable (fun x : Z ↦
       ENNReal.ofReal (M x.1.2 * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2)) := by
     simp only [stdMaxwellian_def]
     fun_prop
   have hE : eLpNorm (collisionEnergyVector g) 2 K.collisionMeasure ^ 2 =
       nonIsotropicEnergy K g := by
-    rw [eLpNorm_two_sq]
+    rw [eLpNorm_two_sq (measurable_collisionEnergyVector hg).aestronglyMeasurable]
     simp_rw [h]
     rw [lintegral_add_left hM]
     rfl
@@ -75,8 +75,7 @@ theorem nonIsotropicEnergy_rpow_half_add_le (K : CollisionKernel d)
     apply WithLp.ofLp_injective
     apply Prod.ext <;> simp [collisionEnergyVector] <;> ring
   rw [h]
-  exact eLpNorm_add_le (measurable_collisionEnergyVector hf).aestronglyMeasurable
-    (measurable_collisionEnergyVector hg).aestronglyMeasurable (by norm_num)
+  exact eLpNorm_add_le (by norm_num)
 
 /-- The square root of the non-isotropic energy is unchanged by negation. -/
 theorem nonIsotropicEnergy_rpow_half_neg (K : CollisionKernel d)
@@ -98,14 +97,14 @@ theorem exists_schwartz_approx_nonIsotropicEnergy
     (hk : Measurable K.kin) (hb : Measurable K.ang) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {g : Vel 3 → ℝ} (hg : Measurable g) (hE : nonIsotropicEnergy K g ≠ ⊤) :
     ∃ F : ℕ → 𝓢(Vel 3, ℝ),
       (∀ n, nonIsotropicEnergy K (F n) ≠ ⊤) ∧
-      Tendsto (fun n => (nonIsotropicEnergy K (fun v => F n v - g v)) ^ (1 / 2 : ℝ))
+      Tendsto (fun n ↦ (nonIsotropicEnergy K (fun v ↦ F n v - g v)) ^ (1 / 2 : ℝ))
         atTop (𝓝 0) ∧
       (MemLp g 2 volume →
-        Tendsto (fun n => eLpNorm (fun v => F n v - g v) 2 volume) atTop (𝓝 0)) := by
+        Tendsto (fun n ↦ eLpNorm (fun v ↦ F n v - g v) 2 volume) atTop (𝓝 0)) := by
   classical
   let J (f : Vel 3 → ℝ) := (nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)
   have hJfin (f : Vel 3 → ℝ) : J f ≠ ⊤ ↔ nonIsotropicEnergy K f ≠ ⊤ := by
@@ -121,7 +120,7 @@ theorem exists_schwartz_approx_nonIsotropicEnergy
   obtain ⟨f, hf, hfsupp, hcut, hcut₂⟩ :=
     hC.exists_compactlySupported_approx_nonIsotropicEnergy (by decide) hs'
       (by linarith : -(3 : ℝ) < γ + 2 * s) hk hkin hg hE hW
-  have hcutJ : Tendsto (fun n => J (g - f n)) atTop (𝓝 0) := by
+  have hcutJ : Tendsto (fun n ↦ J (g - f n)) atTop (𝓝 0) := by
     have hh := hcut.ennrpow_const (1 / 2)
     rw [ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at hh
     exact hh
@@ -129,8 +128,8 @@ theorem exists_schwartz_approx_nonIsotropicEnergy
       MemLp g 2 volume → eLpNorm (g - f n) 2 volume ≤ δ := by
     by_cases hmem : MemLp g 2 volume
     · exact ((ENNReal.tendsto_nhds_zero.mp (hcut₂ hmem)) δ hδ).mono
-        fun n hn _ => hn
-    · exact Eventually.of_forall fun n h => (hmem h).elim
+        fun n hn _ ↦ hn
+    · exact Eventually.of_forall fun n h ↦ (hmem h).elim
   have hApprox (δ : ℝ≥0∞) (hδ : 0 < δ) (hδt : δ ≠ ⊤) :
       ∃ U : 𝓢(Vel 3, ℝ), nonIsotropicEnergy K U ≠ ⊤ ∧
         J ((U : Vel 3 → ℝ) - g) ≤ δ ∧
@@ -155,8 +154,8 @@ theorem exists_schwartz_approx_nonIsotropicEnergy
     obtain ⟨U, hU, hU₂⟩ := exists_schwartz_approx_nonIsotropicEnergy_of_support
       K hs hs' hγ hb₀ (R := (n : ℝ) + 1) (by positivity)
       hfwd hk hb hkin hmass hasymp (hf n)
-      (fun v hv => hfsupp n v hv.le) hfn
-    have hU' : Tendsto (fun m => J ((U m : Vel 3 → ℝ) - f n)) atTop (𝓝 0) := by
+      (fun v hv ↦ hfsupp n v hv.le) hfn
+    have hU' : Tendsto (fun m ↦ J ((U m : Vel 3 → ℝ) - f n)) atTop (𝓝 0) := by
       have hh := hU.ennrpow_const (1 / 2)
       rw [ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at hh
       exact hh
@@ -181,23 +180,22 @@ theorem exists_schwartz_approx_nonIsotropicEnergy
       exact ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr
         ⟨ne_top_of_le_ne_top hδt hUbound, (hJfin g).mpr hE⟩)
         (nonIsotropicEnergy_rpow_half_add_le K (hu.sub hg) hg)
-    refine ⟨U m, hUf, hUbound, fun hmem => ?_⟩
+    refine ⟨U m, hUf, hUbound, fun hmem ↦ ?_⟩
     rw [he]
-    refine (eLpNorm_add_le (hu.sub (hf n)).aestronglyMeasurable
-      (hg.sub (hf n)).neg.aestronglyMeasurable (by norm_num)).trans ?_
+    refine (eLpNorm_add_le (by norm_num)).trans ?_
     rw [eLpNorm_neg, ← ENNReal.add_halves δ]
     exact add_le_add h₄ (h₂ hmem)
   let δ (n : ℕ) := ENNReal.ofReal (1 / ((n : ℝ) + 1))
   have hδ (n : ℕ) : 0 < δ n := ENNReal.ofReal_pos.mpr (by positivity)
   have hδt (n : ℕ) : δ n ≠ ⊤ := ENNReal.ofReal_ne_top
-  choose F hF h₁ h₂ using fun n => hApprox (δ n) (hδ n) (hδt n)
+  choose F hF h₁ h₂ using fun n ↦ hApprox (δ n) (hδ n) (hδt n)
   have hlim : Tendsto δ atTop (𝓝 0) := by
     simpa only [δ, ENNReal.ofReal_zero] using
       ENNReal.tendsto_ofReal tendsto_one_div_add_atTop_nhds_zero_nat
-  refine ⟨F, hF, ?_, fun hmem => ?_⟩
-  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le) h₁
-  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
-      (fun n => h₂ n hmem)
+  refine ⟨F, hF, ?_, fun hmem ↦ ?_⟩
+  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le) h₁
+  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
+      (fun n ↦ h₂ n hmem)
 
 /-- Strong convergence in the non-isotropic energy implies convergence
 of the square roots of the energies. -/
@@ -205,27 +203,26 @@ theorem tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub
     (K : CollisionKernel d) {ι : Type*} {l : Filter ι} {F : ι → V → ℝ} {g : V → ℝ}
     (hF : ∀ i, Measurable (F i)) (hg : Measurable g)
     (hfin : ∀ i, nonIsotropicEnergy K (F i) ≠ ⊤) (hE : nonIsotropicEnergy K g ≠ ⊤)
-    (hlim : Tendsto (fun n => (nonIsotropicEnergy K (F n - g)) ^ (1 / 2 : ℝ)) l (𝓝 0)) :
-    Tendsto (fun n => (nonIsotropicEnergy K (F n)) ^ (1 / 2 : ℝ)) l
+    (hlim : Tendsto (fun n ↦ (nonIsotropicEnergy K (F n - g)) ^ (1 / 2 : ℝ)) l (𝓝 0)) :
+    Tendsto (fun n ↦ (nonIsotropicEnergy K (F n)) ^ (1 / 2 : ℝ)) l
       (𝓝 ((nonIsotropicEnergy K g) ^ (1 / 2 : ℝ))) := by
-  letI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+  let : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
   have hm (f : V → ℝ) (hf : Measurable f) (h : nonIsotropicEnergy K f ≠ ⊤) :
-      MemLp (collisionEnergyVector f) 2 K.collisionMeasure :=
-    ⟨(measurable_collisionEnergyVector hf).aestronglyMeasurable,
-      (eLpNorm_collisionEnergyVector_eq K hf).symm ▸
-        (ENNReal.rpow_lt_top_of_nonneg (by norm_num) h)⟩
+      MemLp (collisionEnergyVector f) 2 K.collisionMeasure := by
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_collisionEnergyVector_eq K hf]
+    exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h
   have he (i : ι) : collisionEnergyVector (F i - g) =
       collisionEnergyVector (F i) - collisionEnergyVector g := by
     funext x
     apply WithLp.ofLp_injective
     apply Prod.ext <;> simp [collisionEnergyVector] <;> ring
-  have hlim' : Tendsto (fun n => eLpNorm
+  have hlim' : Tendsto (fun n ↦ eLpNorm
       (collisionEnergyVector (F n) - collisionEnergyVector g) 2 K.collisionMeasure) l (𝓝 0) := by
-    simp_rw [← he, fun n => eLpNorm_collisionEnergyVector_eq K ((hF n).sub hg)]
+    simp_rw [← he, fun n ↦ eLpNorm_collisionEnergyVector_eq K ((hF n).sub hg)]
     exact hlim
   have h := tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-    (fun n => (hm _ (hF n) (hfin n)).1) (hm _ hg hE) hlim'
-  simpa only [fun i => eLpNorm_collisionEnergyVector_eq K (hF i),
+    (fun n ↦ (measurable_collisionEnergyVector (hF n)).aestronglyMeasurable) (hm _ hg hE) hlim'
+  simpa only [fun i ↦ eLpNorm_collisionEnergyVector_eq K (hF i),
     eLpNorm_collisionEnergyVector_eq K hg] using h
 
 end KineticTheory.Boltzmann

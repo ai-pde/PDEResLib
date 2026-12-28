@@ -21,7 +21,7 @@ is determined by all Schwartz energy approximations, and its bound
 retains the minimum of the two mixed weighted/unweighted terms. -/
 theorem exists_trilinear_energy_pairing {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ) :
-    let N (f : Vel 3 → ℝ) := eLpNorm (fun v => bracket v ^ (s + γ / 2) * f v) 2 volume
+    let N (f : Vel 3 → ℝ) := eLpNorm (fun v ↦ bracket v ^ (s + γ / 2) * f v) 2 volume
     let J (f : Vel 3 → ℝ) := (nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ {f g u : Vel 3 → ℝ}, Measurable f → Measurable g → Measurable u →
       nonIsotropicEnergy K f ≠ ⊤ → nonIsotropicEnergy K g ≠ ⊤ →
@@ -32,7 +32,7 @@ theorem exists_trilinear_energy_pairing {K : CollisionKernel 3} {s γ : ℝ}
         ∀ {F G U : ℕ → 𝓢(Vel 3, ℝ)}, IsSchwartzEnergyApproximation K f F →
           IsSchwartzEnergyApproximation K g G → IsSchwartzEnergyApproximation K u U →
           ∀ pSeq : ℕ → ℝ, (∀ n, Tendsto
-            (fun ε => symmetricPerturbationPairing (K.angularTruncation ε) (F n) (G n) (U n))
+            (fun ε ↦ symmetricPerturbationPairing (K.angularTruncation ε) (F n) (G n) (U n))
             (𝓝[>] (0 : ℝ)) (𝓝 (pSeq n))) → Tendsto pSeq atTop (𝓝 p) := by
   obtain ⟨b₀, hb₀, hb⟩ := hK.grazing_asymptotic
   exact exists_energyPerturbationPairing_and_enorm_le_of_kineticPower K

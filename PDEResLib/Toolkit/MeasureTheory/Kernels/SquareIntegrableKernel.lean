@@ -3,6 +3,7 @@ import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.SequentialCompactOperato
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.HilbertBoundedSeqWeakSubseq
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.JointLp
 import PDEResLib.Toolkit.MeasureTheory.Lp.L2NormSqIntegral
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 
 /-! # Compact integral operators with square-integrable kernels -/
@@ -25,15 +26,19 @@ def kernelIntegral (ν : Measure Y) (k : X × Y → ℝ) (u : Y → ℝ) (x : X)
   ∫ y, k (x, y) * u y ∂ν
 
 omit [MeasurableSpace X] [SFinite ν] in
+/-- If the map `fun y ↦ k (x, y)` belongs to $L^2$ with respect to `ν`, then `kernelIntegral ν k
+u x` equals `⟪hx.toLp (fun y ↦ k (x, y)), u⟫_ℝ`. -/
 private theorem kernelIntegral_eq_inner (k : X × Y → ℝ) (u : LY) {x : X}
-    (hx : MemLp (fun y => k (x, y)) 2 ν) :
-    kernelIntegral ν k u x = ⟪hx.toLp (fun y => k (x, y)), u⟫_ℝ := by
+    (hx : MemLp (fun y ↦ k (x, y)) 2 ν) :
+    kernelIntegral ν k u x = ⟪hx.toLp (fun y ↦ k (x, y)), u⟫_ℝ := by
   rw [kernelIntegral, L2.inner_def]
   apply integral_congr_ae
   filter_upwards [hx.coeFn_toLp] with y hy
   simp [hy, RCLike.inner_apply, mul_comm]
 
 omit [SFinite μ] in
+/-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then `kernelIntegral ν k u` is almost
+everywhere strongly measurable with respect to `μ`. -/
 private theorem aestronglyMeasurable_kernelIntegral {k : X × Y → ℝ}
     (hk : MemLp k 2 (μ.prod ν)) (u : LY) :
     AEStronglyMeasurable (kernelIntegral ν k u) μ := by
@@ -42,6 +47,9 @@ private theorem aestronglyMeasurable_kernelIntegral {k : X × Y → ℝ}
   exact (hk.aestronglyMeasurable.mul hu).integral_prod_right'
 
 omit [SFinite μ] in
+/-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then for almost every `x` with respect to
+`μ`, the squared norm of `kernelIntegral ν k u x` is bounded above by `(∫ y, k (x, y) ^ 2 ∂ν) *
+‖u‖ ^ 2`. -/
 private theorem ae_norm_kernelIntegral_sq_le {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod ν))
     (u : LY) :
     ∀ᵐ x ∂μ, ‖kernelIntegral ν k u x‖ ^ 2 ≤ (∫ y, k (x, y) ^ 2 ∂ν) * ‖u‖ ^ 2 := by
@@ -52,6 +60,8 @@ private theorem ae_norm_kernelIntegral_sq_le {k : X × Y → ℝ} (hk : MemLp k 
   simp only [Real.norm_eq_abs, sq_abs]
 
 omit [SFinite μ] in
+/-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then `kernelIntegral ν k u` belongs to
+$L^2$ with respect to `μ`. -/
 private theorem memLp_kernelIntegral {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod ν)) (u : LY) :
     MemLp (kernelIntegral ν k u) 2 μ := by
   apply (memLp_two_iff_integrable_sq_norm (aestronglyMeasurable_kernelIntegral hk u)).2
@@ -62,6 +72,8 @@ private theorem memLp_kernelIntegral {k : X × Y → ℝ} (hk : MemLp k 2 (μ.pr
   rw [Real.norm_of_nonneg (sq_nonneg _)]
   exact hx
 
+/-- The integral operator associated to a square-integrable kernel, as a linear map between $L^2$
+spaces. -/
 private def kernelIntegralLinear {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod ν)) : LY →ₗ[ℝ] LX where
   toFun u := (memLp_kernelIntegral hk u).toLp (kernelIntegral ν k u)
   map_add' u v := by
@@ -69,8 +81,8 @@ private def kernelIntegralLinear {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod �
     apply MemLp.toLp_congr
     filter_upwards [TimeDependent.ae_memLp_prodMk_left (by norm_num) hk] with x hx
     unfold kernelIntegral
-    have hu : Integrable (fun y => k (x, y) * u y) ν := hx.integrable_mul (Lp.memLp u)
-    have hv : Integrable (fun y => k (x, y) * v y) ν := hx.integrable_mul (Lp.memLp v)
+    have hu : Integrable (fun y ↦ k (x, y) * u y) ν := hx.integrable_mul (Lp.memLp u)
+    have hv : Integrable (fun y ↦ k (x, y) * v y) ν := hx.integrable_mul (Lp.memLp v)
     simp only [Pi.add_apply]
     rw [← integral_add hu hv]
     apply integral_congr_ae
@@ -87,13 +99,15 @@ private def kernelIntegralLinear {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod �
     simp only [hy, Pi.smul_apply, smul_eq_mul]
     ring
 
+/-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then the norm of `kernelIntegralLinear hk
+u` is bounded above by `(eLpNorm k 2 (μ.prod ν)).toReal * ‖u‖`. -/
 private theorem norm_kernelIntegralLinear_le {k : X × Y → ℝ}
     (hk : MemLp k 2 (μ.prod ν)) (u : LY) :
     ‖kernelIntegralLinear hk u‖ ≤ (eLpNorm k 2 (μ.prod ν)).toReal * ‖u‖ := by
   apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
   change ‖(memLp_kernelIntegral hk u).toLp (kernelIntegral ν k u)‖ ^ 2 ≤ _
   rw [L2NormSq.norm_toLp_sq_eq_integral, mul_pow]
-  have hki : Integrable (fun x => ∫ y, k (x, y) ^ 2 ∂ν) μ :=
+  have hki : Integrable (fun x ↦ ∫ y, k (x, y) ^ 2 ∂ν) μ :=
     hk.integrable_sq.integral_prod_left
   have hi := integral_mono_ae ((memLp_kernelIntegral hk u).integrable_norm_pow (by norm_num))
     (hki.mul_const (‖u‖ ^ 2)) (ae_norm_kernelIntegral_sq_le hk u)
@@ -127,10 +141,10 @@ theorem isCompactOperator_squareIntegrableKernelOperator
   let T := squareIntegrableKernelOperator hk
   refine ⟨s, T v, hs, ?_⟩
   apply tendsto_iff_norm_sub_tendsto_zero.mpr
-  change Tendsto (fun n => ‖T (u (s n)) - T v‖) atTop (𝓝 0)
+  change Tendsto (fun n ↦ ‖T (u (s n)) - T v‖) atTop (𝓝 0)
   have he (n : ℕ) : T (u (s n)) - T v = T (w n) := (map_sub T _ _).symm
   simp_rw [he]
-  have hSq : Tendsto (fun n => ‖T (w n)‖ ^ 2) atTop (𝓝 0) := by
+  have hSq : Tendsto (fun n ↦ ‖T (w n)‖ ^ 2) atTop (𝓝 0) := by
     have heq (n : ℕ) : ‖T (w n)‖ ^ 2 = ∫ x, ‖kernelIntegral ν k (w n) x‖ ^ 2 ∂μ :=
       L2NormSq.norm_toLp_sq_eq_integral (memLp_kernelIntegral hk (w n))
     simp_rw [heq]
@@ -138,16 +152,16 @@ theorem isCompactOperator_squareIntegrableKernelOperator
     have hC : 0 ≤ C := add_nonneg ((norm_nonneg _).trans (hM 0)) (norm_nonneg _)
     let J (x : X) := ∫ y, k (x, y) ^ 2 ∂ν
     have hJ : Integrable J μ := hk.integrable_sq.integral_prod_left
-    have hJu (x : X) : 0 ≤ J x := integral_nonneg fun _ => sq_nonneg _
+    have hJu (x : X) : 0 ≤ J x := integral_nonneg fun _ ↦ sq_nonneg _
     have hdom (n : ℕ) : ∀ᵐ x ∂μ, ‖‖kernelIntegral ν k (w n) x‖ ^ 2‖ ≤ J x * C ^ 2 := by
       filter_upwards [ae_norm_kernelIntegral_sq_le hk (w n)] with x hx
       rw [Real.norm_of_nonneg (sq_nonneg _)]
       refine hx.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) ?_ 2) (hJu x))
       exact (norm_sub_le _ _).trans (add_le_add_left (hM (s n)) _)
-    have hlim : ∀ᵐ x ∂μ, Tendsto (fun n => ‖kernelIntegral ν k (w n) x‖ ^ 2) atTop (𝓝 0) := by
+    have hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ ‖kernelIntegral ν k (w n) x‖ ^ 2) atTop (𝓝 0) := by
       filter_upwards [TimeDependent.ae_memLp_prodMk_left (by norm_num) hk] with x hx
-      let z := hx.toLp (fun y => k (x, y))
-      have h : Tendsto (fun n => kernelIntegral ν k (w n) x) atTop (𝓝 0) := by
+      let z := hx.toLp (fun y ↦ k (x, y))
+      have h : Tendsto (fun n ↦ kernelIntegral ν k (w n) x) atTop (𝓝 0) := by
         have hr (n : ℕ) : kernelIntegral ν k (w n) x =
             ⟪u (s n), z⟫_ℝ - ⟪v, z⟫_ℝ := by
           rw [kernelIntegral_eq_inner k _ hx]
@@ -158,12 +172,12 @@ theorem isCompactOperator_squareIntegrableKernelOperator
         simp_rw [hr]
         simpa only [sub_self] using
           (hweak z).sub (tendsto_const_nhds :
-            Tendsto (fun _ : ℕ => ⟪v, z⟫_ℝ) atTop (𝓝 ⟪v, z⟫_ℝ))
+            Tendsto (fun _ : ℕ ↦ ⟪v, z⟫_ℝ) atTop (𝓝 ⟪v, z⟫_ℝ))
       simpa only [norm_zero, zero_pow two_ne_zero] using h.norm.pow 2
     simpa only [integral_zero] using
-      tendsto_integral_of_dominated_convergence (F := fun n x =>
-        ‖kernelIntegral ν k (w n) x‖ ^ 2) (f := fun _ => 0) (fun x => J x * C ^ 2)
-        (fun n => (aestronglyMeasurable_kernelIntegral hk (w n)).norm.pow _)
+      tendsto_integral_of_dominated_convergence (F := fun n x ↦
+        ‖kernelIntegral ν k (w n) x‖ ^ 2) (f := fun _ ↦ 0) (fun x ↦ J x * C ^ 2)
+        (fun n ↦ (aestronglyMeasurable_kernelIntegral hk (w n)).norm.pow _)
         (hJ.mul_const _) hdom hlim
   simpa only [Real.sqrt_zero, Real.sqrt_sq (norm_nonneg _)] using hSq.sqrt
 
@@ -178,21 +192,20 @@ theorem inner_squareIntegrableKernelOperator {k : X × Y → ℝ} (hk : MemLp k 
       ((Lp.aestronglyMeasurable v).comp_quasiMeasurePreserving
         Measure.quasiMeasurePreserving_fst).mul
         ((Lp.aestronglyMeasurable u).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)
-    refine ⟨hm, ?_⟩
     have hpow : eLpNorm F 2 (μ.prod ν) ^ 2 < ⊤ := by
-      rw [eLpNorm_two_sq]
+      rw [eLpNorm_two_sq hm]
       have he (xy : X × Y) : ‖F xy‖ₑ ^ 2 = ‖v xy.1‖ₑ ^ 2 * ‖u xy.2‖ₑ ^ 2 := by
-        simp only [F, enorm_mul, mul_pow]
+        simp only [F, eNorm_mul, mul_pow]
       simp_rw [he]
-      rw [lintegral_prod_mul ((Lp.stronglyMeasurable v).aemeasurable.enorm.pow_const (2 : ℕ))
-        ((Lp.stronglyMeasurable u).aemeasurable.enorm.pow_const (2 : ℕ))]
-      rw [← eLpNorm_two_sq, ← eLpNorm_two_sq]
+      rw [lintegral_prod_mul ((Lp.stronglyMeasurable v).aemeasurable.eNorm.pow_const (2 : ℕ))
+        ((Lp.stronglyMeasurable u).aemeasurable.eNorm.pow_const (2 : ℕ))]
+      rw [← eLpNorm_two_sq (Lp.aestronglyMeasurable v),
+        ← eLpNorm_two_sq (Lp.aestronglyMeasurable u)]
       exact ENNReal.mul_lt_top (ENNReal.pow_lt_top (Lp.eLpNorm_ne_top v).lt_top)
         (ENNReal.pow_lt_top (Lp.eLpNorm_ne_top u).lt_top)
-    by_contra! h
-    have he : eLpNorm F 2 (μ.prod ν) = ⊤ := top_le_iff.mp h
-    simp [he] at hpow
-  have hi : Integrable (fun xy => k xy * F xy) (μ.prod ν) := hk.integrable_mul hF
+    exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_top_iff_ne_top.mpr fun he ↦ by simp [he] at hpow)
+  have hi : Integrable (fun xy ↦ k xy * F xy) (μ.prod ν) := hk.integrable_mul hF
   rw [L2.inner_def, integral_prod _ hi]
   apply integral_congr_ae
   filter_upwards [coe_squareIntegrableKernelOperator hk u] with x hx
@@ -201,7 +214,7 @@ theorem inner_squareIntegrableKernelOperator {k : X × Y → ℝ} (hk : MemLp k 
     simp [RCLike.inner_apply, mul_comm]
   rw [hv, hx, kernelIntegral, ← integral_const_mul]
   apply integral_congr_ae
-  exact Eventually.of_forall fun y => by dsimp only [F]; ring
+  exact Eventually.of_forall fun y ↦ by dsimp only [F]; ring
 
 omit [SFinite μ] [SFinite ν] in
 /-- A measure dominated by a finite constant times a product measure on a set of
@@ -210,42 +223,40 @@ theorem memLp_rnDeriv_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite ν]
     {ξ : Measure (X × Y)}
     {S : Set (X × Y)} (hS : MeasurableSet S) (hSt : (μ.prod ν) S ≠ ⊤)
     {C : ℝ≥0∞} (hCt : C ≠ ⊤) (hξ : ξ ≤ C • (μ.prod ν).restrict S) :
-    MemLp (fun xy => (ξ.rnDeriv (μ.prod ν) xy).toReal) 2 (μ.prod ν) := by
+    MemLp (fun xy ↦ (ξ.rnDeriv (μ.prod ν) xy).toReal) 2 (μ.prod ν) := by
   let ζ := μ.prod ν
-  letI : SigmaFinite ζ := by dsimp [ζ]; infer_instance
+  let : SigmaFinite ζ := by dsimp [ζ]; infer_instance
   let ρ := ξ.rnDeriv ζ
-  let B := S.indicator (fun _ : X × Y => C)
+  let B := S.indicator (fun _ : X × Y ↦ C)
   have hρ : Measurable ρ := Measure.measurable_rnDeriv ξ ζ
   have hbound : ρ ≤ᵐ[ζ] B := by
-    refine ae_le_of_forall_setLIntegral_le_of_sigmaFinite hρ fun A hA _ => ?_
+    refine ae_le_of_forall_setLIntegral_le_of_sigmaFinite hρ fun A hA _ ↦ ?_
     have hA' : (∫⁻ z in A, B z ∂ζ) = (C • ζ.restrict S) A := by
       have he : ζ.withDensity B = C • ζ.restrict S := by
         unfold B
         rw [withDensity_indicator hS, withDensity_const]
       rw [← he, withDensity_apply _ hA]
     exact (Measure.setLIntegral_rnDeriv_le A).trans ((hξ A).trans_eq hA'.symm)
-  have hh : AEMeasurable (fun xy => (ρ xy).toReal) ζ := hρ.ennreal_toReal.aemeasurable
-  refine ⟨hh.aestronglyMeasurable, ?_⟩
+  have hh : AEMeasurable (fun xy ↦ (ρ xy).toReal) ζ := hρ.ennreal_toReal.aemeasurable
   have ht : (∫⁻ xy, ‖(ρ xy).toReal‖ₑ ^ (2 : ℕ) ∂ζ) < ⊤ := by
-    refine lt_of_le_of_lt (b := ∫⁻ xy, S.indicator (fun _ => C ^ (2 : ℕ)) xy ∂ζ)
+    refine lt_of_le_of_lt (b := ∫⁻ xy, S.indicator (fun _ ↦ C ^ (2 : ℕ)) xy ∂ζ)
       (lintegral_mono_ae ?_) ?_
     · filter_upwards [hbound] with xy hxy
-      change ρ xy ≤ S.indicator (fun _ => C) xy at hxy
-      show ‖(ρ xy).toReal‖ₑ ^ (2 : ℕ) ≤ S.indicator (fun _ => C ^ (2 : ℕ)) xy
+      change ρ xy ≤ S.indicator (fun _ ↦ C) xy at hxy
+      show ‖(ρ xy).toReal‖ₑ ^ (2 : ℕ) ≤ S.indicator (fun _ ↦ C ^ (2 : ℕ)) xy
       rw [← ofReal_norm, Real.norm_of_nonneg ENNReal.toReal_nonneg]
       by_cases hx : xy ∈ S
       · rw [indicator_of_mem hx] at hxy ⊢
         gcongr
         exact ENNReal.ofReal_toReal_le.trans hxy
       · rw [indicator_of_notMem hx] at hxy ⊢
-        rw [le_zero_iff.mp hxy]
+        rw [nonpos_iff_eq_zero.mp hxy]
         simp
     · rw [lintegral_indicator hS, lintegral_const, Measure.restrict_apply_univ]
       exact ENNReal.mul_lt_top (ENNReal.pow_lt_top hCt.lt_top) hSt.lt_top
-  by_contra! h
-  have he : eLpNorm (fun xy => (ρ xy).toReal) 2 ζ = ⊤ := top_le_iff.mp h
-  rw [← eLpNorm_two_sq, he] at ht
-  simp at ht
+  rw [← eLpNorm_two_sq hh.aestronglyMeasurable] at ht
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    (lt_top_iff_ne_top.mpr fun he ↦ by simp [ρ, ζ, he] at ht)
 
 /-- A measure with bounded density supported on a set of finite product measure
 defines a compact pairing on the two L² spaces. -/
@@ -256,13 +267,13 @@ theorem exists_compact_pairing_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite
     ∃ K : LY →L[ℝ] LX, IsCompactOperator K ∧
       ∀ (u : LY) (v : LX), ⟪v, K u⟫_ℝ = ∫ xy, v xy.1 * u xy.2 ∂ξ := by
   let ζ := μ.prod ν
-  letI : IsFiniteMeasure ξ := ⟨by
+  let : IsFiniteMeasure ξ := ⟨by
     have h := hξ univ
-    rw [Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul] at h
+    rw [smul_apply, Measure.restrict_apply_univ, smul_eq_mul] at h
     exact h.trans_lt (ENNReal.mul_lt_top hCt.lt_top hSt.lt_top)⟩
   have hk := memLp_rnDeriv_of_le_smul_restrict hS hSt hCt hξ
   refine ⟨squareIntegrableKernelOperator hk, isCompactOperator_squareIntegrableKernelOperator hk,
-    fun u v => ?_⟩
+    fun u v ↦ ?_⟩
   have hac : ξ ≪ ζ := (Measure.absolutelyContinuous_of_le_smul hξ).trans
     (Measure.restrict_le_self : ζ.restrict S ≤ ζ).absolutelyContinuous
   exact (inner_squareIntegrableKernelOperator hk u v).trans

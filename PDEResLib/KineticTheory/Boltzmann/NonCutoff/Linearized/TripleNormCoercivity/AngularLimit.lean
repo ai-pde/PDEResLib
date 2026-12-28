@@ -20,7 +20,7 @@ measure. -/
 theorem collisionMeasure_angularTruncation_le (K : CollisionKernel d) (ε : ℝ) :
     (K.angularTruncation ε).collisionMeasure ≤ K.collisionMeasure := by
   unfold CollisionKernel.collisionMeasure
-  refine withDensity_mono (Eventually.of_forall fun x => ?_)
+  refine withDensity_mono (Eventually.of_forall fun x ↦ ?_)
   dsimp only [CollisionKernel.B, CollisionKernel.angularTruncation, angularTruncation]
   split_ifs
   · exact le_rfl
@@ -51,7 +51,7 @@ theorem lintegral_collisionPair_le_of_angularTruncation_le
     · exact hF.comp continuous_collisionPair.measurable
   have hε : Tendsto ε atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
-  have heq (x : Z) : (fun n => U n x) =ᶠ[atTop] fun _ : ℕ => A K x := by
+  have heq (x : Z) : (fun n ↦ U n x) =ᶠ[atTop] fun _ : ℕ ↦ A K x := by
     let z := x.1.1 - x.1.2
     let t := ⟪z, (x.2 : Vel d)⟫ / ‖z‖
     by_cases hpos : 0 < Real.arccos t
@@ -59,7 +59,7 @@ theorem lintegral_collisionPair_le_of_angularTruncation_le
       change ε n < Real.arccos
         (⟪x.1.1 - x.1.2, (x.2 : Vel d)⟫ / ‖x.1.1 - x.1.2‖) at hn
       simp only [U, A, CollisionKernel.B, CollisionKernel.angularTruncation, angularTruncation,
-        if_pos hn]
+        ite_eq_left hn]
     · have ht : t = 1 := (abs_le.mp (abs_inner_div_norm_le_one z
         (norm_eq_of_mem_sphere x.2))).2.antisymm
         (Real.arccos_eq_zero.mp ((Real.arccos_nonneg _).antisymm' (le_of_not_gt hpos)))
@@ -75,16 +75,16 @@ theorem lintegral_collisionPair_le_of_angularTruncation_le
         have he := postVel_add_postVelStar x.1.1 x.1.2 (x.2 : Vel d)
         rw [hv] at he
         exact add_left_cancel he
-      exact Eventually.of_forall fun n => by simp [U, A, collisionPair, hv, hw, hzero]
-  have hlim (x : Z) : liminf (fun n => U n x) atTop = A K x :=
+      exact Eventually.of_forall fun n ↦ by simp [U, A, collisionPair, hv, hw, hzero]
+  have hlim (x : Z) : liminf (fun n ↦ U n x) atTop = A K x :=
     (tendsto_const_nhds.congr' (heq x).symm).liminf_eq
   rw [hform K hk hb]
   calc
-    _ = ∫⁻ x, liminf (fun n => U n x) atTop ∂ν := lintegral_congr fun x => (hlim x).symm
-    _ ≤ liminf (fun n => ∫⁻ x, U n x ∂ν) atTop :=
-      lintegral_liminf_le (fun n => hA _ hk (K.measurable_angularTruncation_ang hb _))
+    _ = ∫⁻ x, liminf (fun n ↦ U n x) atTop ∂ν := lintegral_congr fun x ↦ (hlim x).symm
+    _ ≤ liminf (fun n ↦ ∫⁻ x, U n x ∂ν) atTop :=
+      lintegral_liminf_le (fun n ↦ hA _ hk (K.measurable_angularTruncation_ang hb _))
     _ ≤ M := by
-      refine liminf_le_of_frequently_le' (Frequently.of_forall fun n => ?_)
+      refine liminf_le_of_frequently_le' (Frequently.of_forall fun n ↦ ?_)
       rw [← hform (K.angularTruncation (ε n)) hk (K.measurable_angularTruncation_ang hb _)]
       exact hM _ (by dsimp [ε]; positivity)
 
@@ -100,7 +100,7 @@ theorem particleDirichletForm_le_of_angularTruncation_le
     rw [ENNReal.mul_div_cancel (by norm_num) (by finiteness)]
   have hh := lintegral_collisionPair_le_of_angularTruncation_le K hk hb
     ((measurable_particleTestDifference hg).pow_const 2).ennreal_ofReal
-    (fun p => by simp [particleTestDifference]) (M := 2 * M) (fun ε hε => by
+    (fun p ↦ by simp [particleTestDifference]) (M := 2 * M) (fun ε hε ↦ by
       have h := mul_le_mul_right (hM ε hε) 2
       simpa only [← mul_assoc, htwo, one_mul] using h)
   have h := mul_le_mul_right hh ((1 : ℝ≥0∞) / 2)

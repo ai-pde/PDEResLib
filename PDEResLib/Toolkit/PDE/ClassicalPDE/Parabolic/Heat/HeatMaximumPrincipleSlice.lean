@@ -1,7 +1,7 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatMaximumPrinciple
 
 open MeasureTheory Filter InnerProductSpace Measure Set
-open scoped Topology ENNReal Interval Laplacian
+open scoped Topology ENNReal Interval Laplacian Pointwise
 
 namespace Heat
 
@@ -120,13 +120,13 @@ lemma parabolic_no_interior_max_of_slice_regularity
     (h_time x₀ t₀ h_cyl_mem).differentiableAt (Iic_mem_nhds h_int.2.2)
   have h_v_t_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 :=
     IsLocalMax.hasDerivAt_eq_zero
-      (h_local_max.comp_tendsto (g := fun t' ↦ (x₀, t'))
+      (h_local_max.comp_of_tendsto (g := fun t' ↦ (x₀, t'))
         ((continuous_const.prodMk continuous_id).tendsto t₀))
       h_t_diff.hasDerivAt
   -- space slice: the laplacian is nonpositive at the local max
   have h_v_lapl_nonpos : Δ (fun x' ↦ v x' t₀) x₀ ≤ 0 :=
     PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax (h_space x₀ t₀ h_cyl_mem)
-      (h_local_max.comp_tendsto (g := fun x' ↦ (x', t₀))
+      (h_local_max.comp_of_tendsto (g := fun x' ↦ (x', t₀))
         ((continuous_id.prodMk continuous_const).tendsto x₀))
   have h_ineq := h_v_pde_ineq x₀ t₀ h_cyl_mem
   rw [derivWithin_of_mem_nhds (Iic_mem_nhds h_int.2.2), h_v_t_zero] at h_ineq

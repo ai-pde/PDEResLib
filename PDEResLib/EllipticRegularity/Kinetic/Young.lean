@@ -47,7 +47,7 @@ variable {d : ℕ}
 
 /-- Lebesgue measure on phase space is an additive Haar measure (product of Haar measures). -/
 instance : (volume : Measure (Phase d)).IsAddHaarMeasure := by
-  haveI : (volume : Measure (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))).IsAddHaarMeasure :=
+  have : (volume : Measure (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))).IsAddHaarMeasure :=
     Measure.prod.instIsAddHaarMeasure (volume : Measure (EuclideanSpace ℝ (Fin d))) volume
   exact Measure.prod.instIsAddHaarMeasure (volume : Measure ℝ)
     (volume : Measure (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)))
@@ -61,20 +61,20 @@ def kdiff (z ζ : Phase d) : Phase d :=
   (z.1 - ζ.1, z.2.1 - ζ.2.1 - (z.1 - ζ.1) • ζ.2.2, z.2.2 - ζ.2.2)
 
 /-- The kinetic difference is jointly continuous in the two phase points. -/
-theorem continuous_kdiff : Continuous fun q : Phase d × Phase d => kdiff q.1 q.2 := by
+theorem continuous_kdiff : Continuous fun q : Phase d × Phase d ↦ kdiff q.1 q.2 := by
   unfold kdiff; fun_prop
 
 /-- The shear `(y, w) ↦ (y + c w, w)` of `ℝᵈ × ℝᵈ` preserves Lebesgue measure. -/
 theorem measurePreserving_fiberShear (c : ℝ) :
     MeasurePreserving
-      (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) => (q.1 + c • q.2, q.2))
+      (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦ (q.1 + c • q.2, q.2))
       (volume.prod volume) (volume.prod volume) := by
   have hψ : MeasurePreserving
-      (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) => (q.1, q.2 + c • q.1))
+      (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦ (q.1, q.2 + c • q.1))
       (volume.prod volume) (volume.prod volume) :=
     (MeasurePreserving.id volume).skew_product
-      (g := fun (w y : EuclideanSpace ℝ (Fin d)) => y + c • w) (by fun_prop)
-      (Filter.Eventually.of_forall fun w => map_add_right_eq_self volume (c • w))
+      (g := fun (w y : EuclideanSpace ℝ (Fin d)) ↦ y + c • w) (by fun_prop)
+      (Filter.Eventually.of_forall fun w ↦ map_add_right_eq_self volume (c • w))
   exact Measure.measurePreserving_swap.comp (hψ.comp Measure.measurePreserving_swap)
 
 /-- For fixed `z`, `ζ ↦ ζ⁻¹ ∘ z` preserves Lebesgue measure. -/
@@ -82,16 +82,16 @@ theorem measurePreserving_kdiff_left (z : Phase d) :
     MeasurePreserving (kdiff z) volume volume := by
   -- `ζ ↦ (s, y + (t − s) w, w)` followed by `q ↦ z − q`
   have hS : MeasurePreserving
-      (fun ζ : Phase d => (ζ.1, ζ.2.1 + (z.1 - ζ.1) • ζ.2.2, ζ.2.2))
+      (fun ζ : Phase d ↦ (ζ.1, ζ.2.1 + (z.1 - ζ.1) • ζ.2.2, ζ.2.2))
       (volume.prod (volume.prod volume)) (volume.prod (volume.prod volume)) :=
     (MeasurePreserving.id volume).skew_product
-      (g := fun (s : ℝ) (q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) =>
+      (g := fun (s : ℝ) (q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) ↦
         (q.1 + (z.1 - s) • q.2, q.2)) (by fun_prop)
-      (Filter.Eventually.of_forall fun s => (measurePreserving_fiberShear (z.1 - s)).map_eq)
-  have hA : MeasurePreserving (fun q : Phase d => z - q) volume volume :=
+      (Filter.Eventually.of_forall fun s ↦ (measurePreserving_fiberShear (z.1 - s)).map_eq)
+  have hA : MeasurePreserving (fun q : Phase d ↦ z - q) volume volume :=
     Measure.measurePreserving_sub_left volume z
-  have heq : kdiff z = (fun q : Phase d => z - q) ∘
-      (fun ζ : Phase d => (ζ.1, ζ.2.1 + (z.1 - ζ.1) • ζ.2.2, ζ.2.2)) := by
+  have heq : kdiff z = (fun q : Phase d ↦ z - q) ∘
+      (fun ζ : Phase d ↦ (ζ.1, ζ.2.1 + (z.1 - ζ.1) • ζ.2.2, ζ.2.2)) := by
     funext ζ
     refine Prod.ext rfl (Prod.ext ?_ rfl)
     change z.2.1 - ζ.2.1 - (z.1 - ζ.1) • ζ.2.2 = z.2.1 - (ζ.2.1 + (z.1 - ζ.1) • ζ.2.2)
@@ -101,12 +101,12 @@ theorem measurePreserving_kdiff_left (z : Phase d) :
 
 /-- For fixed `ζ`, `z ↦ ζ⁻¹ ∘ z` preserves Lebesgue measure. -/
 theorem measurePreserving_kdiff_right (ζ : Phase d) :
-    MeasurePreserving (fun z : Phase d => kdiff z ζ) volume volume := by
-  have hT : MeasurePreserving (fun z : Phase d => z - ζ) volume volume :=
+    MeasurePreserving (fun z : Phase d ↦ kdiff z ζ) volume volume := by
+  have hT : MeasurePreserving (fun z : Phase d ↦ z - ζ) volume volume :=
     measurePreserving_sub_right volume ζ
   have hG := measurePreserving_galileanShear (volume : Measure (EuclideanSpace ℝ (Fin d))) 0
     (-ζ.2.2)
-  have heq : (fun z : Phase d => kdiff z ζ) = galileanShear 0 (-ζ.2.2) ∘ fun z => z - ζ := by
+  have heq : (fun z : Phase d ↦ kdiff z ζ) = galileanShear 0 (-ζ.2.2) ∘ fun z ↦ z - ζ := by
     funext z
     simp only [kdiff, Function.comp_apply, Prod.fst_sub, Prod.snd_sub, galileanShear_apply,
       sub_zero, smul_neg, ← sub_eq_add_neg]

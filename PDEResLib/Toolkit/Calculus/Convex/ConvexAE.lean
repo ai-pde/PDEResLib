@@ -47,7 +47,7 @@ theorem ae_differentiableAt_of_locallyLipschitzOn {U : Set E} (hU : IsOpen U) {f
     exact ⟨t', ht'o, hxt', K, hK.mono ht't⟩
   choose t hto hxt K hK using key
   obtain ⟨S, hS, hSU⟩ := TopologicalSpace.isOpen_iUnion_countable t hto
-  have hae : ∀ i ∈ S, ∀ᵐ x ∂μ, x ∈ t i → DifferentiableAt ℝ f x := fun i _ => by
+  have hae : ∀ i ∈ S, ∀ᵐ x ∂μ, x ∈ t i → DifferentiableAt ℝ f x := fun i _ ↦ by
     filter_upwards [(hK i).ae_differentiableWithinAt_of_mem (μ := μ)] with x hx hxt
     exact (hx hxt).differentiableAt ((hto i).mem_nhds hxt)
   filter_upwards [(ae_ball_iff hS).mpr hae] with x hx hxU
@@ -71,12 +71,12 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteS
 theorem gradient_eq_of_eventually_le {f : V → ℝ} {x y : V} (hd : DifferentiableAt ℝ f x)
     (hle : ∀ᶠ w in 𝓝 x, f x + ⟪y, w - x⟫ ≤ f w) : gradient f x = y := by
   set L : V →L[ℝ] ℝ := innerSL ℝ y with hL
-  have hmin : IsLocalMin (fun w => f w - L w) x := by
+  have hmin : IsLocalMin (fun w ↦ f w - L w) x := by
     filter_upwards [hle] with w hw
     simp only [hL, innerSL_apply_apply]
     rw [inner_sub_right] at hw
     linarith
-  have hderiv : HasFDerivAt (fun w => f w - L w) (fderiv ℝ f x - L) x :=
+  have hderiv : HasFDerivAt (fun w ↦ f w - L w) (fderiv ℝ f x - L) x :=
     hd.hasFDerivAt.sub L.hasFDerivAt
   have h0 := hmin.hasFDerivAt_eq_zero hderiv
   have hfd : fderiv ℝ f x = L := sub_eq_zero.mp h0

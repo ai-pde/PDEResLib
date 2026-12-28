@@ -22,7 +22,7 @@ namespace Sobolev
 variable {d : ℕ+} {U : Set (Fin d → ℝ)}
 
 /-- The compact exhaustion `Kₘ = closedBall 0 m ∖ thickening (1/(m+1)) Uᶜ` of an open set `U`. -/
-def exhaustK (U : Set (Fin d → ℝ)) (m : ℕ) : Set (Fin d → ℝ) :=
+noncomputable def exhaustK (U : Set (Fin d → ℝ)) (m : ℕ) : Set (Fin d → ℝ) :=
   closedBall (0 : Fin d → ℝ) m ∩ (thickening (1 / ((m : ℝ) + 1)) Uᶜ)ᶜ
 
 theorem isCompact_exhaustK (m : ℕ) : IsCompact (exhaustK U m) :=
@@ -34,9 +34,9 @@ theorem exhaustK_subset (m : ℕ) : exhaustK U m ⊆ U := by
   exact hx.2 (self_subset_thickening (by positivity) _ h)
 
 theorem exhaustK_mono : Monotone (exhaustK U) := by
-  refine monotone_nat_of_le_succ fun m => ?_
+  refine monotone_nat_of_le_succ fun m ↦ ?_
   intro x hx
-  refine ⟨closedBall_subset_closedBall (by push_cast; linarith) hx.1, fun h => hx.2 ?_⟩
+  refine ⟨closedBall_subset_closedBall (by push_cast; linarith) hx.1, fun h ↦ hx.2 ?_⟩
   refine thickening_mono ?_ _ h
   rw [div_le_div_iff_of_pos_left one_pos (by positivity) (by positivity)]
   push_cast; linarith
@@ -46,7 +46,7 @@ theorem exists_mem_exhaustK (hU : IsOpen U) {x : Fin d → ℝ} (hx : x ∈ U) :
   obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.mp hU x hx
   obtain ⟨m, hm⟩ := exists_nat_gt (max ‖x‖ (1 / r))
   refine ⟨m, mem_closedBall_zero_iff.mpr (le_of_lt (lt_of_le_of_lt (le_max_left _ _) hm)),
-    fun h => ?_⟩
+    fun h ↦ ?_⟩
   rw [mem_thickening_iff] at h
   obtain ⟨z, hz, hxz⟩ := h
   have h1 : 1 / ((m : ℝ) + 1) < r := by
@@ -57,42 +57,43 @@ theorem exists_mem_exhaustK (hU : IsOpen U) {x : Fin d → ℝ} (hx : x ∈ U) :
 theorem eventually_mem_exhaustK (hU : IsOpen U) {x : Fin d → ℝ} (hx : x ∈ U) :
     ∀ᶠ m in atTop, x ∈ exhaustK U m := by
   obtain ⟨m, hm⟩ := exists_mem_exhaustK hU hx
-  exact eventually_atTop.2 ⟨m, fun n hn => exhaustK_mono hn hm⟩
+  exact eventually_atTop.2 ⟨m, fun n hn ↦ exhaustK_mono hn hm⟩
 
 /-- Truncation to the exhaustion converges in `Lᵖ(U)`. -/
 theorem tendsto_eLpNorm_indicator_exhaustK_sub (hU : IsOpen U) {p : ℝ≥0∞} (hp0 : p ≠ 0)
     (hpt : p ≠ ⊤) {g : (Fin d → ℝ) → ℝ} (hg : MemLp g p (μU d U)) :
-    Tendsto (fun m => eLpNorm (fun x => g x - (exhaustK U m).indicator g x) p (μU d U)) atTop
+    Tendsto (fun m ↦ eLpNorm (fun x ↦ g x - (exhaustK U m).indicator g x) p (μU d U)) atTop
       (𝓝 0) := by
   have hpR : 0 < p.toReal := ENNReal.toReal_pos hp0 hpt
-  have hlint : Tendsto (fun m => ∫⁻ x, ‖g x - (exhaustK U m).indicator g x‖ₑ ^ p.toReal ∂(μU d U))
+  have hlint : Tendsto (fun m ↦ ∫⁻ x, ‖g x - (exhaustK U m).indicator g x‖ₑ ^ p.toReal ∂(μU d U))
       atTop (𝓝 0) := by
     have h0 : (∫⁻ (x : Fin d → ℝ), ‖(0 : ℝ)‖ₑ ^ p.toReal ∂(μU d U)) = 0 := by
       simp [ENNReal.zero_rpow_of_pos hpR]
     rw [← h0]
-    refine tendsto_lintegral_of_dominated_convergence' (fun x => ‖g x‖ₑ ^ p.toReal) ?_ ?_ ?_ ?_
+    refine tendsto_lintegral_of_dominated_convergence' (fun x ↦ ‖g x‖ₑ ^ p.toReal) ?_ ?_ ?_ ?_
     · intro m
-      have hm : AEMeasurable (fun x => ‖g x - (exhaustK U m).indicator g x‖ₑ ^ p.toReal)
+      have hm : AEMeasurable (fun x ↦ ‖g x - (exhaustK U m).indicator g x‖ₑ ^ p.toReal)
           (μU d U) :=
-        (hg.1.sub (hg.1.indicator (isCompact_exhaustK (U := U) m).measurableSet)).aemeasurable.enorm.pow_const _
+        (hg.aestronglyMeasurable.sub (hg.aestronglyMeasurable.indicator (isCompact_exhaustK (U := U) m).measurableSet)).aemeasurable.eNorm.pow_const _
       exact hm
     · intro m
-      refine ae_of_all _ fun x => ?_
+      refine ae_of_all _ fun x ↦ ?_
       refine ENNReal.rpow_le_rpow ?_ hpR.le
       by_cases hx : x ∈ exhaustK U m
       · simp [Set.indicator_of_mem hx]
       · simp [Set.indicator_of_notMem hx]
     · have := hg.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt] at this
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg.aestronglyMeasurable] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · have hmem : ∀ᵐ x ∂(μU d U), x ∈ U := by unfold μU; exact ae_restrict_mem hU.measurableSet
       filter_upwards [hmem] with x hx
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [eventually_mem_exhaustK hU hx] with m hm
       simp [Set.indicator_of_mem hm, ENNReal.zero_rpow_of_pos hpR]
-  have heq : ∀ m, eLpNorm (fun x => g x - (exhaustK U m).indicator g x) p (μU d U)
+  have heq : ∀ m, eLpNorm (fun x ↦ g x - (exhaustK U m).indicator g x) p (μU d U)
       = (∫⁻ x, ‖g x - (exhaustK U m).indicator g x‖ₑ ^ p.toReal ∂(μU d U)) ^ (1 / p.toReal) :=
-    fun m => eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+    fun m ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (hg.aestronglyMeasurable.sub
+      (hg.aestronglyMeasurable.indicator (isCompact_exhaustK (U := U) m).measurableSet))
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
     rw [ENNReal.zero_rpow_of_pos (by positivity)]
@@ -117,7 +118,7 @@ theorem tsupport_convolution_normed_subset {K : Set (Fin d → ℝ)} {h : (Fin d
 /-- **Density of `C_c^∞(U)` in `Lᵖ(U)`**, `1 ≤ p < ∞`. -/
 theorem exists_test_eLpNorm_sub_le (hU : IsOpen U) {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p ≠ ⊤)
     {g : (Fin d → ℝ) → ℝ} (hg : MemLp g p (μU d U)) {η : ℝ≥0∞} (hη : η ≠ 0) :
-    ∃ ψ ∈ Cc_inftyU d U, eLpNorm (fun x => g x - ψ x) p (μU d U) ≤ η := by
+    ∃ ψ ∈ Cc_inftyU d U, eLpNorm (fun x ↦ g x - ψ x) p (μU d U) ≤ η := by
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp1).ne'
   have hη2 : η / 2 ≠ 0 := by simp [ENNReal.div_eq_zero_iff, hη]
   -- truncation
@@ -129,7 +130,7 @@ theorem exists_test_eLpNorm_sub_le (hU : IsOpen U) {p : ℝ≥0∞} (hp1 : 1 ≤
   have hKU : K ⊆ U := exhaustK_subset m
   set h : (Fin d → ℝ) → ℝ := K.indicator g with hhdef
   have hh : MemLp h p volume := by
-    rw [hhdef, memLp_indicator_iff_restrict hK.measurableSet]
+    rw [hhdef, memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet]
     exact hg.mono_measure (Measure.restrict_mono hKU le_rfl)
   have hh_loc : LocallyIntegrable h volume := hh.locallyIntegrable hp1
   have hh_supp : Function.support h ⊆ K := Set.support_indicator_subset
@@ -152,22 +153,22 @@ theorem exists_test_eLpNorm_sub_le (hU : IsOpen U) {p : ℝ≥0∞} (hp1 : 1 ≤
   refine ⟨ψ, hψ_mem, ?_⟩
   have hψ_cont : Continuous ψ :=
     φ.hasCompactSupport_normed.continuous_convolution_right _ hh_loc φ.continuous_normed
-  have hsplit : (fun x => g x - ψ x) = fun x => (g x - h x) + (h x - ψ x) := by
+  have hsplit : (fun x ↦ g x - ψ x) = fun x ↦ (g x - h x) + (h x - ψ x) := by
     funext x; ring
-  have hm1 : AEStronglyMeasurable (fun x => g x - h x) (μU d U) :=
-    hg.1.sub (hg.1.indicator hK.measurableSet)
-  have hm2 : AEStronglyMeasurable (fun x => h x - ψ x) (μU d U) :=
-    ((hg.1.indicator hK.measurableSet).sub hψ_cont.aestronglyMeasurable)
-  calc eLpNorm (fun x => g x - ψ x) p (μU d U)
-      = eLpNorm (fun x => (g x - h x) + (h x - ψ x)) p (μU d U) := by rw [hsplit]
-    _ ≤ eLpNorm (fun x => g x - h x) p (μU d U) + eLpNorm (fun x => h x - ψ x) p (μU d U) :=
-        eLpNorm_add_le hm1 hm2 hp1
+  have hm1 : AEStronglyMeasurable (fun x ↦ g x - h x) (μU d U) :=
+    hg.aestronglyMeasurable.sub (hg.aestronglyMeasurable.indicator hK.measurableSet)
+  have hm2 : AEStronglyMeasurable (fun x ↦ h x - ψ x) (μU d U) :=
+    ((hg.aestronglyMeasurable.indicator hK.measurableSet).sub hψ_cont.aestronglyMeasurable)
+  calc eLpNorm (fun x ↦ g x - ψ x) p (μU d U)
+      = eLpNorm (fun x ↦ (g x - h x) + (h x - ψ x)) p (μU d U) := by rw [hsplit]
+    _ ≤ eLpNorm (fun x ↦ g x - h x) p (μU d U) + eLpNorm (fun x ↦ h x - ψ x) p (μU d U) :=
+        eLpNorm_add_le hp1
     _ ≤ η / 2 + η / 2 := by
         refine add_le_add (hm m le_rfl) ?_
-        calc eLpNorm (fun x => h x - ψ x) p (μU d U)
-            ≤ eLpNorm (fun x => h x - ψ x) p volume := eLpNorm_mono_measure _ Measure.restrict_le_self
-          _ = eLpNorm (fun x => ψ x - h x) p volume := by
-              have : (fun x => h x - ψ x) = h - ψ := rfl
+        calc eLpNorm (fun x ↦ h x - ψ x) p (μU d U)
+            ≤ eLpNorm (fun x ↦ h x - ψ x) p volume := eLpNorm_mono_measure _ Measure.restrict_le_self
+          _ = eLpNorm (fun x ↦ ψ x - h x) p volume := by
+              have : (fun x ↦ h x - ψ x) = h - ψ := rfl
               rw [this, eLpNorm_sub_comm]; rfl
           _ ≤ η / 2 := hn1
     _ = η := ENNReal.add_halves η

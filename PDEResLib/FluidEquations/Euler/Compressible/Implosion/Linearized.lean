@@ -97,7 +97,7 @@ namespace Background
 variable (bg : Background)
 
 /-- `Ū` as a (stationary) time-dependent field. -/
-def UbF : ℝ → R3 → R3 := fun _ => bg.Ub
+def UbF : ℝ → R3 → R3 := fun _ ↦ bg.Ub
 
 /-- `ρ̄_s = C̄_s³` (2.14b). -/
 def rhoS (s : ℝ) (X : R3) : ℝ := bg.Cs s X ^ 3
@@ -183,12 +183,12 @@ def heat (Ut : ℝ → R3 → R3) (Pt Bt : ℝ → R3 → ℝ) (s : ℝ) (X : R3
 
 /-- The nonlinear remainder `N_U = I₁ = ∇·(C̄_s S) + S∇C̄_s` of the `Ũ`-equation. -/
 def NU (Ut : ℝ → R3 → R3) (Pt Bt : ℝ → R3 → ℝ) (s : ℝ) (X : R3) : R3 :=
-  ∑ j, fderiv ℝ (fun Y => bg.Cs s Y • bg.stress Ut Pt Bt s Y (e3 j)) X (e3 j) +
+  ∑ j, fderiv ℝ (fun Y ↦ bg.Cs s Y • bg.stress Ut Pt Bt s Y (e3 j)) X (e3 j) +
     bg.stress Ut Pt Bt s X (gradient (bg.Cs s) X)
 
 /-- The nonlinear remainder `N_P = I₂ = ⅓(∇·(C̄_s q) + 2S:∇Ū + 2q·∇C̄_s)` of the `P̃`-equation. -/
 def NP (Ut : ℝ → R3 → R3) (Pt Bt : ℝ → R3 → ℝ) (s : ℝ) (X : R3) : ℝ :=
-  1 / 3 * (div3 (fun Y => bg.Cs s Y • bg.heat Ut Pt Bt s Y) X +
+  1 / 3 * (div3 (fun Y ↦ bg.Cs s Y • bg.heat Ut Pt Bt s Y) X +
     2 * ∑ j, ⟪bg.stress Ut Pt Bt s X (e3 j), fderiv ℝ bg.Ub X (e3 j)⟫ +
     2 * ⟪bg.heat Ut Pt Bt s X, gradient (bg.Cs s) X⟫)
 
@@ -232,7 +232,7 @@ theorem gradient_PS {s : ℝ} {X : R3} (hC : DifferentiableAt ℝ (bg.Cs s) X) :
     gradient (bg.PS s) X = (3 * bg.Cs s X ^ 4) • gradient (bg.Cs s) X := by
   apply gradient_eq_smul_of_fderiv
   have h := (hC.hasFDerivAt.pow 5).const_mul (3 / 5 : ℝ)
-  rw [show bg.PS s = fun Y => 3 / 5 * bg.Cs s Y ^ 5 from rfl, h.fderiv, smul_smul]
+  rw [show bg.PS s = fun Y ↦ 3 / 5 * bg.Cs s Y ^ 5 from rfl, h.fderiv, smul_smul]
   congr 1
   simp
   ring
@@ -249,70 +249,107 @@ theorem EU_eq {s : ℝ} {X : R3} (hC : DifferentiableAt ℝ (bg.Cs s) X) (hC0 : 
   congr 1
   field_simp
 
-set_option maxHeartbeats 1000000 in
-/-- The `Ũ`-identity, with the derivatives of `ρ, U, P, C̄_s` given as jets. -/
-private theorem decomp_U_aux {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3} {s : ℝ} {X : R3}
+section decompU
+
+/-! `decomp_U_aux` is proved one coordinate at a time, so that each coordinate's large
+rational-function identity gets its own heartbeat budget. As a single proof it measured
+330,488 heartbeats; split, the coordinates measure 125,598, 119,151 and 119,114, and
+`decomp_U_aux` itself 3,050 (`#count_heartbeats`, Lean/Mathlib v4.36). -/
+
+variable {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3} {s : ℝ} {X : R3}
     {rS cS pS : ℝ} {rX cX pX : Fin 3 → ℝ} {US : R3} {UX : Fin 3 → R3}
-    (hρ : HasFDerivAt (fun p : ℝ × R3 => ρ p.1 p.2) (jetCLM rS rX) (s, X))
-    (hU : HasFDerivAt (fun p : ℝ × R3 => U p.1 p.2) (jetCLM US UX) (s, X))
-    (hP : HasFDerivAt (fun p : ℝ × R3 => P p.1 p.2) (jetCLM pS pX) (s, X))
-    (hC : HasFDerivAt (fun p : ℝ × R3 => bg.Cs p.1 p.2) (jetCLM cS cX) (s, X))
+    (hρ : HasFDerivAt (fun p : ℝ × R3 ↦ ρ p.1 p.2) (jetCLM rS rX) (s, X))
+    (hU : HasFDerivAt (fun p : ℝ × R3 ↦ U p.1 p.2) (jetCLM US UX) (s, X))
+    (hP : HasFDerivAt (fun p : ℝ × R3 ↦ P p.1 p.2) (jetCLM pS pX) (s, X))
+    (hC : HasFDerivAt (fun p : ℝ × R3 ↦ bg.Cs p.1 p.2) (jetCLM cS cX) (s, X))
     (hUb : HasFDerivAt bg.Ub (fderiv ℝ bg.Ub X) X)
     (hρ0 : ρ s X ≠ 0) (hC0 : bg.Cs s X ≠ 0)
     (hvel : fderiv ℝ bg.Ub X (bg.cx • X + bg.Ub X) + (3 * bg.C X) • gradient bg.C X =
-      bg.cv • bg.Ub X) :
-    bg.projU ρ U P s X = dS (bg.pertU ρ U) s X -
-      bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X +
-      (bg.Cs s X ^ 3) • bg.EU s X + bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X := by
-  have hUb2 : HasFDerivAt (fun p : ℝ × R3 => bg.Ub p.2)
-      ((fderiv ℝ bg.Ub X).comp (ContinuousLinearMap.snd ℝ ℝ R3)) (s, X) :=
-    hUb.comp (s, X) (hasFDerivAt_snd)
-  have hUt := (HasFDerivAt.inv_real hC hC0).fun_smul (hρ.fun_smul (hU.sub hUb2))
-  have hPt := (HasFDerivAt.inv_real (hC.pow 2) (pow_ne_zero 2 hC0)).fun_mul
-    ((hP.add ((hρ.const_mul (1/3 : ℝ)).fun_mul (hU.sub hUb2).norm_sq)).sub
-      ((hC.pow 5).const_mul (3/5 : ℝ)))
-  have hPS := (hC.pow 5).const_mul (3/5 : ℝ)
-  have hρs := hasFDerivAt_of_joint hρ
-  have hCs := hasFDerivAt_of_joint hC
-  have hUts := hasFDerivAt_of_joint (f := bg.pertU ρ U) hUt
-  have hS : ∀ j, HasFDerivAt
-      (fun Y => bg.Cs s Y • bg.stress (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s Y (e3 j))
-      _ X := fun j => by
-    simp only [stress, rhoTot_pert]
-    exact hCs.fun_smul ((HasFDerivAt.inv_real hρs hρ0).fun_smul
-      (((HasFDerivAt.inner ℝ hUts (hasFDerivAt_const (e3 j) X)).fun_smul hUts).sub
-        ((hUts.norm_sq.const_mul (1/3 : ℝ)).smul_const (e3 j))))
-  have hSd := fun j => (hS j).fderiv
-  have hCX : DifferentiableAt ℝ (bg.Cs s) X := hCs.differentiableAt
-  have hC3 : (3 * (bg.Cs s X)⁻¹ * bg.C X *
-      (bg.pertP ρ U P s X + bg.pertB ρ U P s X)) • gradient bg.C X =
-      ((bg.Cs s X)⁻¹ * (bg.pertP ρ U P s X + bg.pertB ρ U P s X)) •
-        (bg.cv • bg.Ub X - fderiv ℝ bg.Ub X (bg.cx • X + bg.Ub X)) := by
-    rw [← hvel, add_sub_cancel_left, smul_smul]
-    congr 1
-    ring
-  rw [NU, LU, hC3, bg.EU_eq hCX hC0]
-  simp only [hSd]
-  obtain ⟨BX, hBX⟩ : ∃ BX, fderiv ℝ bg.Ub X = jet3 BX := ⟨_, eq_jet3 _⟩
-  ext i
-  fin_cases i <;>
-  · simp [projU, resRho, resVel, transport, stress, rhoTot_pert, EC,
+      bg.cv • bg.Ub X)
+include hρ hU hP hC hUb hρ0 hC0 hvel
+
+set_option hygiene false in
+/-- The proof of one coordinate of `decomp_U_aux`. -/
+local macro "decomp_U_coord_tac" : tactic => `(tactic| (
+    have hUb2 : HasFDerivAt (fun p : ℝ × R3 ↦ bg.Ub p.2)
+        ((fderiv ℝ bg.Ub X).comp (ContinuousLinearMap.snd ℝ ℝ R3)) (s, X) :=
+      hUb.comp (s, X) (hasFDerivAt_snd)
+    have hUt := (HasFDerivAt.inv_real hC hC0).fun_smul (hρ.fun_smul (hU.sub hUb2))
+    have hPt := (HasFDerivAt.inv_real (hC.pow 2) (pow_ne_zero 2 hC0)).fun_mul
+      ((hP.add ((hρ.const_mul (1/3 : ℝ)).fun_mul (hU.sub hUb2).norm_sq)).sub
+        ((hC.pow 5).const_mul (3/5 : ℝ)))
+    have hPS := (hC.pow 5).const_mul (3/5 : ℝ)
+    have hρs := hasFDerivAt_of_joint hρ
+    have hCs := hasFDerivAt_of_joint hC
+    have hUts := hasFDerivAt_of_joint (f := bg.pertU ρ U) hUt
+    have hS : ∀ j, HasFDerivAt
+        (fun Y ↦ bg.Cs s Y • bg.stress (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s Y (e3 j))
+        _ X := fun j ↦ by
+      simp only [stress, rhoTot_pert]
+      exact hCs.fun_smul ((HasFDerivAt.inv_real hρs hρ0).fun_smul
+        (((HasFDerivAt.inner ℝ hUts (hasFDerivAt_const (e3 j) X)).fun_smul hUts).sub
+          ((hUts.norm_sq.const_mul (1/3 : ℝ)).smul_const (e3 j))))
+    have hSd := fun j ↦ (hS j).fderiv
+    have hCX : DifferentiableAt ℝ (bg.Cs s) X := hCs.differentiableAt
+    have hC3 : (3 * (bg.Cs s X)⁻¹ * bg.C X *
+        (bg.pertP ρ U P s X + bg.pertB ρ U P s X)) • gradient bg.C X =
+        ((bg.Cs s X)⁻¹ * (bg.pertP ρ U P s X + bg.pertB ρ U P s X)) •
+          (bg.cv • bg.Ub X - fderiv ℝ bg.Ub X (bg.cx • X + bg.Ub X)) := by
+      rw [← hvel, add_sub_cancel_left, smul_smul]
+      congr 1
+      ring
+    rw [NU, LU, hC3, bg.EU_eq hCX hC0]
+    simp only [hSd]
+    obtain ⟨BX, hBX⟩ : ∃ BX, fderiv ℝ bg.Ub X = jet3 BX := ⟨_, eq_jet3 _⟩
+    simp [projU, resRho, resVel, transport, stress, rhoTot_pert, EC,
       dS_of_joint (f := bg.pertU ρ U) hUt, dS_of_joint hρ, dS_of_joint hU, dS_of_joint hC,
       fderiv_of_joint (f := bg.pertU ρ U) hUt, fderiv_of_joint (f := bg.pertP ρ U P) hPt,
       fderiv_of_joint hρ, fderiv_of_joint hU, fderiv_of_joint hC, fderiv_of_joint hP, div3,
       gradient_apply_e3, hBX, Fin.sum_univ_three, PiLp.single_apply, PiLp.inner_apply,
       EuclideanSpace.real_norm_sq_eq, pertU, pertP, pertB, pertRho, rhoS, PS]
     field_simp
-    ring
+    ring))
 
-set_option maxHeartbeats 1000000 in
+private theorem decomp_U_coord0 :
+    (bg.projU ρ U P s X).ofLp 0 = (dS (bg.pertU ρ U) s X -
+      bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
+      bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X).ofLp 0 := by
+  decomp_U_coord_tac
+
+private theorem decomp_U_coord1 :
+    (bg.projU ρ U P s X).ofLp 1 = (dS (bg.pertU ρ U) s X -
+      bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
+      bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X).ofLp 1 := by
+  decomp_U_coord_tac
+
+private theorem decomp_U_coord2 :
+    (bg.projU ρ U P s X).ofLp 2 = (dS (bg.pertU ρ U) s X -
+      bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
+      bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X).ofLp 2 := by
+  decomp_U_coord_tac
+
+/-- The `Ũ`-identity, with the derivatives of `ρ, U, P, C̄_s` given as jets. -/
+private theorem decomp_U_aux :
+    bg.projU ρ U P s X = dS (bg.pertU ρ U) s X -
+      bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X +
+      (bg.Cs s X ^ 3) • bg.EU s X + bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X := by
+  ext i
+  fin_cases i
+  exacts [decomp_U_coord0 bg hρ hU hP hC hUb hρ0 hC0 hvel,
+    decomp_U_coord1 bg hρ hU hP hC hUb hρ0 hC0 hvel,
+    decomp_U_coord2 bg hρ hU hP hC hUb hρ0 hC0 hvel]
+
+end decompU
+
+-- measured: 640807 heartbeats (`#count_heartbeats`, Lean/Mathlib v4.36)
+set_option maxHeartbeats 770000 in
 /-- The `P̃`- and `B̃`-identities, with jets. -/
 private theorem decomp_PB_aux {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3} {s : ℝ} {X : R3}
     {rS cS pS : ℝ} {rX cX pX : Fin 3 → ℝ} {US : R3} {UX : Fin 3 → R3}
-    (hρ : HasFDerivAt (fun p : ℝ × R3 => ρ p.1 p.2) (jetCLM rS rX) (s, X))
-    (hU : HasFDerivAt (fun p : ℝ × R3 => U p.1 p.2) (jetCLM US UX) (s, X))
-    (hP : HasFDerivAt (fun p : ℝ × R3 => P p.1 p.2) (jetCLM pS pX) (s, X))
-    (hC : HasFDerivAt (fun p : ℝ × R3 => bg.Cs p.1 p.2) (jetCLM cS cX) (s, X))
+    (hρ : HasFDerivAt (fun p : ℝ × R3 ↦ ρ p.1 p.2) (jetCLM rS rX) (s, X))
+    (hU : HasFDerivAt (fun p : ℝ × R3 ↦ U p.1 p.2) (jetCLM US UX) (s, X))
+    (hP : HasFDerivAt (fun p : ℝ × R3 ↦ P p.1 p.2) (jetCLM pS pX) (s, X))
+    (hC : HasFDerivAt (fun p : ℝ × R3 ↦ bg.Cs p.1 p.2) (jetCLM cS cX) (s, X))
     (hUb : HasFDerivAt bg.Ub (fderiv ℝ bg.Ub X) X)
     (hρ0 : ρ s X ≠ 0) (hC0 : bg.Cs s X ≠ 0) :
     bg.projP ρ U P s X = dS (bg.pertP ρ U P) s X -
@@ -321,7 +358,7 @@ private theorem decomp_PB_aux {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3
     bg.projB ρ U P s X = dS (bg.pertB ρ U P) s X -
       bg.LB (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X -
       bg.NP (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X := by
-  have hUb2 : HasFDerivAt (fun p : ℝ × R3 => bg.Ub p.2)
+  have hUb2 : HasFDerivAt (fun p : ℝ × R3 ↦ bg.Ub p.2)
       ((fderiv ℝ bg.Ub X).comp (ContinuousLinearMap.snd ℝ ℝ R3)) (s, X) :=
     hUb.comp (s, X) (hasFDerivAt_snd)
   have hUt := (HasFDerivAt.inv_real hC hC0).fun_smul (hρ.fun_smul (hU.sub hUb2))
@@ -337,8 +374,8 @@ private theorem decomp_PB_aux {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3
   have hPts := hasFDerivAt_of_joint (f := bg.pertP ρ U P) hPt
   have hBts := hasFDerivAt_of_joint (f := bg.pertB ρ U P) hBt
   have hH : ∀ _ : Unit, HasFDerivAt
-      (fun Y => bg.Cs s Y • bg.heat (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s Y)
-      _ X := fun _ => by
+      (fun Y ↦ bg.Cs s Y • bg.heat (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s Y)
+      _ X := fun _ ↦ by
     simp only [heat, rhoTot_pert]
     exact hCs.fun_smul (((((hPts.const_mul 2).sub (hBts.const_mul 3)).fun_mul
       (HasFDerivAt.inv_real hρs hρ0)).sub ((hUts.norm_sq.const_mul (2 / 3 : ℝ)).fun_mul
@@ -370,14 +407,14 @@ private theorem decomp_PB_aux {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3
 /-- The `ρ̃`-identity, with jets. -/
 private theorem decomp_rho_aux {ρ : ℝ → R3 → ℝ} {U : ℝ → R3 → R3} {s : ℝ} {X : R3}
     {rS cS : ℝ} {rX cX : Fin 3 → ℝ} {US : R3} {UX : Fin 3 → R3}
-    (hρ : HasFDerivAt (fun p : ℝ × R3 => ρ p.1 p.2) (jetCLM rS rX) (s, X))
-    (hU : HasFDerivAt (fun p : ℝ × R3 => U p.1 p.2) (jetCLM US UX) (s, X))
-    (hC : HasFDerivAt (fun p : ℝ × R3 => bg.Cs p.1 p.2) (jetCLM cS cX) (s, X))
+    (hρ : HasFDerivAt (fun p : ℝ × R3 ↦ ρ p.1 p.2) (jetCLM rS rX) (s, X))
+    (hU : HasFDerivAt (fun p : ℝ × R3 ↦ U p.1 p.2) (jetCLM US UX) (s, X))
+    (hC : HasFDerivAt (fun p : ℝ × R3 ↦ bg.Cs p.1 p.2) (jetCLM cS cX) (s, X))
     (hUb : HasFDerivAt bg.Ub (fderiv ℝ bg.Ub X) X) (hC0 : bg.Cs s X ≠ 0) :
     bg.projRho ρ U s X = dS (bg.pertRho ρ) s X + fderiv ℝ (bg.pertRho ρ s) X (bg.cx • X + bg.Ub X) +
-      div3 (fun Y => bg.Cs s Y • bg.pertU ρ U s Y) X -
+      div3 (fun Y ↦ bg.Cs s Y • bg.pertU ρ U s Y) X -
       (3 * bg.cv - div3 bg.Ub X) * bg.pertRho ρ s X + bg.Cs s X ^ 3 * bg.Erho s X := by
-  have hUb2 : HasFDerivAt (fun p : ℝ × R3 => bg.Ub p.2)
+  have hUb2 : HasFDerivAt (fun p : ℝ × R3 ↦ bg.Ub p.2)
       ((fderiv ℝ bg.Ub X).comp (ContinuousLinearMap.snd ℝ ℝ R3)) (s, X) :=
     hUb.comp (s, X) (hasFDerivAt_snd)
   have hUt := (HasFDerivAt.inv_real hC hC0).fun_smul (hρ.fun_smul (hU.sub hUb2))
@@ -385,9 +422,9 @@ private theorem decomp_rho_aux {ρ : ℝ → R3 → ℝ} {U : ℝ → R3 → R3}
   have hrS := hC.pow 3
   have hCs := hasFDerivAt_of_joint hC
   have hUts := hasFDerivAt_of_joint (f := bg.pertU ρ U) hUt
-  have hF : ∀ _ : Unit, HasFDerivAt (fun Y => bg.Cs s Y • bg.pertU ρ U s Y)
+  have hF : ∀ _ : Unit, HasFDerivAt (fun Y ↦ bg.Cs s Y • bg.pertU ρ U s Y)
       (_ : R3 →L[ℝ] R3) X :=
-    fun _ => hCs.fun_smul hUts
+    fun _ ↦ hCs.fun_smul hUts
   obtain ⟨BX, hBX⟩ : ∃ BX, fderiv ℝ bg.Ub X = jet3 BX := ⟨_, eq_jet3 _⟩
   rw [div3, (hF ()).fderiv]
   simp [projRho, resRho, transport, Erho, UbF,
@@ -405,12 +442,12 @@ variable {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3} {s : ℝ} {X : R3}
 /-- **The `ρ̃`-equation (3.9a)**: the continuity residual of (2.6b) at `(ρ, U, P)` equals
 `∂ₛρ̃ + (c̄_x X + Ū)·∇ρ̃ + ∇·(C̄_sŨ) − (3c̄_v − ∇·Ū)ρ̃ + C̄_s³E_ρ` (exactly linear). -/
 theorem euler_decomposition_rho
-    (hρ : DifferentiableAt ℝ (fun p : ℝ × R3 => ρ p.1 p.2) (s, X))
-    (hU : DifferentiableAt ℝ (fun p : ℝ × R3 => U p.1 p.2) (s, X))
-    (hC : DifferentiableAt ℝ (fun p : ℝ × R3 => bg.Cs p.1 p.2) (s, X))
+    (hρ : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ ρ p.1 p.2) (s, X))
+    (hU : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ U p.1 p.2) (s, X))
+    (hC : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ bg.Cs p.1 p.2) (s, X))
     (hUb : DifferentiableAt ℝ bg.Ub X) (hC0 : bg.Cs s X ≠ 0) :
     bg.projRho ρ U s X = dS (bg.pertRho ρ) s X + fderiv ℝ (bg.pertRho ρ s) X (bg.cx • X + bg.Ub X) +
-      div3 (fun Y => bg.Cs s Y • bg.pertU ρ U s Y) X -
+      div3 (fun Y ↦ bg.Cs s Y • bg.pertU ρ U s Y) X -
       (3 * bg.cv - div3 bg.Ub X) * bg.pertRho ρ s X + bg.Cs s X ^ 3 * bg.Erho s X := by
   obtain ⟨_, _, hρ'⟩ := exists_jet hρ
   obtain ⟨_, _, hU'⟩ := exists_jet hU
@@ -421,10 +458,10 @@ theorem euler_decomposition_rho
 residual of (2.6b) at `(ρ, U, P)` equals `∂ₛŨ − L_{U,s}W̃ + C̄_s³E_U + N_U(W̃)`. The profile
 `(Ū, C̄)` is assumed to solve the momentum equation of (2.9) at `X` (used through (A.2b)). -/
 theorem euler_decomposition_U
-    (hρ : DifferentiableAt ℝ (fun p : ℝ × R3 => ρ p.1 p.2) (s, X))
-    (hU : DifferentiableAt ℝ (fun p : ℝ × R3 => U p.1 p.2) (s, X))
-    (hP : DifferentiableAt ℝ (fun p : ℝ × R3 => P p.1 p.2) (s, X))
-    (hC : DifferentiableAt ℝ (fun p : ℝ × R3 => bg.Cs p.1 p.2) (s, X))
+    (hρ : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ ρ p.1 p.2) (s, X))
+    (hU : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ U p.1 p.2) (s, X))
+    (hP : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ P p.1 p.2) (s, X))
+    (hC : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ bg.Cs p.1 p.2) (s, X))
     (hUb : DifferentiableAt ℝ bg.Ub X) (hρ0 : ρ s X ≠ 0) (hC0 : bg.Cs s X ≠ 0)
     (hvel : fderiv ℝ bg.Ub X (bg.cx • X + bg.Ub X) + (3 * bg.C X) • gradient bg.C X =
       bg.cv • bg.Ub X) :
@@ -440,10 +477,10 @@ theorem euler_decomposition_U
 /-- **The `P̃`-equation (3.9b)–(3.9c), decomposition identity**: the `|V − Ū|²/(3C̄_s²)`-moment of
 the residual of (2.6b) at `(ρ, U, P)` equals `∂ₛP̃ − L_{P,s}W̃ + C̄_s³E_P + N_P(W̃)`. -/
 theorem euler_decomposition_P
-    (hρ : DifferentiableAt ℝ (fun p : ℝ × R3 => ρ p.1 p.2) (s, X))
-    (hU : DifferentiableAt ℝ (fun p : ℝ × R3 => U p.1 p.2) (s, X))
-    (hP : DifferentiableAt ℝ (fun p : ℝ × R3 => P p.1 p.2) (s, X))
-    (hC : DifferentiableAt ℝ (fun p : ℝ × R3 => bg.Cs p.1 p.2) (s, X))
+    (hρ : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ ρ p.1 p.2) (s, X))
+    (hU : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ U p.1 p.2) (s, X))
+    (hP : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ P p.1 p.2) (s, X))
+    (hC : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ bg.Cs p.1 p.2) (s, X))
     (hUb : DifferentiableAt ℝ bg.Ub X) (hρ0 : ρ s X ≠ 0) (hC0 : bg.Cs s X ≠ 0) :
     bg.projP ρ U P s X = dS (bg.pertP ρ U P) s X -
       bg.LP (bg.pertU ρ U) (bg.pertP ρ U P) s X +
@@ -458,10 +495,10 @@ theorem euler_decomposition_P
 `|V − Ū|²/(3C̄_s²)`-moments of the residual of (2.6b) equals `∂ₛB̃ − L_{B,s}W̃ − N_P(W̃)` (the
 profile errors cancel since `E_ρ = E_P`, (A.3)). -/
 theorem euler_decomposition_B
-    (hρ : DifferentiableAt ℝ (fun p : ℝ × R3 => ρ p.1 p.2) (s, X))
-    (hU : DifferentiableAt ℝ (fun p : ℝ × R3 => U p.1 p.2) (s, X))
-    (hP : DifferentiableAt ℝ (fun p : ℝ × R3 => P p.1 p.2) (s, X))
-    (hC : DifferentiableAt ℝ (fun p : ℝ × R3 => bg.Cs p.1 p.2) (s, X))
+    (hρ : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ ρ p.1 p.2) (s, X))
+    (hU : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ U p.1 p.2) (s, X))
+    (hP : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ P p.1 p.2) (s, X))
+    (hC : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ bg.Cs p.1 p.2) (s, X))
     (hUb : DifferentiableAt ℝ bg.Ub X) (hρ0 : ρ s X ≠ 0) (hC0 : bg.Cs s X ≠ 0) :
     bg.projB ρ U P s X = dS (bg.pertB ρ U P) s X -
       bg.LB (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X -
@@ -501,10 +538,10 @@ holds at `(s, X)` iff the perturbation variables `W̃ = (Ũ, P̃, B̃)` (3.8) sa
 
 i.e. (3.9b) with the micro-moments `I₁, I₂` given by the Euler closure. -/
 theorem isSelfSimilarEulerAt_iff_pert
-    (hρ : DifferentiableAt ℝ (fun p : ℝ × R3 => ρ p.1 p.2) (s, X))
-    (hU : DifferentiableAt ℝ (fun p : ℝ × R3 => U p.1 p.2) (s, X))
-    (hP : DifferentiableAt ℝ (fun p : ℝ × R3 => P p.1 p.2) (s, X))
-    (hC : DifferentiableAt ℝ (fun p : ℝ × R3 => bg.Cs p.1 p.2) (s, X))
+    (hρ : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ ρ p.1 p.2) (s, X))
+    (hU : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ U p.1 p.2) (s, X))
+    (hP : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ P p.1 p.2) (s, X))
+    (hC : DifferentiableAt ℝ (fun p : ℝ × R3 ↦ bg.Cs p.1 p.2) (s, X))
     (hUb : DifferentiableAt ℝ bg.Ub X) (hρ0 : ρ s X ≠ 0) (hC0 : bg.Cs s X ≠ 0)
     (hvel : fderiv ℝ bg.Ub X (bg.cx • X + bg.Ub X) + (3 * bg.C X) • gradient bg.C X =
       bg.cv • bg.Ub X) :
@@ -538,7 +575,7 @@ section Errors
 variable {s : ℝ} {X : R3}
 
 /-- **(A.1c)/(A.3)**: `E_ρ = 3E_C`. -/
-theorem Erho_eq (hCt : DifferentiableAt ℝ (fun τ => bg.Cs τ X) s)
+theorem Erho_eq (hCt : DifferentiableAt ℝ (fun τ ↦ bg.Cs τ X) s)
     (hCx : DifferentiableAt ℝ (bg.Cs s) X) (hC0 : bg.Cs s X ≠ 0) :
     bg.Erho s X = 3 * bg.EC s X := by
   have e1 : dS bg.rhoS s X = 3 * bg.Cs s X ^ 2 * dS bg.Cs s X := by
@@ -546,7 +583,7 @@ theorem Erho_eq (hCt : DifferentiableAt ℝ (fun τ => bg.Cs τ X) s)
     simp only [dS]
     norm_num
   have e2 : fderiv ℝ (bg.rhoS s) X = (3 * bg.Cs s X ^ 2) • fderiv ℝ (bg.Cs s) X := by
-    rw [show bg.rhoS s = fun Y => bg.Cs s Y ^ 3 from rfl, (hCx.hasFDerivAt.pow 3).fderiv]
+    rw [show bg.rhoS s = fun Y ↦ bg.Cs s Y ^ 3 from rfl, (hCx.hasFDerivAt.pow 3).fderiv]
     norm_num
   rw [Erho, EC, resRho, e1, e2]
   simp only [UbF, transport, rhoS, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
@@ -554,7 +591,7 @@ theorem Erho_eq (hCt : DifferentiableAt ℝ (fun τ => bg.Cs τ X) s)
   ring
 
 /-- **(A.1c)/(A.3)**: `E_P = 3E_C`. -/
-theorem EP_eq (hCt : DifferentiableAt ℝ (fun τ => bg.Cs τ X) s)
+theorem EP_eq (hCt : DifferentiableAt ℝ (fun τ ↦ bg.Cs τ X) s)
     (hCx : DifferentiableAt ℝ (bg.Cs s) X) (hC0 : bg.Cs s X ≠ 0) :
     bg.EP s X = 3 * bg.EC s X := by
   have e1 : dS bg.PS s X = 3 * bg.Cs s X ^ 4 * dS bg.Cs s X := by
@@ -563,7 +600,7 @@ theorem EP_eq (hCt : DifferentiableAt ℝ (fun τ => bg.Cs τ X) s)
     norm_num
     ring
   have e2 : fderiv ℝ (bg.PS s) X = (3 * bg.Cs s X ^ 4) • fderiv ℝ (bg.Cs s) X := by
-    rw [show bg.PS s = fun Y => 3 / 5 * bg.Cs s Y ^ 5 from rfl,
+    rw [show bg.PS s = fun Y ↦ 3 / 5 * bg.Cs s Y ^ 5 from rfl,
       ((hCx.hasFDerivAt.pow 5).const_mul _).fderiv, smul_smul]
     norm_num
     ring_nf
@@ -627,8 +664,8 @@ theorem Rs_rpow (P : ImplodingProfile) {R0 : ℝ} (hR0 : 0 < R0) (s : ℝ) :
 
 /-- `∂ₛ R_s^{−r+1} = c̄_v R_s^{−r+1}`. -/
 theorem hasDerivAt_Rs_rpow (P : ImplodingProfile) {R0 : ℝ} (hR0 : 0 < R0) (s : ℝ) :
-    HasDerivAt (fun τ => Rs R0 P.cx τ ^ (-P.r + 1)) (P.cv * Rs R0 P.cx s ^ (-P.r + 1)) s := by
-  rw [show (fun τ => Rs R0 P.cx τ ^ (-P.r + 1)) = fun τ => R0 ^ (-P.r + 1) *
+    HasDerivAt (fun τ ↦ Rs R0 P.cx τ ^ (-P.r + 1)) (P.cv * Rs R0 P.cx s ^ (-P.r + 1)) s := by
+  rw [show (fun τ ↦ Rs R0 P.cx τ ^ (-P.r + 1)) = fun τ ↦ R0 ^ (-P.r + 1) *
     Real.exp (P.cv * τ) from funext (Rs_rpow P hR0)]
   refine (((hasDerivAt_id s).const_mul P.cv).exp.const_mul (R0 ^ (-P.r + 1))).congr_deriv ?_
   rw [Rs_rpow P hR0]
@@ -638,14 +675,14 @@ theorem hasDerivAt_Rs_rpow (P : ImplodingProfile) {R0 : ℝ} (hR0 : 0 < R0) (s :
 /-- `∂ₛχ_{R_s}(X) = −c̄_x ∇χ(X/R_s)·(X/R_s)`. -/
 theorem hasDerivAt_cutoffR {χ : R3 → ℝ} {R0 cx s : ℝ} {X : R3}
     (hχ : DifferentiableAt ℝ χ ((Rs R0 cx s)⁻¹ • X)) :
-    HasDerivAt (fun τ => cutoffR χ (Rs R0 cx τ) X)
+    HasDerivAt (fun τ ↦ cutoffR χ (Rs R0 cx τ) X)
       (-cx * fderiv ℝ χ ((Rs R0 cx s)⁻¹ • X) ((Rs R0 cx s)⁻¹ • X)) s := by
-  have h1 : ∀ τ, (Rs R0 cx τ)⁻¹ = R0⁻¹ * Real.exp (-(cx * τ)) := fun τ => by
+  have h1 : ∀ τ, (Rs R0 cx τ)⁻¹ = R0⁻¹ * Real.exp (-(cx * τ)) := fun τ ↦ by
     rw [Rs, mul_inv, Real.exp_neg]
-  have hg : HasDerivAt (fun τ => (R0⁻¹ * Real.exp (-(cx * τ))) • X)
+  have hg : HasDerivAt (fun τ ↦ (R0⁻¹ * Real.exp (-(cx * τ))) • X)
       ((R0⁻¹ * (Real.exp (-(cx * s)) * -(cx * 1))) • X) s :=
     ((((hasDerivAt_id s).const_mul cx).neg.exp).const_mul R0⁻¹).smul_const X
-  refine (hχ.hasFDerivAt.comp_hasDerivAt (f := fun τ => (Rs R0 cx τ)⁻¹ • X) s
+  refine (hχ.hasFDerivAt.comp_hasDerivAt (f := fun τ ↦ (Rs R0 cx τ)⁻¹ • X) s
     (by simp only [h1]; exact hg)).congr_deriv ?_
   rw [h1, show (R0⁻¹ * (Real.exp (-(cx * s)) * -(cx * 1))) • X =
     (-cx) • ((R0⁻¹ * Real.exp (-(cx * s))) • X) by rw [smul_smul]; congr 1; ring,
@@ -737,8 +774,8 @@ theorem modSound_eventuallyEq {χ : R3 → ℝ} (hχ1 : ∀ Y, ‖Y‖ < 1 → �
 /-- On `{|X| < R_s}`, `C̄_s(τ, X) = C̄(X)` for `τ` near `s`. -/
 theorem modSound_eventuallyEq_time {χ : R3 → ℝ} (hχ1 : ∀ Y, ‖Y‖ < 1 → χ Y = 1) {R0 : ℝ}
     (hR0 : 0 < R0) {s : ℝ} {X : R3} (hX : ‖X‖ < Rs R0 P.cx s) :
-    (fun τ => modSound P χ R0 τ X) =ᶠ[nhds s] fun _ => soundField P.C X := by
-  have hc : Continuous (fun τ => Rs R0 P.cx τ) := by unfold Rs; fun_prop
+    (fun τ ↦ modSound P χ R0 τ X) =ᶠ[nhds s] fun _ ↦ soundField P.C X := by
+  have hc : Continuous (fun τ ↦ Rs R0 P.cx τ) := by unfold Rs; fun_prop
   filter_upwards [(hc.isOpen_preimage _ isOpen_Ioi).mem_nhds hX] with τ hτ
   exact (P.modSound_eventuallyEq hχ1 hR0 hτ).self_of_nhds
 

@@ -35,7 +35,7 @@ private theorem modeMacro_norm_sq_le {f : ModeVelocity} (hf : f ∈ modeMacroVel
   have hb (j : Fin 3) : m (.mom j) = c.momentum j := rfl
   rw [he, HydroIdx.sum_eq, ← ha, ← hc]
   simp_rw [hb, mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 6)]
-  have hB : 0 ≤ ∑ j, c.momentum j ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hB : 0 ≤ ∑ j, c.momentum j ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   nlinarith only [sq_nonneg (c.density - 3 * c.energy), sq_nonneg c.density, hB]
 
 /-- The macroscopic rate at frequency `ξ` is proportional to the normalized gradient squared. -/
@@ -59,9 +59,9 @@ theorem guoModeRate_mul_norm_sq_le_speed (ξ : Vel 3) {δ : ℝ} (hδ : 0 ≤ δ
   let S := ∑ j : Fin 3, ξ j ^ 2
   let B := ∑ j : Fin 3, c.momentum j ^ 2
   let m := min δ 1
-  have hS : 0 ≤ S := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hS : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hm : 0 ≤ m := le_min hδ zero_le_one
-  have hB : 0 ≤ B := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hB : 0 ≤ B := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hN : ‖(f : ModeVelocity)‖ ^ 2 ≤ 24 * (c.density ^ 2 + B + c.energy ^ 2) :=
     modeMacro_norm_sq_le hf
   have h₁ := mul_le_mul_of_nonneg_left hN (show 0 ≤ S * m / 24 by positivity)
@@ -71,7 +71,7 @@ theorem guoModeRate_mul_norm_sq_le_speed (ξ : Vel 3) {δ : ℝ} (hδ : 0 ≤ δ
       mul_le_mul_of_nonneg_right (min_le_right δ 1) (add_nonneg hB (sq_nonneg c.energy))]
   have h₃ := mul_le_mul_of_nonneg_left h₂ hS
   have h₄ : 0 ≤ ∑ j, (ξ j * c.momentum j) ^ 2 :=
-    Finset.sum_nonneg fun _ _ => sq_nonneg _
+    Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have he : S * m / 24 * ‖(f : ModeVelocity)‖ ^ 2 ≤
       S * (δ * c.density ^ 2 + B + c.energy ^ 2) + ∑ j, (ξ j * c.momentum j) ^ 2 := by
     nlinarith only [h₁, h₃, h₄]

@@ -48,7 +48,7 @@ variable {d : ℕ+}
 `y − z = (3/2)(z' + w − z) − (1/2)(z' − w − z)` has norm `< 2r`. -/
 theorem ball_two_mul_subset {z z' : EuclideanSpace ℝ (Fin d)} {r r' : ℝ}
     (h : ball z' r' ⊆ ball z r) : ball z' (2 * r') ⊆ ball z (2 * r) := by
-  have hin : ∀ V : EuclideanSpace ℝ (Fin d), ‖V‖ < r' → ‖z' + V - z‖ < r := fun V hV => by
+  have hin : ∀ V : EuclideanSpace ℝ (Fin d), ‖V‖ < r' → ‖z' + V - z‖ < r := fun V hV ↦ by
     have := h (show z' + V ∈ ball z' r' by simpa [mem_ball, dist_eq_norm] using hV)
     rwa [mem_ball, dist_eq_norm] at this
   intro y hy
@@ -115,7 +115,7 @@ variable {p γ : ℝ} {U : Set (EuclideanSpace ℝ (Fin d))} {u g : EuclideanSpa
 
 /-- `CaccPlus` passes to smaller sets `U' ⊆ U`. -/
 theorem CaccPlus.mono {U' : Set (EuclideanSpace ℝ (Fin d))} (h : CaccPlus p γ U u g)
-    (hU : U' ⊆ U) : CaccPlus p γ U' u g := fun x₀ R hR => h x₀ R (hR.trans hU)
+    (hU : U' ⊆ U) : CaccPlus p γ U' u g := fun x₀ R hR ↦ h x₀ R (hR.trans hU)
 
 /-- `CaccPlus` only sees `u` and `g` a.e. on `U`. -/
 theorem CaccPlus.congr {u' g' : EuclideanSpace ℝ (Fin d) → ℝ} (h : CaccPlus p γ U u g)
@@ -128,9 +128,9 @@ theorem CaccPlus.congr {u' g' : EuclideanSpace ℝ (Fin d) → ℝ} (h : CaccPlu
   have hset : (ball x₀ ρ ∩ {y | k < u' y} : Set (EuclideanSpace ℝ (Fin d))) =ᵐ[volume]
       (ball x₀ ρ ∩ {y | k < u y} : Set (EuclideanSpace ℝ (Fin d))) := by
     filter_upwards [hu'] with y hy
-    refine propext ⟨fun ⟨h1, h2⟩ => ⟨h1, ?_⟩, fun ⟨h1, h2⟩ => ⟨h1, ?_⟩⟩
-    · rwa [Set.mem_setOf_eq, hy h1]
-    · rwa [Set.mem_setOf_eq, ← hy h1]
+    refine ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, ?_⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, ?_⟩⟩
+    · rwa [Set.mem_ofPred_eq, hy h1]
+    · rwa [Set.mem_ofPred_eq, ← hy h1]
   calc ∫⁻ y in ball x₀ ρ ∩ {y | k < u' y}, ENNReal.ofReal (g' y ^ p)
       = ∫⁻ y in ball x₀ ρ ∩ {y | k < u y}, ENNReal.ofReal (g y ^ p) := by
         rw [Measure.restrict_congr_set hset]
@@ -158,19 +158,19 @@ theorem caccPlus_of_ae_eq_zero (hp : p ≠ 0) (hg : g =ᵐ[volume.restrict U] 0)
 /-- **Monotone affine maps**: `(u, g) ↦ (a u + b, a g)` for `a ≥ 0`, since
 `(a u + b − k)₊ = a (u − (k − b)/a)₊` and `{a u + b > k} = {u > (k − b)/a}` for `a > 0`. -/
 theorem CaccPlus.affine (hp : p ≠ 0) (hg : ∀ y, 0 ≤ g y) (h : CaccPlus p γ U u g) {a : ℝ}
-    (ha : 0 ≤ a) (b : ℝ) : CaccPlus p γ U (fun y => a * u y + b) (fun y => a * g y) := by
+    (ha : 0 ≤ a) (b : ℝ) : CaccPlus p γ U (fun y ↦ a * u y + b) (fun y ↦ a * g y) := by
   rcases ha.eq_or_lt with rfl | ha
-  · exact caccPlus_of_ae_eq_zero hp (ae_of_all _ fun y => zero_mul (g y))
+  · exact caccPlus_of_ae_eq_zero hp (ae_of_all _ fun y ↦ zero_mul (g y))
   intro x₀ R hR ρ hρ hρR k
   have hset : {y | k < a * u y + b} = {y | (k - b) / a < u y} := by
     ext y
-    rw [Set.mem_setOf_eq, Set.mem_setOf_eq, div_lt_iff₀ ha]
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, div_lt_iff₀ ha]
     constructor <;> intro <;> linarith
   have hL : ∀ y, ENNReal.ofReal ((a * g y) ^ p) =
-      ENNReal.ofReal (a ^ p) * ENNReal.ofReal (g y ^ p) := fun y => by
+      ENNReal.ofReal (a ^ p) * ENNReal.ofReal (g y ^ p) := fun y ↦ by
     rw [Real.mul_rpow ha.le (hg y), ENNReal.ofReal_mul (by positivity)]
   have hR' : ∀ y, ENNReal.ofReal (max (a * u y + b - k) 0 ^ p) =
-      ENNReal.ofReal (a ^ p) * ENNReal.ofReal (max (u y - (k - b) / a) 0 ^ p) := fun y => by
+      ENNReal.ofReal (a ^ p) * ENNReal.ofReal (max (u y - (k - b) / a) 0 ^ p) := fun y ↦ by
     have : a * u y + b - k = a * (u y - (k - b) / a) := by field_simp; ring
     rw [this, ← mul_zero a, ← mul_max_of_nonneg _ _ ha.le, mul_zero,
       Real.mul_rpow ha.le (le_max_right _ _), ENNReal.ofReal_mul (by positivity)]
@@ -185,8 +185,8 @@ theorem CaccPlus.affine (hp : p ≠ 0) (hg : ∀ y, 0 ≤ g y) (h : CaccPlus p �
 (on the left from `|D(u ∘ A)| = r |Du| ∘ A`, on the right from `(rR − rρ)^{−p}`). -/
 theorem CaccPlus.comp_affine (hg : ∀ y, 0 ≤ g y) (h : CaccPlus p γ U u g)
     (z : EuclideanSpace ℝ (Fin d)) {r : ℝ} (hr : 0 < r) :
-    CaccPlus p γ ((fun y => z + r • y) ⁻¹' U) (fun y => u (z + r • y))
-      (fun y => r * g (z + r • y)) := by
+    CaccPlus p γ ((fun y ↦ z + r • y) ⁻¹' U) (fun y ↦ u (z + r • y))
+      (fun y ↦ r * g (z + r • y)) := by
   intro x₀ R hR ρ hρ hρR k
   have hpre := preimage_affine_ball z x₀ hr
   have hRU : ball (z + r • x₀) (r * R) ⊆ U := by
@@ -195,7 +195,7 @@ theorem CaccPlus.comp_affine (hg : ∀ y, 0 ≤ g y) (h : CaccPlus p γ U u g)
   have key := h (z + r • x₀) (r * R) hRU (r * ρ) (by positivity)
     (mul_lt_mul_of_pos_left hρR hr) k
   have hL : ∀ y, ENNReal.ofReal ((r * g (z + r • y)) ^ p) =
-      ENNReal.ofReal (r ^ p) * ENNReal.ofReal (g (z + r • y) ^ p) := fun y => by
+      ENNReal.ofReal (r ^ p) * ENNReal.ofReal (g (z + r • y) ^ p) := fun y ↦ by
     rw [Real.mul_rpow hr.le (hg _), ENNReal.ofReal_mul (by positivity)]
   have hC : ENNReal.ofReal (γ * (r * R - r * ρ) ^ (-p)) =
       ENNReal.ofReal (r ^ (-p)) * ENNReal.ofReal (γ * (R - ρ) ^ (-p)) := by
@@ -205,13 +205,13 @@ theorem CaccPlus.comp_affine (hg : ∀ y, 0 ≤ g y) (h : CaccPlus p γ U u g)
     rw [← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add hr, add_neg_cancel,
       Real.rpow_zero, ENNReal.ofReal_one]
   have hsetL : ball x₀ ρ ∩ {y | k < u (z + r • y)} =
-      (fun y => z + r • y) ⁻¹' (ball (z + r • x₀) (r * ρ) ∩ {y | k < u y}) := by
+      (fun y ↦ z + r • y) ⁻¹' (ball (z + r • x₀) (r * ρ) ∩ {y | k < u y}) := by
     rw [Set.preimage_inter, hpre]
     rfl
   simp only [hL]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, hsetL,
-    setLIntegral_comp_affine volume z hr _ (fun y => ENNReal.ofReal (g y ^ p)), ← hpre R,
-    setLIntegral_comp_affine volume z hr _ (fun y => ENNReal.ofReal (max (u y - k) 0 ^ p))]
+    setLIntegral_comp_affine volume z hr _ (fun y ↦ ENNReal.ofReal (g y ^ p)), ← hpre R,
+    setLIntegral_comp_affine volume z hr _ (fun y ↦ ENNReal.ofReal (max (u y - k) 0 ^ p))]
   rw [hC] at key
   set J := ENNReal.ofReal (r ^ (-(Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) : ℝ)))
   calc ENNReal.ofReal (r ^ p) * (J *
@@ -228,19 +228,19 @@ theorem CaccPlus.comp_affine (hg : ∀ y, 0 ≤ g y) (h : CaccPlus p γ U u g)
 
 /-- `DG⁺_p(Ω, γ)` is `CaccPlus` for `(u, |Du|)`. -/
 theorem memDeGiorgiPlus_iff {Ω : Opens (EuclideanSpace ℝ (Fin d))} :
-    MemDeGiorgiPlus p γ Ω u ↔ CaccPlus p γ Ω u (fun y => ‖weakFDeriv volume Ω u y‖) :=
+    MemDeGiorgiPlus p γ Ω u ↔ CaccPlus p γ Ω u (fun y ↦ ‖weakFDeriv volume Ω u y‖) :=
   Iff.rfl
 
 /-- `DG⁻_p(Ω, γ)` is `CaccPlus` for `(−u, |Du|)` (levels `k ↦ −k`). -/
 theorem memDeGiorgiMinus_iff {Ω : Opens (EuclideanSpace ℝ (Fin d))} :
     MemDeGiorgiMinus p γ Ω u ↔
-      CaccPlus p γ Ω (fun y => -u y) (fun y => ‖weakFDeriv volume Ω u y‖) := by
-  have hset₁ : ∀ k : ℝ, {y | k < -u y} = {y | u y < -k} := fun k => by
+      CaccPlus p γ Ω (fun y ↦ -u y) (fun y ↦ ‖weakFDeriv volume Ω u y‖) := by
+  have hset₁ : ∀ k : ℝ, {y | k < -u y} = {y | u y < -k} := fun k ↦ by
     ext y; exact lt_neg (a := k)
-  have hset₂ : ∀ k : ℝ, {y | -k < -u y} = {y | u y < k} := fun k => by
+  have hset₂ : ∀ k : ℝ, {y | -k < -u y} = {y | u y < k} := fun k ↦ by
     ext y; exact neg_lt_neg_iff (b := u y)
-  have hmax₁ : ∀ (k : ℝ) y, -u y - k = -k - u y := fun k y => by ring
-  have hmax₂ : ∀ (k : ℝ) y, -u y - -k = k - u y := fun k y => by ring
+  have hmax₁ : ∀ (k : ℝ) y, -u y - k = -k - u y := fun k y ↦ by ring
+  have hmax₂ : ∀ (k : ℝ) y, -u y - -k = k - u y := fun k y ↦ by ring
   constructor
   · intro h x₀ R hR ρ hρ hρR k
     simpa only [hset₁, hmax₁] using h x₀ R hR ρ hρ hρR (-k)
@@ -252,9 +252,9 @@ theorem memDeGiorgiMinus_iff {Ω : Opens (EuclideanSpace ℝ (Fin d))} :
 theorem norm_weakFDeriv_ae_eq_of_hasWeakFDeriv {U V : Opens (EuclideanSpace ℝ (Fin d))}
     (w v : EuclideanSpace ℝ (Fin d) → ℝ) (c : ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (h : HasWeakFDeriv volume V w fun x => c • weakFDeriv volume U v (φ x)) :
-    (fun x => ‖weakFDeriv volume V w x‖) =ᵐ[volume.restrict V]
-      fun x => |c| * ‖weakFDeriv volume U v (φ x)‖ := by
+    (h : HasWeakFDeriv volume V w fun x ↦ c • weakFDeriv volume U v (φ x)) :
+    (fun x ↦ ‖weakFDeriv volume V w x‖) =ᵐ[volume.restrict V]
+      fun x ↦ |c| * ‖weakFDeriv volume U v (φ x)‖ := by
   filter_upwards [h.weakFDeriv_ae_eq] with x hx
   rw [hx, norm_smul, Real.norm_eq_abs]
 
@@ -262,8 +262,8 @@ theorem norm_weakFDeriv_ae_eq_of_hasWeakFDeriv {U V : Opens (EuclideanSpace ℝ 
 and `(u, g)`, `(−u, g)` satisfy the Caccioppoli inequalities. -/
 theorem memDeGiorgi_of_caccPlus {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (w : EuclideanSpace ℝ (Fin d) → ℝ) (hu : w =ᵐ[volume.restrict Ω] u)
-    (hg : (fun y => ‖weakFDeriv volume Ω w y‖) =ᵐ[volume.restrict Ω] g)
-    (h₁ : CaccPlus p γ Ω u g) (h₂ : CaccPlus p γ Ω (fun y => -u y) g) : MemDeGiorgi p γ Ω w :=
+    (hg : (fun y ↦ ‖weakFDeriv volume Ω w y‖) =ᵐ[volume.restrict Ω] g)
+    (h₁ : CaccPlus p γ Ω u g) (h₂ : CaccPlus p γ Ω (fun y ↦ -u y) g) : MemDeGiorgi p γ Ω w :=
   ⟨h₁.congr hu.symm hg.symm, memDeGiorgiMinus_iff.2 (h₂.congr hu.symm.neg hg.symm)⟩
 
 /-- **De Giorgi classes are scale invariant.** -/
@@ -279,7 +279,7 @@ theorem isScaleInvariantClass_deGiorgiClass {p γ : ℝ} (hp : 1 ≤ p) :
     have hBB : B' ≤ B := hsub₂
     have hgrad := norm_weakFDeriv_ae_eq_of_hasWeakFDeriv (U := B) (V := B') u u 1 id
       (by simpa using (hu.hasWeakFDeriv_weakFDeriv le_rfl).mono hBB)
-    refine ⟨hu.mono_set hBB, memDeGiorgi_of_caccPlus u (ae_of_all _ fun _ => rfl) ?_
+    refine ⟨hu.mono_set hBB, memDeGiorgi_of_caccPlus u (ae_of_all _ fun _ ↦ rfl) ?_
       ((memDeGiorgiPlus_iff.1 h₁).mono hsub₂) ((memDeGiorgiMinus_iff.1 h₂).mono hsub₂)⟩
     filter_upwards [hgrad] with x hx
     rw [hx, abs_one, one_mul, id]
@@ -287,64 +287,64 @@ theorem isScaleInvariantClass_deGiorgiClass {p γ : ℝ} (hp : 1 ≤ p) :
     intro z r hr u ⟨hu, h₁, h₂⟩
     set B : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball z (2 * r), isOpen_ball⟩
     set B₁ : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball 0 (2 * 1), isOpen_ball⟩
-    have hpre : (fun y => z + r • y) ⁻¹' ball z (2 * r) = ball 0 (2 * 1) := by
+    have hpre : (fun y ↦ z + r • y) ⁻¹' ball z (2 * r) = ball 0 (2 * 1) := by
       simpa [mul_comm r] using preimage_affine_ball z 0 hr 2
     have hle : B₁ ≤ Opens.comap ⟨(r • ·), continuous_const_smul r⟩
         (Opens.comap ⟨(· + z), continuous_add_const z⟩ B) := by
       intro y hy
       change r • y + z ∈ ball z (2 * r)
       rw [add_comm]
-      change y ∈ (fun y => z + r • y) ⁻¹' ball z (2 * r)
+      change y ∈ (fun y ↦ z + r • y) ⁻¹' ball z (2 * r)
       rw [hpre]
       exact hy
-    have hmem : MemWkp volume B₁ (ENNReal.ofReal p) 1 fun y => u (z + r • y) :=
+    have hmem : MemWkp volume B₁ (ENNReal.ofReal p) 1 fun y ↦ u (z + r • y) :=
       (((hu.comp_add_right z).comp_smul hr.ne').mono_set hle).congr_ae
-        (ae_of_all _ fun y => by simp only [add_comm])
-    have hD : HasWeakFDeriv volume B₁ (fun y => u (z + r • y))
-        fun y => r • weakFDeriv volume B u (z + r • y) := by
+        (ae_of_all _ fun y ↦ by simp only [add_comm])
+    have hD : HasWeakFDeriv volume B₁ (fun y ↦ u (z + r • y))
+        fun y ↦ r • weakFDeriv volume B u (z + r • y) := by
       have := (((hu.hasWeakFDeriv_weakFDeriv le_rfl).comp_add_right z).comp_smul
         hr.ne').mono hle
       simpa only [add_comm] using this
     have hgrad := norm_weakFDeriv_ae_eq_of_hasWeakFDeriv _ u r _ hD
     rw [abs_of_pos hr] at hgrad
-    refine ⟨hmem, memDeGiorgi_of_caccPlus _ (ae_of_all _ fun _ => rfl) hgrad ?_ ?_⟩
+    refine ⟨hmem, memDeGiorgi_of_caccPlus _ (ae_of_all _ fun _ ↦ rfl) hgrad ?_ ?_⟩
     · change CaccPlus p γ (ball 0 (2 * 1)) _ _
       rw [← hpre]
-      exact (memDeGiorgiPlus_iff.1 h₁).comp_affine (fun _ => norm_nonneg _) z hr
+      exact (memDeGiorgiPlus_iff.1 h₁).comp_affine (fun _ ↦ norm_nonneg _) z hr
     · change CaccPlus p γ (ball 0 (2 * 1)) _ _
       rw [← hpre]
-      exact (memDeGiorgiMinus_iff.1 h₂).comp_affine (fun _ => norm_nonneg _) z hr
+      exact (memDeGiorgiMinus_iff.1 h₂).comp_affine (fun _ ↦ norm_nonneg _) z hr
   · -- `u ↦ a u + b`
     intro z r u ⟨hu, h₁, h₂⟩ a b ha
     set B : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball z (2 * r), isOpen_ball⟩
-    haveI : IsFiniteMeasure (volume.restrict (B : Set (EuclideanSpace ℝ (Fin d)))) :=
+    have : IsFiniteMeasure (volume.restrict (B : Set (EuclideanSpace ℝ (Fin d)))) :=
       isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
-    have hc : MemWkp volume B (ENNReal.ofReal p) 1 fun _ => b :=
+    have hc : MemWkp volume B (ENNReal.ofReal p) 1 fun _ ↦ b :=
       memWkp_one_iff.2 ⟨memLp_const b, 0, hasWeakFDeriv_const b,
         MemLp.zero (ε := EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)⟩
-    have hD : HasWeakFDeriv volume B (fun y => a * u y + b)
-        fun y => a • weakFDeriv volume B u (id y) :=
+    have hD : HasWeakFDeriv volume B (fun y ↦ a * u y + b)
+        fun y ↦ a • weakFDeriv volume B u (id y) :=
       ((((hu.hasWeakFDeriv_weakFDeriv le_rfl).const_smul a).add
         (hasWeakFDeriv_const (μ := volume) (Ω := B) b))).congr_ae
-        (ae_of_all _ fun _ => rfl) (ae_of_all _ fun _ => by simp)
+        (ae_of_all _ fun _ ↦ rfl) (ae_of_all _ fun _ ↦ by simp)
     have hgrad := norm_weakFDeriv_ae_eq_of_hasWeakFDeriv _ u a id hD
     simp only [id, abs_of_nonneg ha] at hgrad
-    refine ⟨((hu.const_smul a).add hc).congr_ae (ae_of_all _ fun _ => rfl),
-      memDeGiorgi_of_caccPlus _ (ae_of_all _ fun _ => rfl) hgrad
-        ((memDeGiorgiPlus_iff.1 h₁).affine hp0 (fun _ => norm_nonneg _) ha b) ?_⟩
-    exact ((memDeGiorgiMinus_iff.1 h₂).affine hp0 (fun _ => norm_nonneg _) ha (-b)).congr
-      (ae_of_all _ fun x => by ring) (ae_of_all _ fun x => rfl)
+    refine ⟨((hu.const_smul a).add hc).congr_ae (ae_of_all _ fun _ ↦ rfl),
+      memDeGiorgi_of_caccPlus _ (ae_of_all _ fun _ ↦ rfl) hgrad
+        ((memDeGiorgiPlus_iff.1 h₁).affine hp0 (fun _ ↦ norm_nonneg _) ha b) ?_⟩
+    exact ((memDeGiorgiMinus_iff.1 h₂).affine hp0 (fun _ ↦ norm_nonneg _) ha (-b)).congr
+      (ae_of_all _ fun x ↦ by ring) (ae_of_all _ fun x ↦ rfl)
   · -- `u ↦ −u`, swapping `DG⁺` and `DG⁻`
     intro z r u ⟨hu, h₁, h₂⟩
     set B : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball z (2 * r), isOpen_ball⟩
-    have hD : HasWeakFDeriv volume B (fun y => -u y)
-        fun y => (-1 : ℝ) • weakFDeriv volume B u (id y) :=
-      (hu.hasWeakFDeriv_weakFDeriv le_rfl).neg.congr_ae (ae_of_all _ fun _ => rfl)
-        (ae_of_all _ fun _ => by simp)
+    have hD : HasWeakFDeriv volume B (fun y ↦ -u y)
+        fun y ↦ (-1 : ℝ) • weakFDeriv volume B u (id y) :=
+      (hu.hasWeakFDeriv_weakFDeriv le_rfl).neg.congr_ae (ae_of_all _ fun _ ↦ rfl)
+        (ae_of_all _ fun _ ↦ by simp)
     have hgrad := norm_weakFDeriv_ae_eq_of_hasWeakFDeriv _ u (-1) id hD
     simp only [id, abs_neg, abs_one, one_mul] at hgrad
-    refine ⟨hu.neg, memDeGiorgi_of_caccPlus _ (ae_of_all _ fun _ => rfl) hgrad
+    refine ⟨hu.neg, memDeGiorgi_of_caccPlus _ (ae_of_all _ fun _ ↦ rfl) hgrad
       (memDeGiorgiMinus_iff.1 h₂) ((memDeGiorgiPlus_iff.1 h₁).congr
-        (ae_of_all _ fun x => (neg_neg _).symm) (ae_of_all _ fun x => rfl))⟩
+        (ae_of_all _ fun x ↦ (neg_neg _).symm) (ae_of_all _ fun x ↦ rfl))⟩
 
 end EllipticRegularity

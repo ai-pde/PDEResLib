@@ -50,87 +50,87 @@ theorem exists_weakSolution_secondOrder (G : GelfandTriple V H) (B : Basis G)
     (u₀ : V) (u₁ : H) :
     ∃ (u : ℝ → V) (w : ℝ → H), MemLp u 2 (volume.restrict (Ioc (0 : ℝ) T)) ∧
       MemLp w 2 (volume.restrict (Ioc (0 : ℝ) T)) ∧
-      PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t => G.ι (u t)) 1 w ∧
+      PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t ↦ G.ι (u t)) 1 w ∧
       IsWeakSolutionSecondOrder G a₀ a₁ f u₀ u₁ T u := by
   classical
-  haveI := B.separableSpace
-  haveI : TopologicalSpace.SeparableSpace H := G.denseRange.separableSpace G.ι.continuous
-  haveI : Nontrivial H := ⟨⟨G.ι (B.w 0), 0, fun h => by simpa [h] using B.orthonormal.1 0⟩⟩
-  haveI : Nontrivial V := ⟨⟨B.w 0, 0, fun h => by simpa [h] using B.orthonormal.1 0⟩⟩
+  have := B.separableSpace
+  have : TopologicalSpace.SeparableSpace H := G.denseRange.separableSpace G.ι.continuous
+  have : Nontrivial H := ⟨⟨G.ι (B.w 0), 0, fun h ↦ by simpa [h] using B.orthonormal.1 0⟩⟩
+  have : Nontrivial V := ⟨⟨B.w 0, 0, fun h ↦ by simpa [h] using B.orthonormal.1 0⟩⟩
   set μ := volume.restrict (Ioc (0 : ℝ) T) with hμ
   -- The form `a₀ + a₁`: bounded, and `t ↦ (a₀ t + a₁ t).flip v` strongly measurable.
   obtain ⟨Mc, hMc, hA⟩ : ∃ Mc, 0 ≤ Mc ∧ ∀ t u v, |(a₀ t + a₁ t) u v| ≤ Mc * ‖u‖ * ‖v‖ :=
-    ⟨|M| + |M| * ‖G.ι‖, by positivity, fun t u v => by
+    ⟨|M| + |M| * ‖G.ι‖, by positivity, fun t u v ↦ by
       rw [add_apply, add_apply]
       refine (abs_add_le _ _).trans ?_
       calc _ ≤ |M| * ‖u‖ * ‖v‖ + |M| * ‖u‖ * (‖G.ι‖ * ‖v‖) := add_le_add
             ((ha.bound₀ t u v).trans (by gcongr; exact le_abs_self M))
             ((ha.bound₁ t u v).trans (by gcongr; exacts [le_abs_self M, G.ι.le_opNorm v]))
         _ = _ := by ring⟩
-  have hflip : ∀ t v, ‖(a₀ t + a₁ t).flip v‖ ≤ Mc * ‖v‖ := fun t v =>
-    ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u => by
+  have hflip : ∀ t v, ‖(a₀ t + a₁ t).flip v‖ ≤ Mc * ‖v‖ := fun t v ↦
+    ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ by
       rw [ContinuousLinearMap.flip_apply, Real.norm_eq_abs]
       exact (hA t u v).trans_eq (by ring)
-  have ha₀m : ∀ x v, Measurable fun t => a₀ t x v := fun x v =>
-    (LipschitzWith.of_dist_le' (K := |K| * ‖x‖ * ‖v‖) fun t s => by
+  have ha₀m : ∀ x v, Measurable fun t ↦ a₀ t x v := fun x v ↦
+    (LipschitzWith.of_dist_le' (K := |K| * ‖x‖ * ‖v‖) fun t s ↦ by
       rw [Real.dist_eq, Real.dist_eq]
       exact (ha.lipschitz₀ s t x v).trans ((by gcongr; exact le_abs_self K :
         K * |t - s| * ‖x‖ * ‖v‖ ≤ |K| * |t - s| * ‖x‖ * ‖v‖).trans_eq (by ring))).continuous.measurable
-  have hAm : ∀ v, StronglyMeasurable fun t => (a₀ t + a₁ t).flip v := fun v => by
+  have hAm : ∀ v, StronglyMeasurable fun t ↦ (a₀ t + a₁ t).flip v := fun v ↦ by
     have hh := B.stronglyMeasurable_of_inner
-      (h := fun t => (InnerProductSpace.toDual ℝ V).symm ((a₀ t + a₁ t).flip v)) fun x => by
+      (h := fun t ↦ (InnerProductSpace.toDual ℝ V).symm ((a₀ t + a₁ t).flip v)) fun x ↦ by
         convert (ha₀m x v).add (ha.meas₁ x v) using 1
         funext t; simp [InnerProductSpace.toDual_symm_apply, inner_add_left]
     simpa using (InnerProductSpace.toDual ℝ V).continuous.comp_stronglyMeasurable hh
   -- Step 1: Galerkin approximations `uₘ = Σ yₖ wₖ ∈ V`, `uₘ' = ι (Σ zₖ wₖ) ∈ H`.
   choose y z hyc hzc hy0 hz0 hyac hzac hyd hzd using
-    fun m => exists_galerkin_secondOrder B ha hT hf u₀ u₁ m
-  have huc : ∀ m, Continuous fun t => B.approx (y m t) := fun m => B.continuous_approx (hyc m)
-  have hwc : ∀ m, Continuous fun t => G.ι (B.approx (z m t)) := fun m =>
+    fun m ↦ exists_galerkin_secondOrder B ha hT hf u₀ u₁ m
+  have huc : ∀ m, Continuous fun t ↦ B.approx (y m t) := fun m ↦ B.continuous_approx (hyc m)
+  have hwc : ∀ m, Continuous fun t ↦ G.ι (B.approx (z m t)) := fun m ↦
     G.ι.continuous.comp (B.continuous_approx (hzc m))
   -- Step 2: the uniform energy bound.
   obtain ⟨C, hC⟩ := galerkin_secondOrder_energy B ha hT hf u₀ u₁
-  have hE := fun m => hC m (y m) (z m) (hyc m) (hzc m) (hy0 m) (hz0 m) (hyac m) (hzac m) (hyd m)
+  have hE := fun m ↦ hC m (y m) (z m) (hyc m) (hzc m) (hy0 m) (hz0 m) (hyac m) (hzac m) (hyd m)
     (hzd m)
-  set U : ℕ → Lp V 2 μ := fun m => (memLp_of_continuous_Ioc (huc m) T).toLp _
-  set W : ℕ → Lp H 2 μ := fun m => (memLp_of_continuous_Ioc (hwc m) T).toLp _
-  have hU : ∀ m, (U m : ℝ → V) =ᵐ[μ] fun t => B.approx (y m t) := fun m => MemLp.coeFn_toLp _
-  have hW : ∀ m, (W m : ℝ → H) =ᵐ[μ] fun t => G.ι (B.approx (z m t)) := fun m =>
+  set U : ℕ → Lp V 2 μ := fun m ↦ (memLp_of_continuous_Ioc (huc m) T).toLp _
+  set W : ℕ → Lp H 2 μ := fun m ↦ (memLp_of_continuous_Ioc (hwc m) T).toLp _
+  have hU : ∀ m, (U m : ℝ → V) =ᵐ[μ] fun t ↦ B.approx (y m t) := fun m ↦ MemLp.coeFn_toLp _
+  have hW : ∀ m, (W m : ℝ → H) =ᵐ[μ] fun t ↦ G.ι (B.approx (z m t)) := fun m ↦
     MemLp.coeFn_toLp _
-  have hU_bd := fun m => norm_toLp_le (huc m) (Real.sqrt_nonneg C) fun t ht =>
+  have hU_bd := fun m ↦ norm_toLp_le (huc m) (Real.sqrt_nonneg C) fun t ht ↦
     Real.le_sqrt_of_sq_le (by linarith [hE m t ht, sq_nonneg ‖G.ι (B.approx (z m t))‖])
-  have hW_bd := fun m => norm_toLp_le (hwc m) (Real.sqrt_nonneg C) fun t ht =>
+  have hW_bd := fun m ↦ norm_toLp_le (hwc m) (Real.sqrt_nonneg C) fun t ht ↦
     Real.le_sqrt_of_sq_le (by linarith [hE m t ht, sq_nonneg ‖B.approx (y m t)‖])
   -- Step 3: weakly convergent subsequences in `L²(0,T; V)` and `L²(0,T; H)`.
   obtain ⟨s₁, a, hs₁, hconv₁⟩ := exists_weak_subseq_L2 hT hU_bd
-  obtain ⟨s₂, b, hs₂, hconv₂⟩ := exists_weak_subseq_L2 hT fun m => hW_bd (s₁ m)
+  obtain ⟨s₂, b, hs₂, hconv₂⟩ := exists_weak_subseq_L2 hT fun m ↦ hW_bd (s₁ m)
   have hs : StrictMono (s₁ ∘ s₂) := hs₁.comp hs₂
-  have hconvU : ∀ ℓ : Lp V 2 μ →L[ℝ] ℝ, Tendsto (fun j => ℓ (U (s₁ (s₂ j)))) atTop (𝓝 (ℓ a)) :=
-    fun ℓ => (tendsto_clm_of_weak hconv₁ ℓ).comp hs₂.tendsto_atTop
+  have hconvU : ∀ ℓ : Lp V 2 μ →L[ℝ] ℝ, Tendsto (fun j ↦ ℓ (U (s₁ (s₂ j)))) atTop (𝓝 (ℓ a)) :=
+    fun ℓ ↦ (tendsto_clm_of_weak hconv₁ ℓ).comp hs₂.tendsto_atTop
   refine ⟨a, b, Lp.memLp a, Lp.memLp b, ?_, ?_⟩
   -- Step 4a: the velocity relation passes to the limit.
   · refine (PDEResLib.hasWeakLineDeriv_ι_iff_C1 G ((Lp.memLp a).integrable one_le_two)
-      ((Lp.memLp b).integrable one_le_two)).2 fun v φ hφ hφc hφs => ?_
+      ((Lp.memLp b).integrable one_le_two)).2 fun v φ hφ hφc hφs ↦ ?_
     obtain ⟨ℓ₁, hℓ₁⟩ := exists_clm_integral (X := V) _ (memLp_cont_smul (E := StrongDual ℝ V)
       (hφ.continuous_deriv le_rfl) aestronglyMeasurable_const
-      (c := ‖(innerSL ℝ (G.ι v)).comp G.ι‖) fun _ => le_rfl)
+      (c := ‖(innerSL ℝ (G.ι v)).comp G.ι‖) fun _ ↦ le_rfl)
     obtain ⟨ℓ₂, hℓ₂⟩ := exists_clm_integral (X := H) _ (memLp_cont_smul (E := StrongDual ℝ H)
       hφ.continuous aestronglyMeasurable_const
-      (c := ‖InnerProductSpace.toDual ℝ H (G.ι v)‖) fun _ => le_rfl)
+      (c := ‖InnerProductSpace.toDual ℝ H (G.ι v)‖) fun _ ↦ le_rfl)
     have e₁ : ∀ (g : Lp V 2 μ) (u : ℝ → V), (g : ℝ → V) =ᵐ[μ] u →
-        ℓ₁ g = ∫ t in (0:ℝ)..T, deriv φ t * ⟪G.ι (u t), G.ι v⟫ := fun g u hg => by
+        ℓ₁ g = ∫ t in (0:ℝ)..T, deriv φ t * ⟪G.ι (u t), G.ι v⟫ := fun g u hg ↦ by
       rw [hℓ₁, intervalIntegral.integral_of_le hT.le]
       refine integral_congr_ae ?_
       filter_upwards [hg] with t ht
       simp [ht, real_inner_comm]
     have e₂ : ∀ (g : Lp H 2 μ) (w : ℝ → H), (g : ℝ → H) =ᵐ[μ] w →
-        ℓ₂ g = ∫ t in (0:ℝ)..T, φ t * ⟪w t, G.ι v⟫ := fun g w hg => by
+        ℓ₂ g = ∫ t in (0:ℝ)..T, φ t * ⟪w t, G.ι v⟫ := fun g w hg ↦ by
       rw [hℓ₂, intervalIntegral.integral_of_le hT.le]
       refine integral_congr_ae ?_
       filter_upwards [hg] with t ht
       simp [ht, real_inner_comm]
     rw [← e₁ a a EventuallyEq.rfl, ← e₂ b b EventuallyEq.rfl]
-    refine tendsto_nhds_unique (hconvU ℓ₁) (((tendsto_clm_of_weak hconv₂ ℓ₂).neg).congr fun j => ?_)
+    refine tendsto_nhds_unique (hconvU ℓ₁) (((tendsto_clm_of_weak hconv₂ ℓ₂).neg).congr fun j ↦ ?_)
     rw [e₁ _ _ (hU _), e₂ _ _ (hW _)]
     exact (galerkin_secondOrder_velocity B hT (hyac _) (hyd _) v φ hφ hφc hφs).symm
   -- Step 4b: the limit equation tested against the basis vectors `wₖ`.
@@ -146,18 +146,18 @@ theorem exists_weakSolution_secondOrder (G : GelfandTriple V H) (B : Basis G)
     intro k
     obtain ⟨ℓ₁, hℓ₁⟩ := exists_clm_integral (X := V) _ (memLp_cont_smul (E := StrongDual ℝ V)
       hφ2 aestronglyMeasurable_const
-      (c := ‖(innerSL ℝ (G.ι (B.w k))).comp G.ι‖) fun _ => le_rfl)
+      (c := ‖(innerSL ℝ (G.ι (B.w k))).comp G.ι‖) fun _ ↦ le_rfl)
     obtain ⟨ℓ₂, hℓ₂⟩ := exists_clm_integral (X := V) _ (memLp_cont_smul (E := StrongDual ℝ V)
-      hφ0 (hAm (B.w k)).aestronglyMeasurable fun t => hflip t (B.w k))
+      hφ0 (hAm (B.w k)).aestronglyMeasurable fun t ↦ hflip t (B.w k))
     have e : ∀ (g : Lp V 2 μ) (u : ℝ → V), (g : ℝ → V) =ᵐ[μ] u → ℓ₁ g + ℓ₂ g
         = (∫ t in (0:ℝ)..T, deriv (deriv φ) t * ⟪G.ι (u t), G.ι (B.w k)⟫)
-          + ∫ t in (0:ℝ)..T, φ t * (a₀ t (u t) (B.w k) + a₁ t (u t) (B.w k)) := fun g u hg => by
+          + ∫ t in (0:ℝ)..T, φ t * (a₀ t (u t) (B.w k) + a₁ t (u t) (B.w k)) := fun g u hg ↦ by
       rw [hℓ₁, hℓ₂, intervalIntegral.integral_of_le hT.le, intervalIntegral.integral_of_le hT.le]
       congr 1 <;> refine integral_congr_ae ?_ <;> filter_upwards [hg] with t ht <;>
         simp [ht, real_inner_comm, mul_add]
     have hlim := (hconvU ℓ₁).add (hconvU ℓ₂)
     rw [e a a EventuallyEq.rfl] at hlim
-    have hR : Tendsto (fun j => (∫ t in (0:ℝ)..T, φ t * ⟪f t, G.ι (B.w k)⟫)
+    have hR : Tendsto (fun j ↦ (∫ t in (0:ℝ)..T, φ t * ⟪f t, G.ι (B.w k)⟫)
         + φ 0 * ⟪u₁, G.ι (B.w k)⟫ - deriv φ 0 * ⟪G.ι (B.projV (s₁ (s₂ j)) u₀), G.ι (B.w k)⟫)
         atTop (𝓝 ((∫ t in (0:ℝ)..T, φ t * ⟪f t, G.ι (B.w k)⟫) + φ 0 * ⟪u₁, G.ι (B.w k)⟫
           - deriv φ 0 * ⟪G.ι u₀, G.ι (B.w k)⟫)) :=
@@ -172,14 +172,14 @@ theorem exists_weakSolution_secondOrder (G : GelfandTriple V H) (B : Basis G)
   -- Step 5: extension to all `v ∈ V` by density of `span (wₖ)`.
   obtain ⟨Cφ, hCφ0, hCφ⟩ := exists_bound_Icc hφ0 T
   obtain ⟨Λ₁, hΛ₁⟩ := exists_clm_inner (G := G) hφ2 (G.ι.comp_memLp' (Lp.memLp a))
-  obtain ⟨Λ₂, hΛ₂⟩ := exists_clm_of_integral' (μ := μ) (fun t => φ t • (a₀ t + a₁ t) (a t))
-    (fun x => by
-      have hfl : AEStronglyMeasurable (fun t => (a₀ t + a₁ t).flip x (a t)) μ :=
-        Continuous.comp_aestronglyMeasurable₂ (g := fun (L : StrongDual ℝ V) (w : V) => L w)
+  obtain ⟨Λ₂, hΛ₂⟩ := exists_clm_of_integral' (μ := μ) (fun t ↦ φ t • (a₀ t + a₁ t) (a t))
+    (fun x ↦ by
+      have hfl : AEStronglyMeasurable (fun t ↦ (a₀ t + a₁ t).flip x (a t)) μ :=
+        Continuous.comp_aestronglyMeasurable₂ (g := fun (L : StrongDual ℝ V) (w : V) ↦ L w)
           isBoundedBilinearMap_apply.continuous (hAm x).aestronglyMeasurable
           (Lp.aestronglyMeasurable a)
-      exact (hφ0.aestronglyMeasurable.mul hfl).congr (ae_of_all _ fun t => by simp [mul_add]))
-    (fun t => Cφ * Mc * ‖a t‖) (((Lp.memLp a).integrable one_le_two).norm.const_mul _)
+      exact (hφ0.aestronglyMeasurable.mul hfl).congr (ae_of_all _ fun t ↦ by simp [mul_add]))
+    (fun t ↦ Cφ * Mc * ‖a t‖) (((Lp.memLp a).integrable one_le_two).norm.const_mul _)
     (by
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht x
       rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, abs_mul]

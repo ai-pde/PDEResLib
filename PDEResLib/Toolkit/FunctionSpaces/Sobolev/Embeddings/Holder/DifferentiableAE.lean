@@ -52,42 +52,42 @@ a Lebesgue point of `G` of exponent `q`:
 `μ(B̄(x, r))⁻¹ ∫_{B̄(x, r)} ‖G y - G x‖^q dμ(y) → 0` as `r → 0⁺`. -/
 theorem ae_tendsto_lintegral_enorm_sub_rpow_div {H : Type*} [NormedAddCommGroup H] {G : E → H}
     {q : ℝ} (hq : 1 ≤ q) (hG : MemLp G (ENNReal.ofReal q) μ) :
-    ∀ᵐ x ∂μ, Tendsto (fun r => (∫⁻ y in closedBall x r, ‖G y - G x‖ₑ ^ q ∂μ) /
+    ∀ᵐ x ∂μ, Tendsto (fun r ↦ (∫⁻ y in closedBall x r, ‖G y - G x‖ₑ ^ q ∂μ) /
       μ (closedBall x r)) (𝓝[>] 0) (𝓝 0) := by
   have hq0 : 0 < q := by linarith
-  set G' := hG.1.mk G
-  have hG' : StronglyMeasurable G' := hG.1.stronglyMeasurable_mk
-  have hGG' : G =ᵐ[μ] G' := hG.1.ae_eq_mk
+  set G' := hG.aestronglyMeasurable.mk G
+  have hG' : StronglyMeasurable G' := hG.aestronglyMeasurable.stronglyMeasurable_mk
+  have hGG' : G =ᵐ[μ] G' := hG.aestronglyMeasurable.ae_eq_mk
   obtain ⟨t, htc, ht⟩ := hG'.isSeparable_range
   set v := IsUnifLocDoublingMeasure.vitaliFamily μ 1
-  set φ : ℕ → H → E → ℝ≥0∞ := fun N c => (ball (0 : E) N).indicator fun y => ‖G' y - c‖ₑ ^ q
-  have main : ∀ᵐ x ∂μ, ∀ N : ℕ, ∀ c ∈ t, Tendsto (fun a => (∫⁻ y in a, φ N c y ∂μ) / μ a)
+  set φ : ℕ → H → E → ℝ≥0∞ := fun N c ↦ (ball (0 : E) N).indicator fun y ↦ ‖G' y - c‖ₑ ^ q
+  have main : ∀ᵐ x ∂μ, ∀ N : ℕ, ∀ c ∈ t, Tendsto (fun a ↦ (∫⁻ y in a, φ N c y ∂μ) / μ a)
       (v.filterAt x) (𝓝 (φ N c x)) := by
     rw [ae_all_iff]
     intro N
     rw [ae_ball_iff htc]
     intro c _
     refine v.ae_tendsto_lintegral_div ?_ ?_
-    · exact (((hG'.sub stronglyMeasurable_const).enorm.pow_const q).indicator
+    · exact (((hG'.sub stronglyMeasurable_const).eNorm.pow_const q).indicator
         measurableSet_ball).aemeasurable
-    · haveI : IsFiniteMeasure (μ.restrict (ball (0 : E) N)) :=
+    · have : IsFiniteMeasure (μ.restrict (ball (0 : E) N)) :=
         isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
-      have hm : MemLp (fun y => G' y - c) (ENNReal.ofReal q) (μ.restrict (ball (0 : E) N)) :=
+      have hm : MemLp (fun y ↦ G' y - c) (ENNReal.ofReal q) (μ.restrict (ball (0 : E) N)) :=
         ((hG.ae_eq hGG').restrict _).sub (memLp_const c)
-      have := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top (by simpa using hq0) (by simp)
+      have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by simpa using hq0) (by simp)
         hm.eLpNorm_lt_top
       rw [ENNReal.toReal_ofReal hq0.le] at this
       simp only [φ, lintegral_indicator measurableSet_ball]
       exact this.ne
   filter_upwards [main, hGG'] with x hx hxG
   -- the convergence for each `c ∈ t`
-  have M : ∀ c ∈ t, Tendsto (fun r => (∫⁻ y in closedBall x r, ‖G' y - c‖ₑ ^ q ∂μ) /
+  have M : ∀ c ∈ t, Tendsto (fun r ↦ (∫⁻ y in closedBall x r, ‖G' y - c‖ₑ ^ q ∂μ) /
       μ (closedBall x r)) (𝓝[>] 0) (𝓝 (‖G' x - c‖ₑ ^ q)) := by
     intro c hc
     obtain ⟨N, hN⟩ := exists_nat_gt ‖x‖
     have hxN : x ∈ ball (0 : E) N := mem_ball_zero_iff.2 hN
     have h1 := (hx N c hc).comp (IsUnifLocDoublingMeasure.tendsto_closedBall_filterAt μ
-      (fun _ => x) id tendsto_id (eventually_mem_nhdsWithin.mono fun r (hr : 0 < r) => by
+      (fun _ ↦ x) id tendsto_id (eventually_mem_nhdsWithin.mono fun r (hr : 0 < r) ↦ by
         simpa using hr.le))
     simp only [φ, indicator_of_mem hxN] at h1
     refine h1.congr' ?_
@@ -95,7 +95,7 @@ theorem ae_tendsto_lintegral_enorm_sub_rpow_div {H : Type*} [NormedAddCommGroup 
     filter_upwards [Ioo_mem_nhdsGT hδ] with r hr
     simp only [Function.comp_apply, id]
     congr 1
-    refine setLIntegral_congr_fun measurableSet_closedBall fun y hy => ?_
+    refine setLIntegral_congr_fun measurableSet_closedBall fun y hy ↦ ?_
     exact indicator_of_mem (hδN (closedBall_subset_closedBall hr.2.le hy)) _
   -- the estimate
   rw [ENNReal.tendsto_nhds_zero]
@@ -111,7 +111,7 @@ theorem ae_tendsto_lintegral_enorm_sub_rpow_div {H : Type*} [NormedAddCommGroup 
     obtain ⟨c, hct, hc⟩ := EMetric.mem_closure_iff.1 hx' (η ^ q⁻¹)
       (ENNReal.rpow_pos_of_nonneg hη (by positivity))
     refine ⟨c, hct, ?_⟩
-    rw [← edist_eq_enorm_sub]
+    rw [← eDist_eq_eNorm_sub]
     calc edist (G' x) c ^ q < (η ^ q⁻¹) ^ q := ENNReal.rpow_lt_rpow hc hq0
       _ = η := ENNReal.rpow_inv_rpow hq0.ne' η
   filter_upwards [(tendsto_order.1 (M c hct)).2 η hc, self_mem_nhdsWithin] with r hr hr0
@@ -121,11 +121,11 @@ theorem ae_tendsto_lintegral_enorm_sub_rpow_div {H : Type*} [NormedAddCommGroup 
   refine ENNReal.div_le_of_le_mul ?_
   calc ∫⁻ y in closedBall x r, ‖G y - G x‖ₑ ^ q ∂μ
       = ∫⁻ y in closedBall x r, ‖G' y - G' x‖ₑ ^ q ∂μ :=
-        lintegral_congr_ae (ae_restrict_of_ae (hGG'.mono fun y hy => by simp only [hy, hxG]))
+        lintegral_congr_ae (ae_restrict_of_ae (hGG'.mono fun y hy ↦ by simp only [hy, hxG]))
     _ ≤ ∫⁻ y in closedBall x r, 2 ^ (q - 1) * (‖G' y - c‖ₑ ^ q + ‖G' x - c‖ₑ ^ q) ∂μ := by
-        refine lintegral_mono fun y => ?_
+        refine lintegral_mono fun y ↦ ?_
         refine (ENNReal.rpow_le_rpow ?_ hq0.le).trans (ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq)
-        simp only [← edist_eq_enorm_sub]
+        simp only [← eDist_eq_eNorm_sub]
         exact edist_triangle_right _ _ _
     _ = 2 ^ (q - 1) * ((∫⁻ y in closedBall x r, ‖G' y - c‖ₑ ^ q ∂μ) +
           ‖G' x - c‖ₑ ^ q * μ (closedBall x r)) := by
@@ -173,26 +173,26 @@ private theorem MemWkp.ae_hasFDerivAt_of_isBounded {B : Opens E}
   have hG : MemLp G (ENNReal.ofReal q.toReal) μ := by
     rw [ENNReal.ofReal_toReal hqt]
     exact (memLp_indicator_iff_restrict (f := D) (p := q) (μ := μ)
-      B.isOpen.measurableSet).2 hD
+      B.isOpen.measurableSet.nullMeasurableSet).2 hD
   filter_upwards [ae_restrict_of_ae (ae_tendsto_lintegral_enorm_sub_rpow_div hq1' hG),
     ae_restrict_mem B.isOpen.measurableSet] with x hx hxB
   set L := D x
   have hGx : G x = L := indicator_of_mem hxB D
   -- the affine function `a y = L y - L x` and `w = f - a`
-  set a : E → F := fun y => L y - L x
+  set a : E → F := fun y ↦ L y - L x
   have ha : ContDiff ℝ ⊤ a := L.contDiff.sub contDiff_const
-  have hfa : ∀ y, fderiv ℝ a y = L := fun y => (L.hasFDerivAt.sub_const (L x)).fderiv
+  have hfa : ∀ y, fderiv ℝ a y = L := fun y ↦ (L.hasFDerivAt.sub_const (L x)).fderiv
   have hwa : MemWkp μ B q 1 a :=
     memWkp_of_contDiffOn_of_isCompact (Ω := ⊤) (ha.of_le (by exact_mod_cast le_top)).contDiffOn
       hB.isCompact_closure subset_closure (subset_univ _)
   have hw : MemWkp μ B q 1 (f - a) := hf.sub hwa
-  have hDw : weakFDeriv μ B (f - a) =ᵐ[μ.restrict B] fun y => G y - L := by
+  have hDw : weakFDeriv μ B (f - a) =ᵐ[μ.restrict B] fun y ↦ G y - L := by
     have h1 := ((hf.hasWeakFDeriv_weakFDeriv le_rfl).sub (hasWeakFDeriv_of_contDiffOn (μ := μ)
       (ha.of_le (by exact_mod_cast le_top)).contDiffOn)).weakFDeriv_ae_eq
     filter_upwards [h1, ae_restrict_mem B.isOpen.measurableSet] with y hy hyB
     rw [hy, Pi.sub_apply, hfa, show G y = D y from indicator_of_mem hyB D]
   have hgw : ContinuousOn (g - a) B := hgc.sub ha.continuous.continuousOn
-  have hgwf : g - a =ᵐ[μ.restrict B] f - a := hgf.mono fun y hy => by simp [hy]
+  have hgwf : g - a =ᵐ[μ.restrict B] f - a := hgf.mono fun y hy ↦ by simp [hy]
   -- the constants
   set C₀ : ℝ≥0∞ := 3 * μ (ball 0 1) ^ (-(1 / q.toReal)) * ENNReal.ofReal (1 - n / q.toReal)⁻¹
   set C₁ : ℝ≥0∞ := C₀ * μ (ball (0 : E) 1) ^ (1 / q.toReal) * ENNReal.ofReal (2 ^ (n / q.toReal))
@@ -202,7 +202,7 @@ private theorem MemWkp.ae_hasFDerivAt_of_isBounded {B : Opens E}
     · exact ENNReal.rpow_ne_top_of_ne_zero (measure_ball_pos μ 0 one_pos).ne'
         measure_ball_lt_top.ne
     · exact ENNReal.rpow_ne_top_of_nonneg (by positivity) measure_ball_lt_top.ne
-  set R : ℝ → ℝ≥0∞ := fun r => (∫⁻ y in closedBall x r, ‖G y - G x‖ₑ ^ q.toReal ∂μ) /
+  set R : ℝ → ℝ≥0∞ := fun r ↦ (∫⁻ y in closedBall x r, ‖G y - G x‖ₑ ^ q.toReal ∂μ) /
     μ (closedBall x r)
   -- the estimate for small `h`
   obtain ⟨δ, hδ, hδB⟩ := nhds_basis_closedBall.mem_iff.mp (B.isOpen.mem_nhds hxB)
@@ -240,13 +240,14 @@ private theorem MemWkp.ae_hasFDerivAt_of_isBounded {B : Opens E}
         (R (2 * ‖h‖) * (ENNReal.ofReal ((2 * ‖h‖) ^ finrank ℝ E) * μ (ball (0 : E) 1))) ^
           (1 / q.toReal) := by
       rw [eLpNorm_congr_ae (ae_restrict_of_ae_restrict_of_subset hball hDw)]
-      calc eLpNorm (fun y => G y - L) q (μ.restrict (ball m ‖h‖))
-          ≤ eLpNorm (fun y => G y - G x) q (μ.restrict (closedBall x (2 * ‖h‖))) := by
+      calc eLpNorm (fun y ↦ G y - L) q (μ.restrict (ball m ‖h‖))
+          ≤ eLpNorm (fun y ↦ G y - G x) q (μ.restrict (closedBall x (2 * ‖h‖))) := by
             rw [hGx]
             exact eLpNorm_mono_measure _ (Measure.restrict_mono
               (by simpa only [add_sub_cancel_left] using hmx) le_rfl)
         _ = (∫⁻ y in closedBall x (2 * ‖h‖), ‖G y - G x‖ₑ ^ q.toReal ∂μ) ^ (1 / q.toReal) :=
-            eLpNorm_eq_lintegral_rpow_enorm_toReal (by positivity) hqt
+            eLpNorm_eq_lintegral_rpow_eNorm_toReal (by positivity) hqt
+              (hG.aestronglyMeasurable.restrict.sub aestronglyMeasurable_const)
         _ = _ := by
             rw [← Measure.addHaar_closedBall μ x (by positivity)]
             congr 1
@@ -270,13 +271,13 @@ private theorem MemWkp.ae_hasFDerivAt_of_isBounded {B : Opens E}
           simp only [C₁]
           ring
   -- the limit
-  have hlim : Tendsto (fun r => C₁ * R r ^ (1 / q.toReal)) (𝓝[>] 0) (𝓝 0) := by
+  have hlim : Tendsto (fun r ↦ C₁ * R r ^ (1 / q.toReal)) (𝓝[>] 0) (𝓝 0) := by
     have h1 := ENNReal.Tendsto.const_mul
       ((ENNReal.continuous_rpow_const (y := 1 / q.toReal)).tendsto 0 |>.comp hx) (Or.inr hC₁)
     rwa [Function.comp_def, ENNReal.zero_rpow_of_pos (by positivity), mul_zero] at h1
-  have h2 : Tendsto (fun h : E => 2 * ‖h‖) (𝓝[≠] 0) (𝓝[>] 0) := by
+  have h2 : Tendsto (fun h : E ↦ 2 * ‖h‖) (𝓝[≠] 0) (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-    · have : Tendsto (fun h : E => 2 * ‖h‖) (𝓝 0) (𝓝 (2 * ‖(0 : E)‖)) :=
+    · have : Tendsto (fun h : E ↦ 2 * ‖h‖) (𝓝 0) (𝓝 (2 * ‖(0 : E)‖)) :=
         (continuous_const.mul continuous_norm).tendsto 0
       simpa using this.mono_left nhdsWithin_le_nhds
     · filter_upwards [self_mem_nhdsWithin] with h (hh : h ≠ 0)
@@ -308,7 +309,7 @@ theorem MemWkp.ae_hasFDerivAt (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ p)
     (hnp : (finrank ℝ E : ℝ≥0∞) < p) {g : E → F} (hgc : ContinuousOn g Ω)
     (hgf : g =ᵐ[μ.restrict Ω] f) :
     ∀ᵐ x ∂μ.restrict Ω, HasFDerivAt g (weakFDeriv μ Ω f x) x := by
-  refine ae_restrict_of_forall_exists_ball fun z hz => ?_
+  refine ae_restrict_of_forall_exists_ball fun z hz ↦ ?_
   obtain ⟨r, hr, hrΩ⟩ := nhds_basis_closedBall.mem_iff.mp (Ω.isOpen.mem_nhds hz)
   set B : Opens E := ⟨ball z r, isOpen_ball⟩
   have hBΩ : B ≤ Ω := ball_subset_closedBall.trans hrΩ

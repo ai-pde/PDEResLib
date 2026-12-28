@@ -26,9 +26,9 @@ private theorem exists_schwartz_regularized_abs (f : S) {ε : ℝ} (hε : 0 < ε
   have hq : q.HasTemperateGrowth := (HasTemperateGrowth.const ε⁻¹).mul f.hasTemperateGrowth
   let w (t : ℝ) := (1 + ‖t‖ ^ 2) ^ (-(1 / 2 : ℝ))
   have hw : w.HasTemperateGrowth := hasTemperateGrowth_one_add_norm_sq_rpow ℝ _
-  let g := SchwartzMap.smulLeftCLM ℝ (fun v => q v * w (q v)) f
-  have hg : (fun v => q v * w (q v)).HasTemperateGrowth := hq.mul (hw.comp hq)
-  refine ⟨g, fun v => ?_⟩
+  let g := SchwartzMap.smulLeftCLM ℝ (fun v ↦ q v * w (q v)) f
+  have hg : (fun v ↦ q v * w (q v)).HasTemperateGrowth := hq.mul (hw.comp hq)
+  refine ⟨g, fun v ↦ ?_⟩
   have he : f v ^ 2 + ε ^ 2 = ε ^ 2 * (1 + ‖q v‖ ^ 2) := by
     simp only [q, Real.norm_eq_abs, sq_abs]
     field_simp
@@ -41,11 +41,11 @@ private theorem exists_schwartz_regularized_abs (f : S) {ε : ℝ} (hε : 0 < ε
 
 private theorem exists_schwartz_tendsto_abs (f : S) :
     ∃ g : ℕ → S, (∀ n v, 0 ≤ g n v ∧ g n v ≤ |f v|) ∧
-      ∀ v, Tendsto (fun n => g n v) atTop (𝓝 |f v|) := by
+      ∀ v, Tendsto (fun n ↦ g n v) atTop (𝓝 |f v|) := by
   let ε (n : ℕ) : ℝ := ((n : ℝ) + 1)⁻¹
   have hε (n : ℕ) : 0 < ε n := by unfold ε; positivity
-  choose g hg using fun n => exists_schwartz_regularized_abs f (hε n)
-  refine ⟨g, ?_, fun v => ?_⟩
+  choose g hg using fun n ↦ exists_schwartz_regularized_abs f (hε n)
+  refine ⟨g, ?_, fun v ↦ ?_⟩
   · intro n v
     rw [hg]
     have hd : 0 < Real.sqrt (f v ^ 2 + (ε n) ^ 2) := Real.sqrt_pos.2 (by positivity)
@@ -58,10 +58,10 @@ private theorem exists_schwartz_tendsto_abs (f : S) :
     · simp [hg, hv]
     have he : Tendsto ε atTop (𝓝 0) :=
       tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
-    have hpow : Tendsto (fun n => f v ^ 2 + (ε n) ^ 2) atTop
+    have hpow : Tendsto (fun n ↦ f v ^ 2 + (ε n) ^ 2) atTop
         (𝓝 (f v ^ 2 + (0 : ℝ) ^ 2)) := tendsto_const_nhds.add (he.pow 2)
     have hs := hpow.sqrt
-    have hl : Tendsto (fun n => f v ^ 2 / Real.sqrt (f v ^ 2 + (ε n) ^ 2)) atTop
+    have hl : Tendsto (fun n ↦ f v ^ 2 / Real.sqrt (f v ^ 2 + (ε n) ^ 2)) atTop
         (𝓝 (f v ^ 2 / Real.sqrt (f v ^ 2 + (0 : ℝ) ^ 2))) := tendsto_const_nhds.div hs
       (show Real.sqrt (f v ^ 2 + (0 : ℝ) ^ 2) ≠ 0 by positivity)
     have hlim : (f v) ^ 2 / Real.sqrt (f v ^ 2 + (0 : ℝ) ^ 2) = |f v| := by
@@ -78,13 +78,13 @@ theorem exists_collisionDifferenceEnergyWith_abs_le_sobolev
     (hγ' : γ < -(3 / 2 : ℝ)) (hβ₀ : -(3 / 2 : ℝ) < γ + 2 * s) (hβ : γ + 2 * s < 0)
     (hkin : ∀ r ≥ 0, J.kin r = r ^ γ) (hk : Measurable J.kin) :
     ∃ M : ℝ≥0∞, M ≠ ⊤ ∧ ∀ f h : S,
-      collisionDifferenceEnergyWith J (fun v => |f v|) h ≤
+      collisionDifferenceEnergyWith J (fun v ↦ |f v|) h ≤
         M * (eLpNorm f 1 volume + eLpNorm f 2 volume) *
           ‖(BesselPotentialSpace.ofSchwartz (h.postcompCLM Complex.ofRealCLM) :
-            BesselPotentialSpace V ℂ s 2)‖ₑ ^ 2 := by
+            PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ ^ 2 := by
   obtain ⟨M, hM, hbound⟩ := exists_collisionDifferenceEnergyWith_le_sobolev_of_nonneg
     ht hfwd hs₀ hs hγ hγ' hβ₀ hβ hkin hk
-  refine ⟨M, hM, fun f h => ?_⟩
+  refine ⟨M, hM, fun f h ↦ ?_⟩
   obtain ⟨g, hg, htend⟩ := exists_schwartz_tendsto_abs f
   let A (n : ℕ) (x : Z) := ENNReal.ofReal
     (g n x.1.2 * (h (postVel x.1.1 x.1.2 x.2) - h x.1.1) ^ 2)
@@ -93,18 +93,18 @@ theorem exists_collisionDifferenceEnergyWith_abs_le_sobolev
     have hh := h.continuous.measurable
     unfold A postVel
     fun_prop
-  have he (x : Z) : liminf (fun n => A n x) atTop =
+  have he (x : Z) : liminf (fun n ↦ A n x) atTop =
       ENNReal.ofReal (|f x.1.2| * (h (postVel x.1.1 x.1.2 x.2) - h x.1.1) ^ 2) :=
     (ENNReal.continuous_ofReal.continuousAt.tendsto.comp
       ((htend x.1.2).mul_const _)).liminf_eq
   have hl (n : ℕ) (p : ℝ≥0∞) : eLpNorm (g n) p volume ≤ eLpNorm f p volume := by
-    refine eLpNorm_mono_ae (ae_of_all _ fun v => ?_)
+    refine eLpNorm_mono_ae (g n).continuous.aestronglyMeasurable (ae_of_all _ fun v ↦ ?_)
     simpa only [Real.norm_eq_abs, abs_of_nonneg (hg n v).1] using (hg n v).2
   unfold collisionDifferenceEnergyWith
   simp_rw [← he]
-  refine (lintegral_liminf_le fun n => hA n).trans ?_
-  refine liminf_le_of_frequently_le' (Frequently.of_forall fun n => ?_)
-  exact (hbound (g n) h (fun v => (hg n v).1)).trans (by
+  refine (lintegral_liminf_le fun n ↦ hA n).trans ?_
+  refine liminf_le_of_frequently_le' (Frequently.of_forall fun n ↦ ?_)
+  exact (hbound (g n) h (fun v ↦ (hg n v).1)).trans (by
     gcongr <;> apply hl)
 
 end KineticTheory.Boltzmann.AMUXY.JFA

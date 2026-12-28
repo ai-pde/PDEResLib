@@ -69,9 +69,9 @@ theorem exists_eigenbasis {U : Set (Fin d → ℝ)} {hU : IsOpen U}
       (∀ k, solOpL2 (hU := hU) (φ k) = μs k • φ k) ∧
       (Submodule.span ℝ (Set.range φ)).topologicalClosure = ⊤ := by
   have hinj : Function.Injective (solOpL2 (d := d) (U := U) (hU := hU)) :=
-    (injective_iff_map_eq_zero _).2 fun f hf => solOpL2_injective f hf
+    (injective_iff_map_eq_zero _).2 fun f hf ↦ solOpL2_injective f hf
   obtain ⟨φ, μs, hμ, heig⟩ := CompactSymmetric.exists_hilbertBasis_eigenvectors_pos
     (not_finiteDimensional_L2 hU hne) (solOpL2 (d := d) (U := U) (hU := hU))
     (isCompactOperator_solOpL2 hUbdd) solOpL2_isSymmetric hinj
-    fun f => solOpL2_inner_self_nonneg f
+    fun f ↦ solOpL2_inner_self_nonneg f
   exact ⟨φ, μs, φ.orthonormal, hμ, heig, φ.dense_span⟩

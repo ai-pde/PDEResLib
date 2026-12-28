@@ -54,29 +54,29 @@ theorem MemWkp.exists_contDiff_holder {i m : ℕ} {p : ℝ≥0} (hf : MemWkp μ 
     by_cases hj : j ≤ i
     · obtain ⟨G, hG⟩ := (hf.of_le (by omega : j + 1 + m ≤ i + 1 + m))
         |>.exists_holderWith_weakIteratedFDeriv hp hmp hnp
-      exact ⟨G, fun _ => hG⟩
-    · exact ⟨0, fun h => absurd h hj⟩
+      exact ⟨G, fun _ ↦ hG⟩
+    · exact ⟨0, fun h ↦ absurd h hj⟩
   choose G hG using hex
-  set g : E → F := fun x => continuousMultilinearCurryFin0 ℝ E F (G 0 x)
-  have hG0 : ∀ x, G 0 x = (continuousMultilinearCurryFin0 ℝ E F).symm (g x) := fun x => by
+  set g : E → F := fun x ↦ continuousMultilinearCurryFin0 ℝ E F (G 0 x)
+  have hG0 : ∀ x, G 0 x = (continuousMultilinearCurryFin0 ℝ E F).symm (g x) := fun x ↦ by
     simp [g]
-  have hgf : g =ᵐ[μ] f := ((hG 0 (Nat.zero_le _)).2.1).mono fun x hx => by
+  have hgf : g =ᵐ[μ] f := ((hG 0 (Nat.zero_le _)).2.1).mono fun x hx ↦ by
     simp only [g, hx, weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.apply_symm_apply]
   have hgc : Continuous g :=
     (continuousMultilinearCurryFin0 ℝ E F).continuous.comp (hG 0 (Nat.zero_le _)).1
   have hD := (hf.of_le (by omega : i ≤ i + 1 + m)).hasWeakFTaylorSeriesUpTo
   obtain ⟨hcd, hder⟩ := hD.contDiffOn_of_ae_eq (by rwa [restrict_top_eq]) hgc.continuousOn
-    (G := G) (fun j _ hj => by rw [restrict_top_eq]; exact (hG j hj).2.1)
-    (fun j _ hj => (hG j hj).1.continuousOn)
+    (G := G) (fun j _ hj ↦ by rw [restrict_top_eq]; exact (hG j hj).2.1)
+    (fun j _ hj ↦ (hG j hj).1.continuousOn)
   have hiter : ∀ j ≤ i, ∀ x, iteratedFDeriv ℝ j g x = G j x := by
     intro j hj x
     rcases Nat.eq_zero_or_pos j with rfl | hpos
     · rw [hG0]; ext m; simp
     · exact hder j hpos hj x (mem_univ x)
-  refine ⟨g, contDiffOn_univ.1 hcd, hgf, fun j hj => ?_, fun j hj => ?_, ?_⟩
-  · exact EventuallyEq.trans (Eventually.of_forall fun x => hiter j hj x) (hG j hj).2.1
+  refine ⟨g, contDiffOn_univ.1 hcd, hgf, fun j hj ↦ ?_, fun j hj ↦ ?_, ?_⟩
+  · exact EventuallyEq.trans (Eventually.of_forall fun x ↦ hiter j hj x) (hG j hj).2.1
   · obtain ⟨M, hM⟩ := (hG j hj).2.2.2
-    exact ⟨M, fun x => (hiter j hj x).symm ▸ hM x⟩
+    exact ⟨M, fun x ↦ (hiter j hj x).symm ▸ hM x⟩
   · have : iteratedFDeriv ℝ i g = G i := funext (hiter i le_rfl)
     rw [this]; exact (hG i le_rfl).2.2.1
 

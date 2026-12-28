@@ -55,9 +55,9 @@ noncomputable def defectIntegrand (R : ℝ → (ι → ℝ) → ι → ℝ) (φ 
 /-- `(ρ, u)` is a weak solution of `∂ₜρ + div (ρ u) = 0` on `(0,1) × 𝕋^ι`, `u` being weakly
 divergence-free. -/
 structure IsWeakSolution (ρ : ℝ → (ι → ℝ) → ℝ) (u : ℝ → (ι → ℝ) → ι → ℝ) : Prop where
-  /-- For every `φ : TestFunction ι`, `fun t => ∫ x, weakIntegrand ρ u φ t x ∂ (vol ι)` is
+  /-- For every `φ : TestFunction ι`, `fun t ↦ ∫ x, weakIntegrand ρ u φ t x ∂ (vol ι)` is
   integrable. -/
-  integrable : ∀ φ : TestFunction ι, Integrable fun t => ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)
+  integrable : ∀ φ : TestFunction ι, Integrable fun t ↦ ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)
   /-- For every `φ : TestFunction ι`, `∫ t, ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)` vanishes. -/
   eq : ∀ φ : TestFunction ι, ∫ t, ∫ x, weakIntegrand ρ u φ t x ∂(vol ι) = 0
   /-- For every `t ∈ Ioo (0 : ℝ) 1`, `IsWeaklyDivFree (u t)`. -/
@@ -66,13 +66,13 @@ structure IsWeakSolution (ρ : ℝ → (ι → ℝ) → ℝ) (u : ℝ → (ι �
 /-- `(ρ, u, R)` is a weak solution of the continuity-defect equation
 `∂ₜρ + div (ρ u) = - div R` on `(0,1) × 𝕋^ι`, `u` being weakly divergence-free. -/
 structure IsWeakDefectSolution (ρ : ℝ → (ι → ℝ) → ℝ) (u R : ℝ → (ι → ℝ) → ι → ℝ) : Prop where
-  /-- For every `φ : TestFunction ι`, `fun t => ∫ x, weakIntegrand ρ u φ t x ∂ (vol ι)` is
+  /-- For every `φ : TestFunction ι`, `fun t ↦ ∫ x, weakIntegrand ρ u φ t x ∂ (vol ι)` is
   integrable. -/
-  integrable : ∀ φ : TestFunction ι, Integrable fun t => ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)
-  /-- For every `φ : TestFunction ι`, `fun t => ∫ x, defectIntegrand R φ t x ∂ (vol ι)` is
+  integrable : ∀ φ : TestFunction ι, Integrable fun t ↦ ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)
+  /-- For every `φ : TestFunction ι`, `fun t ↦ ∫ x, defectIntegrand R φ t x ∂ (vol ι)` is
   integrable. -/
   integrable_defect :
-    ∀ φ : TestFunction ι, Integrable fun t => ∫ x, defectIntegrand R φ t x ∂(vol ι)
+    ∀ φ : TestFunction ι, Integrable fun t ↦ ∫ x, defectIntegrand R φ t x ∂(vol ι)
   /-- For every `φ : TestFunction ι`, `∫ t, ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)` equals `- ∫ t,
   ∫ x, defectIntegrand R φ t x ∂(vol ι)`. -/
   eq : ∀ φ : TestFunction ι, ∫ t, ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)
@@ -82,7 +82,7 @@ structure IsWeakDefectSolution (ρ : ℝ → (ι → ℝ) → ℝ) (u R : ℝ �
 
 /-- A weak defect solution with vanishing defect is a weak solution. -/
 theorem IsWeakDefectSolution.isWeakSolution {ρ : ℝ → (ι → ℝ) → ℝ} {u : ℝ → (ι → ℝ) → ι → ℝ}
-    (h : IsWeakDefectSolution ρ u fun _ _ => 0) : IsWeakSolution ρ u where
+    (h : IsWeakDefectSolution ρ u fun _ _ ↦ 0) : IsWeakSolution ρ u where
   integrable := h.integrable
   eq φ := by rw [h.eq φ]; simp [defectIntegrand]
   divFree := h.divFree
@@ -97,8 +97,8 @@ structure IsClassicalDefectSolution (ρ : ℝ → (ι → ℝ) → ℝ) (u R : �
   u_smooth : IsSmoothPeriodic u
   /-- `R` is smooth and periodic. -/
   R_smooth : IsSmoothPeriodic R
-  /-- For every `t x`, `dt ρ t x + div (fun y => ρ t y • u t y) x` equals `- div (R t) x`. -/
-  eq : ∀ t x, dt ρ t x + div (fun y => ρ t y • u t y) x = - div (R t) x
+  /-- For every `t x`, `dt ρ t x + div (fun y ↦ ρ t y • u t y) x` equals `- div (R t) x`. -/
+  eq : ∀ t x, dt ρ t x + div (fun y ↦ ρ t y • u t y) x = - div (R t) x
   /-- For every `t x`, `div (u t) x` vanishes. -/
   divFree : ∀ t x, div (u t) x = 0
 
@@ -112,13 +112,13 @@ variable {ρ : ℝ → (ι → ℝ) → ℝ} {u R : ℝ → (ι → ℝ) → ι 
 smooth and periodic. -/
 theorem isSmoothPeriodic_weakIntegrand (hρ : IsSmoothPeriodic ρ) (hu : IsSmoothPeriodic u) :
     IsSmoothPeriodic (weakIntegrand ρ u φ) :=
-  hρ.mul (φ.smooth.dt.add (IsSmoothPeriodic.sum Finset.univ fun i _ =>
+  hρ.mul (φ.smooth.dt.add (IsSmoothPeriodic.sum Finset.univ fun i _ ↦
     (hu.apply i).mul (φ.smooth.pd i)))
 
 /-- If `R` is smooth and periodic, then `defectIntegrand R φ` is smooth and periodic. -/
 theorem isSmoothPeriodic_defectIntegrand (hR : IsSmoothPeriodic R) :
     IsSmoothPeriodic (defectIntegrand R φ) :=
-  IsSmoothPeriodic.sum Finset.univ fun i _ => (hR.apply i).mul (φ.smooth.pd i)
+  IsSmoothPeriodic.sum Finset.univ fun i _ ↦ (hR.apply i).mul (φ.smooth.pd i)
 
 omit [Fintype ι] in
 /-- The partial derivative of `(0 : (ι → ℝ) → ℝ)` in direction `i` vanishes. -/
@@ -134,19 +134,19 @@ theorem defectIntegrand_eq_zero {t : ℝ} (ht : t ∉ Icc φ.a φ.b) : defectInt
   funext x
   simp [defectIntegrand, φ.support t ht, pd_zero]
 
-/-- If `ρ` is smooth and periodic and `u` is smooth and periodic, then `fun t => ∫ x,
+/-- If `ρ` is smooth and periodic and `u` is smooth and periodic, then `fun t ↦ ∫ x,
 weakIntegrand ρ u φ t x ∂ (vol ι)` is integrable. -/
 theorem integrable_integral_weakIntegrand (hρ : IsSmoothPeriodic ρ) (hu : IsSmoothPeriodic u) :
-    Integrable fun t => ∫ x, weakIntegrand ρ u φ t x ∂(vol ι) :=
+    Integrable fun t ↦ ∫ x, weakIntegrand ρ u φ t x ∂(vol ι) :=
   (isSmoothPeriodic_weakIntegrand φ hρ hu).integrable_integral_of_support
-    (a := φ.a) (b := φ.b) fun _ ht => weakIntegrand_eq_zero φ ht
+    (a := φ.a) (b := φ.b) fun _ ht ↦ weakIntegrand_eq_zero φ ht
 
-/-- If `R` is smooth and periodic, then `fun t => ∫ x, defectIntegrand R φ t x ∂ (vol ι)` is
+/-- If `R` is smooth and periodic, then `fun t ↦ ∫ x, defectIntegrand R φ t x ∂ (vol ι)` is
 integrable. -/
 theorem integrable_integral_defectIntegrand (hR : IsSmoothPeriodic R) :
-    Integrable fun t => ∫ x, defectIntegrand R φ t x ∂(vol ι) :=
+    Integrable fun t ↦ ∫ x, defectIntegrand R φ t x ∂(vol ι) :=
   (isSmoothPeriodic_defectIntegrand φ hR).integrable_integral_of_support
-    (a := φ.a) (b := φ.b) fun _ ht => defectIntegrand_eq_zero φ ht
+    (a := φ.a) (b := φ.b) fun _ ht ↦ defectIntegrand_eq_zero φ ht
 
 end integrands
 
@@ -165,8 +165,8 @@ theorem isWeaklyDivFree (t : ℝ) : IsWeaklyDivFree (u t) := by
   have := integral_mul_div (hψ.of_le (by simp)) ((h.u_smooth.contDiff_slice t).of_le (by simp))
     hψp (h.u_smooth.periodic t)
   simp only [h.divFree t, mul_zero, integral_zero] at this
-  have e : ∀ x, ∑ i, u t x i * pd i ψ x = ∑ i, pd i ψ x * u t x i := fun x =>
-    Finset.sum_congr rfl fun i _ => mul_comm _ _
+  have e : ∀ x, ∑ i, u t x i * pd i ψ x = ∑ i, pd i ψ x * u t x i := fun x ↦
+    Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
   simp_rw [e]
   linarith
 
@@ -174,15 +174,15 @@ theorem isWeaklyDivFree (t : ℝ) : IsWeaklyDivFree (u t) := by
 `∫_{𝕋} ρ (∂ₜφ + u · ∇φ) = ∫_{𝕋} ∂ₜ(ρ φ) - ∫_{𝕋} R · ∇φ`. -/
 theorem integral_weakIntegrand_eq (φ : TestFunction (Fin (n + 1))) (t : ℝ) :
     ∫ x, weakIntegrand ρ u φ t x ∂(vol (Fin (n + 1)))
-      = (∫ x, dt (fun t x => ρ t x * φ t x) t x ∂(vol (Fin (n + 1))))
+      = (∫ x, dt (fun t x ↦ ρ t x * φ t x) t x ∂(vol (Fin (n + 1))))
         - ∫ x, defectIntegrand R φ t x ∂(vol (Fin (n + 1))) := by
-  set F : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ := fun y => ρ t y • u t y with hF
+  set F : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ := fun y ↦ ρ t y • u t y with hF
   have hρt := h.ρ_smooth.contDiff_slice t
   have hut := h.u_smooth.contDiff_slice t
   have hRt := h.R_smooth.contDiff_slice t
   have hφt := φ.smooth.contDiff_slice t
   have hF1 : ContDiff ℝ 1 F := (hρt.smul hut).of_le (by simp)
-  have hFp : IsPeriodic F := fun m x => by
+  have hFp : IsPeriodic F := fun m x ↦ by
     simp only [hF, h.ρ_smooth.periodic t m x, h.u_smooth.periodic t m x]
   -- integration by parts in `x` for the two divergence terms
   have hdiv1 := integral_mul_div (hφt.of_le (by simp)) hF1 (φ.smooth.periodic t) hFp
@@ -190,7 +190,7 @@ theorem integral_weakIntegrand_eq (φ : TestFunction (Fin (n + 1))) (t : ℝ) :
     (φ.smooth.periodic t) (h.R_smooth.periodic t)
   -- the pointwise decomposition of the integrand
   have hpt : ∀ x, weakIntegrand ρ u φ t x
-      = dt (fun t x => ρ t x * φ t x) t x
+      = dt (fun t x ↦ ρ t x * φ t x) t x
         + (φ t x * div F x + φ t x * div (R t) x)
         + ρ t x * ∑ i, u t x i * pd i (φ t) x := by
     intro x
@@ -204,42 +204,42 @@ theorem integral_weakIntegrand_eq (φ : TestFunction (Fin (n + 1))) (t : ℝ) :
   have cF : Continuous (div F) := continuous_div hF1
   have cR : Continuous (div (R t)) := continuous_div (hRt.of_le (by simp))
   have cφ : Continuous (φ t) := φ.smooth.continuous_slice t
-  have cpd : ∀ i, Continuous (pd i (φ t)) := fun i => continuous_pd hφt (by simp) i
+  have cpd : ∀ i, Continuous (pd i (φ t)) := fun i ↦ continuous_pd hφt (by simp) i
   have cρ : Continuous (ρ t) := h.ρ_smooth.continuous_slice t
-  have cu : ∀ i, Continuous fun x => u t x i := fun i =>
+  have cu : ∀ i, Continuous fun x ↦ u t x i := fun i ↦
     (continuous_apply i).comp (h.u_smooth.continuous_slice t)
-  have cRi : ∀ i, Continuous fun x => R t x i := fun i =>
+  have cRi : ∀ i, Continuous fun x ↦ R t x i := fun i ↦
     (continuous_apply i).comp (h.R_smooth.continuous_slice t)
-  have i1 : Integrable (fun x => dt (fun t x => ρ t x * φ t x) t x) (vol (Fin (n + 1))) :=
+  have i1 : Integrable (fun x ↦ dt (fun t x ↦ ρ t x * φ t x) t x) (vol (Fin (n + 1))) :=
     integrable_vol_of_continuous ((h.ρ_smooth.mul φ.smooth).dt.continuous_slice t)
-  have i2 : Integrable (fun x => φ t x * div F x + φ t x * div (R t) x) (vol (Fin (n + 1))) :=
+  have i2 : Integrable (fun x ↦ φ t x * div F x + φ t x * div (R t) x) (vol (Fin (n + 1))) :=
     integrable_vol_of_continuous ((cφ.mul cF).add (cφ.mul cR))
-  have i2a : Integrable (fun x => φ t x * div F x) (vol (Fin (n + 1))) :=
+  have i2a : Integrable (fun x ↦ φ t x * div F x) (vol (Fin (n + 1))) :=
     integrable_vol_of_continuous (cφ.mul cF)
-  have i2b : Integrable (fun x => φ t x * div (R t) x) (vol (Fin (n + 1))) :=
+  have i2b : Integrable (fun x ↦ φ t x * div (R t) x) (vol (Fin (n + 1))) :=
     integrable_vol_of_continuous (cφ.mul cR)
-  have i3 : Integrable (fun x => ρ t x * ∑ i, u t x i * pd i (φ t) x) (vol (Fin (n + 1))) :=
-    integrable_vol_of_continuous (cρ.mul (continuous_finsetSum _ fun i _ => (cu i).mul (cpd i)))
-  have i12 : Integrable (fun x => dt (fun t x => ρ t x * φ t x) t x
+  have i3 : Integrable (fun x ↦ ρ t x * ∑ i, u t x i * pd i (φ t) x) (vol (Fin (n + 1))) :=
+    integrable_vol_of_continuous (cρ.mul (continuous_finsetSum _ fun i _ ↦ (cu i).mul (cpd i)))
+  have i12 : Integrable (fun x ↦ dt (fun t x ↦ ρ t x * φ t x) t x
       + (φ t x * div F x + φ t x * div (R t) x)) (vol (Fin (n + 1))) := i1.add i2
   have hsum1 : (∫ x, ∑ i, pd i (φ t) x * F x i ∂(vol (Fin (n + 1))))
       = ∫ x, ρ t x * ∑ i, u t x i * pd i (φ t) x ∂(vol (Fin (n + 1))) := by
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
     beta_reduce
     rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [hF, Pi.smul_apply, smul_eq_mul]
     ring
   have hsum2 : (∫ x, ∑ i, pd i (φ t) x * R t x i ∂(vol (Fin (n + 1))))
       = ∫ x, defectIntegrand R φ t x ∂(vol (Fin (n + 1))) := by
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-    exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+    exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
   calc ∫ x, weakIntegrand ρ u φ t x ∂(vol (Fin (n + 1)))
-      = ∫ x, (dt (fun t x => ρ t x * φ t x) t x
+      = ∫ x, (dt (fun t x ↦ ρ t x * φ t x) t x
           + (φ t x * div F x + φ t x * div (R t) x)
           + ρ t x * ∑ i, u t x i * pd i (φ t) x) ∂(vol (Fin (n + 1))) :=
         integral_congr_ae (Filter.Eventually.of_forall hpt)
-    _ = (∫ x, dt (fun t x => ρ t x * φ t x) t x ∂(vol (Fin (n + 1))))
+    _ = (∫ x, dt (fun t x ↦ ρ t x * φ t x) t x ∂(vol (Fin (n + 1))))
           + ((∫ x, φ t x * div F x ∂(vol (Fin (n + 1))))
             + ∫ x, φ t x * div (R t) x ∂(vol (Fin (n + 1))))
           + ∫ x, ρ t x * ∑ i, u t x i * pd i (φ t) x ∂(vol (Fin (n + 1))) := by
@@ -253,12 +253,12 @@ theorem isWeakDefectSolution : IsWeakDefectSolution ρ u R where
   integrable φ := integrable_integral_weakIntegrand φ h.ρ_smooth h.u_smooth
   integrable_defect φ := integrable_integral_defectIntegrand φ h.R_smooth
   eq φ := by
-    have hsupp : ∀ t, t ∉ Icc φ.a φ.b → (fun x => ρ t x * φ t x) = 0 := fun t ht => by
+    have hsupp : ∀ t, t ∉ Icc φ.a φ.b → (fun x ↦ ρ t x * φ t x) = 0 := fun t ht ↦ by
       funext x; simp [φ.support t ht]
     have h0 := (h.ρ_smooth.mul φ.smooth).integral_integral_dt_eq_zero φ.a_le_b hsupp
-    have i1 : Integrable fun t => ∫ x, dt (fun t x => ρ t x * φ t x) t x ∂(vol (Fin (n + 1))) :=
+    have i1 : Integrable fun t ↦ ∫ x, dt (fun t x ↦ ρ t x * φ t x) t x ∂(vol (Fin (n + 1))) :=
       (h.ρ_smooth.mul φ.smooth).dt.integrable_integral_of_support (a := φ.a) (b := φ.b)
-        fun t ht => funext fun x => IsSmoothPeriodic.dt_eq_zero_of_notMem_Icc hsupp ht x
+        fun t ht ↦ funext fun x ↦ IsSmoothPeriodic.dt_eq_zero_of_notMem_Icc hsupp ht x
     have i2 := integrable_integral_defectIntegrand φ h.R_smooth
     simp_rw [h.integral_weakIntegrand_eq φ]
     rw [integral_sub i1 i2, h0, zero_sub]

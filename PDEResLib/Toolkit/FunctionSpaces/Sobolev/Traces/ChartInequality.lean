@@ -27,7 +27,7 @@ with `σ = boundaryMeasure Ω` and an explicit `C` depending only on the chart, 
 
 * Design: `Core/Design-Note/TRACES-DESIGN-2026-11-25.md`, wave T0b. The integration along `v` uses
   only that the segments `{Φ y + t v : 0 < t < η}` over the ball lie in `Ω`, Tonelli over graph
-  regions (`PDEResLib.setLIntegral_graphRegion_eq`, `Domains/GraphCoordinates.lean`) and the
+  regions (`PDEResLib.setLIntegral_graphRegion_eq`, `Domains/Graph/GraphCoordinates.lean`) and the
   chart comparison of
   `Domains/Boundary/Measure.lean`; no derivative of `g` is used, so Lipschitz charts suffice.
 * The one-dimensional step uses `‖f 0‖ ≤ ‖f t‖ + ∫_0^h ‖f'‖` and Hölder's inequality, so it needs
@@ -59,14 +59,14 @@ theorem enorm_le_enorm_add_lintegral_Ioo (hf : ContinuousOn f (Icc 0 h))
   have hsub : Icc 0 t ⊆ Icc 0 h := Icc_subset_Icc_right ht.2.le
   have hftc : ∫ s in (0 : ℝ)..t, f' s = f t - f 0 :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1.le (hf.mono hsub)
-      (fun s hs => hf' s ⟨hs.1, hs.2.trans ht.2⟩)
+      (fun s hs ↦ hf' s ⟨hs.1, hs.2.trans ht.2⟩)
       ((intervalIntegrable_iff_integrableOn_Icc_of_le ht.1.le).2 (hint.mono_set hsub))
   have h0 : f 0 = f t - ∫ s in (0 : ℝ)..t, f' s := by rw [hftc, sub_sub_cancel]
   rw [h0]
-  refine (enorm_sub_le).trans (add_le_add le_rfl ?_)
+  refine (eNorm_sub_le).trans (add_le_add le_rfl ?_)
   rw [intervalIntegral.integral_of_le ht.1.le]
-  exact (enorm_integral_le_lintegral_enorm _).trans
-    (lintegral_mono_set fun s hs => ⟨hs.1, hs.2.trans_lt ht.2⟩)
+  exact (eNorm_integral_le_lintegral_eNorm _).trans
+    (lintegral_mono_set fun s hs ↦ ⟨hs.1, hs.2.trans_lt ht.2⟩)
 
 /-- **One-dimensional trace inequality** on `(0, h)`, `1 ≤ p`: for `f` continuous on `[0, h]`
 with integrable derivative `f'` on `(0, h)`,
@@ -86,8 +86,8 @@ theorem ofReal_mul_enorm_rpow_le_lintegral_Ioo {p : ℝ} (hp : 1 ≤ p)
       (hint.mono_set Ioo_subset_Icc_self).aestronglyMeasurable
     have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
       (by simpa using hp) hm
-    rw [eLpNorm_one_eq_lintegral_enorm, eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (by simpa using zero_lt_one.trans_le hp) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_one_eq_lintegral_eNorm hm, eLpNorm_eq_lintegral_rpow_eNorm_toReal
+      (by simpa using zero_lt_one.trans_le hp) ENNReal.ofReal_ne_top hm,
       ENNReal.toReal_ofReal hp0, Measure.restrict_apply_univ, Real.volume_Ioo, sub_zero,
       ENNReal.toReal_one, div_one] at h1
     calc I ^ p ≤ (J ^ (1 / p) * H ^ (1 - 1 / p)) ^ p := ENNReal.rpow_le_rpow h1 hp0
@@ -132,18 +132,18 @@ theorem ofReal_mul_enorm_rpow_le_lintegral_segment {p : ℝ} (hp : 1 ≤ p) {η 
     ENNReal.ofReal η * ‖u x₀‖ₑ ^ p ≤ 2 ^ (p - 1) * max 1 ((ENNReal.ofReal η * ‖w‖ₑ) ^ p) *
       ∫⁻ t in Ioo 0 η, (‖u (x₀ + t • w)‖ₑ ^ p + ‖fderiv ℝ u (x₀ + t • w)‖ₑ ^ p) := by
   have hp0 : 0 ≤ p := zero_le_one.trans hp
-  have hline : Continuous fun t : ℝ => x₀ + t • w :=
+  have hline : Continuous fun t : ℝ ↦ x₀ + t • w :=
     continuous_const.add (continuous_id.smul continuous_const)
-  have hderiv : ∀ t : ℝ, HasDerivAt (fun t : ℝ => u (x₀ + t • w))
-      (fderiv ℝ u (x₀ + t • w) w) t := fun t => by
-    have h1 : HasDerivAt (fun t : ℝ => x₀ + t • w) w t := by
+  have hderiv : ∀ t : ℝ, HasDerivAt (fun t : ℝ ↦ u (x₀ + t • w))
+      (fderiv ℝ u (x₀ + t • w) w) t := fun t ↦ by
+    have h1 : HasDerivAt (fun t : ℝ ↦ x₀ + t • w) w t := by
       simpa using ((hasDerivAt_id t).smul_const w).const_add x₀
     exact (hu.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt t h1
-  have hcont : Continuous fun t : ℝ => u (x₀ + t • w) := hu.continuous.comp hline
-  have hDcont : Continuous fun t : ℝ => fderiv ℝ u (x₀ + t • w) :=
+  have hcont : Continuous fun t : ℝ ↦ u (x₀ + t • w) := hu.continuous.comp hline
+  have hDcont : Continuous fun t : ℝ ↦ fderiv ℝ u (x₀ + t • w) :=
     (hu.continuous_fderiv one_ne_zero).comp hline
   have h1 := ofReal_mul_enorm_rpow_le_lintegral_Ioo (h := η) hp hcont.continuousOn
-    (fun s _ => hderiv s) (hDcont.clm_apply continuous_const).integrableOn_Icc
+    (fun s _ ↦ hderiv s) (hDcont.clm_apply continuous_const).integrableOn_Icc
   simp only [zero_smul, add_zero] at h1
   set M := max 1 ((ENNReal.ofReal η * ‖w‖ₑ) ^ p)
   set a := ∫⁻ t in Ioo 0 η, ‖u (x₀ + t • w)‖ₑ ^ p
@@ -151,8 +151,8 @@ theorem ofReal_mul_enorm_rpow_le_lintegral_segment {p : ℝ} (hp : 1 ≤ p) {η 
   have hb : ENNReal.ofReal η ^ p * ∫⁻ t in Ioo 0 η, ‖fderiv ℝ u (x₀ + t • w) w‖ₑ ^ p ≤
       (ENNReal.ofReal η * ‖w‖ₑ) ^ p * b := by
     rw [ENNReal.mul_rpow_of_nonneg _ _ hp0, mul_assoc,
-      ← lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hp0 enorm_ne_top)]
-    refine mul_le_mul_right (lintegral_mono fun t => ?_) _
+      ← lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hp0 eNorm_ne_top)]
+    refine mul_le_mul_right (lintegral_mono fun t ↦ ?_) _
     rw [← ENNReal.mul_rpow_of_nonneg _ _ hp0, mul_comm]
     exact ENNReal.rpow_le_rpow (ContinuousLinearMap.le_opENorm _ _) hp0
   calc ENNReal.ofReal η * ‖u x₀‖ₑ ^ p
@@ -162,7 +162,7 @@ theorem ofReal_mul_enorm_rpow_le_lintegral_segment {p : ℝ} (hp : 1 ≤ p) {η 
         refine mul_le_mul_right (add_le_add (le_mul_of_one_le_left' (le_max_left _ _))
           (hb.trans (mul_le_mul_left (le_max_right _ _) _))) _
     _ = 2 ^ (p - 1) * M * (a + b) := by ring
-    _ = _ := by rw [lintegral_add_left (hcont.enorm.measurable.pow_const p)]
+    _ = _ := by rw [lintegral_add_left (hcont.eNorm.measurable.pow_const p)]
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {Ω : Set E}
 
@@ -183,7 +183,7 @@ theorem LipschitzChart.lintegral_boundaryMeasure_le (c : LipschitzChart Ω) {μ 
       ((1 + c.L * ‖c.v‖₊ : ℝ≥0) : ℝ≥0∞) ^ (finrank ℝ E - 1) * 2 ^ (p - 1) *
         max 1 ((ENNReal.ofReal η * ‖c.v‖ₑ) ^ p) *
           ∫⁻ x in Ω ∩ c.cylinder ρ η, (‖u x‖ₑ ^ p + ‖fderiv ℝ u x‖ₑ ^ p) ∂μ := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
   have hp0 : 0 ≤ p := zero_le_one.trans hp
   set ν := (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)))
   set π := kerProjAlong c.ℓ c.hv
@@ -191,13 +191,13 @@ theorem LipschitzChart.lintegral_boundaryMeasure_le (c : LipschitzChart Ω) {μ 
   set Φ := graphAlong c.ℓ c.v c.g
   set K := ((1 + c.L * ‖c.v‖₊ : ℝ≥0) : ℝ≥0∞) ^ (finrank ℝ E - 1)
   set M := 2 ^ (p - 1) * max 1 ((ENNReal.ofReal η * ‖c.v‖ₑ) ^ p)
-  set G : E → ℝ≥0∞ := fun x => ‖u x‖ₑ ^ p + ‖fderiv ℝ u x‖ₑ ^ p
-  have hup : Measurable fun x => ‖u x‖ₑ ^ p := hu.continuous.enorm.measurable.pow_const p
+  set G : E → ℝ≥0∞ := fun x ↦ ‖u x‖ₑ ^ p + ‖fderiv ℝ u x‖ₑ ^ p
+  have hup : Measurable fun x ↦ ‖u x‖ₑ ^ p := hu.continuous.eNorm.measurable.pow_const p
   have hG : Measurable G :=
-    hup.add ((hu.continuous_fderiv one_ne_zero).enorm.measurable.pow_const p)
+    hup.add ((hu.continuous_fderiv one_ne_zero).eNorm.measurable.pow_const p)
   have hMt : M ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by linarith)
     ENNReal.ofNat_ne_top) (max_lt ENNReal.one_lt_top (ENNReal.rpow_lt_top_of_nonneg hp0
-      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top enorm_ne_top))).ne
+      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top))).ne
   -- the boundary integral is bounded by an integral over the ball of `ker ℓ`
   have hA : ∫⁻ x in c.cylinder ρ η, ‖u x‖ₑ ^ p ∂boundaryMeasure Ω ≤
       K * ∫⁻ y in B, ‖u (Φ y)‖ₑ ^ p ∂ν := by
@@ -208,9 +208,9 @@ theorem LipschitzChart.lintegral_boundaryMeasure_le (c : LipschitzChart Ω) {μ 
             (continuous_graphAlong c.continuous_g).measurable, smul_eq_mul]
   -- the one-dimensional inequality along `v` from each graph point
   have hB : ∀ y, ENNReal.ofReal η * ‖u (Φ y)‖ₑ ^ p ≤
-      M * ∫⁻ t in Ioo 0 η, G ((y : E) + (c.g y + t) • c.v) := fun y => by
+      M * ∫⁻ t in Ioo 0 η, G ((y : E) + (c.g y + t) • c.v) := fun y ↦ by
     have h := ofReal_mul_enorm_rpow_le_lintegral_segment (F := F) hp (η := η) hu (Φ y) c.v
-    have heq : ∀ t : ℝ, Φ y + t • c.v = (y : E) + (c.g y + t) • c.v := fun t => by
+    have heq : ∀ t : ℝ, Φ y + t • c.v = (y : E) + (c.g y + t) • c.v := fun t ↦ by
       rw [show Φ y = (y : E) + c.g y • c.v from rfl, add_smul, add_assoc]
     simp_rw [heq] at h
     exact h
@@ -249,7 +249,7 @@ theorem LipschitzChart.exists_lintegral_boundaryMeasure_le (c : LipschitzChart �
     ∃ C : ℝ≥0, ∀ u : E → F, ContDiff ℝ 1 u →
       ∫⁻ x in c.cylinder ρ η, ‖u x‖ₑ ^ p ∂boundaryMeasure Ω ≤
         C * ∫⁻ x in Ω ∩ c.cylinder ρ η, (‖u x‖ₑ ^ p + ‖fderiv ℝ u x‖ₑ ^ p) ∂μ := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
   have hp0 : 0 ≤ p := zero_le_one.trans hp
   obtain ⟨c₀, hc₀, hμ⟩ := exists_map_kerProdEquivAlong_eq_smul c.hv μ
     (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)))
@@ -262,8 +262,8 @@ theorem LipschitzChart.exists_lintegral_boundaryMeasure_le (c : LipschitzChart �
   have hBt : B ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.mul_ne_top
     (ENNReal.pow_ne_top ENNReal.coe_ne_top) (ENNReal.rpow_ne_top_of_nonneg (by linarith)
       ENNReal.ofNat_ne_top)) (max_lt ENNReal.one_lt_top (ENNReal.rpow_lt_top_of_nonneg hp0
-        (ENNReal.mul_ne_top ENNReal.ofReal_ne_top enorm_ne_top))).ne
-  refine ⟨(D⁻¹ * B).toNNReal, fun u hu => ?_⟩
+        (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top))).ne
+  refine ⟨(D⁻¹ * B).toNNReal, fun u hu ↦ ?_⟩
   rw [ENNReal.coe_toNNReal (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hD0) hBt), mul_assoc]
   calc ∫⁻ x in c.cylinder ρ η, ‖u x‖ₑ ^ p ∂boundaryMeasure Ω
       = D⁻¹ * (D * ∫⁻ x in c.cylinder ρ η, ‖u x‖ₑ ^ p ∂boundaryMeasure Ω) := by

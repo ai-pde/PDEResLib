@@ -45,7 +45,7 @@ theorem one_le_nnnorm_torusWaveVector {k : Fin d → ℤ} (hk : k ≠ 0) :
   have h2 : |(k i : ℝ)| ≤ ‖torusWaveVector k‖ := by
     simpa [torusWaveVector, Real.norm_eq_abs] using
       PiLp.norm_apply_le (torusWaveVector k) i
-  rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm]
+  rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm]
   exact h1.trans h2
 
 /-- The stationary transport equation `v · ∇ₓ f = g₀ + ∑ⱼ ∂_{vⱼ} gⱼ` on `𝕋ᵈ × ℝᵈ`, tested
@@ -53,7 +53,7 @@ against each spatial Fourier mode and Schwartz velocity tests. With `g = 0` it i
 `IsWeakPeriodicStationaryTransport f g₀`. -/
 def IsWeakPeriodicStationaryDivSourceTransport (f g₀ : L²ₓᵥ) (g : Fin d → L²ₓᵥ) : Prop :=
   ∀ k, IsStationaryDivSourceTransportMode (torusWaveVector k)
-    (torusVelocityMode f k) (torusVelocityMode g₀ k) fun j => torusVelocityMode (g j) k
+    (torusVelocityMode f k) (torusVelocityMode g₀ k) fun j ↦ torusVelocityMode (g j) k
 
 /-- An `L²` source is the case `g = 0` of a divergence source. -/
 theorem IsWeakPeriodicStationaryTransport.isWeakPeriodicStationaryDivSourceTransport
@@ -62,11 +62,11 @@ theorem IsWeakPeriodicStationaryTransport.isWeakPeriodicStationaryDivSourceTrans
   intro k
   have h0 : torusVelocityMode (0 : L²ₓᵥ) k = 0 := by
     have h := tsum_enorm_sq_torusVelocityMode (0 : L²ₓᵥ)
-    rw [enorm_zero, zero_pow two_ne_zero, ENNReal.tsum_eq_zero] at h
+    rw [eNorm_zero, zero_pow two_ne_zero, tsum_eq_zero_iff] at h
     simpa using h k
-  have hz : (fun j => torusVelocityMode ((0 : Fin d → L²ₓᵥ) j) k) = 0 := funext fun _ => h0
+  have hz : (fun j ↦ torusVelocityMode ((0 : Fin d → L²ₓᵥ) j) k) = 0 := funext fun _ ↦ h0
   change IsStationaryDivSourceTransportMode _ _ _
-    (fun j => torusVelocityMode ((0 : Fin d → L²ₓᵥ) j) k)
+    (fun j ↦ torusVelocityMode ((0 : Fin d → L²ₓᵥ) j) k)
   rw [hz]
   exact (h k).isWeakDivSourceTransportMode
 
@@ -97,7 +97,7 @@ private theorem modeEnergy_le_of_weakStationaryDivSourceTransport
           gcongr
           rw [add_assoc]
           exact le_self_add
-    · rw [hw, enorm_zero, ENNReal.zero_rpow_of_pos (by positivity), zero_mul]
+    · rw [hw, eNorm_zero, ENNReal.zero_rpow_of_pos (by positivity), zero_mul]
       exact bot_le
   · exact (hfg k).spatialFrequencyEnergy_le hs (one_le_nnnorm_torusWaveVector hk) hb
 
@@ -112,11 +112,11 @@ theorem periodicSpatialEnergy_le_of_weakStationaryDivSourceTransport_scale
     periodicSpatialEnergy (s / (2 + s)) f ≤
       9216 * (((b : ℝ≥0∞) ^ (2 * s))⁻¹ * periodicVelocityEnergy s f +
         (b : ℝ≥0∞) ^ 2 * ‖g₀‖ₑ ^ 2 + (b : ℝ≥0∞) ^ 4 * ∑ j, ‖g j‖ₑ ^ 2) := by
-  have hmode := ENNReal.tsum_le_tsum (modeEnergy_le_of_weakStationaryDivSourceTransport hs hfg hb)
+  have hmode := tsum_le_tsum (modeEnergy_le_of_weakStationaryDivSourceTransport hs hfg hb)
   have hsum : ∑' k, ∑ j, ‖torusVelocityMode (g j) k‖ₑ ^ 2 = ∑ j, ‖g j‖ₑ ^ 2 := by
-    rw [Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
-    exact Finset.sum_congr rfl fun j _ => tsum_enorm_sq_torusVelocityMode (g j)
-  rw [ENNReal.tsum_mul_left, ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_mul_left,
+    rw [Summable.tsum_finsetSum fun _ _ ↦ CompleteLattice.summable]
+    exact Finset.sum_congr rfl fun j _ ↦ tsum_enorm_sq_torusVelocityMode (g j)
+  rw [ENNReal.tsum_mul_left, tsum_add, tsum_add, ENNReal.tsum_mul_left,
     ENNReal.tsum_mul_left, ENNReal.tsum_mul_left, hsum, tsum_enorm_sq_torusVelocityMode] at hmode
   unfold periodicSpatialEnergy periodicVelocityEnergy
   exact hmode
@@ -149,8 +149,8 @@ theorem periodicSpatialEnergy_le_of_weakStationaryDivSourceTransport
           (∑ j, ‖g j‖ₑ ^ 2 : ℝ≥0∞) ^ (s / (2 + s))) := by
   have h := le_frequencyEnergy_interpolate_two_sources hs (by norm_num : (9216 : ℝ≥0∞) ≠ ⊤) hf
     (ENNReal.pow_ne_top (by simp))
-    (ENNReal.sum_ne_top.mpr fun j _ => ENNReal.pow_ne_top (by simp))
-    fun b hb => periodicSpatialEnergy_le_of_weakStationaryDivSourceTransport_scale hs hfg hb
+    (ENNReal.sum_ne_top.mpr fun j _ ↦ ENNReal.pow_ne_top (by simp))
+    fun b hb ↦ periodicSpatialEnergy_le_of_weakStationaryDivSourceTransport_scale hs hfg hb
   norm_num at h ⊢
   exact h
 

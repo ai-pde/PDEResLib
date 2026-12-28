@@ -21,7 +21,7 @@ theorem hasC1Boundary_unitBall_EN2 : HasC1Boundary (Metric.ball (0 : EN 2) 1) :=
   exact h
 
 /-- `x ↦ x` is the outward unit normal of the unit ball of `EN 2 ≅ ℝ³`. -/
-theorem isOutwardNormal_unitBall_EN2 : IsOutwardNormal (Metric.ball (0 : EN 2) 1) (fun x => x) := by
+theorem isOutwardNormal_unitBall_EN2 : IsOutwardNormal (Metric.ball (0 : EN 2) 1) (fun x ↦ x) := by
   have h := ball_outward_normal (0 : E) 1
   unfold IsOutwardUnitNormal at h
   rw [image_ball_E_to_EN2, map_zero] at h

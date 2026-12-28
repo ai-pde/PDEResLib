@@ -38,9 +38,9 @@ open PhaseCalc in
 locally uniform bounds of `IsRegularFamily` (`j = 0, 1`). -/
 theorem hasDerivAt_YNormSq_Dab {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g) {s : ℝ}
     (hs : 0 < s) (α β : MI) :
-    HasDerivAt (fun τ => (YNormSq η (B.Dab Wt τ α β (g τ))).toReal)
+    HasDerivAt (fun τ ↦ (YNormSq η (B.Dab Wt τ α β (g τ))).toReal)
       (∫ X, ∫ V, bracket X ^ η * (2 * B.Dab Wt s α β (g s) X V *
-        deriv (fun τ => B.Dab Wt τ α β (g τ) X V) s)) s :=
+        deriv (fun τ ↦ B.Dab Wt τ α β (g τ) X V) s)) s :=
   (B.hasDerivAt_YNormSq_Dab_full Wt hg hs α β).2.2
 
 /-- `‖g‖²_{Y^k_η} = Σ ν^{|α|+|β|−k}|α|!/α! ‖D_{α,β} g‖²_{Y_η}` (real form) for phase-regular `g`. -/
@@ -48,9 +48,9 @@ theorem YkNormSq_toReal_eq {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
     (hs : 0 ≤ s) {ν : ℝ} (hν : 0 < ν) (k : ℕ) :
     (B.YkNormSq Wt s ν k η g).toReal =
       ∑ p ∈ miPairs k, yCoeff ν k p.1 p.2 * (YNormSq η (B.Dab Wt s p.1 p.2 g)).toReal := by
-  rw [YkNormSq, ENNReal.toReal_sum fun p _ => ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+  rw [YkNormSq, ENNReal.toReal_sum fun p _ ↦ ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (YNormSq_lt_top_ml (B.isPhaseRegular_Dab Wt hg hs p.1 p.2)).ne]
-  refine Finset.sum_congr rfl fun p _ => ?_
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (yCoeff_nonneg_ml hν k p.1 p.2)]
 
 /-- **The `Y^k_η` energy identity** along a regular family (BCGJVY §6, §9.5): for `s > 0`,
@@ -58,11 +58,11 @@ theorem YkNormSq_toReal_eq {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
 ∂_s[D_{α,β}g](s)`. In particular `s ↦ ‖g(s)‖²_{Y^k_η}` is differentiable on `(0, ∞)`. -/
 theorem hasDerivAt_YkNormSq {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g) {s : ℝ}
     (hs : 0 < s) {ν : ℝ} (hν : 0 < ν) (k : ℕ) :
-    HasDerivAt (fun τ => (B.YkNormSq Wt τ ν k η (g τ)).toReal)
+    HasDerivAt (fun τ ↦ (B.YkNormSq Wt τ ν k η (g τ)).toReal)
       (∑ p ∈ miPairs k, yCoeff ν k p.1 p.2 * ∫ X, ∫ V, bracket X ^ η *
-        (2 * B.Dab Wt s p.1 p.2 (g s) X V * deriv (fun τ => B.Dab Wt τ p.1 p.2 (g τ) X V) s))
+        (2 * B.Dab Wt s p.1 p.2 (g s) X V * deriv (fun τ ↦ B.Dab Wt τ p.1 p.2 (g τ) X V) s))
       s := by
-  have h := HasDerivAt.fun_sum (u := miPairs k) fun p _ =>
+  have h := HasDerivAt.fun_sum (u := miPairs k) fun p _ ↦
     (B.hasDerivAt_YNormSq_Dab Wt hg hs p.1 p.2).const_mul (yCoeff ν k p.1 p.2)
   refine h.congr_of_eventuallyEq ?_
   filter_upwards [lt_mem_nhds hs] with τ hτ
@@ -77,7 +77,7 @@ namespace TimeCalc
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- The directional derivative of `G : ℝ × ℝ³ → F` along `u`. -/
-def dd (u : ℝ × Vel 3) (G : ℝ × Vel 3 → F) : ℝ × Vel 3 → F := fun p => fderiv ℝ G p u
+def dd (u : ℝ × Vel 3) (G : ℝ × Vel 3 → F) : ℝ × Vel 3 → F := fun p ↦ fderiv ℝ G p u
 
 /-- The time direction `(1, 0)`. -/
 def tdir : ℝ × Vel 3 := (1, 0)
@@ -86,21 +86,25 @@ def tdir : ℝ × Vel 3 := (1, 0)
 def xdir (i : Fin 3) : ℝ × Vel 3 := (0, EuclideanSpace.single i 1)
 
 /-- The `X`-Laplacian of a function of `(s, X)`. -/
-def lap (G : ℝ × Vel 3 → F) : ℝ × Vel 3 → F := fun p => ∑ i, dd (xdir i) (dd (xdir i) G) p
+def lap (G : ℝ × Vel 3 → F) : ℝ × Vel 3 → F := fun p ↦ ∑ i, dd (xdir i) (dd (xdir i) G) p
 
+/-- If `G` is smooth, then `dd u G` is smooth. -/
 theorem contDiff_dd {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ × Vel 3) :
     ContDiff ℝ ∞ (dd u G) :=
   (hG.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
 
+/-- If `G` is smooth, then the Laplacian of `G` is smooth. -/
 theorem contDiff_lap {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) : ContDiff ℝ ∞ (lap G) :=
-  ContDiff.sum fun _ _ => contDiff_dd (contDiff_dd hG _) _
+  ContDiff.sum fun _ _ ↦ contDiff_dd (contDiff_dd hG _) _
 
+/-- If `G` is smooth, then `lap^[m] G` is smooth. -/
 theorem contDiff_lap_iter {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (m : ℕ) :
     ContDiff ℝ ∞ (lap^[m] G) := by
   induction m with
   | zero => exact hG
   | succ m ih => rw [Function.iterate_succ_apply']; exact contDiff_lap ih
 
+/-- If `G` is smooth, then `dd u (dd w G)` equals `dd w (dd u G)`. -/
 theorem dd_comm {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u w : ℝ × Vel 3) :
     dd u (dd w G) = dd w (dd u G) := by
   funext p
@@ -108,26 +112,28 @@ theorem dd_comm {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u w : ℝ ×
     (hG.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
   have key : ∀ a b : ℝ × Vel 3, dd a (dd b G) p = fderiv ℝ (fderiv ℝ G) p a b := by
     intro a b
-    show fderiv ℝ (fun q => fderiv ℝ G q b) p a = _
+    show fderiv ℝ (fun q ↦ fderiv ℝ G q b) p a = _
     rw [fderiv_clm_apply (hD _) (differentiableAt_const b)]
     simp
   rw [key, key]
   exact ContDiffAt.isSymmSndFDerivAt hG.contDiffAt
-    (by simp; exact WithTop.coe_le_coe.mpr le_top) _ _
+    (by simp) _ _
 
+/-- If `G` is smooth, then `dd u (lap G)` equals the Laplacian of `dd u G`. -/
 theorem dd_lap {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ × Vel 3) :
     dd u (lap G) = lap (dd u G) := by
   funext p
-  have hd : ∀ i, DifferentiableAt ℝ (dd (xdir i) (dd (xdir i) G)) p := fun i =>
+  have hd : ∀ i, DifferentiableAt ℝ (dd (xdir i) (dd (xdir i) G)) p := fun i ↦
     ((contDiff_dd (contDiff_dd hG _) _).differentiable (by simp)) p
   have h1 : dd u (lap G) p = ∑ i, dd u (dd (xdir i) (dd (xdir i) G)) p := by
-    show fderiv ℝ (fun q => ∑ i, dd (xdir i) (dd (xdir i) G) q) p u = _
-    rw [fderiv_fun_sum fun i _ => hd i]
+    show fderiv ℝ (fun q ↦ ∑ i, dd (xdir i) (dd (xdir i) G) q) p u = _
+    rw [fderiv_fun_sum fun i _ ↦ hd i]
     simp [dd]
   rw [h1]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [dd_comm (contDiff_dd hG _), dd_comm hG]
 
+/-- If `G` is smooth, then `dd u (lap^[m] G)` equals `lap^[m] (dd u G)`. -/
 theorem dd_lap_iter {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ × Vel 3) (m : ℕ) :
     dd u (lap^[m] G) = lap^[m] (dd u G) := by
   induction m with
@@ -138,56 +144,59 @@ theorem dd_lap_iter {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ 
 
 /-- `X`-derivatives of a slice are directional derivatives. -/
 theorem fderiv_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (τ : ℝ) (Y v : Vel 3) :
-    fderiv ℝ (fun Y => G (τ, Y)) Y v = dd (0, v) G (τ, Y) := by
-  have hin : HasFDerivAt (fun Y : Vel 3 => (τ, Y))
+    fderiv ℝ (fun Y ↦ G (τ, Y)) Y v = dd (0, v) G (τ, Y) := by
+  have hin : HasFDerivAt (fun Y : Vel 3 ↦ (τ, Y))
       ((0 : Vel 3 →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ (Vel 3))) Y :=
     (hasFDerivAt_const τ Y).prodMk (hasFDerivAt_id Y)
   have h := (((hG.differentiable (by simp)) (τ, Y)).hasFDerivAt.comp Y hin).fderiv
-  have e : (fun Y => G (τ, Y)) = G ∘ (fun Y => (τ, Y)) := rfl
+  have e : (fun Y ↦ G (τ, Y)) = G ∘ (fun Y ↦ (τ, Y)) := rfl
   rw [e, h]
   simp [dd]
 
 /-- The Laplacian of a slice is the slice of `lap`. -/
 theorem laplacian_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (τ : ℝ) :
-    Δ (fun Y => G (τ, Y)) = fun Y => lap G (τ, Y) := by
+    Δ (fun Y ↦ G (τ, Y)) = fun Y ↦ lap G (τ, Y) := by
   rw [Background.LapAux.laplacian_eq_sum]
   funext X
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hD : Differentiable ℝ (fderiv ℝ fun Y => G (τ, Y)) := by
-    have h : ContDiff ℝ ∞ fun Y => G (τ, Y) := hG.comp (contDiff_const.prodMk contDiff_id)
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hD : Differentiable ℝ (fderiv ℝ fun Y ↦ G (τ, Y)) := by
+    have h : ContDiff ℝ ∞ fun Y ↦ G (τ, Y) := hG.comp (contDiff_const.prodMk contDiff_id)
     exact (h.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
-  have e : (fun Y => fderiv ℝ (fun Y => G (τ, Y)) Y (EuclideanSpace.single i 1)) =
-      fun Y => dd (xdir i) G (τ, Y) := funext fun Y => fderiv_slice hG τ Y _
-  calc fderiv ℝ (fderiv ℝ fun Y => G (τ, Y)) X (EuclideanSpace.single i 1)
+  have e : (fun Y ↦ fderiv ℝ (fun Y ↦ G (τ, Y)) Y (EuclideanSpace.single i 1)) =
+      fun Y ↦ dd (xdir i) G (τ, Y) := funext fun Y ↦ fderiv_slice hG τ Y _
+  calc fderiv ℝ (fderiv ℝ fun Y ↦ G (τ, Y)) X (EuclideanSpace.single i 1)
         (EuclideanSpace.single i 1)
-      = fderiv ℝ (fun Y => fderiv ℝ (fun Y => G (τ, Y)) Y (EuclideanSpace.single i 1)) X
+      = fderiv ℝ (fun Y ↦ fderiv ℝ (fun Y ↦ G (τ, Y)) Y (EuclideanSpace.single i 1)) X
           (EuclideanSpace.single i 1) := by
         rw [fderiv_clm_apply (hD X) (differentiableAt_const _)]; simp
-    _ = fderiv ℝ (fun Y => dd (xdir i) G (τ, Y)) X (EuclideanSpace.single i 1) := by rw [e]
+    _ = fderiv ℝ (fun Y ↦ dd (xdir i) G (τ, Y)) X (EuclideanSpace.single i 1) := by rw [e]
     _ = dd (xdir i) (dd (xdir i) G) (τ, X) :=
         fderiv_slice (contDiff_dd hG _) τ X _
 
+/-- If `G` is smooth, then the iterated Laplacian of `fun Y ↦ G (τ, Y)` at order `m` is given
+pointwise by `fun Y ↦ (lap^[m] G) (τ, Y)`. -/
 theorem lapIter_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (m : ℕ) (τ : ℝ) :
-    lapIter m (fun Y => G (τ, Y)) = fun Y => (lap^[m] G) (τ, Y) := by
+    lapIter m (fun Y ↦ G (τ, Y)) = fun Y ↦ (lap^[m] G) (τ, Y) := by
   induction m with
   | zero => rfl
   | succ m ih =>
     rw [Background.LapAux.lapIter_succ, ih, laplacian_slice (contDiff_lap_iter hG m),
       Function.iterate_succ_apply']
 
+/-- If `G` is smooth, then the derivative of `fun τ ↦ G (τ, Y)` at `τ` is `dd tdir G (τ, Y)`. -/
 theorem hasDerivAt_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (τ : ℝ) (Y : Vel 3) :
-    HasDerivAt (fun τ => G (τ, Y)) (dd tdir G (τ, Y)) τ := by
-  have hin : HasDerivAt (fun τ : ℝ => (τ, Y)) ((1 : ℝ), (0 : Vel 3)) τ :=
+    HasDerivAt (fun τ ↦ G (τ, Y)) (dd tdir G (τ, Y)) τ := by
+  have hin : HasDerivAt (fun τ : ℝ ↦ (τ, Y)) ((1 : ℝ), (0 : Vel 3)) τ :=
     (hasDerivAt_id τ).prodMk (hasDerivAt_const τ Y)
   exact ((hG.differentiable (by simp)) (τ, Y)).hasFDerivAt.comp_hasDerivAt τ hin
 
 /-- **`∂_s Δᵐ_X = Δᵐ_X ∂_s`** for smooth functions of `(s, X)`. -/
 theorem hasDerivAt_lapIter {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (m : ℕ) (τ : ℝ)
     (X : Vel 3) :
-    HasDerivAt (fun τ => lapIter m (fun Y => G (τ, Y)) X)
-      (lapIter m (fun Y => dd tdir G (τ, Y)) X) τ := by
-  have e : (fun τ => lapIter m (fun Y => G (τ, Y)) X) = fun τ => (lap^[m] G) (τ, X) :=
-    funext fun τ => congrFun (lapIter_slice hG m τ) X
+    HasDerivAt (fun τ ↦ lapIter m (fun Y ↦ G (τ, Y)) X)
+      (lapIter m (fun Y ↦ dd tdir G (τ, Y)) X) τ := by
+  have e : (fun τ ↦ lapIter m (fun Y ↦ G (τ, Y)) X) = fun τ ↦ (lap^[m] G) (τ, X) :=
+    funext fun τ ↦ congrFun (lapIter_slice hG m τ) X
   rw [e, lapIter_slice (contDiff_dd hG tdir) m τ]
   have h := hasDerivAt_slice (contDiff_lap_iter hG m) τ X
   rwa [dd_lap_iter hG] at h
@@ -197,20 +206,21 @@ end TimeCalc
 /-! ### The `X^{2m}_η` energy identity -/
 
 /-- The time derivative `∂_s W(s)` of a macro family. -/
-def dtW (W : ℝ → MacroField) (s : ℝ) : MacroField := fun Y => deriv (fun τ => W τ Y) s
+def dtW (W : ℝ → MacroField) (s : ℝ) : MacroField := fun Y ↦ deriv (fun τ ↦ W τ Y) s
 
 /-- **Macro families with locally uniform bounds**: smooth in `(s, X)`, with
 `sup_{|s| ≤ T} ⟨X⟩^{η+2n} (|∇ⁿ_X W(s)|² + |∇ⁿ_X ∂_s W(s)|²)` integrable for all `T`, `n` (the
 analogue of `IsRegularFamily`; `IsMacroFamily` does not give it, and without it the `Xⁿ_η` norm
 of a smooth family with regular slices need not be differentiable in `s`). -/
 def IsMacroFamilyLoc (η : ℝ) (W : ℝ → MacroField) : Prop :=
-  ContDiff ℝ ∞ (fun p : ℝ × Vel 3 => W p.1 p.2) ∧
+  ContDiff ℝ ∞ (fun p : ℝ × Vel 3 ↦ W p.1 p.2) ∧
   ∀ (T : ℝ) (n : ℕ), ∫⁻ X, ⨆ s ∈ Icc (-T) T, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
     (‖iteratedFDeriv ℝ n (W s) X‖ ^ 2 + ‖iteratedFDeriv ℝ n (dtW W s) X‖ ^ 2)) < ⊤
 
 /-- The pointwise quadratic form of `Xⁿ_η`, `⟨a_U, b_U⟩ + a_P b_P + (3/2) a_B b_B`. -/
 def qf (a b : Vel 3 × ℝ × ℝ) : ℝ := ⟪a.1, b.1⟫ + a.2.1 * b.2.1 + 3 / 2 * (a.2.2 * b.2.2)
 
+/-- The absolute value of `qf a b` is bounded above by `4 * (‖a‖ * ‖b‖)`. -/
 theorem abs_qf_le (a b : Vel 3 × ℝ × ℝ) : |qf a b| ≤ 4 * (‖a‖ * ‖b‖) := by
   unfold qf
   have h1 : |⟪a.1, b.1⟫| ≤ ‖a‖ * ‖b‖ := (abs_real_inner_le_norm _ _).trans
@@ -231,18 +241,21 @@ theorem abs_qf_le (a b : Vel 3 × ℝ × ℝ) : |qf a b| ≤ 4 * (‖a‖ * ‖b
         gcongr; exact abs_add_le _ _
     _ ≤ 4 * (‖a‖ * ‖b‖) := by linarith
 
-theorem continuous_qf : Continuous fun p : (Vel 3 × ℝ × ℝ) × (Vel 3 × ℝ × ℝ) => qf p.1 p.2 := by
+/-- `fun p : (Vel 3 × ℝ × ℝ) × (Vel 3 × ℝ × ℝ) ↦ qf p.1 p.2` is continuous. -/
+theorem continuous_qf : Continuous fun p : (Vel 3 × ℝ × ℝ) × (Vel 3 × ℝ × ℝ) ↦ qf p.1 p.2 := by
   unfold qf; fun_prop
 
+/-- If the derivative of `u` at `s` is `u'`, then the derivative of `fun τ ↦ qf (u τ) (u τ)` at
+`s` is `2 * qf u' (u s)`. -/
 theorem hasDerivAt_qf {u : ℝ → Vel 3 × ℝ × ℝ} {u' : Vel 3 × ℝ × ℝ} {s : ℝ}
-    (hu : HasDerivAt u u' s) : HasDerivAt (fun τ => qf (u τ) (u τ)) (2 * qf u' (u s)) s := by
-  have h1 : HasDerivAt (fun τ => (u τ).1) u'.1 s :=
+    (hu : HasDerivAt u u' s) : HasDerivAt (fun τ ↦ qf (u τ) (u τ)) (2 * qf u' (u s)) s := by
+  have h1 : HasDerivAt (fun τ ↦ (u τ).1) u'.1 s :=
     (ContinuousLinearMap.fst ℝ (Vel 3) (ℝ × ℝ)).hasFDerivAt.comp_hasDerivAt s hu
-  have h2 : HasDerivAt (fun τ => (u τ).2) u'.2 s :=
+  have h2 : HasDerivAt (fun τ ↦ (u τ).2) u'.2 s :=
     (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ)).hasFDerivAt.comp_hasDerivAt s hu
-  have hP : HasDerivAt (fun τ => (u τ).2.1) u'.2.1 s :=
+  have hP : HasDerivAt (fun τ ↦ (u τ).2.1) u'.2.1 s :=
     (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt s h2
-  have hB : HasDerivAt (fun τ => (u τ).2.2) u'.2.2 s :=
+  have hB : HasDerivAt (fun τ ↦ (u τ).2.2) u'.2.2 s :=
     (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt s h2
   have h := ((h1.inner ℝ h1).add (hP.mul hP)).add ((hB.mul hB).const_mul (3 / 2))
   refine h.congr_deriv ?_
@@ -256,27 +269,32 @@ theorem XnInner_even_eq (Wt : SpatialWeight) (m : ℕ) (η ϖ : ℝ) {Wa Wb : Ma
     XnInner Wt (2 * m) η ϖ Wa Wb = ∫ X, bracket X ^ η * (Wt.φ X ^ (2 * (2 * m)) *
       qf (lapIter m Wa X) (lapIter m Wb X) + ϖ * qf (Wa X) (Wb X)) := by
   unfold XnInner
-  refine integral_congr_ae (Eventually.of_forall fun X => ?_)
-  have hU := fun {W : MacroField} (hW : ContDiff ℝ ∞ W) =>
+  refine integral_congr_ae (Eventually.of_forall fun X ↦ ?_)
+  have hU := fun {W : MacroField} (hW : ContDiff ℝ ∞ W) ↦
     Background.FMAux.lapIter_clm (ContinuousLinearMap.fst ℝ (Vel 3) (ℝ × ℝ)) hW m
-  have hP := fun {W : MacroField} (hW : ContDiff ℝ ∞ W) =>
+  have hP := fun {W : MacroField} (hW : ContDiff ℝ ∞ W) ↦
     Background.FMAux.lapIter_clm ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))) hW m
-  have hB := fun {W : MacroField} (hW : ContDiff ℝ ∞ W) =>
+  have hB := fun {W : MacroField} (hW : ContDiff ℝ ∞ W) ↦
     Background.FMAux.lapIter_clm ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))) hW m
   simp only [ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_comp, Function.comp_apply,
     ContinuousLinearMap.coe_snd'] at hU hP hB
-  simp only [show Even (2 * m) from even_two_mul m, topPair, if_true,
+  simp only [show Even (2 * m) from even_two_mul m, topPair, ite_true,
     Nat.mul_div_cancel_left m two_pos, macroPair, hU ha, hU hb, hP ha, hP hb, hB ha, hB hb, qf,
     id]
 
+/-- If `|q| ≤ 4 * (x * y)`, then `2 * |q|` is bounded above by `4 * (y ^ 2 + x ^ 2)`. -/
 theorem two_abs_le_bs {q x y : ℝ} (h : |q| ≤ 4 * (x * y)) : 2 * |q| ≤ 4 * (y ^ 2 + x ^ 2) := by
   nlinarith [sq_nonneg (x - y)]
 
+/-- If `|q| ≤ 4 * (x * x)`, then the absolute value of `q` is bounded above by `4 * (x ^ 2 + y ^
+2)`. -/
 theorem abs_le_sq_bs {q x : ℝ} (h : |q| ≤ 4 * (x * x)) (y : ℝ) : |q| ≤ 4 * (x ^ 2 + y ^ 2) := by
   nlinarith [sq_nonneg y]
 
+/-- If `0 ≤ J` and `0 ≤ P`, then the absolute value of `J * (P * x + w * y)` is bounded above by
+`J * (P * |x| + |w| * |y|)`. -/
 theorem abs_weighted_le {J P x w y : ℝ} (hJ : 0 ≤ J) (hP : 0 ≤ P) :
     |J * (P * x + w * y)| ≤ J * (P * |x| + |w| * |y|) := by
   rw [abs_mul, abs_of_nonneg hJ]
@@ -289,40 +307,44 @@ theorem abs_weighted_le {J P x w y : ℝ} (hJ : 0 ≤ J) (hP : 0 ≤ P) :
 `d/ds ‖W‖²_{Z^{2k+2}} = 2⟨∂_s W, W⟩_{Z^{2k+2}}` of (9.49). -/
 theorem hasDerivAt_XnInner_even (Wt : SpatialWeight) (m : ℕ) {η : ℝ} (ϖ : ℝ)
     {W : ℝ → MacroField} (hW : IsMacroFamilyLoc η W) (s : ℝ) :
-    HasDerivAt (fun τ => XnInner Wt (2 * m) η ϖ (W τ) (W τ))
+    HasDerivAt (fun τ ↦ XnInner Wt (2 * m) η ϖ (W τ) (W τ))
       (2 * XnInner Wt (2 * m) η ϖ (dtW W s) (W s)) s := by
-  set G : ℝ × Vel 3 → Vel 3 × ℝ × ℝ := fun p => W p.1 p.2 with hGdef
+  set G : ℝ × Vel 3 → Vel 3 × ℝ × ℝ := fun p ↦ W p.1 p.2 with hGdef
   have hG : ContDiff ℝ ∞ G := hW.1
-  have hdt : ∀ τ, dtW W τ = fun Y => TimeCalc.dd TimeCalc.tdir G (τ, Y) :=
-    fun τ => funext fun Y => (TimeCalc.hasDerivAt_slice hG τ Y).deriv
-  have hsl : ∀ τ, ContDiff ℝ ∞ (W τ) := fun τ =>
-    hG.comp (contDiff_const.prodMk contDiff_id)
-  have hsl' : ∀ τ, ContDiff ℝ ∞ (dtW W τ) := fun τ => by
-    rw [hdt]; exact (TimeCalc.contDiff_dd hG _).comp (contDiff_const.prodMk contDiff_id)
+  have hdt : ∀ τ, dtW W τ = fun Y ↦ TimeCalc.dd TimeCalc.tdir G (τ, Y) :=
+    fun τ ↦ funext fun Y ↦ (TimeCalc.hasDerivAt_slice hG τ Y).deriv
+  have hslice (τ : ℝ) : ContDiff ℝ ∞ (fun Y : Vel 3 ↦ (τ, Y)) :=
+    contDiff_const.prodMk contDiff_id
+  have hsl : ∀ τ, ContDiff ℝ ∞ (W τ) := fun τ ↦ by
+    have h := hG.comp (hslice τ)
+    simpa only [Function.comp_def, hGdef] using h
+  have hsl' : ∀ τ, ContDiff ℝ ∞ (dtW W τ) := fun τ ↦ by
+    have h := (TimeCalc.contDiff_dd hG TimeCalc.tdir).comp (hslice τ)
+    simpa only [hdt, Function.comp_def] using h
   -- the integrands
-  set I : ℝ → Vel 3 → ℝ := fun τ X => bracket X ^ η * (Wt.φ X ^ (2 * (2 * m)) *
+  set I : ℝ → Vel 3 → ℝ := fun τ X ↦ bracket X ^ η * (Wt.φ X ^ (2 * (2 * m)) *
     qf (lapIter m (W τ) X) (lapIter m (W τ) X) + ϖ * qf (W τ X) (W τ X)) with hI
-  set I' : ℝ → Vel 3 → ℝ := fun τ X => bracket X ^ η * (Wt.φ X ^ (2 * (2 * m)) *
+  set I' : ℝ → Vel 3 → ℝ := fun τ X ↦ bracket X ^ η * (Wt.φ X ^ (2 * (2 * m)) *
     (2 * qf (lapIter m (dtW W τ) X) (lapIter m (W τ) X)) +
       ϖ * (2 * qf (dtW W τ X) (W τ X))) with hI'
-  have hd : ∀ X τ, HasDerivAt (fun τ => I τ X) (I' τ X) τ := by
+  have hd : ∀ X τ, HasDerivAt (fun τ ↦ I τ X) (I' τ X) τ := by
     intro X τ
-    have hu : HasDerivAt (fun τ => lapIter m (W τ) X) (lapIter m (dtW W τ) X) τ := by
+    have hu : HasDerivAt (fun τ ↦ lapIter m (W τ) X) (lapIter m (dtW W τ) X) τ := by
       rw [hdt]; exact TimeCalc.hasDerivAt_lapIter hG m τ X
-    have hv : HasDerivAt (fun τ => W τ X) (dtW W τ X) τ := by
+    have hv : HasDerivAt (fun τ ↦ W τ X) (dtW W τ X) τ := by
       rw [hdt]; exact TimeCalc.hasDerivAt_slice hG τ X
     exact (((hasDerivAt_qf hu).const_mul _).add ((hasDerivAt_qf hv).const_mul ϖ)).const_mul _
   -- continuity
-  have cJ : Continuous fun X : Vel 3 => bracket X ^ η :=
-    continuous_bracket.rpow_const fun X => Or.inl (bracket_pos X).ne'
+  have cJ : Continuous fun X : Vel 3 ↦ bracket X ^ η :=
+    continuous_bracket.rpow_const fun X ↦ Or.inl (bracket_pos X).ne'
   have cφ : Continuous Wt.φ := Wt.contDiff.continuous
-  have cL : ∀ τ, Continuous (lapIter m (W τ)) := fun τ =>
+  have cL : ∀ τ, Continuous (lapIter m (W τ)) := fun τ ↦
     (Background.LapAux.contDiff_lapIter (hsl τ) m).continuous
-  have cL' : ∀ τ, Continuous (lapIter m (dtW W τ)) := fun τ =>
+  have cL' : ∀ τ, Continuous (lapIter m (dtW W τ)) := fun τ ↦
     (Background.LapAux.contDiff_lapIter (hsl' τ) m).continuous
   have cq : ∀ {f g : Vel 3 → Vel 3 × ℝ × ℝ}, Continuous f → Continuous g →
-      Continuous fun X => qf (f X) (g X) := fun hf hg => continuous_qf.comp (hf.prodMk hg)
-  have cI : ∀ τ, Continuous (I τ) := fun τ =>
+      Continuous fun X ↦ qf (f X) (g X) := fun hf hg ↦ (continuous_qf.comp (hf.prodMk hg) :)
+  have cI : ∀ τ, Continuous (I τ) := fun τ ↦
     cJ.mul (((cφ.pow _).mul (cq (cL τ) (cL τ))).add
       (continuous_const.mul (cq (hsl τ).continuous (hsl τ).continuous)))
   have cI' : Continuous (I' s) :=
@@ -331,16 +353,16 @@ theorem hasDerivAt_XnInner_even (Wt : SpatialWeight) (m : ℕ) {η : ℝ} (ϖ : 
   -- the dominating function
   obtain ⟨cφ0, Cφ, C1, hcφ, -, hφb⟩ := Background.SpAux.phi_bounds Wt
   set T := |s| + 1
-  set H : ℕ → ℝ → Vel 3 → ℝ := fun n τ X => bracket X ^ (η + 2 * (n : ℝ)) *
+  set H : ℕ → ℝ → Vel 3 → ℝ := fun n τ X ↦ bracket X ^ (η + 2 * (n : ℝ)) *
     (‖iteratedFDeriv ℝ n (W τ) X‖ ^ 2 + ‖iteratedFDeriv ℝ n (dtW W τ) X‖ ^ 2) with hH
-  set S : ℕ → Vel 3 → ℝ≥0∞ := fun n X => ⨆ τ ∈ Icc (-T) T, ENNReal.ofReal (H n τ X) with hS
-  have mS : ∀ n, Measurable (S n) := fun n => measurable_biSup_ofReal (fun τ =>
-    (continuous_bracket.rpow_const fun X => Or.inl (bracket_pos X).ne').mul
-      ((((hsl τ).continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm.pow 2).add
-        (((hsl' τ).continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm.pow 2))) _
-  have fS : ∀ n, ∫⁻ X, S n X ≠ ⊤ := fun n => (hW.2 T n).ne
+  set S : ℕ → Vel 3 → ℝ≥0∞ := fun n X ↦ ⨆ τ ∈ Icc (-T) T, ENNReal.ofReal (H n τ X) with hS
+  have mS : ∀ n, Measurable (S n) := fun n ↦ measurable_biSup_ofReal (fun τ ↦
+    (continuous_bracket.rpow_const fun X ↦ Or.inl (bracket_pos X).ne').mul
+      ((((hsl τ).continuous_iteratedFDeriv (m := n) (by simp)).norm.pow 2).add
+        (((hsl' τ).continuous_iteratedFDeriv (m := n) (by simp)).norm.pow 2))) _
+  have fS : ∀ n, ∫⁻ X, S n X ≠ ⊤ := fun n ↦ (hW.2 T n).ne
   set D := 4 * 9 ^ m * Cφ ^ (2 * (2 * m)) + 4 * |ϖ|
-  set A : Vel 3 → ℝ := fun X => D * ((S (2 * m) X).toReal + (S 0 X).toReal)
+  set A : Vel 3 → ℝ := fun X ↦ D * ((S (2 * m) X).toReal + (S 0 X).toReal)
   have hA : Integrable A :=
     ((integrable_toReal_of_lintegral_ne_top (mS _).aemeasurable (fS _)).add
       (integrable_toReal_of_lintegral_ne_top (mS _).aemeasurable (fS _))).const_mul D
@@ -351,8 +373,8 @@ theorem hasDerivAt_XnInner_even (Wt : SpatialWeight) (m : ℕ) {η : ℝ} (ϖ : 
     have hτT : τ ∈ Icc (-T) T := ⟨by linarith [neg_abs_le s, hτ.1],
       by linarith [le_abs_self s, hτ.2]⟩
     have e2 : H (2 * m) τ X ≤ (S (2 * m) X).toReal :=
-      le_toReal_biSup (f := fun τ => H (2 * m) τ X) h2.ne hτT
-    have e0 : H 0 τ X ≤ (S 0 X).toReal := le_toReal_biSup (f := fun τ => H 0 τ X) h0.ne hτT
+      le_toReal_biSup (f := fun τ ↦ H (2 * m) τ X) h2.ne hτT
+    have e0 : H 0 τ X ≤ (S 0 X).toReal := le_toReal_biSup (f := fun τ ↦ H 0 τ X) h0.ne hτT
     have s2 : 0 ≤ (S (2 * m) X).toReal := ENNReal.toReal_nonneg
     have s0 : 0 ≤ (S 0 X).toReal := ENNReal.toReal_nonneg
     have hJ : 0 < bracket X := bracket_pos X
@@ -432,14 +454,14 @@ theorem hasDerivAt_XnInner_even (Wt : SpatialWeight) (m : ℕ) {η : ℝ} (ϖ : 
       exact add_le_add (mul_le_mul_of_nonneg_left k3 hΦ) (mul_le_mul_of_nonneg_left k4 hϖ)
   have hε : (0 : ℝ) < 1 := one_pos
   obtain ⟨-, hD⟩ := hasDerivAt_integral_of_dominated_loc_of_deriv_le (ball_mem_nhds s hε)
-    (Eventually.of_forall fun τ => (cI τ).aestronglyMeasurable)
-    (hA.mono' (cI s).aestronglyMeasurable (hb.mono fun X hX => (hX s (mem_ball_self hε)).1))
-    cI'.aestronglyMeasurable (hb.mono fun X hX τ hτ => (hX τ hτ).2) hA
-    (Eventually.of_forall fun X τ _ => hd X τ)
-  have e1 : (fun τ => XnInner Wt (2 * m) η ϖ (W τ) (W τ)) = fun τ => ∫ X, I τ X :=
-    funext fun τ => XnInner_even_eq Wt m η ϖ (hsl τ) (hsl τ)
+    (Eventually.of_forall fun τ ↦ (cI τ).aestronglyMeasurable)
+    (hA.mono' (cI s).aestronglyMeasurable (hb.mono fun X hX ↦ (hX s (mem_ball_self hε)).1))
+    cI'.aestronglyMeasurable (hb.mono fun X hX τ hτ ↦ (hX τ hτ).2) hA
+    (Eventually.of_forall fun X τ _ ↦ hd X τ)
+  have e1 : (fun τ ↦ XnInner Wt (2 * m) η ϖ (W τ) (W τ)) = fun τ ↦ ∫ X, I τ X :=
+    funext fun τ ↦ XnInner_even_eq Wt m η ϖ (hsl τ) (hsl τ)
   rw [e1, XnInner_even_eq Wt m η ϖ (hsl' s) (hsl s), ← integral_const_mul]
-  refine hD.congr_deriv (integral_congr_ae (Eventually.of_forall fun X => ?_))
+  refine hD.congr_deriv (integral_congr_ae (Eventually.of_forall fun X ↦ ?_))
   simp only [hI']; ring
 
 end KineticTheory.Implosion

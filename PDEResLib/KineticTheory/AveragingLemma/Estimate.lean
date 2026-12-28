@@ -28,7 +28,7 @@ and a square-integrable source. Both sides are squared (L^2) energies. -/
 theorem lintegral_spatialFrequencyEnergy_le_of_transport
     {μ : Measure ι} {τ : ι → ℝ} {k : ι → Vel d} {f g : ι → L²ᵥ} {s : ℝ} (hs : 0 < s)
     (htransport : ∀ᵐ j ∂μ, IsWeakTransportMode (τ j) (k j) (f j) (g j))
-    (hv : AEMeasurable (fun j => velocityFrequencyEnergy s (𝓕 (f j) : L²ᵥ)) μ)
+    (hv : AEMeasurable (fun j ↦ velocityFrequencyEnergy s (𝓕 (f j) : L²ᵥ)) μ)
     (hvfin : (∫⁻ j, velocityFrequencyEnergy s (𝓕 (f j) : L²ᵥ) ∂μ) ≠ ⊤)
     (hgfin : (∫⁻ j, ‖g j‖ₑ ^ 2 ∂μ) ≠ ⊤) :
     (∫⁻ j, ‖k j‖ₑ ^ (2 * (s / (1 + s))) * ‖f j‖ₑ ^ 2 ∂μ) ≤
@@ -56,7 +56,7 @@ theorem lintegral_spatialFrequencyEnergy_le_of_transport
         simp only [velocityFrequencyEnergy, hnormF, hnormG, lintegral_enorm_fourier_sq] at hbound
         simpa only [velocityFrequencyEnergy, lintegral_enorm_sq_eq_enorm_sq, c, c'] using hbound
     _ = _ := by
-      have hcv : AEMeasurable (fun j => c * velocityFrequencyEnergy s (𝓕 (f j) : L²ᵥ)) μ :=
+      have hcv : AEMeasurable (fun j ↦ c * velocityFrequencyEnergy s (𝓕 (f j) : L²ᵥ)) μ :=
         aemeasurable_const.mul hv
       rw [lintegral_add_left' hcv, lintegral_const_mul' _ _ hc, lintegral_const_mul' _ _ hc']
 

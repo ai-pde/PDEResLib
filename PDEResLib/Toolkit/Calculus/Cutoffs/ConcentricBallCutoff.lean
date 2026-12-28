@@ -28,18 +28,18 @@ theorem exists_bound_deriv_smoothTransition :
   have hc : Continuous (deriv Real.smoothTransition) :=
     (Real.smoothTransition.contDiff (n := 1)).continuous_deriv le_rfl
   have hs : HasCompactSupport (deriv Real.smoothTransition) := by
-    refine HasCompactSupport.intro (isCompact_Icc (a := (0 : ℝ)) (b := 1)) fun t ht => ?_
+    refine HasCompactSupport.intro (isCompact_Icc (a := (0 : ℝ)) (b := 1)) fun t ht ↦ ?_
     rcases not_and_or.1 ht with ht | ht
-    · have hev : Real.smoothTransition =ᶠ[nhds t] fun _ => 0 :=
-        Filter.eventually_of_mem (Iio_mem_nhds (lt_of_not_ge ht)) fun s hs =>
+    · have hev : Real.smoothTransition =ᶠ[nhds t] fun _ ↦ 0 :=
+        Filter.eventually_of_mem (Iio_mem_nhds (lt_of_not_ge ht)) fun s hs ↦
           Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
       rw [hev.deriv_eq, deriv_const]
-    · have hev : Real.smoothTransition =ᶠ[nhds t] fun _ => 1 :=
-        Filter.eventually_of_mem (Ioi_mem_nhds (lt_of_not_ge ht)) fun s hs =>
+    · have hev : Real.smoothTransition =ᶠ[nhds t] fun _ ↦ 1 :=
+        Filter.eventually_of_mem (Ioi_mem_nhds (lt_of_not_ge ht)) fun s hs ↦
           Real.smoothTransition.one_of_one_le (le_of_lt hs)
       rw [hev.deriv_eq, deriv_const]
   obtain ⟨C, hC⟩ := hc.bounded_above_of_compact_support hs
-  exact ⟨max C 0, le_max_right _ _, fun t => (hC t).trans (le_max_left _ _)⟩
+  exact ⟨max C 0, le_max_right _ _, fun t ↦ (hC t).trans (le_max_left _ _)⟩
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
@@ -52,31 +52,31 @@ theorem exists_cutoff_ball :
         (∀ x ∈ ball x₀ ρ, ζ x = 1) ∧ (∀ x, ζ x ∈ Icc (0 : ℝ) 1) ∧
         ∀ x, ‖fderiv ℝ ζ x‖ ≤ C₀ / (r - ρ) := by
   obtain ⟨M, hM0, hM⟩ := exists_bound_deriv_smoothTransition
-  refine ⟨4 * M, by positivity, fun x₀ ρ r hρ hρr => ?_⟩
+  refine ⟨4 * M, by positivity, fun x₀ ρ r hρ hρr ↦ ?_⟩
   set r₁ := (ρ + r) / 2
   have hr₁ : ρ < r₁ := by simp only [r₁]; linarith
   have hr₁r : r₁ < r := by simp only [r₁]; linarith
   have hden : 0 < r₁ ^ 2 - ρ ^ 2 := by nlinarith
   set c := (r₁ ^ 2 - ρ ^ 2)⁻¹
   have hc : 0 < c := inv_pos.2 hden
-  set t : E → ℝ := fun x => (r₁ ^ 2 - ‖x - x₀‖ ^ 2) * c
-  set ζ : E → ℝ := fun x => Real.smoothTransition (t x)
+  set t : E → ℝ := fun x ↦ (r₁ ^ 2 - ‖x - x₀‖ ^ 2) * c
+  set ζ : E → ℝ := fun x ↦ Real.smoothTransition (t x)
   have ht : ContDiff ℝ ∞ t :=
     (contDiff_const.sub ((contDiff_id.sub contDiff_const).norm_sq ℝ)).mul contDiff_const
-  have hsupp : ∀ x, ζ x ≠ 0 → ‖x - x₀‖ < r₁ := fun x hx => by
+  have hsupp : ∀ x, ζ x ≠ 0 → ‖x - x₀‖ < r₁ := fun x hx ↦ by
     by_contra h
     refine hx (Real.smoothTransition.zero_of_nonpos ?_)
     have : r₁ ^ 2 ≤ ‖x - x₀‖ ^ 2 := by nlinarith [norm_nonneg (x - x₀)]
     exact mul_nonpos_of_nonpos_of_nonneg (by linarith) hc.le
   have hts : tsupport ζ ⊆ closedBall x₀ r₁ :=
-    closure_minimal (fun x hx => by
+    closure_minimal (fun x hx ↦ by
       rw [mem_closedBall, dist_eq_norm]; exact (hsupp x hx).le) isClosed_closedBall
-  have hσ : ∀ τ, HasDerivAt Real.smoothTransition (deriv Real.smoothTransition τ) τ := fun τ =>
+  have hσ : ∀ τ, HasDerivAt Real.smoothTransition (deriv Real.smoothTransition τ) τ := fun τ ↦
     ((Real.smoothTransition.contDiff (n := 1)).differentiable one_ne_zero τ).hasDerivAt
   refine ⟨ζ, Real.smoothTransition.contDiff.comp ht,
     (isCompact_closedBall x₀ r₁).of_isClosed_subset (isClosed_tsupport ζ) hts,
-    hts.trans (closedBall_subset_ball hr₁r), fun x hx => ?_,
-    fun x => ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩, fun x => ?_⟩
+    hts.trans (closedBall_subset_ball hr₁r), fun x hx ↦ ?_,
+    fun x ↦ ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩, fun x ↦ ?_⟩
   · refine Real.smoothTransition.one_of_one_le ?_
     rw [mem_ball, dist_eq_norm] at hx
     have h1 : ‖x - x₀‖ ^ 2 ≤ ρ ^ 2 := by nlinarith [norm_nonneg (x - x₀)]
@@ -108,8 +108,8 @@ theorem exists_cutoff_ball :
     · have htx : t x < 0 := by
         have : r₁ ^ 2 < ‖x - x₀‖ ^ 2 := by nlinarith
         exact mul_neg_of_neg_of_pos (by linarith) hc
-      have hev : Real.smoothTransition =ᶠ[nhds (t x)] fun _ => 0 :=
-        Filter.eventually_of_mem (Iio_mem_nhds htx) fun s hs =>
+      have hev : Real.smoothTransition =ᶠ[nhds (t x)] fun _ ↦ 0 :=
+        Filter.eventually_of_mem (Iio_mem_nhds htx) fun s hs ↦
           Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
       rw [hev.deriv_eq, deriv_const, abs_zero, zero_mul]
       have hrρ : 0 < r - ρ := by linarith

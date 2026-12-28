@@ -70,9 +70,9 @@ noncomputable def transport (k : ℝ) : E →ₗ.[ℝ] E :=
 /-- The collision operator `L (u, w) = (0, -w)`. -/
 noncomputable def collision : E →L[ℝ] E :=
   LinearMap.toContinuousLinearMap
-    { toFun := fun x => vec 0 (-x 1)
-      map_add' := fun x y => by ext i; fin_cases i <;> simp [vec]; ring
-      map_smul' := fun c x => by ext i; fin_cases i <;> simp [vec] }
+    { toFun := fun x ↦ vec 0 (-x 1)
+      map_add' := fun x y ↦ by ext i; fin_cases i <;> simp [vec]; ring
+      map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp [vec] }
 
 /-- The macroscopic subspace `{(u, 0)}`. -/
 noncomputable def macroscopic : Submodule ℝ E := ℝ ∙ vec 1 0
@@ -91,7 +91,7 @@ private theorem mem_transport_domain (k : ℝ) (x : E) : x ∈ (transport k).dom
 
 /-- `P (u, w) = (u, 0)`. -/
 theorem starProjection_macroscopic (x : E) : macroscopic.starProjection x = vec (x 0) 0 := by
-  refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero ?_ fun y hy => ?_
+  refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero ?_ fun y hy ↦ ?_
   · refine Submodule.mem_span_singleton.2 ⟨x 0, ?_⟩
     ext i; fin_cases i <;> simp [vec]
   · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
@@ -106,11 +106,11 @@ private theorem norm_sq_sub_starProjection (x : E) :
 
 /-- The transport is closed. -/
 theorem isClosed_transport (k : ℝ) : (transport k).IsClosed := by
-  have hc : Continuous fun x : E => vec (-(k * x 1)) (k * x 0) :=
+  have hc : Continuous fun x : E ↦ vec (-(k * x 1)) (k * x 0) :=
     (transportMap k).continuous_of_finiteDimensional
   have : ((transport k).graph : Set (E × E)) = {p | p.2 = vec (-(k * p.1 1)) (k * p.1 0)} := by
     ext p
-    simp only [SetLike.mem_coe, LinearPMap.mem_graph_iff, Set.mem_setOf_eq]
+    simp only [SetLike.mem_coe, LinearPMap.mem_graph_iff, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨y, h1, h2⟩
       rw [← h2, ← h1, transport_apply]
@@ -166,9 +166,9 @@ theorem compensator_apply (k : ℝ) (x : E) :
       vec (k * x 1 / (1 + k ^ 2)) 0 := by
   have hS := LinearPMap.isClosed_compStarProjection (U := macroscopic) (isClosed_transport k)
   have hmem : ∀ y : E, y ∈ ((transport k).compStarProjection macroscopic).domain :=
-    fun y => mem_transport_domain k _
+    fun y ↦ mem_transport_domain k _
   have hk : (1 + k ^ 2) ≠ 0 := by positivity
-  refine (LinearPMap.eq_compensator_apply hS ⟨_, hmem _⟩ fun φ => ?_).symm
+  refine (LinearPMap.eq_compensator_apply hS ⟨_, hmem _⟩ fun φ ↦ ?_).symm
   simp only [LinearPMap.compStarProjection_apply, transport_apply, starProjection_macroscopic,
     vec_zero, vec_one, inner_eq]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -230,13 +230,13 @@ theorem norm_semigroup_apply_le {k : ℝ} (hk : 1 ≤ |k|) {t : ℝ} (ht : 0 ≤
     ‖semigroup k t f‖ ≤ √(3 / 2) * Real.exp (-(1 / 24) * t) * ‖f‖ := by
   have h := C0Semigroup.norm_apply_le_of_hypocoercive_compensator_of_parity (semigroup k)
     (C0Semigroup.generator_hasCore_domain _) (L := collisionPMap) (isClosed_transport k)
-    (skew_transport k) (fun _ _ => Submodule.mem_top) (fun _ _ => mem_transport_domain k _)
-    (fun _ _ => mem_transport_domain k _)
-    (fun x _ _ _ => by unfold semigroup at x ⊢; rw [C0Semigroup.ofBounded_generator_apply]; rfl)
-    (fun x => starProjection_collision x) (lm := 1) (lM := 1) (CM := 1 / 2) (ε := 1 / 5)
-    (δ := 1 / 3) (κ := 1 / 20) (fun x => microscopic_coercivity x) zero_le_one
+    (skew_transport k) (fun _ _ ↦ Submodule.mem_top) (fun _ _ ↦ mem_transport_domain k _)
+    (fun _ _ ↦ mem_transport_domain k _)
+    (fun x _ _ _ ↦ by unfold semigroup at x ⊢; rw [C0Semigroup.ofBounded_generator_apply]; rfl)
+    (fun x ↦ starProjection_collision x) (lm := 1) (lM := 1) (CM := 1 / 2) (ε := 1 / 5)
+    (δ := 1 / 3) (κ := 1 / 20) (fun x ↦ microscopic_coercivity x) zero_le_one
     (macroscopic_coercivity hk) (starProjection_transport k) (by norm_num)
-    (fun x hT hP => auxiliary_bound k ⟨x, hT⟩ hP) (by norm_num) (by norm_num) (by norm_num)
+    (fun x hT hP ↦ auxiliary_bound k ⟨x, hT⟩ hP) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) ht f
   convert h using 3 <;> norm_num
 

@@ -25,7 +25,7 @@ local notation "Z" => P × sphere (0 : V) 1
 /-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : V => Real.sqrt (stdMaxwellian 3 v)
+local notation "q" => fun v : V ↦ Real.sqrt (stdMaxwellian 3 v)
 
 /-- The tested commutator `⟨W^ℓ Γ(f,g) - Γ(f,W^ℓ g), h⟩`. -/
 def AMUXY.JFA.collisionWeightCommutator (K : CollisionKernel 3) (ℓ : ℝ) (f g h : S) : ℝ :=
@@ -37,7 +37,7 @@ private theorem AMUXY.JFA.exists_norm_perturbationTest_le (h : S) :
     ∃ A : ℝ, ∀ p : P, ‖perturbationTest h p‖ ≤ A := by
   obtain ⟨B, hB, hb⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le
     3 0 (a := 1 / 2) (by norm_num)
-  refine ⟨B * SchwartzMap.seminorm ℝ 0 0 h, fun p => ?_⟩
+  refine ⟨B * SchwartzMap.seminorm ℝ 0 0 h, fun p ↦ ?_⟩
   have hq : q p.2 ≤ B := by simpa [Real.sqrt_eq_rpow] using hb 0 p.2
   rw [perturbationTest, norm_mul, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
   exact mul_le_mul hq (SchwartzMap.norm_le_seminorm ℝ h _) (norm_nonneg _) hB
@@ -45,7 +45,7 @@ private theorem AMUXY.JFA.exists_norm_perturbationTest_le (h : S) :
 /-- Use collision reversal to move the cutoff increment onto the test factor. -/
 private theorem AMUXY.JFA.cutoff_pairing_eq_incoming {K : CollisionKernel 3}
     (hk : Measurable K.kin) (hb : Measurable K.ang) (f g h : S)
-    (hi : Integrable (fun x : Z => f x.1.2 * g x.1.1) K.collisionMeasure) :
+    (hi : Integrable (fun x : Z ↦ f x.1.2 * g x.1.1) K.collisionMeasure) :
     let W (x : Z) := f x.1.2 * g x.1.1 *
       (perturbationTest h (collisionPair x).2 - perturbationTest h (collisionPair x).1)
     Integrable W K.collisionMeasure ∧
@@ -60,22 +60,22 @@ private theorem AMUXY.JFA.cutoff_pairing_eq_incoming {K : CollisionKernel 3}
     exact ((f.continuous.measurable.comp (by fun_prop)).mul
       (g.continuous.measurable.comp (by fun_prop))).mul (hm.comp measurable_snd)
   obtain ⟨A, hA⟩ := exists_norm_perturbationTest_le h
-  have hLi : Integrable (fun x : Z => L (collisionPair x)) K.collisionMeasure :=
+  have hLi : Integrable (fun x : Z ↦ L (collisionPair x)) K.collisionMeasure :=
     hi.mul_bdd
       (hm.comp (continuous_fst.comp continuous_collisionPair).measurable).aestronglyMeasurable
-      (ae_of_all _ fun x => hA _)
-  have hGi : Integrable (fun x : Z => G (collisionPair x)) K.collisionMeasure :=
+      (ae_of_all _ fun x ↦ hA _)
+  have hGi : Integrable (fun x : Z ↦ G (collisionPair x)) K.collisionMeasure :=
     hi.mul_bdd
       (hm.comp (continuous_snd.comp continuous_collisionPair).measurable).aestronglyMeasurable
-      (ae_of_all _ fun x => hA _)
+      (ae_of_all _ fun x ↦ hA _)
   have hGi' := (integrable_comp_collisionPair_iff K hk hb hG.stronglyMeasurable).mp hGi
   have hW : ∀ x : Z, W x = G (collisionPair x) - L (collisionPair x) := by
     intro x
     simp only [W, L, G, collisionPair, mul_sub]
-  refine ⟨(hGi.sub hLi).congr (ae_of_all _ fun x => (hW x).symm), ?_⟩
-  have hIq : Integrable (fun x : Z => perturbationInputDifference f g (collisionPair x) *
+  refine ⟨(hGi.sub hLi).congr (ae_of_all _ fun x ↦ (hW x).symm), ?_⟩
+  have hIq : Integrable (fun x : Z ↦ perturbationInputDifference f g (collisionPair x) *
     perturbationTest h (collisionPair x).1) K.collisionMeasure :=
-    (hGi'.sub hLi).congr (ae_of_all _ fun x => by
+    (hGi'.sub hLi).congr (ae_of_all _ fun x ↦ by
       simp only [G, L, Pi.sub_apply, Prod.fst_swap, Prod.snd_swap, perturbationInputDifference,
         sub_mul])
   rw [symmetricPerturbationPairing_eq_integral K hk hb f.continuous.measurable
@@ -84,7 +84,7 @@ private theorem AMUXY.JFA.cutoff_pairing_eq_incoming {K : CollisionKernel 3}
   rw [integral_sub hGi hLi, integral_comp_collisionPair_eq K hk hb hG.stronglyMeasurable,
     ← integral_sub hGi' hLi]
   apply integral_congr_ae
-  exact ae_of_all _ fun x => by
+  exact ae_of_all _ fun x ↦ by
     simp only [G, L, Prod.fst_swap, Prod.snd_swap, perturbationInputDifference, sub_mul]
 
 /-- The cutoff gain commutator is integrable on the real Schwartz core. -/
@@ -100,7 +100,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.integrable_and_eq_cutoff_weightCommutator
   intro J G
   obtain ⟨R, hR, hkm, hkin, he, hAng⟩ := hK.exists_kinetic_representative_eq_ang
   have hC : (R.angularTruncation ε).collisionMeasure = J.collisionMeasure :=
-    collisionMeasure_congr_kin_of_pos (fun r hr => (hkin r hr.le).trans
+    collisionMeasure_congr_kin_of_pos (fun r hr ↦ (hkin r hr.le).trans
       (hK.kinetic_power r hr).symm) (by
         simp only [J, CollisionKernel.angularTruncation, hAng])
   obtain ⟨A, hA⟩ := hR.exists_angular_tail_bound
@@ -144,7 +144,7 @@ both terms, throughout the local parameter range. -/
 theorem NonCutoff.IsPowerLawNonCutoff.tendsto_cutoff_weightCommutator
     {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (ℓ : ℝ) (f g h : S) :
-    Tendsto (fun ε => ∫ x : Z, f x.1.2 * g x.1.1 * perturbationTest h (collisionPair x).2 *
+    Tendsto (fun ε ↦ ∫ x : Z, f x.1.2 * g x.1.1 * perturbationTest h (collisionPair x).2 *
       (bracket (collisionPair x).2.1 ^ ℓ - bracket x.1.1 ^ ℓ)
       ∂(K.angularTruncation ε).collisionMeasure) (𝓝[>] (0 : ℝ))
       (𝓝 (collisionWeightCommutator K ℓ f g h)) := by
@@ -176,7 +176,7 @@ theorem AMUXY.JFA.integral_gain_weightDifference_eq_sum {J : CollisionKernel 3}
   have ht := integral_add (hX.add hY) hW
   simp only [Pi.add_apply] at ht
   rw [← ht]
-  refine integral_congr_ae (ae_of_all _ fun x => ?_)
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   simp only [X, Y, W]
   ring
 
@@ -193,7 +193,7 @@ theorem AMUXY.JFA.integral_gain_weightDifference_eq_post_sub {J : CollisionKerne
         (∫ x : Z, X x ∂J.collisionMeasure) + ∫ x : Z, Y x ∂J.collisionMeasure := by
   intro H X Y hX hY
   rw [← integral_add hX hY]
-  refine integral_congr_ae (ae_of_all _ fun x => ?_)
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   simp only [X, Y]
   ring
 
@@ -207,7 +207,7 @@ theorem AMUXY.JFA.exists_bracket_postVel_sub_le_min (ℓ : ℝ) (hℓ : 0 ≤ �
           min ‖postVel v u σ - v‖ (bracket v) := by
   let C := max (|ℓ| * 6 ^ |ℓ - 1|) 2
   have hC : 0 ≤ C := le_trans (by norm_num) (le_max_right _ _)
-  refine ⟨C, hC, fun v u σ hfwd => ?_⟩
+  refine ⟨C, hC, fun v u σ hfwd ↦ ?_⟩
   have hpre := abs_bracket_rpow_postVel_sub_le (norm_eq_of_mem_sphere σ) hfwd ℓ
   have hw₂ : bracket (postVel v u σ) ^ 2 ≤ (bracket v * bracket u) ^ 2 := by
     rw [mul_pow]
@@ -285,7 +285,7 @@ theorem AMUXY.JFA.exists_bracket_postVel_sub_le_min_outgoing (ℓ : ℝ) (hℓ :
           min ‖postVel v u σ - v‖ (bracket v) := by
   let C := max (|ℓ| * 6 ^ |ℓ - 1|) (2 * 6 ^ ℓ)
   have hC : 0 ≤ C := (by positivity : 0 ≤ 2 * (6 : ℝ) ^ ℓ).trans (le_max_right _ _)
-  refine ⟨C, hC, fun v u σ hσ => ?_⟩
+  refine ⟨C, hC, fun v u σ hσ ↦ ?_⟩
   let w := postVel v u σ
   let y := postVelStar v u σ
   let R := 6 * bracket y
@@ -374,7 +374,7 @@ theorem AMUXY.JFA.norm_rpow_le_mul_bracket_of_one_le {z : V} (hz : 1 ≤ ‖z‖
 
 /-- A first derivative of a bracket power loses one velocity weight. -/
 theorem AMUXY.JFA.norm_fderiv_bracketPower_le (ℓ : ℝ) (v : V) :
-    ‖fderiv ℝ (fun z : V => bracket z ^ ℓ) v‖ ≤ |ℓ| * bracket v ^ (ℓ - 1) := by
+    ‖fderiv ℝ (fun z : V ↦ bracket z ^ ℓ) v‖ ≤ |ℓ| * bracket v ^ (ℓ - 1) := by
   rw [fderiv_bracket_rpow_eq, norm_smul, norm_smul, Real.norm_eq_abs,
     Real.norm_of_nonneg (bracket_rpow_nonneg _ _), innerSL_apply_norm]
   refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (norm_le_bracket v)
@@ -384,7 +384,7 @@ theorem AMUXY.JFA.norm_fderiv_bracketPower_le (ℓ : ℝ) (v : V) :
 /-- AMUXY JFA 2012, Proposition 3.13, term C. The Hessian bound retains
 both lost powers of the velocity bracket. -/
 theorem AMUXY.JFA.norm_fderiv_fderiv_bracketPower_le (ℓ : ℝ) (v : V) :
-    ‖fderiv ℝ (fderiv ℝ (fun z : V => bracket z ^ ℓ)) v‖ ≤
+    ‖fderiv ℝ (fderiv ℝ (fun z : V ↦ bracket z ^ ℓ)) v‖ ≤
       (|ℓ| * (|ℓ - 2| + 1)) * bracket v ^ (ℓ - 2) := by
   let F (z : V) := bracket z ^ (ℓ - 2) • innerSL ℝ z
   have hbr := (contDiff_bracket_rpow (E := V) (ℓ - 2)).differentiable (by simp)
@@ -404,7 +404,7 @@ theorem AMUXY.JFA.norm_fderiv_fderiv_bracketPower_le (ℓ : ℝ) (v : V) :
   have h₁ : bracket v ^ (ℓ - 2) * ‖innerSL ℝ (E := V)‖ ≤ bracket v ^ (ℓ - 2) := by
     simpa only [mul_one] using mul_le_mul_of_nonneg_left (norm_innerSL_le (𝕜 := ℝ) (E := V))
       (bracket_rpow_nonneg v (ℓ - 2))
-  have h₂ : ‖fderiv ℝ (fun z : V => bracket z ^ (ℓ - 2)) v‖ * ‖innerSL ℝ v‖ ≤
+  have h₂ : ‖fderiv ℝ (fun z : V ↦ bracket z ^ (ℓ - 2)) v‖ * ‖innerSL ℝ v‖ ≤
       |ℓ - 2| * bracket v ^ (ℓ - 2) := by
     rw [innerSL_apply_norm]
     refine (mul_le_mul (norm_fderiv_bracketPower_le (ℓ - 2) v) (norm_le_bracket _)
@@ -423,7 +423,7 @@ theorem AMUXY.JFA.exists_enorm_forward_bracketTaylorRemainder_le (ℓ : ℝ) :
       0 ≤ ⟪v - u, (σ : V)⟫ →
       let w := postVel v u σ
       ‖bracket w ^ ℓ - bracket v ^ ℓ -
-        fderiv ℝ (fun z : V => bracket z ^ ℓ) v (w - v)‖ₑ ≤
+        fderiv ℝ (fun z : V ↦ bracket z ^ ℓ) v (w - v)‖ₑ ≤
         C * ENNReal.ofReal (bracket u ^ |ℓ - 2| * bracket v ^ (ℓ - 2) * ‖w - v‖ ^ 2) := by
   let C := (|ℓ| * (|ℓ - 2| + 1)) * (6 : ℝ) ^ |ℓ - 2|
   have hC : 0 ≤ C := by unfold C; positivity
@@ -464,8 +464,8 @@ theorem AMUXY.JFA.exists_enorm_forward_bracketTaylorRemainder_le (ℓ : ℝ) :
   have hE : 0 ≤ E := mul_nonneg (mul_nonneg hC (bracket_rpow_nonneg _ _)) (bracket_rpow_nonneg _ _)
   have hb : (∫⁻ t in Icc (0 : ℝ) 1, ‖fderiv ℝ (fderiv ℝ W) (v + t • (w - v))‖ₑ) ≤
       ENNReal.ofReal E := by
-    refine (setLIntegral_mono' measurableSet_Icc (g := fun _ => ENNReal.ofReal E)
-      fun t ht => ?_).trans_eq ?_
+    refine (setLIntegral_mono' measurableSet_Icc (g := fun _ ↦ ENNReal.ofReal E)
+      fun t ht ↦ ?_).trans_eq ?_
     · have hseg : v + t • (w - v) ∈ segment ℝ v w := by
         rw [segment_eq_image_lineMap]
         exact ⟨t, ht, by rw [AffineMap.lineMap_apply_module', add_comm]⟩
@@ -489,7 +489,7 @@ derivative term is kept separate so that azimuthal cancellation applies. -/
 theorem AMUXY.JFA.exists_enorm_local_bracketTaylorRemainder_le (ℓ : ℝ) (hℓ : 0 ≤ ℓ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ v w : V, ‖w - v‖ ≤ 1 →
       ‖bracket w ^ ℓ - bracket v ^ ℓ -
-        fderiv ℝ (fun v : V => bracket v ^ ℓ) v (w - v)‖ₑ ≤
+        fderiv ℝ (fun v : V ↦ bracket v ^ ℓ) v (w - v)‖ₑ ≤
         C * ENNReal.ofReal (bracket v ^ ℓ * ‖w - v‖ ^ 2) := by
   obtain ⟨D, hD⟩ := exists_norm_iteratedFDeriv_bracket_rpow_le (E := V) 2 ℓ
   have hD₀ : 0 ≤ D := by
@@ -498,7 +498,7 @@ theorem AMUXY.JFA.exists_enorm_local_bracketTaylorRemainder_le (ℓ : ℝ) (hℓ
     exact (norm_nonneg _).trans h
   let C := D * (2 : ℝ) ^ ℓ
   have hC : 0 ≤ C := by dsimp only [C]; positivity
-  refine ⟨ENNReal.ofReal C, ENNReal.ofReal_ne_top, fun v w hvw => ?_⟩
+  refine ⟨ENNReal.ofReal C, ENNReal.ofReal_ne_top, fun v w hvw ↦ ?_⟩
   let F (v : V) := bracket v ^ ℓ
   have hf : ContDiff ℝ 2 F := (contDiff_bracket_rpow ℓ).of_le (WithTop.coe_le_coe.mpr le_top)
   have ht := enorm_sub_sub_fderiv_le_lintegral_fderiv_fderiv hf v (w - v)
@@ -511,8 +511,8 @@ theorem AMUXY.JFA.exists_enorm_local_bracketTaylorRemainder_le (ℓ : ℝ) (hℓ
     linarith [one_le_bracket v]
   have hb : (∫⁻ t in Icc (0 : ℝ) 1, ‖fderiv ℝ (fderiv ℝ F) (v + t • (w - v))‖ₑ) ≤
       ENNReal.ofReal (C * bracket v ^ ℓ) := by
-    refine (setLIntegral_mono' measurableSet_Icc (g := fun _ =>
-      ENNReal.ofReal (C * bracket v ^ ℓ)) fun t ht => ?_).trans_eq ?_
+    refine (setLIntegral_mono' measurableSet_Icc (g := fun _ ↦
+      ENNReal.ofReal (C * bracket v ^ ℓ)) fun t ht ↦ ?_).trans_eq ?_
     · have he : ‖fderiv ℝ (fderiv ℝ F) (v + t • (w - v))‖ =
           ‖iteratedFDeriv ℝ 2 F (v + t • (w - v))‖ := by
         rw [← norm_iteratedFDeriv_fderiv (n := 1), norm_iteratedFDeriv_one]

@@ -35,24 +35,24 @@ theorem lintegral_setLIntegral_ball_rpow_mul [Nontrivial E] {α : ℝ} (hα0 : 0
   set S : Set (E × E) := {q | dist q.2 q.1 < R}
   have hS : MeasurableSet S :=
     (isOpen_lt (continuous_snd.dist continuous_fst) continuous_const).measurableSet
-  set G : E × E → ℝ≥0∞ := S.indicator fun q => ‖q.1 - q.2‖ₑ ^ (α - finrank ℝ E) * f q.2
+  set G : E × E → ℝ≥0∞ := S.indicator fun q ↦ ‖q.1 - q.2‖ₑ ^ (α - finrank ℝ E) * f q.2
   have hG : Measurable G :=
-    (((measurable_fst.sub measurable_snd).enorm.pow_const _).mul (hf.comp measurable_snd)).indicator
+    (((measurable_fst.sub measurable_snd).eNorm.pow_const _).mul (hf.comp measurable_snd)).indicator
       hS
   have h1 : ∀ x, ∫⁻ y in ball x R, ‖x - y‖ₑ ^ (α - finrank ℝ E) * f y ∂μ = ∫⁻ y, G (x, y) ∂μ :=
-    fun x => by
+    fun x ↦ by
       rw [← lintegral_indicator measurableSet_ball]
       rfl
   have h2 : ∀ y, ∫⁻ x, G (x, y) ∂μ =
-      ENNReal.ofReal (finrank ℝ E * R ^ α / α) * μ (ball (0 : E) 1) * f y := fun y => by
-    have : (fun x => G (x, y)) = (ball y R).indicator
-        fun x => ‖x - y‖ₑ ^ (α - finrank ℝ E) * f y := by
+      ENNReal.ofReal (finrank ℝ E * R ^ α / α) * μ (ball (0 : E) 1) * f y := fun y ↦ by
+    have : (fun x ↦ G (x, y)) = (ball y R).indicator
+        fun x ↦ ‖x - y‖ₑ ^ (α - finrank ℝ E) * f y := by
       ext x; simp [G, S, indicator, mem_ball, dist_comm]
-    have h3 := setLIntegral_ball_norm_sub μ (fun z => ‖z‖ₑ ^ (α - finrank ℝ E)) y R
+    have h3 := setLIntegral_ball_norm_sub μ (fun z ↦ ‖z‖ₑ ^ (α - finrank ℝ E)) y R
     rw [this, lintegral_indicator measurableSet_ball, lintegral_mul_const _ (by fun_prop), h3,
       lintegral_ball_norm_rpow μ (by linarith) hR, add_sub_cancel]
   simp_rw [h1]
-  rw [lintegral_lintegral_swap (f := fun x y => G (x, y)) hG.aemeasurable]
+  rw [lintegral_lintegral_swap (f := fun x y ↦ G (x, y)) hG.aemeasurable]
   simp_rw [h2]
   rw [lintegral_const_mul _ hf]
 
@@ -102,10 +102,10 @@ theorem rpow_mul_measure_lt_rieszPotential_le {α : ℝ} (hα0 : 0 < α) (hα : 
       Real.rpow_neg_one]
     field_simp
   -- the far part is at most `t / 2`
-  have hfar : ∀ x, ∫⁻ y in (ball x R)ᶜ, ‖x - y‖ₑ ^ (α - n) * g y ∂μ ≤ t / 2 := fun x => by
+  have hfar : ∀ x, ∫⁻ y in (ball x R)ᶜ, ‖x - y‖ₑ ^ (α - n) * g y ∂μ ≤ t / 2 := fun x ↦ by
     calc ∫⁻ y in (ball x R)ᶜ, ‖x - y‖ₑ ^ (α - n) * g y ∂μ
         ≤ ∫⁻ y in (ball x R)ᶜ, ENNReal.ofReal (R ^ (α - n)) * g y ∂μ := by
-          refine setLIntegral_mono' measurableSet_ball.compl fun y hy => ?_
+          refine setLIntegral_mono' measurableSet_ball.compl fun y hy ↦ ?_
           have hy' : R ≤ ‖x - y‖ := by
             simpa [mem_ball, dist_eq_norm, norm_sub_rev] using hy
           gcongr
@@ -119,24 +119,24 @@ theorem rpow_mul_measure_lt_rieszPotential_le {α : ℝ} (hα0 : 0 < α) (hα : 
           rw [hNν, ← ENNReal.ofReal_mul (by positivity), hRαn, htτ,
             ENNReal.ofReal_div_of_pos two_pos, ENNReal.ofReal_ofNat]
   -- the near part
-  set near : E → ℝ≥0∞ := fun x => ∫⁻ y in ball x R, ‖x - y‖ₑ ^ (α - n) * g y ∂μ
+  set near : E → ℝ≥0∞ := fun x ↦ ∫⁻ y in ball x R, ‖x - y‖ₑ ^ (α - n) * g y ∂μ
   have hnear_m : Measurable near := by
-    have h : near = fun x => ∫⁻ y, {q : E × E | dist q.2 q.1 < R}.indicator
-        (fun q => ‖q.1 - q.2‖ₑ ^ (α - n) * g q.2) (x, y) ∂μ := by
+    have h : near = fun x ↦ ∫⁻ y, {q : E × E | dist q.2 q.1 < R}.indicator
+        (fun q ↦ ‖q.1 - q.2‖ₑ ^ (α - n) * g q.2) (x, y) ∂μ := by
       ext x
       simp only [near]
       rw [← lintegral_indicator measurableSet_ball]
       rfl
     rw [h]
-    exact Measurable.lintegral_prod_right' ((((measurable_fst.sub measurable_snd).enorm.pow_const
+    exact Measurable.lintegral_prod_right' ((((measurable_fst.sub measurable_snd).eNorm.pow_const
       _).mul (hg.comp measurable_snd)).indicator (isOpen_lt (continuous_snd.dist continuous_fst)
         continuous_const).measurableSet)
   have hsub : {x | t < rieszPotential μ α g x} ⊆ {x | t / 2 ≤ near x} := by
     intro x hx
-    simp only [mem_setOf_eq] at hx ⊢
+    simp only [mem_ofPred_eq] at hx ⊢
     by_contra hlt
     push Not at hlt
-    have hsplit := (lintegral_add_compl (μ := μ) (fun y => ‖x - y‖ₑ ^ (α - n) * g y)
+    have hsplit := (lintegral_add_compl (μ := μ) (fun y ↦ ‖x - y‖ₑ ^ (α - n) * g y)
       (measurableSet_ball (x := x) (ε := R))).symm
     have : rieszPotential μ α g x < t := by
       calc rieszPotential μ α g x = near x + ∫⁻ y in (ball x R)ᶜ, ‖x - y‖ₑ ^ (α - n) * g y ∂μ :=

@@ -36,7 +36,7 @@ theorem integral_mul_unitaryFT_eq {f : V → ℂ} (hf : Integrable f) (g : 𝓢(
   set c : ℝ := unitaryConst V with hc
   set n : ℕ := Module.finrank ℝ V with hn
   -- scale `f`
-  set f₂ : V → ℂ := fun y => f ((2 * π) • y) with hf₂
+  set f₂ : V → ℂ := fun y ↦ f ((2 * π) • y) with hf₂
   have hf₂int : Integrable f₂ := hf.comp_smul h2π
   -- left-hand side
   have hL : ∫ x, f x * unitaryFT (g : V → ℂ) x =
@@ -48,7 +48,7 @@ theorem integral_mul_unitaryFT_eq {f : V → ℂ} (hf : Integrable f) (g : 𝓢(
     simp_rw [h1]
     rw [integral_const_mul]
     have h2 := Measure.integral_comp_smul (volume : Measure V)
-      (fun x => f x * 𝓕 (g : V → ℂ) ((2 * π)⁻¹ • x)) (2 * π)
+      (fun x ↦ f x * 𝓕 (g : V → ℂ) ((2 * π)⁻¹ • x)) (2 * π)
     simp only [smul_smul, inv_mul_cancel₀ h2π, one_smul] at h2
     have h3 : |((2 * π) ^ n)⁻¹| = ((2 * π) ^ n)⁻¹ := abs_of_pos (by positivity)
     rw [h3, Complex.real_smul] at h2

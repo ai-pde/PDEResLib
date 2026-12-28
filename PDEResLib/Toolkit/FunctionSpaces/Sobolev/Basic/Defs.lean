@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormCongr
 import Mathlib.Analysis.Distribution.TestFunction
 
 /-!
@@ -63,18 +64,18 @@ def HasWeakLineDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [Com
 direction `v`, `x ↦ Df x v` is a weak derivative of `f` along `v`. -/
 def HasWeakFDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
     (μ : Measure E) (Ω : Opens E) (f : E → F) (Df : E → E →L[ℝ] F) : Prop :=
-  LocallyIntegrableOn Df Ω μ ∧ ∀ v : E, HasWeakLineDeriv μ Ω f v (fun x => Df x v)
+  LocallyIntegrableOn Df Ω μ ∧ ∀ v : E, HasWeakLineDeriv μ Ω f v (fun x ↦ Df x v)
 
 /-- **`f ∈ W^{k,p}(Ω; F)`**: there are weak derivatives `D j : E → E [×j]→L[ℝ] F` up to order `k`,
 with `D 0 = f`, each `D (j + 1)` the weak differential of `D j` (after currying), and every `D j`
 in `Lᵖ(Ω)`. -/
 def MemWkp {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
     (μ : Measure E) (Ω : Opens E) (p : ℝ≥0∞) (k : ℕ) (f : E → F) : Prop :=
-  ∃ D : (j : ℕ) → E → ContinuousMultilinearMap ℝ (fun _ : Fin j => E) F,
+  ∃ D : (j : ℕ) → E → ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E) F,
     (∀ x, D 0 x = (continuousMultilinearCurryFin0 ℝ E F).symm (f x)) ∧
     (∀ j ≤ k, MemLp (D j) p (μ.restrict Ω)) ∧
     ∀ j < k, HasWeakFDeriv μ Ω (D j)
-      (fun x => continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F (D (j + 1) x))
+      (fun x ↦ continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F (D (j + 1) x))
 
 /-! ### The real inner product of `ℝ`
 
@@ -103,11 +104,11 @@ variable {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂] [
 computed in an orthonormal basis `b` of `E₂`: `Σ_{s : Fin j → ι} ⟪A (b ∘ s), B (b ∘ s)⟫`. It does
 not depend on `b` (`frobeniusInnerWith_eq`, in `Sobolev/Basic/Frobenius.lean`). -/
 def frobeniusInnerWith {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E₂) (j : ℕ)
-    (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₂) : ℝ :=
-  ∑ s : Fin j → ι, ⟪A (fun i => b (s i)), B (fun i => b (s i))⟫
+    (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E₂) F₂) : ℝ :=
+  ∑ s : Fin j → ι, ⟪A (fun i ↦ b (s i)), B (fun i ↦ b (s i))⟫
 
 /-- The canonical **Frobenius inner product**, computed in Mathlib's `stdOrthonormalBasis`. -/
-def frobeniusInner (j : ℕ) (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₂) : ℝ :=
+def frobeniusInner (j : ℕ) (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E₂) F₂) : ℝ :=
   frobeniusInnerWith (stdOrthonormalBasis ℝ E₂) j A B
 
 end Frobenius

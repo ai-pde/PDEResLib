@@ -24,7 +24,7 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 
 /-- The `i`-th weak partial derivative of `u ∈ H¹(U)` as an `L²(U)` element. -/
 noncomputable def gradComp (u : WkpU d 1 2 U hU) (i : Fin d) : Lp ℝ 2 (μU d U) :=
-  WkpU.derivtoLp u 1 le_rfl (fun _ => i)
+  WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i)
 
 /-- The Dirichlet energy `∫_U |Du|² = Σᵢ ‖∂ᵢu‖²_{L²}`. -/
 noncomputable def dirichletEnergy (u : WkpU d 1 2 U hU) : ℝ := ∑ i, ‖gradComp u i‖ ^ 2
@@ -37,12 +37,12 @@ theorem gradComp_add (u w : WkpU d 1 2 U hU) (i : Fin d) :
   simp only [gradComp, WkpU.derivtoLp]
   apply Lp.ext
   filter_upwards [
-    (WkpU.weakDeriv_memLp (u + w) 1 le_rfl (fun _ => i)).coeFn_toLp,
-    (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).coeFn_toLp,
-    (WkpU.weakDeriv_memLp w 1 le_rfl (fun _ => i)).coeFn_toLp,
-    Lp.coeFn_add ((WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).toLp _)
-                  ((WkpU.weakDeriv_memLp w 1 le_rfl (fun _ => i)).toLp _),
-    WkpU.weakDeriv_add u w 1 le_rfl (fun _ => i)] with x h1 h2 h3 h4 h5
+    (WkpU.weakDeriv_memLp (u + w) 1 le_rfl (fun _ ↦ i)).coeFn_toLp,
+    (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).coeFn_toLp,
+    (WkpU.weakDeriv_memLp w 1 le_rfl (fun _ ↦ i)).coeFn_toLp,
+    Lp.coeFn_add ((WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).toLp _)
+                  ((WkpU.weakDeriv_memLp w 1 le_rfl (fun _ ↦ i)).toLp _),
+    WkpU.weakDeriv_add u w 1 le_rfl (fun _ ↦ i)] with x h1 h2 h3 h4 h5
   simp only [Pi.add_apply] at *
   linarith
 
@@ -51,15 +51,15 @@ theorem gradComp_smul (c : ℝ) (u : WkpU d 1 2 U hU) (i : Fin d) :
   simp only [gradComp, WkpU.derivtoLp]
   apply Lp.ext
   filter_upwards [
-    (WkpU.weakDeriv_memLp (c • u) 1 le_rfl (fun _ => i)).coeFn_toLp,
-    (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).coeFn_toLp,
-    Lp.coeFn_smul c ((WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).toLp _),
-    WkpU.weakDeriv_smul c u 1 le_rfl (fun _ => i)] with x h1 h2 h3 h4
+    (WkpU.weakDeriv_memLp (c • u) 1 le_rfl (fun _ ↦ i)).coeFn_toLp,
+    (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).coeFn_toLp,
+    Lp.coeFn_smul c ((WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).toLp _),
+    WkpU.weakDeriv_smul c u 1 le_rfl (fun _ ↦ i)] with x h1 h2 h3 h4
   simp only [h3, Pi.smul_apply, smul_eq_mul, h1, h4, h2]
 
 theorem gradComp_sub (u w : WkpU d 1 2 U hU) (i : Fin d) :
     gradComp (u - w) i = gradComp u i - gradComp w i := by
-  exact WkpU.derivToLp_sub u w 1 le_rfl (fun _ => i)
+  exact WkpU.derivToLp_sub u w 1 le_rfl (fun _ ↦ i)
 
 theorem dirichletForm_comm (u w : WkpU d 1 2 U hU) : dirichletForm u w = dirichletForm w u := by
   simp only [dirichletForm]
@@ -85,7 +85,7 @@ theorem dirichletEnergy_add (u w : WkpU d 1 2 U hU) :
   simp [Finset.sum_add_distrib, Finset.mul_sum]
 
 theorem dirichletEnergy_nonneg (u : WkpU d 1 2 U hU) : 0 ≤ dirichletEnergy u :=
-  Finset.sum_nonneg fun _ _ => sq_nonneg _
+  Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- `|a(u,w)| ≤ d ‖u‖ ‖w‖` (Cauchy–Schwarz and `‖∂ᵢu‖_{L²} ≤ ‖u‖_{H¹}`). -/
 theorem abs_dirichletForm_le (u w : WkpU d 1 2 U hU) :
@@ -94,7 +94,7 @@ theorem abs_dirichletForm_le (u w : WkpU d 1 2 U hU) :
   calc |∑ i, ⟪gradComp u i, gradComp w i⟫_ℝ|
       ≤ ∑ i, |⟪gradComp u i, gradComp w i⟫_ℝ| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ i, ‖gradComp u i‖ * ‖gradComp w i‖ :=
-        Finset.sum_le_sum fun i _ => abs_real_inner_le_norm _ _
+        Finset.sum_le_sum fun i _ ↦ abs_real_inner_le_norm _ _
     _ ≤ ∑ _i : Fin d, ‖u‖ * ‖w‖ := by
         apply Finset.sum_le_sum; intro i _
         exact mul_le_mul
@@ -109,17 +109,17 @@ theorem continuous_dirichletForm_right (u : WkpU d 1 2 U hU) : Continuous (diric
   unfold dirichletForm
   apply continuous_finsetSum
   intro i _
-  have hLip : LipschitzWith 1 (fun w : WkpU d 1 2 U hU => gradComp w i) := by
+  have hLip : LipschitzWith 1 (fun w : WkpU d 1 2 U hU ↦ gradComp w i) := by
     rw [lipschitzWith_iff_dist_le_mul]
     intro w₁ w₂
     simp only [NNReal.coe_one, one_mul, dist_eq_norm, ← gradComp_sub]
-    exact WkpU.norm_derivtoLp_le (w₁ - w₂) 1 le_rfl (fun _ => i)
+    exact WkpU.norm_derivtoLp_le (w₁ - w₂) 1 le_rfl (fun _ ↦ i)
   exact ((innerSL ℝ (gradComp u i)).continuous).comp hLip.continuous
 
 /-- **Weak harmonicity**: `∫_U Du · Dφ = 0` for every test function `φ ∈ C_c^∞(U)`. -/
 def IsWeaklyHarmonic (u : WkpU d 1 2 U hU) : Prop :=
   ∀ φ : (Fin d → ℝ) → ℝ, φ ∈ Cc_inftyU d U →
-    ∫ x, ∑ i, (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x *
+    ∫ x, ∑ i, (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x *
       fderiv ℝ φ x (Pi.single i 1) ∂(μU d U) = 0
 
 /-- **Dirichlet's minimising property**: `∫|Du|² ≤ ∫|Dv|²` for all `v ∈ H¹(U)` with
@@ -144,29 +144,29 @@ of `w` is the classical derivative of `φ`). -/
 theorem dirichletForm_eq_integral_of_ae_eq (u w : WkpU d 1 2 U hU) {φ : (Fin d → ℝ) → ℝ}
     (hφ : φ ∈ Cc_inftyU d U) (hw : ⇑w =ᵐ[μU d U] φ) :
     dirichletForm u w =
-      ∫ x, ∑ i, (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x *
+      ∫ x, ∑ i, (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x *
         fderiv ℝ φ x (Pi.single i 1) ∂(μU d U) := by
   -- Step 1: For each i, the weak derivative of w along direction i is a.e. equal to
   -- the classical derivative fderiv ℝ φ · (Pi.single i 1)
   have hwd : ∀ i : Fin d,
-      (WkpU.weakDeriv w 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-      fun x => fderiv ℝ φ x (Pi.single i 1) := by
+      (WkpU.weakDeriv w 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
+      fun x ↦ fderiv ℝ φ x (Pi.single i 1) := by
     intro i
-    have hDCc := FderivCcinfty (fun _ : Fin 1 => i) hφ
-    have hIs : IsWeakMultiDerivU U (fun _ : Fin 1 => i) w.val
+    have hDCc := FderivCcinfty (fun _ : Fin 1 ↦ i) hφ
+    have hIs : IsWeakMultiDerivU U (fun _ : Fin 1 ↦ i) w.val
         (ccClass (U := U) hDCc.2.2.continuous hDCc.1) :=
-      isWeakMultiDerivU_one_of_Cc hU hφ (fun _ => i) hw
+      isWeakMultiDerivU_one_of_Cc hU hφ (fun _ ↦ i) hw
         (ccClass_coe hDCc.2.2.continuous hDCc.1)
-    have huniq := WeakmultiderivU_unique hU (fun _ : Fin 1 => i) w.val
-        (WkpU.hasWeakDeriv w 1 le_rfl (fun _ => i))
+    have huniq := WeakmultiderivU_unique hU (fun _ : Fin 1 ↦ i) w.val
+        (WkpU.hasWeakDeriv w 1 le_rfl (fun _ ↦ i))
         (ccClass (U := U) hDCc.2.2.continuous hDCc.1) hIs
     exact huniq.trans ((ccClass_coe hDCc.2.2.continuous hDCc.1).trans
-      (.of_forall fun x => by dsimp only; rw [iteratedFDeriv_one_apply]; rfl))
+      (.of_forall fun x ↦ by dsimp only; rw [iteratedFDeriv_one_apply]; rfl))
   -- Step 2: Each L² inner product ⟪∂ᵢu, ∂ᵢw⟫ equals the integral of the product
   -- of the weak derivative of u with the classical derivative of φ
   have inner_eq : ∀ i : Fin d,
       ⟪gradComp u i, gradComp w i⟫_ℝ =
-      ∫ x, (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x *
+      ∫ x, (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x *
         fderiv ℝ φ x (Pi.single i 1) ∂(μU d U) := by
     intro i
     rw [show ⟪gradComp u i, gradComp w i⟫_ℝ =
@@ -174,8 +174,8 @@ theorem dirichletForm_eq_integral_of_ae_eq (u w : WkpU d 1 2 U hU) {φ : (Fin d 
              (gradComp w i : (Fin d → ℝ) → ℝ) a⟫_ℝ ∂(μU d U) from L2.inner_def _ _]
     refine integral_congr_ae ?_
     filter_upwards [
-      (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).coeFn_toLp,
-      (WkpU.weakDeriv_memLp w 1 le_rfl (fun _ => i)).coeFn_toLp,
+      (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).coeFn_toLp,
+      (WkpU.weakDeriv_memLp w 1 le_rfl (fun _ ↦ i)).coeFn_toLp,
       hwd i] with x hu_ae hw_ae hwd_ae
     simp only [gradComp, WkpU.derivtoLp, RCLike.inner_apply, RCLike.conj_to_real] at hu_ae hw_ae ⊢
     rw [hu_ae, hw_ae, hwd_ae]; ring
@@ -183,12 +183,12 @@ theorem dirichletForm_eq_integral_of_ae_eq (u w : WkpU d 1 2 U hU) {φ : (Fin d 
   simp only [dirichletForm, inner_eq]
   rw [← integral_finsetSum]
   intro i _
-  exact (HkU.integrable_weakDeriv_mul u w 1 le_rfl (fun _ => i)).congr
+  exact (HkU.integrable_weakDeriv_mul u w 1 le_rfl (fun _ ↦ i)).congr
     (by filter_upwards [hwd i] with x hx; simp only [hx])
 
 theorem dirichletForm_testFn (u : WkpU d 1 2 U hU) {φ : (Fin d → ℝ) → ℝ} (hφ : φ ∈ Cc_inftyU d U) :
     dirichletForm u (testFn hφ) =
-      ∫ x, ∑ i, (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x *
+      ∫ x, ∑ i, (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x *
         fderiv ℝ φ x (Pi.single i 1) ∂(μU d U) :=
   dirichletForm_eq_integral_of_ae_eq u _ hφ (ccClass_coe hφ.2.2.continuous hφ.1)
 
@@ -232,7 +232,7 @@ theorem isWeaklyHarmonic_iff_isDirichletMinimizer (u : WkpU d 1 2 U hU) :
       rw [this]; exact (WkpU0 d 1 2 U hU).smul_mem _ hw_mem
     -- So E(u) ≤ E(u + s•w) for all s
     have hineq : ∀ s : ℝ, dirichletEnergy u ≤ dirichletEnergy (u + s • w) :=
-      fun s => hmin _ (hmem s)
+      fun s ↦ hmin _ (hmem s)
     -- Expand: E(u + s•w) = E(u) + 2s·a(u,w) + s²·E(w)
     have hexp : ∀ s : ℝ,
         dirichletEnergy (u + s • w) =

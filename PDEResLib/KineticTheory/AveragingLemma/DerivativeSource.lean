@@ -49,18 +49,18 @@ theorem hasWeakLineDeriv_of_lineDerivOp_eq_add_sum {ι : Type*} [Fintype ι]
     {f g₀ : Lp ℂ 2 μ} {g : ι → Lp ℂ 2 μ} {c : ι → E → ℂ} (hc : ∀ i, (c i).HasTemperateGrowth)
     {v : E}
     (h : ∂_{v} (f : 𝓢'(E, ℂ)) = (g₀ : 𝓢'(E, ℂ)) + ∑ i, smulLeftCLM ℂ (c i) (g i : 𝓢'(E, ℂ))) :
-    HasWeakLineDeriv μ ⊤ f v (fun x => g₀ x + ∑ i, c i x * g i x) := by
+    HasWeakLineDeriv μ ⊤ f v (fun x ↦ g₀ x + ∑ i, c i x * g i x) := by
   have hloc (u : Lp ℂ 2 μ) : LocallyIntegrable u μ :=
     (Lp.memLp u).locallyIntegrable (by norm_num)
-  have hlocc (i : ι) : LocallyIntegrable (fun x => c i x * g i x) μ := by
+  have hlocc (i : ι) : LocallyIntegrable (fun x ↦ c i x * g i x) μ := by
     rw [← locallyIntegrableOn_univ] at *
     exact ((hloc (g i)).locallyIntegrableOn _).continuousOn_mul
       (hc i).1.continuous.continuousOn isClosed_univ.isLocallyClosed
-  have hsum : LocallyIntegrable (fun x => g₀ x + ∑ i, c i x * g i x) μ :=
+  have hsum : LocallyIntegrable (fun x ↦ g₀ x + ∑ i, c i x * g i x) μ :=
     (hloc g₀).add (by simpa only [Finset.sum_fn] using
-      locallyIntegrable_finsetSum' Finset.univ fun i _ => hlocc i)
+      locallyIntegrable_finsetSum' Finset.univ fun i _ ↦ hlocc i)
   refine hasWeakLineDeriv_iff.2 ⟨(hloc f).locallyIntegrableOn _, hsum.locallyIntegrableOn _,
-    fun φ hφ hφc _ => ?_⟩
+    fun φ hφ hφc _ ↦ ?_⟩
   let ψ : 𝓢(E, ℂ) :=
     (hφc.comp_left Complex.ofReal_zero).toSchwartzMap (Complex.ofRealCLM.contDiff.comp hφ)
   have hψ (x : E) : ψ x = (φ x : ℂ) := rfl
@@ -68,28 +68,28 @@ theorem hasWeakLineDeriv_of_lineDerivOp_eq_add_sum {ι : Type*} [Fintype ι]
     rw [SchwartzMap.lineDerivOp_apply_eq_fderiv]
     have h := (Complex.ofRealCLM.hasFDerivAt.comp x
       (hφ.differentiable (by simp) x).hasFDerivAt).fderiv
-    exact congrArg (fun L : E →L[ℝ] ℂ => L v) h
-  have hint (χ : 𝓢(E, ℂ)) (u : Lp ℂ 2 μ) : Integrable (fun x => χ x * u x) μ :=
-    (χ.memLp 2 μ).integrable_mul (Lp.memLp u)
-  have h1 := congrArg (fun T : 𝓢'(E, ℂ) => T ψ) h
+    exact congrArg (fun L : E →L[ℝ] ℂ ↦ L v) h
+  have hint (χ : 𝓢(E, ℂ)) (u : Lp ℂ 2 μ) : Integrable (fun x ↦ χ x * u x) μ :=
+    (χ.memLp 2 two_ne_zero μ).integrable_mul (Lp.memLp u)
+  have h1 := congrArg (fun T : 𝓢'(E, ℂ) ↦ T ψ) h
   simp only [lineDerivOp_apply_apply, add_apply, map_neg,
     Lp.toTemperedDistribution_apply, FunLike.coe_sum, Finset.sum_apply,
     smulLeftCLM_apply_apply, SchwartzMap.smulLeftCLM_apply_apply (hc _), smul_eq_mul,
     hdψ, hψ] at h1
   simp only [TopologicalSpace.Opens.coe_top, Measure.restrict_univ, Complex.real_smul]
-  have hi₀ : Integrable (fun x => (φ x : ℂ) * g₀ x) μ := by
+  have hi₀ : Integrable (fun x ↦ (φ x : ℂ) * g₀ x) μ := by
     simpa only [hψ] using hint ψ g₀
-  have hi (i : ι) : Integrable (fun x => (φ x : ℂ) * (c i x * g i x)) μ := by
+  have hi (i : ι) : Integrable (fun x ↦ (φ x : ℂ) * (c i x * g i x)) μ := by
     simpa only [SchwartzMap.smulLeftCLM_apply_apply (hc i), smul_eq_mul, hψ, mul_assoc,
       mul_left_comm (φ _ : ℂ)] using hint (SchwartzMap.smulLeftCLM ℂ (c i) ψ) (g i)
   have hsplit : ∫ x, (φ x : ℂ) * (g₀ x + ∑ i, c i x * g i x) ∂μ =
       ∫ x, (φ x : ℂ) * g₀ x ∂μ + ∑ i, ∫ x, c i x * (φ x : ℂ) * g i x ∂μ := by
     simp only [mul_add, Finset.mul_sum]
-    rw [integral_add hi₀ (integrable_finsetSum _ fun i _ => hi i),
-      integral_finsetSum _ fun i _ => hi i]
+    rw [integral_add hi₀ (integrable_finsetSum _ fun i _ ↦ hi i),
+      integral_finsetSum _ fun i _ ↦ hi i]
     congr 1
-    exact Finset.sum_congr rfl fun i _ => integral_congr_ae (Filter.Eventually.of_forall
-      fun x => by ring)
+    exact Finset.sum_congr rfl fun i _ ↦ integral_congr_ae (Filter.Eventually.of_forall
+      fun x ↦ by ring)
   rw [hsplit, ← h1, neg_neg]
 
 end WeakDeriv
@@ -109,7 +109,7 @@ def IsWeakDivSourceTransportMode (τ : ℝ) (k : Vel d) (f g₀ : L²ᵥ) (g : F
       ∑ j, ∂_{EuclideanSpace.basisFun (Fin d) ℝ j} (Lp.toTemperedDistribution (g j)) =
     (2 * (Real.pi : ℂ) * τ * Complex.I) • Lp.toTemperedDistribution f +
     (2 * (Real.pi : ℂ) * Complex.I) •
-      smulLeftCLM ℂ (fun v : Vel d => (⟪v, k⟫ : ℂ)) (Lp.toTemperedDistribution f)
+      smulLeftCLM ℂ (fun v : Vel d ↦ (⟪v, k⟫ : ℂ)) (Lp.toTemperedDistribution f)
 
 /-- The stationary case of `IsWeakDivSourceTransportMode`. -/
 abbrev IsStationaryDivSourceTransportMode (k : Vel d) (f g₀ : L²ᵥ) (g : Fin d → L²ᵥ) : Prop :=
@@ -129,15 +129,15 @@ theorem IsWeakTransportMode.isWeakDivSourceTransportMode {τ : ℝ} {k : Vel d} 
 theorem IsWeakDivSourceTransportMode.hasWeakLineDeriv_fourier {τ : ℝ} {k : Vel d}
     {f g₀ : L²ᵥ} {g : Fin d → L²ᵥ} (h : IsWeakDivSourceTransportMode τ k f g₀ g) :
     HasWeakLineDeriv volume ⊤ (𝓕 f : L²ᵥ) k
-      (fun η => ((2 * Real.pi * τ : ℝ) : ℂ) * Complex.I * (𝓕 f : L²ᵥ) η -
+      (fun η ↦ ((2 * Real.pi * τ : ℝ) : ℂ) * Complex.I * (𝓕 f : L²ᵥ) η -
         ((𝓕 g₀ : L²ᵥ) η +
           ∑ j, 2 * (Real.pi : ℂ) * Complex.I * (η j : ℂ) * (𝓕 (g j) : L²ᵥ) η)) := by
   let c : ℂ := ((2 * Real.pi * τ : ℝ) : ℂ) * Complex.I
   let e : Fin d → Vel d := EuclideanSpace.basisFun (Fin d) ℝ
-  let ι : Fin d → Vel d → ℂ := fun j η => (⟪η, e j⟫ : ℂ)
-  let sym : Fin d → Vel d → ℂ := fun j => (-(2 * (Real.pi : ℂ) * Complex.I)) • ι j
+  let ι : Fin d → Vel d → ℂ := fun j η ↦ (⟪η, e j⟫ : ℂ)
+  let sym : Fin d → Vel d → ℂ := fun j ↦ (-(2 * (Real.pi : ℂ) * Complex.I)) • ι j
   have hι (j : Fin d) : (ι j).HasTemperateGrowth := by
-    have : ι j = fun η : Vel d => ((innerSL ℝ (e j) η : ℝ) : ℂ) := by
+    have : ι j = fun η : Vel d ↦ ((innerSL ℝ (e j) η : ℝ) : ℂ) := by
       ext η
       simp only [ι, innerSL_apply_apply, real_inner_comm]
     rw [this]
@@ -150,7 +150,7 @@ theorem IsWeakDivSourceTransportMode.hasWeakLineDeriv_fourier {τ : ℝ} {k : Ve
     rw [fourier_lineDerivOp_eq, Lp.fourier_toTemperedDistribution_eq, smulLeftCLM_smul (hι j),
       smul_apply, neg_smul, neg_neg]
   have hX : (2 * (Real.pi : ℂ) * Complex.I) •
-      smulLeftCLM ℂ (fun v : Vel d => (⟪v, k⟫ : ℂ)) (Lp.toTemperedDistribution f) =
+      smulLeftCLM ℂ (fun v : Vel d ↦ (⟪v, k⟫ : ℂ)) (Lp.toTemperedDistribution f) =
       Lp.toTemperedDistribution g₀ + ∑ j, ∂_{e j} (Lp.toTemperedDistribution (g j)) -
         c • Lp.toTemperedDistribution f := by
     rw [h, show c = 2 * (Real.pi : ℂ) * τ * Complex.I by simp only [c]; push_cast; ring]
@@ -197,7 +197,7 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv
   let Ω : TopologicalSpace.Opens (Vel d) := ⟨Metric.ball 0 (3 * R), Metric.isOpen_ball⟩
   let A : Set (Vel d) := Metric.ball 0 R
   have htk : ‖t • k‖ = 2 * R := by
-    simpa using congrArg (fun x : ℝ≥0 => (x : ℝ)) ht
+    simpa using congrArg (fun x : ℝ≥0 ↦ (x : ℝ)) ht
   have hA : ∀ x ∈ A, ∀ σ ∈ Set.Icc (0 : ℝ) 1, x + σ • (t • k) ∈ Ω := by
     intro x hx σ hσ
     change x + σ • (t • k) ∈ Metric.ball (0 : Vel d) (3 * R)
@@ -228,23 +228,27 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv
       _ ≤ ∫⁻ η, P₀ η + 9 * (R : ℝ≥0∞) ^ 2 * P₁ η := setLIntegral_le_lintegral _ _
       _ = _ := by
         rw [lintegral_add_right _ (hP₁.const_mul _), lintegral_const_mul _ hP₁]
+  have hDm : AEStronglyMeasurable (t • D) (volume.restrict Ω) := hweak.2.1.aestronglyMeasurable
+  have hFm : AEStronglyMeasurable (fun η ↦ F (η + t • k) - F η) (volume.restrict A) :=
+    ((hF.comp (measurable_add_const _)).sub hF).aestronglyMeasurable
   have hsq : ∫⁻ η in A, ‖F (η + t • k) - F η‖ₑ ^ 2 ≤
       ‖t‖ₑ ^ 2 * ∫⁻ η in Ω, ‖D η‖ₑ ^ 2 := by
     calc ∫⁻ η in A, ‖F (η + t • k) - F η‖ₑ ^ 2
-        = eLpNorm (fun η => F (η + t • k) - F η) 2 (volume.restrict A) ^ 2 :=
-          (eLpNorm_two_sq _).symm
+        = eLpNorm (fun η ↦ F (η + t • k) - F η) 2 (volume.restrict A) ^ 2 :=
+          by rw [eLpNorm_two_sq (by fun_prop)]
       _ ≤ eLpNorm (t • D) 2 (volume.restrict Ω) ^ 2 := by gcongr
-      _ = ∫⁻ η in Ω, ‖(t • D) η‖ₑ ^ 2 := eLpNorm_two_sq _
+      _ = ∫⁻ η in Ω, ‖(t • D) η‖ₑ ^ 2 := by
+        rw [eLpNorm_two_sq (by fun_prop)]
       _ = _ := by
-        simp only [Pi.smul_apply, enorm_smul, mul_pow]
+        simp only [Pi.smul_apply, eNorm_smul, mul_pow]
         exact lintegral_const_mul' _ _ (by simp)
-  let Dsh : Vel d → ℝ≥0∞ := A.indicator fun η => ‖F (η + t • k) - F η‖ₑ ^ 2
+  let Dsh : Vel d → ℝ≥0∞ := A.indicator fun η ↦ ‖F (η + t • k) - F η‖ₑ ^ 2
   have hDsh : Measurable Dsh :=
-    (((hF.comp (measurable_id.add_const _)).sub hF).enorm.pow_const 2).indicator
+    (((hF.comp (measurable_id.add_const _)).sub hF).eNorm.pow_const 2).indicator
       measurableSet_ball
   have hshift : ∀ᵐ η ∂volume, ‖η‖₊ < R →
       ‖F η‖ₑ ^ 2 ≤ 2 * (‖F (η + t • k)‖ₑ ^ 2 + Dsh η) := by
-    refine Filter.Eventually.of_forall fun η hη => ?_
+    refine Filter.Eventually.of_forall fun η hη ↦ ?_
     have hηA : η ∈ A := by
       rw [mem_ball_zero_iff]
       exact_mod_cast hη
@@ -257,6 +261,8 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv
   gcongr
   exact hsq.trans (by gcongr)
 
+/-- The prescribed choice of scale gives simultaneous bounds on the two coefficients and fixes
+their product. -/
 private theorem coefficients_of_scale {K b : ℝ≥0} {s : ℝ} (hs : 0 ≤ s) (hK : 1 ≤ K) :
     let R : ℝ≥0 := b * K ^ (1 / (2 + s))
     let t : ℝ≥0 := 2 * R / K
@@ -308,7 +314,7 @@ theorem spatialFrequencyEnergy_le_velocityFrequencyEnergy_add_localDeriv
   set t : ℝ≥0 := 2 * R / K with htdef
   have hR : R ≠ 0 := mul_ne_zero hb (NNReal.rpow_pos (pos_iff_ne_zero.mpr hK0)).ne'
   have ht : ‖(t : ℝ) • k‖₊ = 2 * R := by
-    rw [nnnorm_smul, show ‖(t : ℝ)‖₊ = t from Subtype.ext (abs_of_nonneg t.2)]
+    rw [nnNorm_smul, show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.2))]
     exact div_mul_cancel₀ _ hK0
   have hmain := lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv hs hR ht hF hP₁ hFD hD
   obtain ⟨h2, h3⟩ := coefficients_of_scale (b := b) hs hk
@@ -316,7 +322,7 @@ theorem spatialFrequencyEnergy_le_velocityFrequencyEnergy_add_localDeriv
   have hx : 0 ≤ x := by positivity
   have htₑ : ‖(t : ℝ)‖ₑ = (t : ℝ≥0∞) := by
     change ((‖(t : ℝ)‖₊ : ℝ≥0) : ℝ≥0∞) = _
-    rw [show ‖(t : ℝ)‖₊ = t from Subtype.ext (abs_of_nonneg t.2)]
+    rw [show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.2))]
   have hkₑ : ‖k‖ₑ ^ x = ((K ^ x : ℝ≥0) : ℝ≥0∞) := by
     rw [ENNReal.coe_rpow_of_nonneg _ hx]
     rfl
@@ -373,20 +379,20 @@ private theorem enorm_sq_divSourceSymbol_le (z₀ : ℂ) (z : Fin d → ℂ) (η
       2 * ‖z₀‖ₑ ^ 2 + ‖η‖ₑ ^ 2 * (128 * ∑ j, ‖z j‖ₑ ^ 2) := by
   set w := ∑ j, 2 * (Real.pi : ℂ) * Complex.I * (η j : ℂ) * z j
   set S := ∑ j, |η j| * ‖z j‖
-  have hS : 0 ≤ S := Finset.sum_nonneg fun j _ => by positivity
+  have hS : 0 ≤ S := Finset.sum_nonneg fun j _ ↦ by positivity
   have hw : ‖w‖ ≤ 2 * Real.pi * S := by
     refine (norm_sum_le _ _).trans (le_of_eq ?_)
     rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
     simp only [norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_two, Real.norm_eq_abs,
       abs_of_pos Real.pi_pos]
     ring
   have hCS : S ^ 2 ≤ ‖η‖ ^ 2 * ∑ j, ‖z j‖ ^ 2 := by
-    have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j => |η j|) fun j => ‖z j‖
+    have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j ↦ |η j|) fun j ↦ ‖z j‖
     rwa [EuclideanSpace.norm_sq_eq η, show ∑ j, ‖η j‖ ^ 2 = ∑ j, |η j| ^ 2 from
-      Finset.sum_congr rfl fun j _ => by rw [Real.norm_eq_abs]]
+      Finset.sum_congr rfl fun j _ ↦ by rw [Real.norm_eq_abs]]
   have hpi : Real.pi ^ 2 ≤ 16 := by nlinarith [Real.pi_pos, Real.pi_le_four]
-  have hsum : 0 ≤ ∑ j, ‖z j‖ ^ 2 := Finset.sum_nonneg fun j _ => by positivity
+  have hsum : 0 ≤ ∑ j, ‖z j‖ ^ 2 := Finset.sum_nonneg fun j _ ↦ by positivity
   have hw2 : ‖w‖ ^ 2 ≤ 64 * (‖η‖ ^ 2 * ∑ j, ‖z j‖ ^ 2) := by
     calc ‖w‖ ^ 2 ≤ (2 * Real.pi * S) ^ 2 := by gcongr
       _ = 4 * Real.pi ^ 2 * S ^ 2 := by ring
@@ -398,7 +404,7 @@ private theorem enorm_sq_divSourceSymbol_le (z₀ : ℂ) (z : Fin d → ℂ) (η
   have hofReal := ENNReal.ofReal_le_ofReal hreal
   rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by norm_num),
     ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by norm_num),
-    ENNReal.ofReal_sum_of_nonneg fun j _ => by positivity] at hofReal
+    ENNReal.ofReal_sum_of_nonneg fun j _ ↦ by positivity] at hofReal
   simpa only [ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _), ENNReal.ofReal_ofNat] using hofReal
 
 /-- **Bouchut's Theorem 1.3 at one mode** (`p = 2`, `r = 0`, `m = 1`, `β = s`): at a spatial
@@ -417,15 +423,15 @@ theorem IsWeakDivSourceTransportMode.spatialFrequencyEnergy_le {τ : ℝ} {k : V
   obtain ⟨F, G, hF, hFG, hnormF, hnormG⟩ :=
     exists_hasWeakLineDeriv_of_imaginary_transport hk0
       (Lp.stronglyMeasurable (𝓕 f : L²ᵥ)).measurable h.hasWeakLineDeriv_fourier
-  have hm (u : L²ᵥ) : Measurable fun η => ‖(𝓕 u : L²ᵥ) η‖ₑ ^ 2 :=
-    (Lp.stronglyMeasurable _).measurable.enorm.pow_const 2
+  have hm (u : L²ᵥ) : Measurable fun η ↦ ‖(𝓕 u : L²ᵥ) η‖ₑ ^ 2 :=
+    (Lp.stronglyMeasurable _).measurable.eNorm.pow_const 2
   have hPl (u : L²ᵥ) : ∫⁻ η, ‖(𝓕 u : L²ᵥ) η‖ₑ ^ 2 = ‖u‖ₑ ^ 2 := by
     rw [lintegral_enorm_fourier_sq, lintegral_enorm_sq_eq_enorm_sq]
-  let P₀ : Vel d → ℝ≥0∞ := fun η => 2 * ‖(𝓕 g₀ : L²ᵥ) η‖ₑ ^ 2
-  let P₁ : Vel d → ℝ≥0∞ := fun η => 128 * ∑ j, ‖(𝓕 (g j) : L²ᵥ) η‖ₑ ^ 2
-  have hP₁m : Measurable P₁ := measurable_const.mul (Finset.measurable_sum _ fun j _ => hm _)
+  let P₀ : Vel d → ℝ≥0∞ := fun η ↦ 2 * ‖(𝓕 g₀ : L²ᵥ) η‖ₑ ^ 2
+  let P₁ : Vel d → ℝ≥0∞ := fun η ↦ 128 * ∑ j, ‖(𝓕 (g j) : L²ᵥ) η‖ₑ ^ 2
+  have hP₁m : Measurable P₁ := measurable_const.mul (Finset.measurable_sum _ fun j _ ↦ hm _)
   have hD : ∀ᵐ η ∂volume, ‖G η‖ₑ ^ 2 ≤ P₀ η + ‖η‖ₑ ^ 2 * P₁ η :=
-    Filter.Eventually.of_forall fun η => by
+    Filter.Eventually.of_forall fun η ↦ by
       rw [hnormG]
       exact enorm_sq_divSourceSymbol_le _ _ η
   have hmode := spatialFrequencyEnergy_le_velocityFrequencyEnergy_add_localDeriv hs hk hF hP₁m
@@ -438,8 +444,8 @@ theorem IsWeakDivSourceTransportMode.spatialFrequencyEnergy_le {τ : ℝ} {k : V
   have hP₀ : ∫⁻ η, P₀ η = 2 * ‖g₀‖ₑ ^ 2 := by
     rw [lintegral_const_mul _ (hm _), hPl]
   have hP₁ : ∫⁻ η, P₁ η = 128 * ∑ j, ‖g j‖ₑ ^ 2 := by
-    rw [lintegral_const_mul _ (Finset.measurable_sum _ fun j _ => hm _),
-      lintegral_finsetSum _ fun j _ => hm _]
+    rw [lintegral_const_mul _ (Finset.measurable_sum _ fun j _ ↦ hm _),
+      lintegral_finsetSum _ fun j _ ↦ hm _]
     simp only [hPl]
   rw [hV, hFn, hP₀, hP₁] at hmode
   refine hmode.trans ?_

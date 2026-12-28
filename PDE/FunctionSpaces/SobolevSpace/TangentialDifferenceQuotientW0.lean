@@ -39,12 +39,12 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)} {k : Fin d}
 /-- The translate `τ_t f = f(· + t eₖ)` of an `L¹_loc(U)` class, `U` invariant in direction `k`. -/
 noncomputable def translateClassU (hU : IsOpen U) (hinv : IsTranslationInvariant U k) (t : ℝ)
     (f : Lp_locU d 1 U) : Lp_locU d 1 U :=
-  ⟨(f : (Fin d → ℝ) →ₘ[μU d U] ℝ).compMeasurePreserving (fun x => x + Pi.single k t)
+  ⟨(f : (Fin d → ℝ) →ₘ[μU d U] ℝ).compMeasurePreserving (fun x ↦ x + Pi.single k t)
       (hinv.measurePreserving hU.measurableSet t), by
     intro C hC hCU
-    have hae : ⇑((f : (Fin d → ℝ) →ₘ[μU d U] ℝ).compMeasurePreserving (fun x => x + Pi.single k t)
+    have hae : ⇑((f : (Fin d → ℝ) →ₘ[μU d U] ℝ).compMeasurePreserving (fun x ↦ x + Pi.single k t)
         (hinv.measurePreserving hU.measurableSet t)) =ᵐ[μU d U]
-        fun x => (f : (Fin d → ℝ) → ℝ) (x + Pi.single k t) :=
+        fun x ↦ (f : (Fin d → ℝ) → ℝ) (x + Pi.single k t) :=
       AEEqFun.coeFn_compMeasurePreserving _ _
     refine (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl) hae)).mpr ?_
     have h := locallyIntegrableOn_comp_add_single hU hinv
@@ -55,7 +55,7 @@ noncomputable def translateClassU (hU : IsOpen U) (hinv : IsTranslationInvariant
 theorem translateClassU_coe (hU : IsOpen U) (hinv : IsTranslationInvariant U k) (t : ℝ)
     (f : Lp_locU d 1 U) :
     ((translateClassU hU hinv t f : Lp_locU d 1 U) : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d U] fun x => (f : (Fin d → ℝ) → ℝ) (x + Pi.single k t) :=
+      =ᵐ[μU d U] fun x ↦ (f : (Fin d → ℝ) → ℝ) (x + Pi.single k t) :=
   AEEqFun.coeFn_compMeasurePreserving _ (hinv.measurePreserving hU.measurableSet t)
 
 /-- **Weak derivatives commute with translation** on an invariant open set. -/
@@ -64,9 +64,9 @@ theorem isWeakMultiDerivU_translateClassU (hU : IsOpen U) (hinv : IsTranslationI
     (hf : IsWeakMultiDerivU U s f Df) :
     IsWeakMultiDerivU U s (translateClassU hU hinv t f) (translateClassU hU hinv t Df) := by
   intro ψ hψ
-  have hψ' : (fun y => ψ (y + Pi.single k (-t))) ∈ Cc_inftyU d U :=
+  have hψ' : (fun y ↦ ψ (y + Pi.single k (-t))) ∈ Cc_inftyU d U :=
     hinv.translate_mem_Cc_inftyU (-t) hψ
-  have hD : ∀ y, iteratedFDeriv ℝ n (fun z => ψ (z + Pi.single k (-t))) y (unitSeq s)
+  have hD : ∀ y, iteratedFDeriv ℝ n (fun z ↦ ψ (z + Pi.single k (-t))) y (unitSeq s)
       = iteratedFDeriv ℝ n ψ (y + Pi.single k (-t)) (unitSeq s) := by
     intro y; rw [iteratedFDeriv_comp_add_right]
   have step1 : ∫ x, ((translateClassU hU hinv t f : Lp_locU d 1 U) : (Fin d → ℝ) → ℝ) x •
@@ -81,23 +81,23 @@ theorem isWeakMultiDerivU_translateClassU (hU : IsOpen U) (hinv : IsTranslationI
       = ∫ y, (f : (Fin d → ℝ) → ℝ) y • iteratedFDeriv ℝ n ψ (y + Pi.single k (-t)) (unitSeq s)
           ∂(μU d U) := by
     have := hinv.integral_comp hU.measurableSet t
-      (fun y => (f : (Fin d → ℝ) → ℝ) y • iteratedFDeriv ℝ n ψ (y + Pi.single k (-t)) (unitSeq s))
+      (fun y ↦ (f : (Fin d → ℝ) → ℝ) y • iteratedFDeriv ℝ n ψ (y + Pi.single k (-t)) (unitSeq s))
     rw [← this]
     congr 1; funext x
     rw [add_single_add_single, add_neg_cancel, Pi.single_zero, add_zero]
   have step3 : ∫ y, (f : (Fin d → ℝ) → ℝ) y • iteratedFDeriv ℝ n ψ (y + Pi.single k (-t)) (unitSeq s)
         ∂(μU d U)
       = ∫ y, (f : (Fin d → ℝ) → ℝ) y •
-          iteratedFDeriv ℝ n (fun z => ψ (z + Pi.single k (-t))) y (unitSeq s) ∂(μU d U) := by
+          iteratedFDeriv ℝ n (fun z ↦ ψ (z + Pi.single k (-t))) y (unitSeq s) ∂(μU d U) := by
     congr 1; funext y; rw [hD]
   have step4 : ∫ y, (f : (Fin d → ℝ) → ℝ) y •
-        iteratedFDeriv ℝ n (fun z => ψ (z + Pi.single k (-t))) y (unitSeq s) ∂(μU d U)
+        iteratedFDeriv ℝ n (fun z ↦ ψ (z + Pi.single k (-t))) y (unitSeq s) ∂(μU d U)
       = (-1 : ℝ) ^ n • ∫ y, ψ (y + Pi.single k (-t)) • (Df : (Fin d → ℝ) → ℝ) y ∂(μU d U) :=
     (isWeakMultiDerivU_iff.mp hf) _ hψ'
   have step5 : ∫ y, ψ (y + Pi.single k (-t)) • (Df : (Fin d → ℝ) → ℝ) y ∂(μU d U)
       = ∫ x, ψ x • (Df : (Fin d → ℝ) → ℝ) (x + Pi.single k t) ∂(μU d U) := by
     have := hinv.integral_comp hU.measurableSet t
-      (fun y => ψ (y + Pi.single k (-t)) • (Df : (Fin d → ℝ) → ℝ) y)
+      (fun y ↦ ψ (y + Pi.single k (-t)) • (Df : (Fin d → ℝ) → ℝ) y)
     rw [← this]
     congr 1; funext x
     rw [add_single_add_single, add_neg_cancel, Pi.single_zero, add_zero]
@@ -115,7 +115,7 @@ variable {m : ℕ} {p : ℝ≥0∞}
 noncomputable def translateWkpU (hU : IsOpen U) (hinv : IsTranslationInvariant U k) (t : ℝ)
     (u : WkpU d m p U hU) : WkpU d m p U hU :=
   ⟨translateClassU hU hinv t u.val, by
-    refine ⟨?_, fun n hn s => ?_⟩
+    refine ⟨?_, fun n hn s ↦ ?_⟩
     · refine (memLp_congr_ae (translateClassU_coe hU hinv t u.val)).mpr ?_
       exact (WkpU.memLp u).comp_measurePreserving (hinv.measurePreserving hU.measurableSet t)
     · have hIs := isWeakMultiDerivU_translateClassU hU hinv t s
@@ -129,14 +129,14 @@ noncomputable def translateWkpU (hU : IsOpen U) (hinv : IsTranslationInvariant U
 
 theorem translateWkpU_coe (hU : IsOpen U) (hinv : IsTranslationInvariant U k) (t : ℝ)
     (u : WkpU d m p U hU) :
-    ⇑(translateWkpU hU hinv t u) =ᵐ[μU d U] fun x => u (x + Pi.single k t) :=
+    ⇑(translateWkpU hU hinv t u) =ᵐ[μU d U] fun x ↦ u (x + Pi.single k t) :=
   translateClassU_coe hU hinv t u.val
 
 /-- `D^s (τ_t u) = τ_t (D^s u)` a.e. -/
 theorem weakDeriv_translateWkpU_ae (hU : IsOpen U) (hinv : IsTranslationInvariant U k) (t : ℝ)
     (u : WkpU d m p U hU) (n : ℕ+) (hn : n ≤ m) (s : Fin n → Fin d) :
     (WkpU.weakDeriv (translateWkpU hU hinv t u) n hn s : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d U] fun x => (WkpU.weakDeriv u n hn s : (Fin d → ℝ) → ℝ) (x + Pi.single k t) := by
+      =ᵐ[μU d U] fun x ↦ (WkpU.weakDeriv u n hn s : (Fin d → ℝ) → ℝ) (x + Pi.single k t) := by
   have hIs := isWeakMultiDerivU_translateClassU hU hinv t s
     (WeakmultiderivU_spec U u.val s (WkpU.hasWeakDeriv u n hn s))
   have huniq := WeakmultiderivU_unique hU s (translateClassU hU hinv t u.val)
@@ -179,19 +179,18 @@ theorem eLpNorm_diffQuot_le_const_mul (hU : IsOpen U) (hinv : IsTranslationInvar
     (hp1 : 1 ≤ p) {v : (Fin d → ℝ) → ℝ} (hv : AEStronglyMeasurable v (μU d U)) (h : ℝ) :
     eLpNorm (diffQuot h k v) p (μU d U) ≤ (2 * ‖h⁻¹‖ₑ) * eLpNorm v p (μU d U) := by
   have hmp := hinv.measurePreserving hU.measurableSet h
-  have hτ : AEStronglyMeasurable (fun x => v (x + Pi.single k h)) (μU d U) :=
+  have hτ : AEStronglyMeasurable (fun x ↦ v (x + Pi.single k h)) (μU d U) :=
     hv.comp_measurePreserving hmp
-  have h1 := eLpNorm_sub_le (f := fun x => v (x + Pi.single k h)) (g := v) (μ := μU d U) (p := p)
-    hτ hv hp1
+  have h1 := eLpNorm_sub_le (f := fun x ↦ v (x + Pi.single k h)) (g := v) (μ := μU d U) (p := p) hp1
   have h2 := eLpNorm_comp_measurePreserving (p := p) (g := v) hv hmp
-  have h3 : eLpNorm (fun x => v (x + Pi.single k h)) p (μU d U) = eLpNorm v p (μU d U) := h2
+  have h3 : eLpNorm (fun x ↦ v (x + Pi.single k h)) p (μU d U) = eLpNorm v p (μU d U) := h2
   rw [h3, ← two_mul] at h1
-  have h1' : eLpNorm (fun x => v (x + Pi.single k h) - v x) p (μU d U)
+  have h1' : eLpNorm (fun x ↦ v (x + Pi.single k h) - v x) p (μU d U)
       ≤ 2 * eLpNorm v p (μU d U) := h1
-  have h4 : diffQuot h k v = h⁻¹ • (fun x => v (x + Pi.single k h) - v x) := by
+  have h4 : diffQuot h k v = h⁻¹ • (fun x ↦ v (x + Pi.single k h) - v x) := by
     funext x; simp only [diffQuot, Pi.smul_apply, smul_eq_mul]
   rw [h4, eLpNorm_const_smul]
-  have h5 : ‖h⁻¹‖ₑ * eLpNorm (fun x => v (x + Pi.single k h) - v x) p (μU d U)
+  have h5 : ‖h⁻¹‖ₑ * eLpNorm (fun x ↦ v (x + Pi.single k h) - v x) p (μU d U)
       ≤ ‖h⁻¹‖ₑ * (2 * eLpNorm v p (μU d U)) := mul_le_mul' le_rfl h1'
   rw [mul_left_comm, ← mul_assoc] at h5
   exact h5
@@ -205,10 +204,10 @@ theorem diffQuotWkpU_mem_WkpU0 (hU : IsOpen U) (hinv : IsTranslationInvariant U 
   have hu' : u ∈ closure (WkpU0.baseSet d 1 p U hU) := hu
   obtain ⟨φ, hφb, hφlim⟩ := mem_closure_iff_seq_limit.mp hu'
   choose ψ hψ hφψ using hφb
-  have hC : (2 * ‖h⁻¹‖ₑ) ≠ ⊤ := ENNReal.mul_ne_top (by norm_num) enorm_ne_top
+  have hC : (2 * ‖h⁻¹‖ₑ) ≠ ⊤ := ENNReal.mul_ne_top (by norm_num) eNorm_ne_top
   show diffQuotWkpU hU hinv h u ∈ closure (WkpU0.baseSet d 1 p U hU)
-  refine mem_closure_of_tendsto (b := atTop) (f := fun n => diffQuotWkpU hU hinv h (φ n)) ?_
-    (Eventually.of_forall fun n => ?_)
+  refine mem_closure_of_tendsto (b := atTop) (f := fun n ↦ diffQuotWkpU hU hinv h (φ n)) ?_
+    (Eventually.of_forall fun n ↦ ?_)
   · rw [WkpU.tendsto_iff_all_derivELpNorm] at hφlim ⊢
     intro n s
     have hlim := hφlim n s
@@ -229,7 +228,7 @@ theorem diffQuotWkpU_mem_WkpU0 (hU : IsOpen U) (hinv : IsTranslationInvariant U 
           ((φ j).val.val.aestronglyMeasurable.sub u.val.val.aestronglyMeasurable) h
       have h2 := ENNReal.Tendsto.const_mul hlim (Or.inr hC)
       rw [mul_zero] at h2
-      exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ => bot_le) hbound
+      exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ ↦ bot_le) hbound
     | succ m =>
       have hm0 : m = 0 := by omega
       subst hm0
@@ -256,11 +255,11 @@ theorem diffQuotWkpU_mem_WkpU0 (hU : IsOpen U) (hinv : IsTranslationInvariant U 
               (WkpU.weakDeriv u ⟨0 + 1, Nat.succ_pos 0⟩ hn s).aestronglyMeasurable) h
         have h2 := ENNReal.Tendsto.const_mul hlim (Or.inr hC)
         rw [mul_zero] at h2
-        exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ => bot_le) hbound
+        exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ ↦ bot_le) hbound
       · exact tendsto_const_nhds
   · refine ⟨diffQuot h k (ψ n), hinv.diffQuot_mem_Cc_inftyU h (hψ n), ?_⟩
-    have h2 : (fun x => (φ n : (Fin d → ℝ) → ℝ) (x + Pi.single k h)) =ᵐ[μU d U]
-        fun x => ψ n (x + Pi.single k h) :=
+    have h2 : (fun x ↦ (φ n : (Fin d → ℝ) → ℝ) (x + Pi.single k h)) =ᵐ[μU d U]
+        fun x ↦ ψ n (x + Pi.single k h) :=
       (hinv.measurePreserving hU.measurableSet h).quasiMeasurePreserving.ae_eq_comp (hφψ n)
     filter_upwards [diffQuotWkpU_coe hU hinv h (φ n), h2, hφψ n] with x hx1 hx2 hx3
     have hx2' : (φ n : (Fin d → ℝ) → ℝ) (x + Pi.single k h) = ψ n (x + Pi.single k h) := hx2
@@ -276,28 +275,28 @@ variable {hU : IsOpen U}
 
 /-- `∂ₖ(∂ⱼf) = D^{(j,k)} f` weakly, for `f ∈ W^{2,p}(U)`. -/
 theorem isWeakMultiDerivU_weakDeriv_weakDeriv (f : WkpU d 2 p U hU) (j k : Fin d) :
-    IsWeakMultiDerivU U (fun _ : Fin 1 => k)
-      (WeakmultiderivU U f.val (fun _ : Fin 1 => j) (WkpU.hasWeakDeriv f 1 (by norm_num) _))
+    IsWeakMultiDerivU U (fun _ : Fin 1 ↦ k)
+      (WeakmultiderivU U f.val (fun _ : Fin 1 ↦ j) (WkpU.hasWeakDeriv f 1 (by norm_num) _))
       (WeakmultiderivU U f.val ![j, k] (WkpU.hasWeakDeriv f 2 le_rfl ![j, k])) := by
   rw [isWeakMultiDerivU_iff]
   intro ψ hψ
-  set χ : (Fin d → ℝ) → ℝ := fun y => fderiv ℝ ψ y (Pi.single k 1) with hχ
-  have e0 : ∀ x, iteratedFDeriv ℝ 1 ψ x (unitSeq fun _ : Fin 1 => k) = χ x := by
+  set χ : (Fin d → ℝ) → ℝ := fun y ↦ fderiv ℝ ψ y (Pi.single k 1) with hχ
+  have e0 : ∀ x, iteratedFDeriv ℝ 1 ψ x (unitSeq fun _ : Fin 1 ↦ k) = χ x := by
     intro x; simp [iteratedFDeriv_one_apply, unitSeq, hχ]
   have hχmem : χ ∈ Cc_inftyU d U := by
-    have := FderivCcinfty (fun _ : Fin 1 => k) hψ
-    have e : (fun x => iteratedFDeriv ℝ 1 ψ x (unitSeq fun _ : Fin 1 => k)) = χ := funext e0
+    have := FderivCcinfty (fun _ : Fin 1 ↦ k) hψ
+    have e : (fun x ↦ iteratedFDeriv ℝ 1 ψ x (unitSeq fun _ : Fin 1 ↦ k)) = χ := funext e0
     rwa [e] at this
   have h1 := (isWeakMultiDerivU_iff.mp
-    (WeakmultiderivU_spec U f.val (fun _ : Fin 1 => j) (WkpU.hasWeakDeriv f 1 (by norm_num) _))) χ hχmem
+    (WeakmultiderivU_spec U f.val (fun _ : Fin 1 ↦ j) (WkpU.hasWeakDeriv f 1 (by norm_num) _))) χ hχmem
   have h2 := (isWeakMultiDerivU_iff.mp
     (WeakmultiderivU_spec U f.val ![j, k] (WkpU.hasWeakDeriv f 2 le_rfl _))) ψ hψ
   have key : ∀ x, iteratedFDeriv ℝ 2 ψ x (unitSeq ![j, k])
-      = iteratedFDeriv ℝ 1 χ x (unitSeq fun _ : Fin 1 => j) := by
+      = iteratedFDeriv ℝ 1 χ x (unitSeq fun _ : Fin 1 ↦ j) := by
     intro x
     rw [iteratedFDeriv_succ_apply_right' hψ.2.2 1 x, iteratedFDeriv_one_apply, iteratedFDeriv_one_apply]
     simp [unitSeq, Fin.init, hχ]
-  set Dj := WeakmultiderivU U f.val (fun _ : Fin 1 => j) (WkpU.hasWeakDeriv f 1 (by norm_num) _)
+  set Dj := WeakmultiderivU U f.val (fun _ : Fin 1 ↦ j) (WkpU.hasWeakDeriv f 1 (by norm_num) _)
     with hDj
   set Djk := WeakmultiderivU U f.val ![j, k] (WkpU.hasWeakDeriv f 2 le_rfl ![j, k]) with hDjk
   simp only [e0]
@@ -306,7 +305,7 @@ theorem isWeakMultiDerivU_weakDeriv_weakDeriv (f : WkpU d 2 p U hU) (j k : Fin d
     congr 1; funext x; simp only [smul_eq_mul]; ring
   rw [e1]
   have h1' : ∫ x, χ x • (Dj : (Fin d → ℝ) → ℝ) x ∂(μU d U)
-      = -∫ x, (f : (Fin d → ℝ) → ℝ) x • iteratedFDeriv ℝ 1 χ x (unitSeq fun _ : Fin 1 => j) ∂(μU d U) := by
+      = -∫ x, (f : (Fin d → ℝ) → ℝ) x • iteratedFDeriv ℝ 1 χ x (unitSeq fun _ : Fin 1 ↦ j) ∂(μU d U) := by
     rw [h1]; simp
   rw [h1']
   simp only [key] at h2
@@ -337,27 +336,27 @@ theorem weakDeriv_two_symm_ae (f : WkpU d 2 p U hU) (j k : Fin d) :
 
 /-- For `f ∈ W^{2,p}(U)`, the weak partial derivative `∂ⱼf` as an element of `W^{1,p}(U)`. -/
 noncomputable def WkpU.partialElem (f : WkpU d 2 p U hU) (j : Fin d) : WkpU d 1 p U hU :=
-  ⟨WeakmultiderivU U f.val (fun _ : Fin 1 => j) (WkpU.hasWeakDeriv f 1 (by norm_num) _), by
-    refine ⟨WkpU.weakDeriv_memLp f 1 (by norm_num) (fun _ => j), fun n hn s => ?_⟩
+  ⟨WeakmultiderivU U f.val (fun _ : Fin 1 ↦ j) (WkpU.hasWeakDeriv f 1 (by norm_num) _), by
+    refine ⟨WkpU.weakDeriv_memLp f 1 (by norm_num) (fun _ ↦ j), fun n hn s ↦ ?_⟩
     have h1 : n = 1 := PNat.eq (le_antisymm hn n.pos)
     subst h1
     set i : Fin ((1 : ℕ+) : ℕ) := ⟨0, (1 : ℕ+).pos⟩ with hi
-    have hs : s = fun _ => s i := by
+    have hs : s = fun _ ↦ s i := by
       funext a; congr 1
       exact Fin.ext (by have := a.isLt; have := i.isLt; omega)
     rw [hs]
     have hIs := isWeakMultiDerivU_weakDeriv_weakDeriv f j (s i)
     refine ⟨⟨_, hIs⟩, ?_⟩
-    have huniq := WeakmultiderivU_unique hU (fun _ : Fin 1 => s i) _ ⟨_, hIs⟩ _ hIs
+    have huniq := WeakmultiderivU_unique hU (fun _ : Fin 1 ↦ s i) _ ⟨_, hIs⟩ _ hIs
     exact (memLp_congr_ae huniq).mpr (WkpU.weakDeriv_memLp f 2 le_rfl ![j, s i])⟩
 
 theorem WkpU.partialElem_val (f : WkpU d 2 p U hU) (j : Fin d) :
     (WkpU.partialElem f j).val
-      = WeakmultiderivU U f.val (fun _ : Fin 1 => j) (WkpU.hasWeakDeriv f 1 (by norm_num) _) := rfl
+      = WeakmultiderivU U f.val (fun _ : Fin 1 ↦ j) (WkpU.hasWeakDeriv f 1 (by norm_num) _) := rfl
 
 /-- `∂ₖ(∂ⱼf) = D^{(j,k)} f` a.e. -/
 theorem WkpU.weakDeriv_partialElem_ae (f : WkpU d 2 p U hU) (j k : Fin d) :
-    (WkpU.weakDeriv (WkpU.partialElem f j) 1 le_rfl (fun _ => k) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
+    (WkpU.weakDeriv (WkpU.partialElem f j) 1 le_rfl (fun _ ↦ k) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
       ((WeakmultiderivU U f.val ![j, k] (WkpU.hasWeakDeriv f 2 le_rfl _) : Lp_locU d 1 U) :
         (Fin d → ℝ) → ℝ) :=
   WeakmultiderivU_unique hU _ _ (WkpU.hasWeakDeriv (WkpU.partialElem f j) 1 le_rfl _) _
@@ -371,14 +370,14 @@ end SecondOrder
 `e j ∈ W^{1,p}(U)`), then `D_k^{1/(n+1)} u → g` in `W^{1,p}(U)`. -/
 theorem tendsto_diffQuotWkpU (hU : IsOpen U) (hinv : IsTranslationInvariant U k) [Fact (1 ≤ p)]
     (hpt : p ≠ ⊤) (u g : WkpU d 1 p U hU) (e : Fin d → WkpU d 1 p U hU)
-    (hg : ⇑g =ᵐ[μU d U] (WkpU.weakDeriv u 1 le_rfl (fun _ => k) : (Fin d → ℝ) → ℝ))
-    (he : ∀ j, ⇑(e j) =ᵐ[μU d U] (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ))
-    (hg' : ∀ j, (WkpU.weakDeriv g 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-      (WkpU.weakDeriv (e j) 1 le_rfl (fun _ => k) : (Fin d → ℝ) → ℝ)) :
-    Tendsto (fun n : ℕ => diffQuotWkpU hU hinv (1 / ((n : ℝ) + 1)) u) atTop (𝓝 g) := by
-  have hseq : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝[≠] 0) := by
+    (hg : ⇑g =ᵐ[μU d U] (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ k) : (Fin d → ℝ) → ℝ))
+    (he : ∀ j, ⇑(e j) =ᵐ[μU d U] (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ))
+    (hg' : ∀ j, (WkpU.weakDeriv g 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
+      (WkpU.weakDeriv (e j) 1 le_rfl (fun _ ↦ k) : (Fin d → ℝ) → ℝ)) :
+    Tendsto (fun n : ℕ ↦ diffQuotWkpU hU hinv (1 / ((n : ℝ) + 1)) u) atTop (𝓝 g) := by
+  have hseq : Tendsto (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝[≠] 0) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-      Eventually.of_forall fun n => ?_⟩
+      Eventually.of_forall fun n ↦ ?_⟩
     simp only [mem_compl_iff, mem_singleton_iff]
     positivity
   rw [WkpU.tendsto_iff_all_derivELpNorm]
@@ -388,9 +387,9 @@ theorem tendsto_diffQuotWkpU (hU : IsOpen U) (hinv : IsTranslationInvariant U k)
   | zero =>
     simp only [WkpU.derivELpNorm]
     have h1 := (WkpU.tendsto_eLpNorm_diffQuot_sub hpt hinv u).comp hseq
-    refine h1.congr fun n => ?_
-    show eLpNorm (fun x => diffQuot (1 / ((n : ℝ) + 1)) k (u : (Fin d → ℝ) → ℝ) x
-        - (WkpU.weakDeriv u 1 le_rfl (fun _ => k) : (Fin d → ℝ) → ℝ) x) p (μU d U)
+    refine h1.congr fun n ↦ ?_
+    show eLpNorm (fun x ↦ diffQuot (1 / ((n : ℝ) + 1)) k (u : (Fin d → ℝ) → ℝ) x
+        - (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ k) : (Fin d → ℝ) → ℝ) x) p (μU d U)
       = eLpNorm ⇑(diffQuotWkpU hU hinv (1 / ((n : ℝ) + 1)) u - g) p (μU d U)
     refine eLpNorm_congr_ae ?_
     filter_upwards [WkpU.coeFn_sub' (diffQuotWkpU hU hinv (1 / ((n : ℝ) + 1)) u) g,
@@ -401,29 +400,29 @@ theorem tendsto_diffQuotWkpU (hU : IsOpen U) (hinv : IsTranslationInvariant U k)
     subst hm0
     simp only [WkpU.derivELpNorm]
     split_ifs with hn
-    · have hs : s = fun _ => s 0 := by
+    · have hs : s = fun _ ↦ s 0 := by
         funext a; congr 1
         exact Fin.ext (by have := a.isLt; omega)
       rw [hs]
-      show Tendsto (fun n : ℕ => eLpNorm
-        ⇑(WkpU.weakDeriv (diffQuotWkpU hU hinv (1 / ((n : ℝ) + 1)) u - g) 1 le_rfl (fun _ => s 0))
+      show Tendsto (fun n : ℕ ↦ eLpNorm
+        ⇑(WkpU.weakDeriv (diffQuotWkpU hU hinv (1 / ((n : ℝ) + 1)) u - g) 1 le_rfl (fun _ ↦ s 0))
         p (μU d U)) atTop (𝓝 0)
       have h1 := (WkpU.tendsto_eLpNorm_diffQuot_sub hpt hinv (e (s 0))).comp hseq
-      refine h1.congr fun n => ?_
-      show eLpNorm (fun x => diffQuot (1 / ((n : ℝ) + 1)) k (e (s 0) : (Fin d → ℝ) → ℝ) x
-          - (WkpU.weakDeriv (e (s 0)) 1 le_rfl (fun _ => k) : (Fin d → ℝ) → ℝ) x) p (μU d U)
+      refine h1.congr fun n ↦ ?_
+      show eLpNorm (fun x ↦ diffQuot (1 / ((n : ℝ) + 1)) k (e (s 0) : (Fin d → ℝ) → ℝ) x
+          - (WkpU.weakDeriv (e (s 0)) 1 le_rfl (fun _ ↦ k) : (Fin d → ℝ) → ℝ) x) p (μU d U)
         = eLpNorm ⇑(WkpU.weakDeriv (diffQuotWkpU hU hinv (1 / ((n : ℝ) + 1)) u - g) 1 le_rfl
-            (fun _ => s 0)) p (μU d U)
+            (fun _ ↦ s 0)) p (μU d U)
       refine eLpNorm_congr_ae ?_
-      have hτ : (fun x => (e (s 0) : (Fin d → ℝ) → ℝ) (x + Pi.single k (1 / ((n : ℝ) + 1))))
-          =ᵐ[μU d U] fun x =>
-            (WkpU.weakDeriv u 1 le_rfl (fun _ => s 0) : (Fin d → ℝ) → ℝ) (x + Pi.single k (1 / ((n : ℝ) + 1))) :=
+      have hτ : (fun x ↦ (e (s 0) : (Fin d → ℝ) → ℝ) (x + Pi.single k (1 / ((n : ℝ) + 1))))
+          =ᵐ[μU d U] fun x ↦
+            (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ s 0) : (Fin d → ℝ) → ℝ) (x + Pi.single k (1 / ((n : ℝ) + 1))) :=
         (hinv.measurePreserving hU.measurableSet _).quasiMeasurePreserving.ae_eq_comp (he (s 0))
-      filter_upwards [WkpU.weakDeriv_sub (diffQuotWkpU hU hinv (1 / ((n : ℝ) + 1)) u) g 1 le_rfl (fun _ => s 0),
-        weakDeriv_diffQuotWkpU_ae hU hinv (1 / ((n : ℝ) + 1)) u 1 le_rfl (fun _ => s 0),
+      filter_upwards [WkpU.weakDeriv_sub (diffQuotWkpU hU hinv (1 / ((n : ℝ) + 1)) u) g 1 le_rfl (fun _ ↦ s 0),
+        weakDeriv_diffQuotWkpU_ae hU hinv (1 / ((n : ℝ) + 1)) u 1 le_rfl (fun _ ↦ s 0),
         hg' (s 0), he (s 0), hτ] with x h1 h2 h3 h4 h5
       have h5' : (e (s 0) : (Fin d → ℝ) → ℝ) (x + Pi.single k (1 / ((n : ℝ) + 1)))
-          = (WkpU.weakDeriv u 1 le_rfl (fun _ => s 0) : (Fin d → ℝ) → ℝ)
+          = (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ s 0) : (Fin d → ℝ) → ℝ)
               (x + Pi.single k (1 / ((n : ℝ) + 1))) := h5
       rw [h1, h2, h3]
       simp only [diffQuot]
@@ -438,18 +437,18 @@ theorem partialElem_mem_WkpU0_of_tangential (hU : IsOpen U) (hinv : IsTranslatio
     (hval : f₁.val = f₂.val) (hf₁ : f₁ ∈ WkpU0 d 1 p U hU) :
     WkpU.partialElem f₂ k ∈ WkpU0 d 1 p U hU := by
   have hcoe : ∀ j, ⇑(WkpU.partialElem f₂ j) =ᵐ[μU d U]
-      (WkpU.weakDeriv f₁ 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) := by
+      (WkpU.weakDeriv f₁ 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) := by
     intro j
-    have hspec : IsWeakMultiDerivU U (fun _ : Fin 1 => j) f₁.val
-        (WeakmultiderivU U f₂.val (fun _ : Fin 1 => j) (WkpU.hasWeakDeriv f₂ 1 (by norm_num) _)) := by
+    have hspec : IsWeakMultiDerivU U (fun _ : Fin 1 ↦ j) f₁.val
+        (WeakmultiderivU U f₂.val (fun _ : Fin 1 ↦ j) (WkpU.hasWeakDeriv f₂ 1 (by norm_num) _)) := by
       rw [hval]; exact WeakmultiderivU_spec U f₂.val _ _
     exact (WeakmultiderivU_unique hU _ f₁.val (WkpU.hasWeakDeriv f₁ 1 le_rfl _) _ hspec).symm
   have hlim := tendsto_diffQuotWkpU hU hinv hpt f₁ (WkpU.partialElem f₂ k)
-    (fun j => WkpU.partialElem f₂ j) (hcoe k) hcoe (fun j =>
+    (fun j ↦ WkpU.partialElem f₂ j) (hcoe k) hcoe (fun j ↦
       ((WkpU.weakDeriv_partialElem_ae f₂ k j).trans (weakDeriv_two_symm_ae f₂ k j)).trans
         (WkpU.weakDeriv_partialElem_ae f₂ j k).symm)
   have hclosed : IsClosed (WkpU0 d 1 p U hU : Set (WkpU d 1 p U hU)) := isClosed_closure
   exact hclosed.mem_of_tendsto hlim
-    (Eventually.of_forall fun n => diffQuotWkpU_mem_WkpU0 hU hinv _ hf₁)
+    (Eventually.of_forall fun n ↦ diffQuotWkpU_mem_WkpU0 hU hinv _ hf₁)
 
 end Sobolev

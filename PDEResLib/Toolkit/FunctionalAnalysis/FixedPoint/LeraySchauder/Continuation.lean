@@ -62,18 +62,18 @@ theorem exists_mem_ball_fixedPoint_of_homotopy {M : ℝ} (hM : 0 < M) {H : X × 
   -- the set of fixed points along the homotopy
   set S := {x ∈ Bc | ∃ t ∈ Icc (0 : ℝ) 1, H (x, t) = x} with hSdef
   have hSclosed : IsClosed S := by
-    refine isClosed_of_closure_subset fun x hx => ?_
+    refine isClosed_of_closure_subset fun x hx ↦ ?_
     obtain ⟨u, huS, hux⟩ := mem_closure_iff_seq_limit.mp hx
     choose huB t ht hfix using huS
     obtain ⟨s, hs, φ, hφ, hts⟩ := isCompact_Icc.tendsto_subseq ht
     have hxB : x ∈ Bc :=
       isClosed_closedBall.mem_of_tendsto hux (Eventually.of_forall huB)
-    have hpair : Tendsto (fun k => (u (φ k), t (φ k))) atTop (𝓝 (x, s)) :=
+    have hpair : Tendsto (fun k ↦ (u (φ k), t (φ k))) atTop (𝓝 (x, s)) :=
       (hux.comp hφ.tendsto_atTop).prodMk_nhds hts
-    have hlim : Tendsto (fun k => H (u (φ k), t (φ k))) atTop (𝓝 (H (x, s))) :=
+    have hlim : Tendsto (fun k ↦ H (u (φ k), t (φ k))) atTop (𝓝 (H (x, s))) :=
       (hH (x, s) ⟨hxB, hs⟩).tendsto.comp (tendsto_nhdsWithin_iff.mpr
-        ⟨hpair, Eventually.of_forall fun k => ⟨huB (φ k), ht (φ k)⟩⟩)
-    have hlim' : Tendsto (fun k => H (u (φ k), t (φ k))) atTop (𝓝 x) := by
+        ⟨hpair, Eventually.of_forall fun k ↦ ⟨huB (φ k), ht (φ k)⟩⟩)
+    have hlim' : Tendsto (fun k ↦ H (u (φ k), t (φ k))) atTop (𝓝 x) := by
       simp only [hfix]
       exact hux.comp hφ.tendsto_atTop
     exact ⟨hxB, s, hs, tendsto_nhds_unique hlim hlim'⟩
@@ -87,12 +87,12 @@ theorem exists_mem_ball_fixedPoint_of_homotopy {M : ℝ} (hM : 0 < M) {H : X × 
   -- the cut-off map
   set ρ : X → X := radialRetraction M with hρdef
   have hρc : Continuous ρ := continuous_radialRetraction hM
-  have hρB : ∀ x, ρ x ∈ Bc := fun x =>
+  have hρB : ∀ x, ρ x ∈ Bc := fun x ↦
     mem_closedBall_zero_iff.mpr (norm_radialRetraction_le hM x)
-  set G : X → X := fun x => H (ρ x, φ (ρ x)) with hGdef
+  set G : X → X := fun x ↦ H (ρ x, φ (ρ x)) with hGdef
   have hGc : Continuous G :=
-    hH.comp_continuous (hρc.prodMk (φ.continuous.comp hρc)) fun x => ⟨hρB x, hφI (ρ x)⟩
-  have hGC : ∀ x, G x ∈ C := fun x => hHC ⟨(ρ x, φ (ρ x)), ⟨hρB x, hφI (ρ x)⟩, rfl⟩
+    hH.comp_continuous (hρc.prodMk (φ.continuous.comp hρc)) fun x ↦ ⟨hρB x, hφI (ρ x)⟩
+  have hGC : ∀ x, G x ∈ C := fun x ↦ hHC ⟨(ρ x, φ (ρ x)), ⟨hρB x, hφI (ρ x)⟩, rfl⟩
   -- a large ball containing `C`
   obtain ⟨R₀, hR₀⟩ := hC.isBounded.subset_closedBall 0
   set R : ℝ := max R₀ M with hRdef
@@ -100,7 +100,7 @@ theorem exists_mem_ball_fixedPoint_of_homotopy {M : ℝ} (hM : 0 < M) {H : X × 
   obtain ⟨x, -, hx⟩ := FixedPoint.Schauder.exists_fixedPoint_of_isClosed_of_image_subset_isCompact
       (convex_closedBall 0 R)
     isClosed_closedBall ⟨0, by simp [hRdef, hM.le.trans (le_max_right _ _)]⟩
-    hGc.continuousOn (fun x _ => hCR (hGC x)) hC (by rintro _ ⟨x, -, rfl⟩; exact hGC x)
+    hGc.continuousOn (fun x _ ↦ hCR (hGC x)) hC (by rintro _ ⟨x, -, rfl⟩; exact hGC x)
   -- the fixed point lies in the open ball
   have hxlt : ‖x‖ < M := by
     by_contra hle

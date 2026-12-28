@@ -41,12 +41,12 @@ local notation "E2" => EuclideanSpace ℝ (Fin 2)
 
 /-- `s ↦ 1/√(1−s²)` is interval integrable on `[−1, 1]` (integrable singularities at `±1`). -/
 theorem intervalIntegrable_inv_sqrt_one_sub_sq :
-    IntervalIntegrable (fun s : ℝ => 1 / Real.sqrt (1 - s ^ 2)) volume (-1) 1 := by
+    IntervalIntegrable (fun s : ℝ ↦ 1 / Real.sqrt (1 - s ^ 2)) volume (-1) 1 := by
   refine SingularIntervalIntegral.intervalIntegrable_of_bound_Ioo (by norm_num) ?_
     ((SingularIntervalIntegral.intervalIntegrable_sub_rpow_neg_half (-1) 1).add
       (SingularIntervalIntegral.intervalIntegrable_rpow_neg_half_sub (-1) 1)) ?_
   · refine ContinuousOn.div continuousOn_const (continuousOn_const.sub (continuousOn_id.pow 2)
-      |>.sqrt) fun s hs => ?_
+      |>.sqrt) fun s hs ↦ ?_
     have h1 : 0 < 1 - s ^ 2 := by nlinarith [hs.1, hs.2]
     exact (Real.sqrt_pos.mpr h1).ne'
   · intro s hs
@@ -76,9 +76,9 @@ theorem intervalIntegrable_inv_sqrt_one_sub_sq :
 theorem integral_inv_sqrt_one_sub_sq :
     ∫ s in (-1 : ℝ)..1, 1 / Real.sqrt (1 - s ^ 2) = π := by
   have h := integral_eq_sub_of_hasDerivAt_of_le (f := Real.arcsin)
-    (f' := fun s : ℝ => 1 / Real.sqrt (1 - s ^ 2)) (by norm_num : (-1 : ℝ) ≤ 1)
+    (f' := fun s : ℝ ↦ 1 / Real.sqrt (1 - s ^ 2)) (by norm_num : (-1 : ℝ) ≤ 1)
     Real.continuous_arcsin.continuousOn
-    (fun s hs => Real.hasDerivAt_arcsin (ne_of_gt hs.1) (ne_of_lt hs.2))
+    (fun s hs ↦ Real.hasDerivAt_arcsin (ne_of_gt hs.1) (ne_of_lt hs.2))
     intervalIntegrable_inv_sqrt_one_sub_sq
   rw [h, Real.arcsin_one, Real.arcsin_neg_one]
   ring
@@ -88,7 +88,7 @@ theorem intervalIntegral_inv_sqrt_sub_sq {c r : ℝ} (hr : 0 < r) :
     ∫ b in (c - r)..(c + r), 1 / Real.sqrt (r ^ 2 - (b - c) ^ 2) = π := by
   have hr0 : r ≠ 0 := hr.ne'
   have hpt : ∀ b : ℝ, 1 / Real.sqrt (r ^ 2 - (b - c) ^ 2) =
-      (1 / r) * (fun s : ℝ => 1 / Real.sqrt (1 - s ^ 2)) (r⁻¹ * b + (-(c / r))) := by
+      (1 / r) * (fun s : ℝ ↦ 1 / Real.sqrt (1 - s ^ 2)) (r⁻¹ * b + (-(c / r))) := by
     intro b
     simp only
     have h1 : 1 - (r⁻¹ * b + -(c / r)) ^ 2 = (r ^ 2 - (b - c) ^ 2) / r ^ 2 := by
@@ -97,7 +97,7 @@ theorem intervalIntegral_inv_sqrt_sub_sq {c r : ℝ} (hr : 0 < r) :
     rw [h1, Real.sqrt_div' _ (sq_nonneg r), Real.sqrt_sq hr.le]
     field_simp
   simp_rw [hpt]
-  rw [intervalIntegral.integral_const_mul, integral_comp_mul_add (fun s : ℝ => 1 / Real.sqrt (1 - s ^ 2))
+  rw [intervalIntegral.integral_const_mul, integral_comp_mul_add (fun s : ℝ ↦ 1 / Real.sqrt (1 - s ^ 2))
     (inv_ne_zero hr0) (-(c / r))]
   have ha : r⁻¹ * (c - r) + -(c / r) = -1 := by field_simp; ring
   have hb : r⁻¹ * (c + r) + -(c / r) = 1 := by field_simp; ring
@@ -106,10 +106,10 @@ theorem intervalIntegral_inv_sqrt_sub_sq {c r : ℝ} (hr : 0 < r) :
 
 /-- `b ↦ 1/√(r²−(b−c)²)` is interval integrable on `[c−r, c+r]`. -/
 theorem intervalIntegrable_inv_sqrt_sub_sq {c r : ℝ} (hr : 0 < r) :
-    IntervalIntegrable (fun b : ℝ => 1 / Real.sqrt (r ^ 2 - (b - c) ^ 2)) volume (c - r) (c + r) := by
+    IntervalIntegrable (fun b : ℝ ↦ 1 / Real.sqrt (r ^ 2 - (b - c) ^ 2)) volume (c - r) (c + r) := by
   have hr0 : r ≠ 0 := hr.ne'
-  have hpt : (fun b : ℝ => 1 / Real.sqrt (r ^ 2 - (b - c) ^ 2)) =
-      fun b => (1 / r) * (fun s : ℝ => 1 / Real.sqrt (1 - s ^ 2)) (r⁻¹ * b + (-(c / r))) := by
+  have hpt : (fun b : ℝ ↦ 1 / Real.sqrt (r ^ 2 - (b - c) ^ 2)) =
+      fun b ↦ (1 / r) * (fun s : ℝ ↦ 1 / Real.sqrt (1 - s ^ 2)) (r⁻¹ * b + (-(c / r))) := by
     funext b
     simp only
     have h1 : 1 - (r⁻¹ * b + -(c / r)) ^ 2 = (r ^ 2 - (b - c) ^ 2) / r ^ 2 := by
@@ -131,7 +131,7 @@ theorem integral_Ioo_inv_sqrt_sub_sq {c r : ℝ} (hr : 0 < r) :
   exact intervalIntegral_inv_sqrt_sub_sq hr
 
 theorem integrableOn_Ioo_inv_sqrt_sub_sq {c r : ℝ} (hr : 0 < r) :
-    IntegrableOn (fun b : ℝ => 1 / Real.sqrt (r ^ 2 - (b - c) ^ 2)) (Ioo (c - r) (c + r)) := by
+    IntegrableOn (fun b : ℝ ↦ 1 / Real.sqrt (r ^ 2 - (b - c) ^ 2)) (Ioo (c - r) (c + r)) := by
   have h := (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp
     (intervalIntegrable_inv_sqrt_sub_sq (c := c) hr)
   exact h.mono_set Ioo_subset_Ioc_self
@@ -161,12 +161,12 @@ theorem norm_sub_sq_E2 (y x : E2) : ‖y - x‖ ^ 2 = (y 0 - x 0) ^ 2 + (y 1 - x
 indicator of the chord `Ioo (x₂ − r) (x₂ + r)`, `r = √(t² − (a − x₁)²)`, of `G(a)/√(r² − (b−x₂)²)`,
 and it integrates to `π G(a)` when `|a − x₁| < t` and to `0` otherwise. -/
 theorem integral_slice_ball_horizontal (G : ℝ → ℝ) (x : E2) {t : ℝ} (ht : 0 < t) (a : ℝ) :
-    Integrable (fun b : ℝ => (Metric.ball x t).indicator
-      (fun y : E2 => G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2)) (prodToE2 (a, b))) ∧
+    Integrable (fun b : ℝ ↦ (Metric.ball x t).indicator
+      (fun y : E2 ↦ G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2)) (prodToE2 (a, b))) ∧
     ∫ b : ℝ, (Metric.ball x t).indicator
-      (fun y : E2 => G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2)) (prodToE2 (a, b)) =
-      (Ioo (x 0 - t) (x 0 + t)).indicator (fun a => π * G a) a := by
-  set F : E2 → ℝ := fun y => G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2) with hF_def
+      (fun y : E2 ↦ G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2)) (prodToE2 (a, b)) =
+      (Ioo (x 0 - t) (x 0 + t)).indicator (fun a ↦ π * G a) a := by
+  set F : E2 → ℝ := fun y ↦ G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2) with hF_def
   have hnorm : ∀ b : ℝ, ‖prodToE2 (a, b) - x‖ ^ 2 = (a - x 0) ^ 2 + (b - x 1) ^ 2 := by
     intro b
     rw [norm_sub_sq_E2]
@@ -186,16 +186,16 @@ theorem integral_slice_ball_horizontal (G : ℝ → ℝ) (x : E2) {t : ℝ} (ht 
     set r := Real.sqrt (t ^ 2 - (a - x 0) ^ 2) with hr_def
     have hr : 0 < r := Real.sqrt_pos.mpr hr2
     have hrsq : r ^ 2 = t ^ 2 - (a - x 0) ^ 2 := Real.sq_sqrt hr2.le
-    have hslice : (fun b : ℝ => (Metric.ball x t).indicator F (prodToE2 (a, b))) =
+    have hslice : (fun b : ℝ ↦ (Metric.ball x t).indicator F (prodToE2 (a, b))) =
         (Ioo (x 1 - r) (x 1 + r)).indicator
-          (fun b => G a * (1 / Real.sqrt (r ^ 2 - (b - x 1) ^ 2))) := by
+          (fun b ↦ G a * (1 / Real.sqrt (r ^ 2 - (b - x 1) ^ 2))) := by
       funext b
       have hiff : prodToE2 (a, b) ∈ Metric.ball x t ↔ b ∈ Ioo (x 1 - r) (x 1 + r) := by
         rw [hmem b, mem_Ioo]
         constructor
         · intro h
           have h' : (b - x 1) ^ 2 < r ^ 2 := by linarith
-          have := abs_lt.mp (abs_lt_of_sq_lt_sq' h' hr.le |> fun h => abs_lt.mpr h)
+          have := abs_lt.mp (abs_lt_of_sq_lt_sq' h' hr.le |> fun h ↦ abs_lt.mpr h)
           constructor <;> linarith [this.1, this.2]
         · rintro ⟨h1, h2⟩
           have h' : (b - x 1) ^ 2 < r ^ 2 := by nlinarith
@@ -206,23 +206,23 @@ theorem integral_slice_ball_horizontal (G : ℝ → ℝ) (x : E2) {t : ℝ} (ht 
         rw [hnorm b, div_eq_mul_one_div]
         congr 3
         linarith
-      · rw [indicator_of_notMem hb, indicator_of_notMem (fun h => hb (hiff.mpr h))]
+      · rw [indicator_of_notMem hb, indicator_of_notMem (fun h ↦ hb (hiff.mpr h))]
     rw [hslice, indicator_of_mem ha]
-    have hint : IntegrableOn (fun b => G a * (1 / Real.sqrt (r ^ 2 - (b - x 1) ^ 2)))
+    have hint : IntegrableOn (fun b ↦ G a * (1 / Real.sqrt (r ^ 2 - (b - x 1) ^ 2)))
         (Ioo (x 1 - r) (x 1 + r)) :=
       (integrableOn_Ioo_inv_sqrt_sub_sq (c := x 1) hr).const_mul (G a)
     refine ⟨hint.integrable_indicator measurableSet_Ioo, ?_⟩
     rw [MeasureTheory.integral_indicator measurableSet_Ioo, MeasureTheory.integral_const_mul,
       integral_Ioo_inv_sqrt_sub_sq (c := x 1) hr, mul_comm]
   · -- the vertical line misses the disk
-    have hslice : (fun b : ℝ => (Metric.ball x t).indicator F (prodToE2 (a, b))) = fun _ => 0 := by
+    have hslice : (fun b : ℝ ↦ (Metric.ball x t).indicator F (prodToE2 (a, b))) = fun _ ↦ 0 := by
       funext b
       apply indicator_of_notMem
       rw [hmem b]
       intro h
       apply ha
       have h' : (a - x 0) ^ 2 < t ^ 2 := by nlinarith [sq_nonneg (b - x 1)]
-      have := abs_lt.mp (abs_lt_of_sq_lt_sq' h' ht.le |> fun h => abs_lt.mpr h)
+      have := abs_lt.mp (abs_lt_of_sq_lt_sq' h' ht.le |> fun h ↦ abs_lt.mpr h)
       exact ⟨by linarith [this.1], by linarith [this.2]⟩
     rw [hslice, indicator_of_notMem ha]
     exact ⟨integrable_zero _ _ _, integral_zero _ _⟩
@@ -232,22 +232,22 @@ theorem integral_slice_ball_horizontal (G : ℝ → ℝ) (x : E2) {t : ℝ} (ht 
 
   `∫_{|y−x|<t} G(y₁)/√(t² − |y−x|²) dy = π ∫_{x₁−t}^{x₁+t} G(ξ) dξ`. -/
 theorem integral_ball_horizontal (G : ℝ → ℝ) (hG : Continuous G) (x : E2) {t : ℝ} (ht : 0 < t) :
-    IntegrableOn (fun y : E2 => G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2)) (Metric.ball x t) ∧
+    IntegrableOn (fun y : E2 ↦ G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2)) (Metric.ball x t) ∧
     ∫ y in Metric.ball x t, G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2) =
       π * ∫ ξ in (x 0 - t)..(x 0 + t), G ξ := by
-  set F : E2 → ℝ := fun y => G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2) with hF_def
-  have hproj : Continuous fun y : E2 => y 0 := (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous
+  set F : E2 → ℝ := fun y ↦ G (y 0) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2) with hF_def
+  have hproj : Continuous fun y : E2 ↦ y 0 := (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous
   have hF_meas : Measurable F := by
     apply Measurable.div (hG.comp hproj).measurable
     exact (continuous_const.sub ((continuous_id.sub continuous_const).norm.pow 2)).sqrt.measurable
-  set H : ℝ × ℝ → ℝ := fun p => (Metric.ball x t).indicator F (prodToE2 p) with hH_def
+  set H : ℝ × ℝ → ℝ := fun p ↦ (Metric.ball x t).indicator F (prodToE2 p) with hH_def
   have hH_meas : Measurable H :=
     (hF_meas.indicator Metric.isOpen_ball.measurableSet).comp prodToE2.measurable
   -- the slices and their norms
-  have hslice := fun a => integral_slice_ball_horizontal G x ht a
-  have hslice_abs := fun a => integral_slice_ball_horizontal (fun ξ => |G ξ|) x ht a
+  have hslice := fun a ↦ integral_slice_ball_horizontal G x ht a
+  have hslice_abs := fun a ↦ integral_slice_ball_horizontal (fun ξ ↦ |G ξ|) x ht a
   have hnormH : ∀ a b : ℝ, ‖H (a, b)‖ = (Metric.ball x t).indicator
-      (fun y : E2 => |G (y 0)| / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2)) (prodToE2 (a, b)) := by
+      (fun y : E2 ↦ |G (y 0)| / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2)) (prodToE2 (a, b)) := by
     intro a b
     simp only [hH_def]
     rw [norm_indicator_eq_indicator_norm]
@@ -256,10 +256,10 @@ theorem integral_ball_horizontal (G : ℝ → ℝ) (hG : Continuous G) (x : E2) 
     simp only [hF_def, Real.norm_eq_abs, abs_div, abs_of_nonneg (Real.sqrt_nonneg _)]
   have hH_int : Integrable H (volume : Measure (ℝ × ℝ)) := by
     rw [Measure.volume_eq_prod ℝ ℝ]
-    refine (integrable_prod_iff hH_meas.aestronglyMeasurable).mpr ⟨ae_of_all _ fun a => ?_, ?_⟩
+    refine (integrable_prod_iff hH_meas.aestronglyMeasurable).mpr ⟨ae_of_all _ fun a ↦ ?_, ?_⟩
     · exact (hslice a).1
-    · have : (fun a : ℝ => ∫ b, ‖H (a, b)‖) =
-          (Ioo (x 0 - t) (x 0 + t)).indicator (fun a => π * |G a|) := by
+    · have : (fun a : ℝ ↦ ∫ b, ‖H (a, b)‖) =
+          (Ioo (x 0 - t) (x 0 + t)).indicator (fun a ↦ π * |G a|) := by
         funext a
         simp_rw [hnormH a]
         exact (hslice_abs a).2
@@ -274,10 +274,10 @@ theorem integral_ball_horizontal (G : ℝ → ℝ) (hG : Continuous G) (x : E2) 
   refine ⟨hF_int, ?_⟩
   -- the value, by Fubini
   rw [← MeasureTheory.integral_indicator Metric.isOpen_ball.measurableSet,
-    ← prodToE2_measurePreserving.integral_comp' (fun y => (Metric.ball x t).indicator F y)]
+    ← prodToE2_measurePreserving.integral_comp' (fun y ↦ (Metric.ball x t).indicator F y)]
   change ∫ p, H p = _
   rw [Measure.volume_eq_prod ℝ ℝ, integral_prod _ hH_int]
-  have : (fun a : ℝ => ∫ b, H (a, b)) = (Ioo (x 0 - t) (x 0 + t)).indicator (fun a => π * G a) := by
+  have : (fun a : ℝ ↦ ∫ b, H (a, b)) = (Ioo (x 0 - t) (x 0 + t)).indicator (fun a ↦ π * G a) := by
     funext a
     exact (hslice a).2
   rw [this, MeasureTheory.integral_indicator measurableSet_Ioo, MeasureTheory.integral_const_mul,
@@ -286,17 +286,17 @@ theorem integral_ball_horizontal (G : ℝ → ℝ) (hG : Continuous G) (x : E2) 
 /-- For continuous `h : ℝ² → ℝ` and `t > 0`, `y ↦ h(y)/√(t² − |y − x|²)` is integrable on the
 disk `B(x, t)` (the rim singularity of the weight is integrable). -/
 theorem integrableOn_ball_div_sqrt {h : E2 → ℝ} (hh : Continuous h) (x : E2) {t : ℝ} (ht : 0 < t) :
-    IntegrableOn (fun y : E2 => h y / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2)) (Metric.ball x t) := by
+    IntegrableOn (fun y : E2 ↦ h y / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2)) (Metric.ball x t) := by
   obtain ⟨M, hM⟩ := (isCompact_closedBall x t).exists_bound_of_continuousOn hh.continuousOn
-  have hw : IntegrableOn (fun y : E2 => (1 : ℝ) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2))
+  have hw : IntegrableOn (fun y : E2 ↦ (1 : ℝ) / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2))
       (Metric.ball x t) :=
-    (integral_ball_horizontal (fun _ => (1 : ℝ)) continuous_const x ht).1
-  have hmeas : Measurable fun y : E2 => h y / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2) :=
+    (integral_ball_horizontal (fun _ ↦ (1 : ℝ)) continuous_const x ht).1
+  have hmeas : Measurable fun y : E2 ↦ h y / Real.sqrt (t ^ 2 - ‖y - x‖ ^ 2) :=
     hh.measurable.div
       (continuous_const.sub ((continuous_id.sub continuous_const).norm.pow 2)).sqrt.measurable
   refine (hw.const_mul M).mono' hmeas.aestronglyMeasurable ?_
   rw [ae_restrict_iff' Metric.isOpen_ball.measurableSet]
-  refine ae_of_all _ fun y hy => ?_
+  refine ae_of_all _ fun y hy ↦ ?_
   have hy' : y ∈ Metric.closedBall x t := Metric.ball_subset_closedBall hy
   rw [Real.norm_eq_abs, abs_div, abs_of_nonneg (Real.sqrt_nonneg _), mul_one_div]
   exact div_le_div_of_nonneg_right (hM y hy') (Real.sqrt_nonneg _)
@@ -311,12 +311,12 @@ noncomputable abbrev proj0 : E2 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := �
 /-- **Laplacian of a `y`-independent function on `ℝ²`**: for `C²` `h : ℝ → ℝ`,
 `Δ (h ∘ π₁) x = h''(x₁)`. -/
 theorem laplacian_comp_proj0 (h : ℝ → ℝ) (hh : ContDiff ℝ 2 h) (x : E2) :
-    Δ (fun y : E2 => h (y 0)) x = deriv (deriv h) (x 0) := by
+    Δ (fun y : E2 ↦ h (y 0)) x = deriv (deriv h) (x 0) := by
   set b := EuclideanSpace.basisFun (Fin 2) ℝ
-  have hfun : (fun y : E2 => h (y 0)) = h ∘ proj0 := rfl
+  have hfun : (fun y : E2 ↦ h (y 0)) = h ∘ proj0 := rfl
   rw [hfun, laplacian_eq_iteratedFDeriv_orthonormalBasis (h ∘ proj0) b]
   have hcomp : iteratedFDeriv ℝ 2 (h ∘ proj0) x =
-      (iteratedFDeriv ℝ 2 h (proj0 x)).compContinuousLinearMap (fun _ => proj0) :=
+      (iteratedFDeriv ℝ 2 h (proj0 x)).compContinuousLinearMap (fun _ ↦ proj0) :=
     ContinuousLinearMap.iteratedFDeriv_comp_right proj0 hh x le_rfl
   have h_eq : ∀ v w : E2, (iteratedFDeriv ℝ 2 (h ∘ proj0) x) ![v, w] =
       (iteratedFDeriv ℝ 2 h (x 0)) ![proj0 v, proj0 w] := by
@@ -336,36 +336,36 @@ theorem laplacian_comp_proj0 (h : ℝ → ℝ) (hh : ContDiff ℝ 2 h) (x : E2) 
 
 /-- **Gradient of a `y`-independent function on `ℝ²`**: `⟪∇(f ∘ π₁)(y), v⟫ = f'(y₁) v₁`. -/
 theorem inner_gradient_comp_proj0 (f : ℝ → ℝ) (hf : Differentiable ℝ f) (y v : E2) :
-    ⟪gradient (fun z : E2 => f (z 0)) y, v⟫ = deriv f (y 0) * v 0 := by
+    ⟪gradient (fun z : E2 ↦ f (z 0)) y, v⟫ = deriv f (y 0) * v 0 := by
   rw [inner_gradient_left]
-  have hchain : HasFDerivAt (fun z : E2 => f (z 0)) (deriv f (y 0) • (proj0 : E2 →L[ℝ] ℝ)) y :=
+  have hchain : HasFDerivAt (fun z : E2 ↦ f (z 0)) (deriv f (y 0) • (proj0 : E2 →L[ℝ] ℝ)) y :=
     (hf (y 0)).hasDerivAt.comp_hasFDerivAt y proj0.hasFDerivAt
   rw [hchain.fderiv]
   simp
 
 /-- The `y`-independent lift `U(x, y, t) = u(x, t)` of a function of one space variable. -/
-noncomputable def lift2D (u : ℝ → ℝ → ℝ) : E2 → ℝ → ℝ := fun y t => u (y 0) t
+noncomputable def lift2D (u : ℝ → ℝ → ℝ) : E2 → ℝ → ℝ := fun y t ↦ u (y 0) t
 
 /-- **Lifting a 1D solution to 2D.** If `u` solves the 1D wave IVP with data `f, g`, then the
 `y`-independent function `U(x, y, t) = u(x, t)` solves the 2D wave IVP with data
 `f ∘ π₁`, `g ∘ π₁`. -/
 theorem IsSolutionWaveIVP1D.lift2D {c : ℝ} {f g : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (hu : IsSolutionWaveIVP1D c f g u) :
-    IsSolutionWaveIVP2D c (fun y => f (y 0)) (fun y => g (y 0)) (Wave.lift2D u) where
+    IsSolutionWaveIVP2D c (fun y ↦ f (y 0)) (fun y ↦ g (y 0)) (Wave.lift2D u) where
   contDiff := by
     have : Function.uncurry (Wave.lift2D u) =
-        Function.uncurry u ∘ (fun p : E2 × ℝ => (p.1 0, p.2)) := rfl
+        Function.uncurry u ∘ (fun p : E2 × ℝ ↦ (p.1 0, p.2)) := rfl
     rw [this]
     exact hu.contDiff.comp ((proj0.contDiff.comp contDiff_fst).prodMk contDiff_snd)
   waveEq := by
     intro y t _
-    have hslice : ContDiff ℝ 2 (fun ξ : ℝ => u ξ t) :=
+    have hslice : ContDiff ℝ 2 (fun ξ : ℝ ↦ u ξ t) :=
       hu.contDiff.comp (contDiff_id.prodMk contDiff_const)
-    show deriv (deriv (u (y 0))) t = c ^ 2 * Δ (fun z : E2 => u (z 0) t) y
-    rw [laplacian_comp_proj0 (fun ξ => u ξ t) hslice y]
+    show deriv (deriv (u (y 0))) t = c ^ 2 * Δ (fun z : E2 ↦ u (z 0) t) y
+    rw [laplacian_comp_proj0 (fun ξ ↦ u ξ t) hslice y]
     exact hu.waveEq (y 0) t
-  initPos := fun y => hu.initPos (y 0)
-  initVel := fun y => hu.initVel (y 0)
+  initPos := fun y ↦ hu.initPos (y 0)
+  initVel := fun y ↦ hu.initVel (y 0)
 
 /-! ### D'Alembert's formula by descent -/
 
@@ -385,8 +385,8 @@ theorem IsSolutionWaveIVP1D.eq_dAlembert_of_descent {c : ℝ} (hc : 0 < c) {f g 
     simp [dAlembert]
   -- the lifted 2D solution and its data
   have hU := hu.lift2D
-  have hf2 : ContDiff ℝ (⊤ : ℕ∞) (fun y : E2 => f (y 0)) := hf.comp proj0.contDiff
-  have hg2 : ContDiff ℝ (⊤ : ℕ∞) (fun y : E2 => g (y 0)) := hg.comp proj0.contDiff
+  have hf2 : ContDiff ℝ (⊤ : ℕ∞) (fun y : E2 ↦ f (y 0)) := hf.comp proj0.contDiff
+  have hg2 : ContDiff ℝ (⊤ : ℕ∞) (fun y : E2 ↦ g (y 0)) := hg.comp proj0.contDiff
   set X : E2 := prodToE2 (x, 0) with hX_def
   have hX0 : X 0 = x := rfl
   have hct : 0 < c * t := mul_pos hc ht
@@ -396,12 +396,12 @@ theorem IsSolutionWaveIVP1D.eq_dAlembert_of_descent {c : ℝ} (hc : 0 < c) {f g 
   rw [huX, hP]
   unfold poisson2D
   -- the integrand only depends on `y₁`
-  set Hf : ℝ → ℝ := fun ξ => f ξ + deriv f ξ * (ξ - x) + t * g ξ with hHf_def
+  set Hf : ℝ → ℝ := fun ξ ↦ f ξ + deriv f ξ * (ξ - x) + t * g ξ with hHf_def
   have h1top : (1 : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by exact_mod_cast le_top
   have hf1 : Differentiable ℝ f := (hf.of_le h1top).differentiable one_ne_zero
   have h_integrand : ∀ y : E2,
-      ((fun y : E2 => f (y 0)) y + ⟪gradient (fun y : E2 => f (y 0)) y, y - X⟫ +
-        t * (fun y : E2 => g (y 0)) y) / Real.sqrt (c ^ 2 * t ^ 2 - ‖y - X‖ ^ 2) =
+      ((fun y : E2 ↦ f (y 0)) y + ⟪gradient (fun y : E2 ↦ f (y 0)) y, y - X⟫ +
+        t * (fun y : E2 ↦ g (y 0)) y) / Real.sqrt (c ^ 2 * t ^ 2 - ‖y - X‖ ^ 2) =
       Hf (y 0) / Real.sqrt ((c * t) ^ 2 - ‖y - X‖ ^ 2) := by
     intro y
     rw [inner_gradient_comp_proj0 f hf1 y (y - X)]
@@ -416,7 +416,7 @@ theorem IsSolutionWaveIVP1D.eq_dAlembert_of_descent {c : ℝ} (hc : 0 < c) {f g 
   rw [(integral_ball_horizontal Hf hHf_cont X hct).2, hX0]
   -- the one-dimensional integral
   have hderiv : ∀ ξ ∈ uIcc (x - c * t) (x + c * t),
-      HasDerivAt (fun ξ => f ξ * (ξ - x)) (deriv f ξ * (ξ - x) + f ξ) ξ := by
+      HasDerivAt (fun ξ ↦ f ξ * (ξ - x)) (deriv f ξ * (ξ - x) + f ξ) ξ := by
     intro ξ _
     have h := (hf1 ξ).hasDerivAt.mul ((hasDerivAt_id' ξ).sub_const x)
     exact h.congr_deriv (by ring)

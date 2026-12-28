@@ -66,7 +66,7 @@ theorem MemWkp.eLpNorm_sub_setAverage_le_euclideanSpace {n : ℕ} (hn : 0 < n) {
     {D : ℝ} (hdiam : ∀ x ∈ (Ω : Set (EuclideanSpace ℝ (Fin n))), ∀ y ∈ (Ω : Set _), ‖x - y‖ ≤ D)
     {S : Set (EuclideanSpace ℝ (Fin n))} (hSΩ : S ⊆ Ω) (hS0 : volume S ≠ 0) {p : ℝ≥0∞}
     (hp : 1 ≤ p) {u : EuclideanSpace ℝ (Fin n) → F} (hu : MemWkp volume Ω p 1 u) :
-    eLpNorm (fun x => u x - ⨍ y in S, u y) p (volume.restrict Ω) ≤
+    eLpNorm (fun x ↦ u x - ⨍ y in S, u y) p (volume.restrict Ω) ≤
       ENNReal.ofReal (2 * (n * (√Real.pi ^ n / Real.Gamma (n / 2 + 1)) + 2) / n * D ^ n) *
         volume S ^ (-(1 - 1 / (n : ℝ))) *
           eLpNorm (weakFDeriv volume Ω u) p (volume.restrict Ω) := by

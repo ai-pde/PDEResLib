@@ -14,17 +14,17 @@ abbrev E := EuclideanSpace ℝ (Fin 3)
 
 noncomputable def E_to_EN2 : E ≃ₗᵢ[ℝ] EN 2 :=
   LinearIsometryEquiv.ofSurjective
-    { toFun := fun (x : E) =>
+    { toFun := fun (x : E) ↦
         WithLp.equiv 2 (EM 2 × ℝ) |>.symm (
-          WithLp.equiv 2 (Fin 2 → ℝ) |>.symm (fun (i : Fin 2) => x (Fin.castSucc i)),
+          WithLp.equiv 2 (Fin 2 → ℝ) |>.symm (fun (i : Fin 2) ↦ x (Fin.castSucc i)),
           x (Fin.last 2)
         )
-      map_add' := fun x y => rfl
-      map_smul' := fun c x => rfl
-      norm_map' := fun x => by
-        change ‖WithLp.toLp 2 (WithLp.toLp 2 (fun (i : Fin 2) => x.ofLp (Fin.castSucc i)), x.ofLp (Fin.last 2))‖ = ‖x‖
+      map_add' := fun x y ↦ rfl
+      map_smul' := fun c x ↦ rfl
+      norm_map' := fun x ↦ by
+        change ‖WithLp.toLp 2 (WithLp.toLp 2 (fun (i : Fin 2) ↦ x.ofLp (Fin.castSucc i)), x.ofLp (Fin.last 2))‖ = ‖x‖
         apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-        let lhs := WithLp.toLp 2 (WithLp.toLp 2 (fun (i : Fin 2) => x.ofLp (Fin.castSucc i)), x.ofLp (Fin.last 2))
+        let lhs := WithLp.toLp 2 (WithLp.toLp 2 (fun (i : Fin 2) ↦ x.ofLp (Fin.castSucc i)), x.ofLp (Fin.last 2))
         have h_lhs : ‖lhs‖^2 = ⟪lhs, lhs⟫_ℝ := (real_inner_self_eq_norm_sq lhs).symm
         have h_rhs : ‖x‖^2 = ⟪x, x⟫_ℝ := (real_inner_self_eq_norm_sq x).symm
         change ‖lhs‖^2 = ‖x‖^2
@@ -38,15 +38,15 @@ noncomputable def E_to_EN2 : E ≃ₗᵢ[ℝ] EN 2 :=
       let y_prod := WithLp.equiv 2 (EM 2 × ℝ) y
       let v := WithLp.equiv 2 (Fin 2 → ℝ) y_prod.1
       let c := y_prod.2
-      use WithLp.equiv 2 (Fin 3 → ℝ) |>.symm (fun i => if h : i.val < 2 then v ⟨i.val, h⟩ else c)
+      use WithLp.equiv 2 (Fin 3 → ℝ) |>.symm (fun i ↦ if h : i.val < 2 then v ⟨i.val, h⟩ else c)
       change (WithLp.equiv 2 (EM 2 × ℝ)).symm _ = (WithLp.equiv 2 (EM 2 × ℝ)).symm y_prod
       congr 1
       ext i
       · have h_lt : (Fin.castSucc i).val < 2 := i.isLt
-        simp; try rfl
+        simp
         aesop
       · have h_nlt : ¬((Fin.last 2).val < 2) := by decide
-        simp; try rfl
+        simp; rfl
     )
 /-!
 ### Domain Definitions
@@ -54,7 +54,7 @@ noncomputable def E_to_EN2 : E ≃ₗᵢ[ℝ] EN 2 :=
 
 
 def IsOutwardUnitNormal (s : Set E) (n : E → E) : Prop :=
-  IsOutwardNormal (E_to_EN2 '' s) (fun y => E_to_EN2 (n (E_to_EN2.symm y)))
+  IsOutwardNormal (E_to_EN2 '' s) (fun y ↦ E_to_EN2 (n (E_to_EN2.symm y)))
 
 namespace PDEDomain
 
@@ -78,7 +78,7 @@ lemma exists_continuous_outwardUnitNormal {s : Set E} (hs : IsOpen s)
   obtain ⟨ν, hν, hν_cont⟩ :=
     GeneralizedDivergenceStandalone.exists_continuous_isOutwardNormal
       (isOpen_image hs) hC1
-  let n : E → E := fun x => E_to_EN2.symm (ν (E_to_EN2 x))
+  let n : E → E := fun x ↦ E_to_EN2.symm (ν (E_to_EN2 x))
   refine ⟨n, ?_, ?_⟩
   · unfold IsOutwardUnitNormal n
     simpa using hν
@@ -86,7 +86,7 @@ lemma exists_continuous_outwardUnitNormal {s : Set E} (hs : IsOpen s)
       intro x hx
       rw [image_frontier]
       exact Set.mem_image_of_mem E_to_EN2 hx
-    have hcomp : ContinuousOn (fun x => ν (E_to_EN2 x)) (frontier s) :=
+    have hcomp : ContinuousOn (fun x ↦ ν (E_to_EN2 x)) (frontier s) :=
       hν_cont.comp' E_to_EN2.continuous.continuousOn hmaps
     exact E_to_EN2.symm.continuous.comp_continuousOn' hcomp
 
@@ -94,7 +94,7 @@ lemma exists_continuous_outwardUnitNormal {s : Set E} (hs : IsOpen s)
 lemma continuousOn_of_isOutwardUnitNormal {s : Set E} (hs : IsOpen s)
     (hC1 : HasC1Boundary s) {n : E → E} (hn : IsOutwardUnitNormal s n) :
     ContinuousOn n (frontier s) := by
-  let ν : EN 2 → EN 2 := fun y => E_to_EN2 (n (E_to_EN2.symm y))
+  let ν : EN 2 → EN 2 := fun y ↦ E_to_EN2 (n (E_to_EN2.symm y))
   have hν_cont : ContinuousOn ν (frontier (E_to_EN2 '' s)) :=
     GeneralizedDivergenceStandalone.continuousOn_of_isOutwardNormal
       (isOpen_image hs) hC1 hn
@@ -102,9 +102,9 @@ lemma continuousOn_of_isOutwardUnitNormal {s : Set E} (hs : IsOpen s)
     intro x hx
     rw [image_frontier]
     exact Set.mem_image_of_mem E_to_EN2 hx
-  have hcomp : ContinuousOn (fun x => ν (E_to_EN2 x)) (frontier s) :=
+  have hcomp : ContinuousOn (fun x ↦ ν (E_to_EN2 x)) (frontier s) :=
     hν_cont.comp' E_to_EN2.continuous.continuousOn hmaps
-  have hback : ContinuousOn (fun x => E_to_EN2.symm (ν (E_to_EN2 x))) (frontier s) :=
+  have hback : ContinuousOn (fun x ↦ E_to_EN2.symm (ν (E_to_EN2 x))) (frontier s) :=
     E_to_EN2.symm.continuous.comp_continuousOn' hcomp
   simpa [ν] using hback
 
@@ -122,7 +122,7 @@ class HasPDEDomain (s : Set E) extends HasDivergenceTheoremDomain s where
 lemma support_subset_ball (f : E → ℝ) (hf_supp : HasCompactSupport f) :
   ∃ R_f : ℝ, ∀ z : E, f z ≠ 0 → z ∈ Metric.ball (0 : E) R_f := by
   rcases (Metric.isBounded_iff_subset_ball (0 : E)).mp hf_supp.isBounded with ⟨R_f, hR_f⟩
-  exact ⟨R_f, fun z hz => hR_f (subset_tsupport f hz)⟩
+  exact ⟨R_f, fun z hz ↦ hR_f (subset_tsupport f hz)⟩
 
 lemma convolution_norm_ineq (x x' y : E) (r R_f : ℝ) (hx' : x' ∈ Metric.ball x r) (hz : x' - y ∈ Metric.ball (0 : E) R_f) :
   y ∈ Metric.ball (0 : E) (‖x‖ + r + R_f) := by
@@ -132,10 +132,10 @@ lemma convolution_norm_ineq (x x' y : E) (r R_f : ℝ) (hx' : x' ∈ Metric.ball
 lemma convolution_support_in_ball (f : E → ℝ) (hf_supp : HasCompactSupport f) (x : E) (r : ℝ) :
   ∃ R : ℝ, ∀ x' ∈ Metric.ball x r, ∀ y : E, y ∉ Metric.ball (0 : E) R → f (x' - y) = 0 := by
   rcases support_subset_ball f hf_supp with ⟨R_f, hR_f⟩
-  exact ⟨‖x‖ + r + R_f, fun x' hx' y hy => by_contra fun h_nz => hy (convolution_norm_ineq x x' y r R_f hx' (hR_f (x' - y) h_nz))⟩
+  exact ⟨‖x‖ + r + R_f, fun x' hx' y hy ↦ by_contra fun h_nz ↦ hy (convolution_norm_ineq x x' y r R_f hx' (hR_f (x' - y) h_nz))⟩
 
 lemma indicator_mul_one_eq (f : E → ℝ) (R : ℝ) (y : E) :
-  f y * Set.indicator (Metric.ball (0 : E) R) (fun _ => (1 : ℝ)) y = Set.indicator (Metric.ball (0 : E) R) f y := by
+  f y * Set.indicator (Metric.ball (0 : E) R) (fun _ ↦ (1 : ℝ)) y = Set.indicator (Metric.ball (0 : E) R) f y := by
   by_cases h : y ∈ Metric.ball (0 : E) R
   · rw [Set.indicator_of_mem h, Set.indicator_of_mem h, mul_one]
   · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem h, mul_zero]
@@ -145,7 +145,7 @@ lemma exists_bound_of_continuous_compact_support {F : Type*} [NormedAddCommGroup
   exact Continuous.bounded_above_of_compact_support hg_cont hg_supp
 
 lemma conv_pointwise_bound (f : E → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (hf_supp : HasCompactSupport f) (x : E) :
-  ∃ R M : ℝ, ∀ y : E, ‖f (x - y)‖ ≤ M * Set.indicator (Metric.ball (0 : E) R) (fun _ => (1 : ℝ)) y := by
+  ∃ R M : ℝ, ∀ y : E, ‖f (x - y)‖ ≤ M * Set.indicator (Metric.ball (0 : E) R) (fun _ ↦ (1 : ℝ)) y := by
   rcases exists_bound_of_continuous_compact_support f hf_smooth.continuous hf_supp with ⟨M, hM⟩
   rcases support_subset_ball f hf_supp with ⟨R_f, hR_f⟩
   use ‖x‖ + R_f, M
@@ -182,13 +182,13 @@ lemma norm_smul_inv_radius_sub (x₀ x : E) (ε : ℝ) (hε_pos : 0 < ε) (hx : 
       ← dist_eq_norm, Metric.mem_sphere.mp hx, div_mul_cancel₀ 1 (ne_of_gt hε_pos)]
 
 lemma tendsto_const_mul_eps_zero (M : ℝ) :
-    Tendsto (fun ε => M * 4 * π * ε) (𝓝[>] 0) (𝓝 0) := by
-  suffices Tendsto (fun ε => M * 4 * π * ε) (𝓝[>] 0) (𝓝 (M * 4 * π * 0)) by simpa only [mul_zero]
+    Tendsto (fun ε ↦ M * 4 * π * ε) (𝓝[>] 0) (𝓝 0) := by
+  suffices Tendsto (fun ε ↦ M * 4 * π * ε) (𝓝[>] 0) (𝓝 (M * 4 * π * 0)) by simpa only [mul_zero]
   exact (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).const_mul (M * 4 * π)
 
 lemma limit_area_bound_zero (M : ℝ) :
-  Filter.Tendsto (fun ε => M * (4 * Real.pi * ε^2)) (𝓝[>] 0) (𝓝 0) := by
-  have h_eval : Filter.Tendsto (fun ε : ℝ => M * (4 * Real.pi * ε^2)) (𝓝 0) (𝓝 (M * (4 * Real.pi * 0^2))) :=
+  Filter.Tendsto (fun ε ↦ M * (4 * Real.pi * ε^2)) (𝓝[>] 0) (𝓝 0) := by
+  have h_eval : Filter.Tendsto (fun ε : ℝ ↦ M * (4 * Real.pi * ε^2)) (𝓝 0) (𝓝 (M * (4 * Real.pi * 0^2))) :=
     (continuous_const.mul (continuous_const.mul (continuous_id.pow 2))).tendsto 0
   have h_zero : M * (4 * Real.pi * 0^2) = 0 := by ring
   rw [h_zero] at h_eval

@@ -67,38 +67,46 @@ theorem MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg {p q : ℝ≥0∞} [p.Hol
   obtain ⟨hW, φ, hφ⟩ := hu
   have hu0 : MemLp u p (μ.restrict Ω) := hW.memLp
   have hDu : MemLp (weakFDeriv μ Ω u) p (μ.restrict Ω) := hW.memLp_weakFDeriv le_rfl
-  have hφ0 : ∀ n, MemLp (φ n) p (μ.restrict Ω) := fun n =>
+  have hφ0 : ∀ n, MemLp (φ n) p (μ.restrict Ω) := fun n ↦
     ((φ n).continuous.memLp_of_hasCompactSupport (φ n).hasCompactSupport).restrict _
-  have hφ1 : ∀ n, MemLp (fderiv ℝ (φ n)) p (μ.restrict Ω) := fun n =>
+  have hφ1 : ∀ n, MemLp (fderiv ℝ (φ n)) p (μ.restrict Ω) := fun n ↦
     (((φ n).contDiff.continuous_fderiv (by simp)).memLp_of_hasCompactSupport
       ((φ n).hasCompactSupport.fderiv ℝ)).restrict _
-  have ht0 : Tendsto (fun n => eLpNorm (⇑(φ n) - u) p (μ.restrict Ω)) atTop (𝓝 0) := by
-    refine (hφ 0 (Nat.zero_le _)).congr fun n =>
-      eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+  have ht0 : Tendsto (fun n ↦ eLpNorm (⇑(φ n) - u) p (μ.restrict Ω)) atTop (𝓝 0) := by
+    refine (hφ 0 (Nat.zero_le _)).congr fun n ↦
+      eLpNorm_congr_norm_ae
+        ((aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) 0 _).sub
+          (hW.memLp_weakIteratedFDeriv (Nat.zero_le 1)).aestronglyMeasurable)
+        ((hφ0 n).aestronglyMeasurable.sub hu0.aestronglyMeasurable)
+        (Eventually.of_forall fun x ↦ ?_)
     have : iteratedFDeriv ℝ 0 (φ n) x - weakIteratedFDeriv μ Ω 0 u x =
         (continuousMultilinearCurryFin0 ℝ E ℝ).symm (φ n x - u x) := by
       rw [weakIteratedFDeriv_zero_apply, map_sub]
       congr 1
-    rw [this, LinearIsometryEquiv.norm_map, Pi.sub_apply]
-  have ht1 : Tendsto (fun n => eLpNorm (fderiv ℝ (φ n) - weakFDeriv μ Ω u) p (μ.restrict Ω))
+    rw [Pi.sub_apply, this, LinearIsometryEquiv.norm_map, Pi.sub_apply]
+  have ht1 : Tendsto (fun n ↦ eLpNorm (fderiv ℝ (φ n) - weakFDeriv μ Ω u) p (μ.restrict Ω))
       atTop (𝓝 0) := by
-    refine (hφ 1 le_rfl).congr fun n =>
-      eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+    refine (hφ 1 le_rfl).congr fun n ↦
+      eLpNorm_congr_norm_ae
+        ((aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) 1 _).sub
+          (hW.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable)
+        ((hφ1 n).aestronglyMeasurable.sub hDu.aestronglyMeasurable)
+        (Eventually.of_forall fun x ↦ ?_)
     have : iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 u x =
         (continuousMultilinearCurryFin1 ℝ E ℝ).symm (fderiv ℝ (φ n) x - weakFDeriv μ Ω u x) := by
       rw [weakIteratedFDeriv_one_eq, map_sub]
       congr 1
       ext m; simp [iteratedFDeriv_one_apply]
-    rw [this, LinearIsometryEquiv.norm_map, Pi.sub_apply]
+    rw [Pi.sub_apply, this, LinearIsometryEquiv.norm_map, Pi.sub_apply]
   set B₁ : (E →L[ℝ] ℝ) →L[ℝ] E →L[ℝ] ℝ := (ContinuousLinearMap.apply ℝ ℝ).flip
   set B₂ := ContinuousLinearMap.mul ℝ ℝ
   have h1 := tendsto_integral_bilin_of_tendsto_eLpNorm (p := p) (q := q) B₁ hφ1 hDu
-    (fun _ => hF) hF ht1 (by simp)
+    (fun _ ↦ hF) hF ht1 (by simp)
   have h2 := tendsto_integral_bilin_of_tendsto_eLpNorm (p := p) (q := q) B₂ hφ0 hu0
-    (fun _ => hg) hg ht0 (by simp)
+    (fun _ ↦ hg) hg ht0 (by simp)
   simp only [B₁, B₂, ContinuousLinearMap.flip_apply, ContinuousLinearMap.apply_apply,
     ContinuousLinearMap.mul_apply'] at h1 h2
-  exact tendsto_nhds_unique h1 (h2.neg.congr fun n => (hdiv (φ n)).symm)
+  exact tendsto_nhds_unique h1 (h2.neg.congr fun n ↦ (hdiv (φ n)).symm)
 
 end ZeroBoundary
 
@@ -116,7 +124,7 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem abs_sum_apply_le (b : OrthonormalBasis ι ℝ E) (A : E [×2]→L[ℝ] ℝ) :
     |∑ i, A ![b i, b i]| ≤ Fintype.card ι * ‖A‖ := by
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  calc ∑ i, |A ![b i, b i]| ≤ ∑ _i : ι, ‖A‖ := Finset.sum_le_sum fun i _ => by
+  calc ∑ i, |A ![b i, b i]| ≤ ∑ _i : ι, ‖A‖ := Finset.sum_le_sum fun i _ ↦ by
         rw [← Real.norm_eq_abs]
         refine (A.le_opNorm _).trans (le_of_eq ?_)
         simp [Fin.prod_univ_two, b.orthonormal.1 i]
@@ -131,11 +139,11 @@ theorem MemWkp.setIntegral_fderiv_apply_gradient_eq_neg {p : ℝ≥0∞} {u : E 
     ∫ x in Ω, fderiv ℝ φ x ((InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x)) ∂μ =
       -∫ x in Ω, φ x * ∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i] ∂μ := by
   have hD := hu.hasWeakFTaylorSeriesUpTo
-  have hline : ∀ i, HasWeakLineDeriv μ Ω (fun x => weakFDeriv μ Ω u x (b i)) (b i)
-      (fun x => weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) := fun i => by
+  have hline : ∀ i, HasWeakLineDeriv μ Ω (fun x ↦ weakFDeriv μ Ω u x (b i)) (b i)
+      (fun x ↦ weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) := fun i ↦ by
     have h := hD.hasWeakLineDeriv_apply (j := 1) (by norm_num) (b i) ![b i]
-    have e : (fun x => weakFDeriv μ Ω u x (b i)) =
-        fun x => weakIteratedFDeriv μ Ω 1 u x ![b i] := by
+    have e : (fun x ↦ weakFDeriv μ Ω u x (b i)) =
+        fun x ↦ weakIteratedFDeriv μ Ω 1 u x ![b i] := by
       funext x
       rw [weakFDeriv_apply]
       congr 1
@@ -143,21 +151,21 @@ theorem MemWkp.setIntegral_fderiv_apply_gradient_eq_neg {p : ℝ≥0∞} {u : E 
     rw [e]
     exact h
   have hpt : ∀ x, fderiv ℝ φ x ((InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x)) =
-      ∑ i, fderiv ℝ φ x (b i) • weakFDeriv μ Ω u x (b i) := fun x => by
+      ∑ i, fderiv ℝ φ x (b i) • weakFDeriv μ Ω u x (b i) := fun x ↦ by
     conv_lhs => rw [← b.sum_repr' ((InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x))]
     simp only [map_sum, map_smul, smul_eq_mul]
-    exact Finset.sum_congr rfl fun i _ => by
+    exact Finset.sum_congr rfl fun i _ ↦ by
       rw [real_inner_comm, InnerProductSpace.toDual_symm_apply, mul_comm]
-  have hint : ∀ i, Integrable (fun x => φ x * weakIteratedFDeriv μ Ω 2 u x ![b i, b i])
-      (μ.restrict Ω) := fun i => by
+  have hint : ∀ i, Integrable (fun x ↦ φ x * weakIteratedFDeriv μ Ω 2 u x ![b i, b i])
+      (μ.restrict Ω) := fun i ↦ by
     have := (integrable_testFunction_smul φ (hline i).2.1).integrableOn (s := Ω)
     simp only [smul_eq_mul] at this
     exact this
   simp_rw [hpt, Finset.mul_sum]
-  rw [integral_finsetSum _ fun i _ =>
+  rw [integral_finsetSum _ fun i _ ↦
       (integrable_fderiv_testFunction_smul φ (b i) (hline i).1).integrableOn,
-    integral_finsetSum _ fun i _ => hint i, ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
+    integral_finsetSum _ fun i _ ↦ hint i, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   simpa only [smul_eq_mul] using (hline i).2.2 φ
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
@@ -178,20 +186,20 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_sq_eq_neg {u : E → ℝ} (hu : MemWk
     (hu0 : MemWkpZero μ Ω 2 1 u) (b : OrthonormalBasis ι ℝ E) :
     ∫ x in Ω, ‖weakFDeriv μ Ω u x‖ ^ 2 ∂μ =
       -∫ x in Ω, u x * ∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i] ∂μ := by
-  set G : E → E := fun x => (InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x)
+  set G : E → E := fun x ↦ (InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x)
   have hDu : MemLp (weakFDeriv μ Ω u) 2 (μ.restrict Ω) := hu.memLp_weakFDeriv (by norm_num)
   have hG : MemLp G 2 (μ.restrict Ω) :=
-    hDu.of_le ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hDu.1)
-      (Eventually.of_forall fun x => by simp [G])
+    hDu.of_le ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hDu.aestronglyMeasurable)
+      (Eventually.of_forall fun x ↦ by simp [G])
   have hD2 : MemLp (weakIteratedFDeriv μ Ω 2 u) 2 (μ.restrict Ω) :=
     hu.memLp_weakIteratedFDeriv le_rfl
-  have hΔ : MemLp (fun x => ∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) 2 (μ.restrict Ω) :=
-    memLp_finsetSum _ fun i _ =>
-      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 => E) ℝ ![b i, b i]).comp_memLp' hD2
+  have hΔ : MemLp (fun x ↦ ∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) 2 (μ.restrict Ω) :=
+    memLp_finsetSum _ fun i _ ↦
+      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) ℝ ![b i, b i]).comp_memLp' hD2
   have key := hu0.setIntegral_weakFDeriv_apply_eq_neg (p := 2) (q := 2) hG hΔ
-    (fun φ => hu.setIntegral_fderiv_apply_gradient_eq_neg b φ)
+    (fun φ ↦ hu.setIntegral_fderiv_apply_gradient_eq_neg b φ)
   rw [← key]
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   simp only [G]
   rw [← InnerProductSpace.toDual_symm_apply, real_inner_self_eq_norm_sq,
     LinearIsometryEquiv.norm_map]
@@ -204,9 +212,9 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_sq_le {u : E → ℝ} (hu : MemWkp μ
       √(∫ x in Ω, (∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) ^ 2 ∂μ) := by
   have hD2 : MemLp (weakIteratedFDeriv μ Ω 2 u) 2 (μ.restrict Ω) :=
     hu.memLp_weakIteratedFDeriv le_rfl
-  have hΔ : MemLp (fun x => ∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) 2 (μ.restrict Ω) :=
-    memLp_finsetSum _ fun i _ =>
-      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 => E) ℝ ![b i, b i]).comp_memLp' hD2
+  have hΔ : MemLp (fun x ↦ ∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) 2 (μ.restrict Ω) :=
+    memLp_finsetSum _ fun i _ ↦
+      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) ℝ ![b i, b i]).comp_memLp' hD2
   rw [hu.setIntegral_norm_weakFDeriv_sq_eq_neg hu0 b]
   exact neg_integral_mul_le_sqrt_mul_sqrt hu.memLp hΔ
 
@@ -220,15 +228,15 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_sq_le_finrank_mul {u : E → ℝ}
   set b := stdOrthonormalBasis ℝ E
   have hD2 : MemLp (weakIteratedFDeriv μ Ω 2 u) 2 (μ.restrict Ω) :=
     hu.memLp_weakIteratedFDeriv le_rfl
-  have hint : Integrable (fun x => ‖weakIteratedFDeriv μ Ω 2 u x‖ ^ 2) (μ.restrict Ω) :=
+  have hint : Integrable (fun x ↦ ‖weakIteratedFDeriv μ Ω 2 u x‖ ^ 2) (μ.restrict Ω) :=
     hD2.integrable_norm_pow two_ne_zero
   refine (hu.setIntegral_norm_weakFDeriv_sq_le hu0 b).trans ?_
   rw [mul_assoc, mul_comm (finrank ℝ E : ℝ), mul_assoc]
   gcongr
   calc √(∫ x in Ω, (∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) ^ 2 ∂μ)
       ≤ √(∫ x in Ω, (finrank ℝ E : ℝ) ^ 2 * ‖weakIteratedFDeriv μ Ω 2 u x‖ ^ 2 ∂μ) := by
-        refine Real.sqrt_le_sqrt (integral_mono_of_nonneg (Eventually.of_forall fun x =>
-          sq_nonneg _) (hint.const_mul _) (Eventually.of_forall fun x => ?_))
+        refine Real.sqrt_le_sqrt (integral_mono_of_nonneg (Eventually.of_forall fun x ↦
+          sq_nonneg _) (hint.const_mul _) (Eventually.of_forall fun x ↦ ?_))
         have h := abs_sum_apply_le b (weakIteratedFDeriv μ Ω 2 u x)
         rw [Fintype.card_fin] at h
         dsimp only
@@ -257,38 +265,38 @@ theorem integral_norm_fderiv_sq_le {φ : E → ℝ} (hφ : ContDiff ℝ 3 φ)
   set b := stdOrthonormalBasis ℝ E
   have hφ2 : ContDiff ℝ 2 φ := hφ.of_le (by norm_num)
   have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
-  set ψ : E → E → ℝ := fun v y => fderiv ℝ φ y v
-  have hψ : ∀ v, ContDiff ℝ 1 (ψ v) := fun v =>
+  set ψ : E → E → ℝ := fun v y ↦ fderiv ℝ φ y v
+  have hψ : ∀ v, ContDiff ℝ 1 (ψ v) := fun v ↦
     (hφ.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
-  have hψc : ∀ v, HasCompactSupport (ψ v) := fun v => hφc.fderiv_apply ℝ v
+  have hψc : ∀ v, HasCompactSupport (ψ v) := fun v ↦ hφc.fderiv_apply ℝ v
   set D2 := fderiv ℝ (fderiv ℝ φ)
-  have hΔ : ∀ x, Δ φ x = ∑ i, D2 x (b i) (b i) := fun x => by
+  have hΔ : ∀ x, Δ φ x = ∑ i, D2 x (b i) (b i) := fun x ↦ by
     rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis φ b]
     simp [iteratedFDeriv_two_apply, D2]
   have hΔc : Continuous (Δ φ) := by
     rw [funext hΔ]
-    exact continuous_finsetSum _ fun i _ =>
+    exact continuous_finsetSum _ fun i _ ↦
       (((hφ.fderiv_right (m := 1) (by norm_num)).continuous_fderiv one_ne_zero).clm_apply
         continuous_const).clm_apply continuous_const
   have hΔs : HasCompactSupport (Δ φ) := by
-    refine ((hφc.fderiv ℝ).fderiv ℝ).mono fun x hx h => hx ?_
+    refine ((hφc.fderiv ℝ).fderiv ℝ).mono fun x hx h ↦ hx ?_
     rw [hΔ x]
     simp [D2, h]
   -- `∫ |Dφ|² = -∫ φ Δφ`
   have hid : ∫ x, ‖fderiv ℝ φ x‖ ^ 2 ∂μ = -∫ x, φ x * Δ φ x ∂μ := by
-    have hint1 : ∀ i, Integrable (fun x => ψ (b i) x * ψ (b i) x) μ := fun i =>
+    have hint1 : ∀ i, Integrable (fun x ↦ ψ (b i) x * ψ (b i) x) μ := fun i ↦
       ((hψ _).continuous.mul (hψ _).continuous).integrable_of_hasCompactSupport (hψc _).mul_left
-    have hint2 : ∀ i, Integrable (fun x => φ x * D2 x (b i) (b i)) μ := fun i =>
+    have hint2 : ∀ i, Integrable (fun x ↦ φ x * D2 x (b i) (b i)) μ := fun i ↦
       (hφ1.continuous.mul ((((hφ.fderiv_right (m := 1) (by norm_num)).continuous_fderiv
         one_ne_zero).clm_apply continuous_const).clm_apply
           continuous_const)).integrable_of_hasCompactSupport hφc.mul_right
     simp_rw [norm_sq_eq_sum_sq_apply b, hΔ, Finset.mul_sum, sq]
-    rw [integral_finsetSum _ fun i _ => hint1 i, integral_finsetSum _ fun i _ => hint2 i,
+    rw [integral_finsetSum _ fun i _ ↦ hint1 i, integral_finsetSum _ fun i _ ↦ hint2 i,
       ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     have h := integral_mul_fderiv_eq_neg_of_hasCompactSupport (μ := μ) (hψ (b i)) hφ1 hφc (b i)
-    have e1 : ∀ x, ψ (b i) x * fderiv ℝ φ x (b i) = ψ (b i) x * ψ (b i) x := fun x => rfl
-    have e2 : ∀ x, fderiv ℝ (ψ (b i)) x (b i) * φ x = φ x * D2 x (b i) (b i) := fun x => by
+    have e1 : ∀ x, ψ (b i) x * fderiv ℝ φ x (b i) = ψ (b i) x * ψ (b i) x := fun x ↦ rfl
+    have e2 : ∀ x, fderiv ℝ (ψ (b i)) x (b i) * φ x = φ x * D2 x (b i) (b i) := fun x ↦ by
       rw [fderiv_fderiv_apply_eq hφ2, mul_comm]
     simp only [e1, e2] at h
     exact h

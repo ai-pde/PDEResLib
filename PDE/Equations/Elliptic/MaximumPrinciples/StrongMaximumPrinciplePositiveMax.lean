@@ -30,7 +30,7 @@ local notation "E" => EuclideanSpace ℝ (Fin n)
 /-- `L u = L₀ u + c u`, where `L₀` has zero-order coefficient `0`. -/
 theorem ellipticOp_eq_zero_order_add (A : E → Matrix (Fin n) (Fin n) ℝ) (b : E → Fin n → ℝ)
     (c : E → ℝ) (u : E → ℝ) (x : E) :
-    ellipticOp A b c u x = ellipticOp A b (fun _ => 0) u x + c x * u x := by
+    ellipticOp A b c u x = ellipticOp A b (fun _ ↦ 0) u x + c x * u x := by
   simp [ellipticOp]
 
 /-! ## The strong maximum principle with `c ≥ 0`, positive maximum -/
@@ -49,10 +49,10 @@ theorem strong_max_principle_nonneg_c_of_pos {U : Set E} (hUopen : IsOpen U)
     {xm : E} (hxm : xm ∈ U) (hmax : ∀ x ∈ U, u x ≤ u xm) (hpos : 0 < u xm) :
     ∀ x ∈ U, u x = u xm := by
   have hu_cont_U : ContinuousOn u U :=
-    fun x hx => (hu_smooth x hx).continuousAt.continuousWithinAt
+    fun x hx ↦ (hu_smooth x hx).continuousAt.continuousWithinAt
   -- `V = {x ∈ U | 0 < u x}` is open, and `u` is a `c = 0` subsolution there
   have hV_open : IsOpen (U ∩ u ⁻¹' Ioi 0) := hu_cont_U.isOpen_inter_preimage hUopen isOpen_Ioi
-  have hsub0 : ∀ x ∈ U ∩ u ⁻¹' Ioi 0, ellipticOp A b (fun _ => 0) u x ≤ 0 := by
+  have hsub0 : ∀ x ∈ U ∩ u ⁻¹' Ioi 0, ellipticOp A b (fun _ ↦ 0) u x ≤ 0 := by
     rintro x ⟨hxU, hxpos⟩
     have h := hsub x hxU
     rw [ellipticOp_eq_zero_order_add] at h
@@ -65,17 +65,17 @@ theorem strong_max_principle_nonneg_c_of_pos {U : Set E} (hUopen : IsOpen U)
     have hxV : x ∈ U ∩ u ⁻¹' Ioi 0 := ⟨hxU, by simp only [mem_preimage, mem_Ioi]; linarith⟩
     obtain ⟨r, hr, hball_r⟩ := Metric.isOpen_iff.mp hV_open x hxV
     have hball_U : Metric.ball x r ⊆ U := hball_r.trans inter_subset_left
-    refine ⟨Metric.ball x r, fun z hz => ⟨hball_U hz, ?_⟩, Metric.isOpen_ball,
+    refine ⟨Metric.ball x r, fun z hz ↦ ⟨hball_U hz, ?_⟩, Metric.isOpen_ball,
       Metric.mem_ball_self hr⟩
     have := strong_max_principle_interior Metric.isOpen_ball (convex_ball x r).isPreconnected
-      ⟨hA.1, fun y hy ξ => hA.2 y (hball_U hy) ξ⟩
-      (fun y hy => hAsymm y (hball_U hy))
-      (fun y hy i j => hAbd y (hball_U hy) i j)
-      (fun y hy i => hb y (hball_U hy) i)
-      (fun y hy => hu_smooth y (hball_U hy))
-      (fun y hy => hsub0 y (hball_r hy))
+      ⟨hA.1, fun y hy ξ ↦ hA.2 y (hball_U hy) ξ⟩
+      (fun y hy ↦ hAsymm y (hball_U hy))
+      (fun y hy i j ↦ hAbd y (hball_U hy) i j)
+      (fun y hy i ↦ hb y (hball_U hy) i)
+      (fun y hy ↦ hu_smooth y (hball_U hy))
+      (fun y hy ↦ hsub0 y (hball_r hy))
       (Metric.mem_ball_self hr)
-      (fun y hy => le_of_le_of_eq (hmax y (hball_U hy)) hxeq.symm)
+      (fun y hy ↦ le_of_le_of_eq (hmax y (hball_U hy)) hxeq.symm)
       z hz
     exact this.trans hxeq
   -- `{u < u xm}` is open in `U`

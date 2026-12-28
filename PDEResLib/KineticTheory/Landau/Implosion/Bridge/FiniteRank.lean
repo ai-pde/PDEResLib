@@ -1,11 +1,11 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Proof
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Jets
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Jets
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields
 
 /-!
 # The bridge to part B: the finite-rank compact part `K` (BCGJVY Proposition 4.6)
 
-Part of `KineticTheory/Equations/Landau/Implosion/Bridge.lean` (see there for the overview). Section 3:
+Part of `KineticTheory/Landau/Implosion/Bridge.lean` (see there for the overview). Section 3:
 the finite-rank operator `K` on real macro fields (`finRankK`, `finRankK_finiteRank`,
 `finRankK_regular`), Cauchy–Schwarz for the `X⁰` pairing and Proposition 4.6 (c).
 -/
@@ -112,7 +112,7 @@ theorem nonempty_compactData (P : ImplodingProfile) {χ : R3 → ℝ} (hχ : IsR
   obtain ⟨k1, -, hcrit⟩ := coercivity_critical_varpi P hχ w hr
   set k0 := max k0' k1
   have hk0 : 6 ≤ k0 := hk0'.trans (le_max_left _ _)
-  refine ⟨k0, hk0, fun η hη k hk => ?_⟩
+  refine ⟨k0, hk0, fun η hη k hk ↦ ?_⟩
   have hk' : k0' ≤ k := (le_max_left _ _).trans hk
   obtain ⟨Rη, Cη, hRη, hCη, hco2⟩ := hco η hη
   have hlam := lamEta_pos P hη.2
@@ -129,8 +129,8 @@ theorem nonempty_compactData (P : ImplodingProfile) {χ : R3 → ℝ} (hχ : IsR
   obtain ⟨N, g, h, M, hM, hgh, hIBP, hEhr⟩ := hE ϖ (le_max_right _ _)
   obtain ⟨Ccr, -, hCcr⟩ := hcrit (k + 1) (by omega) ϖ hϖ
   refine ⟨⟨ϖ, hϖ, Rη, hRη, ϖ * Cη, N, g, h, M, hM, hgh, hIBP,
-    fun R0 s hR01 hR0 hs W hW => ?_, fun W hW => ?_, fun R0 s hR01 hR0 hs W hW => ?_,
-    ⟨Ccr, fun R0 s hR01 hR0 hs W hW => ?_⟩⟩⟩
+    fun R0 s hR01 hR0 hs W hW ↦ ?_, fun W hW ↦ ?_, fun R0 s hR01 hR0 hs W hW ↦ ?_,
+    ⟨Ccr, fun R0 s hR01 hR0 hs W hW ↦ ?_⟩⟩⟩
   · have h1 := hLs R0 s hR01 hR0 hs W hW
     have h2 := hEhr ⟨W, hW⟩
     change _ ≤ _ * xNormSq w.field η ϖ (2 * k) W + _ at h2
@@ -161,7 +161,7 @@ def pair0 (η : ℝ) (g : R3 → St5) (f : MacroField) : ℝ :=
 /-- `wInner` preserves addition in the second argument. -/
 theorem wInner_add_right (v u u' : St5) : wInner v (u + u') = wInner v u + wInner v u' := by
   simp only [wInner, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun c _ => ?_
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
   simp only [PiLp.add_apply]
   ring
 
@@ -169,22 +169,22 @@ theorem wInner_add_right (v u u' : St5) : wInner v (u + u') = wInner v u + wInne
 theorem re_wInner_smul_right (v u : St5) (c : ℝ) :
     RCLike.re (wInner v ((c : ℂ) • u)) = c * RCLike.re (wInner v u) := by
   simp only [wInner, PiLp.smul_apply, smul_eq_mul, map_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [show (wt i : ℂ) *
       (conj (v i) * ((c : ℂ) * u i)) = (c : ℂ) * ((wt i : ℂ) *
       (conj (v i) * u i)) by ring]
   simp
 
-/-- Assume `g` is continuous, `g` has compact support, and `f` is continuous. Then `fun X =>
+/-- Assume `g` is continuous, `g` has compact support, and `f` is continuous. Then `fun X ↦
 bracket X ^ η * RCLike.re (wInner (g X) (macroToSt5 f X))` is integrable. -/
 theorem integrable_pair0 (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasCompactSupport g)
     {f : MacroField} (hf : Continuous f) :
-    Integrable fun X => bracket X ^ η * RCLike.re (wInner (g X) (macroToSt5 f X)) := by
+    Integrable fun X ↦ bracket X ^ η * RCLike.re (wInner (g X) (macroToSt5 f X)) := by
   refine Continuous.integrable_of_hasCompactSupport ?_ ?_
   · exact (continuous_bracket_rpow η).mul
       (RCLike.continuous_re.comp (continuous_wInner
         hg (embL.continuous.comp hf)))
-  · refine hgc.mono fun X hX => ?_
+  · refine hgc.mono fun X hX ↦ ?_
     intro h0
     apply hX
     simp [h0, wInner]
@@ -221,7 +221,7 @@ hgc f` equals `pair0 η g f`. -/
 theorem pair0Ext_apply (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasCompactSupport g)
     {f : MacroField} (hf : Continuous f) : pair0Ext η hg hgc f = pair0 η g f := by
   have := Classical.choose_spec (LinearMap.exists_extend (pair0L η hg hgc))
-  exact congrArg (fun L : contMacro →ₗ[ℝ] ℝ => L ⟨f, hf⟩) this
+  exact congrArg (fun L : contMacro →ₗ[ℝ] ℝ ↦ L ⟨f, hf⟩) this
 
 /-- **The finite-rank operator** `K f = Σᵢ M⟨gᵢ, f⟩_{X⁰_η} hᵢ` on real macro fields. -/
 def finRankK (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) : MacroField →ₗ[ℝ] MacroField :=
@@ -238,12 +238,12 @@ theorem finRankK_apply (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) (f : 
 theorem finRankK_finiteRank (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) :
     FiniteDimensional ℝ (LinearMap.range (finRankK η M g h)) := by
   have hle : LinearMap.range (finRankK η M g h) ≤
-      Submodule.span ℝ (Set.range fun i => st5ToMacro (h i)) := by
+      Submodule.span ℝ (Set.range fun i ↦ st5ToMacro (h i)) := by
     rintro _ ⟨f, rfl⟩
     rw [finRankK_apply]
-    exact Submodule.sum_mem _ fun i _ =>
+    exact Submodule.sum_mem _ fun i _ ↦
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  have : FiniteDimensional ℝ (Submodule.span ℝ (Set.range fun i => st5ToMacro (h i))) :=
+  have : FiniteDimensional ℝ (Submodule.span ℝ (Set.range fun i ↦ st5ToMacro (h i))) :=
     FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
   exact Submodule.finiteDimensional_of_le hle
 
@@ -313,24 +313,24 @@ theorem le_sqrt_mul_of_amgm {x G F : ℝ} (hG : 0 ≤ G) (hF : 0 ≤ F)
 /-- **Cauchy–Schwarz** for the weighted pairing `pair0`. -/
 theorem abs_pair0_le (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasCompactSupport g)
     {f : MacroField} (hf : Continuous f)
-    (hfi : Integrable fun X => bracket X ^ η * macroPair id id f f X) :
+    (hfi : Integrable fun X ↦ bracket X ^ η * macroPair id id f f X) :
     |pair0 η g f| ≤ √(∫ X, bracket X ^ η *
         wNormSq (g X)) *
       √(∫ X, bracket X ^ η * macroPair id id f f X) := by
-  have hj : ∀ X : Vel 3, 0 ≤ bracket X ^ η := fun X =>
+  have hj : ∀ X : Vel 3, 0 ≤ bracket X ^ η := fun X ↦
     (Real.rpow_pos_of_pos (bracket_pos X)
       _).le
-  have hgi : Integrable fun X => bracket X ^ η *
+  have hgi : Integrable fun X ↦ bracket X ^ η *
       wNormSq (g X) := by
     refine Continuous.integrable_of_hasCompactSupport ?_ ?_
     · exact (continuous_bracket_rpow η).mul
         (continuous_wNormSq' hg)
-    · exact hgc.mono fun X hX h0 => hX (by
+    · exact hgc.mono fun X hX h0 ↦ hX (by
         simp [h0, wNormSq])
-  refine le_sqrt_mul_of_amgm (integral_nonneg fun X => mul_nonneg (hj X)
+  refine le_sqrt_mul_of_amgm (integral_nonneg fun X ↦ mul_nonneg (hj X)
     (wNormSq_nonneg _))
-    (integral_nonneg fun X => mul_nonneg (hj X) (macroPair_self_nonneg f X)) fun t ht => ?_
-  have hR : Integrable fun X => (t * (bracket X ^ η *
+    (integral_nonneg fun X ↦ mul_nonneg (hj X) (macroPair_self_nonneg f X)) fun t ht ↦ ?_
+  have hR : Integrable fun X ↦ (t * (bracket X ^ η *
       wNormSq (g X)) +
         t⁻¹ * (bracket X ^ η * macroPair id id f f X)) / 2 :=
     ((hgi.const_mul t).add (hfi.const_mul t⁻¹)).div_const 2
@@ -339,7 +339,7 @@ theorem abs_pair0_le (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasC
     _ ≤ ∫ X, (t * (bracket X ^ η *
           wNormSq (g X)) +
           t⁻¹ * (bracket X ^ η * macroPair id id f f X)) / 2 := by
-        refine integral_mono (integrable_pair0 η hg hgc hf).abs hR fun X => ?_
+        refine integral_mono (integrable_pair0 η hg hgc hf).abs hR fun X ↦ ?_
         have h1 := norm_wInner_le_amgm
           (g X) (macroToSt5 f X) ht
         have h2 : |RCLike.re (wInner (g X) (macroToSt5 f X))| ≤
@@ -359,26 +359,29 @@ theorem abs_pair0_le (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasC
 
 /-- Regular fields have finite weighted `L²` norm at every `η ≤ η̄`. -/
 theorem integrable_macroPair_of_regular {η η' : ℝ} (hη : η' ≤ η) {f : MacroField}
-    (hf : IsMacroRegular η f) : Integrable fun X => bracket X ^ η' * macroPair id id f f X := by
-  have hj1 : ∀ X : Vel 3, 1 ≤ bracket X := fun X => by
+    (hf : IsMacroRegular η f) : Integrable fun X ↦ bracket X ^ η' * macroPair id id f f X := by
+  have hj1 : ∀ X : Vel 3, 1 ≤ bracket X := fun X ↦ by
     have h2 : bracket X ^ 2 = 1 + ‖X‖ ^ 2 := Real.sq_sqrt (by positivity)
     have h0 : 0 ≤ bracket X := Real.sqrt_nonneg _
     nlinarith [norm_nonneg X]
   have hfin := hf.2 0
   simp only [CharP.cast_eq_zero, mul_zero, add_zero, norm_iteratedFDeriv_zero] at hfin
   have hc : Continuous f := hf.1.continuous
-  have hdom : Integrable fun X => 7 / 2 * (bracket X ^ η * ‖f X‖ ^ 2) := by
-    refine Integrable.const_mul ⟨(((continuous_bracket_rpow
-      η).mul (hc.norm.pow 2))).aestronglyMeasurable, ?_⟩ _
-    show HasFiniteIntegral (fun X => bracket X ^ η * ‖f X‖ ^ 2) volume
-    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun X => mul_nonneg
-      (Real.rpow_pos_of_pos (bracket_pos X)
-        _).le (sq_nonneg _))]
+  have hw : Continuous (fun X : Vel 3 ↦ bracket X ^ η * ‖f X‖ ^ 2) :=
+    (continuous_bracket_rpow η).mul (hc.norm.pow 2)
+  have hnormal : Integrable (fun X : Vel 3 ↦ bracket X ^ η * ‖f X‖ ^ 2) := by
+    refine ⟨hw.aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun X ↦ mul_nonneg
+      (Real.rpow_nonneg (bracket_pos X).le η) (sq_nonneg _))]
     exact hfin
-  refine hdom.mono' (((continuous_bracket_rpow
-    η').mul (((hc.fst.inner hc.fst).add (hc.snd.fst.mul hc.snd.fst)).add
-      (continuous_const.mul (hc.snd.snd.mul hc.snd.snd)))).aestronglyMeasurable)
-    (Eventually.of_forall fun X => ?_)
+  have hdom : Integrable (fun X : Vel 3 ↦ 7 / 2 * (bracket X ^ η * ‖f X‖ ^ 2)) :=
+    hnormal.const_mul _
+  have hpair : Continuous (fun X : Vel 3 ↦ macroPair id id f f X) :=
+    ((hc.fst.inner hc.fst).add (hc.snd.fst.mul hc.snd.fst)).add
+      (continuous_const.mul (hc.snd.snd.mul hc.snd.snd))
+  have hm : AEStronglyMeasurable (fun X : Vel 3 ↦ bracket X ^ η' * macroPair id id f f X) volume :=
+    ((continuous_bracket_rpow η').mul hpair).aestronglyMeasurable
+  refine hdom.mono' hm (Eventually.of_forall fun X ↦ ?_)
   have hjj : bracket X ^ η' ≤ bracket X ^ η := Real.rpow_le_rpow_of_exponent_le (hj1 X) hη
   have hj0 : 0 ≤ bracket X ^ η' := (Real.rpow_pos_of_pos
     (bracket_pos X) _).le

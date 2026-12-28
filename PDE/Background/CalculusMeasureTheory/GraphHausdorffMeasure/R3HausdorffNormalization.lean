@@ -110,7 +110,7 @@ private lemma mk2_dist (a b c d : ℝ) :
   rw [h0, h1]
 
 private lemma mk2_continuous :
-    Continuous fun v : (E2 × E2) × ℝ => mk2 ((v.1.1) 0) v.2 := by
+    Continuous fun v : (E2 × E2) × ℝ ↦ mk2 ((v.1.1) 0) v.2 := by
   have heq : ∀ (x y : ℝ), mk2 x y
       = x • EuclideanSpace.single 0 (1:ℝ) + y • EuclideanSpace.single 1 (1:ℝ) := by
     intro x y
@@ -118,7 +118,7 @@ private lemma mk2_continuous :
     intro i
     fin_cases i <;> simp [mk2]
   simp only [heq]
-  have hc : Continuous fun v : (E2 × E2) × ℝ => (v.1.1) 0 := by
+  have hc : Continuous fun v : (E2 × E2) × ℝ ↦ (v.1.1) 0 := by
     exact ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous).comp
       (continuous_fst.comp continuous_fst)
   fun_prop
@@ -127,7 +127,7 @@ private lemma abs_coord_le_norm (p : E2) (i : Fin 2) : |p i| ≤ ‖p‖ := by
   have h := EuclideanSpace.real_norm_sq_eq p
   have h0 : p i ^ 2 ≤ ‖p‖ ^ 2 := by
     rw [h]
-    exact Finset.single_le_sum (fun j _ => sq_nonneg (p j)) (Finset.mem_univ i)
+    exact Finset.single_le_sum (fun j _ ↦ sq_nonneg (p j)) (Finset.mem_univ i)
   calc |p i| = Real.sqrt (p i ^ 2) := (Real.sqrt_sq_eq_abs _).symm
     _ ≤ Real.sqrt (‖p‖ ^ 2) := Real.sqrt_le_sqrt h0
     _ = ‖p‖ := Real.sqrt_sq (norm_nonneg _)
@@ -147,20 +147,20 @@ private lemma symmSet_isCompact {K : Set E2} (hK : IsCompact K) :
     {v | v.1.1 ∈ K ∧ v.1.2 ∈ K ∧ v.1.1 0 = v.1.2 0
       ∧ |v.2| ≤ (v.1.1 1 - v.1.2 1) / 2} with hA
   -- coordinate maps are continuous
-  have hc0 : Continuous fun v : (E2 × E2) × ℝ => (v.1.1) 0 :=
+  have hc0 : Continuous fun v : (E2 × E2) × ℝ ↦ (v.1.1) 0 :=
     ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous).comp
       (continuous_fst.comp continuous_fst)
-  have hc0' : Continuous fun v : (E2 × E2) × ℝ => (v.1.2) 0 :=
+  have hc0' : Continuous fun v : (E2 × E2) × ℝ ↦ (v.1.2) 0 :=
     ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous).comp
       (continuous_snd.comp continuous_fst)
-  have hc1 : Continuous fun v : (E2 × E2) × ℝ => (v.1.1) 1 :=
+  have hc1 : Continuous fun v : (E2 × E2) × ℝ ↦ (v.1.1) 1 :=
     ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous).comp
       (continuous_fst.comp continuous_fst)
-  have hc1' : Continuous fun v : (E2 × E2) × ℝ => (v.1.2) 1 :=
+  have hc1' : Continuous fun v : (E2 × E2) × ℝ ↦ (v.1.2) 1 :=
     ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous).comp
       (continuous_snd.comp continuous_fst)
   have hAclosed : IsClosed A := by
-    rw [hA, Set.setOf_and, Set.setOf_and, Set.setOf_and]
+    rw [hA, Set.ofPred_and, Set.ofPred_and, Set.ofPred_and]
     refine IsClosed.inter ?_ (IsClosed.inter ?_ (IsClosed.inter ?_ ?_))
     · exact hK.isClosed.preimage (continuous_fst.comp continuous_fst)
     · exact hK.isClosed.preimage (continuous_snd.comp continuous_fst)
@@ -185,7 +185,7 @@ private lemma symmSet_isCompact {K : Set E2} (hK : IsCompact K) :
     exact ⟨⟨hu, hw⟩, Set.mem_Icc.mpr (abs_le.mp h5)⟩
   have hAcomp : IsCompact A :=
     IsCompact.of_isClosed_subset ((hK.prod hK).prod isCompact_Icc) hAclosed hAsub
-  have himg : symmSet K = (fun v : (E2 × E2) × ℝ => mk2 ((v.1.1) 0) v.2) '' A := by
+  have himg : symmSet K = (fun v : (E2 × E2) × ℝ ↦ mk2 ((v.1.1) 0) v.2) '' A := by
     ext p
     constructor
     · rintro ⟨u, hu, w, hw, hux, hwx, ht⟩
@@ -245,7 +245,7 @@ private lemma symmSet_volume_le {K : Set E2} (hK : IsCompact K) :
       rw [← volume_pi, ← volume_eq_prod] at h
       exact h.symm
     exact (PiLp.volume_preserving_toLp (Fin 2)).comp h1
-  have hFmapp : ∀ x y : ℝ, (Fm (x, y) : E2) = mk2 x y := fun x y => rfl
+  have hFmapp : ∀ x y : ℝ, (Fm (x, y) : E2) = mk2 x y := fun x y ↦ rfl
   have hKm : MeasurableSet K := hK.isClosed.measurableSet
   have hSm : MeasurableSet (symmSet K) :=
     (symmSet_isCompact hK).isClosed.measurableSet
@@ -269,7 +269,7 @@ private lemma symmSet_volume_le {K : Set E2} (hK : IsCompact K) :
   have hPKcomp : IsCompact PK := by
     obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hK.isBounded
     have hclosed : IsClosed PK := by
-      have hcont : Continuous fun y : ℝ => mk2 x y := by
+      have hcont : Continuous fun y : ℝ ↦ mk2 x y := by
         have heq : ∀ y : ℝ, mk2 x y
             = x • EuclideanSpace.single 0 (1:ℝ) + y • EuclideanSpace.single 1 (1:ℝ) := by
           intro y
@@ -290,7 +290,7 @@ private lemma symmSet_volume_le {K : Set E2} (hK : IsCompact K) :
   have hmmem : sInf PK ∈ PK := hPKcomp.sInf_mem hne
   set M := sSup PK
   set m := sInf PK
-  have hsub1 : PK ⊆ Set.Icc m M := fun y hy =>
+  have hsub1 : PK ⊆ Set.Icc m M := fun y hy ↦
     Set.mem_Icc.mpr ⟨csInf_le hPKcomp.bddBelow hy, le_csSup hPKcomp.bddAbove hy⟩
   have hsub2 : Set.Icc (-((M - m) / 2)) ((M - m) / 2) ⊆ PS := by
     intro t ht
@@ -486,14 +486,14 @@ both sides on the closed unit disk `B`:
 /-- Splitting an `ℝ≥0∞`-valued `tsum` over a sum type. -/
 private lemma tsum_sum_type {α β : Type*} (f : α ⊕ β → ℝ≥0∞) :
     ∑' x, f x = (∑' a, f (Sum.inl a)) + ∑' b, f (Sum.inr b) := by
-  have h1 : HasSum (fun x : Set.range (Sum.inl : α → α ⊕ β) => f x)
+  have h1 : HasSum (fun x : Set.range (Sum.inl : α → α ⊕ β) ↦ f x)
       (∑' a, f (Sum.inl a)) :=
     (Function.Injective.hasSum_range_iff Sum.inl_injective).mpr
-      ENNReal.summable.hasSum
-  have h2 : HasSum (fun x : Set.range (Sum.inr : β → α ⊕ β) => f x)
+      CompleteLattice.summable.hasSum
+  have h2 : HasSum (fun x : Set.range (Sum.inr : β → α ⊕ β) ↦ f x)
       (∑' b, f (Sum.inr b)) :=
     (Function.Injective.hasSum_range_iff Sum.inr_injective).mpr
-      ENNReal.summable.hasSum
+      CompleteLattice.summable.hasSum
   exact (h1.add_isCompl Set.isCompl_range_inl_range_inr h2).tsum_eq
 
 /-- Diameter bound for closed balls, in `ℝ≥0∞` form. -/
@@ -529,13 +529,13 @@ private lemma null_cover {Z : Set E2} (hZ : volume Z = 0) {δ η : ℝ}
   obtain ⟨V, hZV, hVopen, hVvol⟩ := Set.exists_isOpen_lt_of_lt Z
     (ENNReal.ofReal (η / 4)) (by rw [hZ]; positivity)
   rcases Set.eq_empty_or_nonempty V with rfl | hVne
-  · refine ⟨fun _ => ∅, by simpa using hZV, ?_, ?_⟩
+  · refine ⟨fun _ ↦ ∅, by simpa using hZV, ?_, ?_⟩
     · intro m
       simp
     · simp
   obtain ⟨z, t, hprop, hdisj, hunion⟩ := dyadic_decomposition hVopen hVne
     (show 0 < δ / 2 by positivity)
-  refine ⟨fun m => closedSquare (z m) (t m), ?_, ?_, ?_⟩
+  refine ⟨fun m ↦ closedSquare (z m) (t m), ?_, ?_, ?_⟩
   · rw [hunion]
     exact hZV
   · intro m
@@ -556,7 +556,7 @@ private lemma null_cover {Z : Set E2} (hZ : volume Z = 0) {δ η : ℝ}
       rw [volume_closedSquare _ (hprop m).1.le]
       calc Metric.ediam (closedSquare (z m) (t m)) ^ 2
           ≤ ENNReal.ofReal (t m * Real.sqrt 2) ^ 2 := by
-            exact pow_le_pow_left' (ediam_closedSquare_le _ (hprop m).1.le) 2
+            exact pow_le_pow_left (ediam_closedSquare_le _ (hprop m).1.le) 2
         _ = 2 * ENNReal.ofReal (t m ^ 2) := by
             rw [← ENNReal.ofReal_pow (mul_nonneg (hprop m).1.le (Real.sqrt_nonneg 2))]
             rw [show (t m * Real.sqrt 2) ^ 2 = 2 * t m ^ 2 by
@@ -571,7 +571,7 @@ private lemma null_cover {Z : Set E2} (hZ : volume Z = 0) {δ η : ℝ}
         calc volume (closedSquare (z m) (t m))
             ≤ volume (interior (closedSquare (z m) (t m))
               ∪ (closedSquare (z m) (t m) \ interior (closedSquare (z m) (t m)))) := by
-              refine measure_mono fun x hx => ?_
+              refine measure_mono fun x hx ↦ ?_
               by_cases h : x ∈ interior (closedSquare (z m) (t m))
               · exact Set.mem_union_left _ h
               · exact Set.mem_union_right _ ⟨hx, h⟩
@@ -584,15 +584,15 @@ private lemma null_cover {Z : Set E2} (hZ : volume Z = 0) {δ η : ℝ}
           = ∑' m, volume (interior (closedSquare (z m) (t m))) := by
             exact tsum_congr hae
         _ = volume (⋃ m, interior (closedSquare (z m) (t m))) := by
-            rw [measure_iUnion ?_ fun m => isOpen_interior.measurableSet]
+            rw [measure_iUnion ?_ fun m ↦ isOpen_interior.measurableSet]
             intro m n hmn
             exact Set.disjoint_iff_inter_eq_empty.mpr (hdisj hmn)
         _ ≤ volume V := by
             apply measure_mono
             rw [← hunion]
-            exact Set.iUnion_mono fun m => interior_subset
+            exact Set.iUnion_mono fun m ↦ interior_subset
     calc ∑' m, Metric.ediam (closedSquare (z m) (t m)) ^ 2
-        ≤ ∑' m, 2 * volume (closedSquare (z m) (t m)) := ENNReal.tsum_le_tsum hstep
+        ≤ ∑' m, 2 * volume (closedSquare (z m) (t m)) := tsum_le_tsum hstep
       _ = 2 * ∑' m, volume (closedSquare (z m) (t m)) := ENNReal.tsum_mul_left
       _ ≤ 2 * ENNReal.ofReal (η / 4) := by
           exact mul_le_mul_right (hvolsum.trans hVvol.le) 2
@@ -610,7 +610,7 @@ private lemma exists_besicovitch_stage (n : ℕ) :
       T.Countable ∧
       (∀ x ∈ T, 0 < rad x ∧ rad x < 1 / (n + 1)
         ∧ Metric.closedBall x (rad x) ⊆ Metric.ball (0 : E2) 1) ∧
-      T.PairwiseDisjoint (fun x => Metric.closedBall x (rad x)) ∧
+      T.PairwiseDisjoint (fun x ↦ Metric.closedBall x (rad x)) ∧
       (Metric.ball (0 : E2) 1
         ⊆ (⋃ x ∈ T, Metric.closedBall x (rad x)) ∪ ⋃ m, w m) ∧
       (∀ m, Metric.ediam (w m) ≤ ENNReal.ofReal (1 / (n + 1))) ∧
@@ -618,15 +618,15 @@ private lemma exists_besicovitch_stage (n : ℕ) :
   have hn1 : (0:ℝ) < 1 / (n + 1) := by positivity
   obtain ⟨T, rad, hTc, hTsub, hTrad, hTnull, hTdisj⟩ :=
     Besicovitch.exists_disjoint_closedBall_covering_ae (volume : Measure E2)
-      (fun x => Set.Ioo 0 (1 - dist x 0)) (Metric.ball 0 1)
-      (fun x hx δ hδ => by
+      (fun x ↦ Set.Ioo 0 (1 - dist x 0)) (Metric.ball 0 1)
+      (fun x hx δ hδ ↦ by
         have hd : dist x 0 < 1 := Metric.mem_ball.mp hx
         refine ⟨min ((1 - dist x 0) / 2) (δ / 2), ⟨?_, ?_⟩, ?_, ?_⟩
         · exact lt_min (by linarith) (by linarith)
         · exact lt_of_le_of_lt (min_le_left _ _) (by linarith)
         · exact lt_min (by linarith) (by linarith)
         · exact lt_of_le_of_lt (min_le_right _ _) (by linarith))
-      (fun _ => 1 / (n + 1)) (fun _ _ => hn1)
+      (fun _ ↦ 1 / (n + 1)) (fun _ _ ↦ hn1)
   obtain ⟨w, hwsub, hwdiam, hwsum⟩ := null_cover hTnull hn1 hn1
   refine ⟨T, rad, w, hTc, ?_, hTdisj, ?_, hwdiam, hwsum⟩
   · intro x hx
@@ -652,17 +652,17 @@ diameter at most `4`: `Σ (2r)² = (4/π)·Σ πr² = (4/π)·vol(⊔ balls)
 private lemma tsum_ediam_sq_le_four {T : Set E2} {rad : E2 → ℝ}
     (hTc : T.Countable)
     (hsub : ∀ x ∈ T, Metric.closedBall x (rad x) ⊆ Metric.ball (0 : E2) 1)
-    (hdisj : T.PairwiseDisjoint fun x => Metric.closedBall x (rad x)) :
+    (hdisj : T.PairwiseDisjoint fun x ↦ Metric.closedBall x (rad x)) :
     (∑' i : ↥T, Metric.ediam (Metric.closedBall (i : E2) (rad i)) ^ (2:ℕ))
       ≤ ENNReal.ofReal 4 := by
-  haveI := hTc.to_subtype
+  have := hTc.to_subtype
   have hb1 : ∀ i : ↥T,
       Metric.ediam (Metric.closedBall (i : E2) (rad i)) ^ (2:ℕ)
       ≤ ENNReal.ofReal 4 * ENNReal.ofReal (rad i) ^ 2 := by
     intro i
     calc Metric.ediam (Metric.closedBall (i : E2) (rad i)) ^ (2:ℕ)
         ≤ ENNReal.ofReal (2 * rad i) ^ 2 :=
-          pow_le_pow_left' (ediam_closedBall_le _ _) 2
+          pow_le_pow_left (ediam_closedBall_le _ _) 2
       _ = ENNReal.ofReal 4 * ENNReal.ofReal (rad i) ^ 2 := by
           rw [ENNReal.ofReal_mul (by norm_num), mul_pow]
           norm_num
@@ -678,10 +678,10 @@ private lemma tsum_ediam_sq_le_four {T : Set E2} {rad : E2 → ℝ}
           exact tsum_congr hveq
       _ = volume (⋃ x ∈ T, Metric.closedBall x (rad x)) :=
           (measure_biUnion hTc hdisj
-            fun x _ => Metric.isClosed_closedBall.measurableSet).symm
+            fun x _ ↦ Metric.isClosed_closedBall.measurableSet).symm
       _ ≤ volume (Metric.ball (0:E2) 1) := by
           apply measure_mono
-          exact Set.iUnion₂_subset fun x hx => hsub x hx
+          exact Set.iUnion₂_subset fun x hx ↦ hsub x hx
       _ = ENNReal.ofReal 1 ^ 2 * ENNReal.ofReal Real.pi :=
           EuclideanSpace.volume_ball_fin_two 0 1
       _ = ENNReal.ofReal Real.pi := by norm_num
@@ -696,7 +696,7 @@ private lemma tsum_ediam_sq_le_four {T : Set E2} {rad : E2 → ℝ}
     exact (ENNReal.mul_le_mul_iff_left hπ0 ENNReal.ofReal_ne_top).mp h1
   calc (∑' i : ↥T, Metric.ediam (Metric.closedBall (i : E2) (rad i)) ^ (2:ℕ))
       ≤ ∑' i : ↥T, ENNReal.ofReal 4 * ENNReal.ofReal (rad i) ^ 2 :=
-        ENNReal.tsum_le_tsum hb1
+        tsum_le_tsum hb1
     _ = ENNReal.ofReal 4 * ∑' i : ↥T, ENNReal.ofReal (rad i) ^ 2 :=
         ENNReal.tsum_mul_left
     _ ≤ ENNReal.ofReal 4 * 1 := mul_le_mul_right hsum1 _
@@ -704,14 +704,14 @@ private lemma tsum_ediam_sq_le_four {T : Set E2} {rad : E2 → ℝ}
 
 /-- The Besicovitch scales tend to zero. -/
 private lemma tendsto_ofReal_two_div_atTop :
-    Filter.Tendsto (fun n : ℕ => ENNReal.ofReal (2 / (n + 1))) Filter.atTop
+    Filter.Tendsto (fun n : ℕ ↦ ENNReal.ofReal (2 / (n + 1))) Filter.atTop
       (nhds 0) := by
-  have h0 : Filter.Tendsto (fun n : ℕ => 2 * (1 / ((n:ℝ) + 1))) Filter.atTop
+  have h0 : Filter.Tendsto (fun n : ℕ ↦ 2 * (1 / ((n:ℝ) + 1))) Filter.atTop
       (nhds (2 * 0)) :=
     Filter.Tendsto.const_mul 2 tendsto_one_div_add_atTop_nhds_zero_nat
   rw [mul_zero] at h0
-  have h0' : (fun n : ℕ => 2 * (1 / ((n:ℝ) + 1)))
-      = fun n : ℕ => 2 / ((n:ℝ) + 1) := by
+  have h0' : (fun n : ℕ ↦ 2 * (1 / ((n:ℝ) + 1)))
+      = fun n : ℕ ↦ 2 / ((n:ℝ) + 1) := by
     funext n
     rw [mul_one_div]
   rw [h0'] at h0
@@ -720,11 +720,11 @@ private lemma tendsto_ofReal_two_div_atTop :
 
 /-- The stage prices `4 + 1/(n+1)` converge down to `4` in liminf. -/
 private lemma liminf_four_add_one_div :
-    Filter.liminf (fun n : ℕ =>
+    Filter.liminf (fun n : ℕ ↦
       ENNReal.ofReal 4 + ENNReal.ofReal (1 / (n + 1))) Filter.atTop
       = ENNReal.ofReal 4 := by
   apply Filter.Tendsto.liminf_eq
-  have h1 : Filter.Tendsto (fun n : ℕ => 1 / ((n:ℝ) + 1)) Filter.atTop (nhds 0) :=
+  have h1 : Filter.Tendsto (fun n : ℕ ↦ 1 / ((n:ℝ) + 1)) Filter.atTop (nhds 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat
   have h2 := ENNReal.tendsto_ofReal h1
   rw [ENNReal.ofReal_zero] at h2
@@ -737,39 +737,39 @@ private lemma hausdorff_ball_le :
     μH[(2:ℝ)] (Metric.ball (0 : E2) 1) ≤ ENNReal.ofReal 4 := by
   classical
   choose T rad w hTc hgood hdisj hcover hwdiam hwsum using exists_besicovitch_stage
-  haveI hcnt : ∀ n : ℕ, Countable ↥(T n) := fun n => (hTc n).to_subtype
+  have hcnt : ∀ n : ℕ, Countable ↥(T n) := fun n ↦ (hTc n).to_subtype
   -- Apply the liminf bound with the combined families.
   have hbound := hausdorffMeasure_le_liminf_tsum (2:ℝ) (Metric.ball (0:E2) 1)
-    (l := Filter.atTop) (r := fun n : ℕ => ENNReal.ofReal (2 / (n + 1)))
+    (l := Filter.atTop) (r := fun n : ℕ ↦ ENNReal.ofReal (2 / (n + 1)))
     tendsto_ofReal_two_div_atTop
-    (t := fun n => Sum.elim
-      (fun i : ↥(T n) => Metric.closedBall (i : E2) (rad n i)) (w n))
-    (Filter.Eventually.of_forall fun n => ?_)
-    (Filter.Eventually.of_forall fun n => ?_)
+    (t := fun n ↦ Sum.elim
+      (fun i : ↥(T n) ↦ Metric.closedBall (i : E2) (rad n i)) (w n))
+    (Filter.Eventually.of_forall fun n ↦ ?_)
+    (Filter.Eventually.of_forall fun n ↦ ?_)
   · refine le_trans hbound ?_
     -- Each total price is at most `4 + 1/(n+1)`.
     have hFle : ∀ n : ℕ, (∑' i : ↥(T n) ⊕ ℕ,
         Metric.ediam (Sum.elim
-          (fun i : ↥(T n) => Metric.closedBall (i : E2) (rad n i)) (w n) i) ^ (2:ℝ))
+          (fun i : ↥(T n) ↦ Metric.closedBall (i : E2) (rad n i)) (w n) i) ^ (2:ℝ))
         ≤ ENNReal.ofReal 4 + ENNReal.ofReal (1 / (n + 1)) := by
       intro n
       have hrw : ∀ i : ↥(T n) ⊕ ℕ,
           Metric.ediam (Sum.elim
-            (fun i : ↥(T n) => Metric.closedBall (i : E2) (rad n i)) (w n) i) ^ (2:ℝ)
+            (fun i : ↥(T n) ↦ Metric.closedBall (i : E2) (rad n i)) (w n) i) ^ (2:ℝ)
           = Metric.ediam (Sum.elim
-            (fun i : ↥(T n) => Metric.closedBall (i : E2) (rad n i)) (w n) i) ^ (2:ℕ) := by
+            (fun i : ↥(T n) ↦ Metric.closedBall (i : E2) (rad n i)) (w n) i) ^ (2:ℕ) := by
         intro i
         rw [show (2:ℝ) = ((2:ℕ):ℝ) by norm_num, ENNReal.rpow_natCast]
       simp_rw [hrw]
       rw [tsum_sum_type]
       exact add_le_add
-        (tsum_ediam_sq_le_four (hTc n) (fun x hx => (hgood n x hx).2.2) (hdisj n))
+        (tsum_ediam_sq_le_four (hTc n) (fun x hx ↦ (hgood n x hx).2.2) (hdisj n))
         (hwsum n)
-    calc Filter.liminf (fun n : ℕ => ∑' i : ↥(T n) ⊕ ℕ,
+    calc Filter.liminf (fun n : ℕ ↦ ∑' i : ↥(T n) ⊕ ℕ,
           Metric.ediam (Sum.elim
-            (fun i : ↥(T n) => Metric.closedBall (i : E2) (rad n i)) (w n) i) ^ (2:ℝ))
+            (fun i : ↥(T n) ↦ Metric.closedBall (i : E2) (rad n i)) (w n) i) ^ (2:ℝ))
           Filter.atTop
-        ≤ Filter.liminf (fun n : ℕ =>
+        ≤ Filter.liminf (fun n : ℕ ↦
             ENNReal.ofReal 4 + ENNReal.ofReal (1 / (n + 1))) Filter.atTop :=
           Filter.liminf_le_liminf (Filter.Eventually.of_forall hFle)
       _ = ENNReal.ofReal 4 := liminf_four_add_one_div
@@ -803,7 +803,7 @@ theorem hausdorffMeasure_two_eq_smul_volume :
   have hlow : (ENNReal.ofReal (4 / Real.pi) • volume : Measure E2) ≤ μH[(2:ℝ)] := by
     apply le_hausdorffMeasure _ _ 1 one_pos
     intro u _
-    rw [Measure.smul_apply, smul_eq_mul]
+    rw [smul_apply, smul_eq_mul]
     calc ENNReal.ofReal (4 / Real.pi) * volume u
         ≤ ENNReal.ofReal (4 / Real.pi)
           * (ENNReal.ofReal Real.pi * (Metric.ediam u / 2) ^ 2) :=
@@ -819,7 +819,7 @@ theorem hausdorffMeasure_two_eq_smul_volume :
   -- `μH[2]` of the unit ball is exactly 4.
   have hball_ge : ENNReal.ofReal 4 ≤ μH[(2:ℝ)] (Metric.ball (0:E2) 1) := by
     have h1 := hlow (Metric.ball (0:E2) 1)
-    rw [Measure.smul_apply, smul_eq_mul, EuclideanSpace.volume_ball_fin_two] at h1
+    rw [smul_apply, smul_eq_mul, EuclideanSpace.volume_ball_fin_two] at h1
     calc ENNReal.ofReal 4
         = ENNReal.ofReal (4 / Real.pi) * (ENNReal.ofReal 1 ^ 2 * ENNReal.ofReal Real.pi) := by
           rw [ENNReal.ofReal_one, one_pow, one_mul,
@@ -836,8 +836,8 @@ theorem hausdorffMeasure_two_eq_smul_volume :
   set c := addHaarScalarFactor (volume : Measure (EuclideanSpace ℝ (Fin 2)))
     μH[(((2:ℕ)):ℝ)] with hcdef
   simp only [Nat.cast_ofNat] at key
-  have hkey_ball := congrArg (fun m : Measure E2 => m (Metric.ball 0 1)) key
-  simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul] at hkey_ball
+  have hkey_ball := congrArg (fun m : Measure E2 ↦ m (Metric.ball 0 1)) key
+  simp only [smul_apply, ENNReal.smul_def, smul_eq_mul] at hkey_ball
   rw [EuclideanSpace.volume_ball_fin_two, hball] at hkey_ball
   have hcval : (c : ℝ≥0∞) = ENNReal.ofReal (Real.pi / 4) := by
     have h4ne : (ENNReal.ofReal (4:ℝ)) ≠ 0 := by
@@ -854,10 +854,10 @@ theorem hausdorffMeasure_two_eq_smul_volume :
   -- Conclude the measure identity.
   apply Measure.ext
   intro A _
-  have hAeq := congrArg (fun m : Measure E2 => m A) key
-  simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul] at hAeq
+  have hAeq := congrArg (fun m : Measure E2 ↦ m A) key
+  simp only [smul_apply, ENNReal.smul_def, smul_eq_mul] at hAeq
   rw [hcval] at hAeq
-  rw [Measure.smul_apply, smul_eq_mul, hAeq, ← mul_assoc,
+  rw [smul_apply, smul_eq_mul, hAeq, ← mul_assoc,
     ← ENNReal.ofReal_mul (by positivity),
     show 4 / Real.pi * (Real.pi / 4) = 1 by field_simp, ENNReal.ofReal_one, one_mul]
 
@@ -886,8 +886,8 @@ theorem euclideanHausdorffMeasure_two_eq {X : Type*} [EMetricSpace X]
     μH[(((2:ℕ)):ℝ)] with hcdef
   rw [hflat] at key
   -- Pin the scalar by evaluating on a ball.
-  have hball := congrArg (fun μ : Measure E2 => μ (Metric.ball 0 1)) key
-  simp only [ENNReal.smul_def, Measure.smul_apply, smul_eq_mul] at hball
+  have hball := congrArg (fun μ : Measure E2 ↦ μ (Metric.ball 0 1)) key
+  simp only [ENNReal.smul_def, smul_apply, smul_eq_mul] at hball
   have hvol_pos : 0 < (volume : Measure E2) (Metric.ball 0 1) :=
     Metric.measure_ball_pos _ _ one_pos
   have hvol_ne_top : (volume : Measure E2) (Metric.ball 0 1) ≠ ⊤ :=
@@ -916,7 +916,7 @@ theorem area_formula_hausdorffMeasure {U : Set E2} {f : E2 → ℝ}
     μH[2] (graph f U)
       = ENNReal.ofReal (4 / Real.pi) * ∫⁻ z in U, ENNReal.ofReal (jac f z) := by
   have h := area_formula hU hf
-  rw [euclideanHausdorffMeasure_two_eq, Measure.smul_apply, smul_eq_mul] at h
+  rw [euclideanHausdorffMeasure_two_eq, smul_apply, smul_eq_mul] at h
   rw [← h, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
     (show 4 / Real.pi * (Real.pi / 4) = 1 by field_simp),
     ENNReal.ofReal_one, one_mul]

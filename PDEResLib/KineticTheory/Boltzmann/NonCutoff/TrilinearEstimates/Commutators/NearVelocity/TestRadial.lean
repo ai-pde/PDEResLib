@@ -15,7 +15,7 @@ local notation "S" => 𝓢(V, ℝ)
 local notation "M₂" => Measure.prod (volume : Measure V) volume
 local notation "Hnorm(" s ", " h ")" =>
   ‖(BesselPotentialSpace.ofSchwartz (SchwartzMap.postcompCLM Complex.ofRealCLM h) :
-    BesselPotentialSpace V ℂ s 2)‖ₑ
+    PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ
 
 /-- The relative power restricted to positive speeds of at most one. -/
 def supportedRelativePower (a : ℝ) (p : V × V) : ℝ≥0∞ :=
@@ -24,13 +24,13 @@ def supportedRelativePower (a : ℝ) (p : V × V) : ℝ≥0∞ :=
 /-- Measurability of the supported relative power for the local commutator. -/
 theorem measurable_supportedRelativePower (a : ℝ) : Measurable (supportedRelativePower a) :=
   Measurable.ite ((measurable_fst.sub measurable_snd).norm measurableSet_Ioc)
-    ((measurable_fst.sub measurable_snd).enorm.pow_const _) measurable_const
+    ((measurable_fst.sub measurable_snd).eNorm.pow_const _) measurable_const
 
 private theorem supportedRelativePower_mul (a b : ℝ) (p : V × V) :
     supportedRelativePower (a + b) p = supportedRelativePower a p * supportedRelativePower b p := by
   unfold supportedRelativePower
   split_ifs with hp
-  · exact ENNReal.rpow_add _ _ (enorm_pos.mpr (norm_pos_iff.mp hp.1)).ne' enorm_ne_top
+  · exact ENNReal.rpow_add _ _ (eNorm_pos.mpr (norm_pos_iff.mp hp.1)).ne' eNorm_ne_top
   · simp
 
 /-- The nonsingular radial factor in the first Cauchy–Schwarz integral
@@ -43,29 +43,29 @@ theorem exists_lintegral_supportedRelativePower_mul_sq_le {a : ℝ} (ha : -(3 / 
   have hD : D ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by norm_num)
     (lintegral_ball_norm_rpow_lt_top (volume : Measure V) (by
       simp [finrank_euclideanSpace]; linarith)).ne
-  refine ⟨D, hD, fun f g => ?_⟩
-  have hm : Measurable (fun p : V × V =>
+  refine ⟨D, hD, fun f g ↦ ?_⟩
+  have hm : Measurable (fun p : V × V ↦
       supportedRelativePower a p * ‖f p.2‖ₑ * ‖g p.1‖ₑ ^ 2) :=
     ((measurable_supportedRelativePower a).mul
-      (f.continuous.measurable.comp measurable_snd).enorm).mul
-      ((g.continuous.measurable.comp measurable_fst).enorm.pow_const 2)
+      (f.continuous.measurable.comp measurable_snd).eNorm).mul
+      ((g.continuous.measurable.comp measurable_fst).eNorm.pow_const 2)
   rw [lintegral_prod_symm _ hm.aemeasurable]
-  refine (lintegral_mono (g := fun u =>
+  refine (lintegral_mono (g := fun u ↦
     ‖f u‖ₑ * ∫⁻ v in closedBall u 1, ‖v - u‖ₑ ^ a * ‖g v‖ₑ ^ 2)
-    fun u => ?_).trans ?_
+    fun u ↦ ?_).trans ?_
   · dsimp only
-    rw [← lintegral_const_mul' _ _ enorm_ne_top, ← lintegral_indicator measurableSet_closedBall]
+    rw [← lintegral_const_mul' _ _ eNorm_ne_top, ← lintegral_indicator measurableSet_closedBall]
     apply lintegral_mono
     intro v
     by_cases hv : ‖v - u‖ ∈ Ioc 0 1
     · rw [indicator_of_mem (mem_closedBall.mpr hv.2)]
-      simp only [supportedRelativePower, if_pos hv]
+      simp only [supportedRelativePower, ite_eq_left hv]
       exact le_of_eq (by ac_rfl)
-    · simp only [supportedRelativePower, if_neg hv, zero_mul]
+    · simp only [supportedRelativePower, ite_eq_right hv, zero_mul]
       exact bot_le
-  · rw [eLpNorm_two_sq]
+  · rw [eLpNorm_two_sq (by fun_prop)]
     exact lintegral_localRadial_mul_partner_le a f.continuous.measurable
-      (g.continuous.measurable.enorm.pow_const 2)
+      (g.continuous.measurable.eNorm.pow_const 2)
 
 private theorem supportedRelativePower_half_mul (a b : ℝ) (p : V × V) :
     (supportedRelativePower a p) ^ (1 / 2 : ℝ) *
@@ -91,16 +91,16 @@ theorem exists_lintegral_supportedRelativePower_test_le {s a : ℝ}
   have hq : 0 ≤ q := by norm_num [q]
   refine ⟨A ^ q * B ^ q, by
     exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hq hA)
-      (ENNReal.rpow_ne_top_of_nonneg hq hB), fun f g h => ?_⟩
+      (ENNReal.rpow_ne_top_of_nonneg hq hB), fun f g h ↦ ?_⟩
   let X (p : V × V) := (supportedRelativePower (a + 2) p) ^ q * ‖f p.2‖ₑ ^ q * ‖g p.1‖ₑ
   let Y (p : V × V) := (supportedRelativePower a p) ^ q * ‖f p.2‖ₑ ^ q * ‖h p.1‖ₑ
   have hf := f.continuous.measurable
   have hg := g.continuous.measurable
   have hh := h.continuous.measurable
   have hX : Measurable X := (((measurable_supportedRelativePower _).pow_const _).mul
-    ((hf.comp measurable_snd).enorm.pow_const _)).mul (hg.comp measurable_fst).enorm
+    ((hf.comp measurable_snd).eNorm.pow_const _)).mul (hg.comp measurable_fst).eNorm
   have hY : Measurable Y := (((measurable_supportedRelativePower _).pow_const _).mul
-    ((hf.comp measurable_snd).enorm.pow_const _)).mul (hh.comp measurable_fst).enorm
+    ((hf.comp measurable_snd).eNorm.pow_const _)).mul (hh.comp measurable_fst).eNorm
   have hhalf (x : ℝ≥0∞) : x ^ q * x ^ q = x := by
     rw [← ENNReal.rpow_add_of_nonneg q q hq hq, show q + q = 1 by norm_num [q], ENNReal.rpow_one]
   have hsquare (x : ℝ≥0∞) : (x ^ q) ^ (2 : ℕ) = x := by
@@ -121,21 +121,21 @@ theorem exists_lintegral_supportedRelativePower_test_le {s a : ℝ}
     have hs : Hnorm(t, h) ≤ Hnorm(s, h) :=
       BesselPotentialSpace.enorm_le_enorm_of_le (by dsimp [t]; linarith)
         (BesselPotentialSpace.ofSchwartz _) (BesselPotentialSpace.ofSchwartz _) (by simp)
-    refine le_trans ?_ ((hB' hf h).trans (mul_le_mul_right (pow_le_pow_left' hs _) _))
+    refine le_trans ?_ ((hB' hf h).trans (mul_le_mul_right (pow_le_pow_left hs _) _))
     let W (p : V × V) := ‖h p.1‖ₑ ^ 2 * (‖p.1 - p.2‖ₑ ^ a * ‖f p.2‖ₑ)
-    have hW : Measurable W := ((hh.comp measurable_fst).enorm.pow_const _).mul
-      (((measurable_fst.sub measurable_snd).enorm.pow_const _).mul
-        (hf.comp measurable_snd).enorm)
-    refine (lintegral_mono (g := W) fun p => ?_).trans_eq ?_
+    have hW : Measurable W := ((hh.comp measurable_fst).eNorm.pow_const _).mul
+      (((measurable_fst.sub measurable_snd).eNorm.pow_const _).mul
+        (hf.comp measurable_snd).eNorm)
+    refine (lintegral_mono (g := W) fun p ↦ ?_).trans_eq ?_
     · simp only [Y, ENNReal.rpow_ofNat, mul_pow, hsquare, W]
       have hp : supportedRelativePower a p ≤ ‖p.1 - p.2‖ₑ ^ a := by
         unfold supportedRelativePower
         split_ifs <;> simp
       exact (mul_le_mul_left (mul_le_mul_left hp _) _).trans_eq (by ac_rfl)
     · rw [lintegral_prod _ hW.aemeasurable]
-      refine lintegral_congr fun v => lintegral_const_mul (‖h v‖ₑ ^ 2) ?_
-      have hv : Measurable (fun u : V => v - u) := measurable_const.sub measurable_id
-      exact (hv.enorm.pow_const a).mul hf.enorm
+      refine lintegral_congr fun v ↦ lintegral_const_mul (‖h v‖ₑ ^ 2) ?_
+      have hv : Measurable (fun u : V ↦ v - u) := measurable_const.sub measurable_id
+      exact (hv.eNorm.pow_const a).mul hf.eNorm
   simp_rw [← hXY]
   refine (ENNReal.lintegral_mul_le_Lp_mul_Lq M₂ Real.HolderConjugate.two_two
     hX.aemeasurable hY.aemeasurable).trans ?_

@@ -35,7 +35,7 @@ theorem isentropicEuler_localWellPosed (γ σc : ℝ) (uc : Fin n → ℝ) (hn :
     ∃ c : ℝ, 0 < c ∧ ∀ U₀ : 𝐇ᵣ[n, n + 1] s, ∃ U : ℝ → 𝐇ᵣ[n, n + 1] s,
       IsQuasiSolution (eulerCoeff γ σc uc) hs U₀ (c / (1 + ‖U₀‖)) U ∧ StronglyMeasurable U ∧
       (∀ t, ‖U t‖ ≤ 2 * ‖U₀‖ + 1) ∧
-      ContinuousOn (fun t => l2emb n (n + 1) hs (U t)) (Icc 0 (c / (1 + ‖U₀‖))) ∧
+      ContinuousOn (fun t ↦ l2emb n (n + 1) hs (U t)) (Icc 0 (c / (1 + ‖U₀‖))) ∧
       ∀ U', IsQuasiSolution (eulerCoeff γ σc uc) hs U₀ (c / (1 + ‖U₀‖)) U' →
         ∀ᵐ t ∂(volume.restrict (Ioc 0 (c / (1 + ‖U₀‖)))), U' t = U t :=
   quasilinear_localWellPosed (eulerCoeff γ σc uc) hn n.succ_pos hs

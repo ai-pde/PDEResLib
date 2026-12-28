@@ -41,7 +41,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 along `w` on `E` and `f`, `g` are integrable, then `∫ g = 0`. -/
 theorem HasWeakLineDeriv.integral_eq_zero {f g : E → F} {w : E} (h : HasWeakLineDeriv μ ⊤ f w g)
     (hf : Integrable f μ) (hg : Integrable g μ) : ∫ x, g x ∂μ = 0 := by
-  have h1 := h.integral_fderiv_smul_eq_neg_of_integrable (φ := fun _ : E => (1 : ℝ))
+  have h1 := h.integral_fderiv_smul_eq_neg_of_integrable (φ := fun _ : E ↦ (1 : ℝ))
     contDiff_const (by simpa using hf) (by simpa using hg) (by simp)
   simpa using h1.symm
 
@@ -59,12 +59,12 @@ theorem MemWkp.integral_smul_weakFDeriv_apply_eq_neg [p.HolderConjugate q]
   have hDu := (ContinuousLinearMap.apply ℝ ℝ w).comp_memLp' (hu.memLp_weakFDeriv le_rfl)
   have hDv := (ContinuousLinearMap.apply ℝ F w).comp_memLp' (hv.memLp_weakFDeriv le_rfl)
   simp only [Measure.restrict_univ, Opens.coe_top] at hu' hv' hDu hDv
-  have i1 : Integrable (fun x => u x • weakFDeriv μ ⊤ v x w) μ :=
-    memLp_one_iff_integrable.1 (hDv.smul (r := 1) hu')
-  have i2 : Integrable (fun x => weakFDeriv μ ⊤ u x w • v x) μ :=
-    memLp_one_iff_integrable.1 (hv'.smul (r := 1) hDu)
-  have h0 := hD.integral_eq_zero (memLp_one_iff_integrable.1 (hv'.smul (r := 1) hu'))
-    ((i1.add i2).congr (ae_of_all _ fun x => by simp))
+  have i1 : Integrable (fun x ↦ u x • weakFDeriv μ ⊤ v x w) μ :=
+    memLp_one_iff_integrable.1 (hu'.smul (r := 1) hDv)
+  have i2 : Integrable (fun x ↦ weakFDeriv μ ⊤ u x w • v x) μ :=
+    memLp_one_iff_integrable.1 (hDu.smul (r := 1) hv')
+  have h0 := hD.integral_eq_zero (memLp_one_iff_integrable.1 (hu'.smul (r := 1) hv'))
+    ((i1.add i2).congr (ae_of_all _ fun x ↦ by simp))
   simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply] at h0
   rw [integral_add i1 i2] at h0
   exact eq_neg_of_add_eq_zero_left h0
@@ -75,18 +75,18 @@ private theorem hasWeakFDeriv_of_forall_contDiff {μ : Measure ℝ} {f f' : ℝ 
     (hf : LocallyIntegrable f μ) (hf' : LocallyIntegrable f' μ)
     (h : ∀ φ : ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ →
       ∫ x, f x * deriv φ x ∂μ = -∫ x, f' x * φ x ∂μ) :
-    HasWeakFDeriv μ ⊤ f (fun x => (ContinuousLinearMap.id ℝ ℝ).smulRight (f' x)) := by
+    HasWeakFDeriv μ ⊤ f (fun x ↦ (ContinuousLinearMap.id ℝ ℝ).smulRight (f' x)) := by
   have hl : HasWeakLineDeriv μ ⊤ f 1 f' := by
     refine hasWeakLineDeriv_iff.2 ⟨hf.locallyIntegrableOn _, hf'.locallyIntegrableOn _,
-      fun φ hφ hc _ => ?_⟩
+      fun φ hφ hc _ ↦ ?_⟩
     simp only [Opens.coe_top, Measure.restrict_univ, smul_eq_mul, fderiv_eq_smul_deriv,
       one_mul]
     have h1 := h φ hφ hc
     simp only [mul_comm (f _), mul_comm (f' _)] at h1
     exact h1
-  refine ⟨(ContinuousLinearMap.smulRightL ℝ ℝ ℝ
+  refine ⟨(StrongDual.smulRightL ℝ ℝ ℝ
     (ContinuousLinearMap.id ℝ ℝ)).locallyIntegrableOn_comp (hf'.locallyIntegrableOn _),
-    fun w => ?_⟩
+    fun w ↦ ?_⟩
   have := hl.smul_direction w
   simp only [smul_eq_mul, mul_one] at this
   convert this using 1
@@ -106,7 +106,7 @@ theorem integral_mul_eq_neg_of_forall_contDiff [p.HolderConjugate q] {u u' v v' 
     ∫ x, u x * v' x = -∫ x, u' x * v x := by
   have hp1 : 1 ≤ p := ENNReal.HolderConjugate.one_le p q
   have hq1 : 1 ≤ q := ENNReal.HolderConjugate.one_le q p
-  set L := ContinuousLinearMap.smulRightL ℝ ℝ ℝ (ContinuousLinearMap.id ℝ ℝ)
+  set L := StrongDual.smulRightL ℝ ℝ ℝ (ContinuousLinearMap.id ℝ ℝ)
   have hDu := hasWeakFDeriv_of_forall_contDiff (hu.locallyIntegrable hp1)
     (hu'.locallyIntegrable hp1) hwu
   have hDv := hasWeakFDeriv_of_forall_contDiff (hv.locallyIntegrable hq1)
@@ -120,10 +120,10 @@ theorem integral_mul_eq_neg_of_forall_contDiff [p.HolderConjugate q] {u u' v v' 
   have ev := hDv.weakFDeriv_ae_eq
   simp only [Opens.coe_top, Measure.restrict_univ] at eu ev
   calc ∫ x, u x * v' x = ∫ x, u x • weakFDeriv volume ⊤ v x 1 :=
-        integral_congr_ae (ev.mono fun x hx => by simp [hx])
+        integral_congr_ae (ev.mono fun x hx ↦ by simp [hx])
     _ = -∫ x, weakFDeriv volume ⊤ u x 1 • v x := h
     _ = -∫ x, u' x * v x := by
         congr 1
-        exact integral_congr_ae (eu.mono fun x hx => by simp [hx])
+        exact integral_congr_ae (eu.mono fun x hx ↦ by simp [hx])
 
 end PDEResLib

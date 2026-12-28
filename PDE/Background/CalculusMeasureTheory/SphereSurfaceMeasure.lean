@@ -85,7 +85,7 @@ lemma measure_sphere_scaling (r : ℝ) (hr_pos : 0 < r) :
     exact ⟨fun hx ↦ ⟨r⁻¹ • x, by simp [norm_smul, abs_of_pos hr_pos, hx, inv_mul_cancel₀ hr_pos.ne'], by simp [smul_smul, mul_inv_cancel₀ hr_pos.ne']⟩, fun ⟨y, hy, hyx⟩ ↦ by simp [norm_smul, abs_of_pos hr_pos, hy,← hyx]⟩
   rw [h_scaling,
     MeasureTheory.euclideanHausdorffMeasure_homothety_image 2 (0 : E) hr_pos.ne',
-    ENNReal.smul_def, smul_eq_mul, nnnorm_of_nonneg hr_pos.le,
+    ENNReal.smul_def, smul_eq_mul, nnNorm_of_nonneg hr_pos.le,
     ENNReal.ofReal_pow hr_pos.le, ENNReal.ofReal_eq_coe_nnreal hr_pos.le]
   simp [ENNReal.coe_pow]
 
@@ -94,7 +94,7 @@ lemma surfaceArea_sphere_scaled (x₀ : E) {r : ℝ} (hr_pos : 0 < r) :
   unfold surfaceArea
   rw [sphere_eq_homothety_image_unit_sphere x₀ hr_pos,
     MeasureTheory.euclideanHausdorffMeasure_homothety_image 2 x₀ hr_pos.ne',
-    ENNReal.smul_def, smul_eq_mul, nnnorm_of_nonneg hr_pos.le, ENNReal.ofReal_pow hr_pos.le,
+    ENNReal.smul_def, smul_eq_mul, nnNorm_of_nonneg hr_pos.le, ENNReal.ofReal_pow hr_pos.le,
     ENNReal.ofReal_eq_coe_nnreal hr_pos.le]
   simp [ENNReal.coe_pow]
 
@@ -102,7 +102,7 @@ lemma surfaceArea_sphere_translate (x₀ : E) (ε : ℝ) :
   surfaceArea (Metric.sphere x₀ ε) = surfaceArea (Metric.sphere (0 : E) ε) := by
   unfold surfaceArea
   rw [sphere_eq_image_add_zero x₀ ε]
-  have h_iso : Isometry (fun y : E => y + x₀) := (IsometryEquiv.addRight x₀).isometry
+  have h_iso : Isometry (fun y : E ↦ y + x₀) := (IsometryEquiv.addRight x₀).isometry
   exact h_iso.euclideanHausdorffMeasure_image (Metric.sphere 0 ε)
 
 lemma sphere_surface_area (x₀ : E) (ε : ℝ) (hε : 0 < ε) :
@@ -224,16 +224,16 @@ lemma h_fin_area_b (b : E) (ε : ℝ) : surfaceArea (frontier (Metric.ball b ε)
 lemma h_fin_area_sphere_a (a : E) (ε : ℝ) :
   surfaceArea (Metric.sphere a ε) ≠ ⊤ := by
   rcases lt_trichotomy ε 0 with h_neg | rfl | h_pos
-  · have h_empty : Metric.sphere a ε = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun (x : E) hx =>
+  · have h_empty : Metric.sphere a ε = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun (x : E) hx ↦
       not_le_of_gt h_neg ((Metric.mem_sphere (α := E)).mp hx ▸ dist_nonneg)
     rw [h_empty, MeasureTheory.measure_empty]
     exact ENNReal.zero_ne_top
   · rw [Metric.sphere_zero]
-    haveI : NullSingletonClass (μH[(2 : ℝ)] : Measure E) :=
+    have : NullSingletonClass (μH[(2 : ℝ)] : Measure E) :=
       MeasureTheory.Measure.nullSingletonClass_hausdorff (X := E) (d := 2) (by norm_num)
     have h1 : surfaceArea {a} = 0 := by
       unfold surfaceArea
-      rw [Measure.euclideanHausdorffMeasure_def, Measure.smul_apply, ENNReal.smul_def,
+      rw [Measure.euclideanHausdorffMeasure_def, smul_apply, ENNReal.smul_def,
         smul_eq_mul, measure_singleton a, mul_zero]
     rw [h1]
     exact ENNReal.zero_ne_top
@@ -242,16 +242,16 @@ lemma h_fin_area_sphere_a (a : E) (ε : ℝ) :
 lemma h_fin_area_sphere_b (b : E) (ε : ℝ) :
   surfaceArea (Metric.sphere b ε) ≠ ⊤ := by
   rcases lt_trichotomy ε 0 with h_neg | rfl | h_pos
-  · have h_empty : Metric.sphere b ε = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun (x : E) hx =>
+  · have h_empty : Metric.sphere b ε = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun (x : E) hx ↦
       not_le_of_gt h_neg ((Metric.mem_sphere (α := E)).mp hx ▸ dist_nonneg)
     rw [h_empty, MeasureTheory.measure_empty]
     exact ENNReal.zero_ne_top
   · rw [Metric.sphere_zero]
-    haveI : NullSingletonClass (μH[(2 : ℝ)] : Measure E) :=
+    have : NullSingletonClass (μH[(2 : ℝ)] : Measure E) :=
       MeasureTheory.Measure.nullSingletonClass_hausdorff (X := E) (d := 2) (by norm_num)
     have h1 : surfaceArea {b} = 0 := by
       unfold surfaceArea
-      rw [Measure.euclideanHausdorffMeasure_def, Measure.smul_apply, ENNReal.smul_def,
+      rw [Measure.euclideanHausdorffMeasure_def, smul_apply, ENNReal.smul_def,
         smul_eq_mul, measure_singleton b, mul_zero]
     rw [h1]
     exact ENNReal.zero_ne_top
@@ -280,7 +280,7 @@ lemma sphere_integral_map_measure (x₀ : E) (r : ℝ) (hr : 0 < r) :
     rw [Set.range_eq_univ.mpr h_surj, MeasureTheory.Measure.restrict_univ] at h
     exact h
   ext s hs
-  rw [MeasureTheory.Measure.map_apply h_meas_smul hs, MeasureTheory.Measure.smul_apply]
+  rw [MeasureTheory.Measure.map_apply h_meas_smul hs, smul_apply]
   have h_pre : (fun x ↦ (1 / r) • x) ⁻¹' s = r • s := by
     ext x; simp only [Set.mem_preimage, Set.mem_smul_set]; constructor
     · intro hx; exact ⟨(1 / r) • x, hx, by rw [smul_smul, mul_one_div, div_self hr.ne', one_smul]⟩
@@ -335,22 +335,22 @@ lemma integrable_indicator_equiv (f : E → ℝ) (R : ℝ) :
   exact integrable_indicator_iff measurableSet_ball
 
 lemma inv_norm_integrableOn_ball (R : ℝ) (hR : 0 < R) :
-  IntegrableOn (fun x : E => 1 / ‖x‖) (Metric.ball (0 : E) R) volume := by
+  IntegrableOn (fun x : E ↦ 1 / ‖x‖) (Metric.ball (0 : E) R) volume := by
   rw [← MeasureTheory.integrable_indicator_iff measurableSet_ball]
-  have h_eq : (Metric.ball (0 : E) R).indicator (fun x => 1 / ‖x‖) = fun x => (Set.Ico 0 R).indicator (fun y => 1 / y) ‖x‖ := by
+  have h_eq : (Metric.ball (0 : E) R).indicator (fun x ↦ 1 / ‖x‖) = fun x ↦ (Set.Ico 0 R).indicator (fun y ↦ 1 / y) ‖x‖ := by
     ext x
     by_cases hx : x ∈ Metric.ball (0 : E) R
     · simp_all only [mem_ball, dist_zero_right, one_div, indicator_of_mem, mem_Ico, norm_nonneg, and_self]
     · simp_all only [mem_ball, dist_zero_right, not_lt, one_div, indicator_of_notMem, mem_Ico, norm_nonneg, true_and]
   rw [h_eq]
 
-  have h_general_dim : Integrable (fun x : E => (Set.Ico 0 R).indicator (fun y => 1 / y) ‖x‖) volume ↔
-    IntegrableOn (fun y : ℝ => y ^ (Module.finrank ℝ E - 1) • (Set.Ico 0 R).indicator (fun z => 1 / z) y) (Set.Ioi 0) := by
+  have h_general_dim : Integrable (fun x : E ↦ (Set.Ico 0 R).indicator (fun y ↦ 1 / y) ‖x‖) volume ↔
+    IntegrableOn (fun y : ℝ ↦ y ^ (Module.finrank ℝ E - 1) • (Set.Ico 0 R).indicator (fun z ↦ 1 / z) y) (Set.Ioi 0) := by
     exact integrable_fun_norm_addHaar volume
   rw [h_general_dim, finrank_euclideanSpace_fin]
 
-  have h_pointwise : (fun y : ℝ => y ^ (3 - 1) • (Set.Ico 0 R).indicator (fun z => 1 / z) y) =
-    (Set.Ico 0 R).indicator (fun y : ℝ => y) := by
+  have h_pointwise : (fun y : ℝ ↦ y ^ (3 - 1) • (Set.Ico 0 R).indicator (fun z ↦ 1 / z) y) =
+    (Set.Ico 0 R).indicator (fun y : ℝ ↦ y) := by
     ext y
     by_cases hy : y ∈ Set.Ico 0 R
     · rw [Set.indicator_of_mem hy, Set.indicator_of_mem hy]
@@ -363,7 +363,7 @@ lemma inv_norm_integrableOn_ball (R : ℝ) (hR : 0 < R) :
 
   unfold IntegrableOn
   rw [MeasureTheory.integrable_indicator_iff measurableSet_Ico]
-  change Integrable (fun y => y) ((volume.restrict (Set.Ioi 0)).restrict (Set.Ico 0 R))
+  change Integrable (fun y ↦ y) ((volume.restrict (Set.Ioi 0)).restrict (Set.Ico 0 R))
   rw [MeasureTheory.Measure.restrict_restrict measurableSet_Ico, Set.inter_comm]
 
   have h_set_eq : Set.Ioi (0 : ℝ) ∩ Set.Ico 0 R = Set.Ioo 0 R := by
@@ -380,7 +380,7 @@ lemma riesz_integral_swap (G : E → E →L[ℝ] ℝ) (hG : Integrable G) :
   (InnerProductSpace.toDual ℝ E).symm (∫ y, G y) = ∫ y, (InnerProductSpace.toDual ℝ E).symm (G y) := by
   apply ext_inner_left ℝ
   intro c
-  have hG' : Integrable (fun y => (InnerProductSpace.toDual ℝ E).symm (G y)) :=
+  have hG' : Integrable (fun y ↦ (InnerProductSpace.toDual ℝ E).symm (G y)) :=
     (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap.integrable_comp hG
   rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]
   rw [← integral_inner hG' c, ContinuousLinearMap.integral_apply hG]
@@ -392,7 +392,7 @@ lemma integrableOn_compact_surface_of_continuousOn
   {S : Set E} (h_compact : IsCompact S) (h_area : surfaceArea S ≠ ⊤)
   (f : E → ℝ) (hf_cont : ContinuousOn f S) :
   IntegrableOn f S surfaceArea := by
-  haveI : MeasureTheory.IsFiniteMeasure (surfaceArea.restrict S) :=
+  have : MeasureTheory.IsFiniteMeasure (surfaceArea.restrict S) :=
     isFiniteMeasure_restrict.mpr h_area
   obtain ⟨C, hC⟩ := h_compact.exists_bound_of_continuousOn hf_cont
   exact MeasureTheory.Integrable.of_bound (hf_cont.aestronglyMeasurable h_compact.isClosed.measurableSet) C
@@ -405,7 +405,7 @@ lemma integrableOn_frontier_of_continuousOn
   (f : E → ℝ)
   (hf_cont : ContinuousOn f (frontier Ω)) :
   IntegrableOn f (frontier Ω) surfaceArea := by
-  haveI : MeasureTheory.IsFiniteMeasure (surfaceArea.restrict (frontier Ω)) :=
+  have : MeasureTheory.IsFiniteMeasure (surfaceArea.restrict (frontier Ω)) :=
     isFiniteMeasure_restrict.mpr h_area
   obtain ⟨C, hC⟩ := (h_bounded.isCompact_closure.of_isClosed_subset
     isClosed_frontier frontier_subset_closure).exists_bound_of_continuousOn hf_cont
@@ -413,29 +413,29 @@ lemma integrableOn_frontier_of_continuousOn
     (by filter_upwards [MeasureTheory.ae_restrict_mem isClosed_frontier.measurableSet] with x hx using hC x hx)
 
 lemma continuousOn_inv_norm_sphere (R : ℝ) (hR : 0 < R) :
-    ContinuousOn (fun x : E => 1 / ‖x‖) (Metric.sphere (0 : E) R) := by
-  refine ContinuousOn.div continuousOn_const continuous_norm.continuousOn fun x hx => ?_
+    ContinuousOn (fun x : E ↦ 1 / ‖x‖) (Metric.sphere (0 : E) R) := by
+  refine ContinuousOn.div (g := fun x ↦ ‖x‖) continuousOn_const continuous_norm.continuousOn fun x hx ↦ ?_
   rw [mem_sphere_zero_iff_norm.mp hx]
   exact ne_of_gt hR
 
 lemma integrableOn_inv_norm_sphere (R : ℝ) (hR : 0 < R) :
-    IntegrableOn (fun x : E => 1 / ‖x‖) (Metric.sphere (0 : E) R) :=
+    IntegrableOn (fun x : E ↦ 1 / ‖x‖) (Metric.sphere (0 : E) R) :=
   (continuousOn_inv_norm_sphere R hR).integrableOn_compact (isCompact_sphere 0 R)
 
 lemma integrable_inv_norm_closedBall (R : ℝ) (hR : 0 < R) :
-    IntegrableOn (fun x : E => (‖x‖)⁻¹) (Metric.closedBall 0 R) := by
+    IntegrableOn (fun x : E ↦ (‖x‖)⁻¹) (Metric.closedBall 0 R) := by
   simp_rw [inv_eq_one_div]
   rw [← ball_union_sphere]
   exact IntegrableOn.union (inv_norm_integrableOn_ball R hR) (integrableOn_inv_norm_sphere R hR)
 
 lemma integrableOn_inv_norm_translate (Ω : Set E) (x₀ : E) :
-    IntegrableOn (fun x => (‖x - x₀‖)⁻¹) Ω ↔ IntegrableOn (fun x => (‖x‖)⁻¹) ((fun y => y - x₀) '' Ω) := by
-  have h_pre : (fun y : E => y - x₀) ⁻¹' ((fun y : E => y - x₀) '' Ω) = Ω := by
+    IntegrableOn (fun x ↦ (‖x - x₀‖)⁻¹) Ω ↔ IntegrableOn (fun x ↦ (‖x‖)⁻¹) ((fun y ↦ y - x₀) '' Ω) := by
+  have h_pre : (fun y : E ↦ y - x₀) ⁻¹' ((fun y : E ↦ y - x₀) '' Ω) = Ω := by
     ext x; simp only [mem_preimage, mem_image, sub_left_inj, exists_eq_right]
   have h := (MeasurableEmbedding.integrableOn_map_iff (measurableEmbedding_subRight x₀)
-    (f := fun x => (‖x‖)⁻¹) (μ := volume) (s := (fun y : E => y - x₀) '' Ω)).symm
-  have h_vol : Measure.map (fun x : E => x - x₀) volume = volume := by
-    have h_sub : (fun (x : E) => x - x₀) = fun x => x + -x₀ := funext fun x => sub_eq_add_neg x x₀
+    (f := fun x ↦ (‖x‖)⁻¹) (μ := volume) (s := (fun y : E ↦ y - x₀) '' Ω)).symm
+  have h_vol : Measure.map (fun x : E ↦ x - x₀) volume = volume := by
+    have h_sub : (fun (x : E) ↦ x - x₀) = fun x ↦ x + -x₀ := funext fun x ↦ sub_eq_add_neg x x₀
     rw [h_sub, Measure.IsAddRightInvariant.map_add_right_eq_self (-x₀)]
   rw [h_pre, h_vol] at h
   exact h
@@ -459,7 +459,7 @@ lemma integrableOn_of_continuousOn_compact_finite_measure_sphere
   obtain ⟨C, hC⟩ := (h_comp.image_of_continuousOn h_cont.norm).bddAbove
   exact MeasureTheory.Integrable.mono (integrableOn_const (C := C) h_fin.ne)
     (h_cont.aestronglyMeasurable h_meas)
-    ((ae_restrict_iff' h_meas).mpr (Eventually.of_forall fun x hx => (hC (Set.mem_image_of_mem _ hx)).trans (le_abs_self C)))
+    ((ae_restrict_iff' h_meas).mpr (Eventually.of_forall fun x hx ↦ (hC (Set.mem_image_of_mem _ hx)).trans (le_abs_self C)))
 
 /-!
 ### Limits of Integrals
@@ -475,49 +475,49 @@ lemma setIntegral_diff_add_inter {F : E → ℝ} {Ω : Set E} {s : Set E}
     (∫ x in Ω \ s, F x) + (∫ x in Ω ∩ s, F x) = ∫ x in Ω, F x :=
   (MeasureTheory.setIntegral_union disjoint_sdiff_inter (HasPDEDomain.is_open.measurableSet.inter hs)
     (hF.mono_set Set.sdiff_subset) (hF.mono_set Set.inter_subset_left)).symm.trans
-    (congrArg (fun t => ∫ x in t, F x) (Set.sdiff_union_inter Ω s))
+    (congrArg (fun t ↦ ∫ x in t, F x) (Set.sdiff_union_inter Ω s))
 
 lemma integral_ball_tendsto_zero_sphere (F : E → ℝ) (hF : Integrable F volume) :
-    Tendsto (fun ε => ∫ x in Metric.ball (0 : E) ε, F x) (𝓝[>] 0) (𝓝 0) := by
+    Tendsto (fun ε ↦ ∫ x in Metric.ball (0 : E) ε, F x) (𝓝[>] 0) (𝓝 0) := by
   simp_rw [← integral_indicator measurableSet_ball]
-  have H : Tendsto (fun ε => ∫ x : E, (Metric.ball (0 : E) ε).indicator F x) (𝓝[>] 0) (𝓝 (∫ x : E, 0)) := by
-    refine tendsto_integral_filter_of_dominated_convergence (fun x => ‖F x‖)
-      (Eventually.of_forall fun _ => hF.aestronglyMeasurable.indicator measurableSet_ball)
-      (Eventually.of_forall fun ε => Eventually.of_forall fun x => by
+  have H : Tendsto (fun ε ↦ ∫ x : E, (Metric.ball (0 : E) ε).indicator F x) (𝓝[>] 0) (𝓝 (∫ x : E, 0)) := by
+    refine tendsto_integral_filter_of_dominated_convergence (fun x ↦ ‖F x‖)
+      (Eventually.of_forall fun _ ↦ hF.aestronglyMeasurable.indicator measurableSet_ball)
+      (Eventually.of_forall fun ε ↦ Eventually.of_forall fun x ↦ by
         by_cases hx : x ∈ Metric.ball (0 : E) ε <;> simp [Set.indicator, hx]) hF.norm ?_
     have h_ae : ∀ᵐ x : E ∂volume, x ≠ 0 := by
       rw [ae_iff]; have : {a : E | ¬a ≠ 0} = {0} := by ext; simp
-      simp_all only [ne_eq, Decidable.not_not, setOf_eq_eq_singleton, measure_singleton]
-    refine h_ae.mono fun x hx => tendsto_const_nhds.congr' ?_
+      simp_all only [ne_eq, Decidable.not_not, ofPred_eq_eq_singleton, measure_singleton]
+    refine h_ae.mono fun x hx ↦ tendsto_const_nhds.congr' ?_
     filter_upwards [nhdsWithin_le_nhds (isOpen_Iio.mem_nhds (norm_pos_iff.mpr hx))] with ε hε
-    exact (Set.indicator_of_notMem (fun h => not_lt_of_gt hε (by rwa [Metric.mem_ball, dist_zero_right] at h)) F).symm
+    exact (Set.indicator_of_notMem (fun h ↦ not_lt_of_gt hε (by rwa [Metric.mem_ball, dist_zero_right] at h)) F).symm
   rw [integral_zero] at H
   exact H
 
 lemma tendsto_indicator_closedBall_zero_of_ne {F : E → ℝ} {x₀ x : E} (hx : x ≠ x₀) :
-    Filter.Tendsto (fun ε => (Metric.closedBall x₀ ε).indicator F x) (𝓝[>] 0) (𝓝 0) :=
+    Filter.Tendsto (fun ε ↦ (Metric.closedBall x₀ ε).indicator F x) (𝓝[>] 0) (𝓝 0) :=
   tendsto_const_nhds.congr' <| nhdsWithin_le_nhds <|
-    Filter.Eventually.mono (Iio_mem_nhds (dist_pos.mpr hx)) fun ε hε =>
-      (Set.indicator_of_notMem (s := Metric.closedBall x₀ ε) (fun h => not_le.mpr hε (Metric.mem_closedBall.mp h)) F).symm
+    Filter.Eventually.mono (Iio_mem_nhds (dist_pos.mpr hx)) fun ε hε ↦
+      (Set.indicator_of_notMem (s := Metric.closedBall x₀ ε) (fun h ↦ not_le.mpr hε (Metric.mem_closedBall.mp h)) F).symm
 
 lemma ae_tendsto_indicator_closedBall_zero {F : E → ℝ} {Ω : Set E} {x₀ : E} :
-    ∀ᵐ x ∂(volume.restrict Ω), Filter.Tendsto (fun ε => (Metric.closedBall x₀ ε).indicator F x) (𝓝[>] 0) (𝓝 0) :=
+    ∀ᵐ x ∂(volume.restrict Ω), Filter.Tendsto (fun ε ↦ (Metric.closedBall x₀ ε).indicator F x) (𝓝[>] 0) (𝓝 0) :=
   MeasureTheory.ae_restrict_of_ae <|
-    (ae_ne_singleton x₀).mono fun _ hx => tendsto_indicator_closedBall_zero_of_ne hx
+    (ae_ne_singleton x₀).mono fun _ hx ↦ tendsto_indicator_closedBall_zero_of_ne hx
 
 lemma tendsto_setIntegral_inter_ball_zero {F : E → ℝ} {Ω : Set E} {x₀ : E}
     (hF : IntegrableOn F Ω volume) :
-    Filter.Tendsto (fun ε => ∫ x in Ω ∩ Metric.closedBall x₀ ε, F x) (𝓝[>] 0) (𝓝 0) := by
+    Filter.Tendsto (fun ε ↦ ∫ x in Ω ∩ Metric.closedBall x₀ ε, F x) (𝓝[>] 0) (𝓝 0) := by
   simp_rw [← MeasureTheory.setIntegral_indicator measurableSet_closedBall]
   simpa only [integral_zero] using MeasureTheory.tendsto_integral_filter_of_dominated_convergence
-    (bound := fun x => ‖F x‖)
-    (hF_meas := Eventually.of_forall fun _ => hF.aestronglyMeasurable.indicator measurableSet_closedBall)
+    (bound := fun x ↦ ‖F x‖)
+    (hF_meas := Eventually.of_forall fun _ ↦ hF.aestronglyMeasurable.indicator measurableSet_closedBall)
     (bound_integrable := hF.norm)
-    (h_bound := Eventually.of_forall fun _ => Eventually.of_forall fun x => norm_indicator_le_norm_self F x)
+    (h_bound := Eventually.of_forall fun _ ↦ Eventually.of_forall fun x ↦ norm_indicator_le_norm_self F x)
     (h_lim := ae_tendsto_indicator_closedBall_zero)
 
 lemma tendsto_setIntegral_punctured_of_integrable {F : E → ℝ} {Ω : Set E} {x₀ : E}
     [HasPDEDomain Ω] (hF : IntegrableOn F Ω volume) :
-    Filter.Tendsto (fun ε => ∫ x in Ω \ Metric.closedBall x₀ ε, F x) (𝓝[>] 0) (𝓝 (∫ x in Ω, F x)) := by
+    Filter.Tendsto (fun ε ↦ ∫ x in Ω \ Metric.closedBall x₀ ε, F x) (𝓝[>] 0) (𝓝 (∫ x in Ω, F x)) := by
   simp_rw [eq_sub_of_add_eq (setIntegral_diff_add_inter measurableSet_closedBall hF)]
   simpa only [sub_zero] using Filter.Tendsto.sub tendsto_const_nhds (tendsto_setIntegral_inter_ball_zero hF)

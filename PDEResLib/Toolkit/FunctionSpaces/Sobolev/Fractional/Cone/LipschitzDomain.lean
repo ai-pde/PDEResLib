@@ -1,6 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Cone.Compactness
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Cone.Embedding
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.LipschitzCone
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.LipschitzCone
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Lipschitz.Rellich
 
 /-!
@@ -57,8 +57,8 @@ proper, e.g. finite-dimensional, space). No openness is assumed. -/
 theorem HasLipschitzBoundary.hasUniformInteriorShift [ProperSpace E]
     (hL : HasLipschitzBoundary Ω) (hb : Bornology.IsBounded Ω) : HasUniformInteriorShift Ω := by
   rcases subsingleton_or_nontrivial E with hE | hE
-  · exact ⟨0, 1, one_pos, fun _ _ _ x hx =>
-      ⟨x, fun z _ => Subsingleton.elim x z ▸ hx, by simp⟩⟩
+  · exact ⟨0, 1, one_pos, fun _ _ _ x hx ↦
+      ⟨x, fun z _ ↦ Subsingleton.elim x z ▸ hx, by simp⟩⟩
   · exact (hL.hasConeCondition hb).hasUniformInteriorShift
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
@@ -87,7 +87,7 @@ theorem exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le_of_hasLipschitzBoundar
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hsM : ∀ n, fracDiffENorm μ Ω p σ (f n) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
   exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le hp hΩm hΩb (hL.hasUniformInteriorShift hΩb)
     hσ hf hfM hsM
 
@@ -115,7 +115,7 @@ theorem totallyBounded_setOf_weakIteratedFDeriv_of_hasLipschitzBoundary (hp : p 
       fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M ∧
       u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f} :=
   totallyBounded_setOf_weakIteratedFDeriv_of_totallyBounded
-    (fun _ _ => totallyBounded_setOf_memWkp_of_hasLipschitzBoundary hL hΩb M)
+    (fun _ _ ↦ totallyBounded_setOf_memWkp_of_hasLipschitzBoundary hL hΩb M)
     (totallyBounded_setOf_fracDiffENorm_le_of_hasLipschitzBoundary hp Ω.isOpen.measurableSet hΩb
       hL hσ M) hj
 
@@ -132,13 +132,13 @@ theorem MemWkp.exists_subseq_tendsto_of_fracDiffENorm_le_of_hasLipschitzBoundary
     (hsM : ∀ n, fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k (f n)) ≤ ENNReal.ofReal M) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ j ≤ k, ∃ g : E → E [×j]→L[ℝ] F,
       MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
+      Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
         atTop (𝓝 0) :=
-  MemWkp.exists_subseq_tendsto_of_totallyBounded (P := fun f =>
+  MemWkp.exists_subseq_tendsto_of_totallyBounded (P := fun f ↦
     (∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal M) ∧
-      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun _ hj =>
+      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun _ hj ↦
     (totallyBounded_setOf_weakIteratedFDeriv_of_hasLipschitzBoundary hp hL hΩb hσ M hj).subset
-      fun _ ⟨f, hf, hP, hu⟩ => ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n => ⟨hfM n, hsM n⟩
+      fun _ ⟨f, hf, hP, hu⟩ ↦ ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n ↦ ⟨hfM n, hsM n⟩
 
 end HigherOrder
 
@@ -159,7 +159,7 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_hasLipschitzBound
     (hs : Int.fract s ≠ 0) (hL : HasLipschitzBoundary (Ω : Set E))
     (hΩb : Bornology.IsBounded (Ω : Set E)) (R : ℝ) :
     TotallyBounded (toWkpSpace '' closedBall (0 : WspSpace μ Ω p s F) R) :=
-  totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded hs fun _ hj =>
+  totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded hs fun _ hj ↦
     totallyBounded_setOf_weakIteratedFDeriv_of_hasLipschitzBoundary hp hL hΩb
       ((Int.fract_nonneg s).lt_of_ne' hs) R hj
 
@@ -191,7 +191,7 @@ theorem WspSpace.exists_subseq_tendsto_toWkpSpace_of_hasLipschitzBoundary (hp : 
     (hΩb : Bornology.IsBounded (Ω : Set E)) (u : ℕ → WspSpace μ Ω p s F) {C : ℝ}
     (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p ⌊s⌋₊ F), StrictMono φ ∧
-      Tendsto (fun n => (u (φ n)).toWkpSpace) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ (u (φ n)).toWkpSpace) atTop (𝓝 a) :=
   exists_subseq_tendsto_toWkpSpace_of_totallyBounded
     (totallyBounded_toWkpSpace_image_closedBall_of_hasLipschitzBoundary hp hs hL hΩb) u hC
 
@@ -204,7 +204,7 @@ theorem WspSpace.exists_subseq_tendsto_inclusion_toWkpSpace_of_hasLipschitzBound
     (hΩb : Bornology.IsBounded (Ω : Set E)) {k : ℕ} (hk : k ≤ ⌊s⌋₊)
     (u : ℕ → WspSpace μ Ω p s F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p k F), StrictMono φ ∧
-      Tendsto (fun n => WkpSpace.inclusion ℝ μ Ω p F hk (u (φ n)).toWkpSpace) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ WkpSpace.inclusion ℝ μ Ω p F hk (u (φ n)).toWkpSpace) atTop (𝓝 a) :=
   exists_subseq_tendsto_inclusion_toWkpSpace_of_totallyBounded hk
     (totallyBounded_toWkpSpace_image_closedBall_of_hasLipschitzBoundary hp hs hL hΩb) u hC
 

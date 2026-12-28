@@ -1,4 +1,4 @@
-import Mathlib.Data.NNReal.Defs
+import Mathlib.Basic.NNReal.Defs
 
 /-!
 # The Sobolev conjugate exponent

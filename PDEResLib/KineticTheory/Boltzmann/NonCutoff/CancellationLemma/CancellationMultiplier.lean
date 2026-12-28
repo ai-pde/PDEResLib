@@ -23,22 +23,21 @@ lemma turns physical dilation into a frequency contraction. Here `Φ` is
 the integrable kinetic profile after localization. -/
 theorem fourier_cancellationDilate_apply {d : ℕ} {Φ : Vel d → ℂ} (hΦ : Integrable Φ)
     {c : ℝ} (hc : 0 < c) (ξ : Vel d) :
-    𝓕 (fun z : Vel d => (c ^ d : ℝ)⁻¹ • Φ (c⁻¹ • z) - Φ z) ξ =
+    𝓕 (fun z : Vel d ↦ (c ^ d : ℝ)⁻¹ • Φ (c⁻¹ • z) - Φ z) ξ =
       𝓕 Φ (c • ξ) - 𝓕 Φ ξ := by
-  let D : Vel d → ℂ := fun z => (c ^ d : ℝ)⁻¹ • Φ (c⁻¹ • z)
+  let D : Vel d → ℂ := fun z ↦ (c ^ d : ℝ)⁻¹ • Φ (c⁻¹ • z)
   have hD : Integrable D := by
     simpa only [D, Complex.real_smul] using
       (hΦ.comp_smul (inv_ne_zero hc.ne')).const_mul (↑((c ^ d : ℝ)⁻¹) : ℂ)
-  have hL : Continuous fun p : Vel d × Vel d => (innerₗ (Vel d)) p.1 p.2 :=
+  have hL : Continuous fun p : Vel d × Vel d ↦ (innerₗ (Vel d)) p.1 p.2 :=
     continuous_inner (𝕜 := ℝ)
   have h := congrFun (VectorFourier.fourierIntegral_add Real.continuous_fourierChar hL
     (hD.sub hΦ) hΦ) ξ
   rw [sub_add_cancel] at h
   change 𝓕 D ξ = 𝓕 (D - Φ) ξ + 𝓕 Φ ξ at h
   change 𝓕 (D - Φ) ξ = _
-  rw [eq_sub_of_add_eq h.symm]
-  congr 1
-  change 𝓕 (fun z : Vel d => (↑((c ^ d : ℝ)⁻¹) : ℂ) • Φ (c⁻¹ • z)) ξ = _
+  refine (eq_sub_of_add_eq h.symm).trans (congrArg (· - 𝓕 Φ ξ) ?_)
+  change 𝓕 (fun z : Vel d ↦ (↑((c ^ d : ℝ)⁻¹) : ℂ) • Φ (c⁻¹ • z)) ξ = 𝓕 Φ (c • ξ)
   rw [FourierSchwartz.fourier_const_smul_apply,
     FourierSchwartz.fourier_comp_smul_apply _ (inv_ne_zero hc.ne'),
     finrank_euclideanSpace_fin, inv_pow, inv_inv, inv_inv,
@@ -53,7 +52,7 @@ theorem integrable_weighted_cancellationDilate {d : ℕ}
     {Φ : Vel d → ℂ} (hmΦ : Measurable Φ) (hΦ : Integrable Φ)
     {c b : α → ℝ} (hm : Measurable c) (hc : ∀ᵐ t ∂μ, 0 < c t)
     (hmb : Measurable b) (hb : Integrable b μ) :
-    Integrable (fun (p : Vel d × α) =>
+    Integrable (fun (p : Vel d × α) ↦
       b p.2 • (((c p.2) ^ d : ℝ)⁻¹ • Φ ((c p.2)⁻¹ • p.1) - Φ p.1))
       (volume.prod μ) := by
   let G (p : Vel d × α) := b p.2 • (((c p.2) ^ d : ℝ)⁻¹ • Φ ((c p.2)⁻¹ • p.1))
@@ -71,13 +70,13 @@ theorem integrable_weighted_cancellationDilate {d : ℕ}
       filter_upwards [hc] with t ht
       simp only [G, norm_smul, ← mul_assoc, integral_const_mul, Real.norm_eq_abs]
       rw [abs_of_nonneg (inv_nonneg.mpr (pow_nonneg ht.le _)),
-        Measure.integral_comp_inv_smul_of_nonneg volume (fun z : Vel d => ‖Φ z‖) ht.le,
+        Measure.integral_comp_inv_smul_of_nonneg volume (fun z : Vel d ↦ ‖Φ z‖) ht.le,
         finrank_euclideanSpace_fin,
         smul_eq_mul, mul_assoc, ← mul_assoc ((c t ^ d)⁻¹),
         inv_mul_cancel₀ (pow_ne_zero _ ht.ne'), one_mul]
-  have hbase : Integrable (fun p : Vel d × α => b p.2 • Φ p.1) (volume.prod μ) :=
+  have hbase : Integrable (fun p : Vel d × α ↦ b p.2 • Φ p.1) (volume.prod μ) :=
     (hb.smul_prod hΦ).swap
-  refine (hG.sub hbase).congr (ae_of_all _ fun p => ?_)
+  refine (hG.sub hbase).congr (ae_of_all _ fun p ↦ ?_)
   simp only [G, Pi.sub_apply, smul_sub]
 
 /-- The Fourier transform commutes with integration of the cancellation
@@ -86,23 +85,23 @@ angle-integration step in the cutoff cancellation formula. -/
 theorem fourier_integral_cancellationDilate_apply {d : ℕ}
     {α : Type*} [MeasurableSpace α] {μ : Measure α} [SFinite μ]
     {Φ : Vel d → ℂ} (hΦ : Integrable Φ) (c b : α → ℝ) (hc : ∀ᵐ t ∂μ, 0 < c t)
-    (hjoint : Integrable (fun (p : Vel d × α) =>
+    (hjoint : Integrable (fun (p : Vel d × α) ↦
       b p.2 • (((c p.2) ^ d : ℝ)⁻¹ • Φ ((c p.2)⁻¹ • p.1) - Φ p.1))
       (volume.prod μ)) (ξ : Vel d) :
-    𝓕 (fun z : Vel d =>
+    𝓕 (fun z : Vel d ↦
       ∫ t, b t • (((c t) ^ d : ℝ)⁻¹ • Φ ((c t)⁻¹ • z) - Φ z) ∂μ) ξ =
         ∫ t, b t • (𝓕 Φ (c t • ξ) - 𝓕 Φ ξ) ∂μ := by
   let D (t : α) (z : Vel d) := ((c t) ^ d : ℝ)⁻¹ • Φ ((c t)⁻¹ • z) - Φ z
   let E (z : Vel d) : ℂ := (Real.fourierChar (-⟪z, ξ⟫) : ℂ)
-  have hphase : Continuous (fun z : Vel d => -⟪z, ξ⟫) := by fun_prop
-  have hE : Continuous E := continuous_subtype_val.comp
+  have hphase : Continuous (fun z : Vel d ↦ -⟪z, ξ⟫) := by fun_prop
+  have hE : Continuous E := continuous_subtypeVal.comp
     (Real.continuous_fourierChar.comp hphase)
   have hEnorm (z : Vel d) : ‖E z‖ = 1 := Circle.norm_coe _
   let J (z : Vel d) (t : α) := E z * (b t • D t z)
   have hJ : Integrable (Function.uncurry J) (volume.prod μ) := by
     refine hjoint.norm.mono' ((hE.measurable.comp measurable_fst).aestronglyMeasurable
       |>.mul hjoint.aestronglyMeasurable) ?_
-    refine ae_of_all _ fun p => ?_
+    refine ae_of_all _ fun p ↦ ?_
     change ‖E p.1 * (b p.2 • D p.2 p.1)‖ ≤ ‖b p.2 • D p.2 p.1‖
     rw [norm_mul, hEnorm, one_mul]
   rw [Real.fourier_eq]
@@ -128,15 +127,15 @@ private theorem integrable_and_fourier_cancellationKernel
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     {ε : ℝ} (hε : 0 < ε) (hεπ : ε < Real.pi / 2)
     (φ : ℝ → ℝ) (hφ : Measurable φ)
-    (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ))) (ξ : Vel d) :
-    let Φ : Vel d → ℂ := fun z => (φ ‖z‖ : ℂ)
-    let S : Vel d → ℂ := fun z =>
-      (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)
+    (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ))) (ξ : Vel d) :
+    let Φ : Vel d → ℂ := fun z ↦ (φ ‖z‖ : ℂ)
+    let S : Vel d → ℂ := fun z ↦
+      (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)
     Integrable S ∧ 𝓕 S ξ =
       (UnitSphereArea.unitSphereArea (d - 1) : ℂ) * ∫ θ in Ioc ε (Real.pi / 2),
         (Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)) •
           (𝓕 Φ (Real.cos (θ / 2) • ξ) - 𝓕 Φ ξ) := by
-  let Φ : Vel d → ℂ := fun z => (φ ‖z‖ : ℂ)
+  let Φ : Vel d → ℂ := fun z ↦ (φ ‖z‖ : ℂ)
   let c (θ : ℝ) := Real.cos (θ / 2)
   let b (θ : ℝ) : ℝ := Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)
   let τ := (volume : Measure ℝ).restrict (Ioc ε (Real.pi / 2))
@@ -158,14 +157,14 @@ private theorem integrable_and_fourier_cancellationKernel
         (pow_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi
           (hε.trans hθ.1).le (by linarith [hθ.2, Real.pi_pos])) _)
         (K.ang_nonneg _))
-    rw [lintegral_congr_ae (hnorm.mono fun _ he => congrArg ENNReal.ofReal he)]
+    rw [lintegral_congr_ae (hnorm.mono fun _ he ↦ congrArg ENNReal.ofReal he)]
     have hsub : Ioc ε (Real.pi / 2) ⊆ Ioc ε Real.pi :=
       Ioc_subset_Ioc_right (by linarith [Real.pi_pos])
     exact (lintegral_mono_set hsub).trans_lt
       ((h.lintegral_Ioc_le ε ⟨hε, by linarith [Real.pi_pos]⟩).trans_lt
         (ENNReal.mul_lt_top ENNReal.coe_lt_top ENNReal.ofReal_lt_top))
   have hform (z : Vel d) :
-      (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ) =
+      (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ) =
         (UnitSphereArea.unitSphereArea (d - 1) : ℂ) •
           ∫ θ, b θ • ((c θ ^ d : ℝ)⁻¹ • Φ ((c θ)⁻¹ • z) - Φ z) ∂τ := by
     rw [cancellationKernel, Complex.ofReal_mul, ← integral_complex_ofReal]
@@ -179,8 +178,8 @@ private theorem integrable_and_fourier_cancellationKernel
       Complex.ofReal_inv, Complex.ofReal_pow, inv_pow]
     ring
   have hjoint := integrable_weighted_cancellationDilate hmΦ hΦ hmc hc hmb hb
-  have hSint : Integrable (fun z : Vel d =>
-      (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)) := by
+  have hSint : Integrable (fun z : Vel d ↦
+      (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)) := by
     simp_rw [hform]
     exact hjoint.integral_prod_left.fun_smul _
   refine ⟨hSint, ?_⟩
@@ -196,10 +195,10 @@ theorem HasAngularTailBound.fourier_cancellationKernel_apply
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     {ε : ℝ} (hε : 0 < ε) (hεπ : ε < Real.pi / 2)
     (φ : ℝ → ℝ) (hφ : Measurable φ)
-    (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ))) (ξ : Vel d) :
-    let Φ : Vel d → ℂ := fun z => (φ ‖z‖ : ℂ)
-    𝓕 (fun z : Vel d =>
-        (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)) ξ =
+    (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ))) (ξ : Vel d) :
+    let Φ : Vel d → ℂ := fun z ↦ (φ ‖z‖ : ℂ)
+    𝓕 (fun z : Vel d ↦
+        (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)) ξ =
       (UnitSphereArea.unitSphereArea (d - 1) : ℂ) * ∫ θ in Ioc ε (Real.pi / 2),
         (Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)) •
           (𝓕 Φ (Real.cos (θ / 2) • ξ) - 𝓕 Φ ξ) :=
@@ -211,9 +210,9 @@ theorem HasAngularTailBound.integrable_cancellationKernel
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     {ε : ℝ} (hε : 0 < ε) (hεπ : ε < Real.pi / 2)
     (φ : ℝ → ℝ) (hφ : Measurable φ)
-    (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ))) :
-    Integrable (fun z : Vel d =>
-      (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)) :=
+    (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ))) :
+    Integrable (fun z : Vel d ↦
+      (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)) :=
   (integrable_and_fourier_cancellationKernel h hε hεπ φ hφ hΦ 0).1
 
 /-- The low physical block multiplier in He, Lemma 2.1. The contraction factor
@@ -221,7 +220,7 @@ is explicit, and the bound remains valid at zero frequency. -/
 theorem exists_norm_sub_fourier_low_kineticPower_le {d : ℕ} [NeZero d]
     (χ : Besov.Cutoff (Vel d)) {γ : ℝ} (hγ : -(d : ℝ) < γ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ c : ℝ, 1 / 2 ≤ c → c ≤ 1 → ∀ ξ : Vel d,
-      let Φ : Vel d → ℂ := fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
+      let Φ : Vel d → ℂ := fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
       ‖𝓕 Φ (c • ξ) - 𝓕 Φ ξ‖ ≤
         C * (1 - c) * (Real.sqrt (1 + ‖ξ‖ ^ 2)) ^ (-((d : ℝ) + γ)) := by
   let φ : 𝓢(Vel d, ℂ) := χ.lowSchwartz 0
@@ -234,11 +233,11 @@ theorem exists_norm_sub_fourier_low_kineticPower_le {d : ℕ} [NeZero d]
     have hz : χ.low 0 v = 0 := χ.low_eq_zero (by simpa using h)
     simp [φ, hz]
   have hi {q : ℝ} (hq : -(d : ℝ) < q) :
-      Integrable (fun v : Vel d => ((‖v‖ ^ q : ℝ) : ℂ) * φ v) :=
+      Integrable (fun v : Vel d ↦ ((‖v‖ ^ q : ℝ) : ℂ) * φ v) :=
     PDEResLib.integrable_norm_rpow_mul_of_support_subset_ball
       (by simpa only [finrank_euclideanSpace_fin] using hq)
       φ.continuous.measurable (SchwartzMap.norm_le_seminorm ℝ φ) hs
-  have hm : Integrable (fun v => ‖v‖ * ‖Φ v‖) := by
+  have hm : Integrable (fun v ↦ ‖v‖ * ‖Φ v‖) := by
     refine (hi (q := γ + 1) (by linarith)).norm.congr ?_
     filter_upwards [Measure.ae_ne volume (0 : Vel d)] with v hv
     rw [Real.rpow_add (norm_pos_iff.mpr hv), Real.rpow_one]
@@ -249,7 +248,7 @@ theorem exists_norm_sub_fourier_low_kineticPower_le {d : ℕ} [NeZero d]
   obtain ⟨A, hA, hbound⟩ := norm_iteratedFDeriv_fourier_low_kineticPower_le χ hγ 1
   let β : ℝ := (d : ℝ) + γ
   have hβ : 0 < β := by dsimp [β]; linarith
-  refine ⟨A * 2 ^ (β + 1), by positivity, fun c hc hc₁ ξ => ?_⟩
+  refine ⟨A * 2 ^ (β + 1), by positivity, fun c hc hc₁ ξ ↦ ?_⟩
   let R := Real.sqrt (1 + ‖ξ‖ ^ 2)
   have hR : 0 < R := Real.sqrt_pos.2 (by positivity)
   have hR₂ : R ^ 2 = 1 + ‖ξ‖ ^ 2 := Real.sq_sqrt (by positivity)
@@ -280,7 +279,7 @@ theorem exists_norm_sub_fourier_low_kineticPower_le {d : ℕ} [NeZero d]
   change ‖𝓕 Φ (c • ξ) - 𝓕 Φ ξ‖ ≤ _
   calc
     _ ≤ (A * 2 ^ (β + 1) * R ^ (-(β + 1))) * ((1 - c) * ‖ξ‖) :=
-      norm_sub_smul_le_mul_of_norm_fderiv_le hc₁ (fun _ _ => hd _) hderiv
+      norm_sub_smul_le_mul_of_norm_fderiv_le hc₁ (fun _ _ ↦ hd _) hderiv
     _ ≤ (A * 2 ^ (β + 1) * R ^ (-(β + 1))) * ((1 - c) * R) := by gcongr
     _ = A * 2 ^ (β + 1) * (1 - c) * R ^ (-β) := by
       rw [show R ^ (-β) = R ^ (-(β + 1)) * R by
@@ -299,7 +298,7 @@ theorem HasAngularTailBound.lintegral_sphere_norm_sub_cos_smul_le
     (hd : 2 ≤ d) (hs : s < 1) {e : Vel d} (he : ‖e‖ = 1)
     (F : Vel d → ℂ) (ξ : Vel d) {A : ℝ} (hA : 0 ≤ A)
     (hF : ∀ c : ℝ, 1 / 2 ≤ c → c ≤ 1 → ‖F (c • ξ) - F ξ‖ ≤ A * (1 - c)) :
-    let θ := fun σ : sphere (0 : Vel d) 1 => Real.arccos ⟪e, (σ : Vel d)⟫
+    let θ := fun σ : sphere (0 : Vel d) 1 ↦ Real.arccos ⟪e, (σ : Vel d)⟫
     ∫⁻ σ, ENNReal.ofReal
         (K.ang ⟪e, (σ : Vel d)⟫ * ‖F (Real.cos (θ σ / 2) • ξ) - F ξ‖)
         ∂sphereMeasure d ≤
@@ -355,9 +354,9 @@ theorem HasAngularTailBound.lintegral_sphere_norm_fourier_cancellationDilate_le
     (hEq : ∀ z, 𝓕 Φ z = (AnnularCutoff.cutoff ρ (1 / 16) (R⁻¹ • z) : ℂ) * F z)
     {A : ℝ} (hA : 0 ≤ A)
     (hF : ∀ c : ℝ, 1 / 2 ≤ c → c ≤ 1 → ‖F (c • ξ) - F ξ‖ ≤ A * (1 - c)) :
-    let c := fun σ : sphere (0 : Vel d) 1 => Real.cos (Real.arccos ⟪e, (σ : Vel d)⟫ / 2)
+    let c := fun σ : sphere (0 : Vel d) 1 ↦ Real.cos (Real.arccos ⟪e, (σ : Vel d)⟫ / 2)
     ∫⁻ σ, ENNReal.ofReal (K.ang ⟪e, (σ : Vel d)⟫ *
-        ‖𝓕 (fun z : Vel d => ((c σ) ^ d : ℝ)⁻¹ • Φ ((c σ)⁻¹ • z) - Φ z) ξ‖)
+        ‖𝓕 (fun z : Vel d ↦ ((c σ) ^ d : ℝ)⁻¹ • Φ ((c σ)⁻¹ • z) - Φ z) ξ‖)
         ∂sphereMeasure d ≤
       ENNReal.ofReal (A / 8) * (C * ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1) *
         (2 / (2 - 2 * s) * Real.pi ^ (2 - 2 * s)))) := by
@@ -366,12 +365,12 @@ theorem HasAngularTailBound.lintegral_sphere_norm_fourier_cancellationDilate_le
       ‖𝓕 Φ (c • ξ) - 𝓕 Φ ξ‖ ≤ A * (1 - c) := by
     rw [hEq, hEq, sub_kineticSymbol_smul_eq_of_scaled_annular_cutoff hρ hR hξa hξb hc₁ hc₂ F]
     exact hF c hc₁ hc₂
-  refine (lintegral_mono fun σ => ?_).trans
+  refine (lintegral_mono fun σ ↦ ?_).trans
     (hK.lintegral_sphere_norm_sub_cos_smul_le hforward hd hs he (𝓕 Φ) ξ hA hlocalized)
   let t := ⟪e, (σ : Vel d)⟫
   let c := Real.cos (Real.arccos t / 2)
   change ENNReal.ofReal (K.ang t *
-    ‖𝓕 (fun z : Vel d => (c ^ d : ℝ)⁻¹ • Φ (c⁻¹ • z) - Φ z) ξ‖) ≤
+    ‖𝓕 (fun z : Vel d ↦ (c ^ d : ℝ)⁻¹ • Φ (c⁻¹ • z) - Φ z) ξ‖) ≤
       ENNReal.ofReal (K.ang t * ‖𝓕 Φ (c • ξ) - 𝓕 Φ ξ‖)
   by_cases ht : 0 ≤ t
   · have hc : 0 < c := Real.cos_pos_of_mem_Ioo
@@ -393,29 +392,29 @@ theorem HasAngularTailBound.lintegral_fourier_cancellationDilate_mul_le
     {Φ F : Vel d → ℂ} (hΦ : Integrable Φ)
     (hEq : ∀ z, 𝓕 Φ z = (AnnularCutoff.cutoff ρ (1 / 16) (R⁻¹ • z) : ℂ) * F z)
     {G H : Vel d → ℂ} {A : Vel d → ℝ} (hA : ∀ ξ, 0 ≤ A ξ)
-    (hG : AEStronglyMeasurable (fun ξ => (A ξ / 8) • G ξ) volume)
+    (hG : AEStronglyMeasurable (fun ξ ↦ (A ξ / 8) • G ξ) volume)
     (hH : AEStronglyMeasurable H volume)
     (hShell : ∀ ξ, G ξ ≠ 0 → R / 2 ≤ ‖ξ‖ ∧ ‖ξ‖ ≤ 3 * R)
     (hF : ∀ ξ, G ξ ≠ 0 → ∀ c : ℝ, 1 / 2 ≤ c → c ≤ 1 →
       ‖F (c • ξ) - F ξ‖ ≤ A ξ * (1 - c)) :
-    let c := fun σ : sphere (0 : Vel d) 1 => Real.cos (Real.arccos ⟪e, (σ : Vel d)⟫ / 2)
+    let c := fun σ : sphere (0 : Vel d) 1 ↦ Real.cos (Real.arccos ⟪e, (σ : Vel d)⟫ / 2)
     ∫⁻ ξ, (∫⁻ σ, ENNReal.ofReal (K.ang ⟪e, (σ : Vel d)⟫ *
-        ‖𝓕 (fun z : Vel d => ((c σ) ^ d : ℝ)⁻¹ • Φ ((c σ)⁻¹ • z) - Φ z) ξ‖)
+        ‖𝓕 (fun z : Vel d ↦ ((c σ) ^ d : ℝ)⁻¹ • Φ ((c σ)⁻¹ • z) - Φ z) ξ‖)
         ∂sphereMeasure d) * (‖G ξ‖ₑ * ‖H ξ‖ₑ) ≤
       (C * ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1) *
         (2 / (2 - 2 * s) * Real.pi ^ (2 - 2 * s)))) *
-        (eLpNorm (fun ξ => (A ξ / 8) • G ξ) 2 volume * eLpNorm H 2 volume) := by
+        (eLpNorm (fun ξ ↦ (A ξ / 8) • G ξ) 2 volume * eLpNorm H 2 volume) := by
   dsimp only
   let B : ℝ≥0∞ := C * ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1) *
     (2 / (2 - 2 * s) * Real.pi ^ (2 - 2 * s)))
-  let M := fun ξ => (A ξ / 8) • G ξ
+  let M := fun ξ ↦ (A ξ / 8) • G ξ
   change _ ≤ B * (eLpNorm M 2 volume * eLpNorm H 2 volume)
   have hprod (ξ : Vel d) : ‖M ξ * H ξ‖ₑ =
       ENNReal.ofReal (A ξ / 8) * (‖G ξ‖ₑ * ‖H ξ‖ₑ) := by
-    simp only [M, enorm_mul, Complex.real_smul, mul_assoc]
+    simp only [M, eNorm_mul, Complex.real_smul, mul_assoc]
     rw [← ofReal_norm (↑(A ξ / 8) : ℂ), Complex.norm_real,
       Real.norm_of_nonneg (div_nonneg (hA ξ) (by norm_num))]
-  refine (lintegral_mono fun ξ => ?_ : _ ≤ ∫⁻ ξ, B * ‖M ξ * H ξ‖ₑ).trans ?_
+  refine (lintegral_mono fun ξ ↦ ?_ : _ ≤ ∫⁻ ξ, B * ‖M ξ * H ξ‖ₑ).trans ?_
   · by_cases hzero : G ξ = 0
     · simp [hzero]
     · obtain ⟨hξa, hξb⟩ := hShell ξ hzero
@@ -426,7 +425,8 @@ theorem HasAngularTailBound.lintegral_fourier_cancellationDilate_mul_le
       have hbound := mul_le_mul_left hM (‖G ξ‖ₑ * ‖H ξ‖ₑ)
       exact hbound.trans_eq (by change (ENNReal.ofReal (A ξ / 8) * B) * _ = _; ac_rfl)
   · have hB : B ≠ ∞ := ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top
-    rw [lintegral_const_mul' _ _ hB, ← eLpNorm_one_eq_lintegral_enorm]
-    exact mul_le_mul_right (eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) hH hG) B
+    have hm : AEStronglyMeasurable (fun ξ ↦ M ξ * H ξ) volume := hG.mul hH
+    rw [lintegral_const_mul' _ _ hB, ← eLpNorm_one_eq_lintegral_eNorm hm]
+    exact mul_le_mul_right (eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) hG hH) B
 
 end KineticTheory.Boltzmann.NonCutoff

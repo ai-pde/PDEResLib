@@ -23,7 +23,7 @@ local notation "P" => Vel d × Vel d
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
+local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
 
 /-- The change of the first Maxwellian-weighted particle test. -/
 def particleTestDifference (g : Vel d → ℝ) (p : P × P) : ℝ :=
@@ -91,7 +91,7 @@ theorem linearizedDirichletForm_le_two_mul_particleDirichletForm (K : CollisionK
     exact ENNReal.ofReal_le_ofReal (by nlinarith)
   unfold linearizedDirichletForm particleDirichletForm
   refine (mul_le_mul_right (lintegral_mono h) _).trans_eq ?_
-  rw [lintegral_const_mul' 2 (fun x => U x + V x) (by norm_num),
+  rw [lintegral_const_mul' 2 (fun x ↦ U x + V x) (by norm_num),
     lintegral_add_left hU, ← hUV, ← two_mul]
   have hhalf : (1 / 2 : ℝ≥0∞) * 2 = 1 := by
     rw [one_div, ENNReal.inv_mul_cancel] <;> norm_num
@@ -113,10 +113,10 @@ theorem linearizedDirichletForm_le_two_mul_nonIsotropicEnergy_of_kin_rpow
     {K : CollisionKernel 3} {γ : ℝ} (hk : ∀ r > 0, K.kin r = r ^ γ) (hb : Measurable K.ang)
     {g : Vel 3 → ℝ} (hg : Measurable g) :
     linearizedDirichletForm K g ≤ 2 * nonIsotropicEnergy K g := by
-  let J : CollisionKernel 3 := ⟨fun r => |r| ^ γ, K.ang,
-    fun r => Real.rpow_nonneg (abs_nonneg r) _, K.ang_nonneg⟩
+  let J : CollisionKernel 3 := ⟨fun r ↦ |r| ^ γ, K.ang,
+    fun r ↦ Real.rpow_nonneg (abs_nonneg r) _, K.ang_nonneg⟩
   have he := NonCutoff.collisionMeasure_congr_kin_of_pos (J := J)
-    (fun r hr => (hk r hr).trans (by simp [J, abs_of_nonneg hr.le])) rfl
+    (fun r hr ↦ (hk r hr).trans (by simp [J, abs_of_nonneg hr.le])) rfl
   have hkJ : Measurable J.kin := by unfold J; fun_prop
   simpa only [linearizedDirichletForm, nonIsotropicEnergy, ← he] using
     linearizedDirichletForm_le_two_mul_nonIsotropicEnergy J hkJ hb hg
@@ -137,22 +137,24 @@ private theorem measurePreserving_exchange_labels (K : CollisionKernel d)
 the one-particle Dirichlet form is finite. -/
 theorem memLp_particleTestDifference (K : CollisionKernel d)
     {g : Vel d → ℝ} (hg : Measurable g) (hF : particleDirichletForm K g ≠ ⊤) :
-    MemLp (fun x : Z => particleTestDifference g (collisionPair x)) 2 K.collisionMeasure := by
+    MemLp (fun x : Z ↦ particleTestDifference g (collisionPair x)) 2 K.collisionMeasure := by
   have hm := (measurable_particleTestDifference hg).comp
     (continuous_collisionPair (d := d)).measurable
-  refine ⟨hm.aestronglyMeasurable, ?_⟩
-  apply (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by simp) (by simp)).2
+  apply (memLp_iff_lintegral_rpow_eNorm_lt_top
+    (by simp) (by simp) hm.aestronglyMeasurable).2
   simp only [ENNReal.toReal_ofNat]
   rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num]
   simp only [ENNReal.rpow_natCast]
   have he (r : ℝ) : ‖r‖ₑ ^ 2 = ENNReal.ofReal (r ^ 2) := by
-    rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
+    rw [← eNorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
   simp_rw [he]
   apply lt_top_iff_ne_top.mpr
   intro h
   apply hF
   have hhalf : (1 / 2 : ℝ≥0∞) ≠ 0 := ENNReal.div_ne_zero.mpr ⟨one_ne_zero, by norm_num⟩
-  simp only [particleDirichletForm, h, ENNReal.mul_top hhalf]
+  have h' : (∫⁻ x : Z, ENNReal.ofReal ((particleTestDifference g (collisionPair x)) ^ 2)
+        ∂K.collisionMeasure) = ∞ := h
+  simp only [particleDirichletForm, h', ENNReal.mul_top hhalf]
 
 /-- On the finite energy domain the linearized Dirichlet form equals the
 quadratic pairing of the two weak Maxwellian perturbation terms. -/
@@ -177,15 +179,15 @@ theorem linearizedDirichletForm_toReal_eq_neg_symmetricPerturbationPairings
   have hB : MemLp B 2 K.collisionMeasure := hAB ▸ hA.comp_measurePreserving he
   have hsum : ∀ x : Z, linearizedDifference g x = A x + B x :=
     linearizedDifference_eq_add_particleTestDifference g
-  have hI : Integrable (fun x : Z => (A x + B x) * A x) K.collisionMeasure :=
+  have hI : Integrable (fun x : Z ↦ (A x + B x) * A x) K.collisionMeasure :=
     (hA.add hB).integrable_mul hA
-  have hJ : Integrable (fun x : Z => (A x + B x) * B x) K.collisionMeasure :=
+  have hJ : Integrable (fun x : Z ↦ (A x + B x) * B x) K.collisionMeasure :=
     (hA.add hB).integrable_mul hB
   have hswap : (∫ x, (A x + B x) * B x ∂K.collisionMeasure) =
       ∫ x, (A x + B x) * A x ∂K.collisionMeasure := by
-    rw [← he.integral_comp' (fun x => (A x + B x) * A x)]
+    rw [← he.integral_comp' (fun x ↦ (A x + B x) * A x)]
     apply integral_congr_ae
-    refine Filter.Eventually.of_forall fun x => ?_
+    refine Filter.Eventually.of_forall fun x ↦ ?_
     dsimp only [Function.comp_apply]
     have h₁ : A (e x) = B x := congrFun hAB x
     have h₂ : B (e x) = A x := congrFun hBA x
@@ -201,10 +203,10 @@ theorem linearizedDirichletForm_toReal_eq_neg_symmetricPerturbationPairings
     simp [A, particleTestDifference]
   unfold linearizedDirichletForm symmetricPerturbationPairing
   simp_rw [hsum, hp, hp', htest]
-  have hm : AEStronglyMeasurable (fun x : Z => (A x + B x) ^ 2) K.collisionMeasure :=
-    ((hA.add hB).1.pow 2)
+  have hm : AEStronglyMeasurable (fun x : Z ↦ (A x + B x) ^ 2) K.collisionMeasure :=
+    ((hA.add hB).aestronglyMeasurable.pow 2)
   rw [ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat,
-    ← integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun _ => sq_nonneg _) hm]
+    ← integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun _ ↦ sq_nonneg _) hm]
   simp_rw [hsq]
   rw [integral_add hI hJ, hswap]
   have hfirst (x : Z) : A x * -A x = -(A x * A x) := by ring

@@ -66,7 +66,7 @@ Compressible Euler on `ℝⁿ` is in `FluidEquations.CompressibleEuler`, on `Hˢ
 | Declaration | Folder | Meaning |
 |---|---|---|
 | `linEuler_existence`, `linEuler_uniqueness`, `linEuler_wellPosed` | `Euler/…/LocalExistence/LinearizedTorusHs` | The linearized incompressible Euler equations `∂ₜu + ℙ((v·∇)u) = f` with a given divergence-free drift `v` bounded in `Hˢ` (`s > d/2 + 1`) are well posed in `Hˢ_σ` |
-| `euler_existence`, `euler_uniqueness`, `euler_localWellPosed` | `Euler/…/LocalExistence/TorusHs` | Local well-posedness of incompressible Euler in `Hˢ(𝕋ᵈ)`, with lifespan `c/(1 + ‖u₀‖_{Hˢ})` (Kato's two-norm scheme, `Toolkit/Kato`) |
+| `euler_existence`, `euler_uniqueness`, `euler_localWellPosed` | `Euler/…/LocalExistence/TorusHs` | Local well-posedness of incompressible Euler in `Hˢ(𝕋ᵈ)`, with lifespan `c/(1 + ‖u₀‖_{Hˢ})` (Kato's two-norm scheme, `Hyperbolic/Kato/Basic.lean`) |
 | `linNS_existence`, `linNS_uniqueness` | `NavierStokes/…/TorusHs` (`Linearized.lean`, `Difference.lean`) | The linearized Navier–Stokes equations, with a `ν`-uniform energy bound |
 | `ns_existence`, `ns_uniqueness`, `ns_localWellPosed` | `NavierStokes/…/TorusHs` | Local well-posedness of incompressible Navier–Stokes in `Hˢ(𝕋ᵈ)`, lifespan uniform in `ν` |
 | `fourierGalerkin_convergence` | `NavierStokes/…/FourierGalerkinTorus` | Spectral convergence of the Fourier–Galerkin semi-discretization of Navier–Stokes |

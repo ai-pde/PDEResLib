@@ -27,7 +27,7 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)}
 /-- **Peeling one weak derivative**: if `g` is the weak `∂_{s 0}`-derivative of `u` and `h` is the
 weak `∂^s`-derivative of `u`, then `h` is the weak `∂^{tail s}`-derivative of `g`. -/
 theorem isWeakMultiDerivU_tail {n : ℕ} (s : Fin (n + 1) → Fin d) {u g h : Lp_locU d 1 U}
-    (hg : IsWeakMultiDerivU U (fun _ : Fin 1 => s 0) u g)
+    (hg : IsWeakMultiDerivU U (fun _ : Fin 1 ↦ s 0) u g)
     (hh : IsWeakMultiDerivU U s u h) :
     IsWeakMultiDerivU U (Fin.tail s) g h := by
   intro ψ hψ
@@ -37,9 +37,9 @@ theorem isWeakMultiDerivU_tail {n : ℕ} (s : Fin (n + 1) → Fin d) {u g h : Lp
   have e2 := hh ψ hψ
   -- `∂_{s 0} (∂^{tail s} ψ) = ∂^s ψ`
   have hpt : ∀ x, iteratedFDeriv ℝ 1 (iterDerivAlong ψ (Fin.tail s)) x
-      (unitSeq (fun _ : Fin 1 => s 0)) = iteratedFDeriv ℝ (n + 1) ψ x (unitSeq s) := by
+      (unitSeq (fun _ : Fin 1 ↦ s 0)) = iteratedFDeriv ℝ (n + 1) ψ x (unitSeq s) := by
     intro x
-    change iterDerivAlong (iterDerivAlong ψ (Fin.tail s)) (fun _ : Fin 1 => s 0) x
+    change iterDerivAlong (iterDerivAlong ψ (Fin.tail s)) (fun _ : Fin 1 ↦ s 0) x
       = iterDerivAlong ψ s x
     rw [iterDerivAlong_one, iterDerivAlong_succ_left hψn s x]
   simp only [hpt] at e1
@@ -60,7 +60,7 @@ the first weak derivative `∂_{s 0} u`. -/
 theorem WkpU.isWeakMultiDerivU_weakDerivClass_tail {hU : IsOpen U} {k : ℕ} {p : ℝ≥0∞}
     (u : WkpU d k p U hU) (hk : ((2 : ℕ+) : ℕ) ≤ k) (s : Fin 2 → Fin d) :
     IsWeakMultiDerivU U (Fin.tail s)
-      (WkpU.weakDerivClass u 1 (le_trans (by norm_num) hk) (fun _ : Fin 1 => s 0))
+      (WkpU.weakDerivClass u 1 (le_trans (by norm_num) hk) (fun _ : Fin 1 ↦ s 0))
       (WkpU.weakDerivClass u 2 hk s) :=
   isWeakMultiDerivU_tail s (WeakmultiderivU_spec _ _ _ _) (WeakmultiderivU_spec _ _ _ _)
 

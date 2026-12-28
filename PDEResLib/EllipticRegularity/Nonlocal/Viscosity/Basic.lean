@@ -51,7 +51,7 @@ def nonlocalPucciMinus (σ lam Lam : ℝ) (v : E → ℝ) (x : E) : ℝ :=
 
 /-- `u` is integrable against the weight `(1 + |y|)^{−d−σ}`. -/
 def IntegrableWeighted (σ : ℝ) (u : E → ℝ) : Prop :=
-  Integrable (fun y => u y * (1 + ‖y‖) ^ (-((d : ℝ) + σ)))
+  Integrable (fun y ↦ u y * (1 + ‖y‖) ^ (-((d : ℝ) + σ)))
 
 open Classical in
 /-- `𝓜⁺_σ u ≥ f` in `Ω` in the viscosity sense. -/

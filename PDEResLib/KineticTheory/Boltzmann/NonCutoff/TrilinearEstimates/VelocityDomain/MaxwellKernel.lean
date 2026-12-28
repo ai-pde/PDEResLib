@@ -20,7 +20,7 @@ theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.regularized
     {K : CollisionKernel 3} {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) :
     IsPowerLawNonCutoff (K.regularizedPower 0) s 0 :=
   ⟨hK.s_pos, hK.s_lt_one, by norm_num, hK.forward_supported, hK.measurable_angular,
-    hK.angular_mass_finite, fun r _ => by simp [CollisionKernel.regularizedPower],
+    hK.angular_mass_finite, fun r _ ↦ by simp [CollisionKernel.regularizedPower],
     hK.grazing_asymptotic⟩
 
 end KineticTheory.Boltzmann.AMUXY.JFA

@@ -52,7 +52,7 @@ theorem measure_setOf_ne_zero_of_ae {J : Set ℝ} (hJm : MeasurableSet J) (hJ : 
   intro h0
   have h1 : volume ({s | ¬ q s} ∩ J) = 0 := by
     rw [← Measure.restrict_apply' hJm]; exact ae_iff.1 h
-  exact hJ (measure_mono_null (fun s hs => by
+  exact hJ (measure_mono_null (fun s hs ↦ by
     by_cases hq : q s
     · exact Or.inl ⟨hs, hq⟩
     · exact Or.inr ⟨hq, hs⟩) (measure_union_null h0 h1))
@@ -62,7 +62,7 @@ omit [SFinite μY] in
 theorem measure_le_inter_of_ae {B : Set Y} (hB : MeasurableSet B) {q : Y → Prop}
     (h : ∀ᵐ x ∂(μY.restrict B), q x) : μY B ≤ μY (B ∩ {x | q x}) := by
   have h0 : μY ({x | ¬ q x} ∩ B) = 0 := by rw [← Measure.restrict_apply' hB]; exact ae_iff.1 h
-  calc μY B ≤ μY (B ∩ {x | q x} ∪ {x | ¬ q x} ∩ B) := measure_mono fun x hx => by
+  calc μY B ≤ μY (B ∩ {x | q x} ∪ {x | ¬ q x} ∩ B) := measure_mono fun x hx ↦ by
         by_cases hq : q x
         · exact Or.inl ⟨hx, hq⟩
         · exact Or.inr ⟨hq, hx⟩
@@ -79,11 +79,11 @@ theorem rescale_le_iff {ε : ℝ} (hε : 0 < ε) (x c : ℝ) :
 theorem rescale_mem {γ : ℝ} {z : ℝ × Y} {r : ℝ} {u : ℝ × Y → ℝ} (hu : u ∈ pdgClass P γ z r)
     (hu1 : ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1)
     {ε : ℝ} (hε : 0 < ε) :
-    (fun y => 1 / ε * u y + -(1 - ε) / ε) ∈ pdgClass P γ z r ∧
+    (fun y ↦ 1 / ε * u y + -(1 - ε) / ε) ∈ pdgClass P γ z r ∧
       ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)),
         1 / ε * u y + -(1 - ε) / ε ≤ 1 :=
   ⟨(isBallClass_pdgClass P γ).affine z r u hu _ _ (by positivity),
-    hu1.mono fun y hy => (rescale_le_iff hε _ _).2 (by linarith)⟩
+    hu1.mono fun y hy ↦ (rescale_le_iff hε _ _).2 (by linarith)⟩
 
 /-- The chain windows `(t − (k+1)h/2, t − kh/2]`. -/
 def chainWin (t h : ℝ) (k : ℕ) : Set ℝ := Ioc (t - (k + 1) * h / 2) (t - k * h / 2)
@@ -128,7 +128,7 @@ theorem chain_steps {γ δ₂ η₂ α₂ : ℝ} (hδ₂ : 0 < δ₂) (hδ₂1 :
     set ε' := ε * η₂ ^ i with hε'
     have hε'0 : 0 < ε' := by positivity
     obtain ⟨hv, hv1⟩ := rescale_mem P hu hu1 hε'0
-    set v := fun y => 1 / ε' * u y + -(1 - ε') / ε'
+    set v := fun y ↦ 1 / ε' * u y + -(1 - ε') / ε'
     set p := z.1 - (j + 2) * h / 2 with hp
     have hwin : chainWin z.1 h (j + 1) = Ioc p (p + h / 2) := by
       rw [chainWin, hp]; push_cast; congr 1 <;> ring
@@ -138,9 +138,9 @@ theorem chain_steps {γ δ₂ η₂ α₂ : ℝ} (hδ₂ : 0 < δ₂) (hδ₂1 :
     have hS0 : volume S ≠ 0 := by
       refine measure_setOf_ne_zero_of_ae measurableSet_Ioc (by simp [Real.volume_Ioc]; positivity)
         ((ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right (by linarith)) ih).mono
-          fun τ hτ => hα₂.trans ?_)
-      refine (measure_le_inter_of_ae (q := fun x => v (τ, x) ≤ 0)
-        (P.spatial.measurableSet_ball _ _) (hτ.mono fun x hx =>
+          fun τ hτ ↦ hα₂.trans ?_)
+      refine (measure_le_inter_of_ae (q := fun x ↦ v (τ, x) ≤ 0)
+        (P.spatial.measurableSet_ball _ _) (hτ.mono fun x hx ↦
         (rescale_le_iff hε'0 (u (τ, x)) 0).2 (by linarith))).trans ?_
       exact measure_mono (inter_subset_inter_left _ (P.spatial.ball_mono _ (by linarith)))
     have hplow : z.1 - r ^ 2 < p := by
@@ -150,14 +150,14 @@ theorem chain_steps {γ δ₂ η₂ α₂ : ℝ} (hδ₂ : 0 < δ₂) (hδ₂1 :
     have hout := hV2 z r hr v hv hv1 (4 * a) (by positivity) (by linarith) p (by
         rw [one_pow, one_mul]
         have : (j + 2) * h / 2 ≤ (n₀ + 1) * h / 2 + h / 2 := by nlinarith
-        rw [hp]; linarith) (by rw [hp]; nlinarith) S (fun σ hσ => hσ.1)
-      (fun σ hσ => lt_of_lt_of_le hplow hσ.1.1.le) hS0 (fun σ hσ => hσ.2)
+        rw [hp]; linarith) (by rw [hp]; nlinarith) S (fun σ hσ ↦ hσ.1)
+      (fun σ hσ ↦ lt_of_lt_of_le hplow hσ.1.1.le) hS0 (fun σ hσ ↦ hσ.2)
     have hwin' : Ioc (p + h / 2) (p + h) = chainWin z.1 h j := by
       rw [chainWin, hp]; congr 1 <;> ring
     rw [hwin'] at hout
-    refine hout.mono fun τ hτ => ?_
+    refine hout.mono fun τ hτ ↦ ?_
     refine (ae_restrict_of_ae_restrict_of_subset (P.spatial.ball_mono _ (by linarith)) hτ).mono
-      fun x hx => ?_
+      fun x hx ↦ ?_
     have := (rescale_le_iff hε'0 _ _).1 hx
     rw [pow_succ, ← mul_assoc]
     linarith
@@ -188,7 +188,7 @@ theorem exists_initial_window {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u : ℝ × 
     have hae : ∀ᵐ s ∂(volume.restrict I), μY (B ∩ {x | u (s, x) ≤ 0}) ≤ c := by
       filter_upwards [ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 hG0),
         ae_restrict_mem measurableSet_Ioc] with s hs hsI
-      exact le_of_lt (not_le.1 fun h => hs ⟨hsI, h⟩)
+      exact le_of_lt (not_le.1 fun h ↦ hs ⟨hsI, h⟩)
     have hle : (volume.prod μY) {y | y ∈ pastRegion P.spatial z r ∧ u y ≤ 0} ≤
         ENNReal.ofReal (μ₁ / 2) * (volume.prod μY) (pastRegion P.spatial z r) := by
       calc (volume.prod μY) {y | y ∈ pastRegion P.spatial z r ∧ u y ≤ 0}
@@ -217,7 +217,7 @@ theorem exists_initial_window {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u : ℝ × 
   have hT2 : T ≤ z.1 - r ^ 2 / 2 := max_le (by
     have : (0 : ℝ) ≤ n * (ℓ / 2) := by positivity
     linarith) (by linarith)
-  refine ⟨T - ℓ, by linarith, by linarith, fun h0 => hn (measure_mono_null ?_ h0)⟩
+  refine ⟨T - ℓ, by linarith, by linarith, fun h0 ↦ hn (measure_mono_null ?_ h0)⟩
   rintro s ⟨hsG, hsT⟩
   exact ⟨by simpa using hsT, hsG.1.1, hsG.2⟩
 
@@ -283,9 +283,9 @@ theorem final_step {γ : ℝ} (hγ : 0 ≤ γ) (M : ℕ) :
     rw [← div_le_iff₀ (by positivity)]
     calc _ ≤ (⌈64 * C₀ ^ 4 * L / bβ ^ 2⌉₊ : ℝ) := Nat.le_ceil _
       _ ≤ N := by rw [hNdef]; push_cast; linarith
-  refine ⟨N, fun z r hr u hu hu1 a har hBa ε hε hfin => ?_⟩
+  refine ⟨N, fun z r hr u hu hu1 a har hBa ε hε hfin ↦ ?_⟩
   obtain ⟨hv, hv1⟩ := rescale_mem P hu hu1 hε
-  set v := fun y => 1 / ε * u y + -(1 - ε) / ε
+  set v := fun y ↦ 1 / ε * u y + -(1 - ε) / ε
   obtain ⟨g, hadm, hP, -⟩ := hv
   have hvm := P.measurable_fst z r (v, g) hadm
   have hr2 : 0 < r / 2 := by linarith
@@ -303,8 +303,8 @@ theorem final_step {γ : ℝ} (hγ : 0 ≤ γ) (M : ℕ) :
           rw [← mul_assoc, ← ENNReal.ofReal_mul hβ.le, hβdef, div_mul_cancel₀ _ (by positivity),
             ENNReal.ofReal_one, one_mul]
       _ ≤ μY (P.spatial.ball z.2 a ∩ {x | v (τ, x) ≤ 0}) :=
-          measure_le_inter_of_ae (q := fun x => v (τ, x) ≤ 0) (P.spatial.measurableSet_ball _ _)
-            (hτ.mono fun x hx => (rescale_le_iff hε (u (τ, x)) 0).2 (by linarith))
+          measure_le_inter_of_ae (q := fun x ↦ v (τ, x) ≤ 0) (P.spatial.measurableSet_ball _ _)
+            (hτ.mono fun x hx ↦ (rescale_le_iff hε (u (τ, x)) 0).2 (by linarith))
       _ ≤ _ := by
           rw [sub_self]; exact measure_mono (inter_subset_inter_left _ (P.spatial.ball_mono _ har))
   have hiso := ae_restrict_of_ae_restrict_of_subset
@@ -386,7 +386,7 @@ theorem final_step {γ : ℝ} (hγ : 0 ≤ γ) (M : ℕ) :
       ((thetaCyl_subset_parabolicCyl _ _ le_rfl hr2).trans hcyl) hv1)
     (by rw [hWeq]; exact hdens)
   rw [show r / 2 / 2 = r / 4 by ring, thetaCyl_one _ _ (by linarith)] at hout
-  refine hout.mono fun y hy => ?_
+  refine hout.mono fun y hy ↦ ?_
   have := (rescale_le_iff hε (u y) _).1 hy
   have e : 1 - 1 / (2 : ℝ) ^ N + (1 - (1 - 1 / 2 ^ N)) / 2 = 1 - 1 / 2 ^ (N + 1) := by
     rw [pow_succ]; field_simp; ring
@@ -436,11 +436,11 @@ theorem measureToPointwise_pdgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 
   set J : ℕ := ⌈16 / (δ₁ * δ₂)⌉₊ + 1 with hJdef
   set ε := η₁ * η₂ ^ J with hεdef
   have hε : 0 < ε := by positivity
-  have hε1 : ε ≤ 1 := mul_le_one₀ hη₁1 (by positivity) (pow_le_one₀ hη₂.le hη₂1)
+  have hε1 : ε ≤ 1 := (mul_le_of_le_one_left (by positivity) hη₁1).trans (pow_le_one₀ hη₂.le hη₂1)
   obtain ⟨M, hM⟩ := pow_unbounded_of_one_lt (4 / lam₁) (by norm_num : (1 : ℝ) < 2)
   obtain ⟨N, hfinal⟩ := final_step P hγ M
   refine ⟨ε / 2 ^ (N + 1), by positivity, (div_le_self hε.le (one_le_pow₀ (by norm_num))).trans hε1,
-    fun z r hr u hu hu1 hinfo => ?_⟩
+    fun z r hr u hu hu1 hinfo ↦ ?_⟩
   change ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1 at hu1
   change ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z (r / 4))),
     u y ≤ 1 - ε / 2 ^ (N + 1)
@@ -456,8 +456,11 @@ theorem measureToPointwise_pdgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 
     le_trans (by gcongr; exact min_le_left _ _) hinfo
   obtain ⟨p, hp1, hp2, hS0⟩ := exists_initial_window P hr hum hμ₁ (ℓ := h₁ / 8) (by positivity)
     (by linarith [sq_nonneg r]) hinfo'
+  let S := {σ | σ ∈ Ioc p (p + h₁ / 8) ∧ σ ∈ Ioi (z.1 - r ^ 2) ∧
+    ENNReal.ofReal (μ₁ / 2) * μY (P.spatial.ball z.2 (r / 2)) ≤
+      μY (P.spatial.ball z.2 (r / 2) ∩ {x | u (σ, x) ≤ 0})}
   have hout1 := hV1' z r hr u hu hu1 (r / 2) hr2 (by linarith) p (by rw [hlam₁sq]; linarith)
-    (by linarith [sq_nonneg r]) _ (fun σ hσ => hσ.1) (fun σ hσ => hσ.2.1) hS0 (fun σ hσ => hσ.2.2)
+    (by linarith [sq_nonneg r]) S (fun σ hσ ↦ hσ.1) (fun σ hσ ↦ hσ.2.1) hS0 (fun σ hσ ↦ hσ.2.2)
   -- the chain, at the scale `a`
   set a := lam₁ * r / 8 with ha
   have ha0 : 0 < a := by positivity
@@ -486,7 +489,7 @@ theorem measureToPointwise_pdgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 
     exact Ioc_subset_Ioc (by linarith) (by linarith)
   have hbase : ∀ᵐ τ ∂(volume.restrict (chainWin z.1 h₂ (n₀ + 1))),
       ∀ᵐ x ∂(μY.restrict (P.spatial.ball z.2 a)), u (τ, x) ≤ 1 - η₁ :=
-    (ae_restrict_of_ae_restrict_of_subset hwin hout1).mono fun τ hτ =>
+    (ae_restrict_of_ae_restrict_of_subset hwin hout1).mono fun τ hτ ↦
       ae_restrict_of_ae_restrict_of_subset (P.spatial.ball_mono _
         (show a ≤ lam₁ * (r / 2) / 2 by rw [ha]; linarith [mul_pos hlam₁ hr])) hτ
   have hα₂ : ENNReal.ofReal (1 / CD ^ 2) * μY (P.spatial.ball z.2 (4 * a)) ≤
@@ -516,11 +519,11 @@ theorem measureToPointwise_pdgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 
     have hsub := Ioc_subset_biUnion_chainWin (t := z.1) hh₂0 (n := n₀) (L := r ^ 2 / 4)
       (by linarith)
     refine ae_restrict_of_ae_restrict_of_subset hsub
-      ((ae_restrict_biUnion_finset_iff _ _ _).2 fun k hk => ?_)
+      ((ae_restrict_biUnion_finset_iff _ _ _).2 fun k hk ↦ ?_)
     have hk := Finset.mem_range.1 hk
     have := hchain (n₀ + 1 - k) (by omega)
     rw [show n₀ + 1 - (n₀ + 1 - k) = k by omega] at this
-    refine this.mono fun τ hτ => hτ.mono fun x hx => hx.trans ?_
+    refine this.mono fun τ hτ ↦ hτ.mono fun x hx ↦ hx.trans ?_
     have := mul_le_mul_of_nonneg_left
       (pow_le_pow_of_le_one hη₂.le hη₂1 (by omega : n₀ + 1 - k ≤ J)) hη₁.le
     rw [hεdef]

@@ -33,7 +33,7 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The diagonal value
 `fourierPowSMulRight (−innerSL ℝ) g w N (w, …, w) = (−2πi)^N (−‖w‖²)^N g w`. -/
 theorem fourierPowSMulRight_neg_innerSL_apply_diag (g : V → E) (w : V) (N : ℕ) :
-    VectorFourier.fourierPowSMulRight (-innerSL ℝ) g w N (fun _ => w) =
+    VectorFourier.fourierPowSMulRight (-innerSL ℝ) g w N (fun _ ↦ w) =
       (-(2 * π * Complex.I)) ^ N • ((-(‖w‖ ^ 2 : ℝ)) ^ N • g w) := by
   rw [VectorFourier.fourierPowSMulRight_apply]
   congr 2
@@ -48,7 +48,7 @@ theorem pow_mul_norm_le_norm_fourierPowSMulRight (g : V → E) (w : V) (N : ℕ)
     (2 * π) ^ N * ‖w‖ ^ N * ‖g w‖ ≤
       ‖VectorFourier.fourierPowSMulRight (-innerSL ℝ) g w N‖ := by
   have h := ContinuousMultilinearMap.le_opNorm
-    (VectorFourier.fourierPowSMulRight (-innerSL ℝ) g w N) (fun _ => w)
+    (VectorFourier.fourierPowSMulRight (-innerSL ℝ) g w N) (fun _ ↦ w)
   rw [fourierPowSMulRight_neg_innerSL_apply_diag, norm_smul, norm_smul, norm_pow, norm_pow,
     norm_neg, norm_neg, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h
   have h2pi : ‖(2 * π * Complex.I : ℂ)‖ = 2 * π := by
@@ -73,7 +73,7 @@ theorem pow_mul_norm_fourier_le {f : V → E} {N : ℕ} (hf : ContDiff ℝ N f)
     (h'f : ∀ n : ℕ, n ≤ N → Integrable (iteratedFDeriv ℝ n f)) (w : V) :
     (2 * π) ^ N * ‖w‖ ^ N * ‖𝓕 f w‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N f v‖ := by
   have h1 := Real.fourier_iteratedFDeriv (N := (N : ℕ∞)) (by exact_mod_cast hf)
-    (fun n hn => h'f n (by exact_mod_cast hn)) (n := N) le_rfl
+    (fun n hn ↦ h'f n (by exact_mod_cast hn)) (n := N) le_rfl
   have h2 : ‖𝓕 (iteratedFDeriv ℝ N f) w‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N f v‖ :=
     VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _
   rw [h1] at h2
@@ -109,13 +109,13 @@ theorem rpow_mul_norm_fourierInv_le {f : V → E} {N : ℕ} {a : ℝ}
     rw [Real.fourierInv_eq_fourier_neg]
     exact (mul_le_of_le_one_left (norm_nonneg (𝓕 f (-w)))
       (Real.rpow_le_one (norm_nonneg _) hw ha)).trans
-        (h.trans (le_add_of_nonneg_right (integral_nonneg fun _ => norm_nonneg _)))
+        (h.trans (le_add_of_nonneg_right (integral_nonneg fun _ ↦ norm_nonneg _)))
   · have h : ‖w‖ ^ a ≤ ‖w‖ ^ N := by
       rw [← Real.rpow_natCast]
       exact Real.rpow_le_rpow_of_exponent_le hw.le haN
     exact ((mul_le_mul_of_nonneg_right h (norm_nonneg _)).trans
       (pow_mul_norm_fourierInv_le' hf h'f w)).trans
-        (le_add_of_nonneg_left (integral_nonneg fun _ => norm_nonneg _))
+        (le_add_of_nonneg_left (integral_nonneg fun _ ↦ norm_nonneg _))
 
 end FourierDecayTopOrder
 

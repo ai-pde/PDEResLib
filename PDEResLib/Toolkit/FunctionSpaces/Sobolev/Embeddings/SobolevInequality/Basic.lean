@@ -72,7 +72,7 @@ theorem MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_one (hf : MemWkpZero μ
     eLpNorm f p' (μ.restrict Ω) ≤
       eLpNormLESNormFDerivOneConst μ p' *
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) 1 (μ.restrict Ω) :=
-  hf.eLpNorm_le_of_forall_contDiff le_rfl _ fun _ hφ hφc =>
+  hf.eLpNorm_le_of_forall_contDiff le_rfl _ fun _ hφ hφc ↦
     eLpNorm_le_eLpNorm_fderiv_one μ hφ hφc hp'
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on `W^{1,1}(E; F)`**, endpoint case, any Banach
@@ -81,7 +81,7 @@ theorem MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_one (hf : MemWkp μ ⊤ 1 1
     (hp' : NNReal.HolderConjugate (finrank ℝ E) p') :
     eLpNorm f p' μ ≤
       eLpNormLESNormFDerivOneConst μ p' * eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) 1 μ :=
-  hf.eLpNorm_le_of_forall_contDiff le_rfl ENNReal.one_ne_top _ fun _ hφ hφc =>
+  hf.eLpNorm_le_of_forall_contDiff le_rfl ENNReal.one_ne_top _ fun _ hφ hφc ↦
     eLpNorm_le_eLpNorm_fderiv_one μ hφ hφc hp'
 
 end Endpoint
@@ -102,7 +102,7 @@ theorem MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq_inner
     eLpNorm f p' (μ.restrict Ω) ≤
       eLpNormLESNormFDerivOfEqInnerConst μ p *
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
-  hf.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp) _ fun _ hφ hφc =>
+  hf.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp) _ fun _ hφ hφc ↦
     eLpNorm_le_eLpNorm_fderiv_of_eq_inner μ hφ hφc hp hn hp'
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on `W^{1,p}(E; F)`**, any Hilbert space `F`: for
@@ -112,7 +112,7 @@ theorem MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq_inner (hf : MemWkp μ
     (hp : 1 ≤ p) (hn : 0 < finrank ℝ E) (hp' : (p' : ℝ)⁻¹ = p⁻¹ - (finrank ℝ E : ℝ)⁻¹) :
     eLpNorm f p' μ ≤
       eLpNormLESNormFDerivOfEqInnerConst μ p * eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ :=
-  hf.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp) ENNReal.coe_ne_top _ fun _ hφ hφc =>
+  hf.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp) ENNReal.coe_ne_top _ fun _ hφ hφc ↦
     eLpNorm_le_eLpNorm_fderiv_of_eq_inner μ hφ hφc hp hn hp'
 
 end Inner
@@ -132,7 +132,7 @@ theorem MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq (hf : MemWkpZero 
     eLpNorm f p' (μ.restrict Ω) ≤
       SNormLESNormFDerivOfEqConst F μ p *
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
-  hf.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp) _ fun _ hφ hφc =>
+  hf.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp) _ fun _ hφ hφc ↦
     eLpNorm_le_eLpNorm_fderiv_of_eq μ hφ hφc hp hn hp'
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on `W^{1,p}(E; F)`**, `F` finite-dimensional: for
@@ -141,7 +141,7 @@ theorem MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq (hf : MemWkpZero 
 theorem MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq (hf : MemWkp μ ⊤ p 1 f)
     (hp : 1 ≤ p) (hn : 0 < finrank ℝ E) (hp' : (p' : ℝ)⁻¹ = p⁻¹ - (finrank ℝ E : ℝ)⁻¹) :
     eLpNorm f p' μ ≤ SNormLESNormFDerivOfEqConst F μ p * eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ :=
-  hf.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp) ENNReal.coe_ne_top _ fun _ hφ hφc =>
+  hf.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp) ENNReal.coe_ne_top _ fun _ hφ hφc ↦
     eLpNorm_le_eLpNorm_fderiv_of_eq μ hφ hφc hp hn hp'
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on `W₀^{1,p}(Ω; F)` with the Sobolev conjugate**,
@@ -167,8 +167,10 @@ theorem MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_le (hf : MemWkpZero 
       eLpNormLESNormFDerivOfLeConst F μ Ω p q *
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   hf.eLpNorm_le_of_forall_testFunction_fderiv (by exact_mod_cast hp)
-    Measure.AbsolutelyContinuous.rfl _ fun φ => by
-      rw [eLpNorm_restrict_eq_of_support_subset ((subset_tsupport _).trans φ.tsupport_subset),
+    Measure.AbsolutelyContinuous.rfl _ fun φ ↦ by
+      have hd := (φ.contDiff.continuous_fderiv (by simp)).aestronglyMeasurable (μ := μ)
+      rw [eLpNorm_restrict_eq_of_support_subset φ.contDiff.continuous.aestronglyMeasurable
+        ((subset_tsupport _).trans φ.tsupport_subset),
         eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset]
       exact eLpNorm_le_eLpNorm_fderiv_of_le μ (φ.contDiff.of_le (by exact_mod_cast le_top))
         ((subset_tsupport _).trans φ.tsupport_subset) hp h2p hpq hΩ
@@ -182,7 +184,7 @@ theorem exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_isBounded
     ∃ C : ℝ≥0, 0 < C ∧ ∀ f : E → F, MemWkpZero μ Ω p 1 f →
       eLpNorm f q (μ.restrict Ω) ≤ C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
   refine ⟨eLpNormLESNormFDerivOfLeConst F μ Ω p q + 1, add_pos_of_nonneg_of_pos zero_le
-    one_pos, fun f hf => (hf.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_le hp h2p ?_ hΩ).trans ?_⟩
+    one_pos, fun f hf ↦ (hf.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_le hp h2p ?_ hΩ).trans ?_⟩
   rotate_left
   · gcongr
     exact_mod_cast le_self_add
@@ -213,7 +215,8 @@ private theorem eLpNorm_weakIteratedFDeriv_le_enorm_derivLp {F : Type*} [NormedA
     [NormedSpace ℝ F] [CompleteSpace F] {r : ℝ≥0∞} (u : WkpSpace μ Ω r 1 F) :
     eLpNorm (weakIteratedFDeriv μ Ω 1 u) r (μ.restrict Ω) ≤ ‖WkpSpace.derivLp 1 le_rfl u‖ₑ := by
   rw [WkpSpace.enorm_derivLp]
-  exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable fun x ↦
+      FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on the bundled `W₀^{1,p}(Ω; F)`**, `F`
 finite-dimensional, `Du` measured in the norm of `FrobeniusMultilinear`: for `1 ≤ p` and

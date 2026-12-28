@@ -101,14 +101,14 @@ theorem tsum_int_le_of_le {g : ℤ → ℝ≥0∞} {A r s : ℝ≥0∞} (k₀ : 
     ∑' k : ℤ, g k ≤ A * ((1 - r)⁻¹ + (1 - s)⁻¹) := by
   have hshift : ∑' k : ℤ, g k = ∑' k : ℤ, g (k₀ + 1 + k) :=
     ((Equiv.addLeft (k₀ + 1)).tsum_eq g).symm
-  rw [hshift, ← tsum_nat_add_neg_add_one (f := fun k : ℤ => g (k₀ + 1 + k)) ENNReal.summable]
+  rw [hshift, ← tsum_nat_add_neg_add_one (f := fun k : ℤ ↦ g (k₀ + 1 + k)) CompleteLattice.summable]
   calc ∑' n : ℕ, (g (k₀ + 1 + (n : ℤ)) + g (k₀ + 1 + (-((n : ℤ) + 1))))
       ≤ ∑' n : ℕ, (A * s ^ n + A * r ^ n) := by
-        refine ENNReal.tsum_le_tsum fun n => add_le_add (hpos n) ?_
+        refine tsum_le_tsum fun n ↦ add_le_add (hpos n) ?_
         have : k₀ + 1 + (-((n : ℤ) + 1)) = k₀ - n := by ring
         rw [this]; exact hneg n
     _ = A * (1 - s)⁻¹ + A * (1 - r)⁻¹ := by
-        rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left, ENNReal.tsum_geometric,
+        rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left, ENNReal.tsum_geometric,
           ENNReal.tsum_geometric]
     _ = A * ((1 - r)⁻¹ + (1 - s)⁻¹) := by ring
 
@@ -169,7 +169,7 @@ theorem tsum_zpow_mul_div_one_add_pow_le {m N : ℕ} (hm : 0 < m) (hmN : m < N) 
     (hρ : 0 < ρ) :
     ∑' k : ℤ, ENNReal.ofReal ((2 : ℝ) ^ (k * m) / (1 + 2 ^ k * ρ) ^ N) ≤
       ENNReal.ofReal (4 / ρ ^ m) := by
-  have key := tsum_int_le_of_le (g := fun k : ℤ =>
+  have key := tsum_int_le_of_le (g := fun k : ℤ ↦
       ENNReal.ofReal ((2 : ℝ) ^ (k * m) / (1 + 2 ^ k * ρ) ^ N))
     (A := ENNReal.ofReal (1 / ρ ^ m)) (r := 2⁻¹) (s := 2⁻¹) (Int.log 2 ρ⁻¹) ?_ ?_
   · refine key.trans (le_of_eq ?_)
@@ -198,7 +198,7 @@ theorem tsum_zpow_mul_div_one_add_pow_le {m N : ℕ} (hm : 0 < m) (hmN : m < N) 
 /-- A one-sided geometric frequency-gap sum is bounded on two square-summable
 sequences, uniformly in both finite summation cutoffs. -/
 theorem sum_range_pow_mul_sum_range_abs_mul_add_le
-    (a b : ℕ → ℝ) (ha : Summable (fun j => a j ^ 2)) (hb : Summable (fun j => b j ^ 2))
+    (a b : ℕ → ℝ) (ha : Summable (fun j ↦ a j ^ 2)) (hb : Summable (fun j ↦ b j ^ 2))
     {q : ℝ} (hq : 0 ≤ q) (hq₁ : q < 1) (M N : ℕ) :
     ∑ k ∈ Finset.range M, q ^ k * ∑ j ∈ Finset.range N, |a j * b (j + k)| ≤
       (1 - q)⁻¹ * (Real.sqrt (∑' j, a j ^ 2) * Real.sqrt (∑' j, b j ^ 2)) := by
@@ -206,23 +206,23 @@ theorem sum_range_pow_mul_sum_range_abs_mul_add_le
   let B := Real.sqrt (∑' j, b j ^ 2)
   have hinner (k : ℕ) : ∑ j ∈ Finset.range N, |a j * b (j + k)| ≤ A * B := by
     have hbshift : ∑ j ∈ Finset.range N, b (j + k) ^ 2 ≤ ∑' j, b j ^ 2 := by
-      rw [← Finset.sum_image (s := Finset.range N) (f := fun j => b j ^ 2) (g := fun j => j + k)
-        (fun _ _ _ _ he => Nat.add_right_cancel he)]
-      exact hb.sum_le_tsum _ (fun _ _ => sq_nonneg _)
+      rw [← Finset.sum_image (s := Finset.range N) (f := fun j ↦ b j ^ 2) (g := fun j ↦ j + k)
+        (fun _ _ _ _ he ↦ Nat.add_right_cancel he)]
+      exact hb.sum_le_tsum _ (fun _ _ ↦ sq_nonneg _)
     simp_rw [abs_mul]
     refine (Real.sum_mul_le_sqrt_mul_sqrt (Finset.range N)
-      (fun j => |a j|) (fun j => |b (j + k)|)).trans ?_
+      (fun j ↦ |a j|) (fun j ↦ |b (j + k)|)).trans ?_
     simp only [sq_abs]
-    exact mul_le_mul (Real.sqrt_le_sqrt (ha.sum_le_tsum _ (fun _ _ => sq_nonneg _)))
+    exact mul_le_mul (Real.sqrt_le_sqrt (ha.sum_le_tsum _ (fun _ _ ↦ sq_nonneg _)))
       (Real.sqrt_le_sqrt hbshift) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
   calc
     _ ≤ ∑ k ∈ Finset.range M, q ^ k * (A * B) :=
-      Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hinner k) (pow_nonneg hq _)
+      Finset.sum_le_sum fun k _ ↦ mul_le_mul_of_nonneg_left (hinner k) (pow_nonneg hq _)
     _ = (∑ k ∈ Finset.range M, q ^ k) * (A * B) := (Finset.sum_mul ..).symm
     _ ≤ _ := by
       have hgeo : ∑ k ∈ Finset.range M, q ^ k ≤ (1 - q)⁻¹ := by
         rw [← tsum_geometric_of_lt_one hq hq₁]
-        exact (summable_geometric_of_lt_one hq hq₁).sum_le_tsum _ (fun _ _ => pow_nonneg hq _)
+        exact (summable_geometric_of_lt_one hq hq₁).sum_le_tsum _ (fun _ _ ↦ pow_nonneg hq _)
       exact mul_le_mul_of_nonneg_right hgeo (by dsimp [A, B]; positivity)
 
 end DyadicSums

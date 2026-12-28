@@ -24,7 +24,7 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_low_maxwell_le
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∃ φ : ℝ → ℝ, ∃ φa : ℕ → ℝ → ℝ,
       Measurable φ ∧ (∀ z : Vel 3, φ ‖z‖ = χ.block 0 z) ∧
-      (∀ j, Continuous (φa j) ∧ Integrable (fun z : Vel 3 => (φa j ‖z‖ : ℂ)) ∧
+      (∀ j, Continuous (φa j) ∧ Integrable (fun z : Vel 3 ↦ (φa j ‖z‖ : ℂ)) ∧
         ∀ z : Vel 3, (φa j ‖z‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ j
           (𝓕 (χ.lowSchwartz 0 : Vel 3 → ℂ))) z) ∧
       ∀ (N : ℕ) (g h f : 𝓢(Vel 3, ℂ)), (∀ v, (g v).im = 0) →
@@ -61,7 +61,7 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_low_maxwell_le
   refine ⟨φ, ψ₁, hφ, he, hrep₁, ?_⟩
   have hp : ¬(0 + 2 * s ≤ 0) := by linarith
   have hB' : HasLowHighAndComparableBlockBound K φ s C 1 χ := by
-    simpa only [true_and, if_true, if_neg hp, ENNReal.ofReal_one, mul_one] using hB
+    simpa only [true_and, ite_true, ite_eq_right hp, ENNReal.ofReal_one, mul_one] using hB
   intro N g h f hg hh hreal
   let low (u : 𝓢(Vel 3, ℂ)) := χ.schwartzLowOp N u
   have hlow (u : 𝓢(Vel 3, ℂ)) (hr : ∀ v, (u v).im = 0) : ∀ v, (low u v).im = 0 := by
@@ -73,10 +73,10 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_low_maxwell_le
       hχ (LinearIsometryEquiv.neg ℝ : Vel 3 ≃ₗᵢ[ℝ] Vel 3) _
     simp only [Besov.Cutoff.lowSchwartz_apply, Besov.Cutoff.low, smul_neg,
       Complex.star_def, Complex.conj_ofReal]
-    exact congrArg (fun r : ℝ => (r : ℂ)) he
+    exact congrArg (fun r : ℝ ↦ (r : ℂ)) he
   let M := Finset.range (N + 1)
-  let S (p : ℕ) := M.filter (fun l => l < p + 5 ∧ p < l + 5)
-  let U (p : ℕ) := M.filter (fun m => p ≤ m + 10 ∧ m ≤ p + 10)
+  let S (p : ℕ) := M.filter (fun l ↦ l < p + 5 ∧ p < l + 5)
+  let U (p : ℕ) := M.filter (fun m ↦ p ≤ m + 10 ∧ m ≤ p + 10)
   have hS (p : ℕ) : S p ⊆ Finset.Icc (p - 4) (p + 4) := by
     intro l hl
     have hm := (Finset.mem_filter.mp hl).2
@@ -86,10 +86,10 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_low_maxwell_le
     have hm := (Finset.mem_filter.mp hl).2
     exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
   have hP (j : ℕ) (G H T : 𝓢(Vel 3, ℂ)) :
-      signedWeakCollision K (ψ₁ j) (fun v => (G v).re) (fun v => (H v).re) T =
-        signedWeakCollision K (ψ₄ j) (fun v => (G v).re) (fun v => (H v).re) T := by
+      signedWeakCollision K (ψ₁ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T =
+        signedWeakCollision K (ψ₄ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T := by
     unfold signedWeakCollision
-    refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+    refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
     have hp : ψ₁ j ‖v - vs‖ = ψ₄ j ‖v - vs‖ := Complex.ofReal_injective
       (((hrep₁ j).2.2 (v - vs)).trans ((hrep₄ j).2.2 (v - vs)).symm)
     dsimp only
@@ -104,7 +104,7 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_low_maxwell_le
     simpa only [D, H, T, mul_pow, mul_assoc] using h₁ g h (low f) hg hh (hlow f hreal))
   have hgap (l : ℕ) : l - 5 + 5 ≤ l ↔ 5 ≤ l := by omega
   have H₂ := ENNReal.le_rpow_half_mul_of_sq_le (A := A₂) (y := C * D * (H h * T (low f))) (by
-    simpa only [D, H, T, mul_pow, mul_assoc, hgap] using h₂ (q := 1) hab hB' (fun l => l - 5)
+    simpa only [D, H, T, mul_pow, mul_assoc, hgap] using h₂ (q := 1) hab hB' (fun l ↦ l - 5)
       g h (low f) (hlow f hreal))
   have H₃ := ENNReal.le_rpow_half_mul_of_sq_le (A := A₃) (y := C * D * (H h * T f)) (by
     simpa only [D, H, T, mul_pow, mul_assoc] using h₃ (q := 1) hab hB' S U hS hU g h f hreal)
@@ -152,7 +152,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_low_maxwell_le
       (∀ z : Vel 3, φ ‖z‖ = χ.block 0 z) ∧
       ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖signedWeakCollision K φ (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
+      ‖signedWeakCollision K φ (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         B * eLpNorm g 1 volume *
           (‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :
             PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
@@ -169,22 +169,22 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_low_maxwell_le
   have hrad (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) (v : Vel 3) : P (A v) = P v := by
     rw [← hR, ← hR, A.norm_map]
   have hre (v : Vel 3) : (P v).im = 0 := by rw [← hR, Complex.ofReal_im]
-  have hpi : Integrable (fun v : Vel 3 => φ ‖v‖) := by
-    refine P.integrable.re.congr (ae_of_all _ fun v => ?_)
+  have hpi : Integrable (fun v : Vel 3 ↦ φ ‖v‖) := by
+    refine P.integrable.re.congr (ae_of_all _ fun v ↦ ?_)
     change (P v).re = φ ‖v‖
     rw [← hR, Complex.ofReal_re]
   have hpm := integrable_radial_schwartz_remainderWeight hK hφ P hR
-  have hφa (j : ℕ) : Integrable (fun v : Vel 3 => φa j ‖v‖) := by
+  have hφa (j : ℕ) : Integrable (fun v : Vel 3 ↦ φa j ‖v‖) := by
     simpa using ((hRep j).2.1).re
   have hex (j : ℕ) : ∃ W : 𝓢(Vel 3, ℂ), (∀ z, (φa j ‖z‖ : ℂ) = W z) ∧
-      𝓕 (fun z : Vel 3 => (φa j ‖z‖ : ℂ)) =
-        separatedKineticSymbol ρ j (𝓕 (fun z : Vel 3 => (φ ‖z‖ : ℂ))) := by
+      𝓕 (fun z : Vel 3 ↦ (φa j ‖z‖ : ℂ)) =
+        separatedKineticSymbol ρ j (𝓕 (fun z : Vel 3 ↦ (φ ‖z‖ : ℂ))) := by
     obtain ⟨ψ, -, W, hW, hInv, hFourier⟩ :=
       exists_real_profile_fourierInv_cutoff_schwartz hρ j P hre hrad
     have he (z : Vel 3) : (φa j ‖z‖ : ℂ) = (ψ ‖z‖ : ℂ) := by
       rw [(hRep j).2.2 z, hInv]
       rfl
-    refine ⟨W, fun z => (he z).trans (hW z), ?_⟩
+    refine ⟨W, fun z ↦ (he z).trans (hW z), ?_⟩
     rw [funext he, funext hR]
     exact funext hFourier
   choose W hW hF using hex
@@ -194,7 +194,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_low_maxwell_le
   have hma (j : ℕ) := integrable_radial_schwartz_remainderWeight hK
     (hRep j).1.measurable (W j) (hW j)
   have hl := tendsto_groupedWeakCollisionSum χ hEven hK hf hρ φ φa hφ
-    (fun j => (hRep j).1.measurable) hpi hφa hpm hma hF g h f hg hh hreal
-  exact le_of_tendsto hl.enorm (Eventually.of_forall fun N => hgrouped N g h f hg hh hreal)
+    (fun j ↦ (hRep j).1.measurable) hpi hφa hpm hma hF g h f hg hh hreal
+  exact le_of_tendsto hl.eNorm (Eventually.of_forall fun N ↦ hgrouped N g h f hg hh hreal)
 
 end KineticTheory.Boltzmann.NonCutoff

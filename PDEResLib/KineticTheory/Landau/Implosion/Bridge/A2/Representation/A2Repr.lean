@@ -30,7 +30,7 @@ open FluidEquations.CompressibleEuler.Implosion (ImplodingProfile R3)
 open FluidEquations.CompressibleEuler.Implosion.LinearStability
 
 /-- The tuple `(e_{i 0}, …, e_{i (j-1)})` of coordinate vectors of `ℝ³`. -/
-local notation "𝐞[" i "]" => fun l => EuclideanSpace.single ((i : Fin _ → Fin 3) l) (1 : ℝ)
+local notation "𝐞[" i "]" => fun l ↦ EuclideanSpace.single ((i : Fin _ → Fin 3) l) (1 : ℝ)
 
 variable {P : ImplodingProfile} {χ : R3 → ℝ} {w : Phi1Weight P χ} {η : ℝ}
 
@@ -46,7 +46,7 @@ theorem evalR_cons_single {j : ℕ} (i : Fin j → Fin 3) (X : R3) (a : Fin 3)
       evalC w η hϖ k (Fin.cons a i) X x := by
   rw [dEvalR_apply]
   simp only [FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, evalR_apply]
-  rw [Finset.sum_eq_single a (fun b _ hb => by simp [hb]) (by simp)]
+  rw [Finset.sum_eq_single a (fun b _ hb ↦ by simp [hb]) (by simp)]
   simp
 
 /-- **The derivatives of the representation** are the evaluations. -/
@@ -64,9 +64,9 @@ theorem iteratedFDeriv_repr_apply : ∀ {j : ℕ} (i : Fin j → Fin 3), j + 6 �
     rw [HyperbolicEquations.iteratedFDeriv_cons_apply
       ((contDiff_repr (m := j + 1) (by omega) x).differentiable_iteratedFDeriv
         (by exact_mod_cast Nat.lt_succ_self j) X)]
-    have hfun : (fun Y => iteratedFDeriv ℝ j (repr x) Y 𝐞[Fin.tail i]) =
-        fun Y => evalR (w := w) (η := η) (hϖ := hϖ) (k := k) (Fin.tail i) Y x :=
-      funext fun Y => ih _ (by omega) x Y
+    have hfun : (fun Y ↦ iteratedFDeriv ℝ j (repr x) Y 𝐞[Fin.tail i]) =
+        fun Y ↦ evalR (w := w) (η := η) (hϖ := hϖ) (k := k) (Fin.tail i) Y x :=
+      funext fun Y ↦ ih _ (by omega) x Y
     rw [hfun]
     unfold HyperbolicEquations.pd
     have hd := (hasFDerivAt_evalR (w := w) (η := η) (hϖ := hϖ) (k := k) (by omega)
@@ -97,7 +97,7 @@ theorem evalC_incl {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hkk : 2 * k ≤ 2 * 
     evalC w η hϖ k i X (w.incl P (w.par η ϖ' hϖ') (w.par η ϖ hϖ) rfl rfl hkk le_rfl x) =
       evalC w η hϖ' k' i X x := by
   refine eq_of_ofRad ((evalC w η hϖ k i X).continuous.comp (ContinuousLinearMap.continuous _))
-    (evalC w η hϖ' k' i X).continuous (fun W => ?_) x
+    (evalC w η hϖ' k' i X).continuous (fun W ↦ ?_) x
   have e := Phi1Weight.incl_ofRad' P w (w.par η ϖ' hϖ') (w.par η ϖ hϖ) rfl rfl hkk le_rfl W
   rw [Function.comp_apply, e, evalC_ofRad hj, evalC_ofRad (by omega)]
 
@@ -130,12 +130,13 @@ theorem densK_nonneg (hϖ : 0 < ϖ) (k : ℕ) (X : R3) (u v : St5) :
 /-- `wNormSq` is continuous. -/
 theorem continuous_wNormSq_fun : Continuous wNormSq := by
   unfold wNormSq
-  exact continuous_finsetSum _ fun c _ => continuous_const.mul
-    ((continuous_norm.comp (PiLp.continuous_apply 2 _ c)).pow 2)
+  refine continuous_finsetSum _ fun c _ ↦ ?_
+  have hc : Continuous (fun v : St5 ↦ v c) := PiLp.continuous_apply 2 _ c
+  exact continuous_const.mul (hc.norm.pow 2)
 
-/-- `fun q : St5 × St5 => densK w η ϖ k X q.1 q.2` is continuous. -/
+/-- `fun q : St5 × St5 ↦ densK w η ϖ k X q.1 q.2` is continuous. -/
 theorem continuous_densK (k : ℕ) (X : R3) :
-    Continuous fun q : St5 × St5 => densK w η ϖ k X q.1 q.2 := by
+    Continuous fun q : St5 × St5 ↦ densK w η ϖ k X q.1 q.2 := by
   unfold densK
   exact (continuous_const.mul (continuous_wNormSq_fun.comp continuous_fst)).add
     (continuous_const.mul (continuous_const.mul (continuous_wNormSq_fun.comp continuous_snd)))
@@ -154,15 +155,15 @@ theorem xNormSq_eq_integral_densK {k : ℕ} (hk : 1 ≤ k) (W : radialTest) :
   have hWc := W.2.2.1
   have e : 2 * (k0 + 1) = (2 * k0 + 1) + 1 := by ring
   rw [e, xNormSq_succ_eq, ladN]
-  have i1 : Integrable fun X => w.field X ^ (2 * ((2 * k0 + 1) + 1)) * bracket X ^ η *
+  have i1 : Integrable fun X ↦ w.field X ^ (2 * ((2 * k0 + 1) + 1)) * bracket X ^ η *
       ladD (W : R3 → St5) ((2 * k0 + 1) + 1) X :=
     integrable_mul_hd hW hWc ((2 * k0 + 1) + 1)
-      (g := fun X => w.field X ^ (2 * ((2 * k0 + 1) + 1)) * bracket X ^ η)
+      (g := fun X ↦ w.field X ^ (2 * ((2 * k0 + 1) + 1)) * bracket X ^ η)
       ((w.contDiff_field'.continuous.pow _).mul (continuous_bracket_rpow η))
-  have i2 : Integrable fun X => bracket X ^ (2 * ((0 : ℕ) : ℝ) + η) * ladD (W : R3 → St5) 0 X :=
+  have i2 : Integrable fun X ↦ bracket X ^ (2 * ((0 : ℕ) : ℝ) + η) * ladD (W : R3 → St5) 0 X :=
     integrable_mul_hd hW hWc 0 (continuous_bracket_rpow (2 * ((0 : ℕ) : ℝ) + η))
   rw [← integral_const_mul, ← integral_add i1 (i2.const_mul _)]
-  refine integral_congr_ae (Eventually.of_forall fun X => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun X ↦ ?_)
   simp only [densK]
   rw [← e, ladD_two_mul, hd_zero]
   simp
@@ -185,7 +186,7 @@ theorem lintegral_densK_le {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 1 ≤ k
   choose W hW using hu
   have hk2 : 2 ≤ k' := by omega
   -- pointwise convergence
-  have hpt : ∀ X, Tendsto (fun m => ENNReal.ofReal (densK w η ϖ k X
+  have hpt : ∀ X, Tendsto (fun m ↦ ENNReal.ofReal (densK w η ϖ k X
       (lapIter k (W m : R3 → St5) X) ((W m : R3 → St5) X))) atTop
       (𝓝 (ENNReal.ofReal (densK w η ϖ k X (∑ i, evalC w η hϖ' k' (d i) X x)
         (repr (w := w) (η := η) (hϖ := hϖ') (k := k') x X)))) := by
@@ -193,16 +194,16 @@ theorem lintegral_densK_le {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 1 ≤ k
     have h1 : ∀ m, lapIter k (W m : R3 → St5) X = ∑ i, evalC w η hϖ' k' (d i) X (u m) := by
       intro m
       rw [hd _ (W m).2.1, ← hW m]
-      exact Finset.sum_congr rfl fun i _ => (evalC_ofRad (by omega) _ X _).symm
+      exact Finset.sum_congr rfl fun i _ ↦ (evalC_ofRad (by omega) _ X _).symm
     have h2 : ∀ m, (W m : R3 → St5) X = repr (w := w) (η := η) (hϖ := hϖ') (k := k') (u m) X := by
       intro m
       rw [← hW m, repr_ofRad hk2]
-    have hc : Tendsto (fun m => ((∑ i, evalC w η hϖ' k' (d i) X (u m) : St5),
+    have hc : Tendsto (fun m ↦ ((∑ i, evalC w η hϖ' k' (d i) X (u m) : St5),
         repr (w := w) (η := η) (hϖ := hϖ') (k := k') (u m) X)) atTop
         (𝓝 ((∑ i, evalC w η hϖ' k' (d i) X x : St5),
           repr (w := w) (η := η) (hϖ := hϖ') (k := k') x X)) := by
       refine Tendsto.prodMk_nhds ?_ ?_
-      · exact tendsto_finsetSum _ fun i _ =>
+      · exact tendsto_finsetSum _ fun i _ ↦
           ((evalC w η hϖ' k' (d i) X).continuous.tendsto x).comp hlim
       · exact ((evalC w η hϖ' k' (Fin.elim0 : Fin 0 → Fin 3) X).continuous.tendsto x).comp hlim
     have hd' := ENNReal.tendsto_ofReal (((continuous_densK (w := w) (η := η) (ϖ := ϖ) k
@@ -214,9 +215,9 @@ theorem lintegral_densK_le {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 1 ≤ k
       ((W m : R3 → St5) X)) = ENNReal.ofReal (‖(inclK w η hϖ hϖ' hkk') (u m)‖ ^ 2) := by
     intro m
     have hcW := (W m).2.1
-    have hi : Integrable fun X => densK w η ϖ k X (lapIter k (W m : R3 → St5) X)
+    have hi : Integrable fun X ↦ densK w η ϖ k X (lapIter k (W m : R3 → St5) X)
         ((W m : R3 → St5) X) := by
-      have hc : Continuous fun X => densK w η ϖ k X (lapIter k (W m : R3 → St5) X)
+      have hc : Continuous fun X ↦ densK w η ϖ k X (lapIter k (W m : R3 → St5) X)
           ((W m : R3 → St5) X) := by
         unfold densK
         exact (((w.contDiff_field'.continuous.pow _).mul (continuous_bracket_rpow η)).mul
@@ -225,17 +226,17 @@ theorem lintegral_densK_le {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 1 ≤ k
             (continuous_wNormSq' hcW.continuous)))
       refine hc.integrable_of_hasCompactSupport ?_
       refine HasCompactSupport.intro ((W m).2.2.1.isCompact.union
-        (hasCompactSupport_lapIter k (W m).2.2.1).isCompact) fun X hX => ?_
+        (hasCompactSupport_lapIter k (W m).2.2.1).isCompact) fun X hX ↦ ?_
       have h0 : (W m : R3 → St5) X = 0 :=
-        image_eq_zero_of_notMem_tsupport fun h => hX (Or.inl h)
+        image_eq_zero_of_notMem_tsupport fun h ↦ hX (Or.inl h)
       have h1 : lapIter k (W m : R3 → St5) X = 0 :=
-        image_eq_zero_of_notMem_tsupport fun h => hX (Or.inr h)
+        image_eq_zero_of_notMem_tsupport fun h ↦ hX (Or.inr h)
       simp [densK, h0, h1, wNormSq]
     rw [← ofReal_integral_eq_lintegral_ofReal hi
-      (Eventually.of_forall fun X => densK_nonneg hϖ _ X _ _),
+      (Eventually.of_forall fun X ↦ densK_nonneg hϖ _ X _ _),
       ← xNormSq_eq_integral_densK hk, ← hW m, hι, norm_ofRad_sq]
     rfl
-  have hmeas : ∀ m, Measurable fun X => ENNReal.ofReal (densK w η ϖ k X
+  have hmeas : ∀ m, Measurable fun X ↦ ENNReal.ofReal (densK w η ϖ k X
       (lapIter k (W m : R3 → St5) X) ((W m : R3 → St5) X)) := by
     intro m
     have hcW := (W m).2.1
@@ -245,12 +246,12 @@ theorem lintegral_densK_le {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 1 ≤ k
       (continuous_wNormSq' (contDiff_lapIter k hcW).continuous)).add
       (continuous_const.mul ((continuous_bracket_rpow η).mul (continuous_wNormSq' hcW.continuous)))
   have hF := lintegral_liminf_le (μ := volume) (u := atTop) hmeas
-  have hlhs : ∫⁻ X, liminf (fun m => ENNReal.ofReal (densK w η ϖ k X
+  have hlhs : ∫⁻ X, liminf (fun m ↦ ENNReal.ofReal (densK w η ϖ k X
       (lapIter k (W m : R3 → St5) X) ((W m : R3 → St5) X))) atTop =
       ∫⁻ X, ENNReal.ofReal (densK w η ϖ k X (∑ i, evalC w η hϖ' k' (d i) X x)
         (repr (w := w) (η := η) (hϖ := hϖ') (k := k') x X)) :=
-    lintegral_congr fun X => (hpt X).liminf_eq
-  have hrhs : Tendsto (fun m => ENNReal.ofReal (‖(inclK w η hϖ hϖ' hkk') (u m)‖ ^ 2)) atTop
+    lintegral_congr fun X ↦ (hpt X).liminf_eq
+  have hrhs : Tendsto (fun m ↦ ENNReal.ofReal (‖(inclK w η hϖ hϖ' hkk') (u m)‖ ^ 2)) atTop
       (𝓝 (ENNReal.ofReal (‖(inclK w η hϖ hϖ' hkk') x‖ ^ 2))) :=
     ENNReal.tendsto_ofReal ((((continuous_norm.comp (inclK w η hϖ hϖ' hkk').continuous).tendsto
       x).comp hlim).pow 2)
@@ -276,7 +277,7 @@ def IsSmoothX (x : XC (w.par η ϖ hϖ) (2 * k)) : Prop :=
 /-- **The representation of a smooth element is `C^∞`.** -/
 theorem IsSmoothX.contDiff_repr (hk : 2 ≤ k) {x : XC (w.par η ϖ hϖ) (2 * k)}
     (hx : IsSmoothX w η hϖ k x) : ContDiff ℝ ∞ (repr x) := by
-  refine contDiff_infty.2 fun m => ?_
+  refine contDiff_infty.2 fun m ↦ ?_
   obtain ⟨y, hy⟩ := hx (k + m + 3) (by omega)
   rw [← hy, repr_inclK hk]
   exact KineticTheory.Landau.Implosion.A2.contDiff_repr (by omega) y

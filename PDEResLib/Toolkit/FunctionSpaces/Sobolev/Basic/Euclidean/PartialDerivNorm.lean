@@ -27,7 +27,7 @@ variable {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [Compl
 omit [CompleteSpace F] in
 /-- `‖A (e_{s 0}, …, e_{s (j-1)})‖ ≤ ‖A‖` for the operator norm. -/
 theorem norm_apply_single_le_norm {j : ℕ} (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F)
-    (s : Fin j → Fin n) : ‖A fun m => EuclideanSpace.single (s m) 1‖ ≤ ‖A‖ := by
+    (s : Fin j → Fin n) : ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ ≤ ‖A‖ := by
   refine (A.le_opNorm _).trans (le_of_eq ?_)
   simp
 
@@ -38,8 +38,10 @@ theorem WkpSpace.toReal_eLpNorm_weakPartialDeriv_le_norm {μ : Measure (Euclidea
     {k : ℕ} (u : WkpSpace μ Ω p k F) {α : Fin n → ℕ} (hα : ∑ i, α i ≤ k) :
     (eLpNorm (weakPartialDeriv μ Ω α u) p (μ.restrict Ω)).toReal ≤ ‖u‖ := by
   refine le_trans ?_ (u.toReal_eLpNorm_le_norm hα)
-  refine ENNReal.toReal_mono (u.memWkp.memLp_weakIteratedFDeriv hα).2.ne
-    (eLpNorm_mono fun x => ?_)
+  refine ENNReal.toReal_mono (u.memWkp.memLp_weakIteratedFDeriv hα).eLpNorm_ne_top
+    (eLpNorm_mono ((ContinuousMultilinearMap.apply ℝ (fun _ ↦ EuclideanSpace ℝ (Fin n)) F
+      _).continuous.comp_aestronglyMeasurable
+        (u.memWkp.memLp_weakIteratedFDeriv hα).aestronglyMeasurable) fun x ↦ ?_)
   exact norm_apply_single_le_norm _ _
 
 end PDEResLib

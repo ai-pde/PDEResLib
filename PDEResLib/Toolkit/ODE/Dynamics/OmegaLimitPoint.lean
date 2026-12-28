@@ -44,13 +44,13 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- A time shift does not change the ω-limit set: `ω(t ↦ γ (t + c)) = ω(γ)`. -/
 theorem omegaLimitSet_comp_add (γ : ℝ → X) (c : ℝ) :
-    omegaLimitSet (fun s => γ (s + c)) = omegaLimitSet γ := by
+    omegaLimitSet (fun s ↦ γ (s + c)) = omegaLimitSet γ := by
   ext q
   constructor
   · rintro ⟨τ, hτ, hq⟩
-    exact ⟨fun j => τ j + c, tendsto_atTop_add_const_right _ c hτ, hq⟩
+    exact ⟨fun j ↦ τ j + c, tendsto_atTop_add_const_right _ c hτ, hq⟩
   · rintro ⟨τ, hτ, hq⟩
-    refine ⟨fun j => τ j - c, ?_, ?_⟩
+    refine ⟨fun j ↦ τ j - c, ?_, ?_⟩
     · have := tendsto_atTop_add_const_right _ (-c) hτ
       simpa [sub_eq_add_neg] using this
     · simpa [sub_add_cancel] using hq
@@ -78,7 +78,7 @@ theorem mem_omegaLimitPoint {F : E → E} {x q : E} :
       ∃ γ : ℝ → E, IsSolutionOn F γ ∧ γ 0 = x ∧ q ∈ omegaLimitSet γ := Iff.rfl
 
 theorem omegaLimitSet_subset_omegaLimitPoint {F : E → E} {γ : ℝ → E} (h : IsSolutionOn F γ) :
-    omegaLimitSet γ ⊆ omegaLimitPoint F (γ 0) := fun _ hq => ⟨γ, h, rfl, hq⟩
+    omegaLimitSet γ ⊆ omegaLimitPoint F (γ 0) := fun _ hq ↦ ⟨γ, h, rfl, hq⟩
 
 /-- **Periodic orbit.** `Γ` is a periodic orbit of `x' = F(x)` if it is the range of a
 non-constant periodic solution `p : ℝ → E` (period `T > 0`). -/
@@ -86,6 +86,7 @@ def IsPeriodicOrbit (F : E → E) (Γ : Set E) : Prop :=
   ∃ (p : ℝ → E) (T : ℝ), 0 < T ∧ (∀ t, HasDerivAt p (F (p t)) t) ∧ (∀ t, p (t + T) = p t) ∧
     (∃ t, p t ≠ p 0) ∧ Γ = range p
 
+/-- A periodic orbit contains a point. -/
 theorem IsPeriodicOrbit.nonempty {F : E → E} {Γ : Set E} (h : IsPeriodicOrbit F Γ) :
     Γ.Nonempty := by
   obtain ⟨p, T, -, -, -, -, rfl⟩ := h
@@ -95,7 +96,7 @@ theorem IsPeriodicOrbit.nonempty {F : E → E} {Γ : Set E} (h : IsPeriodicOrbit
 theorem IsPeriodicOrbit.isCompact {F : E → E} {Γ : Set E} (h : IsPeriodicOrbit F Γ) :
     IsCompact Γ := by
   obtain ⟨p, T, hT, hp, hper, -, rfl⟩ := h
-  have hcont : Continuous p := continuous_iff_continuousAt.2 fun t => (hp t).continuousAt
+  have hcont : Continuous p := continuous_iff_continuousAt.2 fun t ↦ (hp t).continuousAt
   have hP : Function.Periodic p T := hper
   rw [← hP.image_Icc hT 0]
   exact isCompact_Icc.image hcont
@@ -105,7 +106,7 @@ theorem IsPeriodicOrbit.isClosed {F : E → E} {Γ : Set E} (h : IsPeriodicOrbit
 
 /-- The time shift `s ↦ γ (s + c)`, `c ≥ 0`, of a forward solution is a forward solution. -/
 theorem IsSolutionOn.comp_add {F : E → E} {γ : ℝ → E} (h : IsSolutionOn F γ) {c : ℝ}
-    (hc : 0 ≤ c) : IsSolutionOn F (fun s => γ (s + c)) := fun s hs =>
+    (hc : 0 ≤ c) : IsSolutionOn F (fun s ↦ γ (s + c)) := fun s hs ↦
   (h (s + c) (by linarith)).comp_add_const s c
 
 variable [ProperSpace E]
@@ -116,7 +117,7 @@ theorem IsSolutionOn.omegaLimitPoint_eq {F : E → E} (hF : ContDiff ℝ 1 F) {�
     (h : IsSolutionOn F γ) : omegaLimitPoint F (γ 0) = omegaLimitSet γ := by
   refine Subset.antisymm ?_ (omegaLimitSet_subset_omegaLimitPoint h)
   rintro q ⟨γ', h', h0, hq⟩
-  have heq : ∀ t, 0 ≤ t → γ' t = γ t := fun t ht =>
+  have heq : ∀ t, 0 ≤ t → γ' t = γ t := fun t ht ↦
     LocallyLipschitzODE.eq_of_contDiff_forward hF h' h h0 ht
   rwa [omegaLimitSet_congr heq] at hq
 

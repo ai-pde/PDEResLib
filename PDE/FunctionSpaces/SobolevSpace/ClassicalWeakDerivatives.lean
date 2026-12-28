@@ -47,7 +47,7 @@ theorem iterDerivAlong_eq_derivAlong (φ : (Fin d → ℝ) → ℝ) (s : Fin 1 �
 
 theorem contDiff_iterDerivAlong {m n : ℕ} {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ (m + n) φ)
     (s : Fin n → Fin d) : ContDiff ℝ m (iterDerivAlong φ s) :=
-  (ContinuousMultilinearMap.apply ℝ (fun _ : Fin n => Fin d → ℝ) ℝ (unitSeq s)).contDiff.comp
+  (ContinuousMultilinearMap.apply ℝ (fun _ : Fin n ↦ Fin d → ℝ) ℝ (unitSeq s)).contDiff.comp
     (hφ.iteratedFDeriv_right (by exact_mod_cast le_rfl))
 
 theorem continuous_iterDerivAlong {n : ℕ} {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ n φ)
@@ -62,10 +62,10 @@ theorem iterDerivAlong_succ_left {n : ℕ} {φ : (Fin d → ℝ) → ℝ} (hφ :
   rw [iteratedFDeriv_succ_apply_left]
   have hdiff : DifferentiableAt ℝ (iteratedFDeriv ℝ n φ) x :=
     (hφ.differentiable_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_self n)).differentiableAt
-  have h := ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin n => Fin d → ℝ) ℝ
+  have h := ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin n ↦ Fin d → ℝ) ℝ
     (unitSeq (Fin.tail s))).hasFDerivAt.comp x hdiff.hasFDerivAt).fderiv
-  have e : (fun y => iteratedFDeriv ℝ n φ y (unitSeq (Fin.tail s))) =
-      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin n => Fin d → ℝ) ℝ (unitSeq (Fin.tail s))) ∘
+  have e : (fun y ↦ iteratedFDeriv ℝ n φ y (unitSeq (Fin.tail s))) =
+      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin n ↦ Fin d → ℝ) ℝ (unitSeq (Fin.tail s))) ∘
         iteratedFDeriv ℝ n φ := rfl
   rw [e, h]
   rfl
@@ -75,14 +75,14 @@ derivative). -/
 theorem iterDerivAlong_succ_right {n : ℕ} {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ (n + 1) φ)
     (s : Fin (n + 1) → Fin d) (x : Fin d → ℝ) :
     iterDerivAlong φ s x =
-      iterDerivAlong (fun y => fderiv ℝ φ y (Pi.single (s (Fin.last n)) 1)) (Fin.init s) x := by
+      iterDerivAlong (fun y ↦ fderiv ℝ φ y (Pi.single (s (Fin.last n)) 1)) (Fin.init s) x := by
   unfold iterDerivAlong
   rw [iteratedFDeriv_succ_apply_right]
   have hfd : ContDiffAt ℝ n (fderiv ℝ φ) x :=
     (hφ.fderiv_right (by exact_mod_cast le_rfl)).contDiffAt
   have hcomp := ContinuousLinearMap.iteratedFDeriv_comp_left
     (ContinuousLinearMap.apply ℝ ℝ (Pi.single (s (Fin.last n)) (1 : ℝ))) hfd le_rfl
-  have e : (fun y => fderiv ℝ φ y (Pi.single (s (Fin.last n)) 1)) =
+  have e : (fun y ↦ fderiv ℝ φ y (Pi.single (s (Fin.last n)) 1)) =
       (ContinuousLinearMap.apply ℝ ℝ (Pi.single (s (Fin.last n)) (1 : ℝ))) ∘ fderiv ℝ φ := rfl
   rw [e, hcomp]
   rfl
@@ -119,15 +119,15 @@ theorem integral_mul_iterDerivAlong_eq (hU : IsOpen U) :
     have hΨ : Ψ ∈ Cc_inftyU d U := iterDerivAlong_mem_Cc_inftyU hψ (Fin.tail s)
     have hΨ1 : ContDiff ℝ 1 Ψ := hΨ.2.2.of_le (by exact_mod_cast le_top)
     -- `∂_{s 0} φ`, a `Cⁿ` function
-    set φ₁ : (Fin d → ℝ) → ℝ := fun y => fderiv ℝ φ y (Pi.single (s 0) 1) with hφ₁def
+    set φ₁ : (Fin d → ℝ) → ℝ := fun y ↦ fderiv ℝ φ y (Pi.single (s 0) 1) with hφ₁def
     have hφ₁ : ContDiff ℝ n φ₁ :=
       (hφ.fderiv_right (by exact_mod_cast le_rfl)).clm_apply contDiff_const
     have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le n))
     -- the derivative of `Ψ` along `e_{s 0}` is a test function
-    have hDΨ : (fun x => fderiv ℝ Ψ x (Pi.single (s 0) 1)) ∈ Cc_inftyU d U := by
-      have := iterDerivAlong_mem_Cc_inftyU hΨ (fun _ : Fin 1 => s 0)
-      have e : (fun x => fderiv ℝ Ψ x (Pi.single (s 0) 1)) =
-          iterDerivAlong Ψ (fun _ : Fin 1 => s 0) := by
+    have hDΨ : (fun x ↦ fderiv ℝ Ψ x (Pi.single (s 0) 1)) ∈ Cc_inftyU d U := by
+      have := iterDerivAlong_mem_Cc_inftyU hΨ (fun _ : Fin 1 ↦ s 0)
+      have e : (fun x ↦ fderiv ℝ Ψ x (Pi.single (s 0) 1)) =
+          iterDerivAlong Ψ (fun _ : Fin 1 ↦ s 0) := by
         funext x; rw [iterDerivAlong_one]
       rw [e]; exact this
     -- step 1: peel the outermost derivative of `ψ`
@@ -141,8 +141,8 @@ theorem integral_mul_iterDerivAlong_eq (hU : IsOpen U) :
           ∫ x, φ x * fderiv ℝ Ψ x (Pi.single (s 0) 1) ∂volume := by
         have := integral_muU_eq_volume_of_Cc hU hDΨ φ
         simp only [smul_eq_mul] at this
-        rw [show (fun x => φ x * fderiv ℝ Ψ x (Pi.single (s 0) 1)) =
-            fun x => fderiv ℝ Ψ x (Pi.single (s 0) 1) * φ x from funext fun x => mul_comm _ _]
+        rw [show (fun x ↦ φ x * fderiv ℝ Ψ x (Pi.single (s 0) 1)) =
+            fun x ↦ fderiv ℝ Ψ x (Pi.single (s 0) 1) * φ x from funext fun x ↦ mul_comm _ _]
         exact this
       have h2 : ∫ x, φ x * fderiv ℝ Ψ x (Pi.single (s 0) 1) ∂volume =
           - ∫ x, fderiv ℝ φ x (Pi.single (s 0) 1) * Ψ x ∂volume :=
@@ -150,7 +150,7 @@ theorem integral_mul_iterDerivAlong_eq (hU : IsOpen U) :
       have h3 : ∫ x, φ₁ x * Ψ x ∂(μU d U) = ∫ x, fderiv ℝ φ x (Pi.single (s 0) 1) * Ψ x ∂volume := by
         have := integral_muU_eq_volume_of_Cc hU hΨ φ₁
         simp only [smul_eq_mul] at this
-        rw [show (fun x => φ₁ x * Ψ x) = fun x => Ψ x * φ₁ x from funext fun x => mul_comm _ _, this]
+        rw [show (fun x ↦ φ₁ x * Ψ x) = fun x ↦ Ψ x * φ₁ x from funext fun x ↦ mul_comm _ _, this]
       rw [h1, h2, h3]
     -- step 3: induction hypothesis for `φ₁` along `tail s`
     have step3 := ih hφ₁ (Fin.tail s) hψ
@@ -188,7 +188,7 @@ theorem isWeakMultiDerivU_contClass_iter (hU : IsOpen U) {n : ℕ} {φ : (Fin d 
   calc ∫ x, (contClass (U := U) hφ.continuous : (Fin d → ℝ) → ℝ) x •
           (iteratedFDeriv ℝ n ψ x) (unitSeq s) ∂μU d U
       = ∫ x, φ x * iterDerivAlong ψ s x ∂μU d U := by
-        refine integral_congr_ae ((contClass_coe hφ.continuous).mono fun x hx => ?_)
+        refine integral_congr_ae ((contClass_coe hφ.continuous).mono fun x hx ↦ ?_)
         dsimp only; rw [hx, smul_eq_mul]; rfl
     _ = (-1 : ℝ) ^ n * ∫ x, ψ x * iterDerivAlong φ (s ∘ Fin.rev) x ∂μU d U := h
     _ = (-1 : ℝ) ^ n • ∫ x, ψ x •
@@ -196,7 +196,7 @@ theorem isWeakMultiDerivU_contClass_iter (hU : IsOpen U) {n : ℕ} {φ : (Fin d 
           ∂μU d U := by
         rw [smul_eq_mul]; congr 1
         refine integral_congr_ae
-          ((contClass_coe (continuous_iterDerivAlong hφ (s ∘ Fin.rev))).mono fun x hx => ?_)
+          ((contClass_coe (continuous_iterDerivAlong hφ (s ∘ Fin.rev))).mono fun x hx ↦ ?_)
         dsimp only; rw [hx, smul_eq_mul]
 
 /-- The weak derivatives of a `Cᵏ` function of every order `n ≤ k` exist and are classical. -/

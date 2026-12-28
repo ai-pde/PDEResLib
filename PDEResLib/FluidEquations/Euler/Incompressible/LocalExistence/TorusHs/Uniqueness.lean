@@ -42,21 +42,22 @@ theorem euler_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : ℝ}
   have hμ : volume.restrict (Ioc (0 : ℝ) T) = volume.restrict (Icc (0 : ℝ) T) :=
     Measure.restrict_congr_set Ioc_ae_eq_Icc
   -- the difference estimate with `vᵢ = uᵢ`, `K = max R₁ R₂`, `R = max R₂ 0`
-  have hdiff := ae_norm_sq_sub_le_euler hs hT hu₁ hu₂ hu₁.1.1 hu₂.1.1 (K := max R₁ R₂)
-    (R := max R₂ 0) (hR₁.mono fun _ h => h.trans (le_max_left _ _))
-    (hR₂.mono fun _ h => h.trans (le_max_right _ _))
-    (hR₂.mono fun _ h => h.trans (le_max_left _ _))
-  set y : ℝ → ℝ := fun τ => ‖l2emb hs (u₁ τ - u₂ τ)‖ ^ 2 with hy
+  have hdiff := ae_norm_sq_sub_le_euler hs hT hu₁ hu₂
+    hu₁.1.aestronglyMeasurable hu₂.1.aestronglyMeasurable (K := max R₁ R₂)
+    (R := max R₂ 0) (hR₁.mono fun _ h ↦ h.trans (le_max_left _ _))
+    (hR₂.mono fun _ h ↦ h.trans (le_max_right _ _))
+    (hR₂.mono fun _ h ↦ h.trans (le_max_left _ _))
+  set y : ℝ → ℝ := fun τ ↦ ‖l2emb hs (u₁ τ - u₂ τ)‖ ^ 2 with hy
   set K' : ℝ := 2 * l2DriftConst d hs * max R₂ 0 with hK'
   have hK'0 : 0 ≤ K' := by
     have := l2DriftConst_nonneg (d := d) hs
     positivity
   have hyI : IntervalIntegrable y volume 0 T := by
     refine (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 ?_
-    have hm : MemLp (fun τ => l2emb hs (u₁ τ - u₂ τ)) (2 : ℕ) (volume.restrict (Ioc 0 T)) :=
+    have hm : MemLp (fun τ ↦ l2emb hs (u₁ τ - u₂ τ)) (2 : ℕ) (volume.restrict (Ioc 0 T)) :=
       (l2emb hs).comp_memLp' (by exact_mod_cast hu₁.1.sub hu₂.1)
     exact hm.integrable_norm_pow two_ne_zero
-  set η : ℝ → ℝ := fun t => ∫ τ in (0 : ℝ)..t, y τ with hη
+  set η : ℝ → ℝ := fun t ↦ ∫ τ in (0 : ℝ)..t, y τ with hη
   have hηac : AbsolutelyContinuousOnInterval η 0 T :=
     hyI.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
   have hle : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), y t ≤ K' * η t := by
@@ -64,14 +65,14 @@ theorem euler_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : ℝ}
     simpa only [hy, hη, hK', ← sq] using ht
   have hineq : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) T)), deriv η t ≤ K' * η t + 0 := by
     have hder := (ae_restrict_iff' measurableSet_Icc).2
-      (hyI.ae_hasDerivAt_integral.mono fun t ht htI => ht (by rwa [uIcc_of_le hT.le]))
+      (hyI.ae_hasDerivAt_integral.mono fun t ht htI ↦ ht (by rwa [uIcc_of_le hT.le]))
     rw [← hμ] at hder ⊢
     filter_upwards [hder, hle] with t ht1 ht2
     rw [(ht1 0 left_mem_uIcc).deriv, add_zero]
     exact ht2
-  have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral (φ := fun _ => (0 : ℝ))
+  have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral (φ := fun _ ↦ (0 : ℝ))
       (δ := 0) hT.le hK'0 hηac
-    intervalIntegrable_const hineq (fun _ _ => le_rfl) (by simp [hη]) le_rfl
+    intervalIntegrable_const hineq (fun _ _ ↦ le_rfl) (by simp [hη]) le_rfl
   filter_upwards [hle, ae_restrict_mem measurableSet_Ioc] with t ht htI
   have h1 := hgr t (Ioc_subset_Icc_self htI)
   simp only [intervalIntegral.integral_zero, add_zero, mul_zero] at h1
@@ -89,12 +90,12 @@ theorem euler_localWellPosed (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d :
     ∃ c : ℝ, 0 < c ∧ ∀ u₀ : Solenoidal d s, ∃ u : ℝ → Solenoidal d s,
       IsEulerSolution hs u₀ (c / (1 + ‖u₀‖)) u ∧ StronglyMeasurable u ∧
       (∀ t, ‖u t‖ ≤ 2 * ‖u₀‖ + 1) ∧
-      ContinuousOn (fun t => l2emb hs (u t)) (Icc 0 (c / (1 + ‖u₀‖))) ∧
+      ContinuousOn (fun t ↦ l2emb hs (u t)) (Icc 0 (c / (1 + ‖u₀‖))) ∧
       ∀ u', IsEulerSolution hs u₀ (c / (1 + ‖u₀‖)) u' →
         ∀ᵐ t ∂(volume.restrict (Ioc 0 (c / (1 + ‖u₀‖)))), u' t = u t := by
   obtain ⟨c, hc, h⟩ := euler_existence (d := d) hd hs
-  refine ⟨c, hc, fun u₀ => ?_⟩
+  refine ⟨c, hc, fun u₀ ↦ ?_⟩
   obtain ⟨u, hu, hum, hub, huc⟩ := h u₀
-  exact ⟨u, hu, hum, hub, huc, fun u' hu' => euler_uniqueness hs hu' hu⟩
+  exact ⟨u, hu, hum, hub, huc, fun u' hu' ↦ euler_uniqueness hs hu' hu⟩
 
 end FluidEquations.IncompressibleTorus

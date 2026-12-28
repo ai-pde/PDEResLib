@@ -63,7 +63,7 @@ theorem HasAngularTailBound.lintegral_sphere_smulAddNormSmulInv_le (h : HasAngul
   have hM : 0 ≤ M := (abs_nonneg _).trans (hψ 0)
   have hp : 0 < 2 - 2 * s := by linarith
   rcases eq_or_ne w 0 with rfl | hw
-  · have h0 : ∀ σ : Vel d, smulAddNormSmulInv a b σ 0 = 0 := fun σ => by
+  · have h0 : ∀ σ : Vel d, smulAddNormSmulInv a b σ 0 = 0 := fun σ ↦ by
       simp [smulAddNormSmulInv]
     simp only [h0, norm_zero, zero_rpow hp.ne', mul_zero, ENNReal.ofReal_zero, lintegral_zero]
     exact bot_le
@@ -71,16 +71,19 @@ theorem HasAngularTailBound.lintegral_sphere_smulAddNormSmulInv_le (h : HasAngul
   have hN : 0 < N := norm_pos_iff.2 hw
   have hn : 2 ≤ Module.finrank ℝ (Vel d) := by simpa using hd
   -- `ψ` replaced by `M 1_{[0, R]}`
-  set f : ℝ → ℝ → ℝ≥0∞ := fun t ρ => ENNReal.ofReal (K.ang t * ((1 - t) / 2) *
+  set f : ℝ → ℝ → ℝ≥0∞ := fun t ρ ↦ ENNReal.ofReal (K.ang t * ((1 - t) / 2) *
     (if r * (ρ * √((1 - t) / 2)) ≤ R then M else 0) * ρ ^ (2 - 2 * s))
   have hf : Measurable (Function.uncurry f) := by
-    change Measurable fun p : ℝ × ℝ => ENNReal.ofReal (K.ang p.1 * ((1 - p.1) / 2) *
+    change Measurable fun p : ℝ × ℝ ↦ ENNReal.ofReal (K.ang p.1 * ((1 - p.1) / 2) *
       (if r * (p.2 * √((1 - p.1) / 2)) ≤ R then M else 0) * p.2 ^ (2 - 2 * s))
-    refine Measurable.ennreal_ofReal (Measurable.mul (Measurable.mul
-      ((h.measurable_ang.comp measurable_fst).mul (by fun_prop)) (Measurable.ite
-        (measurableSet_le (by fun_prop) measurable_const) measurable_const measurable_const))
-      (by fun_prop))
-  have hf0 : ∀ t ∈ Ioo (-1 : ℝ) 0, ∀ ρ, f t ρ = 0 := fun t ht ρ => by
+    have ht : Measurable (fun p : ℝ × ℝ ↦ (1 - p.1) / 2) :=
+      (measurable_const.sub measurable_fst).div_const _
+    have hR : Measurable (fun p : ℝ × ℝ ↦ r * (p.2 * √((1 - p.1) / 2))) :=
+      measurable_const.mul (measurable_snd.mul (Real.continuous_sqrt.measurable.comp ht))
+    exact (((h.measurable_ang.comp measurable_fst).mul ht).mul
+      (Measurable.ite (measurableSet_le hR measurable_const) measurable_const measurable_const)).mul
+        (measurable_snd.pow_const _) |>.ennreal_ofReal
+  have hf0 : ∀ t ∈ Ioo (-1 : ℝ) 0, ∀ ρ, f t ρ = 0 := fun t ht ρ ↦ by
     simp [f, hK.ang_eq_zero ⟨ht.1.le, ht.2⟩]
   have step1 : ∀ σ : sphere (0 : Vel d) 1, ENNReal.ofReal
       (K.ang (⟪smulAddNormSmulInv a b ↑σ w, (σ : Vel d)⟫ / ‖smulAddNormSmulInv a b ↑σ w‖) *
@@ -89,7 +92,7 @@ theorem HasAngularTailBound.lintegral_sphere_smulAddNormSmulInv_le (h : HasAngul
           (σ : Vel d)⟫ / ‖smulAddNormSmulInv a b ↑σ w‖) / 2)))| *
         ‖smulAddNormSmulInv a b ↑σ w‖ ^ (2 - 2 * s)) ≤
       f (⟪smulAddNormSmulInv a b ↑σ w, (σ : Vel d)⟫ / ‖smulAddNormSmulInv a b ↑σ w‖)
-        ‖smulAddNormSmulInv a b ↑σ w‖ := fun σ => by
+        ‖smulAddNormSmulInv a b ↑σ w‖ := fun σ ↦ by
     set u := smulAddNormSmulInv a b (σ : Vel d) w
     have ht := (abs_le.1 (abs_inner_div_norm_le_one u (norm_eq_of_mem_sphere σ))).2
     refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_
@@ -194,7 +197,7 @@ theorem HasAngularTailBound.lintegral_sphere_smulAddNormSmulInv_gt_le
     · exact ((h.measurable_ang.comp measurable_fst).mul
         (measurable_snd.pow_const _)).ennreal_ofReal
     · exact measurable_const
-  have hf0 : ∀ t ∈ Ioo (-1 : ℝ) 0, ∀ ρ, f t ρ = 0 := fun t ht ρ => by
+  have hf0 : ∀ t ∈ Ioo (-1 : ℝ) 0, ∀ ρ, f t ρ = 0 := fun t ht ρ ↦ by
     simp [f, hK.ang_eq_zero ⟨ht.1.le, ht.2⟩]
   let δ := r / (√2 * N)
   have hδ : 0 < δ := by positivity

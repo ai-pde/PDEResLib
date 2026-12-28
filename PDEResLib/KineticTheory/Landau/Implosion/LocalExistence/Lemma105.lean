@@ -6,7 +6,7 @@ import PDEResLib.KineticTheory.Landau.Implosion.Instance
 /-!
 # Local well-posedness: Lemma 10.5 and the phase-space embedding
 
-Part of `KineticTheory/Equations/Landau/Implosion/LocalExistence.lean`. Kernel bounds, the weighted
+Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. Kernel bounds, the weighted
 Sobolev embedding in `X` (`lwp_slice_L2_le`), the pointwise embedding in phase space
 `phase_pointwise_le`, `diffMatrix_perturb_le` and Lemma 10.5 (`parabolicity`).
 -/
@@ -63,21 +63,21 @@ theorem lwp_norm_kernel_le {γ : ℝ} (hγ : 0 ≤ γ) (hγ2 : γ ≤ 2) (z w : 
         mul_le_mul h1 h2 (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
-/-- `(fun vs : Vel 3 => kernel γ (v - vs) w)` is measurable. -/
+/-- `(fun vs : Vel 3 ↦ kernel γ (v - vs) w)` is measurable. -/
 theorem lwp_measurable_kernel (γ : ℝ) (v w : Vel 3) :
-    Measurable (fun vs : Vel 3 => kernel γ (v - vs) w) := by
+    Measurable (fun vs : Vel 3 ↦ kernel γ (v - vs) w) := by
   unfold kernel perpProj; fun_prop
 
-/-- Assume `0 ≤ γ`, `γ ≤ 2`, and `f` is a Schwartz function. Then `fun vs => f vs • kernel γ (v -
+/-- Assume `0 ≤ γ`, `γ ≤ 2`, and `f` is a Schwartz function. Then `fun vs ↦ f vs • kernel γ (v -
 vs) w` is integrable. -/
 theorem lwp_integrable_kernel {γ : ℝ} (hγ : 0 ≤ γ) (hγ2 : γ ≤ 2) {f : Vel 3 → ℝ}
     (hf : IsSchwartzFn f) (v w : Vel 3) :
-    Integrable (fun vs => f vs • kernel γ (v - vs) w) := by
+    Integrable (fun vs ↦ f vs • kernel γ (v - vs) w) := by
   obtain ⟨φ, rfl⟩ := hf
   refine Integrable.mono' (((φ.integrable.norm).const_mul (2 * ‖w‖ * (1 + 8 * ‖v‖ ^ 4))).add
       ((φ.integrable_pow_mul volume 4).const_mul (16 * ‖w‖)))
     (φ.continuous.aestronglyMeasurable.smul (lwp_measurable_kernel γ v w).aestronglyMeasurable)
-    (Eventually.of_forall fun vs => ?_)
+    (Eventually.of_forall fun vs ↦ ?_)
   rw [norm_smul]
   have hk := lwp_norm_kernel_le hγ hγ2 (v - vs) w
   have h4 : ‖v - vs‖ ^ 4 ≤ 8 * (‖v‖ ^ 4 + ‖vs‖ ^ 4) := by
@@ -121,17 +121,17 @@ theorem lwp_dd_eV_pdXV {g : PhaseFn} (hg : PhaseCalc.Sm g) (α β : MI) (i : Fin
 /-- Moving along `Vᵢ` in the rescaled coordinates. -/
 theorem lwp_hasDerivAt_PV {G : PhaseFn} (hG : PhaseCalc.Sm G) (β : MI) (X V₀ : Vel 3) (c : ℝ)
     (y : Fin 3 → ℝ) (i : Fin 3) (t : ℝ) :
-    HasDerivAt (fun s => pdXV 0 β G X (V₀ + c • seE (Function.update y i s)))
+    HasDerivAt (fun s ↦ pdXV 0 β G X (V₀ + c • seE (Function.update y i s)))
       (c * pdXV 0 (β + Pi.single i 1) G X (V₀ + c • seE (Function.update y i t))) t := by
   have hS : PhaseCalc.Sm (pdXV 0 β G) := by
     rw [PhaseCalc.pdXV_eq hG]; exact hG.ddLs _
-  set p : ℝ → Vel 3 × Vel 3 := fun s => (X, V₀ + c • seE (Function.update y i s)) with hp
-  have hp' : p = fun s => (X, V₀ + c • seE y + (s - y i) • (c • EuclideanSpace.single i 1)) := by
+  set p : ℝ → Vel 3 × Vel 3 := fun s ↦ (X, V₀ + c • seE (Function.update y i s)) with hp
+  have hp' : p = fun s ↦ (X, V₀ + c • seE y + (s - y i) • (c • EuclideanSpace.single i 1)) := by
     funext s; simp only [hp, seE_update, smul_add, smul_comm c (s - y i)]; abel_nf
   have hpd : HasDerivAt p ((0 : Vel 3), (c • EuclideanSpace.single i (1 : ℝ) : Vel 3)) t := by
     rw [hp']
     refine HasDerivAt.prodMk (hasDerivAt_const _ _) ?_
-    have h1 : HasDerivAt (fun s : ℝ => (s - y i) • (c • EuclideanSpace.single i (1 : ℝ) : Vel 3))
+    have h1 : HasDerivAt (fun s : ℝ ↦ (s - y i) • (c • EuclideanSpace.single i (1 : ℝ) : Vel 3))
         ((1 : ℝ) • (c • EuclideanSpace.single i (1 : ℝ) : Vel 3)) t :=
       ((hasDerivAt_id t).sub_const (y i)).smul_const _
     rw [one_smul] at h1
@@ -153,15 +153,15 @@ theorem lwp_pointwise_cubeV {G : PhaseFn} (hG : PhaseCalc.Sm G) (X V₀ : Vel 3)
     ‖G X V₀‖ₑ ^ 2 ≤ 8 * ∑ T : Finset (Fin 3), ∫⁻ y in Set.Icc (0 : Fin 3 → ℝ) 1,
       ‖c ^ T.card * pdXV 0 (seInd T) G X (V₀ + c • seE y)‖ₑ ^ 2 := by
   set D : Finset (Fin 3) → (Fin 3 → ℝ) → ℝ :=
-    fun T y => c ^ T.card * pdXV 0 (seInd T) G X (V₀ + c • seE y) with hD
-  have hS : ∀ β : MI, PhaseCalc.Sm (pdXV 0 β G) := fun β => by
+    fun T y ↦ c ^ T.card * pdXV 0 (seInd T) G X (V₀ + c • seE y) with hD
+  have hS : ∀ β : MI, PhaseCalc.Sm (pdXV 0 β G) := fun β ↦ by
     rw [PhaseCalc.pdXV_eq hG]; exact hG.ddLs _
-  have hc : ∀ T, Continuous (D T) := fun T => by
+  have hc : ∀ T, Continuous (D T) := fun T ↦ by
     refine continuous_const.mul ?_
-    have h1 : Continuous fun y : Fin 3 → ℝ => (X, V₀ + c • seE y) := by fun_prop
+    have h1 : Continuous fun y : Fin 3 → ℝ ↦ (X, V₀ + c • seE y) := by fun_prop
     exact (hS (seInd T)).continuous.comp h1
   have hd : ∀ T i, i ∉ T → ∀ (y : Fin 3 → ℝ) (t : ℝ),
-      HasDerivAt (fun s => D T (Function.update y i s)) (D (insert i T) (Function.update y i t))
+      HasDerivAt (fun s ↦ D T (Function.update y i s)) (D (insert i T) (Function.update y i t))
         t := by
     intro T i hi y t
     have h := (lwp_hasDerivAt_PV hG (seInd T) X V₀ c y i t).const_mul (c ^ T.card)
@@ -175,7 +175,7 @@ theorem lwp_pointwise_cubeV {G : PhaseFn} (hG : PhaseCalc.Sm G) (X V₀ : Vel 3)
   have hD0 : D ∅ 0 = G X V₀ := by
     simp [hD, seInd_empty, pdXV]
   rw [hD0] at h0
-  have hm : ∀ T, Measurable fun y => ‖D T y‖ₑ := fun T => (hc T).measurable.enorm
+  have hm : ∀ T, Measurable fun y ↦ ‖D T y‖ₑ := fun T ↦ (hc T).measurable.eNorm
   calc ‖G X V₀‖ₑ ^ 2 ≤ (∑ T : Finset (Fin 3), ∫⁻ y in Set.Icc (0 : Fin 3 → ℝ) 1,
         ‖D T y‖ₑ) ^ 2 := by gcongr
     _ ≤ (Finset.univ : Finset (Finset (Fin 3))).card * ∑ T : Finset (Fin 3),
@@ -200,10 +200,10 @@ theorem lwp_YkNormSq_one_le (B' : Background) (Wt : SpatialWeight) (s : ℝ) {ν
     (hν1 : ν ≤ 1) {k' k : ℕ} (hk : k' ≤ k) (η : ℝ) (g : PhaseFn) :
     B'.YkNormSq Wt s 1 k' η g ≤ B'.YkNormSq Wt s ν k η g := by
   unfold Background.YkNormSq
-  have hsub : miPairs k' ⊆ miPairs k := fun q hq =>
+  have hsub : miPairs k' ⊆ miPairs k := fun q hq ↦
     PhaseCalc.mem_miPairs.2 ((PhaseCalc.mem_miPairs.1 hq).trans hk)
-  refine (Finset.sum_le_sum fun q hq => ?_).trans
-    (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => bot_le)
+  refine (Finset.sum_le_sum fun q hq ↦ ?_).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ bot_le)
   gcongr ?_ * _
   refine ENNReal.ofReal_le_ofReal ?_
   unfold Background.yCoeff
@@ -223,10 +223,10 @@ theorem phase_pointwise_le (B : Background) (Wt : SpatialWeight) (η : ℝ) {ν 
         ENNReal.ofReal (G X V ^ 2) ≤
           ENNReal.ofReal (C * bracket X ^ (-(η + 3)) * (B'.Cs s X ^ 3)⁻¹) *
             B'.YkNormSq Wt s ν k η G := by
-  choose K hK0 hK using fun T : Finset (Fin 3) => SliceEmb.slice_Dab_L2_le B Wt η 0 (seInd T)
+  choose K hK0 hK using fun T : Finset (Fin 3) ↦ SliceEmb.slice_Dab_L2_le B Wt η 0 (seInd T)
   set Ks := ∑ T, K T with hKs
-  have hKs0 : 0 ≤ Ks := Finset.sum_nonneg fun T _ => hK0 T
-  refine ⟨8 * 8 * Ks, by positivity, fun B' hB s hs G hG X V₀ => ?_⟩
+  have hKs0 : 0 ≤ Ks := Finset.sum_nonneg fun T _ ↦ hK0 T
+  refine ⟨8 * 8 * Ks, by positivity, fun B' hB s hs G hG X V₀ ↦ ?_⟩
   set c := B'.Cs s X with hcdef
   have hc := B'.Cs_pos s X
   have hJ := bracket_pos X
@@ -234,7 +234,7 @@ theorem phase_pointwise_le (B : Background) (Wt : SpatialWeight) (η : ℝ) {ν 
   have hj0 : 0 ≤ j := Real.rpow_nonneg hJ.le _
   set Y := B'.YkNormSq Wt s ν k η G with hY
   have h1 := lwp_pointwise_cubeV hG X V₀ c
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h1
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h1
   refine h1.trans ?_
   have hT : ∀ T : Finset (Fin 3), ∫⁻ y in Set.Icc (0 : Fin 3 → ℝ) 1,
       ‖c ^ T.card * pdXV 0 (seInd T) G X (V₀ + c • seE y)‖ₑ ^ 2 ≤
@@ -251,10 +251,10 @@ theorem phase_pointwise_le (B : Background) (Wt : SpatialWeight) (η : ℝ) {ν 
           ‖c ^ T.card * pdXV 0 (seInd T) G X (V₀ + c • seE y)‖ₑ ^ 2
         ≤ ∫⁻ y, ENNReal.ofReal (B'.Dab Wt s 0 (seInd T) G X (V₀ + c • seE y) ^ 2) := by
           refine (setLIntegral_le_lintegral _ _).trans (le_of_eq ?_)
-          refine lintegral_congr fun y => ?_
-          rw [hD, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+          refine lintegral_congr fun y ↦ ?_
+          rw [hD, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
       _ = ENNReal.ofReal (c ^ 3)⁻¹ * ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s 0 (seInd T) G X V ^ 2) :=
-          se_lintegral_affine (fun V => ENNReal.ofReal (B'.Dab Wt s 0 (seInd T) G X V ^ 2)) V₀
+          se_lintegral_affine (fun V ↦ ENNReal.ofReal (B'.Dab Wt s 0 (seInd T) G X V ^ 2)) V₀
             hc
       _ ≤ ENNReal.ofReal (c ^ 3)⁻¹ * (ENNReal.ofReal (K T * j) *
             B'.YkNormSq Wt s 1 ((0 : MI).abs + (seInd T).abs + 3) η G) := by
@@ -262,7 +262,7 @@ theorem phase_pointwise_le (B : Background) (Wt : SpatialWeight) (η : ℝ) {ν 
           exact hK T B' hB s hs G hG X
       _ ≤ ENNReal.ofReal (c ^ 3)⁻¹ * (ENNReal.ofReal (Ks * j) * Y) := by
           gcongr
-          · exact Finset.single_le_sum (f := K) (fun T _ => hK0 T) (Finset.mem_univ T)
+          · exact Finset.single_le_sum (f := K) (fun T _ ↦ hK0 T) (Finset.mem_univ T)
           · exact lwp_YkNormSq_one_le B' Wt s hν hν1 hcard η G
       _ = _ := by
           rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
@@ -287,7 +287,7 @@ theorem lwp_YkNormSq_lt_top (B : Background) (Wt : SpatialWeight) (ν : ℝ) (k 
   obtain ⟨c, Cφ, hc, hφ⟩ := Wt.comparable
   intro B' hB s hs G hG
   unfold Background.YkNormSq
-  refine ENNReal.sum_lt_top.2 fun p _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
+  refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
   obtain ⟨α, β⟩ := p
   have hint := hG.2 α β 0
   set M : ℝ := Cφ ^ (2 * α.abs) * Kb ^ (2 * β.abs) with hM
@@ -299,10 +299,10 @@ theorem lwp_YkNormSq_lt_top (B : Background) (Wt : SpatialWeight) (ν : ℝ) (k 
   unfold YNormSq
   refine lt_of_le_of_lt ?_ (ENNReal.mul_lt_top (ENNReal.ofReal_lt_top (r := M)) hint)
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun X => ?_
+  refine lintegral_mono fun X ↦ ?_
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun V => ?_
+  refine lintegral_mono fun V ↦ ?_
   have hJ := bracket_pos X
   rw [← ENNReal.ofReal_mul (Real.rpow_nonneg hJ.le _), ← ENNReal.ofReal_mul hM0]
   refine ENNReal.ofReal_le_ofReal ?_
@@ -334,13 +334,13 @@ theorem diffMatrix_perturb_le {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt :
     (hadm : Admissible γ B.r) (ν : ℝ) (hν : 0 < ν) (hν1 : ν ≤ 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ G : PhaseFn,
       IsPhaseRegular (etaBar B.r) G → ∀ X V ξ : Vel 3,
-        |⟪diffMatrix γ (fun W => √(B'.M1 s X W) * G X W) V ξ, ξ⟫| ≤
+        |⟪diffMatrix γ (fun W ↦ √(B'.M1 s X W) * G X W) V ξ, ξ⟫| ≤
           C * B'.YkNorm Wt s ν kL (etaBar B.r) G * ⟪diffMatrix γ (B'.M s X) V ξ, ξ⟫ := by
   obtain ⟨C₁, hC₁⟩ := diffMatrix_sqrtM1_le hγ 0 le_rfl
   obtain ⟨C₀, hC₀1, hC₀⟩ := diffMatrix_M_comparable hγ
   obtain ⟨cb, Kb, hcb, -, hb⟩ := Background.SpAux.Cs_bounds B
   obtain ⟨Ce, hCe0, hCe⟩ := lwp_slice_L2_le Wt (etaBar B.r) hν hν1 (k := kL) kL_ge.1
-  refine ⟨|C₁| * cb⁻¹ ^ 3 * √Ce * C₀, by positivity, fun B' hB s hs G hG X V ξ => ?_⟩
+  refine ⟨|C₁| * cb⁻¹ ^ 3 * √Ce * C₀, by positivity, fun B' hB s hs G hG X V ξ ↦ ?_⟩
   set c := B'.Cs s X with hc_def
   have hc : 0 < c := B'.Cs_pos s X
   set u := B'.Ubar X
@@ -354,7 +354,7 @@ theorem diffMatrix_perturb_le {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt :
     have hM : IsSchwartzFn (B'.M s X) := B'.isSchwartzFn_M s X
     unfold diffMatrix
     rw [real_inner_comm, ← integral_inner (lwp_integrable_kernel hγ hadm.le_two hM V ξ)]
-    refine integral_nonneg fun vs => ?_
+    refine integral_nonneg fun vs ↦ ?_
     rw [real_inner_smul_right, real_inner_comm]
     have hMn : 0 ≤ B'.M s X vs := by
       rw [B'.M_eq_mu]; exact (maxwellian_pos one_pos (by norm_num) _).le
@@ -398,10 +398,10 @@ theorem diffMatrix_perturb_le {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt :
       norm_num
     rw [e, Real.sqrt_inv, Real.sqrt_sq (by positivity), mul_inv_cancel₀ (by positivity)]
   have hYn : 0 ≤ B'.YkNorm Wt s ν kL (etaBar B.r) G := Real.sqrt_nonneg _
-  have e1 : (fun W => √(B'.M1 s X W) * G X W) = fun W => √(M1loc c u W) * G X W := rfl
+  have e1 : (fun W ↦ √(B'.M1 s X W) * G X W) = fun W ↦ √(M1loc c u W) * G X W := rfl
   rw [e1]
   have hwn : 0 ≤ wL2 0 c u (G X) := Real.sqrt_nonneg _
-  calc |⟪diffMatrix γ (fun W => √(M1loc c u W) * G X W) V ξ, ξ⟫|
+  calc |⟪diffMatrix γ (fun W ↦ √(M1loc c u W) * G X W) V ξ, ξ⟫|
       ≤ C₁ * c⁻¹ ^ 3 * wL2 0 c u (G X) * sigmaForm γ c u V ξ := h1
     _ ≤ |C₁| * c⁻¹ ^ 3 * wL2 0 c u (G X) * sigmaForm γ c u V ξ :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
@@ -430,25 +430,25 @@ theorem parabolicity {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt : SpatialW
       IsPhaseRegular (etaBar B.r) G → B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ ζ₀ →
       ∀ X V ξ : Vel 3,
         1 / 2 * ⟪diffMatrix γ (B'.M s X) V ξ, ξ⟫ ≤
-          ⟪diffMatrix γ (fun W => B'.M s X W + √(B'.M1 s X W) * G X W) V ξ, ξ⟫ ∧
-        ⟪diffMatrix γ (fun W => B'.M s X W + √(B'.M1 s X W) * G X W) V ξ, ξ⟫ ≤
+          ⟪diffMatrix γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) V ξ, ξ⟫ ∧
+        ⟪diffMatrix γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) V ξ, ξ⟫ ≤
           3 / 2 * ⟪diffMatrix γ (B'.M s X) V ξ, ξ⟫ := by
   obtain ⟨C, hC0, hCb⟩ := diffMatrix_perturb_le hγ B Wt hadm ν hν hν1
   have hγ2 := hadm.le_two
   refine ⟨1 / (2 * C + 2), by positivity, by rw [div_lt_one (by positivity)]; linarith,
-    fun B' hB s hs G hG hGn X V ξ => ?_⟩
+    fun B' hB s hs G hG hGn X V ξ ↦ ?_⟩
   have hM : IsSchwartzFn (B'.M s X) := B'.isSchwartzFn_M s X
-  have hGS : IsSchwartzFn (fun W => √(B'.M1 s X W) * G X W) :=
+  have hGS : IsSchwartzFn (fun W ↦ √(B'.M1 s X W) * G X W) :=
     B'.isSchwartzFn_sqrtM1_mul s X (hG.schwartzFn X)
-  have hadd : diffMatrix γ (fun W => B'.M s X W + √(B'.M1 s X W) * G X W) V ξ =
-      diffMatrix γ (B'.M s X) V ξ + diffMatrix γ (fun W => √(B'.M1 s X W) * G X W) V ξ := by
+  have hadd : diffMatrix γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) V ξ =
+      diffMatrix γ (B'.M s X) V ξ + diffMatrix γ (fun W ↦ √(B'.M1 s X W) * G X W) V ξ := by
     unfold diffMatrix
     simp_rw [add_smul]
     exact integral_add (lwp_integrable_kernel hγ hγ2 hM V ξ) (lwp_integrable_kernel hγ hγ2 hGS V ξ)
   have ha : 0 ≤ ⟪diffMatrix γ (B'.M s X) V ξ, ξ⟫ := by
     unfold diffMatrix
     rw [real_inner_comm, ← integral_inner (lwp_integrable_kernel hγ hγ2 hM V ξ)]
-    refine integral_nonneg fun vs => ?_
+    refine integral_nonneg fun vs ↦ ?_
     rw [real_inner_smul_right, real_inner_comm]
     have hMn : 0 ≤ B'.M s X vs := by
       rw [B'.M_eq_mu]; exact (maxwellian_pos one_pos (by norm_num) _).le
@@ -459,7 +459,7 @@ theorem parabolicity {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt : SpatialW
     calc C * B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ C * (1 / (2 * C + 2)) :=
           mul_le_mul_of_nonneg_left hGn hC0
       _ ≤ 1 / 2 := by rw [mul_one_div, div_le_iff₀ (by positivity)]; linarith
-  have hp' : |⟪diffMatrix γ (fun W => √(B'.M1 s X W) * G X W) V ξ, ξ⟫| ≤
+  have hp' : |⟪diffMatrix γ (fun W ↦ √(B'.M1 s X W) * G X W) V ξ, ξ⟫| ≤
       1 / 2 * ⟪diffMatrix γ (B'.M s X) V ξ, ξ⟫ :=
     hp.trans (mul_le_mul_of_nonneg_right hsmall ha)
   rw [hadd, inner_add_left]

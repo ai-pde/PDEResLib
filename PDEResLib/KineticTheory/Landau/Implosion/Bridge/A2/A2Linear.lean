@@ -50,8 +50,8 @@ def expL (B : W →L[ℂ] W) (t : ℝ) : W →L[ℂ] W := exp (t • B)
 
 /-- `expL B (s + t)` equals `expL B s * expL B t`. -/
 theorem expL_add (B : W →L[ℂ] W) (s t : ℝ) : expL B (s + t) = expL B s * expL B t := by
-  haveI := FiniteDimensional.complete ℂ W
-  letI : NormedAlgebra ℚ (W →L[ℂ] W) := NormedAlgebra.restrictScalars ℚ ℂ _
+  have := FiniteDimensional.completeSpace ℂ W
+  let : NormedAlgebra ℚ (W →L[ℂ] W) := NormedAlgebra.restrictScalars ℚ ℂ _
   rw [expL, expL, expL, add_smul,
     NormedSpace.exp_add_of_commute ((Commute.refl B).smul_left s |>.smul_right t)]
 
@@ -61,30 +61,30 @@ theorem expL_zero_apply (B : W →L[ℂ] W) (v : W) : expL B 0 v = v := by
 
 /-- `expL B t (expL B (-t) v)` equals `v`. -/
 theorem expL_apply_neg (B : W →L[ℂ] W) (t : ℝ) (v : W) : expL B t (expL B (-t) v) = v := by
-  rw [← ContinuousLinearMap.mul_apply, ← expL_add, add_neg_cancel, expL_zero_apply]
+  rw [← mul_apply_eq_comp, ← expL_add, add_neg_cancel, expL_zero_apply]
 
 /-- `expL B s (expL B (-t) v)` equals `expL B (s - t) v`. -/
 theorem expL_sub_apply (B : W →L[ℂ] W) (s t : ℝ) (v : W) :
     expL B s (expL B (-t) v) = expL B (s - t) v := by
-  rw [← ContinuousLinearMap.mul_apply, ← expL_add, sub_eq_add_neg]
+  rw [← mul_apply_eq_comp, ← expL_add, sub_eq_add_neg]
 
 /-- The derivative of `expL B` at `t` is `expL B t * B`. -/
 theorem hasDerivAt_expL (B : W →L[ℂ] W) (t : ℝ) : HasDerivAt (expL B) (expL B t * B) t := by
-  haveI := FiniteDimensional.complete ℂ W
+  have := FiniteDimensional.completeSpace ℂ W
   exact hasDerivAt_exp_smul_const (𝕂 := ℝ) B t
 
-/-- The derivative of `(fun τ : ℝ => expL B (-τ))` at `t` is `-(expL B (-t) * B)`. -/
+/-- The derivative of `(fun τ : ℝ ↦ expL B (-τ))` at `t` is `-(expL B (-t) * B)`. -/
 theorem hasDerivAt_expL_neg (B : W →L[ℂ] W) (t : ℝ) :
-    HasDerivAt (fun τ : ℝ => expL B (-τ)) (-(expL B (-t) * B)) t := by
+    HasDerivAt (fun τ : ℝ ↦ expL B (-τ)) (-(expL B (-t) * B)) t := by
   have h := (hasDerivAt_expL B (-t)).scomp t (hasDerivAt_neg t)
   rw [neg_one_smul] at h
   exact h
 
-/-- If the derivative of `c` within `S` at `t` is `c'`, then the derivative of the map `fun τ =>
+/-- If the derivative of `c` within `S` at `t` is `c'`, then the derivative of the map `fun τ ↦
 expL B (-τ) (c τ)` within `S` at `t` is `-(expL B (-t) (B (c t))) + expL B (-t) c'`. -/
 theorem hasDerivWithinAt_expL_neg_apply (B : W →L[ℂ] W) {c : ℝ → W} {c' : W} {S : Set ℝ} {t : ℝ}
     (hc : HasDerivWithinAt c c' S t) :
-    HasDerivWithinAt (fun τ => expL B (-τ) (c τ))
+    HasDerivWithinAt (fun τ ↦ expL B (-τ) (c τ))
       (-(expL B (-t) (B (c t))) + expL B (-t) c') S t := by
   have hE := (ContinuousLinearMap.restrictScalarsL ℂ W W ℝ ℝ).hasFDerivAt.comp_hasDerivAt t
     (hasDerivAt_expL_neg B t)
@@ -93,7 +93,7 @@ theorem hasDerivWithinAt_expL_neg_apply (B : W →L[ℂ] W) {c : ℝ → W} {c' 
 
 /-- `expL B` is continuous. -/
 theorem continuous_expL (B : W →L[ℂ] W) : Continuous (expL B) :=
-  continuous_iff_continuousAt.2 fun t => (hasDerivAt_expL B t).continuousAt
+  continuous_iff_continuousAt.2 fun t ↦ (hasDerivAt_expL B t).continuousAt
 
 end Exp
 
@@ -105,8 +105,8 @@ theorem orbit_eq_exp (V : Submodule ℂ H) [FiniteDimensional ℂ V]
     {t : ℝ} (ht : 0 ≤ t) (v : V) :
     T t (v : H) = (expL (genL T V hdom hinv) t v : H) := by
   set B := genL T V hdom hinv
-  set c : ℝ → V := fun τ => PV (T τ v)
-  have hc : ∀ τ, 0 ≤ τ → (c τ : H) = T τ v := fun τ hτ => by
+  set c : ℝ → V := fun τ ↦ PV (T τ v)
+  have hc : ∀ τ, 0 ≤ τ → (c τ : H) = T τ v := fun τ hτ ↦ by
     have := hPV ⟨T τ v, hTV τ hτ v v.2⟩
     simp only [c]
     rw [this]
@@ -127,14 +127,14 @@ theorem orbit_eq_exp (V : Submodule ℂ H) [FiniteDimensional ℂ V]
     change T.generator _ = T.generator _
     congr 1
     exact Subtype.ext (hc τ hτ).symm
-  set φ : ℝ → V := fun τ => expL B (-τ) (c τ)
+  set φ : ℝ → V := fun τ ↦ expL B (-τ) (c τ)
   have hdφ : ∀ τ, 0 ≤ τ → HasDerivWithinAt φ 0 (Ici 0) τ := by
     intro τ hτ
     have h := hasDerivWithinAt_expL_neg_apply B (hdc τ hτ)
     rwa [neg_add_cancel] at h
-  have hcont : ContinuousOn φ (Icc 0 t) := fun τ hτ =>
-    ((hdφ τ hτ.1).continuousWithinAt).mono (fun x hx => hx.1)
-  have hconst := constant_of_has_deriv_right_zero hcont (fun x hx =>
+  have hcont : ContinuousOn φ (Icc 0 t) := fun τ hτ ↦
+    ((hdφ τ hτ.1).continuousWithinAt).mono (fun x hx ↦ hx.1)
+  have hconst := constant_of_has_deriv_right_zero hcont (fun x hx ↦
     (hdφ x hx.1).mono (Ici_subset_Ici.2 hx.1)) t ⟨ht, le_rfl⟩
   have h0 : φ 0 = v := by
     simp only [φ, c, neg_zero, expL_zero_apply, C0Semigroup.map_zero_apply]
@@ -166,7 +166,7 @@ include hcomm hQ in
 theorem T_mem_range {t : ℝ} (ht : 0 ≤ t) {v : H} (hv : v ∈ LinearMap.range (Q : H →ₗ[ℂ] H)) :
     T t v ∈ LinearMap.range (Q : H →ₗ[ℂ] H) := by
   refine ⟨T t v, ?_⟩
-  have := congrArg (fun S : H →L[ℂ] H => S v) (hcomm t ht).eq
+  have := congrArg (fun S : H →L[ℂ] H ↦ S v) (hcomm t ht).eq
   change T t (Q v) = Q (T t v) at this
   change Q (T t v) = T t v
   rw [← this, Q_of_mem Q hQ hv]
@@ -183,9 +183,9 @@ hd⟩` belongs to the range of `(Q : H →ₗ[ℂ] H)`. -/
 theorem gen_mem_range (v : H) (hv : v ∈ LinearMap.range (Q : H →ₗ[ℂ] H))
     (hd : v ∈ T.generator.domain) :
     T.generator ⟨v, hd⟩ ∈ LinearMap.range (Q : H →ₗ[ℂ] H) := by
-  haveI := hfin
+  have := hfin
   have hVc : IsClosed ((LinearMap.range (Q : H →ₗ[ℂ] H) : Submodule ℂ H) : Set H) :=
-    Submodule.closed_of_finiteDimensional _
+    Submodule.isClosed_of_finiteDimensional _
   refine hVc.mem_of_tendsto (T.hasGenAt_generator ⟨v, hd⟩) ?_
   filter_upwards [self_mem_nhdsWithin] with h' hh'
   exact Submodule.smul_mem _ _ (Submodule.sub_mem _ (T_mem_range T Q hQ hcomm
@@ -227,21 +227,21 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
         (∀ s, 0 ≤ s → ‖f s‖ ≤ M * Real.exp (-μ * s)) → ‖U f‖ ≤ C * M ∧
         ∀ s, 0 ≤ s → ‖T s (-U f) + ∫ s' in (0 : ℝ)..s, T (s - s') (f s')‖ ≤
           C * M * Real.exp (-lamS * s) := by
-  haveI := hfin
+  have := hfin
   set V := LinearMap.range (Q : H →ₗ[ℂ] H)
-  have hQV : ∀ v ∈ V, Q v = v := fun v hv => Q_of_mem Q hQ hv
-  have hdomV : ∀ v ∈ V, v ∈ T.generator.domain := fun v hv => dom_of_mem T Q hQ hdom hv
+  have hQV : ∀ v ∈ V, Q v = v := fun v hv ↦ Q_of_mem Q hQ hv
+  have hdomV : ∀ v ∈ V, v ∈ T.generator.domain := fun v hv ↦ dom_of_mem T Q hQ hdom hv
   have hinv : ∀ v (hv : v ∈ V), T.generator ⟨v, hdomV v hv⟩ ∈ V :=
-    fun v hv => gen_mem_range T Q hQ hfin hcomm v hv _
+    fun v hv ↦ gen_mem_range T Q hQ hfin hcomm v hv _
   have hTV : ∀ t : ℝ, 0 ≤ t → ∀ v ∈ V, T t v ∈ V :=
-    fun t ht v hv => T_mem_range T Q hQ hcomm ht hv
-  set PV : H →L[ℂ] V := Q.codRestrict V (fun x => LinearMap.mem_range_self _ x)
-  have hPV : ∀ v : V, PV v = v := fun v => Subtype.ext (hQV v v.2)
-  have hPVc : ∀ x, (PV x : H) = Q x := fun x => rfl
+    fun t ht v hv ↦ T_mem_range T Q hQ hcomm ht hv
+  set PV : H →L[ℂ] V := Q.codRestrict V (fun x ↦ LinearMap.mem_range_self _ x)
+  have hPV : ∀ v : V, PV v = v := fun v ↦ Subtype.ext (hQV v v.2)
+  have hPVc : ∀ x, (PV x : H) = Q x := fun x ↦ rfl
   set B := genL T V hdomV hinv
   set E := expL B
   have hTE : ∀ t : ℝ, 0 ≤ t → ∀ v : V, T t (v : H) = (E t v : H) :=
-    fun t ht v => orbit_eq_exp T V hdomV hinv hTV PV hPV ht v
+    fun t ht v ↦ orbit_eq_exp T V hdomV hinv hTV PV hPV ht v
   obtain ⟨Cu, hCu⟩ := FluidEquations.CompressibleEuler.Implosion.LinearStability.unstable_backward
     T Q hQ hfin hcomm hdom hspec
   set Cu' := max Cu 0
@@ -260,7 +260,7 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   have hCd0 : 0 ≤ Cd' := le_max_right _ _
   have hC0 : 0 ≤ C := by positivity
   have hg' : ∀ (f : ℝ → H) (M : ℝ), (∀ s, 0 ≤ s → ‖f s‖ ≤ M * Real.exp (-μ * s)) →
-      ∀ s, 0 ≤ s → ‖PV (f s)‖ ≤ ‖PV‖ * M * Real.exp (-μ * s) := fun f M hM s hs => by
+      ∀ s, 0 ≤ s → ‖PV (f s)‖ ≤ ‖PV‖ * M * Real.exp (-μ * s) := fun f M hM s hs ↦ by
     calc ‖PV (f s)‖ ≤ ‖PV‖ * ‖f s‖ := PV.le_opNorm _
       _ ≤ ‖PV‖ * (M * Real.exp (-μ * s)) := mul_le_mul_of_nonneg_left (hM s hs) (norm_nonneg PV)
       _ = _ := by ring
@@ -273,26 +273,26 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
           gcongr; exact hg' f M hM s' hs'
       _ = Cu' * ‖PV‖ * M * (Real.exp (lamU * s') * Real.exp (-μ * s')) := by ring
       _ = _ := by rw [← Real.exp_add]; ring_nf
-  have hexpI : ∀ c : ℝ, IntegrableOn (fun x => Real.exp (-(μ - lamU) * x)) (Ioi c) :=
-    fun c => integrableOn_exp_mul_Ioi (by linarith) c
+  have hexpI : ∀ c : ℝ, IntegrableOn (fun x ↦ Real.exp (-(μ - lamU) * x)) (Ioi c) :=
+    fun c ↦ integrableOn_exp_mul_Ioi (by linarith) c
   have hFint' : ∀ f : ℝ → H, Continuous f → ∀ M : ℝ,
       (∀ s, 0 ≤ s → ‖f s‖ ≤ M * Real.exp (-μ * s)) →
-      IntegrableOn (fun s' => E (-s') (PV (f s'))) (Ioi 0) := by
+      IntegrableOn (fun s' ↦ E (-s') (PV (f s'))) (Ioi 0) := by
     intro f hf M hM
     refine Integrable.mono' ((hexpI 0).const_mul (Cu' * ‖PV‖ * M))
       (((continuous_expL B).comp continuous_neg).clm_apply
         (PV.continuous.comp hf)).aestronglyMeasurable ?_
-    refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun s' hs' => ?_)
+    refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun s' hs' ↦ ?_)
     exact hFb' f M hM s' (le_of_lt hs')
-  let U : (ℝ → H) → H := fun f => ((∫ s' in Ioi 0, E (-s') (PV (f s')) : V) : H)
-  refine ⟨C, hC0, U, fun f => hQV _ (∫ s' in Ioi 0, E (-s') (PV (f s')) : V).2, ?_,
-    fun f hf M hM => ?_⟩
+  let U : (ℝ → H) → H := fun f ↦ ((∫ s' in Ioi 0, E (-s') (PV (f s')) : V) : H)
+  refine ⟨C, hC0, U, fun f ↦ hQV _ (∫ s' in Ioi 0, E (-s') (PV (f s')) : V).2, ?_,
+    fun f hf M hM ↦ ?_⟩
   · rintro f₁ f₂ hf₁ hf₂ ⟨M₁, hM₁⟩ ⟨M₂, hM₂⟩
     simp only [U, Pi.sub_apply, map_sub]
     rw [integral_sub (hFint' f₁ hf₁ M₁ hM₁) (hFint' f₂ hf₂ M₂ hM₂), Submodule.coe_sub]
-  set g : ℝ → V := fun s => PV (f s)
+  set g : ℝ → V := fun s ↦ PV (f s)
   have hgc : Continuous g := PV.continuous.comp hf
-  set F : ℝ → V := fun s' => E (-s') (g s')
+  set F : ℝ → V := fun s' ↦ E (-s') (g s')
   set uV : V := ∫ s' in Ioi 0, F s'
   change ‖(uV : H)‖ ≤ C * M ∧ ∀ s, 0 ≤ s → ‖T s (-(uV : H)) +
     ∫ s' in (0 : ℝ)..s, T (s - s') (f s')‖ ≤ C * M * Real.exp (-lamS * s)
@@ -306,11 +306,11 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   -- the bound on `u`
   have hu : ‖uV‖ ≤ Cu' * ‖PV‖ * M / (μ - lamU) := by
     refine (norm_integral_le_of_norm_le ((hexpI 0).const_mul (Cu' * ‖PV‖ * M))
-      ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun s' hs' =>
+      ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun s' hs' ↦
         hFb s' (le_of_lt hs')))).trans (le_of_eq ?_)
     rw [integral_const_mul, integral_exp_mul_Ioi (by linarith), mul_zero, Real.exp_zero]
     field_simp
-  refine ⟨?_, fun s hs => ?_⟩
+  refine ⟨?_, fun s hs ↦ ?_⟩
   · calc ‖(uV : H)‖ = ‖uV‖ := rfl
       _ ≤ Cu' * ‖PV‖ * M / (μ - lamU) := hu
       _ ≤ C * M := by
@@ -323,11 +323,11 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
           linarith
   -- integrability of Duhamel integrands
   have hII : ∀ φ : ℝ → H, Continuous φ →
-      IntervalIntegrable (fun r => T (s - r) (φ r)) volume 0 s := by
+      IntervalIntegrable (fun r ↦ T (s - r) (φ r)) volume 0 s := by
     intro φ hφ
     refine ContinuousOn.intervalIntegrable_of_Icc hs ?_
-    refine T.continuousOn_uncurry.comp ((continuous_const.sub continuous_id).prodMk
-      hφ).continuousOn fun r hr => ⟨?_, mem_univ _⟩
+    refine T.continuousOn_uncurry.comp (f := fun r ↦ (s - r, φ r))
+      ((continuous_const.sub continuous_id).prodMk hφ).continuousOn fun r hr ↦ ⟨?_, mem_univ _⟩
     show (0 : ℝ) ≤ s - r
     linarith [hr.2]
   set D := T s (-(uV : H)) + ∫ s' in (0 : ℝ)..s, T (s - s') (f s')
@@ -335,28 +335,28 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   have hQint : Q (∫ s' in (0 : ℝ)..s, T (s - s') (f s')) =
       ∫ s' in (0 : ℝ)..s, T (s - s') (Q (f s')) := by
     rw [← Q.intervalIntegral_comp_comm (hII f hf)]
-    refine intervalIntegral.integral_congr fun r hr => ?_
+    refine intervalIntegral.integral_congr fun r hr ↦ ?_
     rw [uIcc_of_le hs] at hr
-    have := congrArg (fun S : H →L[ℂ] H => S (f r)) (hcomm (s - r) (by linarith [hr.2])).eq
+    have := congrArg (fun S : H →L[ℂ] H ↦ S (f r)) (hcomm (s - r) (by linarith [hr.2])).eq
     exact this.symm
   have hQD : Q D = -((∫ s' in Ioi s, E (s - s') (g s') : V) : H) := by
     have e1 : Q (T s (-(uV : H))) = -(E s uV : H) := by
-      have := congrArg (fun S : H →L[ℂ] H => S (-(uV : H))) (hcomm s hs).eq
+      have := congrArg (fun S : H →L[ℂ] H ↦ S (-(uV : H))) (hcomm s hs).eq
       change T s (Q (-(uV : H))) = Q (T s (-(uV : H))) at this
       rw [← this, map_neg, hQV _ uV.2, map_neg, hTE s hs]
     have e2 : ∫ s' in (0 : ℝ)..s, T (s - s') (Q (f s')) =
         ((∫ s' in (0 : ℝ)..s, E (s - s') (g s') : V) : H) := by
-      have hint : IntervalIntegrable (fun s' => E (s - s') (g s')) volume 0 s :=
+      have hint : IntervalIntegrable (fun s' ↦ E (s - s') (g s')) volume 0 s :=
         (((continuous_expL B).comp (continuous_const.sub continuous_id)).clm_apply
           hgc).intervalIntegrable _ _
-      refine (intervalIntegral.integral_congr fun r hr => ?_).trans
+      refine (intervalIntegral.integral_congr fun r hr ↦ ?_).trans
         (V.subtypeL.intervalIntegral_comp_comm hint)
       rw [uIcc_of_le hs] at hr
       change T (s - r) (Q (f r)) = (E (s - r) (PV (f r)) : H)
       rw [← hTE (s - r) (by linarith [hr.2]), hPVc]
-    have hEF : ∀ s', E s (F s') = E (s - s') (g s') := fun s' => expL_sub_apply B s s' _
-    have hGint : IntegrableOn (fun s' => E (s - s') (g s')) (Ioi 0) := by
-      exact ((E s).integrable_comp hFint).congr (Eventually.of_forall fun s' => hEF s')
+    have hEF : ∀ s', E s (F s') = E (s - s') (g s') := fun s' ↦ expL_sub_apply B s s' _
+    have hGint : IntegrableOn (fun s' ↦ E (s - s') (g s')) (Ioi 0) := by
+      exact ((E s).integrable_comp hFint).congr (Eventually.of_forall fun s' ↦ hEF s')
     have e3 : E s uV = (∫ s' in Ioc 0 s, E (s - s') (g s')) +
         ∫ s' in Ioi s, E (s - s') (g s') := by
       rw [← setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi
@@ -388,14 +388,14 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   -- the stable part
   have hPD : D - Q D = ∫ s' in (0 : ℝ)..s, T (s - s') (f s' - Q (f s')) := by
     have e1 : Q (T s (-(uV : H))) = T s (-(uV : H)) := by
-      have := congrArg (fun S : H →L[ℂ] H => S (-(uV : H))) (hcomm s hs).eq
+      have := congrArg (fun S : H →L[ℂ] H ↦ S (-(uV : H))) (hcomm s hs).eq
       change T s (Q (-(uV : H))) = Q (T s (-(uV : H))) at this
       rw [← this, map_neg, hQV _ uV.2]
     simp only [D, map_add, e1, hQint]
     have e2 : ∫ s' in (0 : ℝ)..s, T (s - s') (f s' - Q (f s')) =
         (∫ s' in (0 : ℝ)..s, T (s - s') (f s')) - ∫ s' in (0 : ℝ)..s, T (s - s') (Q (f s')) := by
       simp_rw [map_sub]
-      exact intervalIntegral.integral_sub (hII f hf) (hII (fun r => Q (f r)) (Q.continuous.comp hf))
+      exact intervalIntegral.integral_sub (hII f hf) (hII (fun r ↦ Q (f r)) (Q.continuous.comp hf))
     rw [e2]
     abel
   have hPDb : ‖D - Q D‖ ≤ Cd' * ‖(1 : H →L[ℂ] H) - Q‖ * M / (μ - lamS) *

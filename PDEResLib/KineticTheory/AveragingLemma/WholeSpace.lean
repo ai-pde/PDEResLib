@@ -22,16 +22,18 @@ variable {d : ℕ}
 local notation "L²ᵥ" => Lp ℂ 2 (volume : Measure (Vel d))
 local notation "L²ₜₓ" => Lp L²ᵥ 2 (volume : Measure (TimeSpace d))
 
+/-- `fun p ↦ velocityFrequencyEnergy s (𝓕 (F p) : L²ᵥ)` is almost everywhere measurable with
+respect to `volume`. -/
 private theorem aemeasurable_velocityEnergy (s : ℝ) (F : L²ₜₓ) :
-    AEMeasurable (fun p => velocityFrequencyEnergy s (𝓕 (F p) : L²ᵥ)) volume := by
+    AEMeasurable (fun p ↦ velocityFrequencyEnergy s (𝓕 (F p) : L²ᵥ)) volume := by
   let T : L²ᵥ →L[ℂ] L²ᵥ := (Lp.fourierTransformₗᵢ (Vel d) ℂ).toContinuousLinearEquiv
   let Q := T.compLp F
   let q := TimeDependent.lpUncurry ℂ (by simp : (2 : ℝ≥0∞) ≠ ⊤) Q
-  have hq : ∀ᵐ p ∂volume, (fun η => q (p, η)) =ᵐ[volume] Q p :=
+  have hq : ∀ᵐ p ∂volume, (fun η ↦ q (p, η)) =ᵐ[volume] Q p :=
     TimeDependent.lpUncurry_apply_ae ℂ (by simp) Q
-  let W : TimeSpace d × Vel d → ℝ≥0∞ := fun z => ‖z.2‖ₑ ^ (2 * s) * ‖q z‖ₑ ^ 2
-  have hW : Measurable W := ((measurable_enorm.comp measurable_snd).pow_const _).mul
-    ((Lp.stronglyMeasurable q).measurable.enorm.pow_const _)
+  let W : TimeSpace d × Vel d → ℝ≥0∞ := fun z ↦ ‖z.2‖ₑ ^ (2 * s) * ‖q z‖ₑ ^ 2
+  have hW : Measurable W := ((measurable_eNorm.comp measurable_snd).pow_const _).mul
+    ((Lp.stronglyMeasurable q).measurable.eNorm.pow_const _)
   refine (hW.lintegral_prod_right' (ν := (volume : Measure (Vel d)))).aemeasurable.congr ?_
   filter_upwards [hq, T.coeFn_compLp F] with p hp hTp
   simp only [W, velocityFrequencyEnergy]

@@ -23,7 +23,7 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le
     (hd : 2 ≤ d) (hs₀ : 0 ≤ s) (hs : s < 1) {r : ℝ} (hr : 0 < r)
     {Φ g H T : Vel d → ℝ}
     (hΦ : Measurable Φ) (hg : Measurable g) (hH : Measurable H) (hT : ContDiff ℝ 2 T) :
-    let A := fun z => ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ
+    let A := fun z ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ
     let D₁ := C * ENNReal.ofReal (angularMomentConst d s)
     let D₂ := (2 : ℝ≥0∞) ^ d * (C * ENNReal.ofReal
       ((2 ^ (1 - s) + 2 ^ s) * angularMomentConst d s))
@@ -51,33 +51,33 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le
   have hE : MeasurableSet E :=
     measurableSet_le ((hw.sub continuous_snd.fst).norm.measurable) measurable_const
   have hP : Measurable P :=
-    (((hΦ.comp (measurable_snd.fst.sub measurable_fst)).enorm.mul
-      (hH.comp measurable_snd.fst).enorm).mul (hg.comp measurable_fst).enorm)
+    (((hΦ.comp (measurable_snd.fst.sub measurable_fst)).eNorm.mul
+      (hH.comp measurable_snd.fst).eNorm).mul (hg.comp measurable_fst).eNorm)
   have hJ : Measurable J := (h.measurable_ang.comp (by unfold z; fun_prop)).ennreal_ofReal
   have hΔ : Continuous Δ := (hT.continuous.comp hw).sub (hT.continuous.comp continuous_snd.fst)
   have hR : Continuous R :=
     hΔ.sub (((hT.continuous_fderiv (by norm_num)).comp continuous_snd.fst).clm_apply
       (hw.sub continuous_snd.fst))
   have hFm : Measurable F :=
-    (hJ.indicator hE).mul (hP.mul hR.enorm.measurable)
+    (hJ.indicator hE).mul (hP.mul hR.eNorm.measurable)
   have hsplit (x : X) :
       J x * (‖Φ (z x)‖ₑ * ‖H x.2.1‖ₑ *
         (‖g x.1‖ₑ * ‖cutoffTestRemainder T r x.2.1 (w x)‖ₑ)) = F x + G x := by
     by_cases hx : ‖w x - x.2.1‖ ≤ r
     · have hm : x ∈ E := hx
-      simp only [F, G, P, R, Δ, cutoffTestRemainder, if_pos hm, if_pos hx,
-        if_neg (not_lt_of_ge hx), zero_mul, add_zero]
+      simp only [F, G, P, R, Δ, cutoffTestRemainder, ite_eq_left hm, ite_eq_left hx,
+        ite_eq_right (not_lt_of_ge hx), zero_mul, add_zero]
       ac_rfl
     · have hm : x ∉ E := hx
-      simp only [F, G, P, Δ, cutoffTestRemainder, if_neg hm, if_neg hx,
-        if_pos (lt_of_not_ge hx), zero_mul, zero_add, sub_zero]
+      simp only [F, G, P, Δ, cutoffTestRemainder, ite_eq_right hm, ite_eq_right hx,
+        ite_eq_left (lt_of_not_ge hx), zero_mul, zero_add, sub_zero]
       ac_rfl
   have hFn (vs v : Vel d) :
-      Measurable (fun σ : S => F (vs, v, σ)) :=
+      Measurable (fun σ : S ↦ F (vs, v, σ)) :=
     hFm.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))
-  have hFv (vs : Vel d) : Measurable (fun v : Vel d => ∫⁻ σ : S, F (vs,v,σ) ∂sphereMeasure d) :=
+  have hFv (vs : Vel d) : Measurable (fun v : Vel d ↦ ∫⁻ σ : S, F (vs,v,σ) ∂sphereMeasure d) :=
     (hFm.comp (measurable_const.prodMk measurable_id)).lintegral_prod_right'
-  have hFs : Measurable (fun vs : Vel d =>
+  have hFs : Measurable (fun vs : Vel d ↦
       ∫⁻ v : Vel d, ∫⁻ σ : S, F (vs,v,σ) ∂sphereMeasure d) :=
     ((hFm.comp (measurable_fst.fst.prodMk
       (measurable_fst.snd.prodMk measurable_snd))).lintegral_prod_right'
@@ -87,7 +87,8 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le
   have hfar := h.lintegral_large_physical_difference_mul_comp_lineMap_le hf hd hs₀ hs hr
     hΦ hg hT.continuous (Complex.continuous_ofReal.measurable.comp hH) 0
   have hn : eLpNorm (Complex.ofReal ∘ H) 2 volume = eLpNorm H 2 volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ (fun v => Complex.norm_real (H v)))
+    eLpNorm_congr_norm_ae (Complex.continuous_ofReal.comp_aestronglyMeasurable hH.aestronglyMeasurable)
+      hH.aestronglyMeasurable (ae_of_all _ fun v ↦ Complex.norm_real (H v))
   simp only [hn, AffineMap.lineMap_apply_zero] at hnear hfar
   have hsum : (∫⁻ vs : Vel d, ∫⁻ v : Vel d, ∫⁻ σ : S,
       F (vs,v,σ) + G (vs,v,σ) ∂sphereMeasure d) =
@@ -97,7 +98,7 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le
   calc
     _ = ∫⁻ vs : Vel d, ∫⁻ v : Vel d, ∫⁻ σ : S,
         F (vs,v,σ) + G (vs,v,σ) ∂sphereMeasure d :=
-      lintegral_congr fun vs => lintegral_congr fun v => lintegral_congr fun σ =>
+      lintegral_congr fun vs ↦ lintegral_congr fun v ↦ lintegral_congr fun σ ↦
         hsplit (vs,v,σ)
     _ ≤ _ := by
       rw [hsum]
@@ -106,15 +107,15 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le
             (eLpNorm A 2 volume * eLpNorm H 2 volume * eLpNorm g 2 volume *
               eLpNorm (fderiv ℝ (fderiv ℝ T)) 2 volume) := by
         refine le_trans ?_ hnear
-        refine lintegral_mono fun vs => lintegral_mono fun v => lintegral_mono fun σ => ?_
-        simp only [F, E, Set.mem_setOf_eq, J, z, P, R, Δ, w, ← ofReal_norm,
+        refine lintegral_mono fun vs ↦ lintegral_mono fun v ↦ lintegral_mono fun σ ↦ ?_
+        simp only [F, E, Set.mem_ofPred_eq, J, z, P, R, Δ, w, ← ofReal_norm,
           Function.comp_apply, Complex.norm_real, mul_assoc, le_refl]
       have hfar' : (∫⁻ vs : Vel d, ∫⁻ v : Vel d, ∫⁻ σ : S, G (vs,v,σ) ∂sphereMeasure d) ≤
           2 * (D₁ ^ (1 / 2 : ℝ) * D₂ ^ (1 / 2 : ℝ)) * ENNReal.ofReal (r ^ (-2 * s)) *
             (eLpNorm A 2 volume * eLpNorm H 2 volume * eLpNorm g 2 volume *
               eLpNorm T 2 volume) := by
         refine le_trans ?_ hfar
-        refine lintegral_mono fun vs => lintegral_mono fun v => lintegral_mono fun σ => ?_
+        refine lintegral_mono fun vs ↦ lintegral_mono fun v ↦ lintegral_mono fun σ ↦ ?_
         simp only [G, J, z, P, Δ, w, ← ofReal_norm, Function.comp_apply, Complex.norm_real]
         rw [norm_sub_rev (T v) (T (postVel v vs σ))]
         simp only [mul_assoc, le_refl]

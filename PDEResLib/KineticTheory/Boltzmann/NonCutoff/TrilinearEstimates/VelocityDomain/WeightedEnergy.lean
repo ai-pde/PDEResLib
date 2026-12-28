@@ -17,10 +17,13 @@ open NonCutoff
 local notation "V" => Vel 3
 
 /-- The convention for the squared weight in Proposition 2.2. -/
-theorem _root_.KineticTheory.Boltzmann.weightedVelocityEnergy_eq_eLpNorm_sq (p : ℝ) (g : V → ℝ) :
-    weightedVelocityEnergy p g = eLpNorm (fun v => bracket v ^ (p / 2) * g v) 2 volume ^ 2 := by
-  rw [eLpNorm_two_sq, weightedVelocityEnergy]
-  refine lintegral_congr fun v => ?_
+theorem _root_.KineticTheory.Boltzmann.weightedVelocityEnergy_eq_eLpNorm_sq
+    (p : ℝ) {g : V → ℝ} (hg : AEStronglyMeasurable g volume) :
+    weightedVelocityEnergy p g = eLpNorm (fun v ↦ bracket v ^ (p / 2) * g v) 2 volume ^ 2 := by
+  have hm : AEStronglyMeasurable (fun v ↦ bracket v ^ (p / 2) * g v) volume :=
+    (continuous_bracket_rpow (p / 2)).aestronglyMeasurable.mul hg
+  rw [eLpNorm_two_sq hm, weightedVelocityEnergy]
+  refine lintegral_congr fun v ↦ ?_
   rw [← ofReal_norm, Real.norm_eq_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
     mul_pow, ← Real.rpow_two (bracket v ^ (p / 2)), ← Real.rpow_mul (bracket_pos v).le,
     show p / 2 * 2 = p by ring]
@@ -39,7 +42,7 @@ theorem
       hJ.angular_mass_finite hb'
   obtain ⟨C, hC, h⟩ := exists_lintegral_weighted_sq_le_nonIsotropicEnergy
     hJ.measurable_angular (by decide) hJ.s_pos.le ha haπ hc hlo hkin
-  refine ⟨C, hC, fun {g} hg => ?_⟩
+  refine ⟨C, hC, fun {g} hg ↦ ?_⟩
   simpa only [nonIsotropicEnergy, hmeasure, weightedVelocityEnergy] using h g hg
 
 end KineticTheory.Boltzmann.AMUXY.JFA

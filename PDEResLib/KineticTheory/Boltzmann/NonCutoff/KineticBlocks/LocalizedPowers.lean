@@ -5,6 +5,7 @@ import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.ScaledSchwartzKernel
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Localized powers `‖v‖^γ φ(v/r)`: Fourier scaling, integrability, convolution bounds
@@ -46,12 +47,12 @@ factor `r ^ (γ + finrank ℝ E)`, from homogeneity of the power and the volume 
 This is an identity of Fourier integrals for any cutoff and real exponent. -/
 theorem fourier_norm_rpow_mul_rescaled (γ : ℝ) (φ : E → ℂ)
     {r : ℝ} (hr : 0 < r) (ξ : E) :
-    𝓕 (fun v : E => (‖v‖ ^ γ : ℝ) * φ (r⁻¹ • v)) ξ =
+    𝓕 (fun v : E ↦ (‖v‖ ^ γ : ℝ) * φ (r⁻¹ • v)) ξ =
       ((r ^ (γ + finrank ℝ E) : ℝ) : ℂ) *
-        𝓕 (fun v : E => (‖v‖ ^ γ : ℝ) * φ v) (r • ξ) := by
-  let profile : E → ℂ := fun v => (‖v‖ ^ γ : ℝ) * φ v
-  have hscale : (fun v : E => (‖v‖ ^ γ : ℝ) * φ (r⁻¹ • v)) =
-      fun v => ((r ^ γ : ℝ) : ℂ) • profile (r⁻¹ • v) := by
+        𝓕 (fun v : E ↦ (‖v‖ ^ γ : ℝ) * φ v) (r • ξ) := by
+  let profile : E → ℂ := fun v ↦ (‖v‖ ^ γ : ℝ) * φ v
+  have hscale : (fun v : E ↦ (‖v‖ ^ γ : ℝ) * φ (r⁻¹ • v)) =
+      fun v ↦ ((r ^ γ : ℝ) : ℂ) • profile (r⁻¹ • v) := by
     funext v
     have h : ‖v‖ ^ γ = r ^ γ * ‖r⁻¹ • v‖ ^ γ := by
       have hn : ‖v‖ = r * ‖r⁻¹ • v‖ := by
@@ -72,13 +73,13 @@ theorem fourier_norm_rpow_mul_rescaled (γ : ℝ) (φ : E → ℂ)
 the inverse scale to the multiplier. The remaining amplitude is `r ^ γ`. -/
 theorem fourierInv_mul_fourier_norm_rpow_mul_rescaled (γ : ℝ) (φ m : E → ℂ)
     {r : ℝ} (hr : 0 < r) (v : E) :
-    𝓕⁻ (fun ξ : E => m ξ * 𝓕 (fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ (r⁻¹ • y)) ξ) (r • v) =
+    𝓕⁻ (fun ξ : E ↦ m ξ * 𝓕 (fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ (r⁻¹ • y)) ξ) (r • v) =
       ((r ^ γ : ℝ) : ℂ) *
-        𝓕⁻ (fun ξ : E => m (r⁻¹ • ξ) * 𝓕 (fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) ξ) v := by
-  let g : E → ℂ := fun ξ => m (r⁻¹ • ξ) * 𝓕 (fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) ξ
-  have he : (fun ξ : E => m ξ *
-      𝓕 (fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ (r⁻¹ • y)) ξ) =
-        fun ξ => ((r ^ (γ + finrank ℝ E) : ℝ) : ℂ) • g (r • ξ) := by
+        𝓕⁻ (fun ξ : E ↦ m (r⁻¹ • ξ) * 𝓕 (fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) ξ) v := by
+  let g : E → ℂ := fun ξ ↦ m (r⁻¹ • ξ) * 𝓕 (fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) ξ
+  have he : (fun ξ : E ↦ m ξ *
+      𝓕 (fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ (r⁻¹ • y)) ξ) =
+        fun ξ ↦ ((r ^ (γ + finrank ℝ E) : ℝ) : ℂ) • g (r • ξ) := by
     funext ξ
     rw [fourier_norm_rpow_mul_rescaled γ φ hr]
     simp only [g, smul_smul, inv_mul_cancel₀ hr.ne', one_smul, smul_eq_mul]
@@ -92,15 +93,15 @@ theorem fourierInv_mul_fourier_norm_rpow_mul_rescaled (γ : ℝ) (φ m : E → �
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- A cutoff vanishing near zero removes the singularity of a radial power. -/
 theorem contDiff_norm_rpow_mul_of_eventuallyEq_zero {N : ℕ} {γ : ℝ}
-    {φ : E → ℂ} (hφ : ContDiff ℝ N φ) (hzero : φ =ᶠ[𝓝 0] fun _ => 0) :
-    ContDiff ℝ N (fun v : E => ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) := by
+    {φ : E → ℂ} (hφ : ContDiff ℝ N φ) (hzero : φ =ᶠ[𝓝 0] fun _ ↦ 0) :
+    ContDiff ℝ N (fun v : E ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) := by
   rw [contDiff_iff_contDiffAt]
   intro v
   rcases eq_or_ne v 0 with rfl | hv
   · apply (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq
     filter_upwards [hzero] with v h
     simp [h]
-  · have hpower : ContDiffAt ℝ N (fun u : E => ‖u‖ ^ γ) v :=
+  · have hpower : ContDiffAt ℝ N (fun u : E ↦ ‖u‖ ^ γ) v :=
       (contDiffAt_norm ℝ hv).rpow_const_of_ne (norm_ne_zero_iff.mpr hv)
     exact (Complex.ofRealCLM.contDiff.contDiffAt.comp v hpower).mul hφ.contDiffAt
 
@@ -109,16 +110,16 @@ guarantees integrability of the derivatives of the unit-scale profile. -/
 theorem pow_mul_norm_fourier_norm_rpow_mul_rescaled_le {N : ℕ} {γ r : ℝ}
     (hr : 0 < r) (φ : E → ℂ)
     (hφ : ContDiff ℝ N φ) (hcomp : HasCompactSupport φ)
-    (hzero : φ =ᶠ[𝓝 0] fun _ => 0) (ξ : E) :
+    (hzero : φ =ᶠ[𝓝 0] fun _ ↦ 0) (ξ : E) :
     (2 * Real.pi) ^ N * (r * ‖ξ‖) ^ N *
-      ‖𝓕 (fun v : E => (‖v‖ ^ γ : ℝ) * φ (r⁻¹ • v)) ξ‖ ≤
+      ‖𝓕 (fun v : E ↦ (‖v‖ ^ γ : ℝ) * φ (r⁻¹ • v)) ξ‖ ≤
     r ^ (γ + finrank ℝ E) * ∫ v, ‖iteratedFDeriv ℝ N
-      (fun u : E => (‖u‖ ^ γ : ℝ) * φ u) v‖ := by
+      (fun u : E ↦ (‖u‖ ^ γ : ℝ) * φ u) v‖ := by
   have hprofile := contDiff_norm_rpow_mul_of_eventuallyEq_zero (γ := γ) hφ hzero
-  have hsupp : HasCompactSupport (fun v : E => (‖v‖ ^ γ : ℝ) * φ v) :=
-    hcomp.mul_left (f := fun v : E => ((‖v‖ ^ γ : ℝ) : ℂ))
+  have hsupp : HasCompactSupport (fun v : E ↦ (‖v‖ ^ γ : ℝ) * φ v) :=
+    hcomp.mul_left (f := fun v : E ↦ ((‖v‖ ^ γ : ℝ) : ℂ))
   have hint (n : ℕ) (hn : n ≤ N) :
-      Integrable (iteratedFDeriv ℝ n (fun v : E => (‖v‖ ^ γ : ℝ) * φ v)) := by
+      Integrable (iteratedFDeriv ℝ n (fun v : E ↦ (‖v‖ ^ γ : ℝ) * φ v)) := by
     have hcont := hprofile.continuous_iteratedFDeriv (m := n) (by exact_mod_cast hn)
     exact hcont.integrable_of_hasCompactSupport (hsupp.iteratedFDeriv n)
   have h := FourierDecayTopOrder.pow_mul_norm_fourier_le hprofile hint (r • ξ)
@@ -133,13 +134,13 @@ full locally integrable range `γ > -d`. No smoothness is needed for this step. 
 theorem integrable_norm_rpow_mul_of_support_subset_ball [Nontrivial E]
     {γ R M : ℝ} (hγ : -(finrank ℝ E : ℝ) < γ) {φ : E → ℂ} (hφ : Measurable φ)
     (hM : ∀ v, ‖φ v‖ ≤ M) (hR : Function.support φ ⊆ ball 0 R) :
-    Integrable (fun v : E => (‖v‖ ^ γ : ℝ) * φ v) := by
-  have hpow : IntegrableOn (fun v : E => ‖v‖ ^ γ) (ball 0 R) := by
+    Integrable (fun v : E ↦ (‖v‖ ^ γ : ℝ) * φ v) := by
+  have hpow : IntegrableOn (fun v : E ↦ ‖v‖ ^ γ) (ball 0 R) := by
     refine ⟨(measurable_norm.pow_const _).aestronglyMeasurable, ?_⟩
     have hfin := lintegral_ball_norm_rpow_lt_top
       (volume : Measure (E)) (R := R)
       hγ
-    rw [hasFiniteIntegral_iff_enorm]
+    rw [hasFiniteIntegral_iff_eNorm]
     refine lt_of_le_of_lt (lintegral_mono_ae ?_) hfin
     filter_upwards [ae_restrict_of_ae (Measure.ae_ne volume (0 : E))] with v hv
     rw [← ofReal_norm, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
@@ -151,7 +152,7 @@ theorem integrable_norm_rpow_mul_of_support_subset_ball [Nontrivial E]
   · rw [indicator_of_mem hv, norm_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _), mul_comm M]
     exact mul_le_mul_of_nonneg_left (hM v) (Real.rpow_nonneg (norm_nonneg _) _)
-  · have hz : φ v = 0 := Function.notMem_support.mp (fun h => hv (hR h))
+  · have hz : φ v = 0 := Function.notMem_support.mp (fun h ↦ hv (hR h))
     simp [indicator_of_notMem hv, hz]
 
 /-- The near part of a bounded localized power has the ball-mass bound
@@ -173,7 +174,7 @@ theorem lintegral_ball_enorm_norm_rpow_mul_le [Nontrivial E]
       gcongr
       exact hM v
     _ = _ := by
-      rw [lintegral_const_mul _ ((by fun_prop : Measurable fun v : E => ‖v‖ₑ ^ γ)),
+      rw [lintegral_const_mul _ ((by fun_prop : Measurable fun v : E ↦ ‖v‖ₑ ^ γ)),
         lintegral_ball_norm_rpow volume
           hγ hr]
 
@@ -195,12 +196,12 @@ theorem lintegral_annulus_enorm_norm_rpow_mul_sq_le [Nontrivial E]
   calc
     _ ≤ ∫⁻ v : E in norm ⁻¹' Ioc a R, ENNReal.ofReal M ^ (2 : ℝ) * ‖v‖ₑ ^ (γ * 2) := by
       refine lintegral_mono_ae (ae_restrict_of_forall_mem
-        (measurable_norm measurableSet_Ioc) fun v hv => ?_)
-      rw [enorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), hpow v (ha.trans hv.1), mul_comm]
+        (measurable_norm measurableSet_Ioc) fun v hv ↦ ?_)
+      rw [eNorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), hpow v (ha.trans hv.1), mul_comm]
       gcongr
       simpa only [ofReal_norm] using ENNReal.ofReal_le_ofReal (hM v)
     _ = _ := by
-      rw [lintegral_const_mul _ ((by fun_prop : Measurable fun v : E => ‖v‖ₑ ^ (γ * 2))),
+      rw [lintegral_const_mul _ ((by fun_prop : Measurable fun v : E ↦ ‖v‖ₑ ^ (γ * 2))),
         lintegral_annulus_norm_rpow volume ha haR]
 
 /-- Young's inequality for the near term of He, Proposition 2.2(ii).
@@ -210,11 +211,11 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le [Nontrivial E]
     {k : E → ℝ} (hk : AEStronglyMeasurable k volume)
     {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
+      (ball (0 : E) r).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
         eLpNorm k 2 volume * (ENNReal.ofReal M *
           (ENNReal.ofReal (finrank ℝ E * r ^ (finrank ℝ E + γ) / (finrank ℝ E + γ)) *
             volume (ball (0 : E) 1))) := by
-  let f := (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
+  let f := (ball (0 : E) r).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
   have hf : Measurable f :=
     (((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator measurableSet_ball
   have hYoung := YoungConvolution.eLpNorm_convolution_le volume hk hf.aestronglyMeasurable
@@ -222,27 +223,27 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le [Nontrivial E]
   simp only [ENNReal.ofReal_one, ENNReal.ofReal_ofNat] at hYoung
   refine hYoung.trans ?_
   gcongr
-  rw [eLpNorm_one_eq_lintegral_enorm]
-  simp only [f, enorm_indicator_eq_indicator_enorm, enorm_norm,
+  rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
+  simp only [f, eNorm_indicator_eq_indicator_eNorm, eNorm_norm,
     lintegral_indicator measurableSet_ball]
   exact lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM
 
 /-- The bounded-kernel estimate for the radial mass on a ball. -/
 theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
-    {γ r M : ℝ} (hγ : -(finrank ℝ E : ℝ) < γ) (hr : 0 < r) (k : E → ℝ)
-    {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
+    {γ r M : ℝ} (hγ : -(finrank ℝ E : ℝ) < γ) (hr : 0 < r) {k : E → ℝ}
+    (hk : AEStronglyMeasurable k volume) {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
+      (ball (0 : E) r).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
         eLpNorm k ∞ volume * (ENNReal.ofReal M *
           (ENNReal.ofReal (finrank ℝ E * r ^ (finrank ℝ E + γ) / (finrank ℝ E + γ)) *
             volume (ball (0 : E) 1))) := by
-  let f := (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
+  let f := (ball (0 : E) r).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
   have hf : Measurable f :=
     (((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator measurableSet_ball
-  refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hf.aestronglyMeasurable).trans ?_
+  refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hk hf.aestronglyMeasurable).trans ?_
   gcongr
-  rw [eLpNorm_one_eq_lintegral_enorm]
-  simp only [f, enorm_indicator_eq_indicator_enorm, enorm_norm,
+  rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
+  simp only [f, eNorm_indicator_eq_indicator_eNorm, eNorm_norm,
     lintegral_indicator measurableSet_ball]
   exact lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM
 
@@ -253,14 +254,14 @@ theorem eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le [Nontrivial E]
     {k : E → ℝ} (hk : AEStronglyMeasurable k volume)
     {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (norm ⁻¹' Ioc a R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
+      (norm ⁻¹' Ioc a R).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
         eLpNorm k 1 volume * ((ENNReal.ofReal M ^ (2 : ℝ) *
           (finrank ℝ E * volume (ball (0 : E) 1) *
             ENNReal.ofReal (if finrank ℝ E + γ * 2 = 0 then Real.log (R / a)
               else (R ^ (finrank ℝ E + γ * 2) - a ^ (finrank ℝ E + γ * 2)) /
                 (finrank ℝ E + γ * 2)))) ^ (1 / 2 : ℝ)) := by
   let s : Set E := norm ⁻¹' Ioc a R
-  let f := s.indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
+  let f := s.indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
   have hs : MeasurableSet s := measurable_norm measurableSet_Ioc
   have hf : Measurable f :=
     (((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator hs
@@ -269,9 +270,11 @@ theorem eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le [Nontrivial E]
   simp only [ENNReal.ofReal_one, ENNReal.ofReal_ofNat] at hYoung
   refine hYoung.trans ?_
   gcongr
-  rw [show f = s.indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖) from rfl,
-    eLpNorm_indicator_eq_eLpNorm_restrict hs, eLpNorm_norm,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by simp)]
+  have hm : AEStronglyMeasurable (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) (volume.restrict s) :=
+    ((measurable_norm.pow_const γ).complex_ofReal.mul hφ).aestronglyMeasurable
+  rw [show f = s.indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖) from rfl,
+    eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet, eLpNorm_norm _ hm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm]
   simp only [ENNReal.toReal_ofNat]
   exact ENNReal.rpow_le_rpow (lintegral_annulus_enorm_norm_rpow_mul_sq_le ha haR hM) (by norm_num)
 
@@ -280,8 +283,8 @@ The two integrability conditions for a bounded window kernel and a bounded
 low-block cutoff follow from local integrability of the corresponding powers. -/
 theorem integral_mul_norm_rpow_sub_integral_eq
     (κ Φ : E → ℂ) (v : E) (p : ℝ)
-    (h₁ : Integrable (fun y => κ (v - y) * Φ y))
-    (h₂ : Integrable (fun y => κ (v - y) * Φ y * ((‖y‖ ^ p : ℝ) : ℂ))) :
+    (h₁ : Integrable (fun y ↦ κ (v - y) * Φ y))
+    (h₂ : Integrable (fun y ↦ κ (v - y) * Φ y * ((‖y‖ ^ p : ℝ) : ℂ))) :
     (∫ y, κ (v - y) * Φ y) * ((‖v‖ ^ p : ℝ) : ℂ) -
       (∫ y, κ (v - y) * Φ y * ((‖y‖ ^ p : ℝ) : ℂ)) =
     ∫ y, κ (v - y) * Φ y * ((‖v‖ ^ p - ‖y‖ ^ p : ℝ) : ℂ) := by
@@ -298,7 +301,7 @@ theorem enorm_integral_mul_norm_rpow_sub_le [Nontrivial E]
       ∫⁻ y, ENNReal.ofReal (‖κ (v - y)‖ * ‖Φ y‖ *
         if p ≤ 1 then ‖v - y‖ * ‖y‖ ^ (p - 1)
         else p * (‖v - y‖ * ‖y‖ ^ (p - 1) + ‖v - y‖ ^ p)) := by
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono_ae ?_)
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono_ae ?_)
   filter_upwards [Measure.ae_ne volume (0 : E)] with y hy
   have hy' : 0 < ‖y‖ := norm_pos_iff.mpr hy
   rw [← ofReal_norm, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
@@ -314,15 +317,15 @@ theorem enorm_integral_localizedPower_sub_le_ball_add_annulus [Nontrivial E]
     {κ φ : E → ℂ} (hκ : Measurable κ) (hφ : Measurable φ) {r R : ℝ}
     (hR : Function.support φ ⊆ closedBall 0 R) (v : E) (γ : ℝ)
     {p : ℝ} (hp : 0 < p) (hp2 : p ≤ 2) :
-    let F := fun a q (y : E) =>
+    let F := fun a q (y : E) ↦
       ENNReal.ofReal (‖κ (v - y)‖ * ‖v - y‖ ^ a * (‖y‖ ^ q * ‖φ y‖))
-    let B := fun a q =>
+    let B := fun a q ↦
       (∫⁻ y in ball 0 r, F a q y ∂volume) + ∫⁻ y in norm ⁻¹' Ioc r R, F a q y ∂volume
     ‖∫ y, κ (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
       ((‖v‖ ^ p - ‖y‖ ^ p : ℝ) : ℂ)‖ₑ ≤
         if p ≤ 1 then B 1 (γ + p - 1)
         else ENNReal.ofReal p * (B 1 (γ + p - 1) + B p γ) := by
-  let F := fun (a q : ℝ) (y : E) =>
+  let F := fun (a q : ℝ) (y : E) ↦
     ENNReal.ofReal (‖κ (v - y)‖ * ‖v - y‖ ^ a * (‖y‖ ^ q * ‖φ y‖))
   have hF (a q : ℝ) : Measurable (F a q) := by
     exact ENNReal.measurable_ofReal.comp (((hκ.comp (measurable_const.sub measurable_id)).norm.mul
@@ -333,10 +336,10 @@ theorem enorm_integral_localizedPower_sub_le_ball_add_annulus [Nontrivial E]
     refine lintegral_eq_ball_add_annulus_of_support_subset_closedBall volume (hF a q) ?_
     intro y hy
     apply hR
-    contrapose! hy
+    contrapose hy
     simp [F, Function.notMem_support.mp hy]
   refine (enorm_integral_mul_norm_rpow_sub_le κ
-    (fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) v hp hp2).trans ?_
+    (fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) v hp hp2).trans ?_
   dsimp only [F] at hsplit ⊢
   split_ifs with h
   · rw [← hsplit 1 (γ + p - 1)]
@@ -350,7 +353,7 @@ theorem enorm_integral_localizedPower_sub_le_ball_add_annulus [Nontrivial E]
     congr 1
     ring
   · rw [← hsplit 1 (γ + p - 1), ← hsplit p γ, ← lintegral_add_left (hF 1 _)]
-    rw [← lintegral_const_mul _ (show Measurable (fun y => F 1 (γ + p - 1) y + F p γ y)
+    rw [← lintegral_const_mul _ (show Measurable (fun y ↦ F 1 (γ + p - 1) y + F p γ y)
       from (hF 1 _).add (hF p γ))]
     apply le_of_eq
     refine lintegral_congr_ae ?_
@@ -371,16 +374,16 @@ theorem ae_ball_add_annulus_power_eq_convolution [Nontrivial E]
     (κ : 𝓢(E, ℂ)) {a γ r R M : ℝ} (ha : 0 ≤ a) (hγ : -(finrank ℝ E : ℝ) < γ)
     (hr : 0 < r) (hrR : r ≤ R) {φ : E → ℂ} (hφ : Measurable φ)
     (hM : ∀ v, ‖φ v‖ ≤ M) :
-    let k := fun x : E => ‖x‖ ^ a * ‖κ x‖
-    let f := fun x : E => ‖((‖x‖ ^ γ : ℝ) : ℂ) * φ x‖
+    let k := fun x : E ↦ ‖x‖ ^ a * ‖κ x‖
+    let f := fun x : E ↦ ‖((‖x‖ ^ γ : ℝ) : ℂ) * φ x‖
     let A := norm ⁻¹' Ioc r R
     ∀ᵐ x ∂volume,
       ((∫⁻ y in ball 0 r, ENNReal.ofReal (k (x - y) * f y) ∂volume) +
         ∫⁻ y in A, ENNReal.ofReal (k (x - y) * f y) ∂volume) =
       ‖(k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (ball 0 r).indicator f) x‖ₑ +
         ‖(k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A.indicator f) x‖ₑ := by
-  let k := fun x : E => ‖x‖ ^ a * ‖κ x‖
-  let f := fun x : E => ‖((‖x‖ ^ γ : ℝ) : ℂ) * φ x‖
+  let k := fun x : E ↦ ‖x‖ ^ a * ‖κ x‖
+  let f := fun x : E ↦ ‖((‖x‖ ^ γ : ℝ) : ℂ) * φ x‖
   let A : Set E := norm ⁻¹' Ioc r R
   have hs : MeasurableSet A := measurable_norm measurableSet_Ioc
   have hf : Measurable f := ((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm
@@ -391,17 +394,21 @@ theorem ae_ball_add_annulus_power_eq_convolution [Nontrivial E]
       exact norm_nonneg _
     · simp [hx]
   have hb₁ : MemLp ((ball (0 : E) r).indicator f) 1 volume := by
-    refine ⟨(hf.indicator measurableSet_ball).aestronglyMeasurable, ?_⟩
-    simp only [eLpNorm_one_eq_lintegral_enorm, enorm_indicator_eq_indicator_enorm,
+    refine (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 ?_
+    rw [eLpNorm_one_eq_lintegral_eNorm (hf.indicator measurableSet_ball).aestronglyMeasurable]
+    simp only [ eNorm_indicator_eq_indicator_eNorm,
       lintegral_indicator measurableSet_ball]
-    simp only [f, enorm_norm]
+    simp only [f, eNorm_norm]
     exact (lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM).trans_lt (by
       exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         (ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top))
   have hb₂ : MemLp (A.indicator f) 2 volume := by
-    refine ⟨(hf.indicator hs).aestronglyMeasurable, ?_⟩
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hs, eLpNorm_norm,
-      eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by simp)]
+    refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_
+    have hm : AEStronglyMeasurable (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) (volume.restrict A) :=
+      ((measurable_norm.pow_const γ).complex_ofReal.mul hφ).aestronglyMeasurable
+    rw [show A.indicator f = A.indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖) from rfl,
+      eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet, eLpNorm_norm _ hm,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm]
     simp only [ENNReal.toReal_ofNat]
     apply ENNReal.rpow_lt_top_of_nonneg (by norm_num)
     refine ((lintegral_annulus_enorm_norm_rpow_mul_sq_le hr hrR hM).trans_lt ?_).ne
@@ -411,11 +418,11 @@ theorem ae_ball_add_annulus_power_eq_convolution [Nontrivial E]
         ENNReal.ofReal_lt_top)
   have hnear := YoungConvolution.ae_enorm_convolution_eq_lintegral_of_nonneg volume
     (p := 1) (r := 2) (q := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by simpa using FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 2 ha)
+    (by simpa using FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ two_ne_zero ha)
     (by simpa using hb₁) hkn (hfn _)
   have hfar := YoungConvolution.ae_enorm_convolution_eq_lintegral_of_nonneg volume
     (p := 2) (r := 1) (q := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by simpa using FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 1 ha)
+    (by simpa using FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ one_ne_zero ha)
     (by simpa using hb₂) hkn (hfn _)
   filter_upwards [hnear, hfar] with x hx₁ hx₂
   change (∫⁻ y in ball 0 r, ENNReal.ofReal (k (x - y) * f y) ∂volume) +
@@ -433,14 +440,14 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
     (hR : Function.support φ ⊆ closedBall 0 R)
     {p : ℝ} (hp : 0 < p) (hp2 : p ≤ 2)
     (hγ : -(finrank ℝ E : ℝ) < γ) (hγp : -(finrank ℝ E : ℝ) < γ + p - 1) :
-    let k := fun a (x : E) => ‖x‖ ^ a * ‖κ x‖
-    let f := fun q (x : E) => ‖((‖x‖ ^ q : ℝ) : ℂ) * φ x‖
-    let C := fun a q =>
+    let k := fun a (x : E) ↦ ‖x‖ ^ a * ‖κ x‖
+    let f := fun q (x : E) ↦ ‖((‖x‖ ^ q : ℝ) : ℂ) * φ x‖
+    let C := fun a q ↦
       eLpNorm (k a ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (ball 0 r).indicator (f q))
         2 volume +
       eLpNorm (k a ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
         (norm ⁻¹' Ioc r R).indicator (f q)) 2 volume
-    eLpNorm (fun v => ∫ y, κ (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
+    eLpNorm (fun v ↦ ∫ y, κ (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
       ((‖v‖ ^ p - ‖y‖ ^ p : ℝ) : ℂ)) 2 volume ≤
         if p ≤ 1 then C 1 (γ + p - 1)
         else ENNReal.ofReal p * (C 1 (γ + p - 1) + C p γ) := by
@@ -450,22 +457,22 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
   let G (s : Set E) (a q : ℝ) : E → ℝ :=
     k a ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] s.indicator (f q)
   let U (a q : ℝ) : E → ℝ :=
-    (fun v => ‖G (ball 0 r) a q v‖) + (fun v => ‖G A a q v‖)
+    (fun v ↦ ‖G (ball 0 r) a q v‖) + (fun v ↦ ‖G A a q v‖)
   have hmeas (s : Set E) (hs : MeasurableSet s) (a q : ℝ) :
-      AEStronglyMeasurable (fun v => ‖G s a q v‖) volume := by
+      AEStronglyMeasurable (G s a q) volume := by
     have hk : Measurable (k a) := (measurable_norm.pow_const a).mul κ.continuous.norm.measurable
     have hf : Measurable (s.indicator (f q)) :=
       (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator hs
-    exact ((hk.comp measurable_snd).mul (hf.comp measurable_sub)).stronglyMeasurable
-      |>.integral_prod_right' |>.aestronglyMeasurable |>.norm
+    exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
   have hu (a q : ℝ) : AEStronglyMeasurable (U a q) volume :=
-    (hmeas _ measurableSet_ball _ _).add (hmeas _ (measurable_norm measurableSet_Ioc) _ _)
+    (hmeas _ measurableSet_ball _ _).norm.add (hmeas _ (measurable_norm measurableSet_Ioc) _ _).norm
   have hnorm (a q : ℝ) :
       eLpNorm (U a q) 2 volume ≤ eLpNorm (G (ball 0 r) a q) 2 volume +
         eLpNorm (G A a q) 2 volume := by
-    simpa only [U, A, eLpNorm_norm] using
-      (eLpNorm_add_le (hmeas _ measurableSet_ball a q)
-        (hmeas _ (measurable_norm measurableSet_Ioc) a q) (by norm_num : (1 : ℝ≥0∞) ≤ 2))
+    simpa only [U, eLpNorm_norm _ (hmeas _ measurableSet_ball a q),
+      eLpNorm_norm _ (hmeas A (measurable_norm measurableSet_Ioc) a q)] using
+        (eLpNorm_add_le (μ := volume) (f := fun v ↦ ‖G (ball 0 r) a q v‖)
+          (g := fun v ↦ ‖G A a q v‖) (by norm_num : (1 : ℝ≥0∞) ≤ 2))
   have hform (a q : ℝ) (ha : 0 ≤ a) (hq : -(finrank ℝ E : ℝ) < q) :
       ∀ᵐ v ∂volume,
         ((∫⁻ y in ball 0 r, ENNReal.ofReal (k a (v - y) * f q y) ∂volume) +
@@ -474,7 +481,7 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
     rw [hv]
     change ‖G (ball 0 r) a q v‖ₑ + ‖G A a q v‖ₑ =
       ‖‖G (ball 0 r) a q v‖ + ‖G A a q v‖‖ₑ
-    rw [Real.enorm_eq_ofReal (add_nonneg (norm_nonneg _) (norm_nonneg _)),
+    rw [Real.eNorm_eq_ofReal (add_nonneg (norm_nonneg _) (norm_nonneg _)),
       ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ofReal_norm, ofReal_norm]
   have hF (q : ℝ) (y : E) : f q y = ‖y‖ ^ q * ‖φ y‖ := by
     simp [f, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg y) q)]
@@ -482,26 +489,34 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
     exact mul_comm _ _
   let T (v : E) := ∫ y, κ (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
     ((‖v‖ ^ p - ‖y‖ ^ p : ℝ) : ℂ)
+  have hTm : AEStronglyMeasurable T volume := by
+    have hm : Measurable (fun z : E × E ↦ κ (z.1 - z.2) *
+        (((‖z.2‖ ^ γ : ℝ) : ℂ) * φ z.2) * ((‖z.1‖ ^ p - ‖z.2‖ ^ p : ℝ) : ℂ)) :=
+      ((κ.continuous.measurable.comp measurable_sub).mul
+        ((((measurable_norm.pow_const γ).complex_ofReal).mul hφ).comp measurable_snd)).mul
+        ((((measurable_norm.comp measurable_fst).pow_const p).sub
+          ((measurable_norm.comp measurable_snd).pow_const p)).complex_ofReal)
+    exact hm.stronglyMeasurable.integral_prod_right'.aestronglyMeasurable
   have hmain (v : E) := enorm_integral_localizedPower_sub_le_ball_add_annulus
     κ.continuous.measurable hφ (r := r) hR v γ hp hp2
   dsimp only at hmain ⊢
   simp_rw [← hF, hk] at hmain
   split_ifs with hp₁
-  · refine (eLpNorm_mono_enorm_ae (f := T) (g := U 1 (γ + p - 1)) ?_).trans (hnorm 1 _)
+  · refine (eLpNorm_mono_eNorm_ae (g := U 1 (γ + p - 1)) hTm ?_).trans (hnorm 1 _)
     filter_upwards [hform 1 (γ + p - 1) zero_le_one hγp] with v hv
-    simpa only [T, A, if_pos hp₁, hv] using hmain v
+    simpa only [T, A, ite_eq_left hp₁, hv] using hmain v
   · have he : eLpNorm T 2 volume ≤
         eLpNorm (p • (U 1 (γ + p - 1) + U p γ)) 2 volume := by
-      apply eLpNorm_mono_enorm_ae
+      refine eLpNorm_mono_eNorm_ae hTm ?_
       filter_upwards [hform 1 (γ + p - 1) zero_le_one hγp, hform p γ hp.le hγ] with v h₁ h₂
       have hn (a q : ℝ) : 0 ≤ U a q v := add_nonneg (norm_nonneg _) (norm_nonneg _)
-      simpa only [T, A, if_neg hp₁, h₁, h₂, Pi.smul_apply, Pi.add_apply, enorm_smul,
-        Real.enorm_eq_ofReal hp.le, Real.enorm_eq_ofReal (add_nonneg (hn _ _) (hn _ _)),
-        ENNReal.ofReal_add (hn _ _) (hn _ _), Real.enorm_eq_ofReal (hn _ _)] using hmain v
+      simpa only [T, A, ite_eq_right hp₁, h₁, h₂, Pi.smul_apply, Pi.add_apply, eNorm_smul,
+        Real.eNorm_eq_ofReal hp.le, Real.eNorm_eq_ofReal (add_nonneg (hn _ _) (hn _ _)),
+        ENNReal.ofReal_add (hn _ _) (hn _ _), Real.eNorm_eq_ofReal (hn _ _)] using hmain v
     refine he.trans ?_
-    rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hp.le]
+    rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hp.le]
     gcongr
-    exact (eLpNorm_add_le (hu _ _) (hu _ _) (by norm_num)).trans
+    exact (eLpNorm_add_le (by norm_num : (1 : ℝ≥0∞) ≤ 2)).trans
       (add_le_add (hnorm _ _) (hnorm _ _))
 
 /-- For a fixed Schwartz kernel the localized power commutator has finite
@@ -512,7 +527,7 @@ theorem eLpNorm_integral_localizedPower_sub_ne_top [Nontrivial E]
     (hs : Function.support φ ⊆ closedBall 0 R)
     {p : ℝ} (hp : 0 < p) (hp2 : p ≤ 2)
     (hγ : -(finrank ℝ E : ℝ) < γ) (hγp : -(finrank ℝ E : ℝ) < γ + p - 1) :
-    eLpNorm (fun v => ∫ y, κ (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
+    eLpNorm (fun v ↦ ∫ y, κ (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
       ((‖v‖ ^ p - ‖y‖ ^ p : ℝ) : ℂ)) 2 volume ≠ ⊤ := by
   let k (a : ℝ) (x : E) := ‖x‖ ^ a * ‖κ x‖
   let f (q : ℝ) (x : E) := ‖((‖x‖ ^ q : ℝ) : ℂ) * φ x‖
@@ -523,8 +538,8 @@ theorem eLpNorm_integral_localizedPower_sub_ne_top [Nontrivial E]
   have hC (a q : ℝ) (ha : 0 ≤ a) (hq : -(finrank ℝ E : ℝ) < q) : C a q ≠ ⊤ := by
     have hmeas : AEStronglyMeasurable (k a) volume :=
       ((measurable_norm.pow_const a).mul κ.continuous.norm.measurable).aestronglyMeasurable
-    have h₂ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 2 ha).2.ne
-    have h₁ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 1 ha).2.ne
+    have h₂ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ two_ne_zero ha).eLpNorm_ne_top
+    have h₁ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ one_ne_zero ha).eLpNorm_ne_top
     apply ENNReal.add_ne_top.mpr
     refine ⟨ne_top_of_le_ne_top ?_ (eLpNorm_convolution_indicator_ball_norm_rpow_mul_le
       hq zero_lt_one hmeas hφ hM),
@@ -549,16 +564,20 @@ moment and the larger of the two endpoint values of the radial power. -/
 theorem eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le_top
     {γ r R M : ℝ} (hr : 0 < r)
     {k : E → ℝ} (hk : AEStronglyMeasurable k volume)
-    {φ : E → ℂ} (hM : ∀ v, ‖φ v‖ ≤ M) :
+    {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (norm ⁻¹' Ioc r R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
+      (norm ⁻¹' Ioc r R).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
         eLpNorm k 1 volume * ENNReal.ofReal (M * max (r ^ γ) (R ^ γ)) := by
-  refine (YoungConvolution.eLpNorm_convolution_le_top_right volume hk).trans ?_
+  have hf : AEStronglyMeasurable
+      ((norm ⁻¹' Ioc r R).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) volume :=
+    ((((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator
+      (measurable_norm measurableSet_Ioc)).aestronglyMeasurable
+  refine (YoungConvolution.eLpNorm_convolution_le_top_right volume hk hf).trans ?_
   gcongr
-  rw [eLpNorm_exponent_top]
-  refine eLpNormEssSup_le_of_ae_enorm_bound (ae_of_all _ fun x => ?_)
+  rw [eLpNorm_exponent_top hf]
+  refine eLpNormEssSup_le_of_ae_eNorm_bound (ae_of_all _ fun x ↦ ?_)
   by_cases hx : x ∈ norm ⁻¹' Ioc r R
-  · rw [indicator_of_mem hx, enorm_norm, ← ofReal_norm, norm_mul, Complex.norm_real,
+  · rw [indicator_of_mem hx, eNorm_norm, ← ofReal_norm, norm_mul, Complex.norm_real,
       Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
     apply ENNReal.ofReal_le_ofReal
     have hpow : ‖x‖ ^ γ ≤ max (r ^ γ) (R ^ γ) := by
@@ -579,10 +598,10 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far_of_one_le [Nontr
     {p : ℝ} (hp : 0 < p) (hp2 : p ≤ 2)
     (hγ : -(finrank ℝ E : ℝ) < γ) (hγp : -(finrank ℝ E : ℝ) < γ + p - 1)
     {t : ℝ≥0∞} (ht : 1 ≤ t) :
-    let k := fun a (x : E) => ‖x‖ ^ a * ‖κ x‖
-    let f := fun q (x : E) => ‖((‖x‖ ^ q : ℝ) : ℂ) * φ x‖
-    let C := fun s a q => k a ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] s.indicator (f q)
-    let U := fun s t => if p ≤ 1 then eLpNorm (C s 1 (γ + p - 1)) t volume else
+    let k := fun a (x : E) ↦ ‖x‖ ^ a * ‖κ x‖
+    let f := fun q (x : E) ↦ ‖((‖x‖ ^ q : ℝ) : ℂ) * φ x‖
+    let C := fun s a q ↦ k a ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] s.indicator (f q)
+    let U := fun s t ↦ if p ≤ 1 then eLpNorm (C s 1 (γ + p - 1)) t volume else
       ENNReal.ofReal p * (eLpNorm (C s 1 (γ + p - 1)) t volume + eLpNorm (C s p γ) t volume)
     ∃ B₁ B₂ : E → ℝ, eLpNorm B₁ t volume ≤ U (ball 0 r) t ∧
       eLpNorm B₂ ∞ volume ≤ U (norm ⁻¹' Ioc r R) ∞ ∧
@@ -594,27 +613,27 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far_of_one_le [Nontr
   let C (s : Set E) (a q : ℝ) : E → ℝ :=
     k a ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] s.indicator (f q)
   let B (s : Set E) : E → ℝ :=
-    if p ≤ 1 then fun v => ‖C s 1 (γ + p - 1) v‖ else
-      p • ((fun v => ‖C s 1 (γ + p - 1) v‖) + fun v => ‖C s p γ v‖)
+    if p ≤ 1 then fun v ↦ ‖C s 1 (γ + p - 1) v‖ else
+      p • ((fun v ↦ ‖C s 1 (γ + p - 1) v‖) + fun v ↦ ‖C s p γ v‖)
   have hB (s : Set E) (hs : MeasurableSet s) {t : ℝ≥0∞} (ht : 1 ≤ t) :
       eLpNorm (B s) t volume ≤
         if p ≤ 1 then eLpNorm (C s 1 (γ + p - 1)) t volume else
           ENNReal.ofReal p *
             (eLpNorm (C s 1 (γ + p - 1)) t volume + eLpNorm (C s p γ) t volume) := by
+    have hmeas (a q : ℝ) : AEStronglyMeasurable (C s a q) volume := by
+      have hk : Measurable (k a) :=
+        (measurable_norm.pow_const a).mul κ.continuous.norm.measurable
+      have hf : Measurable (s.indicator (f q)) :=
+        (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator hs
+      exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
     unfold B
     split_ifs with hp₁
-    · exact le_of_eq (eLpNorm_norm _)
-    · have hmeas (a q : ℝ) : AEStronglyMeasurable (fun v => ‖C s a q v‖) volume := by
-        have hk : Measurable (k a) :=
-          (measurable_norm.pow_const a).mul κ.continuous.norm.measurable
-        have hf : Measurable (s.indicator (f q)) :=
-          (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator hs
-        exact ((hk.comp measurable_snd).mul (hf.comp measurable_sub)).stronglyMeasurable
-          |>.integral_prod_right' |>.aestronglyMeasurable |>.norm
-      rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hp.le]
+    · exact (eLpNorm_norm _ (hmeas 1 (γ + p - 1))).le
+    · rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hp.le]
       gcongr
-      simpa only [eLpNorm_norm] using eLpNorm_add_le
-        (hmeas 1 (γ + p - 1)) (hmeas p γ) ht
+      simpa only [eLpNorm_norm _ (hmeas 1 (γ + p - 1)), eLpNorm_norm _ (hmeas p γ)] using
+        (eLpNorm_add_le (μ := volume) (f := fun v ↦ ‖C s 1 (γ + p - 1) v‖)
+          (g := fun v ↦ ‖C s p γ v‖) ht)
   refine ⟨B (ball 0 r), B A, ?_, ?_, ?_⟩
   · exact hB _ measurableSet_ball ht
   · exact hB A (measurable_norm measurableSet_Ioc) le_top
@@ -638,9 +657,9 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far_of_one_le [Nontr
     rw [ofReal_norm, ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _)]
     split_ifs at h with hp₁
     · rw [h₁] at h
-      simpa only [B, if_pos hp₁, Real.norm_of_nonneg (hn _ _ _), ofReal_norm] using h
+      simpa only [B, ite_eq_left hp₁, Real.norm_of_nonneg (hn _ _ _), ofReal_norm] using h
     · rw [h₁, h₂] at h
-      simp only [B, if_neg hp₁, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+      simp only [B, ite_eq_right hp₁, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
       have hpos (s : Set E) : 0 ≤ p * (‖C s 1 (γ + p - 1) v‖ + ‖C s p γ v‖) :=
         mul_nonneg hp.le (add_nonneg (hn _ _ _) (hn _ _ _))
       rw [Real.norm_of_nonneg (hpos (ball 0 r)), Real.norm_of_nonneg (hpos A)]
@@ -654,10 +673,10 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far [Nontrivial E]
     (hR : Function.support φ ⊆ closedBall 0 R)
     {p : ℝ} (hp : 0 < p) (hp2 : p ≤ 2)
     (hγ : -(finrank ℝ E : ℝ) < γ) (hγp : -(finrank ℝ E : ℝ) < γ + p - 1) :
-    let k := fun a (x : E) => ‖x‖ ^ a * ‖κ x‖
-    let f := fun q (x : E) => ‖((‖x‖ ^ q : ℝ) : ℂ) * φ x‖
-    let C := fun s a q => k a ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] s.indicator (f q)
-    let U := fun s t => if p ≤ 1 then eLpNorm (C s 1 (γ + p - 1)) t volume else
+    let k := fun a (x : E) ↦ ‖x‖ ^ a * ‖κ x‖
+    let f := fun q (x : E) ↦ ‖((‖x‖ ^ q : ℝ) : ℂ) * φ x‖
+    let C := fun s a q ↦ k a ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] s.indicator (f q)
+    let U := fun s t ↦ if p ≤ 1 then eLpNorm (C s 1 (γ + p - 1)) t volume else
       ENNReal.ofReal p * (eLpNorm (C s 1 (γ + p - 1)) t volume + eLpNorm (C s p γ) t volume)
     ∃ B₁ B₂ : E → ℝ, eLpNorm B₁ 2 volume ≤ U (ball 0 r) 2 ∧
       eLpNorm B₂ ∞ volume ≤ U (norm ⁻¹' Ioc r R) ∞ ∧
@@ -683,18 +702,18 @@ decomposition is bounded by its radial mass, uniformly in frequency. -/
 theorem enorm_fourier_norm_rpow_mul_le_of_support_subset_ball [Nontrivial E]
     {γ r M : ℝ} (hγ : -(finrank ℝ E : ℝ) < γ) (hr : 0 < r)
     {φ : E → ℂ} (hM : ∀ v, ‖φ v‖ ≤ M) (hs : Function.support φ ⊆ ball 0 r) (ξ : E) :
-    ‖𝓕 (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) ξ‖ₑ ≤
+    ‖𝓕 (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) ξ‖ₑ ≤
       ENNReal.ofReal M * (ENNReal.ofReal
         (finrank ℝ E * r ^ (finrank ℝ E + γ) / (finrank ℝ E + γ)) * volume (ball (0 : E) 1)) := by
   rw [Real.fourier_eq]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   calc
     _ = ∫⁻ v in ball 0 r, ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖ₑ ∂volume := by
       rw [← lintegral_indicator measurableSet_ball]
-      refine lintegral_congr fun v => ?_
+      refine lintegral_congr fun v ↦ ?_
       by_cases hv : v ∈ ball (0 : E) r
       · simp [indicator_of_mem hv, ← ofReal_norm]
-      · have hz : φ v = 0 := Function.notMem_support.mp (fun h => hv (hs h))
+      · have hz : φ v = 0 := Function.notMem_support.mp (fun h ↦ hv (hs h))
         simp [indicator_of_notMem hv, hz]
     _ ≤ _ := lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM
 
@@ -704,15 +723,15 @@ theorem fourier_norm_rpow_mul_eq_sum_annular_add [Nontrivial E]
     {γ R M : ℝ} (hγ : -(finrank ℝ E : ℝ) < γ)
     {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M)
     (hs : Function.support φ ⊆ ball 0 R) (n : ℕ) (ξ : E) :
-    let f := fun j (v : E) => ((‖v‖ ^ γ : ℝ) : ℂ) * φ ((2 : ℝ) ^ j • v)
+    let f := fun j (v : E) ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ ((2 : ℝ) ^ j • v)
     𝓕 (f 0) ξ =
       (∑ j ∈ Finset.range n, 𝓕 (f j - f (j + 1)) ξ) + 𝓕 (f n) ξ := by
-  let f := fun j (v : E) => ((‖v‖ ^ γ : ℝ) : ℂ) * φ ((2 : ℝ) ^ j • v)
+  let f := fun j (v : E) ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ ((2 : ℝ) ^ j • v)
   have hfi (j : ℕ) : Integrable (f j) := by
     let N := (2 : ℝ) ^ j
     have hN : 0 < N := pow_pos two_pos j
     apply integrable_norm_rpow_mul_of_support_subset_ball (R := R / N) hγ
-      (hφ.comp (by fun_prop : Measurable (fun v : E => N • v))) (fun v => hM _)
+      (hφ.comp (by fun_prop : Measurable (fun v : E ↦ N • v))) (fun v ↦ hM _)
     intro v hv
     have hm : N • v ∈ ball (0 : E) R := hs hv
     rw [mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, abs_of_pos hN] at hm
@@ -724,7 +743,7 @@ theorem fourier_norm_rpow_mul_eq_sum_annular_add [Nontrivial E]
       ((Real.fourierIntegral_convergent_iff ξ).2 (hfi (j + 1)))]
   change 𝓕 (f 0) ξ = (∑ j ∈ Finset.range n, 𝓕 (f j - f (j + 1)) ξ) + 𝓕 (f n) ξ
   simp_rw [hsub]
-  rw [Finset.sum_range_sub' (fun j => 𝓕 (f j) ξ)]
+  rw [Finset.sum_range_sub' (fun j ↦ 𝓕 (f j) ξ)]
   abel
 
 /-- Dyadic Fourier decay of a localized power, including derivatives.
@@ -735,19 +754,19 @@ theorem norm_iteratedFDeriv_fourier_norm_rpow_mul_le_of_dyadic_le [Nontrivial E]
     (hm : (finrank ℝ E : ℝ) + γ + k < m) (hR : 0 < R)
     {φ : E → ℂ} (hφ : ContDiff ℝ m φ) (hM : ∀ v, ‖φ v‖ ≤ M)
     (hs : Function.support φ ⊆ ball 0 R)
-    {c : ℂ} (hflat : φ =ᶠ[𝓝 0] fun _ => c) :
+    {c : ℂ} (hflat : φ =ᶠ[𝓝 0] fun _ ↦ c) :
     ∃ C : ℝ, 0 ≤ C ∧
-      (∀ ξ : E, ‖iteratedFDeriv ℝ k (𝓕 (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * φ v)) ξ‖ ≤ C) ∧
+      (∀ ξ : E, ‖iteratedFDeriv ℝ k (𝓕 (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ v)) ξ‖ ≤ C) ∧
       ∀ n : ℕ, ∀ ξ : E, (2 : ℝ) ^ n ≤ ‖ξ‖ →
-        ‖iteratedFDeriv ℝ k (𝓕 (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * φ v)) ξ‖ ≤
+        ‖iteratedFDeriv ℝ k (𝓕 (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ v)) ξ‖ ≤
           C * ((2 : ℝ) ^ n) ^ (-((finrank ℝ E : ℝ) + γ + k)) := by
   let b : ℝ := (finrank ℝ E : ℝ) + γ + k
-  let F : (E → ℂ) → E → ℂ := fun θ => 𝓕 (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * θ v)
-  let ψ : E → ℂ := fun v => φ v - φ ((2 : ℝ) • v)
+  let F : (E → ℂ) → E → ℂ := fun θ ↦ 𝓕 (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * θ v)
+  let ψ : E → ℂ := fun v ↦ φ v - φ ((2 : ℝ) • v)
   have hψ : ContDiff ℝ m ψ := hφ.sub (hφ.comp (contDiff_const.smul contDiff_id))
-  have hψ₀ : ψ =ᶠ[𝓝 0] fun _ => 0 := by
-    have hcont : Continuous (fun v : E => (2 : ℝ) • v) := by fun_prop
-    have ht : Filter.Tendsto (fun v : E => (2 : ℝ) • v) (𝓝 0) (𝓝 0) := by
+  have hψ₀ : ψ =ᶠ[𝓝 0] fun _ ↦ 0 := by
+    have hcont : Continuous (fun v : E ↦ (2 : ℝ) • v) := by fun_prop
+    have ht : Filter.Tendsto (fun v : E ↦ (2 : ℝ) • v) (𝓝 0) (𝓝 0) := by
       simpa using hcont.continuousAt (x := (0 : E)).tendsto
     filter_upwards [hflat, hflat.comp_tendsto ht] with v h₁ h₂
     change φ ((2 : ℝ) • v) = c at h₂
@@ -757,17 +776,17 @@ theorem norm_iteratedFDeriv_fourier_norm_rpow_mul_le_of_dyadic_le [Nontrivial E]
     intro v hv
     have hv' : R < ‖v‖ := by simpa [mem_closedBall_zero_iff] using hv
     have hvs : φ v = 0 := Function.notMem_support.mp
-      (fun h => hv (ball_subset_closedBall (hs h)))
-    have hsv : φ ((2 : ℝ) • v) = 0 := Function.notMem_support.mp (fun h => by
+      (fun h ↦ hv (ball_subset_closedBall (hs h)))
+    have hsv : φ ((2 : ℝ) • v) = 0 := Function.notMem_support.mp (fun h ↦ by
       have hh := hs h
       rw [mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, abs_of_pos two_pos] at hh
       nlinarith [norm_nonneg v])
     simp [ψ, hvs, hsv]
-  let P : E → ℂ := fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * ψ v
+  let P : E → ℂ := fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * ψ v
   have hP : ContDiff ℝ m P := contDiff_norm_rpow_mul_of_eventuallyEq_zero hψ hψ₀
   have hPs : HasCompactSupport P := hψs.mul_left
   have hPi (i j : ℕ) (_hi : i ≤ (k : ℕ∞)) (hj : j ≤ (m : ℕ∞)) :
-      Integrable (fun v => ‖v‖ ^ i * ‖iteratedFDeriv ℝ j P v‖) := by
+      Integrable (fun v ↦ ‖v‖ ^ i * ‖iteratedFDeriv ℝ j P v‖) := by
     have hc := hP.continuous_iteratedFDeriv (m := j) (by exact_mod_cast hj)
     exact ((continuous_norm.pow i).mul hc.norm).integrable_of_hasCompactSupport
       ((hPs.iteratedFDeriv j).norm.mul_left)
@@ -776,9 +795,9 @@ theorem norm_iteratedFDeriv_fourier_norm_rpow_mul_le_of_dyadic_le [Nontrivial E]
       ∫ v, ‖v‖ ^ p.1 * ‖iteratedFDeriv ℝ p.2 P v‖
   have hA : 0 ≤ A := by
     dsimp only [A]
-    exact mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ =>
-      integral_nonneg fun _ => by positivity)
-  have hmoment (i : ℕ) : Integrable (fun v => ‖v‖ ^ i *
+    exact mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦
+      integral_nonneg fun _ ↦ by positivity)
+  have hmoment (i : ℕ) : Integrable (fun v ↦ ‖v‖ ^ i *
       ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖) := by
     have hi : -(finrank ℝ E : ℝ) < γ + i := by linarith [Nat.cast_nonneg (α := ℝ) i]
     have he : ∀ᵐ v : E ∂volume, v ≠ 0 := Measure.ae_ne volume 0
@@ -791,29 +810,29 @@ theorem norm_iteratedFDeriv_fourier_norm_rpow_mul_le_of_dyadic_le [Nontrivial E]
     rw [abs_of_nonneg (pow_nonneg (norm_nonneg v) i)]
     ring
   have hFφ : ContDiff ℝ k (F φ) := Real.contDiff_fourier (N := (k : ℕ∞))
-    (fun i _ => hmoment i)
+    (fun i _ ↦ hmoment i)
   have hFψ : ContDiff ℝ k (F ψ) := by
     apply Real.contDiff_fourier (N := (k : ℕ∞))
     intro i hi
     simpa only [norm_iteratedFDeriv_zero] using hPi i 0 hi (by simp)
-  let f (j : ℕ) : E → ℂ := fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * φ ((2 : ℝ) ^ j • v)
+  let f (j : ℕ) : E → ℂ := fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ ((2 : ℝ) ^ j • v)
   have hfi (j : ℕ) : Integrable (f j) := by
     apply integrable_norm_rpow_mul_of_support_subset_ball (R := R / (2 : ℝ) ^ j) hγ
-      (hφ.continuous.measurable.comp (by fun_prop)) (fun _ => hM _)
+      (hφ.continuous.measurable.comp (by fun_prop)) (fun _ ↦ hM _)
     intro v hv
     have hh := hs hv
     rw [mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, abs_of_pos (pow_pos two_pos j)] at hh
     rw [mem_ball_zero_iff, lt_div_iff₀ (pow_pos two_pos j)]
     simpa only [mul_comm] using hh
   have hscale (θ : E → ℂ) (r : ℝ) (hr : 0 < r) :
-      𝓕 (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * θ (r⁻¹ • v)) =
-        fun ξ => r ^ (γ + finrank ℝ E) • F θ (r • ξ) := by
+      𝓕 (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * θ (r⁻¹ • v)) =
+        fun ξ ↦ r ^ (γ + finrank ℝ E) • F θ (r • ξ) := by
     funext ξ
     exact (fourier_norm_rpow_mul_rescaled γ θ hr ξ).trans (by simp [F, Complex.real_smul])
   have hDscale (θ : E → ℂ) (r : ℝ) (hr : 0 < r) (hθ : ContDiff ℝ k (F θ)) (ξ : E) :
-      ‖iteratedFDeriv ℝ k (𝓕 (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * θ (r⁻¹ • v))) ξ‖ =
+      ‖iteratedFDeriv ℝ k (𝓕 (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * θ (r⁻¹ • v))) ξ‖ =
         r ^ b * ‖iteratedFDeriv ℝ k (F θ) (r • ξ)‖ := by
-    have hc : ContDiff ℝ k (fun z : E => F θ (r • z)) :=
+    have hc : ContDiff ℝ k (fun z : E ↦ F θ (r • z)) :=
       hθ.comp (contDiff_const.smul contDiff_id)
     rw [hscale θ r hr, iteratedFDeriv_const_smul_apply' hc.contDiffAt,
       iteratedFDeriv_comp_const_smul r hθ, smul_smul, norm_smul, Real.norm_eq_abs,
@@ -827,8 +846,8 @@ theorem norm_iteratedFDeriv_fourier_norm_rpow_mul_le_of_dyadic_le [Nontrivial E]
     rw [← inv_inv ((2 : ℝ) ^ j), hscale φ _ hr]
     exact (hFφ.comp (contDiff_const.smul contDiff_id)).const_smul _
   have hsub (j : ℕ) : 𝓕 (f j) - 𝓕 (f (j + 1)) =
-      𝓕 (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * ψ ((2 : ℝ) ^ j • v)) := by
-    have hform : (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * ψ ((2 : ℝ) ^ j • v)) =
+      𝓕 (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * ψ ((2 : ℝ) ^ j • v)) := by
+    have hform : (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * ψ ((2 : ℝ) ^ j • v)) =
         f j - f (j + 1) := by
       funext v
       simp only [ψ, f, Pi.sub_apply, mul_sub, smul_smul, pow_succ, mul_comm (2 : ℝ)]
@@ -838,18 +857,18 @@ theorem norm_iteratedFDeriv_fourier_norm_rpow_mul_le_of_dyadic_le [Nontrivial E]
     rw [integral_sub ((Real.fourierIntegral_convergent_iff ξ).2 (hfi j))
       ((Real.fourierIntegral_convergent_iff ξ).2 (hfi (j + 1)))]
   let D : ℝ := ∫ v, ‖VectorFourier.fourierPowSMulRight (innerSL ℝ)
-    (fun u => ((‖u‖ ^ γ : ℝ) : ℂ) * φ u) v k‖
-  have hD : 0 ≤ D := integral_nonneg fun _ => norm_nonneg _
+    (fun u ↦ ((‖u‖ ^ γ : ℝ) : ℂ) * φ u) v k‖
+  have hD : 0 ≤ D := integral_nonneg fun _ ↦ norm_nonneg _
   have hunif (ξ : E) : ‖iteratedFDeriv ℝ k (F φ) ξ‖ ≤ D := by
     unfold F
-    rw [Real.iteratedFDeriv_fourier (N := (k : ℕ∞)) (fun i _ => hmoment i)
+    rw [Real.iteratedFDeriv_fourier (N := (k : ℕ∞)) (fun i _ ↦ hmoment i)
       (((Complex.continuous_ofReal.measurable.comp (measurable_norm.pow_const γ)).mul
         hφ.continuous.measurable).aestronglyMeasurable) (le_refl (k : ℕ∞))]
     exact VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _
   have hC : 0 ≤ A / ((2 : ℝ) ^ ((m : ℝ) - b) - 1) :=
     div_nonneg hA (sub_nonneg.mpr
       (Real.one_lt_rpow (by norm_num : (1 : ℝ) < 2) (sub_pos.mpr hm)).le)
-  refine ⟨_, add_nonneg hC hD, fun ξ => (hunif ξ).trans (le_add_of_nonneg_left hC), ?_⟩
+  refine ⟨_, add_nonneg hC hD, fun ξ ↦ (hunif ξ).trans (le_add_of_nonneg_left hC), ?_⟩
   intro n ξ hξ
   let G (j : ℕ) := iteratedFDeriv ℝ k (𝓕 (f j)) ξ
   have hN : 0 < (2 : ℝ) ^ n := pow_pos two_pos _
@@ -889,7 +908,7 @@ theorem norm_iteratedFDeriv_fourier_norm_rpow_mul_le_of_dyadic_le [Nontrivial E]
     rw [hh, mul_comm D]
     exact mul_le_mul_of_nonneg_left (hunif _) (by positivity)
   simpa only [G, f, pow_zero, one_smul] using
-    DyadicSums.norm_zero_le_dyadic_of_norm_sub_le G n hm hA (fun j _ => hstep j) hend
+    DyadicSums.norm_zero_le_dyadic_of_norm_sub_le G n hm hA (fun j _ ↦ hstep j) hend
 
 /-- Frequency decay of a compactly localized power, at a dyadic lower bound
 for the frequency. The exponent is the radial power plus the dimension. -/
@@ -898,9 +917,9 @@ theorem norm_fourier_norm_rpow_mul_le_of_dyadic_le [Nontrivial E]
     (hm : (finrank ℝ E : ℝ) + γ < m) (hR : 0 < R)
     {φ : E → ℂ} (hφ : ContDiff ℝ m φ) (hM : ∀ v, ‖φ v‖ ≤ M)
     (hs : Function.support φ ⊆ ball 0 R)
-    {c : ℂ} (hflat : φ =ᶠ[𝓝 0] fun _ => c) :
+    {c : ℂ} (hflat : φ =ᶠ[𝓝 0] fun _ ↦ c) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ∀ ξ : E, (2 : ℝ) ^ n ≤ ‖ξ‖ →
-      ‖𝓕 (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) ξ‖ ≤
+      ‖𝓕 (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) ξ‖ ≤
         C * ((2 : ℝ) ^ n) ^ (-((finrank ℝ E : ℝ) + γ)) := by
   obtain ⟨C, hC, _, h⟩ := norm_iteratedFDeriv_fourier_norm_rpow_mul_le_of_dyadic_le
     (k := 0) hγ (by simpa using hm) hR hφ hM hs hflat
@@ -914,17 +933,17 @@ theorem norm_iteratedFDeriv_fourier_norm_rpow_mul_le [Nontrivial E]
     (hm : (finrank ℝ E : ℝ) + γ + k < m) (hR : 0 < R)
     {φ : E → ℂ} (hφ : ContDiff ℝ m φ) (hM : ∀ v, ‖φ v‖ ≤ M)
     (hs : Function.support φ ⊆ ball 0 R)
-    {c : ℂ} (hflat : φ =ᶠ[𝓝 0] fun _ => c) :
+    {c : ℂ} (hflat : φ =ᶠ[𝓝 0] fun _ ↦ c) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ξ : E,
-      ‖iteratedFDeriv ℝ k (𝓕 (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * φ v)) ξ‖ ≤
+      ‖iteratedFDeriv ℝ k (𝓕 (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * φ v)) ξ‖ ≤
         C * (Real.sqrt (1 + ‖ξ‖ ^ 2)) ^ (-((finrank ℝ E : ℝ) + γ + k)) := by
   let b : ℝ := (finrank ℝ E : ℝ) + γ + k
   have hb : 0 ≤ b := by dsimp [b]; linarith [Nat.cast_nonneg (α := ℝ) k]
   obtain ⟨C, hC, huni, hdyadic⟩ :=
     norm_iteratedFDeriv_fourier_norm_rpow_mul_le_of_dyadic_le hγ hm hR hφ hM hs hflat
-  refine ⟨(C + C) * (4 : ℝ) ^ b, by positivity, fun ξ => ?_⟩
+  refine ⟨(C + C) * (4 : ℝ) ^ b, by positivity, fun ξ ↦ ?_⟩
   have h := DyadicSums.le_mul_one_add_rpow_of_le_dyadic (norm_nonneg ξ) hb hC hC
-    (huni ξ) (fun n hn => hdyadic n ξ hn)
+    (huni ξ) (fun n hn ↦ hdyadic n ξ hn)
   refine h.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos ?_ ?_ ?_)
     (by positivity))
   · exact Real.sqrt_pos.2 (by positivity)

@@ -79,14 +79,14 @@ theorem abs_robinForm_le (T : HkU d 1 U hU →L[ℝ] Γ) (κ : ℝ) (u v : HkU d
 noncomputable def robinBilin (T : HkU d 1 U hU →L[ℝ] Γ) (κ : ℝ) :
     HkU d 1 U hU →L[ℝ] HkU d 1 U hU →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
-    { toFun := fun u =>
-        { toFun := fun v => robinForm T κ u v
+    { toFun := fun u ↦
+        { toFun := fun v ↦ robinForm T κ u v
           map_add' := robinForm_add_right T κ u
-          map_smul' := fun c v => by simp [robinForm_smul_right] }
-      map_add' := fun u u' => LinearMap.ext fun v => robinForm_add_left T κ u u' v
-      map_smul' := fun c u => LinearMap.ext fun v => by simp [robinForm_smul_left] }
+          map_smul' := fun c v ↦ by simp [robinForm_smul_right] }
+      map_add' := fun u u' ↦ LinearMap.ext fun v ↦ robinForm_add_left T κ u u' v
+      map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by simp [robinForm_smul_left] }
     ((Fintype.card (Fin d) : ℝ) + |κ| * ‖T‖ ^ 2)
-    (fun u v => by
+    (fun u v ↦ by
       show ‖robinForm T κ u v‖ ≤ _
       rw [Real.norm_eq_abs]
       exact abs_robinForm_le T κ u v)
@@ -102,7 +102,7 @@ def BoundaryPoincare (T : HkU d 1 U hU →L[ℝ] Γ) (C : ℝ) : Prop :=
 `a(v,v) ≥ (min 1 κ / C) ‖v‖²`. -/
 theorem robinBilin_isCoercive (T : HkU d 1 U hU →L[ℝ] Γ) {κ C : ℝ} (hκ : 0 < κ) (hC : 0 < C)
     (hP : BoundaryPoincare T C) : IsCoercive (robinBilin T κ) := by
-  refine ⟨min 1 κ / C, div_pos (lt_min one_pos hκ) hC, fun v => ?_⟩
+  refine ⟨min 1 κ / C, div_pos (lt_min one_pos hκ) hC, fun v ↦ ?_⟩
   -- robinForm T κ v v = dirichletEnergy v + κ * ‖T v‖²
   have hself : robinBilin T κ v v = dirichletEnergy v + κ * ‖T v‖ ^ 2 := by
     simp [robinForm, dirichletForm_self]
@@ -138,14 +138,14 @@ theorem existsUnique_robinWeakSolution (T : HkU d 1 U hU →L[ℝ] Γ) {κ C : �
     ∃! u : HkU d 1 U hU, IsRobinWeakSolution T κ ℓ u := by
   have hco := robinBilin_isCoercive T hκ hC hP
   set f : HkU d 1 U hU := (toDual ℝ (HkU d 1 U hU)).symm ℓ with hf
-  have hfw : ∀ w, ⟪f, w⟫_ℝ = ℓ w := fun w => toDual_symm_apply
+  have hfw : ∀ w, ⟪f, w⟫_ℝ = ℓ w := fun w ↦ toDual_symm_apply
   refine ⟨hco.continuousLinearEquivOfBilin.symm f, ?_, ?_⟩
   · intro v
     have h := hco.continuousLinearEquivOfBilin_apply (hco.continuousLinearEquivOfBilin.symm f) v
     rw [ContinuousLinearEquiv.apply_symm_apply] at h
     rw [← robinBilin_apply, ← h, hfw]
   · intro u' hu'
-    have h : ∀ w, ⟪f, w⟫_ℝ = robinBilin T κ u' w := fun w => by rw [hfw, robinBilin_apply, hu' w]
+    have h : ∀ w, ⟪f, w⟫_ℝ = robinBilin T κ u' w := fun w ↦ by rw [hfw, robinBilin_apply, hu' w]
     have := hco.unique_continuousLinearEquivOfBilin h
     rw [this, ContinuousLinearEquiv.symm_apply_apply]
 

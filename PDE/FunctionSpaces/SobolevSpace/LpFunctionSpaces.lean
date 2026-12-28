@@ -29,7 +29,7 @@ noncomputable def Cc_inftyU (d : ℕ+) (U : Set (Fin d → ℝ)) : Submodule ℝ
   smul_mem' a f hf:= by
     refine ⟨hf.1.smul, ?_, contDiff_const.smul hf.2.2⟩
     calc tsupport (a • f)
-      _ = tsupport ((fun _ => a) * f) := rfl
+      _ = tsupport ((fun _ ↦ a) * f) := rfl
       _ ⊆ tsupport f := tsupport_mul_subset_right
       _ ⊆ U := hf.2.1
 
@@ -86,7 +86,7 @@ lemma LplocLocallyIntegU (d : ℕ+) (p : ℝ≥0∞) (hp : 1 ≤ p) (U : Set (Fi
     LocallyIntegrableOn f U volume := by
   rw [locallyIntegrableOn_iff hU.isLocallyClosed]
   intro K hKU hK
-  letI : IsFiniteMeasure (volume.restrict K) := ⟨by simpa using hK.measure_lt_top⟩
+  let : IsFiniteMeasure (volume.restrict K) := ⟨by simpa using hK.measure_lt_top⟩
   exact (hf K hK hKU).integrable (hq1 := hp)
 
 /-- Every function in `Lp_loc d p` (with `p ≥ 1`) is locally integrable on `ℝᵈ`.

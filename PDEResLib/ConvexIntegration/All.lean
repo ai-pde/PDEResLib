@@ -1,5 +1,5 @@
 /-
-Root import file for the reusable convex-integration library (`ConvexIntegration/Library/`).
+Root import file for the reusable convex-integration library (`ConvexIntegration/`).
 
 * `Torus/`          — analysis on the flat torus `𝕋ᵈ` (periodic functions on `ι → ℝ`), `L^p` tools,
                        smooth signed powers, estimate toolkit

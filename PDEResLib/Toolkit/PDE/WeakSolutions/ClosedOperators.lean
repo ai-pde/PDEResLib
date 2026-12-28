@@ -55,7 +55,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 `S` a closed subspace, then `∫ f ∈ S`. -/
 theorem integral_mem_of_ae_mem {S : Submodule ℝ E} (hS : IsClosed (S : Set E)) {f : α → E}
     (hf : Integrable f μ) (hmem : ∀ᵐ t ∂μ, f t ∈ S) : ∫ t, f t ∂μ ∈ S := by
-  haveI : IsClosed (S : Set E) := hS
+  have : IsClosed (S : Set E) := hS
   let π : E →L[ℝ] E ⧸ S := ⟨S.mkQ, Submodule.continuous_mkQ S⟩
   have h1 : ∫ t, π (f t) ∂μ = π (∫ t, f t ∂μ) := π.integral_comp_comm hf
   have h2 : ∫ t, π (f t) ∂μ = 0 := by
@@ -204,9 +204,9 @@ theorem mem_graph_weakLineDerivL2 {v : E} {f g : L} :
 
 /-- `f ↦ ∫ h • f` is continuous on `L²(μ)` for `h` continuous with compact support. -/
 private theorem continuous_integral_smul [IsLocallyFiniteMeasure μ] {h : E → ℝ} (hh : Continuous h)
-    (hc : HasCompactSupport h) : Continuous fun f : L => ∫ x, h x • (f : E → ℝ) x ∂μ := by
+    (hc : HasCompactSupport h) : Continuous fun f : L ↦ ∫ x, h x • (f : E → ℝ) x ∂μ := by
   have hm : MemLp h 2 μ := hh.memLp_of_hasCompactSupport hc
-  have e : (fun f : L => ∫ x, h x • (f : E → ℝ) x ∂μ) = fun f => inner ℝ (hm.toLp h) f := by
+  have e : (fun f : L ↦ ∫ x, h x • (f : E → ℝ) x ∂μ) = fun f ↦ inner ℝ (hm.toLp h) f := by
     funext f
     rw [MeasureTheory.L2.inner_def]
     refine integral_congr_ae ?_
@@ -223,11 +223,11 @@ theorem isClosed_weakLineDerivL2 [IsLocallyFiniteMeasure μ] (v : E) :
   have e : (weakLineDerivGraphL2 μ v : Set (L × L)) = ⋂ φ : 𝓓((⊤ : TopologicalSpace.Opens E), ℝ),
       {p | ∫ x, fderiv ℝ φ x v • (p.1 : E → ℝ) x ∂μ = -∫ x, φ x • (p.2 : E → ℝ) x ∂μ} := by
     ext p
-    simp only [SetLike.mem_coe, mem_weakLineDerivGraphL2, mem_iInter, mem_setOf_eq,
+    simp only [SetLike.mem_coe, mem_weakLineDerivGraphL2, mem_iInter, mem_ofPred_eq,
       hasWeakLineDeriv_iff_integral]
-    exact ⟨fun h => h.2.2, fun h => ⟨locallyIntegrableOn_top _, locallyIntegrableOn_top _, h⟩⟩
+    exact ⟨fun h ↦ h.2.2, fun h ↦ ⟨locallyIntegrableOn_top _, locallyIntegrableOn_top _, h⟩⟩
   rw [e]
-  refine isClosed_iInter fun φ => isClosed_eq ?_ ?_
+  refine isClosed_iInter fun φ ↦ isClosed_eq ?_ ?_
   · exact (continuous_integral_smul
       ((φ.contDiff.continuous_fderiv (by simp)).clm_apply continuous_const)
       (φ.hasCompactSupport.fderiv_apply ℝ v)).comp continuous_fst
@@ -245,8 +245,8 @@ theorem ae_eq_add_intervalIntegral_of_hasWeakLineDeriv [IsLocallyFiniteMeasure �
     (h₀ : HasWeakLineDeriv μ ⊤ (q₀ : E → ℝ) v qD₀) :
     ∀ᵐ t ∂volume.restrict (Ioo a b), qD t = qD₀ + ∫ s in a..t, wD s :=
   (isClosed_weakLineDerivL2 v).ae_eq_add_intervalIntegral hw hwD he
-    (hq.mono fun _ h => mem_graph_weakLineDerivL2.2 h)
-    (hW.mono fun _ h => mem_graph_weakLineDerivL2.2 h) (mem_graph_weakLineDerivL2.2 h₀)
+    (hq.mono fun _ h ↦ mem_graph_weakLineDerivL2.2 h)
+    (hW.mono fun _ h ↦ mem_graph_weakLineDerivL2.2 h) (mem_graph_weakLineDerivL2.2 h₀)
 
 /-- **Iterated weak derivatives pass through time primitives** (`∂^α` for `|α| ≤ k`, taken along
 the successive directions `v 0, …, v (k - 1)`, e.g. coordinate vectors). If `q 0 = q₀ 0 + ∫ₐᵗ w 0`

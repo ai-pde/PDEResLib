@@ -37,7 +37,7 @@ local notation "E" => EuclideanSpace ℝ (Fin n)
 /-- A global `C¹` flow of the vector field `b`. -/
 structure IsFlow (b : E → E) (φ : ℝ → E → E) : Prop where
   init : ∀ x, φ 0 x = x
-  hasDerivAt : ∀ t x, HasDerivAt (fun s => φ s x) (b (φ t x)) t
+  hasDerivAt : ∀ t x, HasDerivAt (fun s ↦ φ s x) (b (φ t x)) t
   group : ∀ s t x, φ t (φ s x) = φ (t + s) x
   contDiff : ∀ t, ContDiff ℝ 1 (φ t)
 
@@ -54,7 +54,7 @@ noncomputable def divergence (b : E → E) (x : E) : ℝ :=
 
 /-- **Matrix variational equation** (given material): `∂_t Dφ_t(a) = Db(φ_t a) Dφ_t(a)`. -/
 def VariationalEquation (b : E → E) (φ : ℝ → E → E) : Prop :=
-  ∀ t x, HasDerivAt (fun s => Dφ φ s x) ((fderiv ℝ b (φ t x)).comp (Dφ φ t x)) t
+  ∀ t x, HasDerivAt (fun s ↦ Dφ φ s x) ((fderiv ℝ b (φ t x)).comp (Dφ φ t x)) t
 
 /-- **Jacobi's formula** (given material): for a differentiable curve `M` of linear maps with
 `M t` invertible, `(det M)'(t) = det M(t) · tr(M(t)⁻¹ M'(t))`. -/
@@ -62,7 +62,7 @@ def JacobiFormula (n : ℕ) : Prop :=
   ∀ (M : ℝ → (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)))
     (M' : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) (t : ℝ),
     HasDerivAt M M' t → IsUnit (M t) →
-    HasDerivAt (fun s => LinearMap.det (M s : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)))
+    HasDerivAt (fun s ↦ LinearMap.det (M s : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)))
       (LinearMap.det (M t : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) *
         LinearMap.trace ℝ (EuclideanSpace ℝ (Fin n))
           ((Ring.inverse (M t) ∘L M' : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) :
@@ -96,10 +96,10 @@ theorem isUnit_of_det_ne_zero {M : E →L[ℝ] E} (h : LinearMap.det (M : E →�
 with inverse `φ_{-s}`). -/
 theorem isUnit_Dφ {b : E → E} {φ : ℝ → E → E} (hφ : IsFlow b φ) (s : ℝ) (x : E) :
     IsUnit (Dφ φ s x) := by
-  have hd : ∀ r, Differentiable ℝ (φ r) := fun r => (hφ.contDiff r).differentiable one_ne_zero
-  have h1 : φ (-s) ∘ φ s = id := funext fun y => by
+  have hd : ∀ r, Differentiable ℝ (φ r) := fun r ↦ (hφ.contDiff r).differentiable one_ne_zero
+  have h1 : φ (-s) ∘ φ s = id := funext fun y ↦ by
     simp [Function.comp, hφ.group, neg_add_cancel, hφ.init]
-  have h2 : φ s ∘ φ (-s) = id := funext fun y => by
+  have h2 : φ s ∘ φ (-s) = id := funext fun y ↦ by
     simp [Function.comp, hφ.group, add_neg_cancel, hφ.init]
   have hc1 : fderiv ℝ (φ (-s) ∘ φ s) x = fderiv ℝ id x := by rw [h1]
   have hc2 : fderiv ℝ (φ s ∘ φ (-s)) (φ s x) = fderiv ℝ id (φ s x) := by
@@ -126,9 +126,9 @@ theorem jac_ne_zero {b : E → E} {φ : ℝ → E → E} (hφ : IsFlow b φ) (s 
 `J_t'(x) = div b(φ_t x) · J_t(x)`. -/
 theorem hasDerivAt_jac {b : E → E} {φ : ℝ → E → E} (hJ : JacobiFormula n) (hvar : VariationalEquation b φ) {t : ℝ} {x : E}
     (hne : jac φ t x ≠ 0) :
-    HasDerivAt (fun s => jac φ s x) (divergence b (φ t x) * jac φ t x) t := by
+    HasDerivAt (fun s ↦ jac φ s x) (divergence b (φ t x) * jac φ t x) t := by
   have hiu : IsUnit (Dφ φ t x) := isUnit_of_det_ne_zero hne
-  have hJ' := hJ (fun s => Dφ φ s x) ((fderiv ℝ b (φ t x)).comp (Dφ φ t x)) t (hvar t x) hiu
+  have hJ' := hJ (fun s ↦ Dφ φ s x) ((fderiv ℝ b (φ t x)).comp (Dφ φ t x)) t (hvar t x) hiu
   refine hJ'.congr_deriv ?_
   -- Need: jac φ t x * trace(M⁻¹ ∘L (Db ∘L M)) = divergence b (φ t x) * jac φ t x
   rw [mul_comm]
@@ -145,8 +145,8 @@ theorem hasDerivAt_jac {b : E → E} {φ : ℝ → E → E} (hJ : JacobiFormula 
   rw [Ring.mul_inverse_cancel _ hiu, ContinuousLinearMap.toLinearMap_one, mul_one]
 
 /-- The Jacobian is continuous in time. -/
-theorem continuous_jac {b : E → E} {φ : ℝ → E → E} (hvar : VariationalEquation b φ) (x : E) : Continuous (fun s => jac φ s x) := by
-  have hcont_Dφ : Continuous (fun s => Dφ φ s x) := by
+theorem continuous_jac {b : E → E} {φ : ℝ → E → E} (hvar : VariationalEquation b φ) (x : E) : Continuous (fun s ↦ jac φ s x) := by
+  have hcont_Dφ : Continuous (fun s ↦ Dφ φ s x) := by
     rw [continuous_iff_continuousAt]
     intro t
     exact (hvar t x).continuousAt
@@ -159,31 +159,31 @@ theorem jac_eq_exp {b : E → E} {φ : ℝ → E → E} (hφ : IsFlow b φ) (hb 
     (hvar : VariationalEquation b φ) (x : E) {t : ℝ} (ht : 0 ≤ t) :
     jac φ t x = Real.exp (∫ s in (0:ℝ)..t, divergence b (φ s x)) := by
   -- Abbreviations
-  set a : ℝ → ℝ := fun s => divergence b (φ s x)
-  set A : ℝ → ℝ := fun s => ∫ σ in (0:ℝ)..s, a σ
-  set J : ℝ → ℝ := fun s => jac φ s x
+  set a : ℝ → ℝ := fun s ↦ divergence b (φ s x)
+  set A : ℝ → ℝ := fun s ↦ ∫ σ in (0:ℝ)..s, a σ
+  set J : ℝ → ℝ := fun s ↦ jac φ s x
   -- Continuity of a(s) = divergence b (φ s x)
-  have hφ_cont : Continuous (fun s => φ s x) := by
+  have hφ_cont : Continuous (fun s ↦ φ s x) := by
     rw [continuous_iff_continuousAt]; intro s
     exact (hφ.hasDerivAt s x).continuousAt
   have hfderiv_b_cont : Continuous (fderiv ℝ b) := hb.continuous_fderiv one_ne_zero
   -- The trace-of-CLM functional is continuous (linear map on finite-dim space)
-  have htrace_cont : Continuous (fun M : E →L[ℝ] E => LinearMap.trace ℝ E (M : E →ₗ[ℝ] E)) := by
+  have htrace_cont : Continuous (fun M : E →L[ℝ] E ↦ LinearMap.trace ℝ E (M : E →ₗ[ℝ] E)) := by
     let F : (E →L[ℝ] E) →ₗ[ℝ] ℝ := {
-      toFun := fun M => LinearMap.trace ℝ E (M : E →ₗ[ℝ] E)
-      map_add' := fun f g => by simp [ContinuousLinearMap.toLinearMap_add, map_add]
-      map_smul' := fun c f => by simp [ContinuousLinearMap.toLinearMap_smul, map_smul]
+      toFun := fun M ↦ LinearMap.trace ℝ E (M : E →ₗ[ℝ] E)
+      map_add' := fun f g ↦ by simp [ContinuousLinearMap.toLinearMap_add, map_add]
+      map_smul' := fun c f ↦ by simp [ContinuousLinearMap.toLinearMap_smul, map_smul]
     }
     exact F.continuous_of_finiteDimensional
   have ha_cont : Continuous a := htrace_cont.comp (hfderiv_b_cont.comp hφ_cont)
   -- J is continuous
   have hJ_cont : Continuous J := continuous_jac hvar x
   -- A'(s) = a(s) (FTC)
-  have hA_deriv : ∀ s, HasDerivAt A (a s) s := fun s =>
+  have hA_deriv : ∀ s, HasDerivAt A (a s) s := fun s ↦
     integral_hasDerivAt_right (ha_cont.intervalIntegrable _ _)
       ha_cont.aestronglyMeasurable.stronglyMeasurableAtFilter ha_cont.continuousAt
   -- Define g(s) = J(s) * exp(-A(s)) - 1
-  set g : ℝ → ℝ := fun s => J s * Real.exp (-A s) - 1
+  set g : ℝ → ℝ := fun s ↦ J s * Real.exp (-A s) - 1
   -- g(0) = 0
   have hg0 : g 0 = 0 := by
     show J 0 * Real.exp (-A 0) - 1 = 0
@@ -201,11 +201,11 @@ theorem jac_eq_exp {b : E → E} {φ : ℝ → E → E} (hφ : IsFlow b φ) (hb 
     intro s _
     have hne : jac φ s x ≠ 0 := jac_ne_zero hφ s x
     have hJ_deriv := hasDerivAt_jac hJ hvar hne
-    have hexp_deriv : HasDerivAt (fun s => Real.exp (-A s)) (-a s * Real.exp (-A s)) s := by
+    have hexp_deriv : HasDerivAt (fun s ↦ Real.exp (-A s)) (-a s * Real.exp (-A s)) s := by
       have h1 := (Real.hasDerivAt_exp (-A s)).comp s ((hA_deriv s).neg)
       refine h1.congr_deriv ?_
       ring
-    have hprod : HasDerivAt (fun s => J s * Real.exp (-A s))
+    have hprod : HasDerivAt (fun s ↦ J s * Real.exp (-A s))
         (a s * J s * Real.exp (-A s) + J s * (-a s * Real.exp (-A s))) s :=
       hJ_deriv.mul hexp_deriv
     have : a s * J s * Real.exp (-A s) + J s * (-a s * Real.exp (-A s)) = 0 := by ring
@@ -231,17 +231,17 @@ theorem jac_pos {b : E → E} {φ : ℝ → E → E} (hφ : IsFlow b φ) (hb : C
 
 /-- The divergence of the vector field `x ↦ u(x) • b(x)`. -/
 noncomputable def divProd (u : E → ℝ) (b : E → E) (x : E) : ℝ :=
-  LinearMap.trace ℝ E (fderiv ℝ (fun y => u y • b y) x : E →ₗ[ℝ] E)
+  LinearMap.trace ℝ E (fderiv ℝ (fun y ↦ u y • b y) x : E →ₗ[ℝ] E)
 
 /-- Product rule: `div(u b) = ∇u · b + u div b`. -/
 theorem divProd_eq {b : E → E} {u : E → ℝ} {x : E} (hu : DifferentiableAt ℝ u x) (hb : DifferentiableAt ℝ b x) :
     divProd u b x = fderiv ℝ u x (b x) + u x * divergence b x := by
   unfold divProd divergence
-  -- Product rule: fderiv of (fun y => u y • b y)
+  -- Product rule: fderiv of (fun y ↦ u y • b y)
   have hsmul := hu.hasFDerivAt.smul hb.hasFDerivAt
-  have hfderiv_eq : fderiv ℝ (fun y => u y • b y) x =
+  have hfderiv_eq : fderiv ℝ (fun y ↦ u y • b y) x =
       u x • fderiv ℝ b x + (fderiv ℝ u x).smulRight (b x) := by
-    have : (fun y => u y • b y) = (u • b) := rfl
+    have : (fun y ↦ u y • b y) = (u • b) := rfl
     rw [this]; exact hsmul.fderiv
   rw [hfderiv_eq]
   -- trace(u x • Db + Du.smulRight (b x)) = Du (b x) + u x * trace(Db)
@@ -264,7 +264,7 @@ theorem divProd_eq {b : E → E} {u : E → ℝ} {x : E} (hu : DifferentiableAt 
 with initial datum `g`. -/
 structure IsContinuitySolution (b : E → E) (g : E → ℝ) (u : E → ℝ → ℝ) : Prop where
   contDiff : ContDiff ℝ 1 (Function.uncurry u)
-  eqn : ∀ x t, deriv (fun s => u x s) t + divProd (fun y => u y t) b x = 0
+  eqn : ∀ x t, deriv (fun s ↦ u x s) t + divProd (fun y ↦ u y t) b x = 0
   init : ∀ x, u x 0 = g x
 
 /-- **Transport identity**: `(d/dt)[u(φ_t a, t) J_t(a)] = 0`, hence `u(φ_t a, t) J_t(a) = g(a)`
@@ -274,33 +274,33 @@ theorem transport_identity {b : E → E} {φ : ℝ → E → E} (hφ : IsFlow b 
     (hu : IsContinuitySolution b g u) (a : E) {t : ℝ} (ht : 0 ≤ t) :
     u (φ t a) t * jac φ t a = g a := by
   -- Define F(s) = u(φ_s a, s) * J_s(a)
-  set F : ℝ → ℝ := fun s => u (φ s a) s * jac φ s a
+  set F : ℝ → ℝ := fun s ↦ u (φ s a) s * jac φ s a
   -- Abbreviations
-  have hd : ∀ r, Differentiable ℝ (φ r) := fun r => (hφ.contDiff r).differentiable one_ne_zero
+  have hd : ∀ r, Differentiable ℝ (φ r) := fun r ↦ (hφ.contDiff r).differentiable one_ne_zero
   have huc : ContDiff ℝ 1 (Function.uncurry u) := hu.contDiff
   have huc_diff : ∀ p : E × ℝ, DifferentiableAt ℝ (Function.uncurry u) p :=
-    fun p => huc.differentiable one_ne_zero |>.differentiableAt
+    fun p ↦ huc.differentiable one_ne_zero |>.differentiableAt
   -- F(0) = g(a)
   have hF0 : F 0 = g a := by
     simp only [F, hφ.init, jac_zero hφ, mul_one, hu.init]
   -- F is continuous on [0, ∞)
-  have hφ_cont : Continuous (fun s => φ s a) :=
-    continuous_iff_continuousAt.mpr fun s => (hφ.hasDerivAt s a).continuousAt
+  have hφ_cont : Continuous (fun s ↦ φ s a) :=
+    continuous_iff_continuousAt.mpr fun s ↦ (hφ.hasDerivAt s a).continuousAt
   have hF_cont : ContinuousOn F (Set.Ici 0) := by
     apply ContinuousOn.mul
     · exact (huc.continuous.comp (hφ_cont.prodMk continuous_id)).continuousOn
     · exact (continuous_jac hvar a).continuousOn
-  -- For each s, (fun y => u y s) is differentiable
-  have hut_diff : ∀ s y, DifferentiableAt ℝ (fun y => u y s) y := by
+  -- For each s, (fun y ↦ u y s) is differentiable
+  have hut_diff : ∀ s y, DifferentiableAt ℝ (fun y ↦ u y s) y := by
     intro s y
-    have : (fun y => u y s) = Function.uncurry u ∘ (fun y => (y, s)) := by
+    have : (fun y ↦ u y s) = Function.uncurry u ∘ (fun y ↦ (y, s)) := by
       ext z; simp [Function.uncurry]
     rw [this]
     exact (huc_diff (y, s)).comp y (hasFDerivAt_prodMk_left y s).differentiableAt
-  -- For each y, (fun s => u y s) is differentiable
-  have hus_diff : ∀ s y, DifferentiableAt ℝ (fun s => u y s) s := by
+  -- For each y, (fun s ↦ u y s) is differentiable
+  have hus_diff : ∀ s y, DifferentiableAt ℝ (fun s ↦ u y s) s := by
     intro s y
-    have : (fun s => u y s) = Function.uncurry u ∘ (fun s => (y, s)) := by
+    have : (fun s ↦ u y s) = Function.uncurry u ∘ (fun s ↦ (y, s)) := by
       ext z; simp [Function.uncurry]
     rw [this]
     exact (huc_diff (y, s)).comp s (hasFDerivAt_prodMk_right y s).differentiableAt
@@ -308,46 +308,46 @@ theorem transport_identity {b : E → E} {φ : ℝ → E → E} (hφ : IsFlow b 
   have hF_deriv : ∀ s, 0 < s → HasDerivAt F 0 s := by
     intro s _hs
     -- Chain rule for u(φ_s a, s): write as (uncurry u) ∘ (s ↦ (φ s a, s))
-    have hcurve_deriv : HasDerivAt (fun s => (φ s a, s)) (b (φ s a), (1 : ℝ)) s :=
+    have hcurve_deriv : HasDerivAt (fun s ↦ (φ s a, s)) (b (φ s a), (1 : ℝ)) s :=
       (hφ.hasDerivAt s a).prodMk (hasDerivAt_id s)
     have huc_hasFD : HasFDerivAt (Function.uncurry u)
         (fderiv ℝ (Function.uncurry u) (φ s a, s)) (φ s a, s) :=
       (huc_diff (φ s a, s)).hasFDerivAt
     -- The chain rule: use HasFDerivAt.comp with explicit function annotation
     -- (Avoids Lean's faulty higher-order unification in comp_hasDerivAt)
-    have hu_comp_fd : HasFDerivAt (Function.uncurry u ∘ fun r : ℝ => (φ r a, r))
+    have hu_comp_fd : HasFDerivAt (Function.uncurry u ∘ fun r : ℝ ↦ (φ r a, r))
         ((fderiv ℝ (Function.uncurry u) (φ s a, s)).comp
           (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) ((b (φ s a), (1 : ℝ))))) s := by
-      apply HasFDerivAt.comp (f := fun r : ℝ => (φ r a, r))
+      apply HasFDerivAt.comp (f := fun r : ℝ ↦ (φ r a, r))
       · exact huc_hasFD
       · exact hcurve_deriv
-    have hu_comp : HasDerivAt (Function.uncurry u ∘ fun s => (φ s a, s))
+    have hu_comp : HasDerivAt (Function.uncurry u ∘ fun s ↦ (φ s a, s))
         (fderiv ℝ (Function.uncurry u) (φ s a, s) (b (φ s a), 1)) s :=
       hu_comp_fd.hasDerivAt.congr_deriv (by
         simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply])
-    have hfun_eq : (fun s => u (φ s a) s) = Function.uncurry u ∘ fun s => (φ s a, s) := by
+    have hfun_eq : (fun s ↦ u (φ s a) s) = Function.uncurry u ∘ fun s ↦ (φ s a, s) := by
       ext z; simp [Function.uncurry]
     -- Partial derivative decomposition using HasFDerivAt.comp
     -- y-partial: fderiv(uncurry u)(y,s) ∘ inl = fderiv(u(·,s))(y)
-    have hy_comp : HasFDerivAt (fun y => u y s)
+    have hy_comp : HasFDerivAt (fun y ↦ u y s)
         ((fderiv ℝ (Function.uncurry u) (φ s a, s)).comp (ContinuousLinearMap.inl ℝ E ℝ))
         (φ s a) := by
-      have heq : (fun y => u y s) = Function.uncurry u ∘ (fun y : E => (y, s)) := by
+      have heq : (fun y ↦ u y s) = Function.uncurry u ∘ (fun y : E ↦ (y, s)) := by
         ext z; simp [Function.uncurry]
       rw [heq]
       exact huc_hasFD.comp (φ s a) (hasFDerivAt_prodMk_left (φ s a) s)
     -- t-partial: fderiv(uncurry u)(y,s) ∘ inr = fderiv(u(y,·))(s)
-    have ht_comp : HasFDerivAt (fun t => u (φ s a) t)
+    have ht_comp : HasFDerivAt (fun t ↦ u (φ s a) t)
         ((fderiv ℝ (Function.uncurry u) (φ s a, s)).comp (ContinuousLinearMap.inr ℝ E ℝ))
         s := by
-      have heq : (fun t => u (φ s a) t) = Function.uncurry u ∘ (fun t : ℝ => (φ s a, t)) := by
+      have heq : (fun t ↦ u (φ s a) t) = Function.uncurry u ∘ (fun t : ℝ ↦ (φ s a, t)) := by
         ext z; simp [Function.uncurry]
       rw [heq]
       exact huc_hasFD.comp s (hasFDerivAt_prodMk_right (φ s a) s)
     -- Decompose: fderiv(uncurry u)(φ s a, s)(b(φ s a), 1)
     --   = fderiv(u(·,s))(φ s a)(b(φ s a)) + deriv(u(φ s a,·))(s)
     have hval : fderiv ℝ (Function.uncurry u) (φ s a, s) (b (φ s a), 1) =
-        fderiv ℝ (fun y => u y s) (φ s a) (b (φ s a)) + deriv (fun t => u (φ s a) t) s := by
+        fderiv ℝ (fun y ↦ u y s) (φ s a) (b (φ s a)) + deriv (fun t ↦ u (φ s a) t) s := by
       have hsplit : (b (φ s a), (1 : ℝ)) =
           (ContinuousLinearMap.inl ℝ E ℝ) (b (φ s a)) + (ContinuousLinearMap.inr ℝ E ℝ) 1 := by
         simp [ContinuousLinearMap.inl_apply, ContinuousLinearMap.inr_apply]
@@ -358,14 +358,14 @@ theorem transport_identity {b : E → E} {φ : ℝ → E → E} (hφ : IsFlow b 
       · -- t-component: fderiv(uncurry u)(y,s)(inr 1) = deriv(u(y,·))(s)
         show ((fderiv ℝ (Function.uncurry u) (φ s a, s)).comp
             (ContinuousLinearMap.inr ℝ E ℝ)) 1 =
-          deriv (fun t => u (φ s a) t) s
+          deriv (fun t ↦ u (φ s a) t) s
         rw [← ht_comp.fderiv]
         exact fderiv_apply_one_eq_deriv
     -- Combine: HasDerivAt for u(φ s a, s) with value from PDE
-    have hpde' : deriv (fun t => u (φ s a) t) s = -divProd (fun y => u y s) b (φ s a) := by
+    have hpde' : deriv (fun t ↦ u (φ s a) t) s = -divProd (fun y ↦ u y s) b (φ s a) := by
       linarith [hu.eqn (φ s a) s]
     have hdivprod := divProd_eq (hut_diff s (φ s a)) (hb.differentiable one_ne_zero |>.differentiableAt)
-    have hu_simp : HasDerivAt (fun s => u (φ s a) s) (-u (φ s a) s * divergence b (φ s a)) s := by
+    have hu_simp : HasDerivAt (fun s ↦ u (φ s a) s) (-u (φ s a) s * divergence b (φ s a)) s := by
       rw [hfun_eq]
       exact hu_comp.congr_deriv (by rw [hval, hpde', hdivprod]; ring)
     -- J'(s) = div b(φ s a) * J(s)
@@ -379,9 +379,9 @@ theorem transport_identity {b : E → E} {φ : ℝ → E → E} (hφ : IsFlow b 
 /-- `J_t(φ_{−t} x) · J_{−t}(x) = 1` (chain rule for `φ_t ∘ φ_{−t} = id`). -/
 theorem jac_mul_jac_neg {b : E → E} {φ : ℝ → E → E} (hφ : IsFlow b φ) (t : ℝ) (x : E) :
     jac φ t (φ (-t) x) * jac φ (-t) x = 1 := by
-  have hd : ∀ r, Differentiable ℝ (φ r) := fun r => (hφ.contDiff r).differentiable one_ne_zero
+  have hd : ∀ r, Differentiable ℝ (φ r) := fun r ↦ (hφ.contDiff r).differentiable one_ne_zero
   -- Chain rule: D(φ_t ∘ φ_{-t})(x) = Dφ_t(φ_{-t}(x)) ∘ Dφ_{-t}(x)
-  have h_comp : φ t ∘ φ (-t) = id := funext fun y => by
+  have h_comp : φ t ∘ φ (-t) = id := funext fun y ↦ by
     simp [Function.comp, hφ.group, add_neg_cancel, hφ.init]
   have hchain : fderiv ℝ (φ t ∘ φ (-t)) x =
       (fderiv ℝ (φ t) (φ (-t) x)).comp (fderiv ℝ (φ (-t)) x) :=

@@ -78,8 +78,8 @@ theorem map_restrict_le_smul_restrict_of_mapsTo (hK : MeasurableSet K) (hS : Mea
     congr 1
     ext x
     simp only [mem_inter_iff, mem_preimage]
-    exact ⟨fun h => ⟨⟨h.1, hKS h.2⟩, h.2⟩, fun h => ⟨h.1.1, h.2⟩⟩
-  rw [e, Measure.smul_apply, Measure.restrict_apply ht]
+    exact ⟨fun h ↦ ⟨⟨h.1, hKS h.2⟩, h.2⟩, fun h ↦ ⟨h.1.1, h.2⟩⟩
+  rw [e, smul_apply, Measure.restrict_apply ht]
   simpa using hdom _ (ht.inter hS)
 
 /-- A domination of the pushforward of `μ.restrict U` gives one for `μ.restrict K`, `K ⊆ U`. -/
@@ -136,8 +136,7 @@ theorem _root_.MeasureTheory.MemLp.comp_of_map_le {u : E' → F} {p : ℝ≥0∞
     (hu : MemLp u p (μ'.restrict S))
     (hΦ : AEMeasurable Φ (μ.restrict K)) (hdom : (μ.restrict K).map Φ ≤ C • μ'.restrict S)
     (hC : C ≠ ∞) : MemLp (u ∘ Φ) p (μ.restrict K) := by
-  refine ⟨hu.1.comp_of_map_le hΦ hdom, (eLpNorm_comp_le_of_map_le hu.1 hΦ hdom p).trans_lt ?_⟩
-  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg hC) hu.2
+  exact (hu.of_measure_le_smul hC hdom).comp_of_map hΦ
 
 end Domination
 
@@ -165,7 +164,7 @@ theorem lintegral_comp_le_of_le_abs_det (hs : MeasurableSet s)
           one_mul]
     _ ≤ _ := by
         gcongr ENNReal.ofReal c⁻¹ * ?_
-        refine setLIntegral_mono' hs fun x hx => ?_
+        refine setLIntegral_mono' hs fun x hx ↦ ?_
         gcongr
         exact hdet x hx
 
@@ -178,14 +177,14 @@ theorem lintegral_image_le_of_abs_det_le (hs : MeasurableSet s)
     ∫⁻ y in Φ '' s, g y ∂μ ≤ ENNReal.ofReal C * ∫⁻ x in s, g (Φ x) ∂μ := by
   rw [lintegral_image_eq_lintegral_abs_det_fderiv_mul μ hs hΦ' hinj,
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine setLIntegral_mono' hs fun x hx => ?_
+  refine setLIntegral_mono' hs fun x hx ↦ ?_
   gcongr
   exact hdet x hx
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 private theorem aemeasurable_of_hasFDerivWithinAt (hs : MeasurableSet s)
     (hΦ' : ∀ x ∈ s, HasFDerivWithinAt Φ (Φ' x) s x) : AEMeasurable Φ (μ.restrict s) :=
-  ContinuousOn.aemeasurable (fun x hx => (hΦ' x hx).continuousWithinAt) hs
+  ContinuousOn.aemeasurable (fun x hx ↦ (hΦ' x hx).continuousWithinAt) hs
 
 /-- **Domination from a lower Jacobian bound**: if `Φ` is injective and differentiable on a
 measurable set `s` with `c ≤ |det DΦ|` there (`c > 0`), then
@@ -200,7 +199,7 @@ theorem map_restrict_le_of_le_abs_det (hs : MeasurableSet s)
   rw [lintegral_indicator_one ht] at h
   rw [← lintegral_indicator_one ht, lintegral_map' (f := t.indicator 1)
     ((measurable_one.indicator ht).aemeasurable)
-    (aemeasurable_of_hasFDerivWithinAt hs hΦ'), Measure.smul_apply, smul_eq_mul]
+    (aemeasurable_of_hasFDerivWithinAt hs hΦ'), smul_apply, smul_eq_mul]
   exact h
 
 /-- **`Lᵖ` change of variables with a lower Jacobian bound**: if `Φ` is injective and
@@ -217,20 +216,33 @@ theorem eLpNorm_comp_le_of_le_abs_det (hs : MeasurableSet s)
 
 /-- **`Lᵖ` change of variables with an upper Jacobian bound**: if `Φ` is injective and
 differentiable on a measurable set `s` with `|det DΦ| ≤ C` there, then
-`‖u‖_{Lᵖ(Φ s)} ≤ C^{1/p} ‖u ∘ Φ‖_{Lᵖ(s)}` for `p < ∞` (no measurability is needed). -/
+`‖u‖_{Lᵖ(Φ s)} ≤ C^{1/p} ‖u ∘ Φ‖_{Lᵖ(s)}` for `p < ∞`. -/
 theorem eLpNorm_image_le_of_abs_det_le (hs : MeasurableSet s)
     (hΦ' : ∀ x ∈ s, HasFDerivWithinAt Φ (Φ' x) s x) (hinj : InjOn Φ s) {C : ℝ}
-    (hdet : ∀ x ∈ s, |(Φ' x).det| ≤ C) (u : E → F) {p : ℝ≥0∞} (hp : p ≠ ∞) :
+    (hdet : ∀ x ∈ s, |(Φ' x).det| ≤ C) {u : E → F}
+    (hu : AEStronglyMeasurable u (μ.restrict (Φ '' s))) {p : ℝ≥0∞} (hp : p ≠ ∞) :
     eLpNorm u p (μ.restrict (Φ '' s)) ≤
       ENNReal.ofReal C ^ (1 / p).toReal * eLpNorm (u ∘ Φ) p (μ.restrict s) := by
   rcases eq_or_ne p 0 with rfl | hp0
-  · simp
+  · simp [eLpNorm_exponent_zero hu]
   have hpos : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp,
+  by_cases huΦ : AEStronglyMeasurable (u ∘ Φ) (μ.restrict s)
+  swap
+  · -- the right-hand side is `∞`, unless `C ≤ 0` and the image is a null set
+    rw [eLpNorm_of_not_aestronglyMeasurable huΦ]
+    rcases le_or_gt C 0 with hC | hC
+    · have h0 : μ (Φ '' s) = 0 := by
+        have h := lintegral_image_le_of_abs_det_le (μ := μ) hs hΦ' hinj hdet fun _ ↦ 1
+        simpa [ENNReal.ofReal_of_nonpos hC] using h
+      simp [Measure.restrict_eq_zero.2 h0]
+    · rw [ENNReal.mul_top (ENNReal.rpow_pos (ENNReal.ofReal_pos.2 hC) ENNReal.ofReal_ne_top).ne']
+      exact le_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hu,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp huΦ,
     show (1 / p).toReal = p.toReal⁻¹ by rw [one_div, ENNReal.toReal_inv], one_div,
     ← ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.2 hpos.le)]
   gcongr
-  exact lintegral_image_le_of_abs_det_le hs hΦ' hinj hdet fun y => ‖u y‖ₑ ^ p.toReal
+  exact lintegral_image_le_of_abs_det_le hs hΦ' hinj hdet fun y ↦ ‖u y‖ₑ ^ p.toReal
 
 /-- **Local domination for local diffeomorphisms**: if `Φ` is of class `C¹` and injective on an
 open set `U` with `det DΦ ≠ 0` there, then for every compact `K ⊆ U` there is `C < ∞` with
@@ -241,15 +253,15 @@ theorem exists_map_restrict_le_of_det_ne_zero {U K : Set E} (hU : IsOpen U)
     ∃ C : ℝ≥0∞, C ≠ ∞ ∧ (μ.restrict K).map Φ ≤ C • μ.restrict (Φ '' K) := by
   rcases K.eq_empty_or_nonempty with rfl | hne
   · exact ⟨0, ENNReal.zero_ne_top, by simp⟩
-  have hcont : ContinuousOn (fun x => |(fderiv ℝ Φ x).det|) K :=
+  have hcont : ContinuousOn (fun x ↦ |(fderiv ℝ Φ x).det|) K :=
     (continuous_abs.comp ContinuousLinearMap.continuous_det).comp_continuousOn
       ((hΦ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hKU)
   obtain ⟨x₀, hx₀, hmin⟩ := hK.exists_isMinOn hne hcont
-  have hΦ' : ∀ x ∈ K, HasFDerivWithinAt Φ (fderiv ℝ Φ x) K x := fun x hx =>
+  have hΦ' : ∀ x ∈ K, HasFDerivWithinAt Φ (fderiv ℝ Φ x) K x := fun x hx ↦
     ((hΦ.differentiableOn one_ne_zero).differentiableAt
       (hU.mem_nhds (hKU hx))).hasFDerivAt.hasFDerivWithinAt
   exact ⟨_, ENNReal.ofReal_ne_top, map_restrict_le_of_le_abs_det hK.isClosed.measurableSet hΦ'
-    (hinj.mono hKU) (abs_pos.2 (hdet x₀ (hKU hx₀))) fun x hx => hmin hx⟩
+    (hinj.mono hKU) (abs_pos.2 (hdet x₀ (hKU hx₀))) fun x hx ↦ hmin hx⟩
 
 end Jacobian
 
@@ -289,7 +301,7 @@ theorem inv_pow_le_abs_det_of_comp_eq_id (A B : E →L[ℝ] E)
     (h : B.comp A = ContinuousLinearMap.id ℝ E) {M : ℝ} (hB : ‖B‖ ≤ M) :
     (M ^ finrank ℝ E)⁻¹ ≤ |A.det| := by
   have hdet : B.det * A.det = 1 := by
-    have := congrArg (fun T : E →L[ℝ] E => LinearMap.det (T : E →ₗ[ℝ] E)) h
+    have := congrArg (fun T : E →L[ℝ] E ↦ LinearMap.det (T : E →ₗ[ℝ] E)) h
     simpa [ContinuousLinearMap.det, LinearMap.det_comp] using this
   have hB0 : 0 < |B.det| := abs_pos.2 (left_ne_zero_of_mul_eq_one hdet)
   have hA : |A.det| = |B.det|⁻¹ :=
@@ -327,9 +339,9 @@ theorem map_restrict_le_of_leftInvOn (hU : IsOpen U) (hΦ : ∀ x ∈ U, Differe
     (μ.restrict U).map Φ ≤ ENNReal.ofReal (max M 1 ^ finrank ℝ E) • μ.restrict (Φ '' U) := by
   have hpos : 0 < max M 1 ^ finrank ℝ E := pow_pos (lt_max_of_lt_right one_pos) _
   have h := map_restrict_le_of_le_abs_det (μ := μ) hU.measurableSet
-    (fun x hx => (hΦ x hx).hasFDerivAt.hasFDerivWithinAt)
-    (fun x hx y hy hxy => by rw [← hleft x hx, hxy, hleft y hy]) (inv_pos.2 hpos)
-    fun x hx => inv_pow_le_abs_det_fderiv hU hx (hΦ x hx) (hΨ _ (hmaps hx)) hleft
+    (fun x hx ↦ (hΦ x hx).hasFDerivAt.hasFDerivWithinAt)
+    (fun x hx y hy hxy ↦ by rw [← hleft x hx, hxy, hleft y hy]) (inv_pos.2 hpos)
+    fun x hx ↦ inv_pow_le_abs_det_fderiv hU hx (hΦ x hx) (hΨ _ (hmaps hx)) hleft
       ((hM _ (hmaps hx)).trans (le_max_left _ _))
   rwa [inv_inv] at h
 
@@ -344,7 +356,7 @@ theorem eLpNorm_comp_le_of_leftInvOn (hU : IsOpen U) (hV : MeasurableSet V)
     eLpNorm (u ∘ Φ) p (μ.restrict U) ≤
       ENNReal.ofReal (max M 1 ^ finrank ℝ E) ^ (1 / p).toReal * eLpNorm u p (μ.restrict V) := by
   have hΦm : AEMeasurable Φ (μ.restrict U) :=
-    ContinuousOn.aemeasurable (fun x hx => (hΦ x hx).continuousAt.continuousWithinAt)
+    ContinuousOn.aemeasurable (fun x hx ↦ (hΦ x hx).continuousAt.continuousWithinAt)
       hU.measurableSet
   refine eLpNorm_comp_le_of_map_le hu hΦm (map_restrict_le_smul_restrict_of_mapsTo
     hU.measurableSet hV hΦm hmaps ?_) p
@@ -362,19 +374,19 @@ restricted to `U`. This is the domination hypothesis of `eLpNorm_comp_le_of_map_
 theorem map_ite_le_two_smul {X : Type*} [MeasurableSpace X] {μ : Measure X} {U N : Set X}
     [DecidablePred (· ∈ U)] (hU : MeasurableSet U) {R : X → X} (hR : MeasurePreserving R μ μ)
     (hnull : μ {x | x ∈ N ∧ x ∉ U ∧ R x ∉ U} = 0) :
-    (μ.restrict N).map (fun x => if x ∈ U then x else R x) ≤ (2 : ℝ≥0∞) • μ.restrict U := by
-  have hσ : Measurable fun x => if x ∈ U then x else R x :=
+    (μ.restrict N).map (fun x ↦ if x ∈ U then x else R x) ≤ (2 : ℝ≥0∞) • μ.restrict U := by
+  have hσ : Measurable fun x ↦ if x ∈ U then x else R x :=
     Measurable.ite hU measurable_id hR.measurable
-  refine Measure.le_iff.2 fun S hS => ?_
-  rw [Measure.map_apply hσ hS, Measure.restrict_apply (hσ hS), Measure.smul_apply,
+  refine Measure.le_iff.2 fun S hS ↦ ?_
+  rw [Measure.map_apply hσ hS, Measure.restrict_apply (hσ hS), smul_apply,
     Measure.restrict_apply hS, smul_eq_mul, two_mul]
-  calc μ ((fun x => if x ∈ U then x else R x) ⁻¹' S ∩ N)
+  calc μ ((fun x ↦ if x ∈ U then x else R x) ⁻¹' S ∩ N)
       ≤ μ ((S ∩ U) ∪ R ⁻¹' (S ∩ U) ∪ {x | x ∈ N ∧ x ∉ U ∧ R x ∉ U}) := by
-        refine measure_mono fun x ⟨hxS, hxN⟩ => ?_
+        refine measure_mono fun x ⟨hxS, hxN⟩ ↦ ?_
         by_cases hxU : x ∈ U
-        · simp only [mem_preimage, hxU, if_true] at hxS
+        · simp only [mem_preimage, hxU, ite_true] at hxS
           exact Or.inl (Or.inl ⟨hxS, hxU⟩)
-        · simp only [mem_preimage, hxU, if_false] at hxS
+        · simp only [mem_preimage, hxU, ite_false] at hxS
           by_cases hRx : R x ∈ U
           · exact Or.inl (Or.inr ⟨hxS, hRx⟩)
           · exact Or.inr ⟨hxN, hxU, hRx⟩

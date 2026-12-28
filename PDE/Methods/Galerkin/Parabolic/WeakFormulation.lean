@@ -60,12 +60,12 @@ noncomputable def IsWeakSolution
 noncomputable def uapprox
     (G : GalerkinBasis d U hU) {m : ℕ} (dCoeffs : Fin m → ℝ → ℝ) :
     ℝ → H1U0 d U hU :=
-  fun t => ∑ k : Fin m, dCoeffs k t • G.w k.val
+  fun t ↦ ∑ k : Fin m, dCoeffs k t • G.w k.val
 
 noncomputable def u'approx
     (G : GalerkinBasis d U hU) {m : ℕ} (dCoeffs : Fin m → ℝ → ℝ) :
     ℝ → H1U0 d U hU :=
-  fun t => ∑ k : Fin m, deriv (dCoeffs k) t • G.w k.val
+  fun t ↦ ∑ k : Fin m, deriv (dCoeffs k) t • G.w k.val
 
 -- u'_m(t) = ∑ d_k'(t) w_k, the pointwise time derivative of the Galerkin approx
 
@@ -88,7 +88,7 @@ lemma galerkin_combo_toLp {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 lemma galerkin_combo_normSq {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (G : GalerkinBasis d U hU) {m : ℕ} (a : Fin m → ℝ) :
     ‖WkpU.toLp (∑ k : Fin m, a k • G.w (k : ℕ)).val‖ ^ 2 = ∑ k : Fin m, a k ^ 2 := by
-  have hon : Orthonormal ℝ (fun k : Fin m => WkpU.toLp (G.w (k : ℕ)).val) :=
+  have hon : Orthonormal ℝ (fun k : Fin m ↦ WkpU.toLp (G.w (k : ℕ)).val) :=
     G.orthonormal_L2.comp _ Fin.val_injective
   rw [galerkin_combo_toLp, ← real_inner_self_eq_norm_sq, hon.inner_sum a a Finset.univ]
   simp only [RCLike.conj_to_real, pow_two]
@@ -98,7 +98,7 @@ lemma galerkin_combo_inner {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (G : GalerkinBasis d U hU) {m : ℕ} (a : Fin m → ℝ) (j : Fin m) :
     inner ℝ (WkpU.toLp (∑ k : Fin m, a k • G.w (k : ℕ)).val) (WkpU.toLp (G.w (j : ℕ)).val)
       = a j := by
-  have hon : Orthonormal ℝ (fun k : Fin m => WkpU.toLp (G.w (k : ℕ)).val) :=
+  have hon : Orthonormal ℝ (fun k : Fin m ↦ WkpU.toLp (G.w (k : ℕ)).val) :=
     G.orthonormal_L2.comp _ Fin.val_injective
   rw [galerkin_combo_toLp, hon.inner_left_fintype a j]
   simp only [RCLike.conj_to_real]
@@ -107,17 +107,17 @@ lemma galerkin_combo_inner {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 lemma uapprox_L2_normSq {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (G : GalerkinBasis d U hU) {m : ℕ} (dCoeffs : Fin m → ℝ → ℝ) (t : ℝ) :
     ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2 = ∑ k : Fin m, dCoeffs k t ^ 2 :=
-  galerkin_combo_normSq G (fun k => dCoeffs k t)
+  galerkin_combo_normSq G (fun k ↦ dCoeffs k t)
 
 /-- u_approx inner prod with basis vecs -/
 lemma uapprox_inner_basis {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (G : GalerkinBasis d U hU) {m : ℕ} (dCoeffs : Fin m → ℝ → ℝ) (t : ℝ) (j : Fin m) :
     inner ℝ (WkpU.toLp (uapprox G dCoeffs t).val) (WkpU.toLp (G.w (j : ℕ)).val) = dCoeffs j t :=
-  galerkin_combo_inner G (fun k => dCoeffs k t) j
+  galerkin_combo_inner G (fun k ↦ dCoeffs k t) j
 
 /-- u'approxwithbasisvecs-/
 lemma u'approx_inner_basis {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (G : GalerkinBasis d U hU) {m : ℕ} (dCoeffs : Fin m → ℝ → ℝ) (t : ℝ) (j : Fin m) :
     inner ℝ (WkpU.toLp (u'approx G dCoeffs t).val) (WkpU.toLp (G.w (j : ℕ)).val)
       = deriv (dCoeffs j) t :=
-  galerkin_combo_inner G (fun k => deriv (dCoeffs k) t) j
+  galerkin_combo_inner G (fun k ↦ deriv (dCoeffs k) t) j

@@ -89,14 +89,14 @@ def IsRadialMacro (W : MacroField) : Prop :=
 `iterDtW 1 = dtW`). Used in the uniform bounds `MacroStability.SolutionBounds` of all orders in
 time. -/
 def iterDtW (j : ℕ) (W : ℝ → MacroField) (s : ℝ) : MacroField :=
-  fun X => iteratedDeriv j (fun τ => W τ X) s
+  fun X ↦ iteratedDeriv j (fun τ ↦ W τ X) s
 
 /-- Smooth families of radial macro fields with finite `Xⁿ_η` norms, whose time derivatives
 `∂_s^j W(s)`, `s ≥ 0`, all have finite `Xⁿ_η` norms (the last clause added 2026-11-17, design
 fix 1, user decision: `XnNorm` reads `0` on an infinite norm, so bounds on `‖∂_s^j W(s)‖` such as
 `SolutionBounds`, `InputBounds`, `A2_uniform` are void without it). -/
 def IsMacroFamily (η : ℝ) (W : ℝ → MacroField) : Prop :=
-  ContDiff ℝ ∞ (fun p : ℝ × Vel 3 => W p.1 p.2) ∧
+  ContDiff ℝ ∞ (fun p : ℝ × Vel 3 ↦ W p.1 p.2) ∧
     (∀ s, IsMacroRegular η (W s) ∧ IsRadialMacro (W s)) ∧
     ∀ (j : ℕ) (s : ℝ), 0 ≤ s → IsMacroRegular η (iterDtW j W s)
 
@@ -108,11 +108,11 @@ variable (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
 
 /-- The macro forcing by the profile error, `(C̄_s³E_U, C̄_s³E_P, 0)` (3.11). -/
 def errorMacro (s : ℝ) : MacroField :=
-  fun X => (B.Cs s X ^ 3 • B.errorU s X, B.Cs s X ^ 3 * B.errorP s X, 0)
+  fun X ↦ (B.Cs s X ^ 3 • B.errorU s X, B.Cs s X ^ 3 * B.errorP s X, 0)
 
 /-- The residual of the perturbation equation (2.23b). -/
-def residual (ε₀ : ℝ) (Ft : ℝ → PhaseFn) (s : ℝ) : PhaseFn := fun X V =>
-  deriv (fun τ => Ft τ X V) s + B.transport (Ft s) X V + (B.dM s X V - 3 / 2 * B.cv) * Ft s X V -
+def residual (ε₀ : ℝ) (Ft : ℝ → PhaseFn) (s : ℝ) : PhaseFn := fun X V ↦
+  deriv (fun τ ↦ Ft τ X V) s + B.transport (Ft s) X V + (B.dM s X V - 3 / 2 * B.cv) * Ft s X V -
     (B.eps Q ε₀ s)⁻¹ * (B.linColl Q s (Ft s) X V + B.nonlinColl Q s (Ft s) (Ft s) X V) +
     (√(B.M1 s X V))⁻¹ * B.errorM s X V
 
@@ -153,8 +153,8 @@ theorem Background.Lmic_estimate_at_bs (B : Background) (Q : CollisionOperator)
       ∀ ε₀, 0 < ε₀ → ∀ g : ℝ → PhaseFn, IsRegularFamily η g →
       (∀ s, 0 ≤ s → B'.projMicro s (g s) = g s) → ∀ s, 0 < s →
         B'.YkInner Wt s ν k η
-            (fun X V => deriv (fun τ => g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
-          1 / 2 * deriv (fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
+            (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
+          1 / 2 * deriv (fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
             B.cx / 2 * (etaBar B.r - η) * B'.YkNorm Wt s ν k η (g s) ^ 2 +
             Cγ / (4 * B'.eps Q ε₀ s) * B'.YkLamNorm Q Wt s ν k η (g s) ^ 2 -
             C * B'.YkNorm Wt s ν k η (g s) ^ (2 * (1 - Q.theta)) *
@@ -163,7 +163,7 @@ theorem Background.Lmic_estimate_at_bs (B : Background) (Q : CollisionOperator)
   obtain ⟨C1, hC1⟩ := B.transport_estimate_k Q Wt hQ k hη ν hν hν1
   obtain ⟨C2, hC2⟩ := B.projMacro_transport_estimate Q Wt hQ k η ν hν hν1
   obtain ⟨C3, hC3⟩ := B.projMacro_dM_estimate Q Wt hQ k η ν hν hν1
-  refine ⟨|C1| + |C2| + |C3|, fun B' hB ε₀ hε₀ g hg hm s hs => ?_⟩
+  refine ⟨|C1| + |C2| + |C3|, fun B' hB ε₀ hε₀ g hg hm s hs ↦ ?_⟩
   have hgs := hg.isPhaseRegular s
   have hms := hm s hs.le
   have hrr : B'.r = B.r := by simp only [Background.r, hB.1]
@@ -259,7 +259,7 @@ structure MacroStability (B : Background) (Q : CollisionOperator) (Wt : SpatialW
   macro_identity : ∀ B', B.Sibling B' → ∀ (ε₀ : ℝ) (Ft : ℝ → PhaseFn),
     IsRegularFamily (etaBar B.r) Ft →
     ∀ s, 0 < s → ∀ X,
-      deriv (fun τ => B'.FE τ (Ft τ) X) s - LEs B' s (B'.FE s (Ft s)) X -
+      deriv (fun τ ↦ B'.FE τ (Ft τ) X) s - LEs B' s (B'.FE s (Ft s)) X -
           B'.microForcing s (B'.projMicro s (Ft s)) X + B'.errorMacro s X =
         B'.FE s (B'.residual Q ε₀ Ft s) X
   /-- (9.8) (from Theorem 4.2 and Proposition 4.6): `⟨(L_{E,s} − K_k) f, f⟩_Z ≤ −λ₁ ‖f‖²_Z`, for
@@ -307,7 +307,7 @@ structure MacroStability (B : Background) (Q : CollisionOperator) (Wt : SpatialW
   A2_solves : ∀ W1, IsMacroFamily (etaBar B.r) W1 →
     IsMacroFamily (etaBar B.r) (A2 W1) ∧ IsMacroFamilyLoc (etaBar B.r) (A2 W1) ∧
     ∀ s, 0 < s → ∀ X,
-    HasDerivAt (fun τ => A2 W1 τ X) (LE (A2 W1 s) X + K (W1 s) X) s
+    HasDerivAt (fun τ ↦ A2 W1 τ X) (LE (A2 W1 s) X + K (W1 s) X) s
   /-- Lemma 9.8: `‖A₂(W₁)(s)‖_{X^{2k+6}_{η_}} ≲ e^{−λ_s s} sup_{s'} e^{(2/3)ωs'}
   ‖W₁(s')‖_{X^{2k}_{η_}}`. -/
   A2_bound : ∃ C : ℝ, ∀ W1, IsMacroFamily (etaBar B.r) W1 → ∀ M : ℝ,
@@ -359,7 +359,7 @@ structure MacroStability (B : Background) (Q : CollisionOperator) (Wt : SpatialW
         XnNorm Wt (2 * P.k) P.etaLow (ϖ (2 * P.k) P.etaLow) (Wa s) ≤ M) →
     (∃ M, ∀ s, 0 ≤ s → Real.exp (2 / 3 * omega Q.γ B.r * s) *
         XnNorm Wt (2 * P.k) P.etaLow (ϖ (2 * P.k) P.etaLow) (Wb s) ≤ M) →
-    ∀ s, 0 ≤ s → A2 (fun τ => Wa τ - Wb τ) s = A2 Wa s - A2 Wb s
+    ∀ s, 0 ≤ s → A2 (fun τ ↦ Wa τ - Wb τ) s = A2 Wa s - A2 Wb s
 
 namespace MacroStability
 
@@ -376,7 +376,7 @@ uniform bounds (`IsMacroFamilyLoc`, from `EnergyIdentity.lean`),
 `d/ds ‖W‖²_{Z^{2k+2}} = 2(⟨∂_s W, W⟩_{X^{2k+2}_{η_}} + ϖ'⟨∂_s W, W⟩_{X^{2k}_{η_}})`. -/
 theorem hasDerivAt_ZNormSq_bs {W : ℝ → MacroField} (hW : IsMacroFamilyLoc P.etaLow W)
     (s : ℝ) :
-    HasDerivAt (fun τ => H.ZNormSq (W τ))
+    HasDerivAt (fun τ ↦ H.ZNormSq (W τ))
       (2 * (XnInner Wt (2 * P.k + 2) P.etaLow (H.ϖ (2 * P.k + 2) P.etaLow) (dtW W s) (W s) +
         H.ϖZ * XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (dtW W s) (W s))) s := by
   have e : 2 * P.k + 2 = 2 * (P.k + 1) := by ring
@@ -389,8 +389,8 @@ theorem hasDerivAt_ZNormSq_bs {W : ℝ → MacroField} (hW : IsMacroFamilyLoc P.
 `η̄`, the `Z`-energy identity uses it at `η_ ≤ η̄`. -/
 theorem _root_.KineticTheory.Implosion.IsMacroFamilyLoc.mono_eta {η η' : ℝ} (h : η ≤ η')
     {W : ℝ → MacroField} (hW : IsMacroFamilyLoc η' W) : IsMacroFamilyLoc η W := by
-  refine ⟨hW.1, fun T n => lt_of_le_of_lt (lintegral_mono fun X => ?_) (hW.2 T n)⟩
-  refine iSup₂_mono fun s _ => ENNReal.ofReal_le_ofReal ?_
+  refine ⟨hW.1, fun T n ↦ lt_of_le_of_lt (lintegral_mono fun X ↦ ?_) (hW.2 T n)⟩
+  refine iSup₂_mono fun s _ ↦ ENNReal.ofReal_le_ofReal ?_
   have hj : 1 ≤ bracket X := one_le_bracket X
   exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hj (by linarith))
     (by positivity)
@@ -423,13 +423,13 @@ def IsSystem (B' : Background) (ε₀ : ℝ) (W1hat W1 : ℝ → MacroField) (Fm
   IsMacroFamily (etaBar B'.r) W1 ∧ IsRegularFamily (etaBar B'.r) Fm ∧
   (∀ s, 0 ≤ s → B'.projMicro s (Fm s) = Fm s ∧ IsRotInvariant (Fm s)) ∧
   (∀ s, 0 < s →
-    (∀ X, HasDerivAt (fun τ => W1 τ X)
+    (∀ X, HasDerivAt (fun τ ↦ W1 τ X)
       (H.LEs B' s (W1 s) X - H.K (W1 s) X + (H.LEs B' s (H.A2 W1hat s) X - H.LE (H.A2 W1hat s) X)
         + B'.microForcing s (Fm s) X - B'.errorMacro s X) s) ∧
-    ∀ X V, HasDerivAt (fun τ => Fm τ X V)
+    ∀ X V, HasDerivAt (fun τ ↦ Fm τ X V)
       (B'.Lmic Q ε₀ s (Fm s) X V - B'.macroForcing s (B'.FM s (W1 s + H.A2 W1hat s)) X V +
-        (B'.eps Q ε₀ s)⁻¹ * B'.nonlinColl Q s (fun Y W => Fm s Y W + B'.FM s (W1 s +
-          H.A2 W1hat s) Y W) (fun Y W => Fm s Y W + B'.FM s (W1 s + H.A2 W1hat s) Y W) X V -
+        (B'.eps Q ε₀ s)⁻¹ * B'.nonlinColl Q s (fun Y W ↦ Fm s Y W + B'.FM s (W1 s +
+          H.A2 W1hat s) Y W) (fun Y W ↦ Fm s Y W + B'.FM s (W1 s + H.A2 W1hat s) Y W) X V -
         B'.errorForcing s X V) s) ∧
   IsMacroFamilyLoc (etaBar B'.r) W1
 
@@ -443,13 +443,13 @@ def IsSystemOn (B' : Background) (ε₀ : ℝ) (W1hat W1 : ℝ → MacroField) (
   IsMacroFamily (etaBar B'.r) W1 ∧ IsRegularFamily (etaBar B'.r) Fm ∧
   (∀ s ∈ Ico 0 T, B'.projMicro s (Fm s) = Fm s ∧ IsRotInvariant (Fm s)) ∧
   (∀ s ∈ Ioo 0 T,
-    (∀ X, HasDerivAt (fun τ => W1 τ X)
+    (∀ X, HasDerivAt (fun τ ↦ W1 τ X)
       (H.LEs B' s (W1 s) X - H.K (W1 s) X + (H.LEs B' s (H.A2 W1hat s) X - H.LE (H.A2 W1hat s) X)
         + B'.microForcing s (Fm s) X - B'.errorMacro s X) s) ∧
-    ∀ X V, HasDerivAt (fun τ => Fm τ X V)
+    ∀ X V, HasDerivAt (fun τ ↦ Fm τ X V)
       (B'.Lmic Q ε₀ s (Fm s) X V - B'.macroForcing s (B'.FM s (W1 s + H.A2 W1hat s)) X V +
-        (B'.eps Q ε₀ s)⁻¹ * B'.nonlinColl Q s (fun Y W => Fm s Y W + B'.FM s (W1 s +
-          H.A2 W1hat s) Y W) (fun Y W => Fm s Y W + B'.FM s (W1 s + H.A2 W1hat s) Y W) X V -
+        (B'.eps Q ε₀ s)⁻¹ * B'.nonlinColl Q s (fun Y W ↦ Fm s Y W + B'.FM s (W1 s +
+          H.A2 W1hat s) Y W) (fun Y W ↦ Fm s Y W + B'.FM s (W1 s + H.A2 W1hat s) Y W) X V -
         B'.errorForcing s X V) s) ∧
   IsMacroFamilyLoc (etaBar B'.r) W1
 
@@ -457,7 +457,7 @@ def IsSystemOn (B' : Background) (ε₀ : ℝ) (W1hat W1 : ℝ → MacroField) (
 theorem IsSystem.isSystemOn {B' : Background} {ε₀ : ℝ} {W1hat W1 : ℝ → MacroField}
     {Fm : ℝ → PhaseFn} (h : H.IsSystem B' ε₀ W1hat W1 Fm) (T : ℝ) :
     H.IsSystemOn B' ε₀ W1hat W1 Fm T :=
-  ⟨h.1, h.2.1, fun s hs => h.2.2.1 s hs.1, fun s hs => h.2.2.2.1 s hs.1, h.2.2.2.2⟩
+  ⟨h.1, h.2.1, fun s hs ↦ h.2.2.1 s hs.1, fun s hs ↦ h.2.2.2.1 s hs.1, h.2.2.2.2⟩
 
 /-- The initial smallness (9.10) at scale `δ`. -/
 def InitialSmall (B' : Background) (δ : ℝ) (W1in : MacroField) (Fmin : PhaseFn) : Prop :=
@@ -496,7 +496,7 @@ def InputBounds (Cb : ℕ → ℕ → ℝ → ℝ) (W1hat : ℝ → MacroField) 
 the fixed-point map stay in the class of admissible inputs). -/
 theorem SolutionBounds.inputBounds {B' : Background} {Cb : ℕ → ℕ → ℝ → ℝ}
     {W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} (h : H.SolutionBounds B' Cb W1 Fm) :
-    H.InputBounds Cb W1 := fun n j T s hs =>
+    H.InputBounds Cb W1 := fun n j T s hs ↦
   le_trans (le_add_of_nonneg_right (B'.YkNorm_nonneg_ml Wt _ _ _ _ _)) (h n j T s hs)
 
 end MacroStability

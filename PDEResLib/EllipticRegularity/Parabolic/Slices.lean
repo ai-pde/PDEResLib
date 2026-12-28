@@ -39,7 +39,7 @@ theorem setLIntegral_Ioc_prod_inter {f : ℝ × Y → ℝ≥0∞} (hf : Measurab
       ∫⁻ s in Ioc a b, ∫⁻ x in B ∩ {x | (s, x) ∈ S}, f (s, x) ∂μY := by
   rw [inter_comm, ← Measure.restrict_restrict hS, ← lintegral_indicator hS,
     setLIntegral_Ioc_prod (hf.indicator hS)]
-  refine lintegral_congr fun s => ?_
+  refine lintegral_congr fun s ↦ ?_
   have hS' : MeasurableSet {x | (s, x) ∈ S} := measurable_prodMk_left hS
   rw [inter_comm, ← Measure.restrict_restrict hS', ← lintegral_indicator hS']
   rfl
@@ -47,7 +47,7 @@ theorem setLIntegral_Ioc_prod_inter {f : ℝ × Y → ℝ≥0∞} (hf : Measurab
 /-- `|((a, b] × B) ∩ S| = ∫_a^b |B ∩ S_s| ds`. -/
 theorem measure_Ioc_prod_inter {S : Set (ℝ × Y)} (hS : MeasurableSet S) (a b : ℝ) (B : Set Y) :
     (volume.prod μY) (Ioc a b ×ˢ B ∩ S) = ∫⁻ s in Ioc a b, μY (B ∩ {x | (s, x) ∈ S}) := by
-  have := setLIntegral_Ioc_prod_inter (μY := μY) measurable_const hS a b B (f := fun _ => 1)
+  have := setLIntegral_Ioc_prod_inter (μY := μY) measurable_const hS a b B (f := fun _ ↦ 1)
   simpa only [setLIntegral_const, one_mul] using this
 
 /-- **Windows**: `(c − ℓ, b] ⊆ ⋃ₙ (Tₙ − ℓ, Tₙ]` with `Tₙ = max (b − nℓ/2) c ∈ [c, b]`. -/
@@ -72,7 +72,7 @@ theorem ae_restrict_Ioc_of_windows {c b ℓ : ℝ} (hℓ : 0 < ℓ) (hcb : c ≤
     (h : ∀ T, c ≤ T → T ≤ b → ∀ᵐ s ∂(volume.restrict (Ioc (T - ℓ) T)), p s) :
     ∀ᵐ s ∂(volume.restrict (Ioc (c - ℓ) b)), p s :=
   ae_restrict_of_ae_restrict_of_subset (Ioc_subset_iUnion_windows hℓ)
-    ((ae_restrict_iUnion_iff _ _).2 fun n => h _ (le_max_right _ _)
+    ((ae_restrict_iUnion_iff _ _).2 fun n ↦ h _ (le_max_right _ _)
       (max_le (by have : (0 : ℝ) ≤ n * (ℓ / 2) := by positivity
                   linarith) hcb))
 
@@ -88,7 +88,7 @@ theorem ae_restrict_Ioc_prod_of_windows {c b ℓ : ℝ} (hℓ : 0 < ℓ) (hcb : 
     obtain ⟨n, hn⟩ := mem_iUnion.1 (Ioc_subset_iUnion_windows hℓ hs)
     exact mem_iUnion.2 ⟨n, hn, hx⟩
   exact ae_restrict_of_ae_restrict_of_subset hsub
-    ((ae_restrict_iUnion_iff _ _).2 fun n => h _ (le_max_right _ _)
+    ((ae_restrict_iUnion_iff _ _).2 fun n ↦ h _ (le_max_right _ _)
       (max_le (by have : (0 : ℝ) ≤ n * (ℓ / 2) := by positivity
                   linarith) hcb))
 
@@ -99,8 +99,8 @@ theorem setLIntegral_max_sub_sq_le {α : Type*} [MeasurableSpace α] {μ : Measu
       ENNReal.ofReal ((1 - k) ^ 2) * μ (S ∩ {y | k < u y}) := by
   have hm : MeasurableSet {y | k < u y} := measurableSet_lt measurable_const hu
   calc ∫⁻ y in S, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂μ
-      ≤ ∫⁻ y in S, {y | k < u y}.indicator (fun _ => ENNReal.ofReal ((1 - k) ^ 2)) y ∂μ := by
-        refine lintegral_mono_ae (h.mono fun y hy => ?_)
+      ≤ ∫⁻ y in S, {y | k < u y}.indicator (fun _ ↦ ENNReal.ofReal ((1 - k) ^ 2)) y ∂μ := by
+        refine lintegral_mono_ae (h.mono fun y hy ↦ ?_)
         by_cases hky : k < u y
         · rw [indicator_of_mem (show y ∈ {y | k < u y} from hky)]
           exact ENNReal.ofReal_le_ofReal (by
@@ -127,12 +127,12 @@ theorem exists_radius_pair (BY : BallFamily Y μY) {ε : ℝ} (hε : 0 < ε) :
     rcases Nat.eq_zero_or_pos N with rfl | h
     · simp only [pow_zero] at hN; linarith [le_max_right BY.doublingConst 1]
     · exact h
-  refine ⟨N, hN0, fun x R hR => ?_⟩
-  set a : ℕ → ℝ := fun i => R + i * (R / N)
+  refine ⟨N, hN0, fun x R hR ↦ ?_⟩
+  set a : ℕ → ℝ := fun i ↦ R + i * (R / N)
   by_contra hcon
   simp only [not_exists, not_and, not_le] at hcon
   have hstep : ∀ i < N, ENNReal.ofReal (1 + ε) * μY (BY.ball x (a i)) < μY (BY.ball x (a (i + 1))) :=
-    fun i hi => by
+    fun i hi ↦ by
       have := hcon (a i) (by
         simp only [a]; have : 0 ≤ (i : ℝ) * (R / N) := by positivity
         linarith) (by
@@ -178,7 +178,7 @@ theorem isoperimetric_ae_ball {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {ug : (ℝ �
             ENNReal.ofReal (ug.2 (s, x)) ∂μY := by
   have hρ2 : ρ ^ 2 ≤ r ^ 2 := by gcongr
   rw [show z.1 - r ^ 2 = z.1 - r ^ 2 + ρ ^ 2 - ρ ^ 2 by ring]
-  refine ae_restrict_Ioc_of_windows (by positivity) (by linarith) fun T hT hT' => ?_
+  refine ae_restrict_Ioc_of_windows (by positivity) (by linarith) fun T hT hT' ↦ ?_
   have hsub : parabolicCyl P.spatial (T, z.2) ρ ⊆ parabolicCyl P.spatial z r := by
     rw [parabolicCyl_of_pos _ _ hρ, parabolicCyl_of_pos _ _ hr]
     exact prod_mono (Ioc_subset_Ioc (by simp only; linarith) hT') (P.spatial.ball_mono _ hρr)

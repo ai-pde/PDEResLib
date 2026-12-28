@@ -4,7 +4,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Theorem92.FixedPoint
 /-!
 # Local well-posedness: the barrier computation, auxiliary bounds (BCGJVY §10.5)
 
-Part of `KineticTheory/Equations/Landau/Implosion/LocalExistence.lean`. The micro-error relative to `M`
+Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. The micro-error relative to `M`
 (`lwp_errorM_le`), the transport of the barrier (`gaussBarrier_transport_eq`,
 `gaussBarrier_transport_coeff_le`), slice bounds and the quadratic form `Σ`.
 -/
@@ -47,7 +47,7 @@ theorem lwp_errorM_le (B : Background) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibl
   set KE' := max KE 0
   set KU' := max KU 0
   refine ⟨5 / 3 * ((KE' + 4 * KU') * cb⁻¹ + KC + 3 * KC + KE' * cb⁻¹), by positivity,
-    fun B' hB s hs X V => ?_⟩
+    fun B' hB s hs X V ↦ ?_⟩
   have hB' := Background.SpAux.sibling_eq B hB
   set C := B'.Cs s X with hCdef
   have hC : 0 < C := B'.Cs_pos s X
@@ -69,7 +69,7 @@ theorem lwp_errorM_le (B : Background) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibl
     have hi : Set.indicator {Y : Vel 3 | B'.Rs s ≤ ‖Y‖} (1 : Vel 3 → ℝ) X ≤ 1 := by
       by_cases hm : X ∈ {Y : Vel 3 | B'.Rs s ≤ ‖Y‖} <;> simp [hm]
     have hi0 : 0 ≤ Set.indicator {Y : Vel 3 | B'.Rs s ≤ ‖Y‖} (1 : Vel 3 → ℝ) X :=
-      Set.indicator_nonneg (fun _ _ => zero_le_one) _
+      Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _
     have hJr : 0 ≤ J ^ (-B.r) := (Real.rpow_pos_of_pos hJ _).le
     have h2 : KE * J ^ (-B.r - ((0 : ℕ) : ℝ)) *
         Set.indicator {Y : Vel 3 | B'.Rs s ≤ ‖Y‖} (1 : Vel 3 → ℝ) X ≤ KE' * J ^ (-B.r) := by
@@ -99,7 +99,7 @@ theorem lwp_errorM_le (B : Background) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibl
     calc ∑ j : Fin 3, |⟪EuclideanSpace.single j (1 : ℝ),
           fderiv ℝ B'.Ubar X (EuclideanSpace.single j (1 : ℝ))⟫|
         ≤ ∑ _j : Fin 3, ‖fderiv ℝ B'.Ubar X‖ := by
-          refine Finset.sum_le_sum fun j _ => (abs_real_inner_le_norm _ _).trans ?_
+          refine Finset.sum_le_sum fun j _ ↦ (abs_real_inner_le_norm _ _).trans ?_
           rw [show ‖EuclideanSpace.single j (1 : ℝ)‖ = 1 by simp, one_mul]
           refine ((fderiv ℝ B'.Ubar X).le_opNorm _).trans ?_
           rw [show ‖EuclideanSpace.single j (1 : ℝ)‖ = 1 by simp, mul_one]
@@ -266,8 +266,8 @@ theorem lwp_errorM_le (B : Background) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibl
 theorem gaussBarrier_transport_eq (Q : CollisionOperator) (B' : Background) {ε₀ c b l a : ℝ}
     (hε₀ : 0 < ε₀) (hc : 0 < c) (hb : 0 ≤ b) (hl : 0 ≤ l) (ha : 1 ≤ a)
     (hω : 0 ≤ omega Q.γ B'.r) (s : ℝ) (X V : Vel 3) :
-    deriv (fun τ => gaussBarrier Q B' ε₀ c b l a τ X V) s +
-        fderiv ℝ (fun Y => gaussBarrier Q B' ε₀ c b l a s Y V) X (B'.cx • X + V) +
+    deriv (fun τ ↦ gaussBarrier Q B' ε₀ c b l a τ X V) s +
+        fderiv ℝ (fun Y ↦ gaussBarrier Q B' ε₀ c b l a s Y V) X (B'.cx • X + V) +
         fderiv ℝ (gaussBarrier Q B' ε₀ c b l a s X) V (B'.cv • V) =
       gaussBarrier Q B' ε₀ c b l a s X V * (-(b * omega Q.γ B'.r * (B'.eps Q ε₀ s)⁻¹) -
         l * ⟪X, B'.cx • X + V⟫ / bracket X ^ 2 + a * (B'.errorM s X V / B'.M s X V)) := by
@@ -277,20 +277,20 @@ theorem gaussBarrier_transport_eq (Q : CollisionOperator) (B' : Background) {ε�
   have hsm := (gaussBarrier_props Q B' hε₀ hc hb hl ha hω).1
   have hdiff : DifferentiableAt ℝ (unc3 (gaussBarrier Q B' ε₀ c b l a)) (s, X, V) :=
     hsm.differentiable (by simp) _
-  have hss : deriv (fun τ => gaussBarrier Q B' ε₀ c b l a τ X V) s +
-      fderiv ℝ (fun Y => gaussBarrier Q B' ε₀ c b l a s Y V) X aX +
+  have hss : deriv (fun τ ↦ gaussBarrier Q B' ε₀ c b l a τ X V) s +
+      fderiv ℝ (fun Y ↦ gaussBarrier Q B' ε₀ c b l a s Y V) X aX +
       fderiv ℝ (gaussBarrier Q B' ε₀ c b l a s X) V aV =
       ssDeriv B'.cx B'.cv (gaussBarrier Q B' ε₀ c b l a) s X V := rfl
   rw [hss, ssDeriv_eq_line hdiff]
   -- the factors along the line
-  have hMpos : ∀ τ Y W, 0 < B'.M τ Y W := fun τ Y W => by
+  have hMpos : ∀ τ Y W, 0 < B'.M τ Y W := fun τ Y W ↦ by
     rw [B'.M_eq_mu]; exact maxwellian_pos one_pos (by norm_num) _
-  set e : ℝ → ℝ := fun t => (B'.eps Q ε₀ (s + t))⁻¹ with he
-  have he' : e = fun t => ε₀⁻¹ * Real.exp (om * (s + t)) := by
+  set e : ℝ → ℝ := fun t ↦ (B'.eps Q ε₀ (s + t))⁻¹ with he
+  have he' : e = fun t ↦ ε₀⁻¹ * Real.exp (om * (s + t)) := by
     funext t
     show (B'.eps Q ε₀ (s + t))⁻¹ = _
     rw [Background.eps, mul_inv, ← Real.exp_neg, neg_neg]
-  have hE : HasDerivAt (fun t => Real.exp (b * (ε₀⁻¹ - e t)))
+  have hE : HasDerivAt (fun t ↦ Real.exp (b * (ε₀⁻¹ - e t)))
       (Real.exp (b * (ε₀⁻¹ - e 0)) * (b * -(om * e 0))) 0 := by
     have h1 : HasDerivAt e (ε₀⁻¹ * (Real.exp (om * (s + 0)) * om)) 0 := by
       rw [he']
@@ -301,9 +301,9 @@ theorem gaussBarrier_transport_eq (Q : CollisionOperator) (B' : Background) {ε�
     have := ((h1.const_sub ε₀⁻¹).const_mul b).exp
     convert this using 2
     rw [h2]; ring
-  set q : ℝ → ℝ := fun t => 1 + ‖X + t • aX‖ ^ 2 with hq
-  have hq0 : ∀ t, 0 < q t := fun t => by positivity
-  have hJ : HasDerivAt (fun t : ℝ => bracket (X + t • aX) ^ (-l))
+  set q : ℝ → ℝ := fun t ↦ 1 + ‖X + t • aX‖ ^ 2 with hq
+  have hq0 : ∀ t, 0 < q t := fun t ↦ by positivity
+  have hJ : HasDerivAt (fun t : ℝ ↦ bracket (X + t • aX) ^ (-l))
       (2 * ⟪X, aX⟫ / (2 * √(q 0)) * (-l) * √(q 0) ^ (-l - 1)) 0 := by
     have h1 : HasDerivAt q (2 * ⟪X, aX⟫) 0 := by
       have h := (hasDerivAt_line X aX).norm_sq.const_add 1
@@ -314,21 +314,21 @@ theorem gaussBarrier_transport_eq (Q : CollisionOperator) (B' : Background) {ε�
     have h3 := h2.rpow_const (p := -l) (Or.inl (Real.sqrt_pos.2 (hq0 0)).ne')
     convert h3 using 1
     funext t; simp [hq, bracket]
-  have hMl : HasDerivAt (fun t => B'.M (s + t) (X + t • aX) (V + t • aV)) (B'.errorM s X V) 0 := by
+  have hMl : HasDerivAt (fun t ↦ B'.M (s + t) (X + t • aX) (V + t • aV)) (B'.errorM s X V) 0 := by
     have hd : DifferentiableAt ℝ (unc3 B'.M) (s, X, V) :=
       B'.contDiff_M3.differentiable (by simp) _
     have heq : B'.errorM s X V = ssDeriv B'.cx B'.cv B'.M s X V := rfl
     rw [heq, ssDeriv_eq_line hd]
-    have hγl : HasDerivAt (fun t : ℝ => (s + t, X + t • aX, V + t • aV)) (1, aX, aV) 0 :=
+    have hγl : HasDerivAt (fun t : ℝ ↦ (s + t, X + t • aX, V + t • aV)) (1, aX, aV) 0 :=
       (hasDerivAt_shift s).prodMk ((hasDerivAt_line X aX).prodMk (hasDerivAt_line V aV))
     exact (hd.hasFDerivAt.comp_hasDerivAt_of_eq 0 hγl (by simp)).differentiableAt.hasDerivAt
   have hm := hMl.rpow_const (p := a) (Or.inr ha)
   have hprod := ((hE.const_mul c).mul hJ).mul hm
-  have hfun : (fun t => gaussBarrier Q B' ε₀ c b l a (s + t) (X + t • aX) (V + t • aV)) =
-      fun t => c * Real.exp (b * (ε₀⁻¹ - e t)) * bracket (X + t • aX) ^ (-l) *
+  have hfun : (fun t ↦ gaussBarrier Q B' ε₀ c b l a (s + t) (X + t • aX) (V + t • aV)) =
+      fun t ↦ c * Real.exp (b * (ε₀⁻¹ - e t)) * bracket (X + t • aX) ^ (-l) *
         B'.M (s + t) (X + t • aX) (V + t • aV) ^ a := by
     funext t; simp [gaussBarrier, he]
-  have hprod' : HasDerivAt (fun t => c * Real.exp (b * (ε₀⁻¹ - e t)) * bracket (X + t • aX) ^ (-l) *
+  have hprod' : HasDerivAt (fun t ↦ c * Real.exp (b * (ε₀⁻¹ - e t)) * bracket (X + t • aX) ^ (-l) *
       B'.M (s + t) (X + t • aX) (V + t • aV) ^ a) _ 0 := hprod
   rw [hfun, hprod'.deriv]
   -- simplify at `t = 0`
@@ -366,7 +366,7 @@ theorem gaussBarrier_transport_coeff_le (B : Background) (Q : CollisionOperator)
   obtain ⟨C₂, hC₂⟩ := B.lam_interp_cubic Q hQ
   obtain ⟨C₁, hC₁⟩ := B.lam_interp_linear Q hQ
   have hg3 := hQ.three_lt_gain
-  refine ⟨100 + 100 * |C₁| + KE * |C₂|, by positivity, fun B' hB s hs X V l hl a ha => ?_⟩
+  refine ⟨100 + 100 * |C₁| + KE * |C₂|, by positivity, fun B' hB s hs X V l hl a ha ↦ ?_⟩
   set L := B'.Lam Q s X V with hLdef
   have hL0 : 0 ≤ L := B'.Lam_nonneg_ml Q s X V
   have hJ : 0 < bracket X := bracket_pos X

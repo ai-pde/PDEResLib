@@ -40,7 +40,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E
 theorem hasDerivWithinAt_orbit {x : ℕ → E}
     (hx : ∀ j, ∃ h : x j ∈ T.generator.domain, T.generator ⟨x j, h⟩ = x (j + 1)) (j : ℕ)
     {t : ℝ} (ht : 0 ≤ t) :
-    HasDerivWithinAt (fun s => T s (x j)) (T t (x (j + 1))) (Ici 0) t := by
+    HasDerivWithinAt (fun s ↦ T s (x j)) (T t (x (j + 1))) (Ici 0) t := by
   obtain ⟨h, he⟩ := hx j
   have := T.hasDerivWithinAt_apply ⟨x j, h⟩ ht
   rwa [he] at this
@@ -48,37 +48,37 @@ theorem hasDerivWithinAt_orbit {x : ℕ → E}
 /-- **Orbits of `D(A^∞)` are `C^∞` on `[0, ∞)`.** -/
 theorem contDiffOn_orbit {x : ℕ → E}
     (hx : ∀ j, ∃ h : x j ∈ T.generator.domain, T.generator ⟨x j, h⟩ = x (j + 1)) (m : ℕ) :
-    ∀ j, ContDiffOn ℝ m (fun t => T t (x j)) (Ici 0) := by
+    ∀ j, ContDiffOn ℝ m (fun t ↦ T t (x j)) (Ici 0) := by
   induction m with
-  | zero => exact fun j => contDiffOn_zero.2 (T.continuousOn_apply _)
+  | zero => exact fun j ↦ contDiffOn_zero.2 (T.continuousOn_apply _)
   | succ m ih =>
     intro j
     rw [show ((m + 1 : ℕ) : WithTop ℕ∞) = (m : WithTop ℕ∞) + 1 by push_cast; rfl,
       contDiffOn_succ_iff_derivWithin (uniqueDiffOn_Ici 0)]
-    refine ⟨fun t ht => (hasDerivWithinAt_orbit T hx j ht).differentiableWithinAt,
-      fun h => absurd h (by simp), ?_⟩
-    refine (ih (j + 1)).congr fun t ht => ?_
+    refine ⟨fun t ht ↦ (hasDerivWithinAt_orbit T hx j ht).differentiableWithinAt,
+      fun h ↦ absurd h (by simp), ?_⟩
+    refine (ih (j + 1)).congr fun t ht ↦ ?_
     exact (hasDerivWithinAt_orbit T hx j ht).derivWithin ((uniqueDiffOn_Ici 0) t ht)
 
 /-- If `∀ j, ∃ h : x j ∈ T.generator.domain, T.generator ⟨x j, h⟩ = x (j + 1)`, then the map `fun
 t => T t (x j)` is smooth on `Ici 0`. -/
 theorem contDiffOn_orbit_infty {x : ℕ → E}
     (hx : ∀ j, ∃ h : x j ∈ T.generator.domain, T.generator ⟨x j, h⟩ = x (j + 1)) (j : ℕ) :
-    ContDiffOn ℝ ∞ (fun t => T t (x j)) (Ici 0) :=
-  contDiffOn_infty.2 fun m => contDiffOn_orbit T hx m j
+    ContDiffOn ℝ ∞ (fun t ↦ T t (x j)) (Ici 0) :=
+  contDiffOn_infty.2 fun m ↦ contDiffOn_orbit T hx m j
 
 /-- The one-sided derivatives of the orbit: `∂ₜʲ T t xᵢ = T t xᵢ₊ⱼ` on `[0, ∞)`. -/
 theorem iteratedDerivWithin_orbit {x : ℕ → E}
     (hx : ∀ j, ∃ h : x j ∈ T.generator.domain, T.generator ⟨x j, h⟩ = x (j + 1)) (j : ℕ) :
-    ∀ i, ∀ t ∈ Ici (0 : ℝ), iteratedDerivWithin j (fun t => T t (x i)) (Ici 0) t =
+    ∀ i, ∀ t ∈ Ici (0 : ℝ), iteratedDerivWithin j (fun t ↦ T t (x i)) (Ici 0) t =
       T t (x (i + j)) := by
   induction j with
   | zero => intro i t _; simp
   | succ j ih =>
     intro i t ht
     rw [iteratedDerivWithin_succ]
-    have heq : EqOn (iteratedDerivWithin j (fun t => T t (x i)) (Ici 0))
-        (fun t => T t (x (i + j))) (Ici 0) := fun s hs => ih i s hs
+    have heq : EqOn (iteratedDerivWithin j (fun t ↦ T t (x i)) (Ici 0))
+        (fun t ↦ T t (x (i + j))) (Ici 0) := fun s hs ↦ ih i s hs
     rw [derivWithin_congr heq (heq ht)]
     rw [(hasDerivWithinAt_orbit T hx (i + j) ht).derivWithin ((uniqueDiffOn_Ici 0) t ht)]
     rfl
@@ -87,7 +87,7 @@ theorem iteratedDerivWithin_orbit {x : ℕ → E}
 theorem exists_cutoff : ∃ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ ∧ (∀ t, |t| ≤ 1 / 2 → ψ t = 1) ∧
     ∀ t, 1 ≤ |t| → ψ t = 0 := by
   let b : ContDiffBump (0 : ℝ) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
-  refine ⟨b, b.contDiff, fun t ht => b.one_of_mem_closedBall ?_, fun t ht => b.zero_of_le_dist ?_⟩
+  refine ⟨b, b.contDiff, fun t ht ↦ b.one_of_mem_closedBall ?_, fun t ht ↦ b.zero_of_le_dist ?_⟩
   · rw [Metric.mem_closedBall, Real.dist_eq, sub_zero]; exact ht
   · rw [Real.dist_eq, sub_zero]; exact ht
 
@@ -98,9 +98,9 @@ theorem contDiff_orbit_extension {x : ℕ → E}
     {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψ1 : ∀ t, |t| ≤ 1 / 2 → ψ t = 1)
     (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {ε : ℕ → ℝ} (hε : ∀ j, 0 < ε j ∧ ε j ≤ 1) {j₀ : ℕ}
     (hv : ∀ j, j₀ ≤ j → ε j * ‖x j‖ ≤ 1) :
-    ContDiff ℝ ∞ fun t => if 0 ≤ t then T t (x 0) else borel ψ ε x t := by
+    ContDiff ℝ ∞ fun t ↦ if 0 ≤ t then T t (x 0) else borel ψ ε x t := by
   obtain ⟨hB, hBj⟩ := contDiff_borel hψ hψ1 hψ0 hε hv
-  refine contDiff_piecewise_of_jets (contDiffOn_orbit_infty T hx 0) hB fun j => ?_
+  refine contDiff_piecewise_of_jets (contDiffOn_orbit_infty T hx 0) hB fun j ↦ ?_
   rw [iteratedDerivWithin_orbit T hx j 0 0 (mem_Ici.2 le_rfl), hBj, zero_add,
     C0Semigroup.map_zero_apply]
 
@@ -139,7 +139,7 @@ theorem chain_ofRad {T : C0Semigroup ℂ (XC p n)}
     (hT : T.generator = (preOpX p n (LERad P)).closure) (W : radialTest) (j : ℕ) :
     ∃ h : (ofRad ((LERad P ^ j) W) : XC p n) ∈ T.generator.domain,
       T.generator ⟨ofRad ((LERad P ^ j) W), h⟩ = ofRad ((LERad P ^ (j + 1)) W) :=
-  ⟨ofRad_mem_domain P hT _, by rw [generator_ofRad P hT, pow_succ', Module.End.mul_apply]⟩
+  ⟨ofRad_mem_domain P hT _, by rw [generator_ofRad P hT, pow_succ', mul_apply_eq_comp]⟩
 
 /-- **Compatibility across levels**: part B's inclusions intertwine the orbits. -/
 theorem incl_orbit {q : XPar} {m : ℕ} (I : XC q m →L[ℂ] XC p n)

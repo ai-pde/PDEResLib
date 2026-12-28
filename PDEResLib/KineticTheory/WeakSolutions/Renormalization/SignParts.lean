@@ -27,7 +27,7 @@ namespace KineticTheory
 namespace RenormalizingFunction
 
 private theorem hasDerivAt_integral {b : ℝ → ℝ} (hb : Continuous b) (x : ℝ) :
-    HasDerivAt (fun y => ∫ t in 0..y, b t) (b x) x :=
+    HasDerivAt (fun y ↦ ∫ t in 0..y, b t) (b x) x :=
   intervalIntegral.integral_hasDerivAt_right (hb.intervalIntegrable _ _)
     (hb.stronglyMeasurableAtFilter _ _) hb.continuousAt
 
@@ -37,10 +37,10 @@ def ofMonotone (b : ℝ → ℝ) (hb : Monotone b) (L : ℝ≥0) (hbL : Lipschit
   toFun x := ∫ t in 0..x, b t
   derivFun := b
   convexOn := by
-    refine Monotone.convexOn_univ_of_deriv (fun x =>
+    refine Monotone.convexOn_univ_of_deriv (fun x ↦
       (hasDerivAt_integral hbL.continuous x).differentiableAt) ?_
-    rwa [show deriv (fun y => ∫ t in 0..y, b t) = b from
-      funext fun x => (hasDerivAt_integral hbL.continuous x).deriv]
+    rwa [show deriv (fun y ↦ ∫ t in 0..y, b t) = b from
+      funext fun x ↦ (hasDerivAt_integral hbL.continuous x).deriv]
   hasDerivAt := hasDerivAt_integral hbL.continuous
   lipConst := L
   lipschitzWith := hbL
@@ -49,23 +49,23 @@ def ofMonotone (b : ℝ → ℝ) (hb : Monotone b) (L : ℝ≥0) (hbL : Lipschit
 
 /-- `β(x) = ½ (x⁻)²`, with `β'(x) = min(x, 0)`. -/
 def negPartSq : RenormalizingFunction :=
-  ofMonotone (fun x => min x 0) (monotone_id.min monotone_const) 1
+  ofMonotone (fun x ↦ min x 0) (monotone_id.min monotone_const) 1
     (LipschitzWith.id.min_const 0) (min_self 0)
 
 /-- `β(x) = ½ (x⁺)²`, with `β'(x) = max(x, 0)`. -/
 def posPartSq : RenormalizingFunction :=
-  ofMonotone (fun x => max x 0) (monotone_id.max monotone_const) 1
+  ofMonotone (fun x ↦ max x 0) (monotone_id.max monotone_const) 1
     (LipschitzWith.id.max_const 0) (max_self 0)
 
 theorem negPartSq_apply (x : ℝ) : negPartSq x = min x 0 ^ 2 / 2 := by
   change ∫ t in 0..x, min t 0 = _
   rcases le_total x 0 with h | h
-  · rw [intervalIntegral.integral_congr (g := fun t => t) fun t ht => ?_, integral_id,
+  · rw [intervalIntegral.integral_congr (g := fun t ↦ t) fun t ht ↦ ?_, integral_id,
       min_eq_left h]
     · ring
     · rw [uIcc_of_ge h] at ht
       exact min_eq_left ht.2
-  · rw [intervalIntegral.integral_congr (g := fun _ => 0) fun t ht => ?_,
+  · rw [intervalIntegral.integral_congr (g := fun _ ↦ 0) fun t ht ↦ ?_,
       intervalIntegral.integral_zero, min_eq_right h]
     · ring
     · rw [uIcc_of_le h] at ht
@@ -74,12 +74,12 @@ theorem negPartSq_apply (x : ℝ) : negPartSq x = min x 0 ^ 2 / 2 := by
 theorem posPartSq_apply (x : ℝ) : posPartSq x = max x 0 ^ 2 / 2 := by
   change ∫ t in 0..x, max t 0 = _
   rcases le_total x 0 with h | h
-  · rw [intervalIntegral.integral_congr (g := fun _ => 0) fun t ht => ?_,
+  · rw [intervalIntegral.integral_congr (g := fun _ ↦ 0) fun t ht ↦ ?_,
       intervalIntegral.integral_zero, max_eq_right h]
     · ring
     · rw [uIcc_of_ge h] at ht
       exact max_eq_right ht.2
-  · rw [intervalIntegral.integral_congr (g := fun t => t) fun t ht => ?_, integral_id,
+  · rw [intervalIntegral.integral_congr (g := fun t ↦ t) fun t ht ↦ ?_, integral_id,
       max_eq_left h]
     · ring
     · rw [uIcc_of_le h] at ht
@@ -134,7 +134,7 @@ def RenormalizedDerivative.ofNegPart {W : Type*} [NormedAddCommGroup W] [InnerPr
     [CompleteSpace W] {E : TransportEnergySpace d W} (N : NegPart E.toL2) :
     E.RenormalizedDerivative negPartSq :=
   ⟨N.negPart, N.continuous_negPart, N.negPartConst, N.norm_negPart_le,
-    fun w => by rw [N.ι_negPart, compL2_negPartSq]⟩
+    fun w ↦ by rw [N.ι_negPart, compL2_negPartSq]⟩
 
 /-- **Negative-part inequality**: `‖f(t)⁻‖² ≤ ‖f₀⁻‖² + 2∫₀ᵗ ⟨F, f⁻⟩` for a.e. `t ∈ (0, T)`. -/
 theorem IsWeakSolution.ae_norm_inf_zero_sq_le (N : E.RenormalizedDerivative negPartSq)
@@ -160,8 +160,8 @@ theorem IsWeakSolution.ae_norm_inf_zero_sq_le_of_damping (N : E.RenormalizedDeri
     (hT : 0 < T) (hu : MemLp u 2 (volume.restrict (Ioo 0 T)))
     (hF : MemLp F 2 (volume.restrict (Ioo 0 T)))
     (hDt : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
-      Integrable (fun z => m z.2 * E.toL2 (u t) z ^ 2) volume)
-    (hD : IntegrableOn (fun t => ∫ z, m z.2 * E.toL2 (u t) z ^ 2) (Ioo 0 T)) :
+      Integrable (fun z ↦ m z.2 * E.toL2 (u t) z ^ 2) volume)
+    (hD : IntegrableOn (fun t ↦ ∫ z, m z.2 * E.toL2 (u t) z ^ 2) (Ioo 0 T)) :
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖E.toL2 (u t) ⊓ 0‖ ^ 2 ≤ ‖u₀ ⊓ 0‖ ^ 2 +
       2 * (∫ τ in 0..t, F τ (N.op (u τ))) +
       2 * ∫ τ in 0..t, ∫ z, c z * min (E.toL2 (u τ) z) 0 ^ 2 := by
@@ -180,8 +180,8 @@ theorem IsWeakSolution.ae_norm_sup_zero_sq_le_of_damping (P : E.RenormalizedDeri
     (hT : 0 < T) (hu : MemLp u 2 (volume.restrict (Ioo 0 T)))
     (hF : MemLp F 2 (volume.restrict (Ioo 0 T)))
     (hDt : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
-      Integrable (fun z => m z.2 * E.toL2 (u t) z ^ 2) volume)
-    (hD : IntegrableOn (fun t => ∫ z, m z.2 * E.toL2 (u t) z ^ 2) (Ioo 0 T)) :
+      Integrable (fun z ↦ m z.2 * E.toL2 (u t) z ^ 2) volume)
+    (hD : IntegrableOn (fun t ↦ ∫ z, m z.2 * E.toL2 (u t) z ^ 2) (Ioo 0 T)) :
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖E.toL2 (u t) ⊔ 0‖ ^ 2 ≤ ‖u₀ ⊔ 0‖ ^ 2 +
       2 * (∫ τ in 0..t, F τ (P.op (u τ))) +
       2 * ∫ τ in 0..t, ∫ z, c z * max (E.toL2 (u τ) z) 0 ^ 2 := by

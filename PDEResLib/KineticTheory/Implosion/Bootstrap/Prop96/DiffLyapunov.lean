@@ -38,7 +38,7 @@ theorem add_le_mul_exp_of_hasDerivAt_le_df {E E' Ψ Ψ' : ℝ → ℝ} {K M2 t :
     (hdE : ∀ s ∈ Ioo 0 t, HasDerivAt E (E' s) s) (hdΨ : ∀ s ∈ Ioo 0 t, HasDerivAt Ψ (Ψ' s) s)
     (hineq : ∀ s ∈ Ioo 0 t, E' s ≤ K * Ψ' s * (E s + M2)) :
     ∀ s ∈ Icc 0 t, E s + M2 ≤ (E 0 + M2) * Real.exp (K * (Ψ s - Ψ 0)) := by
-  set u : ℝ → ℝ := fun τ => (E τ + M2) * Real.exp (-(K * Ψ τ)) with hu
+  set u : ℝ → ℝ := fun τ ↦ (E τ + M2) * Real.exp (-(K * Ψ τ)) with hu
   have hud : ∀ τ ∈ Ioo 0 t, HasDerivAt u
       ((E' τ - K * Ψ' τ * (E τ + M2)) * Real.exp (-(K * Ψ τ))) τ := by
     intro τ hτ
@@ -48,7 +48,7 @@ theorem add_le_mul_exp_of_hasDerivAt_le_df {E E' Ψ Ψ' : ℝ → ℝ} {K M2 t :
     ring
   have hanti : AntitoneOn u (Icc 0 t) := by
     refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 t)
-      (f' := fun τ => (E' τ - K * Ψ' τ * (E τ + M2)) * Real.exp (-(K * Ψ τ))) ?_ ?_ ?_
+      (f' := fun τ ↦ (E' τ - K * Ψ' τ * (E τ + M2)) * Real.exp (-(K * Ψ τ))) ?_ ?_ ?_
     · exact (hcE.add continuousOn_const).mul
         (continuous_exp.comp_continuousOn (hcΨ.const_smul K).neg)
     · intro τ hτ
@@ -98,6 +98,7 @@ theorem le_div_four_of_hasDerivAt_le_df {E E' Ψ Ψ' : ℝ → ℝ} {K M2 t : �
 /-- `Φ(s) = −(a/b)e^{−bs}`, a primitive of `ae^{−bs}`. -/
 def primExp_df (a b s : ℝ) : ℝ := -(a / b) * Real.exp (-(b * s))
 
+/-- If `b ≠ 0`, then the derivative of `primExp_df a b` at `s` is `a * Real.exp (-(b * s))`. -/
 theorem hasDerivAt_primExp_df (a : ℝ) {b : ℝ} (hb : b ≠ 0) (s : ℝ) :
     HasDerivAt (primExp_df a b) (a * Real.exp (-(b * s))) s := by
   have h := (((hasDerivAt_id' s).const_mul b).neg.exp).const_mul (-(a / b))
@@ -138,6 +139,9 @@ def phiPrim_df (B' : Background) (Q : CollisionOperator) (δ A1 A2 A3 s : ℝ) :
     primExp_df (A2 * B'.R0 ^ (-B'.r + 1)) ((B'.r - 1) / B'.r) s +
     primExp_df (A3 * δ ^ (1 / 3 - 4 * ell)) ((1 / 3 - 4 * ell) * omega Q.γ B'.r) s
 
+/-- If `0 < δ` and `0 < omega Q.γ B'.r`, then the derivative of `phiPrim_df B' Q δ A1 A2 A3` at
+`s` is `A1 * (B'.eps Q δ s) ^ (1 / 2 : ℝ) + A2 * B'.Rs s ^ (-B'.r + 1) + A3 * (B'.eps Q δ s) ^ (1
+/ 3 - 4 * ell)`. -/
 theorem hasDerivAt_phiPrim_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ)
     (hω : 0 < omega Q.γ B'.r) (A1 A2 A3 s : ℝ) :
     HasDerivAt (phiPrim_df B' Q δ A1 A2 A3)
@@ -203,10 +207,10 @@ theorem emix_deriv_df {ε δ ω lam c K1 C2 Cm G E E' x X' L m M : ℝ} (hε : 0
       (K1 + (2 * K1 + C2) * Cm ^ 2) * G * (ε⁻¹ * E + ε ^ (-(4 / 3 : ℝ)) * x ^ 2 + M ^ 2) := by
   have hεi : 0 < ε⁻¹ := inv_pos.2 hε
   have hε1 : ε ≤ 1 := hεδ.trans hδ1
-  have hpow : ∀ {p q : ℝ}, p ≤ q → ε ^ q ≤ ε ^ p := fun h =>
+  have hpow : ∀ {p q : ℝ}, p ≤ q → ε ^ q ≤ ε ^ p := fun h ↦
     Real.rpow_le_rpow_of_exponent_ge hε hε1 h
-  have rp : ∀ p : ℝ, 0 ≤ ε ^ p := fun p => Real.rpow_nonneg hε.le p
-  have radd : ∀ p q : ℝ, ε ^ p * ε ^ q = ε ^ (p + q) := fun p q => (Real.rpow_add hε p q).symm
+  have rp : ∀ p : ℝ, 0 ≤ ε ^ p := fun p ↦ Real.rpow_nonneg hε.le p
+  have radd : ∀ p q : ℝ, ε ^ p * ε ^ q = ε ^ (p + q) := fun p q ↦ (Real.rpow_add hε p q).symm
   have hinv : ε⁻¹ = ε ^ (-1 : ℝ) := (Real.rpow_neg_one ε).symm
   have hsq : ε ^ 2 = ε ^ (2 : ℝ) := by norm_cast
   -- notation: `Y = ε^{−4/3}x²`, `Z = ε⁻¹E`

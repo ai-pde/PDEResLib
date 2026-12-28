@@ -37,7 +37,7 @@ def euclideanParabolicAdm (d : ℕ+) (z : ℝ × EuclideanSpace ℝ (Fin d)) (r 
     ∫⁻ y in parabolicCyl (euclideanBallFamily d) z r, ENNReal.ofReal (ug.2 y ^ 2)
       ∂(volume.prod volume) < ⊤ ∧
     ∀ᵐ s ∂(volume.restrict (Ioc (z.1 - max r 0 ^ 2) z.1)),
-      ((fun x => ug.1 (s, x)), (fun x => ug.2 (s, x))) ∈ euclideanAdm d 2 z.2 r}
+      ((fun x ↦ ug.1 (s, x)), (fun x ↦ ug.2 (s, x))) ∈ euclideanAdm d 2 z.2 r}
 
 /-- `∫_s (a f + b)² < ∞` if `∫_s f² < ∞` and `μ(s) < ∞`. -/
 theorem setLIntegral_affine_sq_lt_top {α : Type*} [MeasurableSpace α] {μ : Measure α} {s : Set α}
@@ -45,7 +45,7 @@ theorem setLIntegral_affine_sq_lt_top {α : Type*} [MeasurableSpace α] {μ : Me
     ∫⁻ y in s, ENNReal.ofReal ((a * f y + b) ^ 2) ∂μ < ⊤ := by
   have hpt : ∀ y, ENNReal.ofReal ((a * f y + b) ^ 2) ≤
       ENNReal.ofReal (2 * a ^ 2) * ENNReal.ofReal (f y ^ 2) + ENNReal.ofReal (2 * b ^ 2) :=
-        fun y => by
+        fun y ↦ by
     rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
     nlinarith [add_sq_le (a := a * f y) (b := b)]
@@ -71,26 +71,26 @@ theorem euclideanParabolicAdm_restrict {z z' : ℝ × EuclideanSpace ℝ (Fin d)
   refine ⟨hu, hg, hg0, (lintegral_mono_set h).trans_lt hu2, (lintegral_mono_set h).trans_lt hg2, ?_⟩
   rw [max_eq_left hr.le] at hsl
   rw [max_eq_left hr'.le]
-  exact (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc ht hz) hsl).mono fun s hs =>
+  exact (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc ht hz) hsl).mono fun s hs ↦
     euclideanAdm_restrict (p := 2) hB hs
 
 /-- Admissible pairs are closed under `(u, g) ↦ (a u + b, a g)`, `a ≥ 0`. -/
 theorem euclideanParabolicAdm_affine {z : ℝ × EuclideanSpace ℝ (Fin d)} {r : ℝ} :
     ∀ ug ∈ euclideanParabolicAdm d z r, ∀ a b : ℝ, 0 ≤ a →
-      ((fun y => a * ug.1 y + b), (fun y => a * ug.2 y)) ∈ euclideanParabolicAdm d z r := by
+      ((fun y ↦ a * ug.1 y + b), (fun y ↦ a * ug.2 y)) ∈ euclideanParabolicAdm d z r := by
   rintro ⟨u, g⟩ ⟨hu, hg, hg0, hu2, hg2, hsl⟩ a b ha
   have hQ := volume_parabolicCyl_lt_top z r
-  refine ⟨(hu.const_mul a).add_const b, hg.const_mul a, fun y => mul_nonneg ha (hg0 y),
+  refine ⟨(hu.const_mul a).add_const b, hg.const_mul a, fun y ↦ mul_nonneg ha (hg0 y),
     setLIntegral_affine_sq_lt_top hQ hu2 a b, ?_, ?_⟩
   · simpa using setLIntegral_affine_sq_lt_top hQ hg2 a 0
-  · exact hsl.mono fun s hs => euclideanAdm_affine _ hs a b ha
+  · exact hsl.mono fun s hs ↦ euclideanAdm_affine _ hs a b ha
 
 /-- Admissible pairs are closed under `(u, g) ↦ (−u, g)`. -/
 theorem euclideanParabolicAdm_neg {z : ℝ × EuclideanSpace ℝ (Fin d)} {r : ℝ} :
     ∀ ug ∈ euclideanParabolicAdm d z r,
-      ((fun y => -ug.1 y), ug.2) ∈ euclideanParabolicAdm d z r := by
+      ((fun y ↦ -ug.1 y), ug.2) ∈ euclideanParabolicAdm d z r := by
   rintro ⟨u, g⟩ ⟨hu, hg, hg0, hu2, hg2, hsl⟩
-  exact ⟨hu.neg, hg, hg0, by simpa using hu2, hg2, hsl.mono fun s hs => euclideanAdm_neg _ hs⟩
+  exact ⟨hu.neg, hg, hg0, by simpa using hu2, hg2, hsl.mono fun s hs ↦ euclideanAdm_neg _ hs⟩
 
 /-- `|(t − θr², t] × B_r(x)| / |B_r(x)| = θ r²`. -/
 theorem volume_cyl_div_volume_ball (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) {r : ℝ} (hr : 0 < r)
@@ -114,17 +114,17 @@ def euclideanParabolic (d : ℕ+) : ParabolicEnergySetting (EuclideanSpace ℝ (
   measurable_snd _ _ _ h := h.2.1
   snd_nonneg _ _ _ h := h.2.2.1
   lintegral_lt_top _ _ _ h := h.2.2.2.1
-  sobolevConst := fun _ => Classical.choose (exists_parabolic_lintegral_max_sub_sq_le_of_memWkp d)
+  sobolevConst := fun _ ↦ Classical.choose (exists_parabolic_lintegral_max_sub_sq_le_of_memWkp d)
   sobolev := by
     obtain ⟨-, hS⟩ := Classical.choose_spec (exists_parabolic_lintegral_max_sub_sq_le_of_memWkp d)
     rintro z r hr θ hθ hθ1 ⟨u, g⟩ ⟨hu, hg, -, -, -, hsl⟩ ρ hρ hρr k
     rw [max_eq_left hr.le] at hsl
     have hsl' : ∀ᵐ s ∂(volume.restrict (Ioc (z.1 - θ * r ^ 2) z.1)),
-        MemWkp volume ⟨ball z.2 r, isOpen_ball⟩ 2 1 (fun x => u (s, x)) ∧
-        (fun x => ‖weakFDeriv volume ⟨ball z.2 r, isOpen_ball⟩ (fun x => u (s, x)) x‖)
-          =ᵐ[volume.restrict (ball z.2 r)] (fun x => g (s, x)) := by
+        MemWkp volume ⟨ball z.2 r, isOpen_ball⟩ 2 1 (fun x ↦ u (s, x)) ∧
+        (fun x ↦ ‖weakFDeriv volume ⟨ball z.2 r, isOpen_ball⟩ (fun x ↦ u (s, x)) x‖)
+          =ᵐ[volume.restrict (ball z.2 r)] (fun x ↦ g (s, x)) := by
       refine (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_left (by
-        nlinarith [sq_nonneg r])) hsl).mono fun s hs => ?_
+        nlinarith [sq_nonneg r])) hsl).mono fun s hs ↦ ?_
       exact ⟨by simpa using hs.1, hs.2.1⟩
     have h := hS z.1 z.2 r θ hr hθ u g hu hg hsl' ρ hρ hρr k
     simp only [euclideanBallFamily_ball]

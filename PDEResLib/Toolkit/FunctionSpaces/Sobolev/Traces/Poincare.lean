@@ -78,10 +78,10 @@ omit [MeasurableSpace E] [BorelSpace E] in
 /-- The divergence of `‖u‖² (x - x₀)` is `n ‖u‖² + 2 ⟪u, Du (x - x₀)⟫`. -/
 private theorem trace_fderiv_norm_sq_smul {u : E → F} {x : E} (hu : DifferentiableAt ℝ u x)
     (x₀ : E) :
-    LinearMap.trace ℝ E (fderiv ℝ (fun y => ‖u y‖ ^ 2 • (y - x₀)) x : E →ₗ[ℝ] E) =
+    LinearMap.trace ℝ E (fderiv ℝ (fun y ↦ ‖u y‖ ^ 2 • (y - x₀)) x : E →ₗ[ℝ] E) =
       finrank ℝ E * ‖u x‖ ^ 2 + 2 * ⟪u x, fderiv ℝ u x (x - x₀)⟫ := by
   have h := hu.hasFDerivAt.norm_sq.smul ((hasFDerivAt_id x).sub_const x₀)
-  rw [show (fun y => ‖u y‖ ^ 2 • (y - x₀)) = ((fun x => ‖u x‖ ^ 2) • fun x => id x - x₀) from
+  rw [show (fun y ↦ ‖u y‖ ^ 2 • (y - x₀)) = ((fun x ↦ ‖u x‖ ^ 2) • fun x ↦ id x - x₀) from
     rfl, h.fderiv]
   simp [LinearMap.trace_id, LinearMap.trace_smulRight, mul_comm]
 
@@ -104,14 +104,14 @@ theorem HasLipschitzBoundary.finrank_mul_setIntegral_norm_sq_eq (h : HasLipschit
     (hb : IsBounded Ω) {u : E → F} (hu : ContDiff ℝ 1 u) (hu0 : ∀ x ∈ frontier Ω, u x = 0)
     (x₀ : E) :
     finrank ℝ E * ∫ x in Ω, ‖u x‖ ^ 2 ∂μ = -(2 * ∫ x in Ω, ⟪u x, fderiv ℝ u x (x - x₀)⟫ ∂μ) := by
-  set V : E → E := fun y => ‖u y‖ ^ 2 • (y - x₀)
+  set V : E → E := fun y ↦ ‖u y‖ ^ 2 • (y - x₀)
   have hV : ContDiff ℝ 1 V := (hu.norm_sq ℝ).smul (contDiff_id.sub contDiff_const)
-  have hU : Continuous fun x => ‖u x‖ ^ 2 := (hu.continuous.norm.pow 2 :)
-  have h0 := h.setIntegral_divergence_eq_zero μ hb hV fun x hx => by simp [V, hu0 x hx]
-  have hDu : Continuous fun x => ⟪u x, fderiv ℝ u x (x - x₀)⟫ :=
+  have hU : Continuous fun x ↦ ‖u x‖ ^ 2 := (hu.continuous.norm.pow 2 :)
+  have h0 := h.setIntegral_divergence_eq_zero μ hb hV fun x hx ↦ by simp [V, hu0 x hx]
+  have hDu : Continuous fun x ↦ ⟪u x, fderiv ℝ u x (x - x₀)⟫ :=
     hu.continuous.inner (((hu.continuous_fderiv one_ne_zero).clm_apply
       (continuous_id.sub continuous_const)))
-  rw [integral_congr_ae (Eventually.of_forall fun x =>
+  rw [integral_congr_ae (Eventually.of_forall fun x ↦
     trace_fderiv_norm_sq_smul (hu.differentiable one_ne_zero x) x₀),
     integral_add ((integrable_of_continuous μ hb (hU)).const_mul _)
       ((integrable_of_continuous μ hb hDu).const_mul _), integral_const_mul,
@@ -128,16 +128,16 @@ private theorem HasLipschitzBoundary.setIntegral_norm_sq_le_aux [Nontrivial E]
   set n : ℝ := (finrank ℝ E : ℝ)
   have hn : 0 < n := Nat.cast_pos.2 finrank_pos
   have hid := h.finrank_mul_setIntegral_norm_sq_eq μ hb hu hu0 x₀
-  have hDu : Continuous fun x => ⟪u x, fderiv ℝ u x (x - x₀)⟫ :=
+  have hDu : Continuous fun x ↦ ⟪u x, fderiv ℝ u x (x - x₀)⟫ :=
     hu.continuous.inner (((hu.continuous_fderiv one_ne_zero).clm_apply
       (continuous_id.sub continuous_const)))
-  have hD : Continuous fun x => ‖fderiv ℝ u x‖ := (hu.continuous_fderiv one_ne_zero).norm
-  have hU : Continuous fun x => ‖u x‖ ^ 2 := (hu.continuous.norm.pow 2 :)
-  have hD2 : Continuous fun x => ‖fderiv ℝ u x‖ ^ 2 := (hD.pow 2 :)
+  have hD : Continuous fun x ↦ ‖fderiv ℝ u x‖ := (hu.continuous_fderiv one_ne_zero).norm
+  have hU : Continuous fun x ↦ ‖u x‖ ^ 2 := (hu.continuous.norm.pow 2 :)
+  have hD2 : Continuous fun x ↦ ‖fderiv ℝ u x‖ ^ 2 := (hD.pow 2 :)
   -- `-2 ⟪u, Du (x - x₀)⟫ ≤ (n/2) ‖u‖² + (2R²/n) ‖Du‖²` on `closure Ω`
   have hpt : ∀ᵐ x ∂μ.restrict Ω, -(2 * ⟪u x, fderiv ℝ u x (x - x₀)⟫) ≤
       n / 2 * ‖u x‖ ^ 2 + 2 * R ^ 2 / n * ‖fderiv ℝ u x‖ ^ 2 := by
-    refine ae_restrict_of_forall_mem_closure μ fun x hx => ?_
+    refine ae_restrict_of_forall_mem_closure μ fun x hx ↦ ?_
     by_cases hux : u x = 0
     · simp only [hux, inner_zero_left, mul_zero, neg_zero, norm_zero]
       positivity
@@ -177,7 +177,7 @@ theorem HasLipschitzBoundary.setIntegral_norm_sq_le_of_eq_zero [Nontrivial E]
     (hu0 : ∀ x ∈ frontier Ω, u x = 0) {x₀ : E} {R : ℝ} (hR : Ω ⊆ closedBall x₀ R) :
     ∫ x in Ω, ‖u x‖ ^ 2 ∂μ ≤
       4 * R ^ 2 / (finrank ℝ E : ℝ) ^ 2 * ∫ x in Ω, ‖fderiv ℝ u x‖ ^ 2 ∂μ :=
-  h.setIntegral_norm_sq_le_aux μ hb hu hu0 fun _ hx _ =>
+  h.setIntegral_norm_sq_le_aux μ hb hu hu0 fun _ hx _ ↦
     mem_closedBall_iff_norm.1 (closure_minimal hR isClosed_closedBall hx)
 
 /-- **Dirichlet Poincaré inequality with the constant `4R²/n²`** for functions `C¹` on a
@@ -195,24 +195,24 @@ theorem HasLipschitzBoundary.setIntegral_norm_sq_le_of_contDiffOn [Nontrivial E]
     (cthickening_mono (by linarith) _).trans hsub
   obtain ⟨χ, hχ, -, hχO, hχ1⟩ :=
     exists_contDiff_eqOn_one_tsupport_subset hb.isCompact_closure.cthickening hO hKO
-  set u' : E → F := fun x => χ x • u x
-  have hu' : ContDiff ℝ 1 u' := contDiff_iff_contDiffAt.2 fun x => by
+  set u' : E → F := fun x ↦ χ x • u x
+  have hu' : ContDiff ℝ 1 u' := contDiff_iff_contDiffAt.2 fun x ↦ by
     by_cases hx : x ∈ O
     · exact (hχ.of_le (by exact_mod_cast le_top)).contDiffAt.smul (hu.contDiffAt (hO.mem_nhds hx))
     · refine contDiffAt_const (c := (0 : F)).congr_of_eventuallyEq ?_
-      filter_upwards [notMem_tsupport_iff_eventuallyEq.1 fun h' => hx (hχO h')] with y hy
+      filter_upwards [notMem_tsupport_iff_eventuallyEq.1 fun h' ↦ hx (hχO h')] with y hy
       simp [u', hy]
-  have heq : ∀ x ∈ closure Ω, u' =ᶠ[𝓝 x] u := fun x hx => by
+  have heq : ∀ x ∈ closure Ω, u' =ᶠ[𝓝 x] u := fun x hx ↦ by
     filter_upwards [isOpen_thickening.mem_nhds (self_subset_thickening (half_pos hδ) _ hx)]
       with y hy
     simp [u', hχ1 (thickening_subset_cthickening _ _ hy)]
-  have h' := h.setIntegral_norm_sq_le_of_eq_zero μ hb hu' (fun x hx => by
+  have h' := h.setIntegral_norm_sq_le_of_eq_zero μ hb hu' (fun x hx ↦ by
     rw [(heq x (frontier_subset_closure hx)).eq_of_nhds, hu0 x hx]) hR
   have e1 : ∫ x in Ω, ‖u' x‖ ^ 2 ∂μ = ∫ x in Ω, ‖u x‖ ^ 2 ∂μ :=
-    integral_congr_ae (ae_restrict_of_forall_mem_closure μ fun x hx => by
+    integral_congr_ae (ae_restrict_of_forall_mem_closure μ fun x hx ↦ by
       simp only [(heq x hx).eq_of_nhds])
   have e2 : ∫ x in Ω, ‖fderiv ℝ u' x‖ ^ 2 ∂μ = ∫ x in Ω, ‖fderiv ℝ u x‖ ^ 2 ∂μ :=
-    integral_congr_ae (ae_restrict_of_forall_mem_closure μ fun x hx => by
+    integral_congr_ae (ae_restrict_of_forall_mem_closure μ fun x hx ↦ by
       simp only [(heq x hx).fderiv_eq])
   rwa [e1, e2] at h'
 
@@ -227,7 +227,7 @@ theorem HasLipschitzBoundary.exists_setIntegral_norm_sq_le_of_contDiffOn [Nontri
   obtain ⟨R, hR⟩ := hb.subset_closedBall 0
   refine ⟨4 * max R 1 ^ 2 / (finrank ℝ E : ℝ) ^ 2, div_pos (mul_pos four_pos
     (pow_pos (lt_max_of_lt_right one_pos) 2)) (pow_pos (Nat.cast_pos.2 finrank_pos) 2),
-    fun u O hO hΩO hu hu0 => h.setIntegral_norm_sq_le_of_contDiffOn μ hb hO hΩO hu hu0
+    fun u O hO hΩO hu hu0 ↦ h.setIntegral_norm_sq_le_of_contDiffOn μ hb hO hΩO hu hu0
       (hR.trans (closedBall_subset_closedBall (le_max_left _ _)))⟩
 
 /-- The Dirichlet Poincaré inequality for test functions, `L²` form with the constant `2R/n`. -/
@@ -240,21 +240,21 @@ private theorem eLpNorm_testFunction_le [Nontrivial E] {Ω : Opens E} {x₀ : E}
   have hB : HasLipschitzBoundary B := (convex_ball x₀ _).hasLipschitzBoundary
     (by rw [isOpen_ball.interior_eq]; exact nonempty_ball.2 (by linarith))
   have hφ : ContDiff ℝ 1 φ := φ.contDiff.of_le (by exact_mod_cast le_top)
-  have hφΩ : ∀ x, φ x ≠ 0 → x ∈ (Ω : Set E) := fun x hx =>
+  have hφΩ : ∀ x, φ x ≠ 0 → x ∈ (Ω : Set E) := fun x hx ↦
     φ.tsupport_subset (subset_tsupport _ hx)
-  have hmain := hB.setIntegral_norm_sq_le_aux μ isBounded_ball hφ (fun x hx => by
+  have hmain := hB.setIntegral_norm_sq_le_aux μ isBounded_ball hφ (fun x hx ↦ by
       by_contra h0
       rw [isOpen_ball.frontier_eq] at hx
-      exact hx.2 (hΩB (hφΩ x h0))) (x₀ := x₀) (R := R) fun x _ hx =>
+      exact hx.2 (hΩB (hφΩ x h0))) (x₀ := x₀) (R := R) fun x _ hx ↦
     mem_closedBall_iff_norm.1 (hR (hφΩ x hx))
   -- the integrals over `B` are integrals over `Ω`
   have e1 : ∫ x in B, ‖φ x‖ ^ 2 ∂μ = ∫ x in Ω, ‖φ x‖ ^ 2 ∂μ :=
-    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_ball hΩB fun x hx => by
-      have : φ x = 0 := by_contra fun h0 => hx.2 (hφΩ x h0)
+    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_ball hΩB fun x hx ↦ by
+      have : φ x = 0 := by_contra fun h0 ↦ hx.2 (hφΩ x h0)
       simp [this]
   have e2 : ∫ x in B, ‖fderiv ℝ φ x‖ ^ 2 ∂μ = ∫ x in Ω, ‖fderiv ℝ φ x‖ ^ 2 ∂μ :=
-    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_ball hΩB fun x hx => by
-      have : fderiv ℝ φ x = 0 := Function.notMem_support.1 fun h0 =>
+    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_ball hΩB fun x hx ↦ by
+      have : fderiv ℝ φ x = 0 := Function.notMem_support.1 fun h0 ↦
         hx.2 (φ.tsupport_subset (support_fderiv_subset ℝ h0))
       simp [this]
   rw [e1, e2] at hmain
@@ -268,8 +268,8 @@ private theorem eLpNorm_testFunction_le [Nontrivial E] {Ω : Opens E} {x₀ : E}
     hm2.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top,
     ← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
-  have hA : 0 ≤ ∫ x in Ω, ‖φ x‖ ^ 2 ∂μ := integral_nonneg fun _ => by positivity
-  have hB' : 0 ≤ ∫ x in Ω, ‖fderiv ℝ φ x‖ ^ 2 ∂μ := integral_nonneg fun _ => by positivity
+  have hA : 0 ≤ ∫ x in Ω, ‖φ x‖ ^ 2 ∂μ := integral_nonneg fun _ ↦ by positivity
+  have hB' : 0 ≤ ∫ x in Ω, ‖fderiv ℝ φ x‖ ^ 2 ∂μ := integral_nonneg fun _ ↦ by positivity
   simp only [ENNReal.toReal_ofNat, Real.rpow_two]
   rw [← one_div, ← Real.sqrt_eq_rpow, ← Real.sqrt_eq_rpow,
     ← Real.sqrt_sq (by positivity : 0 ≤ 2 * R / (finrank ℝ E : ℝ)), ← Real.sqrt_mul (sq_nonneg _)]
@@ -342,13 +342,13 @@ theorem WkpSpace.toLp_eq_zero_of_trace_eq_zero_of_derivLp_eq_zero [Nontrivial E]
   rw [Opens.coe_top, Measure.restrict_univ] at hc
   -- the constant is `0`, since `Ωᶜ` has positive measure
   have hc0 : c = 0 := by
-    have hpos : μ (Ω : Set E)ᶜ ≠ 0 := fun h0 => by
+    have hpos : μ (Ω : Set E)ᶜ ≠ 0 := fun h0 ↦ by
       have h1 := measure_univ_of_isAddLeftInvariant μ
       have h2 : μ univ ≤ μ (Ω : Set E) + μ (Ω : Set E)ᶜ := by
         rw [← measure_union disjoint_compl_right hmΩ.compl, union_compl_self]
       rw [h0, add_zero, h1] at h2
       exact (hb.measure_lt_top (μ := μ)).ne (top_le_iff.1 h2)
-    haveI : (ae (μ.restrict (Ω : Set E)ᶜ)).NeBot := ae_neBot.2 (by simpa using hpos)
+    have : (ae (μ.restrict (Ω : Set E)ᶜ)).NeBot := ae_neBot.2 (by simpa using hpos)
     obtain ⟨x, hx1, hx2⟩ := ((ae_restrict_mem hmΩ.compl).and (ae_restrict_of_ae hc)).exists
     rw [indicator_of_notMem hx1] at hx2
     exact hx2.symm
@@ -363,7 +363,7 @@ omit [μ.IsAddHaarMeasure] in
 /-- `u ↦ Du`, `W^{1,p}(Ω; F) → Lᵖ(Ω)`, is continuous. -/
 private theorem WkpSpace.continuous_derivLp_one :
     Continuous (WkpSpace.derivLp 1 le_rfl : WkpSpace μ Ω p 1 F → _) :=
-  AddMonoidHomClass.continuous_of_bound (WkpSpace.derivLpₗ μ Ω p 1 F 1 le_rfl) 1 fun u => by
+  AddMonoidHomClass.continuous_of_bound (WkpSpace.derivLpₗ μ Ω p 1 F 1 le_rfl) 1 fun u ↦ by
     simpa using WkpSpace.norm_derivLp_le 1 le_rfl u
 
 /-- **Trace Poincaré inequality** on a bounded Lipschitz domain (connected or not), `dim E ≥ 1`,
@@ -376,16 +376,16 @@ theorem HasLipschitzBoundary.exists_norm_toLp_le_derivLp_add_trace [Nontrivial E
       ‖u.toLp‖ ≤ C * (‖WkpSpace.derivLp 1 le_rfl u‖ + ‖trace μ Ω p F u‖) := by
   by_contra hcon
   push Not at hcon
-  choose u hu using fun n : ℕ => hcon ((n : ℝ) + 1) (by positivity)
-  set d : WkpSpace μ Ω p 1 F → ℝ := fun v => ‖WkpSpace.derivLp 1 le_rfl v‖
-  set t : WkpSpace μ Ω p 1 F → ℝ := fun v => ‖trace μ Ω p F v‖
-  have hapos : ∀ n, 0 < ‖(u n).toLp‖ := fun n =>
+  choose u hu using fun n : ℕ ↦ hcon ((n : ℝ) + 1) (by positivity)
+  set d : WkpSpace μ Ω p 1 F → ℝ := fun v ↦ ‖WkpSpace.derivLp 1 le_rfl v‖
+  set t : WkpSpace μ Ω p 1 F → ℝ := fun v ↦ ‖trace μ Ω p F v‖
+  have hapos : ∀ n, 0 < ‖(u n).toLp‖ := fun n ↦
     (mul_nonneg (by positivity) (add_nonneg (norm_nonneg _) (norm_nonneg _))).trans_lt (hu n)
   -- normalize: `‖vₙ‖_{Lᵖ} = 1` and `‖Dvₙ‖ + ‖trace vₙ‖ < 1 / (n + 1)`
-  set v : ℕ → WkpSpace μ Ω p 1 F := fun n => ‖(u n).toLp‖⁻¹ • u n
-  have hva : ∀ n, ‖(v n).toLp‖ = 1 := fun n => by
+  set v : ℕ → WkpSpace μ Ω p 1 F := fun n ↦ ‖(u n).toLp‖⁻¹ • u n
+  have hva : ∀ n, ‖(v n).toLp‖ = 1 := fun n ↦ by
     rw [WkpSpace.toLp_smul, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (hapos n).ne']
-  have hvdt : ∀ n, d (v n) + t (v n) < 1 / ((n : ℝ) + 1) := fun n => by
+  have hvdt : ∀ n, d (v n) + t (v n) < 1 / ((n : ℝ) + 1) := fun n ↦ by
     have hd : d (v n) = ‖(u n).toLp‖⁻¹ * d (u n) := by
       simp only [d, v, WkpSpace.derivLp_smul, norm_smul, norm_inv, norm_norm]
     have ht : t (v n) = ‖(u n).toLp‖⁻¹ * t (u n) := by
@@ -393,33 +393,33 @@ theorem HasLipschitzBoundary.exists_norm_toLp_le_derivLp_add_trace [Nontrivial E
     rw [hd, ht, ← mul_add, inv_mul_lt_iff₀ (hapos n), mul_one_div,
       lt_div_iff₀ (by positivity)]
     linarith [hu n]
-  have hvd : ∀ n, d (v n) ≤ 1 / ((n : ℝ) + 1) := fun n => by
+  have hvd : ∀ n, d (v n) ≤ 1 / ((n : ℝ) + 1) := fun n ↦ by
     linarith [hvdt n, norm_nonneg (trace μ Ω p F (v n))]
-  have hvt : ∀ n, t (v n) ≤ 1 / ((n : ℝ) + 1) := fun n => by
+  have hvt : ∀ n, t (v n) ≤ 1 / ((n : ℝ) + 1) := fun n ↦ by
     linarith [hvdt n, norm_nonneg (WkpSpace.derivLp 1 le_rfl (v n))]
-  have hle1 : ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 1 := fun n =>
+  have hle1 : ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 1 := fun n ↦
     (div_le_one (by positivity)).2 (by linarith [n.cast_nonneg (α := ℝ)])
-  have hvb : ∀ n, ‖v n‖ ≤ 2 := fun n =>
+  have hvb : ∀ n, ‖v n‖ ≤ 2 := fun n ↦
     (WkpSpace.norm_le_norm_toLp_add (v n)).trans (by rw [hva n]; linarith [hvd n, hle1 n])
   -- a subsequence converges in `Lᵖ` (Rellich–Kondrachov), hence in `W^{1,p}`
   obtain ⟨φ, a, hφ, ha⟩ := WkpSpace.exists_subseq_tendsto_toLp_of_hasLipschitzBoundary hΩ hb v hvb
   have hsmall : ∀ f : WkpSpace μ Ω p 1 F → ℝ, (∀ n, 0 ≤ f (v n)) →
-      (∀ n, f (v n) ≤ 1 / ((n : ℝ) + 1)) → Tendsto (fun k => f (v (φ k))) atTop (𝓝 0) := by
+      (∀ n, f (v n) ≤ 1 / ((n : ℝ) + 1)) → Tendsto (fun k ↦ f (v (φ k))) atTop (𝓝 0) := by
     intro f hf0 hf
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)) (fun k => hf0 _) fun k =>
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)) (fun k ↦ hf0 _) fun k ↦
         (hf (φ k)).trans (one_div_le_one_div_of_le (by positivity) ?_)
     gcongr
     exact_mod_cast hφ.id_le k
-  have hd0 := hsmall d (fun _ => norm_nonneg _) hvd
-  have ht0 := hsmall t (fun _ => norm_nonneg _) hvt
-  have hcau : CauchySeq fun k => v (φ k) := by
+  have hd0 := hsmall d (fun _ ↦ norm_nonneg _) hvd
+  have ht0 := hsmall t (fun _ ↦ norm_nonneg _) hvt
+  have hcau : CauchySeq fun k ↦ v (φ k) := by
     rw [Metric.cauchySeq_iff]
     intro ε hε
     obtain ⟨N₁, hN₁⟩ := Metric.cauchySeq_iff.1 ha.cauchySeq (ε / 3) (by positivity)
     obtain ⟨N₂, hN₂⟩ := eventually_atTop.1 (hd0.eventually (gt_mem_nhds (by positivity :
       (0 : ℝ) < ε / 3)))
-    refine ⟨max N₁ N₂, fun m hm n hn => ?_⟩
+    refine ⟨max N₁ N₂, fun m hm n hn ↦ ?_⟩
     rw [dist_eq_norm]
     calc ‖v (φ m) - v (φ n)‖
         ≤ ‖(v (φ m) - v (φ n)).toLp‖ + d (v (φ m) - v (φ n)) :=
@@ -463,11 +463,13 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv_add_tr
         ‖trace μ Ω p F u‖ₑ) := by
   obtain ⟨C, hC, h⟩ := hΩ.exists_norm_toLp_le_derivLp_add_trace (μ := μ) (F := F) hb hp
   set s : ℝ := √((finrank ℝ E : ℝ) ^ 1)
-  refine ⟨C * (s + 1), by positivity, fun u => ?_⟩
+  refine ⟨C * (s + 1), by positivity, fun u ↦ ?_⟩
   have hD : ‖WkpSpace.derivLp 1 le_rfl u‖ₑ ≤
       ENNReal.ofReal s * eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) := by
     rw [WkpSpace.enorm_derivLp]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x => ?_) p
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+        (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable) (Eventually.of_forall fun x ↦ ?_) p
     have h1 := FrobeniusMultilinear.norm_le_sqrt_finrank_pow_mul
       (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω 1 (u : E → F) x))
     rwa [FrobeniusMultilinear.ofFrobenius_toFrobenius] at h1
@@ -475,7 +477,7 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv_add_tr
   rw [← ENNReal.ofReal_le_ofReal_iff (by positivity), ENNReal.ofReal_mul hC.le,
     ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ofReal_norm, ofReal_norm,
     ofReal_norm] at hu
-  calc eLpNorm u p (μ.restrict Ω) = ‖u.toLp‖ₑ := (Lp.enorm_def _).symm
+  calc eLpNorm u p (μ.restrict Ω) = ‖u.toLp‖ₑ := (Lp.eNorm_def _).symm
     _ ≤ ENNReal.ofReal C * (‖WkpSpace.derivLp 1 le_rfl u‖ₑ + ‖trace μ Ω p F u‖ₑ) := hu
     _ ≤ ENNReal.ofReal C * (ENNReal.ofReal (s + 1) *
           eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) +
@@ -499,7 +501,7 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_contDiffOn [Nontrivial E]
         (eLpNorm (fderiv ℝ u) p (μ.restrict Ω) + eLpNorm u p (boundaryMeasure (Ω : Set E))) := by
   obtain ⟨C, hC, h⟩ :=
     hΩ.exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv_add_trace (μ := μ) (F := F) hb hp
-  refine ⟨C, hC, fun u O hO hΩO hu => ?_⟩
+  refine ⟨C, hC, fun u O hO hΩO hu ↦ ?_⟩
   have hu1 : ContDiffOn ℝ ((1 : ℕ) : WithTop ℕ∞) u O := by exact_mod_cast hu
   have hW : MemWkp μ Ω p 1 u := memWkp_of_contDiffOn_of_isCompact (Ω := ⟨O, hO⟩) hu1
     hb.isCompact_closure subset_closure hΩO
@@ -510,7 +512,9 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_contDiffOn [Nontrivial E]
     (hu.continuousOn.mono hΩO) hwu] at h1
   refine h1.trans_eq ?_
   congr 2
-  refine eLpNorm_congr_norm_ae ?_
+  refine eLpNorm_congr_norm_ae (w.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+    (((hu.continuousOn_fderiv_of_isOpen hO le_rfl).mono
+      (subset_closure.trans hΩO)).aestronglyMeasurable Ω.isOpen.measurableSet) ?_
   filter_upwards [weakIteratedFDeriv_congr_ae (j := 1) hwu,
     weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (Ω := Ω)
       (hu1.mono (subset_closure.trans hΩO)) le_rfl] with x h2 h3
@@ -525,7 +529,7 @@ theorem HasLipschitzBoundary.exists_norm_sq_le_derivLp_sq_add_trace_sq [Nontrivi
       ‖u‖ ^ 2 ≤ C * (‖WkpSpace.derivLp 1 le_rfl u‖ ^ 2 + ‖trace μ Ω 2 F u‖ ^ 2) := by
   obtain ⟨C, hC, h⟩ := hΩ.exists_norm_toLp_le_derivLp_add_trace (μ := μ) (F := F) (p := 2) hb
     ENNReal.ofNat_ne_top
-  refine ⟨2 * C ^ 2 + 1, by positivity, fun u => ?_⟩
+  refine ⟨2 * C ^ 2 + 1, by positivity, fun u ↦ ?_⟩
   have hn : ‖u‖ ^ 2 = ‖u.toLp‖ ^ 2 + ‖WkpSpace.derivLp 1 le_rfl u‖ ^ 2 := by
     rw [WkpSpace.norm_sq_eq_sum, Fin.sum_univ_two]
     exact congrArg₂ (· + ·) (by rw [← WkpSpace.norm_derivLp_zero u]; rfl) rfl
@@ -545,7 +549,7 @@ theorem HasLipschitzBoundary.exists_norm_toLp_sq_le_derivLp_sq_add_trace_sq [Non
     ∃ C : ℝ, 0 < C ∧ ∀ u : WkpSpace μ Ω 2 1 F,
       ‖u.toLp‖ ^ 2 ≤ C * (‖WkpSpace.derivLp 1 le_rfl u‖ ^ 2 + ‖trace μ Ω 2 F u‖ ^ 2) := by
   obtain ⟨C, hC, h⟩ := hΩ.exists_norm_sq_le_derivLp_sq_add_trace_sq (μ := μ) (F := F) hb
-  exact ⟨C, hC, fun u => (pow_le_pow_left₀ (norm_nonneg _) (WkpSpace.norm_toLp_le u) 2).trans
+  exact ⟨C, hC, fun u ↦ (pow_le_pow_left₀ (norm_nonneg _) (WkpSpace.norm_toLp_le u) 2).trans
     (h u)⟩
 
 end TracePoincare
@@ -575,16 +579,16 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_trace_ae_eq_zero
   let L : WkpSpace μ Ω p 1 F →L[ℝ] Lp F p (σ.restrict Γ) :=
     (LpToLpRestrictCLM E F ℝ σ p Γ).comp (trace μ Ω p F)
   set V := LinearMap.ker (L : WkpSpace μ Ω p 1 F →ₗ[ℝ] Lp F p (σ.restrict Γ))
-  have hmem : ∀ u, u ∈ V ↔ (trace μ Ω p F u : E → F) =ᵐ[σ.restrict Γ] 0 := fun u => by
+  have hmem : ∀ u, u ∈ V ↔ (trace μ Ω p F u : E → F) =ᵐ[σ.restrict Γ] 0 := fun u ↦ by
     rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, Lp.eq_zero_iff_ae_eq_zero]
     have h := LpToLpRestrictCLM_coeFn ℝ Γ (trace μ Ω p F u)
-    exact ⟨fun h' => h.symm.trans h', fun h' => h.trans h'⟩
+    exact ⟨fun h' ↦ h.symm.trans h', fun h' ↦ h.trans h'⟩
   -- a constant with zero trace on `Γ` is `0`
-  have hconst : ∀ u ∈ V, ∀ c : F, (u : E → F) =ᵐ[μ.restrict Ω] (fun _ => c) → u = 0 := by
+  have hconst : ∀ u ∈ V, ∀ c : F, (u : E → F) =ᵐ[μ.restrict Ω] (fun _ ↦ c) → u = 0 := by
     intro u hu c huc
     have h1 := trace_ae_eq_of_continuousOn hΩ hb hp continuousOn_const huc
     have hc0 : c = 0 := by
-      haveI : (ae (σ.restrict Γ)).NeBot := ae_neBot.2 (by rwa [Ne, Measure.restrict_eq_zero])
+      have : (ae (σ.restrict Γ)).NeBot := ae_neBot.2 (by rwa [Ne, Measure.restrict_eq_zero])
       obtain ⟨x, hx1, hx2⟩ := ((ae_restrict_of_ae h1).and ((hmem u).1 hu)).exists
       rw [hx1] at hx2
       exact hx2
@@ -593,7 +597,7 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_trace_ae_eq_zero
     rfl
   obtain ⟨C, -, hC⟩ := WkpSpace.exists_eLpNorm_le_of_hasLipschitzBoundary_of_isClosed hΩ hb hc
     V L.isClosed_ker hconst
-  exact ⟨max C 1, one_pos.trans_le (le_max_right _ _), fun u hu => (hC u ((hmem u).2 hu)).trans
+  exact ⟨max C 1, one_pos.trans_le (le_max_right _ _), fun u hu ↦ (hC u ((hmem u).2 hu)).trans
     (by gcongr; exact le_max_left _ _)⟩
 
 /-- **Poincaré inequality with zero boundary values on a part `Γ` of the boundary**, for any trace

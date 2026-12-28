@@ -65,7 +65,7 @@ structure IsWeakSolution (g f φ : ℝ → ℝ) (u : ℝ × ℝ → ℝ) : Prop 
 theorem exists_radius {ψ : ℝ × ℝ → ℝ} (hψ : HasCompactSupport ψ) :
     ∃ r : ℝ, 0 ≤ r ∧ ∀ p : ℝ × ℝ, (r < |p.1| ∨ r < |p.2|) → ψ p = 0 := by
   obtain ⟨r, hr⟩ := hψ.isCompact.isBounded.subset_closedBall 0
-  refine ⟨max r 0, le_max_right _ _, fun p hp => ?_⟩
+  refine ⟨max r 0, le_max_right _ _, fun p hp ↦ ?_⟩
   apply image_eq_zero_of_notMem_tsupport
   intro hmem
   have h1 := hr hmem
@@ -82,7 +82,7 @@ theorem exists_radius {ψ : ℝ × ℝ → ℝ} (hψ : HasCompactSupport ψ) :
 
 /-- The horizontal slice `x ↦ ψ(x,t)` of a compactly supported function is compactly supported. -/
 theorem hasCompactSupport_slice_x {ψ : ℝ × ℝ → ℝ} (hψ : HasCompactSupport ψ) (t : ℝ) :
-    HasCompactSupport fun x => ψ (x, t) := by
+    HasCompactSupport fun x ↦ ψ (x, t) := by
   obtain ⟨r, hr0, hr⟩ := exists_radius hψ
   apply HasCompactSupport.of_support_subset_isCompact (isCompact_Icc (a := -r) (b := r))
   intro x hx
@@ -98,7 +98,7 @@ theorem hasCompactSupport_slice_x {ψ : ℝ × ℝ → ℝ} (hψ : HasCompactSup
 
 /-- The vertical slice `t ↦ ψ(x,t)` of a compactly supported function is compactly supported. -/
 theorem hasCompactSupport_slice_t {ψ : ℝ × ℝ → ℝ} (hψ : HasCompactSupport ψ) (x : ℝ) :
-    HasCompactSupport fun t => ψ (x, t) := by
+    HasCompactSupport fun t ↦ ψ (x, t) := by
   obtain ⟨r, hr0, hr⟩ := exists_radius hψ
   apply HasCompactSupport.of_support_subset_isCompact (isCompact_Icc (a := -r) (b := r))
   intro t ht
@@ -162,7 +162,7 @@ theorem integral_halfPlane_eq_iterated_t {G : ℝ × ℝ → ℝ} (hG : Integrab
   exact this
 
 theorem integrable_integral_Ioi {G : ℝ × ℝ → ℝ} (hG : Integrable G) :
-    Integrable fun x => ∫ t in Ioi (0 : ℝ), G (x, t) := by
+    Integrable fun x ↦ ∫ t in Ioi (0 : ℝ), G (x, t) := by
   have hi : Integrable G (((volume : Measure ℝ).restrict univ).prod
       ((volume : Measure ℝ).restrict (Ioi 0))) := by
     rw [Measure.prod_restrict, ← halfPlane_eq]; exact hG.integrableOn
@@ -176,27 +176,27 @@ theorem integrable_integral_Ioi {G : ℝ × ℝ → ℝ} (hG : Integrable G) :
 theorem integral_slice_x_eq {v η : ℝ × ℝ → ℝ} (hv : ContDiff ℝ 1 v) (hη : ContDiff ℝ 1 η)
     (hηc : HasCompactSupport η) (t : ℝ) :
     ∫ x, v (x, t) * fderiv ℝ η (x, t) (1, 0) = -∫ x, fderiv ℝ v (x, t) (1, 0) * η (x, t) := by
-  have hU : ∀ x, HasDerivAt (fun x => v (x, t)) (fderiv ℝ v (x, t) (1, 0)) x :=
-    fun x => hasDerivAt_slice_x hv x t
-  have hV : ∀ x, HasDerivAt (fun x => η (x, t)) (fderiv ℝ η (x, t) (1, 0)) x :=
-    fun x => hasDerivAt_slice_x hη x t
-  have hVc : HasCompactSupport fun x => η (x, t) := hasCompactSupport_slice_x hηc t
-  have hV'c : HasCompactSupport fun x => fderiv ℝ η (x, t) (1, 0) :=
+  have hU : ∀ x, HasDerivAt (fun x ↦ v (x, t)) (fderiv ℝ v (x, t) (1, 0)) x :=
+    fun x ↦ hasDerivAt_slice_x hv x t
+  have hV : ∀ x, HasDerivAt (fun x ↦ η (x, t)) (fderiv ℝ η (x, t) (1, 0)) x :=
+    fun x ↦ hasDerivAt_slice_x hη x t
+  have hVc : HasCompactSupport fun x ↦ η (x, t) := hasCompactSupport_slice_x hηc t
+  have hV'c : HasCompactSupport fun x ↦ fderiv ℝ η (x, t) (1, 0) :=
     hasCompactSupport_slice_x (hηc.fderiv_apply (𝕜 := ℝ) _) t
-  have hvc : Continuous fun x => v (x, t) := hv.continuous.comp (continuous_id.prodMk continuous_const)
-  have hv'c : Continuous fun x => fderiv ℝ v (x, t) (1, 0) :=
+  have hvc : Continuous fun x ↦ v (x, t) := hv.continuous.comp (continuous_id.prodMk continuous_const)
+  have hv'c : Continuous fun x ↦ fderiv ℝ v (x, t) (1, 0) :=
     ((hv.continuous_fderiv one_ne_zero).comp (continuous_id.prodMk continuous_const)).clm_apply
       continuous_const
-  have hηtc : Continuous fun x => η (x, t) := hη.continuous.comp (continuous_id.prodMk continuous_const)
-  have hη'c : Continuous fun x => fderiv ℝ η (x, t) (1, 0) :=
+  have hηtc : Continuous fun x ↦ η (x, t) := hη.continuous.comp (continuous_id.prodMk continuous_const)
+  have hη'c : Continuous fun x ↦ fderiv ℝ η (x, t) (1, 0) :=
     ((hη.continuous_fderiv one_ne_zero).comp (continuous_id.prodMk continuous_const)).clm_apply
       continuous_const
-  have h1 : Integrable ((fun x => v (x, t)) * fun x => fderiv ℝ η (x, t) (1, 0)) :=
+  have h1 : Integrable ((fun x ↦ v (x, t)) * fun x ↦ fderiv ℝ η (x, t) (1, 0)) :=
     (hvc.mul hη'c).integrable_of_hasCompactSupport hV'c.mul_left
-  have h2 : Integrable ((fun x => fderiv ℝ v (x, t) (1, 0)) * fun x => η (x, t)) :=
+  have h2 : Integrable ((fun x ↦ fderiv ℝ v (x, t) (1, 0)) * fun x ↦ η (x, t)) :=
     (hv'c.mul hηtc).integrable_of_hasCompactSupport hVc.mul_left
-  have hprod : HasCompactSupport ((fun x => v (x, t)) * fun x => η (x, t)) := hVc.mul_left
-  have h := integral_mul_deriv_eq_deriv_mul (fun x _ => hU x) (fun x _ => hV x) h1 h2
+  have hprod : HasCompactSupport ((fun x ↦ v (x, t)) * fun x ↦ η (x, t)) := hVc.mul_left
+  have h := integral_mul_deriv_eq_deriv_mul (fun x _ ↦ hU x) (fun x _ ↦ hV x) h1 h2
     (tendsto_atBot_of_hasCompactSupport hprod) (tendsto_atTop_of_hasCompactSupport hprod)
   rw [h]; ring
 
@@ -207,28 +207,28 @@ theorem integral_slice_t_eq {v η : ℝ × ℝ → ℝ} (hv : ContDiff ℝ 1 v) 
     (hηc : HasCompactSupport η) (x : ℝ) :
     ∫ t in Ioi (0 : ℝ), v (x, t) * fderiv ℝ η (x, t) (0, 1) =
       -(v (x, 0) * η (x, 0)) - ∫ t in Ioi (0 : ℝ), fderiv ℝ v (x, t) (0, 1) * η (x, t) := by
-  have hF : ∀ t, HasDerivAt (fun t => v (x, t) * η (x, t))
+  have hF : ∀ t, HasDerivAt (fun t ↦ v (x, t) * η (x, t))
       (fderiv ℝ v (x, t) (0, 1) * η (x, t) + v (x, t) * fderiv ℝ η (x, t) (0, 1)) t :=
-    fun t => (LeibnizIntegralRule.hasDerivAt_slice_t hv x t).mul
+    fun t ↦ (LeibnizIntegralRule.hasDerivAt_slice_t hv x t).mul
       (LeibnizIntegralRule.hasDerivAt_slice_t hη x t)
-  have hVc : HasCompactSupport fun t => η (x, t) := hasCompactSupport_slice_t hηc x
-  have hV'c : HasCompactSupport fun t => fderiv ℝ η (x, t) (0, 1) :=
+  have hVc : HasCompactSupport fun t ↦ η (x, t) := hasCompactSupport_slice_t hηc x
+  have hV'c : HasCompactSupport fun t ↦ fderiv ℝ η (x, t) (0, 1) :=
     hasCompactSupport_slice_t (hηc.fderiv_apply (𝕜 := ℝ) _) x
-  have hvc : Continuous fun t => v (x, t) := hv.continuous.comp (continuous_const.prodMk continuous_id)
-  have hv'c : Continuous fun t => fderiv ℝ v (x, t) (0, 1) :=
+  have hvc : Continuous fun t ↦ v (x, t) := hv.continuous.comp (continuous_const.prodMk continuous_id)
+  have hv'c : Continuous fun t ↦ fderiv ℝ v (x, t) (0, 1) :=
     ((hv.continuous_fderiv one_ne_zero).comp (continuous_const.prodMk continuous_id)).clm_apply
       continuous_const
-  have hηtc : Continuous fun t => η (x, t) := hη.continuous.comp (continuous_const.prodMk continuous_id)
-  have hη'c : Continuous fun t => fderiv ℝ η (x, t) (0, 1) :=
+  have hηtc : Continuous fun t ↦ η (x, t) := hη.continuous.comp (continuous_const.prodMk continuous_id)
+  have hη'c : Continuous fun t ↦ fderiv ℝ η (x, t) (0, 1) :=
     ((hη.continuous_fderiv one_ne_zero).comp (continuous_const.prodMk continuous_id)).clm_apply
       continuous_const
-  have h1 : Integrable fun t => v (x, t) * fderiv ℝ η (x, t) (0, 1) :=
+  have h1 : Integrable fun t ↦ v (x, t) * fderiv ℝ η (x, t) (0, 1) :=
     (hvc.mul hη'c).integrable_of_hasCompactSupport hV'c.mul_left
-  have h2 : Integrable fun t => fderiv ℝ v (x, t) (0, 1) * η (x, t) :=
+  have h2 : Integrable fun t ↦ fderiv ℝ v (x, t) (0, 1) * η (x, t) :=
     (hv'c.mul hηtc).integrable_of_hasCompactSupport hVc.mul_left
-  have hprod : HasCompactSupport fun t => v (x, t) * η (x, t) := hVc.mul_left
+  have hprod : HasCompactSupport fun t ↦ v (x, t) * η (x, t) := hVc.mul_left
   have hftc := integral_Ioi_of_hasDerivAt_of_tendsto (a := 0) (hF 0).continuousAt.continuousWithinAt
-    (fun t _ => hF t) (h2.add h1).integrableOn (tendsto_atTop_of_hasCompactSupport hprod)
+    (fun t _ ↦ hF t) (h2.add h1).integrableOn (tendsto_atTop_of_hasCompactSupport hprod)
   rw [integral_add h2.integrableOn h1.integrableOn] at hftc
   linarith
 
@@ -243,17 +243,17 @@ theorem IsStrongSolution.weakIdentity (hg : ContDiff ℝ 1 g) (hf : ContDiff ℝ
   have hη : ContDiff ℝ 1 η := hηs.of_le (WithTop.coe_le_coe.mpr le_top)
   have hgu : ContDiff ℝ 1 (g ∘ u) := hg.comp hu.contDiff
   have hfu : ContDiff ℝ 1 (f ∘ u) := hf.comp hu.contDiff
-  have hηt_c : Continuous fun p => fderiv ℝ η p (0, 1) :=
+  have hηt_c : Continuous fun p ↦ fderiv ℝ η p (0, 1) :=
     (hη.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hηx_c : Continuous fun p => fderiv ℝ η p (1, 0) :=
+  have hηx_c : Continuous fun p ↦ fderiv ℝ η p (1, 0) :=
     (hη.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hηt_s : HasCompactSupport fun p => fderiv ℝ η p (0, 1) := hηc.fderiv_apply (𝕜 := ℝ) _
-  have hηx_s : HasCompactSupport fun p => fderiv ℝ η p (1, 0) := hηc.fderiv_apply (𝕜 := ℝ) _
+  have hηt_s : HasCompactSupport fun p ↦ fderiv ℝ η p (0, 1) := hηc.fderiv_apply (𝕜 := ℝ) _
+  have hηx_s : HasCompactSupport fun p ↦ fderiv ℝ η p (1, 0) := hηc.fderiv_apply (𝕜 := ℝ) _
   -- the four integrands
-  set G : ℝ × ℝ → ℝ := fun p => g (u p) * fderiv ℝ η p (0, 1) with hG
-  set F₁ : ℝ × ℝ → ℝ := fun p => f (u p) * fderiv ℝ η p (1, 0) with hF₁
-  set A : ℝ × ℝ → ℝ := fun p => fderiv ℝ (g ∘ u) p (0, 1) * η p with hA
-  set Bf : ℝ × ℝ → ℝ := fun p => fderiv ℝ (f ∘ u) p (1, 0) * η p with hBf
+  set G : ℝ × ℝ → ℝ := fun p ↦ g (u p) * fderiv ℝ η p (0, 1) with hG
+  set F₁ : ℝ × ℝ → ℝ := fun p ↦ f (u p) * fderiv ℝ η p (1, 0) with hF₁
+  set A : ℝ × ℝ → ℝ := fun p ↦ fderiv ℝ (g ∘ u) p (0, 1) * η p with hA
+  set Bf : ℝ × ℝ → ℝ := fun p ↦ fderiv ℝ (f ∘ u) p (1, 0) * η p with hBf
   have hGi : Integrable G :=
     (hgu.continuous.mul hηt_c).integrable_of_hasCompactSupport hηt_s.mul_left
   have hF₁i : Integrable F₁ :=
@@ -266,14 +266,14 @@ theorem IsStrongSolution.weakIdentity (hg : ContDiff ℝ 1 g) (hf : ContDiff ℝ
       hη.continuous).integrable_of_hasCompactSupport hηc.mul_left
   -- the `t`-part
   have hslice_t : ∀ x, ∫ t in Ioi (0 : ℝ), G (x, t) =
-      -(g (φ x) * η (x, 0)) - ∫ t in Ioi (0 : ℝ), A (x, t) := fun x => by
+      -(g (φ x) * η (x, 0)) - ∫ t in Ioi (0 : ℝ), A (x, t) := fun x ↦ by
     have := integral_slice_t_eq hgu hη hηc x
     simp only [Function.comp_apply, hu.init] at this
     exact this
-  have hinit_i : Integrable fun x => g (φ x) * η (x, 0) := by
-    have hc : Continuous fun x => g (φ x) * η (x, 0) := by
-      have h1 : (fun x => g (φ x) * η (x, 0)) = fun x => g (u (x, 0)) * η (x, 0) :=
-        funext fun x => by rw [hu.init]
+  have hinit_i : Integrable fun x ↦ g (φ x) * η (x, 0) := by
+    have hc : Continuous fun x ↦ g (φ x) * η (x, 0) := by
+      have h1 : (fun x ↦ g (φ x) * η (x, 0)) = fun x ↦ g (u (x, 0)) * η (x, 0) :=
+        funext fun x ↦ by rw [hu.init]
       rw [h1]
       exact (hgu.continuous.comp (continuous_id.prodMk continuous_const)).mul
         (hη.continuous.comp (continuous_id.prodMk continuous_const))
@@ -281,10 +281,10 @@ theorem IsStrongSolution.weakIdentity (hg : ContDiff ℝ 1 g) (hf : ContDiff ℝ
   have hG_eq : ∫ p in halfPlane, G p = -(∫ x, g (φ x) * η (x, 0)) - ∫ p in halfPlane, A p := by
     rw [integral_halfPlane_eq_iterated_x hGi, integral_halfPlane_eq_iterated_x hAi]
     simp_rw [hslice_t]
-    have hneg : Integrable fun x => -(g (φ x) * η (x, 0)) := hinit_i.neg
+    have hneg : Integrable fun x ↦ -(g (φ x) * η (x, 0)) := hinit_i.neg
     rw [integral_sub hneg (integrable_integral_Ioi hAi), integral_neg]
   -- the `x`-part
-  have hslice_x : ∀ t, ∫ x, F₁ (x, t) = -∫ x, Bf (x, t) := fun t =>
+  have hslice_x : ∀ t, ∫ x, F₁ (x, t) = -∫ x, Bf (x, t) := fun t ↦
     integral_slice_x_eq hfu hη hηc t
   have hF₁_eq : ∫ p in halfPlane, F₁ p = -∫ p in halfPlane, Bf p := by
     rw [integral_halfPlane_eq_iterated_t hF₁i, integral_halfPlane_eq_iterated_t hBfi]
@@ -293,7 +293,7 @@ theorem IsStrongSolution.weakIdentity (hg : ContDiff ℝ 1 g) (hf : ContDiff ℝ
   -- the interior term vanishes by the equation
   have hAB : (∫ p in halfPlane, A p) + ∫ p in halfPlane, Bf p = 0 := by
     rw [← integral_add hAi.integrableOn hBfi.integrableOn]
-    have : ∀ p ∈ halfPlane, A p + Bf p = 0 := fun p hp => by
+    have : ∀ p ∈ halfPlane, A p + Bf p = 0 := fun p hp ↦ by
       have := hu.pde p hp
       simp only [hA, hBf]
       linear_combination η p * this
@@ -309,9 +309,9 @@ theorem IsStrongSolution.weakIdentity (hg : ContDiff ℝ 1 g) (hf : ContDiff ℝ
 theorem IsStrongSolution.isWeakSolution (hg : ContDiff ℝ 1 g) (hf : ContDiff ℝ 1 f)
     (hu : IsStrongSolution g f φ u) : IsWeakSolution g f φ u where
   measurable := hu.contDiff.continuous.aestronglyMeasurable
-  locallyBounded := fun K hK => by
+  locallyBounded := fun K hK ↦ by
     obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hu.contDiff.continuous.continuousOn
-    exact ⟨C, fun p hp _ => by have := hC p hp; rwa [Real.norm_eq_abs] at this⟩
+    exact ⟨C, fun p hp _ ↦ by have := hC p hp; rwa [Real.norm_eq_abs] at this⟩
   weak := hu.weakIdentity hg hf
 
 end Hyperbolic.GeneralConservationLaw

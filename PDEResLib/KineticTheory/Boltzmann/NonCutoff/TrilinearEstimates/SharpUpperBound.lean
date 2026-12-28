@@ -15,23 +15,23 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
-/-- If `∀ r ≥ 0, K.kin r = r ^ γ`, then `weakCollision K g h f` equals `weakCollision (⟨fun r =>
-|r| ^ γ, K.ang, fun _ => Real.rpow_nonneg (abs_nonneg _) _, K.ang_nonneg⟩ : CollisionKernel 3) g h
+/-- If `∀ r ≥ 0, K.kin r = r ^ γ`, then `weakCollision K g h f` equals `weakCollision (⟨fun r ↦
+|r| ^ γ, K.ang, fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _, K.ang_nonneg⟩ : CollisionKernel 3) g h
 f`. -/
 private theorem weakCollision_eq_power_kernel {K : CollisionKernel 3} {γ : ℝ}
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (g h : Vel 3 → ℝ) (f : Vel 3 → ℂ) :
     weakCollision K g h f =
-      weakCollision (⟨fun r => |r| ^ γ, K.ang, fun _ => Real.rpow_nonneg (abs_nonneg _) _,
+      weakCollision (⟨fun r ↦ |r| ^ γ, K.ang, fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _,
         K.ang_nonneg⟩ : CollisionKernel 3) g h f := by
   let K' : CollisionKernel 3 :=
-    ⟨fun r => |r| ^ γ, K.ang, fun _ => Real.rpow_nonneg (abs_nonneg _) _, K.ang_nonneg⟩
+    ⟨fun r ↦ |r| ^ γ, K.ang, fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _, K.ang_nonneg⟩
   change weakCollision K g h f = weakCollision K' g h f
   rw [weakCollision_eq_signedWeakCollision K,
     weakCollision_eq_signedWeakCollision_of_ang_eq (K := K) (K' := K') rfl]
   change signedWeakCollision K K.kin g h f =
-    signedWeakCollision K (fun r => |r| ^ γ) g h f
+    signedWeakCollision K (fun r ↦ |r| ^ γ) g h f
   unfold signedWeakCollision
-  refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+  refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
   dsimp only
   rw [hkin _ (norm_nonneg _), abs_of_nonneg (norm_nonneg _)]
 
@@ -50,9 +50,9 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_power_weighted_le
       (if 0 < β then 0 else if β = 0 then δ else -β)
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖weakCollision K (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
-        B * (eLpNorm (fun v => bracket v ^ u * (g v).re) 1 volume +
-          eLpNorm (fun v => bracket v ^ max (-β) 0 * (g v).re) 2 volume) *
+      ‖weakCollision K (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
+        B * (eLpNorm (fun v ↦ bracket v ^ u * (g v).re) 1 volume +
+          eLpNorm (fun v ↦ bracket v ^ max (-β) 0 * (g v).re) 2 volume) *
           (‖(WeightedBesselPotentialSpace.ofSchwartz h :
             WeightedBesselPotentialSpace (Vel 3) ℂ a w₁ 2)‖ₑ *
             ‖(WeightedBesselPotentialSpace.ofSchwartz f :
@@ -60,13 +60,13 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_power_weighted_le
   obtain ⟨ρ, hρ⟩ := CZLaplacianSchwartz.exists_isProfile
   obtain ⟨χ, hχ⟩ := Besov.Cutoff.exists_radial (V := Vel 3) hρ
   let K' : CollisionKernel 3 :=
-    ⟨fun r => |r| ^ γ, K.ang, fun _ => Real.rpow_nonneg (abs_nonneg _) _, K.ang_nonneg⟩
+    ⟨fun r ↦ |r| ^ γ, K.ang, fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _, K.ang_nonneg⟩
   have h' : HasAngularTailBound K' s C := ⟨h.measurable_ang, h.lintegral_Ioc_le⟩
   have hfwd' : IsForwardSupported K' := hfwd
   obtain ⟨B, hB, hbound⟩ := h'.exists_enorm_weakCollision_weighted_le
     hfwd' hs₀ hs hβ ha hb hab (continuous_abs.measurable.pow_const _)
-    (fun r hr => by simp only [K', abs_of_nonneg hr]) χ hχ hρ hδ hw
-  exact ⟨B, hB, fun g h f hg hh hf => by
+    (fun r hr ↦ by simp only [K', abs_of_nonneg hr]) χ hχ hρ hδ hw
+  exact ⟨B, hB, fun g h f hg hh hf ↦ by
     rw [weakCollision_eq_power_kernel hkin]
     exact hbound g h f hg hh hf⟩
 
@@ -82,8 +82,8 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_maxwell_le
     let u := 2 * s + max (-w₁) 0 + max (-w₂) 0
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖weakCollision K (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
-        B * eLpNorm (fun v => bracket v ^ u * (g v).re) 1 volume *
+      ‖weakCollision K (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
+        B * eLpNorm (fun v ↦ bracket v ^ u * (g v).re) 1 volume *
           (‖(WeightedBesselPotentialSpace.ofSchwartz h :
             WeightedBesselPotentialSpace (Vel 3) ℂ a w₁ 2)‖ₑ *
             ‖(WeightedBesselPotentialSpace.ofSchwartz f :
@@ -91,14 +91,14 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_maxwell_le
   obtain ⟨ρ, hρ⟩ := CZLaplacianSchwartz.exists_isProfile
   obtain ⟨χ, hχ⟩ := Besov.Cutoff.exists_radial (V := Vel 3) hρ
   let K' : CollisionKernel 3 :=
-    ⟨fun r => |r| ^ (0 : ℝ), K.ang, fun _ => Real.rpow_nonneg (abs_nonneg _) _, K.ang_nonneg⟩
+    ⟨fun r ↦ |r| ^ (0 : ℝ), K.ang, fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _, K.ang_nonneg⟩
   have h' : HasAngularTailBound K' s C := ⟨h.measurable_ang, h.lintegral_Ioc_le⟩
   have hfwd' : IsForwardSupported K' := hfwd
   obtain ⟨B, hB, hbound⟩ := h'.exists_enorm_weakCollision_maxwell_weighted_le
     hfwd' hs₀ hs hab (continuous_abs.measurable.pow_const _)
-    (fun r _ => Real.rpow_zero |r|) χ hχ hρ hw
+    (fun r _ ↦ Real.rpow_zero |r|) χ hχ hρ hw
   have hp : ∀ r ≥ 0, K.kin r = r ^ (0 : ℝ) := by simpa only [Real.rpow_zero] using hkin
-  exact ⟨B, hB, fun g h f hg hh hf => by
+  exact ⟨B, hB, fun g h f hg hh hf ↦ by
     rw [weakCollision_eq_power_kernel hp]
     exact hbound g h f hg hh hf⟩
 

@@ -22,8 +22,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 omit [NormedSpace ℝ E] in
 /-- The negative of a Lipschitz field is Lipschitz with the same constant. -/
 theorem lipschitzWith_neg_field {f : E → E} {K : ℝ≥0} (hf : LipschitzWith K f) :
-    LipschitzWith K (fun x => -f x) := by
-  refine LipschitzWith.of_dist_le_mul fun x y => ?_
+    LipschitzWith K (fun x ↦ -f x) := by
+  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
   rw [dist_neg_neg]
   exact hf.dist_le_mul x y
 
@@ -35,20 +35,20 @@ theorem exists_forall_hasDerivAt_of_lipschitzWith [CompleteSpace E] {f : E → E
   obtain ⟨β, hβ0, hβ⟩ := exists_forall_hasDerivWithinAt_Ici_of_lipschitzWith hf x₀ t₀
   obtain ⟨γ, hγ0, hγ⟩ :=
     exists_forall_hasDerivWithinAt_Ici_of_lipschitzWith (lipschitzWith_neg_field hf) x₀ (-t₀)
-  set α : ℝ → E := fun t => if t₀ ≤ t then β t else γ (-t) with hα
-  have hαβ : ∀ t, t₀ ≤ t → α t = β t := fun t ht => by simp [hα, ht]
+  set α : ℝ → E := fun t ↦ if t₀ ≤ t then β t else γ (-t) with hα
+  have hαβ : ∀ t, t₀ ≤ t → α t = β t := fun t ht ↦ by simp [hα, ht]
   have hαγ : ∀ t, t ≤ t₀ → α t = γ (-t) := by
     intro t ht
     rcases eq_or_lt_of_le ht with rfl | hlt
     · simp [hα, hβ0, hγ0]
     · simp [hα, not_le.mpr hlt]
-  refine ⟨α, by simp [hα, hβ0], fun t => ?_⟩
+  refine ⟨α, by simp [hα, hβ0], fun t ↦ ?_⟩
   -- the left piece `t ↦ γ (-t)` solves `x' = f x` on `(-∞, t₀]`
-  have hleft : ∀ t, t ≤ t₀ → HasDerivWithinAt (fun s => γ (-s)) (f (γ (-t))) (Iic t₀) t := by
+  have hleft : ∀ t, t ≤ t₀ → HasDerivWithinAt (fun s ↦ γ (-s)) (f (γ (-t))) (Iic t₀) t := by
     intro t ht
-    have hneg : HasDerivWithinAt (fun s : ℝ => -s) (-1 : ℝ) (Iic t₀) t :=
+    have hneg : HasDerivWithinAt (fun s : ℝ ↦ -s) (-1 : ℝ) (Iic t₀) t :=
       (hasDerivAt_neg t).hasDerivWithinAt
-    have hmaps : MapsTo (fun s : ℝ => -s) (Iic t₀) (Ici (-t₀)) := fun s hs => by
+    have hmaps : MapsTo (fun s : ℝ ↦ -s) (Iic t₀) (Ici (-t₀)) := fun s hs ↦ by
       simp only [mem_Iic] at hs; simp only [mem_Ici]; linarith
     have hg : HasDerivWithinAt γ (-f (γ (-t))) (Ici (-t₀)) (-t) :=
       hγ (-t) (by simp only [mem_Ici]; linarith)
@@ -59,7 +59,7 @@ theorem exists_forall_hasDerivAt_of_lipschitzWith [CompleteSpace E] {f : E → E
   rcases lt_trichotomy t t₀ with hlt | rfl | hgt
   · -- `t < t₀`
     have h := (hleft t hlt.le).hasDerivAt (Iic_mem_nhds hlt)
-    have hev : (fun s => γ (-s)) =ᶠ[𝓝 t] α := by
+    have hev : (fun s ↦ γ (-s)) =ᶠ[𝓝 t] α := by
       filter_upwards [Iio_mem_nhds hlt] with s hs
       exact (hαγ s (le_of_lt hs)).symm
     rw [hαγ t hlt.le]
@@ -68,11 +68,11 @@ theorem exists_forall_hasDerivAt_of_lipschitzWith [CompleteSpace E] {f : E → E
     have hR : HasDerivWithinAt α (f (α t)) (Ici t) t := by
       have h := hβ t (mem_Ici.mpr le_rfl)
       rw [← hαβ t le_rfl] at h
-      exact h.congr (fun s hs => hαβ s hs) (hαβ t le_rfl)
+      exact h.congr (fun s hs ↦ hαβ s hs) (hαβ t le_rfl)
     have hL : HasDerivWithinAt α (f (α t)) (Iic t) t := by
       have h := hleft t le_rfl
       rw [← hαγ t le_rfl] at h
-      exact h.congr (fun s hs => hαγ s hs) (hαγ t le_rfl)
+      exact h.congr (fun s hs ↦ hαγ s hs) (hαγ t le_rfl)
     have h := hL.union hR
     rw [Iic_union_Ici] at h
     exact h.hasDerivAt univ_mem

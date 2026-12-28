@@ -100,7 +100,7 @@ theorem norm_compContDiffOnₗ_le (u : WkpSpace μ' V p k F) :
       (∑ j : Fin (k + 1), √((finrank ℝ E : ℝ) ^ (j : ℕ)) * (max M 1 ^ (j : ℕ) *
         ((C ^ (1 / p).toReal).toReal * Fintype.card (OrderedFinpartition j)))) * ‖u‖ := by
   rw [Finset.sum_mul]
-  refine (norm_le_sum_eLpNorm _).trans (Finset.sum_le_sum fun j _ => ?_)
+  refine (norm_le_sum_eLpNorm _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
   rw [mul_assoc]
   gcongr
   have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
@@ -108,18 +108,18 @@ theorem norm_compContDiffOnₗ_le (u : WkpSpace μ' V p k F) :
     (coeFn_compContDiffOnₗ hΦ hmaps hC hdom hM u))]
   have hb := u.memWkp.eLpNorm_weakIteratedFDeriv_comp_le hΦ hmaps hC hdom hM Fact.out hj
   have hfin : ∀ π : OrderedFinpartition j,
-      eLpNorm (weakIteratedFDeriv μ' V π.length u) p (μ'.restrict V) ≠ ⊤ := fun π =>
-    (u.memWkp.memLp_weakIteratedFDeriv (π.length_le.trans hj)).2.ne
+      eLpNorm (weakIteratedFDeriv μ' V π.length u) p (μ'.restrict V) ≠ ⊤ := fun π ↦
+    (u.memWkp.memLp_weakIteratedFDeriv (π.length_le.trans hj)).eLpNorm_ne_top
   have hC' : C ^ (1 / p).toReal ≠ ⊤ :=
     ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC
   refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (ENNReal.mul_ne_top hC' (ENNReal.sum_ne_top.2 fun π _ => hfin π))) hb).trans ?_
+    (ENNReal.mul_ne_top hC' (ENNReal.sum_ne_top.2 fun π _ ↦ hfin π))) hb).trans ?_
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_mul,
-    ENNReal.toReal_sum fun π _ => hfin π, mul_assoc, mul_assoc (C ^ (1 / p).toReal).toReal]
+    ENNReal.toReal_sum fun π _ ↦ hfin π, mul_assoc, mul_assoc (C ^ (1 / p).toReal).toReal]
   gcongr
   calc ∑ π : OrderedFinpartition j,
         (eLpNorm (weakIteratedFDeriv μ' V π.length u) p (μ'.restrict V)).toReal
-      ≤ ∑ _π : OrderedFinpartition j, ‖u‖ := Finset.sum_le_sum fun π _ =>
+      ≤ ∑ _π : OrderedFinpartition j, ‖u‖ := Finset.sum_le_sum fun π _ ↦
         toReal_eLpNorm_le_norm u (π.length_le.trans hj)
     _ = _ := by simp
 

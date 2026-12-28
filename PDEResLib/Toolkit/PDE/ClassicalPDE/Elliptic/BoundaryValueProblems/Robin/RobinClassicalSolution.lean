@@ -59,7 +59,7 @@ theorem IsClassicalSolution.toPoissonRobin {β : ℝ} {f g u : E → ℝ}
     IsPoissonRobinSolution Ω O β f g u where
   smooth := hu
   pde := h.pde
-  bc := fun x hx => by have := h.bc x hx; linarith
+  bc := fun x hx ↦ by have := h.bc x hx; linarith
 
 /-- Conversely, a `IsPoissonRobinSolution` on an open neighbourhood of `closure Ω` is a classical
 solution. -/
@@ -68,7 +68,7 @@ theorem IsPoissonRobinSolution.toClassical {O : Set E} (hO : IsOpen O) (hΩO : c
     IsClassicalSolution Ω β f g u where
   smooth := ⟨O, hO, hΩO, h.smooth⟩
   pde := h.pde
-  bc := fun x hx => by have := h.bc x hx; linarith
+  bc := fun x hx ↦ by have := h.bc x hx; linarith
 
 variable [MeasurableSpace E] [BorelSpace E]
 
@@ -112,35 +112,35 @@ theorem weak_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : PDEResLib.Has
   have hvC : ContinuousOn v O := hv.continuousOn
   have huC : ContinuousOn u O := hu.continuousOn
   have hlapC : ContinuousOn (Δ u) O := hu.continuousOn_laplacian hO
-  have hgradu : ContinuousOn (fun y => gradient u y) O :=
+  have hgradu : ContinuousOn (fun y ↦ gradient u y) O :=
     (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
       (hu.continuousOn_fderiv_of_isOpen hO (by norm_num))
-  have hgradv : ContinuousOn (fun y => gradient v y) O :=
+  have hgradv : ContinuousOn (fun y ↦ gradient v y) O :=
     (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
       (hv.continuousOn_fderiv_of_isOpen hO le_rfl)
   -- the bulk integral: split and insert `Δu = f`
-  have hI₁ : IntegrableOn (fun x => v x * Δ u x) Ω :=
+  have hI₁ : IntegrableOn (fun x ↦ v x * Δ u x) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO (hvC.mul hlapC)
-  have hI₂ : IntegrableOn (fun x => ⟪gradient v x, gradient u x⟫) Ω :=
+  have hI₂ : IntegrableOn (fun x ↦ ⟪gradient v x, gradient u x⟫) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO (hgradv.inner hgradu)
   have hL : ∫ x in Ω, (v x * Δ u x + ⟪gradient v x, gradient u x⟫)
       = (∫ x in Ω, f x * v x) + ∫ x in Ω, ⟪gradient u x, gradient v x⟫ := by
     rw [integral_add hI₁ hI₂]
     congr 1
-    · exact setIntegral_congr_fun hΩ.measurableSet fun x hx => by rw [hpde x hx, mul_comm]
-    · exact setIntegral_congr_fun hΩ.measurableSet fun x _ => real_inner_comm _ _
+    · exact setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ by rw [hpde x hx, mul_comm]
+    · exact setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ real_inner_comm _ _
   -- the boundary integral: insert `⟪∇u, ν⟫ = g − βu` and split
   have hLip := hC1.hasLipschitzBoundary le_rfl
-  have hJ₁ : Integrable (fun x => g x * v x) (PDEResLib.boundaryMeasure Ω) :=
+  have hJ₁ : Integrable (fun x ↦ g x * v x) (PDEResLib.boundaryMeasure Ω) :=
     memLp_one_iff_integrable.1 (hLip.memLp_boundaryMeasure hb (hg.mul (hvC.mono hfr)) 1)
-  have hJ₂ : Integrable (fun x => β * (u x * v x)) (PDEResLib.boundaryMeasure Ω) :=
+  have hJ₂ : Integrable (fun x ↦ β * (u x * v x)) (PDEResLib.boundaryMeasure Ω) :=
     memLp_one_iff_integrable.1 (hLip.memLp_boundaryMeasure hb
       (continuousOn_const.mul ((huC.mono hfr).mul (hvC.mono hfr))) 1)
   have hR : ∫ x, v x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω
       = (∫ x, g x * v x ∂PDEResLib.boundaryMeasure Ω) -
         β * ∫ x, u x * v x ∂PDEResLib.boundaryMeasure Ω := by
     rw [← integral_const_mul, ← integral_sub hJ₁ hJ₂]
-    refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx => ?_
+    refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ ?_
     have h := hbc x hx
     have : ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x - β * u x := by linarith
     rw [this]
@@ -186,7 +186,7 @@ theorem exists_unique_of_classicalExistence [Nontrivial E] (hex : ClassicalExist
     ∃ u : E → ℝ, IsClassicalSolution Ω β f g u ∧
       ∀ u' : E → ℝ, IsClassicalSolution Ω β f g u' → EqOn u' u (closure Ω) := by
   obtain ⟨u, hu⟩ := hex Ω β f g hΩ hb hconn hsm hβ hf hg
-  exact ⟨u, hu, fun u' hu' =>
+  exact ⟨u, hu, fun u' hu' ↦
     hu'.eqOn_closure hΩ hb hconn.isPreconnected (hsm.mono le_top) hβ hu⟩
 
 end Elliptic.Robin

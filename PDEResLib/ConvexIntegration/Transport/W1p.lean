@@ -26,8 +26,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 `ψ`. -/
 def ContinuousW1p (u : ℝ → (ι → ℝ) → ι → ℝ) (p : ℝ≥0∞) (s : Set ℝ) : Prop :=
   ∃ Du : ℝ → (ι → ℝ) → ι → ι → ℝ,
-    (∀ t ∈ s, MemLp (u t) p (vol ι) ∧ ∀ i, MemLp (fun x => Du t x i) p (vol ι))
-    ∧ ContinuousLp u p s ∧ (∀ i, ContinuousLp (fun t x => Du t x i) p s)
+    (∀ t ∈ s, MemLp (u t) p (vol ι) ∧ ∀ i, MemLp (fun x ↦ Du t x i) p (vol ι))
+    ∧ ContinuousLp u p s ∧ (∀ i, ContinuousLp (fun t x ↦ Du t x i) p s)
     ∧ ∀ t ∈ s, ∀ (i j : ι) (ψ : (ι → ℝ) → ℝ), ContDiff ℝ ∞ ψ → IsPeriodic ψ →
       ∫ x, u t x j * pd i ψ x ∂(vol ι) = - ∫ x, Du t x i j * ψ x ∂(vol ι)
 

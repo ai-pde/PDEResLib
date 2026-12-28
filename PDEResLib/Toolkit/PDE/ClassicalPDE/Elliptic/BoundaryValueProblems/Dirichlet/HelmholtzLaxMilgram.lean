@@ -37,29 +37,35 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 noncomputable def helmholtzForm (K : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) : ℝ :=
   dirichletForm u v + K * ⟪u.toLp, v.toLp⟫_ℝ
 
+/-- `helmholtzForm K` is symmetric in its last two arguments. -/
 theorem helmholtzForm_comm (K : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
     helmholtzForm K u v = helmholtzForm K v u := by
   simp only [helmholtzForm, dirichletForm_comm u v, real_inner_comm]
 
+/-- `helmholtzForm` preserves addition in the second argument. -/
 theorem helmholtzForm_add_right (K : ℝ) (u v v' : WkpSpace volume Ω 2 1 ℝ) :
     helmholtzForm K u (v + v') = helmholtzForm K u v + helmholtzForm K u v' := by
   simp only [helmholtzForm, WkpSpace.toLp_add, inner_add_right, dirichletForm_add_right]
   ring
 
+/-- `helmholtzForm K u (c • v)` equals `c * helmholtzForm K u v`. -/
 theorem helmholtzForm_smul_right (K : ℝ) (c : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
     helmholtzForm K u (c • v) = c * helmholtzForm K u v := by
   simp only [helmholtzForm, WkpSpace.toLp_smul, real_inner_smul_right, dirichletForm_smul_right]
   ring
 
+/-- `helmholtzForm` preserves addition in the first argument. -/
 theorem helmholtzForm_add_left (K : ℝ) (u u' v : WkpSpace volume Ω 2 1 ℝ) :
     helmholtzForm K (u + u') v = helmholtzForm K u v + helmholtzForm K u' v := by
   rw [helmholtzForm_comm K (u + u') v, helmholtzForm_add_right, helmholtzForm_comm K v u,
     helmholtzForm_comm K v u']
 
+/-- `helmholtzForm K (c • u) v` equals `c * helmholtzForm K u v`. -/
 theorem helmholtzForm_smul_left (K : ℝ) (c : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
     helmholtzForm K (c • u) v = c * helmholtzForm K u v := by
   rw [helmholtzForm_comm K (c • u) v, helmholtzForm_smul_right, helmholtzForm_comm K v u]
 
+/-- `helmholtzForm` preserves subtraction in the first argument. -/
 theorem helmholtzForm_sub_left (K : ℝ) (u u' v : WkpSpace volume Ω 2 1 ℝ) :
     helmholtzForm K (u - u') v = helmholtzForm K u v - helmholtzForm K u' v := by
   have h := helmholtzForm_add_left K (u - u') u' v
@@ -92,18 +98,19 @@ theorem abs_helmholtzForm_le (K : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
 noncomputable def helmholtzBilin (K : ℝ) :
     WkpSpace volume Ω 2 1 ℝ →L[ℝ] WkpSpace volume Ω 2 1 ℝ →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
-    { toFun := fun u =>
-        { toFun := fun v => helmholtzForm K u v
+    { toFun := fun u ↦
+        { toFun := fun v ↦ helmholtzForm K u v
           map_add' := helmholtzForm_add_right K u
-          map_smul' := fun c v => by simp [helmholtzForm_smul_right] }
-      map_add' := fun u u' => LinearMap.ext fun v => helmholtzForm_add_left K u u' v
-      map_smul' := fun c u => LinearMap.ext fun v => by simp [helmholtzForm_smul_left] }
+          map_smul' := fun c v ↦ by simp [helmholtzForm_smul_right] }
+      map_add' := fun u u' ↦ LinearMap.ext fun v ↦ helmholtzForm_add_left K u u' v
+      map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by simp [helmholtzForm_smul_left] }
     ((Fintype.card (Fin d) : ℝ) + |K|)
-    (fun u v => by
+    (fun u v ↦ by
       show ‖helmholtzForm K u v‖ ≤ _
       rw [Real.norm_eq_abs]
       exact abs_helmholtzForm_le K u v)
 
+/-- `helmholtzBilin (Ω := Ω) K u v` equals `helmholtzForm K u v`. -/
 @[simp] theorem helmholtzBilin_apply (K : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
     helmholtzBilin (Ω := Ω) K u v = helmholtzForm K u v := rfl
 
@@ -112,7 +119,7 @@ noncomputable def helmholtzBilin (K : ℝ) :
 /-- For `K > 0`, `a_K(v,v) ≥ min 1 K ‖v‖²_{H¹}` on all of `H¹(Ω)`. -/
 theorem helmholtzBilin_isCoercive {K : ℝ} (hK : 0 < K) :
     IsCoercive (helmholtzBilin (Ω := Ω) K) := by
-  refine ⟨min 1 K, lt_min one_pos hK, fun v => ?_⟩
+  refine ⟨min 1 K, lt_min one_pos hK, fun v ↦ ?_⟩
   refine le_of_le_of_eq ?_ (helmholtzBilin_apply K v v).symm
   rw [helmholtzForm_self]
   have hDE := dirichletEnergy_nonneg v
@@ -176,7 +183,7 @@ theorem existsUnique_helmholtzDirichlet [NeZero d]
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   exact existsUnique_of_isCoercive_on (helmholtzBilin (Ω := Ω) K) (WkpZero volume Ω 2 1 ℝ)
     isClosed_WkpZero (by positivity)
-    (fun v hv => helmholtzForm_coercive_on_H1Zero hK hCp.le hPoincare v hv) uD ℓ
+    (fun v hv ↦ helmholtzForm_coercive_on_H1Zero hK hCp.le hPoincare v hv) uD ℓ
 
 end Euclidean
 
@@ -193,6 +200,7 @@ noncomputable def traceRHS {Γ : Type*} [NormedAddCommGroup Γ] [InnerProductSpa
     (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (g : Γ) : WkpSpace volume Ω 2 1 ℝ →L[ℝ] ℝ :=
   (innerSL ℝ g).comp T
 
+/-- `traceRHS T g v` equals `⟪g, T v⟫_ℝ`. -/
 theorem traceRHS_apply {Γ : Type*} [NormedAddCommGroup Γ] [InnerProductSpace ℝ Γ]
     (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (g : Γ) (v : WkpSpace volume Ω 2 1 ℝ) :
     traceRHS T g v = ⟪g, T v⟫_ℝ := rfl
@@ -202,6 +210,7 @@ noncomputable def l2RHS (f : Lp ℝ 2 (volume.restrict (Ω : Set E))) :
     WkpSpace volume Ω 2 1 ℝ →L[ℝ] ℝ :=
   (innerSL ℝ f).comp (WkpSpace.toLpCLM ℝ volume Ω 2 1 ℝ)
 
+/-- `l2RHS f v` equals `⟪f, v.toLp⟫_ℝ`. -/
 theorem l2RHS_apply (f : Lp ℝ 2 (volume.restrict (Ω : Set E)))
     (v : WkpSpace volume Ω 2 1 ℝ) : l2RHS f v = ⟪f, v.toLp⟫_ℝ := rfl
 

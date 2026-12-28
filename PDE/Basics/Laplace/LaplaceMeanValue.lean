@@ -19,13 +19,13 @@ lemma divergence_theorem_scalar (u : E → ℝ) (s : Set E) (n : E → E)
   calc
     ∫ x in s, laplacianWithin u (closure s) x =
         ∫ x in s, div_field (gradient u) x := by
-      exact setIntegral_congr_fun h_domain.is_open.measurableSet fun x hx => by
+      exact setIntegral_congr_fun h_domain.is_open.measurableSet fun x hx ↦ by
         rw [laplacianWithin_closure_eq_laplacian u s h_domain.is_open x hx]
         rfl
     _ = ∫ x in frontier s, ⟪gradient u x, n x⟫_ℝ ∂surfaceArea := h_divergence
     _ = ∫ x in frontier s,
         (fderivWithin ℝ u (closure s) x) (n x) ∂surfaceArea := by
-      exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx => by
+      exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ by
         have hxO : x ∈ O := hsO (frontier_subset_closure hx)
         have hdiff : DifferentiableAt ℝ u x :=
           (h_smooth.contDiffAt (hO.mem_nhds hxO)).differentiableAt (by norm_num)
@@ -37,7 +37,7 @@ lemma divergence_theorem_ball (u : E → ℝ) (x₀ : E) (r : ℝ) (hr_pos : 0 <
     (h_smooth : ContDiffOn ℝ 2 u O) :
     ∫ x in sphere x₀ r, (fderivWithin ℝ u (closure (Metric.ball x₀ r)) x) (x - x₀) * (1 / r) ∂surfaceArea =
     ∫ x in Metric.ball x₀ r, laplacianWithin u (closure (Metric.ball x₀ r)) x := by
-  haveI : HasPDEDomain (Metric.ball x₀ r) := instHasPDEDomainBall x₀ r hr_pos
+  have : HasPDEDomain (Metric.ball x₀ r) := instHasPDEDomainBall x₀ r hr_pos
   rw [← frontier_ball_eq_sphere x₀ r hr_pos]
   simp_rw [mul_comm _ (1 / r), ← smul_eq_mul, ← ContinuousLinearMap.map_smul]
   exact (divergence_theorem_scalar u (Metric.ball x₀ r)

@@ -26,6 +26,8 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 def graph (D : Submodule ℝ X) (A : D →ₗ[ℝ] X) : Submodule ℝ (X × X) :=
   LinearMap.range (D.subtype.prod A)
 
+/-- `p` belongs to `graph D A` if and only if there exists `h : p.1 ∈ D` such that `A ⟨p.1, h⟩`
+equals `p.2`. -/
 theorem mem_graph_iff {D : Submodule ℝ X} {A : D →ₗ[ℝ] X} {p : X × X} :
     p ∈ graph D A ↔ ∃ h : p.1 ∈ D, A ⟨p.1, h⟩ = p.2 := by
   constructor
@@ -44,9 +46,9 @@ variable [CompleteSpace X] {α : Type*} [MeasurableSpace α] {μ : Measure α}
 theorem integral_mem_of_isClosed {G : Submodule ℝ (X × X)} (hG : IsClosed (G : Set (X × X)))
     {Φ : α → X × X} (hΦ : Integrable Φ μ) (hmem : ∀ᵐ t ∂μ, Φ t ∈ G) :
     (∫ t, Φ t ∂μ) ∈ G := by
-  haveI : IsClosed (G : Set (X × X)) := hG
+  have : IsClosed (G : Set (X × X)) := hG
   let π : (X × X) →L[ℝ] ((X × X) ⧸ G) := ⟨G.mkQ, Submodule.continuous_mkQ G⟩
-  have hπ : ∀ p, π p = G.mkQ p := fun p => rfl
+  have hπ : ∀ p, π p = G.mkQ p := fun p ↦ rfl
   have h1 : ∫ t, π (Φ t) ∂μ = π (∫ t, Φ t ∂μ) := π.integral_comp_comm hΦ
   have h2 : ∫ t, π (Φ t) ∂μ = 0 := by
     rw [← integral_zero]

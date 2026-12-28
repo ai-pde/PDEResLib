@@ -61,7 +61,7 @@ theorem aug_XnInner_le (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) :
   set Cp := max Cφ 1
   set A1 := Cp ^ (2 * n) * (12 * 9 ^ n)
   set A2 := 4 * |ϖ|
-  refine ⟨max A1 A2, le_trans (by positivity) (le_max_right _ _), fun W hW A hA hint => ?_⟩
+  refine ⟨max A1 A2, le_trans (by positivity) (le_max_right _ _), fun W hW A hA hint ↦ ?_⟩
   have hpt : ∀ X, ENNReal.ofReal ‖augXnDens Wt n η ϖ W X‖ ≤
       ENNReal.ofReal (max A1 A2) * augXD n η W X := by
     intro X
@@ -118,49 +118,49 @@ theorem aug_XnInner_le (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) :
 theorem aug_norm_iteratedFDeriv_fsum_sq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {ι : Type*} (S : Finset ι) (m : ι → Vel 3 → ℝ) (w : ι → F)
     (hm : ∀ u, ContDiff ℝ ∞ (m u)) (k : ℕ) (X : Vel 3) :
-    ‖iteratedFDeriv ℝ k (fun Y => ∑ u ∈ S, m u Y • w u) X‖ ^ 2 ≤
+    ‖iteratedFDeriv ℝ k (fun Y ↦ ∑ u ∈ S, m u Y • w u) X‖ ^ 2 ≤
       S.card * ∑ u ∈ S, ‖w u‖ ^ 2 * ‖iteratedFDeriv ℝ k (m u) X‖ ^ 2 := by
-  have hsm : ∀ u, ContDiff ℝ ∞ (fun Y => m u Y • w u) := fun u => (hm u).smul contDiff_const
-  have e : iteratedFDeriv ℝ k (fun Y => ∑ u ∈ S, m u Y • w u) X =
-      ∑ u ∈ S, iteratedFDeriv ℝ k (fun Y => m u Y • w u) X := by
-    rw [iteratedFDeriv_sum (fun u _ => (hsm u).of_le (by exact_mod_cast le_top))]
+  have hsm : ∀ u, ContDiff ℝ ∞ (fun Y ↦ m u Y • w u) := fun u ↦ (hm u).smul contDiff_const
+  have e : iteratedFDeriv ℝ k (fun Y ↦ ∑ u ∈ S, m u Y • w u) X =
+      ∑ u ∈ S, iteratedFDeriv ℝ k (fun Y ↦ m u Y • w u) X := by
+    rw [iteratedFDeriv_sum (fun u _ ↦ (hsm u).of_le (by exact_mod_cast le_top))]
     simp
-  have hle : ∀ u, ‖iteratedFDeriv ℝ k (fun Y => m u Y • w u) X‖ ≤
+  have hle : ∀ u, ‖iteratedFDeriv ℝ k (fun Y ↦ m u Y • w u) X‖ ≤
       ‖w u‖ * ‖iteratedFDeriv ℝ k (m u) X‖ := by
     intro u
     have h := (ContinuousLinearMap.toSpanSingleton ℝ (w u)).norm_iteratedFDeriv_comp_left
       (f := m u) (x := X) (n := k) (hm u).contDiffAt (by exact_mod_cast le_top)
     rw [ContinuousLinearMap.norm_toSpanSingleton] at h
-    have e2 : (fun Y => m u Y • w u) = (ContinuousLinearMap.toSpanSingleton ℝ (w u)) ∘ m u := by
+    have e2 : (fun Y ↦ m u Y • w u) = (ContinuousLinearMap.toSpanSingleton ℝ (w u)) ∘ m u := by
       funext Y; simp [ContinuousLinearMap.toSpanSingleton_apply]
     rw [e2]; exact h
   rw [e]
-  have h1 := norm_sum_le S fun u => iteratedFDeriv ℝ k (fun Y => m u Y • w u) X
-  have h2 : ‖∑ u ∈ S, iteratedFDeriv ℝ k (fun Y => m u Y • w u) X‖ ≤
+  have h1 := norm_sum_le S fun u ↦ iteratedFDeriv ℝ k (fun Y ↦ m u Y • w u) X
+  have h2 : ‖∑ u ∈ S, iteratedFDeriv ℝ k (fun Y ↦ m u Y • w u) X‖ ≤
       ∑ u ∈ S, ‖w u‖ * ‖iteratedFDeriv ℝ k (m u) X‖ :=
-    h1.trans (Finset.sum_le_sum fun u _ => hle u)
+    h1.trans (Finset.sum_le_sum fun u _ ↦ hle u)
   have h3 := sq_sum_le_card_mul_sum_sq (s := S)
-    (f := fun u => ‖w u‖ * ‖iteratedFDeriv ℝ k (m u) X‖)
-  calc ‖∑ u ∈ S, iteratedFDeriv ℝ k (fun Y => m u Y • w u) X‖ ^ 2
+    (f := fun u ↦ ‖w u‖ * ‖iteratedFDeriv ℝ k (m u) X‖)
+  calc ‖∑ u ∈ S, iteratedFDeriv ℝ k (fun Y ↦ m u Y • w u) X‖ ^ 2
       ≤ (∑ u ∈ S, ‖w u‖ * ‖iteratedFDeriv ℝ k (m u) X‖) ^ 2 :=
         pow_le_pow_left₀ (norm_nonneg _) h2 2
     _ ≤ _ := by
         refine h3.trans (le_of_eq ?_)
         congr 1
-        exact Finset.sum_congr rfl fun u _ => by ring
+        exact Finset.sum_congr rfl fun u _ ↦ by ring
 
-/-- `B'.YkNormSq Wt s ν n η (fun _ _ => 0)` vanishes. -/
+/-- `B'.YkNormSq Wt s ν n η (fun _ _ ↦ 0)` vanishes. -/
 theorem aug_YkNormSq_zero (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (n : ℕ) (η : ℝ) :
-    B'.YkNormSq Wt s ν n η (fun _ _ => 0) = 0 := by
-  have h0 : ∀ l, PhaseCalc.ddL l (fun (_ : Vel 3) (_ : Vel 3) => (0 : ℝ)) = fun _ _ => 0 := by
+    B'.YkNormSq Wt s ν n η (fun _ _ ↦ 0) = 0 := by
+  have h0 : ∀ l, PhaseCalc.ddL l (fun (_ : Vel 3) (_ : Vel 3) ↦ (0 : ℝ)) = fun _ _ ↦ 0 := by
     intro l
     induction l with
     | nil => rfl
     | cons u l ih => rw [PhaseCalc.ddL_cons, ih]; funext X V; simp [PhaseCalc.dd]
-  have hz : PhaseCalc.Sm (fun (_ : Vel 3) (_ : Vel 3) => (0 : ℝ)) := contDiff_const
+  have hz : PhaseCalc.Sm (fun (_ : Vel 3) (_ : Vel 3) ↦ (0 : ℝ)) := contDiff_const
   unfold Background.YkNormSq
-  refine Finset.sum_eq_zero fun p _ => ?_
-  have hD : B'.Dab Wt s p.1 p.2 (fun _ _ => 0) = fun _ _ => 0 := by
+  refine Finset.sum_eq_zero fun p _ ↦ ?_
+  have hD : B'.Dab Wt s p.1 p.2 (fun _ _ ↦ 0) = fun _ _ ↦ 0 := by
     funext X V
     simp only [Background.Dab]
     rw [PhaseCalc.pdXV_eq hz, h0]
@@ -171,32 +171,32 @@ theorem aug_YkNormSq_zero (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (n
 /-- **`‖Σ_{t ∈ L} h_t‖²_{Yⁿ} ≤ 2^{|L|} Σ_{t ∈ L} ‖h_t‖²_{Yⁿ}`** for smooth `h_t`. -/
 theorem aug_Yk_listSum_le (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (n : ℕ) (η : ℝ)
     {ι : Type*} (L : List ι) (h : ι → PhaseFn) (hs : ∀ t, PhaseCalc.Sm (h t)) :
-    B'.YkNormSq Wt s ν n η (fun X V => (L.map fun t => h t X V).sum) ≤
-      2 ^ L.length * (L.map fun t => B'.YkNormSq Wt s ν n η (h t)).sum := by
+    B'.YkNormSq Wt s ν n η (fun X V ↦ (L.map fun t ↦ h t X V).sum) ≤
+      2 ^ L.length * (L.map fun t ↦ B'.YkNormSq Wt s ν n η (h t)).sum := by
   induction L with
   | nil => simp [aug_YkNormSq_zero]
   | cons t L ih =>
-    have hsL : PhaseCalc.Sm (fun X V => (L.map fun t => h t X V).sum) := by
-      have : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => (L.map fun t => h t p.1 p.2).sum) := by
+    have hsL : PhaseCalc.Sm (fun X V ↦ (L.map fun t ↦ h t X V).sum) := by
+      have : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ (L.map fun t ↦ h t p.1 p.2).sum) := by
         clear ih
         induction L with
         | nil => simpa using contDiff_const
         | cons u L ih' =>
-          simpa using ContDiff.add (f := fun p : Vel 3 × Vel 3 => h u p.1 p.2) (hs u) ih'
+          simpa using ContDiff.add (f := fun p : Vel 3 × Vel 3 ↦ h u p.1 p.2) (hs u) ih'
       exact this
     simp only [List.map_cons, List.sum_cons, List.length_cons]
-    calc B'.YkNormSq Wt s ν n η (fun X V => h t X V + (L.map fun t => h t X V).sum)
+    calc B'.YkNormSq Wt s ν n η (fun X V ↦ h t X V + (L.map fun t ↦ h t X V).sum)
         ≤ 2 * B'.YkNormSq Wt s ν n η (h t) +
-            2 * B'.YkNormSq Wt s ν n η (fun X V => (L.map fun t => h t X V).sum) :=
+            2 * B'.YkNormSq Wt s ν n η (fun X V ↦ (L.map fun t ↦ h t X V).sum) :=
           YkNormSq_add_le B' Wt s ν n η (hs t) hsL
       _ ≤ 2 * B'.YkNormSq Wt s ν n η (h t) +
-            2 * (2 ^ L.length * (L.map fun t => B'.YkNormSq Wt s ν n η (h t)).sum) := by
+            2 * (2 ^ L.length * (L.map fun t ↦ B'.YkNormSq Wt s ν n η (h t)).sum) := by
           gcongr
       _ = 2 * B'.YkNormSq Wt s ν n η (h t) +
-            2 ^ (L.length + 1) * (L.map fun t => B'.YkNormSq Wt s ν n η (h t)).sum := by
+            2 ^ (L.length + 1) * (L.map fun t ↦ B'.YkNormSq Wt s ν n η (h t)).sum := by
           rw [pow_succ]; ring
       _ ≤ 2 ^ (L.length + 1) * B'.YkNormSq Wt s ν n η (h t) +
-            2 ^ (L.length + 1) * (L.map fun t => B'.YkNormSq Wt s ν n η (h t)).sum := by
+            2 ^ (L.length + 1) * (L.map fun t ↦ B'.YkNormSq Wt s ν n η (h t)).sum := by
           gcongr
           calc (2 : ℝ≥0∞) = 2 ^ 1 := (pow_one 2).symm
             _ ≤ 2 ^ (L.length + 1) := pow_le_pow_right₀ (by norm_num) (by omega)

@@ -84,7 +84,7 @@ theorem abs_robinFormVar_le (T : HkU d 1 U hU →L[ℝ] Γ) (A : Γ →L[ℝ] Γ
 /-- Zero Dirichlet energy forces all weak partial derivatives to vanish. -/
 theorem gradComp_eq_zero_of_dirichletEnergy_eq_zero {w : WkpU d 1 2 U hU}
     (hE : dirichletEnergy w = 0) (i : Fin d) : gradComp w i = 0 := by
-  have hsum := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg ‖gradComp w j‖)).mp hE i
+  have hsum := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ ↦ sq_nonneg ‖gradComp w j‖)).mp hE i
     (Finset.mem_univ i)
   exact norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hsum)
 
@@ -93,9 +93,9 @@ theorem eq_smul_oneH1_of_dirichletEnergy_eq_zero (hb : Bornology.IsBounded U)
     (hUc : IsConnected U) {w : HkU d 1 U hU} (hE : dirichletEnergy w = 0) :
     ∃ c : ℝ, w = c • oneH1 (hU := hU) hb := by
   have hgrad : ∀ i, gradComp w i = 0 := gradComp_eq_zero_of_dirichletEnergy_eq_zero hE
-  obtain ⟨c, hc⟩ := WkpU.exists_ae_eq_const_of_weakDeriv_zero hU hUc w fun i => by
+  obtain ⟨c, hc⟩ := WkpU.exists_ae_eq_const_of_weakDeriv_zero hU hUc w fun i ↦ by
     have h := Lp.eq_zero_iff_ae_eq_zero.mp (hgrad i)
-    exact ((WkpU.weakDeriv_memLp w 1 le_rfl (fun _ => i)).coeFn_toLp).symm.trans h
+    exact ((WkpU.weakDeriv_memLp w 1 le_rfl (fun _ ↦ i)).coeFn_toLp).symm.trans h
   exact ⟨c, eq_smul_oneH1_of_ae_eq_const hb hc⟩
 
 /-- **Uniqueness for `α ≥ α₀ > 0`.** Let `U` be bounded, open and connected, let
@@ -109,7 +109,7 @@ theorem IsRobinWeakSolutionVar.eq_of_pos (hb : Bornology.IsBounded U) (hUc : IsC
     (h₁ : IsRobinWeakSolutionVar T A f g u₁) (h₂ : IsRobinWeakSolutionVar T A f g u₂) :
     u₁ = u₂ := by
   set w : HkU d 1 U hU := u₁ - u₂ with hw
-  have hzero : ∀ v : HkU d 1 U hU, robinFormVar T A w v = 0 := fun v => by
+  have hzero : ∀ v : HkU d 1 U hU, robinFormVar T A w v = 0 := fun v ↦ by
     rw [hw, robinFormVar_sub_left, h₁ v, h₂ v, sub_self]
   have hself := hzero w
   rw [robinFormVar_self] at hself

@@ -46,7 +46,7 @@ theorem sqrt_mu_Vring_le (B : Background) : ∃ c κ : ℝ, 0 < κ ∧ ∀ B', B
   obtain ⟨cb, Kb, hcb, hKb, hb⟩ := Background.SpAux.Cs_bounds B
   obtain ⟨KU, hKU0, hKU⟩ := Background.SpAux.Ubar_le B
   refine ⟨Real.exp (5 / 12 * KU ^ 2), 5 / (24 * Kb ^ 2), by positivity,
-    fun B' hB s hs X V => ?_⟩
+    fun B' hB s hs X V ↦ ?_⟩
   have hC := B'.Cs_pos s X
   have hCK : B'.Cs s X ≤ Kb := (hb B' hB s X).2 hs
   have hU := hKU B' hB s X
@@ -70,7 +70,7 @@ theorem sqrt_mu_Vring_le (B : Background) : ∃ c κ : ℝ, 0 < κ ∧ ∀ B', B
     · nlinarith
   have hexp : Real.exp (-(5 / 6) * ‖B'.Vring s X V‖ ^ 2) =
       Real.exp (-(5 / 12) * ‖B'.Vring s X V‖ ^ 2) ^ 2 := by
-    rw [← Real.exp_nat_mul]; ring_nf
+    rw [← Real.exp_natCast_mul]; ring_nf
   calc √(mu (B'.Vring s X V)) ≤ √(Real.exp (-(5 / 6) * ‖B'.Vring s X V‖ ^ 2)) :=
         Real.sqrt_le_sqrt (mu_le_exp_gaussianDecay _)
     _ = Real.exp (-(5 / 12) * ‖B'.Vring s X V‖ ^ 2) := by
@@ -99,14 +99,14 @@ theorem constructed_gaussian_of_two_le (h2 : 2 ≤ Par.k) {δ : ℝ} {hR : 1 ≤
   obtain ⟨K, hK0, hK⟩ := constructed_Yn_le H C
   obtain ⟨cb, Kb, hcb, -, hb⟩ := Background.SpAux.Cs_bounds B
   obtain ⟨cg, κ, hκ, hg⟩ := sqrt_mu_Vring_le B
-  refine ⟨(1 + √Cp * (cb ^ 3)⁻¹ * K) * cg, κ, hκ, fun s hs X V => ?_⟩
+  refine ⟨(1 + √Cp * (cb ^ 3)⁻¹ * K) * cg, κ, hκ, fun s hs X V ↦ ?_⟩
   set B' := B.atScale (landau γ hγ hc ht) δ hR with hB'
   have hB : B.Sibling B' := sibling_atScale B (landau γ hγ hc ht) hR
   have hfam : IsMacroFamily (etaBar B.r) W1 := hcon.system.1
   have hA2 := (H.A2_solves W1 hfam).1
   have hWr : IsMacroRegular (etaBar B.r) (W1 s + H.A2 W1 s) :=
     Background.isMacroRegular_add_bs (hfam.2.1 s).1 (hA2.2.1 s).1
-  have hsmG : PhaseCalc.Sm (fun X V => Fm s X V + B'.FM s (W1 s + H.A2 W1 s) X V) :=
+  have hsmG : PhaseCalc.Sm (fun X V ↦ Fm s X V + B'.FM s (W1 s + H.A2 W1 s) X V) :=
     (hcon.system.2.1.isPhaseRegular s).1.add (Background.FMAux.sm_FM B' s hWr.1)
   obtain ⟨G, hG⟩ : ∃ G, G = Fm s X V + B'.FM s (W1 s + H.A2 W1 s) X V := ⟨_, rfl⟩
   have hδ := hcon.delta_pos
@@ -195,7 +195,7 @@ theorem solf_gaussian_of_two_le (h2 : 2 ≤ Par.k) {δ : ℝ} {hR : 1 ≤ δ ^ (
     have : 1 / B'.r < 1 := (div_lt_one (by linarith)).mpr h1
     simp only [Background.cv]; linarith
   refine ⟨max c 0, κ * ((1 - T) ^ (-B'.cv)) ^ 2,
-    mul_pos hκ (pow_pos (Real.rpow_pos_of_pos hT1 _) 2), fun t ht x v => ?_⟩
+    mul_pos hκ (pow_pos (Real.rpow_pos_of_pos hT1 _) 2), fun t ht x v ↦ ?_⟩
   have h1 : 0 < 1 - t := by linarith [ht.2]
   have hs : 0 ≤ -Real.log (1 - t) :=
     neg_nonneg.mpr (Real.log_nonpos h1.le (by linarith [ht.1]))

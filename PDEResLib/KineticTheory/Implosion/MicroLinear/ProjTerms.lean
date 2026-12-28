@@ -36,8 +36,10 @@ variable (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
 /-- The Gaussian moment `∫ ⟨w⟩^{2N} µ(w) dw`. -/
 def gaussMom (N : ℕ) : ℝ≥0∞ := ∫⁻ w : Vel 3, ENNReal.ofReal (bracket w ^ (2 * N) * mu w)
 
+/-- `gaussMom N` is finite. -/
 theorem gaussMom_lt_top (N : ℕ) : gaussMom N < ⊤ := FMAux.lintegral_bracket_pow_mu_lt_top N
 
+/-- `B.Lam Q s X V` is positive. -/
 theorem Lam_pos_pt (s : ℝ) (X V : Vel 3) : 0 < B.Lam Q s X V := by
   unfold Lam
   exact mul_pos (Real.rpow_pos_of_pos (B.Cs_pos s X) _) (Real.rpow_pos_of_pos (bracket_pos _) _)
@@ -59,7 +61,7 @@ theorem lintegral_sq_div_lam_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (s : ℝ) (
   have hC : 0 < B.Cs s X ^ ((Q.γ + 3) * θ) := Real.rpow_pos_of_pos (B.Cs_pos s X) _
   rw [gaussMom, ← FMAux.lintegral_Vring_sqrtM1 B s X N,
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun W => ?_
+  refine lintegral_mono fun W ↦ ?_
   rw [← ENNReal.ofReal_mul (div_nonneg (sq_nonneg c) hC.le)]
   refine ENNReal.ofReal_le_ofReal ?_
   have hL := B.Cs_rpow_le_Lam_rpow Q hθ s X W
@@ -72,10 +74,11 @@ theorem lintegral_sq_div_lam_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (s : ℝ) (
         rw [div_mul_eq_mul_div]
         exact div_le_div_of_nonneg_right h2 hC.le
 
+/-- The map `fun W ↦ B.Lam Q s X W ^ θ` is continuous. -/
 theorem continuous_Lam_rpow_slice (s : ℝ) (X : Vel 3) (θ : ℝ) :
-    Continuous fun W => B.Lam Q s X W ^ θ :=
+    Continuous fun W ↦ B.Lam Q s X W ^ θ :=
   ((B.continuous_Lam_ml Q s).comp (continuous_const.prodMk continuous_id)).rpow_const
-    fun W => Or.inl (B.Lam_pos_pt Q s X W).ne'
+    fun W ↦ Or.inl (B.Lam_pos_pt Q s X W).ne'
 
 /-- **Cauchy–Schwarz with the weights `Λ^{±θ}`**:
 `|∫ u ψ|² ≤ (∫ Λ^θ u²)(∫ ψ²/Λ^θ)`. -/
@@ -84,21 +87,21 @@ theorem sq_integral_le_lam (θ s : ℝ) (X : Vel 3) {u ψ : Vel 3 → ℝ} (hu :
     ENNReal.ofReal ((∫ W, u W * ψ W) ^ 2) ≤
       (∫⁻ W, ENNReal.ofReal (B.Lam Q s X W ^ θ * u W ^ 2)) *
         ∫⁻ W, ENNReal.ofReal (ψ W ^ 2 / B.Lam Q s X W ^ θ) := by
-  set L : Vel 3 → ℝ := fun W => B.Lam Q s X W ^ θ with hLdef
-  have hLp : ∀ W, 0 < L W := fun W => Real.rpow_pos_of_pos (B.Lam_pos_pt Q s X W) θ
+  set L : Vel 3 → ℝ := fun W ↦ B.Lam Q s X W ^ θ with hLdef
+  have hLp : ∀ W, 0 < L W := fun W ↦ Real.rpow_pos_of_pos (B.Lam_pos_pt Q s X W) θ
   have hLc : Continuous L := B.continuous_Lam_rpow_slice Q s X θ
-  have hsq : ∀ W, 0 < √(L W) := fun W => Real.sqrt_pos.2 (hLp W)
+  have hsq : ∀ W, 0 < √(L W) := fun W ↦ Real.sqrt_pos.2 (hLp W)
   have e : ∫ W, u W * ψ W = ∫ W, (√(L W) * u W) * (ψ W / √(L W)) :=
-    integral_congr_ae (Filter.Eventually.of_forall fun W => by
+    integral_congr_ae (Filter.Eventually.of_forall fun W ↦ by
       have := (hsq W).ne'; field_simp)
   rw [e]
   refine (FMAux.ofReal_sq_integral_mul_le (hLc.sqrt.mul hu)
-    (hψ.div hLc.sqrt fun W => (hsq W).ne')).trans (le_of_eq ?_)
+    (hψ.div hLc.sqrt fun W ↦ (hsq W).ne')).trans (le_of_eq ?_)
   congr 1
-  · refine lintegral_congr fun W => ?_
+  · refine lintegral_congr fun W ↦ ?_
     show ENNReal.ofReal ((√(L W) * u W) ^ 2) = _
     rw [mul_pow, Real.sq_sqrt (hLp W).le]
-  · refine lintegral_congr fun W => ?_
+  · refine lintegral_congr fun W ↦ ?_
     show ENNReal.ofReal ((ψ W / √(L W)) ^ 2) = _
     rw [div_pow, Real.sq_sqrt (hLp W).le]
 
@@ -109,24 +112,24 @@ theorem sq_integral_sum_le_lam {ι : Type*} (S : Finset ι) (θ s : ℝ) (X : Ve
     ENNReal.ofReal ((∫ W, ∑ t ∈ S, u t W * ψ t W) ^ 2) ≤ (S.card : ℝ≥0∞) *
       ∑ t ∈ S, (∫⁻ W, ENNReal.ofReal (B.Lam Q s X W ^ θ * u t W ^ 2)) *
         ∫⁻ W, ENNReal.ofReal (ψ t W ^ 2 / B.Lam Q s X W ^ θ) := by
-  set L : Vel 3 → ℝ := fun W => B.Lam Q s X W ^ θ with hLdef
-  have hLp : ∀ W, 0 < L W := fun W => Real.rpow_pos_of_pos (B.Lam_pos_pt Q s X W) θ
+  set L : Vel 3 → ℝ := fun W ↦ B.Lam Q s X W ^ θ with hLdef
+  have hLp : ∀ W, 0 < L W := fun W ↦ Real.rpow_pos_of_pos (B.Lam_pos_pt Q s X W) θ
   have hLc : Continuous L := B.continuous_Lam_rpow_slice Q s X θ
-  have hsq : ∀ W, 0 < √(L W) := fun W => Real.sqrt_pos.2 (hLp W)
+  have hsq : ∀ W, 0 < √(L W) := fun W ↦ Real.sqrt_pos.2 (hLp W)
   have e : ∫ W, ∑ t ∈ S, u t W * ψ t W =
       ∫ W, ∑ t ∈ S, (√(L W) * u t W) * (ψ t W / √(L W)) :=
-    integral_congr_ae (Filter.Eventually.of_forall fun W => Finset.sum_congr rfl fun t _ => by
+    integral_congr_ae (Filter.Eventually.of_forall fun W ↦ Finset.sum_congr rfl fun t _ ↦ by
       have := (hsq W).ne'; field_simp)
   rw [e]
-  refine (FMAux.ofReal_sq_integral_sum_le S _ _ (fun t => hLc.sqrt.mul (hu t))
-    (fun t => (hψ t).div hLc.sqrt fun W => (hsq W).ne')).trans (le_of_eq ?_)
+  refine (FMAux.ofReal_sq_integral_sum_le S _ _ (fun t ↦ hLc.sqrt.mul (hu t))
+    (fun t ↦ (hψ t).div hLc.sqrt fun W ↦ (hsq W).ne')).trans (le_of_eq ?_)
   congr 1
-  refine Finset.sum_congr rfl fun t _ => ?_
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
   congr 1
-  · refine lintegral_congr fun W => ?_
+  · refine lintegral_congr fun W ↦ ?_
     show ENNReal.ofReal ((√(L W) * u t W) ^ 2) = _
     rw [mul_pow, Real.sq_sqrt (hLp W).le]
-  · refine lintegral_congr fun W => ?_
+  · refine lintegral_congr fun W ↦ ?_
     show ENNReal.ofReal ((ψ t W / √(L W)) ^ 2) = _
     rw [div_pow, Real.sq_sqrt (hLp W).le]
 
@@ -142,17 +145,20 @@ def LocPoly (G : PhaseFn) : Prop :=
   ∀ (X₀ : Vel 3) (a : MI), ∃ C, ∀ Y ∈ Metric.ball X₀ 1, ∀ W,
     |pdXV a 0 G Y W| ≤ C * bracket W ^ (2 * (a.abs + 2))
 
+/-- Assume `f` belongs to the phase regularity class of spatial weight exponent `η`, `G` is
+jointly smooth, and `G` has locally uniform polynomial velocity bounds on its derivatives. Then
+`fun W ↦ B'.Dab Wt s a 0 f X W * B'.Dab Wt s b 0 G X W` is integrable. -/
 theorem integrable_Dab_mul_G (B' : Background) (Wt : SpatialWeight) (s : ℝ) {η : ℝ}
     {f G : PhaseFn} (hf : IsPhaseRegular η f) (hG : Sm G) (hGb : LocPoly G) (X : Vel 3)
-    (a b : MI) : Integrable (fun W => B'.Dab Wt s a 0 f X W * B'.Dab Wt s b 0 G X W) := by
+    (a b : MI) : Integrable (fun W ↦ B'.Dab Wt s a 0 f X W * B'.Dab Wt s b 0 G X W) := by
   obtain ⟨C, hC⟩ := hGb X b
-  have hc : Continuous (fun W => pdXV b 0 G X W) := by
+  have hc : Continuous (fun W ↦ pdXV b 0 G X W) := by
     rw [pdXV_eq hG]
     exact (hG.ddLs _).continuous.comp (continuous_const.prodMk continuous_id)
   have h := (integrable_pdXV_mul hf X a 0 hc
-    (fun W => hC X (Metric.mem_ball_self one_pos) W)).const_mul
+    (fun W ↦ hC X (Metric.mem_ball_self one_pos) W)).const_mul
     (Wt.φ X ^ a.abs * B'.Cs s X ^ MI.abs 0 * (Wt.φ X ^ b.abs * B'.Cs s X ^ MI.abs 0))
-  refine h.congr (Filter.Eventually.of_forall fun W => ?_)
+  refine h.congr (Filter.Eventually.of_forall fun W ↦ ?_)
   simp only [Dab]; ring
 
 /-- `φ₁^{|l|} ∂^l ⟨f, G⟩_V = ⟨D_{l,0} f, G⟩_V + Σ (lower order)` (`coef_split` for a general
@@ -160,37 +166,37 @@ test function `G`). -/
 theorem coef_split_G (B' : Background) (Wt : SpatialWeight) (s : ℝ) {η : ℝ}
     {f G : PhaseFn} (hf : IsPhaseRegular η f) (hG : Sm G) (hGb : LocPoly G) (l : List (Fin 3))
     (X : Vel 3) :
-    Wt.φ X ^ l.length * dXL l (Iv fun Y W => f Y W * G Y W) X =
+    Wt.φ X ^ l.length * dXL l (Iv fun Y W ↦ f Y W * G Y W) X =
       (∫ W, B'.Dab Wt s (cnt l) 0 f X W * G X W) +
       ∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
         B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W := by
   have hfS : Sm f := hf.1
   have hL := LDX_mul hf hG hGb
   rw [hL.dXL_Iv, Iv, ← integral_const_mul]
-  have hD0 : ∀ W, B'.Dab Wt s 0 0 G X W = G X W := fun W => by rw [Dab_zero]
-  have i1 : Integrable (fun W => B'.Dab Wt s (cnt l) 0 f X W * G X W) := by
+  have hD0 : ∀ W, B'.Dab Wt s 0 0 G X W = G X W := fun W ↦ by rw [Dab_zero]
+  have i1 : Integrable (fun W ↦ B'.Dab Wt s (cnt l) 0 f X W * G X W) := by
     have h := integrable_Dab_mul_G B' Wt s hf hG hGb X (cnt l) 0
     simpa only [hD0] using h
-  have i2 : Integrable (fun W => ∑ j : Fin (partsNR l).length,
+  have i2 : Integrable (fun W ↦ ∑ j : Fin (partsNR l).length,
       B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
         B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W) :=
-    integrable_finsetSum _ fun j _ => integrable_Dab_mul_G B' Wt s hf hG hGb X _ _
-  have hS : Sm (fun Y W => f Y W * G Y W) := hfS.mul hG
+    integrable_finsetSum _ fun j _ ↦ integrable_Dab_mul_G B' Wt s hf hG hGb X _ _
+  have hS : Sm (fun Y W ↦ f Y W * G Y W) := hfS.mul hG
   rw [← integral_add i1 i2]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun W => ?_)
-  show Wt.φ X ^ l.length * ddL (l.map eX) (fun Y W => f Y W * G Y W) X W = _
+  refine integral_congr_ae (Filter.Eventually.of_forall fun W ↦ ?_)
+  show Wt.φ X ^ l.length * ddL (l.map eX) (fun Y W ↦ f Y W * G Y W) X W = _
   have hfW := contDiff_sliceX hfS W
   have hGW := contDiff_sliceX hG W
   rw [ddL_eX_slice hS]
   beta_reduce
   rw [dXL_mul hfW hGW, mul_add,
     ← Fin.sum_univ_fun_getElem (partsNR l)
-      (fun p => dXL p.1 (fun Y => f Y W) X * dXL p.2 (fun Y => G Y W) X),
+      (fun p ↦ dXL p.1 (fun Y ↦ f Y W) X * dXL p.2 (fun Y ↦ G Y W) X),
     Finset.mul_sum]
   congr 1
   · simp only [Dab, miabs_cnt, miabs_zero, pow_zero, mul_one, ← dXL_slice_eq hfS l X W]
     ring
-  · refine Finset.sum_congr rfl fun j _ => ?_
+  · refine Finset.sum_congr rfl fun j _ ↦ ?_
     have hc := cnt_le_of_parts (List.getElem_mem j.2)
     simp only [Dab, miabs_zero, pow_zero, mul_one, ← dXL_slice_eq hfS _ X W,
       ← dXL_slice_eq hG _ X W]
@@ -207,10 +213,10 @@ theorem locPoly_of_gauss (B' : Background) (Wt : SpatialWeight) (s : ℝ) {G : P
   obtain ⟨K, N, hK⟩ := hb a
   have hφpos : ∀ X, 0 < Wt.φ X := by
     obtain ⟨c, C, hc, h⟩ := Wt.comparable
-    exact fun X => lt_of_lt_of_le (mul_pos hc (bracket_pos X)) (h X).1
+    exact fun X ↦ lt_of_lt_of_le (mul_pos hc (bracket_pos X)) (h X).1
   obtain ⟨cφ, hcφ, hφ⟩ := lower_on_ball Wt.contDiff.continuous hφpos X₀
   obtain ⟨cC, hcC, hCs⟩ := lower_on_ball (SpAux.contDiff_Cs B' s).continuous
-    (fun X => B'.Cs_pos s X) X₀
+    (fun X ↦ B'.Cs_pos s X) X₀
   obtain ⟨Wm, hWm⟩ := (isCompact_closedBall X₀ 1).exists_bound_of_continuousOn hw.continuousOn
   obtain ⟨Cμ, hCμ⟩ := bracket_pow_sqrt_mu_le N
   set C₀ := |K| * Wm * (√(cC⁻¹ ^ 3) * Cμ) / cφ ^ a.abs
@@ -219,7 +225,7 @@ theorem locPoly_of_gauss (B' : Background) (Wt : SpatialWeight) (s : ℝ) {G : P
     (mul_nonneg (pow_nonneg (bracket_pos (0 : Vel 3)).le N) (Real.sqrt_nonneg _)).trans
       (hCμ 0)
   have hC₀ : 0 ≤ C₀ := by positivity
-  refine ⟨C₀, fun Y hY W => ?_⟩
+  refine ⟨C₀, fun Y hY W ↦ ?_⟩
   have hφY := hφpos Y
   have hC := B'.Cs_pos s Y
   have h1 := hK Y W
@@ -258,7 +264,7 @@ theorem coef_sq_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (B' : Background) (s : �
     (l : List (Fin 3)) (X : Vel 3) (N : ℕ) {c : ℝ}
     (hc : ∀ a : MI, a.abs ≤ l.length → ∀ W,
       |B'.Dab Wt s a 0 G X W| ≤ c * (bracket (B'.Vring s X W) ^ N * √(B'.M1 s X W))) :
-    ENNReal.ofReal ((Wt.φ X ^ l.length * dXL l (Iv fun Y W => f Y W * G Y W) X) ^ 2) ≤
+    ENNReal.ofReal ((Wt.φ X ^ l.length * dXL l (Iv fun Y W ↦ f Y W * G Y W) X) ^ 2) ≤
       ENNReal.ofReal ((2 + 2 * 4 ^ l.length) * (c ^ 2 / B'.Cs s X ^ ((Q.γ + 3) * θ))) *
         gaussMom N * ∑ q ∈ miPairs l.length,
           ∫⁻ W, ENNReal.ofReal (B'.Lam Q s X W ^ θ * B'.Dab Wt s q.1 q.2 f X W ^ 2) := by
@@ -272,13 +278,13 @@ theorem coef_sq_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (B' : Background) (s : �
     intro a ha
     have hmem : (a, (0 : MI)) ∈ miPairs l.length :=
       mem_miPairs.2 (show a.abs + MI.abs 0 ≤ l.length by rw [miabs_zero]; omega)
-    have h := Finset.single_le_sum (f := fun q : MI × MI => ∫⁻ W, ENNReal.ofReal
-      (B'.Lam Q s X W ^ θ * B'.Dab Wt s q.1 q.2 f X W ^ 2)) (fun _ _ => zero_le) hmem
+    have h := Finset.single_le_sum (f := fun q : MI × MI ↦ ∫⁻ W, ENNReal.ofReal
+      (B'.Lam Q s X W ^ θ * B'.Dab Wt s q.1 q.2 f X W ^ 2)) (fun _ _ ↦ zero_le) hmem
     rw [hSdef]
     exact h
   have hψ : ∀ a : MI, a.abs ≤ l.length →
       ∫⁻ W, ENNReal.ofReal (B'.Dab Wt s a 0 G X W ^ 2 / B'.Lam Q s X W ^ θ) ≤ E :=
-    fun a ha => B'.lintegral_sq_div_lam_le Q hθ s X N (hc a ha)
+    fun a ha ↦ B'.lintegral_sq_div_lam_le Q hθ s X N (hc a ha)
   rw [coef_split_G B' Wt s hf hG hGb l X]
   refine (ofReal_sq_add_le _ _).trans ?_
   have h1 : ENNReal.ofReal ((∫ W, B'.Dab Wt s (cnt l) 0 f X W * G X W) ^ 2) ≤ S * E := by
@@ -297,8 +303,8 @@ theorem coef_sq_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (B' : Background) (s : �
         B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W) ^ 2) ≤
       ((4 ^ l.length : ℕ) : ℝ≥0∞) * (S * E) := by
     refine (B'.sq_integral_sum_le_lam Q Finset.univ θ s X
-      (fun j => cont_Dab_slice B' Wt s _ 0 hfS X)
-      (fun j => cont_Dab_slice B' Wt s _ 0 hG X)).trans ?_
+      (fun j ↦ cont_Dab_slice B' Wt s _ 0 hfS X)
+      (fun j ↦ cont_Dab_slice B' Wt s _ 0 hG X)).trans ?_
     calc ((Finset.univ : Finset (Fin (partsNR l).length)).card : ℝ≥0∞) *
           ∑ j : Fin (partsNR l).length, (∫⁻ W, ENNReal.ofReal (B'.Lam Q s X W ^ θ *
             B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W ^ 2)) *
@@ -340,6 +346,7 @@ def lstPart (α : MI) : Option (Fin (partsNR (lX α)).length) → List (Fin 3) �
   | some j => ((partsNR (lX α))[j.1].1, cnt (partsNR (lX α))[j.1].2)
 
 open PhaseCalc in
+/-- `(lstPart α o).1.length + (lstPart α o).2.abs` equals `α.abs`. -/
 theorem lstPart_abs (α : MI) (o : Option (Fin (partsNR (lX α)).length)) :
     (lstPart α o).1.length + (lstPart α o).2.abs = α.abs := by
   rcases o with _ | j
@@ -368,49 +375,49 @@ theorem sq_pairing_macro_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (α β : MI) :
       ∀ (X : Vel 3) (N : ℕ) (c : ℝ), (∀ i (a : MI), a.abs ≤ α.abs → ∀ W,
         |B'.Dab Wt s a 0 (G i) X W| ≤ c * (bracket (B'.Vring s X W) ^ N * √(B'.M1 s X W))) →
       ∀ u : Vel 3 → ℝ, Continuous u →
-      ENNReal.ofReal ((∫ V, B'.Dab Wt s α β (fun Y V => ∑ i,
-          Iv (fun Y W => g Y W * G i Y W) Y * B'.basis i s Y V) X V * u V) ^ 2) ≤
+      ENNReal.ofReal ((∫ V, B'.Dab Wt s α β (fun Y V ↦ ∑ i,
+          Iv (fun Y W ↦ g Y W * G i Y W) Y * B'.basis i s Y V) X V * u V) ^ 2) ≤
         ENNReal.ofReal (K * (c ^ 2 / (B'.Cs s X ^ ((Q.γ + 3) * θ)) ^ 2)) * gaussMom N *
           gaussMom (2 * (α.abs + β.abs + 2)) *
           (∑ q ∈ miPairs α.abs, ∫⁻ W, ENNReal.ofReal
             (B'.Lam Q s X W ^ θ * B'.Dab Wt s q.1 q.2 g X W ^ 2)) *
           ∫⁻ W, ENNReal.ofReal (B'.Lam Q s X W ^ θ * u W ^ 2) := by
   set ι := Fin 5 × Option (Fin (partsNR (lX α)).length)
-  choose KΦ hKΦ0 hKΦ using fun t : ι => Dab_basis_le B Wt t.1 (lstPart α t.2).2 β
+  choose KΦ hKΦ0 hKΦ using fun t : ι ↦ Dab_basis_le B Wt t.1 (lstPart α t.2).2 β
   set KB := ∑ t : ι, KΦ t
-  have hKB : ∀ t, KΦ t ≤ KB := fun t =>
-    Finset.single_le_sum (f := KΦ) (fun t _ => hKΦ0 t) (Finset.mem_univ t)
-  have hKB0 : 0 ≤ KB := Finset.sum_nonneg fun t _ => hKΦ0 t
+  have hKB : ∀ t, KΦ t ≤ KB := fun t ↦
+    Finset.single_le_sum (f := KΦ) (fun t _ ↦ hKΦ0 t) (Finset.mem_univ t)
+  have hKB0 : 0 ≤ KB := Finset.sum_nonneg fun t _ ↦ hKΦ0 t
   set M := 2 * (α.abs + β.abs + 2)
   set cd : ℝ := (Fintype.card ι : ℝ)
   refine ⟨cd * cd * (2 + 2 * 4 ^ α.abs) * KB ^ 2, by positivity,
-    fun B' hB' s hs η g hg G hGs hGb X N c hc u hu => ?_⟩
+    fun B' hB' s hs η g hg G hGs hGb X N c hc u hu ↦ ?_⟩
   have hgS : Sm g := hg.1
-  have hci : ∀ i, ContDiff ℝ ∞ (Iv fun Y W => g Y W * G i Y W) := fun i =>
+  have hci : ∀ i, ContDiff ℝ ∞ (Iv fun Y W ↦ g Y W * G i Y W) := fun i ↦
     (LDX_mul hg (hGs i) (hGb i)).contDiff
-  set coef : ι → ℝ := fun t => Wt.φ X ^ (lstPart α t.2).1.length *
-    dXL (lstPart α t.2).1 (Iv fun Y W => g Y W * G t.1 Y W) X with hcoef
-  set ψ : ι → Vel 3 → ℝ := fun t V => coef t *
+  set coef : ι → ℝ := fun t ↦ Wt.φ X ^ (lstPart α t.2).1.length *
+    dXL (lstPart α t.2).1 (Iv fun Y W ↦ g Y W * G t.1 Y W) X with hcoef
+  set ψ : ι → Vel 3 → ℝ := fun t V ↦ coef t *
     B'.Dab Wt s (lstPart α t.2).2 β (B'.basis t.1 s) X V with hψ
-  have hexp : ∀ V, B'.Dab Wt s α β (fun Y V => ∑ i,
-      Iv (fun Y W => g Y W * G i Y W) Y * B'.basis i s Y V) X V = ∑ t : ι, ψ t V := by
+  have hexp : ∀ V, B'.Dab Wt s α β (fun Y V ↦ ∑ i,
+      Iv (fun Y W ↦ g Y W * G i Y W) Y * B'.basis i s Y V) X V = ∑ t : ι, ψ t V := by
     intro V
-    have hsm : ∀ i, Sm (mulX (Iv fun Y W => g Y W * G i Y W) (B'.basis i s)) :=
-      fun i => (sm_basis B' i s).mulX (hci i)
-    have e : (fun Y V => ∑ i, Iv (fun Y W => g Y W * G i Y W) Y * B'.basis i s Y V) =
-        fun Y V => ∑ i, mulX (Iv fun Y W => g Y W * G i Y W) (B'.basis i s) Y V := rfl
+    have hsm : ∀ i, Sm (mulX (Iv fun Y W ↦ g Y W * G i Y W) (B'.basis i s)) :=
+      fun i ↦ (sm_basis B' i s).mulX (hci i)
+    have e : (fun Y V ↦ ∑ i, Iv (fun Y W ↦ g Y W * G i Y W) Y * B'.basis i s Y V) =
+        fun Y V ↦ ∑ i, mulX (Iv fun Y W ↦ g Y W * G i Y W) (B'.basis i s) Y V := rfl
     rw [e, Dab_finsum B' Wt s Finset.univ hsm, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [B'.Dab_mulX_option Wt s (hci i) (sm_basis B' i s)]
-  have hint : ∫ V, B'.Dab Wt s α β (fun Y V => ∑ i,
-      Iv (fun Y W => g Y W * G i Y W) Y * B'.basis i s Y V) X V * u V =
+  have hint : ∫ V, B'.Dab Wt s α β (fun Y V ↦ ∑ i,
+      Iv (fun Y W ↦ g Y W * G i Y W) Y * B'.basis i s Y V) X V * u V =
       ∫ V, ∑ t : ι, u V * ψ t V :=
-    integral_congr_ae (Filter.Eventually.of_forall fun V => by
+    integral_congr_ae (Filter.Eventually.of_forall fun V ↦ by
       simp only
       rw [hexp, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun t _ => by ring)
+      exact Finset.sum_congr rfl fun t _ ↦ by ring)
   rw [hint]
-  have hψc : ∀ t, Continuous (ψ t) := fun t =>
+  have hψc : ∀ t, Continuous (ψ t) := fun t ↦
     continuous_const.mul (cont_Dab_slice B' Wt s _ β (sm_basis B' t.1 s) X)
   set A := ∫⁻ W, ENNReal.ofReal (B'.Lam Q s X W ^ θ * u W ^ 2)
   set S := ∑ q ∈ miPairs α.abs, ∫⁻ W, ENNReal.ofReal
@@ -440,7 +447,7 @@ theorem sq_pairing_macro_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (α β : MI) :
       _ = _ := by ring
     refine (B'.lintegral_sq_div_lam_le Q hθ s X M hb).trans ?_
     have hc2 := coef_sq_le Q Wt hθ B' s hg (hGs t.1) (hGb t.1) (lstPart α t.2).1 X N
-      (c := c) (fun a ha W => hc t.1 a (by omega) W)
+      (c := c) (fun a ha W ↦ hc t.1 a (by omega) W)
     have hS : ∑ q ∈ miPairs (lstPart α t.2).1.length, ∫⁻ W, ENNReal.ofReal
         (B'.Lam Q s X W ^ θ * B'.Dab Wt s q.1 q.2 g X W ^ 2) ≤ S :=
       Finset.sum_le_sum_of_subset (miPairs_mono (by omega))
@@ -453,7 +460,7 @@ theorem sq_pairing_macro_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (α β : MI) :
     gcongr
     refine hc2.trans ?_
     gcongr
-  refine (B'.sq_integral_sum_le_lam Q Finset.univ θ s X (fun _ => hu) hψc).trans ?_
+  refine (B'.sq_integral_sum_le_lam Q Finset.univ θ s X (fun _ ↦ hu) hψc).trans ?_
   calc ((Finset.univ : Finset ι).card : ℝ≥0∞) * ∑ t : ι, A *
         ∫⁻ W, ENNReal.ofReal (ψ t W ^ 2 / B'.Lam Q s X W ^ θ)
       ≤ ((Finset.univ : Finset ι).card : ℝ≥0∞) * ∑ _t : ι, A *
@@ -481,28 +488,31 @@ theorem sq_pairing_macro_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (α β : MI) :
 open SymCalc in
 /-- The test functions `d̃_M Φᵢ`: `|D_{a,0}(d̃_M Φᵢ)| ≤ K C̄_s⟨X⟩⁻¹ ⟨V̊⟩^{2|a|+5} M₁^{1/2}`. -/
 theorem dMt_basis_gauss (i : Fin 5) (a : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → ∀ s,
-    0 ≤ s → ∀ X W, |B'.Dab Wt s a 0 (fun Y W => B'.dMtilde s Y W * B'.basis i s Y W) X W| ≤
+    0 ≤ s → ∀ X W, |B'.Dab Wt s a 0 (fun Y W ↦ B'.dMtilde s Y W * B'.basis i s Y W) X W| ≤
       K * (B'.Cs s X * (bracket X)⁻¹) * (bracket (B'.Vring s X W) ^ (2 * a.abs + 5) *
           √(B'.M1 s X W)) := by
   obtain ⟨C, hC, h⟩ := GaussSym.Dab_le
     ((scale_basic_to_gauss B Wt (sym_dMtilde B Wt)).mul (gsym_basis B Wt i)) a 0
-  refine ⟨C, hC, fun B' hB' s hs X W => (h B' hB' s hs X W).trans (le_of_eq ?_)⟩
+  refine ⟨C, hC, fun B' hB' s hs X W ↦ (h B' hB' s hs X W).trans (le_of_eq ?_)⟩
   simp only [jv, vr, FMAux.miabs_zero, zero_add]
   ring
 
 open SymCalc PhaseCalc in
+/-- `fun Y W ↦ B'.dMtilde s Y W * B'.basis i s Y W` is jointly smooth. -/
 theorem sm_dMt_basis (B' : Background) (i : Fin 5) (s : ℝ) :
-    Sm (fun Y W => B'.dMtilde s Y W * B'.basis i s Y W) :=
+    Sm (fun Y W ↦ B'.dMtilde s Y W * B'.basis i s Y W) :=
   (SpAux.sm_dMtilde B' s).mul (FMAux.sm_basis B' i s)
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then `fun Y W ↦ B'.dMtilde s Y W * B'.basis i s Y W` has
+locally uniform polynomial velocity bounds on its derivatives. -/
 theorem locPoly_dMt_basis {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
-    (i : Fin 5) : FMAux.LocPoly (fun Y W => B'.dMtilde s Y W * B'.basis i s Y W) := by
-  refine FMAux.locPoly_of_gauss B' Wt s (w := fun X => B'.Cs s X * (bracket X)⁻¹)
+    (i : Fin 5) : FMAux.LocPoly (fun Y W ↦ B'.dMtilde s Y W * B'.basis i s Y W) := by
+  refine FMAux.locPoly_of_gauss B' Wt s (w := fun X ↦ B'.Cs s X * (bracket X)⁻¹)
     (((SpAux.contDiff_Cs B' s).continuous).mul
-      (continuous_bracket.inv₀ fun X => (bracket_pos X).ne')) fun a => ?_
+      (continuous_bracket.inv₀ fun X ↦ (bracket_pos X).ne')) fun a ↦ ?_
   obtain ⟨K, -, hK⟩ := B.dMt_basis_gauss Wt i a
-  exact ⟨K, 2 * a.abs + 5, fun X W => (hK B' hB' s hs X W).trans (le_of_eq (by ring))⟩
+  exact ⟨K, 2 * a.abs + 5, fun X W ↦ (hK B' hB' s hs X W).trans (le_of_eq (by ring))⟩
 
 /-! ### Integration in `X` -/
 
@@ -514,16 +524,16 @@ theorem ofReal_abs_integral_le_of_sq (η : ℝ) {F : Vel 3 → ℝ} {S A : Vel 3
     ENNReal.ofReal |∫ X, bracket X ^ η * F X| ≤ K ^ (1 / 2 : ℝ) *
       ((∫⁻ X, ENNReal.ofReal (bracket X ^ η) * S X) ^ (1 / 2 : ℝ) *
         (∫⁻ X, ENNReal.ofReal (bracket X ^ η) * A X) ^ (1 / 2 : ℝ)) := by
-  have hw : Measurable fun X : Vel 3 => ENNReal.ofReal (bracket X ^ η) :=
+  have hw : Measurable fun X : Vel 3 ↦ ENNReal.ofReal (bracket X ^ η) :=
       measurable_ofReal_bracket η
   rw [← Real.norm_eq_abs, ofReal_norm]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   have hpt : ∀ X : Vel 3, ‖bracket X ^ η * F X‖ₑ ≤ K ^ (1 / 2 : ℝ) *
       ((ENNReal.ofReal (bracket X ^ η) * S X) ^ (1 / 2 : ℝ) *
         (ENNReal.ofReal (bracket X ^ η) * A X) ^ (1 / 2 : ℝ)) := by
     intro X
     have hJ : 0 ≤ bracket X ^ η := Real.rpow_nonneg (bracket_pos X).le _
-    rw [enorm_mul, Real.enorm_eq_ofReal hJ, Real.enorm_eq_ofReal_abs]
+    rw [eNorm_mul, Real.eNorm_eq_ofReal hJ, Real.eNorm_eq_ofReal_abs]
     have h1 : ENNReal.ofReal |F X| = ENNReal.ofReal (F X ^ 2) ^ (1 / 2 : ℝ) := by
       rw [ENNReal.ofReal_rpow_of_nonneg (sq_nonneg _) (by norm_num), ← Real.sqrt_eq_rpow,
         Real.sqrt_sq_eq_abs]
@@ -542,7 +552,7 @@ theorem ofReal_abs_integral_le_of_sq (η : ℝ) {F : Vel 3 → ℝ} {S A : Vel 3
           rw [h2]
           ring
   refine (lintegral_mono hpt).trans ?_
-  have hm : Measurable fun X => (ENNReal.ofReal (bracket X ^ η) * S X) ^ (1 / 2 : ℝ) *
+  have hm : Measurable fun X ↦ (ENNReal.ofReal (bracket X ^ η) * S X) ^ (1 / 2 : ℝ) *
       (ENNReal.ofReal (bracket X ^ η) * A X) ^ (1 / 2 : ℝ) :=
     ((hw.mul hS).pow_const _).mul ((hw.mul hA).pow_const _)
   rw [lintegral_const_mul _ hm]
@@ -550,6 +560,8 @@ theorem ofReal_abs_integral_le_of_sq (η : ℝ) {F : Vel 3 → ℝ} {S A : Vel 3
   exact ENNReal.lintegral_mul_norm_pow_le (hw.mul hS).aemeasurable (hw.mul hA).aemeasurable
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- If `0 ≤ x`, then `ENNReal.ofReal x ^ (1 / 2 : ℝ)` equals the nonnegative extended-real value
+of `√x`. -/
 theorem ofReal_rpow_half {x : ℝ} (hx : 0 ≤ x) :
     ENNReal.ofReal x ^ (1 / 2 : ℝ) = ENNReal.ofReal (√x) := by
   rw [ENNReal.ofReal_rpow_of_nonneg hx (by norm_num), Real.sqrt_eq_rpow]
@@ -565,11 +577,11 @@ theorem sum_lintegral_lam_le {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) : ∃ C : �
         (∑ q ∈ T', (YNormSq η (B'.Dab Wt s q.1 q.2 g)).toReal) ^ (1 - θ) *
         (∑ q ∈ T', (B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g)).toReal) ^ θ) := by
   obtain ⟨C, hC, hI⟩ := lintegral_lam_rpow_le Q
-  refine ⟨C, hC, fun B' s η hs g hg T T' hT => ?_⟩
+  refine ⟨C, hC, fun B' s η hs g hg T T' hT ↦ ?_⟩
   set N := ∑ q ∈ T', (YNormSq η (B'.Dab Wt s q.1 q.2 g)).toReal
   set L := ∑ q ∈ T', (B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g)).toReal
-  have hN0 : 0 ≤ N := Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
-  have hL0 : 0 ≤ L := Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
+  have hN0 : 0 ≤ N := Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
+  have hL0 : 0 ≤ L := Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
   have hterm : ∀ q ∈ T, ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
       ∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V ^ θ * B'.Dab Wt s q.1 q.2 g X V ^ 2) ≤
       ENNReal.ofReal (C ^ θ * N ^ (1 - θ) * L ^ θ) := by
@@ -579,13 +591,13 @@ theorem sum_lintegral_lam_le {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) : ∃ C : �
     have hY : YNormSq η (B'.Dab Wt s q.1 q.2 g) ≤ ENNReal.ofReal N := by
       rw [← ENNReal.ofReal_toReal (YNormSq_lt_top_ml hgq).ne]
       exact ENNReal.ofReal_le_ofReal (Finset.single_le_sum
-        (f := fun q : MI × MI => (YNormSq η (B'.Dab Wt s q.1 q.2 g)).toReal)
-        (fun _ _ => ENNReal.toReal_nonneg) (hT hq))
+        (f := fun q : MI × MI ↦ (YNormSq η (B'.Dab Wt s q.1 q.2 g)).toReal)
+        (fun _ _ ↦ ENNReal.toReal_nonneg) (hT hq))
     have hLq : B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g) ≤ ENNReal.ofReal L := by
       rw [← ENNReal.ofReal_toReal (B'.YLamNormSq_lt_top_ml Q hgq hs).ne]
       exact ENNReal.ofReal_le_ofReal (Finset.single_le_sum
-        (f := fun q : MI × MI => (B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g)).toReal)
-        (fun _ _ => ENNReal.toReal_nonneg) (hT hq))
+        (f := fun q : MI × MI ↦ (B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g)).toReal)
+        (fun _ _ ↦ ENNReal.toReal_nonneg) (hT hq))
     calc YNormSq η (B'.Dab Wt s q.1 q.2 g) ^ (1 - θ) *
           (ENNReal.ofReal C * B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g)) ^ θ
         ≤ ENNReal.ofReal N ^ (1 - θ) * (ENNReal.ofReal C * ENNReal.ofReal L) ^ θ := by

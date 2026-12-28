@@ -67,7 +67,7 @@ noncomputable def WkpU.derivtoLpₗ (n : ℕ+) (hn : n ≤ k) (s : Fin n → Fin
 /-- `f ↦ Dˢf ∈ Lᵖ(U)` as a continuous linear map of operator norm `≤ 1`. -/
 noncomputable def WkpU.derivtoLpCLM (n : ℕ+) (hn : n ≤ k) (s : Fin n → Fin d) :
     WkpU d k p U hU →L[ℝ] Lp ℝ p (μU d U) :=
-  LinearMap.mkContinuous (WkpU.derivtoLpₗ n hn s) 1 fun f => by
+  LinearMap.mkContinuous (WkpU.derivtoLpₗ n hn s) 1 fun f ↦ by
     rw [one_mul]; exact WkpU.norm_derivtoLp_le f n hn s
 
 @[simp] theorem WkpU.derivtoLpCLM_apply (n : ℕ+) (hn : n ≤ k) (s : Fin n → Fin d)

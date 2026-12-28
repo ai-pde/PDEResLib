@@ -258,7 +258,7 @@ theorem carlemanAngle_le_iff_mul_le {t a θ₀ : ℝ}
 bounds on a positive interval contained in the forward hemisphere. -/
 theorem exists_angular_power_bounds_of_tendsto (K : CollisionKernel 3) (s b₀ : ℝ)
     (hb₀ : 0 < b₀)
-    (h : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (h : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ θ₀ ∈ Ioc (0 : ℝ) (Real.pi / 2), ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
       ∀ θ ∈ Ioc 0 θ₀, c * θ ^ (-2 - 2 * s) ≤ K.ang (Real.cos θ) ∧
@@ -270,7 +270,7 @@ theorem exists_angular_power_bounds_of_tendsto (K : CollisionKernel 3) (s b₀ :
   obtain ⟨δ, hd, hsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.mp hmem
   let θ₀ := min δ (Real.pi / 2)
   refine ⟨θ₀, ⟨lt_min hd (by positivity), min_le_right _ _⟩, b₀ / 2, 2 * b₀,
-    by positivity, by positivity, fun θ hθ => ?_⟩
+    by positivity, by positivity, fun θ hθ ↦ ?_⟩
   have hp := Real.rpow_pos_of_pos hθ.1 (2 + 2 * s)
   have hθ' := hsub (show θ ∈ Ioc 0 δ from ⟨hθ.1, hθ.2.trans (min_le_left _ _)⟩)
   change b₀ / 2 < θ ^ (2 + 2 * s) * K.ang (Real.cos θ) ∧
@@ -308,7 +308,7 @@ theorem exists_carlemanDensity_comparable_on_cone (K : CollisionKernel 3)
       A * W ≤ D ∧ D ≤ B * W := by
   let M := (2 : ℝ) ^ |α + 1 + 2 * s| * 2 ^ |β|
   refine ⟨4 * c * Real.pi ^ (-2 - 2 * s) / M, 4 * C * M, ?_, ?_,
-    fun e y t he hy ht hy' => ?_⟩
+    fun e y t he hy ht hy' ↦ ?_⟩
   · unfold M
     positivity
   · unfold M

@@ -40,10 +40,10 @@ theorem neumann_compatibility (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x) :
     ∫ x in Ω, f x = ∫ x, g x ∂PDEResLib.boundaryMeasure Ω := by
   have h1 : ∫ x in Ω, f x = ∫ x in Ω, Δ u x :=
-    setIntegral_congr_fun hΩ.measurableSet fun x hx => (hpde x hx).symm
+    setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ (hpde x hx).symm
   have h2 : ∫ x, g x ∂PDEResLib.boundaryMeasure Ω =
       ∫ x, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω :=
-    setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx => (hbc x hx).symm
+    setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ (hbc x hx).symm
   rw [h1, h2]
   exact integral_laplacian_eq_boundary_flux hb hC1 hO hΩO hu
 
@@ -64,8 +64,8 @@ theorem exists_continuous_no_neumann_solution (hΩ : IsOpen Ω) (hb : IsBounded 
   by_contra hall
   push Not at hall
   -- Apply to f = 0 and f = 1
-  obtain ⟨u₀, hu₀, hpde₀, hbc₀⟩ := hall (fun _ => 0) continuous_const
-  obtain ⟨u₁, hu₁, hpde₁, hbc₁⟩ := hall (fun _ => 1) continuous_const
+  obtain ⟨u₀, hu₀, hpde₀, hbc₀⟩ := hall (fun _ ↦ 0) continuous_const
+  obtain ⟨u₁, hu₁, hpde₁, hbc₁⟩ := hall (fun _ ↦ 1) continuous_const
   -- By neumann_compatibility, ∫_Ω f = ∫_∂Ω 1 for both
   have e₀ := neumann_compatibility hΩ hb hC1 hO hΩO hu₀ hpde₀ hbc₀
   have e₁ := neumann_compatibility hΩ hb hC1 hO hΩO hu₁ hpde₁ hbc₁
@@ -93,10 +93,10 @@ theorem neumann_compatibility_helmholtz (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   have hIlap : IntegrableOn (Δ u) Ω :=
     ((hlap.mono hΩO).integrableOn_compact hK).mono_set subset_closure
   have h1 : ∫ x in Ω, f x = ∫ x in Ω, (Δ u x - K * u x) :=
-    setIntegral_congr_fun hΩ.measurableSet fun x hx => (hpde x hx).symm
+    setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ (hpde x hx).symm
   have h2 : ∫ x, g x ∂PDEResLib.boundaryMeasure Ω =
       ∫ x, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω :=
-    setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx => (hbc x hx).symm
+    setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ (hbc x hx).symm
   rw [h2, ← integral_laplacian_eq_boundary_flux hb hC1 hO hΩO hu, h1,
     integral_sub hIlap (hIu.const_mul K), integral_const_mul]
   ring

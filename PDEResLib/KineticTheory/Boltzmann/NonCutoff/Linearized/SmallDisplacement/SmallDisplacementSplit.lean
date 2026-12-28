@@ -27,7 +27,6 @@ theorem lintegral_smallDisplacement_incoming_sq (q θ₀ : ℝ)
     ∫⁻ v, smallDisplacementFrequency q θ₀ v * ENNReal.ofReal (g v ^ 2) :=
   lintegral_collision_incoming_sq_withDensity (measurable_smallDisplacementDensity q θ₀) hg
 
-set_option maxHeartbeats 1000000 in
 /-- The model energy is the loss-frequency quadratic term plus the incoming cross term
 minus the two outgoing gain terms. A finite incoming diagonal suffices for the decomposition. -/
 theorem smallDisplacementDirichletForm_split (q θ₀ : ℝ)
@@ -45,7 +44,7 @@ theorem smallDisplacementDirichletForm_split (q θ₀ : ℝ)
   let a (x : Z) := perturbationTest g (collisionPair x).1
   have ha : Measurable a := (measurable_perturbationTest hg).comp
     (measurable_fst.comp continuous_collisionPair.measurable)
-  have haI : Integrable (fun x => a x ^ 2) μ := by
+  have haI : Integrable (fun x ↦ a x ^ 2) μ := by
     refine ⟨(ha.pow_const _).aestronglyMeasurable, ?_⟩
     unfold HasFiniteIntegral
     simp_rw [← ofReal_norm, Real.norm_of_nonneg (sq_nonneg (a _))]
@@ -55,7 +54,7 @@ theorem smallDisplacementDirichletForm_split (q θ₀ : ℝ)
   rw [smallDisplacementDirichletForm, linearizedEnergy_split_of_symmetries
     (map_smallDisplacementCollisionPair_eq q θ₀)
     (measurePreserving_exchangeParticleLabels q θ₀) hg haI]
-  rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x => sq_nonneg (a x))
+  rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x ↦ sq_nonneg (a x))
     haI.aestronglyMeasurable, lintegral_smallDisplacement_incoming_sq q θ₀ hg]
 
 /-- After conjugating the model form, the diagonal is bounded above and below
@@ -78,8 +77,8 @@ theorem exists_smallDisplacement_diagonal_bounds (hd : 2 ≤ d) (γ α : ℝ)
     ring
   obtain ⟨c, hc, hct, hlo⟩ := exists_smallDisplacementFrequency_ge_weight hd γ α hθ₀
   obtain ⟨C, hCt, hhi⟩ := exists_smallDisplacementFrequency_le hd hq θ₀
-  refine ⟨c, C, hc, hct, hCt, fun u hu => ?_⟩
-  have hu₂ : Measurable (fun v => ENNReal.ofReal (u v ^ 2)) :=
+  refine ⟨c, C, hc, hct, hCt, fun u hu ↦ ?_⟩
+  have hu₂ : Measurable (fun v ↦ ENNReal.ofReal (u v ^ 2)) :=
     (hu.pow_const _).ennreal_ofReal
   constructor
   · rw [← lintegral_const_mul _ hu₂]

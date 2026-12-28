@@ -72,20 +72,20 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coe
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Multiplier
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Proof
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Rellich
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.FiniteSpeedLE
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Jets
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.K5Bridge
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.L2Energy
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.LaplacianLeibniz
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.RangeLE
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.FiniteSpeedLE
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Jets
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.K5Bridge
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Energy.L2Energy
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.LaplacianLeibniz
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Basic
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.RangeLE
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.Estimates
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.FarField
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.GenEigen
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.Generation
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Space
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.TimeDependent
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.WeightedEnergy
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Energy.Space
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.TimeDependent
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Energy.WeightedEnergy
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Weights.CutoffErrors
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Weights.Phi1
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.Profile
@@ -174,26 +174,26 @@ import PDEResLib.KineticTheory.Boltzmann.Cutoff.Linearized.BoundedCollisionGain
 import PDEResLib.KineticTheory.Boltzmann.Cutoff.Linearized.BoundedCollisionModel
 import PDEResLib.KineticTheory.Boltzmann.Cutoff.StrongForm
 import PDEResLib.KineticTheory.Boltzmann.LinearizedDirichletForm
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.DualTests
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.EnergyCombination
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Moments.DualTests
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Interaction.EnergyCombination
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeCoercivity
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeInteraction
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeTransportBound
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeMacroscopic
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeTransport
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.InteractionEnergy
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.InteractionFunctional
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.MacroProjection
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.MomentTime
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.MomentWeakForm
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.MomentumStress
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.PhaseMoments
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.PolynomialBasis
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.StressL2
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.StressPairing
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.TensorTest
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.TranslationSlope
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.WeakMomentProduct
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Interaction.InteractionEnergy
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Interaction.InteractionFunctional
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Moments.MacroProjection
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.WeakTransport.MomentTime
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.WeakTransport.MomentWeakForm
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Stress.MomentumStress
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Moments.PhaseMoments
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Moments.PolynomialBasis
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Stress.StressL2
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Stress.StressPairing
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.WeakTransport.TensorTest
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Interaction.TranslationSlope
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.WeakTransport.WeakMomentProduct
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.AngularMoments
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.PowerLaw
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.ScaledMomentumTransfer
@@ -409,14 +409,14 @@ import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacro
 import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroAux
 import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroRegular
 import PDEResLib.KineticTheory.Implosion.Spaces.WeightedElliptic
-import PDEResLib.KineticTheory.Landau.Basic
-import PDEResLib.KineticTheory.Landau.Coercivity
-import PDEResLib.KineticTheory.Landau.CoercivityDensity
-import PDEResLib.KineticTheory.Landau.CollisionIntegrable
-import PDEResLib.KineticTheory.Landau.Conservation
-import PDEResLib.KineticTheory.Landau.Equation
-import PDEResLib.KineticTheory.Landau.FluxIdentity
-import PDEResLib.KineticTheory.Landau.GammaContinuity
+import PDEResLib.KineticTheory.Landau.Operator.Basic
+import PDEResLib.KineticTheory.Landau.Linearized.Coercivity
+import PDEResLib.KineticTheory.Landau.Linearized.CoercivityDensity
+import PDEResLib.KineticTheory.Landau.Operator.CollisionIntegrable
+import PDEResLib.KineticTheory.Landau.Schwartz.Conservation
+import PDEResLib.KineticTheory.Landau.Operator.Equation
+import PDEResLib.KineticTheory.Landau.Operator.FluxIdentity
+import PDEResLib.KineticTheory.Landau.Schwartz.GammaContinuity
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.A2Linear
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Representation.A2Sobolev
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Density
@@ -457,11 +457,11 @@ import PDEResLib.KineticTheory.Landau.Implosion.MicroCollision
 import PDEResLib.KineticTheory.Landau.Implosion.Parameters
 import PDEResLib.KineticTheory.Landau.Implosion.SliceEmbedding
 import PDEResLib.KineticTheory.Landau.Implosion.Statement
-import PDEResLib.KineticTheory.Landau.Linearized
-import PDEResLib.KineticTheory.Landau.MaxwellianEquilibrium
-import PDEResLib.KineticTheory.Landau.NonDivergence
-import PDEResLib.KineticTheory.Landau.Scaling
-import PDEResLib.KineticTheory.Landau.SchwartzContinuity
+import PDEResLib.KineticTheory.Landau.Linearized.Basic
+import PDEResLib.KineticTheory.Landau.Linearized.MaxwellianEquilibrium
+import PDEResLib.KineticTheory.Landau.Operator.NonDivergence
+import PDEResLib.KineticTheory.Landau.Operator.Scaling
+import PDEResLib.KineticTheory.Landau.Schwartz.SchwartzContinuity
 import PDEResLib.KineticTheory.Landau.Trilinear.Kernel
 import PDEResLib.KineticTheory.Landau.Trilinear.Lemma54
 import PDEResLib.KineticTheory.Landau.Trilinear.SigmaNorm
@@ -483,19 +483,10 @@ import PDEResLib.Toolkit.Calculus.Cutoffs.EuclideanBallSmoothCutoff
 import PDEResLib.Toolkit.Calculus.Differentiation.ConvolutionSmoothFactor
 import PDEResLib.Toolkit.Calculus.Differentiation.MinimumPrinciple
 import PDEResLib.Toolkit.Calculus.Differentiation.TaylorSegment
-import PDEResLib.Toolkit.Calculus.DivergenceTheorem.GeneralizedDivergence
-import PDEResLib.Toolkit.Calculus.DivergenceTheorem.Library.C1DomainGeometry
-import PDEResLib.Toolkit.Calculus.DivergenceTheorem.Library.DivergenceTheorem
-import PDEResLib.Toolkit.Calculus.DivergenceTheorem.Library.DivergenceTheoremApparatus
 import PDEResLib.Toolkit.Calculus.DivergenceTheorem.PeriodicDivergenceTheorem
 import PDEResLib.Toolkit.Calculus.Gluing.Borel
-import PDEResLib.Toolkit.Calculus.GraphHausdorffMeasure.Library.HypersurfaceIntegration
 import PDEResLib.Toolkit.Calculus.Integration.ParametricIntervalIntegralSmooth
-import PDEResLib.Toolkit.Calculus.Library.Divergence
-import PDEResLib.Toolkit.Calculus.Library.LipschitzRegularizedDistance
-import PDEResLib.Toolkit.Calculus.Library.PoissonKernelHalfSpace
-import PDEResLib.Toolkit.Calculus.Library.SmoothCutoff
-import PDEResLib.Toolkit.Calculus.Library.SteklovAverages
+import PDEResLib.Toolkit.Calculus.MultiIndex.MultiIndexEnumeration
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
 import PDEResLib.Toolkit.FunctionSpaces.BMO.CalderonZygmund
 import PDEResLib.Toolkit.FunctionSpaces.BMO.JohnNirenberg
@@ -512,7 +503,6 @@ import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.L2
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.Lifting
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.SchwartzFrequencyNorm
-import PDEResLib.Toolkit.FunctionSpaces.Holder.Library.HolderSpaces
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Defs
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Distribution.Tempered
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Distribution.TemperedReal
@@ -576,32 +566,28 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.KernelBou
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Smoothing
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Product.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.TranslationEstimate
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Ball
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Ball
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Discretization
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Rellich
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Constancy
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.ConvexLq
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Dual
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Constancy
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Rellich
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.RellichLq
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.Basic
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero.Dual
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Lipschitz.Rellich
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.PoincareWirtinger
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Radial
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Poincare
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.WholeSpace.Radial
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.SpectralBasis.SolutionOperator
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.TotallyBounded
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.TotallyBounded
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Weak.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Weak.Sobolev
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Contrib.B1.EllipticRegularity
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Contrib.B30.SobolevToolkit
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Contrib.B305.Ref.DirichletSpectralRef
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.DifferenceQuotients.Library.DifferenceQuotients
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.AreaFormula
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Ball
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Divergence
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.GaussGreenBound
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Normal
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Flatten
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.Flatten
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Cone.Averaging
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Cone.AveragingLp
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Cone.RieszPotential
@@ -613,7 +599,6 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Hardy.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.HigherOrder
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Holder.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Holder.OscillationEstimate
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.HolderSobolevPairing
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Parabolic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.ContDiff
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.Lipschitz
@@ -640,24 +625,6 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Interpolation.NearPar
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Interpolation.TranslationEstimate
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Space
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.BesselPotentialSpaces
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.DirichletBoundaryRegularityApparatus
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.FlatChartRegularity
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.FlatChartRegularityCk
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.FourierSobolev
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.FourierSobolevApparatus
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.FractionalSobolev
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.GradientInterpolation
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.HigherOrderSobolev
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.HomogeneousSobolev
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.NeumannRegularityApparatus
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.RellichKondrachovC1
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.SmoothDomains
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.SobolevBallExtension
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.SobolevC1Extension
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.SobolevCalculus
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.SobolevEmbeddingApparatus
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.TraceApparatus
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Compactness.Abstract
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Mean.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Mean.Isoperimetric
@@ -665,7 +632,6 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Mean.PotentialEstimate
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Measure.ScaleInvariant
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Slab
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Zero
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.SpectralBasis.Library.GelfandTripleApparatus
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.Commutator
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.Embedding
@@ -680,7 +646,6 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Traces.ChartInequality
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Traces.Kernel
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Traces.Operator
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Traces.Poincare
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.WeakDerivatives.AbsWeakDerivative1D
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Commutator
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Density
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
@@ -697,7 +662,9 @@ import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.Reflection
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.WeakDerivative
 import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.ArzelaAscoliLocallyUniform
 import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.Coercivity
+import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.SequentialCompactOperator
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.DuBoisReymond1D
+import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.PrincipalValueHomogeneous
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.SmoothTestFunctionDensity
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TaylorSubtractedExtension
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TestFunctionPairing
@@ -717,13 +684,6 @@ import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.Modes
 import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.OffDiagonal
 import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.Semigroup
 import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.WholeSpaceDecay
-import PDEResLib.Toolkit.FunctionalAnalysis.Library.ConstantDistributions
-import PDEResLib.Toolkit.FunctionalAnalysis.Library.ContractionSemigroups
-import PDEResLib.Toolkit.FunctionalAnalysis.Library.HilbertSpaces
-import PDEResLib.Toolkit.FunctionalAnalysis.Library.IntegralOperatorsL2
-import PDEResLib.Toolkit.FunctionalAnalysis.Library.WaveSemigroup
-import PDEResLib.Toolkit.FunctionalAnalysis.Library.WeakConvergence
-import PDEResLib.Toolkit.FunctionalAnalysis.MeanValueInequality.Library.MeanValueInequality
 import PDEResLib.Toolkit.FunctionalAnalysis.Operators.StrongConvergence
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Approximation.ProductFormula
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Approximation.TrotterKato
@@ -734,6 +694,7 @@ import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.DuhamelMildS
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.Inhomogeneous
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.Semilinear
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Constructions.Multiplication
+import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Contraction.SemigroupGenerator
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generation.LumerPhillips
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generation.StoneTheorem
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Resolvent
@@ -749,22 +710,13 @@ import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakConvergenceHilbe
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakConvergenceSequences
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakLimitClosedConvex
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakLimits
-import PDEResLib.Toolkit.FunctionalInequalities.Library.SobolevEmbeddings
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundConvolutionBridge
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianMollification
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSecondDerivative
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLpBound
+import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundWeakType11
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.SingularIntegralHolderWholeSpace
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B265.Ref.SobolevSharpRef
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B273.CalderonZygmundQuartic
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B273.LittlewoodPaleySquareFunction
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B273.Ref.FourierRef
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B273.Ref.LittlewoodPaleyRef
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B46.Ref.Background.HarmonicAnalysis.BernsteinL2
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B46.Ref.Background.HarmonicAnalysis.ConvolutionL2Fourier
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B46.Ref.Background.HarmonicAnalysis.PlancherelIntegrable
-import PDEResLib.Toolkit.HarmonicAnalysis.DyadicCutoffSymbols
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.BlockFourier
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierCharacter
@@ -780,69 +732,58 @@ import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.RadialSymmetryFourierInverse
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ShortTimeFourier
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.TemperedConstantCoefficientOperator
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.TorusParsevalHilbert
-import PDEResLib.Toolkit.HarmonicAnalysis.HardyLittlewoodSobolevND.Library.HardyLittlewoodSobolevND
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.BesovSpaces
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.CalderonZygmundHomogeneous
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.CalderonZygmundLaplacian
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.FourierMultipliers
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.FourierTransform
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.LittlewoodPaleyProjections
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.SchwartzParametricFamilies
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.SingularIntegrals
+import PDEResLib.Toolkit.HarmonicAnalysis.Interpolation.MarcinkiewiczWeak11Strong22
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.BernsteinL2
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.BesovNegativeIndexNorm
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.DifferentiatedBernstein
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareFunction
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareL2
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoffMultiplier
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.BoundedMeasurableMultiplierL2
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.BoundedMultiplierLpTruncation
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.ConvolutionMultiplierCompact
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.CutoffMultiplierPointwiseLimit
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.EllipticSymbol
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.FourierCutoffApproxIdentity
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.FourierMultiplierL2
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.GaussianKernelOperator
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.QuarticKernelSphericalMeans
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.SymbolZeroKernelBounds
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.AnnularCutoffMultiplier
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.L2.BoundedMeasurableMultiplierL2
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.BoundedMultiplierLpTruncation
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Compact.ConvolutionMultiplierCompact
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.CutoffMultiplierPointwiseLimit
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.EllipticSymbol
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.FourierCutoffApproxIdentity
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.L2.FourierMultiplierL2
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Compact.GaussianKernelOperator
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.QuarticKernelSphericalMeans
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolClassZero
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolZeroKernelBounds
 import PDEResLib.Toolkit.HarmonicAnalysis.Potential.MaximalFunction
 import PDEResLib.Toolkit.HarmonicAnalysis.Potential.RieszPotentialLp
 import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszPotentialFourierTransform
 import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszTransform
-import PDEResLib.Toolkit.HarmonicAnalysis.RieszPotentialInversion.Library.RieszPotentialInversion
+import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.ScaledSchwartzKernel
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.SchwartzComplexGaussian
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.SchwartzParameterDerivative
+import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.SchwartzTranslationModulation
 import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
+import PDEResLib.Toolkit.MeasureTheory.Convolution.AssocLp
 import PDEResLib.Toolkit.MeasureTheory.Convolution.Mollifier
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungBilinear
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungENNReal
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInterpolation
 import PDEResLib.Toolkit.MeasureTheory.Dyadic.CalderonZygmundCubes
-import PDEResLib.Toolkit.MeasureTheory.DyadicCubes.Library.DyadicCubes
 import PDEResLib.Toolkit.MeasureTheory.Integrals.MinkowskiIntegralInequality
 import PDEResLib.Toolkit.MeasureTheory.Integrals.PolarCoordinates
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 import PDEResLib.Toolkit.MeasureTheory.Integrals.SphereIntegrals
 import PDEResLib.Toolkit.MeasureTheory.Kernels.SquareIntegrableKernel
-import PDEResLib.Toolkit.MeasureTheory.Library.LpInequalities
 import PDEResLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 import PDEResLib.Toolkit.MeasureTheory.Lp.WeightedLpApproximation
 import PDEResLib.Toolkit.MeasureTheory.Lp.WeightedLpIntersection
 import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
-import PDEResLib.Toolkit.ODE.Contrib.B125.Ref.Methods_ODEMethods_ContinuationCriterion
-import PDEResLib.Toolkit.ODE.Contrib.B213.Ref.ContinuationRef
 import PDEResLib.Toolkit.ODE.Dynamics.Stability
 import PDEResLib.Toolkit.ODE.Existence.AffineCaratheodoryGlobal
 import PDEResLib.Toolkit.ODE.Existence.CaratheodoryExistence
 import PDEResLib.Toolkit.ODE.Existence.ContinuationCriterion
-import PDEResLib.Toolkit.ODE.FlowDifferentiability.Library.FlowDifferentiability
+import PDEResLib.Toolkit.ODE.Existence.LipschitzGlobalExistenceTwoSided
 import PDEResLib.Toolkit.ODE.GronwallIntegral
 import PDEResLib.Toolkit.ODE.Inequalities.GronwallAbsolutelyContinuous
 import PDEResLib.Toolkit.ODE.Inequalities.GronwallInequalities
-import PDEResLib.Toolkit.ODE.Library.LinearODE
-import PDEResLib.Toolkit.ODE.Library.ODEMethods
 import PDEResLib.Toolkit.OptimalTransport.Brenier
 import PDEResLib.Toolkit.OptimalTransport.Existence
 import PDEResLib.Toolkit.OptimalTransport.Rockafellar
@@ -861,18 +802,13 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Robin.R
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Robin.RobinUniqueness
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Robin.RobinWeakSolution
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.CaccioppoliInequality
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.Contrib.B1.EllipticForms
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.DivergenceFormWeakSolution
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.DriftCoercivity
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.LaplacePotentialLaxMilgram
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.LaxMilgramVariants
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.Library.EllipticForms
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.Library.WeakDirichletProblems
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.MixedBoundaryLaxMilgram
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.PoincareEnergyEstimates
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.WeakSolutions
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.GalerkinPoisson
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.FundamentalSolution.Library.FundamentalSolution
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Green.Ball
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Green.BallPoisson
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Green.Images
@@ -886,9 +822,6 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Analyticity
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Estimates
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Liouville
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Sequences
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Library.LaplacianCalculusApparatus
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Library.MeanValueApparatus
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Library.SubharmonicFunctions
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MaximumPrinciple.Symmetry
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MaximumPrinciple.Weak
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MeanValue.Basic
@@ -900,41 +833,22 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Radial
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Potentials.FundamentalSolution
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Potentials.Newtonian
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Weyl
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Library.InteriorH2Estimates
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Library.SobolevSpaces
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.MaximumPrinciples.Contrib.B125.Ref.Equations_Elliptic_MaximumPrinciples_WeakMaximumPrinciple
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.MaximumPrinciples.Library.NondivergenceOperators
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.MaximumPrinciples.WeakMaximumPrinciple
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Regularity.DivergenceForm.DeGiorgiIterationLemma
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Regularity.DivergenceForm.DeGiorgiSequences
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Regularity.DivergenceForm.InteriorH2Estimate
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Regularity.DivergenceForm.Library.DeGiorgi
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Kato.Basic
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Library.ConservationLaws
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Wave.AnisotropicWaveReduction
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Wave.Contrib.B278.Ref.WaveUniquenessRef
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.DirichletDriftUniqueness
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.DynamicBoundaryEnergy
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.Contrib.B34.Ref.Basics_Heat_HeatSolutionND
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatBackwardFourierMode
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatBall
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatKernel
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatKernel.Library.HeatKernel
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatKernelFromPDE
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatKernelSpaceTimeFundamentalND
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatMaximumPrinciple
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatMaximumPrincipleSlice
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatSolution
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.Library.HeatBallApparatus
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.Library.HeatCauchyProblem
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.Library.HeatKernelEstimatesND
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.Library.HeatSemigroupLp
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Library.ParabolicEnergy
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.MaximumPrinciples.ComparisonLaplacian
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.MaximumPrinciples.WeakMaximumPrinciple
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.ParabolicFormProperties
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.ParabolicOperator
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Regularity.Contrib.B1.ParabolicRegularity
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Regularity.Library.DirichletLaplacian
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.RobinHeatUniqueness
 import PDEResLib.Toolkit.PDE.Continuation.Bootstrap
 import PDEResLib.Toolkit.PDE.Continuation.DampedQuadraticExample
@@ -977,14 +891,14 @@ private def exportAPI (names : Array Name) : CommandElabM Unit := liftTermElabM 
     let signature ← PrettyPrinter.ppSignature name
     let info ← getConstInfo name
     let used := info.getUsedConstantsAsSet
-    let externalNames := info.type.getUsedConstants.filter fun n => Id.run do
+    let externalNames := info.type.getUsedConstants.filter fun n ↦ Id.run do
       let some i := env.getModuleIdxFor? n | return false
       return !(Name.isPrefixOf `PDEResLib env.allImportedModuleNames[i.toNat]!)
     entries := entries.push <| Json.mkObj [
       ("name", toJson name), ("module", toJson mod), ("doc", toJson doc),
       ("signature", toJson (signature.fmt.pretty 90)),
       ("constructors", toJson (if info.isInductive then info.inductiveVal!.ctors else [])),
-      ("external", toJson externalNames), ("uses", toJson (used.toList.filter fun n => n != name && selected.contains n))]
+      ("external", toJson externalNames), ("uses", toJson (used.toList.filter fun n ↦ n != name && selected.contains n))]
   if let some path ← IO.getEnv "PDE_DOCS_CATALOG" then
     IO.FS.writeFile path (Json.arr entries).compress
 
@@ -2318,214 +2232,12 @@ run_cmd exportAPI #[
   `ConvolutionSmoothFactor.laplacian_convolution_right,
   `Toolkit.Calculus.sum_bilin_apply_symm_nonneg,
   `enorm_sub_sub_fderiv_le_lintegral_fderiv_fderiv,
-  `GeneralizedDivergenceStandalone.jac,
-  `GeneralizedDivergenceStandalone.affGraphMap,
-  `GeneralizedDivergenceStandalone.affine_area,
-  `GeneralizedDivergenceStandalone.tangentMap,
-  `GeneralizedDivergenceStandalone.cube_area,
-  `GeneralizedDivergenceStandalone.norm_gradient_eq,
-  `GeneralizedDivergenceStandalone.div,
-  `GeneralizedDivergenceStandalone.laplacian,
-  `Library.GeneralizedDivergenceStandalone.CylinderChart.map_sub,
-  `Library.GeneralizedDivergenceStandalone.norm_unitNormal,
-  `Library.GeneralizedDivergenceStandalone.inner_unitNormal_graphDir,
-  `Library.GeneralizedDivergenceStandalone.eventually_ray_inside,
-  `Library.GeneralizedDivergenceStandalone.tangent_flat,
-  `Library.GeneralizedDivergenceStandalone.isOutwardNormalAt_chart,
-  `Library.GeneralizedDivergenceStandalone.exists_isOutwardNormal,
-  `Library.GeneralizedDivergenceStandalone.continuousOn_of_isOutwardNormal_ref,
-  `Library.GeneralizedDivergenceStandalone.exists_smooth_partition_of_unity_cover,
-  `Library.GeneralizedDivergenceStandalone.vertUnit,
-  `Library.GeneralizedDivergenceStandalone.inner_vertUnit_unitNormal,
-  `Library.GeneralizedDivergenceStandalone.CylinderChart.exists_jac_bound,
-  `Library.GeneralizedDivergenceStandalone.CylinderChart.graphMap_mem_frontier,
-  `Library.GeneralizedDivergenceStandalone.CylinderChart.inner_vert_normal,
-  `Library.GeneralizedDivergenceStandalone.exists_transversal_field,
-  `Library.GeneralizedDivergenceStandalone.tsupport_comp_toPi_symm,
-  `Library.GeneralizedDivergenceStandalone.hasCompactSupport_comp_toPi_symm,
-  `Library.GeneralizedDivergenceStandalone.comp_toPi_symm_mem_Cc_inftyU,
-  `Library.GeneralizedDivergenceStandalone.divergence_theorem,
-  `Library.GeneralizedDivergenceStandalone.green_first_identity_of_isOutwardNormal,
-  `Library.GeneralizedDivergenceStandalone.continuousOn_of_isOutwardNormal,
-  `Library.GeneralizedDivergenceStandalone.BallND.divergence_theorem_annulus,
-  `Library.integral_sphere_fderiv_eq_integral_laplacian,
-  `Library.integral_divergence_annulus,
-  `Library.GeneralizedDivergenceStandalone.ContinuousBoundary.rho,
-  `Library.GeneralizedDivergenceStandalone.ContinuousBoundary.K1,
-  `Library.GeneralizedDivergenceStandalone.ContinuousBoundary.mollify_eq_convolution,
-  `Library.GeneralizedDivergenceStandalone.ContinuousBoundary.abs_div_mollify_le,
-  `Library.GeneralizedDivergenceStandalone.ContinuousBoundary.integral_div_eq_zero_of_compactSupport,
-  `Library.GeneralizedDivergenceStandalone.ContinuousBoundary.div_mollify_interior,
-  `Library.GeneralizedDivergenceStandalone.divergence_theorem_vector_field_of_continuousOn_of_strip,
-  `Library.GeneralizedDivergenceStandalone.divergence_theorem_vector_field_of_continuousOn,
-  `Library.GeneralizedDivergenceStandalone.green_first_identity_of_c1_closure,
-  `Library.GeneralizedDivergenceStandalone.divergence_theorem_vector_field_of_continuousOn_closure,
-  `Library.GeneralizedDivergenceStandalone.norm_toLp_sq,
-  `Library.GeneralizedDivergenceStandalone.norm_fst_le_norm_toLp,
-  `Library.GeneralizedDivergenceStandalone.abs_snd_le_norm_toLp,
-  `Library.GeneralizedDivergenceStandalone.norm_toLp_le,
-  `Library.GeneralizedDivergenceStandalone.jac,
-  `Library.GeneralizedDivergenceStandalone.graphMap_sub,
-  `Library.GeneralizedDivergenceStandalone.one_le_jac,
-  `Library.GeneralizedDivergenceStandalone.jac_pos,
-  `Library.GeneralizedDivergenceStandalone.continuousOn_jac,
-  `Library.GeneralizedDivergenceStandalone.graphMap_injective,
-  `Library.GeneralizedDivergenceStandalone.continuousOn_graphMap,
-  `Library.GeneralizedDivergenceStandalone.affGraphMap,
-  `Library.GeneralizedDivergenceStandalone.affGraphLin,
-  `Library.GeneralizedDivergenceStandalone.affGraphLinₗ_injective,
-  `Library.GeneralizedDivergenceStandalone.affine_area,
-  `Library.GeneralizedDivergenceStandalone.tangentMap,
-  `Library.GeneralizedDivergenceStandalone.tangentMap_sub,
-  `Library.GeneralizedDivergenceStandalone.taylor_estimate,
-  `Library.GeneralizedDivergenceStandalone.biLipschitz_sandwich,
-  `Library.GeneralizedDivergenceStandalone.closedCube,
-  `Library.GeneralizedDivergenceStandalone.convex_closedCube,
-  `Library.GeneralizedDivergenceStandalone.closedCube_subset_closedBall,
-  `Library.GeneralizedDivergenceStandalone.isCompact_closedCube,
-  `Library.GeneralizedDivergenceStandalone.volume_closedCube,
-  `Library.GeneralizedDivergenceStandalone.openCube,
-  `Library.GeneralizedDivergenceStandalone.openCube_subset_closedCube,
-  `Library.GeneralizedDivergenceStandalone.isOpen_openCube,
-  `Library.GeneralizedDivergenceStandalone.volume_openCube,
-  `Library.GeneralizedDivergenceStandalone.volume_frontier_closedCube,
-  `Library.GeneralizedDivergenceStandalone.interior_closedCube_subset,
-  `Library.GeneralizedDivergenceStandalone.dside,
-  `Library.GeneralizedDivergenceStandalone.dctr,
-  `Library.GeneralizedDivergenceStandalone.dsq,
-  `Library.GeneralizedDivergenceStandalone.dside_pos,
-  `Library.GeneralizedDivergenceStandalone.dside_le,
-  `Library.GeneralizedDivergenceStandalone.dside_succ,
-  `Library.GeneralizedDivergenceStandalone.mem_dsq,
-  `Library.GeneralizedDivergenceStandalone.mem_dsq_open,
-  `Library.GeneralizedDivergenceStandalone.interval_nest,
-  `Library.GeneralizedDivergenceStandalone.dsq_nest,
-  `Library.GeneralizedDivergenceStandalone.dsq_eq_of_open_inter,
-  `Library.GeneralizedDivergenceStandalone.dsq_subset_parent,
-  `Library.GeneralizedDivergenceStandalone.dFam,
-  `Library.GeneralizedDivergenceStandalone.exists_dsq_mem,
-  `Library.GeneralizedDivergenceStandalone.dFam_open_disjoint,
-  `Library.GeneralizedDivergenceStandalone.dyadic_decomposition,
-  `Library.GeneralizedDivergenceStandalone.exists_lipschitzOnWith_graphMap,
-  `Library.GeneralizedDivergenceStandalone.graph_null_of_volume_null,
-  `Library.GeneralizedDivergenceStandalone.mem_closedCube_iff,
-  `Library.GeneralizedDivergenceStandalone.mem_openCube_iff,
-  `Library.GeneralizedDivergenceStandalone.exists_grid_index,
-  `Library.GeneralizedDivergenceStandalone.grid_index_eq,
-  `Library.GeneralizedDivergenceStandalone.sqrt_one_add_sq_sub_le,
-  `Library.GeneralizedDivergenceStandalone.abs_jac_sub_le,
-  `Library.GeneralizedDivergenceStandalone.lintegral_grid_split,
-  `Library.GeneralizedDivergenceStandalone.center_mem_closedCube,
-  `Library.GeneralizedDivergenceStandalone.exists_grid,
-  `Library.GeneralizedDivergenceStandalone.graph_inter_null,
-  `Library.GeneralizedDivergenceStandalone.cube_grid_estimate,
-  `Library.GeneralizedDivergenceStandalone.cube_area,
-  `Library.GeneralizedDivergenceStandalone.area_formula,
-  `Library.GeneralizedDivergenceStandalone.EN_ext,
-  `Library.GeneralizedDivergenceStandalone.continuous_graphMap,
-  `Library.GeneralizedDivergenceStandalone.norm_sq_eq,
-  `Library.GeneralizedDivergenceStandalone.isOpen_subgraphSet,
-  `Library.GeneralizedDivergenceStandalone.CylinderChart.isOpen_U,
-  `Library.GeneralizedDivergenceStandalone.CylinderChart.map_add,
-  `Library.GeneralizedDivergenceStandalone.isCompact_frontier,
-  `Library.GeneralizedDivergenceStandalone.unitNormal,
-  `Library.GeneralizedDivergenceStandalone.horiz_unitNormal,
-  `Library.GeneralizedDivergenceStandalone.vert_unitNormal,
-  `Library.GeneralizedDivergenceStandalone.norm_gradient_eq,
-  `Library.GeneralizedDivergenceStandalone.inner_gradient_eq,
-  `Library.GeneralizedDivergenceStandalone.jac_sq,
-  `Library.GeneralizedDivergenceStandalone.IsOutwardNormalAt_ref,
-  `Library.GeneralizedDivergenceStandalone.IsOutwardNormal_ref,
-  `Library.GeneralizedDivergenceStandalone.eventually_ray_outside,
-  `Library.GeneralizedDivergenceStandalone.graphDir_mem_tangentCone,
-  `Library.GeneralizedDivergenceStandalone.IsOutwardNormalAt_ref.eq_chart_normal,
-  `Library.GeneralizedDivergenceStandalone.exists_cutoff',
-  `Library.GeneralizedDivergenceStandalone.fderiv_eq_zero_of_notMem_tsupport,
-  `Library.GeneralizedDivergenceStandalone.hasCompactSupport_fderiv_apply,
-  `Library.GeneralizedDivergenceStandalone.integral_fderiv_eq_zero',
-  `Library.GeneralizedDivergenceStandalone.exists_cutoff,
-  `Library.GeneralizedDivergenceStandalone.fderiv_cutoff_mul,
-  `Library.GeneralizedDivergenceStandalone.eqOn_cutoff_mul_frontier,
-  `Library.GeneralizedDivergenceStandalone.contDiff_cutoff_mul,
-  `Library.GeneralizedDivergenceStandalone.measurePreserving_toLp,
-  `Library.GeneralizedDivergenceStandalone.hasDerivAt_line,
-  `Library.GeneralizedDivergenceStandalone.contDiff_toLp_pair,
-  `Library.GeneralizedDivergenceStandalone.hasDerivAt_vertLine,
-  `Library.GeneralizedDivergenceStandalone.hasCompactSupport_slice_horiz,
-  `Library.GeneralizedDivergenceStandalone.hasCompactSupport_slice_vert,
-  `Library.GeneralizedDivergenceStandalone.hasCompactSupport_comp_graphMap,
-  `Library.GeneralizedDivergenceStandalone.fderiv_slice,
-  `Library.GeneralizedDivergenceStandalone.shearHomeo,
-  `Library.GeneralizedDivergenceStandalone.shear,
-  `Library.GeneralizedDivergenceStandalone.contDiff_shearMap,
-  `Library.GeneralizedDivergenceStandalone.contDiff_shear,
-  `Library.GeneralizedDivergenceStandalone.hasCompactSupport_shear,
-  `Library.GeneralizedDivergenceStandalone.fderiv_shear_horizontal,
-  `Library.GeneralizedDivergenceStandalone.flat_vertical,
-  `Library.GeneralizedDivergenceStandalone.flat_horizontal,
-  `Library.GeneralizedDivergenceStandalone.setIntegral_subgraph_of_support,
-  `Library.GeneralizedDivergenceStandalone.setIntegral_image_rigidMotion,
-  `Library.GeneralizedDivergenceStandalone.fderiv_comp_rigidMotion,
-  `Library.GeneralizedDivergenceStandalone.isBounded_cylinder,
-  `Library.GeneralizedDivergenceStandalone.isBounded_chart_U,
-  `Library.GeneralizedDivergenceStandalone.exists_finite_chart_cover,
-  `Library.GeneralizedDivergenceStandalone.divergence_interior_case,
-  `Library.GeneralizedDivergenceStandalone.boundary_integral_interior_case,
-  `Library.GeneralizedDivergenceStandalone.continuous_jac,
-  `Library.GeneralizedDivergenceStandalone.graph_measure_lt_top,
-  `Library.GeneralizedDivergenceStandalone.integral_graph,
-  `Library.GeneralizedDivergenceStandalone.measurePreserving_rigidMotion_muHE,
-  `Library.GeneralizedDivergenceStandalone.surfaceIntegral_image_rigidMotion,
-  `Library.GeneralizedDivergenceStandalone.surface_integral_chart,
-  `Library.GeneralizedDivergenceStandalone.measure_frontier_lt_top,
-  `Library.GeneralizedDivergenceStandalone.chartNormalField,
-  `Library.GeneralizedDivergenceStandalone.continuous_unitNormal,
-  `Library.GeneralizedDivergenceStandalone.continuous_chartNormalField,
-  `Library.GeneralizedDivergenceStandalone.frontier_integrand_eq,
-  `Library.GeneralizedDivergenceStandalone.integrableOn_frontier_piece,
-  `Library.GeneralizedDivergenceStandalone.integrableOn_frontier_inner,
-  `Library.GeneralizedDivergenceStandalone.setIntegral_inter_of_tsupport,
-  `Library.GeneralizedDivergenceStandalone.divergence_chart_case,
-  `Library.GeneralizedDivergenceStandalone.divergence_compact_support,
-  `Library.GeneralizedDivergenceStandalone.divergence_theorem_ref,
-  `Library.GeneralizedDivergenceStandalone.div,
-  `Library.GeneralizedDivergenceStandalone.contDiff_cutoff_smul,
-  `Library.GeneralizedDivergenceStandalone.divergence_theorem_vector_field,
-  `Library.GeneralizedDivergenceStandalone.differentiableAt_of_contDiffOn,
-  `Library.GeneralizedDivergenceStandalone.differentiableAt_of_contDiffOn',
-  `Library.GeneralizedDivergenceStandalone.continuousOn_div,
-  `Library.GeneralizedDivergenceStandalone.div_smul_eq,
-  `Library.GeneralizedDivergenceStandalone.integrableOn_of_continuousOn,
-  `Library.GeneralizedDivergenceStandalone.laplacian,
-  `Library.GeneralizedDivergenceStandalone.contDiffOn_gradient,
-  `Library.GeneralizedDivergenceStandalone.integral_laplacian_eq_flux,
-  `Library.GeneralizedDivergenceStandalone.green_first_identity,
-  `Library.GeneralizedDivergenceStandalone.BallND.exists_linearIsometryEquiv_vertUnit,
-  `Library.GeneralizedDivergenceStandalone.BallND.hasC1Boundary_ball_EN,
-  `Library.GeneralizedDivergenceStandalone.BallND.divergence_theorem_ball_vector_field,
-  `Library.GeneralizedDivergenceStandalone.BallND.integral_laplacian_ball_eq_flux,
   `PeriodicDivergence.lap,
   `PeriodicDivergence.integral_divergence_eq_zero,
   `Toolkit.Calculus.exists_iteratedDeriv_le,
-  `Library.GeneralizedDivergenceStandalone.EuclideanModel.finrank_EN,
-  `Library.GeneralizedDivergenceStandalone.EuclideanModel.enEquiv,
-  `Library.GeneralizedDivergenceStandalone.EuclideanModel.contDiffOn_comp_enEquiv,
-  `Library.IsometryTransport.setIntegral_image_euclideanHausdorffMeasure,
   `ParametricIntervalIntegral.contDiffOn_intervalIntegral,
   `ParametricIntervalIntegral.contDiffOn_infty_intervalIntegral,
-  `Library.divergence,
-  `Library.divergence_sub,
-  `Library.laplacian_comp_linearIsometryEquiv,
-  `Library.gradient_comp_linearIsometryEquiv,
-  `Library.LipschitzGraph.baseBump,
-  `Library.Laplace.integral_rpow_neg_one_add_norm_sq,
-  `Library.SmoothCutoff.contDiff_cutoff_mul_of_contDiffOn,
-  `Library.SmoothCutoff.exists_cutoff_of_isCompact,
-  `Library.SmoothCutoff.exists_smooth_cutoff_ball,
-  `Library.SmoothCutoff.exists_cutoff_family,
-  `Library.integral_mul_fderiv_eq_neg_of_tsupport_subset,
-  `Library.EuclideanBallCutoff.exists_deriv_bound,
-  `Library.ParametricIntervalIntegral.contDiffOn_intervalIntegral_aux,
+  `ParametricIntervalIntegral.contDiffOn_intervalIntegral_aux,
   `BMO.seminormOn_le_liminf,
   `BMO.lintegral_conv_indicator_le,
   `BMO.JohnNirenberg.exists_czCubes,
@@ -2568,8 +2280,7 @@ run_cmd exportAPI #[
   `Besov.Cutoff.lowSchwartz_sub_eq_sum_blockSchwartz,
   `Besov.Cutoff.exists_tsum_weight_mul_eLpNorm_sum_fourierBlock_sq_le,
   `Besov.Cutoff.exists_tsum_weight_mul_eLpNorm_fourierLow_sub_sq_le,
-  `Library.HolderSpace.partialDeriv_mul,
-  `Library.MultiIndex.toTuple,
+  `MultiIndex.toTuple,
   `PDEResLib.HasWeakLineDeriv,
   `PDEResLib.HasWeakFDeriv,
   `PDEResLib.MemWkp,
@@ -2977,42 +2688,7 @@ run_cmd exportAPI #[
   `PDEResLib.totallyBounded_setOf_memWkpZero,
   `PDEResLib.WkpZero.isCompactOperator_toLp,
   `PDEResLib.HkZero.isCompactOperator_toLpCLM,
-  `GraduateBatchB1.Library.Sobolev.integral_sum_weakDeriv_mul_eq_neg_of_mem_WkpU0,
-  `GraduateBatchB1.Library.Sobolev.integral_weakDeriv_mul_eq_neg_of_mem_WkpU0,
-  `GraduateBatchB1.Library.Sobolev.reflectExtFunS,
-  `GraduateBatchB1.Library.IsWeakMultiDerivU.congr_right,
-  `GraduateBatchB1.Library.Sobolev.OddReflection.integral_g₀_mul_partialDeriv,
-  `GraduateBatchB1.Library.Sobolev.OddReflection.integral_g₁_mul_partialDeriv_test,
-  `GraduateBatchB1.Library.Sobolev.OddReflection.integral_g₁_mul_partialDeriv,
-  `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.tendsto_setIntegral_comp_mul,
-  `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.isWeakMultiDerivU_pullLoc,
-  `GraduateBatchB1.Library.Sobolev.IsNaturalWeakSolution,
-  `GraduateBatchB1.Library.Sobolev.VolDiffeo.isNaturalWeakSolution_pullback,
-  `GraduateBatchB1.Library.Sobolev.isWeakMultiDerivU_translateClassU,
-  `GraduateBatchB1.Library.Sobolev.sq_mem_Cc_inftyU,
-  `GraduateBatchB30.Library.Sobolev.tsupport_convolution_normed_subset,
-  `GraduateBatchB30.Library.Sobolev.pair,
-  `GraduateBatchB30.Library.Sobolev.hess,
-  `GraduateBatchB30.Library.Elliptic.dirichletFormCLM,
-  `GraduateBatchB305.Library.CompactOperator.IsSeqCompactOperator,
-  `GraduateBatchB305.Library.Elliptic.DirichletSpectralTheoremSmooth,
-  `GraduateBatchB305.Library.Sobolev.IsLocalDirichletWeakSolution.partialElem_restrict,
-  `GraduateBatchB305.Library.Sobolev.C1Domain.mem_WkpU_sobolevConjugate,
-  `Library.Sobolev.IsTranslationInvariant,
-  `Library.Sobolev.diffQuot,
-  `Library.Sobolev.IsTranslationInvariant.measurePreserving,
-  `Library.Sobolev.locallyIntegrableOn_comp_add_single,
-  `Library.Sobolev.IsTranslationInvariant.integral_comp,
-  `Library.Sobolev.IsTranslationInvariant.translate_mem_Cc_inftyU,
-  `Library.Sobolev.IsTranslationInvariant.diffQuot_mem_Cc_inftyU,
-  `Library.Sobolev.translateClassU,
-  `Library.Sobolev.isWeakMultiDerivU_translateClassU,
-  `Library.Sobolev.translateWkpU,
-  `Library.Sobolev.diffQuotWkpU,
-  `Library.Sobolev.weakDeriv_diffQuotWkpU_ae,
-  `Library.Sobolev.WkpU.tendsto_eLpNorm_diffQuot_sub,
-  `Library.Sobolev.diffQuotWkpU_mem_WkpU0,
-  `Library.Sobolev.WkpU.weakDeriv_derivElem_ae,
+  `CompactOperator.IsSeqCompactOperator,
   `PDEResLib.measurableEmbedding_graphAlong,
   `PDEResLib.setIntegral_divergence_ball_eq,
   `PDEResLib.setIntegral_fderiv_apply_eq_zero_of_add_smul_mem_iff,
@@ -3065,7 +2741,6 @@ run_cmd exportAPI #[
   `PDEResLib.setLIntegral_enorm_sub_le_of_starShaped,
   `PDEResLib.enorm_sub_le_of_convex,
   `PDEResLib.setLIntegral_enorm_sub_le_riesz_of_starShaped,
-  `Inequalities.abs_integral_mul_le,
   `PDEResLib.exists_eLpNorm_le_parabolic_mul,
   `PDEResLib.tendstoUniformlyOn_normed_convolution,
   `PDEResLib.norm_normed_convolution_le_of_ae_le,
@@ -3134,252 +2809,7 @@ run_cmd exportAPI #[
   `PDEResLib.WspSpace.ofMemWsp,
   `PDEResLib.WspSpace.ofWkpSpace,
   `PDEResLib.WspSpace.toProdLp,
-  `Library.BesselHeatRef.gaussFourier,
-  `Library.BesselHeatRef.heatS,
-  `Library.Elliptic.HelmholtzDirichletRegularity_ref,
-  `Library.Sobolev.C1MeasDiffeo.isWeakMultiDerivU_pullLocPP,
-  `Library.Sobolev.partialElem_restrict_identity_of_shiftTest,
-  `Library.Sobolev.IsLocalDirichletWeakSolution,
-  `Library.bounded_seq_weak_subseq,
-  `Library.Sobolev.exists_compact_nhd_and_cutoff,
-  `Library.Sobolev.sq_mem_Cc_inftyU,
-  `Library.Sobolev.WkpU.integral_mul_fderiv_eq_neg,
-  `Library.Sobolev.exists_baseSet_seq_tendsto,
-  `Library.Elliptic.exists_cutoff_eq_one_nhds,
-  `Library.Sobolev.WkpU.partialElem,
-  `Library.Sobolev.contDiff_succ_of_top,
-  `Library.Sobolev.continuous_of_norm_sub_le,
-  `Library.Sobolev.add_single_mem_cthickening,
-  `Library.Sobolev.add_single_neg_add_single,
-  `Library.Sobolev.naturalForm,
-  `Library.Sobolev.naturalRHS,
-  `Library.Sobolev.setIntegral_eq_of_inter_eq,
-  `Library.Sobolev.mul_mem_Cc_inftyU_of_tsupport_subset,
-  `Library.Sobolev.isWeakMultiDerivU_transferClass,
-  `Library.Sobolev.translate_ae_eq_of_measurePreserving,
-  `Library.Sobolev.IsTranslationInvariant.diffQuot_congr_ae,
-  `Library.Sobolev.WkpU.weakDeriv_neg,
-  `Library.Sobolev.tangentialTestElem,
-  `Library.Sobolev.memLp_translate,
-  `Library.Sobolev.memLp_diffQuot_of_translationInvariant,
-  `Library.Sobolev.integral_mul_neg_diffQuot_neg,
-  `Library.Sobolev.integral_mul_indicator_comm,
-  `Library.Sobolev.VanishesOutsideCompact,
-  `Library.Sobolev.isWeakMultiDerivU_swap_first_order,
-  `Library.Sobolev.WkpU.weakDeriv_eq_zero_ae_of_eq_zero_ae_on,
-  `Library.Sobolev.norm_integral_mul_le_eLpNorm_mul,
-  `Library.Sobolev.tendsto_integral_diffQuot_mul,
-  `Library.Sobolev.shiftTestElem,
-  `Library.Sobolev.wdV_shiftTestElem,
-  `Library.Sobolev.integral_wdV_mul_indicator_eq,
-  `Library.Sobolev.mulClass,
-  `Library.Sobolev.productDerivClass,
-  `Library.Sobolev.derivedFC1,
-  `Library.Sobolev.derivedGC1,
-  `Library.FourierSobolevL2.hsENorm,
-  `Library.FourierSobolevL2.lintegral_comp_smul,
-  `Library.FourierSobolevL2.hsENormFn,
-  `Library.FourierSobolevL2.hsMeasure,
-  `Library.FourierSobolevL2.ofSchwartz,
-  `Library.TemperedPointSupport.cutoffMul,
-  `Library.FourierSobolevL2.integrable_pow_mul_of_lintegral_weight_lt_top,
-  `Library.HsSpaceRef.contDiff_fourier,
-  `Library.TemperedPointSupport.norm_mul_le_of_temperate,
-  `Library.HomogeneousHsSpaceRef.schwartzZeroImage,
-  `Library.HomogeneousHsSpaceRef.pairing,
-  `Library.Sobolev.WkpU.wsqENorm,
-  `Library.Sobolev.weakDeriv_one_ae_eq_classical_of_repr',
-  `Library.Sobolev.WkpU.toLower_mem_WkpU0,
-  `Library.Sobolev.WkpU.derivElem_mem_WkpU0,
-  `Library.Sobolev.HkU0.toH1U0,
-  `Library.Sobolev.exists_mem_H1U0_of_contDiffOn_of_frontier_eq_zero,
-  `Library.Sobolev.integral_laplacian_mul_eq_neg_sum_integral_fderiv_mul_weakDeriv,
-  `Library.Sobolev.exists_norm_le_norm_weakLaplacian,
-  `Library.Sobolev.WkpU.norm_le_eLpNorm_add_sum_two,
-  `Library.Sobolev.testClass_mem_WkpU_two,
-  `Library.Sobolev.testElemTwo,
-  `Library.Sobolev.derivElem_testElemTwo,
-  `Library.Elliptic.exists_toH1U0_eq_of_bounded_of_tendsto,
-  `Library.Sobolev.isFiniteMeasure_μU_of_isBounded,
-  `Library.Sobolev.HkU.multiInner_self_eq_sum_sq,
-  `Library.Sobolev.HkU.multiInnerCore,
-  `Library.HomogeneousSobolev.IsFourierRep,
-  `Library.HomogeneousSobolev.lowNorm,
-  `Library.Elliptic.HelmholtzNeumannND.IsWeakSolution,
-  `Library.Sobolev.WkpU.derivtoLp_smul,
-  `Library.Sobolev.CompactEmbeddingH1L2,
-  `Library.Sobolev.WkpU.toLowerExp,
-  `Library.Sobolev.exists_sobolev_inequality_of_hasC1Boundary,
-  `Library.Sobolev.memLp_sobolevConjugate_of_hasC1Boundary,
-  `Library.GeneralizedDivergenceStandalone.toPi,
-  `Library.Background.FunctionalAnalysis.TestFunctionPairingND.integral_mul_dirDeriv_eq_neg,
-  `Library.Sobolev.integral_mul_fderiv_eq_neg_of_contDiffOn,
-  `Library.iteratedFDeriv_convolution_right,
-  `Library.Sobolev.measure_lt_top_of_isBounded,
-  `Library.Sobolev.isWeakMultiDerivU_contClass,
-  `Library.mollify_weakDeriv,
-  `Library.Mollifier.mollify_eq_convolution,
-  `Library.Mollifier.ae_tendsto_mollify,
-  `Library.Sobolev.eLpNorm_convolution_normed_le,
-  `Library.Sobolev.tendsto_eLpNorm_convolution_sub_of_continuous,
-  `Library.Sobolev.tendsto_eLpNorm_convolution_normed_sub,
-  `Library.Sobolev.tendsto_eLpNorm_mollify_sub,
-  `Library.Sobolev.ae_tendsto_mollify_class,
-  `Library.Sobolev.fderiv_mollify_eq_mollify_weakDeriv,
-  `Library.Sobolev.tsupport_convolution_normed_subset',
-  `Library.Sobolev.mollify_eq_convolution_indicator,
-  `Library.Sobolev.tendsto_setIntegral_abs_mollify_sub,
-  `Library.Sobolev.abs_sub_le_of_deriv_bound,
-  `Library.Sobolev.tendsto_integral_mul_of_tendsto_setIntegral_abs,
-  `Library.Sobolev.integral_comp_mul_fderiv_eq,
-  `Library.Sobolev.WkpU.weakDerivClass,
-  `Library.Sobolev.tendsto_posApproxDeriv,
-  `Library.Sobolev.integral_posPart_mul_fderiv_eq,
-  `Library.Sobolev.weakDeriv_posPartClass_ae,
-  `Library.Sobolev.WkpU.weakDeriv_sub,
-  `Library.Sobolev.weakDeriv_testElem_ae,
-  `Library.Sobolev.WkpU.norm_le_sum_derivELpNorm,
-  `Library.Sobolev.isWeakMultiDerivU_cons,
-  `Library.Sobolev.isWeakMultiDerivU_locClass,
-  `Library.Sobolev.mollify_mem_Cc_inftyU_of_compact,
-  `Library.Sobolev.weakDeriv_ae_zero_outside,
-  `Library.Sobolev.fderiv_mollify_eq_mollify_weakDeriv_of_compact,
-  `Library.Sobolev.tendsto_eLpNorm_zero_of_dominated,
-  `Library.Sobolev.weakDeriv_posPartElem_ae,
-  `Library.Sobolev.tendsto_posPartElem_of_ae_tendsto,
-  `Library.Sobolev.posPartElem_sub_const_mem_WkpU0_of_continuousOn,
-  `Library.GeneralizedDivergenceStandalone.measurePreserving_rigidMotion,
-  `Library.FourierL2.fourierInv_eq_vectorFourier,
-  `Library.FourierL2.integral_fourierInv_mul_eq,
-  `Library.FourierL2.continuous_fourierInv_of_integrable,
-  `Library.FourierL2.ae_eq_of_integral_schwartz_mul_eq,
-  `Library.Sobolev.exists_cutoff_deriv_bound,
-  `Library.Sobolev.mem_WkpU_one_of_weakDerivs,
-  `Library.Sobolev.integral_mul_fderiv_eq_neg_of_side,
-  `Library.Sobolev.WkpU.isWeakMultiDerivU_weakDerivClass_cons,
-  `Library.Sobolev.contMul_mem_WkpU_of_mem,
-  `Library.Sobolev.VolDiffeo.pullDeriv,
-  `Library.Sobolev.isWeakMultiDerivU_restrictClassTo,
-  `Library.GeneralizedDivergenceStandalone.lintegral_sq_graphLayer_le,
-  `Library.Sobolev.H1U0.setIntegral_sq_le_of_forall_test,
-  `Library.Sobolev.partialDeriv,
-  `Library.Sobolev.eLpNorm_mul_le_of_abs_le,
-  `Library.Sobolev.smoothMulDerivClass,
-  `Library.Sobolev.isWeakMultiDerivU_smoothMulClass,
-  `Library.Sobolev.weakDeriv_smoothMulClass_ae,
-  `Library.Sobolev.setIntegral_comp_reflect,
-  `Library.Sobolev.symmetrization_props,
-  `Library.Sobolev.integral_reflectExt_eq,
-  `Library.Sobolev.WkpU.eNorm_le_of_derivELpNorm_le,
-  `Library.Sobolev.WkpU.derivELpNorm_one_eq,
-  `Library.Sobolev.cutoffMulElem,
-  `Library.Sobolev.weakDeriv_cutoffMulElem_ae,
-  `Library.Sobolev.exists_norm_cutoffMulElem_le,
-  `Library.Sobolev.exists_zeroExt,
-  `Library.Sobolev.WkpU.ext_ae_of_coeFn,
-  `Library.Sobolev.WkpU.restrictTo,
-  `Library.Sobolev.WkpU.weakDeriv_restrictTo_ae,
-  `Library.Sobolev.WkpU.weakDeriv_restrictTo_ae',
-  `Library.Sobolev.exists_abs_fderiv_single_le,
-  `Library.Sobolev.globalMulClass,
-  `Library.Sobolev.globalMulDerivClass,
-  `Library.Sobolev.globalMulElem,
-  `Library.Sobolev.weakDeriv_globalMulElem_ae,
-  `Library.Sobolev.weakDeriv_globalMulElem_ae',
-  `Library.Sobolev.exists_norm_globalMulElem_le,
-  `Library.Sobolev.C1MeasDiffeo.setIntegral_image,
-  `Library.Sobolev.C1MeasDiffeo.integrableOn_comp_image,
-  `Library.Sobolev.C1MeasDiffeo.locallyIntegrableOn_comp,
-  `Library.Sobolev.C1MeasDiffeo.jac,
-  `Library.Sobolev.C1MeasDiffeo.pullDeriv,
-  `Library.Sobolev.C1MeasDiffeo.pullDerivClass,
-  `Library.Sobolev.C1MeasDiffeo.tendsto_setIntegral_comp_mul,
-  `Library.Sobolev.C1MeasDiffeo.isWeakMultiDerivU_pullLoc,
-  `Library.Sobolev.C1MeasDiffeo.eLpNorm_jac_mul_le,
-  `Library.Sobolev.C1MeasDiffeo.pullback,
-  `Library.Sobolev.C1MeasDiffeo.exists_norm_pullback_le,
-  `Library.Sobolev.ChartFlattening.exists_fderiv_bound_of_contDiff,
-  `Library.Sobolev.reflectExtFun,
-  `Library.Sobolev.reflectExtFunS,
-  `Library.Sobolev.locallyIntegrableOn_reflectExtFun,
-  `Library.Sobolev.locallyIntegrableOn_reflectExtFunS_weakDeriv,
-  `Library.Sobolev.reflectExtDerivClass,
-  `Library.Sobolev.isWeakMultiDerivU_reflectExtClass,
-  `Library.Sobolev.IsLocalExtensionPiece,
-  `Library.Sobolev.ae_muU_univ_iff,
-  `Library.Sobolev.zeroExtOf,
-  `Library.Sobolev.cutoffMulElem_ae_zero_outside,
-  `Library.Sobolev.interiorPiece,
-  `Library.Sobolev.C1Domain.pieceSupport,
-  `Library.Sobolev.C1Domain.stage2,
-  `Library.Sobolev.C1Domain.stage3,
-  `Library.Sobolev.C1Domain.stage4,
-  `Library.Sobolev.C1Domain.stage5,
-  `Library.Sobolev.C1Domain.boundaryPiece,
-  `Library.Sobolev.C1Domain.exists_boundary_piece,
-  `Library.Sobolev.C1Domain.chartReflect,
-  `Library.Sobolev.C1Domain.chartNhd,
-  `Library.Sobolev.C1Domain.pieceSupport_subset_image_of_tsupport_subset,
-  `Library.Sobolev.truncElem,
-  `Library.Sobolev.IsW1pOn,
-  `Library.Sobolev.IsW1pOn.exists_WkpU,
-  `Library.Sobolev.weakDeriv_ae_eq_of_ae_eq_contDiff,
-  `Library.Sobolev.isWeakPartialDerivOn_of_contDiffOn,
-  `Library.Sobolev.IsWeakPartialDerivOn.mono,
-  `Library.Morrey.abs_sub_le_integral_segment,
-  `Library.Morrey.hardy_integral_le,
-  `Library.Morrey.subst_integral_mul',
-  `Library.Morrey.pointwise_LHS_eq,
-  `Library.Morrey.ball_integral_eq_polar,
-  `Library.Morrey.integrableOn_div_norm_pow,
-  `Library.Morrey.setIntegral_ball_translate,
-  `Library.Morrey.integrableOn_ball_of_continuous,
-  `Library.Morrey.integral_abs_sub_le_of_contDiff,
-  `Library.Morrey.integrableOn_norm_rpow_neg_ball,
-  `Library.Morrey.exists_sup_bound,
-  `Library.Morrey.norm_fderiv_comp_eucl_le,
-  `Library.Morrey.exists_sup_bound_eLpNorm,
-  `Library.Morrey.exists_abs_le_of_test,
-  `Library.Morrey.weakDeriv_ae_eq_of_ae_eq_test,
-  `Library.Morrey.exists_abs_le_norm_of_ae_eq_test,
-  `Library.Sobolev.WkpU.eLpNorm_weakDeriv_le_enorm_Lp,
-  `Library.Sobolev.DomainEN.c1Class_weakDeriv,
-  `Library.Sobolev.DomainEN.integral_weakDeriv_c1Class_mul,
-  `Library.Sobolev.DomainEN.sum_integral_weakDeriv_c1Class,
-  `Library.Sobolev.DomainEN.C1Range,
-  `Library.Sobolev.DomainEN.H1Bar,
-  `Library.Sobolev.DomainEN.C1Range.toH1Bar,
-  `Library.Sobolev.Trace.abs_rpow_sub_two_mul_le,
-  `Library.Sobolev.Trace.sqrtApprox,
-  `Library.Sobolev.Trace.abs_le_sqrtApprox_add,
-  `Library.Sobolev.Trace.hasDerivAt_sqrtApprox,
-  `Library.Sobolev.Trace.abs_deriv_sqrtApprox_le,
-  `Library.Sobolev.Trace.contDiff_sqrtApprox,
-  `Library.Sobolev.TraceDivergence.integrableOn_frontier_of_continuousOn,
-  `Library.Sobolev.TraceDivergence.isFiniteMeasure_restrict_frontier,
-  `Library.Sobolev.TraceDivergence.young_rpow_mul_le,
-  `Library.Sobolev.TraceDivergence.contDiffOn_abs_rpow,
-  `Library.Sobolev.TraceDivergence.fderiv_abs_rpow_apply_of_contDiffOn,
-  `Library.Sobolev.TraceDivergence.abs_fderiv_apply_le,
-  `Library.Sobolev.TraceDivergence.div_abs_rpow_smul_le,
-  `Library.Sobolev.TraceDivergence.sqrtApprox_nonneg,
-  `Library.Sobolev.TraceDivergence.sqrtApprox_le_abs,
-  `Library.Sobolev.TraceDivergence.div_sqrtApprox_smul_le,
-  `Library.Sobolev.TraceDivergence.trace_rpow_le_of_bounds_of_one_lt,
-  `Library.Sobolev.TraceDivergence.trace_abs_le_of_bounds,
-  `Library.Sobolev.TraceDivergence.trace_rpow_le_of_bounds,
-  `Library.Sobolev.TraceDivergence.exists_bounds_closure,
-  `Library.Sobolev.TraceDivergence.exists_trace_const,
-  `Library.Sobolev.DomainEN.traceC1,
-  `Library.Sobolev.DomainEN.TraceBound,
-  `Library.Sobolev.DomainEN.norm_gradient_eq_norm_fderiv,
-  `Library.Sobolev.DomainEN.traceBound_of_transversal,
-  `Library.Sobolev.DomainEN.traceCLM,
-  `Library.Sobolev.DomainEN.trace,
-  `Library.Sobolev.DomainEN.exists_traceBound,
-  `Library.Sobolev.DomainEN.traceOp,
-  `Library.Sobolev.DomainEN.toH1Bar,
-  `Library.Sobolev.DomainEN.traceOpFull,
+  `FourierL2.fourierInv_eq_vectorFourier,
   `PDEResLib.exists_eLpNorm_le_of_forall_tendsto_const_of_compact,
   `PDEResLib.exists_eLpNorm_le_of_isClosed_of_compact,
   `PDEResLib.exists_eLpNorm_sub_setAverage_le_of_compact,
@@ -3407,7 +2837,6 @@ run_cmd exportAPI #[
   `PDEResLib.exists_eLpNorm_le_of_isBounded,
   `PDEResLib.WkpZero.exists_norm_toLp_le_of_isBounded,
   `PDEResLib.HkZero.exists_norm_toLp_sq_le_of_isBounded,
-  `Library.GalerkinBasis.hilbertBasisL2,
   `PDEResLib.TorusSobolev.coeff,
   `PDEResLib.TorusSobolev.ofCoeff,
   `PDEResLib.TorusSobolev.fourierMode,
@@ -3456,7 +2885,6 @@ run_cmd exportAPI #[
   `PDEResLib.isTrace_trace,
   `PDEResLib.HasLipschitzBoundary.exists_norm_toLp_le_derivLp_add_trace,
   `PDEResLib.HasLipschitzBoundary.exists_norm_sq_le_derivLp_sq_add_trace_sq,
-  `WeakDeriv1D.tendsto_atTop_of_hasCompactSupport,
   `PDEResLib.norm_iteratedFDeriv_bilinear_sub_le,
   `PDEResLib.norm_iteratedFDeriv_clm_apply_sub_le,
   `PDEResLib.ContinuousWeight.bracketRpow,
@@ -3561,25 +2989,9 @@ run_cmd exportAPI #[
   `Hypocoercivity.setLIntegral_heatWeight_le_of_lintegral_rpow,
   `Hypocoercivity.decayIntegral_le_of_le_of_nonneg,
   `Hypocoercivity.lintegral_weight_le_of_duhamel,
-  `Library.DistributionConstantND.contDiff_lineInt,
-  `Library.ContractionSemigroup.generatorDomain,
-  `Library.bdd_seq_step1_basis,
-  `Library.bdd_seq_step2_coef_bounded,
-  `Library.bdd_seq_step4_l2,
-  `Library.bdd_seq_step5_assemble,
-  `Library.bdd_seq_step6_weak_conv,
-  `Library.bounded_seq_weak_subseq_in_hilbert,
-  `Library.WeakConv.WeakTendsto,
-  `Library.WeakConv.weakTendsto_of_tendsto,
-  `Library.Elliptic.laxMilgram,
-  `Library.Elliptic.laxMilgram_of_coercive,
-  `Library.Elliptic.exists_weak_subseq_of_bounded,
-  `Library.WeakConv.sinL2,
-  `Library.ConvolutionMultiplier.lintegral_conv_sq_le,
-  `Library.ConvolutionMultiplier.eLpNorm_conv_le,
-  `Library.WaveSemigroup.energyInner_self_ge,
-  `Library.IsSeqCompactOperator.isCompactOperator,
-  `Library.MeanValue.integral_fderiv_segment_eq_sub,
+  `ContractionSemigroup.generatorDomain,
+  `WeakConv.weakTendsto_of_tendsto,
+  `WeakConv.sinL2,
   `ContinuousLinearMap.tendsto_apply_of_dense,
   `ContinuousLinearMap.tendstoUniformlyOn_apply_of_dense,
   `C0Semigroup.tendstoUniformlyOn_mul_pow_of_hasCore,
@@ -3622,12 +3034,6 @@ run_cmd exportAPI #[
   `WeakConv.WeakTendsto,
   `WeakConv.mem_of_weakTendsto_of_isClosed_convex,
   `clm_tendsto_of_weak,
-  `Library.Inequalities.sobolevConjugate,
-  `Library.Inequalities.gns_test,
-  `Library.Inequalities.exists_eLpNorm_le_sum_weakDeriv_of_mem_WkpU0,
-  `Library.Inequalities.abs_integral_mul_le,
-  `Library.Morrey.exists_continuous_representative_of_test_approx,
-  `Library.Inequalities.abs_integral_mul_le_two,
   `CZKernel.integrable_conv_integrand,
   `CZKernel.norm_conv_le,
   `CZKernel.integrable_mul_fourier,
@@ -3643,27 +3049,10 @@ run_cmd exportAPI #[
   `SingularIntegralHolder.holderConst,
   `SingularIntegralHolder.norm_conv_sub_conv_le,
   `SingularIntegralHolder.norm_conv_sub_conv_le_of_sphere,
-  `GraduateBatchB265.Library.SobolevEmbeddingSharp.profile,
-  `GraduateBatchB273.Library.QuarticSymbol.symbol,
-  `GraduateBatchB273.Library.LittlewoodPaleySquare.squareFunction,
-  `GraduateBatchB273.Library.FourierSchwartz.unnormalizedFT,
-  `GraduateBatchB273.Library.FourierPositiveBounded.fourierInv_congr_ae,
-  `GraduateBatchB273.Library.RadialFourierRef.sphereEquiv,
-  `GraduateBatchB273.Library.RadialFourierRef.integral_sphere_fourierInv,
-  `GraduateBatchB273.Library.DyadicCutoffRef.wideS,
-  `GraduateBatchB273.Library.DyadicCutoffRef.annularS,
-  `GraduateBatchB273.Library.BernsteinShellRef.chi,
-  `GraduateBatchB273.Library.LittlewoodPaleySquare.dilatedKernel,
-  `GraduateBatchB273.Library.LittlewoodPaleyRef.wideCutoff,
-  `GraduateBatchB46.Library.FourierL2.ae_norm_fourierInv_le,
-  `GraduateBatchB46.Library.ConvolutionL2.enorm_fourierInv_le,
-  `GraduateBatchB46.Library.ConvolutionL2.norm_conv_sub_fourierInv_le,
-  `GraduateBatchB46.Library.ConvolutionL2.conv_eq_fourierInv_mul,
-  `GraduateBatchB46.Library.FourierL2.lintegral_enorm_fourier_sq_eq_ofReal,
-  `GraduateBatchB46.Library.FourierL2.integrable_norm_sq_fourier_of_integrable,
-  `GraduateBatchB46.Library.FourierL2.integral_norm_sq_fourier_eq_of_integrable,
-  `DyadicCutoff.wideS,
-  `DyadicCutoff.annularS,
+  `QuarticSymbol.symbol,
+  `LittlewoodPaleySquare.squareFunction,
+  `FourierSchwartz.unnormalizedFT,
+  `ConvolutionL2.norm_conv_sub_fourierInv_le,
   `PDEResLib.helmholtzWeight,
   `ConvolutionL2.conv_eq_fourierInv_mul,
   `ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable,
@@ -3701,74 +3090,23 @@ run_cmd exportAPI #[
   `TemperedConstCoeff.ae_eq_mul_of_fourier_eq_smulLeftCLM,
   `UnitAddTorus.mFourierModeLp,
   `UnitAddTorus.top_le_closure_iSup_range_mFourierModeLp,
-  `Library.RieszPotentialLpLq.rieszPot,
-  `Library.FourierSchwartz.dilate,
-  `Library.AnnularCutoff.tendsto_fourierInv_cutoff_mul_ref,
-  `Library.SingularIntegralHolderRef.holderConst,
-  `Library.SingularIntegralHolderRef.norm_conv_sub_conv_le,
-  `Library.SingularIntegralHolder.holderConst,
-  `Library.SingularIntegralHolder.norm_conv_sub_conv_le_of_sphere,
-  `Library.CZLaplacianSchwartz.hess,
-  `Library.CZLaplacianSchwartz.lap,
-  `Library.CZLaplacian.coordHessian,
-  `Library.CZLaplacian.laplacianCoord,
-  `Library.CZLaplacian.SecondDerivativeLp,
-  `Library.CZLaplacian.hasCompactSupport_coordHessian,
-  `Library.Distrib.PVHomogeneous.integral_eq_toSphere_mul,
-  `Library.Distrib.PVHomogeneous.integrable_of_toSphere_mul,
-  `Library.AnnularCutoff.hasCompactSupport_cutoff_mul,
-  `Library.SymbolClassZero.isSymbolZero_schwartz,
-  `Library.SymbolZeroKernel.fourierInv_add,
-  `Library.SymbolZeroKernel.fourierInv_sub,
-  `Library.SymbolZeroKernel.differentiable_fourierInv,
-  `Library.SymbolZeroKernel.differentiable_fourierInv_of_hasCompactSupport,
-  `Library.SymbolZeroKernel.integrable_fourierSMulRight',
-  `Library.SymbolZeroKernel.integral_norm_le_of_decay,
-  `Library.SymbolZeroKernel.exists_norm_fderiv_fourierInv_le,
-  `Library.FourierCutoffApproxIdentity.tendsto_eLpNorm_zero_of_decay,
-  `Library.FourierCutoffApproxIdentity.continuous_fourierInv,
-  `Library.FourierCutoffApproxIdentity.integrable_and_integral_norm_iteratedFDeriv_mul_le,
-  `Library.FourierL2.fourier_eq_vectorFourier,
-  `Library.FourierL2.integral_fourier_mul_eq,
-  `Library.FourierL2.continuous_fourier_of_integrable,
-  `Library.FourierL2.norm_fourierInv_le,
-  `Library.ConvolutionL2.enorm_fourier_Lp,
-  `Library.ConvolutionL2.enorm_fourierInv_Lp,
-  `Library.ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable,
-  `Library.FourierDecayTopOrder.pow_mul_norm_fourier_le,
-  `Library.FourierDecayTopOrder.pow_mul_norm_fourierInv_le,
-  `Library.FourierIteratedDerivBound.norm_iteratedFDeriv_fourierInv_le,
-  `Library.LittlewoodPaleySquare.eLpNorm_fourier_eq_of_integrable,
-  `Library.LittlewoodPaleySquare.lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq,
-  `Library.FourierL2.unnormalizedFT,
-  `Library.FourierSchwartz.unitaryFT,
-  `Library.FourierSchwartz.unitaryS,
-  `Library.FourierL2.schwartz_eq_fourierInv_fourier,
-  `Library.ConeFourier.pairing,
-  `Library.FourierSchwartz.scaleEquiv,
-  `Library.FourierSchwartz.scaledKernel_ref,
-  `Library.FourierSchwartz.scaledKernel,
-  `Library.LittlewoodPaley.proj,
-  `Library.ComplexGaussianSchwartz.decay_gaussianFn,
-  `Library.ComplexGaussianSchwartz.gaussianS,
-  `Library.SchwartzRef.exists_finset_seminorm_bound,
-  `Library.SchwartzRef.HasSchwartzFDerivAt,
-  `Library.SchwartzRef.HasSchwartzFDerivAt.comp_clm,
-  `Library.SchwartzRef.weightedJet,
-  `Library.SchwartzRef.norm_weightedJet_le,
-  `Library.SchwartzJetSpace,
-  `Library.SchwartzRef.jetCLM,
-  `Library.SchwartzRef.SchwartzIntegrable,
-  `Library.FourierSchwartz.translateCLM,
-  `Library.TemperedConvolution.reflectCLM,
-  `Library.CZKernel.norm_conv_le,
-  `Library.CZKernel.integrable_mul_fourier,
-  `Library.CZKernel.conv_fourierInv_eq,
-  `Library.CZKernel.lintegral_enorm_fourierInv_sq,
-  `Library.CZKernel.lintegral_enorm_conv_fourierInv_sq_le,
-  `Library.CZKernel.continuous_conv_of_continuous,
-  `Library.CZKernel.weakType11,
-  `Library.CZKernel.exists_eLpNorm_fourierInv_mul_fourier_le,
+  `CZLaplacian.SecondDerivativeLp,
+  `CZLaplacian.hasCompactSupport_coordHessian,
+  `Distrib.PVHomogeneous.integrable_of_toSphere_mul,
+  `SymbolClassZero.isSymbolZero_schwartz,
+  `SymbolZeroKernel.integrable_fourierSMulRight',
+  `FourierL2.fourier_eq_vectorFourier,
+  `FourierDecayTopOrder.pow_mul_norm_fourierInv_le,
+  `FourierIteratedDerivBound.norm_iteratedFDeriv_fourierInv_le,
+  `FourierSchwartz.unitaryFT,
+  `FourierSchwartz.unitaryS,
+  `FourierSchwartz.scaleEquiv,
+  `ComplexGaussianSchwartz.decay_gaussianFn,
+  `FourierSchwartz.translateCLM,
+  `CZKernel.lintegral_enorm_fourierInv_sq,
+  `CZKernel.lintegral_enorm_conv_fourierInv_sq_le,
+  `CZKernel.continuous_conv_of_continuous,
+  `CZKernel.weakType11,
   `FourierL2.ae_norm_fourierInv_le,
   `FourierL2.ae_enorm_schwartz_le_of_fourier_support_ball,
   `FourierL2.eLpNorm_schwartz_mul_le_of_fourier_support_ball,
@@ -3822,8 +3160,6 @@ run_cmd exportAPI #[
   `PDEResLib.lintegral_lintegral_mul_rpow_mul_le,
   `RieszPotentialFT.integrable_norm_rpow_neg_smul_schwartz,
   `RieszTransform.rieszCLM,
-  `Library.AnnularCutoff.hasCompactSupport_cutoff,
-  `Library.RieszPotentialInversion.symbolInvS,
   `FourierSchwartz.scaledKernel,
   `FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz,
   `ComplexGaussianSchwartz.gaussianS,
@@ -3872,9 +3208,6 @@ run_cmd exportAPI #[
   `YoungConvolution.eLpNorm_convolution_mulC_le_one_left,
   `CalderonZygmund.closedCubes_tendsto_filterAt,
   `CalderonZygmund.ae_tendsto_closedSet_cubeAt,
-  `Library.CalderonZygmund.pairwise_disjoint_czCubes_subtype,
-  `Library.CalderonZygmund.closedCubes_tendsto_filterAt,
-  `Library.CalderonZygmund.ae_tendsto_closedSet_cubeAt,
   `MinkowskiIntegral.eLpNorm_integral_le_of_ne_top,
   `MinkowskiIntegral.eLpNorm_integral_le_top,
   `MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable,
@@ -3886,35 +3219,18 @@ run_cmd exportAPI #[
   `PDEResLib.lintegral_toSphere_comp_linearIsometryEquiv,
   `PDEResLib.integral_toSphere_smul_sub_eq,
   `PDEResLib.isCompactOperator_squareIntegrableKernelOperator,
-  `Library.MinkowskiIntegral.lintegral_trunc_rpow_le,
-  `Library.MinkowskiIntegral.lintegral_rpow_lintegral_le,
-  `Library.MinkowskiIntegral.essSup_lintegral_le,
-  `Library.MinkowskiIntegral.eLpNorm_integral_le_of_ne_top,
-  `Library.MinkowskiIntegral.eLpNorm_integral_le_top,
-  `Library.MinkowskiIntegral.eLpNorm_integral_le,
-  `Library.MinkowskiIntegral.lintegral_eLpNorm_section_congr_ae,
-  `Library.MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable,
-  `Library.MarcinkiewiczWeak11.exists_lintegral_rpow_le,
-  `Library.sq_integral_mul_le,
-  `Library.YoungConvolution.lintegral_mul_le_rpow,
-  `Library.YoungConvolution.eLpNorm_convolution_le,
-  `Library.YoungConvolution.eLpNorm_convolution_le_top,
-  `Library.YoungConvolution.eLpNorm_convolution_le_top_left,
-  `Library.YoungConvolution.eLpNorm_convolution_le_top_right,
-  `Library.YoungConvolution.eLpNorm_convolution_le_of_inv_add_inv,
-  `Library.Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow,
-  `Library.YoungConvolution.eLpNorm_convolution_mulC_le,
-  `Library.YoungConvolution.eLpNorm_convolution_mulC_le_one_left,
-  `Library.YoungConvolution.lintegral_rpow_lintegral_mul_le,
-  `Library.YoungConvolution.ae_convolutionExistsAt,
-  `Library.YoungConvolution.eLpNorm_convolution_le_bilin_of_real,
-  `Library.YoungConvolution.eLpNorm_convolution_le_bilin,
-  `Library.YoungConvolution.eLpNorm_convolution_mul_le,
-  `Library.YoungConvolution.convolutionExistsAt_of_integrable_norm_mul,
-  `Library.YoungConvolution.convolutionExistsAt_bilin_of_conjugate,
-  `Library.YoungConvolution.ae_convolutionExistsAt_bilin,
-  `Library.YoungConvolution.memLp_top_convolution_norm_of_conjugate,
-  `Library.YoungConvolution.convolutionExistsAt_norm_convolution_norm,
+  `MinkowskiIntegral.lintegral_trunc_rpow_le,
+  `MinkowskiIntegral.lintegral_rpow_lintegral_le,
+  `MinkowskiIntegral.essSup_lintegral_le,
+  `MinkowskiIntegral.eLpNorm_integral_le,
+  `MinkowskiIntegral.lintegral_eLpNorm_section_congr_ae,
+  `MarcinkiewiczWeak11.exists_lintegral_rpow_le,
+  `Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow,
+  `YoungConvolution.eLpNorm_convolution_le_bilin_of_real,
+  `YoungConvolution.eLpNorm_convolution_mul_le,
+  `YoungConvolution.convolutionExistsAt_of_integrable_norm_mul,
+  `YoungConvolution.memLp_top_convolution_norm_of_conjugate,
+  `YoungConvolution.convolutionExistsAt_norm_convolution_norm,
   `Inequalities.lintegral_rpow_mul_rpow_le,
   `PDEResLib.exists_schwartz_weighted_one_two_sub_lt,
   `PDEResLib.weightedSchwartzCLM,
@@ -3922,9 +3238,6 @@ run_cmd exportAPI #[
   `PDEResLib.weightedSchwartzToIntersection,
   `AbsolutelyContinuousOnInterval.of_integral_eq,
   `AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral,
-  `GraduateBatchB125.Library.ODEContinuation.exists_forall_hasDerivWithinAt_Icc_of_bound,
-  `GraduateBatchB213.Library.ODEContinuationRef.exists_forall_hasDerivWithinAt_Icc_of_bound,
-  `GraduateBatchB213.Library.ODEContinuationRef.exists_forall_hasDerivWithinAt_Ici_of_bound,
   `ODE.eq_zero_of_hasDerivAt_mul,
   `affine_ac_local_step,
   `absolutelyContinuousOnInterval_of_integral_eq,
@@ -3935,9 +3248,6 @@ run_cmd exportAPI #[
   `IsCaratheodory.exists_eq_add_integral_and_ae_hasDerivAt,
   `CaratheodoryExistence.secondOrder_to_firstOrder,
   `ODEContinuation.exists_forall_hasDerivWithinAt_Icc_of_bound,
-  `Library.ODE.norm_le_gronwallBound_of_norm_deriv_le_Icc_nonneg,
-  `Library.ODE.norm_le_gronwallBound_of_norm_deriv_le_Icc,
-  `Library.ODE.norm_le_of_norm_deriv_le_Icc,
   `PDEResLib.le_mul_exp_of_le_add_integral_mul,
   `PDEResLib.le_mul_exp_of_le_add_integral_mul_const,
   `PDEResLib.nonpos_of_le_integral_mul,
@@ -3948,10 +3258,7 @@ run_cmd exportAPI #[
   `Gronwall.le_add_integral_mul_exp_of_hasDerivAt_le_add_Icc,
   `Gronwall.mul_exp_le_of_le_hasDerivAt_Icc,
   `Gronwall.mul_exp_le_of_le_hasDerivAt,
-  `Library.ODE.variationOfConstants,
-  `Library.ODE.eqOn_Icc_of_contDiff_two_sided,
-  `Library.ODE.eq_of_contDiff_global,
-  `Library.ODE.exists_forall_hasDerivAt_of_lipschitzWith,
+  `ODE.exists_forall_hasDerivAt_of_lipschitzWith,
   `OptimalTransport.exists_convexOn_isOptimal_map_gradient,
   `OptimalTransport.exists_isOptimal,
   `OptimalTransport.potential_add_inner_le,
@@ -4039,18 +3346,6 @@ run_cmd exportAPI #[
   `Elliptic.setIntegral_ball_half_sum_sq_le,
   `Elliptic.tested_source_integrand_nonneg,
   `Elliptic.setIntegral_ball_sum_sq_le_of_tested_source,
-  `GraduateBatchB1.Library.Elliptic.IsSecondOrderOnly,
-  `GraduateBatchB1.Library.Elliptic.integrable_coeff_mul_partialU,
-  `GraduateBatchB1.Library.Elliptic.parabilinform_dirichletCoeffs,
-  `GraduateBatchB1.Library.Parabolic.ImprovedRegularity.IsSmoothSymmetricElliptic,
-  `GraduateBatchB1.Library.Elliptic.dirichletFormCLM,
-  `GraduateBatchB1.Library.Elliptic.norm_sq_le_dirichletEnergy_of_poincare,
-  `GraduateBatchB1.Library.Elliptic.IsWeakSolutionPoisson,
-  `GraduateBatchB1.Library.Elliptic.IsGalerkinApprox.dirichletEnergy_eq,
-  `GraduateBatchB1.Library.Elliptic.IsGalerkinApprox.norm_sq_le,
-  `GraduateBatchB1.Library.GeneralizedDivergenceStandalone.div,
-  `GraduateBatchB1.Library.GeneralizedDivergenceStandalone.laplacian,
-  `GraduateBatchB1.Library.Elliptic.principalOp,
   `Elliptic.abs_coeffForm_le,
   `Elliptic.IsCoeffWeakSolution,
   `Elliptic.IsCoeffWeakSolution.dirichletEnergy_le,
@@ -4076,15 +3371,6 @@ run_cmd exportAPI #[
   `Elliptic.existsUnique_weakSolutionDual_shift,
   `Elliptic.norm_le_of_isWeakSolutionDual,
   `Elliptic.existsUnique_of_isCoercive_on,
-  `Library.parabilinform,
-  `Library.coeff_integral_bound,
-  `Library.coeff_integrable,
-  `Library.parabilinform_integrand_integrable,
-  `Library.Elliptic.bilinCLM,
-  `Library.Parabolic.ImprovedRegularity.principalForm,
-  `Library.Elliptic.driftForm,
-  `Library.Elliptic.dirichletBilin,
-  `Library.Elliptic.dirichletFormCLM,
   `Elliptic.IsMixedWeakSolution,
   `Elliptic.mixedForm_self_ge,
   `Elliptic.existsUnique_mixedWeakSolution,
@@ -4104,8 +3390,6 @@ run_cmd exportAPI #[
   `Elliptic.bilinCLM_isCoercive,
   `Elliptic.existsUnique_weakSolution,
   `Elliptic.energy_estimate,
-  `Elliptic.tendsto_clm_of_weak,
-  `Library.Laplace.fundamentalSolution,
   `PDEResLib.Laplace.corrector_of_ne,
   `PDEResLib.Laplace.corrector_eq_fundamentalSolution_sub_of_mem_sphere,
   `PDEResLib.Laplace.inner_gradient_green_sphere,
@@ -4154,20 +3438,7 @@ run_cmd exportAPI #[
   `PDEResLib.Laplace.uniformCauchySeqOn_closure_of_boundary,
   `PDEResLib.Laplace.uniformCauchySeqOn_closure_of_tendstoUniformlyOn_boundary,
   `PDEResLib.Laplace.exists_limit_of_boundary_tendstoUniformlyOn,
-  `Library.Heat.laplacian,
-  `Library.Heat.differentiableAt_gradient_of_contDiffAt,
-  `Library.Heat.gradient_add_eventually,
-  `Library.Heat.laplacian_add,
-  `Library.Laplace.unitBallVolume,
-  `Library.Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib,
-  `Library.Laplace.unitBallVolume_eq_pi_rpow_div_Gamma,
-  `Library.GeneralizedDivergenceStandalone.MeanValueND.sphereMeasure,
-  `Library.GeneralizedDivergenceStandalone.MeanValueND.measurableEmbedding_dil,
-  `Library.GeneralizedDivergenceStandalone.MeanValueSmoothND.radialBump,
-  `Library.GeneralizedDivergenceStandalone.MeanValueSmoothND.radialKernel,
-  `Library.IsometryTransport.setIntegral_sphere_euclideanHausdorffMeasure_center,
-  `Library.GeneralizedDivergenceStandalone.EuclideanModel.setIntegral_sphere_enEquiv_center,
-  `Library.Laplace.HasMeanValueProperty,
+  `Heat.differentiableAt_gradient_of_contDiffAt,
   `PDEResLib.Laplace.IsBoundedHarmonic.comp,
   `PDEResLib.Laplace.value_eq_inv_card_of_cyclic_symmetry_single,
   `PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax,
@@ -4241,126 +3512,31 @@ run_cmd exportAPI #[
   `PDEResLib.Laplace.abs_convolution_radialKernel_div_sub_le,
   `PDEResLib.Laplace.norm_gradient_harmonicRep_le_integral,
   `PDEResLib.Laplace.eq_zero_of_weaklyHarmonic_of_boundary_zero,
-  `Library.Elliptic.sq_sum_bilin_le_of_fintype,
-  `Library.hasCompactSupport_smul,
-  `Library.Cc_inftyU,
-  `Library.IntMulLocalintComp,
-  `Library.FderivCcinfty,
-  `Library.isOpen_ae_eq_of_integral_contDiff_smul_eq,
-  `Library.IsWeakMultiDerivU,
-  `Library.isWeakMultiDerivU_iff,
-  `Library.HasWeakMultiDerivU,
-  `Library.WeakDerivUniqU,
-  `Library.WeakmultiderivU_spec,
-  `Library.isWeakMultiDerivU_fin_one_iff,
-  `Library.WkpU,
-  `Library.WkpU.weakDeriv,
-  `Library.WkpU.weakDeriv_memLp,
-  `Library.WkpU.derivELpNorm,
-  `Library.WkpU.derivELpNorm_ne_top,
-  `Library.WkpU.eNorm_eq_zero_of_ae_zero,
-  `Library.WkpU.derivELpNorm_add_le,
-  `Library.WkpU.derivtoLp,
-  `Library.WkpU.derivELpNorm_zero_le_eNorm,
-  `Library.WkpU.eLpNorm_weakDeriv_eq,
-  `Library.WkpU.derivELpNorm_le_eNorm,
-  `Library.WkpU.norm_derivtoLp_le,
-  `Library.WkpU.derivToLp_sub,
-  `Library.integral_tendsto_of_Lploc_tendsto,
-  `Library.nnreal_rpow_sum_le_sum,
-  `Library.WkpU.tendsto_iff_all_derivELpNorm,
-  `Library.WkpU.cauchySeq_derivtoLp,
-  `Library.WkpU.ibp_tendsto,
-  `Library.WkpU.limit_mem,
-  `Library.HkU,
-  `Library.HkU.integrable_weakDeriv_mul,
-  `Library.WkpU.weakDeriv_add,
-  `Library.WkpU.weakDeriv_smul,
-  `Library.HkU.innerFormula,
-  `Library.WkpU0.baseSet,
-  `Library.WkpU0,
-  `Library.HkU0,
-  `Library.HkU0_riesz,
-  `Library.H1U0.l2_norm_le_norm,
-  `Library.L2ToHinvCLM,
-  `Library.H1U0_inclusion_Hinv,
-  `Library.WkpU.componentToLp,
-  `Library.WkpU.toPiLpHom,
-  `Library.WkpU.secondCountableTopology,
-  `Library.partialU,
-  `Library.Elliptic.dirichletForm,
-  `Library.Elliptic.dirichletEnergy_eq_sum_multiIndex,
-  `Library.isWeakMultiDerivU_one_of_Cc,
-  `Library.Sobolev.integral_sq_le_of_hasDerivAt_of_eq_zero_outside,
-  `Library.Sobolev.integral_sq_le_of_tsupport_subset_slab,
-  `Library.Sobolev.derivtoLp_ae_eq_of_repr_L2,
-  `Library.Sobolev.norm_toLp_le_of_baseSet_L2,
-  `Library.Sobolev.exists_poincare_const_sq,
-  `Library.extZ_locallyIntegrable,
-  `Library.mollify,
-  `Library.mollify_contDiff,
-  `Library.lintegral_convolution_pow_le,
-  `Library.lintegral_pow_le_of_probability,
-  `Library.mollify_eq_integral_muU,
-  `Library.WeakConv.WeakTendsto.map,
-  `Library.WeakConv.WeakTendsto.tendsto_inner,
-  `Library.Cc_inftyU.memLp,
-  `Library.Elliptic.sq_dirichletForm_le,
-  `Library.Elliptic.sqrt_dirichletEnergy_le,
-  `Library.Elliptic.dirichletFormLeftCLM,
-  `Library.Elliptic.l2RHS,
-  `Library.Sobolev.mem_WkpU_of_le_exponent,
-  `Library.Elliptic.exists_poincare_dirichletEnergy,
-  `Library.Elliptic.H1U0.norm_sq_eq_toLp_add_dirichletEnergy,
-  `Library.Elliptic.H1U0.eq_zero_of_dirichletEnergy_eq_zero,
-  `Library.integral_mul_le_L2,
-  `Library.Sobolev.H1U0Grad,
-  `Library.Sobolev.H1U0Grad.norm_toH1_le_sqrt_mul,
-  `Library.Sobolev.H1U0Grad.toH1CLM,
-  `GraduateBatchB125.Library.Elliptic.hessianEntry,
-  `GraduateBatchB125.Library.Elliptic.sum_mul_nonpos_of_posSemidef,
-  `GraduateBatchB125.Library.Elliptic.ellipticOp_ref,
-  `GraduateBatchB125.Library.Elliptic.exists_frontier_isMaxOn_of_ellipticOp_neg,
-  `Library.Elliptic.ellipticOp,
-  `Library.Elliptic.symmetrizeCoeff,
-  `Library.Elliptic.ellipticOp_symmetrizeCoeff,
-  `Library.Elliptic.IsUniformlyElliptic.symmetrizeCoeff,
-  `Library.Elliptic.ellipticOp_one_eq_neg_laplacian,
+  `WeakConv.WeakTendsto.map,
+  `Elliptic.l2RHS,
+  `integral_mul_le_L2,
+  `Elliptic.sum_mul_nonpos_of_posSemidef,
   `Elliptic.hessianEntry,
   `Elliptic.ellipticOp,
   `Elliptic.exists_frontier_isMaxOn_of_ellipticOp_neg,
   `DeGiorgi.tendsto_zero_of_le_mul_rpow,
   `Elliptic.integral_mul_pd_eq_neg,
   `Elliptic.weak_identity_of_C2_tests,
-  `Library.DeGiorgi.radius,
-  `Library.DeGiorgi.level,
-  `Library.DeGiorgi.tendsto_zero_of_le_mul_rpow,
+  `DeGiorgi.radius,
+  `DeGiorgi.level,
   `Kato.stronglyMeasurable_lift,
-  `Library.ConservationLaw.integrable_of_continuousOn_halfPlanes,
-  `Library.ConservationLaw.IsIntegralSolution.comp_neg,
-  `Wave.FiniteSpeedND,
-  `GraduateBatchB278.Library.ConvolutionSmoothFactorRef.clm_comp_convolution,
-  `GraduateBatchB278.Library.ConvolutionSmoothFactorRef.laplacian_convolution_right,
-  `GraduateBatchB278.Library.Distrib.laplacianTest,
   `Parabolic.integral_mul_laplacian_of_dirichlet,
   `Parabolic.integral_mul_fderiv_eq_zero_of_dirichlet,
   `Parabolic.heat_energy_dissipation_dirichlet_drift,
   `Parabolic.setIntegral_mul_trace_fderiv_smul_gradient_eq,
   `Parabolic.IsDynamicBCHeatSolution.hasDerivAt_energy,
   `Parabolic.IsDynamicBCHeatSolution.energy_le,
-  `GraduateBatchB34.Library.Heat.KgradND,
-  `GraduateBatchB34.Library.Heat.KlaplacianND,
   `Heat.backwardHeatMode,
-  `Heat.heatBall,
   `Heat.heatKernelND,
   `Heat.heatKND,
   `Heat.cND,
   `Heat.gradient_heatKernelND_x,
   `Heat.laplacian_heatKernelND_x,
-  `Library.Heat.heatKernel,
-  `Library.Heat.heatKernelND,
-  `Heat.heatKernel,
-  `Heat.SpaceTimeFundamentalND.heatKernelExtND,
   `Heat.heat_equation_max_principle_cube,
   `Heat.parabolic_compact_nonempty,
   `Heat.heat_equation_max_principle,
@@ -4384,22 +3560,8 @@ run_cmd exportAPI #[
   `Heat.integral_trace_comm_HKhessianND,
   `Heat.swap_laplacian_heatKernelND,
   `Heat.heat_from_convolution_heatKernelND,
-  `Library.Heat.SpaceTimeFundamentalND.heatKernelExtND,
-  `Library.Heat.heatBall_ref,
-  `Library.Heat.parabolic_compact_nonempty,
-  `Library.Heat.heatKND,
-  `Library.Heat.cND,
-  `Library.Heat.gradient_heatKernelND_x,
-  `Library.Heat.HKtND,
-  `Library.Heat.HKgradND,
-  `Library.Heat.heatKernelND_bound_pointwise,
-  `Library.Heat.diff_HKgradND_mul,
-  `Library.Heat.hasFDerivAt_HKgradND,
-  `Library.Heat.diff_HKlaplacianND_mul,
-  `Library.Heat.HKhessianND,
-  `Library.Heat.integral_heatKernelND,
-  `Library.Heat.integrable_heatKernelND,
-  `Library.Parabolic.continuousOn_setIntegral_of_continuousOn_prod,
+  `Heat.diff_HKgradND_mul,
+  `Heat.integrable_heatKernelND,
   `Parabolic.spatialLaplacian_eq_laplacian,
   `Parabolic.weak_max_principle_laplacian,
   `Parabolic.spatialLaplacian,
@@ -4409,18 +3571,6 @@ run_cmd exportAPI #[
   `half_mul_sq_sub_mul_sq_le_parabilinform,
   `parabilinform_integrand_integrable,
   `parabilinform,
-  `GraduateBatchB1.Library.IsWeakTimeDeriv,
-  `GraduateBatchB1.Library.HilbertBochner.IsWeakTimeDerivHilbert,
-  `GraduateBatchB1.Library.parabilinform_clm,
-  `GraduateBatchB1.Library.Parabolic.ImprovedRegularity.IsWeakSolutionDivForm,
-  `GraduateBatchB1.AbsolutelyContinuousOnInterval.of_integral_eq,
-  `GraduateBatchB1.Library.GalerkinBasis.hilbertBasisL2,
-  `GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.IsSpectralCoeffs.norm_sq_sub_eq_integral,
-  `GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.sum_mul_deriv_ae,
-  `GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.norm_sq_add_integral_form_le,
-  `GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.exists_energy_bound,
-  `GraduateBatchB1.Library.WeakConv.mem_of_weakTendsto_of_isClosed_convex,
-  `Library.Parabolic.ImprovedRegularity.principalFormCLM_apply,
   `Parabolic.integral_mul_laplacian_of_robin,
   `Parabolic.heat_energy_dissipation_robin,
   `PDEResLib.SegmentBound,

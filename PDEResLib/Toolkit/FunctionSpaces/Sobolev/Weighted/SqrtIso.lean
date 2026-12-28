@@ -6,7 +6,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 # Weighted `Lᵖ` norms and the unitary map `L²(w μ) ≅ L²(μ)`, `f ↦ √w f`
 
 For a measure `μ` and an a.e.-measurable weight `w ≥ 0`, write `w μ` for
-`μ.withDensity (fun x => ENNReal.ofReal (w x))`. Multiplication by `w^{1/p}` turns `Lᵖ(w μ)` norms
+`μ.withDensity (fun x ↦ ENNReal.ofReal (w x))`. Multiplication by `w^{1/p}` turns `Lᵖ(w μ)` norms
 into `Lᵖ(μ)` norms, and for `p = 2` and `w > 0` a.e., multiplication by `√w` is a linear isometric
 equivalence `L²(w μ; E) ≃ L²(μ; E)` with inverse multiplication by `1/√w` (`E` a normed space over
 `𝕜 = ℝ` or `ℂ`).
@@ -39,15 +39,17 @@ variable {𝕜 E : Type*} {α : Type*} [MeasurableSpace α] {μ : Measure α} {w
 /-- `μ ≪ w μ` for an a.e.-measurable, a.e. positive weight `w`. -/
 theorem absolutelyContinuous_withDensity_ofReal (hw : AEMeasurable w μ)
     (hpos : ∀ᵐ x ∂μ, 0 < w x) :
-    μ ≪ μ.withDensity fun x => ENNReal.ofReal (w x) :=
-  withDensity_absolutelyContinuous' hw.ennreal_ofReal (hpos.mono fun x hx => by simpa using hx)
+    μ ≪ μ.withDensity fun x ↦ ENNReal.ofReal (w x) :=
+  withDensity_absolutelyContinuous' hw.ennreal_ofReal (hpos.mono fun x hx ↦ by simpa using hx)
 
-/-- `‖√w g‖_{L²(μ)} = ‖g‖_{L²(w μ)}` for an a.e.-measurable weight `w ≥ 0` and every `g`. -/
+/-- `‖√w g‖_{L²(μ)} = ‖g‖_{L²(w μ)}` for an a.e.-measurable weight `w ≥ 0` and an a.e.
+strongly measurable `g`. -/
 theorem eLpNorm_sqrt_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (hw : AEMeasurable w μ) (hnn : ∀ᵐ x ∂μ, 0 ≤ w x) (g : α → E) :
-    eLpNorm (fun x => √(w x) • g x) 2 μ =
-      eLpNorm g 2 (μ.withDensity fun x => ENNReal.ofReal (w x)) := by
-  rw [← eLpNorm_rpow_smul hw hnn two_ne_zero ENNReal.ofNat_ne_top g]
+    (hw : AEMeasurable w μ) (hnn : ∀ᵐ x ∂μ, 0 ≤ w x) {g : α → E}
+    (hg : AEStronglyMeasurable g μ) :
+    eLpNorm (fun x ↦ √(w x) • g x) 2 μ =
+      eLpNorm g 2 (μ.withDensity fun x ↦ ENNReal.ofReal (w x)) := by
+  rw [← eLpNorm_rpow_smul hw hnn two_ne_zero ENNReal.ofNat_ne_top hg]
   congr 1
   funext x
   rw [Real.sqrt_eq_rpow]
@@ -59,28 +61,35 @@ variable [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace 
 omit [NormedSpace 𝕜 E] [IsScalarTower ℝ 𝕜 E] in
 /-- Multiplication by `√w` maps `L²(w μ)` to `L²(μ)`. -/
 theorem memLp_sqrt_smul (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x) {g : α → E}
-    (hg : MemLp g 2 (μ.withDensity fun x => ENNReal.ofReal (w x))) :
-    MemLp (fun x => √(w x) • g x) 2 μ :=
-  ⟨hw.sqrt.aestronglyMeasurable.smul
-      (hg.1.mono_ac (absolutelyContinuous_withDensity_ofReal hw hpos)),
-    by rw [eLpNorm_sqrt_smul hw (hpos.mono fun x hx => hx.le)]; exact hg.2⟩
+    (hg : MemLp g 2 (μ.withDensity fun x ↦ ENNReal.ofReal (w x))) :
+    MemLp (fun x ↦ √(w x) • g x) 2 μ := by
+  have hm : AEStronglyMeasurable (fun x ↦ √(w x) • g x) μ :=
+    hw.sqrt.aestronglyMeasurable.smul
+      (hg.aestronglyMeasurable.mono_ac (absolutelyContinuous_withDensity_ofReal hw hpos))
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+    eLpNorm_sqrt_smul hw (hpos.mono fun x hx ↦ hx.le)
+      (hg.aestronglyMeasurable.mono_ac (absolutelyContinuous_withDensity_ofReal hw hpos))]
+  exact hg.eLpNorm_lt_top
 
 omit [NormedSpace 𝕜 E] [IsScalarTower ℝ 𝕜 E] in
 /-- Multiplication by `1/√w` maps `L²(μ)` to `L²(w μ)`. -/
 theorem memLp_inv_sqrt_smul (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x) {g : α → E}
     (hg : MemLp g 2 μ) :
-    MemLp (fun x => (√(w x))⁻¹ • g x) 2 (μ.withDensity fun x => ENNReal.ofReal (w x)) := by
-  refine ⟨(hw.sqrt.inv.aestronglyMeasurable.smul hg.1).mono_ac
-    (withDensity_absolutelyContinuous μ _), ?_⟩
-  rw [← eLpNorm_sqrt_smul hw (hpos.mono fun x hx => hx.le)]
-  refine (eLpNorm_congr_ae (hpos.mono fun x hx => ?_)).trans_lt hg.2
+    MemLp (fun x ↦ (√(w x))⁻¹ • g x) 2 (μ.withDensity fun x ↦ ENNReal.ofReal (w x)) := by
+  have hm : AEStronglyMeasurable (fun x ↦ (√(w x))⁻¹ • g x) μ :=
+    hw.sqrt.inv.aestronglyMeasurable.smul hg.aestronglyMeasurable
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+    ← eLpNorm_sqrt_smul hw (hpos.mono fun x hx ↦ hx.le) hm]
+  have hm' : AEStronglyMeasurable (fun x ↦ √(w x) • ((√(w x))⁻¹ • g x)) μ :=
+    hw.sqrt.aestronglyMeasurable.smul hm
+  refine (eLpNorm_congr_ae (hpos.mono fun x hx ↦ ?_)).trans_lt hg.eLpNorm_lt_top
   rw [smul_smul, mul_inv_cancel₀ (Real.sqrt_pos.2 hx).ne', one_smul]
 
 variable (𝕜 E μ) in
 /-- The unitary map `f ↦ √w f : L²(w μ; E) → L²(μ; E)`, for an a.e.-measurable, a.e. positive
 weight `w`. -/
 def sqrtWeightIso (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x) :
-    Lp E 2 (μ.withDensity fun x => ENNReal.ofReal (w x)) ≃ₗᵢ[𝕜] Lp E 2 μ where
+    Lp E 2 (μ.withDensity fun x ↦ ENNReal.ofReal (w x)) ≃ₗᵢ[𝕜] Lp E 2 μ where
   toFun f := (memLp_sqrt_smul hw hpos (Lp.memLp f)).toLp _
   invFun g := (memLp_inv_sqrt_smul hw hpos (Lp.memLp g)).toLp _
   map_add' f g := by
@@ -118,19 +127,23 @@ def sqrtWeightIso (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x) :
     rw [h1, h2, smul_smul, mul_inv_cancel₀ (Real.sqrt_pos.2 h3).ne', one_smul]
   norm_map' f := by
     simp only [LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk]
-    rw [Lp.norm_toLp, eLpNorm_sqrt_smul hw (hpos.mono fun x hx => hx.le), Lp.norm_def]
+    have hm := (memLp_sqrt_smul hw hpos (Lp.memLp f)).aestronglyMeasurable
+    rw [Lp.norm_toLp,
+      eLpNorm_sqrt_smul hw (hpos.mono fun x hx ↦ hx.le)
+        ((Lp.aestronglyMeasurable _).mono_ac (absolutelyContinuous_withDensity_ofReal hw hpos)),
+      Lp.norm_def]
 
 /-- `sqrtWeightIso` is multiplication by `√w`. -/
 theorem sqrtWeightIso_apply_ae (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x)
-    (f : Lp E 2 (μ.withDensity fun x => ENNReal.ofReal (w x))) :
-    (sqrtWeightIso 𝕜 E μ hw hpos f : α → E) =ᵐ[μ] fun x => √(w x) • f x :=
+    (f : Lp E 2 (μ.withDensity fun x ↦ ENNReal.ofReal (w x))) :
+    (sqrtWeightIso 𝕜 E μ hw hpos f : α → E) =ᵐ[μ] fun x ↦ √(w x) • f x :=
   (memLp_sqrt_smul hw hpos (Lp.memLp f)).coeFn_toLp
 
 /-- The inverse of `sqrtWeightIso` is multiplication by `1/√w`. -/
 theorem sqrtWeightIso_symm_apply_ae (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x)
     (g : Lp E 2 μ) :
     ((sqrtWeightIso 𝕜 E μ hw hpos).symm g : α → E)
-      =ᵐ[μ.withDensity fun x => ENNReal.ofReal (w x)] fun x => (√(w x))⁻¹ • g x :=
+      =ᵐ[μ.withDensity fun x ↦ ENNReal.ofReal (w x)] fun x ↦ (√(w x))⁻¹ • g x :=
   (memLp_inv_sqrt_smul hw hpos (Lp.memLp g)).coeFn_toLp
 
 end PDEResLib

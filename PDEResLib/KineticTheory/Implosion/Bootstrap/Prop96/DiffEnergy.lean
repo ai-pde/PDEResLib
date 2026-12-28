@@ -35,12 +35,12 @@ theorem diff_mix_deriv_df (hQ : TransportAdmissible Q B.r) (H : MacroStability B
       let B' := B.atScale Q δ hR
       ∀ (Wa Wb W1a W1b : ℝ → MacroField) (Fma Fmb : ℝ → PhaseFn),
       H.DiffSystem B' δ Wa Wb W1a W1b Fma Fmb → ∀ s, 0 < s →
-      ∃ D, HasDerivAt (fun τ => H.X (2 * P.k) P.etaLow (W1a τ - W1b τ) ^ 2) D s ∧
+      ∃ D, HasDerivAt (fun τ ↦ H.X (2 * P.k) P.etaLow (W1a τ - W1b τ) ^ 2) D s ∧
         D ≤ -(2 * P.lam1) * H.X (2 * P.k) P.etaLow (W1a s - W1b s) ^ 2 +
           C2 * (B'.eps Q δ s) ^ 2 * H.X (2 * P.k) P.etaLow (W1a s - W1b s) *
             H.X (2 * P.k + 6) P.etaLow (H.A2 Wa s - H.A2 Wb s) +
           C2 * B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) P.etaLow
-            (fun Y U => Fma s Y U - Fmb s Y U) * H.X (2 * P.k) P.etaLow (W1a s - W1b s) := by
+            (fun Y U ↦ Fma s Y U - Fmb s Y U) * H.X (2 * P.k) P.etaLow (W1a s - W1b s) := by
   obtain ⟨δ0, hδ0, hR01⟩ := H.exists_delta_R01
   have hηl := etaLow_le_etaBar_bs P
   obtain ⟨Ce, hCe⟩ := H.error P.k P.etaLow ⟨le_rfl, hηl⟩
@@ -61,7 +61,7 @@ theorem diff_mix_deriv_df (hQ : TransportAdmissible Q B.r) (H : MacroStability B
   -- the data
   set W1 := W1a s - W1b s with hW1
   set W2 := H.A2 Wa s - H.A2 Wb s with hW2
-  set g : PhaseFn := fun Y U => Fma s Y U - Fmb s Y U with hg
+  set g : PhaseFn := fun Y U ↦ Fma s Y U - Fmb s Y U with hg
   have hW1r : IsMacroRegular η W1 := isMacroRegular_mono_bs hηl (hD.family.2.1 s).1
   have hW2r : IsMacroRegular η W2 := isMacroRegular_mono_bs hηl (hD.W2_regular s).1
   have hgl : IsPhaseRegular η g := isPhaseRegular_mono_bs hηl (hD.regular.isPhaseRegular s)
@@ -88,7 +88,7 @@ theorem diff_mix_deriv_df (hQ : TransportAdmissible Q B.r) (H : MacroStability B
   -- the cross term (7.1c)
   have hc := hCc B' hB s hs.le W1 hW1r g hgl hmic
   have hfin : B'.YkLamNormSq Q Wt s P.ν (2 * P.k + 1 + 1) η g < ⊤ := by
-    refine ENNReal.sum_lt_top.2 fun p _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
+    refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
     exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hgl hs.le p.1 p.2) hs.le
   have hLs := YkLamNorm_le_succ_bs B' Q Wt s P.ν_pos P.ν_le_one (2 * P.k + 1) η hfin
   have hI0 : XnInner Wt (2 * P.k) η (H.ϖ (2 * P.k) η) W1 (B'.microForcing s g) ≤ |Cc| * L * x := by
@@ -287,17 +287,17 @@ theorem diff_low_deriv_df (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
         Kb * (B'.eps Q δ s) ^ (1 / 2 - ell) →
       H.X (2 * P.k) P.etaLow (W1a s + H.A2 Wa s) + H.X (2 * P.k) P.etaLow (W1b s + H.A2 Wb s) ≤
         Kb * (B'.eps Q δ s) ^ (2 / 3 - ell) →
-      ∃ D, HasDerivAt (fun τ => H.energyLow B' τ (W1a τ - W1b τ)
-          (fun Y U => Fma τ Y U - Fmb τ Y U)) D s ∧
+      ∃ D, HasDerivAt (fun τ ↦ H.energyLow B' τ (W1a τ - W1b τ)
+          (fun Y U ↦ Fma τ Y U - Fmb τ Y U)) D s ∧
         D ≤ -(2 * P.lam1) * H.energyLow B' s (W1a s - W1b s)
-              (fun Y U => Fma s Y U - Fmb s Y U) -
+              (fun Y U ↦ Fma s Y U - Fmb s Y U) -
             c / B'.eps Q δ s * B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) P.etaLow
-              (fun Y U => Fma s Y U - Fmb s Y U) ^ 2 +
+              (fun Y U ↦ Fma s Y U - Fmb s Y U) ^ 2 +
             K * ((B'.eps Q δ s)⁻¹ *
                 (B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) (Fma s) ^ 2 +
                   B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) (Fmb s) ^ 2) +
               (B'.eps Q δ s) ^ (1 / 3 - 4 * ell)) *
-              (H.energyLow B' s (W1a s - W1b s) (fun Y U => Fma s Y U - Fmb s Y U) +
+              (H.energyLow B' s (W1a s - W1b s) (fun Y U ↦ Fma s Y U - Fmb s Y U) +
                 H.X (2 * P.k + 6) P.etaLow (H.A2 Wa s - H.A2 Wb s) ^ 2) +
             K * (B'.eps Q δ s) ^ (-(2 * ell)) *
               (H.X (2 * P.k) P.etaLow (W1a s - W1b s) ^ 2 +
@@ -370,7 +370,7 @@ theorem diff_low_deriv_df (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   set ε := B'.eps Q δ s with hεdef
   set W1 := W1a s - W1b s with hW1
   set W2 := H.A2 Wa s - H.A2 Wb s with hW2
-  set g : PhaseFn := fun Y U => Fma s Y U - Fmb s Y U with hg
+  set g : PhaseFn := fun Y U ↦ Fma s Y U - Fmb s Y U with hg
   have hW1b : IsMacroRegular ηb W1 := (hD.family.2.1 s).1
   have hW2b : IsMacroRegular ηb W2 := (hD.W2_regular s).1
   have hW1r : IsMacroRegular η W1 := isMacroRegular_mono_bs hηl hW1b
@@ -378,7 +378,7 @@ theorem diff_low_deriv_df (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   have hgb : IsPhaseRegular ηb g := hD.regular.isPhaseRegular s
   have hgl : IsPhaseRegular η g := isPhaseRegular_mono_bs hηl hgb
   have hmic : B'.projMicro s g = g := hD.micro s hs.le
-  have hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a := fun hab =>
+  have hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a := fun hab ↦
     Real.rpow_le_rpow_of_exponent_ge hε0 hε1 hab
   have hRpos : 0 ≤ B'.Rs s ^ (-B.r) := Real.rpow_nonneg (B'.Rs_pos s).le _
   have hRε1 : B'.Rs s ^ (-B.r) ≤ ε :=
@@ -458,7 +458,7 @@ theorem diff_low_deriv_df (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   set I2 := XnInner Wt k' η (H.ϖ k' η) W1 (B'.microForcing s g) with hI2
   set I0 := XnInner Wt (2 * P.k) η (H.ϖ (2 * P.k) η) W1 (B'.microForcing s g) with hI0
   set Z1 := B'.YkInner Wt s ν k' η (B'.projMicro s (freeTransport (B'.FM s W1))) g
-  set Z2 := B'.YkInner Wt s ν k' η (B'.projMicro s fun X V =>
+  set Z2 := B'.YkInner Wt s ν k' η (B'.projMicro s fun X V ↦
     (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s W1 X V) g
   set Z3 := B'.YkInner Wt s ν k' η (B'.macroForcing s (B'.FM s W2)) g
   have hsplit : B'.YkInner Wt s ν k' η (B'.macroForcing s (B'.FM s (W1 + W2))) g =
@@ -483,7 +483,7 @@ theorem diff_low_deriv_df (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
             (mul_nonneg (abs_nonneg _) hL0)
       _ = _ := by ring
   have hfin : B'.YkLamNormSq Q Wt s ν (2 * P.k + 1 + 1) η g < ⊤ := by
-    refine ENNReal.sum_lt_top.2 fun p _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
+    refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
     exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hgl hs.le p.1 p.2) hs.le
   have hLs := YkLamNorm_le_succ_bs B' Q Wt s hν0 hν1 (2 * P.k + 1) η hfin
   have hcross0 : I0 ≤ |Cc| * x * L := by

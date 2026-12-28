@@ -79,7 +79,7 @@ compactly supported functions. -/
 def H1CcDense (d : ℕ+) : Prop :=
   ∀ (u : Wkp d 1 2) (ε : ℝ), 0 < ε → ∃ (φ : (Fin d → ℝ) → ℝ) (hφ : φ ∈ Cc_inftyU d univ),
     ‖WkpU.toLp u - (memLp_of_mem_Cc_inftyU hφ 2).toLp φ‖ < ε ∧
-    ∀ i : Fin d, ‖WkpU.derivtoLp u 1 le_rfl (fun _ => i) -
+    ∀ i : Fin d, ‖WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i) -
       (memLp_partialDeriv hφ i 2).toLp (partialDeriv i φ)‖ < ε
 
 /-- Classical integration by parts for test functions, as an `L²` inner-product identity:
@@ -90,14 +90,14 @@ theorem inner_toLp_partialDeriv_eq_neg {φ ψ : (Fin d → ℝ) → ℝ} (hφ : 
       = - ⟪(memLp_partialDeriv hφ i 2).toLp (partialDeriv i φ),
           (memLp_of_mem_Cc_inftyU hψ 2).toLp ψ⟫_ℝ := by
   rw [L2.inner_def, L2.inner_def]
-  rw [integral_congr_ae (show (fun a => ⟪((memLp_of_mem_Cc_inftyU hφ 2).toLp φ : (Fin d → ℝ) → ℝ) a,
+  rw [integral_congr_ae (show (fun a ↦ ⟪((memLp_of_mem_Cc_inftyU hφ 2).toLp φ : (Fin d → ℝ) → ℝ) a,
       ((memLp_partialDeriv hψ i 2).toLp (partialDeriv i ψ) : (Fin d → ℝ) → ℝ) a⟫_ℝ) =ᵐ[μU d univ]
-      (fun a => ⟪φ a, partialDeriv i ψ a⟫_ℝ) from by
+      (fun a ↦ ⟪φ a, partialDeriv i ψ a⟫_ℝ) from by
         filter_upwards [(memLp_of_mem_Cc_inftyU hφ 2).coeFn_toLp,
           (memLp_partialDeriv hψ i 2).coeFn_toLp] with x h1 h2; rw [h1, h2])]
-  rw [integral_congr_ae (show (fun a => ⟪((memLp_partialDeriv hφ i 2).toLp (partialDeriv i φ) : (Fin d → ℝ) → ℝ) a,
+  rw [integral_congr_ae (show (fun a ↦ ⟪((memLp_partialDeriv hφ i 2).toLp (partialDeriv i φ) : (Fin d → ℝ) → ℝ) a,
       ((memLp_of_mem_Cc_inftyU hψ 2).toLp ψ : (Fin d → ℝ) → ℝ) a⟫_ℝ) =ᵐ[μU d univ]
-      (fun a => ⟪partialDeriv i φ a, ψ a⟫_ℝ) from by
+      (fun a ↦ ⟪partialDeriv i φ a, ψ a⟫_ℝ) from by
         filter_upwards [(memLp_partialDeriv hφ i 2).coeFn_toLp,
           (memLp_of_mem_Cc_inftyU hψ 2).coeFn_toLp] with x h1 h2; rw [h1, h2])]
   simp only [Real.inner_apply, partialDeriv]
@@ -109,12 +109,12 @@ theorem inner_toLp_partialDeriv_eq_neg {φ ψ : (Fin d → ℝ) → ℝ} (hφ : 
 /-- **Integration by parts in `H¹(ℝᵈ)`** (inner-product form): for `u, v ∈ H¹(ℝᵈ)`,
 `⟪u, ∂ᵢv⟫_{L²} = −⟪∂ᵢu, v⟫_{L²}`. -/
 theorem inner_derivtoLp_eq_neg (hdens : H1CcDense d) (u v : Wkp d 1 2) (i : Fin d) :
-    ⟪WkpU.toLp u, WkpU.derivtoLp v 1 le_rfl (fun _ => i)⟫_ℝ =
-      - ⟪WkpU.derivtoLp u 1 le_rfl (fun _ => i), WkpU.toLp v⟫_ℝ := by
+    ⟪WkpU.toLp u, WkpU.derivtoLp v 1 le_rfl (fun _ ↦ i)⟫_ℝ =
+      - ⟪WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i), WkpU.toLp v⟫_ℝ := by
   set U := WkpU.toLp u
-  set DU := WkpU.derivtoLp u 1 le_rfl (fun _ => i)
+  set DU := WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i)
   set V := WkpU.toLp v
-  set DV := WkpU.derivtoLp v 1 le_rfl (fun _ => i)
+  set DV := WkpU.derivtoLp v 1 le_rfl (fun _ ↦ i)
   set S := ⟪U, DV⟫_ℝ + ⟪DU, V⟫_ℝ
   suffices hS : S = 0 by linarith
   by_contra hne
@@ -166,32 +166,32 @@ theorem inner_derivtoLp_eq_neg (hdens : H1CcDense d) (u v : Wkp d 1 2) (i : Fin 
 `∫ u ∂ᵢv dx = − ∫ (∂ᵢu) v dx`. -/
 theorem integral_mul_weakDeriv_eq_neg (hdens : H1CcDense d) (u v : Wkp d 1 2) (i : Fin d) :
     ∫ x, (u.val.val : (Fin d → ℝ) → ℝ) x *
-        (WkpU.weakDeriv v 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x ∂(μU d univ) =
-      - ∫ x, (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x *
+        (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x ∂(μU d univ) =
+      - ∫ x, (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x *
         (v.val.val : (Fin d → ℝ) → ℝ) x ∂(μU d univ) := by
   have step2 := inner_derivtoLp_eq_neg hdens u v i
   rw [L2.inner_def, L2.inner_def] at step2
-  rw [integral_congr_ae (show (fun x => ⟪(WkpU.toLp u : (Fin d → ℝ) → ℝ) x,
-      (WkpU.derivtoLp v 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x⟫_ℝ) =ᵐ[μU d univ]
-      (fun x => (u.val.val : (Fin d → ℝ) → ℝ) x *
-        (WkpU.weakDeriv v 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x) from by
+  rw [integral_congr_ae (show (fun x ↦ ⟪(WkpU.toLp u : (Fin d → ℝ) → ℝ) x,
+      (WkpU.derivtoLp v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x⟫_ℝ) =ᵐ[μU d univ]
+      (fun x ↦ (u.val.val : (Fin d → ℝ) → ℝ) x *
+        (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x) from by
     filter_upwards [(WkpU.memLp u).coeFn_toLp,
-      (WkpU.weakDeriv_memLp v 1 le_rfl (fun _ => i)).coeFn_toLp] with x h1 h2
+      (WkpU.weakDeriv_memLp v 1 le_rfl (fun _ ↦ i)).coeFn_toLp] with x h1 h2
     rw [show (WkpU.toLp u : (Fin d → ℝ) → ℝ) x =
           ((WkpU.memLp u).toLp u.val.val : (Fin d → ℝ) → ℝ) x from rfl,
-        show (WkpU.derivtoLp v 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x =
-          ((WkpU.weakDeriv_memLp v 1 le_rfl (fun _ => i)).toLp
-            (WkpU.weakDeriv v 1 le_rfl (fun _ => i)) : (Fin d → ℝ) → ℝ) x from rfl]
+        show (WkpU.derivtoLp v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x =
+          ((WkpU.weakDeriv_memLp v 1 le_rfl (fun _ ↦ i)).toLp
+            (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ i)) : (Fin d → ℝ) → ℝ) x from rfl]
     rw [h1, h2, Real.inner_apply])] at step2
-  rw [integral_congr_ae (show (fun x => ⟪(WkpU.derivtoLp u 1 le_rfl (fun _ => i) :
+  rw [integral_congr_ae (show (fun x ↦ ⟪(WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i) :
       (Fin d → ℝ) → ℝ) x, (WkpU.toLp v : (Fin d → ℝ) → ℝ) x⟫_ℝ) =ᵐ[μU d univ]
-      (fun x => (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x *
+      (fun x ↦ (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x *
         (v.val.val : (Fin d → ℝ) → ℝ) x) from by
-    filter_upwards [(WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).coeFn_toLp,
+    filter_upwards [(WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).coeFn_toLp,
       (WkpU.memLp v).coeFn_toLp] with x h1 h2
-    rw [show (WkpU.derivtoLp u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x =
-          ((WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).toLp
-            (WkpU.weakDeriv u 1 le_rfl (fun _ => i)) : (Fin d → ℝ) → ℝ) x from rfl,
+    rw [show (WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x =
+          ((WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).toLp
+            (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i)) : (Fin d → ℝ) → ℝ) x from rfl,
         show (WkpU.toLp v : (Fin d → ℝ) → ℝ) x =
           ((WkpU.memLp v).toLp v.val.val : (Fin d → ℝ) → ℝ) x from rfl]
     rw [h1, h2, Real.inner_apply])] at step2

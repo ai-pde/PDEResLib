@@ -61,7 +61,7 @@ theorem lintegral_ofReal_le_mul_mul_mul {Z A F1 F2 : Vel 3 → ℝ} (hA0 : ∀ X
     (f2 : (∫⁻ X, ENNReal.ofReal (F2 X ^ 2)) ≤ ENNReal.ofReal (N2 ^ 2)) :
     (∫⁻ X, ENNReal.ofReal (Z X)) ≤ ENNReal.ofReal (K * M * N1 * N2) := by
   have hM0 : 0 ≤ M := (hA0 0).trans (hM 0)
-  have hZ' : ∀ X, Z X ≤ (K * M) * F1 X * F2 X := fun X => (hZ X).trans
+  have hZ' : ∀ X, Z X ≤ (K * M) * F1 X * F2 X := fun X ↦ (hZ X).trans
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left (hM X) hK) (h1 X)) (h2 X))
   have key := lintegral_ofReal_le_mul_sqrt_mul_sqrt h1 h2 m1 m2 (mul_nonneg hK hM0) hZ'
@@ -94,14 +94,14 @@ theorem lint_sigma_le (B' : Background) {s : ℝ} (hs : 0 ≤ s) {ν : ℝ} (hν
     (∫⁻ X, ENNReal.ofReal ((bracket X ^ (η / 2) *
       sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s p.1 p.2 g X)) ^ 2)) ≤
       ENNReal.ofReal (B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η g ^ 2) := by
-  rw [lintegral_sigma_sq hγ hc ht B' s η fun X => isSchwartzFn_Dab_slice Wt hg B' s p.1 p.2 X]
+  rw [lintegral_sigma_sq hγ hc ht B' s η fun X ↦ isSchwartzFn_Dab_slice Wt hg B' s p.1 p.2 X]
   have hfin := (YkLamNormSq_lt_top hγ hc ht Wt hg B' hs ν k).ne
   unfold Background.YkLamNorm
   rw [ofReal_sq_sqrt_toReal hfin]
   unfold Background.YkLamNormSq
-  refine le_trans ?_ (Finset.single_le_sum (f := fun p : MI × MI => ENNReal.ofReal
+  refine le_trans ?_ (Finset.single_le_sum (f := fun p : MI × MI ↦ ENNReal.ofReal
     (Background.yCoeff ν k p.1 p.2) * B'.YLamNormSq (landau γ hγ hc ht) s η
-      (B'.Dab Wt s p.1 p.2 g)) (fun _ _ => zero_le) hp)
+      (B'.Dab Wt s p.1 p.2 g)) (fun _ _ ↦ zero_le) hp)
   refine le_mul_of_one_le_left zero_le ?_
   rw [← ENNReal.ofReal_one]
   exact ENNReal.ofReal_le_ofReal (Implosion.Background.CrossAux.one_le_yCoeff hν hν1 hp)
@@ -113,15 +113,15 @@ theorem lint_l2_le (B' : Background) (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ 
     {p : MI × MI} (hp : p ∈ miPairs k) :
     (∫⁻ X, ENNReal.ofReal ((bracket X ^ (η / 2) * l2Norm (B'.Dab Wt s p.1 p.2 f X)) ^ 2)) ≤
       ENNReal.ofReal (B'.YkNorm Wt s ν k η f ^ 2) := by
-  rw [lintegral_l2_sq η fun X => L55.lintegral_sq_ne_top
+  rw [lintegral_l2_sq η fun X ↦ L55.lintegral_sq_ne_top
     (isSchwartzFn_Dab_slice Wt hf B' s p.1 p.2 X)]
   have hfin := (YkNormSq_lt_top Wt B hf B' hB' hs ν k).ne
   unfold Background.YkNorm
   rw [ofReal_sq_sqrt_toReal hfin]
   unfold Background.YkNormSq
-  refine le_trans ?_ (Finset.single_le_sum (f := fun p : MI × MI => ENNReal.ofReal
+  refine le_trans ?_ (Finset.single_le_sum (f := fun p : MI × MI ↦ ENNReal.ofReal
     (Background.yCoeff ν k p.1 p.2) * YNormSq η (B'.Dab Wt s p.1 p.2 f))
-      (fun _ _ => zero_le) hp)
+      (fun _ _ ↦ zero_le) hp)
   refine le_mul_of_one_le_left zero_le ?_
   rw [← ENNReal.ofReal_one]
   exact ENNReal.ofReal_le_ofReal (Implosion.Background.CrossAux.one_le_yCoeff hν hν1 hp)
@@ -143,16 +143,16 @@ Wt s n g X` is finite. -/
 theorem Sn_ne_top (B' : Background) (s : ℝ) (n : ℕ) {η : ℝ} {g : PhaseFn}
     (hg : IsPhaseRegular η g) (X : Vel 3) : PMRep.Sn B' Wt s n g X ≠ ⊤ := by
   unfold PMRep.Sn
-  exact (ENNReal.sum_lt_top.2 fun p _ => (L55.lintegral_sq_ne_top
+  exact (ENNReal.sum_lt_top.2 fun p _ ↦ (L55.lintegral_sq_ne_top
     (isSchwartzFn_Dab_slice Wt hg B' s p.1 p.2 X)).lt_top).ne
 
 omit hγ hc ht B in
 /-- If `g` is jointly smooth, then `Gn Wt B' s n g` is measurable. -/
 theorem measurable_Gn (B' : Background) (s : ℝ) (n : ℕ) {g : PhaseFn} (hg : Sm g) :
     Measurable (Gn Wt B' s n g) := by
-  have h : Measurable fun X => PMRep.Sn B' Wt s n g X := by
+  have h : Measurable fun X ↦ PMRep.Sn B' Wt s n g X := by
     unfold PMRep.Sn
-    exact Finset.measurable_sum _ fun p _ =>
+    exact Finset.measurable_sum _ fun p _ ↦
       measurable_l2NormSq_slice (sm_Dab Wt B' s hg p.1 p.2)
   exact h.ennreal_toReal.sqrt
 
@@ -176,12 +176,12 @@ theorem lint_Gn_le (B' : Background) (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ 
       Finset.mul_sum]
     congr 3; push_cast; ring_nf
   simp_rw [e]
-  rw [lintegral_finsetSum' _ fun p _ => (ENNReal.measurable_ofReal.comp
+  rw [lintegral_finsetSum' _ fun p _ ↦ (ENNReal.measurable_ofReal.comp
     (contDiff_bracket_rpow η).continuous.measurable).mul
       (measurable_l2NormSq_slice (sm_Dab Wt B' s hg.1 p.1 p.2)) |>.aemeasurable]
   unfold Background.YkNormSq
   refine (Finset.sum_le_sum_of_subset_of_nonneg (Implosion.Background.FMAux.miPairs_mono hnk)
-    fun _ _ _ => zero_le).trans (Finset.sum_le_sum fun p hp => ?_)
+    fun _ _ _ ↦ zero_le).trans (Finset.sum_le_sum fun p hp ↦ ?_)
   refine le_mul_of_one_le_left zero_le ?_
   rw [← ENNReal.ofReal_one]
   exact ENNReal.ofReal_le_ofReal (Implosion.Background.CrossAux.one_le_yCoeff hν hν1 hp)
@@ -190,34 +190,34 @@ omit hγ hc ht B Wt in
 /-- If `∀ i, 0 ≤ a i`, then `√(∑ i ∈ S, a i)` is bounded above by `∑ i ∈ S, √(a i)`. -/
 theorem sqrt_sum_le_sum_sqrt {ι : Type*} (S : Finset ι) (a : ι → ℝ) (ha : ∀ i, 0 ≤ a i) :
     √(∑ i ∈ S, a i) ≤ ∑ i ∈ S, √(a i) := by
-  have h0 : 0 ≤ ∑ i ∈ S, √(a i) := Finset.sum_nonneg fun i _ => Real.sqrt_nonneg _
+  have h0 : 0 ≤ ∑ i ∈ S, √(a i) := Finset.sum_nonneg fun i _ ↦ Real.sqrt_nonneg _
   rw [Real.sqrt_le_left h0]
   calc ∑ i ∈ S, a i = ∑ i ∈ S, √(a i) ^ 2 :=
-        Finset.sum_congr rfl fun i _ => (Real.sq_sqrt (ha i)).symm
-    _ ≤ _ := Finset.sum_sq_le_sq_sum_of_nonneg fun i _ => Real.sqrt_nonneg _
+        Finset.sum_congr rfl fun i _ ↦ (Real.sq_sqrt (ha i)).symm
+    _ ≤ _ := Finset.sum_sq_le_sq_sum_of_nonneg fun i _ ↦ Real.sqrt_nonneg _
 
 omit hγ hc ht in
 /-- **(B.7b) for `G_n`**: `⟨X⟩^{(η+3)/2} G_n g(X) ≲ ‖g‖_{Y^m_η}` for `n + 3 ≤ m`. -/
 theorem sup_Gn_le (η : ℝ) (n : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' →
     ∀ s, 0 ≤ s → ∀ m, n + 3 ≤ m → ∀ {ν : ℝ}, 0 < ν → ν ≤ 1 → ∀ g, IsPhaseRegular η g → ∀ X,
       bracket X ^ ((η + 3) / 2) * Gn Wt B' s n g X ≤ K * B'.YkNorm Wt s ν m η g := by
-  choose K hK0 hK using fun p : MI × MI => sup_Dab_l2_le B Wt η p.1 p.2
-  refine ⟨∑ p ∈ miPairs n, K p, Finset.sum_nonneg fun p _ => hK0 p,
-    fun B' hB' s hs m hnm ν hν hν1 g hg X => ?_⟩
+  choose K hK0 hK using fun p : MI × MI ↦ sup_Dab_l2_le B Wt η p.1 p.2
+  refine ⟨∑ p ∈ miPairs n, K p, Finset.sum_nonneg fun p _ ↦ hK0 p,
+    fun B' hB' s hs m hnm ν hν hν1 g hg X ↦ ?_⟩
   have hJ := bracket_pos X
   have hJ0 : 0 ≤ bracket X ^ ((η + 3) / 2) := by positivity
   have hG : Gn Wt B' s n g X ≤ ∑ p ∈ miPairs n, l2Norm (B'.Dab Wt s p.1 p.2 g X) := by
     unfold Gn PMRep.Sn
-    rw [ENNReal.toReal_sum fun p _ => L55.lintegral_sq_ne_top
+    rw [ENNReal.toReal_sum fun p _ ↦ L55.lintegral_sq_ne_top
       (isSchwartzFn_Dab_slice Wt hg B' s p.1 p.2 X)]
-    exact sqrt_sum_le_sum_sqrt _ _ fun p => ENNReal.toReal_nonneg
+    exact sqrt_sum_le_sum_sqrt _ _ fun p ↦ ENNReal.toReal_nonneg
   have hfin := (YkNormSq_lt_top Wt B hg B' hB' hs ν m).ne
   calc bracket X ^ ((η + 3) / 2) * Gn Wt B' s n g X
       ≤ bracket X ^ ((η + 3) / 2) * ∑ p ∈ miPairs n, l2Norm (B'.Dab Wt s p.1 p.2 g X) :=
         mul_le_mul_of_nonneg_left hG hJ0
     _ = ∑ p ∈ miPairs n, bracket X ^ ((η + 3) / 2) * l2Norm (B'.Dab Wt s p.1 p.2 g X) :=
         Finset.mul_sum _ _ _
-    _ ≤ ∑ p ∈ miPairs n, K p * B'.YkNorm Wt s ν m η g := Finset.sum_le_sum fun p hp => by
+    _ ≤ ∑ p ∈ miPairs n, K p * B'.YkNorm Wt s ν m η g := Finset.sum_le_sum fun p hp ↦ by
         refine (hK p B' hB' s hs g hg X).trans (mul_le_mul_of_nonneg_left ?_ (hK0 p))
         exact YkNorm_mono Wt B' s hν hν1 (by rw [PhaseCalc.mem_miPairs] at hp; omega) η g hfin
     _ = _ := (Finset.sum_mul _ _ _).symm
@@ -230,7 +230,7 @@ include hγ in
 theorem l2_le_sigma : ∃ K : ℝ, 0 ≤ K ∧ ∀ c, 0 < c → ∀ (u : Vel 3) (h : Vel 3 → ℝ),
     IsSchwartzFn h → c ^ ((γ + 3) / 2) * l2Norm h ≤ K * sigmaLoc γ c u h := by
   obtain ⟨C, hC, hlam⟩ := lam_le_sigmaLocSq hγ
-  refine ⟨√C, Real.sqrt_nonneg _, fun c hc u h hh => ?_⟩
+  refine ⟨√C, Real.sqrt_nonneg _, fun c hc u h hh ↦ ?_⟩
   have hfin : sigmaLocSq γ c u h ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (landauDissNormSq_lt_top hγ (isSchwartzFn_ref hh hc.ne' u)).ne
   have h1 : ENNReal.ofReal (c ^ (γ + 3)) * l2NormSq h ≤
@@ -238,7 +238,7 @@ theorem l2_le_sigma : ∃ K : ℝ, 0 ≤ K ∧ ∀ c, 0 < c → ∀ (u : Vel 3) 
     refine le_trans ?_ (hlam c hc u h hh)
     unfold l2NormSq
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_mono fun V => ?_
+    refine lintegral_mono fun V ↦ ?_
     rw [← ENNReal.ofReal_mul (by positivity)]
     refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
     unfold LamLoc
@@ -264,7 +264,7 @@ theorem sigma_macro_le (b : MI × MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibli
       sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s b.1 b.2 g X) ≤
         K * (B'.Cs s X ^ ((γ + 3) / 2) * Gn Wt B' s (b.1.abs + b.2.abs) g X) := by
   obtain ⟨C, hC0, hC⟩ := PMRep.sigma_Dab_projMacro_le B (landau γ hγ hc ht) Wt b.1 b.2
-  refine ⟨√C, Real.sqrt_nonneg _, fun B' hB' s hs η g hg hmac X => ?_⟩
+  refine ⟨√C, Real.sqrt_nonneg _, fun B' hB' s hs η g hg hmac X ↦ ?_⟩
   have h := hC B' hB' s hs η g hg X
   rw [hmac, sigmaNormSq_landau, landau_γ] at h
   have hcs := B'.Cs_pos s X
@@ -297,7 +297,7 @@ theorem profile_bound_macro (hadm : Admissible γ B.r) {ηl η : ℝ}
   have hγ2 := hadm.le_two
   set e := (γ - 3) / 2 with he_def
   have he : e ≤ 0 := by rw [he_def]; linarith
-  refine ⟨c ^ e, (Real.rpow_pos_of_pos hc0 _).le, fun B' hB' s X => ?_⟩
+  refine ⟨c ^ e, (Real.rpow_pos_of_pos hc0 _).le, fun B' hB' s X ↦ ?_⟩
   have hJ := bracket_pos X
   have hJ1 := one_le_bracket X
   have hcs := B'.Cs_pos s X
@@ -341,11 +341,11 @@ theorem termMa {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + η₂)
   obtain ⟨KA, hKA0, hKA⟩ := sup_Dab_sigma_le hγ hc ht B Wt η₁ a.1 a.2
   obtain ⟨KB, hKB0, hKB⟩ := sup_Gn_le B Wt η₂ nb
   refine ⟨Kp * K1 * K2 * (KA + KB), by positivity,
-    fun hab hp hk8 B' hB' s hs ν hν hν1 f g h hf hg hh hmac => ?_⟩
-  have hJc : ∀ e : ℝ, Continuous fun X : Vel 3 => bracket X ^ e := fun e =>
-    continuous_bracket.rpow_const fun X => Or.inl (bracket_pos X).ne'
-  set σf : Vel 3 → ℝ := fun X => sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s a.1 a.2 f X)
-  set σh : Vel 3 → ℝ := fun X => sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s p.1 p.2 h X)
+    fun hab hp hk8 B' hB' s hs ν hν hν1 f g h hf hg hh hmac ↦ ?_⟩
+  have hJc : ∀ e : ℝ, Continuous fun X : Vel 3 ↦ bracket X ^ e := fun e ↦
+    continuous_bracket.rpow_const fun X ↦ Or.inl (bracket_pos X).ne'
+  set σf : Vel 3 → ℝ := fun X ↦ sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s a.1 a.2 f X)
+  set σh : Vel 3 → ℝ := fun X ↦ sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s p.1 p.2 h X)
   set G := Gn Wt B' s nb g
   set Nf := B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η₁ f
   set Ng := B'.YkNorm Wt s ν k η₂ g
@@ -353,9 +353,9 @@ theorem termMa {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + η₂)
   have hNf : 0 ≤ Nf := Real.sqrt_nonneg _
   have hNg : 0 ≤ Ng := Real.sqrt_nonneg _
   have hNh : 0 ≤ Nh := Real.sqrt_nonneg _
-  have hσf0 : ∀ X, 0 ≤ σf X := fun X => Real.sqrt_nonneg _
-  have hσh0 : ∀ X, 0 ≤ σh X := fun X => Real.sqrt_nonneg _
-  have hG0 : ∀ X, 0 ≤ G X := fun X => Gn_nonneg Wt B' s nb g X
+  have hσf0 : ∀ X, 0 ≤ σf X := fun X ↦ Real.sqrt_nonneg _
+  have hσh0 : ∀ X, 0 ≤ σh X := fun X ↦ Real.sqrt_nonneg _
+  have hG0 : ∀ X, 0 ≤ G X := fun X ↦ Gn_nonneg Wt B' s nb g X
   have mσf : Measurable σf := (measurable_sigmaLocSq_slice hγ B' s
     (sm_Dab Wt B' s hf.1 a.1 a.2)).ennreal_toReal.sqrt
   have mσh : Measurable σh := (measurable_sigmaLocSq_slice hγ B' s
@@ -404,16 +404,16 @@ theorem termMa {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + η₂)
   by_cases hcase : a.1.abs + a.2.abs + 4 ≤ k
   · -- sup on `f`
     have hfin := (YkLamNormSq_lt_top hγ hc ht Wt hf B' hs ν k).ne
-    have hM : ∀ X : Vel 3, bracket X ^ ((η₁ + 3) / 2) * σf X ≤ KA * Nf := fun X =>
+    have hM : ∀ X : Vel 3, bracket X ^ ((η₁ + 3) / 2) * σf X ≤ KA * Nf := fun X ↦
       (hKA B' hB' s hs f hf X).trans (mul_le_mul_of_nonneg_left
         (YkLamNorm_mono hγ hc ht Wt B' s hν hν1 hcase η₁ f hfin) hKA0)
-    have key := lintegral_ofReal_le_mul_mul_mul (A := fun X => bracket X ^ ((η₁ + 3) / 2) * σf X)
-      (F1 := fun X => bracket X ^ (η₂ / 2) * G X) (F2 := fun X => bracket X ^ (η / 2) * σh X)
-      (fun X => mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hσf0 X))
-      (fun X => mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hG0 X))
-      (fun X => mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hσh0 X))
+    have key := lintegral_ofReal_le_mul_mul_mul (A := fun X ↦ bracket X ^ ((η₁ + 3) / 2) * σf X)
+      (F1 := fun X ↦ bracket X ^ (η₂ / 2) * G X) (F2 := fun X ↦ bracket X ^ (η / 2) * σh X)
+      (fun X ↦ mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hσf0 X))
+      (fun X ↦ mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hG0 X))
+      (fun X ↦ mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hσh0 X))
       ((hJc _).measurable.mul mG) ((hJc _).measurable.mul mσh) hK0 hM
-      (fun X => (hpt X).trans (le_of_eq (by rw [bracket_rpow_split]; ring))) hNg hNh
+      (fun X ↦ (hpt X).trans (le_of_eq (by rw [bracket_rpow_split]; ring))) hNg hNh
       (lint_Gn_le B Wt B' hB' hs hν hν1 (by omega) hg) f2
     refine key.trans (ENNReal.ofReal_le_ofReal ?_)
     have : KA * Nf ≤ (KA + KB) * Nf := mul_le_mul_of_nonneg_right (by linarith) hNf
@@ -423,15 +423,15 @@ theorem termMa {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + η₂)
   · -- sup on `g`
     have hb3 : nb + 3 ≤ k := by omega
     have hfin := (YkNormSq_lt_top Wt B hg B' hB' hs ν k).ne
-    have hM : ∀ X : Vel 3, bracket X ^ ((η₂ + 3) / 2) * G X ≤ KB * Ng := fun X =>
+    have hM : ∀ X : Vel 3, bracket X ^ ((η₂ + 3) / 2) * G X ≤ KB * Ng := fun X ↦
       hKB B' hB' s hs k hb3 hν hν1 g hg X
-    have key := lintegral_ofReal_le_mul_mul_mul (A := fun X => bracket X ^ ((η₂ + 3) / 2) * G X)
-      (F1 := fun X => bracket X ^ (η₁ / 2) * σf X) (F2 := fun X => bracket X ^ (η / 2) * σh X)
-      (fun X => mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hG0 X))
-      (fun X => mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hσf0 X))
-      (fun X => mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hσh0 X))
+    have key := lintegral_ofReal_le_mul_mul_mul (A := fun X ↦ bracket X ^ ((η₂ + 3) / 2) * G X)
+      (F1 := fun X ↦ bracket X ^ (η₁ / 2) * σf X) (F2 := fun X ↦ bracket X ^ (η / 2) * σh X)
+      (fun X ↦ mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hG0 X))
+      (fun X ↦ mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hσf0 X))
+      (fun X ↦ mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (hσh0 X))
       ((hJc _).measurable.mul mσf) ((hJc _).measurable.mul mσh) hK0 hM
-      (fun X => (hpt X).trans (le_of_eq (by
+      (fun X ↦ (hpt X).trans (le_of_eq (by
         rw [show (η + η₁ + η₂ + 3) / 2 = (η + η₂ + η₁ + 3) / 2 by ring, bracket_rpow_split]; ring)))
       hNf hNh (lint_sigma_le hγ hc ht Wt B' hs hν hν1 hf ha) f2
     refine key.trans (ENNReal.ofReal_le_ofReal ?_)
@@ -464,13 +464,13 @@ theorem termMb (hadm : Admissible γ B.r) {ηl η : ℝ}
   obtain ⟨KA, hKA0, hKA⟩ := sup_Dab_l2_le B Wt ηl a.1 a.2
   obtain ⟨KB, hKB0, hKB⟩ := sup_Gn_le B Wt ηl nb
   refine ⟨Kq * K2 * (KA + KB), by positivity,
-    fun hab hp hk14 B' hB' s hs ν hν hν1 f g h hf hg hh hmac => ?_⟩
-  have hJc : ∀ e : ℝ, Continuous fun X : Vel 3 => bracket X ^ e := fun e =>
-    continuous_bracket.rpow_const fun X => Or.inl (bracket_pos X).ne'
-  have hJ0 : ∀ (e : ℝ) (X : Vel 3), 0 ≤ bracket X ^ e := fun e X =>
+    fun hab hp hk14 B' hB' s hs ν hν hν1 f g h hf hg hh hmac ↦ ?_⟩
+  have hJc : ∀ e : ℝ, Continuous fun X : Vel 3 ↦ bracket X ^ e := fun e ↦
+    continuous_bracket.rpow_const fun X ↦ Or.inl (bracket_pos X).ne'
+  have hJ0 : ∀ (e : ℝ) (X : Vel 3), 0 ≤ bracket X ^ e := fun e X ↦
     Real.rpow_nonneg (bracket_pos X).le _
-  set lf : Vel 3 → ℝ := fun X => l2Norm (B'.Dab Wt s a.1 a.2 f X)
-  set σh : Vel 3 → ℝ := fun X => sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s p.1 p.2 h X)
+  set lf : Vel 3 → ℝ := fun X ↦ l2Norm (B'.Dab Wt s a.1 a.2 f X)
+  set σh : Vel 3 → ℝ := fun X ↦ sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s p.1 p.2 h X)
   set G := Gn Wt B' s nb g
   set Nf' := B'.YkNorm Wt s ν (k - 4) ηl f
   set Ng' := B'.YkNorm Wt s ν (k - 4) ηl g
@@ -482,9 +482,9 @@ theorem termMb (hadm : Admissible γ B.r) {ηl η : ℝ}
   have hNf : 0 ≤ Nf := Real.sqrt_nonneg _
   have hNg : 0 ≤ Ng := Real.sqrt_nonneg _
   have hNh : 0 ≤ Nh := Real.sqrt_nonneg _
-  have hlf0 : ∀ X, 0 ≤ lf X := fun X => Real.sqrt_nonneg _
-  have hσh0 : ∀ X, 0 ≤ σh X := fun X => Real.sqrt_nonneg _
-  have hG0 : ∀ X, 0 ≤ G X := fun X => Gn_nonneg Wt B' s nb g X
+  have hlf0 : ∀ X, 0 ≤ lf X := fun X ↦ Real.sqrt_nonneg _
+  have hσh0 : ∀ X, 0 ≤ σh X := fun X ↦ Real.sqrt_nonneg _
+  have hG0 : ∀ X, 0 ≤ G X := fun X ↦ Gn_nonneg Wt B' s nb g X
   have mlf : Measurable lf :=
     (measurable_l2NormSq_slice (sm_Dab Wt B' s hf.1 a.1 a.2)).ennreal_toReal.sqrt
   have mσh : Measurable σh := (measurable_sigmaLocSq_slice hγ B' s
@@ -517,20 +517,20 @@ theorem termMb (hadm : Admissible γ B.r) {ηl η : ℝ}
   have hK0 : 0 ≤ Kq * K2 := by positivity
   have f2 := lint_sigma_le hγ hc ht Wt B' hs hν hν1 hh hp
   have hsplit : ∀ X : Vel 3, bracket X ^ ((η + ηl + ηl + 3) / 2) =
-      bracket X ^ ((ηl + 3) / 2) * bracket X ^ (ηl / 2) * bracket X ^ (η / 2) := fun X =>
+      bracket X ^ ((ηl + 3) / 2) * bracket X ^ (ηl / 2) * bracket X ^ (η / 2) := fun X ↦
     bracket_rpow_split X η ηl ηl
   by_cases hcase : a.1.abs + a.2.abs + 7 ≤ k
   · -- sup on `f`
     have hfin := (YkNormSq_lt_top Wt B hf B' hB' hs ν (k - 4)).ne
-    have hM : ∀ X : Vel 3, bracket X ^ ((ηl + 3) / 2) * lf X ≤ KA * Nf' := fun X =>
+    have hM : ∀ X : Vel 3, bracket X ^ ((ηl + 3) / 2) * lf X ≤ KA * Nf' := fun X ↦
       (hKA B' hB' s hs f hf X).trans (mul_le_mul_of_nonneg_left
         (YkNorm_mono Wt B' s hν hν1 (by omega) ηl f hfin) hKA0)
-    have key := lintegral_ofReal_le_mul_mul_mul (A := fun X => bracket X ^ ((ηl + 3) / 2) * lf X)
-      (F1 := fun X => bracket X ^ (ηl / 2) * G X) (F2 := fun X => bracket X ^ (η / 2) * σh X)
-      (fun X => mul_nonneg (hJ0 _ X) (hlf0 X)) (fun X => mul_nonneg (hJ0 _ X) (hG0 X))
-      (fun X => mul_nonneg (hJ0 _ X) (hσh0 X))
+    have key := lintegral_ofReal_le_mul_mul_mul (A := fun X ↦ bracket X ^ ((ηl + 3) / 2) * lf X)
+      (F1 := fun X ↦ bracket X ^ (ηl / 2) * G X) (F2 := fun X ↦ bracket X ^ (η / 2) * σh X)
+      (fun X ↦ mul_nonneg (hJ0 _ X) (hlf0 X)) (fun X ↦ mul_nonneg (hJ0 _ X) (hG0 X))
+      (fun X ↦ mul_nonneg (hJ0 _ X) (hσh0 X))
       ((hJc _).measurable.mul mG) ((hJc _).measurable.mul mσh) hK0 hM
-      (fun X => (hpt X).trans (le_of_eq (by rw [hsplit]; ring))) hNg hNh
+      (fun X ↦ (hpt X).trans (le_of_eq (by rw [hsplit]; ring))) hNg hNh
       (lint_Gn_le B Wt B' hB' hs hν hν1 (by omega) hg) f2
     refine key.trans (ENNReal.ofReal_le_ofReal ?_)
     have e1 : KA * Nf' * Ng ≤ (KA + KB) * (Nf' * Ng + Nf * Ng') := by
@@ -541,14 +541,14 @@ theorem termMb (hadm : Admissible γ B.r) {ηl η : ℝ}
     nlinarith
   · -- sup on `g`
     have hb : nb + 3 ≤ k - 4 := by omega
-    have hM : ∀ X : Vel 3, bracket X ^ ((ηl + 3) / 2) * G X ≤ KB * Ng' := fun X =>
+    have hM : ∀ X : Vel 3, bracket X ^ ((ηl + 3) / 2) * G X ≤ KB * Ng' := fun X ↦
       hKB B' hB' s hs (k - 4) hb hν hν1 g hg X
-    have key := lintegral_ofReal_le_mul_mul_mul (A := fun X => bracket X ^ ((ηl + 3) / 2) * G X)
-      (F1 := fun X => bracket X ^ (ηl / 2) * lf X) (F2 := fun X => bracket X ^ (η / 2) * σh X)
-      (fun X => mul_nonneg (hJ0 _ X) (hG0 X)) (fun X => mul_nonneg (hJ0 _ X) (hlf0 X))
-      (fun X => mul_nonneg (hJ0 _ X) (hσh0 X))
+    have key := lintegral_ofReal_le_mul_mul_mul (A := fun X ↦ bracket X ^ ((ηl + 3) / 2) * G X)
+      (F1 := fun X ↦ bracket X ^ (ηl / 2) * lf X) (F2 := fun X ↦ bracket X ^ (η / 2) * σh X)
+      (fun X ↦ mul_nonneg (hJ0 _ X) (hG0 X)) (fun X ↦ mul_nonneg (hJ0 _ X) (hlf0 X))
+      (fun X ↦ mul_nonneg (hJ0 _ X) (hσh0 X))
       ((hJc _).measurable.mul mlf) ((hJc _).measurable.mul mσh) hK0 hM
-      (fun X => (hpt X).trans (le_of_eq (by rw [hsplit]; ring))) hNf hNh
+      (fun X ↦ (hpt X).trans (le_of_eq (by rw [hsplit]; ring))) hNf hNh
       (lint_l2_le B Wt B' hB' hs hν hν1 hf ha) f2
     refine key.trans (ENNReal.ofReal_le_ofReal ?_)
     have e1 : KB * Ng' * Nf ≤ (KA + KB) * (Nf' * Ng + Nf * Ng') := by
@@ -574,12 +574,12 @@ theorem inner_p_gen (p : MI × MI) {η η₁ η₂ : ℝ} : ∃ Cs : ℝ, 0 ≤ 
       |∫ X, bracket X ^ η * ∫ V, B'.Dab Wt s p.1 p.2 (B'.nonlinColl (landau γ hγ hc ht) s f g) X V *
           B'.Dab Wt s p.1 p.2 h X V| ≤ Cs * ∑ q ∈ leibnizPairs p.1 p.2, bd q := by
   obtain ⟨Cs, hCs0, hCs⟩ := slice_bound hγ hc ht B Wt p.1 p.2 (η₁ := η₁) (η₂ := η₂) (η := η)
-  refine ⟨Cs, hCs0, fun B' hB' s hs f g h hf hg hh bd hbd0 hbd => ?_⟩
-  set Z : (MI × MI) × (MI × MI) → Vel 3 → ℝ := fun q X => bracket X ^ η *
+  refine ⟨Cs, hCs0, fun B' hB' s hs f g h hf hg hh bd hbd0 hbd ↦ ?_⟩
+  set Z : (MI × MI) × (MI × MI) → Vel 3 → ℝ := fun q X ↦ bracket X ^ η *
     ((B'.Cs s X)⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 f X) *
       sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s q.2.1 q.2.2 g X) *
       sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s p.1 p.2 h X))
-  have hZ0 : ∀ q X, 0 ≤ Z q X := fun q X => by
+  have hZ0 : ∀ q X, 0 ≤ Z q X := fun q X ↦ by
     have := Real.sqrt_nonneg (l2NormSq (B'.Dab Wt s q.1.1 q.1.2 f X)).toReal
     have := Real.sqrt_nonneg
       (sigmaLocSq γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s q.2.1 q.2.2 g X)).toReal
@@ -589,7 +589,7 @@ theorem inner_p_gen (p : MI × MI) {η η₁ η₂ : ℝ} : ∃ Cs : ℝ, 0 ≤ 
     have := B'.Cs_pos s X
     simp only [Z]; unfold l2Norm sigmaLoc; positivity
   refine abs_integral_le_of_pointwise _ hZ0
-    (fun q => measurable_Zterm hγ Wt B' s η hf.1 hg.1 hh.1 q.1 q.2 p) hCs0 (fun X => ?_)
+    (fun q ↦ measurable_Zterm hγ Wt B' s η hf.1 hg.1 hh.1 q.1 q.2 p) hCs0 (fun X ↦ ?_)
     hbd0 hbd
   have h1 := hCs B' hB' s hs f g h hf hg hh X
   have hJ := (Real.rpow_pos_of_pos (bracket_pos X) η).le
@@ -603,7 +603,7 @@ theorem inner_p_gen (p : MI × MI) {η η₁ η₂ : ℝ} : ∃ Cs : ℝ, 0 ≤ 
         mul_le_mul_of_nonneg_left h1 hJ
     _ = _ := by
         rw [Finset.mul_sum, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun q _ => ?_
+        refine Finset.sum_congr rfl fun q _ ↦ ?_
         simp only [Z]; ring
 
 /-- **(8.4a), core**: for `g = P_M g` and `k ≥ k_L`,
@@ -616,13 +616,13 @@ theorem macro_core_a {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + 
         C * B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η₁ f * B'.YkNorm Wt s ν k η₂ g *
           B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η h := by
   have hk8 : 8 ≤ k := by rw [kL_eq] at hk; omega
-  choose Cs hCs0 hCs using fun p : MI × MI =>
+  choose Cs hCs0 hCs using fun p : MI × MI ↦
     inner_p_gen hγ hc ht B Wt p (η := η) (η₁ := η₁) (η₂ := η₂)
-  choose K hK0 hK using fun x : ((MI × MI) × (MI × MI)) × (MI × MI) =>
+  choose K hK0 hK using fun x : ((MI × MI) × (MI × MI)) × (MI × MI) ↦
     termMa hγ hc ht B Wt hsum k x.1.1 x.1.2 x.2
   refine ⟨∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 *
     (Cs p * ∑ q ∈ leibnizPairs p.1 p.2, K (q, p)),
-    fun B' hB' s hs f g h hf hg hh hmac => ?_⟩
+    fun B' hB' s hs f g h hf hg hh hmac ↦ ?_⟩
   set N := B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η₁ f * B'.YkNorm Wt s ν k η₂ g *
     B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η h with hNdef
   have hN : 0 ≤ N := mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
@@ -633,11 +633,11 @@ theorem macro_core_a {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + 
           B'.Dab Wt s p.1 p.2 h X V|
       ≤ ∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 *
           (Cs p * ∑ q ∈ leibnizPairs p.1 p.2, K (q, p) * N) := by
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun p hp => ?_)
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun p hp ↦ ?_)
         rw [abs_mul, abs_of_nonneg (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)]
         refine mul_le_mul_of_nonneg_left ?_ (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)
-        refine hCs p B' hB' s hs f g h hf hg hh (fun q => K (q, p) * N)
-          (fun q => mul_nonneg (hK0 _) hN) fun q hq => ?_
+        refine hCs p B' hB' s hs f g h hf hg hh (fun q ↦ K (q, p) * N)
+          (fun q ↦ mul_nonneg (hK0 _) hN) fun q hq ↦ ?_
         have hl := (abs_le_of_leibniz hq).1
         have hpk := PhaseCalc.mem_miPairs.1 hp
         refine (hK (q, p) (by
@@ -647,7 +647,7 @@ theorem macro_core_a {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + 
         rw [hNdef]; ring_nf
     _ = _ := by
         rw [mul_assoc, mul_assoc, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun p _ => ?_
+        refine Finset.sum_congr rfl fun p _ ↦ ?_
         rw [← Finset.sum_mul, hNdef]; ring
 
 /-- **(8.4b), core**: for `g = P_M g`, `k ≥ k_L`, `η̄ − η_ ≤ (1 + ω)r/2` and `η ≤ η̄`,
@@ -663,13 +663,13 @@ theorem macro_core_b (hadm : Admissible γ B.r) {ηl η : ℝ}
           B'.YkNorm Wt s ν k ηl f * B'.YkNorm Wt s ν (k - 4) ηl g) *
           B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η h := by
   have hk14 : 14 ≤ k := by rw [kL_eq] at hk; omega
-  choose Cs hCs0 hCs using fun p : MI × MI =>
+  choose Cs hCs0 hCs using fun p : MI × MI ↦
     inner_p_gen hγ hc ht B Wt p (η := η) (η₁ := ηl) (η₂ := ηl)
-  choose K hK0 hK using fun x : ((MI × MI) × (MI × MI)) × (MI × MI) =>
+  choose K hK0 hK using fun x : ((MI × MI) × (MI × MI)) × (MI × MI) ↦
     termMb hγ hc ht B Wt hadm hηl hη k x.1.1 x.1.2 x.2
   refine ⟨∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 *
     (Cs p * ∑ q ∈ leibnizPairs p.1 p.2, K (q, p)),
-    fun B' hB' s hs f g h hf hg hh hmac => ?_⟩
+    fun B' hB' s hs f g h hf hg hh hmac ↦ ?_⟩
   set N := (B'.YkNorm Wt s ν (k - 4) ηl f * B'.YkNorm Wt s ν k ηl g +
     B'.YkNorm Wt s ν k ηl f * B'.YkNorm Wt s ν (k - 4) ηl g) *
     B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η h with hNdef
@@ -682,11 +682,11 @@ theorem macro_core_b (hadm : Admissible γ B.r) {ηl η : ℝ}
           B'.Dab Wt s p.1 p.2 h X V|
       ≤ ∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 *
           (Cs p * ∑ q ∈ leibnizPairs p.1 p.2, K (q, p) * N) := by
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun p hp => ?_)
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun p hp ↦ ?_)
         rw [abs_mul, abs_of_nonneg (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)]
         refine mul_le_mul_of_nonneg_left ?_ (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)
-        refine hCs p B' hB' s hs f g h hf hg hh (fun q => K (q, p) * N)
-          (fun q => mul_nonneg (hK0 _) hN) fun q hq => ?_
+        refine hCs p B' hB' s hs f g h hf hg hh (fun q ↦ K (q, p) * N)
+          (fun q ↦ mul_nonneg (hK0 _) hN) fun q hq ↦ ?_
         have hl := (abs_le_of_leibniz hq).1
         have hpk := PhaseCalc.mem_miPairs.1 hp
         refine (hK (q, p) (by
@@ -696,7 +696,7 @@ theorem macro_core_b (hadm : Admissible γ B.r) {ηl η : ℝ}
         rw [hNdef]; ring_nf
     _ = _ := by
         rw [mul_assoc, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun p _ => ?_
+        refine Finset.sum_congr rfl fun p _ ↦ ?_
         rw [← Finset.sum_mul, hNdef]; ring
 
 /-- **BCGJVY (8.4a)** with the argument list of `nonlinear_macro`. -/

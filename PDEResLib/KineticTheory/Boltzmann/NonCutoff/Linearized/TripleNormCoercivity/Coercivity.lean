@@ -26,11 +26,11 @@ theorem exists_microscopicNonIsotropicEnergy_le_dirichletForm_of_defect
       nonIsotropicEnergy K (subMacroProjSchwartz g) ≤ D * linearizedDirichletForm K g := by
   obtain ⟨C, hC, hweight⟩ := exists_weightedVelocityEnergy_sub_macroProj_le_dirichletForm
     hγ hs ha haπ hc hk hlow
-  refine ⟨A + B * C, by finiteness, fun g => ?_⟩
-  have hW := hweight g.continuous.measurable (g.memLp 2 volume)
+  refine ⟨A + B * C, by finiteness, fun g ↦ ?_⟩
+  have hW := hweight g.continuous.measurable (g.memLp 2 two_ne_zero volume)
     (memLp_bracket_rpow_mul_sub_macroProj ((γ + 2 * s) / 2) g)
   have he : (subMacroProjSchwartz g : Vel 3 → ℝ) =
-      fun v => g v - macroProj 0 1 g v := funext (subMacroProjSchwartz_apply g)
+      fun v ↦ g v - macroProj 0 1 g v := funext (subMacroProjSchwartz_apply g)
   have h := hdefect (subMacroProjSchwartz g)
   rw [he, linearizedDirichletForm_sub_macroProj] at h
   rw [he]
@@ -44,7 +44,7 @@ theorem exists_microscopicWeightedSobolev_add_velocityEnergy_le_dirichletForm_of
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀))
     {A B : ℝ≥0∞} (hA : A ≠ ⊤) (hB : B ≠ ⊤)
     (hdefect : ∀ g : 𝓢(Vel 3, ℝ), nonIsotropicEnergy K g ≤
@@ -62,7 +62,7 @@ theorem exists_microscopicWeightedSobolev_add_velocityEnergy_le_dirichletForm_of
   obtain ⟨L, hL, hmic⟩ := exists_microscopicNonIsotropicEnergy_le_dirichletForm_of_defect
     hγ hs.le ha haπ hc hk (by simpa only [show (3 - 2 : ℕ) = 1 by decide, pow_one] using hlow)
     hA hB hdefect
-  refine ⟨C * L, by finiteness, fun g => (hSob (subMacroProjSchwartz g)).trans ?_⟩
+  refine ⟨C * L, by finiteness, fun g ↦ (hSob (subMacroProjSchwartz g)).trans ?_⟩
   rw [mul_assoc]
   exact mul_le_mul_right (hmic g) C
 

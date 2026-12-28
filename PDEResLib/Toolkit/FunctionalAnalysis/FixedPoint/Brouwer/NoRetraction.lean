@@ -62,7 +62,7 @@ theorem exists_eval_one_eq_sum {v : Fin (n + 1) → ℝ} (hv : Function.Injectiv
     ∃ c : Fin (n + 1) → ℝ, ∀ p : ℝ[X], p.natDegree ≤ n →
       p.eval 1 = ∑ i, c i * p.eval (v i) := by
   classical
-  refine ⟨fun i => (Lagrange.basis Finset.univ v i).eval 1, fun p hp => ?_⟩
+  refine ⟨fun i ↦ (Lagrange.basis Finset.univ v i).eval 1, fun p hp ↦ ?_⟩
   have hdeg : p.degree < (Finset.univ : Finset (Fin (n + 1))).card := by
     rw [Finset.card_univ, Fintype.card_fin]
     exact (degree_le_of_natDegree_le hp).trans_lt (by exact_mod_cast Nat.lt_succ_self n)
@@ -77,7 +77,7 @@ theorem exists_det_pos_of_near_one :
   have hc := (ContinuousLinearMap.continuous_det (𝕜 := ℝ)
     (E := EuclideanSpace ℝ (Fin n))).continuousAt (x := 1)
   obtain ⟨δ, hδ, h⟩ := Metric.continuousAt_iff.mp hc (1 / 2) (by norm_num)
-  refine ⟨δ, hδ, fun B hB => ?_⟩
+  refine ⟨δ, hδ, fun B hB ↦ ?_⟩
   have := h (by simpa [dist_eq_norm] using hB)
   have h1 : ContinuousLinearMap.det (1 : EuclideanSpace ℝ (Fin n) →L[ℝ] _) = 1 := by
     simp [ContinuousLinearMap.det]
@@ -90,14 +90,14 @@ theorem det_eq_zero_of_norm_eq_one {r : EuclideanSpace ℝ (Fin n) → Euclidean
     (hD : HasFDerivAt r D x) (hr : ∀ᶠ y in 𝓝 x, ‖r y‖ = 1) : D.det = 0 := by
   by_contra hdet
   have h0 : HasFDerivAt (‖r ·‖ ^ 2) (0 : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) x :=
-    (hasFDerivAt_const (1 : ℝ) x).congr_of_eventuallyEq (hr.mono fun y hy => by simp [hy])
+    (hasFDerivAt_const (1 : ℝ) x).congr_of_eventuallyEq (hr.mono fun y hy ↦ by simp [hy])
   have hzero := hD.norm_sq.unique h0
   have hunit : IsUnit (D : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) := by
     rw [LinearMap.isUnit_iff_isUnit_det]
     exact isUnit_iff_ne_zero.mpr hdet
   obtain ⟨h, hh⟩ := ((Module.End.isUnit_iff _).mp hunit).2 (r x)
   have hx : ‖r x‖ = 1 := hr.self_of_nhds
-  have := congrArg (fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ => L h) hzero
+  have := congrArg (fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ ↦ L h) hzero
   simp only [smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
     zero_apply] at this
   change (2 : ℕ) • inner ℝ (r x) (D h) = 0 at this
@@ -115,25 +115,25 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
   set B := ball (0 : EuclideanSpace ℝ (Fin n)) 1 with hBdef
   set Bc := closedBall (0 : EuclideanSpace ℝ (Fin n)) 1 with hBcdef
   -- the perturbation `w = r - id` and its derivative
-  set w : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x => r x - x with hwdef
+  set w : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x ↦ r x - x with hwdef
   have hw : ContDiffOn ℝ 1 w U := hr.sub contDiffOn_id
   clear_value w
   set Dw := fderiv ℝ w with hDwdef
-  have hDw : ∀ x ∈ U, HasFDerivAt w (Dw x) x := fun x hx =>
+  have hDw : ∀ x ∈ U, HasFDerivAt w (Dw x) x := fun x hx ↦
     ((hw.differentiableOn one_ne_zero) x hx).differentiableAt (hU.mem_nhds hx) |>.hasFDerivAt
   have hDwc : ContinuousOn Dw U := hw.continuousOn_fderiv_of_isOpen hU le_rfl
   obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin n)) 1).exists_bound_of_continuousOn
     (hDwc.mono hBU)
   set L : ℝ := max C 0 + 1 with hL
   have hLpos : 0 < L := by positivity
-  have hDwL : ∀ x ∈ Bc, ‖Dw x‖ ≤ L := fun x hx => (hC x hx).trans (by linarith [le_max_left C 0])
+  have hDwL : ∀ x ∈ Bc, ‖Dw x‖ ≤ L := fun x hx ↦ (hC x hx).trans (by linarith [le_max_left C 0])
   obtain ⟨δ, hδ, hdet⟩ := exists_det_pos_of_near_one (n := n)
   -- the integral `F t`
-  set F : ℝ → ℝ := fun t => ∫ x in B, (1 + t • Dw x).det with hFdef
-  have hcont : ∀ t : ℝ, ContinuousOn (fun x => (1 + t • Dw x).det) U := fun t =>
+  set F : ℝ → ℝ := fun t ↦ ∫ x in B, (1 + t • Dw x).det with hFdef
+  have hcont : ∀ t : ℝ, ContinuousOn (fun x ↦ (1 + t • Dw x).det) U := fun t ↦
     ContinuousLinearMap.continuous_det.comp_continuousOn
       (continuousOn_const.add (hDwc.const_smul t))
-  have hint : ∀ t : ℝ, IntegrableOn (fun x => (1 + t • Dw x).det) B := fun t =>
+  have hint : ∀ t : ℝ, IntegrableOn (fun x ↦ (1 + t • Dw x).det) B := fun t ↦
     ((hcont t).mono hBU |>.integrableOn_compact (isCompact_closedBall _ _)).mono_set
       ball_subset_closedBall
   -- the threshold for small `t`
@@ -151,11 +151,11 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
       have : t < δ / (2 * L) := htt.trans_le ((min_le_right _ _).trans (min_le_right _ _))
       rw [lt_div_iff₀ (by positivity)] at this
       nlinarith
-    set g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x => x + t • w x
+    set g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x ↦ x + t • w x
       with hgdef
-    have hg' : ∀ x ∈ U, HasFDerivAt g (1 + t • Dw x) x := fun x hx =>
+    have hg' : ∀ x ∈ U, HasFDerivAt g (1 + t • Dw x) x := fun x hx ↦
       (hasFDerivAt_id x).add ((hDw x hx).const_smul t)
-    have hsmallnorm : ∀ x ∈ Bc, ‖t • Dw x‖ ≤ t * L := fun x hx => by
+    have hsmallnorm : ∀ x ∈ Bc, ‖t • Dw x‖ ≤ t * L := fun x hx ↦ by
       rw [norm_smul, Real.norm_of_nonneg ht0.le]
       exact mul_le_mul_of_nonneg_left (hDwL x hx) ht0.le
     -- injectivity on the closed ball
@@ -163,7 +163,7 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
       intro x hx y hy hxy
       have hmv : ‖w x - w y‖ ≤ L * ‖x - y‖ :=
         (convex_closedBall (0 : EuclideanSpace ℝ (Fin n)) 1).norm_image_sub_le_of_norm_fderiv_le
-          (fun z hz => (hDw z (hBU hz)).differentiableAt) hDwL hy hx
+          (fun z hz ↦ (hDw z (hBU hz)).differentiableAt) hDwL hy hx
       have hxy' : x - y = t • (w y - w x) := by
         simp only [hgdef] at hxy
         calc x - y = (x + t • w x) - (y + t • w y) + (t • w y - t • w x) := by abel
@@ -177,7 +177,7 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
       have : ‖x - y‖ = 0 := by linarith [norm_nonneg (x - y)]
       exact sub_eq_zero.mp (norm_eq_zero.mp this)
     -- positivity of the Jacobian
-    have hdetpos : ∀ x ∈ Bc, 0 < (1 + t • Dw x).det := fun x hx =>
+    have hdetpos : ∀ x ∈ Bc, 0 < (1 + t • Dw x).det := fun x hx ↦
       hdet _ (by simpa using (hsmallnorm x hx).trans_lt htδ)
     -- the image of the open ball is open
     have hopen : IsOpen (g '' B) := by
@@ -195,8 +195,8 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
       have hgc : ContDiffAt ℝ 1 g x :=
         contDiffAt_id.add ((hw.contDiffAt (hU.mem_nhds hxU)).const_smul t)
       have hstrict : HasStrictFDerivAt g (e : EuclideanSpace ℝ (Fin n) →L[ℝ] _) x := by
-        rw [he, ← (hg' x hxU).fderiv]
-        exact hgc.hasStrictFDerivAt one_ne_zero
+        rw [he]
+        exact hgc.hasStrictFDerivAt (hg' x hxU) one_ne_zero
       rw [← hstrict.map_nhds_eq_of_equiv]
       exact image_mem_map (isOpen_ball.mem_nhds hx)
     -- the image of the open ball lies in the open ball
@@ -214,11 +214,11 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
               Real.norm_of_nonneg ht0.le, hrx]
         _ < 1 := by nlinarith
     -- `g` is the identity on the sphere
-    have hgsphere : ∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1, g x = x := fun x hx => by
+    have hgsphere : ∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1, g x = x := fun x hx ↦ by
       simp [hgdef, hwdef, hfix x hx]
     -- the image of the open ball is the whole open ball
     have hcompact : IsCompact (g '' Bc) := (isCompact_closedBall _ _).image_of_continuousOn
-      (fun x hx => (hg' x (hBU hx)).continuousAt.continuousWithinAt)
+      (fun x hx ↦ (hg' x (hBU hx)).continuousAt.continuousWithinAt)
     have hcover : B ⊆ g '' B ∪ (g '' Bc)ᶜ := by
       intro y hy
       by_cases hyc : y ∈ g '' Bc
@@ -242,26 +242,26 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
     have himage : g '' B = B := hsub.antisymm' hmaps
     -- change of variables
     have hcov := lintegral_abs_det_fderiv_eq_addHaar_image (μ := volume) measurableSet_ball
-      (fun x hx => (hg' x (hBU (ball_subset_closedBall hx))).hasFDerivWithinAt)
+      (fun x hx ↦ (hg' x (hBU (ball_subset_closedBall hx))).hasFDerivWithinAt)
       (hinj.mono ball_subset_closedBall)
     rw [himage] at hcov
-    have hnonneg : 0 ≤ᵐ[volume.restrict B] fun x => (1 + t • Dw x).det :=
-      ae_restrict_of_forall_mem measurableSet_ball fun x hx =>
+    have hnonneg : 0 ≤ᵐ[volume.restrict B] fun x ↦ (1 + t • Dw x).det :=
+      ae_restrict_of_forall_mem measurableSet_ball fun x hx ↦
         (hdetpos x (ball_subset_closedBall hx)).le
     rw [hFdef]
     dsimp only
     rw [integral_eq_lintegral_of_nonneg_ae hnonneg (hint t).aestronglyMeasurable, ← hcov]
     congr 1
-    refine setLIntegral_congr_fun measurableSet_ball fun x hx => ?_
+    refine setLIntegral_congr_fun measurableSet_ball fun x hx ↦ ?_
     rw [abs_of_pos (hdetpos x (ball_subset_closedBall hx))]
   -- Step 2: `F 1 = 0`
   have hone : F 1 = 0 := by
     rw [hFdef]
     dsimp only
-    refine setIntegral_eq_zero_of_forall_eq_zero fun x hx => ?_
+    refine setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ ?_
     have hxU : x ∈ U := hBU (ball_subset_closedBall hx)
     have hrD : HasFDerivAt r (1 + (1 : ℝ) • Dw x) x := by
-      have hrw : (fun y => y + (1 : ℝ) • w y) = r := by
+      have hrw : (fun y ↦ y + (1 : ℝ) • w y) = r := by
         funext y
         simp [hwdef]
       rw [← hrw]
@@ -269,15 +269,15 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
     refine det_eq_zero_of_norm_eq_one hrD ?_
     filter_upwards [isOpen_ball.mem_nhds hx] with y hy using hnorm y hy
   -- Step 3: polynomial interpolation gives `F 1 = |B|`
-  set v : Fin (n + 1) → ℝ := fun i => t₀ * ((i : ℝ) + 1) / ((n : ℝ) + 2) with hvdef
+  set v : Fin (n + 1) → ℝ := fun i ↦ t₀ * ((i : ℝ) + 1) / ((n : ℝ) + 2) with hvdef
   have hvmono : StrictMono v := by
     intro i j hij
     have hij' : ((i : ℕ) : ℝ) < ((j : ℕ) : ℝ) := by exact_mod_cast hij
     simp only [hvdef]
     exact (div_lt_div_iff_of_pos_right (by positivity)).mpr (by nlinarith)
   have hvinj : Function.Injective v := hvmono.injective
-  have hvpos : ∀ i, 0 < v i := fun i => by simp only [hvdef]; positivity
-  have hvlt : ∀ i, v i < t₀ := fun i => by
+  have hvpos : ∀ i, 0 < v i := fun i ↦ by simp only [hvdef]; positivity
+  have hvlt : ∀ i, v i < t₀ := fun i ↦ by
     simp only [hvdef]
     rw [div_lt_iff₀ (by positivity)]
     have : ((i : ℕ) : ℝ) + 1 < (n : ℝ) + 2 := by
@@ -298,9 +298,9 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
     rw [hFdef]
     dsimp only
     simp_rw [hpoint]
-    rw [integral_finsetSum _ fun i _ => (hint (v i)).const_mul (c i)]
+    rw [integral_finsetSum _ fun i _ ↦ (hint (v i)).const_mul (c i)]
     simp_rw [integral_const_mul]
-    have : ∀ i, (∫ x in B, (1 + v i • Dw x).det) = (volume B).toReal := fun i =>
+    have : ∀ i, (∫ x in B, (1 + v i • Dw x).det) = (volume B).toReal := fun i ↦
       hsmall (v i) (hvpos i) (hvlt i)
     simp_rw [this, ← Finset.sum_mul, hsumc, one_mul]
   have hvol : 0 < (volume B).toReal :=

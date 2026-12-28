@@ -53,7 +53,7 @@ private theorem exists_cutoff (a b : ℝ) :
     ∃ χ : ℝ → ℝ, ContDiff ℝ ∞ χ ∧ HasCompactSupport χ ∧ ∀ t ∈ Ioo (a - 1) (b + 1), χ t = 1 := by
   let χ : ContDiffBump ((a + b) / 2) :=
     ⟨|b - a| / 2 + 1, |b - a| / 2 + 2, by positivity, by linarith⟩
-  refine ⟨χ, χ.contDiff, χ.hasCompactSupport, fun t ht => χ.one_of_mem_closedBall ?_⟩
+  refine ⟨χ, χ.contDiff, χ.hasCompactSupport, fun t ht ↦ χ.one_of_mem_closedBall ?_⟩
   rw [Metric.mem_closedBall, Real.dist_eq]
   have h₁ := le_abs_self (b - a)
   have h₂ := neg_abs_le (b - a)
@@ -71,31 +71,31 @@ theorem exists_schwartz_eq_mul_of_hasCompactSupport {a b : ℝ} {ρ : ℝ → �
       (∀ t ∈ Icc a b, ∀ x, η (t, x) = ρ t * φ x) ∧
       ∀ t ∈ Icc a b, ∀ x, fderiv ℝ η (t, x) (1, 0) = deriv ρ t * φ x := by
   obtain ⟨χ, hχ, hχc, hχ₁⟩ := exists_cutoff a b
-  let F : ℝ × X → ℝ := fun z => χ z.1 * ρ z.1 * φ z.2
+  let F : ℝ × X → ℝ := fun z ↦ χ z.1 * ρ z.1 * φ z.2
   have hF : ContDiff ℝ ∞ F :=
     ((hχ.comp contDiff_fst).mul (hρ.comp contDiff_fst)).mul (hφ.comp contDiff_snd)
   have hFc : HasCompactSupport F := by
-    refine HasCompactSupport.intro (hχc.isCompact.prod hφc.isCompact) fun z hz => ?_
+    refine HasCompactSupport.intro (hχc.isCompact.prod hφc.isCompact) fun z hz ↦ ?_
     rcases not_and_or.1 (mt mem_prod.2 hz) with h | h
     · simp only [F, image_eq_zero_of_notMem_tsupport h, zero_mul]
     · simp only [F, image_eq_zero_of_notMem_tsupport h, mul_zero]
   let η := hFc.toSchwartzMap hF
-  have hη : ∀ z, η z = F z := fun _ => rfl
-  have hin : ∀ t ∈ Icc a b, χ t = 1 := fun t ht => hχ₁ t ⟨by linarith [ht.1], by linarith [ht.2]⟩
-  refine ⟨η, fun t ht x => ?_, fun t ht x => ?_, fun t ht x => ?_⟩
+  have hη : ∀ z, η z = F z := fun _ ↦ rfl
+  have hin : ∀ t ∈ Icc a b, χ t = 1 := fun t ht ↦ hχ₁ t ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  refine ⟨η, fun t ht x ↦ ?_, fun t ht x ↦ ?_, fun t ht x ↦ ?_⟩
   · rw [hη]
     simp only [F, hρb t ht, mul_zero, zero_mul]
   · rw [hη]
     simp only [F, hin t ht, one_mul]
-  · have hline : HasDerivAt (fun s => η (s, x)) (fderiv ℝ η (t, x) (1, 0)) t :=
+  · have hline : HasDerivAt (fun s ↦ η (s, x)) (fderiv ℝ η (t, x) (1, 0)) t :=
       (η.differentiableAt.hasFDerivAt).comp_hasDerivAt t
         ((hasDerivAt_id t).prodMk (hasDerivAt_const t x))
-    have hloc : (fun s => η (s, x)) =ᶠ[𝓝 t] fun s => ρ s * φ x := by
+    have hloc : (fun s ↦ η (s, x)) =ᶠ[𝓝 t] fun s ↦ ρ s * φ x := by
       filter_upwards [Ioo_mem_nhds (show a - 1 < t by linarith [ht.1])
         (show t < b + 1 by linarith [ht.2])] with s hs
       rw [hη]
       simp only [F, hχ₁ s hs, one_mul]
-    have hρd : HasDerivAt (fun s => ρ s * φ x) (deriv ρ t * φ x) t :=
+    have hρd : HasDerivAt (fun s ↦ ρ s * φ x) (deriv ρ t * φ x) t :=
       ((hρ.differentiable (by simp)).differentiableAt.hasDerivAt).mul_const _
     exact hline.unique (hρd.congr_of_eventuallyEq hloc)
 
@@ -118,18 +118,18 @@ theorem integral_tensor_eq_of_forall_weak_schwartz (μ : Measure X) {a b : ℝ} 
   have h := he η hηb
   have hinit : (∫ x, η (a, x) * f₀ x ∂μ) = ρ a * ∫ x, φ x * f₀ x ∂μ := by
     rw [← integral_const_mul]
-    exact integral_congr_ae (ae_of_all _ fun x => by
+    exact integral_congr_ae (ae_of_all _ fun x ↦ by
       dsimp only
       rw [hη a ⟨le_rfl, hab⟩ x, mul_assoc])
   rw [hinit] at h
-  refine Eq.trans (setIntegral_congr_fun measurableSet_Ioo fun t ht => ?_) h
+  refine Eq.trans (setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_) h
   have ht' := Ioo_subset_Icc_self ht
   have h₁ : (∫ x, fderiv ℝ η (t, x) (1, 0) * f t x ∂μ) = deriv ρ t * ∫ x, φ x * f t x ∂μ := by
     rw [← integral_const_mul]
-    exact integral_congr_ae (ae_of_all _ fun x => by dsimp only; rw [hηD t ht' x, mul_assoc])
+    exact integral_congr_ae (ae_of_all _ fun x ↦ by dsimp only; rw [hηD t ht' x, mul_assoc])
   have h₂ : (∫ x, η (t, x) * g t x ∂μ) = ρ t * ∫ x, φ x * g t x ∂μ := by
     rw [← integral_const_mul]
-    exact integral_congr_ae (ae_of_all _ fun x => by dsimp only; rw [hη t ht' x, mul_assoc])
+    exact integral_congr_ae (ae_of_all _ fun x ↦ by dsimp only; rw [hη t ht' x, mul_assoc])
   rw [h₁, h₂]
 
 variable [FiniteDimensional ℝ X] [BorelSpace X] {μ : Measure X} [IsFiniteMeasureOnCompacts μ]
@@ -163,22 +163,22 @@ theorem ae_eq_add_intervalIntegral_of_forall_weak_schwartz {a b : ℝ} (hab : a 
   rintro _ ⟨⟨φ, hφc, hφ⟩, rfl⟩ ρ hρ hρb
   set hm := hφ.continuous.memLp_of_hasCompactSupport (μ := μ) (p := 2) hφc
   have h := integral_tensor_eq_of_forall_weak_schwartz μ hab.le he hρ hρb hφc hφ
-  have hiq : ∀ t, ⟪q t, hm.toLp φ⟫ = ∫ x, φ x * f t x ∂μ := fun t => inner_toLp_eq (hQ t) hm
-  have hir : ∀ t, ⟪r t, hm.toLp φ⟫ = ∫ x, φ x * g t x ∂μ := fun t => inner_toLp_eq (hR t) hm
+  have hiq : ∀ t, ⟪q t, hm.toLp φ⟫ = ∫ x, φ x * f t x ∂μ := fun t ↦ inner_toLp_eq (hQ t) hm
+  have hir : ∀ t, ⟪r t, hm.toLp φ⟫ = ∫ x, φ x * g t x ∂μ := fun t ↦ inner_toLp_eq (hR t) hm
   simp only [← hiq, ← hir, ← inner_toLp_eq h₀ hm] at h
   let L := innerSL ℝ (hm.toLp φ)
-  have hL : ∀ y, ⟪y, hm.toLp φ⟫ = L y := fun y => by
+  have hL : ∀ y, ⟪y, hm.toLp φ⟫ = L y := fun y ↦ by
     rw [innerSL_apply_apply, real_inner_comm]
-  have hqv : IntegrableOn (fun t => ⟪q t, hm.toLp φ⟫) (Ioo a b) := by
+  have hqv : IntegrableOn (fun t ↦ ⟪q t, hm.toLp φ⟫) (Ioo a b) := by
     simp only [hL]; exact L.integrable_comp hq
-  have hrv : IntegrableOn (fun t => ⟪r t, hm.toLp φ⟫) (Ioo a b) := by
+  have hrv : IntegrableOn (fun t ↦ ⟪r t, hm.toLp φ⟫) (Ioo a b) := by
     simp only [hL]; exact L.integrable_comp hr
   have hdη : Continuous (deriv ρ) :=
     (contDiff_one_iff_deriv.mp (hρ.of_le (by simp))).2
-  have hi₁ : IntegrableOn (fun t => deriv ρ t * ⟪q t, hm.toLp φ⟫) (Ioo a b) := by
+  have hi₁ : IntegrableOn (fun t ↦ deriv ρ t * ⟪q t, hm.toLp φ⟫) (Ioo a b) := by
     simpa [mul_comm] using hqv.mul_continuousOn_of_subset hdη.continuousOn measurableSet_Ioo
       isCompact_Icc Ioo_subset_Icc_self
-  have hi₂ : IntegrableOn (fun t => ρ t * ⟪r t, hm.toLp φ⟫) (Ioo a b) := by
+  have hi₂ : IntegrableOn (fun t ↦ ρ t * ⟪r t, hm.toLp φ⟫) (Ioo a b) := by
     simpa [mul_comm] using hrv.mul_continuousOn_of_subset hρ.continuous.continuousOn
       measurableSet_Ioo isCompact_Icc Ioo_subset_Icc_self
   have hs := integral_sub hi₁.neg hi₂

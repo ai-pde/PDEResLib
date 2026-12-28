@@ -36,14 +36,14 @@ namespace Laplace
 theorem laplacian_congr_of_eventuallyEq {n : ℕ} {f g : E n → ℝ} {x : E n} (h : f =ᶠ[𝓝 x] g) :
     Heat.laplacian f x = Heat.laplacian g x := by
   have hg : gradient f =ᶠ[𝓝 x] gradient g :=
-    (h.fderiv (𝕜 := ℝ)).mono fun y hy => by simp only [gradient, hy]
+    (h.fderiv (𝕜 := ℝ)).mono fun y hy ↦ by simp only [gradient, hy]
   unfold Heat.laplacian Heat.div_field
   rw [hg.fderiv_eq]
 
 /-- The Laplacian of a constant vanishes. -/
-theorem laplacian_const {n : ℕ} (c : ℝ) (x : E n) : Heat.laplacian (fun _ : E n => c) x = 0 := by
+theorem laplacian_const {n : ℕ} (c : ℝ) (x : E n) : Heat.laplacian (fun _ : E n ↦ c) x = 0 := by
   unfold Heat.laplacian Heat.div_field
-  have : gradient (fun _ : E n => c) = fun _ => (0 : E n) := by
+  have : gradient (fun _ : E n ↦ c) = fun _ ↦ (0 : E n) := by
     funext y; exact gradient_fun_const y c
   rw [this, fderiv_fun_const]
   simp
@@ -51,10 +51,10 @@ theorem laplacian_const {n : ℕ} (c : ℝ) (x : E n) : Heat.laplacian (fun _ : 
 /-- Difference of two `C²` functions: `Δ(f − g) = Δf − Δg`. -/
 theorem laplacian_sub {n : ℕ} (f g : E n → ℝ) (x : E n) (hf : ContDiffAt ℝ 2 f x)
     (hg : ContDiffAt ℝ 2 g x) :
-    Heat.laplacian (fun y => f y - g y) x = Heat.laplacian f x - Heat.laplacian g x := by
-  have h : (fun y => f y - g y) = fun y => f y + (fun z => -g z) y :=
-    funext fun y => sub_eq_add_neg _ _
-  rw [h, Heat.laplacian_add n f (fun z => -g z) x hf hg.neg, Heat.laplacian_neg n g x, sub_eq_add_neg]
+    Heat.laplacian (fun y ↦ f y - g y) x = Heat.laplacian f x - Heat.laplacian g x := by
+  have h : (fun y ↦ f y - g y) = fun y ↦ f y + (fun z ↦ -g z) y :=
+    funext fun y ↦ sub_eq_add_neg _ _
+  rw [h, Heat.laplacian_add n f (fun z ↦ -g z) x hf hg.neg, Heat.laplacian_neg n g x, sub_eq_add_neg]
 
 /-- The fundamental solution is radial: it depends only on the norm. -/
 theorem fundamentalSolution_congr_norm {N : ℕ} {z z' : E N} (h : ‖z‖ = ‖z'‖) :
@@ -86,10 +86,10 @@ def IsDirichletGreenFunction (N : ℕ) (D : Set (E N)) (G : E N → E N → ℝ)
 
 /-- The fundamental solution `Φ_N(x − y)` is the Green function of the whole space. -/
 theorem isDirichletGreenFunction_univ {N : ℕ} :
-    IsDirichletGreenFunction N univ (fun x y => fundamentalSolution N (x - y)) := by
+    IsDirichletGreenFunction N univ (fun x y ↦ fundamentalSolution N (x - y)) := by
   intro y _
-  refine ⟨⟨fun _ => 0, continuousOn_const, fun x _ => contDiffAt_const, fun x _ => laplacian_const 0 x,
-    fun x _ _ => (add_zero _).symm⟩, fun x hx => absurd hx (by simp)⟩
+  refine ⟨⟨fun _ ↦ 0, continuousOn_const, fun x _ ↦ contDiffAt_const, fun x _ ↦ laplacian_const 0 x,
+    fun x _ _ ↦ (add_zero _).symm⟩, fun x hx ↦ absurd hx (by simp)⟩
 
 /-! ## The unit ball: Kelvin inversion -/
 
@@ -160,19 +160,19 @@ theorem isDirichletGreenFunction_ball {N : ℕ} (hN : 2 ≤ N) :
   have hfr : frontier (ball (0 : E N) 1) = sphere 0 1 := frontier_ball 0 one_ne_zero
   by_cases hy0 : y = 0
   · subst hy0
-    refine ⟨⟨fun _ => -fundamentalSolutionUnit N, continuousOn_const, fun x _ => contDiffAt_const,
-      fun x _ => laplacian_const _ x, fun x _ _ => ?_⟩, fun x hx => ?_⟩
+    refine ⟨⟨fun _ ↦ -fundamentalSolutionUnit N, continuousOn_const, fun x _ ↦ contDiffAt_const,
+      fun x _ ↦ laplacian_const _ x, fun x _ _ ↦ ?_⟩, fun x hx ↦ ?_⟩
     · rw [ballGreen_zero_right, sub_zero, sub_eq_add_neg]
     · rw [hfr, mem_sphere_zero_iff_norm] at hx
       rw [ballGreen_zero_right, fundamentalSolution_of_norm_eq_one hx, sub_self]
   · -- the image point `y* = y/‖y‖²` lies outside the closed ball
-    have hne : ∀ x : E N, ‖x‖ ≤ 1 → ‖y‖ • (x - kelvinImage y) ≠ 0 := fun x hx =>
+    have hne : ∀ x : E N, ‖x‖ ≤ 1 → ‖y‖ • (x - kelvinImage y) ≠ 0 := fun x hx ↦
       smul_sub_kelvinImage_ne_zero hy0 (closedBall_norm_lt_inv hx hy hy0)
     have hsmooth : ∀ x : E N, ‖x‖ ≤ 1 →
-        ContDiffAt ℝ 2 (fun x' => fundamentalSolution N (‖y‖ • (x' - kelvinImage y))) x :=
-      fun x hx => contDiffAt_fundamentalSolution_smul_sub hN (hne x hx)
-    refine ⟨⟨fun x => -fundamentalSolution N (‖y‖ • (x - kelvinImage y)), ?_, ?_, ?_, ?_⟩,
-      fun x hx => ?_⟩
+        ContDiffAt ℝ 2 (fun x' ↦ fundamentalSolution N (‖y‖ • (x' - kelvinImage y))) x :=
+      fun x hx ↦ contDiffAt_fundamentalSolution_smul_sub hN (hne x hx)
+    refine ⟨⟨fun x ↦ -fundamentalSolution N (‖y‖ • (x - kelvinImage y)), ?_, ?_, ?_, ?_⟩,
+      fun x hx ↦ ?_⟩
     · rw [hcl]
       intro x hx
       rw [mem_closedBall, dist_zero_right] at hx
@@ -226,11 +226,11 @@ theorem kelvinImage_map {N : ℕ} (R : E N →ₗ[ℝ] E N) (hR : ∀ x, ‖R x�
 `G(R x, R y) = G(x, y)`. -/
 theorem ballGreen_map {N : ℕ} (R : E N →ₗ[ℝ] E N) (hR : ∀ x, ‖R x‖ = ‖x‖) (x y : E N) :
     ballGreen N (R x) (R y) = ballGreen N x y := by
-  have hinj : ∀ z, R z = 0 → z = 0 := fun z hz => norm_eq_zero.mp (by rw [← hR, hz, norm_zero])
+  have hinj : ∀ z, R z = 0 → z = 0 := fun z hz ↦ norm_eq_zero.mp (by rw [← hR, hz, norm_zero])
   by_cases hy : y = 0
   · subst hy
     rw [map_zero, ballGreen_zero_right, ballGreen_zero_right, fundamentalSolution_congr_norm (hR x)]
-  · have hRy : R y ≠ 0 := fun h => hy (hinj y h)
+  · have hRy : R y ≠ 0 := fun h ↦ hy (hinj y h)
     rw [ballGreen_of_ne _ hRy, ballGreen_of_ne _ hy, ← map_sub, fundamentalSolution_congr_norm (hR _),
       kelvinImage_map R hR, ← map_sub, hR y, ← map_smul, fundamentalSolution_congr_norm (hR _)]
 
@@ -247,7 +247,7 @@ theorem IsDirichletGreenFunction.reflect {N : ℕ} (hN : 2 ≤ N) {D P : Set (E 
     (hP : IsOpen P) {G : E N → E N → ℝ} (hG : IsDirichletGreenFunction N D G)
     (R : E N → E N) (hRD : ∀ y ∈ D, R y ∈ D) (hsym : ∀ x y, G (R x) (R y) = G x y)
     (hRP : ∀ y ∈ D ∩ P, R y ∉ closure (D ∩ P)) (hfix : ∀ x ∈ frontier P, R x = x) :
-    IsDirichletGreenFunction N (D ∩ P) (fun x y => G x y - G x (R y)) := by
+    IsDirichletGreenFunction N (D ∩ P) (fun x y ↦ G x y - G x (R y)) := by
   intro y hy
   obtain ⟨⟨H, hHc, hHs, hHl, hHeq⟩, hHb⟩ := hG y hy.1
   obtain ⟨⟨H₂, hH₂c, hH₂s, hH₂l, hH₂eq⟩, hH₂b⟩ := hG (R y) (hRD y hy.1)
@@ -255,20 +255,20 @@ theorem IsDirichletGreenFunction.reflect {N : ℕ} (hN : 2 ≤ N) {D P : Set (E 
   have hclS : closure (D ∩ P) ⊆ closure D := closure_mono inter_subset_left
   have hS : IsOpen (D ∩ P) := hD.inter hP
   -- on `closure (D ∩ P)` the second pole `R y` is never hit
-  have hne : ∀ x ∈ closure (D ∩ P), x ≠ R y := fun x hx h => hRy (h ▸ hx)
+  have hne : ∀ x ∈ closure (D ∩ P), x ≠ R y := fun x hx h ↦ hRy (h ▸ hx)
   have hGRy : ∀ x ∈ closure (D ∩ P),
       G x (R y) = fundamentalSolution N (x - R y) + H₂ x :=
-    fun x hx => hH₂eq x (hclS hx) (hne x hx)
-  have hev : ∀ x ∈ D ∩ P, (fun x' => G x' (R y)) =ᶠ[𝓝 x]
-      fun x' => fundamentalSolution N (x' - R y) + H₂ x' := by
+    fun x hx ↦ hH₂eq x (hclS hx) (hne x hx)
+  have hev : ∀ x ∈ D ∩ P, (fun x' ↦ G x' (R y)) =ᶠ[𝓝 x]
+      fun x' ↦ fundamentalSolution N (x' - R y) + H₂ x' := by
     intro x hx
     filter_upwards [hS.mem_nhds hx] with z hz
     exact hGRy z (subset_closure hz)
-  refine ⟨⟨fun x => H x - G x (R y), ?_, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨fun x ↦ H x - G x (R y), ?_, ?_, ?_, ?_⟩, ?_⟩
   · -- continuity on the closure
     refine (hHc.mono hclS).sub ?_
-    refine ContinuousOn.congr ?_ (fun x hx => hGRy x hx)
-    refine ContinuousOn.add (fun x hx => ?_) (hH₂c.mono hclS)
+    refine ContinuousOn.congr ?_ (fun x hx ↦ hGRy x hx)
+    refine ContinuousOn.add (fun x hx ↦ ?_) (hH₂c.mono hclS)
     exact (contDiffAt_fundamentalSolution_translate hN
       (sub_ne_zero.mpr (hne x hx))).continuousAt.continuousWithinAt
   · -- `C²` in the interior
@@ -280,9 +280,9 @@ theorem IsDirichletGreenFunction.reflect {N : ℕ} (hN : 2 ≤ N) {D P : Set (E 
   · -- harmonic in the interior
     intro x hx
     have hx' : x ≠ R y := hne x (subset_closure hx)
-    have hΦ : ContDiffAt ℝ 2 (fun x' => fundamentalSolution N (x' - R y)) x :=
+    have hΦ : ContDiffAt ℝ 2 (fun x' ↦ fundamentalSolution N (x' - R y)) x :=
       contDiffAt_fundamentalSolution_translate hN (sub_ne_zero.mpr hx')
-    have h2 : ContDiffAt ℝ 2 (fun x' => G x' (R y)) x :=
+    have h2 : ContDiffAt ℝ 2 (fun x' ↦ G x' (R y)) x :=
       ContDiffAt.congr_of_eventuallyEq (hΦ.add (hH₂s x hx.1)) (hev x hx)
     rw [laplacian_sub _ _ x (hHs x hx.1) h2, hHl x hx.1,
       laplacian_congr_of_eventuallyEq (hev x hx),

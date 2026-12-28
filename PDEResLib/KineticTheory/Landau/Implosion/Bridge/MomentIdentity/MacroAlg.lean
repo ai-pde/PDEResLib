@@ -35,15 +35,15 @@ variable (B : KineticTheory.Implosion.Background)
 /-- The `Ũ`-component of `L_{E,s}` (see the module docstring). -/
 theorem eulerOp_fst (s : ℝ) (X : Vel 3) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
     (eulerOp B.euler s W X).1 =
-      -((deriv (fun τ => B.Cs τ X) s / B.Cs s X) • (W X).1) -
-        B.cx • fderiv ℝ (fun Y => (W Y).1) X X -
+      -((deriv (fun τ ↦ B.Cs τ X) s / B.Cs s X) • (W X).1) -
+        B.cx • fderiv ℝ (fun Y ↦ (W Y).1) X X -
         (B.cx * (⟪gradient (B.Cs s) X, X⟫ / B.Cs s X)) • (W X).1 -
         (B.cx * (B.Cs s X)⁻¹ * ((W X).2.1 + (W X).2.2)) • fderiv ℝ B.Ubar X X +
         B.cv • ((4 : ℝ) • (W X).1 + ((B.Cs s X)⁻¹ * ((W X).2.1 + (W X).2.2)) • B.Ubar X) -
         trVec B s W X := by
   have hC := B.Cs_pos s X
-  have hCs : (B.P.modBg B.χ B.R0).Cs = B.Cs := funext fun τ => (B.Cs_eq_modSound τ).symm
-  have hg : ∀ v, fderiv ℝ (B.Cs s) X v = ⟪gradient (B.Cs s) X, v⟫ := fun v => by
+  have hCs : (B.P.modBg B.χ B.R0).Cs = B.Cs := funext fun τ ↦ (B.Cs_eq_modSound τ).symm
+  have hg : ∀ v, fderiv ℝ (B.Cs s) X v = ⟪gradient (B.Cs s) X, v⟫ := fun v ↦ by
     rw [gradient, InnerProductSpace.toDual_symm_apply]
   have hU : B.Ubar = FluidEquations.CompressibleEuler.Implosion.velField B.P.U := rfl
   have hcx : B.cx = B.P.cx := rfl
@@ -72,15 +72,15 @@ theorem eulerOp_fst (s : ℝ) (X : Vel 3) {W : MacroField} (hW : ContDiff ℝ �
 /-- The `P̃`-component of `L_{E,s}` (see the module docstring). -/
 theorem eulerOp_snd (s : ℝ) (X : Vel 3) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
     (eulerOp B.euler s W X).2.1 =
-      -(2 * (deriv (fun τ => B.Cs τ X) s / B.Cs s X) * (W X).2.1) -
-        B.cx * fderiv ℝ (fun Y => (W Y).2.1) X X -
+      -(2 * (deriv (fun τ ↦ B.Cs τ X) s / B.Cs s X) * (W X).2.1) -
+        B.cx * fderiv ℝ (fun Y ↦ (W Y).2.1) X X -
         2 * B.cx * (⟪gradient (B.Cs s) X, X⟫ / B.Cs s X) * (W X).2.1 -
         2 / 3 * B.cx * (B.Cs s X)⁻¹ * ⟪fderiv ℝ B.Ubar X X, (W X).1⟫ +
         B.cv * (5 * (W X).2.1 + 2 / 3 * (B.Cs s X)⁻¹ * ⟪B.Ubar X, (W X).1⟫) -
         trP B s W X := by
   have hC := B.Cs_pos s X
-  have hCs : (B.P.modBg B.χ B.R0).Cs = B.Cs := funext fun τ => (B.Cs_eq_modSound τ).symm
-  have hg : ∀ v, fderiv ℝ (B.Cs s) X v = ⟪gradient (B.Cs s) X, v⟫ := fun v => by
+  have hCs : (B.P.modBg B.χ B.R0).Cs = B.Cs := funext fun τ ↦ (B.Cs_eq_modSound τ).symm
+  have hg : ∀ v, fderiv ℝ (B.Cs s) X v = ⟪gradient (B.Cs s) X, v⟫ := fun v ↦ by
     rw [gradient, InnerProductSpace.toDual_symm_apply]
   have hU : B.Ubar = FluidEquations.CompressibleEuler.Implosion.velField B.P.U := rfl
   have hcx : B.cx = B.P.cx := rfl
@@ -106,11 +106,11 @@ theorem eulerOp_snd (s : ℝ) (X : Vel 3) {W : MacroField} (hW : ContDiff ℝ �
 /-- The `ρ̃ = P̃ + B̃` combination of `L_{E,s}` (see the module docstring). -/
 theorem eulerOp_rho (s : ℝ) (X : Vel 3) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
     (eulerOp B.euler s W X).2.1 + (eulerOp B.euler s W X).2.2 =
-      -(B.cx * fderiv ℝ (fun Y => (W Y).2.1 + (W Y).2.2) X X) +
+      -(B.cx * fderiv ℝ (fun Y ↦ (W Y).2.1 + (W Y).2.2) X X) +
         3 * B.cv * ((W X).2.1 + (W X).2.2) - trOne B s W X := by
   have hC := B.Cs_pos s X
-  have hCs : (B.P.modBg B.χ B.R0).Cs = B.Cs := funext fun τ => (B.Cs_eq_modSound τ).symm
-  have hg : ∀ v, fderiv ℝ (B.Cs s) X v = ⟪gradient (B.Cs s) X, v⟫ := fun v => by
+  have hCs : (B.P.modBg B.χ B.R0).Cs = B.Cs := funext fun τ ↦ (B.Cs_eq_modSound τ).symm
+  have hg : ∀ v, fderiv ℝ (B.Cs s) X v = ⟪gradient (B.Cs s) X, v⟫ := fun v ↦ by
     rw [gradient, InnerProductSpace.toDual_symm_apply]
   have hU : B.Ubar = FluidEquations.CompressibleEuler.Implosion.velField B.P.U := rfl
   have hcx : B.cx = B.P.cx := rfl
@@ -119,12 +119,12 @@ theorem eulerOp_rho (s : ℝ) (X : Vel 3) {W : MacroField} (hW : ContDiff ℝ �
     rw [hCs]; exact B.differentiableAt_Cs_space s X
   have hEU := FluidEquations.CompressibleEuler.Implosion.Background.EU_eq _ hd
     (by rw [hCs]; exact hC.ne')
-  have hp : DifferentiableAt ℝ (fun Y => (W Y).2.1) X :=
+  have hp : DifferentiableAt ℝ (fun Y ↦ (W Y).2.1) X :=
     ((hW.differentiable (by simp)) X).snd.fst
-  have hb : DifferentiableAt ℝ (fun Y => (W Y).2.2) X :=
+  have hb : DifferentiableAt ℝ (fun Y ↦ (W Y).2.2) X :=
     ((hW.differentiable (by simp)) X).snd.snd
-  have hpb : fderiv ℝ (fun Y => (W Y).2.1 + (W Y).2.2) X =
-      fderiv ℝ (fun Y => (W Y).2.1) X + fderiv ℝ (fun Y => (W Y).2.2) X := fderiv_add hp hb
+  have hpb : fderiv ℝ (fun Y ↦ (W Y).2.1 + (W Y).2.2) X =
+      fderiv ℝ (fun Y ↦ (W Y).2.1) X + fderiv ℝ (fun Y ↦ (W Y).2.2) X := fderiv_add hp hb
   simp only [eulerOp, Background.euler, FluidEquations.CompressibleEuler.Implosion.Background.LP,
     FluidEquations.CompressibleEuler.Implosion.Background.LB,
     hEU, FluidEquations.CompressibleEuler.Implosion.Background.EC,

@@ -18,9 +18,9 @@ abbrev PhaseL2 (dx dv : ℕ) := Lp ℝ 2 (volume : Measure (PhaseSpace dx dv))
 
 /-- The reciprocal of a positive continuous velocity weight is continuous on phase space. -/
 theorem continuous_inv_phaseWeight (w : ContinuousWeight (⊤ : Opens (Vel dv))) :
-    Continuous (fun z : PhaseSpace dx dv => (w z.2)⁻¹) :=
+    Continuous (fun z : PhaseSpace dx dv ↦ (w z.2)⁻¹) :=
   ((continuousOn_univ.mp (by simpa using w.continuousOn)).comp continuous_snd).inv₀
-    (fun z => (w.pos z.2 (by simp)).ne')
+    (fun z ↦ (w.pos z.2 (by simp)).ne')
 
 /-- Recover the physical representative of a weighted component. -/
 def unweightPhase (w : ContinuousWeight (⊤ : Opens (Vel dv))) (u : PhaseL2 dx dv)
@@ -57,7 +57,7 @@ theorem inner_weightedPhaseTest (w : ContinuousWeight (⊤ : Opens (Vel dv)))
   rw [MeasureTheory.L2.inner_def]
   apply integral_congr_ae
   have he : ⇑(weightedPhaseTest w ψ hc hs) =ᵐ[volume]
-      fun z => ψ z * (w z.2)⁻¹ := MemLp.coeFn_toLp _
+      fun z ↦ ψ z * (w z.2)⁻¹ := MemLp.coeFn_toLp _
   filter_upwards [he] with z hz
   rw [Real.inner_apply, hz, unweightPhase, mul_assoc]
 

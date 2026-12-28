@@ -6,7 +6,7 @@ import PDEResLib.KineticTheory.Landau.Implosion.Construction.Background
 /-!
 # The bridge to part B: standard data and part B's estimates on test fields
 
-Part of `KineticTheory/Equations/Landau/Implosion/Bridge.lean`. Section 4: the standard weight, data and
+Part of `KineticTheory/Landau/Implosion/Bridge.lean`. Section 4: the standard weight, data and
 parameters (`stdWt`, `stdData`, `stdK`, `stdEtaLow`, `stdParams`); section 4b: part B's
 estimates on real radial test fields (admissible operators for the density argument, the compact
 part, localized `L²` mass, (9.8), (4.18) and (4.5c) on test fields).
@@ -167,14 +167,14 @@ theorem _root_.KineticTheory.Implosion.Background.Rs_eq (B' : KineticTheory.Impl
 
 /-- `macroToSt5` preserves subtraction. -/
 theorem macroToSt5_sub (A B : MacroField) : macroToSt5 (A - B) = macroToSt5 A - macroToSt5 B :=
-  funext fun X => map_sub embL (A X) (B X)
+  funext fun X ↦ map_sub embL (A X) (B X)
 
 /-- `eulerOp` is additive on differentiable fields (via part B's `opE`, `opE_add'`, `opE_smul'`). -/
 theorem eulerOp_sub (bg : FluidEquations.CompressibleEuler.Implosion.Background) (s : ℝ)
     {f g : MacroField} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) :
     eulerOp bg s (f - g) = eulerOp bg s f - eulerOp bg s g := by
   have hd : ∀ {W : MacroField}, Differentiable ℝ W → Differentiable ℝ (macroToSt5 W) :=
-    fun hW => embL.differentiable.comp hW
+    fun hW ↦ embL.differentiable.comp hW
   have e : macroToSt5 (eulerOp bg s (f - g)) = macroToSt5 (eulerOp bg s f - eulerOp bg s g) := by
     rw [macroToSt5_sub, macroToSt5_eulerOp _ _ (hf.sub hg), macroToSt5_eulerOp _ _ hf,
       macroToSt5_eulerOp _ _ hg, macroToSt5_sub, sub_eq_add_neg, ← neg_one_smul ℂ (macroToSt5 g),
@@ -204,7 +204,7 @@ theorem bridge_error_test (j : ℕ) (η : ℝ)
   obtain ⟨C, hC⟩ := LEs_sub_LE_le P
     (isRadialCutoff_stdCutoff P) (stdWeight P) le_rfl (ηl := η) (η := η) hη.2 j
     (stdData P hadm).ϖ_pos (stdData P hadm).ϖ_pos
-  refine ⟨√((1 + (stdData P hadm).ϖ) * max C 0), fun B' hB' s hs W hW hWr => ?_⟩
+  refine ⟨√((1 + (stdData P hadm).ϖ) * max C 0), fun B' hB' s hs W hW hWr ↦ ?_⟩
   have hϖ := (stdData P hadm).ϖ_pos
   obtain ⟨hP, hχ⟩ := hB'
   have hR01 : 1 ≤ B'.R0 := B'.one_le_R0
@@ -297,18 +297,18 @@ structure AdmOp (T : MacroField → MacroField) : Prop where
 
 /-- The identity is an admissible phase operator. -/
 theorem admOp_id : AdmOp id :=
-  ⟨fun _ h => h, fun _ _ _ _ _ h => h, fun N => ⟨1, zero_le_one, fun _ _ X => by
+  ⟨fun _ h ↦ h, fun _ _ _ _ _ h ↦ h, fun N ↦ ⟨1, zero_le_one, fun _ _ X ↦ by
     rw [one_mul]; exact jet_mono (Nat.le_succ N) _ X⟩⟩
 
 /-- The difference of two admissible phase operators is admissible. -/
 theorem AdmOp.sub {T T' : MacroField → MacroField} (h : AdmOp T) (h' : AdmOp T') :
-    AdmOp (fun g => T g - T' g) := by
-  refine ⟨fun g hg => (h.smooth g hg).sub (h'.smooth g hg),
-    fun g g' hg hg' X hX => (h.local_ g g' hg hg' X hX).sub (h'.local_ g g' hg hg' X hX),
-    fun N => ?_⟩
+    AdmOp (fun g ↦ T g - T' g) := by
+  refine ⟨fun g hg ↦ (h.smooth g hg).sub (h'.smooth g hg),
+    fun g g' hg hg' X hX ↦ (h.local_ g g' hg hg' X hX).sub (h'.local_ g g' hg hg' X hX),
+    fun N ↦ ?_⟩
   obtain ⟨C, hC0, hC⟩ := h.jet_le N
   obtain ⟨C', hC0', hC'⟩ := h'.jet_le N
-  refine ⟨C + C', add_nonneg hC0 hC0', fun g hg X => ?_⟩
+  refine ⟨C + C', add_nonneg hC0 hC0', fun g hg X ↦ ?_⟩
   rw [macroToSt5_sub, add_mul]
   exact (jet_sub_le (embL.contDiff.comp (h.smooth g hg)) (embL.contDiff.comp (h'.smooth g hg))
     N X).trans (add_le_add (hC g hg X) (hC' g hg X))
@@ -350,24 +350,24 @@ theorem admOp_stdLEs {B' : KineticTheory.Implosion.Background}
     (hB' : (stdBackground P).Sibling B') {s : ℝ} (hs : 0 ≤ s) : AdmOp (stdLEs B' s) := by
   have hR0 : 1 ≤ B'.R0 := B'.one_le_R0
   have hχ := isRadialCutoff_stdCutoff P
-  refine ⟨fun g hg => ?_, fun g g' hg hg' X h => eulerOp_congr _ s hg hg' h, fun N => ?_⟩
+  refine ⟨fun g hg ↦ ?_, fun g g' hg hg' X h ↦ eulerOp_congr _ s hg hg' h, fun N ↦ ?_⟩
   · rw [← st5ToMacro_macroToSt5 (stdLEs B' s g),
       macroToSt5_stdLEs P hB' s (hg.differentiable (by simp))]
     exact reSt5.contDiff.comp (contDiff_opE (coeffSmooth_modBg P hχ (by linarith) s)
       (embL.contDiff.comp hg))
   · obtain ⟨C, hC0, hC⟩ := jet_LEs_le P hχ N
-    refine ⟨C, hC0, fun g hg X => ?_⟩
+    refine ⟨C, hC0, fun g hg X ↦ ?_⟩
     rw [macroToSt5_stdLEs P hB' s (hg.differentiable (by simp))]
     exact hC _ s hR0 hs _ (embL.contDiff.comp hg) X
 
 /-- `L_E` is admissible (part B `jet_LE_le`). -/
 theorem admOp_stdLE : AdmOp (stdLE P) := by
   have hχ := isRadialCutoff_stdCutoff P
-  refine ⟨fun g hg => ?_, fun g g' hg hg' X h => eulerOp_congr _ 0 hg hg' h, fun N => ?_⟩
+  refine ⟨fun g hg ↦ ?_, fun g g' hg hg' X h ↦ eulerOp_congr _ 0 hg hg' h, fun N ↦ ?_⟩
   · rw [← st5ToMacro_macroToSt5 (stdLE P g), macroToSt5_stdLE P (hg.differentiable (by simp))]
     exact reSt5.contDiff.comp (contDiff_opE (coeffSmooth_limBg P) (embL.contDiff.comp hg))
   · obtain ⟨C, hC0, hC⟩ := jet_LE_le P hχ N
-    refine ⟨C, hC0, fun g hg X => ?_⟩
+    refine ⟨C, hC0, fun g hg X ↦ ?_⟩
     rw [macroToSt5_stdLE P (hg.differentiable (by simp))]
     exact hC _ (embL.contDiff.comp hg) X
 
@@ -378,7 +378,7 @@ theorem tendsto_XnInner_cut {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {T₁ T�
     (h₁ : AdmOp T₁) (h₂ : AdmOp T₂) (Wt : SpatialWeight) (N : ℕ) {η η' : ℝ} (hη : η ≤ η')
     (ϖ : ℝ) {f G₁ G₂ : MacroField} (hf : IsMacroRegular η' f) (hG₁ : IsMacroRegular η' G₁)
     (hG₂ : IsMacroRegular η' G₂) :
-    Tendsto (fun n => XnInner Wt N η ϖ (T₁ (cutApprox χ f n) - G₁)
+    Tendsto (fun n ↦ XnInner Wt N η ϖ (T₁ (cutApprox χ f n) - G₁)
         (T₂ (cutApprox χ f n) - G₂)) atTop
       (𝓝 (XnInner Wt N η ϖ (T₁ f - G₁) (T₂ f - G₂))) := by
   obtain ⟨C₁, hC₁0, hC₁⟩ := h₁.jet_le N
@@ -399,21 +399,21 @@ theorem tendsto_XnInner_cut {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {T₁ T�
       N X).trans (add_le_add ((hC _ (hn n) X).trans
         (mul_le_mul_of_nonneg_left (hCc f hfs n X) hC0)) le_rfl)
   have hint : ∀ (C : ℝ) {G : MacroField}, IsMacroRegular η' G →
-      Integrable fun X => bracket X ^ η *
+      Integrable fun X ↦ bracket X ^ η *
         (C * (Cc * jet (N + 1) (macroToSt5 f) X) + jet N (macroToSt5 G) X) ^ 2 := by
     intro C G hG
-    exact CutoffDensity.integrable_wsq_add (x := fun X => C * (Cc * jet (N + 1) (macroToSt5 f) X))
-      (y := fun X => jet N (macroToSt5 G) X)
+    exact CutoffDensity.integrable_wsq_add (x := fun X ↦ C * (Cc * jet (N + 1) (macroToSt5 f) X))
+      (y := fun X ↦ jet N (macroToSt5 G) X)
       (continuous_const.mul (continuous_const.mul (continuous_jet hmf _)))
       (continuous_jet (embL.contDiff.comp hG.1) _) η
       (integrable_wsq_const_mul η C (integrable_wsq_const_mul η Cc
         (integrable_jet_sq hη hf (N + 1))))
       (integrable_jet_sq hη hG N)
-  exact tendsto_XnInner Wt N η ϖ (fun n => (h₁.smooth _ (hn n)).sub hG₁.1)
-    (fun n => (h₂.smooth _ (hn n)).sub hG₂.1)
-    (fun X => (eventually_cutApprox hχ f X).mono fun n hn' =>
+  exact tendsto_XnInner Wt N η ϖ (fun n ↦ (h₁.smooth _ (hn n)).sub hG₁.1)
+    (fun n ↦ (h₂.smooth _ (hn n)).sub hG₂.1)
+    (fun X ↦ (eventually_cutApprox hχ f X).mono fun n hn' ↦
       (h₁.local_ _ _ (hn n) hfs X hn').sub EventuallyEq.rfl)
-    (fun X => (eventually_cutApprox hχ f X).mono fun n hn' =>
+    (fun X ↦ (eventually_cutApprox hχ f X).mono fun n hn' ↦
       (h₂.local_ _ _ (hn n) hfs X hn').sub EventuallyEq.rfl)
     (key h₁ hC₁0 hC₁ hG₁) (key h₂ hC₂0 hC₂ hG₂) (hint C₁ hG₁) (hint C₂ hG₂)
 
@@ -445,13 +445,13 @@ theorem qsq_le (v : Vel 3 × ℝ × ℝ) : qsq v ≤ 3 * ‖v‖ ^ 2 := by
 /-- Dominated convergence for the weighted `L²` integrals of the right side of (4.5c). -/
 theorem tendsto_wL2_cut {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {f : MacroField}
     {w : Vel 3 → ℝ} (hw : Continuous w) (hf : Continuous f) (hw0 : ∀ X, 0 ≤ w X)
-    (hi : Integrable fun X => w X * qsq (f X)) :
-    Tendsto (fun n => ∫ X, w X * qsq (cutApprox χ f n X)) atTop
+    (hi : Integrable fun X ↦ w X * qsq (f X)) :
+    Tendsto (fun n ↦ ∫ X, w X * qsq (cutApprox χ f n X)) atTop
       (𝓝 (∫ X, w X * qsq (f X))) := by
-  refine tendsto_integral_of_dominated_convergence (fun X => w X * qsq (f X))
-    (fun n => (hw.mul (continuous_qsq.comp
+  refine tendsto_integral_of_dominated_convergence (fun X ↦ w X * qsq (f X))
+    (fun n ↦ (hw.mul (continuous_qsq.comp
       ((contDiff_cutoffR hχ _).continuous.smul hf))).aestronglyMeasurable) hi
-    (fun n => Eventually.of_forall fun X => ?_) (Eventually.of_forall fun X => ?_)
+    (fun n ↦ Eventually.of_forall fun X ↦ ?_) (Eventually.of_forall fun X ↦ ?_)
   · have hq := qsq_smul (cutoffR χ ((n : ℝ) + 1) X) (f X)
     have hc := cutoffR_mem_Icc hχ ((n : ℝ) + 1) X
     have hq0 : 0 ≤ qsq (f X) := by unfold qsq; positivity
@@ -547,17 +547,17 @@ theorem l2Inner_real_eq_pair0 (η : ℝ) {g : R3 → St5} (hg : IsRealField g) (
 /-- `‖V‖_{X^n_{ℂ,η_}} ≲ₙ ‖f‖_{X⁰_{η_}}` for `V = kVec f` (Prop. 4.6 (c), as in
 `bridge_K_bound`). -/
 theorem norm_ofRad_kVec_le (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ f : MacroField, Continuous f →
-    Integrable (fun X => bracket X ^ (stdEtaLow P γ) * macroPair id id f f X) →
+    Integrable (fun X ↦ bracket X ^ (stdEtaLow P γ) * macroPair id id f f X) →
     ‖(ofRad (kVec P hadm f) :
       XC ((stdWeight P).par (stdEtaLow P γ) (stdData P hadm).ϖ (stdData P hadm).ϖ_pos) n)‖ ≤
       C * √(∫ X, bracket X ^ (stdEtaLow P γ) * macroPair id id f f X) := by
   set p := (stdWeight P).par (stdEtaLow P γ) (stdData P hadm).ϖ (stdData P hadm).ϖ_pos
-  set G : Fin (stdData P hadm).N → ℝ := fun i => √(∫ X, bracket X ^ (stdEtaLow P γ) *
+  set G : Fin (stdData P hadm).N → ℝ := fun i ↦ √(∫ X, bracket X ^ (stdEtaLow P γ) *
     wNormSq (((stdData P hadm).g i : R3 → St5) X))
-  set Hn : Fin (stdData P hadm).N → ℝ := fun i => ‖(ofRad ((stdData P hadm).h i) : XC p n)‖
-  have hC0 : 0 ≤ ∑ i, (stdData P hadm).M * G i * Hn i := Finset.sum_nonneg fun i _ =>
+  set Hn : Fin (stdData P hadm).N → ℝ := fun i ↦ ‖(ofRad ((stdData P hadm).h i) : XC p n)‖
+  have hC0 : 0 ≤ ∑ i, (stdData P hadm).M * G i * Hn i := Finset.sum_nonneg fun i _ ↦
     mul_nonneg (mul_nonneg (stdData P hadm).M_nonneg (Real.sqrt_nonneg _)) (norm_nonneg _)
-  refine ⟨∑ i, (stdData P hadm).M * G i * Hn i, hC0, fun f hfc hfi => ?_⟩
+  refine ⟨∑ i, (stdData P hadm).M * G i * Hn i, hC0, fun f hfc hfi ↦ ?_⟩
   set F := ∫ X, bracket X ^ (stdEtaLow P γ) * macroPair id id f f X
   set c := kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g f
   have hc : ∀ i, |c i| ≤ (stdData P hadm).M * G i * √F := by
@@ -571,12 +571,12 @@ theorem norm_ofRad_kVec_le (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ f : MacroFie
   rw [ofRad_kVec]
   calc ‖∑ i, ((c i : ℝ) : ℂ) • (ofRad ((stdData P hadm).h i) : XC p n)‖
       ≤ ∑ i, |c i| * Hn i := by
-        refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun i _ => ?_))
+        refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun i _ ↦ ?_))
         rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
     _ ≤ ∑ i, (stdData P hadm).M * G i * √F * Hn i :=
-        Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hc i) (norm_nonneg _)
+        Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (hc i) (norm_nonneg _)
     _ = (∑ i, (stdData P hadm).M * G i * Hn i) * √F := by
-        rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ => by ring
+        rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ ↦ by ring
 
 /-! #### Localized `L²` mass and the weighted norm -/
 
@@ -589,19 +589,19 @@ theorem integral_ball_le_l2 (η : ℝ) (R : ℝ) {W : R3 → St5} (hWc : Continu
     ← integral_const_mul]
   set J := √(1 + R ^ 2)
   have hJ0 : 0 < J := Real.sqrt_pos.2 (by positivity)
-  have h1 : Integrable fun X => ‖W X‖ ^ 2 :=
+  have h1 : Integrable fun X ↦ ‖W X‖ ^ 2 :=
     (hWc.norm.pow 2).integrable_of_hasCompactSupport
-      (hWs.mono fun X hX h0 => hX (by simp [h0]))
-  have h2 : Integrable fun X => J ^ |η| * (bracket X ^ η * wNormSq (W X)) := by
+      (hWs.mono fun X hX h0 ↦ hX (by simp [h0]))
+  have h2 : Integrable fun X ↦ J ^ |η| * (bracket X ^ η * wNormSq (W X)) := by
     refine Continuous.integrable_of_hasCompactSupport (continuous_const.mul
       ((continuous_bracket_rpow η).mul (continuous_wNormSq' hWc))) ?_
-    refine hWs.mono fun X hX h0 => hX ?_
+    refine hWs.mono fun X hX h0 ↦ hX ?_
     simp [h0, wNormSq]
-  have h2n : ∀ X : Vel 3, 0 ≤ J ^ |η| * (bracket X ^ η * wNormSq (W X)) := fun X =>
+  have h2n : ∀ X : Vel 3, 0 ≤ J ^ |η| * (bracket X ^ η * wNormSq (W X)) := fun X ↦
     mul_nonneg (Real.rpow_nonneg hJ0.le _)
       (mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (wNormSq_nonneg _))
   refine (setIntegral_mono_on h1.integrableOn h2.integrableOn measurableSet_closedBall
-    fun X hX => ?_).trans (setIntegral_le_integral h2 (Eventually.of_forall h2n))
+    fun X hX ↦ ?_).trans (setIntegral_le_integral h2 (Eventually.of_forall h2n))
   have hX' : ‖X‖ ≤ R := by simpa using hX
   have hj := bracket_pos X
   have hj1 : 1 ≤ bracket X := one_le_bracket X
@@ -665,7 +665,7 @@ theorem coercive_test : ∃ ϖZ : ℝ, 0 < ϖZ ∧ ∀ B', (stdBackground P).Sib
   have hcR : 0 ≤ cR := Real.rpow_nonneg (Real.sqrt_nonneg _) _
   set A := |(stdData P hadm).Cb| * cR + CK ^ 2 / (4 * δ)
   have hA : 0 ≤ A := by positivity
-  refine ⟨A / (δ * (stdData P hadm).ϖ) + 1, by positivity, fun B' hB' hR s hs W hW hWr => ?_⟩
+  refine ⟨A / (δ * (stdData P hadm).ϖ) + 1, by positivity, fun B' hB' hR s hs W hW hWr ↦ ?_⟩
   set ϖZ := A / (δ * (stdData P hadm).ϖ) + 1
   set f := st5ToMacro W
   have hm : macroToSt5 f = W := macroToSt5_st5ToMacro hWr
@@ -708,9 +708,9 @@ theorem coercive_test : ∃ ϖZ : ℝ, 0 < ϖZ ∧ ∀ B', (stdBackground P).Sib
           B'.R0 s W) W) := by
     intro n; rw [inner_ofRad]; rfl
   -- the pairings `pᵢ = ⟨gᵢ, f⟩_{X⁰_{η_}}`
-  set pr : Fin (stdData P hadm).N → ℝ := fun i => pair0 (stdEtaLow P γ) ((stdData P hadm).g i) f
+  set pr : Fin (stdData P hadm).N → ℝ := fun i ↦ pair0 (stdEtaLow P γ) ((stdData P hadm).g i) f
   have hc : ∀ i, kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g f i = (stdData P
-      hadm).M * pr i := fun i => kCoef_eq_pair0 P hadm hfs.continuous i
+      hadm).M * pr i := fun i ↦ kCoef_eq_pair0 P hadm hfs.continuous i
   have hgi : ∀ i, xInner (stdWeight P).field (stdEtaLow P γ) (stdData P hadm).ϖ (2 * stdK P)
       ((stdData P hadm).h i : R3 → St5) W = ((pr i : ℝ) : ℂ) := by
     intro i
@@ -721,7 +721,7 @@ theorem coercive_test : ∃ ϖZ : ℝ, 0 < ϖZ ∧ ∀ B', (stdBackground P).Sib
   have hV0 : RCLike.re (inner ℂ (ofRad V : XC p (2 * stdK P)) (ofRad W')) = ∑ i, (stdData P
       hadm).M * pr i * pr i := by
     rw [ofRad_kVec, sum_inner, map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [inner_smul_left, inner_ofRad, show xInner p.φ1 p.η p.ϖ (2 * stdK P) ((stdData P hadm).h i)
         W' =
       ((pr i : ℝ) : ℂ) from hgi i, hc i, Complex.conj_ofReal, ← Complex.ofReal_mul,
@@ -729,11 +729,11 @@ theorem coercive_test : ∃ ϖZ : ℝ, 0 < ϖZ ∧ ∀ B', (stdBackground P).Sib
   have hdis := (stdData P hadm).dissip B'.R0 s hR01 hR0 hs W hW
   have hsq : ∀ i, ‖xInner (stdWeight P).field (stdEtaLow P γ) (stdData P hadm).ϖ (2 * stdK P)
       ((stdData P hadm).h i : R3 → St5) W‖ ^ 2 =
-      pr i * pr i := fun i => by
+      pr i * pr i := fun i ↦ by
     rw [hgi i, Complex.norm_real, Real.norm_eq_abs, sq_abs, sq]
   simp only [hsq] at hdis
   have hMs : (stdData P hadm).M * ∑ i, pr i * pr i = ∑ i, (stdData P hadm).M * pr i * pr i := by
-    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ ↦ by ring
   have hk1 : 1 ≤ 2 * stdK P := by have := kL_le_stdK P; unfold kL at this; omega
   set b := ‖(ofRad W' : XC p (2 * stdK P))‖ ^ 2
   have hb0 : 0 ≤ b := sq_nonneg _
@@ -757,7 +757,7 @@ theorem coercive_test : ∃ ϖZ : ℝ, 0 < ϖZ ∧ ∀ B', (stdBackground P).Sib
   set F := ∫ X, bracket X ^ (stdEtaLow P γ) * macroPair id id f f X
   have hFl2 : F = RCLike.re (l2Inner (stdEtaLow P γ) W W) := by
     rw [← hm, l2Inner_macroToSt5, RCLike.re_to_complex, Complex.ofReal_re]
-  have hF0 : 0 ≤ F := integral_nonneg fun X => mul_nonneg
+  have hF0 : 0 ≤ F := integral_nonneg fun X ↦ mul_nonneg
     (Real.rpow_pos_of_pos (bracket_pos X) _).le (macroPair_self_nonneg f X)
   have hFb : (stdData P hadm).ϖ * F ≤ b := by
     rw [hbx, xNormSq, FluidEquations.CompressibleEuler.Implosion.LinearStability.re_xInner_two_mul
@@ -768,8 +768,8 @@ theorem coercive_test : ∃ ϖZ : ℝ, 0 < ϖZ ∧ ∀ B', (stdBackground P).Sib
   have hI := integral_ball_le_l2 (stdEtaLow P γ) (stdData P hadm).R hW.1.continuous hW.2.1
   rw [← hFl2] at hI
   have hI0 : 0 ≤ ∫ X in Metric.closedBall 0 (stdData P hadm).R, ‖W X‖ ^ 2 :=
-    integral_nonneg fun X => sq_nonneg _
-  have hfi : Integrable fun X => bracket X ^ (stdEtaLow P γ) * macroPair id id f f X :=
+    integral_nonneg fun X ↦ sq_nonneg _
+  have hfi : Integrable fun X ↦ bracket X ^ (stdEtaLow P γ) * macroPair id id f f X :=
     integrable_macroPair (stdEtaLow P γ) hfs.continuous hfs.continuous hfc
   have hV2 : |RCLike.re (inner ℂ (ofRad V : XC p (2 * stdK P + 2)) (ofRad W'))| ≤ CK * √F * √a := by
     refine (RCLike.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
@@ -829,7 +829,7 @@ theorem coercive_test : ∃ ϖZ : ℝ, 0 < ϖZ ∧ ∀ B', (stdBackground P).Sib
 /-- The squared norm of `embL t` equals `qsq t`. -/
 theorem norm_embL_sq (t : Vel 3 × ℝ × ℝ) : ‖embL t‖ ^ 2 = qsq t := by
   have h := wNormSq_embL t
-  have hu : ∀ i : Fin 3, embL t (uIdx i) = ((t.1 i : ℝ) : ℂ) := fun i => embL_u t i
+  have hu : ∀ i : Fin 3, embL t (uIdx i) = ((t.1 i : ℝ) : ℂ) := fun i ↦ embL_u t i
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_five]
   have e0 := hu 0
   have e1 := hu 1
@@ -852,7 +852,7 @@ theorem critical_test : ∃ C : ℝ, ∀ B', (stdBackground P).Sibling B' → st
           1)) *
         qsq (st5ToMacro W X) := by
   obtain ⟨C, hC⟩ := (stdData P hadm).crit
-  refine ⟨C, fun B' hB' hR s hs W hW hWr => ?_⟩
+  refine ⟨C, fun B' hB' hR s hs W hW hWr ↦ ?_⟩
   have hm : macroToSt5 (st5ToMacro W) = W := macroToSt5_st5ToMacro hWr
   have hfs : ContDiff ℝ ∞ (st5ToMacro W) := reSt5.contDiff.comp hW.1
   have hfc : HasCompactSupport (st5ToMacro W) := hW.2.1.comp_left (map_zero reSt5)
@@ -862,9 +862,9 @@ theorem critical_test : ∃ C : ℝ, ∀ B', (stdBackground P).Sibling B' → st
   rw [XnInner_eq_re_xInner _ (by omega) _ _ ((admOp_stdLEs P hB' hs).smooth _ hfs) hfs hfc,
     hL, hm]
   have h := hC B'.R0 s hR01 B'.one_le_R0 hs W hW
-  have hq : ∀ X, ‖W X‖ ^ 2 = qsq (st5ToMacro W X) := fun X => by
+  have hq : ∀ X, ‖W X‖ ^ 2 = qsq (st5ToMacro W X) := fun X ↦ by
     rw [← norm_embL_sq]
-    exact congrArg (fun v => ‖v‖ ^ 2) (congrFun hm X).symm
+    exact congrArg (fun v ↦ ‖v‖ ^ 2) (congrFun hm X).symm
   simp only [hq] at h
   rw [B'.Rs_eq, hB'.1]
   exact h

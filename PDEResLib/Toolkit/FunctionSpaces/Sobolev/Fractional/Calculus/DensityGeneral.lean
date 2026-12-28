@@ -60,21 +60,24 @@ omit [NormedSpace ℝ G] in
 /-- `h ↦ ‖u(· + h) - u‖_{Lᵖ}` is measurable for a.e. strongly measurable `u`, `0 < p < ∞`. -/
 theorem measurable_eLpNorm_comp_add_sub {u : E → G}
     (hu : AEStronglyMeasurable u μ) (hp0 : p ≠ 0) (hp' : p ≠ ⊤) :
-    Measurable fun h => eLpNorm (fun x => u (x + h) - u x) p μ := by
+    Measurable fun h ↦ eLpNorm (fun x ↦ u (x + h) - u x) p μ := by
   set u₀ := hu.mk u
-  have hR : ∀ h : E, eLpNorm (fun x => u (x + h) - u x) p μ =
-      eLpNorm (fun x => u₀ (x + h) - u₀ x) p μ := fun h => by
+  have hR : ∀ h : E, eLpNorm (fun x ↦ u (x + h) - u x) p μ =
+      eLpNorm (fun x ↦ u₀ (x + h) - u₀ x) p μ := fun h ↦ by
     refine eLpNorm_congr_ae ?_
     filter_upwards [(measurePreserving_add_right μ h).quasiMeasurePreserving.ae_eq_comp
       hu.ae_eq_mk, hu.ae_eq_mk] with x h₁ h₂
     simp only [Function.comp_apply] at h₁
     rw [h₁, h₂]
   simp only [hR]
-  simp_rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp']
+  have hmh : ∀ h : E, AEStronglyMeasurable (fun x ↦ u₀ (x + h) - u₀ x) μ := fun h ↦
+    ((hu.stronglyMeasurable_mk.comp_measurable (measurable_add_const h)).sub
+      hu.stronglyMeasurable_mk).aestronglyMeasurable
+  simp_rw [fun h ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hmh h)]
   refine Measurable.pow_const ?_ _
-  have hm : Measurable fun z : E × E => ‖u₀ (z.2 + z.1) - u₀ z.2‖ₑ ^ p.toReal :=
+  have hm : Measurable fun z : E × E ↦ ‖u₀ (z.2 + z.1) - u₀ z.2‖ₑ ^ p.toReal :=
     ((hu.stronglyMeasurable_mk.comp_measurable (measurable_snd.add measurable_fst)).sub
-      (hu.stronglyMeasurable_mk.comp_measurable measurable_snd)).enorm.pow_const _
+      (hu.stronglyMeasurable_mk.comp_measurable measurable_snd)).eNorm.pow_const _
   exact hm.lintegral_prod_right' (ν := μ)
 
 variable [CompleteSpace G]
@@ -87,21 +90,21 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
     [l.IsCountablyGenerated] {K : ι → E → ℝ} {C : ℝ≥0∞}
     (hKi : ∀ᶠ i in l, Integrable (K i) μ) (hK1 : ∀ᶠ i in l, ∫ t, K i t ∂μ = 1)
     (hC : C ≠ ⊤) (hKC : ∀ᶠ i in l, ∫⁻ t, ‖K i t‖ₑ ∂μ ≤ C)
-    (htail : ∀ δ : ℝ, 0 < δ → Tendsto (fun i => ∫⁻ t in (ball 0 δ)ᶜ, ‖K i t‖ₑ ∂μ) l (𝓝 0))
+    (htail : ∀ δ : ℝ, 0 < δ → Tendsto (fun i ↦ ∫⁻ t in (ball 0 δ)ᶜ, ‖K i t‖ₑ ∂μ) l (𝓝 0))
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E → G} (hg : MemLp g p μ)
     (hgs : fracDiffENorm μ univ p s g ≠ ⊤) :
-    Tendsto (fun i => fracDiffENorm μ univ p s (K i ⋆[lsm, μ] g - g)) l (𝓝 0) := by
+    Tendsto (fun i ↦ fracDiffENorm μ univ p s (K i ⋆[lsm, μ] g - g)) l (𝓝 0) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
-  set gh : E → E → G := fun h y => g (y + h) - g y
-  have hgh : ∀ h, MemLp (gh h) p μ := fun h =>
+  set gh : E → E → G := fun h y ↦ g (y + h) - g y
+  have hgh : ∀ h, MemLp (gh h) p μ := fun h ↦
     (hg.comp_measurePreserving (measurePreserving_add_right μ h)).sub hg
-  set w : E → ℝ≥0∞ := fun h => ‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p.toReal)
+  set w : E → ℝ≥0∞ := fun h ↦ ‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p.toReal)
   have hu : ∀ᶠ i in l, AEStronglyMeasurable (K i ⋆[lsm, μ] g - g) μ :=
-    hKi.mono fun i hi =>
-      (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1 hg.1).sub hg.1
+    hKi.mono fun i hi ↦
+      (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1 hg.aestronglyMeasurable).sub hg.aestronglyMeasurable
   -- the increments of `K i ⋆ g - g` are `K i ⋆ g_h - g_h`
-  have hinc : ∀ᶠ i in l, ∀ h, eLpNorm (fun x => (K i ⋆[lsm, μ] g - g) (x + h) -
+  have hinc : ∀ᶠ i in l, ∀ h, eLpNorm (fun x ↦ (K i ⋆[lsm, μ] g - g) (x + h) -
       (K i ⋆[lsm, μ] g - g) x) p μ = eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ := by
     filter_upwards [hKi] with i hi h
     refine eLpNorm_congr_ae ?_
@@ -111,33 +114,32 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
     abel
   refine ENNReal.tendsto_zero_of_tendsto_rpow hq ?_
   have key : ∀ᶠ i in l, fracDiffENorm μ univ p s (K i ⋆[lsm, μ] g - g) ^ p.toReal =
-      ∫⁻ h, eLpNorm (fun x => (K i ⋆[lsm, μ] g - g) (x + h) - (K i ⋆[lsm, μ] g - g) x) p μ
+      ∫⁻ h, eLpNorm (fun x ↦ (K i ⋆[lsm, μ] g - g) (x + h) - (K i ⋆[lsm, μ] g - g) x) p μ
         ^ p.toReal / w h ∂μ :=
-    hu.mono fun i hi => fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hi
-  refine Tendsto.congr' (key.mono fun i hi => hi.symm) ?_
+    hu.mono fun i hi ↦ fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hi
+  refine Tendsto.congr' (key.mono fun i hi ↦ hi.symm) ?_
   rw [← lintegral_zero]
   refine tendsto_lintegral_filter_of_dominated_convergence'
-    (fun h => (C + 1) ^ p.toReal * (eLpNorm (gh h) p μ ^ p.toReal / w h)) ?_ ?_ ?_
-    (ae_of_all _ fun h => ?_)
+    (fun h ↦ (C + 1) ^ p.toReal * (eLpNorm (gh h) p μ ^ p.toReal / w h)) ?_ ?_ ?_
+    (ae_of_all _ fun h ↦ ?_)
   · -- measurability in `h`
     filter_upwards [hu] with i hi
     exact (((measurable_eLpNorm_comp_add_sub hi hp0 hp').pow_const _).div
-      (measurable_enorm.pow_const _)).aemeasurable
+      (measurable_eNorm.pow_const _)).aemeasurable
   · -- domination by `(C + 1)ᵖ ‖g_h‖ₚᵖ / ‖h‖^{n + sp}`
     filter_upwards [hKi, hKC, hinc] with i hi hiC hii
-    refine ae_of_all _ fun h => ?_
+    refine ae_of_all _ fun h ↦ ?_
     rw [hii h, ← mul_div_assoc, ← ENNReal.mul_rpow_of_nonneg _ _ hq.le]
     gcongr
-    refine (eLpNorm_sub_le (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1
-      (hgh h).1) (hgh h).1 hp).trans ?_
+    refine (eLpNorm_sub_le hp).trans ?_
     rw [add_mul, one_mul]
     gcongr
-    exact (eLpNorm_convolution_lsmul_le hi.1 (hgh h).1 hp).trans (by gcongr)
+    exact (eLpNorm_convolution_lsmul_le hi.1 (hgh h).aestronglyMeasurable hp).trans (by gcongr)
   · -- the dominating function integrates to `(C + 1)ᵖ [g]ᵖ`
     have hC1 : (C + 1) ^ p.toReal ≠ ⊤ :=
       ENNReal.rpow_ne_top_of_nonneg hq.le (ENNReal.add_ne_top.2 ⟨hC, ENNReal.one_ne_top⟩)
     rw [lintegral_const_mul' _ _ hC1,
-      ← fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hg.1]
+      ← fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hg.aestronglyMeasurable]
     exact ENNReal.mul_ne_top hC1 (ENNReal.rpow_ne_top_of_nonneg hq.le hgs)
   · -- pointwise convergence
     rcases eq_or_ne h 0 with rfl | hh
@@ -145,9 +147,9 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
     have h1 := ((ENNReal.continuous_rpow_const (y := p.toReal)).tendsto 0).comp
       (tendsto_eLpNorm_convolution_sub hKi hK1 hC hKC htail hp hp' (hgh h))
     rw [ENNReal.zero_rpow_of_pos hq] at h1
-    have hw : w h ≠ 0 := (ENNReal.rpow_pos (enorm_pos.2 hh) enorm_ne_top).ne'
+    have hw : w h ≠ 0 := (ENNReal.rpow_pos (eNorm_pos.2 hh) eNorm_ne_top).ne'
     refine (by simpa using ENNReal.Tendsto.div_const h1 (Or.inr hw) :
-      Tendsto (fun i => eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ ^ p.toReal / w h) l
+      Tendsto (fun i ↦ eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ ^ p.toReal / w h) l
         (𝓝 0)).congr' ?_
     filter_upwards [hinc] with i hi
     rw [hi h]
@@ -158,10 +160,10 @@ with `∫ K i = 1` and `∫_{‖t‖ ≥ δ} K i → 0` for every `δ > 0`. -/
 theorem tendsto_fracDiffENorm_convolution_sub_of_nonneg {ι : Type*} {l : Filter ι}
     [l.IsCountablyGenerated] {K : ι → E → ℝ} (hKi : ∀ᶠ i in l, Integrable (K i) μ)
     (hK0 : ∀ᶠ i in l, 0 ≤ᵐ[μ] K i) (hK1 : ∀ᶠ i in l, ∫ t, K i t ∂μ = 1)
-    (htail : ∀ δ : ℝ, 0 < δ → Tendsto (fun i => ∫⁻ t in (ball 0 δ)ᶜ, ‖K i t‖ₑ ∂μ) l (𝓝 0))
+    (htail : ∀ δ : ℝ, 0 < δ → Tendsto (fun i ↦ ∫⁻ t in (ball 0 δ)ᶜ, ‖K i t‖ₑ ∂μ) l (𝓝 0))
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E → G} (hg : MemLp g p μ)
     (hgs : fracDiffENorm μ univ p s g ≠ ⊤) :
-    Tendsto (fun i => fracDiffENorm μ univ p s (K i ⋆[lsm, μ] g - g)) l (𝓝 0) := by
+    Tendsto (fun i ↦ fracDiffENorm μ univ p s (K i ⋆[lsm, μ] g - g)) l (𝓝 0) := by
   refine tendsto_fracDiffENorm_convolution_sub hKi hK1 ENNReal.one_ne_top ?_ htail hp hp' hg hgs
   filter_upwards [hKi, hK0, hK1] with i hi hi0 hi1
   rw [lintegral_enorm_eq_ofReal_integral hi hi0, hi1, ENNReal.ofReal_one]
@@ -176,9 +178,9 @@ theorem tendsto_fracDiffENorm_convolution_sub_of_support_subset {ι : Type*} {l 
     (hK1 : ∀ᶠ i in l, ∫ t, K i t ∂μ = 1) (hKs : ∀ᶠ i in l, support (K i) ⊆ closedBall 0 (r i))
     (hr : Tendsto r l (𝓝 0)) (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E → G} (hg : MemLp g p μ)
     (hgs : fracDiffENorm μ univ p s g ≠ ⊤) :
-    Tendsto (fun i => fracDiffENorm μ univ p s (K i ⋆[lsm, μ] g - g)) l (𝓝 0) :=
+    Tendsto (fun i ↦ fracDiffENorm μ univ p s (K i ⋆[lsm, μ] g - g)) l (𝓝 0) :=
   tendsto_fracDiffENorm_convolution_sub_of_nonneg hKi hK0 hK1
-    (fun _ hδ => tendsto_setLIntegral_compl_ball_of_support_subset hr hKs hδ) hp hp' hg hgs
+    (fun _ hδ ↦ tendsto_setLIntegral_compl_ball_of_support_subset hr hKs hδ) hp hp' hg hgs
 
 /-- **Dilations of an integrable kernel converge in the Gagliardo seminorm**: for `K ∈ L¹(E)` with
 `∫ K = 1` (of any sign), `1 ≤ p < ∞`, `s` real and `g ∈ Lᵖ` with `[g]_{W^{s,p}(E)} < ∞`,
@@ -186,14 +188,14 @@ theorem tendsto_fracDiffENorm_convolution_sub_of_support_subset {ι : Type*} {l 
 theorem tendsto_fracDiffENorm_convolution_dilate_sub {K : E → ℝ} (hK : Integrable K μ)
     (hK1 : ∫ t, K t ∂μ = 1) (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E → G} (hg : MemLp g p μ)
     (hgs : fracDiffENorm μ univ p s g ≠ ⊤) :
-    Tendsto (fun ε : ℝ => fracDiffENorm μ univ p s
-      ((fun x => (ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • x)) ⋆[lsm, μ] g - g)) (𝓝[>] 0)
+    Tendsto (fun ε : ℝ ↦ fracDiffENorm μ univ p s
+      ((fun x ↦ (ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • x)) ⋆[lsm, μ] g - g)) (𝓝[>] 0)
       (𝓝 0) := by
   have hpos : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
-  exact tendsto_fracDiffENorm_convolution_sub (hpos.mono fun ε hε => integrable_dilate hK hε)
-    (hpos.mono fun ε hε => (integral_dilate K hε).trans hK1) hK.2.ne
-    (hpos.mono fun ε hε => (lintegral_enorm_dilate K hε).le)
-    (fun _ hδ => tendsto_setLIntegral_compl_ball_dilate hK hδ) hp hp' hg hgs
+  exact tendsto_fracDiffENorm_convolution_sub (hpos.mono fun ε hε ↦ integrable_dilate hK hε)
+    (hpos.mono fun ε hε ↦ (integral_dilate K hε).trans hK1) hK.2.ne
+    (hpos.mono fun ε hε ↦ (lintegral_enorm_dilate K hε).le)
+    (fun _ hδ ↦ tendsto_setLIntegral_compl_ball_dilate hK hδ) hp hp' hg hgs
 
 end Seminorm
 
@@ -207,9 +209,9 @@ Lipschitz `K : E → ℝ`, `1 ≤ p ≤ ∞` and `f ∈ Lᵖ(E; G)`, the convolu
 theorem exists_eLpNorm_convolution_comp_add_sub_le_of_lipschitzWith {K : E → ℝ} {L : ℝ≥0}
     (hK : LipschitzWith L K) (hKc : HasCompactSupport K) (hp : 1 ≤ p) {f : E → G}
     (hf : MemLp f p μ) :
-    ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∀ h : E, eLpNorm (fun x => (K ⋆[lsm, μ] f) (x + h) -
+    ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∀ h : E, eLpNorm (fun x ↦ (K ⋆[lsm, μ] f) (x + h) -
       (K ⋆[lsm, μ] f) x) p μ ≤ A * ‖h‖ₑ := by
-  refine ⟨2 * μ (tsupport K) * L * eLpNorm f p μ, ?_, fun h => ?_⟩
+  refine ⟨2 * μ (tsupport K) * L * eLpNorm f p μ, ?_, fun h ↦ ?_⟩
   · exact ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.mul_ne_top (by simp)
       hKc.measure_lt_top.ne) ENNReal.coe_ne_top) hf.eLpNorm_ne_top
   · refine (eLpNorm_convolution_comp_add_sub_le

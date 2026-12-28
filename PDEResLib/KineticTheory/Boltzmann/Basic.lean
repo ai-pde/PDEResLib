@@ -71,21 +71,21 @@ structure CollisionKernel (d : ℕ) where
 def CollisionKernel.B (K : CollisionKernel d) (z σ : Vel d) : ℝ :=
   K.kin ‖z‖ * K.ang (⟪z, σ⟫ / ‖z‖)
 
-/-- Assume `a` is continuous, `b` is continuous, and `c` is continuous. Then the map `fun x =>
+/-- Assume `a` is continuous, `b` is continuous, and `c` is continuous. Then the map `fun x ↦
 KineticTheory.Boltzmann.postVel (a x) (b x) (c x)` is continuous. -/
 @[fun_prop]
 theorem _root_.Continuous.postVel {α : Type*} [TopologicalSpace α] {a b c : α → Vel d}
     (ha : Continuous a) (hb : Continuous b) (hc : Continuous c) :
-    Continuous fun x => KineticTheory.Boltzmann.postVel (a x) (b x) (c x) := by
+    Continuous fun x ↦ KineticTheory.Boltzmann.postVel (a x) (b x) (c x) := by
   unfold KineticTheory.Boltzmann.postVel
   fun_prop
 
-/-- Assume `a` is continuous, `b` is continuous, and `c` is continuous. Then the map `fun x =>
+/-- Assume `a` is continuous, `b` is continuous, and `c` is continuous. Then the map `fun x ↦
 KineticTheory.Boltzmann.postVelStar (a x) (b x) (c x)` is continuous. -/
 @[fun_prop]
 theorem _root_.Continuous.postVelStar {α : Type*} [TopologicalSpace α] {a b c : α → Vel d}
     (ha : Continuous a) (hb : Continuous b) (hc : Continuous c) :
-    Continuous fun x => KineticTheory.Boltzmann.postVelStar (a x) (b x) (c x) := by
+    Continuous fun x ↦ KineticTheory.Boltzmann.postVelStar (a x) (b x) (c x) := by
   unfold KineticTheory.Boltzmann.postVelStar
   fun_prop
 
@@ -94,10 +94,10 @@ theorem CollisionKernel.B_nonneg (K : CollisionKernel d) (z σ : Vel d) : 0 ≤ 
   mul_nonneg (K.kin_nonneg _) (K.ang_nonneg _)
 
 /-- Assume `K.kin` is measurable, `K.ang` is measurable, `a` is measurable, and `c` is measurable.
-Then the map `fun x => K.B (a x) (c x)` is measurable. -/
+Then the map `fun x ↦ K.B (a x) (c x)` is measurable. -/
 theorem CollisionKernel.measurable_B_comp (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) {α : Type*} [MeasurableSpace α] {a c : α → Vel d}
-    (ha : Measurable a) (hc : Measurable c) : Measurable fun x => K.B (a x) (c x) :=
+    (ha : Measurable a) (hc : Measurable c) : Measurable fun x ↦ K.B (a x) (c x) :=
   (hk.comp ha.norm).mul (hb.comp
     ((continuous_inner.measurable.comp (ha.prodMk hc)).div ha.norm))
 
@@ -148,7 +148,7 @@ theorem integral_integral_integral_eq_integral_prod
 theorem integrable_integral_integral_of_integrable_prod
     {F : (Vel d × Vel d) × sphere (0 : Vel d) 1 → E}
     (hF : Integrable F (((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d))) :
-    Integrable (fun v => ∫ vs, ∫ σ, F ((v, vs), σ) ∂(sphereMeasure d)) :=
+    Integrable (fun v ↦ ∫ vs, ∫ σ, F ((v, vs), σ) ∂(sphereMeasure d)) :=
   hF.integral_prod_left.integral_prod_left
 
 end ProductIntegrals

@@ -72,17 +72,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The affine map `y ↦ a + c y` (`c ≠ 0`) is a measurable embedding. -/
 theorem measurableEmbedding_affine [MeasurableSpace E] [BorelSpace E] (a : E) {c : ℝ}
-    (hc : c ≠ 0) : MeasurableEmbedding fun y : E => a + c • y :=
+    (hc : c ≠ 0) : MeasurableEmbedding fun y : E ↦ a + c • y :=
   ((Homeomorph.smulOfNeZero c hc).trans (Homeomorph.addLeft a)).measurableEmbedding
 
 /-- The affine map `y ↦ a + c y` (`c ≠ 0`) is surjective. -/
 theorem surjective_affine (a : E) {c : ℝ} (hc : c ≠ 0) :
-    Function.Surjective fun y : E => a + c • y :=
-  fun q => ⟨c⁻¹ • (q - a), by simp [smul_inv_smul₀ hc]⟩
+    Function.Surjective fun y : E ↦ a + c • y :=
+  fun q ↦ ⟨c⁻¹ • (q - a), by simp [smul_inv_smul₀ hc]⟩
 
 /-- For `c > 0`, the affine map `y ↦ a + c y` sends `B_ρ(0)` onto `B_{cρ}(a)`. -/
 theorem image_affine_ball (a : E) {c : ℝ} (hc : 0 < c) (ρ : ℝ) :
-    (fun y : E => a + c • y) '' ball 0 ρ = ball a (c * ρ) := by
+    (fun y : E ↦ a + c • y) '' ball 0 ρ = ball a (c * ρ) := by
   ext q
   simp only [Set.mem_image, mem_ball, dist_eq_norm, sub_zero]
   constructor
@@ -98,15 +98,16 @@ theorem image_affine_ball (a : E) {c : ℝ} (hc : 0 < c) (ρ : ℝ) :
 `c^{−dim E} μ`. -/
 theorem map_affine_addHaar [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
     (μ : Measure E) [μ.IsAddHaarMeasure] (a : E) {c : ℝ} (hc : 0 < c) :
-    μ.map (fun y => a + c • y) = ENNReal.ofReal (c ^ (-(Module.finrank ℝ E : ℝ))) • μ := by
-  have : (fun y : E => a + c • y) = (fun y => a + y) ∘ fun y => c • y := rfl
+    μ.map (fun y ↦ a + c • y) = ENNReal.ofReal (c ^ (-(Module.finrank ℝ E : ℝ))) • μ := by
+  have : (fun y : E ↦ a + c • y) = (fun y ↦ a + y) ∘ fun y ↦ c • y := rfl
   rw [this, ← Measure.map_map (measurable_const_add a) (measurable_const_smul c),
-    Measure.map_addHaar_smul μ hc.ne', Measure.map_smul, map_add_left_eq_self, Real.rpow_neg hc.le,
+    Measure.map_addHaar_smul μ hc.ne', Measure.map_smul _ (measurable_const_add a).aemeasurable,
+    map_add_left_eq_self, Real.rpow_neg hc.le,
     Real.rpow_natCast, abs_of_nonneg (by positivity)]
 
 /-- For `c > 0`, the map `s ↦ t + c s` sends `(−a, 0]` onto `(t − c a, t]`. -/
 theorem image_affine_Ioc (t : ℝ) {c : ℝ} (hc : 0 < c) (a : ℝ) :
-    (fun s => t + c * s) '' Set.Ioc (-a) 0 = Set.Ioc (t - c * a) t := by
+    (fun s ↦ t + c * s) '' Set.Ioc (-a) 0 = Set.Ioc (t - c * a) t := by
   ext q
   constructor
   · rintro ⟨s, ⟨h1, h2⟩, rfl⟩
@@ -152,9 +153,9 @@ theorem measurePreserving_galileanShear [MeasurableSpace E] [BorelSpace E] [Fini
     (μ : Measure E) [μ.IsAddHaarMeasure] (t : ℝ) (v : E) :
     MeasurePreserving (galileanShear t v) (volume.prod (μ.prod μ)) (volume.prod (μ.prod μ)) := by
   refine MeasurePreserving.id volume |>.skew_product
-    (g := fun (s : ℝ) (p : E × E) => (p.1 + (s - t) • v, p.2))
-    (by fun_prop) (ae_of_all _ fun s => ?_)
-  change Measure.map (Prod.map (fun y => y + (s - t) • v) id) _ = _
+    (g := fun (s : ℝ) (p : E × E) ↦ (p.1 + (s - t) • v, p.2))
+    (by fun_prop) (ae_of_all _ fun s ↦ ?_)
+  change Measure.map (Prod.map (fun y ↦ y + (s - t) • v) id) _ = _
   rw [← Measure.map_prod_map μ μ (measurable_add_const _) measurable_id, map_add_right_eq_self,
     Measure.map_id]
 
@@ -199,11 +200,11 @@ def parabolic (d : ℕ) : CylinderGeometry (ℝ × EuclideanSpace ℝ (Fin d)) v
   surjective_map z r hr :=
     (surjective_affine z.1 (pow_pos hr 2).ne').prodMap (surjective_affine z.2 hr.ne')
   map_cyl z r ρ hr _ := by
-    change Prod.map (fun s => z.1 + r ^ 2 * s) (fun y => z.2 + r • y) '' _ = _
+    change Prod.map (fun s ↦ z.1 + r ^ 2 * s) (fun y ↦ z.2 + r • y) '' _ = _
     rw [Set.prodMap_image_prod, Prod.fst_zero, Prod.snd_zero, zero_sub, image_affine_ball _ hr,
       image_affine_Ioc _ (pow_pos hr 2), mul_pow]
   map_measure z r hr := by
-    change Measure.map (Prod.map (fun s : ℝ => z.1 + r ^ 2 • s) (fun y => z.2 + r • y)) _ = _
+    change Measure.map (Prod.map (fun s : ℝ ↦ z.1 + r ^ 2 • s) (fun y ↦ z.2 + r • y)) _ = _
     rw [Measure.volume_eq_prod, map_prodMap_of_map_eq (by fun_prop) (by fun_prop)
       (map_affine_addHaar volume z.1 (pow_pos hr 2)) (map_affine_addHaar volume z.2 hr),
       pow_rpow_neg hr.le, ofReal_rpow_neg_mul hr]
@@ -220,7 +221,7 @@ def parabolic (d : ℕ) : CylinderGeometry (ℝ × EuclideanSpace ℝ (Fin d)) v
   cyl_subset z hz r hr0 hr := by
     obtain ⟨⟨hz1, hz2⟩, hz3⟩ := hz
     rw [mem_ball] at hz3
-    refine Set.prod_mono (fun s ⟨h1, h2⟩ => ⟨?_, h2.trans hz2⟩) (ball_subset_ball' (by linarith))
+    refine Set.prod_mono (fun s ⟨h1, h2⟩ ↦ ⟨?_, h2.trans hz2⟩) (ball_subset_ball' (by linarith))
     simp only [Prod.fst_zero] at hz1 ⊢
     nlinarith
 
@@ -228,10 +229,10 @@ def parabolic (d : ℕ) : CylinderGeometry (ℝ × EuclideanSpace ℝ (Fin d)) v
 translations. -/
 theorem kineticMap_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (z : ℝ × E × E)
     (r : ℝ) :
-    (fun q : ℝ × E × E =>
+    (fun q : ℝ × E × E ↦
       (z.1 + r ^ 2 * q.1, z.2.1 + r ^ 3 • q.2.1 + (r ^ 2 * q.1) • z.2.2, z.2.2 + r • q.2.2)) =
-      galileanShear z.1 z.2.2 ∘ Prod.map (fun s : ℝ => z.1 + r ^ 2 • s)
-        (Prod.map (fun y => z.2.1 + r ^ 3 • y) fun w => z.2.2 + r • w) := by
+      galileanShear z.1 z.2.2 ∘ Prod.map (fun s : ℝ ↦ z.1 + r ^ 2 • s)
+        (Prod.map (fun y ↦ z.2.1 + r ^ 3 • y) fun w ↦ z.2.2 + r • w) := by
   funext q
   simp [smul_eq_mul]
 
@@ -245,7 +246,7 @@ def kinetic (d : ℕ) :
   dim := 4 * d + 2
   dim_nonneg := by positivity
   measurableSet_cyl _ _ := by
-    simp only [Set.setOf_and]
+    simp only [Set.ofPred_and]
     exact (measurableSet_lt (by fun_prop) (by fun_prop)).inter <|
       (measurableSet_le (by fun_prop) (by fun_prop)).inter <|
         (measurableSet_lt (by fun_prop) (by fun_prop)).inter
@@ -267,7 +268,7 @@ def kinetic (d : ℕ) :
       ((surjective_affine _ (pow_pos hr 3).ne').prodMap (surjective_affine _ hr.ne')))
   map_cyl z r ρ hr _ := by
     ext q
-    simp only [Set.mem_image, Set.mem_setOf_eq, Prod.fst_zero, Prod.snd_zero, sub_zero, smul_zero,
+    simp only [Set.mem_image, Set.mem_ofPred_eq, Prod.fst_zero, Prod.snd_zero, sub_zero, smul_zero,
       mul_pow]
     constructor
     · rintro ⟨p, ⟨h1, h2, h3, h4⟩, rfl⟩
@@ -296,7 +297,8 @@ def kinetic (d : ℕ) :
         (map_affine_addHaar volume z.1 (pow_pos hr 2))
         (map_prodMap_of_map_eq (by fun_prop) (by fun_prop)
           (map_affine_addHaar volume z.2.1 (pow_pos hr 3)) (map_affine_addHaar volume z.2.2 hr)),
-      Measure.map_smul, (measurePreserving_galileanShear volume _ _).map_eq]
+      Measure.map_smul _ (galileanShear _ _).measurable.aemeasurable,
+      (measurePreserving_galileanShear volume _ _).map_eq]
     simp only [pow_rpow_neg hr.le, ofReal_rpow_neg_mul hr, Module.finrank_self,
       finrank_euclideanSpace_fin]
     congr 3
@@ -317,7 +319,7 @@ def kinetic (d : ℕ) :
       exact ENNReal.mul_lt_top (by simp)
         (ENNReal.mul_lt_top measure_ball_lt_top measure_ball_lt_top)
   cyl_subset z hz r hr0 hr q hq := by
-    simp only [Set.mem_setOf_eq, Prod.fst_zero, Prod.snd_zero, sub_zero, smul_zero] at hz hq ⊢
+    simp only [Set.mem_ofPred_eq, Prod.fst_zero, Prod.snd_zero, sub_zero, smul_zero] at hz hq ⊢
     obtain ⟨hz1, hz2, hz3, hz4⟩ := hz
     obtain ⟨h1, h2, h3, h4⟩ := hq
     have hr2 : r ^ 2 ≤ 1 / 4 := by nlinarith

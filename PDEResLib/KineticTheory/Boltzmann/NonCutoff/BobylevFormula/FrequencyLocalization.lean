@@ -1,6 +1,6 @@
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.Geometry
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.RegularKineticWindow
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoffMultiplier
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.AnnularCutoffMultiplier
 
 /-!
 # Localization of the kinetic symbol in the separated Fourier interactions
@@ -81,12 +81,12 @@ theorem sub_kineticSymbol_eq_of_scaled_annular_cutoff
     (hηa : a * R ≤ ‖η‖) (hηb : ‖η‖ ≤ b * R) (hσ : ‖σ‖ = 1)
     (hsep : (‖ξ - η‖ ≤ a * R / 8 ∧ 0 ≤ ⟪ξ, σ⟫) ∨ ‖ξ‖ ≤ a * R / 2)
     (F : Vel d → ℂ) :
-    let m : Vel d → ℂ := fun z => AnnularCutoff.cutoff ρ ε (R⁻¹ • z)
+    let m : Vel d → ℂ := fun z ↦ AnnularCutoff.cutoff ρ ε (R⁻¹ • z)
     m (η - postVelStar ξ 0 σ) * F (η - postVelStar ξ 0 σ) - m η * F η =
       F (η - postVelStar ξ 0 σ) - F η := by
   dsimp only
   refine sub_kineticSymbol_eq_of_annular_multiplier
-    (m := fun z => (AnnularCutoff.cutoff ρ ε (R⁻¹ • z) : ℂ))
+    (m := fun z ↦ (AnnularCutoff.cutoff ρ ε (R⁻¹ • z) : ℂ))
     (mul_nonneg (by linarith) hR.le) hηa hηb hσ hsep ?_ F
   intro z hz
   have hnorm : ‖R⁻¹ • z‖ = ‖z‖ / R := by
@@ -109,7 +109,7 @@ theorem sub_kineticSymbol_eq_of_dyadic_annular_cutoff
     (hsep : (‖ξ - η‖ ≤ (8 / 3 : ℝ) * (2 : ℝ) ^ q ∧ 0 ≤ ⟪ξ, σ⟫) ∨
       ‖ξ‖ ≤ (8 / 3 : ℝ) * (2 : ℝ) ^ q)
     (F : Vel d → ℂ) :
-    let m : Vel d → ℂ := fun z => AnnularCutoff.cutoff ρ (1 / 16) (((2 : ℝ) ^ p)⁻¹ • z)
+    let m : Vel d → ℂ := fun z ↦ AnnularCutoff.cutoff ρ (1 / 16) (((2 : ℝ) ^ p)⁻¹ • z)
     m (η - postVelStar ξ 0 σ) * F (η - postVelStar ξ 0 σ) - m η * F η =
       F (η - postVelStar ξ 0 σ) - F η := by
   let R : ℝ := (2 : ℝ) ^ p
@@ -132,7 +132,7 @@ theorem sub_kineticSymbol_smul_eq_of_scaled_annular_cutoff
     {ξ : Vel d} {R c : ℝ} {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ)
     (hR : 0 < R) (hξa : R / 2 ≤ ‖ξ‖) (hξb : ‖ξ‖ ≤ 3 * R)
     (hc₁ : 1 / 2 ≤ c) (hc₂ : c ≤ 1) (F : Vel d → ℂ) :
-    let m : Vel d → ℂ := fun z => AnnularCutoff.cutoff ρ (1 / 16) (R⁻¹ • z)
+    let m : Vel d → ℂ := fun z ↦ AnnularCutoff.cutoff ρ (1 / 16) (R⁻¹ • z)
     m (c • ξ) * F (c • ξ) - m ξ * F ξ = F (c • ξ) - F ξ := by
   have hm {z : Vel d} (hz₁ : R / 4 ≤ ‖z‖) (hz₂ : ‖z‖ ≤ 3 * R) :
       AnnularCutoff.cutoff ρ (1 / 16) (R⁻¹ • z) = 1 := by
@@ -161,7 +161,7 @@ theorem sub_kineticSymbol_smul_eq_of_dyadic_annular_cutoff
     (hξa : (3 / 4 : ℝ) * (2 : ℝ) ^ p ≤ ‖ξ‖)
     (hξb : ‖ξ‖ ≤ (8 / 3 : ℝ) * (2 : ℝ) ^ p) {c : ℝ}
     (hc₁ : 1 / 2 ≤ c) (hc₂ : c ≤ 1) (F : Vel d → ℂ) :
-    let m : Vel d → ℂ := fun z => AnnularCutoff.cutoff ρ (1 / 16) (((2 : ℝ) ^ p)⁻¹ • z)
+    let m : Vel d → ℂ := fun z ↦ AnnularCutoff.cutoff ρ (1 / 16) (((2 : ℝ) ^ p)⁻¹ • z)
     m (c • ξ) * F (c • ξ) - m ξ * F ξ = F (c • ξ) - F ξ := by
   have hR : 0 < (2 : ℝ) ^ p := zpow_pos two_pos _
   exact sub_kineticSymbol_smul_eq_of_scaled_annular_cutoff hρ hR
@@ -171,16 +171,16 @@ theorem sub_kineticSymbol_smul_eq_of_dyadic_annular_cutoff
 rapid decay on a smooth high physical block, for all nonnegative high frequency indices. -/
 theorem exists_rpow_mul_norm_fourierInv_dyadic_annular_high_kineticPower_le
     {d : ℕ} {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) (φ : 𝓢(Vel d, ℂ))
-    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 0)
+    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0)
     (γ : ℝ) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (L : ℝ), 1 ≤ L → ∀ p : ℤ, 0 ≤ p →
       ∀ a : ℝ, 0 ≤ a → a ≤ 2 → ∀ v : Vel d,
       let R := (2 : ℝ) ^ p
-      let m : Vel d → ℂ := fun z => AnnularCutoff.cutoff ρ (1 / 16) (R⁻¹ • z)
-      let Φ : Vel d → ℂ := fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
-      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d => m ξ * 𝓕 Φ ξ) v‖ ≤
+      let m : Vel d → ℂ := fun z ↦ AnnularCutoff.cutoff ρ (1 / 16) (R⁻¹ • z)
+      let Φ : Vel d → ℂ := fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
+      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d ↦ m ξ * 𝓕 Φ ξ) v‖ ≤
         C * L ^ (γ - n) * R ^ (-(n : ℝ)) := by
-  let m : Vel d → ℂ := fun z => AnnularCutoff.cutoff ρ (1 / 16) z
+  let m : Vel d → ℂ := fun z ↦ AnnularCutoff.cutoff ρ (1 / 16) z
   have hcomp : HasCompactSupport m := (AnnularCutoff.hasCompactSupport_cutoff (V := Vel d) hρ
     (show 0 < (1 / 16 : ℝ) by norm_num)).comp_left Complex.ofReal_zero
   have hs := Complex.ofRealCLM.contDiff.comp
@@ -199,7 +199,7 @@ theorem exists_rpow_mul_norm_fourierInv_dyadic_annular_high_kineticPower_le
   let M : 𝓢(Vel d, ℂ) := hcomp.toSchwartzMap hs
   obtain ⟨C, hC, h⟩ := NonCutoff.exists_rpow_mul_norm_fourierInv_annular_high_kineticPower_le
     M φ hcomp (by norm_num) hsupport hφc hφ₀ γ n
-  refine ⟨C, hC, fun L hL p hp a ha ha₂ v => ?_⟩
+  refine ⟨C, hC, fun L hL p hp a ha ha₂ v ↦ ?_⟩
   exact h L ((2 : ℝ) ^ p) hL (one_le_zpow₀ (by norm_num) hp) a ha ha₂ v
 
 end KineticTheory.Boltzmann

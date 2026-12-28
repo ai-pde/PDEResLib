@@ -115,7 +115,7 @@ theorem fixedPoint_invariant (hQ : TransportAdmissible Q B.r) (E : B.CollisionYE
         ∫ τ in (0 : ℝ)..s, (B'.eps Q δ τ)⁻¹ *
           B'.YkLamNorm Q Wt τ P.ν (2 * P.k + 2) (etaBar B.r) (Fm τ) ^ 2 ≤ C * δ ^ (2 * ell) := by
   obtain ⟨δ₀, C, hδ₀, h⟩ := fixedPoint_invariant_on hQ E H hEta hν hk22 hgain
-  refine ⟨δ₀, C, hδ₀, fun δ hδ hδ0 hR => ?_⟩
+  refine ⟨δ₀, C, hδ₀, fun δ hδ hδ0 hR ↦ ?_⟩
   intro B' W1hat hW hball W1 Fm hsys hinit s hs
   exact h δ hδ hδ0 hR W1hat hW hball (s + 1) W1 Fm (hsys.isSystemOn H (s + 1)) hinit s
     ⟨hs, by linarith⟩
@@ -336,7 +336,7 @@ theorem nonlinear_stability (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEs
     hfix δ hδ hδa' hR W1in Fmin hsmall hreg hrad hFreg hmic hrot
   have hW1 : IsMacroFamily (etaBar B.r) W1 := hsys.1
   have hinit : H.InitialSmall B' δ (W1 0) (Fm 0) := by rw [h0, hF0]; exact hsmall
-  refine ⟨W1, Fm, hsys, h0, hF0, fun s hs => ?_⟩
+  refine ⟨W1, Fm, hsys, h0, hF0, fun s hs ↦ ?_⟩
   obtain ⟨hA2b, -, -, hEB, -⟩ := hinv δ hδ hδb' hR W1 hW1 hball W1 Fm hsys hinit s hs
   have hN := hnorm δ hδ hδc' hR W1 Fm hW1 hball hsys hinit s hs
   have hε : 0 < B'.eps Q δ s := mul_pos hδ (Real.exp_pos _)
@@ -361,7 +361,7 @@ theorem nonlinear_stability (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEs
 (9.3), then `F = M + M₁^{1/2}(F̃_m + F_M(W₁ + W₂))` solves the self-similar equation (2.2b). -/
 theorem selfSimilar_of_system (H : MacroStability B Q Wt P) {B' : Background} (hB : B.Sibling B')
     {ε₀ : ℝ} {W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} (hsys : H.IsSystem B' ε₀ W1 W1 Fm) :
-    IsSelfSimilarSolution Q 0 B'.cx B'.cv ε₀ (fun s X V => B'.M s X V +
+    IsSelfSimilarSolution Q 0 B'.cx B'.cv ε₀ (fun s X V ↦ B'.M s X V +
       √(B'.M1 s X V) * (Fm s X V + B'.FM s (W1 s + H.A2 W1 s) X V)) := by
   obtain ⟨hW1, hFm, hmic, hdyn, -⟩ := hsys
   have hr : etaBar B'.r = etaBar B.r := by
@@ -369,49 +369,49 @@ theorem selfSimilar_of_system (H : MacroStability B Q Wt P) {B' : Background} (h
     rw [hB.1]
   rw [hr] at hW1 hFm
   obtain ⟨hA2, -, hA2d⟩ := H.A2_solves W1 hW1
-  have hWc : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 => (fun τ => W1 τ + H.A2 W1 τ) p.1 p.2) :=
+  have hWc : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 ↦ (fun τ ↦ W1 τ + H.A2 W1 τ) p.1 p.2) :=
     hW1.1.add hA2.1
-  have hFS : ∀ τ Y, IsSchwartzFn (Fm τ Y) := fun τ Y => (hFm.isPhaseRegular τ).schwartzFn Y
+  have hFS : ∀ τ Y, IsSchwartzFn (Fm τ Y) := fun τ Y ↦ (hFm.isPhaseRegular τ).schwartzFn Y
   have hreg : ∀ s, 0 ≤ s → ∀ X,
-      IsSchwartzFn ((fun τ Y U => Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s X) := by
+      IsSchwartzFn ((fun τ Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s X) := by
     intro s _ X
     obtain ⟨φ, hφ⟩ := hFS s X
     obtain ⟨ψ, hψ⟩ := B'.isSchwartzFn_FM_rm s (W1 s + H.A2 W1 s) X
     exact ⟨φ + ψ, by funext U; simp [hφ, hψ]⟩
-  have hsm : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 =>
-      (fun τ Y U => Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) p.1 p.2.1 p.2.2) :=
-    hFm.1.add (B'.contDiff_FM_rm (W := fun τ => W1 τ + H.A2 W1 τ) hWc)
-  refine (B'.isPerturbationSolution_iff Q ε₀ _ hreg hsm).2 ⟨hreg, hsm, fun s hs X V => ?_⟩
+  have hsm : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦
+      (fun τ Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) p.1 p.2.1 p.2.2) :=
+    hFm.1.add (B'.contDiff_FM_rm (W := fun τ ↦ W1 τ + H.A2 W1 τ) hWc)
+  refine (B'.isPerturbationSolution_iff Q ε₀ _ hreg hsm).2 ⟨hreg, hsm, fun s hs X V ↦ ?_⟩
   suffices hR : B'.residual Q ε₀
-      (fun τ Y U => Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s X V = 0 by
+      (fun τ Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s X V = 0 by
     simp only [Background.residual, Background.eps] at hR; linarith
   -- the micro/macro decomposition of `F̃(τ)`, `τ ≥ 0`
   have hmicτ : ∀ τ, 0 ≤ τ → B'.projMicro τ
-      (fun Y U => Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) = Fm τ := fun τ hτ =>
+      (fun Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) = Fm τ := fun τ hτ ↦
     B'.projMicro_add_FM_bs (hFS τ) (hmic τ hτ).1 _
   have hmacτ : ∀ τ, 0 ≤ τ → B'.projMacro τ
-      (fun Y U => Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) = B'.FM τ (W1 τ + H.A2 W1 τ) :=
-    fun τ hτ =>
+      (fun Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) = B'.FM τ (W1 τ + H.A2 W1 τ) :=
+    fun τ hτ ↦
     B'.projMacro_add_FM_bs (hFS τ) (hmic τ hτ).1 _
-  have hnear : ∀ᶠ τ in nhds s, 0 ≤ τ := (lt_mem_nhds hs).mono fun τ h => h.le
+  have hnear : ∀ᶠ τ in nhds s, 0 ≤ τ := (lt_mem_nhds hs).mono fun τ h ↦ h.le
   -- the time derivatives
   obtain ⟨hdW1, hdFm⟩ := hdyn s hs
   set v : Vel 3 × ℝ × ℝ := (H.LEs B' s (W1 s) X - H.K (W1 s) X +
       (H.LEs B' s (H.A2 W1 s) X - H.LE (H.A2 W1 s) X) + B'.microForcing s (Fm s) X -
         B'.errorMacro s X) + (H.LE (H.A2 W1 s) X + H.K (W1 s) X) with hv
-  have hdW : HasDerivAt (fun τ => (fun τ => W1 τ + H.A2 W1 τ) τ X) v s :=
+  have hdW : HasDerivAt (fun τ ↦ (fun τ ↦ W1 τ + H.A2 W1 τ) τ X) v s :=
     (hdW1 X).add (hA2d s hs X)
   -- Step 1: the micro part of the residual is macroscopic
-  obtain ⟨c, hc⟩ := B'.projMicro_residual_bs Q (ε₀ := ε₀) (W := fun τ => W1 τ + H.A2 W1 τ)
+  obtain ⟨c, hc⟩ := B'.projMicro_residual_bs Q (ε₀ := ε₀) (W := fun τ ↦ W1 τ + H.A2 W1 τ)
     hFm hWc hs X
   have hPm : ∀ U, B'.projMicro s (B'.residual Q ε₀
-      (fun τ Y U => Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s) X U =
+      (fun τ Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s) X U =
         ∑ i, c i * B'.basis i s X U := by
     intro U
-    have hd : deriv (fun τ => B'.projMicro τ
-        (fun Y U => Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) X U) s =
-        deriv (fun τ => Fm τ X U) s :=
-      Filter.EventuallyEq.deriv_eq (hnear.mono fun τ hτ => by
+    have hd : deriv (fun τ ↦ B'.projMicro τ
+        (fun Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) X U) s =
+        deriv (fun τ ↦ Fm τ X U) s :=
+      Filter.EventuallyEq.deriv_eq (hnear.mono fun τ hτ ↦ by
         show B'.projMicro τ _ X U = Fm τ X U
         rw [hmicτ τ hτ])
     have h := hc U
@@ -420,26 +420,26 @@ theorem selfSimilar_of_system (H : MacroStability B Q Wt P) {B' : Background} (h
     ring
   obtain ⟨d, hd⟩ := B'.exists_eq_sum_of_projMicro_bs hPm
   -- Step 2: compare with the family `G(τ) = F̃_m(τ) + F_M(W(s))` (frozen macro field)
-  have hGc : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 =>
+  have hGc : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦
       Fm p.1 p.2.1 p.2.2 + B'.FM p.1 (W1 s + H.A2 W1 s) p.2.1 p.2.2) :=
-    hFm.1.add (B'.contDiff_FM_rm (W := fun _ => W1 s + H.A2 W1 s)
+    hFm.1.add (B'.contDiff_FM_rm (W := fun _ ↦ W1 s + H.A2 W1 s)
       (hWc.comp (contDiff_const.prodMk contDiff_snd)))
   have hRG : ∀ U, B'.residual Q ε₀
-      (fun τ Y U => Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s X U =
-      B'.residual Q ε₀ (fun τ Y U => Fm τ Y U + B'.FM τ (W1 s + H.A2 W1 s) Y U) s X U +
+      (fun τ Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s X U =
+      B'.residual Q ε₀ (fun τ Y U ↦ Fm τ Y U + B'.FM τ (W1 s + H.A2 W1 s) Y U) s X U +
         ∑ i, Background.fmCoef v i * B'.basis i s X U := by
     intro U
     have hGd : DifferentiableAt ℝ
-        (fun τ => Fm τ X U + B'.FM τ (W1 s + H.A2 W1 s) X U) s := by
+        (fun τ ↦ Fm τ X U + B'.FM τ (W1 s + H.A2 W1 s) X U) s := by
       have hd := (hGc.differentiable (by simp) (s, X, U)).hasFDerivAt
-      have hl : HasDerivAt (fun τ : ℝ => (τ, X, U)) ((1 : ℝ), (0 : Vel 3 × Vel 3)) s :=
+      have hl : HasDerivAt (fun τ : ℝ ↦ (τ, X, U)) ((1 : ℝ), (0 : Vel 3 × Vel 3)) s :=
         (hasDerivAt_id s).prodMk (hasDerivAt_const _ _)
       exact (hd.comp_hasDerivAt s hl).differentiableAt
-    have hF : HasDerivAt (fun τ => Fm τ X U + B'.FM τ (W1 τ + H.A2 W1 τ) X U)
-        (deriv (fun τ => Fm τ X U + B'.FM τ (W1 s + H.A2 W1 s) X U) s +
+    have hF : HasDerivAt (fun τ ↦ Fm τ X U + B'.FM τ (W1 τ + H.A2 W1 τ) X U)
+        (deriv (fun τ ↦ Fm τ X U + B'.FM τ (W1 s + H.A2 W1 s) X U) s +
           ∑ i, Background.fmCoef v i * B'.basis i s X U) s := by
       have h := hGd.hasDerivAt.add (B'.hasDerivAt_FM_sub_bs hdW U)
-      refine h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun τ => ?_)
+      refine h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun τ ↦ ?_)
       simp only [Pi.add_apply]
       ring
     simp only [Background.residual]
@@ -451,30 +451,30 @@ theorem selfSimilar_of_system (H : MacroStability B Q Wt P) {B' : Background} (h
     intro τ a b Y U; simp only [Background.FM, Pi.add_apply, Prod.fst_add, Prod.snd_add,
       PiLp.add_apply]; ring
   have hGreg : IsRegularFamily (etaBar B.r)
-      (fun τ Y U => Fm τ Y U + B'.FM τ (W1 s + H.A2 W1 s) Y U) := by
+      (fun τ Y U ↦ Fm τ Y U + B'.FM τ (W1 s + H.A2 W1 s) Y U) := by
     have h := B'.isRegularFamily_add_FM_bs (B'.isRegularFamily_add_FM_bs hFm (hW1.2.1 s).1)
       (hA2.2.1 s).1
     convert h using 3 with τ Y
     funext U
     rw [hFMadd]; ring
   have hmi := H.macro_identity B' hB ε₀ _ hGreg s hs X
-  have hFEG : ∀ τ, 0 ≤ τ → B'.FE τ (fun Y U => Fm τ Y U + B'.FM τ (W1 s + H.A2 W1 s) Y U) =
+  have hFEG : ∀ τ, 0 ≤ τ → B'.FE τ (fun Y U ↦ Fm τ Y U + B'.FM τ (W1 s + H.A2 W1 s) Y U) =
       W1 s + H.A2 W1 s := by
     intro τ hτ
     rw [B'.FE_add_bs τ (hFS τ) (B'.isSchwartzFn_FM_rm τ _),
       B'.FE_eq_zero_of_micro_bs τ (hFS τ) (hmic τ hτ).1, Background.FE_FM, zero_add]
-  have hd0 : deriv (fun τ => B'.FE τ
-      (fun Y U => Fm τ Y U + B'.FM τ (W1 s + H.A2 W1 s) Y U) X) s = 0 := by
-    rw [Filter.EventuallyEq.deriv_eq (f := fun _ => (W1 s + H.A2 W1 s) X)
-      (hnear.mono fun τ hτ => by simp only [hFEG τ hτ])]
+  have hd0 : deriv (fun τ ↦ B'.FE τ
+      (fun Y U ↦ Fm τ Y U + B'.FM τ (W1 s + H.A2 W1 s) Y U) X) s = 0 := by
+    rw [Filter.EventuallyEq.deriv_eq (f := fun _ ↦ (W1 s + H.A2 W1 s) X)
+      (hnear.mono fun τ hτ ↦ by simp only [hFEG τ hτ])]
     exact deriv_const _ _
   rw [hd0, hFEG s hs.le, B'.projMicro_add_FM_bs (hFS s) (hmic s hs.le).1,
     H.LEs_add_bs hB hs (hW1.2.1 s).1 (hA2.2.1 s).1] at hmi
   -- Step 4: conclude with the moments
   have hFEG' : B'.FE s (B'.residual Q ε₀
-      (fun τ Y U => Fm τ Y U + B'.FM τ (W1 s + H.A2 W1 s) Y U) s) X =
+      (fun τ Y U ↦ Fm τ Y U + B'.FM τ (W1 s + H.A2 W1 s) Y U) s) X =
       Background.feOf (d - Background.fmCoef v) := by
-    refine B'.FE_eq_feOf_bs fun U => ?_
+    refine B'.FE_eq_feOf_bs fun U ↦ ?_
     have h1 := hRG U
     rw [hd U] at h1
     simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]

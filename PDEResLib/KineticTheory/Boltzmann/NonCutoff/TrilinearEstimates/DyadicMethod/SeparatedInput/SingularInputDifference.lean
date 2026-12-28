@@ -40,13 +40,13 @@ theorem HasAngularTailBound.lintegral_small_physical_remainder_lineMap_le
               (lineMap v (postVel v vs σ) a - lineMap v (postVel v vs σ) b)‖ₑ))
         ∂sphereMeasure d ≤
       relativePairingConst d s C * ENNReal.ofReal (r ^ (2 - 2 * s)) *
-        (eLpNorm (fun z => ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ) 2 volume *
+        (eLpNorm (fun z ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ) 2 volume *
           eLpNorm T 2 volume * eLpNorm g 2 volume * eLpNorm (fderiv ℝ (fderiv ℝ H)) 2 volume) := by
   let q (v w : Vel d) := lineMap v w b
   let Q (v w : Vel d) := lineMap v w a
   let J (v : Vel d) := ‖fderiv ℝ (fderiv ℝ H) v‖ₑ
   have hJ : Continuous J :=
-    ((hH.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)).enorm
+    ((hH.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)).eNorm
   let κ (t : ℝ) := (1 - t) * b + t * a
   have hκ : Continuous κ := ((continuous_const.sub continuous_id).mul continuous_const).add
     (continuous_id.mul continuous_const)
@@ -59,17 +59,20 @@ theorem HasAngularTailBound.lintegral_small_physical_remainder_lineMap_le
           (mul_le_mul_of_nonneg_left ha.2 ht.1)
         _ = 1 := by ring⟩
   have hpair := h.lintegral_physical_relative_min_average_postVel_mul_le hforward hd hs₀ hs hr
-    (ι := ι) κ hκ hκI hΦ.enorm hT.enorm hg.enorm hJ
-  simp only [eLpNorm_enorm] at hpair
+    (ι := ι) κ hκ hκI hΦ.eNorm hT.eNorm hg.eNorm hJ
+  have hm := ((hH.fderiv_right (m := 1) (by norm_num)).continuous_fderiv
+    (by norm_num)).aestronglyMeasurable (μ := (volume : Measure (Vel d)))
+  simp only [J, eLpNorm_eNorm _ hm, eLpNorm_eNorm _ hT.aestronglyMeasurable,
+    eLpNorm_eNorm _ hg.aestronglyMeasurable] at hpair
   refine le_trans ?_ hpair
-  refine lintegral_mono fun vs => lintegral_mono fun v => lintegral_mono fun σ => ?_
+  refine lintegral_mono fun vs ↦ lintegral_mono fun v ↦ lintegral_mono fun σ ↦ ?_
   let w := postVel v vs σ
   let c := K.ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖)
   let Y (t : ℝ) := J (lineMap v w (κ t))
   have hY : Measurable Y := hJ.measurable.comp (lineMap_continuous.measurable.comp hκ.measurable)
   change (if ‖w - v‖ ≤ r then ENNReal.ofReal c else 0) * _ ≤ _
   by_cases hcut : ‖w - v‖ ≤ r
-  · rw [if_pos hcut]
+  · rw [ite_eq_left hcut]
     have hsq : ‖w - v‖ ^ 2 ≤ r ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hcut _
     have hsub : Q v w - q v w = (a - b) • (w - v) := by
       simp only [q, Q, lineMap_apply_module', sub_smul]
@@ -104,7 +107,7 @@ theorem HasAngularTailBound.lintegral_small_physical_remainder_lineMap_le
         ac_rfl
       _ = _ := by
         rw [← lintegral_const_mul _ hY]
-        exact lintegral_congr fun t => by ac_rfl
+        exact lintegral_congr fun t ↦ by ac_rfl
   · simp [hcut]
 
 /-- The absolute near Taylor remainder for the singular kinetic block
@@ -118,7 +121,7 @@ theorem HasAngularTailBound.lintegral_small_physical_inputRemainder_le
           (‖g vs‖ₑ * ‖H v - H (postVel v vs σ) -
             fderiv ℝ H (postVel v vs σ) (v - postVel v vs σ)‖ₑ)) ∂sphereMeasure d ≤
       relativePairingConst d s C * ENNReal.ofReal (r ^ (2 - 2 * s)) *
-        (eLpNorm (fun z => ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ) 2 volume *
+        (eLpNorm (fun z ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ) 2 volume *
           eLpNorm T 2 volume * eLpNorm g 2 volume * eLpNorm (fderiv ℝ (fderiv ℝ H)) 2 volume) := by
   simpa only [lineMap_apply_zero, lineMap_apply_one] using
     h.lintegral_small_physical_remainder_lineMap_le hforward hd hs₀ hs hr hΦ hg hH hT
@@ -135,7 +138,7 @@ theorem HasAngularTailBound.lintegral_small_physical_testRemainder_le
           (‖g vs‖ₑ * ‖H (postVel v vs σ) - H v -
             fderiv ℝ H v (postVel v vs σ - v)‖ₑ)) ∂sphereMeasure d ≤
       relativePairingConst d s C * ENNReal.ofReal (r ^ (2 - 2 * s)) *
-        (eLpNorm (fun z => ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ) 2 volume *
+        (eLpNorm (fun z ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ) 2 volume *
           eLpNorm T 2 volume * eLpNorm g 2 volume * eLpNorm (fderiv ℝ (fderiv ℝ H)) 2 volume) := by
   simpa only [lineMap_apply_zero, lineMap_apply_one] using
     h.lintegral_small_physical_remainder_lineMap_le hforward hd hs₀ hs hr hΦ hg hH hT
@@ -150,7 +153,7 @@ theorem HasAngularTailBound.integral_cutoff_near_inputDifference_eq_sub_fderiv
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) {ε : ℝ} (hε : 0 < ε)
     {Φ : ℝ → ℝ} (hΦ : Measurable Φ)
-    (hΦi : Integrable (fun z : Vel d => (Φ ‖z‖ : ℂ)))
+    (hΦi : Integrable (fun z : Vel d ↦ (Φ ‖z‖ : ℂ)))
     (vs : Vel d) {r : ℝ} (hr : 0 < r) (H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
     let X := Vel d × sphere (0 : Vel d) 1
     let w (x : X) := postVel x.1 vs x.2
@@ -167,21 +170,21 @@ theorem HasAngularTailBound.integral_cutoff_near_inputDifference_eq_sub_fderiv
   let L (x : X) := fderiv ℝ H (w x) (x.1 - w x)
   let D := SchwartzMap.fderivCLM ℝ (Vel d) ℝ H
   have hw : Continuous w := by
-    change Continuous (fun x : Vel d × sphere (0 : Vel d) 1 => postVel x.1 vs x.2)
+    change Continuous (fun x : Vel d × sphere (0 : Vel d) 1 ↦ postVel x.1 vs x.2)
     unfold postVel
     fun_prop
-  have hψ : Measurable (fun a : ℝ => ψ a) :=
+  have hψ : Measurable (fun a : ℝ ↦ ψ a) :=
     Measurable.ite measurableSet_Iic measurable_const measurable_const
-  have hcut : Measurable (fun x : X => ψ ‖w x - x.1‖) :=
+  have hcut : Measurable (fun x : X ↦ ψ ‖w x - x.1‖) :=
     hψ.comp (hw.sub continuous_fst).norm.measurable
   have hΔ : Measurable Δ :=
     (H.continuous.comp continuous_fst).sub (H.continuous.comp hw) |>.measurable
   have hL : Measurable L := by
-    change Measurable (fun x : X => D (w x) (x.1 - w x))
+    change Measurable (fun x : X ↦ D (w x) (x.1 - w x))
     exact ((D.continuous.comp hw).clm_apply (continuous_fst.sub hw)).measurable
   have hbound (x : X) : |ψ ‖w x - x.1‖ * Δ x| ≤ 2 * SchwartzMap.seminorm ℝ 0 0 H := by
     by_cases hx : ‖w x - x.1‖ ≤ r
-    · simp only [ψ, if_pos hx, one_mul, Δ, ← Real.norm_eq_abs]
+    · simp only [ψ, ite_eq_left hx, one_mul, Δ, ← Real.norm_eq_abs]
       exact (norm_sub_le _ _).trans (by
         have h₁ := SchwartzMap.norm_le_seminorm ℝ H x.1
         have h₂ := SchwartzMap.norm_le_seminorm ℝ H (w x)
@@ -189,20 +192,20 @@ theorem HasAngularTailBound.integral_cutoff_near_inputDifference_eq_sub_fderiv
     · simp [ψ, hx]
   have hboundL (x : X) : |ψ ‖w x - x.1‖ * L x| ≤ SchwartzMap.seminorm ℝ 0 0 D * r := by
     by_cases hx : ‖w x - x.1‖ ≤ r
-    · simp only [ψ, if_pos hx, one_mul, ← Real.norm_eq_abs]
+    · simp only [ψ, ite_eq_left hx, one_mul, ← Real.norm_eq_abs]
       change ‖D (w x) (x.1 - w x)‖ ≤ _
       exact (ContinuousLinearMap.le_opNorm _ _).trans
         (mul_le_mul (SchwartzMap.norm_le_seminorm ℝ D (w x))
           (by simpa only [norm_sub_rev x.1 (w x)] using hx) (norm_nonneg _) (apply_nonneg _ _))
-    · simp only [ψ, if_neg hx, zero_mul, abs_zero]
+    · simp only [ψ, ite_eq_right hx, zero_mul, abs_zero]
       exact mul_nonneg (apply_nonneg _ _) hr.le
   have hint (F : X → ℝ) (hF : Measurable F) {M : ℝ}
       (hM : ∀ x, |ψ ‖w x - x.1‖ * F x| ≤ M) :
-      Integrable (fun x : X => (B x * F x) • T (w x)) μ := by
+      Integrable (fun x : X ↦ (B x * F x) • T (w x)) μ := by
     have hI := h.integrable_cutoff_mul_bounded hd hε hΦ hΦi vs (hcut.mul hF) hM
     have hC := hI.ofReal (𝕜 := ℂ)
     refine (hC.mul_bdd (T.continuous.comp hw).aestronglyMeasurable
-      (ae_of_all _ fun x => SchwartzMap.norm_le_seminorm ℝ T (w x))).congr ?_
+      (ae_of_all _ fun x ↦ SchwartzMap.norm_le_seminorm ℝ T (w x))).congr ?_
     filter_upwards with x
     simp only [B, Complex.real_smul, mul_assoc, Pi.mul_apply, Function.comp_apply]
     rfl
@@ -211,11 +214,11 @@ theorem HasAngularTailBound.integral_cutoff_near_inputDifference_eq_sub_fderiv
   have hzero : (∫ x : X, (B x * L x) • T (w x) ∂μ) = 0 := by
     rw [integral_prod_symm _ hIL]
     have hz := integral_integral_sub_postVel_eq_zero_of_clm vs Φ (K.angularTruncation ε).ang ψ
-      (fun v => (fderiv ℝ H v).smulRight (T v)) (by
+      (fun v ↦ (fderiv ℝ H v).smulRight (T v)) (by
         simpa only [B, L, w, ContinuousLinearMap.smulRight_apply, mul_smul] using hIL)
     simpa only [B, L, w, ContinuousLinearMap.smulRight_apply, mul_smul] using hz
-  have he : (fun x => (B x * (Δ x - L x)) • T (w x)) =
-      (fun x => (B x * Δ x) • T (w x) - (B x * L x) • T (w x)) := by
+  have he : (fun x ↦ (B x * (Δ x - L x)) • T (w x)) =
+      (fun x ↦ (B x * Δ x) • T (w x) - (B x * L x) • T (w x)) := by
     funext x
     rw [mul_sub, sub_smul]
   change (∫ x : X, (B x * Δ x) • T (w x) ∂μ) = ∫ x : X, (B x * (Δ x - L x)) • T (w x) ∂μ

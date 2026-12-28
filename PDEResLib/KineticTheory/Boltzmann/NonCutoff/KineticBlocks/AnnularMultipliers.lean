@@ -45,7 +45,7 @@ theorem exists_norm_sub_smul_schwartz_le (f : 𝓢(V, ℂ)) (n : ℕ) :
     exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) htx _) (norm_nonneg _)
       ).trans (by simpa only [mul_comm] using hs)
   have hd := norm_sub_smul_le_mul_of_norm_fderiv_le hc₁
-    (fun _ _ => f.differentiable _) hb
+    (fun _ _ ↦ f.differentiable _) hb
   have hform : A / (‖x‖ / 2) ^ (n + 1) * ((1 - c) * ‖x‖) =
       A * (1 - c) * 2 ^ (n + 1) * ‖x‖⁻¹ ^ n := by
     rw [div_pow, pow_succ ‖x‖, inv_pow]
@@ -67,17 +67,17 @@ theorem exists_rpow_mul_norm_fourierInv_mul_dilate_le_of_support_lower_bound
     {r : ℝ} (hr : 0 < r) (hm₀ : ∀ ξ ∈ tsupport (m : V → ℂ), r ≤ ‖ξ‖)
     (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (ρ : ℝ), 1 ≤ ρ → ∀ (a : ℝ), 0 ≤ a → a ≤ 2 → ∀ x : V,
-      ‖x‖ ^ a * ‖𝓕⁻ (fun ξ : V => m ξ * f (ρ • ξ)) x‖ ≤ C / ρ ^ n := by
+      ‖x‖ ^ a * ‖𝓕⁻ (fun ξ : V ↦ m ξ * f (ρ • ξ)) x‖ ≤ C / ρ ^ n := by
   let A (j : ℕ) : ℝ := ∑ i ∈ Finset.range (j + 1),
     (j.choose i : ℝ) * SchwartzMap.seminorm ℝ 0 i m *
       (SchwartzMap.seminorm ℝ (n + 2) (j - i) f / r ^ (n + 2))
   let S := tsupport (m : V → ℂ)
   have hS : IsCompact S := hm
-  have hA (j : ℕ) : 0 ≤ A j := Finset.sum_nonneg fun _ _ => by positivity
+  have hA (j : ℕ) : 0 ≤ A j := Finset.sum_nonneg fun _ _ ↦ by positivity
   refine ⟨(A 0 + A 2) * (volume S).toReal, by positivity, ?_⟩
   intro ρ hρ a ha ha₂ x
   have hρ₀ : 0 < ρ := zero_lt_one.trans_le hρ
-  let g : V → ℂ := fun ξ => m ξ * f (ρ • ξ)
+  let g : V → ℂ := fun ξ ↦ m ξ * f (ρ • ξ)
   have hg₂ : ContDiff ℝ (2 : ℕ) g :=
     (m.smooth 2).mul ((f.smooth 2).comp (contDiff_const_smul ρ))
   have hgs : tsupport g ⊆ S :=
@@ -95,7 +95,7 @@ theorem exists_rpow_mul_norm_fourierInv_mul_dilate_le_of_support_lower_bound
     rw [Finset.sum_div]
     apply Finset.sum_le_sum
     intro i hi
-    have hD : ‖iteratedFDeriv ℝ (j - i) (fun v : V => f (ρ • v)) ξ‖ ≤
+    have hD : ‖iteratedFDeriv ℝ (j - i) (fun v : V ↦ f (ρ • v)) ξ‖ ≤
         (SchwartzMap.seminorm ℝ (n + 2) (j - i) f / r ^ (n + 2)) / ρ ^ n := by
       have h := SchwartzMap.le_seminorm ℝ (n + 2) (j - i) f (ρ • ξ)
       have hnorm : r * ρ ≤ ‖ρ • ξ‖ := by
@@ -126,7 +126,7 @@ theorem exists_rpow_mul_norm_fourierInv_mul_dilate_le_of_support_lower_bound
     have hzero : ∀ v ∉ S, ‖iteratedFDeriv ℝ j g v‖ = 0 := by
       intro v hv
       have ht : v ∉ Function.support (iteratedFDeriv ℝ j g) :=
-        fun h => hv (hgs (support_iteratedFDeriv_subset j h))
+        fun h ↦ hv (hgs (support_iteratedFDeriv_subset j h))
       rw [Function.notMem_support.mp ht, norm_zero]
     rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
     refine (setIntegral_mono_on (hgi j hj).norm.integrableOn
@@ -146,7 +146,7 @@ theorem exists_rpow_mul_norm_fourierInv_mul_dilate_le
     (hm₀ : ∀ ξ ∈ tsupport (m : V → ℂ), 1 ≤ ‖ξ‖)
     (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (ρ : ℝ), 1 ≤ ρ → ∀ (a : ℝ), 0 ≤ a → a ≤ 2 → ∀ x : V,
-      ‖x‖ ^ a * ‖𝓕⁻ (fun ξ : V => m ξ * f (ρ • ξ)) x‖ ≤ C / ρ ^ n :=
+      ‖x‖ ^ a * ‖𝓕⁻ (fun ξ : V ↦ m ξ * f (ρ • ξ)) x‖ ≤ C / ρ ^ n :=
   exists_rpow_mul_norm_fourierInv_mul_dilate_le_of_support_lower_bound m f hm zero_lt_one hm₀ n
 
 /-- Rescaling the frequency cutoff and the profile gives separate
@@ -156,16 +156,16 @@ theorem exists_rpow_mul_norm_fourierInv_dilate_mul_dilate_le_of_support_lower_bo
     {r : ℝ} (hr : 0 < r) (hm₀ : ∀ ξ ∈ tsupport (m : V → ℂ), r ≤ ‖ξ‖) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (L N : ℝ), 1 ≤ L → 1 ≤ N →
       ∀ (a : ℝ), 0 ≤ a → a ≤ 2 → ∀ x : V,
-      ‖x‖ ^ a * ‖𝓕⁻ (fun ξ : V => m (N⁻¹ • ξ) * f (L • ξ)) x‖ ≤
+      ‖x‖ ^ a * ‖𝓕⁻ (fun ξ : V ↦ m (N⁻¹ • ξ) * f (L • ξ)) x‖ ≤
         C / (L ^ (Module.finrank ℝ V + n) * N ^ n) := by
   let d := Module.finrank ℝ V
   obtain ⟨C, hC, h⟩ :=
     exists_rpow_mul_norm_fourierInv_mul_dilate_le_of_support_lower_bound m f hm hr hm₀ (d + n)
-  refine ⟨C, hC, fun L N hL hN a ha ha₂ x => ?_⟩
+  refine ⟨C, hC, fun L N hL hN a ha ha₂ x ↦ ?_⟩
   have hL₀ : 0 < L := zero_lt_one.trans_le hL
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
-  let g : V → ℂ := fun ξ => m ξ * f ((L * N) • ξ)
-  have hg : (fun ξ : V => m (N⁻¹ • ξ) * f (L • ξ)) = fun ξ => g (N⁻¹ • ξ) := by
+  let g : V → ℂ := fun ξ ↦ m ξ * f ((L * N) • ξ)
+  have hg : (fun ξ : V ↦ m (N⁻¹ • ξ) * f (L • ξ)) = fun ξ ↦ g (N⁻¹ • ξ) := by
     funext ξ
     simp [g, smul_smul, mul_assoc, mul_inv_cancel₀ hN₀.ne']
   have hnorm : ‖x‖ ≤ ‖N • x‖ := by
@@ -195,7 +195,7 @@ theorem exists_rpow_mul_norm_fourierInv_dilate_mul_dilate_le
     (hm₀ : ∀ ξ ∈ tsupport (m : V → ℂ), 1 ≤ ‖ξ‖) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (L N : ℝ), 1 ≤ L → 1 ≤ N →
       ∀ (a : ℝ), 0 ≤ a → a ≤ 2 → ∀ x : V,
-      ‖x‖ ^ a * ‖𝓕⁻ (fun ξ : V => m (N⁻¹ • ξ) * f (L • ξ)) x‖ ≤
+      ‖x‖ ^ a * ‖𝓕⁻ (fun ξ : V ↦ m (N⁻¹ • ξ) * f (L • ξ)) x‖ ≤
         C / (L ^ (Module.finrank ℝ V + n) * N ^ n) :=
   exists_rpow_mul_norm_fourierInv_dilate_mul_dilate_le_of_support_lower_bound
     m f hm zero_lt_one hm₀ n
@@ -203,21 +203,23 @@ theorem exists_rpow_mul_norm_fourierInv_dilate_mul_dilate_le
 /-- Dilating a bounded continuous symbol toward its value at the origin
 gives pointwise convergence of the inverse-transformed product. -/
 theorem tendsto_fourierInv_mul_smul_of_eq_one (m f : 𝓢(V, ℂ)) (hm : m 0 = 1) (x : V) :
-    Filter.Tendsto (fun t : ℝ => 𝓕⁻ (fun ξ : V => m (t • ξ) * f ξ) x) (𝓝 0)
+    Filter.Tendsto (fun t : ℝ ↦ 𝓕⁻ (fun ξ : V ↦ m (t • ξ) * f ξ) x) (𝓝 0)
       (𝓝 (𝓕⁻ (f : V → ℂ) x)) := by
-  have h : ContinuousAt (fun t : ℝ => 𝓕⁻ (fun ξ : V => m (t • ξ) * f ξ) x) 0 := by
+  have h : ContinuousAt (fun t : ℝ ↦ 𝓕⁻ (fun ξ : V ↦ m (t • ξ) * f ξ) x) 0 := by
     simp only [Real.fourierInv_eq]
     let C := SchwartzMap.seminorm ℝ 0 0 m
-    refine continuousAt_of_dominated (bound := fun ξ => C * ‖f ξ‖) ?_ ?_
+    refine continuousAt_of_dominated (bound := fun ξ ↦ C * ‖f ξ‖) ?_ ?_
       (f.integrable.norm.const_mul C) ?_
-    · exact Filter.Eventually.of_forall fun _ => by
+    · exact Filter.Eventually.of_forall fun _ ↦ by
         apply Continuous.aestronglyMeasurable
         fun_prop
     · filter_upwards with t
       filter_upwards with ξ
       rw [Circle.norm_smul, norm_mul]
       exact mul_le_mul_of_nonneg_right (SchwartzMap.norm_le_seminorm ℝ m _) (norm_nonneg _)
-    · exact Filter.Eventually.of_forall fun _ => by fun_prop
+    · exact Filter.Eventually.of_forall fun ξ ↦
+        (continuous_const.smul ((m.continuous.comp (continuous_id.smul continuous_const)).mul
+          continuous_const)).continuousAt
   simpa only [ContinuousAt, zero_smul, hm, one_mul] using h
 
 /-- Uniform weighted inverse-transform bounds when a Schwartz symbol is
@@ -226,20 +228,20 @@ derivatives, so this bound also applies to symbols supported near zero. -/
 theorem exists_rpow_mul_norm_fourierInv_smul_mul_le (m f : 𝓢(V, ℂ)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (t : ℝ), 0 ≤ t → t ≤ 1 →
       ∀ (a : ℝ), 0 ≤ a → a ≤ 2 → ∀ x : V,
-      ‖x‖ ^ a * ‖𝓕⁻ (fun ξ : V => m (t • ξ) * f ξ) x‖ ≤ C := by
-  let M (j : ℕ) : V → ℝ := fun ξ => ∑ i ∈ Finset.range (j + 1),
+      ‖x‖ ^ a * ‖𝓕⁻ (fun ξ : V ↦ m (t • ξ) * f ξ) x‖ ≤ C := by
+  let M (j : ℕ) : V → ℝ := fun ξ ↦ ∑ i ∈ Finset.range (j + 1),
     ((j.choose i : ℝ) * SchwartzMap.seminorm ℝ 0 i m) *
       ‖iteratedFDeriv ℝ (j - i) f ξ‖
   have hM (j : ℕ) : Integrable (M j) :=
-    integrable_finsetSum _ fun i _ =>
+    integrable_finsetSum _ fun i _ ↦
       ((SchwartzMap.integrable_pow_mul_iteratedFDeriv volume f 0 (j - i)).congr
-        (Filter.Eventually.of_forall fun ξ => by simp)).const_mul _
-  have hM₀ (j : ℕ) (ξ : V) : 0 ≤ M j ξ := Finset.sum_nonneg fun _ _ => by positivity
+        (Filter.Eventually.of_forall fun ξ ↦ by simp)).const_mul _
+  have hM₀ (j : ℕ) (ξ : V) : 0 ≤ M j ξ := Finset.sum_nonneg fun _ _ ↦ by positivity
   refine ⟨(∫ ξ, M 0 ξ) + ∫ ξ, M 2 ξ,
     add_nonneg (integral_nonneg (hM₀ 0)) (integral_nonneg (hM₀ 2)), ?_⟩
   intro t ht h₁ a ha ha₂ x
-  let g : V → ℂ := fun ξ => m (t • ξ) * f ξ
-  have hmt : ContDiff ℝ (2 : ℕ) (fun ξ : V => m (t • ξ)) :=
+  let g : V → ℂ := fun ξ ↦ m (t • ξ) * f ξ
+  have hmt : ContDiff ℝ (2 : ℕ) (fun ξ : V ↦ m (t • ξ)) :=
     (m.smooth 2).comp (contDiff_const_smul t)
   have hg : ContDiff ℝ (2 : ℕ) g := hmt.mul (f.smooth 2)
   have hder (j : ℕ) (hj : j ≤ 2) (ξ : V) : ‖iteratedFDeriv ℝ j g ξ‖ ≤ M j ξ := by

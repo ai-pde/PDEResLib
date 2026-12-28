@@ -77,8 +77,8 @@ theorem exists_apply_le_mul_apply_add_of_isPucci (d : ℕ) (hd : 0 < d) {lam Lam
 /-- `sup S ≤ c + inf S` when `s − s' ≤ c` for all `s, s' ∈ S`. -/
 theorem csSup_le_add_csInf {S : Set ℝ} (hne : S.Nonempty) {c : ℝ}
     (h : ∀ s ∈ S, ∀ s' ∈ S, s - s' ≤ c) : sSup S ≤ c + sInf S := by
-  have : sSup S - c ≤ sInf S := le_csInf hne fun s' hs' => by
-    have := csSup_le hne fun s hs => (show s ≤ c + s' by linarith [h s hs s' hs'])
+  have : sSup S - c ≤ sInf S := le_csInf hne fun s' hs' ↦ by
+    have := csSup_le hne fun s hs ↦ (show s ≤ c + s' by linarith [h s hs s' hs'])
     linarith
   linarith
 
@@ -99,7 +99,7 @@ theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hl
   obtain ⟨α, C₀, hα, hC₀, hiter⟩ := exists_le_rpow_of_le_mul_add (θ := 1 / 2) (by norm_num)
     (by norm_num) hη0 hη1 one_pos
   refine ⟨α, 2 * 4 ^ α * (C₀ + 1), hα, by positivity,
-    fun u f hsub hsup hfc M hM x hx y hy => ?_⟩
+    fun u f hsub hsup hfc M hM x hx y hy ↦ ?_⟩
   rcases eq_or_ne x y with rfl | hxy
   · simp
   have hρ : 0 < dist x y := dist_pos.2 hxy
@@ -110,7 +110,7 @@ theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hl
   have hFr' : F = ENNReal.ofReal Fr := (ENNReal.ofReal_toReal hF.ne).symm
   have hFr0 : 0 ≤ Fr := ENNReal.toReal_nonneg
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0 (mem_ball_self one_pos))
-  have hball : ∀ r, r ≤ 1 / 2 → ball x r ⊆ ball (0 : EuclideanSpace ℝ (Fin d)) 1 := fun r hr z hz => by
+  have hball : ∀ r, r ≤ 1 / 2 → ball x r ⊆ ball (0 : EuclideanSpace ℝ (Fin d)) 1 := fun r hr z hz ↦ by
     rw [mem_ball, dist_eq_norm] at hz
     rw [mem_ball_zero_iff]
     linarith [norm_le_norm_sub_add z x, mem_ball_zero_iff.1 hx]
@@ -131,12 +131,12 @@ theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hl
       exact le_max_left _ _
     exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hle
   -- the oscillation `ω(r) = sup_{B_r(x)} u − inf_{B_r(x)} u`
-  set ω : ℝ → ℝ := fun r => sSup (u '' ball x r) - sInf (u '' ball x r) with hω
-  have hbdd : ∀ r, r ≤ 1 / 2 → BddAbove (u '' ball x r) ∧ BddBelow (u '' ball x r) := fun r hr =>
+  set ω : ℝ → ℝ := fun r ↦ sSup (u '' ball x r) - sInf (u '' ball x r) with hω
+  have hbdd : ∀ r, r ≤ 1 / 2 → BddAbove (u '' ball x r) ∧ BddBelow (u '' ball x r) := fun r hr ↦
     ⟨⟨M, by rintro _ ⟨z, hz, rfl⟩; exact (le_abs_self _).trans (hM z (hball r hr hz))⟩,
       ⟨-M, by rintro _ ⟨z, hz, rfl⟩; exact neg_le_of_abs_le (hM z (hball r hr hz))⟩⟩
-  have hne : ∀ r, 0 < r → (u '' ball x r).Nonempty := fun r hr => ⟨u x, x, mem_ball_self hr, rfl⟩
-  have hω0 : ∀ r, 0 < r → r ≤ 1 / 2 → 0 ≤ ω r := fun r hr hr2 =>
+  have hne : ∀ r, 0 < r → (u '' ball x r).Nonempty := fun r hr ↦ ⟨u x, x, mem_ball_self hr, rfl⟩
+  have hω0 : ∀ r, 0 < r → r ≤ 1 / 2 → 0 ≤ ω r := fun r hr hr2 ↦
     sub_nonneg.2 (csInf_le_csSup (hne r hr) (hbdd r hr2).2 (hbdd r hr2).1)
   have hωmono : MonotoneOn ω (Set.Ioc 0 (1 / 2)) := by
     intro r hr r' hr' hrr'
@@ -148,26 +148,26 @@ theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hl
     intro r hr hr2
     set b := sSup (u '' ball x r)
     set a := sInf (u '' ball x r)
-    have hub : ∀ z ∈ ball x r, u z ≤ b := fun z hz => le_csSup (hbdd r hr2).1 ⟨z, hz, rfl⟩
-    have hla : ∀ z ∈ ball x r, a ≤ u z := fun z hz => csInf_le (hbdd r hr2).2 ⟨z, hz, rfl⟩
+    have hub : ∀ z ∈ ball x r, u z ≤ b := fun z hz ↦ le_csSup (hbdd r hr2).1 ⟨z, hz, rfl⟩
+    have hla : ∀ z ∈ ball x r, a ≤ u z := fun z hz ↦ csInf_le (hbdd r hr2).2 ⟨z, hz, rfl⟩
     have hsub' := hsub.mono (hball r hr2)
     have hsup' := hsup.mono (hball r hr2)
     have hfc' := hfc.mono (hball r hr2)
-    have hF' : eLpNorm (fun z => 1 * -f z) d (volume.restrict (ball x r)) ≤ F := by
+    have hF' : eLpNorm (fun z ↦ 1 * -f z) d (volume.restrict (ball x r)) ≤ F := by
       simp only [one_mul]
-      rw [show (fun z => -f z) = -f from rfl, eLpNorm_neg]
+      rw [show (fun z ↦ -f z) = -f from rfl, eLpNorm_neg]
       exact eLpNorm_mono_measure _ (Measure.restrict_mono_set _ (hball r hr2))
-    have hF'' : eLpNorm (fun z => 1 * f z) d (volume.restrict (ball x r)) ≤ F := by
+    have hF'' : eLpNorm (fun z ↦ 1 * f z) d (volume.restrict (ball x r)) ≤ F := by
       simp only [one_mul]
       exact eLpNorm_mono_measure _ (Measure.restrict_mono_set _ (hball r hr2))
     -- Harnack for `b − u` and for `u − a`
-    have h1 := hHr (fun z => 1 * -u z + b) (fun z => 1 * -f z) r hr hr2
+    have h1 := hHr (fun z ↦ 1 * -u z + b) (fun z ↦ 1 * -f z) r hr hr2
       ((isPucciSuper_neg_iff.1 hsup').affine hl hlL zero_le_one b)
       ((isPucciSuper_neg_iff.2 (by simpa using hsub')).affine hl hlL zero_le_one b)
-      (continuousOn_const.mul hfc'.neg) (fun z hz => by linarith [hub z hz]) hF'
-    have h2 := hHr (fun z => 1 * u z + -a) (fun z => 1 * f z) r hr hr2
+      (continuousOn_const.mul hfc'.neg) (fun z hz ↦ by linarith [hub z hz]) hF'
+    have h2 := hHr (fun z ↦ 1 * u z + -a) (fun z ↦ 1 * f z) r hr hr2
       (hsub'.affine hl hlL zero_le_one (-a)) (hsup'.affine hl hlL zero_le_one (-a))
-      (continuousOn_const.mul hfc') (fun z hz => by linarith [hla z hz]) hF''
+      (continuousOn_const.mul hfc') (fun z hz ↦ by linarith [hla z hz]) hF''
     have hpair : ∀ z ∈ ball x (r / 2), ∀ z' ∈ ball x (r / 2),
         u z - u z' ≤ η * (b - a) + 2 * C₁ / (C₁ + 1) * Fr * r := by
       intro z hz z' hz'
@@ -193,10 +193,10 @@ theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hl
   -- `ω(1/2) ≤ 2M`, and the `L^d` term
   have hω12 : ω (1 / 2) ≤ 2 * M := by
     have h1 : sSup (u '' ball x (1 / 2)) ≤ M :=
-      csSup_le (hne _ (by norm_num)) fun _ ⟨z, hz, hzu⟩ =>
+      csSup_le (hne _ (by norm_num)) fun _ ⟨z, hz, hzu⟩ ↦
         hzu ▸ (le_abs_self _).trans (hM z (hball _ le_rfl hz))
     have h2 : -M ≤ sInf (u '' ball x (1 / 2)) :=
-      le_csInf (hne _ (by norm_num)) fun _ ⟨z, hz, hzu⟩ =>
+      le_csInf (hne _ (by norm_num)) fun _ ⟨z, hz, hzu⟩ ↦
         hzu ▸ neg_le_of_abs_le (hM z (hball _ le_rfl hz))
     simp only [hω]
     linarith

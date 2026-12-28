@@ -36,7 +36,7 @@ theorem eHolderNorm_le_ofReal {f : X → ℝ} {K : ℝ} (hK : 0 ≤ K)
 /-- A pointwise Hölder difference bound gives membership in the Hölder class. -/
 theorem memHolder_of_dist_le {f : X → ℝ} {K : ℝ}
     (h : ∀ x y, dist (f x) (f y) ≤ K * dist x y ^ (r : ℝ)) : MemHolder r f := by
-  have hK : ∀ x y, dist (f x) (f y) ≤ max K 0 * dist x y ^ (r : ℝ) := fun x y =>
+  have hK : ∀ x y, dist (f x) (f y) ≤ max K 0 * dist x y ^ (r : ℝ) := fun x y ↦
     (h x y).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
   rw [← eHolderNorm_lt_top]
   exact (eHolderNorm_le_ofReal (le_max_right _ _) hK).trans_lt ENNReal.ofReal_lt_top
@@ -82,15 +82,15 @@ theorem dist_mul_le {f g : X → ℝ} (hf : MemHolder r f) (hg : MemHolder r g) 
 
 /-- The product of bounded Hölder functions satisfies a Hölder bound at the same exponent. -/
 theorem memHolder_mul {f g : X → ℝ} (hf : MemHolder r f) (hg : MemHolder r g) {A B : ℝ}
-    (hA : ∀ x, |f x| ≤ A) (hB : ∀ x, |g x| ≤ B) : MemHolder r (fun x => f x * g x) :=
+    (hA : ∀ x, |f x| ≤ A) (hB : ∀ x, |g x| ≤ B) : MemHolder r (fun x ↦ f x * g x) :=
   memHolder_of_dist_le (dist_mul_le hf hg hA hB)
 
 /-- Assume `MemHolder r f`, `MemHolder r g`, `∀ x, |f x| ≤ A`, and `∀ x, |g x| ≤ B`. Then
-`(eHolderNorm r (fun x => f x * g x)).toReal` is bounded above by `A * (eHolderNorm r g).toReal +
+`(eHolderNorm r (fun x ↦ f x * g x)).toReal` is bounded above by `A * (eHolderNorm r g).toReal +
 (eHolderNorm r f).toReal * B`. -/
 theorem toReal_eHolderNorm_mul_le {f g : X → ℝ} (hf : MemHolder r f) (hg : MemHolder r g)
     {A B : ℝ} (hA : ∀ x, |f x| ≤ A) (hB : ∀ x, |g x| ≤ B) [Nonempty X] :
-    (eHolderNorm r (fun x => f x * g x)).toReal
+    (eHolderNorm r (fun x ↦ f x * g x)).toReal
       ≤ A * (eHolderNorm r g).toReal + (eHolderNorm r f).toReal * B := by
   obtain ⟨x⟩ := ‹Nonempty X›
   have hA0 : 0 ≤ A := (abs_nonneg _).trans (hA x)
@@ -154,7 +154,7 @@ theorem exists_eq_zero_of_integral_eq_zero {n : ℕ} {f : (Fin (n + 1) → ℝ) 
     push Not at hz
     have hsupp : Function.support (-f) = univ := by
       ext x; simp [hz x]
-    have := (integral_pos_iff_support_of_nonneg (fun x => by simpa using hpos x) hint.neg).2 (by
+    have := (integral_pos_iff_support_of_nonneg (fun x ↦ by simpa using hpos x) hint.neg).2 (by
       rw [hsupp]; simp)
     simp only [Pi.neg_apply, integral_neg] at this
     linarith
@@ -166,7 +166,7 @@ theorem exists_latticePt_dist_le (x x₀ : Fin d → ℝ) :
   have hx : x - (x₀ + latticePt (floor (x - x₀))) = fract (x - x₀) := by
     rw [← sub_fract (x - x₀)]; abel
   rw [dist_eq_norm, hx]
-  refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i => ?_
+  refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i ↦ ?_
   rw [fract_apply, Real.norm_eq_abs, abs_of_nonneg (Int.fract_nonneg _)]
   exact (Int.fract_lt_one _).le
 
@@ -204,12 +204,12 @@ theorem dist_le_of_local {g : (Fin d → ℝ) → ℝ} (hg : IsPeriodic g) {x₀
 /-- `‖L‖ ≤ Σⱼ |L eⱼ|` for linear forms on `Fin d → ℝ` with the sup norm. -/
 theorem norm_le_sum_single (L : (Fin d → ℝ) →L[ℝ] ℝ) :
     ‖L‖ ≤ ∑ j, |L (Pi.single j 1)| := by
-  refine L.opNorm_le_bound (Finset.sum_nonneg fun j _ => abs_nonneg _) fun v => ?_
+  refine L.opNorm_le_bound (Finset.sum_nonneg fun j _ ↦ abs_nonneg _) fun v ↦ ?_
   have hv : v = ∑ j, v j • (Pi.single j 1 : Fin d → ℝ) := by
     ext k; simp [Pi.single_apply]
   conv_lhs => rw [hv]
   rw [map_sum, Finset.sum_mul, Real.norm_eq_abs]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
   rw [map_smul, smul_eq_mul, abs_mul, mul_comm]
   gcongr
   rw [← Real.norm_eq_abs]
@@ -220,8 +220,8 @@ theorem dist_le_of_pd_le {g : (Fin d → ℝ) → ℝ} (hg : Differentiable ℝ 
     (hB : ∀ j x, |pd j g x| ≤ B j) (x y : Fin d → ℝ) :
     dist (g x) (g y) ≤ (∑ j, B j) * dist x y := by
   have h := convex_univ.norm_image_sub_le_of_norm_fderiv_le (f := g) (s := univ) (x := y) (y := x)
-    (C := ∑ j, B j) (fun z _ => hg z)
-    (fun z _ => (norm_le_sum_single _).trans (Finset.sum_le_sum fun j _ => hB j z))
+    (C := ∑ j, B j) (fun z _ ↦ hg z)
+    (fun z _ ↦ (norm_le_sum_single _).trans (Finset.sum_le_sum fun j _ ↦ hB j z))
     (mem_univ _) (mem_univ _)
   rwa [dist_eq_norm, dist_eq_norm]
 
@@ -232,10 +232,10 @@ theorem sq_mul_le_integral_sq {n : ℕ} {g : (Fin (n + 1) → ℝ) → ℝ} (hg 
     (|g x| - r * L) ^ 2 * (2 * r) ^ (n + 1) ≤ ∫ y, g y ^ 2 ∂(vol (Fin (n + 1))) := by
   set a := |g x| - r * L with ha
   have ha0 : 0 ≤ a := by rw [ha]; linarith
-  set c : Fin (n + 1) → ℝ := x - fun _ => r with hc_def
-  set p : Fin (n + 1) → ℝ := fun _ => r with hp
-  have hg2 : IsPeriodic fun y => g y ^ 2 := hg.comp' (· ^ 2)
-  have hcont : Continuous fun y => g (c + y) ^ 2 := (hc.comp (continuous_const.add continuous_id)).pow 2
+  set c : Fin (n + 1) → ℝ := x - fun _ ↦ r with hc_def
+  set p : Fin (n + 1) → ℝ := fun _ ↦ r with hp
+  have hg2 : IsPeriodic fun y ↦ g y ^ 2 := hg.comp' (· ^ 2)
+  have hcont : Continuous fun y ↦ g (c + y) ^ 2 := (hc.comp (continuous_const.add continuous_id)).pow 2
   have hball : Metric.ball p r ⊆ cube (Fin (n + 1)) := by
     intro y hy
     rw [mem_cube_iff]
@@ -249,11 +249,11 @@ theorem sq_mul_le_integral_sq {n : ℕ} {g : (Fin (n + 1) → ℝ) → ℝ} (hg 
     (setIntegral_cube_add_left hg2 c).symm
   have h2 : ∫ y in Metric.ball p r, g (c + y) ^ 2 ≤ ∫ y in cube (Fin (n + 1)), g (c + y) ^ 2 :=
     setIntegral_mono_set (integrableOn_cube_of_continuous hcont)
-      (Eventually.of_forall fun y => sq_nonneg _) hball.eventuallyLE
+      (Eventually.of_forall fun y ↦ sq_nonneg _) (Filter.Eventually.of_forall hball)
   have h3 : ∫ y in Metric.ball p r, a ^ 2 ≤ ∫ y in Metric.ball p r, g (c + y) ^ 2 := by
     refine setIntegral_mono_on (integrableOn_const measure_ball_lt_top.ne)
       ((integrableOn_cube_of_continuous hcont).mono_set hball) Metric.isOpen_ball.measurableSet
-      fun y hy => ?_
+      fun y hy ↦ ?_
     have hd : dist (c + y) x < r := by
       have : c + y - x = y - p := by
         simp only [hc_def, hp]; abel
@@ -291,11 +291,11 @@ theorem integral_pd_sq_le {n : ℕ} {u : (Fin (n + 1) → ℝ) → ℝ} (hu : Co
     Torus.integral_mul_lap (contDiff_two_of_smooth hu) (contDiff_one_of_smooth hu) hp hp
   have hlapc : Continuous (lap u) := (Schauder.contDiff_lap hu).continuous
   have hlapp : IsPeriodic (lap u) := Schauder.IsPeriodic.lap hp
-  have hpdc : ∀ j, Continuous (pd j u) := fun j => (contDiff_pd_smooth hu j).continuous
+  have hpdc : ∀ j, Continuous (pd j u) := fun j ↦ (contDiff_pd_smooth hu j).continuous
   have hbound : |∫ x, u x * lap u x ∂(vol (Fin (n + 1)))| ≤ supNorm u * supNorm (lap u) := by
     have := norm_integral_le_of_norm_le_const (μ := vol (Fin (n + 1)))
-      (f := fun x => u x * lap u x) (C := supNorm u * supNorm (lap u))
-      (Eventually.of_forall fun x => by
+      (f := fun x ↦ u x * lap u x) (C := supNorm u * supNorm (lap u))
+      (Eventually.of_forall fun x ↦ by
         rw [norm_mul]
         exact mul_le_mul (hp.norm_le_supNorm hu.continuous x) (hlapp.norm_le_supNorm hlapc x)
           (norm_nonneg _) (supNorm_nonneg _))
@@ -303,11 +303,11 @@ theorem integral_pd_sq_le {n : ℕ} {u : (Fin (n + 1) → ℝ) → ℝ} (hu : Co
   have hmono : ∫ x, pd i u x ^ 2 ∂(vol (Fin (n + 1)))
       ≤ ∫ x, ∑ j, pd j u x * pd j u x ∂(vol (Fin (n + 1))) := by
     refine integral_mono (integrable_vol_of_continuous ((hpdc i).pow 2))
-      (integrable_vol_of_continuous (continuous_finsetSum _ fun j _ => (hpdc j).mul (hpdc j)))
-      fun x => ?_
+      (integrable_vol_of_continuous (continuous_finsetSum _ fun j _ ↦ (hpdc j).mul (hpdc j)))
+      fun x ↦ ?_
     rw [sq]
-    exact Finset.single_le_sum (f := fun j => pd j u x * pd j u x)
-      (fun j _ => mul_self_nonneg _) (Finset.mem_univ i)
+    exact Finset.single_le_sum (f := fun j ↦ pd j u x * pd j u x)
+      (fun j _ ↦ mul_self_nonneg _) (Finset.mem_univ i)
   have := neg_abs_le (∫ x, u x * lap u x ∂(vol (Fin (n + 1))))
   linarith
 
@@ -329,18 +329,18 @@ theorem supNorm_le_of_zero_mean {n : ℕ} {u : (Fin (n + 1) → ℝ) → ℝ} (h
   have hq0 : 0 < q := inv_pos.2 hP0
   have ha0 : 0 ≤ a := supNorm_nonneg _
   have hb0 : 0 ≤ b := supNorm_nonneg _
-  have hpdp : ∀ i, IsPeriodic (pd i u) := fun i => hp.pd i
-  have hpdc : ∀ i, Continuous (pd i u) := fun i => (contDiff_pd_smooth hu i).continuous
+  have hpdp : ∀ i, IsPeriodic (pd i u) := fun i ↦ hp.pd i
+  have hpdc : ∀ i, Continuous (pd i u) := fun i ↦ (contDiff_pd_smooth hu i).continuous
   have hLi : ∀ i, ∀ y z, dist (pd i u y) (pd i u z)
-      ≤ (∑ j, supNorm (pd j (pd i u))) * dist y z := fun i =>
-    dist_le_of_pd_le ((contDiff_pd_smooth hu i).differentiable (by simp)) fun j x => by
+      ≤ (∑ j, supNorm (pd j (pd i u))) * dist y z := fun i ↦
+    dist_le_of_pd_le ((contDiff_pd_smooth hu i).differentiable (by simp)) fun j x ↦ by
       rw [← Real.norm_eq_abs]
       exact ((hpdp i).pd j).norm_le_supNorm (contDiff_pd_smooth (contDiff_pd_smooth hu i) j).continuous x
-  have hLiL : ∀ i, (∑ j, supNorm (pd j (pd i u))) ≤ L := fun i =>
-    Finset.single_le_sum (f := fun i => ∑ j, supNorm (pd j (pd i u)))
-      (fun i _ => Finset.sum_nonneg fun j _ => supNorm_nonneg _) (Finset.mem_univ i)
-  have hLi0 : ∀ i, 0 ≤ ∑ j, supNorm (pd j (pd i u)) := fun i =>
-    Finset.sum_nonneg fun j _ => supNorm_nonneg _
+  have hLiL : ∀ i, (∑ j, supNorm (pd j (pd i u))) ≤ L := fun i ↦
+    Finset.single_le_sum (f := fun i ↦ ∑ j, supNorm (pd j (pd i u)))
+      (fun i _ ↦ Finset.sum_nonneg fun j _ ↦ supNorm_nonneg _) (Finset.mem_univ i)
+  have hLi0 : ∀ i, 0 ≤ ∑ j, supNorm (pd j (pd i u)) := fun i ↦
+    Finset.sum_nonneg fun j _ ↦ supNorm_nonneg _
   set T := a / (2 * d') + d' * q * b / 2 with hT
   have hT0 : 0 ≤ T := by positivity
   have hTsq : T ^ 2 = (a / (2 * d') - d' * q * b / 2) ^ 2 + q * a * b := by
@@ -367,23 +367,23 @@ theorem supNorm_le_of_zero_mean {n : ℕ} {u : (Fin (n + 1) → ℝ) → ℝ} (h
       have := hLiL i
       have : r * (∑ j, supNorm (pd j (pd i u))) ≤ r * L := mul_le_mul_of_nonneg_left this hr0.le
       linarith
-  have hsup : ∀ i, supNorm (pd i u) ≤ r * L + T := fun i =>
-    supNorm_le (by have := hpt i 0; linarith [abs_nonneg (pd i u 0)]) fun x => by
+  have hsup : ∀ i, supNorm (pd i u) ≤ r * L + T := fun i ↦
+    supNorm_le (by have := hpt i 0; linarith [abs_nonneg (pd i u 0)]) fun x ↦ by
       rw [Real.norm_eq_abs]; exact hpt i x
   obtain ⟨x₀, hx₀⟩ := exists_eq_zero_of_integral_eq_zero hu.continuous h0
   have hlipu : ∀ y z, dist y z ≤ 1 → dist (u y) (u z) ≤ (∑ i, supNorm (pd i u)) * dist y z ^ (1 : ℝ) :=
-    fun y z _ => by
+    fun y z _ ↦ by
       rw [Real.rpow_one]
-      exact dist_le_of_pd_le (hu.differentiable (by simp)) (fun j x => by
+      exact dist_le_of_pd_le (hu.differentiable (by simp)) (fun j x ↦ by
         rw [← Real.norm_eq_abs]; exact (hpdp j).norm_le_supNorm (hpdc j) x) y z
   have hau : a ≤ ∑ i, supNorm (pd i u) :=
-    supNorm_le (Finset.sum_nonneg fun i _ => supNorm_nonneg _) fun x => by
+    supNorm_le (Finset.sum_nonneg fun i _ ↦ supNorm_nonneg _) fun x ↦ by
       rw [Real.norm_eq_abs]
-      exact abs_le_of_local hp hx₀ (Finset.sum_nonneg fun i _ => supNorm_nonneg _) zero_le_one
+      exact abs_le_of_local hp hx₀ (Finset.sum_nonneg fun i _ ↦ supNorm_nonneg _) zero_le_one
         hlipu x
   have hsum : ∑ i : Fin (n + 1), supNorm (pd i u) ≤ d' * (r * L + T) := by
     calc ∑ i : Fin (n + 1), supNorm (pd i u) ≤ ∑ _i : Fin (n + 1), (r * L + T) :=
-          Finset.sum_le_sum fun i _ => hsup i
+          Finset.sum_le_sum fun i _ ↦ hsup i
       _ = d' * (r * L + T) := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hd']; push_cast
           ring

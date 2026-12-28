@@ -46,25 +46,25 @@ theorem continuous_deriv2 : Continuous (deriv (deriv H)) :=
   (contDiff_deriv (k := 1)).continuous_deriv le_rfl
 
 theorem deriv_eq_zero_of_neg {t : ℝ} (ht : t < 0) : deriv H t = 0 := by
-  have h : H =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+  have h : H =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
     filter_upwards [Iio_mem_nhds ht] with s hs
     exact Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
 
 theorem deriv_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) : deriv H t = 0 := by
-  have h : H =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
+  have h : H =ᶠ[𝓝 t] fun _ ↦ (1 : ℝ) := by
     filter_upwards [Ioi_mem_nhds ht] with s hs
     exact Real.smoothTransition.one_of_one_le (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
 
 theorem deriv2_eq_zero_of_neg {t : ℝ} (ht : t < 0) : deriv (deriv H) t = 0 := by
-  have h : deriv H =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+  have h : deriv H =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
     filter_upwards [Iio_mem_nhds ht] with s hs
     exact deriv_eq_zero_of_neg hs
   rw [h.deriv_eq, deriv_const]
 
 theorem deriv2_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) : deriv (deriv H) t = 0 := by
-  have h : deriv H =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+  have h : deriv H =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
     filter_upwards [Ioi_mem_nhds ht] with s hs
     exact deriv_eq_zero_of_one_lt hs
   rw [h.deriv_eq, deriv_const]
@@ -75,7 +75,7 @@ theorem exists_bound_of_vanish {g : ℝ → ℝ} (hg : Continuous g)
     ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |g t| ≤ M := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (hg.continuousOn (s := Icc (0 : ℝ) 1))
-  refine ⟨max C 0, le_max_right _ _, fun t => ?_⟩
+  refine ⟨max C 0, le_max_right _ _, fun t ↦ ?_⟩
   by_cases ht : t ∈ Icc (0 : ℝ) 1
   · exact (hC t ht).trans (le_max_left _ _)
   · rw [mem_Icc, not_and_or, not_le, not_le] at ht
@@ -84,19 +84,19 @@ theorem exists_bound_of_vanish {g : ℝ → ℝ} (hg : Continuous g)
     · rw [h1 t ht, abs_zero]; exact le_max_right _ _
 
 theorem exists_bound_deriv : ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv H t| ≤ M :=
-  exists_bound_of_vanish continuous_deriv (fun _ => deriv_eq_zero_of_neg)
-    (fun _ => deriv_eq_zero_of_one_lt)
+  exists_bound_of_vanish continuous_deriv (fun _ ↦ deriv_eq_zero_of_neg)
+    (fun _ ↦ deriv_eq_zero_of_one_lt)
 
 theorem exists_bound_deriv2 : ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv (deriv H) t| ≤ M :=
-  exists_bound_of_vanish continuous_deriv2 (fun _ => deriv2_eq_zero_of_neg)
-    (fun _ => deriv2_eq_zero_of_one_lt)
+  exists_bound_of_vanish continuous_deriv2 (fun _ ↦ deriv2_eq_zero_of_neg)
+    (fun _ ↦ deriv2_eq_zero_of_one_lt)
 
 /-- A common bound for `|H'|` and `|H''|`. -/
 theorem exists_bound_deriv_deriv2 :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv H t| ≤ M ∧ |deriv (deriv H) t| ≤ M := by
   obtain ⟨M₁, hM₁, h₁⟩ := exists_bound_deriv
   obtain ⟨M₂, hM₂, h₂⟩ := exists_bound_deriv2
-  exact ⟨max M₁ M₂, le_max_of_le_left hM₁, fun t =>
+  exact ⟨max M₁ M₂, le_max_of_le_left hM₁, fun t ↦
     ⟨(h₁ t).trans (le_max_left _ _), (h₂ t).trans (le_max_right _ _)⟩⟩
 
 /-! ### The rescaled step `t ↦ H((t − R)/a)` -/
@@ -131,7 +131,7 @@ theorem deriv_scaled (R a t : ℝ) : deriv (scaled R a) t = deriv H ((t - R) / a
   (hasDerivAt_scaled R a t).deriv
 
 theorem hasDerivAt_deriv_scaled (R a t : ℝ) :
-    HasDerivAt (fun s => deriv H ((s - R) / a) / a) (deriv (deriv H) ((t - R) / a) / a / a) t := by
+    HasDerivAt (fun s ↦ deriv H ((s - R) / a) / a) (deriv (deriv H) ((t - R) / a) / a / a) t := by
   have h := ((hasDerivAt_deriv ((t - R) / a)).comp t
     (((hasDerivAt_id t).sub_const R).div_const a)).div_const a
   have e : deriv (deriv H) ((t - R) / a) * (1 / a) / a = deriv (deriv H) ((t - R) / a) / a / a := by

@@ -23,7 +23,7 @@ private theorem real_schwartz_projection_support
     let T := SchwartzMap.fourierMultiplierCLM ℂ (m : Vel 3 → ℂ) f
     (∀ v, (T v).im = 0) ∧ (∀ ξ, 𝓕 (T : Vel 3 → ℂ) ξ ≠ 0 → ‖ξ‖ < R) := by
   refine ⟨PDEResLib.im_fourierMultiplierCLM_eq_zero_of_conj
-    m.hasTemperateGrowth hm f hf, fun ξ hξ => hR ξ ?_⟩
+    m.hasTemperateGrowth hm f hf, fun ξ hξ ↦ hR ξ ?_⟩
   intro hz
   apply hξ
   rw [← SchwartzMap.fourier_coe, SchwartzMap.fourierMultiplierCLM_apply,
@@ -47,7 +47,8 @@ private theorem low_and_block_even (χ : Besov.Cutoff (Vel 3)) (hχ : ∀ v, χ 
 $L^{p}$ seminorm of `f` for `volume`. -/
 private theorem eLpNorm_schwartz_re_le (f : 𝓢(Vel 3, ℂ)) (p : ℝ≥0∞) :
     eLpNorm (f.postcompCLM Complex.reCLM) p volume ≤ eLpNorm f p volume :=
-  eLpNorm_mono_ae (ae_of_all _ fun v => Complex.abs_re_le_norm (f v))
+  eLpNorm_mono_ae (f.postcompCLM Complex.reCLM).continuous.aestronglyMeasurable
+    (ae_of_all _ fun v ↦ Complex.abs_re_le_norm (f v))
 
 /-- The two bounds in He, Lemma 2.3, for a fixed radial kinetic factor.
 The constant includes the width of the test-frequency windows. -/
@@ -57,7 +58,7 @@ def HasLowHighAndComparableBlockBound (K : CollisionKernel 3) (φ : ℝ → ℝ)
       let G := χ.schwartzLowOp J g
       let H := χ.schwartzBlockOp j h
       let T := separatedOutputOp χ j f
-      ‖signedWeakCollision K φ (fun v => (G v).re) (fun v => (H v).re) T‖ₑ ≤
+      ‖signedWeakCollision K φ (fun v ↦ (G v).re) (fun v ↦ (H v).re) T‖ₑ ≤
         B *
           ENNReal.ofReal (((2 : ℝ) ^ j) ^ (2 * s)) *
           (eLpNorm G q volume * eLpNorm H 2 volume * eLpNorm T 2 volume)) ∧
@@ -69,7 +70,7 @@ def HasLowHighAndComparableBlockBound (K : CollisionKernel 3) (φ : ℝ → ℝ)
       let mT : 𝓢(Vel 3, ℂ) := ∑ m ∈ U, χ.blockSchwartz m
       let H := SchwartzMap.fourierMultiplierCLM ℂ (mH : Vel 3 → ℂ) h
       let T := SchwartzMap.fourierMultiplierCLM ℂ (mT : Vel 3 → ℂ) f
-      ‖signedWeakCollision K φ (fun v => (G v).re) (fun v => (H v).re) T‖ₑ ≤
+      ‖signedWeakCollision K φ (fun v ↦ (G v).re) (fun v ↦ (H v).re) T‖ₑ ≤
         B *
           ENNReal.ofReal (((2 : ℝ) ^ j) ^ (2 * s)) *
           (eLpNorm G q volume * eLpNorm H 2 volume * eLpNorm T 2 volume))
@@ -89,13 +90,13 @@ theorem signedWeakCollision_le_on_low_high_and_comparable_blocks
   obtain ⟨hlo, hblock⟩ := low_and_block_even χ hχ
   have hestimate (j i : ℕ) (G H T : 𝓢(Vel 3, ℂ)) (hT : ∀ v, (T v).im = 0)
       (hTs : ∀ ξ, 𝓕 (T : Vel 3 → ℂ) ξ ≠ 0 → ‖ξ‖ < (2 : ℝ) ^ (j + i + 1)) :
-      ‖signedWeakCollision K φ (fun v => (G v).re) (fun v => (H v).re) T‖ₑ ≤
+      ‖signedWeakCollision K φ (fun v ↦ (G v).re) (fun v ↦ (H v).re) T‖ₑ ≤
         (B * ENNReal.ofReal (((2 : ℝ) ^ i) ^ (2 * s))) *
           ENNReal.ofReal (((2 : ℝ) ^ j) ^ (2 * s)) *
           (eLpNorm G q volume * eLpNorm H 2 volume * eLpNorm T 2 volume) := by
     have hL : 0 < (2 : ℝ) ^ (j + i) := by positivity
     have hb := hbound (G.postcompCLM Complex.reCLM) (H.postcompCLM Complex.reCLM) T hT
-      ((2 : ℝ) ^ (j + i)) hL (fun ξ hξ => by
+      ((2 : ℝ) ^ (j + i)) hL (fun ξ hξ ↦ by
         simpa only [pow_succ, mul_comm] using hTs ξ hξ)
     refine hb.trans ((mul_le_mul' le_rfl
       (mul_le_mul' (mul_le_mul' (eLpNorm_schwartz_re_le G q) (eLpNorm_schwartz_re_le H 2))
@@ -166,11 +167,11 @@ theorem HasAngularTailBound.exists_low_high_and_comparable_kinetic_block_bounds_
     let B := B₀ + B₁
     have hB₁B : B₁ ≤ B := le_add_self
     have hB : B ≠ ⊤ := ENNReal.add_ne_top.mpr ⟨hB₀, hB₁⟩
-    refine ⟨B * A, ENNReal.mul_ne_top hB ENNReal.ofReal_ne_top, fun k => ?_⟩
+    refine ⟨B * A, ENNReal.mul_ne_top hB ENNReal.ofReal_ne_top, fun k ↦ ?_⟩
     cases k with
     | zero =>
       refine ⟨φ₀, hφ₀, hRep, ?_⟩
-      simp only [if_true, true_and, ENNReal.ofReal_one, mul_one]
+      simp only [ite_true, true_and, ENNReal.ofReal_one, mul_one]
       apply signedWeakCollision_le_on_low_high_and_comparable_blocks hs₀.le χ heven
       intro g H T hT L hL hTs
       exact (hlow g H T hT L hL hTs).trans
@@ -178,7 +179,7 @@ theorem HasAngularTailBound.exists_low_high_and_comparable_kinetic_block_bounds_
     | succ k =>
       obtain ⟨φ, hφ, hRep, hkin⟩ := hhigh k
       refine ⟨φ, hφ, hRep, ?_⟩
-      simp only [Nat.succ_ne_zero, if_false, false_and, Nat.add_sub_cancel]
+      simp only [Nat.succ_ne_zero, ite_false, false_and, Nat.add_sub_cancel]
       rw [mul_right_comm B A]
       apply signedWeakCollision_le_on_low_high_and_comparable_blocks hs₀.le χ heven
       intro g H T hT L hL hTs
@@ -187,10 +188,10 @@ theorem HasAngularTailBound.exists_low_high_and_comparable_kinetic_block_bounds_
       exact (mul_le_mul' (mul_le_mul' hB₁B le_rfl) le_rfl).trans_eq
         (by ac_rfl)
   by_cases hneg : γ + 2 * s ≤ 0
-  · simpa only [if_pos hneg] using
+  · simpa only [ite_eq_left hneg] using
       h.exists_enorm_signedWeakCollision_singular_low_kinetic_block_le
         hf hs₀ hs hγ hβ χ hχ
-  · simpa only [if_neg hneg] using
+  · simpa only [ite_eq_right hneg] using
       h.exists_enorm_signedWeakCollision_nonnegative_low_kinetic_block_le
         hf hs₀ hs (le_of_lt (lt_of_not_ge hneg)) χ hχ
 

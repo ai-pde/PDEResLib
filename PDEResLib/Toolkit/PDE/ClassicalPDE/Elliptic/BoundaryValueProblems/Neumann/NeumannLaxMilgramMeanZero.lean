@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Dirichlet.HelmholtzLaxMilgram
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Constancy
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Constancy
 
 /-!
 # The weak Neumann problem `−Δu = f`, `∂_νu = g` on the mean-zero subspace of `H¹(Ω)`
@@ -49,9 +49,12 @@ noncomputable def oneL2 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ 
   haveI := isFiniteMeasure_restrict_of_isBounded hb
   indicatorConstLp 2 MeasurableSet.univ (measure_ne_top _ _) (1 : ℝ)
 
+/-- If `(Ω : Set (EuclideanSpace ℝ (Fin d)))` is bounded, then the underlying function of `oneL2
+hb` agrees with the map `fun _ ↦ (1 : ℝ)` almost everywhere with respect to `volume.restrict (Ω :
+Set (EuclideanSpace ℝ (Fin d)))`. -/
 theorem oneL2_coeFn (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) :
-    ⇑(oneL2 hb) =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ => (1 : ℝ) := by
-  refine indicatorConstLp_coeFn.trans (Eventually.of_forall fun x => ?_)
+    ⇑(oneL2 hb) =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ ↦ (1 : ℝ) := by
+  refine indicatorConstLp_coeFn.trans (Eventually.of_forall fun x ↦ ?_)
   simp
 
 /-- `⟪1, f⟫_{L²} = ∫_Ω f`. -/
@@ -69,6 +72,8 @@ noncomputable def meanCLM (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace �
     WkpSpace volume Ω 2 1 ℝ →L[ℝ] ℝ :=
   (innerSL ℝ (oneL2 hb)).comp (WkpSpace.toLpCLM ℝ volume Ω 2 1 ℝ)
 
+/-- If `(Ω : Set (EuclideanSpace ℝ (Fin d)))` is bounded, then `meanCLM hb v` is the integral `∫ x
+in Ω, v x`. -/
 theorem meanCLM_apply (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (v : WkpSpace volume Ω 2 1 ℝ) : meanCLM hb v = ∫ x in Ω, v x := by
   show ⟪oneL2 hb, v.toLp⟫_ℝ = _
@@ -79,10 +84,14 @@ noncomputable def meanZero (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace �
     Submodule ℝ (WkpSpace volume Ω 2 1 ℝ) :=
   LinearMap.ker (meanCLM hb : WkpSpace volume Ω 2 1 ℝ →ₗ[ℝ] ℝ)
 
+/-- If `(Ω : Set (EuclideanSpace ℝ (Fin d)))` is bounded, then `v` belongs to `meanZero hb` if and
+only if `∫ x in Ω, v x` vanishes. -/
 theorem mem_meanZero_iff (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (v : WkpSpace volume Ω 2 1 ℝ) : v ∈ meanZero hb ↔ ∫ x in Ω, v x = 0 := by
   rw [meanZero, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, meanCLM_apply]
 
+/-- If `(Ω : Set (EuclideanSpace ℝ (Fin d)))` is bounded, then `(meanZero hb : Set (WkpSpace
+volume Ω 2 1 ℝ))` is closed. -/
 theorem isClosed_meanZero (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) :
     IsClosed (meanZero hb : Set (WkpSpace volume Ω 2 1 ℝ)) :=
   (meanCLM hb).isClosed_ker
@@ -91,7 +100,7 @@ theorem isClosed_meanZero (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace �
 
 /-- Constants belong to `H¹(Ω)` for bounded `Ω`. -/
 theorem memWkp_const (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) (c : ℝ) :
-    MemWkp volume Ω 2 1 (fun _ : EuclideanSpace ℝ (Fin d) => c) :=
+    MemWkp volume Ω 2 1 (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) :=
   haveI := isFiniteMeasure_restrict_of_isBounded hb
   memWkp_one_iff.2 ⟨memLp_const c, 0, hasWeakFDeriv_const c,
     MemLp.zero (ε := EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)⟩
@@ -101,10 +110,15 @@ noncomputable def oneH1 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ 
     WkpSpace volume Ω 2 1 ℝ :=
   WkpSpace.ofMemWkp (memWkp_const hb 1)
 
+/-- If `(Ω : Set (EuclideanSpace ℝ (Fin d)))` is bounded, then the underlying function of `oneH1
+hb` agrees with the map `fun _ ↦ (1 : ℝ)` almost everywhere with respect to `volume.restrict (Ω :
+Set (EuclideanSpace ℝ (Fin d)))`. -/
 theorem oneH1_coeFn (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) :
-    ⇑(oneH1 hb) =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ => (1 : ℝ) :=
+    ⇑(oneH1 hb) =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ ↦ (1 : ℝ) :=
   WkpSpace.coeFn_ofMemWkp _
 
+/-- If `(Ω : Set (EuclideanSpace ℝ (Fin d)))` is bounded, then `(oneH1 hb).partialDerivLp i
+le_rfl` vanishes. -/
 theorem partialDerivLp_oneH1 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (i : Fin d) : (oneH1 hb).partialDerivLp i le_rfl = 0 := by
   rw [Lp.eq_zero_iff_ae_eq_zero]
@@ -114,10 +128,14 @@ theorem partialDerivLp_oneH1 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace
   rw [h1, h2, h3]
   simp
 
+/-- If `(Ω : Set (EuclideanSpace ℝ (Fin d)))` is bounded, then `dirichletForm (oneH1 hb) v`
+vanishes. -/
 theorem dirichletForm_oneH1_left (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (v : WkpSpace volume Ω 2 1 ℝ) : dirichletForm (oneH1 hb) v = 0 := by
   simp [dirichletForm_eq_sum, partialDerivLp_oneH1]
 
+/-- If `(Ω : Set (EuclideanSpace ℝ (Fin d)))` is bounded, then `dirichletForm v (oneH1 hb)`
+vanishes. -/
 theorem dirichletForm_oneH1_right (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (v : WkpSpace volume Ω 2 1 ℝ) : dirichletForm v (oneH1 hb) = 0 := by
   rw [dirichletForm_comm, dirichletForm_oneH1_left]
@@ -128,6 +146,8 @@ theorem meanCLM_oneH1 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (F
   rw [meanCLM_apply, integral_congr_ae (oneH1_coeFn hb), integral_const, smul_eq_mul, mul_one,
     measureReal_def, Measure.restrict_apply_univ]
 
+/-- If `(Ω : Set (EuclideanSpace ℝ (Fin d)))` is bounded, then `(volume (Ω : Set (EuclideanSpace ℝ
+(Fin d)))).toReal` is positive. -/
 theorem volume_toReal_pos (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hne : (Ω : Set (EuclideanSpace ℝ (Fin d))).Nonempty) :
     0 < (volume (Ω : Set (EuclideanSpace ℝ (Fin d)))).toReal :=
@@ -150,6 +170,7 @@ noncomputable def neumannRHS
     (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (g : Γ) : WkpSpace volume Ω 2 1 ℝ →L[ℝ] ℝ :=
   l2RHS f + traceRHS T g
 
+/-- `neumannRHS f T g v` equals `⟪f, v.toLp⟫_ℝ + ⟪g, T v⟫_ℝ`. -/
 theorem neumannRHS_apply (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
     (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (g : Γ) (v : WkpSpace volume Ω 2 1 ℝ) :
     neumannRHS f T g v = ⟪f, v.toLp⟫_ℝ + ⟪g, T v⟫_ℝ :=
@@ -185,7 +206,7 @@ theorem existsUnique_neumannWeakSolution_meanZero
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   obtain ⟨u, ⟨hu_mem, hu_V⟩, huniq⟩ := existsUnique_of_isCoercive_on (helmholtzBilin (Ω := Ω) 0)
     (meanZero hb) (isClosed_meanZero hb) (by positivity : (0 : ℝ) < 1 / (1 + Cp))
-    (fun v hv => dirichletForm_coercive_on_meanZero hb hCp hP v hv) 0 (neumannRHS f T g)
+    (fun v hv ↦ dirichletForm_coercive_on_meanZero hb hCp hP v hv) 0 (neumannRHS f T g)
   rw [sub_zero] at hu_mem
   have hℓ1 : neumannRHS f T g (oneH1 hb) = 0 := by rw [neumannRHS_apply]; exact hcompat
   have hvol : (volume (Ω : Set (EuclideanSpace ℝ (Fin d)))).toReal ≠ 0 :=
@@ -205,8 +226,8 @@ theorem existsUnique_neumannWeakSolution_meanZero
     rw [← neumannRHS_apply, hv_dec, dirichletForm_add_right, dirichletForm_smul_right,
       dirichletForm_oneH1_right, mul_zero, add_zero, map_add, map_smul, hℓ1, smul_zero, add_zero]
     exact h₀
-  refine ⟨u, ⟨hu_mem, hu_all⟩, fun u' ⟨hu'_mem, hu'⟩ => ?_⟩
-  refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ _ => ?_⟩
+  refine ⟨u, ⟨hu_mem, hu_all⟩, fun u' ⟨hu'_mem, hu'⟩ ↦ ?_⟩
+  refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ _ ↦ ?_⟩
   rw [helmholtzBilin_apply, helmholtzForm, zero_mul, add_zero, neumannRHS_apply]
   exact hu' φ
 

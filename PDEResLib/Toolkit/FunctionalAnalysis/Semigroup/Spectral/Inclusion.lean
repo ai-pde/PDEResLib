@@ -37,19 +37,19 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X
 /-- `y ↦ ∫₀ᵗ U s y ds` as a bounded operator. -/
 private def intOp (U : C0Semigroup ℂ X) (t : ℝ) (ht : 0 ≤ t) : X →L[ℂ] X :=
   LinearMap.mkContinuousOfExistsBound
-    { toFun := fun y => ∫ s in (0 : ℝ)..t, U s y
-      map_add' := fun y y' => by
+    { toFun := fun y ↦ ∫ s in (0 : ℝ)..t, U s y
+      map_add' := fun y y' ↦ by
         show ∫ s in (0 : ℝ)..t, U s (y + y') =
           (∫ s in (0 : ℝ)..t, U s y) + ∫ s in (0 : ℝ)..t, U s y'
         rw [← intervalIntegral.integral_add (U.intervalIntegrable_apply le_rfl ht y)
           (U.intervalIntegrable_apply le_rfl ht y')]
-        exact intervalIntegral.integral_congr fun s _ => (U s).map_add y y'
-      map_smul' := fun c y => by
+        exact intervalIntegral.integral_congr fun s _ ↦ (U s).map_add y y'
+      map_smul' := fun c y ↦ by
         show ∫ s in (0 : ℝ)..t, U s (c • y) = c • ∫ s in (0 : ℝ)..t, U s y
         rw [← intervalIntegral.integral_smul]
-        exact intervalIntegral.integral_congr fun s _ => (U s).map_smul c y } (by
+        exact intervalIntegral.integral_congr fun s _ ↦ (U s).map_smul c y } (by
     obtain ⟨M, ω, hM, hω, hU⟩ := U.exists_isBound
-    refine ⟨M * Real.exp (ω * t) * t, fun y => ?_⟩
+    refine ⟨M * Real.exp (ω * t) * t, fun y ↦ ?_⟩
     have hb : ∀ s ∈ Set.uIoc (0 : ℝ) t, ‖U s y‖ ≤ M * Real.exp (ω * t) * ‖y‖ := by
       intro s hs
       rw [uIoc_of_le ht] at hs
@@ -62,6 +62,7 @@ private def intOp (U : C0Semigroup ℂ X) (t : ℝ) (ht : 0 ≤ t) : X →L[ℂ]
     rw [sub_zero, abs_of_nonneg ht] at this
     linarith)
 
+/-- If `0 ≤ t`, then `intOp U t ht y` is the integral `∫ s in (0 : ℝ)..t, U s y`. -/
 private theorem intOp_apply (U : C0Semigroup ℂ X) (ht : 0 ≤ t) (y : X) :
     intOp U t ht y = ∫ s in (0 : ℝ)..t, U s y := rfl
 
@@ -109,7 +110,7 @@ private theorem intOp_commute (ht : 0 ≤ t) (y : X) :
     intOp (T.cRescale z) t ht (T t y) = T t (intOp (T.cRescale z) t ht y) := by
   rw [intOp_apply, intOp_apply,
     ← (T t).intervalIntegral_comp_comm ((T.cRescale z).intervalIntegrable_apply le_rfl ht y)]
-  refine intervalIntegral.integral_congr fun s hs => ?_
+  refine intervalIntegral.integral_congr fun s hs ↦ ?_
   rw [uIcc_of_le ht] at hs
   show Complex.exp (-(z * (s : ℂ))) • T s (T t y) = T t (Complex.exp (-(z * (s : ℂ))) • T s y)
   rw [map_smul, ← map_add_apply T hs.1 ht, ← map_add_apply T ht hs.1, add_comm]
@@ -123,13 +124,13 @@ theorem exp_mem_spectrum (hz : z ∈ Spectral.spectrum T.generator) (ht : 0 ≤ 
   set w := Complex.exp ((t : ℂ) * z)
   have hwz : Complex.exp (z * (t : ℂ)) = w := by rw [mul_comm]
   set D : X →L[ℂ] X := algebraMap ℂ (X →L[ℂ] X) w - T t
-  have hD : ∀ v, D v = w • v - T t v := fun v => by
+  have hD : ∀ v, D v = w • v - T t v := fun v ↦ by
     simp [D, Algebra.algebraMap_eq_smul_one]
   set W : X →L[ℂ] X := ↑u⁻¹
   have hDW : D * W = 1 := by rw [← hu]; exact u.mul_inv
   have hWD : W * D = 1 := by rw [← hu]; exact u.inv_mul
   set B : X →L[ℂ] X := Complex.exp (z * (t : ℂ)) • intOp (T.cRescale z) t ht
-  have hB : ∀ v, B v = Complex.exp (z * (t : ℂ)) • intOp (T.cRescale z) t ht v := fun _ => rfl
+  have hB : ∀ v, B v = Complex.exp (z * (t : ℂ)) • intOp (T.cRescale z) t ht v := fun _ ↦ rfl
   -- `B` commutes with `D`, hence with `W`.
   have hBD : B * D = D * B := by
     ext v
@@ -142,14 +143,14 @@ theorem exp_mem_spectrum (hz : z ∈ Spectral.spectrum T.generator) (ht : 0 ≤ 
       _ = W * (D * B) * W := by rw [hBD]
       _ = (W * D) * B * W := by simp only [mul_assoc]
       _ = B * W := by rw [hWD, one_mul]
-  have hWBv : ∀ v, W (B v) = B (W v) := fun v => by
-    exact congrArg (fun L : X →L[ℂ] X => L v) hWB
-  have hDWv : ∀ v, D (W v) = v := fun v => by
-    exact congrArg (fun L : X →L[ℂ] X => L v) hDW
-  have hWDv : ∀ v, W (D v) = v := fun v => by
-    exact congrArg (fun L : X →L[ℂ] X => L v) hWD
+  have hWBv : ∀ v, W (B v) = B (W v) := fun v ↦ by
+    exact congrArg (fun L : X →L[ℂ] X ↦ L v) hWB
+  have hDWv : ∀ v, D (W v) = v := fun v ↦ by
+    exact congrArg (fun L : X →L[ℂ] X ↦ L v) hDW
+  have hWDv : ∀ v, W (D v) = v := fun v ↦ by
+    exact congrArg (fun L : X →L[ℂ] X ↦ L v) hWD
   apply hz
-  refine ⟨B * W, fun y => ?_, fun x => ?_⟩
+  refine ⟨B * W, fun y ↦ ?_, fun x ↦ ?_⟩
   · have hg := hasGenAt_B (T := T) (z := z) ht (W y)
     have hmem := T.mem_domain_of_hasGenAt hg
     have hRy : (B * W) y = Complex.exp (z * (t : ℂ)) • intOp (T.cRescale z) t ht (W y) := rfl

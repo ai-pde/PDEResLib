@@ -31,9 +31,9 @@ theorem Ubar_tendsto_zero (B' : Background) :
     Tendsto B'.Ubar (cocompact (Vel 3)) (𝓝 0) := by
   obtain ⟨K, hK⟩ := B'.P.vel_decay 0
   have hr := B'.P.one_lt_r
-  have h1 : Tendsto (fun X : Vel 3 => ‖X‖ ^ (-(B'.P.r - 1))) (cocompact (Vel 3)) (𝓝 0) :=
+  have h1 : Tendsto (fun X : Vel 3 ↦ ‖X‖ ^ (-(B'.P.r - 1))) (cocompact (Vel 3)) (𝓝 0) :=
     (tendsto_rpow_neg_atTop (by linarith)).comp tendsto_norm_cocompact_atTop
-  have h1' : Tendsto (fun X : Vel 3 => K * ‖X‖ ^ (-(B'.P.r - 1))) (cocompact (Vel 3)) (𝓝 0) := by
+  have h1' : Tendsto (fun X : Vel 3 ↦ K * ‖X‖ ^ (-(B'.P.r - 1))) (cocompact (Vel 3)) (𝓝 0) := by
     have := h1.const_mul K; rwa [mul_zero] at this
   refine squeeze_zero_norm' ?_ h1'
   filter_upwards [tendsto_norm_cocompact_atTop.eventually_gt_atTop 0] with X hX
@@ -65,19 +65,19 @@ theorem bounded_of_vanish {E : Type*} [NormedAddCommGroup E] {W : Vel 3 → E} (
     {R : ℝ} (hR : ∀ X : Vel 3, R ≤ ‖X‖ → W X = 0) : ∃ K, 0 ≤ K ∧ ∀ X, ‖W X‖ ≤ K := by
   obtain ⟨K, hK⟩ := (isCompact_closedBall (0 : Vel 3) (max R 0)).exists_bound_of_continuousOn
     hW.continuousOn
-  refine ⟨max K 0, le_max_right _ _, fun X => ?_⟩
+  refine ⟨max K 0, le_max_right _ _, fun X ↦ ?_⟩
   by_cases hX : ‖X‖ ≤ max R 0
   · exact (hK X (by simpa using hX)).trans (le_max_left _ _)
   · rw [hR X ((le_max_left R 0).trans (not_le.mp hX).le), norm_zero]
     exact le_max_right _ _
 
-/-- `(fun w : Vel 3 × ℝ × ℝ => Background.fmCoef w i)` is smooth. -/
+/-- `(fun w : Vel 3 × ℝ × ℝ ↦ Background.fmCoef w i)` is smooth. -/
 theorem contDiff_fmCoef (i : Fin 5) :
-    ContDiff ℝ ∞ (fun w : Vel 3 × ℝ × ℝ => Background.fmCoef w i) := by
-  have hU : ∀ j : Fin 3, ContDiff ℝ ∞ (fun w : Vel 3 × ℝ × ℝ => w.1 j) := fun j =>
+    ContDiff ℝ ∞ (fun w : Vel 3 × ℝ × ℝ ↦ Background.fmCoef w i) := by
+  have hU : ∀ j : Fin 3, ContDiff ℝ ∞ (fun w : Vel 3 × ℝ × ℝ ↦ w.1 j) := fun j ↦
     (EuclideanSpace.proj (𝕜 := ℝ) j : Vel 3 →L[ℝ] ℝ).contDiff.comp contDiff_fst
-  have hP : ContDiff ℝ ∞ (fun w : Vel 3 × ℝ × ℝ => w.2.1) := contDiff_fst.comp contDiff_snd
-  have hB : ContDiff ℝ ∞ (fun w : Vel 3 × ℝ × ℝ => w.2.2) := contDiff_snd.comp contDiff_snd
+  have hP : ContDiff ℝ ∞ (fun w : Vel 3 × ℝ × ℝ ↦ w.2.1) := contDiff_fst.comp contDiff_snd
+  have hB : ContDiff ℝ ∞ (fun w : Vel 3 × ℝ × ℝ ↦ w.2.2) := contDiff_snd.comp contDiff_snd
   fin_cases i
   · exact hP.add hB
   · exact contDiff_const.mul (hU 0)
@@ -91,35 +91,35 @@ theorem contDiff_of_isSchwartzFn {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) : Con
 
 /-- `F_M(W)` is jointly smooth for smooth `W`. -/
 theorem contDiff_FM (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
-    ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => B'.FM s W p.1 p.2) := by
-  have hb : ∀ i, ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => B'.basis i s p.1 p.2) := fun i => by
+    ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ B'.FM s W p.1 p.2) := by
+  have hb : ∀ i, ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ B'.basis i s p.1 p.2) := fun i ↦ by
     have h := (((Background.SpAux.contDiff_Cs B' s).comp contDiff_fst).rpow_const_of_ne
-      (p := -(3 / 2 : ℝ)) fun p : Vel 3 × Vel 3 => (B'.Cs_pos s p.1).ne').mul
+      (p := -(3 / 2 : ℝ)) fun p : Vel 3 × Vel 3 ↦ (B'.Cs_pos s p.1).ne').mul
       ((contDiff_of_isSchwartzFn (Implosion.isSchwartzFn_refBasis_lb i)).comp
         (Background.SpAux.contDiff_Vring B' s))
-    have e : (fun p : Vel 3 × Vel 3 => B'.basis i s p.1 p.2) = fun p =>
-        B'.Cs s p.1 ^ (-(3 / 2 : ℝ)) * (refBasis i ∘ fun p : Vel 3 × Vel 3 =>
+    have e : (fun p : Vel 3 × Vel 3 ↦ B'.basis i s p.1 p.2) = fun p ↦
+        B'.Cs s p.1 ^ (-(3 / 2 : ℝ)) * (refBasis i ∘ fun p : Vel 3 × Vel 3 ↦
           B'.Vring s p.1 p.2) p := by
       funext p; rw [Implosion.SymCalcT.basis_eq_rpow]; rfl
     rw [e]; exact h
-  have h := ContDiff.sum (s := Finset.univ) fun i _ =>
+  have h := ContDiff.sum (s := Finset.univ) fun i _ ↦
     ((contDiff_fmCoef i).comp (hW.comp contDiff_fst)).mul (hb i)
-  have e : (fun p : Vel 3 × Vel 3 => B'.FM s W p.1 p.2) = fun p =>
-      ∑ i ∈ Finset.univ, ((fun w => Background.fmCoef w i) ∘ (W ∘ Prod.fst)) p *
+  have e : (fun p : Vel 3 × Vel 3 ↦ B'.FM s W p.1 p.2) = fun p ↦
+      ∑ i ∈ Finset.univ, ((fun w ↦ Background.fmCoef w i) ∘ (W ∘ Prod.fst)) p *
         B'.basis i s p.1 p.2 := by
     funext p; rw [Background.FM_eq_sum]; rfl
   rw [e]; exact h
 
 /-- `F_{m,pos}` is jointly smooth. -/
 theorem contDiff_FmPos (B' : Background) (l : ℝ) :
-    ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => FmPos B' l p.1 p.2) := by
+    ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ FmPos B' l p.1 p.2) := by
   have h := (((contDiff_bracket_rpow (-l)).comp contDiff_fst).mul
     (((Background.SpAux.contDiff_Cs B' 0).comp contDiff_fst).rpow_const_of_ne
-      (p := -(3 / 2 : ℝ)) fun p : Vel 3 × Vel 3 => (B'.Cs_pos 0 p.1).ne')).mul
+      (p := -(3 / 2 : ℝ)) fun p : Vel 3 × Vel 3 ↦ (B'.Cs_pos 0 p.1).ne')).mul
     ((contDiff_of_isSchwartzFn isSchwartzFn_Gpos).comp (Background.SpAux.contDiff_Vring B' 0))
-  have e : (fun p : Vel 3 × Vel 3 => FmPos B' l p.1 p.2) = fun p =>
-      ((fun v => bracket v ^ (-l)) ∘ Prod.fst) p * B'.Cs 0 p.1 ^ (-(3 / 2 : ℝ)) *
-        (Gpos ∘ fun p : Vel 3 × Vel 3 => B'.Vring 0 p.1 p.2) p := by
+  have e : (fun p : Vel 3 × Vel 3 ↦ FmPos B' l p.1 p.2) = fun p ↦
+      ((fun v ↦ bracket v ^ (-l)) ∘ Prod.fst) p * B'.Cs 0 p.1 ^ (-(3 / 2 : ℝ)) *
+        (Gpos ∘ fun p : Vel 3 × Vel 3 ↦ B'.Vring 0 p.1 p.2) p := by
     funext p; rw [FmPos_eq]; rfl
   rw [e]; exact h
 
@@ -146,7 +146,7 @@ theorem FmPos_pdXV_le (B : Background) (l : ℝ) (α β : MI) :
   obtain ⟨C, hC0, hC⟩ := bracket_pow_mul_gauss_le (2 * α.abs + β.abs + 2)
   set cq : ℝ := ((2 * π * (3 / 5)) ^ (-(3 : ℝ) / 2)) ^ (1 / 4 : ℝ) with hcq
   have hcq0 : 0 ≤ cq := by positivity
-  refine ⟨(|K₁| + |K₂|) * cq * C, fun B' hB' X V => ?_⟩
+  refine ⟨(|K₁| + |K₂|) * cq * C, fun B' hB' X V ↦ ?_⟩
   set J := bracket X with hJ
   set c₀ := B'.Cs 0 X with hc₀
   set w₀ := B'.Vring 0 X V with hw₀
@@ -214,7 +214,7 @@ theorem FmPos_Dab_le (B : Background) (Wt : SpatialWeight) (l : ℝ) (α β : MI
       K * bracket X ^ (-l) * B'.Cs 0 X ^ (-(3 / 2 : ℝ)) * gauss (1 / 10) (B'.Vring 0 X V) := by
   obtain ⟨K, hK⟩ := FmPos_pdXV_le B l α β
   obtain ⟨cφ, Cφ, hcφ, hφ⟩ := Wt.comparable
-  refine ⟨Cφ ^ α.abs * K, fun B' hB X V => ?_⟩
+  refine ⟨Cφ ^ α.abs * K, fun B' hB X V ↦ ?_⟩
   have hj := bracket_pos X
   have hC := B'.Cs_pos 0 X
   have hg := gauss_nonneg (1 / 10) (B'.Vring 0 X V)
@@ -248,16 +248,16 @@ theorem lintegral_comp_Vring (B' : Background) (s : ℝ) (X : Vel 3) {h : Vel 3 
     (hh : IsSchwartzFn h) (hnn : ∀ w, 0 ≤ h w) :
     ∫⁻ V, ENNReal.ofReal (h (B'.Vring s X V)) = ENNReal.ofReal (B'.Cs s X ^ 3 * ∫ w, h w) := by
   obtain ⟨φ, hφ⟩ := isSchwartzFn_comp_Vring B' s X hh
-  have hi : Integrable (fun V => h (B'.Vring s X V)) := by rw [← hφ]; exact φ.integrable
-  rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall fun V => hnn _),
+  have hi : Integrable (fun V ↦ h (B'.Vring s X V)) := by rw [← hφ]; exact φ.integrable
+  rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall fun V ↦ hnn _),
     integral_comp_Vring]
 
 /-- `⟨X⟩^q ∈ L¹(ℝ³)` for `q < −3`. -/
-theorem integrable_bracket_rpow {q : ℝ} (hq : q < -3) : Integrable (fun X : Vel 3 =>
+theorem integrable_bracket_rpow {q : ℝ} (hq : q < -3) : Integrable (fun X : Vel 3 ↦
     bracket X ^ q) := by
   have h := integrable_rpow_neg_one_add_norm_sq (E := Vel 3) (μ := volume) (r := -q)
     (by rw [finrank_euclideanSpace_fin]; push_cast; linarith)
-  refine h.congr (Eventually.of_forall fun X => ?_)
+  refine h.congr (Eventually.of_forall fun X ↦ ?_)
   simp only
   rw [bracket, Real.sqrt_eq_rpow, ← Real.rpow_mul (by positivity)]
   congr 1; ring
@@ -266,11 +266,11 @@ theorem integrable_bracket_rpow {q : ℝ} (hq : q < -3) : Integrable (fun X : Ve
 theorem YNormSq_Dab_FmPos_le (B' : Background) (Wt : SpatialWeight) (l η : ℝ) (α β : MI)
     (K : ℝ) (hK : ∀ X V, |B'.Dab Wt 0 α β (FmPos B' l) X V| ≤
       K * bracket X ^ (-l) * B'.Cs 0 X ^ (-(3 / 2 : ℝ)) * gauss (1 / 10) (B'.Vring 0 X V))
-    (hint : Integrable (fun X : Vel 3 => bracket X ^ (η - 2 * l))) :
+    (hint : Integrable (fun X : Vel 3 ↦ bracket X ^ (η - 2 * l))) :
     YNormSq η (B'.Dab Wt 0 α β (FmPos B' l)) ≤
       ENNReal.ofReal (K ^ 2 * (∫ w, gauss (1 / 5) w) * ∫ X : Vel 3, bracket X ^ (η - 2 * l)) := by
   have hgS : IsSchwartzFn (gauss (1 / 5)) := isSchwartzFn_gauss (by norm_num)
-  have hIG : 0 ≤ ∫ w, gauss (1 / 5) w := integral_nonneg fun w => gauss_nonneg _ _
+  have hIG : 0 ≤ ∫ w, gauss (1 / 5) w := integral_nonneg fun w ↦ gauss_nonneg _ _
   have hV : ∀ X, ∫⁻ V, ENNReal.ofReal (B'.Dab Wt 0 α β (FmPos B' l) X V ^ 2) ≤
       ENNReal.ofReal (K ^ 2 * (∫ w, gauss (1 / 5) w) * bracket X ^ (-2 * l)) := by
     intro X
@@ -295,7 +295,7 @@ theorem YNormSq_Dab_FmPos_le (B' : Background) (Wt : SpatialWeight) (l η : ℝ)
     calc ∫⁻ V, ENNReal.ofReal (B'.Dab Wt 0 α β (FmPos B' l) X V ^ 2)
         ≤ ∫⁻ V, ENNReal.ofReal (K ^ 2 * bracket X ^ (-2 * l) * (B'.Cs 0 X ^ 3)⁻¹) *
             ENNReal.ofReal (gauss (1 / 5) (B'.Vring 0 X V)) := by
-          refine lintegral_mono fun V => ?_
+          refine lintegral_mono fun V ↦ ?_
           rw [← ENNReal.ofReal_mul (by positivity)]
           exact ENNReal.ofReal_le_ofReal (hpt V)
       _ = ENNReal.ofReal (K ^ 2 * bracket X ^ (-2 * l) * (B'.Cs 0 X ^ 3)⁻¹) *
@@ -310,7 +310,7 @@ theorem YNormSq_Dab_FmPos_le (B' : Background) (Wt : SpatialWeight) (l η : ℝ)
   calc ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
         ∫⁻ V, ENNReal.ofReal (B'.Dab Wt 0 α β (FmPos B' l) X V ^ 2)
       ≤ ∫⁻ X, ENNReal.ofReal (K ^ 2 * (∫ w, gauss (1 / 5) w) * bracket X ^ (η - 2 * l)) := by
-        refine lintegral_mono fun X => ?_
+        refine lintegral_mono fun X ↦ ?_
         have hj := bracket_pos X
         refine (mul_le_mul_right (hV X) _).trans (le_of_eq ?_)
         rw [← ENNReal.ofReal_mul (Real.rpow_nonneg hj.le _)]
@@ -318,7 +318,7 @@ theorem YNormSq_Dab_FmPos_le (B' : Background) (Wt : SpatialWeight) (l η : ℝ)
         rw [show η - 2 * l = η + -2 * l by ring, Real.rpow_add hj]; ring
     _ = _ := by
         rw [← ofReal_integral_eq_lintegral_ofReal (hint.const_mul _)
-          (Eventually.of_forall fun X => by
+          (Eventually.of_forall fun X ↦ by
             have := Real.rpow_nonneg (bracket_pos X).le (η - 2 * l); positivity),
           integral_const_mul]
 
@@ -326,7 +326,7 @@ theorem YNormSq_Dab_FmPos_le (B' : Background) (Wt : SpatialWeight) (l η : ℝ)
 integrable, as `C̄_s^{−3} ≲ ⟨X⟩^{3(r−1)}`). -/
 theorem FmPos_regular (B' : Background) {l : ℝ} (hl : 3 * (B'.r - 1) < l) :
     IsPhaseRegular (etaBar B'.r) (FmPos B' l) := by
-  refine ⟨contDiff_FmPos B' l, fun α β m => ?_⟩
+  refine ⟨contDiff_FmPos B' l, fun α β m ↦ ?_⟩
   obtain ⟨K, hK⟩ := FmPos_pdXV_le B' l α β
   have hr := B'.P.one_lt_r
   -- bounds on `C̄_0` and `Ū` for this background
@@ -335,7 +335,7 @@ theorem FmPos_regular (B' : Background) {l : ℝ} (hl : 3 * (B'.r - 1) < l) :
   set c₀ := cC * B'.Rs 0 ^ (-B'.r + 1) with hc₀
   set C₀ := CC * (1 + B'.Rs 0 ^ (-B'.r + 1)) with hC₀
   have hc₀pos : 0 < c₀ := mul_pos hcC (Real.rpow_pos_of_pos hRs0 _)
-  have hCs : ∀ X, c₀ ≤ B'.Cs 0 X ∧ B'.Cs 0 X ≤ C₀ := fun X => by
+  have hCs : ∀ X, c₀ ≤ B'.Cs 0 X ∧ B'.Cs 0 X ≤ C₀ := fun X ↦ by
     have h : cC * (bracket X ^ (-B'.r + 1) + B'.Rs 0 ^ (-B'.r + 1)) ≤ B'.Cs 0 X ∧
         B'.Cs 0 X ≤ CC * (bracket X ^ (-B'.r + 1) + B'.Rs 0 ^ (-B'.r + 1)) :=
       hcomp B'.R0 B'.one_le_R0 0 le_rfl X
@@ -356,7 +356,7 @@ theorem FmPos_regular (B' : Background) {l : ℝ} (hl : 3 * (B'.r - 1) < l) :
   have hC₀pos : 0 < C₀ := lt_of_lt_of_le hc₀pos ((hCs 0).1.trans (hCs 0).2)
   obtain ⟨KU, hKU⟩ := B'.P.vel_decay 0
   set KU' := max KU 0 with hKU'
-  have hU : ∀ X, ‖B'.Ubar X‖ ≤ KU' := fun X => by
+  have hU : ∀ X, ‖B'.Ubar X‖ ≤ KU' := fun X ↦ by
     have h := hKU X
     rw [norm_iteratedFDeriv_zero] at h
     have hj : bracket X ^ (-B'.P.r + 1 - ((0 : ℕ) : ℝ)) ≤ 1 :=
@@ -370,8 +370,8 @@ theorem FmPos_regular (B' : Background) {l : ℝ} (hl : 3 * (B'.r - 1) < l) :
   have hKU0 : 0 ≤ KU' := le_max_right _ _
   set A := 2 * (1 + KU' + C₀) with hA
   have hA0 : 0 ≤ A := by positivity
-  have hjV : ∀ X (V : Vel 3), bracket V ≤ A * bracket (B'.Vring 0 X V) := fun X V => by
-    have hle : ∀ v : Vel 3, bracket v ≤ 1 + ‖v‖ := fun v => by
+  have hjV : ∀ X (V : Vel 3), bracket V ≤ A * bracket (B'.Vring 0 X V) := fun X V ↦ by
+    have hle : ∀ v : Vel 3, bracket v ≤ 1 + ‖v‖ := fun v ↦ by
       unfold bracket
       rw [Real.sqrt_le_iff]
       exact ⟨by positivity, by nlinarith [norm_nonneg v]⟩
@@ -389,16 +389,16 @@ theorem FmPos_regular (B' : Background) {l : ℝ} (hl : 3 * (B'.r - 1) < l) :
       _ ≤ A * bracket (B'.Vring 0 X V) := by
         rw [hA]; nlinarith [norm_nonneg (B'.Vring 0 X V)]
   -- the profile in `V̊`
-  set h : Vel 3 → ℝ := fun w => bracket w ^ m * gauss (1 / 5) w with hh
+  set h : Vel 3 → ℝ := fun w ↦ bracket w ^ m * gauss (1 / 5) w with hh
   have hhS : IsSchwartzFn h := by
-    have htg : (fun w : Vel 3 => bracket w ^ m).HasTemperateGrowth := by
-      have e : (fun w : Vel 3 => bracket w ^ m) = fun w => (1 + ‖w‖ ^ 2) ^ ((m : ℝ) / 2) := by
+    have htg : (fun w : Vel 3 ↦ bracket w ^ m).HasTemperateGrowth := by
+      have e : (fun w : Vel 3 ↦ bracket w ^ m) = fun w ↦ (1 + ‖w‖ ^ 2) ^ ((m : ℝ) / 2) := by
         funext w
         rw [bracket, Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
         congr 1; ring
       rw [e]; exact Function.hasTemperateGrowth_one_add_norm_sq_rpow (H := Vel 3) _
     exact isSchwartzFn_tg_mul htg (isSchwartzFn_gauss (by norm_num))
-  have hh0 : ∀ w, 0 ≤ h w := fun w => mul_nonneg (pow_nonneg (bracket_pos w).le _)
+  have hh0 : ∀ w, 0 ≤ h w := fun w ↦ mul_nonneg (pow_nonneg (bracket_pos w).le _)
     (gauss_nonneg _ _)
   set D := K ^ 2 * c₀ ^ (-(2 * (β.abs : ℝ))) * A ^ m with hD
   have hpt : ∀ (X : Vel 3) (V : Vel 3), bracket X ^ (etaBar B'.r + 2 * α.abs) * bracket V ^ m *
@@ -442,13 +442,13 @@ theorem FmPos_regular (B' : Background) {l : ℝ} (hl : 3 * (B'.r - 1) < l) :
           have := pow_nonneg (bracket_pos V).le m
           gcongr
       _ = _ := by rw [hD, hh]; ring
-  have hint : Integrable (fun X : Vel 3 => bracket X ^ (etaBar B'.r - 2 * l)) :=
+  have hint : Integrable (fun X : Vel 3 ↦ bracket X ^ (etaBar B'.r - 2 * l)) :=
     integrable_bracket_rpow (by unfold etaBar; linarith)
   calc ∫⁻ X, ∫⁻ V, ENNReal.ofReal (bracket X ^ (etaBar B'.r + 2 * α.abs) * bracket V ^ m *
         pdXV α β (FmPos B' l) X V ^ 2)
       ≤ ∫⁻ X, ∫⁻ V, ENNReal.ofReal (D * bracket X ^ (etaBar B'.r - 2 * l) * (B'.Cs 0 X ^ 3)⁻¹) *
           ENNReal.ofReal (h (B'.Vring 0 X V)) := by
-        refine lintegral_mono fun X => lintegral_mono fun V => ?_
+        refine lintegral_mono fun X ↦ lintegral_mono fun V ↦ ?_
         rw [← ENNReal.ofReal_mul (by
           have := Real.rpow_nonneg (bracket_pos X).le (etaBar B'.r - 2 * l)
           have := B'.Cs_pos 0 X
@@ -456,7 +456,7 @@ theorem FmPos_regular (B' : Background) {l : ℝ} (hl : 3 * (B'.r - 1) < l) :
           positivity)]
         exact ENNReal.ofReal_le_ofReal (hpt X V)
     _ = ∫⁻ X, ENNReal.ofReal (D * (∫ w, h w) * bracket X ^ (etaBar B'.r - 2 * l)) := by
-        refine lintegral_congr fun X => ?_
+        refine lintegral_congr fun X ↦ ?_
         have := B'.Cs_pos 0 X
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_comp_Vring B' 0 X hhS hh0,
           ← ENNReal.ofReal_mul (by
@@ -483,25 +483,25 @@ theorem FmPos_rot (B' : Background) (l : ℝ) : IsRotInvariant (FmPos B' l) := b
 theorem FmPos_normSq_le (B : Background) (Wt : SpatialWeight) {l : ℝ} (hl : 3 * (B.r - 1) < l)
     (n : ℕ) (ν : ℝ) (hν : 0 < ν) : ∃ C : ℝ, ∀ B', B.Sibling B' →
       B'.YkNormSq Wt 0 ν n (etaBar B.r) (FmPos B' l) ≤ ENNReal.ofReal C := by
-  choose K hK using fun p : MI × MI => FmPos_Dab_le B Wt l p.1 p.2
-  have hint : Integrable (fun X : Vel 3 => bracket X ^ (etaBar B.r - 2 * l)) :=
+  choose K hK using fun p : MI × MI ↦ FmPos_Dab_le B Wt l p.1 p.2
+  have hint : Integrable (fun X : Vel 3 ↦ bracket X ^ (etaBar B.r - 2 * l)) :=
     integrable_bracket_rpow (by unfold etaBar; linarith)
   have hJ : 0 ≤ ∫ X : Vel 3, bracket X ^ (etaBar B.r - 2 * l) :=
-    integral_nonneg fun X => Real.rpow_nonneg (bracket_pos X).le _
-  have hIG : 0 ≤ ∫ w, gauss (1 / 5) w := integral_nonneg fun w => gauss_nonneg _ _
-  have hc : ∀ p : MI × MI, 0 ≤ Background.yCoeff ν n p.1 p.2 := fun p =>
+    integral_nonneg fun X ↦ Real.rpow_nonneg (bracket_pos X).le _
+  have hIG : 0 ≤ ∫ w, gauss (1 / 5) w := integral_nonneg fun w ↦ gauss_nonneg _ _
+  have hc : ∀ p : MI × MI, 0 ≤ Background.yCoeff ν n p.1 p.2 := fun p ↦
     mul_nonneg (zpow_nonneg hν.le _) (by positivity)
   refine ⟨∑ p ∈ miPairs n, Background.yCoeff ν n p.1 p.2 *
     (K p ^ 2 * (∫ w, gauss (1 / 5) w) * ∫ X : Vel 3, bracket X ^ (etaBar B.r - 2 * l)),
-    fun B' hB => ?_⟩
+    fun B' hB ↦ ?_⟩
   unfold Background.YkNormSq
-  rw [ENNReal.ofReal_sum_of_nonneg fun p _ => mul_nonneg (hc p) (by positivity)]
-  refine Finset.sum_le_sum fun p _ => ?_
+  rw [ENNReal.ofReal_sum_of_nonneg fun p _ ↦ mul_nonneg (hc p) (by positivity)]
+  refine Finset.sum_le_sum fun p _ ↦ ?_
   rw [ENNReal.ofReal_mul (hc p)]
   exact mul_le_mul_right (YNormSq_Dab_FmPos_le B' Wt l _ p.1 p.2 (K p) (hK p B' hB) hint) _
 
 /-- `(0 : MacroField)` is a radially symmetric macroscopic field. -/
-theorem isRadialMacro_zero : IsRadialMacro (0 : MacroField) := fun R X => by
+theorem isRadialMacro_zero : IsRadialMacro (0 : MacroField) := fun R X ↦ by
   simp [Prod.ext_iff]
 
 /-! ### Elementary inequalities for the positivity of the initial datum -/
@@ -512,13 +512,13 @@ theorem refPoly_abs_le (i : Fin 5) (w : Vel 3) : |refPoly i w| ≤ 2 * (1 + ‖w
     rw [Real.sqrt_le_left (by norm_num)]; unfold kappa; norm_num
   have h6 : (1 : ℝ) ≤ √6 := by rw [Real.one_le_sqrt]; norm_num
   have hw := norm_le_one_add_sq ‖w‖
-  have hc : ∀ j : Fin 3, |w j| ≤ ‖w‖ := fun j => by
+  have hc : ∀ j : Fin 3, |w j| ≤ ‖w‖ := fun j ↦ by
     have := EuclideanSpace.norm_eq w
-    have h := Real.sqrt_le_sqrt (Finset.single_le_sum (f := fun j => ‖w j‖ ^ 2)
-      (fun j _ => sq_nonneg _) (Finset.mem_univ j))
+    have h := Real.sqrt_le_sqrt (Finset.single_le_sum (f := fun j ↦ ‖w j‖ ^ 2)
+      (fun j _ ↦ sq_nonneg _) (Finset.mem_univ j))
     rw [Real.sqrt_sq (norm_nonneg _), ← this] at h
     simpa using h
-  have hcoord : ∀ j : Fin 3, |√kappa * w j| ≤ 2 * (1 + ‖w‖ ^ 2) := fun j => by
+  have hcoord : ∀ j : Fin 3, |√kappa * w j| ≤ 2 * (1 + ‖w‖ ^ 2) := fun j ↦ by
     rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
     nlinarith [hc j, abs_nonneg (w j), Real.sqrt_nonneg kappa, norm_nonneg w]
   match i with
@@ -539,11 +539,11 @@ theorem fmCoef_abs_le (w : Vel 3 × ℝ × ℝ) (i : Fin 5) :
     |Background.fmCoef w i| ≤ 4 * ‖w‖ := by
   have hP : |w.2.1| ≤ ‖w‖ := (norm_fst_le w.2).trans (norm_snd_le w)
   have hB : |w.2.2| ≤ ‖w‖ := (norm_snd_le w.2).trans (norm_snd_le w)
-  have hU : ∀ j : Fin 3, |w.1 j| ≤ ‖w‖ := fun j => by
+  have hU : ∀ j : Fin 3, |w.1 j| ≤ ‖w‖ := fun j ↦ by
     refine le_trans ?_ (norm_fst_le w)
     have := EuclideanSpace.norm_eq w.1
-    have h := Real.sqrt_le_sqrt (Finset.single_le_sum (f := fun j => ‖w.1 j‖ ^ 2)
-      (fun j _ => sq_nonneg _) (Finset.mem_univ j))
+    have h := Real.sqrt_le_sqrt (Finset.single_le_sum (f := fun j ↦ ‖w.1 j‖ ^ 2)
+      (fun j _ ↦ sq_nonneg _) (Finset.mem_univ j))
     rw [Real.sqrt_sq (norm_nonneg _), ← this] at h
     simpa using h
   have hk : √kappa ≤ 2 := by
@@ -565,7 +565,7 @@ theorem fmCoef_abs_le (w : Vel 3 × ℝ × ℝ) (i : Fin 5) :
 /-- A polynomial bound is eventually below `e^{(5/24)y}`. -/
 theorem exp_ge_poly (q : ℝ) : ∃ Y : ℝ, 0 ≤ Y ∧ ∀ y, Y ≤ y →
     q * (1 + y) ≤ Real.exp (5 / 24 * y) := by
-  refine ⟨max 1 (4 * q / (5 / 24) ^ 2), le_trans zero_le_one (le_max_left _ _), fun y hy => ?_⟩
+  refine ⟨max 1 (4 * q / (5 / 24) ^ 2), le_trans zero_le_one (le_max_left _ _), fun y hy ↦ ?_⟩
   have hy1 : 1 ≤ y := (le_max_left _ _).trans hy
   have hy2 : 4 * q / (5 / 24) ^ 2 ≤ y := (le_max_right _ _).trans hy
   have he := Real.quadratic_le_exp_of_nonneg (x := 5 / 24 * y) (by linarith)
@@ -640,7 +640,7 @@ theorem macro_pointwise_le (B : Background) (Wt : SpatialWeight) (η : ℝ) {ν 
       ‖W X‖ ≤ C * bracket X ^ (-(η + 3) / 2) * XnNorm Wt k η ϖ W := by
   obtain ⟨Cs, hCs0, hCs⟩ := lwp_slice_L2_le Wt η hν hν1 hk
   obtain ⟨CF, hCF0, hCF⟩ := Background.CrossAux.YkNorm_FM_le_even B Wt hν hke η ϖ hϖ
-  refine ⟨√(3 / 5 * Cs) * CF, by positivity, fun W hW X => ?_⟩
+  refine ⟨√(3 / 5 * Cs) * CF, by positivity, fun W hW X ↦ ?_⟩
   have hsm : PhaseCalc.Sm (B.FM 0 W) := Background.FMAux.sm_FM B 0 hW.1
   have h1 := hCs B 0 _ hsm X
   have hfin := Background.CrossAux.YkNormSq_FM_lt_top B Wt le_rfl ν k hW
@@ -681,14 +681,14 @@ theorem macro_pointwise_le (B : Background) (Wt : SpatialWeight) (η : ℝ) {ν 
 macro field at weight exponent `η'`. -/
 theorem isMacroRegular_mono_eta {η η' : ℝ} {W : MacroField} (hW : IsMacroRegular η W)
     (h : η' ≤ η) : IsMacroRegular η' W := by
-  refine ⟨hW.1, fun n => lt_of_le_of_lt (lintegral_mono fun X => ?_) (hW.2 n)⟩
+  refine ⟨hW.1, fun n ↦ lt_of_le_of_lt (lintegral_mono fun X ↦ ?_) (hW.2 n)⟩
   gcongr
   exact one_le_bracket X
 
 /-- `ε_s^p → 0` as `s → ∞` for `ω > 0`, `p > 0`. -/
 theorem eps_rpow_tendsto {δ w p : ℝ} (hw : 0 < w) (hp : 0 < p) :
-    Tendsto (fun s : ℝ => (δ * Real.exp (-(w * s))) ^ p) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun s : ℝ => δ * Real.exp (-(w * s))) atTop (𝓝 0) := by
+    Tendsto (fun s : ℝ ↦ (δ * Real.exp (-(w * s))) ^ p) atTop (𝓝 0) := by
+  have h1 : Tendsto (fun s : ℝ ↦ δ * Real.exp (-(w * s))) atTop (𝓝 0) := by
     have := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
       (tendsto_id.const_mul_atTop hw)).const_mul δ
     simpa [Function.comp_def] using this
@@ -698,13 +698,13 @@ theorem eps_rpow_tendsto {δ w p : ℝ} (hw : 0 < w) (hp : 0 < p) :
 /-- `‖f + g‖²_{Y^k_η} ≤ 2‖f‖²_{Y^k_η} + 2‖g‖²_{Y^k_η}` for smooth `f`, `g`. -/
 theorem YkNormSq_add_le (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (k : ℕ) (η : ℝ)
     {f g : PhaseFn} (hf : PhaseCalc.Sm f) (hg : PhaseCalc.Sm g) :
-    B'.YkNormSq Wt s ν k η (fun X V => f X V + g X V) ≤
+    B'.YkNormSq Wt s ν k η (fun X V ↦ f X V + g X V) ≤
       2 * B'.YkNormSq Wt s ν k η f + 2 * B'.YkNormSq Wt s ν k η g := by
   unfold Background.YkNormSq
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun p _ => ?_
-  have hD : B'.Dab Wt s p.1 p.2 (fun X V => f X V + g X V) =
-      fun X V => B'.Dab Wt s p.1 p.2 f X V + B'.Dab Wt s p.1 p.2 g X V := by
+  refine Finset.sum_le_sum fun p _ ↦ ?_
+  have hD : B'.Dab Wt s p.1 p.2 (fun X V ↦ f X V + g X V) =
+      fun X V ↦ B'.Dab Wt s p.1 p.2 f X V + B'.Dab Wt s p.1 p.2 g X V := by
     funext X V
     have h := Background.CrossAux.Dab_add_smul B' Wt s p.1 p.2 hf hg 1 1 X V
     simp only [one_smul, one_mul] at h
@@ -722,10 +722,10 @@ theorem YkNormSq_mono_k (B' : Background) (Wt : SpatialWeight) (s : ℝ) {ν : �
     (hν1 : ν ≤ 1) {k' k : ℕ} (hk : k' ≤ k) (η : ℝ) (g : PhaseFn) :
     B'.YkNormSq Wt s ν k' η g ≤ B'.YkNormSq Wt s ν k η g := by
   unfold Background.YkNormSq
-  have hsub : miPairs k' ⊆ miPairs k := fun q hq =>
+  have hsub : miPairs k' ⊆ miPairs k := fun q hq ↦
     PhaseCalc.mem_miPairs.2 ((PhaseCalc.mem_miPairs.1 hq).trans hk)
-  refine (Finset.sum_le_sum fun q _ => ?_).trans
-    (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => bot_le)
+  refine (Finset.sum_le_sum fun q _ ↦ ?_).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ bot_le)
   gcongr ?_ * _
   refine ENNReal.ofReal_le_ofReal ?_
   unfold Background.yCoeff
@@ -744,7 +744,7 @@ theorem isPhaseRegular_FM (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} 
 `g` belongs to the phase regularity class of spatial weight exponent `η'`. -/
 theorem isPhaseRegular_mono_eta {η η' : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g)
     (h : η' ≤ η) : IsPhaseRegular η' g := by
-  refine ⟨hg.1, fun α β m => lt_of_le_of_lt (lintegral_mono fun X => lintegral_mono fun V => ?_)
+  refine ⟨hg.1, fun α β m ↦ lt_of_le_of_lt (lintegral_mono fun X ↦ lintegral_mono fun V ↦ ?_)
     (hg.2 α β m)⟩
   refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_
     (pow_nonneg (bracket_pos V).le _)) (sq_nonneg _))

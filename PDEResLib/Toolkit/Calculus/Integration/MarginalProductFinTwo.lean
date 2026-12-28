@@ -44,13 +44,13 @@ theorem lintegral_marginal_zero_mul_marginal_one {f g : (∀ i, X i) → ℝ≥0
   · simp only [lintegral_of_isEmpty, zero_mul]
   obtain ⟨x₀⟩ := hne
   -- the marginals as `lmarginal`s
-  have hA : ∀ x, ∫⁻ s, f (update x 0 s) ∂μ 0 = (∫⋯∫⁻_{0}, f ∂μ) x := fun x => by
+  have hA : ∀ x, ∫⁻ s, f (update x 0 s) ∂μ 0 = (∫⋯∫⁻_{0}, f ∂μ) x := fun x ↦ by
     rw [lmarginal_singleton]
-  have hB : ∀ x, ∫⁻ t, g (update x 1 t) ∂μ 1 = (∫⋯∫⁻_{1}, g ∂μ) x := fun x => by
+  have hB : ∀ x, ∫⁻ t, g (update x 1 t) ∂μ 1 = (∫⋯∫⁻_{1}, g ∂μ) x := fun x ↦ by
     rw [lmarginal_singleton]
   have hAm : Measurable (∫⋯∫⁻_{0}, f ∂μ) := hf.lmarginal μ
   have hBm : Measurable (∫⋯∫⁻_{1}, g ∂μ) := hg.lmarginal μ
-  have hABm : Measurable (fun x => (∫⋯∫⁻_{0}, f ∂μ) x * (∫⋯∫⁻_{1}, g ∂μ) x) := hAm.mul hBm
+  have hABm : Measurable (fun x ↦ (∫⋯∫⁻_{0}, f ∂μ) x * (∫⋯∫⁻_{1}, g ∂μ) x) := hAm.mul hBm
   have h10 : (1 : Fin 2) ∉ ({0} : Finset (Fin 2)) := by decide
   have h01 : (0 : Fin 2) ∉ ({1} : Finset (Fin 2)) := by decide
   have huniv1 : (Finset.univ : Finset (Fin 2)) = insert 1 {0} := by decide
@@ -58,22 +58,22 @@ theorem lintegral_marginal_zero_mul_marginal_one {f g : (∀ i, X i) → ℝ≥0
   calc ∫⁻ x, (∫⁻ s, f (update x 0 s) ∂μ 0) * (∫⁻ t, g (update x 1 t) ∂μ 1) ∂Measure.pi μ
       = ∫⁻ x, (∫⋯∫⁻_{0}, f ∂μ) x * (∫⋯∫⁻_{1}, g ∂μ) x ∂Measure.pi μ := by
         simp only [hA, hB]
-    _ = (∫⋯∫⁻_insert 1 {0}, (fun x => (∫⋯∫⁻_{0}, f ∂μ) x * (∫⋯∫⁻_{1}, g ∂μ) x) ∂μ) x₀ := by
+    _ = (∫⋯∫⁻_insert 1 {0}, (fun x ↦ (∫⋯∫⁻_{0}, f ∂μ) x * (∫⋯∫⁻_{1}, g ∂μ) x) ∂μ) x₀ := by
         rw [lintegral_eq_lmarginal_univ x₀, huniv1]
     _ = ∫⁻ x₁, ∫⁻ y₀, (∫⋯∫⁻_{0}, f ∂μ) (update (update x₀ 1 x₁) 0 y₀)
           * (∫⋯∫⁻_{1}, g ∂μ) (update (update x₀ 1 x₁) 0 y₀) ∂μ 0 ∂μ 1 := by
         rw [lmarginal_insert _ hABm h10, lmarginal_singleton]
     _ = ∫⁻ x₁, ∫⁻ y₀, (∫⋯∫⁻_{0}, f ∂μ) (update x₀ 1 x₁)
           * (∫⋯∫⁻_{1}, g ∂μ) (update x₀ 0 y₀) ∂μ 0 ∂μ 1 := by
-        refine lintegral_congr fun x₁ => lintegral_congr fun y₀ => ?_
+        refine lintegral_congr fun x₁ ↦ lintegral_congr fun y₀ ↦ ?_
         rw [lmarginal_update_of_mem μ (Finset.mem_singleton_self 0),
           update_comm (show (1 : Fin 2) ≠ 0 by decide),
           lmarginal_update_of_mem μ (Finset.mem_singleton_self 1)]
     _ = (∫⁻ x₁, (∫⋯∫⁻_{0}, f ∂μ) (update x₀ 1 x₁) ∂μ 1)
           * (∫⁻ y₀, (∫⋯∫⁻_{1}, g ∂μ) (update x₀ 0 y₀) ∂μ 0) := by
-        have hBm' : Measurable fun y₀ => (∫⋯∫⁻_{1}, g ∂μ) (update x₀ 0 y₀) :=
+        have hBm' : Measurable fun y₀ ↦ (∫⋯∫⁻_{1}, g ∂μ) (update x₀ 0 y₀) :=
           hBm.comp (measurable_update x₀)
-        have hAm' : Measurable fun x₁ => (∫⋯∫⁻_{0}, f ∂μ) (update x₀ 1 x₁) :=
+        have hAm' : Measurable fun x₁ ↦ (∫⋯∫⁻_{0}, f ∂μ) (update x₀ 1 x₁) :=
           hAm.comp (measurable_update x₀)
         simp_rw [lintegral_const_mul _ hBm']
         rw [lintegral_mul_const _ hAm']
@@ -87,7 +87,7 @@ theorem lintegral_marginal_zero_mul_marginal_one_volume {f g : (Fin 2 → ℝ) �
     (hf : Measurable f) (hg : Measurable g) :
     ∫⁻ x, (∫⁻ s, f (update x 0 s)) * (∫⁻ t, g (update x 1 t))
       = (∫⁻ x, f x) * (∫⁻ x, g x) := by
-  have := lintegral_marginal_zero_mul_marginal_one (fun _ : Fin 2 => (volume : Measure ℝ)) hf hg
+  have := lintegral_marginal_zero_mul_marginal_one (fun _ : Fin 2 ↦ (volume : Measure ℝ)) hf hg
   simpa only [← volume_pi] using this
 
 end Background

@@ -31,7 +31,7 @@ noncomputable def timeCutoff (t : ℝ) : ℝ := Real.smoothTransition (2 * t - 1
 
 /-- `timeCutoff` is smooth. -/
 theorem contDiff_timeCutoff : ContDiff ℝ ∞ timeCutoff := by
-  show ContDiff ℝ ∞ fun t => Real.smoothTransition (2 * t - 1 / 2)
+  show ContDiff ℝ ∞ fun t ↦ Real.smoothTransition (2 * t - 1 / 2)
   exact Real.smoothTransition.contDiff.comp (by fun_prop)
 
 /-- If `t ≤ 1 / 4`, then `timeCutoff t` vanishes. -/
@@ -74,9 +74,9 @@ theorem integral_timeProduct_eq [Fintype ι] (χ : ℝ → ℝ) {ρb : (ι → �
     (t : ℝ) : ∫ x, timeProduct χ ρb t x ∂(vol ι) = ∫ x, timeProduct χ ρb 0 x ∂(vol ι) := by
   rw [integral_timeProduct, integral_timeProduct, h0, mul_zero, mul_zero]
 
-/-- `timeProduct timeCutoff ρb 0` is given pointwise by `fun _ => 0`. -/
+/-- `timeProduct timeCutoff ρb 0` is given pointwise by `fun _ ↦ 0`. -/
 theorem timeProduct_timeCutoff_zero (ρb : (ι → ℝ) → ℝ) :
-    timeProduct timeCutoff ρb 0 = fun _ => 0 := by
+    timeProduct timeCutoff ρb 0 = fun _ ↦ 0 := by
   funext x; simp [timeProduct]
 
 /-- `timeProduct timeCutoff ρb 1` equals `ρb`. -/
@@ -91,14 +91,14 @@ variable [Fintype ι] [DecidableEq ι]
 time slices in `(0, 1)` are weakly divergence-free. -/
 theorem IsWeakSolution.zero {u : ℝ → (ι → ℝ) → ι → ℝ}
     (hu : ∀ t ∈ Ioo (0 : ℝ) 1, IsWeaklyDivFree (u t)) :
-    IsWeakSolution (fun _ _ => (0 : ℝ)) u where
+    IsWeakSolution (fun _ _ ↦ (0 : ℝ)) u where
   integrable φ := by simp [weakIntegrand]
   eq φ := by simp [weakIntegrand]
   divFree := hu
 
 /-- The zero density solves the weak continuity equation for the given velocity. -/
 theorem IsWeakSolution.zero_of {ρ : ℝ → (ι → ℝ) → ℝ} {u : ℝ → (ι → ℝ) → ι → ℝ}
-    (h : IsWeakSolution ρ u) : IsWeakSolution (fun _ _ => (0 : ℝ)) u :=
+    (h : IsWeakSolution ρ u) : IsWeakSolution (fun _ _ ↦ (0 : ℝ)) u :=
   IsWeakSolution.zero h.divFree
 
 /-! ### A concrete nonzero density with zero mean -/
@@ -134,7 +134,7 @@ theorem integral_modelDensity_sq :
 /-- The model density is not a.e. zero. -/
 theorem modelDensity_not_ae_zero : ¬ (modelDensity P hd =ᵐ[vol (Fin d)] 0) := by
   intro h
-  have h2 : (fun x => modelDensity P hd x ^ 2) =ᵐ[vol (Fin d)] 0 := by
+  have h2 : (fun x ↦ modelDensity P hd x ^ 2) =ᵐ[vol (Fin d)] 0 := by
     filter_upwards [h] with x hx
     simp [hx]
   have := integral_eq_zero_of_ae h2
@@ -145,7 +145,7 @@ theorem modelDensity_not_ae_zero : ¬ (modelDensity P hd =ᵐ[vol (Fin d)] 0) :=
 theorem eLpNorm_modelDensity_ne_zero {p : ℝ≥0∞} (hp : p ≠ 0) :
     eLpNorm (modelDensity P hd) p (vol (Fin d)) ≠ 0 := by
   intro h
-  rw [eLpNorm_eq_zero_iff (contDiff_modelDensity P hd).continuous.aestronglyMeasurable hp] at h
+  rw [eLpNorm_eq_zero_iff hp] at h
   exact modelDensity_not_ae_zero P hd h
 
 end model

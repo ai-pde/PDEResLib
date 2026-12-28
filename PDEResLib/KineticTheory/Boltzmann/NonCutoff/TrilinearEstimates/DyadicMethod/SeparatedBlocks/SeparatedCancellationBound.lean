@@ -26,13 +26,13 @@ theorem HasAngularTailBound.exists_enorm_integral_low_cancellationKernel_convolu
     (h : HasAngularTailBound K s C) (hs : s < 1) (χ : Besov.Cutoff (Vel d))
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) {γ : ℝ} (hγ : -(d : ℝ) < γ) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ j : ℕ, ∀ {ε : ℝ}, 0 < ε → ε < Real.pi / 2 →
-      ∀ φ : ℝ → ℝ, Measurable φ → Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)) →
-      (∀ ξ, 𝓕 (fun z : Vel d => (φ ‖z‖ : ℂ)) ξ =
+      ∀ φ : ℝ → ℝ, Measurable φ → Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) →
+      (∀ ξ, 𝓕 (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) ξ =
         separatedKineticSymbol ρ j
-          (𝓕 (fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v)) ξ) →
+          (𝓕 (fun v : Vel d ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v)) ξ) →
       ∀ {g : Vel d → ℂ}, Integrable g → Function.support (𝓕 g) ⊆ separatedInputShell j →
       ∀ f : 𝓢(Vel d, ℂ),
-      let S : Vel d → ℂ := fun z => (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)
+      let S : Vel d → ℂ := fun z ↦ (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)
       ‖∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] g) v * f v‖ₑ ≤
         B * ENNReal.ofReal (((2 : ℝ) ^ j) ^ (-((d : ℝ) + γ))) *
           (eLpNorm g 2 volume * eLpNorm f 2 volume) := by
@@ -50,8 +50,8 @@ theorem HasAngularTailBound.exists_enorm_integral_low_cancellationKernel_convolu
   -- On the shell `‖ξ‖ ≥ R / 2`, so the Fourier profile of `|v|^γ χ₀` is `O(R^{-(d+γ)})`
   -- Lipschitz along dilations.
   have hF (ξ : Vel d) (hξ : ξ ∈ separatedInputShell j) (c : ℝ) (hc : 1 / 2 ≤ c) (hc₁ : c ≤ 1) :
-      ‖𝓕 (fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) (c • ξ) -
-        𝓕 (fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) ξ‖ ≤
+      ‖𝓕 (fun v : Vel d ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) (c • ξ) -
+        𝓕 (fun v : Vel d ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) ξ‖ ≤
         (M * R ^ (-β)) * (1 - c) := by
     have hJ : ‖ξ‖ ≤ Real.sqrt (1 + ‖ξ‖ ^ 2) := by
       have hsq := Real.sq_sqrt (by positivity : 0 ≤ 1 + ‖ξ‖ ^ 2)
@@ -82,24 +82,24 @@ theorem HasAngularTailBound.exists_enorm_integral_low_cutoff_productDifference_l
     (hχ : ∀ (A : Vel d ≃ₗᵢ[ℝ] Vel d) v, χ (A v) = χ v)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) {γ : ℝ} (hγ : -(d : ℝ) < γ) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ j : ℕ, ∃ φ : ℝ → ℝ,
-      IsSeparatedKineticProfile ρ j (fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
+      IsSeparatedKineticProfile ρ j (fun v : Vel d ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
       ∀ {ε : ℝ}, 0 < ε → ε < Real.pi / 2 →
       ∀ {g p : Vel d → ℝ}, Integrable g → Measurable p →
-        Function.support (𝓕 (fun v => (g v : ℂ))) ⊆ separatedInputShell j →
+        Function.support (𝓕 (fun v ↦ (g v : ℂ))) ⊆ separatedInputShell j →
       ∀ P : 𝓢(Vel d, ℂ), (∀ v, P v = (p v : ℂ)) →
       ‖(↑(∫ vs, g vs * ∫ v, ∫ σ : sphere (0 : Vel d) 1,
         φ ‖v - vs‖ * (K.angularTruncation ε).ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖) *
           (p (postVel v vs σ) - p v) ∂sphereMeasure d) : ℂ)‖ₑ ≤
         B * ENNReal.ofReal (((2 : ℝ) ^ j) ^ (-((d : ℝ) + γ))) *
-          (eLpNorm (fun v => (g v : ℂ)) 2 volume * eLpNorm P 2 volume) := by
-  letI : NeZero d := ⟨by omega⟩
+          (eLpNorm (fun v ↦ (g v : ℂ)) 2 volume * eLpNorm P 2 volume) := by
+  let : NeZero d := ⟨by omega⟩
   obtain ⟨B, hB, H⟩ := h.exists_enorm_integral_low_cancellationKernel_convolution_mul_le
     hs χ hρ hγ
-  refine ⟨B, hB, fun j => ?_⟩
+  refine ⟨B, hB, fun j ↦ ?_⟩
   obtain ⟨φ, hc, hi, he, hF⟩ := exists_real_profile_fourier_annular_low_kineticPower χ hχ hρ hγ j
   refine ⟨φ, ⟨hc, hi, he⟩, ?_⟩
   intro ε hε hεπ g p hg hp hshell P hP
-  have hG : Integrable (fun v => (g v : ℂ)) := Complex.ofRealCLM.integrable_comp hg
+  have hG : Integrable (fun v ↦ (g v : ℂ)) := Complex.ofRealCLM.integrable_comp hg
   rw [h.integral_cutoff_productDifference_eq_fourier hforward hd hε hεπ φ
     hc.measurable hi hg hp P hP, ← h.integral_cancellationKernel_convolution_mul_eq
     hε hεπ φ hc.measurable hi hG P]
@@ -115,13 +115,13 @@ theorem HasAngularTailBound.exists_enorm_partnerProductDifference_low_dyadic_le
     (hχ : ∀ (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) v, χ (A v) = χ v)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) {γ : ℝ} (hγ : -3 < γ) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ j : ℕ, ∃ φ : ℝ → ℝ,
-      IsSeparatedKineticProfile ρ j (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
+      IsSeparatedKineticProfile ρ j (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
       ∀ {ε : ℝ}, 0 < ε → ε < Real.pi / 2 → ∀ l : ℕ,
       ∀ {g : Vel 3 → ℝ}, Integrable g →
-        Function.support (𝓕 (fun v => (g v : ℂ))) ⊆ separatedInputShell j →
+        Function.support (𝓕 (fun v ↦ (g v : ℂ))) ⊆ separatedInputShell j →
       ∀ H T : 𝓢(Vel 3, ℂ), (∀ v, (H v).im = 0) → (∀ v, (T v).im = 0) →
       (∀ ξ, 𝓕 (H : Vel 3 → ℂ) ξ ≠ 0 → ‖ξ‖ < 2 * (2 : ℝ) ^ l) →
-      ‖partnerProductDifference (K.angularTruncation ε) φ g (fun v => (H v).re) T‖ₑ ≤
+      ‖partnerProductDifference (K.angularTruncation ε) φ g (fun v ↦ (H v).re) T‖ₑ ≤
         B * ENNReal.ofReal (((2 : ℝ) ^ j) ^ (-(3 + γ))) *
           ENNReal.ofReal (((2 : ℝ) ^ l) ^ (3 / 2 : ℝ)) *
           (eLpNorm g 2 volume * eLpNorm H 2 volume * eLpNorm T 2 volume) := by
@@ -133,7 +133,7 @@ theorem HasAngularTailBound.exists_enorm_partnerProductDifference_low_dyadic_le
   have hD : D ≠ ⊤ :=
     ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by norm_num) measure_ball_lt_top.ne)
       ENNReal.ofReal_ne_top
-  refine ⟨B * D, ENNReal.mul_ne_top hB hD, fun j => ?_⟩
+  refine ⟨B * D, ENNReal.mul_ne_top hB hD, fun j ↦ ?_⟩
   obtain ⟨φ, hφ, hest⟩ := hb j
   refine ⟨φ, hφ, ?_⟩
   intro ε hε hεπ l g hg hsupp H T hH hT hlow
@@ -149,8 +149,9 @@ theorem HasAngularTailBound.exists_enorm_partnerProductDifference_low_dyadic_le
     have heH : ((H v).re : ℂ) = H v := Complex.ext (by simp) (by simp [hH v])
     have heT : ((T v).re : ℂ) = T v := Complex.ext (by simp) (by simp [hT v])
     rw [hP, Complex.ofReal_mul, heH, heT]
-  have hng : eLpNorm (fun v => (g v : ℂ)) 2 volume = eLpNorm g 2 volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun _ => Complex.norm_real _)
+  have hng : eLpNorm (fun v ↦ (g v : ℂ)) 2 volume = eLpNorm g 2 volume :=
+    eLpNorm_congr_norm_ae (Complex.continuous_ofReal.comp_aestronglyMeasurable hg.aestronglyMeasurable)
+      hg.aestronglyMeasurable (ae_of_all _ fun _ ↦ Complex.norm_real _)
   change ‖partnerProductDifference (K.angularTruncation ε) φ g Hᵣ T‖ₑ ≤ _
   rw [h.partnerProductDifference_angularTruncation_eq_ofReal (by decide) hε hφ.continuous.measurable
     hφ.integrable g Hᵣ T hT]
@@ -177,9 +178,9 @@ theorem HasAngularTailBound.tendsto_signedWeakCollision_of_separated_low_kinetic
     {γ : ℝ} (hγ : -(d : ℝ) < γ) (j : ℕ)
     {φ : ℝ → ℝ} (hφ : Measurable φ)
     (hRep : ∀ z : Vel d, (φ ‖z‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ j
-      (𝓕 (fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v))) z)
+      (𝓕 (fun v : Vel d ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v))) z)
     {g H : Vel d → ℝ} (hg : Integrable g) (hH : Integrable H) (T : 𝓢(Vel d, ℂ)) :
-    Tendsto (fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) φ g H T)
+    Tendsto (fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) φ g H T)
       (𝓝[>] 0) (𝓝 (signedWeakCollision K φ g H T)) := by
   obtain ⟨P, hP⟩ := exists_schwartz_fourierInv_cutoff_low_kineticPower χ hρ hγ j
   refine h.tendsto_signedWeakCollision_angularTruncation_of_schwartz hd hs₀ hs hφ P ?_ hg hH T

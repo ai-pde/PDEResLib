@@ -52,7 +52,7 @@ theorem boot_bar_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
       (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1hat s) < (B'.eps Q δ s) ^ (2 / 3 : ℝ)) →
       ∀ (T : ℝ) W1 Fm, H.IsSystemOn B' δ W1hat W1 Fm T → ∀ s ∈ Ioo 0 T,
       H.BootAt B' δ W1hat W1 Fm s →
-      ∃ D, HasDerivAt (fun τ => H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ)) D s ∧
+      ∃ D, HasDerivAt (fun τ ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ)) D s ∧
         D ≤ -c * ((B'.eps Q δ s)⁻¹ *
             B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) (Fm s) ^ 2) +
           C * (B'.eps Q δ s) ^ (1 / 2 : ℝ) + C * B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell) := by
@@ -109,7 +109,7 @@ theorem boot_bar_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   set I0 := XnInner Wt k' ηb ϖb (W1 s + H.A2 W1hat s) (B'.microForcing s (Fm s)) with hI0
   set Y1 := B'.YkInner Wt s P.ν k' ηb (B'.projMicro s (freeTransport
     (B'.FM s (W1 s + H.A2 W1hat s)))) (Fm s) with hY1
-  set Y2 := B'.YkInner Wt s P.ν k' ηb (B'.projMicro s fun X V =>
+  set Y2 := B'.YkInner Wt s P.ν k' ηb (B'.projMicro s fun X V ↦
     (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s (W1 s + H.A2 W1hat s) X V) (Fm s) with hY2
   have hxb0 : 0 ≤ xb := Real.sqrt_nonneg _
   have hLb0 : 0 ≤ Lb := B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _

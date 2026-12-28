@@ -68,13 +68,13 @@ theorem le_dualValue {c : X × Y → ℝ≥0∞} {μ : Measure X} {ν : Measure 
 /-- **Weak duality**. -/
 theorem dualValue_le_optimalCost (c : X × Y → ℝ≥0∞) (μ : Measure X) (ν : Measure Y) :
     dualValue c μ ν ≤ optimalCost c μ ν :=
-  iSup_le fun _ => iSup_le fun _ => iSup_le fun hφ => iSup_le fun hψ => iSup_le fun h =>
+  iSup_le fun _ ↦ iSup_le fun _ ↦ iSup_le fun hφ ↦ iSup_le fun hψ ↦ iSup_le fun h ↦
     ofReal_integral_add_le_optimalCost hφ hψ h
 
 theorem dualValue_mono {c c' : X × Y → ℝ≥0∞} (hcc : ∀ z, c z ≤ c' z) (μ : Measure X)
     (ν : Measure Y) : dualValue c μ ν ≤ dualValue c' μ ν :=
-  iSup_le fun _ => iSup_le fun _ => iSup_le fun hφ => iSup_le fun hψ => iSup_le fun h =>
-    le_dualValue hφ hψ fun x y => (h x y).trans (hcc (x, y))
+  iSup_le fun _ ↦ iSup_le fun _ ↦ iSup_le fun hφ ↦ iSup_le fun hψ ↦ iSup_le fun h ↦
+    le_dualValue hφ hψ fun x y ↦ (h x y).trans (hcc (x, y))
 
 end Dual
 
@@ -89,11 +89,11 @@ variable {X Y : Type*} [TopologicalSpace X] [PolishSpace X] [MeasurableSpace X] 
 theorem optimalCost_eq_dualValue_of_bounded {c : X × Y → ℝ≥0} (hc : Continuous c) {M : ℝ≥0}
     (hM : ∀ z, c z ≤ M) (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] :
-    optimalCost (fun w => (c w : ℝ≥0∞)) μ ν = dualValue (fun w => (c w : ℝ≥0∞)) μ ν := by
+    optimalCost (fun w ↦ (c w : ℝ≥0∞)) μ ν = dualValue (fun w ↦ (c w : ℝ≥0∞)) μ ν := by
   refine le_antisymm ?_ (dualValue_le_optimalCost _ μ ν)
   obtain ⟨φ, ψ, -, -, hφ, hψ, -, -, -, hle, heq⟩ := exists_dual_pair_of_bounded hc hM μ ν
   rw [← heq]
-  refine le_dualValue hφ hψ fun x y => ?_
+  refine le_dualValue hφ hψ fun x y ↦ ?_
   rw [← ENNReal.ofReal_coe_nnreal]
   exact ENNReal.ofReal_le_ofReal (hle x y)
 
@@ -120,7 +120,7 @@ theorem truncCost_mono (c : X × Y → ℝ≥0) {j k : ℕ} (hjk : j ≤ k) (z :
 
 theorem iSup_truncCost (c : X × Y → ℝ≥0) (z : X × Y) :
     ⨆ k : ℕ, (truncCost c k z : ℝ≥0∞) = c z := by
-  refine le_antisymm (iSup_le fun k => ENNReal.coe_le_coe.mpr (min_le_left _ _)) ?_
+  refine le_antisymm (iSup_le fun k ↦ ENNReal.coe_le_coe.mpr (min_le_left _ _)) ?_
   refine le_iSup_of_le ⌈(c z : ℝ≥0)⌉₊ (ENNReal.coe_le_coe.mpr ?_)
   exact le_min le_rfl (Nat.le_ceil _)
 
@@ -134,24 +134,24 @@ variable {X Y : Type*} [TopologicalSpace X] [PolishSpace X] [MeasurableSpace X] 
 /-- **Truncation**: `inf_π ∫ c dπ = sup_k inf_π ∫ min(c, k) dπ` for a continuous cost. -/
 theorem optimalCost_eq_iSup_trunc {c : X × Y → ℝ≥0} (hc : Continuous c) (μ : Measure X)
     (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
-    optimalCost (fun w => (c w : ℝ≥0∞)) μ ν =
-      ⨆ k : ℕ, optimalCost (fun w => (truncCost c k w : ℝ≥0∞)) μ ν := by
-  set L := ⨆ k : ℕ, optimalCost (fun w => (truncCost c k w : ℝ≥0∞)) μ ν with hL
-  refine le_antisymm ?_ (iSup_le fun k => iInf₂_mono fun π _ =>
-    lintegral_mono fun z => ENNReal.coe_le_coe.mpr (min_le_left _ _))
+    optimalCost (fun w ↦ (c w : ℝ≥0∞)) μ ν =
+      ⨆ k : ℕ, optimalCost (fun w ↦ (truncCost c k w : ℝ≥0∞)) μ ν := by
+  set L := ⨆ k : ℕ, optimalCost (fun w ↦ (truncCost c k w : ℝ≥0∞)) μ ν with hL
+  refine le_antisymm ?_ (iSup_le fun k ↦ iInf₂_mono fun π _ ↦
+    lintegral_mono fun z ↦ ENNReal.coe_le_coe.mpr (min_le_left _ _))
   -- optimal couplings of the truncations
-  have hlsc : ∀ k : ℕ, LowerSemicontinuous fun w => (truncCost c k w : ℝ≥0∞) := fun k =>
+  have hlsc : ∀ k : ℕ, LowerSemicontinuous fun w ↦ (truncCost c k w : ℝ≥0∞) := fun k ↦
     (ENNReal.continuous_coe.comp (continuous_truncCost hc k)).lowerSemicontinuous
-  choose π hπ using fun k : ℕ => exists_isOptimal (hlsc k) μ ν
-  set u : ℕ → ProbabilityMeasure (X × Y) := fun k =>
+  choose π hπ using fun k : ℕ ↦ exists_isOptimal (hlsc k) μ ν
+  set u : ℕ → ProbabilityMeasure (X × Y) := fun k ↦
     ⟨π k, (hπ k).isCoupling.isProbabilityMeasure⟩ with hu
-  have humem : ∀ k, u k ∈ couplingSet μ ν := fun k => (hπ k).isCoupling
+  have humem : ∀ k, u k ∈ couplingSet μ ν := fun k ↦ (hπ k).isCoupling
   obtain ⟨P, hP, hclus⟩ := (isCompact_couplingSet μ ν).exists_clusterPt
     (f := map u atTop) (tendsto_principal.mpr (Eventually.of_forall humem))
   -- `∫ c_j dP ≤ L` for every `j`
   have hj : ∀ j : ℕ, ∫⁻ z, (truncCost c j z : ℝ≥0∞) ∂(P : Measure (X × Y)) ≤ L := by
     intro j
-    refine le_of_forall_lt fun r hr => ?_
+    refine le_of_forall_lt fun r hr ↦ ?_
     have hev : ∀ᶠ Q : ProbabilityMeasure (X × Y) in 𝓝 P,
         r < ∫⁻ z, (truncCost c j z : ℝ≥0∞) ∂(Q : Measure (X × Y)) :=
       lowerSemicontinuous_lintegral (hlsc j) P r hr
@@ -160,19 +160,19 @@ theorem optimalCost_eq_iSup_trunc {c : X × Y → ℝ≥0} (hc : Continuous c) (
     obtain ⟨k, hrk, hjk⟩ := hfreq.exists
     calc r < ∫⁻ z, (truncCost c j z : ℝ≥0∞) ∂(π k) := hrk
       _ ≤ ∫⁻ z, (truncCost c k z : ℝ≥0∞) ∂(π k) :=
-          lintegral_mono fun z => ENNReal.coe_le_coe.mpr (truncCost_mono c hjk z)
-      _ = optimalCost (fun w => (truncCost c k w : ℝ≥0∞)) μ ν := (hπ k).cost_eq
+          lintegral_mono fun z ↦ ENNReal.coe_le_coe.mpr (truncCost_mono c hjk z)
+      _ = optimalCost (fun w ↦ (truncCost c k w : ℝ≥0∞)) μ ν := (hπ k).cost_eq
       _ ≤ L := le_iSup_of_le k le_rfl
   -- monotone convergence
-  have hmeas : ∀ j : ℕ, Measurable fun z => (truncCost c j z : ℝ≥0∞) := fun j =>
+  have hmeas : ∀ j : ℕ, Measurable fun z ↦ (truncCost c j z : ℝ≥0∞) := fun j ↦
     (ENNReal.continuous_coe.comp (continuous_truncCost hc j)).measurable
-  have hmono : Monotone fun (j : ℕ) (z : X × Y) => (truncCost c j z : ℝ≥0∞) :=
-    fun i j hij z => ENNReal.coe_le_coe.mpr (truncCost_mono c hij z)
-  calc optimalCost (fun w => (c w : ℝ≥0∞)) μ ν
-      ≤ transportCost (fun w => (c w : ℝ≥0∞)) (P : Measure (X × Y)) := optimalCost_le hP
+  have hmono : Monotone fun (j : ℕ) (z : X × Y) ↦ (truncCost c j z : ℝ≥0∞) :=
+    fun i j hij z ↦ ENNReal.coe_le_coe.mpr (truncCost_mono c hij z)
+  calc optimalCost (fun w ↦ (c w : ℝ≥0∞)) μ ν
+      ≤ transportCost (fun w ↦ (c w : ℝ≥0∞)) (P : Measure (X × Y)) := optimalCost_le hP
     _ = ⨆ j : ℕ, ∫⁻ z, (truncCost c j z : ℝ≥0∞) ∂(P : Measure (X × Y)) := by
         rw [transportCost, ← lintegral_iSup hmeas hmono]
-        refine lintegral_congr fun z => ?_
+        refine lintegral_congr fun z ↦ ?_
         exact (iSup_truncCost c z).symm
     _ ≤ L := iSup_le hj
 
@@ -180,12 +180,12 @@ theorem optimalCost_eq_iSup_trunc {c : X × Y → ℝ≥0} (hc : Continuous c) (
 `inf_π ∫ c dπ = sup_{φ ⊕ ψ ≤ c} ∫ φ dμ + ∫ ψ dν`. -/
 theorem optimalCost_eq_dualValue {c : X × Y → ℝ≥0} (hc : Continuous c) (μ : Measure X)
     (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
-    optimalCost (fun w => (c w : ℝ≥0∞)) μ ν = dualValue (fun w => (c w : ℝ≥0∞)) μ ν := by
+    optimalCost (fun w ↦ (c w : ℝ≥0∞)) μ ν = dualValue (fun w ↦ (c w : ℝ≥0∞)) μ ν := by
   refine le_antisymm ?_ (dualValue_le_optimalCost _ μ ν)
   rw [optimalCost_eq_iSup_trunc hc]
-  refine iSup_le fun k => ?_
+  refine iSup_le fun k ↦ ?_
   rw [optimalCost_eq_dualValue_of_bounded (continuous_truncCost hc k) (truncCost_le c k)]
-  exact dualValue_mono (fun z => ENNReal.coe_le_coe.mpr (min_le_left _ _)) μ ν
+  exact dualValue_mono (fun z ↦ ENNReal.coe_le_coe.mpr (min_le_left _ _)) μ ν
 
 end Strong
 
@@ -196,12 +196,12 @@ section KR
 variable {X : Type*} [MetricSpace X] [PolishSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- The distance as a cost. -/
-def nndistCost (z : X × X) : ℝ≥0 := nndist z.1 z.2
+def nndistCost (z : X × X) : ℝ≥0 := nnDist z.1 z.2
 
 omit [PolishSpace X] [MeasurableSpace X] [BorelSpace X] in
-theorem distCost_one_eq : (distCost 1 : X × X → ℝ≥0∞) = fun z => (nndistCost z : ℝ≥0∞) := by
+theorem distCost_one_eq : (distCost 1 : X × X → ℝ≥0∞) = fun z ↦ (nndistCost z : ℝ≥0∞) := by
   funext z
-  rw [distCost, ENNReal.rpow_one, edist_nndist]
+  rw [distCost, ENNReal.rpow_one, eDist_nnDist]
   rfl
 
 /-- **Kantorovich–Rubinstein duality**: `W₁(μ, ν) = sup {∫ f dμ − ∫ f dν : f 1-Lipschitz}`. -/
@@ -209,14 +209,14 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] :
     wasserstein 1 μ ν = ⨆ (f : X → ℝ) (_ : LipschitzWith 1 f) (_ : Integrable f μ)
       (_ : Integrable f ν), ENNReal.ofReal (∫ x, f x ∂μ - ∫ x, f x ∂ν) := by
-  have hW : wasserstein 1 μ ν = optimalCost (fun w => (nndistCost w : ℝ≥0∞)) μ ν := by
+  have hW : wasserstein 1 μ ν = optimalCost (fun w ↦ (nndistCost w : ℝ≥0∞)) μ ν := by
     rw [wasserstein, div_one, ENNReal.rpow_one, distCost_one_eq]
-  have hcont : Continuous (nndistCost : X × X → ℝ≥0) := continuous_nndist
+  have hcont : Continuous (nndistCost : X × X → ℝ≥0) := continuous_nnDist
   rw [hW]
   apply le_antisymm
   · -- `≤`: dual pairs of the truncated distances yield `1`-Lipschitz functions
     rw [optimalCost_eq_iSup_trunc hcont]
-    refine iSup_le fun k => ?_
+    refine iSup_le fun k ↦ ?_
     obtain ⟨φ, ψ, -, hψm, hφ, hψ, hφb, hψb, hψeq, hle, heq⟩ :=
       exists_dual_pair_of_bounded (continuous_truncCost hcont k) (truncCost_le _ k) μ ν
     rw [← heq]
@@ -224,36 +224,38 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
     have hd : ∀ x y y' : X, (truncCost nndistCost k (x, y) : ℝ) ≤
         (truncCost nndistCost k (x, y') : ℝ) + dist y y' := by
       intro x y y'
-      simp only [truncCost, nndistCost, NNReal.coe_min, coe_nndist, NNReal.coe_natCast]
+      simp only [truncCost, nndistCost, NNReal.coe_min, coe_nnDist, NNReal.coe_natCast]
       have := dist_triangle x y' y
       rw [dist_comm y' y] at this
+      change min (dist x y) (k : ℝ) ≤ min (dist x y') (k : ℝ) + dist y y'
       rcases le_total (dist x y') k with h | h
       · rw [min_eq_left h]; exact (min_le_left _ _).trans this
       · rw [min_eq_right h]; linarith [min_le_right (dist x y) (k : ℝ), dist_nonneg (x := y)
           (y := y')]
-    have hbdd : ∀ y, BddBelow (range fun x => (truncCost nndistCost k (x, y) : ℝ) - φ x) :=
-      fun y => ⟨ψ y, by rintro _ ⟨x, rfl⟩; have := hle x y; simp only at this ⊢; linarith⟩
-    have hlip : LipschitzWith 1 ψ := LipschitzWith.of_le_add fun y y' => by
+    have hbdd : ∀ y, BddBelow (range fun x ↦ (truncCost nndistCost k (x, y) : ℝ) - φ x) :=
+      fun y ↦ ⟨ψ y, by rintro _ ⟨x, rfl⟩; have := hle x y; simp only at this ⊢; linarith⟩
+    have hlip : LipschitzWith 1 ψ := LipschitzWith.of_le_add fun y y' ↦ by
       rw [hψeq y, hψeq y']
       have : (⨅ x, ((truncCost nndistCost k (x, y) : ℝ) - φ x)) - dist y y' ≤
           ⨅ x, ((truncCost nndistCost k (x, y') : ℝ) - φ x) := by
-        haveI : Nonempty X := ⟨y⟩
-        refine le_ciInf fun x => ?_
+        have : Nonempty X := ⟨y⟩
+        refine le_ciInf fun x ↦ ?_
         have h1 : (⨅ x, ((truncCost nndistCost k (x, y) : ℝ) - φ x)) ≤
             (truncCost nndistCost k (x, y) : ℝ) - φ x := ciInf_le (hbdd y) x
         have h2 := hd x y y'
         linarith
       linarith
-    have hfl : LipschitzWith 1 fun x => -ψ x := hlip.neg
+    have hfl : LipschitzWith 1 fun x ↦ -ψ x := hlip.neg
     have hψμ : Integrable ψ μ := Integrable.of_bound hψm.aestronglyMeasurable (k : ℝ)
-      (ae_of_all _ fun x => by rw [Real.norm_eq_abs]; exact hψb x)
+      (ae_of_all _ fun x ↦ by rw [Real.norm_eq_abs]; exact hψb x)
     -- `φ ≤ −ψ`
-    have hφψ : ∀ x, φ x ≤ -ψ x := fun x => by
+    have hφψ : ∀ x, φ x ≤ -ψ x := fun x ↦ by
       have := hle x x
-      simp only [truncCost, nndistCost, nndist_self, zero_le, min_eq_left,
-        NNReal.coe_zero] at this
+      have h0 : (truncCost nndistCost k (x, x) : ℝ) = 0 :=
+        NNReal.coe_eq_zero.2 (le_antisymm ((min_le_left _ _).trans (nnDist_self x).le) zero_le)
+      rw [h0] at this
       linarith
-    refine le_iSup_of_le (fun x => -ψ x) <| le_iSup_of_le hfl <| le_iSup_of_le hψμ.neg <|
+    refine le_iSup_of_le (fun x ↦ -ψ x) <| le_iSup_of_le hfl <| le_iSup_of_le hψμ.neg <|
       le_iSup_of_le hψ.neg (ENNReal.ofReal_le_ofReal ?_)
     have hint : ∫ x, φ x ∂μ ≤ ∫ x, -ψ x ∂μ := integral_mono hφ hψμ.neg hφψ
     rw [integral_neg] at hint
@@ -261,13 +263,14 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
     rw [integral_neg, integral_neg]
     linarith
   · -- `≥`: weak duality with `(f, −f)`
-    refine iSup_le fun f => iSup_le fun hf => iSup_le fun hfμ => iSup_le fun hfν => ?_
-    have h := ofReal_integral_add_le_optimalCost (c := fun w => (nndistCost w : ℝ≥0∞))
-      hfμ hfν.neg fun x y => by
+    refine iSup_le fun f ↦ iSup_le fun hf ↦ iSup_le fun hfμ ↦ iSup_le fun hfν ↦ ?_
+    have h := ofReal_integral_add_le_optimalCost (c := fun w ↦ (nndistCost w : ℝ≥0∞))
+      hfμ hfν.neg fun x y ↦ by
         rw [← ENNReal.ofReal_coe_nnreal]
         refine ENNReal.ofReal_le_ofReal ?_
-        simp only [Pi.neg_apply, nndistCost, coe_nndist, ← sub_eq_add_neg]
-        exact (le_abs_self _).trans (by simpa [Real.dist_eq] using hf.dist_le_mul x y)
+        simp only [Pi.neg_apply, nndistCost, coe_nnDist, ← sub_eq_add_neg]
+        exact (le_abs_self _).trans
+          (by simpa only [Real.dist_eq, NNReal.coe_one, one_mul] using! hf.dist_le_mul x y)
     simpa [integral_neg, sub_eq_add_neg] using h
 
 end KR

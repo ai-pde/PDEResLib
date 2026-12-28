@@ -55,11 +55,11 @@ structure TailFunctional (G : CylinderGeometry X μ) where
   scale. -/
   mono : ∀ v w z r, (∀ y, |v y| ≤ |w y|) → tail v z r ≤ tail w z r
   /-- Scalar multiplication multiplies the tail by the extended norm of the scalar. -/
-  smul : ∀ (a : ℝ) v z r, tail (fun y => a * v y) z r = ‖a‖ₑ * tail v z r
+  smul : ∀ (a : ℝ) v z r, tail (fun y ↦ a * v y) z r = ‖a‖ₑ * tail v z r
   /-- The tail is subadditive when the second summand is almost everywhere measurable. -/
   add_le : ∀ v w z r, AEMeasurable w μ → tail (v + w) z r ≤ tail v z r + tail w z r
   /-- The tail of the constant function one is at most `C` at every positive scale. -/
-  const_le : ∀ z r, 0 < r → tail (fun _ => 1) z r ≤ ENNReal.ofReal C
+  const_le : ∀ z r, 0 < r → tail (fun _ ↦ 1) z r ≤ ENNReal.ofReal C
   /-- Pullback by a cylinder dilation identifies the centered tail with the original tail at the
   rescaled radius. -/
   scale : ∀ v z r ρ, 0 < r → 0 < ρ → tail (v ∘ G.map z r) G.origin ρ = tail v z (r * ρ)
@@ -81,7 +81,7 @@ variable {G : CylinderGeometry X μ}
 def MeasureToPointwiseTail (T : TailFunctional G) (S : X → ℝ → Set (X → ℝ)) (μ₀ θ ε₀ : ℝ) :
     Prop :=
   ∀ u ∈ S G.origin 1, (∀ᵐ y ∂μ.restrict (G.cyl G.origin 1), u y ≤ 1) →
-    T.tail (fun y => max (u y - 1) 0) G.origin 1 ≤ ENNReal.ofReal ε₀ →
+    T.tail (fun y ↦ max (u y - 1) 0) G.origin 1 ≤ ENNReal.ofReal ε₀ →
     ENNReal.ofReal μ₀ * μ (G.cyl G.origin 1) ≤ μ {y | y ∈ G.cyl G.origin 1 ∧ u y ≤ 0} →
     ∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), u y ≤ 1 - θ
 
@@ -92,20 +92,20 @@ theorem TailFunctional.tail_le_of_abs_le (T : TailFunctional G) {f u : X → ℝ
     (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) (h : ∀ y, |f y| ≤ c₁ * |u y| + c₂) (z : X) {r : ℝ}
     (hr : 0 < r) :
     T.tail f z r ≤ ENNReal.ofReal c₁ * T.tail u z r + ENNReal.ofReal (c₂ * T.C) := by
-  calc T.tail f z r ≤ T.tail ((fun y => c₁ * |u y|) + fun _ => c₂ * 1) z r :=
-        T.mono _ _ _ _ fun y => by
+  calc T.tail f z r ≤ T.tail ((fun y ↦ c₁ * |u y|) + fun _ ↦ c₂ * 1) z r :=
+        T.mono _ _ _ _ fun y ↦ by
           simp only [Pi.add_apply, mul_one]
           rw [abs_of_nonneg (show 0 ≤ c₁ * |u y| + c₂ by positivity)]
           exact h y
-    _ ≤ T.tail (fun y => c₁ * |u y|) z r + T.tail (fun _ => c₂ * 1) z r :=
+    _ ≤ T.tail (fun y ↦ c₁ * |u y|) z r + T.tail (fun _ ↦ c₂ * 1) z r :=
         T.add_le _ _ _ _ aemeasurable_const
-    _ = ENNReal.ofReal c₁ * T.tail (fun y => |u y|) z r +
-          ENNReal.ofReal c₂ * T.tail (fun _ => 1) z r := by
-        rw [T.smul c₁ (fun y => |u y|), T.smul c₂ (fun _ => 1), Real.enorm_eq_ofReal hc₁,
-          Real.enorm_eq_ofReal hc₂]
+    _ = ENNReal.ofReal c₁ * T.tail (fun y ↦ |u y|) z r +
+          ENNReal.ofReal c₂ * T.tail (fun _ ↦ 1) z r := by
+        rw [T.smul c₁ (fun y ↦ |u y|), T.smul c₂ (fun _ ↦ 1), Real.eNorm_eq_ofReal hc₁,
+          Real.eNorm_eq_ofReal hc₂]
     _ ≤ ENNReal.ofReal c₁ * T.tail u z r + ENNReal.ofReal c₂ * ENNReal.ofReal T.C := by
         gcongr
-        · exact T.mono _ _ _ _ fun y => (abs_abs _).le
+        · exact T.mono _ _ _ _ fun y ↦ (abs_abs _).le
         · exact T.const_le z r hr
     _ = _ := by rw [← ENNReal.ofReal_mul hc₂]
 
@@ -143,16 +143,16 @@ theorem TailFunctional.tail_excess_le (T : TailFunctional G) {u : X → ℝ} {M 
     (hT : T.tail u G.origin 1 ≤ ENNReal.ofReal M) {z : X} (hz : z ∈ G.cyl G.origin (1 / 2))
     {k : ℕ} {β : ℕ → ℝ} (hβ : ∀ i ≤ k, ∀ᵐ y ∂μ.restrict (G.cyl z ((1 / 2) ^ (i + 1))), u y ≤ β i)
     (hβk : ∀ i ≤ k, β i - β k ≤ K * M / lam ^ i - K * M / lam ^ k) (hβM : -M ≤ β k) :
-    T.tail (fun y => max (2 * (u y - β k) / (K * M / lam ^ k)) 0) z ((1 / 2) ^ (k + 1)) ≤
+    T.tail (fun y ↦ max (2 * (u y - β k) / (K * M / lam ^ k)) 0) z ((1 / 2) ^ (k + 1)) ≤
       ENNReal.ofReal (T.C * ∑ j ∈ Finset.range k, (2 : ℝ) ^ (-(T.σ * j)) *
         (2 * (lam ^ (j + 1) - 1)) + 6 * T.C ^ 2 * (2 : ℝ) ^ (-(T.σ * k)) * lam ^ k / K) := by
   have hC := T.C_pos
   have hlam0 : 0 < lam := by linarith
   set ω := K * M / lam ^ k with hω_def
   have hω : 0 < ω := by positivity
-  set f : X → ℝ := fun y => max (2 * (u y - β k) / ω) 0
-  have hdec := T.decomp f z ((1 / 2) ^ (k + 1)) k (fun j => 2 * (lam ^ (j + 1) - 1))
-    (by positivity) fun j hj => by
+  set f : X → ℝ := fun y ↦ max (2 * (u y - β k) / ω) 0
+  have hdec := T.decomp f z ((1 / 2) ^ (k + 1)) k (fun j ↦ 2 * (lam ^ (j + 1) - 1))
+    (by positivity) fun j hj ↦ by
       obtain ⟨i, rfl⟩ : ∃ i, k = i + (j + 1) := ⟨k - (j + 1), by omega⟩
       have hrad : (2 : ℝ) ^ (j + 1) * (1 / 2) ^ (i + (j + 1) + 1) = (1 / 2) ^ (i + 1) := by
         rw [show i + (j + 1) + 1 = (i + 1) + (j + 1) by ring, pow_add (1 / 2 : ℝ) (i + 1) (j + 1),
@@ -173,7 +173,7 @@ theorem TailFunctional.tail_excess_le (T : TailFunctional G) {u : X → ℝ} {M 
       rw [pow_succ, ← mul_assoc, ← mul_pow]; norm_num]
     calc T.tail f z (1 / 2)
         ≤ ENNReal.ofReal (2 / ω) * T.tail u z (1 / 2) + ENNReal.ofReal (2 * M / ω * T.C) :=
-          T.tail_le_of_abs_le (by positivity) (by positivity) (fun y => by
+          T.tail_le_of_abs_le (by positivity) (by positivity) (fun y ↦ by
             rw [abs_of_nonneg (le_max_right _ _)]
             refine max_le ?_ (by positivity)
             have : 2 * (u y - β k) / ω = 2 / ω * (u y - β k) := by ring
@@ -188,7 +188,7 @@ theorem TailFunctional.tail_excess_le (T : TailFunctional G) {u : X → ℝ} {M 
             (by positivity)]
           congr 1; ring
   have hsum : 0 ≤ ∑ j ∈ Finset.range k, (2 : ℝ) ^ (-(T.σ * j)) * (2 * (lam ^ (j + 1) - 1)) :=
-    Finset.sum_nonneg fun j _ => by
+    Finset.sum_nonneg fun j _ ↦ by
       have := one_le_pow₀ (n := j + 1) hlam
       have := Real.rpow_pos_of_pos (two_pos : (0 : ℝ) < 2) (-(T.σ * j))
       positivity
@@ -213,18 +213,18 @@ theorem unit_dichotomy_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInv
     {T : TailFunctional G} {μ₀ θ ε₀ : ℝ} (hμ₀' : μ₀ ≤ 1 / 2)
     (hMP : MeasureToPointwiseTail T S μ₀ θ ε₀) {w : X → ℝ} (hw : w ∈ S G.origin 1)
     (h1 : ∀ᵐ y ∂μ.restrict (G.cyl G.origin 1), w y ≤ 1 ∧ -w y ≤ 1)
-    (ht1 : T.tail (fun y => max (w y - 1) 0) G.origin 1 ≤ ENNReal.ofReal ε₀)
-    (ht2 : T.tail (fun y => max (-w y - 1) 0) G.origin 1 ≤ ENNReal.ofReal ε₀) :
+    (ht1 : T.tail (fun y ↦ max (w y - 1) 0) G.origin 1 ≤ ENNReal.ofReal ε₀)
+    (ht2 : T.tail (fun y ↦ max (-w y - 1) 0) G.origin 1 ≤ ENNReal.ofReal ε₀) :
     (∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), w y ≤ 1 - θ) ∨
       ∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), -w y ≤ 1 - θ := by
   set Q := G.cyl G.origin 1
   by_cases hA : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0}
-  · exact .inl (hMP w hw (h1.mono fun _ h => h.1) ht1 hA)
+  · exact .inl (hMP w hw (h1.mono fun _ h ↦ h.1) ht1 hA)
   by_cases hB : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ -w y ≤ 0}
-  · exact .inr (hMP _ (hS.neg _ _ w hw) (h1.mono fun _ h => h.2) ht2 hB)
+  · exact .inr (hMP _ (hS.neg _ _ w hw) (h1.mono fun _ h ↦ h.2) ht2 hB)
   exfalso
   have hcov : μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0} + μ {y | y ∈ Q ∧ -w y ≤ 0} :=
-    (measure_mono fun y hy => by
+    (measure_mono fun y hy ↦ by
       rcases le_total (w y) 0 with h | h
       exacts [.inl ⟨hy, h⟩, .inr ⟨hy, by linarith⟩]).trans (measure_union_le _ _)
   have h2 : ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ 1 := by
@@ -243,16 +243,16 @@ theorem decay_step_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvaria
     (hMP : MeasureToPointwiseTail T S μ₀ θ ε₀) {z : X} {r : ℝ} (hr : 0 < r) {u : X → ℝ}
     (hu : u ∈ S z r) {a b ω ω' : ℝ} (hω : 0 < ω) (hab : b - a = ω) (hω' : (1 - θ / 2) * ω ≤ ω')
     (hω'' : ω' ≤ ω) (h : ∀ᵐ y ∂μ.restrict (G.cyl z r), a ≤ u y ∧ u y ≤ b)
-    (ht1 : T.tail (fun y => max (2 * (u y - b) / ω) 0) z r ≤ ENNReal.ofReal ε₀)
-    (ht2 : T.tail (fun y => max (2 * (-u y - -a) / ω) 0) z r ≤ ENNReal.ofReal ε₀) :
+    (ht1 : T.tail (fun y ↦ max (2 * (u y - b) / ω) 0) z r ≤ ENNReal.ofReal ε₀)
+    (ht2 : T.tail (fun y ↦ max (2 * (-u y - -a) / ω) 0) z r ≤ ENNReal.ofReal ε₀) :
     ∃ a', a ≤ a' ∧ a' + ω' ≤ b ∧
       ∀ᵐ y ∂μ.restrict (G.cyl z (r / 2)), a' ≤ u y ∧ u y ≤ a' + ω' := by
   have hsub : G.cyl z (r / 2) ⊆ G.cyl z r := G.cyl_mono z (by linarith)
   have h' := ae_restrict_of_ae_restrict_of_subset hsub h
   -- normalize: `v = (2u − (a + b))/ω`, so `|v| ≤ 1` on `Q_r(z)`
-  set v : X → ℝ := fun y => 2 / ω * u y + -(a + b) / ω
+  set v : X → ℝ := fun y ↦ 2 / ω * u y + -(a + b) / ω
   have hv : v ∈ S z r := hS.affine z r u hu _ _ (by positivity)
-  have hvs : ∀ y, v y * ω = 2 * u y - (a + b) := fun y => by
+  have hvs : ∀ y, v y * ω = 2 * u y - (a + b) := fun y ↦ by
     simp only [v]; field_simp; ring
   have hv1 : ∀ᵐ y ∂μ.restrict (G.cyl z (r * 1)), v y ≤ 1 ∧ -v y ≤ 1 := by
     rw [mul_one]
@@ -260,23 +260,23 @@ theorem decay_step_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvaria
     have := hvs y
     constructor <;> nlinarith
   rw [ae_restrict_cyl_iff hr one_pos] at hv1
-  have hexc1 : (fun y => max ((v ∘ G.map z r) y - 1) 0) =
-      (fun y => max (2 * (u y - b) / ω) 0) ∘ G.map z r := by
+  have hexc1 : (fun y ↦ max ((v ∘ G.map z r) y - 1) 0) =
+      (fun y ↦ max (2 * (u y - b) / ω) 0) ∘ G.map z r := by
     funext y; simp only [Function.comp, v]; congr 1; field_simp; linarith
-  have hexc2 : (fun y => max (-(v ∘ G.map z r) y - 1) 0) =
-      (fun y => max (2 * (-u y - -a) / ω) 0) ∘ G.map z r := by
+  have hexc2 : (fun y ↦ max (-(v ∘ G.map z r) y - 1) 0) =
+      (fun y ↦ max (2 * (-u y - -a) / ω) 0) ∘ G.map z r := by
     funext y; simp only [Function.comp, v]; congr 1; field_simp; linarith
   have hhalf : r * (1 / 2) = r / 2 := by ring
   rcases unit_dichotomy_tail hS hμ₀' hMP (hS.rescale z r hr v hv) hv1
     (by rw [hexc1, T.scale _ _ _ _ hr one_pos, mul_one]; exact ht1)
     (by rw [hexc2, T.scale _ _ _ _ hr one_pos, mul_one]; exact ht2) with hw | hw
-  · replace hw := (ae_restrict_cyl_iff (P := fun y => v y ≤ 1 - θ) hr one_half_pos).mpr hw
+  · replace hw := (ae_restrict_cyl_iff (P := fun y ↦ v y ≤ 1 - θ) hr one_half_pos).mpr hw
     rw [hhalf] at hw
     refine ⟨a, by rfl, by linarith, ?_⟩
     filter_upwards [h', hw] with y hy hwy
     have := hvs y
     exact ⟨hy.1, by nlinarith⟩
-  · replace hw := (ae_restrict_cyl_iff (P := fun y => -v y ≤ 1 - θ) hr one_half_pos).mpr hw
+  · replace hw := (ae_restrict_cyl_iff (P := fun y ↦ -v y ≤ 1 - θ) hr one_half_pos).mpr hw
     rw [hhalf] at hw
     refine ⟨b - ω', by linarith, by linarith, ?_⟩
     filter_upwards [h', hw] with y hy hwy
@@ -299,15 +299,15 @@ theorem decay_iterate_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInva
     (k : ℕ) :
     ∃ a b : ℕ → ℝ, Monotone a ∧ Antitone b ∧ ∀ i ≤ k, b i - a i = K * M / lam ^ i ∧
       ∀ᵐ y ∂μ.restrict (G.cyl z ((1 / 2) ^ (i + 1))), a i ≤ u y ∧ u y ≤ b i := by
-  have hsub : ∀ k : ℕ, G.cyl z ((1 / 2) ^ (k + 1)) ⊆ G.cyl G.origin 1 := fun k =>
+  have hsub : ∀ k : ℕ, G.cyl z ((1 / 2) ^ (k + 1)) ⊆ G.cyl G.origin 1 := fun k ↦
     G.cyl_subset z hz _ (by positivity) (by
       rw [pow_succ]; exact mul_le_of_le_one_left (by positivity) (pow_le_one₀ (by norm_num)
         (by norm_num)))
   have hlam0 : 0 < lam := by linarith
   induction k with
   | zero =>
-    refine ⟨fun _ => -(K * M / 2), fun _ => K * M / 2, monotone_const, antitone_const,
-      fun i hi => ?_⟩
+    refine ⟨fun _ ↦ -(K * M / 2), fun _ ↦ K * M / 2, monotone_const, antitone_const,
+      fun i hi ↦ ?_⟩
     obtain rfl : i = 0 := by omega
     refine ⟨by ring, ?_⟩
     filter_upwards [ae_restrict_of_ae_restrict_of_subset (hsub 0) hM] with y hy
@@ -323,13 +323,13 @@ theorem decay_iterate_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInva
       (hk.and (ae_restrict_of_ae_restrict_of_subset (hsub k) hM))
     obtain ⟨hy4, hy5⟩ := abs_le.mp hy3
     have ht1 := T.tail_excess_le (K := K) (k := k) hM0 (by linarith) hlam hM hT hz (β := b)
-      (fun i hi => (h i hi).2.mono fun _ hy => hy.2)
-      (fun i hi => by linarith [(h i hi).1, ha hi]) (by linarith)
-    have ht2 := T.tail_excess_le (u := fun y => -u y) (K := K) (k := k) hM0 (by linarith) hlam
-      (hM.mono fun y hy => by rwa [abs_neg]) ((T.mono _ _ _ _ fun y => (abs_neg _).le).trans hT)
-      hz (β := fun i => -a i)
-      (fun i hi => (h i hi).2.mono fun _ hy => neg_le_neg hy.1)
-      (fun i hi => by linarith [(h i hi).1, hb hi]) (by linarith)
+      (fun i hi ↦ (h i hi).2.mono fun _ hy ↦ hy.2)
+      (fun i hi ↦ by linarith [(h i hi).1, ha hi]) (by linarith)
+    have ht2 := T.tail_excess_le (u := fun y ↦ -u y) (K := K) (k := k) hM0 (by linarith) hlam
+      (hM.mono fun y hy ↦ by rwa [abs_neg]) ((T.mono _ _ _ _ fun y ↦ (abs_neg _).le).trans hT)
+      hz (β := fun i ↦ -a i)
+      (fun i hi ↦ (h i hi).2.mono fun _ hy ↦ neg_le_neg hy.1)
+      (fun i hi ↦ by linarith [(h i hi).1, hb hi]) (by linarith)
     have hω' : K * M / lam ^ (k + 1) = ω / lam := by rw [pow_succ, div_div]
     obtain ⟨a', ha', ha'b, hnew⟩ := decay_step_tail hS T hμ₀' hMP (r := (1 / 2) ^ (k + 1))
       (by positivity) (hS.restrict _ _ _ _ (by positivity) (hsub k) hu) hω hab
@@ -338,9 +338,9 @@ theorem decay_iterate_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInva
       (by rw [hω']; exact div_le_self hω.le hlam) hk
       (ht1.trans (ENNReal.ofReal_le_ofReal (hsmall k)))
       (ht2.trans (ENNReal.ofReal_le_ofReal (hsmall k)))
-    refine ⟨fun i => if i ≤ k then a i else a', fun i => if i ≤ k then b i else
-      a' + K * M / lam ^ (k + 1), monotone_nat_of_le_succ fun n => ?_,
-      antitone_nat_of_succ_le fun n => ?_, fun i hi => ?_⟩
+    refine ⟨fun i ↦ if i ≤ k then a i else a', fun i ↦ if i ≤ k then b i else
+      a' + K * M / lam ^ (k + 1), monotone_nat_of_le_succ fun n ↦ ?_,
+      antitone_nat_of_succ_le fun n ↦ ?_, fun i hi ↦ ?_⟩
     · rcases lt_trichotomy n k with hn | rfl | hn
       · simp [hn.le, Nat.succ_le_of_lt hn, ha (Nat.le_succ n)]
       · simpa using ha'
@@ -352,7 +352,7 @@ theorem decay_iterate_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInva
     · rcases (Nat.le_succ_iff.mp hi) with hi | rfl
       · simpa [hi] using h i hi
       · refine ⟨by simp, ?_⟩
-        simp only [Nat.not_succ_le_self, if_false]
+        simp only [Nat.not_succ_le_self, ite_false]
         rwa [show (1 / 2 : ℝ) ^ (k + 1 + 1) = (1 / 2) ^ (k + 1) / 2 by rw [pow_succ]; ring]
 
 /-- `λ^{n+1} − 1 ≤ (λ − 1)(n + 1) λⁿ` for `λ ≥ 1`. -/
@@ -376,17 +376,17 @@ theorem exists_tail_constants {σ C ε₀ θ : ℝ} (hσ : 0 < σ) (hC : 0 < C) 
   set q : ℝ := (2 : ℝ) ^ (-σ)
   have hq0 : 0 < q := by positivity
   have hq1 : q < 1 := Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by linarith)
-  have hpow : ∀ n : ℕ, (2 : ℝ) ^ (-(σ * n)) = q ^ n := fun n => by
+  have hpow : ∀ n : ℕ, (2 : ℝ) ^ (-(σ * n)) = q ^ n := fun n ↦ by
     rw [show -(σ * n) = -σ * n by ring, Real.rpow_mul (by norm_num), Real.rpow_natCast]
   set p : ℝ := (1 + q) / 2 with hp
   have hp0 : 0 ≤ p := by positivity
   have hp1 : p < 1 := by linarith
-  have hsum : Summable fun n : ℕ => ((n : ℝ) + 1) * p ^ n := by
+  have hsum : Summable fun n : ℕ ↦ ((n : ℝ) + 1) * p ^ n := by
     have := (summable_pow_mul_geometric_of_norm_lt_one 1
       (by rwa [Real.norm_of_nonneg hp0])).add (summable_geometric_of_lt_one hp0 hp1)
-    exact this.congr fun n => by ring
+    exact this.congr fun n ↦ by ring
   set B : ℝ := ∑' n : ℕ, ((n : ℝ) + 1) * p ^ n
-  have hB : 0 ≤ B := tsum_nonneg fun n => by positivity
+  have hB : 0 ≤ B := tsum_nonneg fun n ↦ by positivity
   set t : ℝ := ε₀ / (4 * C * (B + 1)) with ht_def
   have ht : 0 < t := by positivity
   have ht' : t * (4 * C * (B + 1)) = ε₀ := by rw [ht_def]; field_simp
@@ -398,14 +398,14 @@ theorem exists_tail_constants {σ C ε₀ θ : ℝ} (hσ : 0 < σ) (hC : 0 < C) 
     · rw [mul_comm, ← le_div_iff₀ hq0]; exact (min_le_right _ _).trans (min_le_left _ _)
     · linarith [(min_le_right (1 + θ / 2) _).trans (min_le_right (p / q) (1 + t))]
   set K := max 2 (12 * C ^ 2 / ε₀)
-  refine ⟨lam, K, hlam1, by nlinarith, le_max_left _ _, fun k => ?_⟩
+  refine ⟨lam, K, hlam1, by nlinarith, le_max_left _ _, fun k ↦ ?_⟩
   replace hlam1 := hlam1.le
   have hK0 : 0 < K := lt_of_lt_of_le two_pos (le_max_left _ _)
   -- near annuli
   have hnear : ∑ j ∈ Finset.range k, (2 : ℝ) ^ (-(σ * j)) * (2 * (lam ^ (j + 1) - 1)) ≤
       2 * (lam - 1) * B := by
     calc _ ≤ ∑ j ∈ Finset.range k, 2 * (lam - 1) * (((j : ℝ) + 1) * p ^ j) :=
-          Finset.sum_le_sum fun j _ => by
+          Finset.sum_le_sum fun j _ ↦ by
             rw [hpow]
             have h1 := pow_succ_sub_one_le hlam1 j
             have h2 : (q * lam) ^ j ≤ p ^ j := pow_le_pow_left₀ (by positivity) hqlam j
@@ -418,7 +418,7 @@ theorem exists_tail_constants {σ C ε₀ θ : ℝ} (hσ : 0 < σ) (hC : 0 < C) 
       _ = 2 * (lam - 1) * ∑ j ∈ Finset.range k, ((j : ℝ) + 1) * p ^ j := by
           rw [Finset.mul_sum]
       _ ≤ 2 * (lam - 1) * B :=
-          mul_le_mul_of_nonneg_left (hsum.sum_le_tsum _ fun n _ => by positivity) (by linarith)
+          mul_le_mul_of_nonneg_left (hsum.sum_le_tsum _ fun n _ ↦ by positivity) (by linarith)
   -- far part
   have hfar : 6 * C ^ 2 * (2 : ℝ) ^ (-(σ * k)) * lam ^ k / K ≤ ε₀ / 2 := by
     rw [hpow, div_le_iff₀ hK0]

@@ -31,20 +31,20 @@ def besselCLM (σ s t : ℝ) (h : t = s - σ) :
   have hK := (χ.exists_besovNorm_besselPotential_le σ).choose_spec
   have hbd : ∀ u : 𝓢'(V, ℂ), χ.besovNorm t p q (besselPotential V ℂ σ u) ≤
       3 * (ENNReal.ofReal ((2 : ℝ) ^ |s|) * (χ.exists_besovNorm_besselPotential_le σ).choose) *
-        χ.besovNorm s p q u := fun u => by
+        χ.besovNorm s p q u := fun u ↦ by
     rw [h]
     exact hK.2 s p q (Fact.out : (1 : ℝ≥0∞) ≤ q) u
   have hKne : 3 * (ENNReal.ofReal ((2 : ℝ) ^ |s|) *
       (χ.exists_besovNorm_besselPotential_le σ).choose) ≠ ∞ :=
     ENNReal.mul_ne_top (by norm_num) (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hK.1)
   LinearMap.mkContinuous
-    { toFun := fun u => BesovSpace.mk (besselPotential V ℂ σ u.toDist)
+    { toFun := fun u ↦ BesovSpace.mk (besselPotential V ℂ σ u.toDist)
         ((hbd u.toDist).trans_lt (ENNReal.mul_lt_top hKne.lt_top u.besovNorm_toDist_lt_top))
-      map_add' := fun u v => by ext; simp
-      map_smul' := fun c u => by ext; simp }
+      map_add' := fun u v ↦ by ext; simp
+      map_smul' := fun c u ↦ by ext; simp }
     (3 * (ENNReal.ofReal ((2 : ℝ) ^ |s|) *
       (χ.exists_besovNorm_besselPotential_le σ).choose)).toReal
-    (fun u => by
+    (fun u ↦ by
       simp only [LinearMap.coe_mk, AddHom.coe_mk, BesovSpace.norm_def, BesovSpace.toDist_mk]
       rw [← ENNReal.toReal_mul]
       exact ENNReal.toReal_mono (ENNReal.mul_ne_top hKne u.besovNorm_toDist_ne_top) (hbd _))
@@ -56,15 +56,15 @@ theorem besselCLM_toDist (σ s t : ℝ) (h : t = s - σ) (u : χ.BesovSpace s p 
 
 /-- **Completeness**: `B^s_{p,q}` is a Banach space for every `s ∈ ℝ`, `1 ≤ p, q ≤ ∞`. -/
 instance completeSpace (s : ℝ) : CompleteSpace (χ.BesovSpace s p q) := by
-  haveI : CompleteSpace (χ.BesovSpace 1 p q) := χ.completeSpace_of_pos (s := 1) one_pos
+  have : CompleteSpace (χ.BesovSpace 1 p q) := χ.completeSpace_of_pos (s := 1) one_pos
   set A := χ.besselCLM (p := p) (q := q) (s - 1) s 1 (by ring)
   set B := χ.besselCLM (p := p) (q := q) (1 - s) 1 s (by ring)
-  have hBA : ∀ u, B (A u) = u := fun u => by
+  have hBA : ∀ u, B (A u) = u := fun u ↦ by
     ext
     rw [besselCLM_toDist, besselCLM_toDist, besselPotential_besselPotential_apply]
     have : s - 1 + (1 - s) = 0 := by ring
     rw [this, besselPotential_zero, ContinuousLinearMap.id_apply]
-  refine Metric.complete_of_cauchySeq_tendsto fun u hu => ?_
+  refine Metric.complete_of_cauchySeq_tendsto fun u hu ↦ ?_
   obtain ⟨v, hv⟩ := cauchySeq_tendsto_of_complete (A.uniformContinuous.comp_cauchySeq hu)
   refine ⟨B v, ?_⟩
   have := (B.continuous.tendsto v).comp hv

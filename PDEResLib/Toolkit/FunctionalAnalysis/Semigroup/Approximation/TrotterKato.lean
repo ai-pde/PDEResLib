@@ -72,14 +72,15 @@ theorem IsBound.norm_apply_sub_le (hS : S.IsBound M ω) {t r : ℝ} (hr : r ∈ 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 /-- `s ↦ S (t − s) (u s)` is continuous on `[0, t]` for `u` continuous on `[0, t]`. -/
 theorem continuousOn_apply_sub_apply {u : ℝ → X} {t : ℝ} (hu : ContinuousOn u (Icc 0 t)) :
-    ContinuousOn (fun s => S (t - s) (u s)) (Icc 0 t) :=
-  S.continuousOn_uncurry.comp ((continuousOn_const.sub continuousOn_id).prodMk hu)
-    fun _ hs => ⟨sub_nonneg.2 hs.2, mem_univ _⟩
+    ContinuousOn (fun s ↦ S (t - s) (u s)) (Icc 0 t) :=
+  S.continuousOn_uncurry.comp (f := fun s ↦ (t - s, u s))
+    ((continuousOn_const.sub continuousOn_id).prodMk hu)
+    fun _ hs ↦ ⟨sub_nonneg.2 hs.2, mem_univ _⟩
 
 /-- The derivative of `s ↦ S (t − s) R_S T s R_T x` on `(0, t)`. -/
 private theorem hasDerivAt_variation (hS : S.IsBound M ω) (hT : T.IsBound M' ω')
     (hlamS : ω < lam) (hlamT : ω' < lam) (x : X) {t s : ℝ} (hs : s ∈ Ioo 0 t) :
-    HasDerivAt (fun r => S (t - r) (S.resolvent lam (T r (T.resolvent lam x))))
+    HasDerivAt (fun r ↦ S (t - r) (S.resolvent lam (T r (T.resolvent lam x))))
       (S (t - s) (T.resolvent lam (T s x) - S.resolvent lam (T s x))) s := by
   have hts : 0 < t - s := sub_pos.2 hs.2
   set y := T.resolvent lam x
@@ -93,7 +94,7 @@ private theorem hasDerivAt_variation (hS : S.IsBound M ω) (hT : T.IsBound M' ω
     rw [nhdsWithin_univ]
     filter_upwards [Ioo_mem_nhds hs.1 hs.2] with r hr
     exact hS.norm_apply_sub_le (Ioo_subset_Icc_self hr)
-  have hc : Tendsto (fun r => S (t - r) (RS (T s (T.generator ⟨y, hy⟩)))) (𝓝[univ] s)
+  have hc : Tendsto (fun r ↦ S (t - r) (RS (T s (T.generator ⟨y, hy⟩)))) (𝓝[univ] s)
       (𝓝 (S (t - s) (RS (T s (T.generator ⟨y, hy⟩))))) := by
     rw [nhdsWithin_univ]
     exact ((S.continuousOn_apply _).continuousAt (Ici_mem_nhds hts)).tendsto.comp
@@ -121,20 +122,20 @@ theorem resolvent_apply_sub_eq_integral (hS : S.IsBound M ω) (hT : T.IsBound M'
       ∫ s in (0 : ℝ)..t, S (t - s) (S.resolvent lam (T s x) - T.resolvent lam (T s x)) := by
   set RS := S.resolventCLM hS hlamS
   set RT := T.resolventCLM hT hlamT
-  have hTx : ContinuousOn (fun s => T s x) (Icc 0 t) :=
+  have hTx : ContinuousOn (fun s ↦ T s x) (Icc 0 t) :=
     (T.continuousOn_apply x).mono Icc_subset_Ici_self
-  have hF : ContinuousOn (fun r => S (t - r) (RS (T r (RT x)))) (Icc 0 t) :=
+  have hF : ContinuousOn (fun r ↦ S (t - r) (RS (T r (RT x)))) (Icc 0 t) :=
     continuousOn_apply_sub_apply (RS.continuous.comp_continuousOn
       ((T.continuousOn_apply _).mono Icc_subset_Ici_self))
-  have hf' : ContinuousOn (fun s => S (t - s) (RT (T s x) - RS (T s x))) (Icc 0 t) :=
+  have hf' : ContinuousOn (fun s ↦ S (t - s) (RT (T s x) - RS (T s x))) (Icc 0 t) :=
     continuousOn_apply_sub_apply ((RT.continuous.comp_continuousOn hTx).sub
       (RS.continuous.comp_continuousOn hTx))
   have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht hF
-    (fun s hs => hasDerivAt_variation hS hT hlamS hlamT x hs)
+    (fun s hs ↦ hasDerivAt_variation hS hT hlamS hlamT x hs)
     (hf'.intervalIntegrable_of_Icc ht)
   simp only [RS, RT, resolventCLM_apply, sub_self, map_zero_apply] at hint
   have hneg : ∀ s, S (t - s) (S.resolvent lam (T s x) - T.resolvent lam (T s x)) =
-      -S (t - s) (T.resolvent lam (T s x) - S.resolvent lam (T s x)) := fun s => by
+      -S (t - s) (T.resolvent lam (T s x) - S.resolvent lam (T s x)) := fun s ↦ by
     rw [← map_neg, neg_sub]
   simp_rw [hneg]
   rw [intervalIntegral.integral_neg, hint, sub_zero, apply_resolvent_comm hS hlamS ht, neg_sub]
@@ -165,21 +166,21 @@ private theorem mul_div_mul_abs_lt {C ε τ t : ℝ} (hC : 0 ≤ C) (hε : 0 < �
 uniform convergence of `R_i → R` on the compact orbit `{T s x : s ∈ [0, τ]}`). -/
 private theorem tendstoUniformlyOn_resolvent_sub_resolvent (hS : ∀ i, (S i).IsBound M ω)
     (hT : T.IsBound M ω) (hlam : ω < lam)
-    (h : ∀ x, Tendsto (fun i => (S i).resolvent lam x) l (𝓝 (T.resolvent lam x))) (x : X)
+    (h : ∀ x, Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (T.resolvent lam x))) (x : X)
     (τ : ℝ) :
-    TendstoUniformlyOn (fun i t => (S i).resolvent lam (S i t (T.resolvent lam x) -
+    TendstoUniformlyOn (fun i t ↦ (S i).resolvent lam (S i t (T.resolvent lam x) -
       T t (T.resolvent lam x))) 0 l (Icc 0 τ) := by
   set C := M * Real.exp (|ω| * τ)
   have hC : 0 ≤ C := mul_nonneg hT.nonneg (Real.exp_pos _).le
-  have hK : IsCompact ((fun s => T s x) '' Icc 0 τ) :=
+  have hK : IsCompact ((fun s ↦ T s x) '' Icc 0 τ) :=
     isCompact_Icc.image_of_continuousOn ((T.continuousOn_apply x).mono Icc_subset_Ici_self)
   have hR := ContinuousLinearMap.tendstoUniformlyOn_apply_of_isCompact
-    (fun i => norm_resolventCLM_le (hS i) hlam) h hK
+    (fun i ↦ norm_resolventCLM_le (hS i) hlam) h hK
   rw [Metric.tendstoUniformlyOn_iff] at hR ⊢
   intro ε hε
   filter_upwards [hR (ε / (2 * (C * |τ| + 1))) (by positivity)] with i hi t ht
   rw [Pi.zero_apply, dist_zero_left, resolvent_apply_sub_eq_integral (hS i) hT hlam hlam x ht.1]
-  refine (intervalIntegral.norm_integral_le_of_norm_le_const fun s hs => ?_).trans_lt
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const fun s hs ↦ ?_).trans_lt
     (mul_div_mul_abs_lt hC hε ht)
   rw [uIoc_of_le ht.1] at hs
   have hd := hi _ (mem_image_of_mem _ ⟨hs.1.le, hs.2.trans ht.2⟩)
@@ -192,19 +193,19 @@ private theorem tendstoUniformlyOn_resolvent_sub_resolvent (hS : ∀ i, (S i).Is
 /-- Step 2: `R_i (S i t − T t) y → 0` uniformly for `t ∈ [0, τ]`, for every `y`. -/
 private theorem tendstoUniformlyOn_resolvent_sub (hS : ∀ i, (S i).IsBound M ω)
     (hT : T.IsBound M ω) (hlam : ω < lam)
-    (h : ∀ x, Tendsto (fun i => (S i).resolvent lam x) l (𝓝 (T.resolvent lam x))) (y : X)
+    (h : ∀ x, Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (T.resolvent lam x))) (y : X)
     (τ : ℝ) :
-    TendstoUniformlyOn (fun i t => (S i).resolvent lam (S i t y - T t y)) 0 l (Icc 0 τ) := by
+    TendstoUniformlyOn (fun i t ↦ (S i).resolvent lam (S i t y - T t y)) 0 l (Icc 0 τ) := by
   set C := M * Real.exp (|ω| * τ)
   have hC : 0 ≤ C := mul_nonneg hT.nonneg (Real.exp_pos _).le
   have hK : 0 ≤ M / (lam - ω) := div_nonneg hT.nonneg (sub_pos.2 hlam).le
   have := ContinuousLinearMap.tendstoUniformlyOn_apply_of_dense
-    (G := fun i t => (S i).resolventCLM (hS i) hlam ∘L (S i t - T t)) (G' := fun _ => 0)
-    (C := M / (lam - ω) * (C + C)) (fun i t ht => (ContinuousLinearMap.opNorm_comp_le _ _).trans
+    (G := fun i t ↦ (S i).resolventCLM (hS i) hlam ∘L (S i t - T t)) (G' := fun _ ↦ 0)
+    (C := M / (lam - ω) * (C + C)) (fun i t ht ↦ (ContinuousLinearMap.opNorm_comp_le _ _).trans
       (mul_le_mul (norm_resolventCLM_le (hS i) hlam) ((norm_sub_le _ _).trans
         (add_le_add ((hS i).norm_le_of_mem_Icc ht) (hT.norm_le_of_mem_Icc ht)))
         (norm_nonneg _) hK))
-    (fun _ _ => by simpa using mul_nonneg hK (add_nonneg hC hC))
+    (fun _ _ ↦ by simpa using mul_nonneg hK (add_nonneg hC hC))
     (dense_range_resolvent hT hlam) (by
       rintro _ ⟨x, rfl⟩
       exact tendstoUniformlyOn_resolvent_sub_resolvent hS hT hlam h x τ) y
@@ -213,20 +214,20 @@ private theorem tendstoUniformlyOn_resolvent_sub (hS : ∀ i, (S i).IsBound M ω
 /-- Step 3: `S i t → T t` uniformly on `[0, τ]` at points of the range of `R(λ)`. -/
 private theorem tendstoUniformlyOn_apply_resolvent (hS : ∀ i, (S i).IsBound M ω)
     (hT : T.IsBound M ω) (hlam : ω < lam)
-    (h : ∀ x, Tendsto (fun i => (S i).resolvent lam x) l (𝓝 (T.resolvent lam x))) (z : X)
+    (h : ∀ x, Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (T.resolvent lam x))) (z : X)
     (τ : ℝ) :
-    TendstoUniformlyOn (fun i t => S i t (T.resolvent lam z)) (fun t => T t (T.resolvent lam z))
+    TendstoUniformlyOn (fun i t ↦ S i t (T.resolvent lam z)) (fun t ↦ T t (T.resolvent lam z))
       l (Icc 0 τ) := by
   set C := M * Real.exp (|ω| * τ)
   have hC : 0 ≤ C := mul_nonneg hT.nonneg (Real.exp_pos _).le
-  have hK : IsCompact ((fun s => T s z) '' Icc 0 τ) :=
+  have hK : IsCompact ((fun s ↦ T s z) '' Icc 0 τ) :=
     isCompact_Icc.image_of_continuousOn ((T.continuousOn_apply z).mono Icc_subset_Ici_self)
   have h1 := Metric.tendsto_nhds.1 (h z)
   have h2 := Metric.tendstoUniformlyOn_iff.1
     (tendstoUniformlyOn_resolvent_sub hS hT hlam h z τ)
   have h3 := Metric.tendstoUniformlyOn_iff.1
     (ContinuousLinearMap.tendstoUniformlyOn_apply_of_isCompact
-      (fun i => norm_resolventCLM_le (hS i) hlam) h hK)
+      (fun i ↦ norm_resolventCLM_le (hS i) hlam) h hK)
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
   filter_upwards [h1 (ε / 3 / (C + 1)) (by positivity), h2 (ε / 3) (by positivity),
@@ -264,11 +265,11 @@ private theorem tendstoUniformlyOn_apply_resolvent (hS : ∀ i, (S i).IsBound M 
 at one `λ > ω`, then `S i t x → T t x` uniformly for `t` in compact intervals. -/
 theorem tendstoUniformlyOn_of_tendsto_resolvent (hS : ∀ i, (S i).IsBound M ω)
     (hT : T.IsBound M ω) (hlam : ω < lam)
-    (h : ∀ x, Tendsto (fun i => (S i).resolvent lam x) l (𝓝 (T.resolvent lam x))) (x : X)
-    (τ : ℝ) : TendstoUniformlyOn (fun i t => S i t x) (fun t => T t x) l (Icc 0 τ) := by
-  refine ContinuousLinearMap.tendstoUniformlyOn_apply_of_dense (G := fun i t => S i t)
-    (G' := fun t => T t) (C := M * Real.exp (|ω| * τ))
-    (fun i _ ht => (hS i).norm_le_of_mem_Icc ht) (fun _ ht => hT.norm_le_of_mem_Icc ht)
+    (h : ∀ x, Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (T.resolvent lam x))) (x : X)
+    (τ : ℝ) : TendstoUniformlyOn (fun i t ↦ S i t x) (fun t ↦ T t x) l (Icc 0 τ) := by
+  refine ContinuousLinearMap.tendstoUniformlyOn_apply_of_dense (G := fun i t ↦ S i t)
+    (G' := fun t ↦ T t) (C := M * Real.exp (|ω| * τ))
+    (fun i _ ht ↦ (hS i).norm_le_of_mem_Icc ht) (fun _ ht ↦ hT.norm_le_of_mem_Icc ht)
     (dense_range_resolvent hT hlam) ?_ x
   rintro _ ⟨z, rfl⟩
   exact tendstoUniformlyOn_apply_resolvent hS hT hlam h z τ
@@ -278,12 +279,12 @@ omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 `R(λ, A i) x → R(λ, A) x` for every `λ > ω` (split the Laplace integral at a large time). -/
 theorem tendsto_resolvent_of_tendstoUniformlyOn (hS : ∀ i, (S i).IsBound M ω)
     (hT : T.IsBound M ω)
-    (h : ∀ x τ, TendstoUniformlyOn (fun i t => S i t x) (fun t => T t x) l (Icc 0 τ))
+    (h : ∀ x τ, TendstoUniformlyOn (fun i t ↦ S i t x) (fun t ↦ T t x) l (Icc 0 τ))
     (hlam : ω < lam) (x : X) :
-    Tendsto (fun i => (S i).resolvent lam x) l (𝓝 (T.resolvent lam x)) := by
+    Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (T.resolvent lam x)) := by
   obtain ⟨b, hb, rfl⟩ : ∃ b, 0 < b ∧ lam = ω + 2 * b := ⟨(lam - ω) / 2, by linarith, by ring⟩
   have hM := hT.nonneg
-  have htail : Tendsto (fun τ => 2 * M * ‖x‖ * Real.exp (-(b * τ))) atTop (𝓝 0) := by
+  have htail : Tendsto (fun τ ↦ 2 * M * ‖x‖ * Real.exp (-(b * τ))) atTop (𝓝 0) := by
     have := (Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
       (tendsto_id.const_mul_atTop hb))).const_mul (2 * M * ‖x‖)
     simpa [Function.comp_def] using this
@@ -295,7 +296,7 @@ theorem tendsto_resolvent_of_tendstoUniformlyOn (hS : ∀ i, (S i).IsBound M ω)
   filter_upwards [Metric.tendstoUniformlyOn_iff.1 (h x τ) η (by positivity)] with i hi
   rw [dist_eq_norm, resolvent, resolvent, ← integral_sub (integrableOn_resolvent (hS i) hlam x)
     (integrableOn_resolvent hT hlam x)]
-  refine (norm_setIntegral_Ioi_le_of_norm_le_exp (C := ε * b / 2) hb fun t ht => ?_).trans_lt ?_
+  refine (norm_setIntegral_Ioi_le_of_norm_le_exp (C := ε * b / 2) hb fun t ht ↦ ?_).trans_lt ?_
   · rw [← smul_sub, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
     rcases le_or_gt t τ with htτ | htτ
     · have hd := hi t ⟨ht.le, htτ⟩
@@ -323,7 +324,7 @@ theorem tendsto_resolvent_of_tendstoUniformlyOn (hS : ∀ i, (S i).IsBound M ω)
               hT.norm_apply_le ht.le x]
         _ = 2 * M * ‖x‖ * Real.exp (-(b * t)) * Real.exp (-(b * t)) := by
             rw [show ∀ a c : ℝ, a * (2 * M * c * ‖x‖) = 2 * M * ‖x‖ * (a * c) from
-              fun a c => by ring, hexp]
+              fun a c ↦ by ring, hexp]
             ring
         _ ≤ 2 * M * ‖x‖ * Real.exp (-(b * τ)) * Real.exp (-(b * t)) := by gcongr
         _ ≤ ε * b / 2 * Real.exp (-(b * t)) := by gcongr
@@ -335,10 +336,10 @@ theorem tendsto_resolvent_of_tendstoUniformlyOn (hS : ∀ i, (S i).IsBound M ω)
 to strong convergence of the semigroups, uniformly for `t` in compact intervals. -/
 theorem tendsto_resolvent_iff_tendstoUniformlyOn (hS : ∀ i, (S i).IsBound M ω)
     (hT : T.IsBound M ω) (hlam : ω < lam) :
-    (∀ x, Tendsto (fun i => (S i).resolvent lam x) l (𝓝 (T.resolvent lam x))) ↔
-      ∀ x τ, TendstoUniformlyOn (fun i t => S i t x) (fun t => T t x) l (Icc 0 τ) :=
-  ⟨fun h => tendstoUniformlyOn_of_tendsto_resolvent hS hT hlam h,
-    fun h => tendsto_resolvent_of_tendstoUniformlyOn hS hT h hlam⟩
+    (∀ x, Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (T.resolvent lam x))) ↔
+      ∀ x τ, TendstoUniformlyOn (fun i t ↦ S i t x) (fun t ↦ T t x) l (Icc 0 τ) :=
+  ⟨fun h ↦ tendstoUniformlyOn_of_tendsto_resolvent hS hT hlam h,
+    fun h ↦ tendsto_resolvent_of_tendstoUniformlyOn hS hT h hlam⟩
 
 /-! ### Convergence of the generators on a core -/
 
@@ -355,7 +356,7 @@ theorem mem_closure_graph_domRestrict_of_hasCore {D : Submodule 𝕜 X}
 /-- A core of the generator is dense. -/
 theorem dense_of_hasCore {D : Submodule 𝕜 X} (hD : T.generator.HasCore D) :
     Dense (D : Set X) := by
-  refine dense_closure.1 (T.dense_domain.mono fun x hx => ?_)
+  refine dense_closure.1 (T.dense_domain.mono fun x hx ↦ ?_)
   refine map_mem_closure (f := Prod.fst) continuous_fst
     (mem_closure_graph_domRestrict_of_hasCore hD ⟨x, hx⟩) ?_
   rintro ⟨u, v⟩ huv
@@ -371,7 +372,7 @@ theorem dense_smul_sub_generator_of_hasCore (hT : T.IsBound M ω) (hlam : ω < l
   intro y
   have hx0 := resolvent_mem_domain hT hlam y
   rw [← smul_sub_generator_resolvent hT hlam y]
-  refine map_mem_closure (f := fun p : X × X => lam • p.1 - p.2) (by fun_prop)
+  refine map_mem_closure (f := fun p : X × X ↦ lam • p.1 - p.2) (by fun_prop)
     (mem_closure_graph_domRestrict_of_hasCore hD ⟨_, hx0⟩) ?_
   rintro ⟨u, v⟩ huv
   obtain ⟨w, hwu, hwv⟩ := (LinearPMap.mem_graph_iff _).1 huv
@@ -389,10 +390,10 @@ theorem tendsto_resolvent_of_hasGenAt (hS : ∀ i, (S i).IsBound M ω) (hT : T.I
     (hA : ∀ x ∈ D, ∃ z, T.HasGenAt x z ∧ ∃ y : ι → X, (∀ᶠ i in l, (S i).HasGenAt x (y i)) ∧
       Tendsto y l (𝓝 z))
     (hlam : ω < lam) (x : X) :
-    Tendsto (fun i => (S i).resolvent lam x) l (𝓝 (T.resolvent lam x)) := by
+    Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (T.resolvent lam x)) := by
   refine ContinuousLinearMap.tendsto_apply_of_dense
-    (T := fun i => (S i).resolventCLM (hS i) hlam) (T' := T.resolventCLM hT hlam)
-    (fun i => norm_resolventCLM_le (hS i) hlam) hdense ?_ x
+    (T := fun i ↦ (S i).resolventCLM (hS i) hlam) (T' := T.resolventCLM hT hlam)
+    (fun i ↦ norm_resolventCLM_le (hS i) hlam) hdense ?_ x
   rintro _ ⟨w, hw, Az, hTz, rfl⟩
   obtain ⟨z', hz', y, hy, hlim⟩ := hA w hw
   rw [hz'.unique hTz] at hlim
@@ -409,8 +410,8 @@ theorem tendsto_resolvent_of_hasGenAt (hS : ∀ i, (S i).IsBound M ω) (hT : T.I
     rw [(S i).generator_eq_of_hasGenAt hdom hi] at hRi
     rw [show lam • w - Az = (lam • w - y i) + (y i - Az) by abel, _root_.map_add]
     exact congrArg (· + _) hRi.symm
-  have hR0 : Tendsto (fun i => (S i).resolventCLM (hS i) hlam (y i - Az)) l (𝓝 0) := by
-    refine squeeze_zero_norm (fun i => ((S i).resolventCLM (hS i) hlam).le_opNorm _ |>.trans
+  have hR0 : Tendsto (fun i ↦ (S i).resolventCLM (hS i) hlam (y i - Az)) l (𝓝 0) := by
+    refine squeeze_zero_norm (fun i ↦ ((S i).resolventCLM (hS i) hlam).le_opNorm _ |>.trans
       (mul_le_mul_of_nonneg_right (norm_resolventCLM_le (hS i) hlam) (norm_nonneg _))) ?_
     simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hlim).const_mul (M / (lam - ω))
   have := (tendsto_const_nhds (x := w)).add hR0
@@ -424,7 +425,7 @@ theorem tendstoUniformlyOn_of_hasGenAt (hS : ∀ i, (S i).IsBound M ω) (hT : T.
     (hdense : Dense {y | ∃ x ∈ D, ∃ z, T.HasGenAt x z ∧ lam • x - z = y})
     (hA : ∀ x ∈ D, ∃ z, T.HasGenAt x z ∧ ∃ y : ι → X, (∀ᶠ i in l, (S i).HasGenAt x (y i)) ∧
       Tendsto y l (𝓝 z))
-    (x : X) (τ : ℝ) : TendstoUniformlyOn (fun i t => S i t x) (fun t => T t x) l (Icc 0 τ) :=
+    (x : X) (τ : ℝ) : TendstoUniformlyOn (fun i t ↦ S i t x) (fun t ↦ T t x) l (Icc 0 τ) :=
   tendstoUniformlyOn_of_tendsto_resolvent hS hT hlam
     (tendsto_resolvent_of_hasGenAt hS hT hdense hA hlam) x τ
 
@@ -436,10 +437,10 @@ theorem tendsto_resolvent_of_hasCore (hS : ∀ i, (S i).IsBound M ω) (hT : T.Is
     (hA : ∀ x (hx : x ∈ D), ∃ y : ι → X, (∀ᶠ i in l, (S i).HasGenAt x (y i)) ∧
       Tendsto y l (𝓝 (T.generator ⟨x, hD.le_domain hx⟩)))
     (hlam : ω < lam) (x : X) :
-    Tendsto (fun i => (S i).resolvent lam x) l (𝓝 (T.resolvent lam x)) := by
+    Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (T.resolvent lam x)) := by
   refine tendsto_resolvent_of_hasGenAt hS hT (D := D)
     ((dense_smul_sub_generator_of_hasCore hT hlam hD).mono ?_)
-    (fun x hx => ⟨_, T.hasGenAt_generator ⟨x, hD.le_domain hx⟩, hA x hx⟩) hlam x
+    (fun x hx ↦ ⟨_, T.hasGenAt_generator ⟨x, hD.le_domain hx⟩, hA x hx⟩) hlam x
   rintro _ ⟨x, hx, rfl⟩
   exact ⟨x, hx, _, T.hasGenAt_generator ⟨x, hD.le_domain hx⟩, rfl⟩
 
@@ -449,7 +450,7 @@ theorem tendstoUniformlyOn_of_hasCore (hS : ∀ i, (S i).IsBound M ω) (hT : T.I
     {D : Submodule 𝕜 X} (hD : T.generator.HasCore D)
     (hA : ∀ x (hx : x ∈ D), ∃ y : ι → X, (∀ᶠ i in l, (S i).HasGenAt x (y i)) ∧
       Tendsto y l (𝓝 (T.generator ⟨x, hD.le_domain hx⟩)))
-    (x : X) (τ : ℝ) : TendstoUniformlyOn (fun i t => S i t x) (fun t => T t x) l (Icc 0 τ) :=
+    (x : X) (τ : ℝ) : TendstoUniformlyOn (fun i t ↦ S i t x) (fun t ↦ T t x) l (Icc 0 τ) :=
   tendstoUniformlyOn_of_tendsto_resolvent hS hT (lt_add_one ω)
     (tendsto_resolvent_of_hasCore hS hT hD hA (lt_add_one ω)) x τ
 

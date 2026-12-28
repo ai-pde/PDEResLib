@@ -18,7 +18,7 @@ continuous counterpart of `Sobolev/Torus/VectorField.lean`.
 * `BesselPotentialSpace.postcomp L : H^s(E; F) →L[ℂ] H^s(E; G)` for `L : F →L[ℂ] G`: the pointwise
   application `u ↦ L ∘ u` (on distributions, Mathlib's `PointwiseConvergenceCLM.postcomp`).
 * `BesselPotentialSpace.component i : H^s(E; ℂ^ι) →L[ℂ] H^s(E; ℂ)`, `ofComponents`, and the linear
-  isometric equivalence `componentsₗᵢ : H^s(E; ℂ^ι) ≃ₗᵢ[ℂ] PiLp 2 (fun _ : ι => H^s(E; ℂ))`.
+  isometric equivalence `componentsₗᵢ : H^s(E; ℂ^ι) ≃ₗᵢ[ℂ] PiLp 2 (fun _ : ι ↦ H^s(E; ℂ))`.
 * `BesselPotentialSpace.map A`: a scalar operator `A : H^s(E; ℂ) →L[ℂ] H^t(E; ℂ)` applied to each
   component.
 * The real Hilbert structure `⟪u, v⟫_ℝ = Re ⟪u, v⟫_ℂ` on `H^s(E; F)`
@@ -58,12 +58,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 theorem fourierInv_comp_clm {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
     [CompleteSpace F] [NormedAddCommGroup G] [NormedSpace ℂ G] [CompleteSpace G]
     (L : F →L[ℂ] G) {H : E → F} (hH : Integrable H) (x : E) :
-    𝓕⁻ (fun ξ => L (H ξ)) x = L (𝓕⁻ H x) := by
+    𝓕⁻ (fun ξ ↦ L (H ξ)) x = L (𝓕⁻ H x) := by
   rw [Real.fourierInv_eq', Real.fourierInv_eq', ← L.integral_comp_comm]
   · simp only [map_smul]
-  · refine hH.norm.mono' ((by fun_prop : Continuous fun v : E =>
+  · refine hH.norm.mono' ((by fun_prop : Continuous fun v : E ↦
       Complex.exp (↑(2 * Real.pi * ⟪v, x⟫) * Complex.I)).aestronglyMeasurable.smul hH.1)
-      (ae_of_all _ fun v => ?_)
+      (ae_of_all _ fun v ↦ ?_)
     rw [norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
 
 namespace BesselPotentialSpace
@@ -86,21 +86,23 @@ def postcomp : BesselPotentialSpace E F s 2 →L[ℂ] BesselPotentialSpace E G s
     L.compLpL 2 (hsMeasure E s) ∘L
       ((fourierRepₗᵢ E F s).toContinuousLinearEquiv : _ →L[ℂ] Lp F 2 (hsMeasure E s))
 
+/-- `postcomp L u` equals `(fourierRepₗᵢ E G s).symm (L.compLpL 2 (hsMeasure E s) (fourierRep
+u))`. -/
 theorem postcomp_apply (u : BesselPotentialSpace E F s 2) :
     postcomp L u = (fourierRepₗᵢ E G s).symm (L.compLpL 2 (hsMeasure E s) (fourierRep u)) :=
   rfl
 
 /-- `𝓕(L ∘ u) = L ∘ 𝓕u` almost everywhere. -/
 theorem fourierRep_postcomp (u : BesselPotentialSpace E F s 2) :
-    (fourierRep (postcomp L u) : E → G) =ᵐ[volume] fun ξ => L (fourierRep u ξ) := by
+    (fourierRep (postcomp L u) : E → G) =ᵐ[volume] fun ξ ↦ L (fourierRep u ξ) := by
   rw [postcomp_apply, fourierRep_fourierRepₗᵢ_symm]
   exact (absolutelyContinuous_hsMeasure s).ae_le (L.coeFn_compLpL _)
 
 /-- `L ∘ u` is determined by its Fourier transform `L ∘ 𝓕u`. -/
 theorem postcomp_eq_iff {u : BesselPotentialSpace E F s 2} {v : BesselPotentialSpace E G s 2} :
-    postcomp L u = v ↔ (fourierRep v : E → G) =ᵐ[volume] fun ξ => L (fourierRep u ξ) :=
-  ⟨fun h => h ▸ fourierRep_postcomp L u,
-    fun h => eq_of_fourierRep_ae_eq ((fourierRep_postcomp L u).trans h.symm)⟩
+    postcomp L u = v ↔ (fourierRep v : E → G) =ᵐ[volume] fun ξ ↦ L (fourierRep u ξ) :=
+  ⟨fun h ↦ h ▸ fourierRep_postcomp L u,
+    fun h ↦ eq_of_fourierRep_ae_eq ((fourierRep_postcomp L u).trans h.symm)⟩
 
 /-- `‖L ∘ u‖_{H^s} ≤ ‖L‖ ‖u‖_{H^s}`. -/
 theorem norm_postcomp_le (u : BesselPotentialSpace E F s 2) : ‖postcomp L u‖ ≤ ‖L‖ * ‖u‖ := by
@@ -116,7 +118,7 @@ theorem toDistribution_postcomp_apply (u : BesselPotentialSpace E F s 2) (φ : �
   set T : 𝓢'(E, G) := PointwiseConvergenceCLM.postcomp 𝓢(E, ℂ) L u.toDistribution
   have hT : (postcomp L u).toDistribution = T := by
     rw [postcomp_apply]
-    refine toDistribution_fourierRepₗᵢ_symm fun ψ => ?_
+    refine toDistribution_fourierRepₗᵢ_symm fun ψ ↦ ?_
     rw [TemperedDistribution.fourier_apply]
     change L (u.toDistribution (𝓕 ψ)) = _
     rw [← TemperedDistribution.fourier_apply, fourier_apply_eq_integral,
@@ -142,17 +144,20 @@ theorem toZeroAtInfty_postcomp (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
   rw [toZeroAtInfty_apply, toZeroAtInfty_apply, fourierInv_congr_ae (fourierRep_postcomp L u),
     fourierInv_comp_clm L (integrable_fourierRep hs u)]
 
+/-- `postcomp (ContinuousLinearMap.id ℂ F) u` equals `u`. -/
 @[simp]
 theorem postcomp_id (u : BesselPotentialSpace E F s 2) :
     postcomp (ContinuousLinearMap.id ℂ F) u = u :=
-  (postcomp_eq_iff _).2 (ae_of_all _ fun _ => rfl)
+  (postcomp_eq_iff _).2 (ae_of_all _ fun _ ↦ rfl)
 
+/-- `postcomp L' (postcomp L u)` equals `postcomp (L' ∘L L) u`. -/
 theorem postcomp_postcomp (L' : G →L[ℂ] H) (u : BesselPotentialSpace E F s 2) :
     postcomp L' (postcomp L u) = postcomp (L' ∘L L) u := by
   refine ((postcomp_eq_iff _).2 ?_).symm
   filter_upwards [fourierRep_postcomp L' (postcomp L u), fourierRep_postcomp L u] with ξ h₁ h₂
   rw [h₁, h₂, ContinuousLinearMap.comp_apply]
 
+/-- `postcomp (0 : F →L[ℂ] G) u` vanishes. -/
 theorem postcomp_zero (u : BesselPotentialSpace E F s 2) :
     postcomp (0 : F →L[ℂ] G) u = 0 := by
   refine (postcomp_eq_iff _).2 ?_
@@ -162,6 +167,7 @@ theorem postcomp_zero (u : BesselPotentialSpace E F s 2) :
   rw [h]
   rfl
 
+/-- `postcomp (L + L') u` equals `postcomp L u + postcomp L' u`. -/
 theorem postcomp_add (L' : F →L[ℂ] G) (u : BesselPotentialSpace E F s 2) :
     postcomp (L + L') u = postcomp L u + postcomp L' u := by
   refine (postcomp_eq_iff _).2 ?_
@@ -169,6 +175,7 @@ theorem postcomp_add (L' : F →L[ℂ] G) (u : BesselPotentialSpace E F s 2) :
     fourierRep_postcomp L' u] with ξ h₁ h₂ h₃
   rw [h₁, h₂, h₃, add_apply]
 
+/-- `postcomp (∑ i ∈ S, L i) u` expands as the sum `∑ i ∈ S, postcomp (L i) u`. -/
 theorem postcomp_sum {ι : Type*} (S : Finset ι) (L : ι → F →L[ℂ] G)
     (u : BesselPotentialSpace E F s 2) :
     postcomp (∑ i ∈ S, L i) u = ∑ i ∈ S, postcomp (L i) u := by
@@ -194,10 +201,12 @@ theorem postcomp_mult {m : E → ℂ} {C : ℝ} (hm : IsMultiplier m s t C)
     fourierRep_postcomp L u] with ξ h₁ h₂ h₃
   rw [h₁, h₂, h₃, map_smul]
 
+/-- `postcomp L (bessel F r u)` equals `bessel G r (postcomp L u)`. -/
 theorem postcomp_bessel (u : BesselPotentialSpace E F s 2) :
     postcomp L (bessel F r u) = bessel G r (postcomp L u) :=
   postcomp_mult L _ u
 
+/-- `postcomp L (lineDerivCLM F v u)` equals `lineDerivCLM G v (postcomp L u)`. -/
 theorem postcomp_lineDerivCLM (v : E) (u : BesselPotentialSpace E F s 2) :
     postcomp L (lineDerivCLM F v u) = lineDerivCLM G v (postcomp L u) :=
   postcomp_mult L _ u
@@ -206,6 +215,8 @@ theorem postcomp_proj (R : ℝ) (u : BesselPotentialSpace E F s 2) :
     postcomp L (proj F R u) = proj G R (postcomp L u) :=
   postcomp_mult L _ u
 
+/-- If `s ≤ t`, then `postcomp L (projSmooth F R h u)` equals `projSmooth G R h (postcomp L u)`.
+-/
 theorem postcomp_projSmooth (R : ℝ) (h : s ≤ t) (u : BesselPotentialSpace E F s 2) :
     postcomp L (projSmooth F R h u) = projSmooth G R h (postcomp L u) :=
   postcomp_mult L _ u
@@ -239,7 +250,7 @@ def component (i : ι) :
 
 /-- `𝓕uᵢ = (𝓕u)ᵢ` almost everywhere. -/
 theorem fourierRep_component (i : ι) (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
-    (fourierRep (component i u) : E → ℂ) =ᵐ[volume] fun ξ => fourierRep u ξ i :=
+    (fourierRep (component i u) : E → ℂ) =ᵐ[volume] fun ξ ↦ fourierRep u ξ i :=
   fourierRep_postcomp _ u
 
 /-- On distributions, `uᵢ(φ) = (u φ)ᵢ`. -/
@@ -258,43 +269,45 @@ theorem toZeroAtInfty_component (hs : (Module.finrank ℝ E : ℝ) < 2 * s) (i :
 theorem ext_component {u v : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (h : ∀ i, component i u = component i v) : u = v := by
   refine eq_of_fourierRep_ae_eq ?_
-  have h' : ∀ i, ∀ᵐ ξ ∂volume, fourierRep u ξ i = fourierRep v ξ i := fun i => by
+  have h' : ∀ i, ∀ᵐ ξ ∂volume, fourierRep u ξ i = fourierRep v ξ i := fun i ↦ by
     filter_upwards [fourierRep_component i u, fourierRep_component i v] with ξ h₁ h₂
     rw [← h₁, ← h₂, h i]
   filter_upwards [ae_all_iff.2 h'] with ξ hξ
   exact PiLp.ext hξ
 
+/-- `‖x‖ₑ ^ 2` expands as the sum `∑ i, ‖x i‖ₑ ^ 2`. -/
 private theorem enorm_sq_eq_sum_enorm_sq (x : EuclideanSpace ℂ ι) :
     ‖x‖ₑ ^ 2 = ∑ i, ‖x i‖ₑ ^ 2 := by
   simp only [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
-  rw [EuclideanSpace.norm_sq_eq, ENNReal.ofReal_sum_of_nonneg fun i _ => by positivity]
+  rw [EuclideanSpace.norm_sq_eq, ENNReal.ofReal_sum_of_nonneg fun i _ ↦ by positivity]
 
 /-- `‖u‖²_{H^s} = Σᵢ ‖uᵢ‖²_{H^s}`, in `ℝ≥0∞`. -/
 theorem enorm_sq_eq_sum (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     ‖u‖ₑ ^ 2 = ∑ i, ‖component i u‖ₑ ^ 2 := by
-  have hm : ∀ i, Measurable fun ξ : E =>
+  have hm : ∀ i, Measurable fun ξ : E ↦
       ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖(fourierRep u : E → EuclideanSpace ℂ ι) ξ i‖ₑ ^ 2 :=
-    fun i => (by fun_prop : Measurable fun ξ : E => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s)).mul
+    fun i ↦ (by fun_prop : Measurable fun ξ : E ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s)).mul
       (((PiLp.continuous_apply 2 _ i).comp_stronglyMeasurable
-        (Lp.stronglyMeasurable (fourierRep u))).enorm.pow_const 2)
+        (Lp.stronglyMeasurable (fourierRep u))).eNorm.pow_const 2)
   rw [enorm_sq_eq_lintegral]
   simp_rw [enorm_sq_eq_sum_enorm_sq, Finset.mul_sum]
-  rw [lintegral_finsetSum _ fun i _ => hm i]
-  exact Finset.sum_congr rfl fun i _ =>
+  rw [lintegral_finsetSum _ fun i _ ↦ hm i]
+  exact Finset.sum_congr rfl fun i _ ↦
     (enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_component i u)).symm
 
 /-- `‖u‖²_{H^s} = Σᵢ ‖uᵢ‖²_{H^s}`. -/
 theorem norm_sq_eq_sum (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     ‖u‖ ^ 2 = ∑ i, ‖component i u‖ ^ 2 := by
   have h := congrArg ENNReal.toReal (enorm_sq_eq_sum u)
-  rw [ENNReal.toReal_sum fun i _ => ENNReal.pow_ne_top enorm_ne_top] at h
-  simpa only [ENNReal.toReal_pow, toReal_enorm] using h
+  rw [ENNReal.toReal_sum fun i _ ↦ ENNReal.pow_ne_top eNorm_ne_top] at h
+  simpa only [ENNReal.toReal_pow, toReal_eNorm] using h
 
+/-- The norm of `component i u` is bounded above by the norm of `u`. -/
 theorem norm_component_le (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) (i : ι) :
     ‖component i u‖ ≤ ‖u‖ := by
   refine le_of_sq_le_sq ?_ (norm_nonneg _)
   rw [norm_sq_eq_sum u]
-  exact Finset.single_le_sum (f := fun i => ‖component i u‖ ^ 2) (fun i _ => by positivity)
+  exact Finset.single_le_sum (f := fun i ↦ ‖component i u‖ ^ 2) (fun i _ ↦ by positivity)
     (Finset.mem_univ i)
 
 variable [DecidableEq ι]
@@ -303,6 +316,8 @@ variable [DecidableEq ι]
 private def singleCLM (i : ι) : ℂ →L[ℂ] EuclideanSpace ℂ ι :=
   (ContinuousLinearMap.id ℂ ℂ).smulRight (EuclideanSpace.single i 1)
 
+/-- `EuclideanSpace.proj j ∘L singleCLM i` equals `if i = j then ContinuousLinearMap.id ℂ ℂ else
+0`. -/
 private theorem proj_comp_singleCLM (i j : ι) :
     EuclideanSpace.proj j ∘L singleCLM i = if i = j then ContinuousLinearMap.id ℂ ℂ else 0 := by
   ext
@@ -310,6 +325,8 @@ private theorem proj_comp_singleCLM (i j : ι) :
   · subst h; simp [singleCLM]
   · simp [singleCLM, h, Ne.symm h]
 
+/-- `∑ i, singleCLM i ∘L EuclideanSpace.proj i` equals `ContinuousLinearMap.id ℂ (EuclideanSpace ℂ
+ι)`. -/
 private theorem sum_singleCLM_comp_proj :
     ∑ i, singleCLM i ∘L EuclideanSpace.proj i = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ ι) := by
   ext x j
@@ -320,16 +337,18 @@ def ofComponents (f : ι → BesselPotentialSpace E ℂ s 2) :
     BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2 :=
   ∑ i, postcomp (singleCLM i) (f i)
 
+/-- `component j (ofComponents f)` equals `f j`. -/
 @[simp]
 theorem component_ofComponents (f : ι → BesselPotentialSpace E ℂ s 2) (j : ι) :
     component j (ofComponents f) = f j := by
   simp only [ofComponents, component, map_sum, postcomp_postcomp, proj_comp_singleCLM]
-  rw [Finset.sum_eq_single j (fun i _ hi => by rw [if_neg hi, postcomp_zero])
-    (fun h => absurd (Finset.mem_univ j) h), if_pos rfl, postcomp_id]
+  rw [Finset.sum_eq_single j (fun i _ hi ↦ by rw [ite_eq_right hi, postcomp_zero])
+    (fun h ↦ absurd (Finset.mem_univ j) h), ite_eq_left rfl, postcomp_id]
 
+/-- `ofComponents (fun i ↦ component i u)` equals `u`. -/
 @[simp]
 theorem ofComponents_component (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
-    ofComponents (fun i => component i u) = u := by
+    ofComponents (fun i ↦ component i u) = u := by
   simp only [ofComponents, component, postcomp_postcomp]
   rw [← postcomp_sum, sum_singleCLM_comp_proj, postcomp_id]
 
@@ -338,11 +357,11 @@ variable (E ι s) in
 `L²`-product. -/
 def componentsₗᵢ :
     BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2 ≃ₗᵢ[ℂ]
-      PiLp 2 (fun _ : ι => BesselPotentialSpace E ℂ s 2) where
-  toFun u := WithLp.toLp 2 fun i => component i u
+      PiLp 2 (fun _ : ι ↦ BesselPotentialSpace E ℂ s 2) where
+  toFun u := WithLp.toLp 2 fun i ↦ component i u
   map_add' u v := by ext i; simp
   map_smul' c u := by ext i; simp
-  invFun f := ofComponents fun i => f i
+  invFun f := ofComponents fun i ↦ f i
   left_inv u := ofComponents_component u
   right_inv f := by ext i; simp
   norm_map' u := by
@@ -350,14 +369,16 @@ def componentsₗᵢ :
     rw [PiLp.norm_sq_eq_of_L2, norm_sq_eq_sum]
     rfl
 
+/-- `componentsₗᵢ E s ι u i` equals `component i u`. -/
 @[simp]
 theorem componentsₗᵢ_apply (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) (i : ι) :
     componentsₗᵢ E s ι u i = component i u :=
   rfl
 
+/-- `(componentsₗᵢ E s ι).symm f` equals `ofComponents fun i ↦ f i`. -/
 @[simp]
-theorem componentsₗᵢ_symm_apply (f : PiLp 2 (fun _ : ι => BesselPotentialSpace E ℂ s 2)) :
-    (componentsₗᵢ E s ι).symm f = ofComponents fun i => f i :=
+theorem componentsₗᵢ_symm_apply (f : PiLp 2 (fun _ : ι ↦ BesselPotentialSpace E ℂ s 2)) :
+    (componentsₗᵢ E s ι).symm f = ofComponents fun i ↦ f i :=
   rfl
 
 /-- `⟪u, v⟫_{H^s} = Σᵢ ⟪uᵢ, vᵢ⟫_{H^s}`. -/
@@ -371,10 +392,11 @@ def map (A : BesselPotentialSpace E ℂ s 2 →L[ℂ] BesselPotentialSpace E ℂ
     BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2 →L[ℂ]
       BesselPotentialSpace E (EuclideanSpace ℂ ι) t 2 :=
   (componentsₗᵢ E t ι).symm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-    (PiLp.continuousLinearEquiv 2 ℂ fun _ : ι =>
+    (PiLp.continuousLinearEquiv 2 ℂ fun _ : ι ↦
       BesselPotentialSpace E ℂ t 2).symm.toContinuousLinearMap ∘L
-      ContinuousLinearMap.pi fun i => A ∘L component i
+      ContinuousLinearMap.pi fun i ↦ A ∘L component i
 
+/-- `component i (map A u)` equals `A (component i u)`. -/
 @[simp]
 theorem component_map (A : BesselPotentialSpace E ℂ s 2 →L[ℂ] BesselPotentialSpace E ℂ t 2)
     (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) (i : ι) :
@@ -387,7 +409,7 @@ theorem norm_map_le_of (A : BesselPotentialSpace E ℂ s 2 →L[ℂ] BesselPoten
     (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) : ‖map A u‖ ≤ C * ‖u‖ := by
   refine le_of_pow_le_pow_left₀ two_ne_zero (by positivity) ?_
   rw [mul_pow, norm_sq_eq_sum, norm_sq_eq_sum, Finset.mul_sum]
-  refine Finset.sum_le_sum fun i _ => ?_
+  refine Finset.sum_le_sum fun i _ ↦ ?_
   rw [component_map, ← mul_pow]
   exact pow_le_pow_left₀ (norm_nonneg _) (hA _) 2
 
@@ -401,6 +423,7 @@ section ComponentOps
 
 variable {ι : Type*} [Fintype ι] (i : ι)
 
+/-- If `t ≤ s`, then `component i (inclusion _ h u)` equals `inclusion ℂ h (component i u)`. -/
 theorem component_inclusion (h : t ≤ s) (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     component i (inclusion _ h u) = inclusion ℂ h (component i u) :=
   postcomp_inclusion _ h u
@@ -410,10 +433,12 @@ theorem component_mult {m : E → ℂ} {C : ℝ} (hm : IsMultiplier m s t C)
     component i (mult _ m hm u) = mult ℂ m hm (component i u) :=
   postcomp_mult _ hm u
 
+/-- `component i (bessel _ r u)` equals `bessel ℂ r (component i u)`. -/
 theorem component_bessel (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     component i (bessel _ r u) = bessel ℂ r (component i u) :=
   postcomp_bessel _ u
 
+/-- `component i (lineDerivCLM _ v u)` equals `lineDerivCLM ℂ v (component i u)`. -/
 theorem component_lineDerivCLM (v : E) (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     component i (lineDerivCLM _ v u) = lineDerivCLM ℂ v (component i u) :=
   postcomp_lineDerivCLM _ v u
@@ -422,6 +447,8 @@ theorem component_proj (R : ℝ) (u : BesselPotentialSpace E (EuclideanSpace ℂ
     component i (proj _ R u) = proj ℂ R (component i u) :=
   postcomp_proj _ R u
 
+/-- If `s ≤ t`, then `component i (projSmooth _ R h u)` equals `projSmooth ℂ R h (component i u)`.
+-/
 theorem component_projSmooth (R : ℝ) (h : s ≤ t)
     (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     component i (projSmooth _ R h u) = projSmooth ℂ R h (component i u) :=
@@ -437,6 +464,7 @@ section Hilbert
 instance instInnerProductSpaceReal : InnerProductSpace ℝ (BesselPotentialSpace E F s 2) :=
   InnerProductSpace.complexToReal
 
+/-- `⟪u, v⟫_ℝ` equals `(⟪u, v⟫_ℂ).re`. -/
 theorem real_inner_eq_re_inner (u v : BesselPotentialSpace E F s 2) :
     ⟪u, v⟫_ℝ = (⟪u, v⟫_ℂ).re :=
   rfl
@@ -444,7 +472,7 @@ theorem real_inner_eq_re_inner (u v : BesselPotentialSpace E F s 2) :
 /-- `H^s(E; F)` is separable for separable `F`. -/
 instance instSeparableSpace [TopologicalSpace.SeparableSpace F] :
     TopologicalSpace.SeparableSpace (BesselPotentialSpace E F s 2) := by
-  haveI : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
+  have : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
   exact (fourierRepₗᵢ E F s).symm.surjective.denseRange.separableSpace
     (fourierRepₗᵢ E F s).symm.continuous
 
@@ -466,36 +494,37 @@ theorem projSmooth_inclusion (R : ℝ) (h : t ≤ s) (u : BesselPotentialSpace E
 /-- For `y ∈ H^s`, the smoothing truncations `P_R : H^t → H^s` of `y ∈ H^t` (`t ≤ s`) converge
 to `y` in `H^s` as `R → ∞`. -/
 theorem tendsto_projSmooth_inclusion (h : t ≤ s) (y : BesselPotentialSpace E F s 2) :
-    Tendsto (fun R : ℝ => projSmooth F R h (inclusion F h y)) atTop (𝓝 y) := by
+    Tendsto (fun R : ℝ ↦ projSmooth F R h (inclusion F h y)) atTop (𝓝 y) := by
   simp_rw [projSmooth_inclusion]
   exact tendsto_proj y
 
 /-- **Closed `H^s`-balls are closed in `H^t`**, `t ≤ s` (Fatou on the Fourier side). -/
 theorem isClosed_inclusion_image_closedBall (h : t ≤ s) (R : ℝ) :
     IsClosed (inclusion F h '' Metric.closedBall (0 : BesselPotentialSpace E F s 2) R) := by
-  refine IsSeqClosed.isClosed fun x p hx hp => ?_
+  refine IsSeqClosed.isClosed fun x p hx hp ↦ ?_
   choose y hy hyx using hx
-  have hyR : ∀ n, ‖y n‖ ≤ R := fun n => by simpa using hy n
+  have hyR : ∀ n, ‖y n‖ ≤ R := fun n ↦ by simpa using hy n
   -- the Fourier transforms converge in `L²((1 + ‖ξ‖²)^t)`, hence a.e. along a subsequence
-  have hL : Tendsto (fun n => fourierRep (inclusion F h (y n))) atTop (𝓝 (fourierRep p)) := by
+  have hL : Tendsto (fun n ↦ fourierRep (inclusion F h (y n))) atTop (𝓝 (fourierRep p)) := by
     simp_rw [← fourierRepₗᵢ_apply, hyx]
     exact ((fourierRepₗᵢ E F t).continuous.tendsto p).comp hp
   obtain ⟨ns, -, hns⟩ := (tendstoInMeasure_of_tendsto_Lp hL).exists_seq_tendsto_ae
   have hae : ∀ᵐ ξ ∂hsMeasure E s,
-      Tendsto (fun k => (fourierRep (y (ns k)) : E → F) ξ) atTop (𝓝 (fourierRep p ξ)) := by
+      Tendsto (fun k ↦ (fourierRep (y (ns k)) : E → F) ξ) atTop (𝓝 (fourierRep p ξ)) := by
     refine (ae_hsMeasure_iff s).2 ?_
     filter_upwards [(ae_hsMeasure_iff t).1 hns,
-      ae_all_iff.2 fun k => fourierRep_inclusion h (y (ns k))] with ξ h₁ h₂
+      ae_all_iff.2 fun k ↦ fourierRep_inclusion h (y (ns k))] with ξ h₁ h₂
     simpa only [h₂] using h₁
+  have hm : AEStronglyMeasurable (fourierRep p : E → F) (hsMeasure E s) :=
+    (aestronglyMeasurable_fourierRep p).mono_ac (hsMeasure_absolutelyContinuous s)
   -- Fatou: `𝓕p ∈ L²((1 + ‖ξ‖²)^s)` with norm at most `R`
   have hR : eLpNorm (fourierRep p : E → F) 2 (hsMeasure E s) ≤ ENNReal.ofReal R :=
-    Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall fun k => by
-      rw [← Lp.enorm_def, ← ofReal_norm, norm_fourierRep]
+    Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall fun k ↦ by
+      rw [← Lp.eNorm_def, ← ofReal_norm, norm_fourierRep]
       exact ENNReal.ofReal_le_ofReal (hyR _))
-      (fun k => (Lp.aestronglyMeasurable _)) hae
+      (fun k ↦ Lp.aestronglyMeasurable _) hm hae
   have hmem : MemLp (fourierRep p : E → F) 2 (hsMeasure E s) :=
-    ⟨(aestronglyMeasurable_fourierRep p).mono_ac (hsMeasure_absolutelyContinuous s),
-      hR.trans_lt ENNReal.ofReal_lt_top⟩
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| hR.trans_lt ENNReal.ofReal_lt_top
   set z : BesselPotentialSpace E F s 2 := (fourierRepₗᵢ E F s).symm (hmem.toLp _)
   have hz : (fourierRep z : E → F) =ᵐ[volume] fourierRep p :=
     coeFn_fourierRep_fourierRepₗᵢ_symm_toLp hmem
@@ -518,6 +547,7 @@ def pair (f : BesselPotentialSpace E F (s - 1) 2) (w : BesselPotentialSpace E F 
   ⟪(inclusion F (by linarith) (bessel F (-1) f) : BesselPotentialSpace E F s 2),
     (inclusion F (by linarith) (bessel F 1 w) : BesselPotentialSpace E F s 2)⟫_ℂ
 
+/-- The norm of `pair f w` is bounded above by `‖f‖ * ‖w‖`. -/
 theorem norm_pair_le (f : BesselPotentialSpace E F (s - 1) 2)
     (w : BesselPotentialSpace E F (s + 1) 2) : ‖pair f w‖ ≤ ‖f‖ * ‖w‖ := by
   rw [pair]
@@ -527,8 +557,8 @@ theorem norm_pair_le (f : BesselPotentialSpace E F (s - 1) 2)
 
 /-- `⟪A, B⟫ = ⟪A', B'⟫` if `𝓕A = a 𝓕A'`, `𝓕B = b 𝓕B'` a.e. with `conj a · b = 1`. -/
 private theorem inner_eq_of_scale {A B A' B' : BesselPotentialSpace E F s 2} {a b : E → ℂ}
-    (hA : (fourierRep A : E → F) =ᵐ[volume] fun ξ => a ξ • fourierRep A' ξ)
-    (hB : (fourierRep B : E → F) =ᵐ[volume] fun ξ => b ξ • fourierRep B' ξ)
+    (hA : (fourierRep A : E → F) =ᵐ[volume] fun ξ ↦ a ξ • fourierRep A' ξ)
+    (hB : (fourierRep B : E → F) =ᵐ[volume] fun ξ ↦ b ξ • fourierRep B' ξ)
     (hab : ∀ ξ, (starRingEnd ℂ) (a ξ) * b ξ = 1) : ⟪A, B⟫_ℂ = ⟪A', B'⟫_ℂ := by
   rw [← inner_fourierRep, ← inner_fourierRep, L2.inner_def, L2.inner_def]
   refine integral_congr_ae ((ae_hsMeasure_iff s).2 ?_)
@@ -541,8 +571,8 @@ theorem pair_inclusion_left (f : BesselPotentialSpace E F s 2)
     pair (inclusion F (by linarith) f) w = ⟪f, (inclusion F (by linarith) w :
       BesselPotentialSpace E F s 2)⟫_ℂ := by
   rw [pair]
-  refine inner_eq_of_scale (a := fun ξ => ((bracket ξ ^ (-1 : ℝ) : ℝ) : ℂ))
-    (b := fun ξ => ((bracket ξ ^ (1 : ℝ) : ℝ) : ℂ)) ?_ ?_ fun ξ => ?_
+  refine inner_eq_of_scale (a := fun ξ ↦ ((bracket ξ ^ (-1 : ℝ) : ℝ) : ℂ))
+    (b := fun ξ ↦ ((bracket ξ ^ (1 : ℝ) : ℝ) : ℂ)) ?_ ?_ fun ξ ↦ ?_
   · filter_upwards [fourierRep_inclusion (by linarith : s ≤ s - 1 - -1)
       (bessel F (-1) (inclusion F (by linarith : s - 1 ≤ s) f)),
       fourierRep_bessel (-1) (inclusion F (by linarith : s - 1 ≤ s) f),
@@ -560,6 +590,7 @@ def rpair : BesselPotentialSpace E F (s - 1) 2 →L[ℝ] BesselPotentialSpace E 
     (((inclusion F (by linarith)).comp (bessel F (s := s - 1) (-1))).restrictScalars ℝ)
     (((inclusion F (by linarith)).comp (bessel F (s := s + 1) 1)).restrictScalars ℝ)
 
+/-- `rpair f w` equals `(pair f w).re`. -/
 theorem rpair_apply (f : BesselPotentialSpace E F (s - 1) 2)
     (w : BesselPotentialSpace E F (s + 1) 2) : rpair f w = (pair f w).re :=
   rfl

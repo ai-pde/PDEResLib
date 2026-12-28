@@ -43,41 +43,41 @@ variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Compl
 theorem integral_collision_smul_eq_cutoff_weakCollision {K : CollisionKernel d}
     (hk : Measurable K.kin) (hb : Measurable K.ang) {f g : Vel d → ℝ} (hf : Measurable f)
     (hg : Measurable g) {φ : Vel d → E} (hφ : Continuous φ) {C : ℝ} (hφC : ∀ v, ‖φ v‖ ≤ C)
-    (hint : Integrable (fun x : (Vel d × Vel d) × sphere (0 : Vel d) 1 =>
+    (hint : Integrable (fun x : (Vel d × Vel d) × sphere (0 : Vel d) 1 ↦
       K.B (x.1.1 - x.1.2) x.2 * f x.1.2 * g x.1.1)
       (((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d))) :
     ∫ v, collision K f g v • φ v = weakCollision K f g φ := by
   -- the three integrands on `(((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d))`
-  set Fl : (Vel d × Vel d) × sphere (0 : Vel d) 1 → E := fun x =>
+  set Fl : (Vel d × Vel d) × sphere (0 : Vel d) 1 → E := fun x ↦
     (K.B (x.1.1 - x.1.2) x.2 * f x.1.2 * g x.1.1) • φ x.1.1
-  set Fp : (Vel d × Vel d) × sphere (0 : Vel d) 1 → E := fun x =>
+  set Fp : (Vel d × Vel d) × sphere (0 : Vel d) 1 → E := fun x ↦
     (K.B (x.1.1 - x.1.2) x.2 * f x.1.2 * g x.1.1) • φ (postVel x.1.1 x.1.2 x.2)
-  set Fg : (Vel d × Vel d) × sphere (0 : Vel d) 1 → E := fun x =>
+  set Fg : (Vel d × Vel d) × sphere (0 : Vel d) 1 → E := fun x ↦
     (K.B (x.1.1 - x.1.2) x.2 * f (postVelStar x.1.1 x.1.2 x.2) * g (postVel x.1.1 x.1.2 x.2)) •
       φ x.1.1
   have hbound : ∀ {a : (Vel d × Vel d) × sphere (0 : Vel d) 1 → Vel d}, Continuous a →
-      Integrable (fun x => (K.B (x.1.1 - x.1.2) x.2 * f x.1.2 * g x.1.1) • φ (a x))
+      Integrable (fun x ↦ (K.B (x.1.1 - x.1.2) x.2 * f x.1.2 * g x.1.1) • φ (a x))
         (((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)) :=
-    fun ha => hint.smul_bdd C (hφ.comp ha).aestronglyMeasurable (ae_of_all _ fun x => hφC _)
+    fun ha ↦ hint.smul_bdd C (hφ.comp ha).aestronglyMeasurable (ae_of_all _ fun x ↦ hφC _)
   have hFl : Integrable Fl (((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)) :=
-    hbound (a := fun x => x.1.1) (by fun_prop)
+    hbound (a := fun x ↦ x.1.1) (by fun_prop)
   have hFp : Integrable Fp (((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)) :=
-    hbound (a := fun x => postVel x.1.1 x.1.2 x.2) (by fun_prop)
+    hbound (a := fun x ↦ postVel x.1.1 x.1.2 x.2) (by fun_prop)
   -- the exchange
-  set Ψ : (Vel d × Vel d) × (Vel d × Vel d) → E := fun p => (f p.2.2 * g p.2.1) • φ p.1.1
+  set Ψ : (Vel d × Vel d) × (Vel d × Vel d) → E := fun p ↦ (f p.2.2 * g p.2.1) • φ p.1.1
   have hΨ : StronglyMeasurable Ψ :=
     ((hf.comp (measurable_snd.comp measurable_snd)).mul
       (hg.comp (measurable_fst.comp measurable_snd))).stronglyMeasurable.smul
       (hφ.comp (continuous_fst.comp continuous_fst)).stronglyMeasurable
   have hg' : ∀ x : (Vel d × Vel d) × sphere (0 : Vel d) 1,
-      K.B (x.1.1 - x.1.2) x.2 • Ψ (collisionPair x) = Fg x := fun x => by
+      K.B (x.1.1 - x.1.2) x.2 • Ψ (collisionPair x) = Fg x := fun x ↦ by
     simp only [Ψ, Fg, collisionPair, smul_smul, mul_assoc]
   have hp' : ∀ x : (Vel d × Vel d) × sphere (0 : Vel d) 1,
-      K.B (x.1.1 - x.1.2) x.2 • Ψ (collisionPair x).swap = Fp x := fun x => by
+      K.B (x.1.1 - x.1.2) x.2 • Ψ (collisionPair x).swap = Fp x := fun x ↦ by
     simp only [Ψ, Fp, collisionPair, Prod.swap, smul_smul, mul_assoc]
   have hFg : Integrable Fg (((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)) := by
     have h := (integrable_comp_collisionPair_iff K hk hb hΨ).2
-      ((integrable_collisionMeasure_iff K hk hb).2 (hFp.congr (ae_of_all _ fun x => (hp' x).symm)))
+      ((integrable_collisionMeasure_iff K hk hb).2 (hFp.congr (ae_of_all _ fun x ↦ (hp' x).symm)))
     exact ((integrable_collisionMeasure_iff K hk hb).1 h).congr (ae_of_all _ hg')
   have hexch : ∫ x, Fg x ∂(((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)) =
       ∫ x, Fp x ∂(((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)) := by
@@ -88,34 +88,34 @@ theorem integral_collision_smul_eq_cutoff_weakCollision {K : CollisionKernel d}
   have hgain : ∀ v, gain K f g v • φ v = ∫ vs, ∫ σ, Fg ((v, vs), σ) ∂(sphereMeasure d) := by
     intro v
     rw [gain, ← integral_smul_const]
-    refine integral_congr_ae (ae_of_all _ fun vs => ?_)
+    refine integral_congr_ae (ae_of_all _ fun vs ↦ ?_)
     simp only
     rw [← integral_smul_const]
   have hloss : ∀ v, (g v * collisionFreq K f v) • φ v =
       ∫ vs, ∫ σ, Fl ((v, vs), σ) ∂(sphereMeasure d) := by
     intro v
     rw [collisionFreq, ← integral_const_mul, ← integral_smul_const]
-    refine integral_congr_ae (ae_of_all _ fun vs => ?_)
+    refine integral_congr_ae (ae_of_all _ fun vs ↦ ?_)
     simp only
     rw [← integral_const_mul, ← integral_smul_const]
-    refine integral_congr_ae (ae_of_all _ fun σ => ?_)
+    refine integral_congr_ae (ae_of_all _ fun σ ↦ ?_)
     simp only [Fl]
     ring_nf
   have hw : weakCollision K f g φ = ∫ v, ∫ vs, ∫ σ, (Fp ((v, vs), σ) - Fl ((v, vs), σ))
       ∂(sphereMeasure d) := by
-    refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs =>
-      integral_congr_ae (ae_of_all _ fun σ => ?_)))
+    refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦
+      integral_congr_ae (ae_of_all _ fun σ ↦ ?_)))
     simp only [Fp, Fl, smul_sub]
   have hgl : ∀ v, collision K f g v • φ v =
       (∫ vs, ∫ σ, Fg ((v, vs), σ) ∂(sphereMeasure d)) -
         ∫ vs, ∫ σ, Fl ((v, vs), σ) ∂(sphereMeasure d) :=
-    fun v => by rw [collision, sub_smul, hgain, hloss]
+    fun v ↦ by rw [collision, sub_smul, hgain, hloss]
   rw [integral_congr_ae (ae_of_all _ hgl), hw,
     integral_sub (integrable_integral_integral_of_integrable_prod hFg)
       (integrable_integral_integral_of_integrable_prod hFl),
     integral_integral_integral_eq_integral_prod hFg,
     integral_integral_integral_eq_integral_prod hFl,
-    integral_integral_integral_eq_integral_prod (F := fun x => Fp x - Fl x) (hFp.sub hFl),
+    integral_integral_integral_eq_integral_prod (F := fun x ↦ Fp x - Fl x) (hFp.sub hFl),
     integral_sub hFp hFl, hexch]
 
 /-- **Cutoff consistency with the strong form**: under Grad's cutoff, the cancellation form of the
@@ -123,7 +123,7 @@ weak form is the strong form `Q(f, g) = Q⁺(f, g) − g · L f` tested against 
 theorem weakCollision_eq_integral_collision {K : CollisionKernel d} (hK : IsGradCutoff K)
     (hk : Measurable K.kin) (hb : Measurable K.ang) {f g : Vel d → ℝ} (hf : Measurable f)
     (hg : Measurable g) {φ : Vel d → E} (hφ : Continuous φ) {C : ℝ} (hφC : ∀ v, ‖φ v‖ ≤ C)
-    (hint : Integrable (fun x : (Vel d × Vel d) × sphere (0 : Vel d) 1 =>
+    (hint : Integrable (fun x : (Vel d × Vel d) × sphere (0 : Vel d) 1 ↦
       K.B (x.1.1 - x.1.2) x.2 * f x.1.2 * g x.1.1)
       (((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d))) :
     Boltzmann.weakCollision K f g φ = ∫ v, collision K f g v • φ v := by

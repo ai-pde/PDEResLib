@@ -110,6 +110,7 @@ theorem two_rpow_le_of_block_ne_zero (ℓ : ℝ) {j : ℕ} {v : E} (h : χ.block
     (h1.trans (by linarith [bracket_pos v])) h2 ℓ
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `(bracket v ^ ℓ) ^ 2` equals `bracket v ^ (2 * ℓ)`. -/
 theorem sq_bracket_rpow (ℓ : ℝ) (v : E) : (bracket v ^ ℓ) ^ 2 = bracket v ^ (2 * ℓ) := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
   norm_num [mul_comm]
@@ -123,7 +124,7 @@ theorem tsum_weight_sq_mul_enorm_block_sq_le (ℓ : ℝ) (v : E) :
       ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) *
         (3 * ENNReal.ofReal ((2 * χ.supNorm) ^ 2)) := by
   have hpt : ∀ j, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2 ≤
-      ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) * ‖(χ.block j v : ℂ)‖ₑ ^ 2 := fun j => by
+      ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) * ‖(χ.block j v : ℂ)‖ₑ ^ 2 := fun j ↦ by
     by_cases h : χ.block j v = 0
     · simp [h]
     refine mul_le_mul_left ?_ _
@@ -140,7 +141,7 @@ theorem tsum_weight_sq_mul_enorm_block_sq_le (ℓ : ℝ) (v : E) :
           ring_nf
   calc ∑' j, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2
       ≤ ∑' j, ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) * ‖(χ.block j v : ℂ)‖ₑ ^ 2 :=
-        ENNReal.tsum_le_tsum hpt
+        tsum_le_tsum hpt
     _ = ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) * ∑' j, ‖(χ.block j v : ℂ)‖ₑ ^ 2 :=
         ENNReal.tsum_mul_left
     _ ≤ _ := mul_le_mul_right (χ.tsum_enorm_block_sq_le v) _
@@ -151,7 +152,7 @@ theorem ofReal_bracket_rpow_le_tsum_weight_sq_mul_enorm_block_sq (ℓ : ℝ) (v 
     ENNReal.ofReal (bracket v ^ (2 * ℓ)) ≤
       3 * ENNReal.ofReal (16 ^ |ℓ|) * ∑' j, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2 := by
   have hpt : ∀ j, ENNReal.ofReal (bracket v ^ (2 * ℓ)) * ‖(χ.block j v : ℂ)‖ₑ ^ 2 ≤
-      ENNReal.ofReal (16 ^ |ℓ|) * (weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2) := fun j => by
+      ENNReal.ofReal (16 ^ |ℓ|) * (weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2) := fun j ↦ by
     by_cases h : χ.block j v = 0
     · simp [h]
     rw [← mul_assoc]
@@ -177,7 +178,7 @@ theorem ofReal_bracket_rpow_le_tsum_weight_sq_mul_enorm_block_sq (ℓ : ℝ) (v 
         rw [ENNReal.tsum_mul_left]
         ring
     _ ≤ 3 * ∑' j, ENNReal.ofReal (16 ^ |ℓ|) * (weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2) :=
-        mul_le_mul_right (ENNReal.tsum_le_tsum hpt) _
+        mul_le_mul_right (tsum_le_tsum hpt) _
     _ = _ := by rw [ENNReal.tsum_mul_left, mul_assoc]
 
 /-! ### The weighted `L²` profile -/
@@ -189,34 +190,38 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- `∑_j (2^{jℓ} ‖θ_j f‖_{L²})² = ∫ (∑_j 2^{2jℓ} |θ_j|²) ‖f‖²`. -/
 theorem tsum_weight_mul_eLpNorm_block_smul_sq (ℓ : ℝ) {f : E → F}
     (hf : AEStronglyMeasurable f) :
-    ∑' j, (weight ℓ j * eLpNorm (fun v => χ.block j v • f v) 2 volume) ^ 2 =
+    ∑' j, (weight ℓ j * eLpNorm (fun v ↦ χ.block j v • f v) 2 volume) ^ 2 =
       ∫⁻ v, (∑' j, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2) * ‖f v‖ₑ ^ 2 := by
-  have hterm : ∀ j, (weight ℓ j * eLpNorm (fun v => χ.block j v • f v) 2 volume) ^ 2 =
-      ∫⁻ v, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2 * ‖f v‖ₑ ^ 2 := fun j => by
-    rw [mul_pow, eLpNorm_two_sq, ← lintegral_const_mul' _ _ (by simp [weight])]
-    refine lintegral_congr fun v => ?_
-    rw [enorm_smul, mul_pow, ← mul_assoc]
+  have hterm : ∀ j, (weight ℓ j * eLpNorm (fun v ↦ χ.block j v • f v) 2 volume) ^ 2 =
+      ∫⁻ v, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2 * ‖f v‖ₑ ^ 2 := fun j ↦ by
+    have hm : AEStronglyMeasurable (fun v ↦ χ.block j v • f v) volume :=
+      (χ.contDiff_block j).continuous.aestronglyMeasurable.smul hf
+    rw [mul_pow, eLpNorm_two_sq (by fun_prop), ← lintegral_const_mul' _ _ (by simp [weight])]
+    refine lintegral_congr fun v ↦ ?_
+    rw [eNorm_smul, mul_pow, ← mul_assoc]
     congr 2
     rw [← ofReal_norm, ← ofReal_norm, Complex.norm_real]
   simp_rw [hterm, ← ENNReal.tsum_mul_right]
-  rw [lintegral_tsum fun j => ?_]
-  have hθ : Measurable fun v => ‖(χ.block j v : ℂ)‖ₑ :=
-    (Complex.measurable_ofReal.comp (χ.contDiff_block j).continuous.measurable).enorm
-  exact (measurable_const.mul (hθ.pow_const 2)).aemeasurable.mul (hf.enorm.pow_const 2)
+  rw [lintegral_tsum fun j ↦ ?_]
+  have hθ : Measurable fun v ↦ ‖(χ.block j v : ℂ)‖ₑ :=
+    (Complex.measurable_ofReal.comp (χ.contDiff_block j).continuous.measurable).eNorm
+  exact (measurable_const.mul (hθ.pow_const 2)).aemeasurable.mul (hf.eNorm.pow_const 2)
 
 /-- **Weighted `L²` profile, upper bound** (He 2018, Theorem 5.1 with `m = 0`):
 `∑_j 2^{2jℓ} ‖θ_j f‖²_{L²} ≤ C ‖⟨v⟩^ℓ f‖²_{L²}` for every measurable `f`. -/
 theorem exists_tsum_weight_mul_eLpNorm_block_smul_sq_le (ℓ : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : E → F, AEStronglyMeasurable f →
-      ∑' j, (weight ℓ j * eLpNorm (fun v => χ.block j v • f v) 2 volume) ^ 2 ≤
-        C * eLpNorm (fun v => bracket v ^ ℓ • f v) 2 volume ^ 2 := by
+      ∑' j, (weight ℓ j * eLpNorm (fun v ↦ χ.block j v • f v) 2 volume) ^ 2 ≤
+        C * eLpNorm (fun v ↦ bracket v ^ ℓ • f v) 2 volume ^ 2 := by
   refine ⟨ENNReal.ofReal (16 ^ |ℓ|) * (3 * ENNReal.ofReal ((2 * χ.supNorm) ^ 2)),
-    by finiteness, fun f hf => ?_⟩
-  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, eLpNorm_two_sq,
+    by finiteness, fun f hf ↦ ?_⟩
+  have hm : AEStronglyMeasurable (fun v ↦ bracket v ^ ℓ • f v) volume :=
+    (continuous_bracket_rpow ℓ).aestronglyMeasurable.smul hf
+  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, eLpNorm_two_sq (by fun_prop),
     ← lintegral_const_mul' _ _ (by finiteness)]
-  refine lintegral_mono fun v => ?_
+  refine lintegral_mono fun v ↦ ?_
   refine (mul_le_mul_left (tsum_weight_sq_mul_enorm_block_sq_le χ ℓ v) _).trans_eq ?_
-  rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),
     ← ENNReal.ofReal_pow (bracket_rpow_pos v ℓ).le, sq_bracket_rpow,
     ENNReal.ofReal_mul (by positivity)]
   ring
@@ -225,13 +230,14 @@ theorem exists_tsum_weight_mul_eLpNorm_block_smul_sq_le (ℓ : ℝ) :
 `‖⟨v⟩^ℓ f‖²_{L²} ≤ C ∑_j 2^{2jℓ} ‖θ_j f‖²_{L²}` for every measurable `f`. -/
 theorem exists_eLpNorm_bracket_smul_sq_le_tsum_weight_mul_eLpNorm_block_smul (ℓ : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : E → F, AEStronglyMeasurable f →
-      eLpNorm (fun v => bracket v ^ ℓ • f v) 2 volume ^ 2 ≤
-        C * ∑' j, (weight ℓ j * eLpNorm (fun v => χ.block j v • f v) 2 volume) ^ 2 := by
-  refine ⟨3 * ENNReal.ofReal (16 ^ |ℓ|), by finiteness, fun f hf => ?_⟩
-  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, eLpNorm_two_sq,
+      eLpNorm (fun v ↦ bracket v ^ ℓ • f v) 2 volume ^ 2 ≤
+        C * ∑' j, (weight ℓ j * eLpNorm (fun v ↦ χ.block j v • f v) 2 volume) ^ 2 := by
+  refine ⟨3 * ENNReal.ofReal (16 ^ |ℓ|), by finiteness, fun f hf ↦ ?_⟩
+  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf,
+    eLpNorm_two_sq ((continuous_bracket_rpow ℓ).aestronglyMeasurable.fun_smul hf),
     ← lintegral_const_mul' _ _ (by finiteness)]
-  refine lintegral_mono fun v => ?_
-  rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),
+  refine lintegral_mono fun v ↦ ?_
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),
     ← ENNReal.ofReal_pow (bracket_rpow_pos v ℓ).le, sq_bracket_rpow, ← mul_assoc]
   exact mul_le_mul_left (ofReal_bracket_rpow_le_tsum_weight_sq_mul_enorm_block_sq χ ℓ v) _
 
@@ -250,15 +256,15 @@ theorem exists_lintegral_bracket_rpow_mul_enorm_fourier_le_seminorm (a : ℝ) :
       (((SchwartzMap.smulLeftCLM ℂ (bracketWeight a : E → ℂ)).restrictScalars ℝ).comp
         (FourierTransform.fourierCLM ℝ 𝓢(E, ℂ)))
   obtain ⟨s, C, hC0, hC⟩ := SchwartzMap.exists_finset_seminorm_bound T
-  refine ⟨s, C, hC0, fun m => ?_⟩
+  refine ⟨s, C, hC0, fun m ↦ ?_⟩
   set g := SchwartzMap.smulLeftCLM ℂ (bracketWeight a : E → ℂ) (𝓕 m)
   have hTm : ‖T m‖ = ‖g.toLp 1 (volume : Measure E)‖ := rfl
-  have hfin : eLpNorm (g : E → ℂ) 1 volume ≠ ⊤ := (g.memLp 1 volume).2.ne
+  have hfin : eLpNorm (g : E → ℂ) 1 volume ≠ ⊤ := (g.memLp 1 one_ne_zero volume).eLpNorm_ne_top
   have e : ∫⁻ u, ENNReal.ofReal (bracket u ^ a) * ‖𝓕 (m : E → ℂ) u‖ₑ =
       eLpNorm (g : E → ℂ) 1 volume := by
-    rw [eLpNorm_one_eq_lintegral_enorm]
-    refine lintegral_congr fun u => ?_
-    rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight a), enorm_smul,
+    rw [eLpNorm_one_eq_lintegral_eNorm g.continuous.aestronglyMeasurable]
+    refine lintegral_congr fun u ↦ ?_
+    rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight a), eNorm_smul,
       ← ofReal_norm (bracketWeight a u), norm_bracketWeight, SchwartzMap.fourier_coe]
   rw [e, ← ENNReal.ofReal_toReal hfin]
   refine ENNReal.ofReal_le_ofReal ?_
@@ -275,13 +281,13 @@ theorem exists_lintegral_bracket_rpow_mul_enorm_fourier_besselBlockSchwartz_le (
         C * weight σ j := by
   obtain ⟨s, C, hC0, hC⟩ := exists_lintegral_bracket_rpow_mul_enorm_fourier_le_seminorm (E := E) a
   choose B hB using χ.exists_seminorm_blockRpow_le σ
-  set M : 𝓢(E, ℂ) → ℝ≥0∞ := fun m => ∫⁻ ζ, ENNReal.ofReal (bracket ζ ^ a) * ‖𝓕 (m : E → ℂ) ζ‖ₑ
+  set M : 𝓢(E, ℂ) → ℝ≥0∞ := fun m ↦ ∫⁻ ζ, ENNReal.ofReal (bracket ζ ^ a) * ‖𝓕 (m : E → ℂ) ζ‖ₑ
   set C₁ : ℝ≥0∞ := ENNReal.ofReal (C * ∑ i ∈ s, B i.1 i.2)
-  have hM : ∀ ε (hε : 0 < ε), ε ≤ 1 → M (χ.blockRpow σ hε 1) ≤ C₁ := fun ε hε hε1 =>
+  have hM : ∀ ε (hε : 0 < ε), ε ≤ 1 → M (χ.blockRpow σ hε 1) ≤ C₁ := fun ε hε hε1 ↦
     (hC _).trans (ENNReal.ofReal_le_ofReal
-      (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => hB i.1 i.2 ε hε hε1) hC0))
+      (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ hB i.1 i.2 ε hε hε1) hC0))
   refine ⟨M (χ.besselBlockSchwartz σ 0) + ENNReal.ofReal ((2 : ℝ) ^ |σ|) * C₁,
-    ?_, fun j => ?_⟩
+    ?_, fun j ↦ ?_⟩
   · refine ENNReal.add_ne_top.2 ⟨(hC _).trans_lt ENNReal.ofReal_lt_top |>.ne, by finiteness⟩
   rcases j with _ | k
   · simp only [weight, CharP.cast_eq_zero, mul_zero, Real.rpow_zero, ENNReal.ofReal_one, mul_one]
@@ -291,24 +297,24 @@ theorem exists_lintegral_bracket_rpow_mul_enorm_fourier_besselBlockSchwartz_le (
   have hε : (0 : ℝ) < (N ^ 2)⁻¹ := by positivity
   have hε1 : (N ^ 2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (one_le_pow₀ one_le_two))
   have hfun : (χ.besselBlockSchwartz σ (k + 1) : E → ℂ) =
-      fun v => ((N ^ σ : ℝ) : ℂ) • (χ.blockRpow σ hε 1 : E → ℂ) (N⁻¹ • v) := by
+      fun v ↦ ((N ^ σ : ℝ) : ℂ) • (χ.blockRpow σ hε 1 : E → ℂ) (N⁻¹ • v) := by
     funext v
     rw [χ.besselBlockSchwartz_succ_apply σ k v, smul_eq_mul]
   have hF : ∀ ζ, 𝓕 (χ.besselBlockSchwartz σ (k + 1) : E → ℂ) ζ =
-      ((N ^ σ : ℝ) : ℂ) • 𝓕 (fun v => (χ.blockRpow σ hε 1 : E → ℂ) (N⁻¹ • v)) ζ := fun ζ => by
+      ((N ^ σ : ℝ) : ℂ) • 𝓕 (fun v ↦ (χ.blockRpow σ hε 1 : E → ℂ) (N⁻¹ • v)) ζ := fun ζ ↦ by
     rw [hfun, FourierSchwartz.fourier_const_smul_apply]
   calc M (χ.besselBlockSchwartz σ (k + 1))
       = ENNReal.ofReal (N ^ σ) * ∫⁻ ζ, ENNReal.ofReal (bracket ζ ^ a) *
-          ‖𝓕 (fun v => (χ.blockRpow σ hε 1 : E → ℂ) (N⁻¹ • v)) ζ‖ₑ := by
-        simp only [M, hF, enorm_smul, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        refine lintegral_congr fun ζ => ?_
+          ‖𝓕 (fun v ↦ (χ.blockRpow σ hε 1 : E → ℂ) (N⁻¹ • v)) ζ‖ₑ := by
+        simp only [M, hF, eNorm_smul, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        refine lintegral_congr fun ζ ↦ ?_
         rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
         ring
     _ = ENNReal.ofReal (N ^ σ) * ∫⁻ u, ENNReal.ofReal (bracket (N⁻¹ • u) ^ a) *
           ‖𝓕 (χ.blockRpow σ hε 1 : E → ℂ) u‖ₑ := by
         rw [lintegral_mul_enorm_fourier_comp_smul _ _ hN0]
     _ ≤ ENNReal.ofReal (N ^ σ) * M (χ.blockRpow σ hε 1) := by
-        refine mul_le_mul_right (lintegral_mono fun u => mul_le_mul_left
+        refine mul_le_mul_right (lintegral_mono fun u ↦ mul_le_mul_left
           (ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (bracket_pos _).le
             (bracket_smul_le ?_ u) ha)) _) _
         rw [abs_of_pos (inv_pos.2 hN0)]
@@ -333,20 +339,20 @@ theorem exists_integral_one_add_norm_sq_rpow_mul_norm_fourier_besselBlockSchwart
       ‖𝓕 (χ.besselBlockSchwartz σ j : E → ℂ) ζ‖ ≤ C * (2 : ℝ) ^ (σ * j) := by
   obtain ⟨C, hC, hCb⟩ := exists_lintegral_bracket_rpow_mul_enorm_fourier_besselBlockSchwartz_le χ
     σ (abs_nonneg s)
-  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun j => ?_⟩
+  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun j ↦ ?_⟩
   have hint := integrable_one_add_norm_sq_rpow_mul_norm |s| (𝓕 (χ.besselBlockSchwartz σ j))
   have e : ENNReal.ofReal (∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (|s| / 2) *
       ‖𝓕 (χ.besselBlockSchwartz σ j : E → ℂ) ζ‖) =
       ∫⁻ ζ, ENNReal.ofReal (bracket ζ ^ |s|) * ‖𝓕 (χ.besselBlockSchwartz σ j : E → ℂ) ζ‖ₑ := by
     simp only [← SchwartzMap.fourier_coe] at hint ⊢
-    rw [ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun ζ => by positivity)]
-    refine lintegral_congr fun ζ => ?_
+    rw [ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun ζ ↦ by positivity)]
+    refine lintegral_congr fun ζ ↦ ?_
     rw [ENNReal.ofReal_mul (by positivity), ofReal_norm, bracket_rpow_eq]
   have h := hCb j
   rw [← e] at h
   have h2 := (ENNReal.toReal_le_toReal ENNReal.ofReal_ne_top
     (ENNReal.mul_ne_top hC (by simp [weight]))).2 h
-  rwa [ENNReal.toReal_ofReal (integral_nonneg fun ζ => by positivity), ENNReal.toReal_mul,
+  rwa [ENNReal.toReal_ofReal (integral_nonneg fun ζ ↦ by positivity), ENNReal.toReal_mul,
     weight, ENNReal.toReal_ofReal (by positivity)] at h2
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
@@ -363,7 +369,7 @@ theorem exists_norm_ofSchwartz_smulLeftCLM_besselBlockSchwartz_le (σ s : ℝ) :
           ‖(BesselPotentialSpace.ofSchwartz f : BesselPotentialSpace E F s 2)‖ := by
   obtain ⟨C, hC, hCb⟩ :=
     exists_integral_one_add_norm_sq_rpow_mul_norm_fourier_besselBlockSchwartz_le χ σ s
-  refine ⟨2 ^ (|s| / 2) * C, by positivity, fun j f => ?_⟩
+  refine ⟨2 ^ (|s| / 2) * C, by positivity, fun j f ↦ ?_⟩
   refine (BesselPotentialSpace.norm_ofSchwartz_smulLeftCLM_le _ f).trans
     (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
   rw [mul_assoc]
@@ -379,7 +385,7 @@ theorem exists_norm_ofMemSobolev_smulLeftCLM_besselBlockSchwartz_le (σ s : ℝ)
           BesselPotentialSpace E F s 2)‖ := by
   obtain ⟨C, hC, hCb⟩ :=
     exists_integral_one_add_norm_sq_rpow_mul_norm_fourier_besselBlockSchwartz_le χ σ s
-  refine ⟨2 ^ (|s| / 2) * C, by positivity, fun j u hu => ?_⟩
+  refine ⟨2 ^ (|s| / 2) * C, by positivity, fun j u hu ↦ ?_⟩
   refine (BesselPotentialSpace.norm_ofMemSobolev_smulLeftCLM_schwartz_le _ hu).trans
     (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
   rw [mul_assoc]

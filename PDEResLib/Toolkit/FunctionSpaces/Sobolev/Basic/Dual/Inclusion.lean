@@ -39,7 +39,7 @@ theorem HkNeg.ofHkZero_apply (u v : HkZero μ Ω k F) :
 
 /-- The inclusion `H^k₀ → H^{-k}` has norm at most `1`. -/
 theorem HkNeg.norm_ofHkZero_le_one : ‖HkNeg.ofHkZero μ Ω k F‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u =>
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦
     ((HkNeg.ofLp μ Ω k F).le_of_opNorm_le HkNeg.norm_ofLp_le_one _).trans
       (mul_le_mul_of_nonneg_left (HkZero.norm_toLpCLM_apply_le u) zero_le_one)
 

@@ -6,7 +6,7 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Kato.Basic
 
 The `ℝⁿ` counterpart of `FluidEquations/…/Incompressible/LocalExistence/TorusHs/Space.lean`.
 Because of the loss of a derivative, the solution map of the linearized problem is a contraction
-only in `L²` on an `Hˢ`-bounded set (Kato's two-norm scheme, `Toolkit/Kato`). The space is
+only in `L²` on an `Hˢ`-bounded set (Kato's two-norm scheme, `Hyperbolic/Kato/Basic.lean`). The space is
 
   `X_{T,R} = Kato.paths T B_R = {g ∈ C([0,T]; L²) : g(t) ∈ B_R for all t}`,
   `B_R = incl(Hˢ_ℝ ∩ B̄_R(0)) ⊂ L²`,
@@ -39,16 +39,22 @@ def l2emb (hs : (n : ℝ) / 2 + 1 < s) : 𝐇ᵣ[n, m] s →L[ℝ] 𝐇[n, m] 0 
       (by linarith [one_lt_of_half_add_one_lt hs])).restrictScalars ℝ).comp
     (realSubmodule (Sp n) s (Fin m)).subtypeL
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `s` is nonnegative. -/
 theorem zero_le_of_half_add_one_lt (hs : (n : ℝ) / 2 + 1 < s) : (0 : ℝ) ≤ s := by
   linarith [one_lt_of_half_add_one_lt hs]
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `l2emb n m hs x` equals `inclusion _ (s' := 0)
+(zero_le_of_half_add_one_lt hs) (x : 𝐇[n, m] s)`. -/
 theorem l2emb_apply (hs : (n : ℝ) / 2 + 1 < s) (x : 𝐇ᵣ[n, m] s) :
     l2emb n m hs x = inclusion _ (s' := 0) (zero_le_of_half_add_one_lt hs) (x : 𝐇[n, m] s) :=
   rfl
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `l2emb n m hs` is injective. -/
 theorem l2emb_injective (hs : (n : ℝ) / 2 + 1 < s) : Function.Injective (l2emb n m hs) :=
-  fun _ _ h => Subtype.ext (inclusion_injective (zero_le_of_half_add_one_lt hs) h)
+  fun _ _ h ↦ Subtype.ext (inclusion_injective (zero_le_of_half_add_one_lt hs) h)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then the norm of `l2emb n m hs x` is bounded above by the norm of
+`x`. -/
 theorem norm_l2emb_le (hs : (n : ℝ) / 2 + 1 < s) (x : 𝐇ᵣ[n, m] s) :
     ‖l2emb n m hs x‖ ≤ ‖x‖ :=
   norm_inclusion_apply_le (zero_le_of_half_add_one_lt hs) _
@@ -57,6 +63,7 @@ theorem norm_l2emb_le (hs : (n : ℝ) / 2 + 1 < s) (x : 𝐇ᵣ[n, m] s) :
 def ballL2 (hs : (n : ℝ) / 2 + 1 < s) (R : ℝ) : Set (𝐇[n, m] 0) :=
   l2emb n m hs '' Metric.closedBall 0 R
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `ballL2 (m := m) hs R` is closed. -/
 theorem isClosed_ballL2 (hs : (n : ℝ) / 2 + 1 < s) (R : ℝ) :
     IsClosed (ballL2 (m := m) hs R) := by
   convert isClosed_inclusion_image_realSubmodule_closedBall (E := Sp n) (ι := Fin m)
@@ -70,6 +77,8 @@ theorem isClosed_ballL2 (hs : (n : ℝ) / 2 + 1 < s) (R : ℝ) :
   · rintro ⟨x, ⟨hx, hxR⟩, rfl⟩
     exact ⟨⟨x, hx⟩, by simpa using hxR, l2emb_apply hs ⟨x, hx⟩⟩
 
+/-- If `0 ≤ T` and `g ∈ Kato.paths T (ballL2 hs R)`, then the norm of `Kato.lift (l2emb n m hs) hT
+g t` is bounded above by `R`. -/
 theorem norm_le_of_mem_ballL2 {hs : (n : ℝ) / 2 + 1 < s} {R : ℝ} {T : ℝ} (hT : 0 ≤ T)
     {g : C(Icc (0 : ℝ) T, 𝐇[n, m] 0)} (hg : g ∈ Kato.paths T (ballL2 hs R)) (t : ℝ) :
     ‖Kato.lift (l2emb n m hs) hT g t‖ ≤ R :=
@@ -82,14 +91,14 @@ theorem stronglyMeasurable_lift (hs : (n : ℝ) / 2 + 1 < s) {T R : ℝ} (hT : 0
   have h0 := zero_le_of_half_add_one_lt hs
   set K := realSubmodule (Sp n) s (Fin m)
   have hmem : ∀ N (x : 𝐇ᵣ[n, m] s),
-      projSmooth _ (N : ℝ) h0 (l2emb n m hs x) ∈ K := fun N x =>
+      projSmooth _ (N : ℝ) h0 (l2emb n m hs x) ∈ K := fun N x ↦
     IsRealVector.projSmooth _ h0 (IsRealVector.inclusion h0 x.2)
-  refine Kato.stronglyMeasurable_lift _ hT (fun t => image_subset_range _ _ (hg t))
-    (fun N y => K.orthogonalProjectionOnto (projSmooth _ (N : ℝ) h0 y))
-    (fun N => K.orthogonalProjectionOnto.continuous.comp (projSmooth _ (N : ℝ) h0).continuous)
-    fun x => ?_
+  refine Kato.stronglyMeasurable_lift _ hT (fun t ↦ image_subset_range _ _ (hg t))
+    (fun N y ↦ K.orthogonalProjectionOnto (projSmooth _ (N : ℝ) h0 y))
+    (fun N ↦ K.orthogonalProjectionOnto.continuous.comp (projSmooth _ (N : ℝ) h0).continuous)
+    fun x ↦ ?_
   have hP : ∀ N : ℕ, K.orthogonalProjectionOnto (projSmooth _ (N : ℝ) h0 (l2emb n m hs x))
-      = ⟨_, hmem N x⟩ := fun N =>
+      = ⟨_, hmem N x⟩ := fun N ↦
     Submodule.orthogonalProjectionOnto_mem_subspace_eq_self (K := K) ⟨_, hmem N x⟩
   simp only [hP]
   refine tendsto_subtype_rng.2 ?_

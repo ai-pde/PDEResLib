@@ -50,21 +50,21 @@ theorem se_sq_sum_le {ι : Type*} (s : Finset ι) (f : ι → ℝ≥0∞) :
   · push Not at h
     have e1 : ∑ i ∈ s, f i = ((∑ i ∈ s, (f i).toNNReal : ℝ≥0) : ℝ≥0∞) := by
       rw [ENNReal.ofNNReal_finsetSum]
-      exact Finset.sum_congr rfl fun i hi => (ENNReal.coe_toNNReal (h i hi)).symm
+      exact Finset.sum_congr rfl fun i hi ↦ (ENNReal.coe_toNNReal (h i hi)).symm
     have e2 : ∑ i ∈ s, f i ^ 2 = ((∑ i ∈ s, (f i).toNNReal ^ 2 : ℝ≥0) : ℝ≥0∞) := by
       rw [ENNReal.ofNNReal_finsetSum]
-      refine Finset.sum_congr rfl fun i hi => ?_
+      refine Finset.sum_congr rfl fun i hi ↦ ?_
       rw [ENNReal.coe_pow, ENNReal.coe_toNNReal (h i hi)]
     rw [e1, e2]
-    have := sq_sum_le_card_mul_sum_sq (s := s) (f := fun i => (f i).toNNReal)
+    have := sq_sum_le_card_mul_sum_sq (s := s) (f := fun i ↦ (f i).toNNReal)
     exact_mod_cast this
 
 /-- The coordinate isomorphism `ℝ^{Fin 3} → ℝ³`. -/
 def seE : (Fin 3 → ℝ) →L[ℝ] Vel 3 :=
   LinearMap.toContinuousLinearMap
-    { toFun := fun y => WithLp.toLp 2 y
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
+    { toFun := fun y ↦ WithLp.toLp 2 y
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
 
 /-- `seE y` equals `WithLp.toLp 2 y`. -/
 theorem seE_apply (y : Fin 3 → ℝ) : seE y = WithLp.toLp 2 y := rfl
@@ -86,7 +86,7 @@ theorem seE_update (y : Fin 3 → ℝ) (i : Fin 3) (s : ℝ) :
 /-- If `y ∈ Icc (0 : Fin 3 → ℝ) 1`, then the norm of `seE y` is bounded above by `2`. -/
 theorem norm_seE_le {y : Fin 3 → ℝ} (hy : y ∈ Icc (0 : Fin 3 → ℝ) 1) :
     ‖seE y‖ ≤ 2 := by
-  have hb : ∀ i, |y i| ≤ 1 := fun i => by
+  have hb : ∀ i, |y i| ≤ 1 := fun i ↦ by
     have h1 : (0 : ℝ) ≤ y i := hy.1 i
     have h2 : y i ≤ 1 := hy.2 i
     rw [abs_le]; constructor <;> linarith
@@ -99,7 +99,7 @@ theorem norm_seE_le {y : Fin 3 → ℝ} (hy : y ∈ Icc (0 : Fin 3 → ℝ) 1) :
     _ = 2 := by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
 
 /-- The indicator multi-index of `T ⊆ {0, 1, 2}`. -/
-def seInd (T : Finset (Fin 3)) : MI := fun j => if j ∈ T then 1 else 0
+def seInd (T : Finset (Fin 3)) : MI := fun j ↦ if j ∈ T then 1 else 0
 
 /-- `seInd ∅` vanishes. -/
 theorem seInd_empty : seInd ∅ = 0 := by funext j; simp [seInd]
@@ -120,22 +120,22 @@ theorem seInd_abs (T : Finset (Fin 3)) : (seInd T).abs = T.card := by
 /-- `(seInd T).fact` equals one. -/
 theorem seInd_fact (T : Finset (Fin 3)) : (seInd T).fact = 1 := by
   simp only [MI.fact, seInd]
-  exact Finset.prod_eq_one fun j _ => by split_ifs <;> rfl
+  exact Finset.prod_eq_one fun j _ ↦ by split_ifs <;> rfl
 
 /-- Moving along `Xᵢ` in the rescaled coordinates. -/
 theorem se_hasDerivAt_P {G : PhaseFn} (hG : PhaseCalc.Sm G) (α : MI) (X₀ V : Vel 3) (L : ℝ)
     (y : Fin 3 → ℝ) (i : Fin 3) (t : ℝ) :
-    HasDerivAt (fun s => pdXV α 0 G (X₀ + L • seE (Function.update y i s)) V)
+    HasDerivAt (fun s ↦ pdXV α 0 G (X₀ + L • seE (Function.update y i s)) V)
       (L * pdXV (α + Pi.single i 1) 0 G (X₀ + L • seE (Function.update y i t)) V) t := by
   have hS : PhaseCalc.Sm (pdXV α 0 G) := by
     rw [PhaseCalc.pdXV_eq hG]; exact hG.ddLs _
-  set c : ℝ → Vel 3 × Vel 3 := fun s => (X₀ + L • seE (Function.update y i s), V) with hc
-  have hc' : c = fun s => (X₀ + L • seE y + (s - y i) • (L • EuclideanSpace.single i 1), V) := by
+  set c : ℝ → Vel 3 × Vel 3 := fun s ↦ (X₀ + L • seE (Function.update y i s), V) with hc
+  have hc' : c = fun s ↦ (X₀ + L • seE y + (s - y i) • (L • EuclideanSpace.single i 1), V) := by
     funext s; simp only [hc, seE_update, smul_add, smul_comm L (s - y i)]; abel_nf
   have hcd : HasDerivAt c ((L • EuclideanSpace.single i (1 : ℝ) : Vel 3), (0 : Vel 3)) t := by
     rw [hc']
     refine HasDerivAt.prodMk ?_ (hasDerivAt_const _ _)
-    have h1 : HasDerivAt (fun s : ℝ => (s - y i) • (L • EuclideanSpace.single i (1 : ℝ) : Vel 3))
+    have h1 : HasDerivAt (fun s : ℝ ↦ (s - y i) • (L • EuclideanSpace.single i (1 : ℝ) : Vel 3))
         ((1 : ℝ) • (L • EuclideanSpace.single i (1 : ℝ) : Vel 3)) t :=
       ((hasDerivAt_id t).sub_const (y i)).smul_const _
     rw [one_smul] at h1
@@ -157,15 +157,15 @@ theorem se_pointwise_cube {G : PhaseFn} (hG : PhaseCalc.Sm G) (X₀ V : Vel 3) (
     ‖G X₀ V‖ₑ ^ 2 ≤ 8 * ∑ T : Finset (Fin 3), ∫⁻ y in Icc (0 : Fin 3 → ℝ) 1,
       ‖L ^ T.card * pdXV (seInd T) 0 G (X₀ + L • seE y) V‖ₑ ^ 2 := by
   set D : Finset (Fin 3) → (Fin 3 → ℝ) → ℝ :=
-    fun T y => L ^ T.card * pdXV (seInd T) 0 G (X₀ + L • seE y) V with hD
-  have hS : ∀ α : MI, PhaseCalc.Sm (pdXV α 0 G) := fun α => by
+    fun T y ↦ L ^ T.card * pdXV (seInd T) 0 G (X₀ + L • seE y) V with hD
+  have hS : ∀ α : MI, PhaseCalc.Sm (pdXV α 0 G) := fun α ↦ by
     rw [PhaseCalc.pdXV_eq hG]; exact hG.ddLs _
-  have hc : ∀ T, Continuous (D T) := fun T => by
+  have hc : ∀ T, Continuous (D T) := fun T ↦ by
     refine continuous_const.mul ?_
-    have h1 : Continuous fun y : Fin 3 → ℝ => (X₀ + L • seE y, V) := by fun_prop
+    have h1 : Continuous fun y : Fin 3 → ℝ ↦ (X₀ + L • seE y, V) := by fun_prop
     exact (hS (seInd T)).continuous.comp h1
   have hd : ∀ T i, i ∉ T → ∀ (y : Fin 3 → ℝ) (t : ℝ),
-      HasDerivAt (fun s => D T (Function.update y i s)) (D (insert i T) (Function.update y i t))
+      HasDerivAt (fun s ↦ D T (Function.update y i s)) (D (insert i T) (Function.update y i t))
         t := by
     intro T i hi y t
     have h := (se_hasDerivAt_P hG (seInd T) X₀ V L y i t).const_mul (L ^ T.card)
@@ -179,7 +179,7 @@ theorem se_pointwise_cube {G : PhaseFn} (hG : PhaseCalc.Sm G) (X₀ V : Vel 3) (
   have hD0 : D ∅ 0 = G X₀ V := by
     simp [hD, seInd_empty, pdXV]
   rw [hD0] at h0
-  have hm : ∀ T, Measurable fun y => ‖D T y‖ₑ := fun T => (hc T).measurable.enorm
+  have hm : ∀ T, Measurable fun y ↦ ‖D T y‖ₑ := fun T ↦ (hc T).measurable.eNorm
   calc ‖G X₀ V‖ₑ ^ 2 ≤ (∑ T : Finset (Fin 3), ∫⁻ y in Icc (0 : Fin 3 → ℝ) 1,
         ‖D T y‖ₑ) ^ 2 := by gcongr
     _ ≤ (Finset.univ : Finset (Finset (Fin 3))).card * ∑ T : Finset (Fin 3),
@@ -267,12 +267,12 @@ theorem se_lintegral_affine (F : Vel 3 → ℝ≥0∞) (X₀ : Vel 3) {L : ℝ} 
     ∫⁻ y : Fin 3 → ℝ, F (X₀ + L • seE y) = ENNReal.ofReal (L ^ 3)⁻¹ * ∫⁻ X, F X := by
   have h1 : ∫⁻ y : Fin 3 → ℝ, F (X₀ + L • seE y) = ∫⁻ Z : Vel 3, F (X₀ + L • Z) :=
     (PiLp.volume_preserving_toLp (Fin 3)).lintegral_comp_emb
-      (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).measurableEmbedding (fun Z => F (X₀ + L • Z))
+      (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).measurableEmbedding (fun Z ↦ F (X₀ + L • Z))
   have h2 : ∫⁻ Z : Vel 3, F (X₀ + L • Z) =
-      ∫⁻ W, F (X₀ + W) ∂(Measure.map (fun x : Vel 3 => L • x) volume) :=
-    (lintegral_map_equiv (fun W => F (X₀ + W)) (MeasurableEquiv.smul₀ L hL.ne')).symm
+      ∫⁻ W, F (X₀ + W) ∂(Measure.map (fun x : Vel 3 ↦ L • x) volume) :=
+    (lintegral_map_equiv (fun W ↦ F (X₀ + W)) (MeasurableEquiv.smul₀ L hL.ne')).symm
   rw [h1, h2, Measure.map_addHaar_smul _ hL.ne', lintegral_smul_measure,
-    lintegral_add_left_eq_self (fun X => F X) X₀, finrank_euclideanSpace_fin,
+    lintegral_add_left_eq_self (fun X ↦ F X) X₀, finrank_euclideanSpace_fin,
     abs_of_pos (inv_pos.2 (pow_pos hL 3)), smul_eq_mul]
 
 /-- Assume `0 < ν`, `ν ≤ 1`, `α.abs + β.abs ≤ k`, and `α.fact = 1`. Then `1` is bounded above by
@@ -296,36 +296,36 @@ theorem se_slice_L2_le (Wt : SpatialWeight) (η : ℝ) {ν : ℝ} (hν : 0 < ν)
   obtain ⟨c, Cφ, hc, hφ⟩ := Wt.comparable
   set K : ℝ := 2 ^ |η| * (1 + (2 * c)⁻¹) ^ 6 with hK
   have hK0 : 0 ≤ K := by positivity
-  refine ⟨8 * 8 * 64 * K, by positivity, fun B' s G hG X₀ => ?_⟩
+  refine ⟨8 * 8 * 64 * K, by positivity, fun B' s G hG X₀ ↦ ?_⟩
   set L := bracket X₀ / 4 with hL
   have hJ0 := bracket_pos X₀
   have hL0 : 0 < L := by positivity
   set cube := Icc (0 : Fin 3 → ℝ) 1
-  have hS : ∀ α : MI, PhaseCalc.Sm (pdXV α 0 G) := fun α => by
+  have hS : ∀ α : MI, PhaseCalc.Sm (pdXV α 0 G) := fun α ↦ by
     rw [PhaseCalc.pdXV_eq hG]; exact hG.ddLs _
-  set D : Finset (Fin 3) → Vel 3 → (Fin 3 → ℝ) → ℝ≥0∞ := fun T V y =>
+  set D : Finset (Fin 3) → Vel 3 → (Fin 3 → ℝ) → ℝ≥0∞ := fun T V y ↦
     ‖L ^ T.card * pdXV (seInd T) 0 G (X₀ + L • seE y) V‖ₑ ^ 2 with hD
-  have hDc : ∀ T, Continuous (Function.uncurry (D T)) := fun T => by
-    have h1 : Continuous fun p : Vel 3 × (Fin 3 → ℝ) => (X₀ + L • seE p.2, p.1) := by fun_prop
+  have hDc : ∀ T, Continuous (Function.uncurry (D T)) := fun T ↦ by
+    have h1 : Continuous fun p : Vel 3 × (Fin 3 → ℝ) ↦ (X₀ + L • seE p.2, p.1) := by fun_prop
     exact (ENNReal.continuous_pow 2).comp
-      ((continuous_const.mul ((hS (seInd T)).continuous.comp h1)).enorm)
-  have hDm : ∀ T, Measurable fun V => ∫⁻ y in cube, D T V y := fun T =>
+      ((continuous_const.mul ((hS (seInd T)).continuous.comp h1)).eNorm)
+  have hDm : ∀ T, Measurable fun V ↦ ∫⁻ y in cube, D T V y := fun T ↦
     (hDc T).measurable.lintegral_prod_right'
   -- the weighted integrand of `Y_η`
-  set Fy : Finset (Fin 3) → Vel 3 → ℝ≥0∞ := fun T X => ENNReal.ofReal (bracket X ^ η) *
+  set Fy : Finset (Fin 3) → Vel 3 → ℝ≥0∞ := fun T X ↦ ENNReal.ofReal (bracket X ^ η) *
     ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s (seInd T) 0 G X V ^ 2) with hFy
   -- step 1: the pointwise bound integrated in `V`
   have step1 : ∫⁻ V, ENNReal.ofReal (G X₀ V ^ 2) ≤
       8 * ∑ T : Finset (Fin 3), ∫⁻ V, ∫⁻ y in cube, D T V y := by
     calc ∫⁻ V, ENNReal.ofReal (G X₀ V ^ 2)
         ≤ ∫⁻ V, 8 * ∑ T : Finset (Fin 3), ∫⁻ y in cube, D T V y := by
-          refine lintegral_mono fun V => ?_
+          refine lintegral_mono fun V ↦ ?_
           have h := se_pointwise_cube hG X₀ V L
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h
           exact h
       _ = 8 * ∑ T : Finset (Fin 3), ∫⁻ V, ∫⁻ y in cube, D T V y := by
-          rw [lintegral_const_mul _ (Finset.measurable_sum _ fun T _ => hDm T),
-            lintegral_finsetSum _ fun T _ => hDm T]
+          rw [lintegral_const_mul _ (Finset.measurable_sum _ fun T _ ↦ hDm T),
+            lintegral_finsetSum _ fun T _ ↦ hDm T]
   -- step 2: each term
   have step2 : ∀ T : Finset (Fin 3), ∫⁻ V, ∫⁻ y in cube, D T V y ≤
       ENNReal.ofReal (K * bracket X₀ ^ (-η)) * ENNReal.ofReal (L ^ 3)⁻¹ * ∫⁻ X, Fy T X := by
@@ -334,17 +334,17 @@ theorem se_slice_L2_le (Wt : SpatialWeight) (η : ℝ) {ν : ℝ} (hν : 0 < ν)
     rw [lintegral_lintegral_swap (hDc T).measurable.aemeasurable]
     calc ∫⁻ y in cube, ∫⁻ V, D T V y
         ≤ ∫⁻ y in cube, ENNReal.ofReal (K * bracket X₀ ^ (-η)) * Fy T (X₀ + L • seE y) := by
-          refine setLIntegral_mono' measurableSet_Icc fun y hy => ?_
+          refine setLIntegral_mono' measurableSet_Icc fun y hy ↦ ?_
           set X := X₀ + L • seE y
           have hw := se_cube_weight Wt hc hφ η X₀ hy hn
           rw [hFy]
           simp only []
           rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg hK0 (Real.rpow_nonneg hJ0.le _)),
             ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-          refine lintegral_mono fun V => ?_
+          refine lintegral_mono fun V ↦ ?_
           rw [hD]
           simp only []
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
             ← ENNReal.ofReal_mul (mul_nonneg (mul_nonneg hK0 (Real.rpow_nonneg hJ0.le _))
               (Real.rpow_nonneg (bracket_pos _).le _))]
           refine ENNReal.ofReal_le_ofReal ?_
@@ -373,9 +373,9 @@ theorem se_slice_L2_le (Wt : SpatialWeight) (η : ℝ) {ν : ℝ} (hν : 0 < ν)
     have hY : ∫⁻ X, Fy T X = YNormSq η (B'.Dab Wt s (seInd T) 0 G) := rfl
     rw [hY]
     unfold Background.YkNormSq
-    refine le_trans ?_ (Finset.single_le_sum (f := fun p : MI × MI =>
+    refine le_trans ?_ (Finset.single_le_sum (f := fun p : MI × MI ↦
       ENNReal.ofReal (Background.yCoeff ν k p.1 p.2) * YNormSq η (B'.Dab Wt s p.1 p.2 G))
-      (fun _ _ => bot_le) hmem)
+      (fun _ _ ↦ bot_le) hmem)
     have h1 : 1 ≤ Background.yCoeff ν k (seInd T) 0 :=
       se_one_le_yCoeff hν hν1
         (by simp only [seInd_abs, Background.FMAux.miabs_zero]; omega) (seInd_fact T)
@@ -424,33 +424,33 @@ theorem se_slice_weighted_le (Wt : SpatialWeight) (η : ℝ) : ∃ C : ℝ, 0 �
   obtain ⟨c, Cφ, hc, hφ⟩ := Wt.comparable
   set K : ℝ := 2 ^ |η| * (1 + (2 * c)⁻¹) ^ 6 with hK
   have hK0 : 0 ≤ K := by positivity
-  refine ⟨8 * 64 * K, by positivity, fun B' s G hG ψ Cψ hCψ X₀ hψc hψ hψ0 => ?_⟩
+  refine ⟨8 * 64 * K, by positivity, fun B' s G hG ψ Cψ hCψ X₀ hψc hψ hψ0 ↦ ?_⟩
   set L := bracket X₀ / 4 with hL
   have hJ0 := bracket_pos X₀
   have hL0 : 0 < L := by positivity
   set cube := Icc (0 : Fin 3 → ℝ) 1
-  have hS : ∀ α : MI, PhaseCalc.Sm (pdXV α 0 G) := fun α => by
+  have hS : ∀ α : MI, PhaseCalc.Sm (pdXV α 0 G) := fun α ↦ by
     rw [PhaseCalc.pdXV_eq hG]; exact hG.ddLs _
-  set D : Finset (Fin 3) → Vel 3 → (Fin 3 → ℝ) → ℝ≥0∞ := fun T V y =>
+  set D : Finset (Fin 3) → Vel 3 → (Fin 3 → ℝ) → ℝ≥0∞ := fun T V y ↦
     ENNReal.ofReal (ψ X₀ V) * ‖L ^ T.card * pdXV (seInd T) 0 G (X₀ + L • seE y) V‖ₑ ^ 2
     with hD
-  have hDc : ∀ T, Measurable (Function.uncurry (D T)) := fun T => by
-    have h1 : Continuous fun p : Vel 3 × (Fin 3 → ℝ) => (X₀ + L • seE p.2, p.1) := by fun_prop
+  have hDc : ∀ T, Measurable (Function.uncurry (D T)) := fun T ↦ by
+    have h1 : Continuous fun p : Vel 3 × (Fin 3 → ℝ) ↦ (X₀ + L • seE p.2, p.1) := by fun_prop
     exact (ENNReal.measurable_ofReal.comp (hψc.measurable.comp measurable_fst)).mul
       ((ENNReal.continuous_pow 2).comp
-        ((continuous_const.mul ((hS (seInd T)).continuous.comp h1)).enorm)).measurable
-  have hDm : ∀ T, Measurable fun V => ∫⁻ y in cube, D T V y := fun T =>
+        ((continuous_const.mul ((hS (seInd T)).continuous.comp h1)).eNorm)).measurable
+  have hDm : ∀ T, Measurable fun V ↦ ∫⁻ y in cube, D T V y := fun T ↦
     (hDc T).lintegral_prod_right'
-  set Fy : Finset (Fin 3) → Vel 3 → ℝ≥0∞ := fun T X => ENNReal.ofReal (bracket X ^ η) *
+  set Fy : Finset (Fin 3) → Vel 3 → ℝ≥0∞ := fun T X ↦ ENNReal.ofReal (bracket X ^ η) *
     ∫⁻ V, ENNReal.ofReal (ψ X V * B'.Dab Wt s (seInd T) 0 G X V ^ 2) with hFy
   -- step 1
   have step1 : ∫⁻ V, ENNReal.ofReal (ψ X₀ V * G X₀ V ^ 2) ≤
       8 * ∑ T : Finset (Fin 3), ∫⁻ V, ∫⁻ y in cube, D T V y := by
     calc ∫⁻ V, ENNReal.ofReal (ψ X₀ V * G X₀ V ^ 2)
         ≤ ∫⁻ V, 8 * ∑ T : Finset (Fin 3), ∫⁻ y in cube, D T V y := by
-          refine lintegral_mono fun V => ?_
+          refine lintegral_mono fun V ↦ ?_
           have h := se_pointwise_cube hG X₀ V L
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h
           rw [ENNReal.ofReal_mul (hψ0 X₀ V)]
           calc ENNReal.ofReal (ψ X₀ V) * ENNReal.ofReal (G X₀ V ^ 2)
               ≤ ENNReal.ofReal (ψ X₀ V) * (8 * ∑ T : Finset (Fin 3), ∫⁻ y in cube,
@@ -459,11 +459,11 @@ theorem se_slice_weighted_le (Wt : SpatialWeight) (η : ℝ) : ∃ C : ℝ, 0 �
             _ = _ := by
                 rw [mul_left_comm, Finset.mul_sum]
                 congr 1
-                refine Finset.sum_congr rfl fun T _ => ?_
+                refine Finset.sum_congr rfl fun T _ ↦ ?_
                 rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
       _ = 8 * ∑ T : Finset (Fin 3), ∫⁻ V, ∫⁻ y in cube, D T V y := by
-          rw [lintegral_const_mul _ (Finset.measurable_sum _ fun T _ => hDm T),
-            lintegral_finsetSum _ fun T _ => hDm T]
+          rw [lintegral_const_mul _ (Finset.measurable_sum _ fun T _ ↦ hDm T),
+            lintegral_finsetSum _ fun T _ ↦ hDm T]
   -- step 2
   have step2 : ∀ T : Finset (Fin 3), ∫⁻ V, ∫⁻ y in cube, D T V y ≤
       ENNReal.ofReal (K * bracket X₀ ^ (-η) * Cψ) * ENNReal.ofReal (L ^ 3)⁻¹ * ∫⁻ X, Fy T X := by
@@ -473,7 +473,7 @@ theorem se_slice_weighted_le (Wt : SpatialWeight) (η : ℝ) : ∃ C : ℝ, 0 �
     have hKJ : 0 ≤ K * bracket X₀ ^ (-η) * Cψ := by positivity
     calc ∫⁻ y in cube, ∫⁻ V, D T V y
         ≤ ∫⁻ y in cube, ENNReal.ofReal (K * bracket X₀ ^ (-η) * Cψ) * Fy T (X₀ + L • seE y) := by
-          refine setLIntegral_mono' measurableSet_Icc fun y hy => ?_
+          refine setLIntegral_mono' measurableSet_Icc fun y hy ↦ ?_
           set X := X₀ + L • seE y
           have hw := se_cube_weight Wt hc hφ η X₀ hy hn
           have hXX : ‖X - X₀‖ ≤ bracket X₀ / 2 := by
@@ -484,10 +484,10 @@ theorem se_slice_weighted_le (Wt : SpatialWeight) (η : ℝ) : ∃ C : ℝ, 0 �
           simp only []
           rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
             ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-          refine lintegral_mono fun V => ?_
+          refine lintegral_mono fun V ↦ ?_
           rw [hD]
           simp only []
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
             ← ENNReal.ofReal_mul (hψ0 _ _), ← ENNReal.ofReal_mul (by
               have := hψ0 X V; have := bracket_pos X; positivity)]
           refine ENNReal.ofReal_le_ofReal ?_
@@ -520,7 +520,7 @@ theorem se_slice_weighted_le (Wt : SpatialWeight) (η : ℝ) : ∃ C : ℝ, 0 �
     _ = ENNReal.ofReal (8 * (K * bracket X₀ ^ (-η) * Cψ * (L ^ 3)⁻¹)) *
           ∑ T : Finset (Fin 3), ∫⁻ X, Fy T X := by
         rw [Finset.mul_sum, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun T _ => ?_
+        refine Finset.sum_congr rfl fun T _ ↦ ?_
         have hA : 0 ≤ K * bracket X₀ ^ (-η) * Cψ := by positivity
         rw [show ENNReal.ofReal (8 * (K * bracket X₀ ^ (-η) * Cψ * (L ^ 3)⁻¹)) =
             8 * (ENNReal.ofReal (K * bracket X₀ ^ (-η) * Cψ) * ENNReal.ofReal (L ^ 3)⁻¹) by
@@ -552,7 +552,7 @@ theorem sq_Dab_Dab_le (B : Background) (Wt : SpatialWeight) (α β : MI) (p : MI
   classical
   obtain ⟨C, hC⟩ := Background.Dab_comp B Wt p.1 p.2 α β
   set M := miPairs n
-  refine ⟨(1 + |C|) ^ 2 * M.card, by positivity, fun B' hB' s hs f hf X V => ?_⟩
+  refine ⟨(1 + |C|) ^ 2 * M.card, by positivity, fun B' hB' s hs f hf X V ↦ ?_⟩
   set S := ∑ q ∈ M, |B'.Dab Wt s q.1 q.2 f X V| with hS
   have hnp : (p.1 + α).abs + (p.2 + β).abs ≤ n := by
     rw [PhaseCalc.miabs_add, PhaseCalc.miabs_add]; omega
@@ -560,28 +560,29 @@ theorem sq_Dab_Dab_le (B : Background) (Wt : SpatialWeight) (α β : MI) (p : MI
   have h2 : ∑ q ∈ miPairs ((p.1 + α).abs + (p.2 + β).abs),
       (if (q.1 ≤ p.1 + α ∧ q.1 ≠ p.1 + α ∧ q.2 ≤ p.2 + β) then |B'.Dab Wt s q.1 q.2 f X V|
         else 0) ≤ S := by
-    refine (Finset.sum_le_sum fun q _ => ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
-      (fun q hq => PhaseCalc.mem_miPairs.2 ((PhaseCalc.mem_miPairs.1 hq).trans hnp))
-      fun q _ _ => abs_nonneg _)
+    refine (Finset.sum_le_sum fun q _ ↦ ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
+      (fun q hq ↦ PhaseCalc.mem_miPairs.2 ((PhaseCalc.mem_miPairs.1 hq).trans hnp))
+      fun q _ _ ↦ abs_nonneg _)
     split_ifs
     · exact le_rfl
     · exact abs_nonneg _
   have hmem : ((p.1 + α, p.2 + β) : MI × MI) ∈ M := PhaseCalc.mem_miPairs.2 hnp
   have h3 : |B'.Dab Wt s (p.1 + α) (p.2 + β) f X V| ≤ S := by
     rw [hS]
-    exact Finset.single_le_sum (f := fun q : MI × MI => |B'.Dab Wt s q.1 q.2 f X V|)
-      (fun q _ => abs_nonneg _) hmem
+    let terms : MI × MI → ℝ := fun q ↦ |B'.Dab Wt s q.1 q.2 f X V|
+    change terms (p.1 + α, p.2 + β) ≤ ∑ q ∈ M, terms q
+    exact Finset.single_le_sum (f := terms) (fun q _ ↦ abs_nonneg _) hmem
   have h6 : 0 ≤ ∑ q ∈ miPairs ((p.1 + α).abs + (p.2 + β).abs),
       (if (q.1 ≤ p.1 + α ∧ q.1 ≠ p.1 + α ∧ q.2 ≤ p.2 + β) then
         |B'.Dab Wt s q.1 q.2 f X V| else 0) :=
-    Finset.sum_nonneg fun q _ => by split_ifs <;> positivity
+    Finset.sum_nonneg fun q _ ↦ by split_ifs <;> positivity
   have h5 := mul_le_mul (le_abs_self C) h2 h6 (abs_nonneg C)
   have h4 : |B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V| ≤ (1 + |C|) * S := by
     have := abs_sub_abs_le_abs_sub (B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V)
       (B'.Dab Wt s (p.1 + α) (p.2 + β) f X V)
     linarith
   have h7 : S ^ 2 ≤ M.card * ∑ q ∈ M, B'.Dab Wt s q.1 q.2 f X V ^ 2 := by
-    have := sq_sum_le_card_mul_sum_sq (s := M) (f := fun q => |B'.Dab Wt s q.1 q.2 f X V|)
+    have := sq_sum_le_card_mul_sum_sq (s := M) (f := fun q ↦ |B'.Dab Wt s q.1 q.2 f X V|)
     simpa only [sq_abs] using this
   calc B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V ^ 2
       = |B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V| ^ 2 := (sq_abs _).symm
@@ -599,37 +600,38 @@ theorem YkNormSq_Dab_le (B : Background) (Wt : SpatialWeight) (η : ℝ) (α β 
         ENNReal.ofReal K * B'.YkNormSq Wt s 1 (α.abs + β.abs + m) η f := by
   classical
   set n := α.abs + β.abs + m with hn
-  choose C hC using fun p : MI × MI => Background.Dab_comp B Wt p.1 p.2 α β
+  choose C hC using fun p : MI × MI ↦ Background.Dab_comp B Wt p.1 p.2 α β
   set M := miPairs n
-  set A : MI × MI → ℝ := fun p => (1 + |C p|) ^ 2 * M.card with hA
-  have hA0 : ∀ p, 0 ≤ A p := fun p => by positivity
+  set A : MI × MI → ℝ := fun p ↦ (1 + |C p|) ^ 2 * M.card with hA
+  have hA0 : ∀ p, 0 ≤ A p := fun p ↦ by positivity
   refine ⟨∑ p ∈ miPairs m, Background.yCoeff 1 m p.1 p.2 * A p,
-    Finset.sum_nonneg fun p _ => mul_nonneg (le_trans zero_le_one (se_one_le_yCoeff_one _ _ _))
-      (hA0 p), fun B' hB' s hs f hf => ?_⟩
+    Finset.sum_nonneg fun p _ ↦ mul_nonneg (le_trans zero_le_one (se_one_le_yCoeff_one _ _ _))
+      (hA0 p), fun B' hB' s hs f hf ↦ ?_⟩
   -- the pointwise bound
   have hpt : ∀ p ∈ miPairs m, ∀ X V, B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V ^ 2 ≤
       A p * ∑ q ∈ M, B'.Dab Wt s q.1 q.2 f X V ^ 2 := by
     intro p hp X V
     have hpm := PhaseCalc.mem_miPairs.1 hp
     set S := ∑ q ∈ M, |B'.Dab Wt s q.1 q.2 f X V| with hS
-    have hS0 : 0 ≤ S := Finset.sum_nonneg fun q _ => abs_nonneg _
+    have hS0 : 0 ≤ S := Finset.sum_nonneg fun q _ ↦ abs_nonneg _
     have hnp : (p.1 + α).abs + (p.2 + β).abs ≤ n := by
       rw [PhaseCalc.miabs_add, PhaseCalc.miabs_add]; omega
     have h1 := hC p B' hB' s hs f hf X V
     have h2 : ∑ q ∈ miPairs ((p.1 + α).abs + (p.2 + β).abs),
         (if (q.1 ≤ p.1 + α ∧ q.1 ≠ p.1 + α ∧ q.2 ≤ p.2 + β) then |B'.Dab Wt s q.1 q.2 f X V|
           else 0) ≤ S := by
-      refine (Finset.sum_le_sum fun q _ => ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
-        (fun q hq => PhaseCalc.mem_miPairs.2 ((PhaseCalc.mem_miPairs.1 hq).trans hnp))
-        fun q _ _ => abs_nonneg _)
+      refine (Finset.sum_le_sum fun q _ ↦ ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
+        (fun q hq ↦ PhaseCalc.mem_miPairs.2 ((PhaseCalc.mem_miPairs.1 hq).trans hnp))
+        fun q _ _ ↦ abs_nonneg _)
       split_ifs
       · exact le_rfl
       · exact abs_nonneg _
     have hmem : ((p.1 + α, p.2 + β) : MI × MI) ∈ M := PhaseCalc.mem_miPairs.2 hnp
     have h3 : |B'.Dab Wt s (p.1 + α) (p.2 + β) f X V| ≤ S := by
       rw [hS]
-      exact Finset.single_le_sum (f := fun q : MI × MI => |B'.Dab Wt s q.1 q.2 f X V|)
-        (fun q _ => abs_nonneg _) hmem
+      let terms : MI × MI → ℝ := fun q ↦ |B'.Dab Wt s q.1 q.2 f X V|
+      change terms (p.1 + α, p.2 + β) ≤ ∑ q ∈ M, terms q
+      exact Finset.single_le_sum (f := terms) (fun q _ ↦ abs_nonneg _) hmem
     have h4 : |B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V| ≤ (1 + |C p|) * S := by
       have := abs_sub_abs_le_abs_sub (B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V)
         (B'.Dab Wt s (p.1 + α) (p.2 + β) f X V)
@@ -639,7 +641,7 @@ theorem YkNormSq_Dab_le (B : Background) (Wt : SpatialWeight) (η : ℝ) (α β 
         have h6 : 0 ≤ ∑ q ∈ miPairs ((p.1 + α).abs + (p.2 + β).abs),
             (if (q.1 ≤ p.1 + α ∧ q.1 ≠ p.1 + α ∧ q.2 ≤ p.2 + β) then
               |B'.Dab Wt s q.1 q.2 f X V| else 0) :=
-          Finset.sum_nonneg fun q _ => by split_ifs <;> positivity
+          Finset.sum_nonneg fun q _ ↦ by split_ifs <;> positivity
         calc _ ≤ |C p| * ∑ q ∈ miPairs ((p.1 + α).abs + (p.2 + β).abs),
               (if (q.1 ≤ p.1 + α ∧ q.1 ≠ p.1 + α ∧ q.2 ≤ p.2 + β) then
                 |B'.Dab Wt s q.1 q.2 f X V| else 0) :=
@@ -647,7 +649,7 @@ theorem YkNormSq_Dab_le (B : Background) (Wt : SpatialWeight) (η : ℝ) (α β 
           _ ≤ _ := mul_le_mul_of_nonneg_left h2 (abs_nonneg _)
       linarith
     have h7 : S ^ 2 ≤ M.card * ∑ q ∈ M, B'.Dab Wt s q.1 q.2 f X V ^ 2 := by
-      have := sq_sum_le_card_mul_sum_sq (s := M) (f := fun q => |B'.Dab Wt s q.1 q.2 f X V|)
+      have := sq_sum_le_card_mul_sum_sq (s := M) (f := fun q ↦ |B'.Dab Wt s q.1 q.2 f X V|)
       simpa only [sq_abs] using this
     calc B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V ^ 2
         = |B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V| ^ 2 := (sq_abs _).symm
@@ -657,13 +659,13 @@ theorem YkNormSq_Dab_le (B : Background) (Wt : SpatialWeight) (η : ℝ) (α β 
           mul_le_mul_of_nonneg_left h7 (by positivity)
       _ = _ := by rw [hA]; ring
   -- integration
-  have hc : ∀ q : MI × MI, Continuous fun x : Vel 3 × Vel 3 => B'.Dab Wt s q.1 q.2 f x.1 x.2 :=
-    fun q => Background.SpAux.continuous_Dab B' Wt s q.1 q.2 hf
+  have hc : ∀ q : MI × MI, Continuous fun x : Vel 3 × Vel 3 ↦ B'.Dab Wt s q.1 q.2 f x.1 x.2 :=
+    fun q ↦ Background.SpAux.continuous_Dab B' Wt s q.1 q.2 hf
   have hmV : ∀ (q : MI × MI) (X : Vel 3),
-      Measurable fun V => ENNReal.ofReal (B'.Dab Wt s q.1 q.2 f X V ^ 2) := fun q X =>
+      Measurable fun V ↦ ENNReal.ofReal (B'.Dab Wt s q.1 q.2 f X V ^ 2) := fun q X ↦
     (((hc q).pow 2).measurable.ennreal_ofReal.comp (measurable_const.prodMk measurable_id) :)
-  have hmX : ∀ q : MI × MI, Measurable fun X => ENNReal.ofReal (bracket X ^ η) *
-      ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 f X V ^ 2) := fun q =>
+  have hmX : ∀ q : MI × MI, Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η) *
+      ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 f X V ^ 2) := fun q ↦
     (ENNReal.measurable_ofReal.comp
       ((contDiff_bracket_rpow η).continuous.measurable)).mul
       (((hc q).pow 2).measurable.ennreal_ofReal.lintegral_prod_right')
@@ -675,23 +677,23 @@ theorem YkNormSq_Dab_le (B : Background) (Wt : SpatialWeight) (η : ℝ) (α β 
           ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V ^ 2)
         ≤ ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * (ENNReal.ofReal (A p) *
           ∑ q ∈ M, ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 f X V ^ 2)) := by
-          refine lintegral_mono fun X => mul_le_mul_right ?_ _
-          rw [← lintegral_finsetSum _ fun q _ => hmV q X,
+          refine lintegral_mono fun X ↦ mul_le_mul_right ?_ _
+          rw [← lintegral_finsetSum _ fun q _ ↦ hmV q X,
             ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-          refine lintegral_mono fun V => ?_
-          rw [← ENNReal.ofReal_sum_of_nonneg fun q _ => sq_nonneg _,
+          refine lintegral_mono fun V ↦ ?_
+          rw [← ENNReal.ofReal_sum_of_nonneg fun q _ ↦ sq_nonneg _,
             ← ENNReal.ofReal_mul (hA0 p)]
           exact ENNReal.ofReal_le_ofReal (hpt p hp X V)
       _ = ENNReal.ofReal (A p) * ∑ q ∈ M, ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
           ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 f X V ^ 2) := by
-          rw [← lintegral_finsetSum _ fun q _ => hmX q,
+          rw [← lintegral_finsetSum _ fun q _ ↦ hmX q,
             ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-          refine lintegral_congr fun X => ?_
+          refine lintegral_congr fun X ↦ ?_
           rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun q _ => by ring
+          exact Finset.sum_congr rfl fun q _ ↦ by ring
   have hsum : ∑ q ∈ M, YNormSq η (B'.Dab Wt s q.1 q.2 f) ≤ B'.YkNormSq Wt s 1 n η f := by
     unfold Background.YkNormSq
-    refine Finset.sum_le_sum fun q _ => ?_
+    refine Finset.sum_le_sum fun q _ ↦ ?_
     calc YNormSq η (B'.Dab Wt s q.1 q.2 f) = 1 * YNormSq η (B'.Dab Wt s q.1 q.2 f) :=
           (one_mul _).symm
       _ ≤ _ := by
@@ -703,13 +705,13 @@ theorem YkNormSq_Dab_le (B : Background) (Wt : SpatialWeight) (η : ℝ) (α β 
         YNormSq η (B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f))
       ≤ ∑ p ∈ miPairs m, ENNReal.ofReal (Background.yCoeff 1 m p.1 p.2) *
           (ENNReal.ofReal (A p) * B'.YkNormSq Wt s 1 n η f) :=
-        Finset.sum_le_sum fun p hp => mul_le_mul_right ((hY p hp).trans
+        Finset.sum_le_sum fun p hp ↦ mul_le_mul_right ((hY p hp).trans
           (mul_le_mul_right hsum _)) _
     _ = ENNReal.ofReal (∑ p ∈ miPairs m, Background.yCoeff 1 m p.1 p.2 * A p) *
           B'.YkNormSq Wt s 1 n η f := by
-        rw [ENNReal.ofReal_sum_of_nonneg fun p _ => mul_nonneg
+        rw [ENNReal.ofReal_sum_of_nonneg fun p _ ↦ mul_nonneg
           (le_trans zero_le_one (se_one_le_yCoeff_one _ _ _)) (hA0 p), Finset.sum_mul]
-        refine Finset.sum_congr rfl fun p _ => ?_
+        refine Finset.sum_congr rfl fun p _ ↦ ?_
         rw [ENNReal.ofReal_mul (le_trans zero_le_one (se_one_le_yCoeff_one _ _ _)), mul_assoc]
     _ = _ := rfl
 
@@ -722,7 +724,7 @@ theorem slice_Dab_L2_le (B : Background) (Wt : SpatialWeight) (η : ℝ) (α β 
           B'.YkNormSq Wt s 1 (α.abs + β.abs + 3) η f := by
   obtain ⟨C, hC0, hC⟩ := se_slice_L2_le Wt η one_pos le_rfl (k := 3) le_rfl
   obtain ⟨K, hK0, hK⟩ := YkNormSq_Dab_le B Wt η α β 3
-  refine ⟨C * K, mul_nonneg hC0 hK0, fun B' hB' s hs f hf X₀ => ?_⟩
+  refine ⟨C * K, mul_nonneg hC0 hK0, fun B' hB' s hs f hf X₀ ↦ ?_⟩
   have hD : PhaseCalc.Sm (B'.Dab Wt s α β f) :=
     Background.SpAux.contDiff_Dab B' Wt s α β hf
   refine (hC B' s _ hD X₀).trans ?_

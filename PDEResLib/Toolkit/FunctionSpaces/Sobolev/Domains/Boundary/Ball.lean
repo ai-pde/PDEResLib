@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Divergence
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples.Basic
 
 /-!
 # The divergence theorem on balls
@@ -18,7 +18,7 @@ reads `∫_B div V dx = ∫_{∂B} ⟪V, (x - c) / r⟫ dσ`.
 ## Implementation notes
 
 * Design: `Core/Design-Note/TRACES-DESIGN-2026-11-25.md`, wave T3d. Balls have `C^∞` boundary
-  (`hasCkBoundary_ball`, `Domains/Examples.lean`); the normal is verified directly against the
+  (`hasCkBoundary_ball`, `Domains/Examples/Basic.lean`); the normal is verified directly against the
   defining property `IsOutwardNormal`.
 -/
 
@@ -41,12 +41,12 @@ private theorem norm_add_smul_sub_sq (x c w : E) (t : ℝ) :
 theorem isOutwardNormal_ball {c x : E} {r : ℝ} (hr : 0 < r) (hx : x ∈ sphere c r) :
     IsOutwardNormal (ball c r) x (r⁻¹ • (x - c)) := by
   have hxc : ‖x - c‖ = r := by rwa [mem_sphere, dist_eq_norm] at hx
-  have hinner : ∀ w, ⟪w, r⁻¹ • (x - c)⟫ = r⁻¹ * ⟪x - c, w⟫ := fun w => by
+  have hinner : ∀ w, ⟪w, r⁻¹ • (x - c)⟫ = r⁻¹ * ⟪x - c, w⟫ := fun w ↦ by
     rw [inner_smul_right, real_inner_comm]
-  have hpos : ∀ w : E, ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, 0 < p.1 := fun w =>
+  have hpos : ∀ w : E, ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, 0 < p.1 := fun w ↦
     tendsto_fst.eventually self_mem_nhdsWithin
   refine ⟨by rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hr.le), hxc,
-    inv_mul_cancel₀ hr.ne'], fun w => ⟨fun hw => ?_, fun hw => ?_⟩⟩
+    inv_mul_cancel₀ hr.ne'], fun w ↦ ⟨fun hw ↦ ?_, fun hw ↦ ?_⟩⟩
   · rw [hinner] at hw
     have hw' : ⟪x - c, w⟫ < 0 := by
       by_contra h
@@ -59,7 +59,7 @@ theorem isOutwardNormal_ball {c x : E} {r : ℝ} (hr : 0 < r) (hx : x ∈ sphere
     have h2 : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, ‖p.2‖ < ‖w‖ + 1 := tendsto_snd.eventually
       ((continuous_norm.tendsto w).eventually (gt_mem_nhds (by linarith)))
     have h3 : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, p.1 < δ / (‖w‖ + 1) ^ 2 := by
-      have : Tendsto (fun p : ℝ × E => p.1) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 0) :=
+      have : Tendsto (fun p : ℝ × E ↦ p.1) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 0) :=
         tendsto_fst.mono_right nhdsWithin_le_nhds
       exact this.eventually (gt_mem_nhds (by positivity))
     filter_upwards [hpos w, h1, h2, h3] with p ht hp1 hp2 hp3
@@ -99,7 +99,7 @@ theorem setIntegral_divergence_ball_eq {c : E} {r : ℝ} (hr : 0 < r) {O : Set E
       ∫ x, ⟪V x, r⁻¹ • (x - c)⟫ ∂boundaryMeasure (ball c r) := by
   rw [(hasCkBoundary_ball c r 1).setIntegral_divergence_eq isBounded_ball hO
     (by rwa [closure_ball c hr.ne']) hV]
-  refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx => ?_)
+  refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
   rw [frontier_ball c hr.ne'] at hx
   simp only [outwardNormal_ball hr hx]
 
@@ -110,7 +110,7 @@ theorem setIntegral_divergence_ball_eq_zero {c : E} {r : ℝ} (hr : 0 < r) {O : 
     (hV0 : ∀ x ∈ sphere c r, ⟪V x, x - c⟫ = 0) :
     ∫ x in ball c r, LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) = 0 := by
   rw [setIntegral_divergence_ball_eq hr hO hBO hV]
-  refine integral_eq_zero_of_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx => ?_)
+  refine integral_eq_zero_of_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
   rw [frontier_ball c hr.ne'] at hx
   simp [inner_smul_right, hV0 x hx]
 

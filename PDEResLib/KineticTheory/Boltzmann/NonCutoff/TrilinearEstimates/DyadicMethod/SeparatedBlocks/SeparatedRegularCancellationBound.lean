@@ -29,11 +29,11 @@ theorem HasAngularTailBound.exists_enorm_integral_separated_cancellationKernel_c
       (∀ ξ ∈ separatedInputShell j, ∀ c : ℝ, 1 / 2 ≤ c → c ≤ 1 →
         ‖F (c • ξ) - F ξ‖ ≤ a * (1 - c)) →
       ∀ {ε : ℝ}, 0 < ε → ε < Real.pi / 2 →
-      ∀ φ : ℝ → ℝ, Measurable φ → Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)) →
-      (∀ ξ, 𝓕 (fun z : Vel d => (φ ‖z‖ : ℂ)) ξ = separatedKineticSymbol ρ j F ξ) →
+      ∀ φ : ℝ → ℝ, Measurable φ → Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) →
+      (∀ ξ, 𝓕 (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) ξ = separatedKineticSymbol ρ j F ξ) →
       ∀ {g : Vel d → ℂ}, Integrable g → Function.support (𝓕 g) ⊆ separatedInputShell j →
       ∀ f : 𝓢(Vel d, ℂ),
-      let S : Vel d → ℂ := fun z => (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)
+      let S : Vel d → ℂ := fun z ↦ (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)
       ‖∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] g) v * f v‖ₑ ≤
         D * ENNReal.ofReal a * (eLpNorm g 2 volume * eLpNorm f 2 volume) := by
   let D : ℝ≥0∞ := C * ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1) *
@@ -43,7 +43,7 @@ theorem HasAngularTailBound.exists_enorm_integral_separated_cancellationKernel_c
   intro ρ hρ j F a ha hF ε hε hεπ φ hφ hΦ hRep g hg hShell f
   -- On the shell the annular cutoff equals one at `ξ` and at `c ξ`.
   have hbound (ξ : Vel d) (hξ : 𝓕 g ξ ≠ 0) (c : ℝ) (hc : 1 / 2 ≤ c) (hc₁ : c ≤ 1) :
-      ‖𝓕 (fun z : Vel d => (φ ‖z‖ : ℂ)) (c • ξ) - 𝓕 (fun z : Vel d => (φ ‖z‖ : ℂ)) ξ‖ ≤
+      ‖𝓕 (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) (c • ξ) - 𝓕 (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) ξ‖ ≤
         a * (1 - c) := by
     obtain ⟨hξ₀, hξ₁⟩ := hShell hξ
     rw [hRep, hRep]
@@ -51,11 +51,11 @@ theorem HasAngularTailBound.exists_enorm_integral_separated_cancellationKernel_c
     rw [sub_kineticSymbol_smul_eq_of_scaled_annular_cutoff hρ (pow_pos two_pos j) hξ₀ hξ₁ hc hc₁]
     exact hF ξ (hShell hξ) c hc hc₁
   have hb := h.enorm_integral_cancellationKernel_convolution_mul_le hs hε hεπ φ hφ hΦ hg f
-    (A := fun _ => a) (fun _ => ha) measurable_const hbound
+    (A := fun _ ↦ a) (fun _ ↦ ha) measurable_const hbound
   refine hb.trans_eq ?_
   -- Plancherel for the incoming block.
   change D * (eLpNorm ((a / 8) • (𝓕 g)) 2 volume * eLpNorm f 2 volume) = _
-  rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity),
+  rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity),
     LittlewoodPaleySquare.eLpNorm_fourier_eq_of_integrable hg,
     show a / 8 = 1 / 8 * a by ring, ENNReal.ofReal_mul (by norm_num)]
   ac_rfl
@@ -67,16 +67,16 @@ theorem HasAngularTailBound.exists_enorm_integral_high_cancellationKernel_convol
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hs : s < 1)
     (P : 𝓢(Vel d, ℂ)) (hPc : HasCompactSupport (P : Vel d → ℂ))
-    (hP₀ : (P : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 0)
+    (hP₀ : (P : Vel d → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) (γ : ℝ) (n : ℕ) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ j : ℕ, ∀ {L ε : ℝ}, 0 < L → 0 < ε → ε < Real.pi / 2 →
-      ∀ φ : ℝ → ℝ, Measurable φ → Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)) →
-      (∀ ξ, 𝓕 (fun z : Vel d => (φ ‖z‖ : ℂ)) ξ =
+      ∀ φ : ℝ → ℝ, Measurable φ → Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) →
+      (∀ ξ, 𝓕 (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) ξ =
         separatedKineticSymbol ρ j
-          (𝓕 (fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * P (L⁻¹ • v))) ξ) →
+          (𝓕 (fun v : Vel d ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * P (L⁻¹ • v))) ξ) →
       ∀ {g : Vel d → ℂ}, Integrable g → Function.support (𝓕 g) ⊆ separatedInputShell j →
       ∀ f : 𝓢(Vel d, ℂ),
-      let S : Vel d → ℂ := fun z => (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)
+      let S : Vel d → ℂ := fun z ↦ (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)
       ‖∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] g) v * f v‖ₑ ≤
         B * ENNReal.ofReal (L ^ (γ + d - n) * ((2 : ℝ) ^ j) ^ (-(n : ℝ))) *
           (eLpNorm g 2 volume * eLpNorm f 2 volume) := by
@@ -88,7 +88,7 @@ theorem HasAngularTailBound.exists_enorm_integral_high_cancellationKernel_convol
   have hN : 0 < (2 : ℝ) ^ j := pow_pos two_pos _
   let Q := L ^ (γ + d - n) * ((2 : ℝ) ^ j) ^ (-(n : ℝ))
   have hQ : 0 ≤ Q := by positivity
-  have hb := hCan hρ j (mul_nonneg hA hQ) (fun ξ hξ c hc hc₁ =>
+  have hb := hCan hρ j (mul_nonneg hA hQ) (fun ξ hξ c hc hc₁ ↦
     (H hL hN hc hc₁ ξ hξ.1).trans_eq (by ring)) hε hεπ φ hφ hΦ hRep hg hShell f
   refine hb.trans_eq ?_
   rw [ENNReal.ofReal_mul hA]
@@ -101,12 +101,12 @@ theorem HasAngularTailBound.exists_enorm_integral_smooth_cancellationKernel_conv
     (h : HasAngularTailBound K s C) (hs : s < 1)
     (P : 𝓢(Vel d, ℂ)) {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) (n : ℕ) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ j : ℕ, ∀ {ε : ℝ}, 0 < ε → ε < Real.pi / 2 →
-      ∀ φ : ℝ → ℝ, Measurable φ → Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)) →
-      (∀ ξ, 𝓕 (fun z : Vel d => (φ ‖z‖ : ℂ)) ξ =
+      ∀ φ : ℝ → ℝ, Measurable φ → Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) →
+      (∀ ξ, 𝓕 (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) ξ =
         separatedKineticSymbol ρ j (𝓕 (P : Vel d → ℂ)) ξ) →
       ∀ {g : Vel d → ℂ}, Integrable g → Function.support (𝓕 g) ⊆ separatedInputShell j →
       ∀ f : 𝓢(Vel d, ℂ),
-      let S : Vel d → ℂ := fun z => (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)
+      let S : Vel d → ℂ := fun z ↦ (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)
       ‖∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] g) v * f v‖ₑ ≤
         B * ENNReal.ofReal (((2 : ℝ) ^ j) ^ (-(n : ℝ))) *
           (eLpNorm g 2 volume * eLpNorm f 2 volume) := by

@@ -42,9 +42,9 @@ structure IsScaleInvariantClass (S : X → ℝ → Set (X → ℝ)) : Prop where
   rescale : ∀ z r, 0 < r → ∀ u ∈ S z r, u ∘ G.map z r ∈ S G.origin 1
   /-- The class is closed under affine changes of the dependent variable with nonnegative slope.
   -/
-  affine : ∀ z r, ∀ u ∈ S z r, ∀ a b : ℝ, 0 ≤ a → (fun y => a * u y + b) ∈ S z r
+  affine : ∀ z r, ∀ u ∈ S z r, ∀ a b : ℝ, 0 ≤ a → (fun y ↦ a * u y + b) ∈ S z r
   /-- The class is closed under pointwise negation. -/
-  neg : ∀ z r, ∀ u ∈ S z r, (fun y => -u y) ∈ S z r
+  neg : ∀ z r, ∀ u ∈ S z r, (fun y ↦ -u y) ∈ S z r
 
 /-- The **measure-to-pointwise estimate** at unit scale with constants `μ₀, θ`. -/
 def MeasureToPointwise (S : X → ℝ → Set (X → ℝ)) (μ₀ θ : ℝ) : Prop :=
@@ -84,12 +84,12 @@ theorem unit_dichotomy {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvarian
       ∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), -w y ≤ 1 - θ := by
   set Q := G.cyl G.origin 1
   by_cases hA : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0}
-  · exact .inl (hMP w hw (h1.mono fun _ h => h.1) hA)
+  · exact .inl (hMP w hw (h1.mono fun _ h ↦ h.1) hA)
   by_cases hB : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ -w y ≤ 0}
-  · exact .inr (hMP _ (hS.neg _ _ w hw) (h1.mono fun _ h => h.2) hB)
+  · exact .inr (hMP _ (hS.neg _ _ w hw) (h1.mono fun _ h ↦ h.2) hB)
   exfalso
   have hcov : μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0} + μ {y | y ∈ Q ∧ -w y ≤ 0} :=
-    (measure_mono fun y hy => by
+    (measure_mono fun y hy ↦ by
       rcases le_total (w y) 0 with h | h
       exacts [.inl ⟨hy, h⟩, .inr ⟨hy, by linarith⟩]).trans (measure_union_le _ _)
   have h2 : ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ 1 := by
@@ -114,9 +114,9 @@ theorem decay_step {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvariantCla
   · exact ⟨a, a, le_rfl, by simp, h'⟩
   have hs : 0 < b - a := sub_pos.mpr hab
   -- normalize: `v = (2u − (a + b))/(b − a)`, so `|v| ≤ 1` on `Q_r(z)`
-  set v : X → ℝ := fun y => 2 / (b - a) * u y + -(a + b) / (b - a)
+  set v : X → ℝ := fun y ↦ 2 / (b - a) * u y + -(a + b) / (b - a)
   have hv : v ∈ S z r := hS.affine z r u hu _ _ (by positivity)
-  have hvs : ∀ y, v y * (b - a) = 2 * u y - (a + b) := fun y => by
+  have hvs : ∀ y, v y * (b - a) = 2 * u y - (a + b) := fun y ↦ by
     simp only [v]; field_simp; ring
   have hv1 : ∀ᵐ y ∂μ.restrict (G.cyl z (r * 1)), v y ≤ 1 ∧ -v y ≤ 1 := by
     rw [mul_one]
@@ -126,13 +126,13 @@ theorem decay_step {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvariantCla
   rw [ae_restrict_cyl_iff hr one_pos] at hv1
   have hhalf : r * (1 / 2) = r / 2 := by ring
   rcases unit_dichotomy hS hμ₀' hMP (hS.rescale z r hr v hv) hv1 with hw | hw
-  · replace hw := (ae_restrict_cyl_iff (P := fun y => v y ≤ 1 - θ) hr one_half_pos).mpr hw
+  · replace hw := (ae_restrict_cyl_iff (P := fun y ↦ v y ≤ 1 - θ) hr one_half_pos).mpr hw
     rw [hhalf] at hw
     refine ⟨a, b - θ / 2 * (b - a), by nlinarith, by linarith, ?_⟩
     filter_upwards [h', hw] with y hy hwy
     have := hvs y
     exact ⟨hy.1, by nlinarith⟩
-  · replace hw := (ae_restrict_cyl_iff (P := fun y => -v y ≤ 1 - θ) hr one_half_pos).mpr hw
+  · replace hw := (ae_restrict_cyl_iff (P := fun y ↦ -v y ≤ 1 - θ) hr one_half_pos).mpr hw
     rw [hhalf] at hw
     refine ⟨a + θ / 2 * (b - a), b, by nlinarith, by linarith, ?_⟩
     filter_upwards [h', hw] with y hy hwy
@@ -147,14 +147,14 @@ theorem decay_iterate {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvariant
     {z : X} (hz : z ∈ G.cyl G.origin (1 / 2)) (k : ℕ) :
     ∃ a b, a ≤ b ∧ b - a ≤ (1 - θ / 2) ^ k * (2 * M) ∧
       ∀ᵐ y ∂μ.restrict (G.cyl z ((1 / 2) ^ (k + 1))), a ≤ u y ∧ u y ≤ b := by
-  have hsub : ∀ k : ℕ, G.cyl z ((1 / 2) ^ (k + 1)) ⊆ G.cyl G.origin 1 := fun k =>
+  have hsub : ∀ k : ℕ, G.cyl z ((1 / 2) ^ (k + 1)) ⊆ G.cyl G.origin 1 := fun k ↦
     G.cyl_subset z hz _ (by positivity) (by
       rw [pow_succ]; exact mul_le_of_le_one_left (by positivity) (pow_le_one₀ (by norm_num)
         (by norm_num)))
   induction k with
   | zero =>
     refine ⟨-M, M, by linarith [nonneg_of_ae_abs_le hM], by simp; ring_nf; rfl, ?_⟩
-    exact ae_restrict_of_ae_restrict_of_subset (hsub 0) (hM.mono fun y hy => abs_le.mp hy)
+    exact ae_restrict_of_ae_restrict_of_subset (hsub 0) (hM.mono fun y hy ↦ abs_le.mp hy)
   | succ k ih =>
     obtain ⟨a, b, hab, hba, h⟩ := ih
     obtain ⟨a', b', hab', hba', h'⟩ := decay_step hS hμ₀' hθ' hMP (by positivity)

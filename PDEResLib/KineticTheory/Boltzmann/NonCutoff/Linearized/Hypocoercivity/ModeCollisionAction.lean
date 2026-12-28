@@ -52,7 +52,7 @@ private theorem memLp_modeCollisionDifference {K : CollisionKernel 3} {g : Vel 3
   have hm := measurable_modeCollisionDifference hg
   apply (memLp_two_iff_integrable_sq hm.aestronglyMeasurable).2
   refine ⟨(hm.pow_const 2).aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun z => sq_nonneg _)]
+  rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun z ↦ sq_nonneg _)]
   apply lt_top_iff_ne_top.mpr
   intro he
   apply hd
@@ -62,7 +62,7 @@ private theorem integral_modeCollisionDifference_sq {K : CollisionKernel 3}
     {f : Vel 3 → ℝ} (hf : Measurable f) :
     (∫ z, linearizedDifference f z ^ 2 ∂K.collisionMeasure) =
       4 * (linearizedDirichletForm K f).toReal := by
-  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ => sq_nonneg _)
+  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ ↦ sq_nonneg _)
     ((measurable_modeCollisionDifference hf).pow_const 2).aestronglyMeasurable]
   simp only [linearizedDirichletForm, ENNReal.toReal_mul, ENNReal.toReal_div,
     ENNReal.toReal_one, ENNReal.toReal_ofNat]
@@ -94,7 +94,8 @@ theorem IsModeVelocityCollisionAction.starProjection_eq_zero {K : CollisionKerne
   have he : (ψ : Vel 3 → ℝ) = macroProj 0 1 (macroBasis 0 1 i) := by
     rw [macroProj_macroBasis one_pos (by decide : 0 < 3)]
     exact funext (macroBasisSchwartz_apply i)
-  have e := h.pairing ψ ψ.continuous.measurable (ψ.memLp 2 volume) hψ
+  have e := h.pairing ψ ψ.continuous.measurable (ψ.memLp 2 two_ne_zero volume) hψ
+  rw [← SchwartzMap.toLp_of_ne_zero ψ two_ne_zero] at e
   change ⟪l, ψ.toLp 2 volume⟫ = _ at e
   rw [show (∫ z, linearizedDifference f z * linearizedDifference ψ z ∂K.collisionMeasure) = 0 by
     simp only [he, linearizedDifference_macroProj_eq_zero, mul_zero, integral_zero], mul_zero] at e
@@ -113,7 +114,7 @@ theorem exists_modeVelocityCollisionMoment_le {K : CollisionKernel 3} {s γ : �
   have hφ := φ.continuous.measurable
   have hφD : nonIsotropicEnergy K φ ≠ ⊤ := ne_top_of_le_ne_top (by finiteness) (hSch φ)
   let D := Real.sqrt (linearizedDirichletForm K φ).toReal
-  refine ⟨D, Real.sqrt_nonneg _, fun {f l} h => ?_⟩
+  refine ⟨D, Real.sqrt_nonneg _, fun {f l} h ↦ ?_⟩
   have hf := (Lp.stronglyMeasurable f).measurable
   have hf₂ := memLp_modeCollisionDifference hf (modeCollisionEnergy_finite hK hf h.formDomain)
   have hφ₂ := memLp_modeCollisionDifference hφ (modeCollisionEnergy_finite hK hφ hφD)
@@ -140,7 +141,8 @@ theorem exists_modeVelocityCollisionMoment_le {K : CollisionKernel 3} {s γ : �
     refine (sq_eq_sq₀ (norm_nonneg _) (by positivity)).1 ?_
     rw [he, mul_pow, Real.sq_sqrt ENNReal.toReal_nonneg]
     ring
-  have hφPair : ⟪l, φ.toLp 2 volume⟫ = _ := h.pairing φ hφ (φ.memLp 2 volume) hφD
+  have hφPair := h.pairing φ hφ (φ.memLp 2 two_ne_zero volume) hφD
+  rw [← SchwartzMap.toLp_of_ne_zero φ two_ne_zero] at hφPair
   rw [real_inner_comm, hφPair, ← hpair, abs_mul]
   rw [show |-(1 / 4 : ℝ)| = 1 / 4 by norm_num]
   have hb : |⟪F, G⟫| ≤ ‖F‖ * ‖G‖ := by

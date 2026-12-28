@@ -86,7 +86,7 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
   have hη₀0 : 0 < η₀ := by positivity
   -- `θ ∈ (0, 1]` with `(1 − θ/2)^{−γ} < 1 + η₀`
   obtain ⟨θ, hθκ, hθ0, hθ1⟩ : ∃ θ : ℝ, (1 - θ / 2) ^ (-γ) < 1 + η₀ ∧ 0 < θ ∧ θ ≤ 1 := by
-    have hcont : ContinuousAt (fun θ : ℝ => (1 - θ / 2) ^ (-γ)) 0 :=
+    have hcont : ContinuousAt (fun θ : ℝ ↦ (1 - θ / 2) ^ (-γ)) 0 :=
       ContinuousAt.rpow_const (by fun_prop) (Or.inl (by norm_num))
     have h1 : ∀ᶠ θ in 𝓝 (0 : ℝ), (1 - θ / 2) ^ (-γ) < 1 + η₀ :=
       hcont.eventually (gt_mem_nhds (by simp; positivity))
@@ -95,15 +95,15 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
   set Λ₀ : ℝ := 2 ^ (1 + p) * (8 / θ) ^ d with hΛ₀
   set T₀ : ℝ := max 1 (Λ₀ ^ (1 / p)) with hT₀
   have hT₀1 : 1 ≤ T₀ := le_max_left _ _
-  refine ⟨T₀ * 4 ^ γ, η₀, by positivity, hη₀0, fun u f hu hfc hI hf x hx => ?_⟩
+  refine ⟨T₀ * 4 ^ γ, η₀, by positivity, hη₀0, fun u f hu hfc hI hf x hx ↦ ?_⟩
   set ρ₀ : ℝ := 3 / 4 with hρ₀
   have hK1 : closedBall (0 : E) ρ₀ ⊆ ball 0 1 := closedBall_subset_ball (by norm_num)
-  set g : E → ℝ := fun y => max (u y) 0 * (ρ₀ - ‖y‖) ^ γ with hg
-  have hmaxc : ContinuousOn (fun y => max (u y) 0) (closedBall 0 ρ₀) := by
+  set g : E → ℝ := fun y ↦ max (u y) 0 * (ρ₀ - ‖y‖) ^ γ with hg
+  have hmaxc : ContinuousOn (fun y ↦ max (u y) 0) (closedBall 0 ρ₀) := by
     have := hu.1.mono hK1; fun_prop
   have hgc : ContinuousOn g (closedBall 0 ρ₀) :=
     hmaxc.mul
-      ((continuousOn_const.sub continuous_norm.continuousOn).rpow_const fun _ _ => Or.inr hγ0.le)
+      ((continuousOn_const.sub continuous_norm.continuousOn).rpow_const fun _ _ ↦ Or.inr hγ0.le)
   obtain ⟨x₀, hx₀K, hmax⟩ := (isCompact_closedBall (0 : E) ρ₀).exists_isMaxOn
     ⟨0, mem_closedBall_self (by norm_num)⟩ hgc
   -- the key bound `g(x₀) ≤ T₀`
@@ -134,7 +134,7 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
       nlinarith
     -- on `B' = B_{θR}(x₀)`, `u ≤ κν` with `κ = (1 − θ/2)^{−γ}`
     have hθR : θ * R ≤ R := mul_le_of_le_one_left hR0.le hθ1
-    have hB'K : ball x₀ (θ * R) ⊆ closedBall 0 ρ₀ := fun y hy => by
+    have hB'K : ball x₀ (θ * R) ⊆ closedBall 0 ρ₀ := fun y hy ↦ by
       rw [mem_ball, dist_eq_norm] at hy
       rw [mem_closedBall_zero_iff]
       have h2R : 2 * R = ρ₀ - ‖x₀‖ := by rw [hR]; ring
@@ -166,21 +166,21 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
         _ ≤ ν * κ := mul_le_mul_of_nonneg_right h3 (by positivity)
         _ = κ * ν := mul_comm _ _
     -- `w = κν − u ≥ 0` is a supersolution in `B'`; weak Harnack on `B'`
-    have hw : IsPucciSuper lam Lam (fun y => 1 * -f y) (ball x₀ (θ * R))
-        (fun y => 1 * -u y + κ * ν) := by
-      have h1 : IsPucciSuper lam Lam (fun y => -f y) (ball x₀ (θ * R)) (fun y => -u y) :=
+    have hw : IsPucciSuper lam Lam (fun y ↦ 1 * -f y) (ball x₀ (θ * R))
+        (fun y ↦ 1 * -u y + κ * ν) := by
+      have h1 : IsPucciSuper lam Lam (fun y ↦ -f y) (ball x₀ (θ * R)) (fun y ↦ -u y) :=
         isPucciSuper_neg_iff.2 (by simpa using hu.mono hB'1)
       exact h1.affine hl hlL zero_le_one _
-    set w : E → ℝ := fun y => 1 * -u y + κ * ν with hw_def
-    have hwh' := hwh w (fun y => 1 * -f y) x₀ (θ * R) (by positivity) hw
+    set w : E → ℝ := fun y ↦ 1 * -u y + κ * ν with hw_def
+    have hwh' := hwh w (fun y ↦ 1 * -f y) x₀ (θ * R) (by positivity) hw
       (continuousOn_const.mul (hfc.mono hB'1).neg)
-      (fun y hy => by simp only [hw_def]; linarith [hupper y hy]) x₀ (mem_ball_self (by positivity))
+      (fun y hy ↦ by simp only [hw_def]; linarith [hupper y hy]) x₀ (mem_ball_self (by positivity))
     have hfB : ENNReal.ofReal (θ * R) *
-        eLpNorm (fun y => 1 * -f y) d (volume.restrict (ball x₀ (θ * R))) ≤ ENNReal.ofReal η₀ := by
-      have h1 : eLpNorm (fun y => 1 * -f y) d (volume.restrict (ball x₀ (θ * R))) ≤
+        eLpNorm (fun y ↦ 1 * -f y) d (volume.restrict (ball x₀ (θ * R))) ≤ ENNReal.ofReal η₀ := by
+      have h1 : eLpNorm (fun y ↦ 1 * -f y) d (volume.restrict (ball x₀ (θ * R))) ≤
           eLpNorm f d (volume.restrict (ball 0 1)) := by
         simp only [one_mul]
-        rw [show (fun y => -f y) = -f from rfl, eLpNorm_neg]
+        rw [show (fun y ↦ -f y) = -f from rfl, eLpNorm_neg]
         exact eLpNorm_mono_measure _ (Measure.restrict_mono_set _ hB'1)
       calc _ ≤ 1 * eLpNorm f d (volume.restrict (ball 0 1)) := by
             gcongr
@@ -217,24 +217,26 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
     have hvolAtop : volume A ≠ ⊤ := measure_ball_lt_top.ne
     set E₁ := {y | y ∈ A ∧ u y ≤ ν / 2} with hE₁def
     set E₂ := {y | y ∈ A ∧ ν / 2 < u y} with hE₂def
+    have hE₁A : E₁ ⊆ A := fun y hy ↦ hy.1
+    have hE₂A : E₂ ⊆ A := fun y hy ↦ hy.1
     have hwc : ContinuousOn w A :=
       (continuousOn_const.mul (hu.1.mono (hA1.trans hB'1)).neg).add continuousOn_const
     have hE₁ : ENNReal.ofReal ((ν / 2) ^ ε) * volume E₁ ≤ ENNReal.ofReal W * volume A :=
       calc _ ≤ ∫⁻ y in A, ENNReal.ofReal (w y ^ ε) :=
             ofReal_rpow_mul_volume_le measurableSet_ball hwc (by positivity) hε.le
-              (fun y hy => hy.1) fun y hy => by
+              hE₁A fun y hy ↦ by
                 simp only [hw_def]; nlinarith [hy.2]
         _ = (⨍⁻ y in A, ENNReal.ofReal (w y ^ ε) ∂volume) * volume A := by
             rw [setLAverage_eq, ENNReal.div_mul_cancel hvolA0 hvolAtop]
         _ ≤ _ := by gcongr
-    have hmax1 : ContinuousOn (fun y => max (u y) 0) (ball (0 : E) 1) := by
+    have hmax1 : ContinuousOn (fun y ↦ max (u y) 0) (ball (0 : E) 1) := by
       have := hu.1; fun_prop
     have hE₂ : ENNReal.ofReal ((ν / 2) ^ p) * volume E₂ ≤ volume (ball (0 : E) 1) :=
       (ofReal_rpow_mul_volume_le measurableSet_ball hmax1 (by positivity) hp.le
-        (fun y hy => hB'1 (hA1 hy.1)) fun y hy => hy.2.le.trans (le_max_left _ _)).trans hI
+        (hE₂A.trans (hA1.trans hB'1)) fun y hy ↦ hy.2.le.trans (le_max_left _ _)).trans hI
     have hAE : volume A ≤ volume E₁ + volume E₂ :=
-      (measure_mono fun y hy => (le_or_gt (u y) (ν / 2)).elim (fun h => Or.inl ⟨hy, h⟩)
-        fun h => Or.inr ⟨hy, h⟩).trans (measure_union_le _ _)
+      (measure_mono fun y hy ↦ (le_or_gt (u y) (ν / 2)).elim (fun h ↦ Or.inl ⟨hy, h⟩)
+        fun h ↦ Or.inr ⟨hy, h⟩).trans (measure_union_le _ _)
     have hE₁' : volume E₁ ≤ ENNReal.ofReal (1 / 2) * volume A := by
       have hc : ENNReal.ofReal ((ν / 2) ^ ε) ≠ 0 := (ENNReal.ofReal_pos.2 (by positivity)).ne'
       refine (ENNReal.mul_le_mul_iff_right hc ENNReal.ofReal_ne_top).1 (hE₁.trans ?_)
@@ -242,15 +244,15 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
       gcongr
       linarith
     -- pass to real numbers
-    haveI : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+    have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
     have hvolA : volume A = ENNReal.ofReal ((θ * R / 4) ^ d) * volume (ball (0 : E) 1) := by
       rw [hA, Measure.addHaar_ball volume x₀ (by positivity), finrank_euclideanSpace_fin]
     set β := (volume (ball (0 : E) 1)).toReal with hβdef
     have hβ : 0 < β := ENNReal.toReal_pos (measure_ball_pos _ _ one_pos).ne' measure_ball_lt_top.ne
     have hB1 : volume (ball (0 : E) 1) = ENNReal.ofReal β :=
       (ENNReal.ofReal_toReal measure_ball_lt_top.ne).symm
-    have hE₁top : volume E₁ ≠ ⊤ := ((measure_mono fun y hy => hy.1).trans_lt hvolAtop.lt_top).ne
-    have hE₂top : volume E₂ ≠ ⊤ := ((measure_mono fun y hy => hy.1).trans_lt hvolAtop.lt_top).ne
+    have hE₁top : volume E₁ ≠ ⊤ := ((measure_mono hE₁A).trans_lt hvolAtop.lt_top).ne
+    have hE₂top : volume E₂ ≠ ⊤ := ((measure_mono hE₂A).trans_lt hvolAtop.lt_top).ne
     set a : ℝ := (θ * R / 4) ^ d with ha
     have hAr : (volume A).toReal = a * β := by
       rw [hvolA, hB1, ← ENNReal.ofReal_mul (by positivity), ENNReal.toReal_ofReal (by positivity)]
@@ -303,7 +305,7 @@ theorem localMax_isPucciSub_unit (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
           ((⨍⁻ y in ball (0 : E) 1, ENNReal.ofReal (max (u y) 0 ^ p) ∂volume) ^ (1 / p) +
             eLpNorm f d (volume.restrict (ball (0 : E) 1))) := by
   obtain ⟨T, δ, hT, hδ, hcore⟩ := localMax_isPucciSub_core hd hl hlL hp
-  refine ⟨T * (1 + 1 / δ), by positivity, fun u f hu hfc x hx => ?_⟩
+  refine ⟨T * (1 + 1 / δ), by positivity, fun u f hu hfc x hx ↦ ?_⟩
   set Avg := ⨍⁻ y in ball (0 : E) 1, ENNReal.ofReal (max (u y) 0 ^ p) ∂volume
   set F := eLpNorm f d (volume.restrict (ball (0 : E) 1))
   have hC : ENNReal.ofReal (T * (1 + 1 / δ)) ≠ 0 := (ENNReal.ofReal_pos.2 (by positivity)).ne'
@@ -324,7 +326,7 @@ theorem localMax_isPucciSub_unit (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
       calc ∫⁻ y in ball (0 : E) 1, ENNReal.ofReal (max (τ⁻¹ * u y + 0) 0 ^ p)
           = ∫⁻ y in ball (0 : E) 1,
               ENNReal.ofReal (τ ^ (-p)) * ENNReal.ofReal (max (u y) 0 ^ p) := by
-            refine lintegral_congr fun y => ?_
+            refine lintegral_congr fun y ↦ ?_
             rw [← ENNReal.ofReal_mul (by positivity), add_zero, Real.rpow_neg hτ0.le,
               ← Real.inv_rpow hτ0.le, ← Real.mul_rpow (by positivity) (le_max_right _ _),
               mul_max_of_nonneg _ _ (inv_nonneg.2 hτ0.le), mul_zero]
@@ -339,8 +341,8 @@ theorem localMax_isPucciSub_unit (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
               neg_add_cancel, Real.rpow_zero, ENNReal.ofReal_one, one_mul]
     have key := hcore _ _ hv (continuousOn_const.mul hfc) hint
       (by
-        rw [show (fun y => τ⁻¹ * f y) = τ⁻¹ • f from rfl, eLpNorm_const_smul,
-          Real.enorm_of_nonneg (by positivity)]
+        rw [show (fun y ↦ τ⁻¹ * f y) = τ⁻¹ • f from rfl, eLpNorm_const_smul,
+          Real.eNorm_of_nonneg (by positivity)]
         calc ENNReal.ofReal τ⁻¹ * F ≤ ENNReal.ofReal τ⁻¹ * ENNReal.ofReal (δ * τ) := by gcongr
           _ = ENNReal.ofReal δ := by
             rw [← ENNReal.ofReal_mul (by positivity)]; congr 1; field_simp) x hx
@@ -351,7 +353,7 @@ theorem localMax_isPucciSub_unit (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
   have ha : Avg ^ (1 / p) = ENNReal.ofReal a := (ENNReal.ofReal_toReal hA.ne).symm
   have hFr : F = ENNReal.ofReal F.toReal := (ENNReal.ofReal_toReal hF.ne).symm
   have hmain := le_ofReal_mul_of_forall_pos hT (by positivity : 0 ≤ a + F.toReal / δ)
-    fun η hη => ENNReal.ofReal_le_ofReal (hτ _ (by positivity)
+    fun η hη ↦ ENNReal.ofReal_le_ofReal (hτ _ (by positivity)
       (by
         rw [ha]
         refine ENNReal.ofReal_le_ofReal ?_
@@ -383,21 +385,22 @@ theorem localMax_isPucciSub_ball (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
           ((⨍⁻ y in ball z R, ENNReal.ofReal (max (u y) 0 ^ p) ∂volume) ^ (1 / p) +
             ENNReal.ofReal R * eLpNorm f d (volume.restrict (ball z R))) := by
   obtain ⟨C, hC, hlm⟩ := localMax_isPucciSub_unit hd hl hlL hp
-  refine ⟨C, hC, fun u f z R hR hu hfc x hx => ?_⟩
-  have hpre : ∀ ρ, (fun y => z + R • y) ⁻¹' ball z (R * ρ) = ball 0 ρ := fun ρ => by
+  refine ⟨C, hC, fun u f z R hR hu hfc x hx ↦ ?_⟩
+  have hpre : ∀ ρ, (fun y ↦ z + R • y) ⁻¹' ball z (R * ρ) = ball 0 ρ := fun ρ ↦ by
     simpa only [smul_zero, add_zero] using preimage_affine_ball z 0 hR ρ
-  have h1 : (fun y => z + R • y) ⁻¹' ball z R = ball 0 1 := by simpa using hpre 1
+  have h1 : (fun y ↦ z + R • y) ⁻¹' ball z R = ball 0 1 := by simpa using hpre 1
   have hv := hu.comp_affine z hR
   rw [h1] at hv
   have hxz : z + R • (R⁻¹ • (x - z)) = x := by simp [smul_smul, hR.ne']
   have key := hlm _ _ hv
-    (continuousOn_const.mul (hfc.comp (by fun_prop : Continuous fun y => z + R • y).continuousOn
-      fun y hy => by rw [← h1] at hy; exact hy)) (R⁻¹ • (x - z)) (by
+    (continuousOn_const.mul (hfc.comp (by fun_prop : Continuous fun y ↦ z + R • y).continuousOn
+      fun y hy ↦ by rw [← h1] at hy; exact hy)) (R⁻¹ • (x - z)) (by
       rw [← hpre, Set.mem_preimage, hxz, mul_one_div]; exact hx)
   rw [hxz, ← h1,
-    setLAverage_comp_affine volume z hR (ball z R) fun y => ENNReal.ofReal (max (u y) 0 ^ p),
-    show (fun y => R ^ 2 * f (z + R • y)) = R ^ 2 • fun y => f (z + R • y) from rfl,
-    eLpNorm_const_smul, eLpNorm_comp_affine hd z hR, Real.enorm_of_nonneg (by positivity),
+    setLAverage_comp_affine volume z hR (ball z R) fun y ↦ ENNReal.ofReal (max (u y) 0 ^ p),
+    show (fun y ↦ R ^ 2 * f (z + R • y)) = R ^ 2 • fun y ↦ f (z + R • y) from rfl,
+    eLpNorm_const_smul, eLpNorm_comp_affine hd z hR _
+      (hfc.aestronglyMeasurable measurableSet_ball), Real.eNorm_of_nonneg (by positivity),
     ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)] at key
   convert key using 4
   field_simp

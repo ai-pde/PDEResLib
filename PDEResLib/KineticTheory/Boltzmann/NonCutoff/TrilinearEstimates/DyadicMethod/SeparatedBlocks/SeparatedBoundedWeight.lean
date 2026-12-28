@@ -32,13 +32,13 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_le_of_wei
       ∀ {g : Vel 3 → ℝ}, Integrable g →
       ∀ {Q : ℝ≥0∞},
         (∀ ε, 0 < ε → ε < Real.pi / 2 → ∀ F : 𝓢(Vel 3, ℂ),
-          let S : Vel 3 → ℂ := fun z =>
-            (cancellationKernel 3 (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)
-          ‖∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] (fun w => (g w : ℂ))) v * F v‖ₑ ≤
+          let S : Vel 3 → ℂ := fun z ↦
+            (cancellationKernel 3 (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)
+          ‖∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] (fun w ↦ (g w : ℂ))) v * F v‖ₑ ≤
             Q * (eLpNorm g 2 volume * eLpNorm F 2 volume)) →
       ∀ (l : ℕ) (H T : 𝓢(Vel 3, ℂ)), (∀ v, (H v).im = 0) → (∀ v, (T v).im = 0) →
       (∀ ξ, 𝓕 (H : Vel 3 → ℂ) ξ ≠ 0 → ‖ξ‖ < 2 * (2 : ℝ) ^ l) →
-      ‖signedWeakCollision K φ g (fun v => (H v).re) T‖ₑ ≤
+      ‖signedWeakCollision K φ g (fun v ↦ (H v).re) T‖ₑ ≤
         (A * ENNReal.ofReal (M * ((2 : ℝ) ^ l) ^ (2 * s)) * eLpNorm g 1 volume +
           B * Q * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (3 / 2 : ℝ)) * eLpNorm g 2 volume) *
         (eLpNorm H 2 volume * eLpNorm T 2 volume) := by
@@ -58,16 +58,12 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_le_of_wei
   refine ⟨A, B, hA, hB, ?_⟩
   intro φ hφ P hP M hM hΦ g hg Q hQ l H T hHr hTr hHs
   set L := (2 : ℝ) ^ l
-  have hφi : Integrable (fun z : Vel 3 => (φ ‖z‖ : ℂ)) := P.integrable.congr
-    (ae_of_all _ fun z => (hP z).symm)
+  have hφi : Integrable (fun z : Vel 3 ↦ (φ ‖z‖ : ℂ)) := P.integrable.congr
+    (ae_of_all _ fun z ↦ (hP z).symm)
   let Hᵣ := H.postcompCLM Complex.reCLM
-  have hnH : eLpNorm Hᵣ 2 volume = eLpNorm H 2 volume := by
-    apply eLpNorm_congr_norm_ae
-    exact ae_of_all _ fun v => by
-      have hv : ((H v).re : ℂ) = H v := Complex.ext (by simp) (by simp [hHr v])
-      rw [← hv, Complex.norm_real]
-      rfl
-  have hgC : Integrable (fun v => (g v : ℂ)) := Complex.ofRealCLM.integrable_comp hg
+  have hnH : eLpNorm Hᵣ 2 volume = eLpNorm H 2 volume :=
+    PDEResLib.eLpNorm_postcompCLM_re_eq hHr 2 volume
+  have hgC : Integrable (fun v ↦ (g v : ℂ)) := Complex.ofRealCLM.integrable_comp hg
   let r := L⁻¹
   have hL : 0 < L := pow_pos (by norm_num) _
   have hr : 0 < r := inv_pos.mpr hL
@@ -84,7 +80,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_le_of_wei
   have hHess : eLpNorm (fderiv ℝ (fderiv ℝ Hᵣ)) 2 volume ≤
       E * ENNReal.ofReal (L ^ 2) * eLpNorm H 2 volume := by
     have hb := FourierL2.eLpNorm_fderiv_fderiv_re_le_of_fourier_support_ball H
-      (R := 2 * L) (by positivity) (fun ξ hξ => (hHs ξ hξ).le)
+      (R := 2 * L) (by positivity) (fun ξ hξ ↦ (hHs ξ hξ).le)
     have he : (Module.finrank ℝ (Vel 3) : ℝ≥0∞) ^ 2 *
         ENNReal.ofReal ((2 * Real.pi * (2 * L)) ^ 2) = E * ENNReal.ofReal (L ^ 2) := by
       rw [finrank_euclideanSpace_fin]
@@ -99,11 +95,11 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_le_of_wei
     exact hb
   have hlim := h.tendsto_signedWeakCollision_angularTruncation_of_schwartz
     (by decide) hs₀ hs hφ P hP hg Hᵣ.integrable T
-  refine le_of_tendsto hlim.enorm ?_
+  refine le_of_tendsto hlim.eNorm ?_
   filter_upwards [Ioo_mem_nhdsGT (show 0 < Real.pi / 2 by positivity)] with ε hε
   rw [h.signedWeakCollision_angularTruncation_eq_partner_first
     (by decide) hε.1 hφ hφi hg Hᵣ T]
-  refine (enorm_add_le _ _).trans ?_
+  refine (eNorm_add_le _ _).trans ?_
   rw [add_mul]
   refine add_le_add ?_ ?_
   · -- The input difference `D₁`, with the bounded weight `|φ(u)| ≤ M u^{-2s}`.
@@ -177,14 +173,14 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_blocks_le
       ∀ {j : ℕ} {Q : ℝ≥0∞},
         (∀ ε, 0 < ε → ε < Real.pi / 2 → ∀ {G : Vel 3 → ℂ}, Integrable G →
           Function.support (𝓕 G) ⊆ separatedInputShell j → ∀ F : 𝓢(Vel 3, ℂ),
-          let S : Vel 3 → ℂ := fun z =>
-            (cancellationKernel 3 (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)
+          let S : Vel 3 → ℂ := fun z ↦
+            (cancellationKernel 3 (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)
           ‖∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] G) v * F v‖ₑ ≤
             Q * (eLpNorm G 2 volume * eLpNorm F 2 volume)) →
       ∀ l : ℕ, l + 5 ≤ j → ∀ g h f : 𝓢(Vel 3, ℂ),
         (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-        ‖signedWeakCollision K φ (fun v => (χ.schwartzBlockOp j g v).re)
-            (fun v => (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
+        ‖signedWeakCollision K φ (fun v ↦ (χ.schwartzBlockOp j g v).re)
+            (fun v ↦ (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
           (A * ENNReal.ofReal (a * ((2 : ℝ) ^ l) ^ (2 * s)) +
             B * Q * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (3 / 2 : ℝ) * ((2 : ℝ) ^ j) ^ (3 / 2 : ℝ))) *
           (eLpNorm (χ.schwartzBlockOp j g) 1 volume * eLpNorm (χ.schwartzBlockOp l h) 2 volume *
@@ -198,11 +194,11 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_blocks_le
     separated_schwartz_blocks_im_eq_zero_and_support χ hχ (show 1 ≤ j by omega) g h f hg hh hf
   set G := χ.schwartzBlockOp j g
   let gᵣ := G.postcompCLM Complex.reCLM
-  have hGe : (fun v => ((gᵣ v : ℝ) : ℂ)) = (G : Vel 3 → ℂ) :=
+  have hGe : (fun v ↦ ((gᵣ v : ℝ) : ℂ)) = (G : Vel 3 → ℂ) :=
     funext (PDEResLib.ofReal_postcompCLM_re_apply hGr)
   have hGn (p : ℝ≥0∞) : eLpNorm gᵣ p volume = eLpNorm G p volume :=
     PDEResLib.eLpNorm_postcompCLM_re_eq hGr p volume
-  have hb := hBound hφ W hWφ ha hw gᵣ.integrable (Q := Q) (fun ε hε hεπ F => by
+  have hb := hBound hφ W hWφ ha hw gᵣ.integrable (Q := Q) (fun ε hε hεπ F ↦ by
     dsimp only
     rw [hGe, hGn]
     exact hCut ε hε hεπ G.integrable hGs F) l _ _ hHr hTr hHs

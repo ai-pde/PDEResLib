@@ -46,9 +46,9 @@ def skewEquiv (h : ℝ → ℝ) (hh : Measurable h) : ℝ × ℝ ≃ᵐ ℝ × �
 theorem measurePreserving_skewEquiv (hh : Measurable h) :
     MeasurePreserving (skewEquiv h hh) volume volume := by
   have key := (MeasurePreserving.id (volume : Measure ℝ)).skew_product (μc := (volume : Measure ℝ))
-    (μd := (volume : Measure ℝ)) (g := fun a b => b + h a)
+    (μd := (volume : Measure ℝ)) (g := fun a b ↦ b + h a)
     (measurable_snd.add (hh.comp measurable_fst))
-    (Filter.Eventually.of_forall fun a => map_add_right_eq_self (volume : Measure ℝ) (h a))
+    (Filter.Eventually.of_forall fun a ↦ map_add_right_eq_self (volume : Measure ℝ) (h a))
   exact key
 
 /-- The shear `(s, t) ↦ (s + h t, t)` as a measurable equivalence of `ℝ × ℝ`. -/
@@ -81,11 +81,11 @@ theorem measurePreserving_shearSndEquiv (hh : Measurable h) :
 variable {F : ℝ × ℝ → ℝ}
 
 theorem integrable_comp_shearFst (hh : Measurable h) :
-    Integrable (fun q : ℝ × ℝ => F (q.1 + h q.2, q.2)) ↔ Integrable F :=
+    Integrable (fun q : ℝ × ℝ ↦ F (q.1 + h q.2, q.2)) ↔ Integrable F :=
   (measurePreserving_shearFstEquiv hh).integrable_comp_emb (shearFstEquiv h hh).measurableEmbedding
 
 theorem integrable_comp_shearSnd (hh : Measurable h) :
-    Integrable (fun q : ℝ × ℝ => F (q.2, q.1 + h q.2)) ↔ Integrable F :=
+    Integrable (fun q : ℝ × ℝ ↦ F (q.2, q.1 + h q.2)) ↔ Integrable F :=
   (measurePreserving_shearSndEquiv hh).integrable_comp_emb (shearSndEquiv h hh).measurableEmbedding
 
 /-- **Shear change of variables, first coordinate**: `∫ F(x,t) dx dt = ∫ ∫ F(s + h t, t) dt ds`. -/

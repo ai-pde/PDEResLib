@@ -61,7 +61,7 @@ theorem optimalCost_le {c : X × Y → ℝ≥0∞} {μ : Measure X} {ν : Measur
 
 theorem le_optimalCost {c : X × Y → ℝ≥0∞} {μ : Measure X} {ν : Measure Y} {a : ℝ≥0∞}
     (h : ∀ π, IsCoupling μ ν π → a ≤ transportCost c π) : a ≤ optimalCost c μ ν :=
-  le_iInf₂ fun π hπ => h π hπ
+  le_iInf₂ fun π hπ ↦ h π hπ
 
 /-! ### Basic couplings -/
 
@@ -93,26 +93,26 @@ theorem IsCoupling.swap {μ : Measure X} {ν : Measure Y} {π : Measure (X × Y)
     exact hπ.map_fst
 
 theorem transportCost_map_swap (c : Y × X → ℝ≥0∞) (hc : Measurable c) (π : Measure (X × Y)) :
-    transportCost c (π.map Prod.swap) = transportCost (fun z => c z.swap) π := by
+    transportCost c (π.map Prod.swap) = transportCost (fun z ↦ c z.swap) π := by
   rw [transportCost, lintegral_map hc measurable_swap]
   rfl
 
 /-- `optimalCost c ν μ = optimalCost (c ∘ swap) μ ν` for measurable `c`. -/
 theorem optimalCost_swap (c : Y × X → ℝ≥0∞) (hc : Measurable c) (μ : Measure X)
-    (ν : Measure Y) : optimalCost c ν μ = optimalCost (fun z => c z.swap) μ ν := by
+    (ν : Measure Y) : optimalCost c ν μ = optimalCost (fun z ↦ c z.swap) μ ν := by
   apply le_antisymm
-  · refine le_optimalCost fun π hπ => ?_
+  · refine le_optimalCost fun π hπ ↦ ?_
     rw [← transportCost_map_swap c hc]
     exact optimalCost_le hπ.swap
-  · refine le_optimalCost fun π hπ => ?_
-    have h := optimalCost_le (c := fun z : X × Y => c z.swap) hπ.swap
-    rw [transportCost_map_swap (fun z : X × Y => c z.swap) (hc.comp measurable_swap)] at h
+  · refine le_optimalCost fun π hπ ↦ ?_
+    have h := optimalCost_le (c := fun z : X × Y ↦ c z.swap) hπ.swap
+    rw [transportCost_map_swap (fun z : X × Y ↦ c z.swap) (hc.comp measurable_swap)] at h
     simpa only [Prod.swap_swap] using h
 
 /-- The **diagonal coupling** `(id, id)_# μ` of `μ` with itself. -/
 theorem isCoupling_diag (μ : Measure X) :
-    IsCoupling μ μ (μ.map fun x => (x, x)) := by
-  have hm : Measurable fun x : X => (x, x) := measurable_id.prodMk measurable_id
+    IsCoupling μ μ (μ.map fun x ↦ (x, x)) := by
+  have hm : Measurable fun x : X ↦ (x, x) := measurable_id.prodMk measurable_id
   constructor
   · rw [Measure.map_map measurable_fst hm]; exact Measure.map_id
   · rw [Measure.map_map measurable_snd hm]; exact Measure.map_id
@@ -136,7 +136,7 @@ def wasserstein (p : ℝ) (μ ν : Measure X) : ℝ≥0∞ := optimalCost (distC
 /-- `W_p(μ, μ) = 0` for `p > 0`. -/
 theorem wasserstein_self {p : ℝ} (hp : 0 < p) (μ : Measure X)
     [OpensMeasurableSpace X] [SecondCountableTopology X] : wasserstein p μ μ = 0 := by
-  have hm : Measurable fun x : X => (x, x) := measurable_id.prodMk measurable_id
+  have hm : Measurable fun x : X ↦ (x, x) := measurable_id.prodMk measurable_id
   have h0 : optimalCost (distCost p) μ μ = 0 := by
     refine le_antisymm ((optimalCost_le (isCoupling_diag μ)).trans_eq ?_) bot_le
     rw [transportCost, lintegral_map (measurable_distCost p) hm]

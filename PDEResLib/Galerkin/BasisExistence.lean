@@ -28,33 +28,33 @@ theorem exists_basis (G : GelfandTriple V H) [TopologicalSpace.SeparableSpace V]
   obtain ⟨v, hv⟩ := TopologicalSpace.exists_dense_seq V
   obtain ⟨b, hbsub, hbspan, hbli⟩ := exists_linearIndependent ℝ (Set.range v)
   have hdense : (Submodule.span ℝ b).topologicalClosure = ⊤ := by
-    refine eq_top_iff.2 fun x _ => ?_
+    refine eq_top_iff.2 fun x _ ↦ ?_
     rw [hbspan, ← SetLike.mem_coe, Submodule.topologicalClosure_coe]
     exact closure_mono Submodule.subset_span (hv x)
   -- `b` is infinite: otherwise its span is finite-dimensional, closed and dense, hence `⊤`
   have hbinf : b.Infinite := by
     intro hfin
-    haveI : FiniteDimensional ℝ (Submodule.span ℝ b) := FiniteDimensional.span_of_finite ℝ hfin
+    have : FiniteDimensional ℝ (Submodule.span ℝ b) := FiniteDimensional.span_of_finite ℝ hfin
     have htop : Submodule.span ℝ b = ⊤ := by
-      rw [← (Submodule.span ℝ b).closed_of_finiteDimensional.submodule_topologicalClosure_eq]
+      rw [← (Submodule.span ℝ b).isClosed_of_finiteDimensional.submodule_topologicalClosure_eq]
       exact hdense
     exact hV (Module.finite_def.2 (htop ▸ Submodule.fg_span hfin))
-  haveI : Infinite b := hbinf.to_subtype
-  haveI : Countable b := ((Set.countable_range v).mono hbsub).to_subtype
+  have : Infinite b := hbinf.to_subtype
+  have : Countable b := ((Set.countable_range v).mono hbsub).to_subtype
   obtain ⟨_⟩ := nonempty_denumerable b
   -- enumerate `b`
-  set u : ℕ → V := fun n => ((Denumerable.eqv b).symm n : V) with hu
+  set u : ℕ → V := fun n ↦ ((Denumerable.eqv b).symm n : V) with hu
   have hu_li : LinearIndependent ℝ u := hbli.comp _ (Denumerable.eqv b).symm.injective
   have hu_range : Set.range u = b := by
-    rw [hu, show (fun n => ((Denumerable.eqv b).symm n : V)) =
+    rw [hu, show (fun n ↦ ((Denumerable.eqv b).symm n : V)) =
       Subtype.val ∘ (Denumerable.eqv b).symm from rfl, Set.range_comp,
       Equiv.range_eq_univ, Set.image_univ, Subtype.range_coe]
   -- push forward to `H` and orthonormalize
-  set f : ℕ → H := fun n => G.ι (u n) with hf
+  set f : ℕ → H := fun n ↦ G.ι (u n) with hf
   have hf_li : LinearIndependent ℝ f :=
     hu_li.map' (G.ι : V →ₗ[ℝ] H) (LinearMap.ker_eq_bot_of_injective G.injective)
   have hf_range : Set.range f = G.ι '' Set.range u := by
-    rw [hf, show (fun n => G.ι (u n)) = G.ι ∘ u from rfl, Set.range_comp]
+    rw [hf, show (fun n ↦ G.ι (u n)) = G.ι ∘ u from rfl, Set.range_comp]
   set e : ℕ → H := InnerProductSpace.gramSchmidtNormed ℝ f with he
   have he_span : Submodule.span ℝ (Set.range e) = Submodule.span ℝ (Set.range f) := by
     rw [← Set.image_univ, he, InnerProductSpace.span_gramSchmidtNormed, Set.image_univ,
@@ -66,12 +66,12 @@ theorem exists_basis (G : GelfandTriple V H) [TopologicalSpace.SeparableSpace V]
     rw [← hf_range, ← he_span]
     exact Submodule.subset_span ⟨k, rfl⟩
   -- pull back along the injective `ι`
-  choose w hw hwe using fun k => Submodule.mem_map.1 (he_mem k)
-  have hιw : (fun k => G.ι (w k)) = e := funext hwe
+  choose w hw hwe using fun k ↦ Submodule.mem_map.1 (he_mem k)
+  have hιw : (fun k ↦ G.ι (w k)) = e := funext hwe
   have hw_span : Submodule.span ℝ (Set.range w) = Submodule.span ℝ (Set.range u) := by
     apply Submodule.map_injective_of_injective (f := (G.ι : V →ₗ[ℝ] H)) G.injective
     rw [Submodule.map_span, Submodule.map_span, ← Set.range_comp]
-    change Submodule.span ℝ (Set.range (fun k => G.ι (w k))) = _
+    change Submodule.span ℝ (Set.range (fun k ↦ G.ι (w k))) = _
     rw [hιw, he_span, hf_range]
     rfl
   exact ⟨{ w := w

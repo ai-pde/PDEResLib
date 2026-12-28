@@ -24,7 +24,7 @@ local notation "Z" => (V × V) × Ω
 local notation "μ₀" => Measure.prod (Measure.prod (volume : Measure V) volume) (sphereMeasure 3)
 local notation "Hnorm(" s ", " h ")" =>
   ‖(BesselPotentialSpace.ofSchwartz (SchwartzMap.postcompCLM Complex.ofRealCLM h) :
-    BesselPotentialSpace V ℂ s 2)‖ₑ
+    PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ
 
 /-- The second angular moment of the restricted kinetic kernel. -/
 theorem lintegral_localDensity_displacement_sq_le
@@ -37,11 +37,11 @@ theorem lintegral_localDensity_displacement_sq_le
   by_cases hr : ‖z‖ ∈ Ioc 0 1
   · have hr' : 0 < ‖z‖ := hr.1
     unfold supportedRelativePower
-    rw [if_pos hr]
+    rw [ite_eq_left hr]
     have h (σ : Ω) : localDensity K γ (u, v, σ) * ‖postVel v u σ - v‖ₑ ^ 2 =
         ENNReal.ofReal (‖z‖ ^ γ) *
           ENNReal.ofReal (K.ang (⟪z, (σ : V)⟫ / ‖z‖) * ‖postVelStar z 0 σ‖ ^ 2) := by
-      rw [localDensity, if_pos hr, postVel_sub_self_eq_neg, enorm_neg, ← ofReal_norm,
+      rw [localDensity, ite_eq_left hr, postVel_sub_self_eq_neg, eNorm_neg, ← ofReal_norm,
         ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul
           (mul_nonneg (K.ang_nonneg _) (Real.rpow_nonneg hr'.le _)),
         ← ENNReal.ofReal_mul (Real.rpow_nonneg hr'.le _)]
@@ -72,35 +72,35 @@ theorem exists_lintegral_localIncoming_displacement_sq_le
   obtain ⟨D, hD, hB⟩ := exists_lintegral_supportedRelativePower_mul_sq_le
     (a := γ + 2) (by linarith)
   let J := (C : ℝ≥0∞) * ENNReal.ofReal (angularMomentConst 3 s)
-  refine ⟨J * D, by unfold J; finiteness, fun f g => ?_⟩
+  refine ⟨J * D, by unfold J; finiteness, fun f g ↦ ?_⟩
   let F (x : Y) := localDensity K γ x * ‖postVel x.2.1 x.1 x.2.2 - x.2.1‖ₑ ^ 2
   have hF : Measurable F := (measurable_localDensity ht.measurable_ang γ).mul
-    ((show Measurable (fun x : Y => postVel x.2.1 x.1 x.2.2 - x.2.1) by
-      unfold postVel; fun_prop).enorm.pow_const 2)
-  have hf := f.continuous.measurable.enorm
-  have hg := g.continuous.measurable.enorm.pow_const 2
+    ((show Measurable (fun x : Y ↦ postVel x.2.1 x.1 x.2.2 - x.2.1) by
+      unfold postVel; fun_prop).eNorm.pow_const 2)
+  have hf := f.continuous.measurable.eNorm
+  have hg := g.continuous.measurable.eNorm.pow_const 2
   let B (p : V × V) := supportedRelativePower (γ + 2) p * ‖f p.2‖ₑ * ‖g p.1‖ₑ ^ 2
   have hBₘ : Measurable B := (((measurable_supportedRelativePower _).mul
     (hf.comp measurable_snd))).mul (hg.comp measurable_fst)
   have hInt (u : V) :
       (∫⁻ x : V × Ω, F (u, x) * ‖f u‖ₑ * ‖g x.1‖ₑ ^ 2
         ∂(volume.prod (sphereMeasure 3))) ≤ ∫⁻ v, J * B (v, u) := by
-    have hm : Measurable (fun x : V × Ω => F (u, x) * ‖f u‖ₑ * ‖g x.1‖ₑ ^ 2) :=
+    have hm : Measurable (fun x : V × Ω ↦ F (u, x) * ‖f u‖ₑ * ‖g x.1‖ₑ ^ 2) :=
       ((hF.comp (measurable_const.prodMk measurable_id)).mul measurable_const).mul
         (hg.comp measurable_fst)
     rw [lintegral_prod _ hm.aemeasurable]
-    refine lintegral_mono fun v => ?_
+    refine lintegral_mono fun v ↦ ?_
     simp_rw [mul_assoc]
-    have hm' : Measurable (fun σ : Ω => F (u, v, σ)) := hF.comp (by fun_prop)
+    have hm' : Measurable (fun σ : Ω ↦ F (u, v, σ)) := hF.comp (by fun_prop)
     rw [lintegral_mul_const _ hm']
     exact (mul_le_mul_left (lintegral_localDensity_displacement_sq_le ht hs γ v u) _).trans_eq
       (by dsimp only [B, J]; ac_rfl)
   change (∫⁻ x : Y, F x * ‖f x.1‖ₑ * ‖g x.2.1‖ₑ ^ 2 ∂μ) ≤ _
-  have hm : Measurable (fun x : Y => F x * ‖f x.1‖ₑ * ‖g x.2.1‖ₑ ^ 2) :=
+  have hm : Measurable (fun x : Y ↦ F x * ‖f x.1‖ₑ * ‖g x.2.1‖ₑ ^ 2) :=
     (hF.mul (hf.comp measurable_fst)).mul (hg.comp (measurable_fst.comp measurable_snd))
   rw [lintegral_prod _ hm.aemeasurable]
   refine (lintegral_mono hInt).trans ?_
-  have hJm : Measurable (fun p : V × V => J * B p) := measurable_const.mul hBₘ
+  have hJm : Measurable (fun p : V × V ↦ J * B p) := measurable_const.mul hBₘ
   rw [← lintegral_prod_symm _ hJm.aemeasurable,
     lintegral_const_mul _ hBₘ]
   exact (mul_le_mul_right (hB f g) J).trans_eq (by ac_rfl)
@@ -129,7 +129,7 @@ private theorem localDensity_testDifference_eq_restrict {J : CollisionKernel 3} 
   rw [restrict_withDensity hN, lintegral_withDensity_eq_lintegral_mul _ hB hA,
     ← lintegral_indicator hN, ← measurePreserving_collisionPartnerFirst.lintegral_comp_emb
       collisionPartnerFirst.measurableEmbedding T]
-  refine lintegral_congr fun x => ?_
+  refine lintegral_congr fun x ↦ ?_
   rcases x with ⟨⟨v, u⟩, σ⟩
   change T (u, v, σ) = _
   by_cases hr : ‖v - u‖ ≤ 1
@@ -140,7 +140,7 @@ private theorem localDensity_testDifference_eq_restrict {J : CollisionKernel 3} 
         simp only [postVel, sub_self, norm_zero, zero_div, zero_smul, add_zero]
         module
       simp [T, localDensity, B, A, hv, hw]
-    · simp only [T, localDensity, if_pos (show ‖v - u‖ ∈ Ioc 0 1 from ⟨hz, hr⟩),
+    · simp only [T, localDensity, ite_eq_left (show ‖v - u‖ ∈ Ioc 0 1 from ⟨hz, hr⟩),
         Pi.mul_apply, A, B, CollisionKernel.B, hkin _ hz]
       rw [← ofReal_norm (f u), Real.norm_eq_abs, ← ofReal_norm (h _ - h v),
         ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul
@@ -152,7 +152,7 @@ private theorem localDensity_testDifference_eq_restrict {J : CollisionKernel 3} 
       congr 1
       ring
   · rw [indicator_of_notMem (show ((v, u), σ) ∉ N from hr)]
-    simp only [T, localDensity, if_neg (show ‖v - u‖ ∉ Ioc (0 : ℝ) 1 from fun ht => hr ht.2),
+    simp only [T, localDensity, ite_eq_right (show ‖v - u‖ ∉ Ioc (0 : ℝ) 1 from fun ht ↦ hr ht.2),
       zero_mul]
 
 /-- Cauchy–Schwarz with a common nonnegative density. -/
@@ -200,7 +200,7 @@ theorem
   have hq : 0 ≤ q := by norm_num [q]
   refine ⟨A ^ q * B ^ q, by
     exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hq hA)
-      (ENNReal.rpow_ne_top_of_nonneg hq hB), fun ε f g h => ?_⟩
+      (ENNReal.rpow_ne_top_of_nonneg hq hB), fun ε f g h ↦ ?_⟩
   let J := K.angularTruncation ε
   let w (x : Y) := localDensity J γ x * ‖f x.1‖ₑ
   let σ' (x : Y) := postVel x.2.1 x.1 x.2.2
@@ -208,20 +208,20 @@ theorem
   let G (x : Y) := ‖σ' x - x.2.1‖ₑ * ‖g x.2.1‖ₑ
   have hb : Measurable J.ang := K.measurable_angularTruncation_ang hK.measurable_angular ε
   have hw : Measurable w := (measurable_localDensity hb γ).mul
-    (f.continuous.measurable.enorm.comp measurable_fst)
+    (f.continuous.measurable.eNorm.comp measurable_fst)
   have hv : Measurable σ' := by unfold σ' postVel; fun_prop
-  have hproj : Measurable (fun x : Y => x.2.1) := measurable_fst.comp measurable_snd
+  have hproj : Measurable (fun x : Y ↦ x.2.1) := measurable_fst.comp measurable_snd
   have hTm : Measurable T := ((h.continuous.measurable.comp hv).sub
-    (h.continuous.measurable.comp hproj)).enorm
-  have hGm : Measurable G := (hv.sub hproj).enorm.mul (g.continuous.measurable.comp hproj).enorm
+    (h.continuous.measurable.comp hproj)).eNorm
+  have hGm : Measurable G := (hv.sub hproj).eNorm.mul (g.continuous.measurable.comp hproj).eNorm
   let L := eLpNorm f 1 volume + eLpNorm f 2 volume
   have hT₂ : (∫⁻ x, w x * T x ^ (2 : ℕ) ∂μ) ≤ A * L * Hnorm(s, h) ^ 2 := by
     rw [show (∫⁻ x, w x * T x ^ (2 : ℕ) ∂μ) = _ from
       localDensity_testDifference_eq_restrict (J := J) hk hb hK.kinetic_power f h]
     exact htest ε f h
   have hG₂ : (∫⁻ x, w x * G x ^ (2 : ℕ) ∂μ) ≤ B * L * (eLpNorm g 2 volume) ^ 2 := by
-    refine (lintegral_mono (g := fun x => localDensity K γ x * ‖σ' x - x.2.1‖ₑ ^ 2 *
-      ‖f x.1‖ₑ * ‖g x.2.1‖ₑ ^ 2) fun x => ?_).trans ((hsecond f g).trans ?_)
+    refine (lintegral_mono (g := fun x ↦ localDensity K γ x * ‖σ' x - x.2.1‖ₑ ^ 2 *
+      ‖f x.1‖ₑ * ‖g x.2.1‖ₑ ^ 2) fun x ↦ ?_).trans ((hsecond f g).trans ?_)
     · have hle : localDensity J γ x ≤ localDensity K γ x := by
         unfold localDensity
         split_ifs

@@ -328,8 +328,8 @@ instead live inside an existing folder (D1).
 | `AMSY-Hk/Spectral/DMS/CutoffStability.lean:314` | graph-norm Schwartz approximation for the collision operator | — | no (operator-specific) |
 | `JFA-2012/Section7/Energy/Nonlinear/MacroCoreExpansion.lean:109` | compactly supported Schwartz `→ ψ` in 𝓢 | ~18 | all (§2.5 Schwartz form, or Mathlib) |
 | `JFA-2012/Section7/Energy/Transport/Mollification/SpatialMollifier.lean:146–203` | position mollifier in the paper's spaces | ~60 | generic part, partial |
-| `Boltzmann/MacroMicro/StressPairing.lean:21` | Schwartz approximations of `W^{1,2}` derivatives | ~23 | all (corollary of §2.3) |
-| `Landau/CoercivityDensity.lean` | cut-off `χ_n g → g` in weighted `H¹` for Schwartz `g` | 247 | the cut-off part (~100), §2.3 |
+| `Boltzmann/MacroMicro/Stress/StressPairing.lean:21` | Schwartz approximations of `W^{1,2}` derivatives | ~23 | all (corollary of §2.3) |
+| `Landau/Linearized/CoercivityDensity.lean` | cut-off `χ_n g → g` in weighted `H¹` for Schwartz `g` | 247 | the cut-off part (~100), §2.3 |
 | `NonCutoff/NonIsotropicNorm/CollisionEnergy/EnergyDensity.lean:87`, `Carleman/CompactSupportEnergy.lean:524`, `CollisionEnergy/EnergyVelocityCutoff.lean:153` | Schwartz / compact approximation in the non-isotropic energy | ~107 + ~60 + ~50 | generic approximant only (~60); the energy convergence is problem-specific |
 | `AMUXY-ARMA-2011/Modified/SliceApproximation.lean:35, 77, 111`; `SliceTransfer.lean:29, 123`; `SliceCutoff.lean:128, 350, 365` | slice Schwartz approximation, common sequence for a slice and its weighted product, transfer of the diagonal and commutator bounds along strong approximations | ~115 + ~180 + ~250 | approximation and common sequence (~110) by §2.4, §2.5 and the §3 weight map; transfer skeleton (~60) by §2.6. **Not to be touched while the ARMA AI is active.** |
 

@@ -63,7 +63,7 @@ theorem reluPow_succ_eq_mul {m : ℕ} (hm : 1 ≤ m) (x : ℝ) :
 
 /-- If `g` is continuous at `0` with `g 0 = 0`, then `x ↦ g x * x` has derivative `0` at `0`. -/
 theorem hasDerivAt_mul_id_zero {g : ℝ → ℝ} (hg : ContinuousAt g 0) (hg0 : g 0 = 0) :
-    HasDerivAt (fun x => g x * x) 0 0 := by
+    HasDerivAt (fun x ↦ g x * x) 0 0 := by
   rw [hasDerivAt_iff_tendsto_slope_zero]
   have h : Tendsto g (𝓝[≠] 0) (𝓝 0) := by
     simpa [hg0] using hg.tendsto.mono_left nhdsWithin_le_nhds
@@ -84,11 +84,11 @@ theorem hasDerivAt_reluPow_succ {m : ℕ} (hm : 1 ≤ m) (x : ℝ) :
       exact reluPow_of_nonpos (Nat.succ_ne_zero m) (le_of_lt hy)
     rw [reluPow_of_nonpos (by omega) hx.le, mul_zero]
     exact h'
-  · have hmul : reluPow (m + 1) = fun x => reluPow m x * x := funext (reluPow_succ_eq_mul hm)
+  · have hmul : reluPow (m + 1) = fun x ↦ reluPow m x * x := funext (reluPow_succ_eq_mul hm)
     rw [hmul, reluPow_of_nonpos (by omega) le_rfl, mul_zero]
     exact hasDerivAt_mul_id_zero (continuous_reluPow m).continuousAt
       (reluPow_of_nonpos (by omega) le_rfl)
-  · have h : HasDerivAt (fun y : ℝ => y ^ (m + 1)) (((m + 1 : ℕ) : ℝ) * x ^ (m + 1 - 1)) x :=
+  · have h : HasDerivAt (fun y : ℝ ↦ y ^ (m + 1)) (((m + 1 : ℕ) : ℝ) * x ^ (m + 1 - 1)) x :=
       hasDerivAt_pow (m + 1) x
     have h' : HasDerivAt (reluPow (m + 1)) (((m + 1 : ℕ) : ℝ) * x ^ (m + 1 - 1)) x := by
       refine h.congr_of_eventuallyEq ?_
@@ -100,8 +100,8 @@ theorem hasDerivAt_reluPow_succ {m : ℕ} (hm : 1 ≤ m) (x : ℝ) :
     simp
 
 theorem deriv_reluPow_succ {m : ℕ} (hm : 1 ≤ m) :
-    deriv (reluPow (m + 1)) = fun x => ((m : ℝ) + 1) * reluPow m x :=
-  funext fun x => (hasDerivAt_reluPow_succ hm x).deriv
+    deriv (reluPow (m + 1)) = fun x ↦ ((m : ℝ) + 1) * reluPow m x :=
+  funext fun x ↦ (hasDerivAt_reluPow_succ hm x).deriv
 
 /-- **`(x⁺)^(m+1)` is `Cᵐ`.** -/
 theorem contDiff_reluPow_succ (m : ℕ) : ContDiff ℝ m (reluPow (m + 1)) := by
@@ -111,7 +111,7 @@ theorem contDiff_reluPow_succ (m : ℕ) : ContDiff ℝ m (reluPow (m + 1)) := by
     have hcast : ((m + 1 : ℕ) : WithTop ℕ∞) = (m : WithTop ℕ∞) + 1 := by norm_cast
     rw [hcast]
     refine contDiff_succ_iff_deriv.mpr
-      ⟨fun x => (hasDerivAt_reluPow_succ (by omega) x).differentiableAt, ?_, ?_⟩
+      ⟨fun x ↦ (hasDerivAt_reluPow_succ (by omega) x).differentiableAt, ?_, ?_⟩
     · intro h
       exact absurd h (by simp)
     · rw [deriv_reluPow_succ (by omega)]
@@ -120,7 +120,7 @@ theorem contDiff_reluPow_succ (m : ℕ) : ContDiff ℝ m (reluPow (m + 1)) := by
 /-- `x⁺` is not differentiable at `0` (since `|x| = 2 x⁺ - x`). -/
 theorem not_differentiableAt_reluPow_one_zero : ¬ DifferentiableAt ℝ (reluPow 1) 0 := by
   intro h
-  have habs : (abs : ℝ → ℝ) = fun x => 2 * reluPow 1 x - x := by
+  have habs : (abs : ℝ → ℝ) = fun x ↦ 2 * reluPow 1 x - x := by
     funext x
     simp only [reluPow, pow_one]
     rcases le_total x 0 with hx | hx
@@ -139,21 +139,21 @@ theorem not_contDiffAt_reluPow_succ (m : ℕ) : ¬ ContDiffAt ℝ (m + 1) (reluP
   | succ m ih =>
     intro h
     obtain ⟨f', ⟨u, hu, hf'⟩, hcd⟩ := contDiffAt_succ_iff_hasFDerivAt.mp h
-    have hev : (fun y => f' y 1) =ᶠ[𝓝 0]
-        fun y => (((m + 1 : ℕ) : ℝ) + 1) * reluPow (m + 1) y := by
+    have hev : (fun y ↦ f' y 1) =ᶠ[𝓝 0]
+        fun y ↦ (((m + 1 : ℕ) : ℝ) + 1) * reluPow (m + 1) y := by
       filter_upwards [hu] with y hy
       have h1 := (hasDerivAt_reluPow_succ (m := m + 1) (by omega) y).hasFDerivAt
       rw [(hf' y hy).unique h1]
       simp
-    have hcd1 : ContDiffAt ℝ (m + 1) (fun y => f' y 1) 0 :=
+    have hcd1 : ContDiffAt ℝ (m + 1) (fun y ↦ f' y 1) 0 :=
       ((ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).contDiff.contDiffAt).comp 0 hcd
     have hcd2 : ContDiffAt ℝ (m + 1)
-        (fun y => (((m + 1 : ℕ) : ℝ) + 1) * reluPow (m + 1) y) 0 :=
+        (fun y ↦ (((m + 1 : ℕ) : ℝ) + 1) * reluPow (m + 1) y) 0 :=
       hcd1.congr_of_eventuallyEq hev.symm
     have hne : (((m + 1 : ℕ) : ℝ) + 1) ≠ 0 := by positivity
     have hcd3 : ContDiffAt ℝ (m + 1) (reluPow (m + 1)) 0 := by
       have := (contDiffAt_const (c := (((m + 1 : ℕ) : ℝ) + 1)⁻¹)).mul hcd2
-      refine this.congr_of_eventuallyEq (Eventually.of_forall fun y => ?_)
+      refine this.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ ?_)
       simp only
       rw [inv_mul_cancel_left₀ hne]
     exact ih hcd3
@@ -161,7 +161,7 @@ theorem not_contDiffAt_reluPow_succ (m : ℕ) : ¬ ContDiffAt ℝ (m + 1) (reluP
 /-- `f` differentiable but not `C^(m+1)` ⇒ `f'` is not `Cᵐ`. -/
 theorem not_contDiff_deriv {f : ℝ → ℝ} {m : ℕ} (hf : Differentiable ℝ f)
     (h : ¬ ContDiff ℝ (m + 1) f) : ¬ ContDiff ℝ m (deriv f) :=
-  fun hd => h (contDiff_succ_iff_deriv.mpr ⟨hf, fun h => absurd h (by simp), hd⟩)
+  fun hd ↦ h (contDiff_succ_iff_deriv.mpr ⟨hf, fun h ↦ absurd h (by simp), hd⟩)
 
 /-- **Pointwise version.** If `f` is differentiable and `f'` is `Cᵐ` at `c`, then `f` is
 `C^(m+1)` at `c` (via `Cᵐ` regularity of `f'` on an open neighbourhood of `c`). -/
@@ -173,13 +173,13 @@ theorem contDiffAt_succ_of_contDiffAt_deriv {f : ℝ → ℝ} {m : ℕ} {c : ℝ
   obtain ⟨v, hvu, hv, hcv⟩ := _root_.mem_nhds_iff.mp hu
   have hcd : ContDiffOn ℝ (m + 1) f v :=
     (contDiffOn_succ_iff_deriv_of_isOpen hv).mpr
-      ⟨hf.differentiableOn, fun h => absurd h (by simp), hdu.mono hvu⟩
+      ⟨hf.differentiableOn, fun h ↦ absurd h (by simp), hdu.mono hvu⟩
   exact hcd.contDiffAt (hv.mem_nhds hcv)
 
 /-- `f` differentiable but not `C^(m+1)` at `c` ⇒ `f'` is not `Cᵐ` at `c`. -/
 theorem not_contDiffAt_deriv {f : ℝ → ℝ} {m : ℕ} {c : ℝ} (hf : Differentiable ℝ f)
     (h : ¬ ContDiffAt ℝ (m + 1) f c) : ¬ ContDiffAt ℝ m (deriv f) c :=
-  fun hd => h (contDiffAt_succ_of_contDiffAt_deriv hf hd)
+  fun hd ↦ h (contDiffAt_succ_of_contDiffAt_deriv hf hd)
 
 /-! ### A compactly supported `Cᵐ` profile with a kink at an interior point -/
 
@@ -200,8 +200,8 @@ theorem contDiff_kinkBump (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
 
 theorem tsupport_kinkBump_subset (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
     tsupport (kinkBump m c hr) ⊆ Icc (c - r) (c + r) := by
-  refine (tsupport_mul_subset_right (f := fun s => reluPow (m + 1) (s - c))
-    (g := fun s => localBump c hr s)).trans ?_
+  refine (tsupport_mul_subset_right (f := fun s ↦ reluPow (m + 1) (s - c))
+    (g := fun s ↦ localBump c hr s)).trans ?_
   rw [(localBump c hr).tsupport_eq]
   intro s hs
   have hrOut : (localBump c hr).rOut = r := rfl
@@ -215,7 +215,7 @@ theorem hasCompactSupport_kinkBump (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
 
 /-- Near the kink point the bump equals `1`, so `kinkBump` is just the shifted truncated power. -/
 theorem kinkBump_eventuallyEq (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
-    kinkBump m c hr =ᶠ[𝓝 c] fun s => reluPow (m + 1) (s - c) := by
+    kinkBump m c hr =ᶠ[𝓝 c] fun s ↦ reluPow (m + 1) (s - c) := by
   filter_upwards [closedBall_mem_nhds c (half_pos hr)] with s hs
   simp only [kinkBump]
   rw [(localBump c hr).one_of_mem_closedBall hs, mul_one]
@@ -224,17 +224,17 @@ theorem kinkBump_eventuallyEq (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
 theorem not_contDiffAt_kinkBump (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
     ¬ ContDiffAt ℝ (m + 1) (kinkBump m c hr) c := by
   intro h
-  have h2 : ContDiffAt ℝ (m + 1) (fun s => reluPow (m + 1) (s - c)) c :=
+  have h2 : ContDiffAt ℝ (m + 1) (fun s ↦ reluPow (m + 1) (s - c)) c :=
     h.congr_of_eventuallyEq (kinkBump_eventuallyEq m c hr).symm
-  have h2' : ContDiffAt ℝ (m + 1) (fun s => reluPow (m + 1) (s - c)) ((fun y : ℝ => y + c) 0) := by
+  have h2' : ContDiffAt ℝ (m + 1) (fun s ↦ reluPow (m + 1) (s - c)) ((fun y : ℝ ↦ y + c) 0) := by
     simpa using h2
   have h3 := h2'.comp (0 : ℝ) (contDiffAt_id.add contDiffAt_const)
-  refine not_contDiffAt_reluPow_succ m (h3.congr_of_eventuallyEq (Eventually.of_forall fun y => ?_))
+  refine not_contDiffAt_reluPow_succ m (h3.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ ?_))
   simp [Function.comp]
 
 theorem not_contDiff_kinkBump (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
     ¬ ContDiff ℝ (m + 1) (kinkBump m c hr) :=
-  fun h => not_contDiffAt_kinkBump m c hr h.contDiffAt
+  fun h ↦ not_contDiffAt_kinkBump m c hr h.contDiffAt
 
 /-- For `m ≥ 1`, the derivative of the kinked bump is not `Cᵐ`. -/
 theorem not_contDiff_deriv_kinkBump {m : ℕ} (hm : 1 ≤ m) (c : ℝ) {r : ℝ} (hr : 0 < r) :

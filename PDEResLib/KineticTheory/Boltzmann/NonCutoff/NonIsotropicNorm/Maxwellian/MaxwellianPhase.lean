@@ -78,13 +78,13 @@ theorem HasAngularTailBound.lintegral_translationDiffSymbol_postVelStar_sq_le
 /-- The squared translation phase is bounded and can multiply any integrable background. -/
 theorem integrable_mul_translationDiffSymbol_sq {M : Vel d → ℝ}
     (hM : Integrable M) (z : Vel d) :
-    Integrable (fun w => M w * ‖translationDiffSymbol (-w) z‖ ^ 2) := by
+    Integrable (fun w ↦ M w * ‖translationDiffSymbol (-w) z‖ ^ 2) := by
   let e (w : Vel d) : ℝ := ‖(𝐞 (-⟪w, z⟫) : ℂ) - 1‖ ^ 2
   have hE (w : Vel d) : e w = ‖translationDiffSymbol (-w) z‖ ^ 2 := by
     simp [translationDiffSymbol, e, inner_neg_left]
   simp_rw [← hE]
   apply hM.mul_bdd (c := 4) (by unfold e; fun_prop)
-  refine ae_of_all _ fun w => ?_
+  refine ae_of_all _ fun w ↦ ?_
   change ‖e w‖ ≤ 4
   rw [Real.norm_of_nonneg (show 0 ≤ e w from sq_nonneg _), hE]
   calc
@@ -97,7 +97,7 @@ is bounded by the difference square and the squared translation phase. -/
 theorem fourier_collisionDifference_sq_le {M : Vel d → ℝ}
     (hM : Integrable M) (hM₀ : ∀ w, 0 ≤ M w) (hmass : ∫ w, M w = 1)
     (z : Vel d) (u v : ℂ) :
-    ‖u‖ ^ 2 + ‖v‖ ^ 2 - 2 * (𝓕 (fun w => (M w : ℂ)) z * v * conj u).re ≤
+    ‖u‖ ^ 2 + ‖v‖ ^ 2 - 2 * (𝓕 (fun w ↦ (M w : ℂ)) z * v * conj u).re ≤
       2 * ‖u - v‖ ^ 2 + 2 * ‖u‖ ^ 2 *
         ∫ w, M w * ‖translationDiffSymbol (-w) z‖ ^ 2 := by
   let c (w : Vel d) : ℂ := 𝐞 (-⟪w, z⟫)
@@ -107,14 +107,14 @@ theorem fourier_collisionDifference_sq_le {M : Vel d → ℝ}
   have hc₁ (w : Vel d) : ‖c w‖ = 1 := Circle.norm_coe _
   have hE (w : Vel d) : e w = ‖translationDiffSymbol (-w) z‖ ^ 2 := by
     simp [translationDiffSymbol, e, c, inner_neg_left]
-  have he : Integrable (fun w => M w * e w) := by
+  have he : Integrable (fun w ↦ M w * e w) := by
     simp_rw [hE]
     exact integrable_mul_translationDiffSymbol_sq hM z
-  have hce : Integrable (fun w => (M w : ℂ) * c w) :=
-    hM.ofReal.mul_bdd hc.aestronglyMeasurable (ae_of_all _ fun w => (hc₁ w).le)
-  have hF : (∫ w, (M w : ℂ) * c w) = 𝓕 (fun w => (M w : ℂ)) z := by
+  have hce : Integrable (fun w ↦ (M w : ℂ) * c w) :=
+    hM.ofReal.mul_bdd hc.aestronglyMeasurable (ae_of_all _ fun w ↦ (hc₁ w).le)
+  have hF : (∫ w, (M w : ℂ) * c w) = 𝓕 (fun w ↦ (M w : ℂ)) z := by
     rw [Real.fourier_eq]
-    refine integral_congr_ae (ae_of_all _ fun w => ?_)
+    refine integral_congr_ae (ae_of_all _ fun w ↦ ?_)
     simp only [c, Circle.smul_def, smul_eq_mul, mul_comm]
   let L : ℝ := ‖u‖ ^ 2 + ‖v‖ ^ 2
   let T (w : Vel d) : ℂ := (M w : ℂ) * c w * v * conj u
@@ -126,9 +126,9 @@ theorem fourier_collisionDifference_sq_le {M : Vel d → ℝ}
       Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_re,
       Complex.ofReal_im]
     linear_combination M w * (u.re ^ 2 + u.im ^ 2) * hunit.symm
-  have hTre : Integrable (fun w => (T w).re) := hT.re
-  have hq : Integrable (fun w => M w * q w) :=
-    ((hM.mul_const L).sub (hTre.const_mul 2)).congr (ae_of_all _ fun w => (hpoly w).symm)
+  have hTre : Integrable (fun w ↦ (T w).re) := hT.re
+  have hq : Integrable (fun w ↦ M w * q w) :=
+    ((hM.mul_const L).sub (hTre.const_mul 2)).congr (ae_of_all _ fun w ↦ (hpoly w).symm)
   have hsplit (w : Vel d) : q w ≤ 2 * ‖u - v‖ ^ 2 + 2 * ‖u‖ ^ 2 * e w := by
     have hnorm : ‖(1 - conj (c w)) * u‖ = ‖c w - 1‖ * ‖u‖ := by
       rw [norm_mul, show (1 : ℂ) = conj (1 : ℂ) by simp, ← map_sub, Complex.norm_conj,
@@ -140,7 +140,7 @@ theorem fourier_collisionDifference_sq_le {M : Vel d → ℝ}
     have hk := pow_le_pow_left₀ (norm_nonneg _) hd 2
     dsimp only [q, e]
     nlinarith [sq_nonneg (‖u - v‖ - ‖c w - 1‖ * ‖u‖)]
-  have hR : Integrable (fun w => M w * (2 * ‖u - v‖ ^ 2) + 2 * ‖u‖ ^ 2 * (M w * e w)) :=
+  have hR : Integrable (fun w ↦ M w * (2 * ‖u - v‖ ^ 2) + 2 * ‖u‖ ^ 2 * (M w * e w)) :=
     (hM.mul_const _).add (he.const_mul _)
   calc
     _ = ∫ w, M w * q w := by
@@ -149,7 +149,7 @@ theorem fourier_collisionDifference_sq_le {M : Vel d → ℝ}
         integral_const_mul, hmass, one_mul]
       have hre : (∫ w, Complex.re (T w)) = Complex.re (∫ w, T w) := integral_re hT
       rw [hre]
-      have hTint : (∫ w, T w) = 𝓕 (fun w => (M w : ℂ)) z * v * conj u := by
+      have hTint : (∫ w, T w) = 𝓕 (fun w ↦ (M w : ℂ)) z * v * conj u := by
         unfold T
         rw [integral_mul_const, integral_mul_const, hF]
       rw [hTint]
@@ -185,7 +185,7 @@ theorem HasAngularTailBound.lintegral_lintegral_translationDiffSymbol_postVelSta
   let M₀ (w : Vel d) := ENNReal.ofReal (M w)
   let D := (C : ℝ≥0∞) * ENNReal.ofReal ((4 + (2 * Real.pi) ^ 2) * angularMomentConst d s)
   have hA : Measurable A := (h.measurable_ang.comp (by fun_prop)).ennreal_ofReal
-  have harg : Measurable (fun p : S × Vel d => (-p.2, postVelStar ξ 0 p.1)) := by
+  have harg : Measurable (fun p : S × Vel d ↦ (-p.2, postVelStar ξ 0 p.1)) := by
     fun_prop
   have hP₂ : Measurable (Function.uncurry P) :=
     ((measurable_translationDiffSymbol.comp harg).norm.pow_const 2).ennreal_ofReal
@@ -195,7 +195,7 @@ theorem HasAngularTailBound.lintegral_lintegral_translationDiffSymbol_postVelSta
   have hinto (σ : S) : A σ * (∫⁻ w, M₀ w * P σ w) =
       ∫⁻ w, A σ * (M₀ w * P σ w) := (lintegral_const_mul _ (hM₀.mul (hP σ))).symm
   simp_rw [hinto]
-  have hjoint : Measurable (Function.uncurry fun σ w => A σ * (M₀ w * P σ w)) :=
+  have hjoint : Measurable (Function.uncurry fun σ w ↦ A σ * (M₀ w * P σ w)) :=
     (hA.comp measurable_fst).mul ((hM₀.comp measurable_snd).mul hP₂)
   rw [lintegral_lintegral_swap hjoint.aemeasurable]
   calc
@@ -203,7 +203,7 @@ theorem HasAngularTailBound.lintegral_lintegral_translationDiffSymbol_postVelSta
       apply lintegral_congr
       intro w
       simp_rw [mul_left_comm (A _) (M₀ w)]
-      have hw : Measurable (fun σ : S => P σ w) := hP₂.of_uncurry_right
+      have hw : Measurable (fun σ : S ↦ P σ w) := hP₂.of_uncurry_right
       exact lintegral_const_mul _ (hA.mul hw)
     _ ≤ ∫⁻ w, M₀ w * (D * ENNReal.ofReal (‖ξ‖ ^ (2 * s)) *
         ENNReal.ofReal (‖w‖ ^ (2 * s))) := by
@@ -231,7 +231,7 @@ theorem HasAngularTailBound.lintegral_lintegral_translationDiffSymbol_postVelSta
             (D * ENNReal.ofReal (‖ξ‖ ^ (2 * s))) *
               (M₀ w * ENNReal.ofReal (‖w‖ ^ (2 * s))) := by ac_rfl
       simp_rw [he]
-      have hm : Measurable (fun w : Vel d => ENNReal.ofReal (‖w‖ ^ (2 * s))) := by
+      have hm : Measurable (fun w : Vel d ↦ ENNReal.ofReal (‖w‖ ^ (2 * s))) := by
         fun_prop
       exact lintegral_const_mul _ (hM₀.mul hm)
 

@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.SymbolClassZero
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolClassZero
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.BesselSymbol
 
 /-!
@@ -43,23 +43,23 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 up to order `N` bounded on the unit sphere uniformly in `R` is a symbol of order `0`. -/
 theorem isSymbolZero_of_dilation {a : V → ℂ} (ha : ContDiff ℝ ∞ a) (N : ℕ)
     (hdil : ∀ j ≤ N, ∃ B, ∀ R : ℝ, 1 ≤ R → ∀ η : V, ‖η‖ = 1 →
-      ‖iteratedFDeriv ℝ j (fun η => a (R • η)) η‖ ≤ B) :
+      ‖iteratedFDeriv ℝ j (fun η ↦ a (R • η)) η‖ ≤ B) :
     ∃ A : ℕ → ℝ, IsSymbolZero N A a := by
   obtain ⟨B, hB⟩ := Besov.exists_bound_forall_le
-    (P := fun j C => j ≤ N → ∀ R : ℝ, 1 ≤ R → ∀ η : V, ‖η‖ = 1 →
-      ‖iteratedFDeriv ℝ j (fun η => a (R • η)) η‖ ≤ C)
-    (fun j C C' hle hP hj R hR η hη => (hP hj R hR η hη).trans hle)
-    (fun j => by
+    (P := fun j C ↦ j ≤ N → ∀ R : ℝ, 1 ≤ R → ∀ η : V, ‖η‖ = 1 →
+      ‖iteratedFDeriv ℝ j (fun η ↦ a (R • η)) η‖ ≤ C)
+    (fun j C C' hle hP hj R hR η hη ↦ (hP hj R hR η hη).trans hle)
+    (fun j ↦ by
       by_cases hj : j ≤ N
       · obtain ⟨B, hB⟩ := hdil j hj
-        exact ⟨B, fun _ => hB⟩
-      · exact ⟨0, fun h => absurd h hj⟩) N
+        exact ⟨B, fun _ ↦ hB⟩
+      · exact ⟨0, fun h ↦ absurd h hj⟩) N
   obtain ⟨M, hM⟩ := Besov.exists_bound_forall_le
-    (P := fun j C => ∀ w ∈ Metric.closedBall (0 : V) 1, ‖iteratedFDeriv ℝ j a w‖ ≤ C)
-    (fun j C C' hle hP w hw => (hP w hw).trans hle)
-    (fun j => (isCompact_closedBall (0 : V) 1).exists_bound_of_continuousOn
+    (P := fun j C ↦ ∀ w ∈ Metric.closedBall (0 : V) 1, ‖iteratedFDeriv ℝ j a w‖ ≤ C)
+    (fun j C C' hle hP w hw ↦ (hP w hw).trans hle)
+    (fun j ↦ (isCompact_closedBall (0 : V) 1).exists_bound_of_continuousOn
       (ha.continuous_iteratedFDeriv (by exact_mod_cast le_top)).continuousOn) N
-  refine ⟨fun _ => max B M, (ha.of_le (by exact_mod_cast le_top)).contDiffOn, ?_⟩
+  refine ⟨fun _ ↦ max B M, (ha.of_le (by exact_mod_cast le_top)).contDiffOn, ?_⟩
   intro j hj w hw
   rw [iteratedFDerivWithin_of_isOpen j isOpen_compl_singleton (mem_punctured hw)]
   rcases le_or_gt ‖w‖ 1 with hw1 | hw1
@@ -70,7 +70,7 @@ theorem isSymbolZero_of_dilation {a : V → ℂ} (ha : ContDiff ℝ ∞ a) (N : 
       _ ≤ max B M := le_max_right _ _
   · set R := ‖w‖ with hRdef
     have hR0 : 0 < R := by linarith
-    set g : V → ℂ := fun η => a (R • η) with hg
+    set g : V → ℂ := fun η ↦ a (R • η) with hg
     have hgc : ContDiff ℝ ∞ g := ha.comp (contDiff_const_smul R)
     set L : V →L[ℝ] V := R⁻¹ • ContinuousLinearMap.id ℝ V with hL
     have hLn : ‖L‖ ≤ R⁻¹ := by
@@ -84,7 +84,7 @@ theorem isSymbolZero_of_dilation {a : V → ℂ} (ha : ContDiff ℝ ∞ a) (N : 
         Real.norm_of_nonneg (inv_nonneg.mpr hR0.le)]
       rw [← hRdef, inv_mul_cancel₀ hR0.ne']
     have hD : iteratedFDeriv ℝ j a w =
-        (iteratedFDeriv ℝ j g (L w)).compContinuousLinearMap fun _ => L := by
+        (iteratedFDeriv ℝ j g (L w)).compContinuousLinearMap fun _ ↦ L := by
       conv_lhs => rw [hfun]
       exact L.iteratedFDeriv_comp_right hgc w (by exact_mod_cast le_top)
     have hgb : ‖iteratedFDeriv ℝ j g (L w)‖ ≤ B := hB j hj hj R hw1.le _ hη
@@ -109,14 +109,14 @@ theorem norm_iteratedFDeriv_mul_le_of_bounds {f g : V → ℂ} (hf : ContDiff �
     (hg : ContDiff ℝ ∞ g) (j : ℕ) (η : V) {Cf Cg : ℝ}
     (hCf : ∀ i ≤ j, ‖iteratedFDeriv ℝ i f η‖ ≤ Cf)
     (hCg : ∀ i ≤ j, ‖iteratedFDeriv ℝ i g η‖ ≤ Cg) :
-    ‖iteratedFDeriv ℝ j (fun x => f x * g x) η‖ ≤ 2 ^ j * Cf * Cg := by
+    ‖iteratedFDeriv ℝ j (fun x ↦ f x * g x) η‖ ≤ 2 ^ j * Cf * Cg := by
   have hCf0 : 0 ≤ Cf := (norm_nonneg _).trans (hCf 0 (Nat.zero_le _))
   have hCg0 : 0 ≤ Cg := (norm_nonneg _).trans (hCg 0 (Nat.zero_le _))
   refine (norm_iteratedFDeriv_mul_le hf hg η (by exact_mod_cast le_top)).trans ?_
   calc ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * ‖iteratedFDeriv ℝ i f η‖ *
         ‖iteratedFDeriv ℝ (j - i) g η‖
       ≤ ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * Cf * Cg := by
-        refine Finset.sum_le_sum fun i hi => ?_
+        refine Finset.sum_le_sum fun i hi ↦ ?_
         have hi' : i ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
         gcongr
         · exact hCf i hi'
@@ -132,7 +132,7 @@ theorem exists_bound_rpowSymbol_sphere (σ : ℝ) (n : ℕ) :
     ∃ B, 0 ≤ B ∧ ∀ i ≤ n, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ η : V, ‖η‖ = 1 →
       ‖iteratedFDeriv ℝ i (rpowSymbol σ ε) η‖ ≤ B := by
   obtain ⟨B, hB0, hB⟩ := exists_bound_iteratedFDeriv_rpowSymbol (V := V) σ n
-  exact ⟨B, hB0, fun i hi ε hε0 hε1 η hη => hB i hi ε hε0 hε1 η (by rw [hη])
+  exact ⟨B, hB0, fun i hi ε hε0 hε1 η hη ↦ hB i hi ε hε0 hε1 η (by rw [hη])
     (by rw [hη]; norm_num)⟩
 
 omit [FiniteDimensional ℝ V] in
@@ -156,23 +156,23 @@ theorem contDiff_rpowSymbol' (σ : ℝ) {ε : ℝ} (hε : 0 < ε) :
 
 omit [FiniteDimensional ℝ V] in
 theorem hasTemperateGrowth_bessel_neg (t : ℝ) :
-    (fun ξ : V => (((1 + ‖ξ‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)).HasTemperateGrowth :=
+    (fun ξ : V ↦ (((1 + ‖ξ‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)).HasTemperateGrowth :=
   Function.HasTemperateGrowth.comp Complex.ofRealCLM.hasTemperateGrowth
     (Function.hasTemperateGrowth_one_add_norm_sq_rpow V (-t / 2))
 
 
 /-- `(1 + ‖ξ‖²)^{−t/2}`, `t ≥ 0`, is a symbol of order `0`. -/
 theorem isSymbolZero_bessel_neg {t : ℝ} (ht : 0 ≤ t) (N : ℕ) :
-    ∃ A : ℕ → ℝ, IsSymbolZero N A (fun ξ : V => (((1 + ‖ξ‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)) := by
-  have ha : ContDiff ℝ ∞ (fun ξ : V => (((1 + ‖ξ‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)) :=
+    ∃ A : ℕ → ℝ, IsSymbolZero N A (fun ξ : V ↦ (((1 + ‖ξ‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)) := by
+  have ha : ContDiff ℝ ∞ (fun ξ : V ↦ (((1 + ‖ξ‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)) :=
     (hasTemperateGrowth_bessel_neg t).1
-  refine isSymbolZero_of_dilation ha N fun j hj => ?_
+  refine isSymbolZero_of_dilation ha N fun j hj ↦ ?_
   obtain ⟨B, hB0, hB⟩ := exists_bound_rpowSymbol_sphere (V := V) (-t) N
-  refine ⟨B, fun R hR η hη => ?_⟩
+  refine ⟨B, fun R hR η hη ↦ ?_⟩
   have hR0 : 0 < R := by linarith
   have hε0 : 0 < (R ^ 2)⁻¹ := by positivity
   have hε1 : (R ^ 2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hR)
-  have hfun : (fun η : V => (((1 + ‖R • η‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)) =
+  have hfun : (fun η : V ↦ (((1 + ‖R • η‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)) =
       (R ^ (-t) : ℝ) • rpowSymbol (V := V) (-t) (R ^ 2)⁻¹ := by
     funext η
     rw [Pi.smul_apply, rpowSymbol, Complex.real_smul, one_add_norm_smul_sq_rpow _ hR0,
@@ -191,10 +191,10 @@ theorem isSymbolZero_bessel_neg {t : ℝ} (ht : 0 ≤ t) (N : ℕ) :
 
 omit [FiniteDimensional ℝ V] in
 theorem hasTemperateGrowth_inner_mul_bessel (v : V) :
-    (fun ξ : V => ((⟪ξ, v⟫ * (1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)).HasTemperateGrowth := by
-  have hinner : (fun ξ : V => ⟪ξ, v⟫).HasTemperateGrowth := by
-    have h : (fun ξ : V => ⟪ξ, v⟫) = fun ξ => innerSL ℝ v ξ :=
-      funext fun ξ => by rw [innerSL_apply_apply, real_inner_comm]
+    (fun ξ : V ↦ ((⟪ξ, v⟫ * (1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)).HasTemperateGrowth := by
+  have hinner : (fun ξ : V ↦ ⟪ξ, v⟫).HasTemperateGrowth := by
+    have h : (fun ξ : V ↦ ⟪ξ, v⟫) = fun ξ ↦ innerSL ℝ v ξ :=
+      funext fun ξ ↦ by rw [innerSL_apply_apply, real_inner_comm]
     rw [h]
     exact (innerSL ℝ v).hasTemperateGrowth
   exact Function.HasTemperateGrowth.comp Complex.ofRealCLM.hasTemperateGrowth
@@ -204,26 +204,26 @@ theorem hasTemperateGrowth_inner_mul_bessel (v : V) :
 /-- `⟪ξ, v⟫ (1 + ‖ξ‖²)^{−1/2}` is a symbol of order `0`. -/
 theorem isSymbolZero_inner_mul_bessel (v : V) (N : ℕ) :
     ∃ A : ℕ → ℝ, IsSymbolZero N A
-      (fun ξ : V => ((⟪ξ, v⟫ * (1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) := by
-  set lin : V → ℂ := fun η => ((⟪η, v⟫ : ℝ) : ℂ) with hlin
+      (fun ξ : V ↦ ((⟪ξ, v⟫ * (1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) := by
+  set lin : V → ℂ := fun η ↦ ((⟪η, v⟫ : ℝ) : ℂ) with hlin
   have hlinc : ContDiff ℝ ∞ lin :=
     Complex.ofRealCLM.contDiff.comp (contDiff_id.inner ℝ contDiff_const)
   have ha : ContDiff ℝ ∞
-      (fun ξ : V => ((⟪ξ, v⟫ * (1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) :=
+      (fun ξ : V ↦ ((⟪ξ, v⟫ * (1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) :=
     (hasTemperateGrowth_inner_mul_bessel v).1
-  refine isSymbolZero_of_dilation ha N fun j hj => ?_
+  refine isSymbolZero_of_dilation ha N fun j hj ↦ ?_
   obtain ⟨B, hB0, hB⟩ := exists_bound_rpowSymbol_sphere (V := V) (-1) N
   obtain ⟨Clin, hClin⟩ := Besov.exists_bound_forall_le
-    (P := fun i C => ∀ η ∈ Metric.sphere (0 : V) 1, ‖iteratedFDeriv ℝ i lin η‖ ≤ C)
-    (fun i C C' hle hP η hη => (hP η hη).trans hle)
-    (fun i => (isCompact_sphere (0 : V) 1).exists_bound_of_continuousOn
+    (P := fun i C ↦ ∀ η ∈ Metric.sphere (0 : V) 1, ‖iteratedFDeriv ℝ i lin η‖ ≤ C)
+    (fun i C C' hle hP η hη ↦ (hP η hη).trans hle)
+    (fun i ↦ (isCompact_sphere (0 : V) 1).exists_bound_of_continuousOn
       (hlinc.continuous_iteratedFDeriv (by exact_mod_cast le_top)).continuousOn) N
-  refine ⟨2 ^ j * Clin * B, fun R hR η hη => ?_⟩
+  refine ⟨2 ^ j * Clin * B, fun R hR η hη ↦ ?_⟩
   have hR0 : 0 < R := by linarith
   have hε0 : 0 < (R ^ 2)⁻¹ := by positivity
   have hε1 : (R ^ 2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hR)
-  have hfun : (fun η : V => ((⟪R • η, v⟫ * (1 + ‖R • η‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) =
-      fun η => lin η * rpowSymbol (V := V) (-1) (R ^ 2)⁻¹ η := by
+  have hfun : (fun η : V ↦ ((⟪R • η, v⟫ * (1 + ‖R • η‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) =
+      fun η ↦ lin η * rpowSymbol (V := V) (-1) (R ^ 2)⁻¹ η := by
     funext η
     have hrr : R * R ^ (-1 : ℝ) = 1 := by
       rw [Real.rpow_neg_one, mul_inv_cancel₀ hR0.ne']
@@ -236,10 +236,10 @@ theorem isSymbolZero_inner_mul_bessel (v : V) (N : ℕ) :
     simp only [hlin, rpowSymbol]
     rw [hreal, Complex.ofReal_mul]
   show ‖iteratedFDeriv ℝ j
-      (fun η : V => ((⟪R • η, v⟫ * (1 + ‖R • η‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) η‖ ≤ _
+      (fun η : V ↦ ((⟪R • η, v⟫ * (1 + ‖R • η‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) η‖ ≤ _
   rw [hfun]
   exact norm_iteratedFDeriv_mul_le_of_bounds hlinc (contDiff_rpowSymbol' (-1) hε0) j η
-    (fun i hi => hClin i (hi.trans hj) η (mem_sphere_zero_iff_norm.mpr hη))
-    (fun i hi => hB i (hi.trans hj) _ hε0 hε1 η hη)
+    (fun i hi ↦ hClin i (hi.trans hj) η (mem_sphere_zero_iff_norm.mpr hη))
+    (fun i hi ↦ hB i (hi.trans hj) _ hε0 hε1 η hη)
 
 end Mikhlin

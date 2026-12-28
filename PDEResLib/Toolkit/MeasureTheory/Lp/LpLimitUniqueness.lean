@@ -23,9 +23,9 @@ theorem ae_eq_of_tendsto_eLpNorm_sub_of_tendsto_eLpNorm_sub {p q : ℝ≥0∞} (
     {f : ℕ → α → E} {h h' : α → E}
     (hf : ∀ n, AEStronglyMeasurable (f n) μ) (hh : AEStronglyMeasurable h μ)
     (hh' : AEStronglyMeasurable h' μ)
-    (hL : Tendsto (fun n => eLpNorm (f n - h) p μ) atTop (𝓝 0))
-    (hL' : Tendsto (fun n => eLpNorm (f n - h') q μ) atTop (𝓝 0)) : h =ᵐ[μ] h' :=
-  tendstoInMeasure_ae_unique (tendstoInMeasure_of_tendsto_eLpNorm hp hf hh hL)
-    (tendstoInMeasure_of_tendsto_eLpNorm hq hf hh' hL')
+    (hL : Tendsto (fun n ↦ eLpNorm (f n - h) p μ) atTop (𝓝 0))
+    (hL' : Tendsto (fun n ↦ eLpNorm (f n - h') q μ) atTop (𝓝 0)) : h =ᵐ[μ] h' :=
+  tendstoInMeasure_ae_unique (tendstoInMeasure_of_tendsto_eLpNorm hp hL)
+    (tendstoInMeasure_of_tendsto_eLpNorm hq hL')
 
 end LpCauchyLimit

@@ -44,7 +44,7 @@ lemma fundamentalSolution_two (x : E 2) :
 lemma fundamentalSolution_of_three_le {N : ℕ} (hN : 3 ≤ N) (x : E N) :
     fundamentalSolution N x =
       -(1 / ((N : ℝ) * ((N : ℝ) - 2) * unitBallVolume N * ‖x‖ ^ (N - 2))) := by
-  rw [fundamentalSolution, if_neg (by omega)]
+  rw [fundamentalSolution, ite_eq_right (by omega)]
 
 /-- The unit-ball volume is positive (any dimension). -/
 lemma unitBallVolume_pos (N : ℕ) : 0 < unitBallVolume N :=
@@ -66,12 +66,12 @@ lemma unitBallVolume_three : unitBallVolume 3 = Real.pi * 4 / 3 := by
 /-- Fréchet derivative of the norm away from the origin:
 `D‖·‖(x) = ⟪x, ·⟫ / ‖x‖`. -/
 lemma hasFDerivAt_norm_of_ne_zero {n : ℕ} {x : E n} (hx : x ≠ 0) :
-    HasFDerivAt (fun x' : E n => ‖x'‖) (‖x‖⁻¹ • innerSL ℝ x) x := by
-  have hsq : HasFDerivAt (fun x' : E n => Real.sqrt (‖x'‖ ^ 2))
+    HasFDerivAt (fun x' : E n ↦ ‖x'‖) (‖x‖⁻¹ • innerSL ℝ x) x := by
+  have hsq : HasFDerivAt (fun x' : E n ↦ Real.sqrt (‖x'‖ ^ 2))
       ((1 / (2 * Real.sqrt (‖x‖ ^ 2))) • ((2 : ℝ) • innerSL ℝ x)) x :=
     (hasFDerivAt_norm_sq x).sqrt (pow_ne_zero 2 (norm_ne_zero_iff.mpr hx))
-  have hfun : (fun x' : E n => Real.sqrt (‖x'‖ ^ 2)) = fun x' : E n => ‖x'‖ :=
-    funext fun x' => by rw [Real.sqrt_sq (norm_nonneg x')]
+  have hfun : (fun x' : E n ↦ Real.sqrt (‖x'‖ ^ 2)) = fun x' : E n ↦ ‖x'‖ :=
+    funext fun x' ↦ by rw [Real.sqrt_sq (norm_nonneg x')]
   rw [hfun] at hsq
   apply hsq.congr_fderiv
   rw [smul_smul, Real.sqrt_sq (norm_nonneg x)]
@@ -84,7 +84,7 @@ lemma hasFDerivAt_norm_of_ne_zero {n : ℕ} {x : E n} (hx : x ≠ 0) :
 `(f' / ‖x‖) ⟪x, ·⟫` at `x`. -/
 lemma hasFDerivAt_comp_norm {n : ℕ} {x : E n} (hx : x ≠ 0) {f : ℝ → ℝ} {f' : ℝ}
     (hf : HasDerivAt f f' ‖x‖) :
-    HasFDerivAt (fun x' : E n => f ‖x'‖) ((f' / ‖x‖) • innerSL ℝ x) x := by
+    HasFDerivAt (fun x' : E n ↦ f ‖x'‖) ((f' / ‖x‖) • innerSL ℝ x) x := by
   have h := hf.comp_hasFDerivAt x (hasFDerivAt_norm_of_ne_zero hx)
   apply h.congr_fderiv
   rw [smul_smul, div_eq_mul_inv]
@@ -93,7 +93,7 @@ lemma hasFDerivAt_comp_norm {n : ℕ} {x : E n} (hx : x ≠ 0) {f : ℝ → ℝ}
 `r = ‖x‖` and `x ≠ 0`, then `x' ↦ f ‖x'‖` has gradient `(f' / ‖x‖) • x` at `x`. -/
 lemma hasGradientAt_comp_norm {n : ℕ} {x : E n} (hx : x ≠ 0) {f : ℝ → ℝ} {f' : ℝ}
     (hf : HasDerivAt f f' ‖x‖) :
-    HasGradientAt (fun x' : E n => f ‖x'‖) ((f' / ‖x‖) • x) x := by
+    HasGradientAt (fun x' : E n ↦ f ‖x'‖) ((f' / ‖x‖) • x) x := by
   rw [hasGradientAt_iff_hasFDerivAt]
   apply (hasFDerivAt_comp_norm hx hf).congr_fderiv
   ext v
@@ -110,10 +110,10 @@ theorem gradient_fundamentalSolution {N : ℕ} (hN : 2 ≤ N) {x : E N} (hx : x 
   rcases eq_or_lt_of_le hN with h2 | h3
   · -- `N = 2`: logarithmic branch
     subst h2
-    have hfun : fundamentalSolution 2 = fun x' : E 2 =>
+    have hfun : fundamentalSolution 2 = fun x' : E 2 ↦
         (1 / (2 * Real.pi)) * Real.log ‖x'‖ := funext fundamentalSolution_two
     rw [hfun]
-    have hf : HasDerivAt (fun r : ℝ => (1 / (2 * Real.pi)) * Real.log r)
+    have hf : HasDerivAt (fun r : ℝ ↦ (1 / (2 * Real.pi)) * Real.log r)
         ((1 / (2 * Real.pi)) * ‖x‖⁻¹) ‖x‖ :=
       (Real.hasDerivAt_log hr.ne').const_mul (1 / (2 * Real.pi))
     have h := hasGradientAt_comp_norm hx hf
@@ -125,7 +125,7 @@ theorem gradient_fundamentalSolution {N : ℕ} (hN : 2 ≤ N) {x : E N} (hx : x 
   · -- `N ≥ 3`: power branch
     have hN3 : 3 ≤ N := h3
     obtain ⟨m, rfl⟩ : ∃ m, N = m + 3 := ⟨N - 3, by omega⟩
-    have hfun : fundamentalSolution (m + 3) = fun x' : E (m + 3) =>
+    have hfun : fundamentalSolution (m + 3) = fun x' : E (m + 3) ↦
         -(1 / (((m + 3 : ℕ) : ℝ) * (((m + 3 : ℕ) : ℝ) - 2) * unitBallVolume (m + 3) *
           ‖x'‖ ^ (m + 3 - 2))) :=
       funext (fundamentalSolution_of_three_le (by omega))
@@ -136,12 +136,12 @@ theorem gradient_fundamentalSolution {N : ℕ} (hN : 2 ≤ N) {x : E N} (hx : x 
       have h1 : (0 : ℝ) < ((m + 3 : ℕ) : ℝ) := by positivity
       have h2 : (0 : ℝ) < ((m + 3 : ℕ) : ℝ) - 2 := by push_cast; linarith
       exact mul_pos (mul_pos h1 h2) hω
-    have hpow : HasDerivAt (fun r : ℝ => c * r ^ (m + 3 - 2))
+    have hpow : HasDerivAt (fun r : ℝ ↦ c * r ^ (m + 3 - 2))
         (c * (((m + 3 - 2 : ℕ) : ℝ) * ‖x‖ ^ (m + 3 - 2 - 1))) ‖x‖ :=
       (hasDerivAt_pow (m + 3 - 2) ‖x‖).const_mul c
     have hne : c * ‖x‖ ^ (m + 3 - 2) ≠ 0 := by positivity
     have hf : HasDerivAt
-        (fun r : ℝ => -(1 / (c * r ^ (m + 3 - 2))))
+        (fun r : ℝ ↦ -(1 / (c * r ^ (m + 3 - 2))))
         (-(-(c * (((m + 3 - 2 : ℕ) : ℝ) * ‖x‖ ^ (m + 3 - 2 - 1))) /
           (c * ‖x‖ ^ (m + 3 - 2)) ^ 2)) ‖x‖ := by
       simpa only [one_div] using (hpow.fun_inv hne).fun_neg
@@ -166,23 +166,23 @@ theorem contDiffOn_fundamentalSolution {N : ℕ} (hN : 2 ≤ N) :
   intro x hx
   have hx' : x ≠ 0 := hx
   apply ContDiffAt.contDiffWithinAt
-  have hnorm : ContDiffAt ℝ ∞ (fun x' : E N => ‖x'‖) x := contDiffAt_norm ℝ hx'
+  have hnorm : ContDiffAt ℝ ∞ (fun x' : E N ↦ ‖x'‖) x := contDiffAt_norm ℝ hx'
   rcases eq_or_lt_of_le hN with h2 | h3
   · -- `N = 2`: logarithmic branch
-    have hfun : fundamentalSolution N = fun x' : E N =>
+    have hfun : fundamentalSolution N = fun x' : E N ↦
         (1 / (2 * Real.pi)) * Real.log ‖x'‖ := by
       subst h2; exact funext fundamentalSolution_two
     rw [hfun]
-    have hlog : ContDiffAt ℝ ∞ (fun x' : E N => Real.log ‖x'‖) x :=
+    have hlog : ContDiffAt ℝ ∞ (fun x' : E N ↦ Real.log ‖x'‖) x :=
       (Real.contDiffAt_log.mpr (norm_ne_zero_iff.mpr hx')).comp x hnorm
     exact hlog.const_smul (1 / (2 * Real.pi))
   · -- `N ≥ 3`: power branch
-    have hfun : fundamentalSolution N = fun x' : E N =>
+    have hfun : fundamentalSolution N = fun x' : E N ↦
         -(1 / ((N : ℝ) * ((N : ℝ) - 2) * unitBallVolume N * ‖x'‖ ^ (N - 2))) :=
       funext (fundamentalSolution_of_three_le (by omega))
     rw [hfun]
     have hden : ContDiffAt ℝ ∞
-        (fun x' : E N => (N : ℝ) * ((N : ℝ) - 2) * unitBallVolume N * ‖x'‖ ^ (N - 2)) x :=
+        (fun x' : E N ↦ (N : ℝ) * ((N : ℝ) - 2) * unitBallVolume N * ‖x'‖ ^ (N - 2)) x :=
       (hnorm.pow (N - 2)).const_smul ((N : ℝ) * ((N : ℝ) - 2) * unitBallVolume N)
     have hne : (N : ℝ) * ((N : ℝ) - 2) * unitBallVolume N * ‖x‖ ^ (N - 2) ≠ 0 := by
       have h1 : (0 : ℝ) < (N : ℝ) := by positivity
@@ -200,10 +200,10 @@ theorem contDiffOn_fundamentalSolution {N : ℕ} (hN : 2 ≤ N) :
 `g(r) • id + (g'(r)/r) • (x ⊗ x)` (with `x ⊗ x = (innerSL x).smulRight x`). -/
 lemma hasFDerivAt_radial_field {n : ℕ} {x : E n} (hx : x ≠ 0) {g : ℝ → ℝ} {g' : ℝ}
     (hg : HasDerivAt g g' ‖x‖) :
-    HasFDerivAt (fun y : E n => g ‖y‖ • y)
+    HasFDerivAt (fun y : E n ↦ g ‖y‖ • y)
       (g ‖x‖ • ContinuousLinearMap.id ℝ (E n) +
         ((g' / ‖x‖) • innerSL ℝ x).smulRight x) x := by
-  have hc : HasFDerivAt (fun y : E n => g ‖y‖) ((g' / ‖x‖) • innerSL ℝ x) x :=
+  have hc : HasFDerivAt (fun y : E n ↦ g ‖y‖) ((g' / ‖x‖) • innerSL ℝ x) x :=
     hasFDerivAt_comp_norm hx hg
   exact hc.smul (hasFDerivAt_id x)
 
@@ -240,10 +240,10 @@ theorem laplacian_fundamentalSolution_eq_zero {N : ℕ} (hN : 2 ≤ N) {x : E N}
     rw [hd]; have : (0 : ℝ) < (N : ℝ) := by positivity
     exact mul_pos this hω
   -- the radial coefficient of the gradient field
-  set g : ℝ → ℝ := fun r => 1 / (d * r ^ N) with hg
+  set g : ℝ → ℝ := fun r ↦ 1 / (d * r ^ N) with hg
   -- the gradient field itself
   have hgrad_eq : gradient (fundamentalSolution N) =ᶠ[𝓝 x]
-      fun y : E N => g ‖y‖ • y := by
+      fun y : E N ↦ g ‖y‖ • y := by
     filter_upwards [IsOpen.mem_nhds isOpen_ne hx] with y hy
     exact (gradient_fundamentalSolution hN hy).gradient
   -- derivative of the radial coefficient
@@ -296,7 +296,7 @@ for ALL `x`.
 
 Layer 2: the gradient field of the composite is `x ↦ c • ∇u (A x)`; the same
 affine transfer applies to this field, and
-`fderiv ℝ (fun x => c • ∇u (A x)) x = c • (fderiv ℝ (∇u) (A x)).comp (c • id)`,
+`fderiv ℝ (fun x ↦ c • ∇u (A x)) x = c • (fderiv ℝ (∇u) (A x)).comp (c • id)`,
 whose trace picks up `c²` by linearity of the trace.
 
 In-file structural precedent: `laplacian_comp_linearIsometryEquiv`
@@ -308,18 +308,18 @@ explicitly since the statement is unconditional (no `ContDiffAt` hypothesis). -/
 (`c ≠ 0`): `f ∘ A` is differentiable at `x` iff `f` is differentiable at `A x`. -/
 lemma differentiableAt_comp_smul_sub_iff {n : ℕ} {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] (f : E n → F) {c : ℝ} (hc : c ≠ 0) (p x : E n) :
-    DifferentiableAt ℝ (fun y => f (c • (y - p))) x ↔
+    DifferentiableAt ℝ (fun y ↦ f (c • (y - p))) x ↔
       DifferentiableAt ℝ f (c • (x - p)) := by
   constructor
   · intro h
-    have hB : DifferentiableAt ℝ (fun z : E n => c⁻¹ • z + p) (c • (x - p)) :=
+    have hB : DifferentiableAt ℝ (fun z : E n ↦ c⁻¹ • z + p) (c • (x - p)) :=
       (differentiableAt_id.const_smul c⁻¹).add_const p
     have hBx : c⁻¹ • (c • (x - p)) + p = x := by
       rw [smul_smul, inv_mul_cancel₀ hc, one_smul, sub_add_cancel]
     have h2 : DifferentiableAt ℝ
-        ((fun y => f (c • (y - p))) ∘ fun z : E n => c⁻¹ • z + p) (c • (x - p)) :=
+        ((fun y ↦ f (c • (y - p))) ∘ fun z : E n ↦ c⁻¹ • z + p) (c • (x - p)) :=
       DifferentiableAt.comp _ (by simpa [hBx] using h) hB
-    have heq : ((fun y => f (c • (y - p))) ∘ fun z : E n => c⁻¹ • z + p) = f := by
+    have heq : ((fun y ↦ f (c • (y - p))) ∘ fun z : E n ↦ c⁻¹ • z + p) = f := by
       funext z
       simp [Function.comp, add_sub_cancel_right, smul_smul, mul_inv_cancel₀ hc]
     rwa [heq] at h2
@@ -331,16 +331,16 @@ lemma differentiableAt_comp_smul_sub_iff {n : ℕ} {F : Type*} [NormedAddCommGro
 non-differentiable case both sides vanish because `A` is an affine homeomorphism. -/
 lemma gradient_comp_smul_sub {n : ℕ} (u : E n → ℝ) {c : ℝ} (hc : c ≠ 0)
     (p x : E n) :
-    gradient (fun y => u (c • (y - p))) x = c • gradient u (c • (x - p)) := by
+    gradient (fun y ↦ u (c • (y - p))) x = c • gradient u (c • (x - p)) := by
   by_cases hu : DifferentiableAt ℝ u (c • (x - p))
   · -- differentiable case: chain rule + Riesz transport of the dual pairing
-    have hA : HasFDerivAt (fun y : E n => c • (y - p))
+    have hA : HasFDerivAt (fun y : E n ↦ c • (y - p))
         (c • ContinuousLinearMap.id ℝ (E n)) x :=
       ((hasFDerivAt_id x).sub_const p).const_smul c
     have hgrad := hu.hasGradientAt
     rw [hasGradientAt_iff_hasFDerivAt] at hgrad
     have hcomp := hgrad.comp x hA
-    have H : HasGradientAt (fun y => u (c • (y - p)))
+    have H : HasGradientAt (fun y ↦ u (c • (y - p)))
         (c • gradient u (c • (x - p))) x := by
       rw [hasGradientAt_iff_hasFDerivAt]
       apply hcomp.congr_fderiv
@@ -348,7 +348,7 @@ lemma gradient_comp_smul_sub {n : ℕ} (u : E n → ℝ) {c : ℝ} (hc : c ≠ 0
       simp
     exact H.gradient
   · -- junk case: both sides are 0
-    have h1 : ¬ DifferentiableAt ℝ (fun y => u (c • (y - p))) x := fun h =>
+    have h1 : ¬ DifferentiableAt ℝ (fun y ↦ u (c • (y - p))) x := fun h ↦
       hu ((differentiableAt_comp_smul_sub_iff u hc p x).mp h)
     unfold gradient
     rw [fderiv_zero_of_not_differentiableAt h1,
@@ -359,22 +359,22 @@ lemma gradient_comp_smul_sub {n : ℕ} (u : E n → ℝ) {c : ℝ} (hc : c ≠ 0
 `Δ(y ↦ u(c • (y - p)))(x) = c² Δu(c • (x - p))`, unconditionally. -/
 lemma laplacian_comp_smul_sub {n : ℕ} (u : E n → ℝ) {c : ℝ} (hc : c ≠ 0)
     (p x : E n) :
-    laplacian (fun y => u (c • (y - p))) x = c^2 * laplacian u (c • (x - p)) := by
+    laplacian (fun y ↦ u (c • (y - p))) x = c^2 * laplacian u (c • (x - p)) := by
   unfold Heat.laplacian Heat.div_field
   -- Layer 1: the gradient field of the composite is `y ↦ c • ∇u(c • (y - p))`,
   -- unconditionally in y.
-  have hgrad_eq : gradient (fun y => u (c • (y - p)))
-      = fun y => c • gradient u (c • (y - p)) :=
-    funext fun y => gradient_comp_smul_sub u hc p y
+  have hgrad_eq : gradient (fun y ↦ u (c • (y - p)))
+      = fun y ↦ c • gradient u (c • (y - p)) :=
+    funext fun y ↦ gradient_comp_smul_sub u hc p y
   rw [hgrad_eq]
   by_cases hg : DifferentiableAt ℝ (gradient u) (c • (x - p))
   · -- Layer 2: chain rule for the transported gradient field; the derivative is
     -- `c • (D(∇u)(Ax) ∘ (c • id)) = c² • D(∇u)(Ax)`, whose trace carries the `c²`.
-    have hA : HasFDerivAt (fun y : E n => c • (y - p))
+    have hA : HasFDerivAt (fun y : E n ↦ c • (y - p))
         (c • ContinuousLinearMap.id ℝ (E n)) x :=
       ((hasFDerivAt_id x).sub_const p).const_smul c
     have hcomp := hg.hasFDerivAt.comp x hA
-    have hsmul : HasFDerivAt (fun y => c • gradient u (c • (y - p)))
+    have hsmul : HasFDerivAt (fun y ↦ c • gradient u (c • (y - p)))
         (c • ((fderiv ℝ (gradient u) (c • (x - p))).comp
           (c • ContinuousLinearMap.id ℝ (E n)))) x :=
       hcomp.const_smul c
@@ -392,12 +392,12 @@ lemma laplacian_comp_smul_sub {n : ℕ} (u : E n → ℝ) {c : ℝ} (hc : c ≠ 
       map_smul, smul_eq_mul]
   · -- junk case: the transported field is non-differentiable at x exactly because
     -- `∇u` is non-differentiable at `A x`; both traces vanish.
-    have hnd : ¬ DifferentiableAt ℝ (fun y => c • gradient u (c • (y - p))) x := by
+    have hnd : ¬ DifferentiableAt ℝ (fun y ↦ c • gradient u (c • (y - p))) x := by
       intro hcontra
       apply hg
-      have h1 : DifferentiableAt ℝ (fun y => gradient u (c • (y - p))) x := by
+      have h1 : DifferentiableAt ℝ (fun y ↦ gradient u (c • (y - p))) x := by
         have h2 : DifferentiableAt ℝ
-            (fun y => c⁻¹ • (c • gradient u (c • (y - p)))) x :=
+            (fun y ↦ c⁻¹ • (c • gradient u (c • (y - p)))) x :=
           hcontra.const_smul c⁻¹
         simpa [smul_smul, inv_mul_cancel₀ hc] using h2
       exact (differentiableAt_comp_smul_sub_iff (gradient u) hc p x).mp h1
@@ -411,7 +411,7 @@ lemma laplacian_comp_smul_sub {n : ℕ} (u : E n → ℝ) {c : ℝ} (hc : c ≠ 
 /- Planner strategy: rewrite by `laplacian_comp_smul_sub`, then `mul_zero`. -/
 lemma laplacian_comp_smul_sub_eq_zero {n : ℕ} (u : E n → ℝ) {c : ℝ} (hc : c ≠ 0)
     (p x : E n) (h : laplacian u (c • (x - p)) = 0) :
-    laplacian (fun y => u (c • (y - p))) x = 0 := by
+    laplacian (fun y ↦ u (c • (y - p))) x = 0 := by
   rw [laplacian_comp_smul_sub u hc p x, h, mul_zero]
 
 /-- **`C²` regularity of a scaled translate of the fundamental solution**
@@ -421,10 +421,10 @@ smoothness of `Φ_N` away from the origin composed with the affine map.
 The pattern shared by method-of-images correctors (Problems 21 and 25). -/
 lemma contDiffAt_fundamentalSolution_smul_sub {N : ℕ} (hN : 2 ≤ N)
     {c : ℝ} {x p : E N} (hp : c • (x - p) ≠ 0) :
-    ContDiffAt ℝ 2 (fun x' => fundamentalSolution N (c • (x' - p))) x := by
+    ContDiffAt ℝ 2 (fun x' ↦ fundamentalSolution N (c • (x' - p))) x := by
   have hΦ : ContDiffAt ℝ ∞ (fundamentalSolution N) (c • (x - p)) :=
     (contDiffOn_fundamentalSolution hN).contDiffAt (isOpen_ne.mem_nhds hp)
-  have hsub : ContDiffAt ℝ ∞ (fun x' : E N => c • (x' - p)) x :=
+  have hsub : ContDiffAt ℝ ∞ (fun x' : E N ↦ c • (x' - p)) x :=
     (contDiffAt_id.sub contDiffAt_const).const_smul c
   exact contDiffAt_infty.mp (hΦ.comp x hsub) 2
 
@@ -434,7 +434,7 @@ lemma contDiffAt_fundamentalSolution_smul_sub {N : ℕ} (hN : 2 ≤ N)
 `contDiffAt_fundamentalSolution_smul_sub`. -/
 lemma contDiffAt_fundamentalSolution_translate {N : ℕ} (hN : 2 ≤ N)
     {x p : E N} (hp : x - p ≠ 0) :
-    ContDiffAt ℝ 2 (fun x' => fundamentalSolution N (x' - p)) x := by
+    ContDiffAt ℝ 2 (fun x' ↦ fundamentalSolution N (x' - p)) x := by
   have h := contDiffAt_fundamentalSolution_smul_sub hN
     (c := (1 : ℝ)) (x := x) (p := p) (by simpa using hp)
   simpa using h
@@ -445,7 +445,7 @@ harmonic at every `x` with `x - p ≠ 0` — harmonicity of `Φ_N` away from the
 origin transported through the scaled translate at `c = 1`. -/
 lemma laplacian_fundamentalSolution_translate_eq_zero {N : ℕ} (hN : 2 ≤ N)
     {x p : E N} (hp : x - p ≠ 0) :
-    laplacian (fun x' => fundamentalSolution N (x' - p)) x = 0 := by
+    laplacian (fun x' ↦ fundamentalSolution N (x' - p)) x = 0 := by
   have h0 : laplacian (fundamentalSolution N) ((1 : ℝ) • (x - p)) = 0 := by
     rw [one_smul]
     exact laplacian_fundamentalSolution_eq_zero hN hp

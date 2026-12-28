@@ -61,11 +61,11 @@ theorem norm_normed_convolution_le_of_ae_le {G : Type*} [NormedAddCommGroup G] [
 theorem HasWeakFDeriv.exists_lipschitzWith_ae_eq {f : E → F} {Df : E → E →L[ℝ] F}
     (h : HasWeakFDeriv μ ⊤ f Df) {L : ℝ≥0} (hL : ∀ᵐ x ∂μ, ‖Df x‖ ≤ L) :
     ∃ g : E → F, LipschitzWith L g ∧ g =ᵐ[μ] f := by
-  set φ : ℕ → ContDiffBump (0 : E) := fun n => bumpOfRadius E (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n => (φ n).rOut) atTop (𝓝 0) :=
+  set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
+  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
   have hloc : LocallyIntegrable f μ := by
     have := (h.2 0).1
     rwa [TopologicalSpace.Opens.coe_top, locallyIntegrableOn_univ] at this
@@ -76,18 +76,18 @@ theorem HasWeakFDeriv.exists_lipschitzWith_ae_eq {f : E → F} {Df : E → E →
     rw [shrinkOpens_top, TopologicalSpace.Opens.coe_top] at hcd
     have hdiff : Differentiable ℝ ((φ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) :=
       (contDiffOn_univ.1 hcd).differentiable (by simp)
-    refine lipschitzWith_of_nnnorm_fderiv_le hdiff fun x => ?_
-    rw [h.fderiv_normed_convolution (φ n) (by simp), ← NNReal.coe_le_coe, coe_nnnorm]
+    refine lipschitzWith_of_nnNorm_fderiv_le hdiff fun x ↦ ?_
+    rw [h.fderiv_normed_convolution (φ n) (by simp), ← NNReal.coe_le_coe, coe_nnNorm]
     exact norm_normed_convolution_le_of_ae_le (φ n) hL x
   -- a.e. convergence
   have hae := ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable (μ := μ) (K := 2)
     (φ := φ) (l := atTop) hφ
-    (Eventually.of_forall fun _ => (bumpOfRadius_rOut_eq_two_mul_rIn _).le) hloc
-  set A := {x | Tendsto (fun n => ((φ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x)
+    (Eventually.of_forall fun _ ↦ (bumpOfRadius_rOut_eq_two_mul_rIn _).le) hloc
+  set A := {x | Tendsto (fun n ↦ ((φ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x)
     atTop (𝓝 (f x))}
   have hA : LipschitzOnWith L f A := by
-    refine LipschitzOnWith.of_dist_le_mul fun x hx y hy => ?_
-    exact le_of_tendsto_of_tendsto' (hx.dist hy) tendsto_const_nhds fun n =>
+    refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
+    exact le_of_tendsto_of_tendsto' (hx.dist hy) tendsto_const_nhds fun n ↦
       (hlip n).dist_le_mul x y
   obtain ⟨g, hgA, hg⟩ := exists_holderOnWith_closure_eqOn one_pos
     ((holderOnWith_one (C := L)).2 hA)
@@ -107,20 +107,20 @@ theorem MemWkp.exists_lipschitzWith_ae_eq_top {f : E → F} (hf : MemWkp μ ⊤ 
   have hbound : ∀ᵐ x ∂μ, ‖weakFDeriv μ ⊤ f x‖ ≤
       ((eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) ⊤ μ).toNNReal : ℝ) := by
     filter_upwards [ae_le_eLpNormEssSup (f := weakFDeriv μ ⊤ f) (μ := μ)] with x hx
-    rw [← eLpNorm_exponent_top, eLpNorm_weakFDeriv] at hx
+    rw [← eLpNorm_exponent_top hD.aestronglyMeasurable, eLpNorm_weakFDeriv] at hx
     have hfin : eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) ⊤ μ ≠ ⊤ := by
-      rw [← eLpNorm_weakFDeriv]; exact hD.2.ne
+      rw [← eLpNorm_weakFDeriv]; exact hD.eLpNorm_ne_top
     rw [ENNReal.coe_toNNReal_eq_toReal]
     have := ENNReal.toReal_mono hfin hx
-    rwa [toReal_enorm] at this
+    rwa [toReal_eNorm] at this
   obtain ⟨g, hg, hgf⟩ := (hf.hasWeakFDeriv_weakFDeriv le_rfl).exists_lipschitzWith_ae_eq hbound
-  refine ⟨g, hg, hgf, fun x => ?_⟩
+  refine ⟨g, hg, hgf, fun x ↦ ?_⟩
   have hae : ∀ᵐ y ∂μ, y ∈ {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} := by
     filter_upwards [hgf, ae_le_eLpNormEssSup (f := f) (μ := μ)] with y hy hy'
     show ‖g y‖ₑ ≤ _
-    rw [hy, eLpNorm_exponent_top]; exact hy'
+    rw [hy, eLpNorm_exponent_top hf.memLp_top.aestronglyMeasurable]; exact hy'
   have hcl : IsClosed {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} :=
-    isClosed_le (continuous_enorm.comp hg.continuous) continuous_const
+    isClosed_le (continuous_eNorm.comp hg.continuous) continuous_const
   have := (show Dense {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} from
     Measure.dense_of_ae (μ := μ) hae).closure_eq
   rw [hcl.closure_eq] at this

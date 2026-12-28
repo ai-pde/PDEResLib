@@ -36,18 +36,18 @@ variable {d : ℕ+}
 
 /-- `‖f‖_p^p = ∫ f^p` for `f ≥ 0`, `0 < p < ∞`. -/
 theorem eLpNorm_ofReal_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ} (hp : 0 < p)
-    {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) :
+    {f : α → ℝ} (hfm : AEStronglyMeasurable f μ) (hf : ∀ x, 0 ≤ f x) :
     eLpNorm f (ENNReal.ofReal p) μ ^ p = ∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top hfm,
     ENNReal.toReal_ofReal hp.le, ← ENNReal.rpow_mul, one_div_mul_cancel hp.ne', ENNReal.rpow_one]
-  refine lintegral_congr fun x => ?_
-  rw [Real.enorm_eq_ofReal (hf x), ENNReal.ofReal_rpow_of_nonneg (hf x) hp.le]
+  refine lintegral_congr fun x ↦ ?_
+  rw [Real.eNorm_eq_ofReal (hf x), ENNReal.ofReal_rpow_of_nonneg (hf x) hp.le]
 
 /-- `‖f‖_p = (∫ f^p)^{1/p}` for `f ≥ 0`, `0 < p < ∞`. -/
 theorem eLpNorm_eq_lintegral_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ}
-    (hp : 0 < p) {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) :
+    (hp : 0 < p) {f : α → ℝ} (hfm : AEStronglyMeasurable f μ) (hf : ∀ x, 0 ≤ f x) :
     eLpNorm f (ENNReal.ofReal p) μ = (∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ) ^ (1 / p) := by
-  rw [← eLpNorm_ofReal_rpow hp hf, ← ENNReal.rpow_mul, mul_one_div_cancel hp.ne',
+  rw [← eLpNorm_ofReal_rpow hp hfm hf, ← ENNReal.rpow_mul, mul_one_div_cancel hp.ne',
     ENNReal.rpow_one]
 
 /-! ### The Sobolev inequality for cutoffs -/
@@ -67,7 +67,7 @@ theorem exists_eLpNorm_smoothMul_le {p : ℝ} (hp : 1 ≤ p) :
       (∀ i, ∀ᵐ x ∂volume.restrict Ω,
         |ζ x * weakFDeriv volume Ω v x (EuclideanSpace.single i 1) +
           fderiv ℝ ζ x (EuclideanSpace.single i 1) * v x| ≤ A.indicator G x) →
-      eLpNorm (fun x => ζ x * v x) (ENNReal.ofReal p) (volume.restrict Ω) ≤
+      eLpNorm (fun x ↦ ζ x * v x) (ENNReal.ofReal p) (volume.restrict Ω) ≤
         ENNReal.ofReal S * volume A ^ (1 / ((d : ℕ) : ℝ)) *
           eLpNorm (A.indicator G) (ENNReal.ofReal p) (volume.restrict Ω) := by
   have hp' : (1 : ℝ≥0) ≤ p.toNNReal := by
@@ -77,28 +77,31 @@ theorem exists_eLpNorm_smoothMul_le {p : ℝ} (hp : 1 ≤ p) :
   set s := Real.sqrt ((d : ℕ) : ℝ)
   have hs : 0 < s := Real.sqrt_pos.mpr (by exact_mod_cast d.pos)
   refine ⟨((S : ℝ) + 1) * s, by positivity,
-    fun {Ω} hΩ {v} hv {ζ} hζ hζc hζΩ {A G} hvA hDG => ?_⟩
-  have hw0 : MemWkpZero volume Ω (ENNReal.ofReal p) 1 fun x => ζ x * v x :=
+    fun {Ω} hΩ {v} hv {ζ} hζ hζc hζΩ {A G} hvA hDG ↦ ?_⟩
+  have hw0 : MemWkpZero volume Ω (ENNReal.ofReal p) 1 fun x ↦ ζ x * v x :=
     hv.memWkpZero_contDiffOn_smul (ENNReal.one_le_ofReal.2 hp) ENNReal.ofReal_ne_top
       (hζ.of_le (by exact_mod_cast le_top)).contDiffOn hζc hζΩ
   have hD := (hv.hasWeakFDeriv_weakFDeriv le_rfl).contDiffOn_smul hζ.contDiffOn
   -- `|D(ζ v)| ≤ √d · 1_A G`
-  have hgrad : ∀ᵐ x ∂volume.restrict Ω, ‖weakFDeriv volume Ω (fun x => ζ x * v x) x‖ ≤
+  have hgrad : ∀ᵐ x ∂volume.restrict Ω, ‖weakFDeriv volume Ω (fun x ↦ ζ x * v x) x‖ ≤
       s * ‖A.indicator G x‖ := by
     filter_upwards [hD.weakFDeriv_ae_eq, ae_all_iff.mpr hDG] with x hx hxG
-    rw [show (fun x => ζ x * v x) = fun x => ζ x • v x from rfl, hx]
-    refine norm_le_sqrt_mul_of_forall_abs_apply_single_le _ fun i => ?_
+    rw [show (fun x ↦ ζ x * v x) = fun x ↦ ζ x • v x from rfl, hx]
+    refine norm_le_sqrt_mul_of_forall_abs_apply_single_le _ fun i ↦ ?_
     simpa [Real.norm_eq_abs] using (hxG i).trans (le_abs_self _)
-  calc eLpNorm (fun x => ζ x * v x) (ENNReal.ofReal p) (volume.restrict Ω)
+  calc eLpNorm (fun x ↦ ζ x * v x) (ENNReal.ofReal p) (volume.restrict Ω)
       ≤ S * volume A ^ (1 / ((d : ℕ) : ℝ)) *
-          eLpNorm (weakFDeriv volume Ω fun x => ζ x * v x) (ENNReal.ofReal p)
+          eLpNorm (weakFDeriv volume Ω fun x ↦ ζ x * v x) (ENNReal.ofReal p)
             (volume.restrict Ω) := by
         have h := hS Ω hΩ _ hw0 A hvA
+        have hm := (hw0.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+        have hDm := (hw0.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable
         rwa [finrank_euclideanSpace_fin, ← eLpNorm_weakFDeriv] at h
     _ ≤ S * volume A ^ (1 / ((d : ℕ) : ℝ)) *
           (ENNReal.ofReal s * eLpNorm (A.indicator G) (ENNReal.ofReal p) (volume.restrict Ω)) := by
         gcongr
-        exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul hgrad _
+        exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+          (hw0.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable hgrad _
     _ ≤ ENNReal.ofReal ((S + 1) * s) * volume A ^ (1 / ((d : ℕ) : ℝ)) *
           eLpNorm (A.indicator G) (ENNReal.ofReal p) (volume.restrict Ω) := by
         rw [ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_coe_nnreal]
@@ -175,8 +178,8 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
   have hB0 : volume B ≠ 0 := (measure_ball_pos volume x₀ hr).ne'
   have hBt : volume B ≠ ⊤ := measure_ball_lt_top.ne
   have hρB : ball x₀ ρ ⊆ B := ball_subset_ball hρr.le
-  set f : EuclideanSpace ℝ (Fin d) → ℝ := fun y => max (v y - k) 0 with hf
-  have hf0 : ∀ y, 0 ≤ f y := fun _ => le_max_right _ _
+  set f : EuclideanSpace ℝ (Fin d) → ℝ := fun y ↦ max (v y - k) 0 with hf
+  have hf0 : ∀ y, 0 ≤ f y := fun _ ↦ le_max_right _ _
   have hfm : Measurable f := (hvm.sub_const k).max measurable_const
   obtain ⟨ζ, hζ, hζc, hζB, hζ1, hζ01, hζD⟩ := hcut x₀ hρ.le hρr
   have hT : MemWkp volume Bo (ENNReal.ofReal p) 1 f :=
@@ -186,17 +189,17 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
   have hA : MeasurableSet A := hBm.inter (measurableSet_lt measurable_const hvm)
   set c := C₀ / (r - ρ)
   have hc0 : 0 ≤ c := div_nonneg hC₀ (by linarith)
-  set G : EuclideanSpace ℝ (Fin d) → ℝ := fun y => ‖weakFDeriv volume Bo v y‖ + c * f y
-  have hDvm : AEStronglyMeasurable (fun y => ‖weakFDeriv volume Bo v y‖) (volume.restrict B) :=
+  set G : EuclideanSpace ℝ (Fin d) → ℝ := fun y ↦ ‖weakFDeriv volume Bo v y‖ + c * f y
+  have hDvm : AEStronglyMeasurable (fun y ↦ ‖weakFDeriv volume Bo v y‖) (volume.restrict B) :=
     (hv.memLp_weakFDeriv le_rfl).aestronglyMeasurable.norm
   -- the hypotheses of the Sobolev inequality on the support
   have hwA : ∀ᵐ x ∂volume.restrict B, x ∉ A → ζ x * f x = 0 := by
     filter_upwards [ae_restrict_mem hBm] with x hxB hxA
-    have : v x ≤ k := not_lt.mp fun h' => hxA ⟨hxB, h'⟩
+    have : v x ≤ k := not_lt.mp fun h' ↦ hxA ⟨hxB, h'⟩
     simp only [f, max_eq_right (by linarith : v x - k ≤ 0), mul_zero]
   have hDG : ∀ i, ∀ᵐ x ∂volume.restrict B,
       |ζ x * weakFDeriv volume Bo f x (EuclideanSpace.single i 1) +
-        fderiv ℝ ζ x (EuclideanSpace.single i 1) * f x| ≤ A.indicator G x := fun i => by
+        fderiv ℝ ζ x (EuclideanSpace.single i 1) * f x| ≤ A.indicator G x := fun i ↦ by
     filter_upwards [hTD, ae_restrict_mem hBm] with x hDx hxB
     rw [hDx]
     by_cases hxA : x ∈ A
@@ -208,18 +211,19 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
       · rw [abs_mul, abs_of_nonneg (hf0 x)]
         exact mul_le_mul_of_nonneg_right ((abs_apply_single_le_norm _ i).trans (hζD x)) (hf0 x)
     · rw [Set.indicator_of_notMem hxA]
-      have : ¬ k < v x := fun h' => hxA ⟨hxB, h'⟩
+      have : ¬ k < v x := fun h' ↦ hxA ⟨hxB, h'⟩
       rw [Set.indicator_of_notMem (show x ∉ {x | k < v x} from this)]
       simp [f, max_eq_right (by linarith : v x - k ≤ 0)]
-  have hmain := hSob hBt hT hζ hζc hζB hwA hDG
+  have hmain := hSob (Ω := Bo) (v := f) (ζ := ζ) (A := A) (G := G) hBt hT hζ hζc hζB hwA
+    hDG
   -- (i) `‖(v − k)₊‖_{L^p(B_ρ)} ≤ ‖ζ (v − k)₊‖_{L^p(B_r)}`
   have h1 : eLpNorm f (ENNReal.ofReal p) (volume.restrict (ball x₀ ρ)) ≤
-      eLpNorm (fun x => ζ x * f x) (ENNReal.ofReal p) (volume.restrict B) := by
+      eLpNorm (fun x ↦ ζ x * f x) (ENNReal.ofReal p) (volume.restrict B) := by
     have hres : (volume.restrict B).restrict (ball x₀ ρ) = volume.restrict (ball x₀ ρ) := by
       rw [Measure.restrict_restrict measurableSet_ball, Set.inter_eq_left.mpr hρB]
     rw [← hres]
     calc eLpNorm f (ENNReal.ofReal p) ((volume.restrict B).restrict (ball x₀ ρ))
-        = eLpNorm (fun x => ζ x * f x) (ENNReal.ofReal p)
+        = eLpNorm (fun x ↦ ζ x * f x) (ENNReal.ofReal p)
             ((volume.restrict B).restrict (ball x₀ ρ)) := by
           refine eLpNorm_congr_ae ?_
           filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
@@ -229,16 +233,14 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
   have hμA : (volume.restrict B).restrict A = volume.restrict A := by
     rw [Measure.restrict_restrict hA, Set.inter_eq_left.mpr Set.inter_subset_left]
   have hG' : eLpNorm (A.indicator G) (ENNReal.ofReal p) (volume.restrict B) ≤
-      eLpNorm (fun y => ‖weakFDeriv volume Bo v y‖) (ENNReal.ofReal p) (volume.restrict A) +
+      eLpNorm (fun y ↦ ‖weakFDeriv volume Bo v y‖) (ENNReal.ofReal p) (volume.restrict A) +
         ENNReal.ofReal c * eLpNorm f (ENNReal.ofReal p) (volume.restrict B) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hA, hμA]
-    have hcf : eLpNorm (fun y => c * f y) (ENNReal.ofReal p) (volume.restrict A) =
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hA.nullMeasurableSet, hμA]
+    have hcf : eLpNorm (fun y ↦ c * f y) (ENNReal.ofReal p) (volume.restrict A) =
         ENNReal.ofReal c * eLpNorm f (ENNReal.ofReal p) (volume.restrict A) := by
-      rw [← Real.enorm_eq_ofReal hc0, ← eLpNorm_const_smul]; rfl
-    have hAB : volume.restrict A ≤ volume.restrict B :=
-      Measure.restrict_mono Set.inter_subset_left le_rfl
-    refine (eLpNorm_add_le (hDvm.mono_measure hAB)
-      (hfm.aestronglyMeasurable.const_mul c) hp1).trans (add_le_add le_rfl ?_)
+      rw [← Real.eNorm_eq_ofReal hc0, ← eLpNorm_const_smul]; rfl
+    refine (eLpNorm_add_le (f := fun y ↦ ‖weakFDeriv volume Bo v y‖)
+      (g := fun y ↦ c * f y) (μ := volume.restrict A) hp1).trans (add_le_add le_rfl ?_)
     rw [hcf]
     exact mul_le_mul' le_rfl
       (eLpNorm_mono_measure f (Measure.restrict_mono Set.inter_subset_left le_rfl))
@@ -248,7 +250,7 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
     rw [← hV₁', ← volume_ball_rpow x₀ hr, ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
       ENNReal.div_mul_cancel hB0 hBt]
   -- assembling, in `L^p` norms
-  set N := eLpNorm (fun y => ‖weakFDeriv volume Bo v y‖) (ENNReal.ofReal p) (volume.restrict A)
+  set N := eLpNorm (fun y ↦ ‖weakFDeriv volume Bo v y‖) (ENNReal.ofReal p) (volume.restrict A)
   have hmain' : eLpNorm f (ENNReal.ofReal p) (volume.restrict (ball x₀ ρ)) ≤
       ENNReal.ofReal (S₀ * V₁' * (C₀ + 1) + 1) * (volume A / volume B) ^ (1 / ((d : ℕ) : ℝ)) *
         (ENNReal.ofReal r * N +
@@ -286,22 +288,24 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
   -- back to `(u, g)` and integrals
   have hvu' : ∀ {W : Set (EuclideanSpace ℝ (Fin d))}, W ⊆ B →
       ∀ᵐ y ∂volume.restrict W, v y = u y ∧ ‖weakFDeriv volume Bo v y‖ = g y :=
-    fun hW => ae_restrict_of_ae_restrict_of_subset hW (hvu.and hvg)
+    fun hW ↦ ae_restrict_of_ae_restrict_of_subset hW (hvu.and hvg)
   have hI : ∀ {W : Set (EuclideanSpace ℝ (Fin d))}, W ⊆ B →
       eLpNorm f (ENNReal.ofReal p) (volume.restrict W) =
-        (∫⁻ y in W, ENNReal.ofReal (max (u y - k) 0 ^ p)) ^ (1 / p) := fun hW => by
-    rw [eLpNorm_eq_lintegral_rpow hp0 hf0]
+        (∫⁻ y in W, ENNReal.ofReal (max (u y - k) 0 ^ p)) ^ (1 / p) := fun hW ↦ by
+    rw [eLpNorm_eq_lintegral_rpow hp0 hfm.aestronglyMeasurable hf0]
     congr 1
-    refine lintegral_congr_ae ((hvu' hW).mono fun y hy => ?_)
+    refine lintegral_congr_ae ((hvu' hW).mono fun y hy ↦ ?_)
     simp only [hf, hy.1]
   have hAeq : (A : Set (EuclideanSpace ℝ (Fin d))) =ᵐ[volume]
       (B ∩ {y | k < u y} : Set (EuclideanSpace ℝ (Fin d))) := by
     filter_upwards [(ae_restrict_iff' hBm).1 hvu] with y hy
-    change (y ∈ B ∧ k < v y) = (y ∈ B ∧ k < u y)
-    exact propext ⟨fun h => ⟨h.1, hy h.1 ▸ h.2⟩, fun h => ⟨h.1, (hy h.1).symm ▸ h.2⟩⟩
+    change (y ∈ B ∧ k < v y) ↔ (y ∈ B ∧ k < u y)
+    exact ⟨fun h ↦ ⟨h.1, hy h.1 ▸ h.2⟩, fun h ↦ ⟨h.1, (hy h.1).symm ▸ h.2⟩⟩
   have hGr : N = (∫⁻ y in B ∩ {y | k < u y}, ENNReal.ofReal (g y ^ p)) ^ (1 / p) := by
     change eLpNorm _ _ _ = _
-    rw [eLpNorm_eq_lintegral_rpow hp0 (fun _ => norm_nonneg _), Measure.restrict_congr_set hAeq]
+    have hAB : volume.restrict A ≤ volume.restrict B := Measure.restrict_mono Set.inter_subset_left le_rfl
+    have hm := hDvm.mono_measure hAB
+    rw [eLpNorm_eq_lintegral_rpow hp0 hm (fun _ ↦ norm_nonneg _), Measure.restrict_congr_set hAeq]
     congr 1
     refine lintegral_congr_ae ?_
     filter_upwards [ae_restrict_of_ae_restrict_of_subset Set.inter_subset_left hvg] with y hy

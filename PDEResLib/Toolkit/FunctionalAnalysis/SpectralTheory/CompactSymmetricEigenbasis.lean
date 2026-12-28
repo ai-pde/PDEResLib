@@ -73,16 +73,16 @@ theorem exists_hilbertBasis_eigenvectors [CompleteSpace E] [TopologicalSpace.Sep
     exact hw2 (hinj (this.trans (map_zero T).symm))
   -- per-eigenvalue finite-dimensional eigenspaces with orthonormal bases
   have hfdE : ∀ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
-      FiniteDimensional ℝ (Module.End.eigenspace Tl μv.1) := fun μv =>
+      FiniteDimensional ℝ (Module.End.eigenspace Tl μv.1) := fun μv ↦
     ContinuousLinearMap.finite_dimensional_eigenspace hc μv.1 (hne0 μv.1 μv.2)
   let B : ∀ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
       OrthonormalBasis (Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1))) ℝ
-        (Module.End.eigenspace Tl μv.1) := fun μv =>
+        (Module.End.eigenspace Tl μv.1) := fun μv ↦
     letI := hfdE μv
     stdOrthonormalBasis ℝ _
   let v : (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
       Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1))) → E :=
-    fun p => ↑(B p.1 p.2)
+    fun p ↦ ↑(B p.1 p.2)
   -- orthonormality of the assembled family
   have hv_on : Orthonormal ℝ v := by
     constructor
@@ -99,9 +99,9 @@ theorem exists_hilbertBasis_eigenvectors [CompleteSpace E] [TopologicalSpace.Sep
         show (inner ℝ (↑(B μ₁ i₁) : E) ↑(B μ₁ i₂) : ℝ) = 0
         rw [← Submodule.coe_inner]
         exact (B μ₁).orthonormal.inner_eq_zero hij
-      · have hvals : (μ₁ : ℝ) ≠ μ₂ := fun h => hμeq (Subtype.ext h)
+      · have hvals : (μ₁ : ℝ) ≠ μ₂ := fun h ↦ hμeq (Subtype.ext h)
         exact hsym.orthogonalFamily_eigenspaces hvals (B μ₁ i₁) (B μ₂ i₂)
-  haveI hcnt : Countable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
+  have hcnt : Countable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
       Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1))) :=
     Orthonormal.countable_of_separable hv_on
   -- density of the span (spectral theorem)
@@ -109,7 +109,7 @@ theorem exists_hilbertBasis_eigenvectors [CompleteSpace E] [TopologicalSpace.Sep
     rw [Submodule.topologicalClosure_eq_top_iff]
     have hsup : (⨆ μv : ℝ, Module.End.eigenspace Tl μv)
         ≤ Submodule.span ℝ (Set.range v) := by
-      refine iSup_le fun μv => ?_
+      refine iSup_le fun μv ↦ ?_
       by_cases hμv : Module.End.HasEigenvalue Tl μv
       · set μE : {μv : ℝ // Module.End.HasEigenvalue Tl μv} := ⟨μv, hμv⟩
         have hcalc : Module.End.eigenspace Tl μv
@@ -130,33 +130,33 @@ theorem exists_hilbertBasis_eigenvectors [CompleteSpace E] [TopologicalSpace.Sep
     refine le_bot_iff.mp (le_trans (Submodule.orthogonal_le hsup) ?_)
     exact hspec.le
   -- infinitude of the family
-  haveI hinf' : Infinite (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
+  have hinf' : Infinite (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
       Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1))) := by
     rw [← not_finite_iff_infinite]
     intro hfin
-    haveI : FiniteDimensional ℝ (Submodule.span ℝ (Set.range v)) :=
+    have : FiniteDimensional ℝ (Submodule.span ℝ (Set.range v)) :=
       FiniteDimensional.span_of_finite ℝ (Set.finite_range v)
     have hclosed :=
-      (Submodule.closed_of_finiteDimensional
+      (Submodule.isClosed_of_finiteDimensional
         (Submodule.span ℝ (Set.range v))).submodule_topologicalClosure_eq
     have htop : Submodule.span ℝ (Set.range v) = ⊤ := by
       rw [← hclosed]
       exact hdense
-    haveI : FiniteDimensional ℝ (⊤ : Submodule ℝ E) := htop ▸ inferInstance
+    have : FiniteDimensional ℝ (⊤ : Submodule ℝ E) := htop ▸ inferInstance
     exact hinf (Module.Finite.equiv Submodule.topEquiv)
   -- reindex by ℕ
   obtain ⟨eqv⟩ : Nonempty (ℕ ≃ (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
       Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1)))) := by
-    haveI : Encodable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
+    have : Encodable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
         Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1))) := Encodable.ofCountable _
-    haveI : Denumerable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
+    have : Denumerable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
         Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1))) :=
       Denumerable.ofEncodableOfInfinite _
     exact ⟨(Denumerable.eqv _).symm⟩
   have hon : Orthonormal ℝ (v ∘ eqv) := hv_on.comp _ eqv.injective
   have hsp : ⊤ ≤ (Submodule.span ℝ (Set.range (v ∘ eqv))).topologicalClosure := by
     rw [Set.range_comp, Equiv.range_eq_univ, Set.image_univ, hdense]
-  refine ⟨HilbertBasis.mk hon hsp, fun k => ((eqv k).1.1 : ℝ), fun k => hne0 _ (eqv k).1.2, ?_⟩
+  refine ⟨HilbertBasis.mk hon hsp, fun k ↦ ((eqv k).1.1 : ℝ), fun k ↦ hne0 _ (eqv k).1.2, ?_⟩
   intro k
   rw [HilbertBasis.coe_mk]
   have hmem : (↑(B (eqv k).1 (eqv k).2) : E)
@@ -170,7 +170,7 @@ theorem exists_hilbertBasis_eigenvectors_pos [CompleteSpace E] [TopologicalSpace
     (hpos : ∀ x, 0 ≤ ⟪T x, x⟫_ℝ) :
     ∃ (φ : HilbertBasis ℕ ℝ E) (μ : ℕ → ℝ), (∀ k, 0 < μ k) ∧ ∀ k, T (φ k) = μ k • φ k := by
   obtain ⟨φ, μ, hne, heig⟩ := exists_hilbertBasis_eigenvectors hinf T hc hsym hinj
-  refine ⟨φ, μ, fun k => ?_, heig⟩
+  refine ⟨φ, μ, fun k ↦ ?_, heig⟩
   have hφk : φ k ≠ 0 := by
     intro h
     have := φ.orthonormal.norm_eq_one k

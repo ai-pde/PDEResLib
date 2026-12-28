@@ -27,13 +27,13 @@ lemma integral_Ioo_r_sq_eval (u : E → ℝ) (x₀ : E) (R : ℝ) (hR : 0 < R) :
 lemma integral_cross_smul (Ω : Set E) (u v : E → ℝ) (t : ℝ) :
   ∫ x in Ω, ⟪gradient u x, t • gradient v x⟫_ℝ = t * ∫ x in Ω, ⟪gradient u x, gradient v x⟫_ℝ := by
   simp_rw [real_inner_smul_right]
-  exact integral_const_mul t fun x => ⟪gradient u x, gradient v x⟫_ℝ
+  exact integral_const_mul t fun x ↦ ⟪gradient u x, gradient v x⟫_ℝ
 
 lemma integral_eq_setIntegral_of_support_subset (Ω : Set E) (v f : E → ℝ)
   (hv_supp : tsupport v ⊆ Ω) :
   ∫ x, v x • f x = ∫ x in Ω, v x * f x := by
   change ∫ x, v x * f x = _
-  exact (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by simp [image_eq_zero_of_notMem_tsupport fun h => hx (hv_supp h)]).symm
+  exact (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [image_eq_zero_of_notMem_tsupport fun h ↦ hx (hv_supp h)]).symm
 
 lemma eq_zero_on_ball_of_nonneg_integral_zero (f : E → ℝ) (x₀ : E) (R : ℝ)
     (h_cont : ContinuousOn f (Metric.closedBall x₀ R))
@@ -93,7 +93,7 @@ lemma continuousOn_ae_eq_zero_to_pointwise (Ω : Set E) (f : E → ℝ)
   intro x hx
   by_contra h_neq
   exact lt_irrefl (0 : ENNReal) (calc
-    0 < volume (Ω ∩ (fun y => ‖f y‖) ⁻¹' (Set.Ioi 0)) :=
+    0 < volume (Ω ∩ (fun y ↦ ‖f y‖) ⁻¹' (Set.Ioi 0)) :=
       (ContinuousOn.isOpen_inter_preimage hf_cont.norm h_domain.is_open isOpen_Ioi).measure_pos volume ⟨x, hx, norm_pos_iff.mpr h_neq⟩
     _ = volume {y | ¬(y ∈ Ω → f y = 0)} := congr_arg _ (by ext; simp [Classical.not_imp])
     _ = 0 := (ae_restrict_iff' h_domain.is_open.measurableSet).mp h_ae)
@@ -121,8 +121,8 @@ lemma integral_sphere_translation (u : E → ℝ) (x₀ : E) :
   have h_domain : e ⁻¹' sphere x₀ r = sphere (0 : E) r := by ext y; simp [e]
   have h_measure : Measure.map e surfaceArea = surfaceArea := by
     unfold surfaceArea
-    have h_surj : Function.Surjective (fun x : E => x₀ + x) :=
-      fun y => ⟨y - x₀, by abel⟩
+    have h_surj : Function.Surjective (fun x : E ↦ x₀ + x) :=
+      fun y ↦ ⟨y - x₀, by abel⟩
     have h := (isometry_add_left x₀).map_euclideanHausdorffMeasure (d := 2)
     rw [Set.range_eq_univ.mpr h_surj, Measure.restrict_univ] at h
     exact h
@@ -144,7 +144,7 @@ lemma integral_closedBall_polar (u : E → ℝ) (x₀ : E) (R : ℝ)
     ∫ x in Metric.closedBall x₀ R, u x = ∫ r in Set.Ioo 0 R, ∫ x in sphere x₀ r, u x ∂surfaceArea := by
   have hu_int_ball : IntegrableOn u (Metric.ball x₀ R) :=
     hu_int.mono Metric.ball_subset_closedBall le_rfl
-  have hu_int_trans : IntegrableOn (fun y => u (x₀ + y)) (Metric.ball 0 R) := by
+  have hu_int_trans : IntegrableOn (fun y ↦ u (x₀ + y)) (Metric.ball 0 R) := by
     let e : E ≃ₜ E := Homeomorph.addLeft x₀
     have h_domain : e ⁻¹' Metric.ball x₀ R = Metric.ball 0 R := by
       ext y
@@ -164,7 +164,7 @@ lemma integral_closedBall_polar (u : E → ℝ) (x₀ : E) (R : ℝ)
     rw [h_domain] at H2
     exact H2
   rw [integral_closedBall_translation u x₀ R, integral_closedBall_eq_ball u x₀ R,
-    integral_ball_polar R (fun y => u (x₀ + y)) hu_int_trans]
+    integral_ball_polar R (fun y ↦ u (x₀ + y)) hu_int_trans]
   congr 1; ext r; exact (integral_sphere_translation u x₀ r).symm
 
 lemma volume_eq_integral_surfaceArea (x₀ : E) (R : ℝ) :
@@ -198,7 +198,7 @@ lemma integral_Ioo_surfaceArea_eval (u : E → ℝ) (x₀ : E) (R : ℝ) :
 lemma averaging_lemma_spherical (R₀ : ℝ) (hR₀ : 0 < R₀)
     (phi : E → ℝ)
     (h_cont : ContinuousOn phi (Metric.ball 0 R₀)) :
-    Filter.Tendsto (fun r => (1 / (4 * π * r^2)) * ∫ x in sphere 0 r, phi x ∂surfaceArea) (𝓝[>] 0) (𝓝 (phi 0)) := by
+    Filter.Tendsto (fun r ↦ (1 / (4 * π * r^2)) * ∫ x in sphere 0 r, phi x ∂surfaceArea) (𝓝[>] 0) (𝓝 (phi 0)) := by
   rw [Metric.tendsto_nhdsWithin_nhds]
   intro ε hε
 
@@ -228,19 +228,19 @@ lemma averaging_lemma_spherical (R₀ : ℝ) (hR₀ : 0 < R₀)
             rw [mem_sphere] at hx
             exact mem_ball.mpr (hx ▸ hr_lt_R₀)
           have h_cont_sphere : ContinuousOn phi (sphere (0 : E) r) := h_cont.mono h_subset
-          haveI : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) r)) := isFiniteMeasure_sphere r hr_pos
+          have : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) r)) := isFiniteMeasure_sphere r hr_pos
           obtain ⟨C, hC⟩ := (isCompact_sphere (0 : E) r).bddAbove_image h_cont_sphere.norm
           refine MeasureTheory.Integrable.mono (integrable_const C) (ContinuousOn.aestronglyMeasurable h_cont_sphere isClosed_sphere.measurableSet) ?_
           rw [MeasureTheory.ae_restrict_iff' isClosed_sphere.measurableSet]
           exact Eventually.of_forall fun x hx ↦ by rw [Real.norm_eq_abs]; exact (hC (Set.mem_image_of_mem _ hx)).trans (le_abs_self C)
-        · haveI : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) r)) := isFiniteMeasure_sphere r hr_pos
+        · have : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) r)) := isFiniteMeasure_sphere r hr_pos
           exact integrable_const (phi 0)
     _ ≤ (1 / (4 * π * r^2)) * ∫ x in sphere 0 r, abs (phi x - phi 0) ∂surfaceArea := by
         rw [abs_mul, abs_of_pos h_c_pos]
         exact mul_le_mul_of_nonneg_left (by simp_rw [← Real.norm_eq_abs]; exact norm_integral_le_integral_norm _) h_c_pos.le
     _ < (1 / (4 * π * r^2)) * ∫ x in sphere 0 r, ε ∂surfaceArea := by
         have h_finite_meas : surfaceArea (sphere 0 r) < ⊤ := measure_sphere_lt_top _ hr_pos
-        haveI : IsFiniteMeasure (surfaceArea.restrict (sphere 0 r)) := ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]; exact h_finite_meas⟩
+        have : IsFiniteMeasure (surfaceArea.restrict (sphere 0 r)) := ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]; exact h_finite_meas⟩
         have h_int_rhs : IntegrableOn (fun _ ↦ ε) (sphere 0 r) surfaceArea := integrable_const ε
         have h_cont_abs : ContinuousOn (fun x ↦ abs (phi x - phi 0)) (sphere 0 r) := ContinuousOn.abs (ContinuousOn.sub (h_cont.mono (fun x hx ↦ by rw [mem_sphere] at hx; exact mem_ball.mpr (hx.symm ▸ hr_lt_R₀))) continuousOn_const)
         obtain ⟨C, hC⟩ := (isCompact_sphere 0 r).exists_bound_of_continuousOn h_cont_abs
@@ -290,7 +290,7 @@ lemma averaging_lemma_spherical_translated (R₀ : ℝ) (hR₀ : 0 < R₀)
     have hg_surj : Function.Surjective g := fun y ↦ ⟨y - x₀, sub_add_cancel y x₀⟩
     have hg_emb : MeasurableEmbedding g := (Homeomorph.addRight x₀).measurableEmbedding
     have h_map : MeasureTheory.Measure.map g surfaceArea = surfaceArea := by
-      change MeasureTheory.Measure.map (fun x => x + x₀) surfaceArea = surfaceArea
+      change MeasureTheory.Measure.map (fun x ↦ x + x₀) surfaceArea = surfaceArea
       unfold surfaceArea
       have h := (isometry_add_right x₀).map_euclideanHausdorffMeasure (d := 2)
       erw [Set.range_eq_univ.mpr hg_surj, MeasureTheory.Measure.restrict_univ] at h
@@ -347,7 +347,7 @@ lemma continuousOn_spherical_mean (u : E → ℝ) (x₀ : E) (R : ℝ)
       exact (ContinuousOn.comp h_cont_u (continuous_const.add (continuous_id.const_smul r')).continuousOn h_mapsTo_y).aestronglyMeasurable isClosed_sphere.measurableSet
 
     have h_bound_integrable : IntegrableOn (fun _ ↦ M) (sphere 0 1) surfaceArea := by
-      haveI : IsFiniteMeasure (surfaceArea.restrict (sphere 0 1)) := by
+      have : IsFiniteMeasure (surfaceArea.restrict (sphere 0 1)) := by
         refine ⟨lt_top_iff_ne_top.mpr (fun h_top ↦ ?_)⟩
         have h_zero : (surfaceArea (sphere 0 1)).toReal = 0 := by simp_all
         rw [unit_sphere_area_hausdorff] at h_zero
@@ -383,27 +383,29 @@ lemma spherical_mean_eqOn (u : E → ℝ) (x₀ : E) (R : ℝ) :
 lemma trace_integral_swap (G : E → E →L[ℝ] E) (hG : Integrable G) :
   LinearMap.trace ℝ E ((∫ y, G y).toLinearMap) = ∫ y, LinearMap.trace ℝ E (G y).toLinearMap := by
   let trace_clm : (E →L[ℝ] E) →L[ℝ] ℝ := {
-    toFun := fun L => LinearMap.trace ℝ E L.toLinearMap
-    map_add' := fun L₁ L₂ => map_add (LinearMap.trace ℝ E) L₁.toLinearMap L₂.toLinearMap
-    map_smul' := fun c L => map_smul (LinearMap.trace ℝ E) c L.toLinearMap
+    toFun := fun L ↦ LinearMap.trace ℝ E L.toLinearMap
+    map_add' := fun L₁ L₂ ↦ map_add (LinearMap.trace ℝ E) L₁.toLinearMap L₂.toLinearMap
+    map_smul' := fun c L ↦ map_smul (LinearMap.trace ℝ E) c L.toLinearMap
     cont := continuous_trace
   }
   exact (trace_clm.integral_comp_comm hG).symm
 
 lemma gradient_integral_of_dominated (F : E → E → ℝ) (x : E) (bound : E → ℝ)
-  (hε : ∃ ε > 0, ∀ᵐ y, ∀ x' ∈ Metric.ball x ε, ‖fderiv ℝ (fun x'' => F x'' y) x'‖ ≤ bound y)
+  (hε : ∃ ε > 0, ∀ᵐ y, ∀ x' ∈ Metric.ball x ε, ‖fderiv ℝ (fun x'' ↦ F x'' y) x'‖ ≤ bound y)
   (h_bound_int : Integrable bound volume)
-  (hF_int : Integrable (fun y => F x y) volume)
-  (hF_meas : ∀ᶠ x' in 𝓝 x, AEStronglyMeasurable (fun y => F x' y) volume)
-  (hF'_meas : AEStronglyMeasurable (fun y => fderiv ℝ (fun x'' => F x'' y) x) volume)
-  (h_diff : ∀ᵐ y, ∀ x' ∈ Metric.ball x (hε.choose), HasFDerivAt (fun x'' => F x'' y)
-              (fderiv ℝ (fun x'' => F x'' y) x') x') :
-  gradient (fun x' => ∫ y, F x' y) x = ∫ y, gradient (fun x' => F x' y) x := by
+  (hF_int : Integrable (fun y ↦ F x y) volume)
+  (hF_meas : ∀ᶠ x' in 𝓝 x, AEStronglyMeasurable (fun y ↦ F x' y) volume)
+  (hF'_meas : AEStronglyMeasurable (fun y ↦ fderiv ℝ (fun x'' ↦ F x'' y) x) volume)
+  (h_diff : ∀ᵐ y, ∀ x' ∈ Metric.ball x (hε.choose), HasFDerivAt (fun x'' ↦ F x'' y)
+              (fderiv ℝ (fun x'' ↦ F x'' y) x') x') :
+  gradient (fun x' ↦ ∫ y, F x' y) x = ∫ y, gradient (fun x' ↦ F x' y) x := by
   unfold gradient
-  rw [(hasFDerivAt_integral_of_dominated_of_fderiv_le (Metric.ball_mem_nhds x hε.choose_spec.1) hF_meas hF_int
+  rw [(hasFDerivAt_integral_of_dominated_of_fderiv_le (F := F)
+    (F' := fun x' y ↦ fderiv ℝ (fun x'' ↦ F x'' y) x')
+    (Metric.ball_mem_nhds x hε.choose_spec.1) hF_meas hF_int
     hF'_meas hε.choose_spec.2 h_bound_int h_diff).fderiv]
-  exact riesz_integral_swap (fun y => fderiv ℝ (fun x' => F x' y) x)
-    (h_bound_int.mono' hF'_meas (hε.choose_spec.2.mono (fun y hy => hy x (Metric.mem_ball_self hε.choose_spec.1))))
+  exact riesz_integral_swap (fun y ↦ fderiv ℝ (fun x' ↦ F x' y) x)
+    (h_bound_int.mono' hF'_meas (hε.choose_spec.2.mono (fun y hy ↦ hy x (Metric.mem_ball_self hε.choose_spec.1))))
 
 lemma integral_squeeze_bound (Ω : Set E) [HasPDEDomain Ω]
   (G : E → E → ℝ) (u : E → ℝ) (n : E → E) (x₀ : E)
@@ -418,9 +420,9 @@ lemma integral_squeeze_bound (Ω : Set E) [HasPDEDomain Ω]
   obtain ⟨M, ε₁, hε₁_pos, hM_bound⟩ := h_grad_bound
   obtain ⟨C, ε₂, hε₂_pos, hC_bound⟩ := h_G_bound
   obtain ⟨R, hR_pos, hR_bound⟩ := h_ball_sub_omega_bound
-  exact ⟨C * M * 4 * Real.pi, min (min ε₁ ε₂) R, lt_min (lt_min hε₁_pos hε₂_pos) hR_pos, fun ε hε => by
+  exact ⟨C * M * 4 * Real.pi, min (min ε₁ ε₂) R, lt_min (lt_min hε₁_pos hε₂_pos) hR_pos, fun ε hε ↦ by
     have h_pt : ∀ x ∈ Metric.sphere x₀ ε, ‖G x x₀ * ⟪gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫_ℝ‖ ≤ (C * M) / ε :=
-      fun x hx => integrand_pointwise_bound G u n x₀ x ε C M
+      fun x hx ↦ integrand_pointwise_bound G u n x₀ x ε C M
         (hC_bound ε ⟨hε.1, hε.2.trans ((min_le_left _ _).trans (min_le_right _ _))⟩ x hx)
         (hM_bound ε ⟨hε.1, hε.2.trans ((min_le_left _ _).trans (min_le_left _ _))⟩ x hx)
     have h_int := MeasureTheory.norm_setIntegral_le_of_norm_le_const_ae' (by rw [h_sphere_area ε hε.1]; exact ENNReal.ofReal_lt_top) (Eventually.of_forall h_pt)
@@ -438,20 +440,20 @@ lemma integral_squeeze_bound (Ω : Set E) [HasPDEDomain Ω]
 -/
 
 lemma boundary_integral_rewrite (Ω : Set E) (u : E → ℝ) (n : E → E) (x₀ : E) (Φ : E → ℝ) :
-  (∫ x in frontier Ω, (u x * ⟪n x, gradientWithin (fun y => Φ (y - x₀)) (closure Ω) x⟫ - Φ (x - x₀) * ⟪n x, gradientWithin u (closure Ω) x⟫) ∂surfaceArea) =
-  - ∫ x in frontier Ω, (Φ (x - x₀) * ⟪gradientWithin u (closure Ω) x, n x⟫ - u x * ⟪gradientWithin (fun y => Φ (y - x₀)) (closure Ω) x, n x⟫) ∂surfaceArea := by
+  (∫ x in frontier Ω, (u x * ⟪n x, gradientWithin (fun y ↦ Φ (y - x₀)) (closure Ω) x⟫ - Φ (x - x₀) * ⟪n x, gradientWithin u (closure Ω) x⟫) ∂surfaceArea) =
+  - ∫ x in frontier Ω, (Φ (x - x₀) * ⟪gradientWithin u (closure Ω) x, n x⟫ - u x * ⟪gradientWithin (fun y ↦ Φ (y - x₀)) (closure Ω) x, n x⟫) ∂surfaceArea := by
   rw [← integral_neg]
-  exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x _ => by simp_rw [real_inner_comm (n x)]; ring
+  exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x _ ↦ by simp_rw [real_inner_comm (n x)]; ring
 
 lemma frontier_integral_const (Ω : Set E) [HasPDEDomain Ω] (u : E → ℝ) (n : E → E)
   (x₀ : E) (hx₀ : x₀ ∈ Ω) (Φ : E → ℝ) :
   ∀ᶠ ε in 𝓝[>] 0,
-    (∫ x in frontier Ω, (Φ (x - x₀) * ⟪gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫ - u x * ⟪gradientWithin (fun y => Φ (y - x₀)) (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫) ∂surfaceArea) =
-    ∫ x in frontier Ω, (Φ (x - x₀) * ⟪gradientWithin u (closure Ω) x, n x⟫ - u x * ⟪gradientWithin (fun y => Φ (y - x₀)) (closure Ω) x, n x⟫) ∂surfaceArea := by
+    (∫ x in frontier Ω, (Φ (x - x₀) * ⟪gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫ - u x * ⟪gradientWithin (fun y ↦ Φ (y - x₀)) (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫) ∂surfaceArea) =
+    ∫ x in frontier Ω, (Φ (x - x₀) * ⟪gradientWithin u (closure Ω) x, n x⟫ - u x * ⟪gradientWithin (fun y ↦ Φ (y - x₀)) (closure Ω) x, n x⟫) ∂surfaceArea := by
   filter_upwards [eventually_disjoint_frontier_closedBall HasPDEDomain.is_open hx₀] with ε h_disj
-  exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx => by
+  exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ by
     rw [gradientWithin_frontier_excised_eq Ω u x₀ x ε (Set.disjoint_left.mp h_disj hx),
-      gradientWithin_frontier_excised_eq Ω (fun y => Φ (y - x₀)) x₀ x ε (Set.disjoint_left.mp h_disj hx)]
+      gradientWithin_frontier_excised_eq Ω (fun y ↦ Φ (y - x₀)) x₀ x ε (Set.disjoint_left.mp h_disj hx)]
 
 lemma integrableOn_greens_f_frontier_within_gen (Ω : Set E) [HasPDEDomain Ω] (n_Omega : E → E)
     (x₀ : E) (ε : ℝ) (hε : 0 < ε) (h_subset : Metric.closedBall x₀ ε ⊆ Ω) (u v : E → ℝ)
@@ -459,11 +461,11 @@ lemma integrableOn_greens_f_frontier_within_gen (Ω : Set E) [HasPDEDomain Ω] (
     (hu : ContDiffOn ℝ 2 u (closure (Ω \ Metric.closedBall x₀ ε)))
     (hv : ContDiffOn ℝ 2 v (closure (Ω \ Metric.closedBall x₀ ε)))
     (hn_cont : ContinuousOn n_Omega (frontier Ω)) :
-    IntegrableOn (fun x => v x * ⟪gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x, n_Omega x⟫_ℝ -
+    IntegrableOn (fun x ↦ v x * ⟪gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x, n_Omega x⟫_ℝ -
       u x * ⟪gradientWithin v (closure (Ω \ Metric.closedBall x₀ ε)) x, n_Omega x⟫_ℝ) (frontier Ω) surfaceArea := by
-  have h_front_sub : frontier Ω ⊆ closure (Ω \ Metric.closedBall x₀ ε) := fun x hx => by
+  have h_front_sub : frontier Ω ⊆ closure (Ω \ Metric.closedBall x₀ ε) := fun x hx ↦ by
     have h_uni := closure_mono (Set.subset_sdiff_union Ω (Metric.closedBall x₀ ε)) (frontier_subset_closure hx)
-    rwa [closure_union, Metric.isClosed_closedBall.closure_eq, mem_union, or_iff_left (fun hb => notMem_of_mem_sdiff hx ((HasPDEDomain.is_open (s := Ω)).interior_eq.symm ▸ h_subset hb))] at h_uni
+    rwa [closure_union, Metric.isClosed_closedBall.closure_eq, mem_union, or_iff_left (fun hb ↦ notMem_of_mem_sdiff hx ((HasPDEDomain.is_open (s := Ω)).interior_eq.symm ▸ h_subset hb))] at h_uni
   exact integrableOn_of_continuousOn_compact_finite_measure
     (isCompact_of_isClosed_isBounded isClosed_frontier (h_bound.closure.subset frontier_subset_closure))
     isClosed_frontier.measurableSet (lt_top_iff_ne_top.mpr h_area)
@@ -499,14 +501,14 @@ lemma boundary_integrable_sphere {Ω : Set E} [HasPDEDomain Ω]
   (h_subset : Metric.closedBall x₀ ε ⊆ Ω)
   (hu_cont : ContinuousOn u (closure Ω))
   (hn_cont : ContinuousOn n (Metric.sphere x₀ ε))
-  (h_grad_u_cont : ContinuousOn (fun x => gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x) (Metric.sphere x₀ ε))
-  (hG_cont : ContinuousOn (fun x => G x x₀) (Metric.sphere x₀ ε))
-  (h_grad_G_cont : ContinuousOn (fun x => gradientWithin (fun y => G y x₀) (closure (Ω \ Metric.closedBall x₀ ε)) x) (Metric.sphere x₀ ε)) :
-  IntegrableOn (fun x => u x * ⟪gradientWithin (fun y => G y x₀) (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫_ℝ -
+  (h_grad_u_cont : ContinuousOn (fun x ↦ gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x) (Metric.sphere x₀ ε))
+  (hG_cont : ContinuousOn (fun x ↦ G x x₀) (Metric.sphere x₀ ε))
+  (h_grad_G_cont : ContinuousOn (fun x ↦ gradientWithin (fun y ↦ G y x₀) (closure (Ω \ Metric.closedBall x₀ ε)) x) (Metric.sphere x₀ ε)) :
+  IntegrableOn (fun x ↦ u x * ⟪gradientWithin (fun y ↦ G y x₀) (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫_ℝ -
     G x x₀ * ⟪gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫_ℝ) (Metric.sphere x₀ ε) surfaceArea := by
   have h_cont_u : ContinuousOn u (Metric.sphere x₀ ε) :=
     hu_cont.mono (Metric.sphere_subset_closedBall.trans (h_subset.trans subset_closure))
-  have h_cont_integrand : ContinuousOn (fun x => u x * ⟪gradientWithin (fun y => G y x₀) (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫_ℝ - G x x₀ * ⟪gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫_ℝ) (Metric.sphere x₀ ε) :=
+  have h_cont_integrand : ContinuousOn (fun x ↦ u x * ⟪gradientWithin (fun y ↦ G y x₀) (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫_ℝ - G x x₀ * ⟪gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x, n x⟫_ℝ) (Metric.sphere x₀ ε) :=
     (h_cont_u.mul (h_grad_G_cont.inner hn_cont)).sub (hG_cont.mul (h_grad_u_cont.inner hn_cont))
   exact integrableOn_compact_surface_of_continuousOn
     (isCompact_sphere x₀ ε)
@@ -523,10 +525,10 @@ lemma integrable_mul_inner_gradientWithin_normal
   (hv_cont : ContinuousOn v (closure Ω))
   (n : E → E)
   (h_n_cont : ContinuousOn n (frontier Ω)) :
-  IntegrableOn (fun x => v x * ⟪gradientWithin u (closure Ω) x, n x⟫_ℝ) (frontier Ω) surfaceArea := by
-  have h_cont : ContinuousOn (fun x => ⟪v x • gradientWithin u (closure Ω) x, n x⟫_ℝ) (frontier Ω) :=
+  IntegrableOn (fun x ↦ v x * ⟪gradientWithin u (closure Ω) x, n x⟫_ℝ) (frontier Ω) surfaceArea := by
+  have h_cont : ContinuousOn (fun x ↦ ⟪v x • gradientWithin u (closure Ω) x, n x⟫_ℝ) (frontier Ω) :=
     ContinuousOn.inner ((smul_gradientWithin_continuousOn Ω u v hu_diff hv_cont).mono frontier_subset_closure) h_n_cont
-  exact (funext fun x => (real_inner_smul_left (gradientWithin u (closure Ω) x) (n x) (v x)).symm) ▸
+  exact (funext fun x ↦ (real_inner_smul_left (gradientWithin u (closure Ω) x) (n x) (v x)).symm) ▸
     integrableOn_frontier_of_continuousOn Ω h_bounded h_area _ h_cont
 
 lemma integrable_harmonic_corrector_boundary
@@ -540,9 +542,9 @@ lemma integrable_harmonic_corrector_boundary
   (hH_diff : ContDiffOn ℝ 1 H (closure Ω))
   (n : E → E)
   (h_cont_n : ContinuousOn n (frontier Ω)) :
-  IntegrableOn (fun x => u x * ⟪n x, gradientWithin H (closure Ω) x⟫_ℝ - H x * ⟪n x, gradientWithin u (closure Ω) x⟫_ℝ) (frontier Ω) surfaceArea := by
-  have h_eq : (fun x => u x * ⟪n x, gradientWithin H (closure Ω) x⟫_ℝ - H x * ⟪n x, gradientWithin u (closure Ω) x⟫_ℝ) =
-    (fun x => u x * ⟪gradientWithin H (closure Ω) x, n x⟫_ℝ - H x * ⟪gradientWithin u (closure Ω) x, n x⟫_ℝ) := by
+  IntegrableOn (fun x ↦ u x * ⟪n x, gradientWithin H (closure Ω) x⟫_ℝ - H x * ⟪n x, gradientWithin u (closure Ω) x⟫_ℝ) (frontier Ω) surfaceArea := by
+  have h_eq : (fun x ↦ u x * ⟪n x, gradientWithin H (closure Ω) x⟫_ℝ - H x * ⟪n x, gradientWithin u (closure Ω) x⟫_ℝ) =
+    (fun x ↦ u x * ⟪gradientWithin H (closure Ω) x, n x⟫_ℝ - H x * ⟪gradientWithin u (closure Ω) x, n x⟫_ℝ) := by
     ext x
     rw [real_inner_comm (n x), real_inner_comm (n x)]
   rw [h_eq]
@@ -555,21 +557,21 @@ lemma integrable_harmonic_corrector_boundary
 -/
 
 lemma inv_norm_mul_laplacian_integrable (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤ φ) (h_supp : HasCompactSupport φ) :
-  Integrable (fun x => (1 / ‖x‖) * laplacian φ x) volume := by
+  Integrable (fun x ↦ (1 / ‖x‖) * laplacian φ x) volume := by
   obtain ⟨C, hC⟩ := ((laplacian_compact_support φ h_supp).isCompact.image (laplacian_continuous φ h_smooth).norm).bddAbove
   obtain ⟨R₀, hR₀⟩ := h_supp.isBounded.subset_ball (0 : E)
   let R := max R₀ 1
   rw [← integrableOn_univ, ← union_compl_self (Metric.ball (0 : E) R)]
   refine IntegrableOn.union (Integrable.mono' ((inv_norm_integrableOn_ball R (by positivity)).norm.mul_const (max 0 C)) ?_ ?_) ?_
   · exact (inv_norm_integrableOn_ball R (by positivity)).aestronglyMeasurable.mul (laplacian_continuous φ h_smooth).aestronglyMeasurable.restrict
-  · refine Eventually.of_forall fun x => by
+  · refine Eventually.of_forall fun x ↦ by
       rw [norm_mul]
       by_cases hx : laplacian φ x = 0
       · rw [hx, norm_zero]
         exact mul_le_mul_of_nonneg_left (le_max_left 0 C) (norm_nonneg _)
       · exact mul_le_mul_of_nonneg_left ((hC (mem_image_of_mem _ (subset_closure hx))).trans (le_max_right 0 C)) (norm_nonneg _)
-  · refine IntegrableOn.congr_fun (integrable_zero E ℝ _) (fun x hx => ?_) measurableSet_ball.compl;
-    rw [laplacian_eq_zero_of_notMem_tsupport (fun h => hx (hR₀.trans (Metric.ball_subset_ball (le_max_left R₀ 1)) h)), mul_zero]; rfl
+  · refine IntegrableOn.congr_fun (integrable_zero E ℝ _) (fun x hx ↦ ?_) measurableSet_ball.compl;
+    rw [laplacian_eq_zero_of_notMem_tsupport (fun h ↦ hx (hR₀.trans (Metric.ball_subset_ball (le_max_left R₀ 1)) h)), mul_zero]; rfl
 
 lemma integrable_inner_gradient_of_c1
   (Ω : Set E)
@@ -578,17 +580,17 @@ lemma integrable_inner_gradient_of_c1
   (u v : E → ℝ)
   (hu_diff : ContDiffOn ℝ 1 u (closure Ω))
   (hv_diff : ContDiffOn ℝ 1 v (closure Ω)) :
-  IntegrableOn (fun x => ⟪gradient u x, gradient v x⟫_ℝ) Ω := by
+  IntegrableOn (fun x ↦ ⟪gradient u x, gradient v x⟫_ℝ) Ω := by
   have h_grad_u_cont : ContinuousOn (gradientWithin u (closure Ω)) (closure Ω) :=
     continuousOn_gradientWithin_of_contDiffOn h_domain.unique_diff u hu_diff
   have h_grad_v_cont : ContinuousOn (gradientWithin v (closure Ω)) (closure Ω) :=
     continuousOn_gradientWithin_of_contDiffOn h_domain.unique_diff v hv_diff
-  have h_int_omega_within : IntegrableOn (fun x => ⟪gradientWithin u (closure Ω) x, gradientWithin v (closure Ω) x⟫_ℝ) Ω :=
+  have h_int_omega_within : IntegrableOn (fun x ↦ ⟪gradientWithin u (closure Ω) x, gradientWithin v (closure Ω) x⟫_ℝ) Ω :=
     ((ContinuousOn.inner h_grad_u_cont h_grad_v_cont).integrableOn_compact
       h_bounded.isCompact_closure).mono_set subset_closure
-  have h_grad_eq : ∀ w x (hx : x ∈ Ω), gradient w x = gradientWithin w (closure Ω) x := fun w x hx =>
+  have h_grad_eq : ∀ w x (hx : x ∈ Ω), gradient w x = gradientWithin w (closure Ω) x := fun w x hx ↦
     congrArg (InnerProductSpace.toDual ℝ E).symm (fderivWithin_of_mem_nhds (Filter.mem_of_superset (h_domain.is_open.mem_nhds hx) subset_closure)).symm
-  exact h_int_omega_within.congr_fun (fun x hx => by simp_rw [← h_grad_eq u x hx, ← h_grad_eq v x hx]) h_domain.is_open.measurableSet
+  exact h_int_omega_within.congr_fun (fun x hx ↦ by simp_rw [← h_grad_eq u x hx, ← h_grad_eq v x hx]) h_domain.is_open.measurableSet
 
 lemma integrable_mul_laplacian_of_c2
   (Ω : Set E)
@@ -597,7 +599,7 @@ lemma integrable_mul_laplacian_of_c2
   (u v : E → ℝ)
   (hu_diff : ContDiffOn ℝ 2 u (closure Ω))
   (hv_cont : ContinuousOn v (closure Ω)) :
-  IntegrableOn (fun x => v x * laplacianWithin u (closure Ω) x) Ω :=
+  IntegrableOn (fun x ↦ v x * laplacianWithin u (closure Ω) x) Ω :=
   ((hv_cont.mul (laplacianWithin_continuousOn Ω u hu_diff)).integrableOn_compact
     h_bounded.isCompact_closure).mono_set subset_closure
 
@@ -608,8 +610,8 @@ lemma integrable_mul_laplacian_of_c2
 lemma integrableOn_H_grad_sphere (Ω : Set E) [HasPDEDomain Ω] (H u : E → ℝ) (x₀ : E) (ε ε₀ : ℝ)
   (hε : ε ∈ Set.Ioc 0 ε₀) (h_ball_subset_hyp : Metric.closedBall x₀ ε₀ ⊆ Ω)
   (hu_cont : ContinuousOn u (closure Ω)) (hH_diff : ContDiffOn ℝ 1 H (closure Ω)) :
-  MeasureTheory.IntegrableOn (fun x => u x * ⟪gradientWithin (fun y => H y) (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ) (Metric.sphere x₀ ε) surfaceArea := by
-  have h_cont : ContinuousOn (fun x => u x * ⟪gradientWithin H (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ) (Metric.sphere x₀ ε) :=
+  MeasureTheory.IntegrableOn (fun x ↦ u x * ⟪gradientWithin (fun y ↦ H y) (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ) (Metric.sphere x₀ ε) surfaceArea := by
+  have h_cont : ContinuousOn (fun x ↦ u x * ⟪gradientWithin H (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ) (Metric.sphere x₀ ε) :=
     (hu_cont.mono (((Metric.sphere_subset_closedBall.trans (Metric.closedBall_subset_closedBall hε.2)).trans h_ball_subset_hyp).trans subset_closure)).mul
       (((continuousOn_gradientWithin_H_excised Ω H x₀ ε ε₀ hε h_ball_subset_hyp hH_diff).mono
         (sphere_subset_closure_annulus Ω x₀ ε ε₀ hε h_ball_subset_hyp)).inner
@@ -624,21 +626,21 @@ lemma limit_sphere_H_grad_zero (Ω : Set E) [HasPDEDomain Ω]
   (hu_cont : ContinuousOn u (closure Ω))
   (hH_diff : ContDiffOn ℝ 1 H (closure Ω)) :
   Filter.Tendsto
-    (fun ε => ∫ x in Metric.sphere x₀ ε,
-      u x * ⟪gradientWithin (fun y => H y) (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ ∂surfaceArea)
+    (fun ε ↦ ∫ x in Metric.sphere x₀ ε,
+      u x * ⟪gradientWithin (fun y ↦ H y) (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ ∂surfaceArea)
     (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨ε₀, hε₀_pos, h_ball_subset⟩ := exists_pos_closedBall_subset_of_isOpen HasPDEDomain.is_open hx₀
   obtain ⟨M, hM_pos, hM_bound⟩ := exists_H_grad_bound Ω H u x₀ ε₀ h_ball_subset hu_cont hH_diff
   exact squeeze_zero_norm'
-    (Filter.eventually_of_mem (Ioc_mem_nhdsGT hε₀_pos) fun ε hε => by
+    (Filter.eventually_of_mem (Ioc_mem_nhdsGT hε₀_pos) fun ε hε ↦ by
       calc
-        ‖∫ x in Metric.sphere x₀ ε, u x * ⟪gradientWithin (fun y => H y) (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ ∂surfaceArea‖
-          ≤ ∫ x in Metric.sphere x₀ ε, ‖u x * ⟪gradientWithin (fun y => H y) (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ‖ ∂surfaceArea :=
+        ‖∫ x in Metric.sphere x₀ ε, u x * ⟪gradientWithin (fun y ↦ H y) (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ ∂surfaceArea‖
+          ≤ ∫ x in Metric.sphere x₀ ε, ‖u x * ⟪gradientWithin (fun y ↦ H y) (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ‖ ∂surfaceArea :=
             norm_integral_le_integral_norm _
         _ ≤ ∫ x in Metric.sphere x₀ ε, M ∂surfaceArea :=
             MeasureTheory.integral_mono_ae (integrableOn_H_grad_sphere Ω H u x₀ ε ε₀ hε h_ball_subset hu_cont hH_diff).norm
-              (integrableOn_compact_surface_of_continuousOn (isCompact_sphere x₀ ε) (ne_of_lt (surfaceArea_sphere_lt_top x₀ hε.1)) (fun _ => M) continuousOn_const)
-              (ae_restrict_of_forall_mem isClosed_sphere.measurableSet fun x hx => pointwise_H_grad_bound Ω H u x₀ ε ε₀ hε h_ball_subset hH_diff M hM_bound x hx)
+              (integrableOn_compact_surface_of_continuousOn (isCompact_sphere x₀ ε) (ne_of_lt (surfaceArea_sphere_lt_top x₀ hε.1)) (fun _ ↦ M) continuousOn_const)
+              (ae_restrict_of_forall_mem isClosed_sphere.measurableSet fun x hx ↦ pointwise_H_grad_bound Ω H u x₀ ε ε₀ hε h_ball_subset hH_diff M hM_bound x hx)
         _ = surfaceArea.real (Metric.sphere x₀ ε) • M := by exact setIntegral_const M
         _ = M * (surfaceArea (Metric.sphere x₀ ε)).toReal := by
             unfold MeasureTheory.Measure.real
@@ -686,7 +688,7 @@ lemma integrable_flux_diff_frontier (Ω : Set E) [HasPDEDomain Ω] (a b : E) (ε
   (hv_zero : ∀ x ∈ frontier Ω, v x = 0) :
   IntegrableOn (fun x ↦ u x * ⟪gradientWithin v (closure (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε))) x, n x⟫_ℝ - v x * ⟪gradientWithin u (closure (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε))) x, n x⟫_ℝ) (frontier Ω) surfaceArea := by
   refine Integrable.congr (integrable_zero E ℝ (surfaceArea.restrict (frontier Ω))) (Filter.EventuallyEq.symm ?_)
-  refine (ae_restrict_iff' isClosed_frontier.measurableSet).mpr (Filter.Eventually.of_forall fun x hx => by
+  refine (ae_restrict_iff' isClosed_frontier.measurableSet).mpr (Filter.Eventually.of_forall fun x hx ↦ by
     simp_rw [hu_zero x hx, hv_zero x hx]
     ring_nf; aesop)
 
@@ -904,7 +906,7 @@ lemma integrableOn_Hb_mul_inner_gradWithin_u_normal_ball (Ω : Set E) [HasPDEDom
 
 lemma div_field_smul_gradient_on (O : Set E) (hO : IsOpen O) (u v : E → ℝ)
     (hu : ContDiffOn ℝ 1 u O) (hv : ContDiffOn ℝ 2 v O) (x : E) (hx : x ∈ O) :
-    div_field (fun y => u y • gradient v y) x =
+    div_field (fun y ↦ u y • gradient v y) x =
       ⟪gradient u x, gradient v x⟫_ℝ + u x * laplacian v x := by
   have hu_D : DifferentiableAt ℝ u x :=
     (hu.contDiffAt (hO.mem_nhds hx)).differentiableAt one_ne_zero
@@ -912,7 +914,7 @@ lemma div_field_smul_gradient_on (O : Set E) (hO : IsOpen O) (u v : E → ℝ)
     ((gradient_c1_of_c2 v O hO hv).contDiffAt (hO.mem_nhds hx)).differentiableAt
       one_ne_zero
   unfold div_field laplacian
-  have heq : (fun y : E => u y • gradient v y) = u • gradient v := rfl
+  have heq : (fun y : E ↦ u y • gradient v y) = u • gradient v := rfl
   rw [heq, fderiv_smul hu_D hgv_D]
   simp only [ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_smul,
     map_add, map_smul]
@@ -940,8 +942,8 @@ lemma greens_first_identity (s : Set E) (u v : E → ℝ) (n : E → E)
       ⟪gradientWithin u (closure s) x, gradientWithin v (closure s) x⟫_ℝ) =
     ∫ x in frontier s,
       u x * ⟪gradientWithin v (closure s) x, n x⟫_ℝ ∂surfaceArea := by
-  let F : E → E := fun x => u x • gradient v x
-  have hgrad : ContDiffOn ℝ 1 (fun x => gradient v x) O :=
+  let F : E → E := fun x ↦ u x • gradient v x
+  have hgrad : ContDiffOn ℝ 1 (fun x ↦ gradient v x) O :=
     gradient_c1_of_c2 v O hO hv
   have hF : ContDiffOn ℝ 1 F O := hu.smul hgrad
   have hdiv := PDEDomain.divergence_theorem_vector_field h_domain.is_open h_bound
@@ -949,7 +951,7 @@ lemma greens_first_identity (s : Set E) (u v : E → ℝ) (n : E → E)
   have hleft : ∫ x in s, div_field F x =
       ∫ x in s, (u x * laplacianWithin v (closure s) x +
         ⟪gradientWithin u (closure s) x, gradientWithin v (closure s) x⟫_ℝ) := by
-    exact setIntegral_congr_fun h_domain.is_open.measurableSet fun x hx => by
+    exact setIntegral_congr_fun h_domain.is_open.measurableSet fun x hx ↦ by
       rw [div_field_smul_gradient_on O hO u v hu hv x (hsO (subset_closure hx))]
       rw [← laplacianWithin_closure_eq_laplacian v s h_domain.is_open x hx,
         ← gradientWithin_closure_eq_gradient u s h_domain.is_open x hx,
@@ -958,7 +960,7 @@ lemma greens_first_identity (s : Set E) (u v : E → ℝ) (n : E → E)
   have hright : ∫ x in frontier s, ⟪F x, n x⟫_ℝ ∂surfaceArea =
       ∫ x in frontier s,
         u x * ⟪gradientWithin v (closure s) x, n x⟫_ℝ ∂surfaceArea := by
-    exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx => by
+    exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ by
       have hxO : x ∈ O := hsO (frontier_subset_closure hx)
       have hv_diff : DifferentiableAt ℝ v x :=
         (hv.contDiffAt (hO.mem_nhds hxO)).differentiableAt (by norm_num)
@@ -981,10 +983,10 @@ lemma greens_second_identity (s : Set E) (u v : E → ℝ) (n : E → E)
     ∫ x in frontier s,
       (u x * ⟪gradientWithin v (closure s) x, n x⟫_ℝ -
         v x * ⟪gradientWithin u (closure s) x, n x⟫_ℝ) ∂surfaceArea := by
-  let F : E → E := fun x => u x • gradient v x - v x • gradient u x
-  have hgrad_u : ContDiffOn ℝ 1 (fun x => gradient u x) O :=
+  let F : E → E := fun x ↦ u x • gradient v x - v x • gradient u x
+  have hgrad_u : ContDiffOn ℝ 1 (fun x ↦ gradient u x) O :=
     gradient_c1_of_c2 u O hO hu
-  have hgrad_v : ContDiffOn ℝ 1 (fun x => gradient v x) O :=
+  have hgrad_v : ContDiffOn ℝ 1 (fun x ↦ gradient v x) O :=
     gradient_c1_of_c2 v O hO hv
   have hF : ContDiffOn ℝ 1 F O :=
     (hu.of_le (by norm_num)).smul hgrad_v |>.sub ((hv.of_le (by norm_num)).smul hgrad_u)
@@ -993,7 +995,7 @@ lemma greens_second_identity (s : Set E) (u v : E → ℝ) (n : E → E)
   have hleft : ∫ x in s, div_field F x =
       ∫ x in s, (u x * laplacianWithin v (closure s) x -
         v x * laplacianWithin u (closure s) x) := by
-    exact setIntegral_congr_fun h_domain.is_open.measurableSet fun x hx => by
+    exact setIntegral_congr_fun h_domain.is_open.measurableSet fun x hx ↦ by
       rw [div_field_greens_identity_on s h_domain.is_open v u
         (hv.mono hsO) (hu.mono hsO) x hx]
       rw [← laplacianWithin_closure_eq_laplacian v s h_domain.is_open x hx,
@@ -1002,7 +1004,7 @@ lemma greens_second_identity (s : Set E) (u v : E → ℝ) (n : E → E)
       ∫ x in frontier s,
         (u x * ⟪gradientWithin v (closure s) x, n x⟫_ℝ -
           v x * ⟪gradientWithin u (closure s) x, n x⟫_ℝ) ∂surfaceArea := by
-    exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx => by
+    exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ by
       have hxO : x ∈ O := hsO (frontier_subset_closure hx)
       have hu_diff : DifferentiableAt ℝ u x :=
         (hu.contDiffAt (hO.mem_nhds hxO)).differentiableAt (by norm_num)
@@ -1044,16 +1046,16 @@ lemma greens_second_identity_harmonic (s : Set E) [h_domain : HasPDEDomain s]
     ∫ x in frontier s,
       (u x * ⟪n x, gradientWithin H (closure s) x⟫_ℝ -
         H x * ⟪n x, gradientWithin u (closure s) x⟫_ℝ) ∂surfaceArea = 0 := by
-  have h_integrand : (fun x =>
+  have h_integrand : (fun x ↦
       u x * ⟪n x, gradientWithin H (closure s) x⟫_ℝ -
         H x * ⟪n x, gradientWithin u (closure s) x⟫_ℝ) =
-      fun x => u x * ⟪gradientWithin H (closure s) x, n x⟫_ℝ -
+      fun x ↦ u x * ⟪gradientWithin H (closure s) x, n x⟫_ℝ -
         H x * ⟪gradientWithin u (closure s) x, n x⟫_ℝ := by
     funext x
     rw [real_inner_comm (n x), real_inner_comm (n x)]
   rw [h_integrand]
   rw [← apply_greens_second_identity s h_bound h_c1 hO hsO u H hu hH n hn]
-  rw [setIntegral_congr_fun h_domain.is_open.measurableSet fun x hx => by
+  rw [setIntegral_congr_fun h_domain.is_open.measurableSet fun x hx ↦ by
     rw [harmonic_laplacian_zero u s x hx hu_harm,
       harmonic_laplacian_zero H s x hx hH_harm]]
   simp

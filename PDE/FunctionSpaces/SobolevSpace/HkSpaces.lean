@@ -30,20 +30,20 @@ lemma eLpNorm_sq_toReal_mul {d : ℕ+}
       show (2 : ℝ≥0∞).toReal = 2 from by norm_num,
       ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num : (0:ℝ) ≤ 2),
       ENNReal.toReal_ofReal (by positivity),
-      Real.rpow_inv_rpow (integral_nonneg fun _ => by positivity) two_ne_zero]
+      Real.rpow_inv_rpow (integral_nonneg fun _ ↦ by positivity) two_ne_zero]
   simp only [Real.rpow_two, pow_two, Real.norm_eq_abs, abs_mul_abs_self]
 
 /-- product of HkU functions is integrable on U -/
 lemma HkU.integrable_val_mul {d : ℕ+} {k : ℕ} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (f g : HkU d k U hU) :
-    Integrable (fun x => f x * g x) (μU d U) :=
+    Integrable (fun x ↦ f x * g x) (μU d U) :=
   MemLp.integrable_mul f.property.1 g.property.1
 
 /-- product of weak derivatives of HkU functions is integrable on U -/
 lemma HkU.integrable_weakDeriv_mul {d : ℕ+} {k : ℕ} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (f g : HkU d k U hU)
     (n : ℕ+) (hn : n ≤ k) (s : Fin n → Fin d) :
-    Integrable (fun x => ((WkpU.weakDeriv f n hn s) : (Fin d → ℝ) → ℝ) x
+    Integrable (fun x ↦ ((WkpU.weakDeriv f n hn s) : (Fin d → ℝ) → ℝ) x
                        * ((WkpU.weakDeriv g n hn s) : (Fin d → ℝ) → ℝ) x) (μU d U) :=
   MemLp.integrable_mul (WkpU.weakDeriv_memLp f n hn s)
                               (WkpU.weakDeriv_memLp g n hn s)
@@ -52,14 +52,14 @@ lemma HkU.integrable_weakDeriv_mul {d : ℕ+} {k : ℕ} {U : Set (Fin d → ℝ)
     matching how the inner-product proof presents its goals. -/
 lemma HkU.coeFn_add {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} [Fact (1 ≤ p)] (f g : WkpU d k p U hU) :
-    ⇑(f + g) =ᵐ[μU d U] fun x => f x + g x :=
+    ⇑(f + g) =ᵐ[μU d U] fun x ↦ f x + g x :=
   WkpU.coeFn_add f g
 
 /-- `AEEqFun.coeFn_smul` similarly specialised. -/
 lemma HkU.coeFn_smul {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} [Fact (1 ≤ p)]
     (c : ℝ) (f : WkpU d k p U hU) :
-    ⇑(c • f) =ᵐ[μU d U] fun x => c • f x :=
+    ⇑(c • f) =ᵐ[μU d U] fun x ↦ c • f x :=
   WkpU.coeFn_smul c f
 
 /-- The weak derivative is additive: -/
@@ -68,7 +68,7 @@ lemma WkpU.weakDeriv_add {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
     (f g : WkpU d k p U hU) (n : ℕ+) (hn : n ≤ k) (s : Fin n → Fin d) :
     ((WkpU.weakDeriv (f + g) n hn s) : (Fin d → ℝ) → ℝ)
     =ᵐ[μU d U]
-    fun x => (WkpU.weakDeriv f n hn s : (Fin d → ℝ) → ℝ) x
+    fun x ↦ (WkpU.weakDeriv f n hn s : (Fin d → ℝ) → ℝ) x
            + (WkpU.weakDeriv g n hn s : (Fin d → ℝ) → ℝ) x := by
   obtain ⟨h_add, eq_add⟩ := WeakmultiDerivU_add U hU s f.val g.val
                               (WkpU.hasWeakDeriv f n hn s)
@@ -86,7 +86,7 @@ lemma WkpU.weakDeriv_smul {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
     (c : ℝ) (f : WkpU d k p U hU) (n : ℕ+) (hn : n ≤ k) (s : Fin n → Fin d) :
     ((WkpU.weakDeriv (c • f) n hn s) : (Fin d → ℝ) → ℝ)
     =ᵐ[μU d U]
-    fun x => c • (WkpU.weakDeriv f n hn s : (Fin d → ℝ) → ℝ) x := by
+    fun x ↦ c • (WkpU.weakDeriv f n hn s : (Fin d → ℝ) → ℝ) x := by
   obtain ⟨h_smul, eq_smul⟩ := WeakmultiDerivU_smul U hU s f.val c
                                 (WkpU.hasWeakDeriv f n hn s)
   have huniq := WeakmultiderivU_unique hU s (c • f).val
@@ -117,25 +117,25 @@ lemma HkU.innerFormula_norm_sq {d : ℕ+} {k : ℕ} {U : Set (Fin d → ℝ)} {h
   simp only [RCLike.re_to_real]
   change (WkpUNorm k 2 f)^2 = HkU.innerFormula f f
   simp only [HkU.innerFormula, WkpUNorm, WkpU.eNorm]
-  rw [if_neg (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)]
+  rw [ite_eq_right (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)]
 
   -- Block D — Fold `((X^(1/2)).toNNReal)²` to `X.toReal` (the algebraic identity
   -- (√X)² = X via `ENNReal.rpow_inv_rpow`), then distribute `.toReal` across the
   -- double sum.
   have hne : ∀ (n : Fin (k+1)) (s : Fin n.val → Fin d),
-      WkpU.derivELpNorm f n.val s ^ (2:ℝ) ≠ ⊤ := fun n s =>
+      WkpU.derivELpNorm f n.val s ^ (2:ℝ) ≠ ⊤ := fun n s ↦
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) (WkpU.derivELpNorm_ne_top f n s)
-  have key : ∀ X : ℝ≥0∞, ((X ^ ((1:ℝ)/2)).toNNReal : ℝ)^2 = X.toReal := fun X => by
+  have key : ∀ X : ℝ≥0∞, ((X ^ ((1:ℝ)/2)).toNNReal : ℝ)^2 = X.toReal := fun X ↦ by
     show ((X ^ ((1:ℝ)/2)).toReal)^2 = X.toReal
     rw [← ENNReal.toReal_pow, ← ENNReal.rpow_two, one_div,
         ENNReal.rpow_inv_rpow two_ne_zero]
   simp only [show (2 : ℝ≥0∞).toReal = 2 from by norm_num]
-  rw [key, ENNReal.toReal_sum (fun n _ => ENNReal.sum_ne_top.mpr fun s _ => hne n s),
-      Finset.sum_congr rfl (fun n _ => ENNReal.toReal_sum fun s _ => hne n s),
+  rw [key, ENNReal.toReal_sum (fun n _ ↦ ENNReal.sum_ne_top.mpr fun s _ ↦ hne n s),
+      Finset.sum_congr rfl (fun n _ ↦ ENNReal.toReal_sum fun s _ ↦ hne n s),
       Fin.sum_univ_succ]
 
   congr 1
-  · haveI : IsEmpty (Fin ((0 : Fin (k + 1)) : ℕ)) := Fin.isEmpty
+  · have : IsEmpty (Fin ((0 : Fin (k + 1)) : ℕ)) := Fin.isEmpty
     exact (Fintype.sum_unique _).trans (eLpNorm_sq_toReal_mul _ f.property.1)
   · apply Finset.sum_congr rfl
     intro n _
@@ -155,9 +155,9 @@ lemma HkU.innerFormula_conj_symm {d : ℕ+} {k : ℕ} {U : Set (Fin d → ℝ)} 
     (starRingEnd ℝ) (HkU.innerFormula g f) = HkU.innerFormula f g := by
   simp only [RCLike.conj_to_real, HkU.innerFormula]
   refine congrArg₂ (· + ·)
-    (integral_congr_ae (.of_forall fun _ => mul_comm _ _)) ?_
-  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
-    integral_congr_ae (.of_forall fun _ => mul_comm _ _)
+    (integral_congr_ae (.of_forall fun _ ↦ mul_comm _ _)) ?_
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+    integral_congr_ae (.of_forall fun _ ↦ mul_comm _ _)
 
 /-- The Hᵏ inner product is additive in the first argument. -/
 lemma HkU.innerFormula_add_left {d : ℕ+} {k : ℕ} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
@@ -244,7 +244,7 @@ lemma WkpU0.add_mem' {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
   obtain ⟨ψ, hψ_mem, hψ_lim⟩ := hf
   obtain ⟨ω, hω_mem, hω_lim⟩ := hg
   -- Candidate sequence: ψₙ + ωₙ. The W^{k,p}-convergence is just additivity of limits.
-  refine ⟨fun n => ψ n + ω n, ?_, hψ_lim.add hω_lim⟩
+  refine ⟨fun n ↦ ψ n + ω n, ?_, hψ_lim.add hω_lim⟩
   intro n
   obtain ⟨phi_psi, hψ_in, hψ_ae⟩ := hψ_mem n
   obtain ⟨phi_omega, hω_in, hω_ae⟩ := hω_mem n
@@ -261,7 +261,7 @@ lemma WkpU0.smul_mem' {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
     c • f ∈ closure (WkpU0.baseSet d k p U hU) := by
   rw [mem_closure_iff_seq_limit] at hf ⊢
   obtain ⟨ψ, hψ_mem, hψ_lim⟩ := hf
-  refine ⟨fun n => c • ψ n, ?_, hψ_lim.const_smul c⟩
+  refine ⟨fun n ↦ c • ψ n, ?_, hψ_lim.const_smul c⟩
   intro n
   obtain ⟨phi_psi, hψ_in, hψ_ae⟩ := hψ_mem n
   refine ⟨c • phi_psi, (Cc_inftyU d U).smul_mem c hψ_in, ?_⟩
@@ -367,7 +367,7 @@ noncomputable instance instInnerProductSpaceH1U0_dual {d : ℕ+}
     show inner ℝ (HkU0_riesz.symm (r • f)) (HkU0_riesz.symm g)
         = (starRingEnd ℝ) r * inner ℝ (HkU0_riesz.symm f) (HkU0_riesz.symm g)
     rw [map_smulₛₗ, inner_smul_left]
-    simp [starRingEnd_apply, star_trivial]
+    simp
 
 set_option maxHeartbeats 4000000 in
 /-- The Riesz map `HkU0_riesz : H¹₀ → (H¹₀)'` preserves the inner product (by construction of the
@@ -419,14 +419,14 @@ Schwarz combined with the L two norm bound on H one zero. -/
 noncomputable def L2ToHinv {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (f : Lp ℝ 2 (μU d U)) : H1U0_dual d U hU :=
   LinearMap.mkContinuous
-    { toFun     := fun v => inner ℝ f (WkpU.toLp v.val)
-      map_add'  := fun v₁ v₂ => by
+    { toFun     := fun v ↦ inner ℝ f (WkpU.toLp v.val)
+      map_add'  := fun v₁ v₂ ↦ by
         simp only [Submodule.coe_add, WkpU.toLp_add, inner_add_right]
-      map_smul' := fun c v => by
+      map_smul' := fun c v ↦ by
         simp only [Submodule.coe_smul, WkpU.toLp_smul, inner_smul_right, RingHom.id_apply,
           smul_eq_mul] }
     ‖f‖
-    (fun v => by
+    (fun v ↦ by
       calc ‖inner ℝ f (WkpU.toLp v.val)‖
           ≤ ‖f‖ * ‖WkpU.toLp v.val‖ := norm_inner_le_norm _ _
         _ ≤ ‖f‖ * ‖v‖                := by
@@ -438,19 +438,19 @@ noncomputable def L2ToHinvCLM {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen 
     Lp ℝ 2 (μU d U) →L[ℝ] H1U0_dual d U hU :=
   LinearMap.mkContinuous
     { toFun     := L2ToHinv
-      map_add'  := fun f₁ f₂ => by
+      map_add'  := fun f₁ f₂ ↦ by
         ext v
         show inner ℝ (f₁ + f₂) (WkpU.toLp v.val)
           = inner ℝ f₁ (WkpU.toLp v.val) + inner ℝ f₂ (WkpU.toLp v.val)
         exact inner_add_left _ _ _
-      map_smul' := fun c f => by
+      map_smul' := fun c f ↦ by
         ext v
         show inner ℝ (c • f) (WkpU.toLp v.val) = c * inner ℝ f (WkpU.toLp v.val)
         exact real_inner_smul_left _ _ _ }
     1
-    (fun f => by
+    (fun f ↦ by
       rw [one_mul]
-      refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg f) fun v => ?_
+      refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg f) fun v ↦ ?_
       show ‖inner ℝ f (WkpU.toLp v.val)‖ ≤ ‖f‖ * ‖v‖
       calc ‖inner ℝ f (WkpU.toLp v.val)‖
           ≤ ‖f‖ * ‖WkpU.toLp v.val‖ := norm_inner_le_norm _ _
@@ -475,14 +475,14 @@ noncomputable def H1U0_to_Hinv
     {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (u : H1U0 d U hU) : H1U0_dual d U hU :=
   LinearMap.mkContinuous
-    { toFun     := fun v => inner ℝ (WkpU.toLp u.val) (WkpU.toLp v.val)
-      map_add'  := fun v₁ v₂ => by
+    { toFun     := fun v ↦ inner ℝ (WkpU.toLp u.val) (WkpU.toLp v.val)
+      map_add'  := fun v₁ v₂ ↦ by
         simp only [Submodule.coe_add, WkpU.toLp_add, inner_add_right]
-      map_smul' := fun c v => by
+      map_smul' := fun c v ↦ by
         simp only [Submodule.coe_smul, WkpU.toLp_smul, inner_smul_right, RingHom.id_apply,
           smul_eq_mul] }
     (‖WkpU.toLp u.val‖)
-    (fun v => by
+    (fun v ↦ by
       calc ‖inner ℝ (WkpU.toLp u.val) (WkpU.toLp v.val)‖
           ≤ ‖WkpU.toLp u.val‖ * ‖WkpU.toLp v.val‖ := norm_inner_le_norm _ _
         _ ≤ ‖WkpU.toLp u.val‖ * ‖v‖                := by
@@ -495,21 +495,21 @@ noncomputable def H1U0_inclusion_Hinv
     H1U0 d U hU →L[ℝ] H1U0_dual d U hU :=
   LinearMap.mkContinuous
     { toFun     := H1U0_to_Hinv
-      map_add'  := fun u v => by
+      map_add'  := fun u v ↦ by
         ext w
         show inner ℝ (WkpU.toLp (u + v).val) (WkpU.toLp w.val)
           = inner ℝ (WkpU.toLp u.val) (WkpU.toLp w.val)
             + inner ℝ (WkpU.toLp v.val) (WkpU.toLp w.val)
         rw [Submodule.coe_add, WkpU.toLp_add, inner_add_left]
-      map_smul' := fun c u => by
+      map_smul' := fun c u ↦ by
         ext w
         show inner ℝ (WkpU.toLp (c • u).val) (WkpU.toLp w.val)
           = c * inner ℝ (WkpU.toLp u.val) (WkpU.toLp w.val)
         rw [Submodule.coe_smul, WkpU.toLp_smul, real_inner_smul_left] }
     1
-    (fun u => by
+    (fun u ↦ by
       rw [one_mul]
-      refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg u) fun v => ?_
+      refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg u) fun v ↦ ?_
       show ‖inner ℝ (WkpU.toLp u.val) (WkpU.toLp v.val)‖ ≤ ‖u‖ * ‖v‖
       calc ‖inner ℝ (WkpU.toLp u.val) (WkpU.toLp v.val)‖
           ≤ ‖WkpU.toLp u.val‖ * ‖WkpU.toLp v.val‖ := norm_inner_le_norm _ _
@@ -538,11 +538,11 @@ noncomputable instance instSecondCountableTopologyLp_ℝ_2_μU
     {d : ℕ+} (U : Set (Fin d → ℝ)) :
     SecondCountableTopology (Lp ℝ 2 (μU d U)) := by
   unfold μU
-  haveI : SecondCountableTopology (Fin d → ℝ) := inferInstance
-  haveI : BorelSpace (Fin d → ℝ) := Pi.borelSpace
-  haveI : MeasurableSpace.CountablyGenerated (Fin d → ℝ) :=
+  have : SecondCountableTopology (Fin d → ℝ) := inferInstance
+  have : BorelSpace (Fin d → ℝ) := Pi.borelSpace
+  have : MeasurableSpace.CountablyGenerated (Fin d → ℝ) :=
     BorelSpace.countablyGenerated
-  haveI : SFinite ((volume : Measure (Fin d → ℝ)).restrict U) := inferInstance
+  have : SFinite ((volume : Measure (Fin d → ℝ)).restrict U) := inferInstance
   exact inferInstance
 
 noncomputable instance instSeparableSpaceLp_ℝ_2_μU
@@ -551,7 +551,7 @@ noncomputable instance instSeparableSpaceLp_ℝ_2_μU
   inferInstance
 
 /- Planner strategy (iter 041, blueprint `thm:WkpU-second-countable`):
-   1. Target codomain: `PiLp 2 (fun _ : (Σ n : Fin (k+1), Fin n.val → Fin d) =>
+   1. Target codomain: `PiLp 2 (fun _ : (Σ n : Fin (k+1), Fin n.val → Fin d) ↦
       Lp ℝ 2 (μU d U))` — the sigma type enumerates the multi-indices (n, s); any finite
       index type enumerating them works. Each factor is second countable by the in-file
       instance `instSecondCountableTopologyLp_ℝ_2_μU`, and a finite (PiLp) product of
@@ -559,7 +559,7 @@ noncomputable instance instSeparableSpaceLp_ℝ_2_μU
       [verified: Mathlib/Analysis/Normed/Lp/PiLp.lean:563]. PiLp is defeq to Pi
       topologically, so the plain `Pi` instance also applies
       (`PiLp.continuousLinearEquiv` / `WithLp.equiv` transfers if needed).
-   2. The embedding: `Φ f := fun ⟨n, s⟩ => if h : n = 0 then WkpU.toLp f else
+   2. The embedding: `Φ f := fun ⟨n, s⟩ ↦ if h : n = 0 then WkpU.toLp f else
       WkpU.derivtoLp f ⟨n.val, _⟩ _ s` — the tuple of the L² class of f and all its weak
       derivatives (both projections exist in SobolevSpaces.lean: `WkpU.toLp`,
       `WkpU.derivtoLp`; mind the `ℕ+`/`Fin (k+1)` bookkeeping for the index).
@@ -626,19 +626,19 @@ the `W^{k,2}` norm is by definition the `PiLp 2` norm of the tuple of `L²` norm
 lemma WkpU.norm_toPiLp_eq {d : ℕ+} {k : ℕ}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} (f : WkpU d k 2 U hU) :
     ‖(WithLp.toLp 2 (WkpU.componentToLp f) :
-        PiLp 2 (fun _ : Σ n : Fin (k + 1), Fin n.val → Fin d => Lp ℝ 2 (μU d U)))‖ = ‖f‖ := by
+        PiLp 2 (fun _ : Σ n : Fin (k + 1), Fin n.val → Fin d ↦ Lp ℝ 2 (μU d U)))‖ = ‖f‖ := by
   rw [PiLp.norm_eq_sum (by norm_num : 0 < (2 : ℝ≥0∞).toReal)]
   show (∑ i : Σ n : Fin (k + 1), Fin n.val → Fin d,
         ‖WkpU.componentToLp f i‖ ^ (2 : ℝ≥0∞).toReal) ^ (1 / (2 : ℝ≥0∞).toReal)
       = WkpUNorm k 2 f
   have hne : ∀ (n : Fin (k + 1)) (s : Fin n.val → Fin d),
-      WkpU.derivELpNorm f n.val s ^ ((2 : ℝ≥0∞).toReal) ≠ ⊤ := fun n s =>
+      WkpU.derivELpNorm f n.val s ^ ((2 : ℝ≥0∞).toReal) ≠ ⊤ := fun n s ↦
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) (WkpU.derivELpNorm_ne_top f n s)
   rw [show WkpUNorm k 2 f = (WkpU.eNorm k 2 f).toReal from rfl]
   simp only [WkpU.eNorm]
-  rw [if_neg (by norm_num : (2 : ℝ≥0∞) ≠ ⊤), ← ENNReal.toReal_rpow,
-      ENNReal.toReal_sum (fun n _ => ENNReal.sum_ne_top.mpr fun s _ => hne n s),
-      Finset.sum_congr rfl (fun n _ => ENNReal.toReal_sum fun s _ => hne n s)]
+  rw [ite_eq_right (by norm_num : (2 : ℝ≥0∞) ≠ ⊤), ← ENNReal.toReal_rpow,
+      ENNReal.toReal_sum (fun n _ ↦ ENNReal.sum_ne_top.mpr fun s _ ↦ hne n s),
+      Finset.sum_congr rfl (fun n _ ↦ ENNReal.toReal_sum fun s _ ↦ hne n s)]
   simp only [WkpU.norm_componentToLp f, ENNReal.toReal_rpow]
   rw [← Finset.univ_sigma_univ, Finset.sum_sigma]
 
@@ -646,10 +646,10 @@ lemma WkpU.norm_toPiLp_eq {d : ℕ+} {k : ℕ}
 noncomputable def WkpU.toPiLpHom (d : ℕ+) (k : ℕ)
     (U : Set (Fin d → ℝ)) (hU : IsOpen U) :
     WkpU d k 2 U hU →+
-      PiLp 2 (fun _ : Σ n : Fin (k + 1), Fin n.val → Fin d => Lp ℝ 2 (μU d U)) :=
+      PiLp 2 (fun _ : Σ n : Fin (k + 1), Fin n.val → Fin d ↦ Lp ℝ 2 (μU d U)) :=
   AddMonoidHom.ofMapSub
-    (fun f => WithLp.toLp 2 (WkpU.componentToLp f))
-    (fun f g => PiLp.ext fun i => WkpU.componentToLp_sub f g i)
+    (fun f ↦ WithLp.toLp 2 (WkpU.componentToLp f))
+    (fun f g ↦ PiLp.ext fun i ↦ WkpU.componentToLp_sub f g i)
 
 /-- Second countability of the Sobolev space `W^{k,2}(U)`: it embeds isometrically into a
 finite product of `L²(U, μU)` spaces via the tuple of a function together with all of its
@@ -662,7 +662,7 @@ theorem WkpU.secondCountableTopology {d : ℕ+} {k : ℕ}
   -- hence a topological embedding into the second-countable PiLp product.
   have hiso : Isometry (WkpU.toPiLpHom d k U hU) :=
     AddMonoidHomClass.isometry_of_norm (WkpU.toPiLpHom d k U hU)
-      (fun f => WkpU.norm_toPiLp_eq f)
+      (fun f ↦ WkpU.norm_toPiLp_eq f)
   exact hiso.isEmbedding.secondCountableTopology
 
 /-- Separability of the H one zero space: `H¹₀(U)` is a closed subspace of `W^{1,2}(U)`,
@@ -678,7 +678,7 @@ separability. -/
 noncomputable instance instSeparableSpaceH1U0 {d : ℕ+}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     TopologicalSpace.SeparableSpace (H1U0 d U hU) := by
-  haveI := WkpU.secondCountableTopology (d := d) (k := 1) (U := U) (hU := hU)
+  have := WkpU.secondCountableTopology (d := d) (k := 1) (U := U) (hU := hU)
   exact TopologicalSpace.SecondCountableTopology.to_separableSpace
 
 /-- Separability of the H minus one dual transfers from H one zero via the Riesz

@@ -48,11 +48,11 @@ theorem exists_solutionMap_ns (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d 
     exact (norm_nonneg x).trans (mem_closedBall_zero_iff.1 hx)
   obtain ⟨u, hu, uc, hc, hae, h0, hbd⟩ := linNS_existence hd hs hν hT
     (stronglyMeasurable_lift hs hT.le hg)
-    (fun t => mem_closedBall_zero_iff.1 (Kato.lift_mem _ (l2emb_injective hs) hT.le hg t)) u₀
-  have hucR : ∀ t ∈ Icc 0 T, ‖uc t‖ ≤ R := fun t ht =>
+    (fun t ↦ mem_closedBall_zero_iff.1 (Kato.lift_mem _ (l2emb_injective hs) hT.le hg t)) u₀
+  have hucR : ∀ t ∈ Icc 0 T, ‖uc t‖ ≤ R := fun t ht ↦
     (pow_le_pow_iff_left₀ (norm_nonneg _) hR two_ne_zero).1 ((hbd t ht).trans hu₀)
-  refine ⟨⟨fun t => l2emb hs (uc t), (l2emb hs).continuous.comp hc.restrict⟩, u, uc,
-    fun t => ⟨uc t, mem_closedBall_zero_iff.2 (hucR t t.2), rfl⟩, hu, hc, hae, h0, hucR, ?_, ?_⟩
+  refine ⟨⟨fun t ↦ l2emb hs (uc t), (l2emb hs).continuous.comp hc.domRestrict⟩, u, uc,
+    fun t ↦ ⟨uc t, mem_closedBall_zero_iff.2 (hucR t t.2), rfl⟩, hu, hc, hae, h0, hucR, ?_, ?_⟩
   · filter_upwards [hae, ae_restrict_mem measurableSet_Ioc] with t h ht
     exact h ▸ hucR t (Ioc_subset_Icc_self ht)
   · filter_upwards [hae, ae_restrict_mem measurableSet_Ioc] with t h ht

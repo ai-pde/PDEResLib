@@ -28,7 +28,7 @@ structure IsPowerLawNonCutoff (K : CollisionKernel 3) (s γ : ℝ) : Prop where
   kinetic_power : ∀ r > 0, K.kin r = r ^ γ
   /-- The renormalized angular factor converges to a strictly positive constant. -/
   grazing_asymptotic : ∃ b₀ > (0 : ℝ),
-    Tendsto (fun θ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ)) (𝓝[>] 0) (𝓝 b₀)
+    Tendsto (fun θ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ)) (𝓝[>] 0) (𝓝 b₀)
 
 /-- The grazing asymptotic and off-grazing integrability give the angular
 tail bound used in the library's collision estimates. -/
@@ -72,13 +72,13 @@ theorem IsPowerLawNonCutoff.exists_measurable_kinetic_representative
     ∃ J : CollisionKernel 3, IsPowerLawNonCutoff J s γ ∧ Measurable J.kin ∧
       (∀ r ≥ 0, J.kin r = r ^ γ) ∧ K.collisionMeasure = J.collisionMeasure := by
   let J : CollisionKernel 3 :=
-    { K with kin := fun r => |r| ^ γ, kin_nonneg := fun r => Real.rpow_nonneg (abs_nonneg r) _ }
+    { K with kin := fun r ↦ |r| ^ γ, kin_nonneg := fun r ↦ Real.rpow_nonneg (abs_nonneg r) _ }
   have hJ (r : ℝ) (hr : 0 ≤ r) : J.kin r = r ^ γ := by simp [J, abs_of_nonneg hr]
   have hJm : Measurable J.kin := continuous_abs.measurable.pow_const _
   have hCollision := collisionMeasure_congr_kin_of_pos
-    (fun r hr => (hK.kinetic_power r hr).trans (hJ r hr.le).symm) (show K.ang = J.ang from rfl)
+    (fun r hr ↦ (hK.kinetic_power r hr).trans (hJ r hr.le).symm) (show K.ang = J.ang from rfl)
   exact ⟨J, ⟨hK.s_pos, hK.s_lt_one, hK.neg_three_lt_gamma, hK.forward_supported,
-    hK.measurable_angular, hK.angular_mass_finite, fun r hr => hJ r hr.le, hK.grazing_asymptotic⟩,
+    hK.measurable_angular, hK.angular_mass_finite, fun r hr ↦ hJ r hr.le, hK.grazing_asymptotic⟩,
     hJm, hJ, hCollision⟩
 
 end KineticTheory.Boltzmann.NonCutoff

@@ -19,7 +19,7 @@ of a representing family, and it is attained (by the derivatives of the Riesz re
 
 ## Main definitions
 
-* `PDEResLib.HkNeg.ofPiLp μ Ω k F : PiLp 2 (fun j => L²(Ω; FrobeniusMultilinear E F j)) →L[ℝ]
+* `PDEResLib.HkNeg.ofPiLp μ Ω k F : PiLp 2 (fun j ↦ L²(Ω; FrobeniusMultilinear E F j)) →L[ℝ]
   H^{-k}(Ω; F)`: the family `(f_j)_{j ≤ k}` acts by `v ↦ Σ_j ⟪f_j, D^j v⟫_{L²}`.
 * `PDEResLib.HkNeg.ofDerivLp μ Ω k F j hj`: a single term, `f ↦ (v ↦ ⟪f, D^j v⟫_{L²})`
   (the distribution `(-1)^j (D^j)^* f`; for `j = 1` it is `-div f`).
@@ -54,7 +54,7 @@ maps in an orthonormal basis, pointwise and in `L²`), `WkpSpace.inner_derivLp_z
 
 ## Implementation notes
 
-* The representing family lives in `PiLp 2 (fun j => L²(Ω; FrobeniusMultilinear E F j))`, the
+* The representing family lives in `PiLp 2 (fun j ↦ L²(Ω; FrobeniusMultilinear E F j))`, the
   target of the isometry `WkpSpace.toPiLp` defining the norm of `H^k`. Hence
   `ofPiLp g = ⟪g, toPiLp ·⟫`, the transpose of `toPiLp`, has norm at most `1`, and
   `ofPiLp (toPiLp w) = ⟪w, ·⟫` is the Riesz map: surjectivity and the norm identity are the Riesz
@@ -83,7 +83,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- Evaluation `A ↦ A m` of a multilinear map at `m : Fin j → E`, as a continuous linear map on
 `FrobeniusMultilinear E F j`. -/
 def applyCLM (m : Fin j → E) : FrobeniusMultilinear E F j →L[ℝ] F :=
-  (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j => E) F m).comp
+  (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ E) F m).comp
     (FrobeniusMultilinear.continuousLinearEquiv E F j : FrobeniusMultilinear E F j →L[ℝ] _)
 
 /-- `applyCLM m` evaluates at `m`. -/
@@ -95,7 +95,7 @@ theorem applyCLM_apply (m : Fin j → E) (A : FrobeniusMultilinear E F j) :
 /-- `‖A m‖ ≤ ‖A‖ Π_i ‖m i‖` for the Frobenius norm `‖A‖`. -/
 theorem norm_applyCLM_le (m : Fin j → E) :
     ‖(applyCLM m : FrobeniusMultilinear E F j →L[ℝ] F)‖ ≤ ∏ i, ‖m i‖ :=
-  ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun A =>
+  ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun A ↦
     (A.ofFrobenius.le_opNorm m).trans (by
       rw [mul_comm]
       exact mul_le_mul_of_nonneg_left (norm_ofFrobenius_le A) (by positivity))
@@ -111,25 +111,30 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- The Frobenius inner product of `1`-multilinear maps in an orthonormal basis `b`:
 `⟪A, B⟫ = Σᵢ ⟪A (bᵢ), B (bᵢ)⟫`. -/
 theorem inner_eq_sum_applyCLM (b : OrthonormalBasis ι ℝ E) (A B : FrobeniusMultilinear E F 1) :
-    ⟪A, B⟫ = ∑ i, ⟪applyCLM (fun _ => b i) A, applyCLM (fun _ => b i) B⟫ := by
+    ⟪A, B⟫ = ∑ i, ⟪applyCLM (fun _ ↦ b i) A, applyCLM (fun _ ↦ b i) B⟫ := by
   rw [inner_eq_frobeniusInnerWith b, frobeniusInnerWith,
     ← (Equiv.funUnique (Fin 1) ι).symm.sum_comp]
-  refine Fintype.sum_congr _ _ fun i => ?_
+  refine Fintype.sum_congr _ _ fun i ↦ ?_
   rfl
 
 /-- The `L²` inner product of `L²` functions with values in `FrobeniusMultilinear E F 1`, in an
 orthonormal basis `b`: `⟪f, g⟫ = Σᵢ ⟪f (bᵢ), g (bᵢ)⟫_{L²}`. -/
 theorem inner_lp_eq_sum_applyCLM {α : Type*} [MeasurableSpace α] {ν : Measure α}
     (b : OrthonormalBasis ι ℝ E) (f g : Lp (FrobeniusMultilinear E F 1) 2 ν) :
-    ⟪f, g⟫ = ∑ i, ⟪(applyCLM (fun _ => b i)).compLp f, (applyCLM (fun _ => b i)).compLp g⟫ := by
+    ⟪f, g⟫ = ∑ i, ⟪(applyCLM (fun _ ↦ b i)).compLp f, (applyCLM (fun _ ↦ b i)).compLp g⟫ := by
   simp_rw [L2.inner_def]
-  rw [← integral_finsetSum _ fun i _ => L2.integrable_inner _ _]
+  let U (i : ι) : Lp F 2 ν := (applyCLM (fun _ : Fin 1 ↦ b i)).compLp f
+  let V (i : ι) : Lp F 2 ν := (applyCLM (fun _ : Fin 1 ↦ b i)).compLp g
+  change (∫ x, ⟪f x, g x⟫ ∂ν) = ∑ i, ∫ x, ⟪U i x, V i x⟫ ∂ν
+  rw [← integral_finsetSum Finset.univ (f := fun i x ↦ ⟪U i x, V i x⟫)
+    fun i _ ↦ L2.integrable_inner (U i) (V i)]
   refine integral_congr_ae ?_
-  have hf := fun i => (applyCLM (F := F) (fun _ : Fin 1 => b i)).coeFn_compLp (p := 2) f
-  have hg := fun i => (applyCLM (F := F) (fun _ : Fin 1 => b i)).coeFn_compLp (p := 2) g
+  dsimp only [U, V]
+  have hf := fun i ↦ (applyCLM (F := F) (fun _ : Fin 1 ↦ b i)).coeFn_compLp (p := 2) f
+  have hg := fun i ↦ (applyCLM (F := F) (fun _ : Fin 1 ↦ b i)).coeFn_compLp (p := 2) g
   filter_upwards [ae_all_iff.2 hf, ae_all_iff.2 hg] with x hfx hgx
   rw [inner_eq_sum_applyCLM b]
-  exact Finset.sum_congr rfl fun i _ => by rw [hfx i, hgx i]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [hfx i, hgx i]
 
 end Inner
 
@@ -167,10 +172,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 variable (μ Ω k F) in
 /-- The isometry `v ↦ (D^j v)_{j ≤ k}` of `H^k₀(Ω; F)` into
-`PiLp 2 (fun j => L²(Ω; FrobeniusMultilinear E F j))` (`WkpSpace.toPiLp` on `H^k₀`), as a
+`PiLp 2 (fun j ↦ L²(Ω; FrobeniusMultilinear E F j))` (`WkpSpace.toPiLp` on `H^k₀`), as a
 continuous linear map. -/
 def toPiLpCLM : HkZero μ Ω k F →L[ℝ]
-    PiLp 2 (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)) :=
+    PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)) :=
   (WkpSpace.toPiLpₗᵢ μ Ω 2 k F).toContinuousLinearMap.comp (WkpZero μ Ω 2 k F).subtypeL
 
 /-- `HkZero.toPiLpCLM` is `WkpSpace.toPiLp`. -/
@@ -193,16 +198,17 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 variable (μ Ω k F) in
 /-- `ofPiLp` as a linear map. -/
 private def ofPiLpₗ :
-    PiLp 2 (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)) →ₗ[ℝ]
+    PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)) →ₗ[ℝ]
       HkNeg μ Ω k F where
   toFun g := (innerSL ℝ g).comp (HkZero.toPiLpCLM μ Ω k F)
   map_add' g g' := by ext v; simp
   map_smul' c g := by ext v; simp
 
+/-- The norm of `ofPiLpₗ μ Ω k F g` is bounded above by the norm of `g`. -/
 private theorem norm_ofPiLpₗ_le
-    (g : PiLp 2 (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω))) :
+    (g : PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω))) :
     ‖ofPiLpₗ μ Ω k F g‖ ≤ ‖g‖ :=
-  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg g) fun v =>
+  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg g) fun v ↦
     (norm_inner_le_norm g _).trans_eq (congrArg (‖g‖ * ·) (HkZero.norm_toPiLpCLM_apply v))
 
 variable (μ Ω k F) in
@@ -210,20 +216,20 @@ variable (μ Ω k F) in
 `H^{-k}(Ω; F)`: the functional `v ↦ ⟪g, (D^j v)_j⟫ = Σ_j ⟪f_j, D^j v⟫_{L²}`, i.e. the distribution
 `Σ_j (-1)^j (D^j)^* f_j`. It is the transpose of the isometry `HkZero.toPiLpCLM`. -/
 def ofPiLp :
-    PiLp 2 (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)) →L[ℝ]
+    PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)) →L[ℝ]
       HkNeg μ Ω k F :=
-  (ofPiLpₗ μ Ω k F).mkContinuous 1 fun g => (norm_ofPiLpₗ_le g).trans_eq (one_mul _).symm
+  (ofPiLpₗ μ Ω k F).mkContinuous 1 fun g ↦ (norm_ofPiLpₗ_le g).trans_eq (one_mul _).symm
 
 /-- `ofPiLp g` pairs `v ∈ H^k₀` with `g` through the isometry `toPiLp`. -/
 theorem ofPiLp_apply
-    (g : PiLp 2 (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)))
+    (g : PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)))
     (v : HkZero μ Ω k F) :
     ofPiLp μ Ω k F g v = ⟪g, WkpSpace.toPiLp μ Ω 2 k F v⟫ :=
   rfl
 
 /-- `ofPiLp g v = Σ_j ⟪f_j, D^j v⟫_{L²}`. -/
 theorem ofPiLp_apply_eq_sum
-    (g : PiLp 2 (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)))
+    (g : PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)))
     (v : HkZero μ Ω k F) :
     ofPiLp μ Ω k F g v = ∑ j : Fin (k + 1),
       ⟪g j, (v : WkpSpace μ Ω 2 k F).derivLp j (Nat.lt_succ_iff.1 j.2)⟫ := by
@@ -233,12 +239,12 @@ theorem ofPiLp_apply_eq_sum
 /-- Integral form of `ofPiLp`: `ofPiLp g v = Σ_j ∫_Ω ⟪f_j(x), D^j v(x)⟫ dμ`, with the Frobenius
 inner product of `j`-multilinear maps. -/
 theorem ofPiLp_apply_eq_sum_integral
-    (g : PiLp 2 (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)))
+    (g : PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)))
     (v : HkZero μ Ω k F) :
     ofPiLp μ Ω k F g v = ∑ j : Fin (k + 1), ∫ x in Ω, frobeniusInner j (g j x).ofFrobenius
       (weakIteratedFDeriv μ Ω j (v : WkpSpace μ Ω 2 k F) x) ∂μ := by
   rw [ofPiLp_apply_eq_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [WkpSpace.coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) (v : WkpSpace μ Ω 2 k F)]
@@ -252,7 +258,7 @@ theorem norm_ofPiLp_le : ‖ofPiLp μ Ω k F‖ ≤ 1 :=
 
 /-- `‖ofPiLp g‖_{H^{-k}} ≤ ‖g‖`. -/
 theorem norm_ofPiLp_apply_le
-    (g : PiLp 2 (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω))) :
+    (g : PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω))) :
     ‖ofPiLp μ Ω k F g‖ ≤ ‖g‖ :=
   ((ofPiLp μ Ω k F).le_of_opNorm_le norm_ofPiLp_le g).trans_eq (one_mul _)
 
@@ -275,19 +281,19 @@ theorem ofPiLp_toPiLp_riesz_symm (ℓ : HkNeg μ Ω k F) :
 /-- **Characterization of `H^{-k}(Ω; F)`**: every `ℓ ∈ H^{-k}` is `Σ_j (-1)^j (D^j)^* f_j` for a
 family `g = (f_j)_{j ≤ k}` of `L²` functions with `‖g‖ = ‖ℓ‖`. -/
 theorem exists_ofPiLp_eq (ℓ : HkNeg μ Ω k F) :
-    ∃ g : PiLp 2 (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)),
+    ∃ g : PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)),
       ofPiLp μ Ω k F g = ℓ ∧ ‖g‖ = ‖ℓ‖ := by
   refine ⟨_, ofPiLp_toPiLp_riesz_symm ℓ, ?_⟩
   rw [← WkpSpace.norm_def, ← HkZero.norm_def, LinearIsometryEquiv.norm_map]
 
 /-- `ofPiLp` is surjective onto `H^{-k}(Ω; F)`. -/
 theorem ofPiLp_surjective : Function.Surjective (ofPiLp μ Ω k F) :=
-  fun ℓ => (exists_ofPiLp_eq ℓ).imp fun _ h => h.1
+  fun ℓ ↦ (exists_ofPiLp_eq ℓ).imp fun _ h ↦ h.1
 
 /-- **The norm of `H^{-k}` is the least norm of a representing family**: `‖ℓ‖_{H^{-k}}` is the
 minimum of `‖g‖` over the families `g` with `ofPiLp g = ℓ`. -/
 theorem isLeast_norm_ofPiLp (ℓ : HkNeg μ Ω k F) :
-    IsLeast {r | ∃ g : PiLp 2 (fun j : Fin (k + 1) =>
+    IsLeast {r | ∃ g : PiLp 2 (fun j : Fin (k + 1) ↦
       Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)), ofPiLp μ Ω k F g = ℓ ∧ ‖g‖ = r} ‖ℓ‖ := by
   refine ⟨exists_ofPiLp_eq ℓ, ?_⟩
   rintro _ ⟨g, rfl, rfl⟩
@@ -317,10 +323,12 @@ private def ofDerivLpₗ (j : ℕ) (hj : j ≤ k) :
   map_add' f f' := by ext v; simp
   map_smul' c f := by ext v; simp
 
+/-- If `j ≤ k`, then the norm of `ofDerivLpₗ μ Ω k F j hj f` is bounded above by the norm of `f`.
+-/
 private theorem norm_ofDerivLpₗ_le (j : ℕ) (hj : j ≤ k)
     (f : Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)) :
     ‖ofDerivLpₗ μ Ω k F j hj f‖ ≤ ‖f‖ :=
-  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg f) fun v =>
+  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg f) fun v ↦
     (norm_inner_le_norm f _).trans (mul_le_mul_of_nonneg_left
       (WkpSpace.norm_derivLp_le j hj (v : WkpSpace μ Ω 2 k F)) (norm_nonneg f))
 
@@ -330,7 +338,7 @@ variable (μ Ω k F) in
 `j = 1`. -/
 def ofDerivLp (j : ℕ) (hj : j ≤ k) :
     Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω) →L[ℝ] HkNeg μ Ω k F :=
-  (ofDerivLpₗ μ Ω k F j hj).mkContinuous 1 fun f =>
+  (ofDerivLpₗ μ Ω k F j hj).mkContinuous 1 fun f ↦
     (norm_ofDerivLpₗ_le j hj f).trans_eq (one_mul _).symm
 
 /-- `ofDerivLp f v = ⟪f, D^j v⟫_{L²}`. -/
@@ -386,14 +394,15 @@ variable (μ Ω F) in
 /-- `lineDeriv` as a linear map. -/
 private def lineDerivₗ (w : E) : Lp F 2 (μ.restrict Ω) →ₗ[ℝ] H1Neg μ Ω F where
   toFun f := -(innerSL ℝ f).comp
-    (((applyCLM fun _ : Fin 1 => w).compLpL 2 (μ.restrict Ω)).comp
+    (((applyCLM fun _ : Fin 1 ↦ w).compLpL 2 (μ.restrict Ω)).comp
       ((WkpSpace.derivLpCLM ℝ μ Ω 2 1 F 1 le_rfl).comp (WkpZero μ Ω 2 1 F).subtypeL))
   map_add' f f' := by ext v; simp; ring
   map_smul' c f := by ext v; simp
 
+/-- The norm of `lineDerivₗ μ Ω F w f` is bounded above by `‖w‖ * ‖f‖`. -/
 private theorem norm_lineDerivₗ_le (w : E) (f : Lp F 2 (μ.restrict Ω)) :
     ‖lineDerivₗ μ Ω F w f‖ ≤ ‖w‖ * ‖f‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
   simp only [lineDerivₗ, LinearMap.coe_mk, AddHom.coe_mk, neg_apply, norm_neg]
   refine (norm_inner_le_norm f _).trans ?_
   rw [mul_comm ‖w‖, mul_assoc]
@@ -401,7 +410,7 @@ private theorem norm_lineDerivₗ_le (w : E) (f : Lp F 2 (μ.restrict Ω)) :
   refine (ContinuousLinearMap.norm_compLp_le _ _).trans ?_
   refine mul_le_mul ?_ (WkpSpace.norm_derivLp_le 1 le_rfl (v : WkpSpace μ Ω 2 1 F)) (norm_nonneg _)
     (norm_nonneg _)
-  simpa using norm_applyCLM_le (F := F) (fun _ : Fin 1 => w)
+  simpa using norm_applyCLM_le (F := F) (fun _ : Fin 1 ↦ w)
 
 variable (μ Ω F) in
 /-- The **distributional derivative** `∂_w f ∈ H^{-1}(Ω; F)` of `f ∈ L²(Ω; F)` along `w ∈ E`:
@@ -413,7 +422,7 @@ def lineDeriv (w : E) : Lp F 2 (μ.restrict Ω) →L[ℝ] H1Neg μ Ω F :=
 /-- `⟨∂_w f, v⟩ = -⟪f, ∂_w v⟫_{L²}`, with `∂_w v = Dv (w)` as an element of `L²(Ω; F)`. -/
 theorem lineDeriv_apply_eq_inner (w : E) (f : Lp F 2 (μ.restrict Ω)) (v : H1Zero μ Ω F) :
     lineDeriv μ Ω F w f v =
-      -⟪f, (applyCLM fun _ : Fin 1 => w).compLp ((v : WkpSpace μ Ω 2 1 F).derivLp 1 le_rfl)⟫ :=
+      -⟪f, (applyCLM fun _ : Fin 1 ↦ w).compLp ((v : WkpSpace μ Ω 2 1 F).derivLp 1 le_rfl)⟫ :=
   rfl
 
 /-- Integral form: `⟨∂_w f, v⟩ = -∫_Ω ⟪f(x), Dv(x) w⟫ dμ`. -/
@@ -423,7 +432,7 @@ theorem lineDeriv_apply (w : E) (f : Lp F 2 (μ.restrict Ω)) (v : H1Zero μ Ω 
   rw [lineDeriv_apply_eq_inner, L2.inner_def]
   congr 1
   refine integral_congr_ae ?_
-  filter_upwards [(applyCLM (F := F) fun _ : Fin 1 => w).coeFn_compLp (p := 2)
+  filter_upwards [(applyCLM (F := F) fun _ : Fin 1 ↦ w).coeFn_compLp (p := 2)
       ((v : WkpSpace μ Ω 2 1 F).derivLp 1 le_rfl),
     WkpSpace.coeFn_derivLp 1 le_rfl (v : WkpSpace μ Ω 2 1 F)] with x h1 h2
   rw [h1, h2, applyCLM_apply, weakFDeriv_apply]
@@ -449,7 +458,7 @@ theorem norm_ofLp_sub_sum_lineDeriv_le {ι : Type*} [Fintype ι] (w : ι → E)
     ‖HkNeg.ofLp μ Ω 1 F f₀ - ∑ i, lineDeriv μ Ω F (w i) (f i)‖ ≤
       ‖f₀‖ + ∑ i, ‖w i‖ * ‖f i‖ := by
   refine (norm_sub_le _ _).trans (add_le_add ?_ ((norm_sum_le _ _).trans
-    (Finset.sum_le_sum fun i _ => ?_)))
+    (Finset.sum_le_sum fun i _ ↦ ?_)))
   · exact ((HkNeg.ofLp μ Ω 1 F).le_of_opNorm_le HkNeg.norm_ofLp_le_one f₀).trans_eq (one_mul _)
   · exact (lineDeriv μ Ω F (w i)).le_of_opNorm_le (norm_lineDeriv_le (w i)) (f i)
 
@@ -463,7 +472,7 @@ theorem exists_eq_ofLp_sub_sum_lineDeriv [μ.IsAddHaarMeasure] {ι : Type*} [Fin
       ℓ = HkNeg.ofLp μ Ω 1 F f₀ - ∑ i, lineDeriv μ Ω F (b i) (f i) ∧
         ‖f₀‖ ^ 2 + ∑ i, ‖f i‖ ^ 2 = ‖ℓ‖ ^ 2 := by
   obtain ⟨f₀, f₁, rfl, hn⟩ := exists_eq_ofLp_add_ofDerivLp ℓ
-  refine ⟨f₀, fun i => (applyCLM fun _ : Fin 1 => b i).compLp f₁, ?_, ?_⟩
+  refine ⟨f₀, fun i ↦ (applyCLM fun _ : Fin 1 ↦ b i).compLp f₁, ?_, ?_⟩
   · ext v
     simp only [add_apply, sub_apply,
       FunLike.coe_sum, Finset.sum_apply, lineDeriv_apply_eq_inner,

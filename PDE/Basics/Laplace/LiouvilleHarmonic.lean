@@ -37,9 +37,9 @@ theorem solid_mean_value_3D {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : IsH
   have h_trans : ∫ y in ball x r, u y = ∫ z in ball (0 : E) r, u (x + z) := by
     rw [← hmp.setIntegral_preimage_emb hemb u (ball x r), h_preimage]
   -- Step 2: Apply polar integration (ball 0 r)
-  have hcont_ux : Continuous (fun z : E => u (x + z)) :=
+  have hcont_ux : Continuous (fun z : E ↦ u (x + z)) :=
     hu.continuous.comp (continuous_const.add continuous_id)
-  have h_int : IntegrableOn (fun z => u (x + z)) (ball (0 : E) r) :=
+  have h_int : IntegrableOn (fun z ↦ u (x + z)) (ball (0 : E) r) :=
     (hcont_ux.continuousOn.integrableOn_compact (isCompact_closedBall (0 : E) r)).mono_set
       ball_subset_closedBall
   -- Step 3: Sphere integral translation: ∫_{S(0,ρ)} u(x+z) dσ = ∫_{S(x,ρ)} u dσ
@@ -52,7 +52,7 @@ theorem solid_mean_value_3D {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : IsH
       · exact (continuous_add_const x).measurable
       · unfold surfaceArea
         have h := (isometry_add_right x).map_euclideanHausdorffMeasure (d := 2)
-        rw [Set.range_eq_univ.mpr (fun y => ⟨y - x, sub_add_cancel y x⟩),
+        rw [Set.range_eq_univ.mpr (fun y ↦ ⟨y - x, sub_add_cancel y x⟩),
             Measure.restrict_univ] at h
         exact h
     have hemb_surf : MeasurableEmbedding ((· + x) : E → E) :=
@@ -60,7 +60,7 @@ theorem solid_mean_value_3D {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : IsH
     have h_pre : ((· + x) : E → E) ⁻¹' sphere x ρ = sphere (0 : E) ρ := by
       ext z
       simp only [Set.mem_preimage, Metric.mem_sphere, dist_eq_norm, add_sub_cancel_right, sub_zero]
-    rw [show (fun z => u (x + z)) = (fun z => u (z + x)) from funext (fun z => by rw [add_comm])]
+    rw [show (fun z ↦ u (x + z)) = (fun z ↦ u (z + x)) from funext (fun z ↦ by rw [add_comm])]
     rw [← hmp_surf.setIntegral_preimage_emb hemb_surf u (sphere x ρ), h_pre]
   -- Step 4: Spherical MVP: ∫_{S(x,ρ)} u dσ = 4πρ² u(x)
   have h_sph_mvp : ∀ ρ : ℝ, 0 < ρ →
@@ -85,8 +85,8 @@ theorem solid_mean_value_3D {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : IsH
     exact setIntegral_congr_fun measurableSet_Ioo h_sphere_eq
   rw [h_radial_eq]
   -- Factor out u x from the integral
-  rw [show (fun ρ => 4 * π * ρ ^ 2 * u x) = (fun ρ => u x * (4 * π * ρ ^ 2)) from
-    funext (fun ρ => by ring)]
+  rw [show (fun ρ ↦ 4 * π * ρ ^ 2 * u x) = (fun ρ ↦ u x * (4 * π * ρ ^ 2)) from
+    funext (fun ρ ↦ by ring)]
   simp only [integral_const_mul]
   -- Now goal is: u x = (1 / vol) * (u x * ∫ ρ in Ioo 0 r, 4πρ²)
   -- Volume formula
@@ -100,7 +100,7 @@ theorem solid_mean_value_3D {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : IsH
     rw [← integral_Ioc_eq_integral_Ioo,
         show ∫ ρ in Set.Ioc (0 : ℝ) r, ρ ^ 2 = ∫ ρ in (0 : ℝ)..r, ρ ^ 2 from
           (intervalIntegral.integral_of_le hr.le).symm,
-        show (fun ρ : ℝ => ρ ^ 2) = (fun ρ : ℝ => ρ ^ (2 : ℕ)) from by
+        show (fun ρ : ℝ ↦ ρ ^ 2) = (fun ρ : ℝ ↦ ρ ^ (2 : ℕ)) from by
           ext; norm_cast,
         integral_pow, show (0 : ℝ) ^ (2 + 1) = 0 from by norm_num]
     ring
@@ -235,7 +235,7 @@ theorem liouville_bounded_3D {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : Is
   set δ := |u x - u y| with hδ_def
   have hδ_pos : 0 < δ := habs_pos
   have hd_pos : 0 < d := by
-    rw [hd_def]; exact dist_pos.mpr (fun heq => hne (by rw [heq]))
+    rw [hd_def]; exact dist_pos.mpr (fun heq ↦ hne (by rw [heq]))
   -- δ = |u(x)-u(y)| ≤ |u(x)| + |u(y)| ≤ 2M
   have hδ_le_2M : δ ≤ 2 * M := by
     calc δ = |u x - u y| := hδ_def
@@ -283,7 +283,7 @@ theorem liouville_bounded_3D {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : Is
 `Δ(φ ∘ ‖·‖)(x) = φ''(‖x‖) + (n − 1) φ'(‖x‖) / ‖x‖` (`Heat.laplacian` on `Heat.E n`). -/
 theorem laplacian_radial_general {n : ℕ} {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ) {x : Heat.E n}
     (hx : x ≠ 0) :
-    Heat.laplacian (fun y => φ ‖y‖) x =
+    Heat.laplacian (fun y ↦ φ ‖y‖) x =
       deriv (deriv φ) ‖x‖ + ((n : ℝ) - 1) * deriv φ ‖x‖ / ‖x‖ := by
   have hr : (0 : ℝ) < ‖x‖ := norm_pos_iff.mpr hx
   -- Extract differentiability from C² hypothesis
@@ -293,10 +293,10 @@ theorem laplacian_radial_general {n : ℕ} {φ : ℝ → ℝ} (hφ : ContDiff �
     exact h.2.2
   have hφ'_diff : Differentiable ℝ (deriv φ) := hφ'_cd.differentiable (by norm_num)
   -- Radial coefficient g(r) = φ'(r) / r
-  set g : ℝ → ℝ := fun r => deriv φ r / r
+  set g : ℝ → ℝ := fun r ↦ deriv φ r / r
   -- Gradient of φ ∘ ‖·‖ equals g(‖·‖) • · near x
-  have hgrad_eq : gradient (fun y => φ ‖y‖) =ᶠ[𝓝 x]
-      fun y : Heat.E n => g ‖y‖ • y := by
+  have hgrad_eq : gradient (fun y ↦ φ ‖y‖) =ᶠ[𝓝 x]
+      fun y : Heat.E n ↦ g ‖y‖ • y := by
     filter_upwards [IsOpen.mem_nhds isOpen_ne hx] with y hy
     exact (hasGradientAt_comp_norm hy (hφ_diff.differentiableAt.hasDerivAt)).gradient
   -- Derivative of g at ‖x‖ via quotient rule
@@ -321,20 +321,20 @@ theorem laplacian_radial_general {n : ℕ} {φ : ℝ → ℝ} (hφ : ContDiff �
 only requires `ContDiffOn ℝ 2 φ (Set.Ioi 0)` rather than global `ContDiff ℝ 2 φ`. -/
 theorem laplacian_radial_of_contDiffOn {n : ℕ} {φ : ℝ → ℝ} (hφ : ContDiffOn ℝ 2 φ (Set.Ioi 0))
     {x : Heat.E n} (hx : x ≠ 0) :
-    Heat.laplacian (fun y => φ ‖y‖) x =
+    Heat.laplacian (fun y ↦ φ ‖y‖) x =
       deriv (deriv φ) ‖x‖ + ((n : ℝ) - 1) * deriv φ ‖x‖ / ‖x‖ := by
   have hr : (0 : ℝ) < ‖x‖ := norm_pos_iff.mpr hx
   -- Extract local differentiability from ContDiffOn on the open set Ioi 0
-  have hφ_diff : ∀ y : Heat.E n, y ≠ 0 → DifferentiableAt ℝ φ ‖y‖ := fun y hy =>
+  have hφ_diff : ∀ y : Heat.E n, y ≠ 0 → DifferentiableAt ℝ φ ‖y‖ := fun y hy ↦
     (hφ.contDiffAt (Ioi_mem_nhds (norm_pos_iff.mpr hy))).differentiableAt (by norm_num)
   have hφ'_at : ContDiffAt ℝ 1 (deriv φ) ‖x‖ :=
     (hφ.contDiffAt (Ioi_mem_nhds hr)).derivWithin (by norm_num)
   have hφ'_diff_at : DifferentiableAt ℝ (deriv φ) ‖x‖ := hφ'_at.differentiableAt (by norm_num)
   -- Radial coefficient g(r) = φ'(r) / r
-  set g : ℝ → ℝ := fun r => deriv φ r / r
+  set g : ℝ → ℝ := fun r ↦ deriv φ r / r
   -- Gradient of φ ∘ ‖·‖ equals g(‖·‖) • · near x
-  have hgrad_eq : gradient (fun y => φ ‖y‖) =ᶠ[𝓝 x]
-      fun y : Heat.E n => g ‖y‖ • y := by
+  have hgrad_eq : gradient (fun y ↦ φ ‖y‖) =ᶠ[𝓝 x]
+      fun y : Heat.E n ↦ g ‖y‖ • y := by
     filter_upwards [IsOpen.mem_nhds isOpen_ne hx] with y hy
     exact (hasGradientAt_comp_norm hy (hφ_diff y hy).hasDerivAt).gradient
   -- Derivative of g at ‖x‖ via quotient rule
@@ -367,10 +367,10 @@ theorem radial_harmonic_const {n : ℕ} (hn : 2 ≤ n) {u : Heat.E n → ℝ} (h
     simp only [e₀, PiLp.norm_single, norm_one]
   have he₀_ne : e₀ ≠ 0 := by rw [← norm_ne_zero_iff]; simp [he₀]
   -- w(r) = u(r • e₀) is C² and u x = w ‖x‖
-  set w : ℝ → ℝ := fun r => u (r • e₀)
+  set w : ℝ → ℝ := fun r ↦ u (r • e₀)
   have hw : ContDiff ℝ 2 w :=
     hu.comp ((contDiff_id.smul contDiff_const : ContDiff ℝ ⊤ _).of_le le_top)
-  have huw : ∀ x, u x = w ‖x‖ := fun x => by
+  have huw : ∀ x, u x = w ‖x‖ := fun x ↦ by
     show u x = u (‖x‖ • e₀)
     rw [hrad x, hrad (‖x‖ • e₀)]
     congr 1
@@ -382,7 +382,7 @@ theorem radial_harmonic_const {n : ℕ} (hn : 2 ≤ n) {u : Heat.E n → ℝ} (h
     have hx : (r • e₀ : Heat.E n) ≠ 0 := by
       rw [ne_eq, smul_eq_zero, not_or]; exact ⟨hr.ne', he₀_ne⟩
     have h1 := hharm (r • e₀)
-    rw [show u = fun y => w ‖y‖ from funext huw, laplacian_radial_general hw hx] at h1
+    rw [show u = fun y ↦ w ‖y‖ from funext huw, laplacian_radial_general hw hx] at h1
     rwa [norm_smul, he₀, mul_one, Real.norm_of_nonneg hr.le] at h1
   -- Differentiability of w and deriv w
   have hw_diff : Differentiable ℝ w := hw.differentiable (by norm_num)
@@ -392,18 +392,18 @@ theorem radial_harmonic_const {n : ℕ} (hn : 2 ≤ n) {u : Heat.E n → ℝ} (h
   have hw'_cont : Continuous (deriv w) := hw'_diff.continuous
   -- Key: deriv w = 0 on (0, ∞) via auxiliary function h(t) = t^(n-1) * deriv w t
   -- which is constant on (0, ∞) (h' = 0 by the ODE) and h(t) → 0 as t → 0+
-  have h_cont : Continuous (fun t : ℝ => t ^ (n - 1) * deriv w t) :=
+  have h_cont : Continuous (fun t : ℝ ↦ t ^ (n - 1) * deriv w t) :=
     (continuous_pow (n - 1)).mul hw'_cont
   -- h(t) → 0 as t → 0+ (since h is continuous and h(0) = 0)
-  have h_lim : Tendsto (fun t => t ^ (n - 1) * deriv w t)
+  have h_lim : Tendsto (fun t ↦ t ^ (n - 1) * deriv w t)
       (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
-    have hmain : Tendsto (fun t : ℝ => t ^ (n - 1) * deriv w t) (nhds 0)
-        (nhds ((fun t : ℝ => t ^ (n - 1) * deriv w t) 0)) := h_cont.continuousAt.tendsto
+    have hmain : Tendsto (fun t : ℝ ↦ t ^ (n - 1) * deriv w t) (nhds 0)
+        (nhds ((fun t : ℝ ↦ t ^ (n - 1) * deriv w t) 0)) := h_cont.continuousAt.tendsto
     simp only [zero_pow hn1_ne, zero_mul] at hmain
     exact hmain.mono_left nhdsWithin_le_nhds
   -- HasDerivAt for h at any t > 0 gives 0 (product rule + ODE)
   have h_deriv_zero_at : ∀ t : ℝ, 0 < t →
-      HasDerivAt (fun s => s ^ (n - 1) * deriv w s) 0 t := by
+      HasDerivAt (fun s ↦ s ^ (n - 1) * deriv w s) 0 t := by
     intro t ht_pos
     have hprod := (hasDerivAt_pow (n - 1) t).mul (hw'_diff.differentiableAt.hasDerivAt)
     apply hprod.congr_deriv
@@ -422,15 +422,15 @@ theorem radial_harmonic_const {n : ℕ} (hn : 2 ≤ n) {u : Heat.E n → ℝ} (h
       r ^ (n - 1) * deriv w r = ε ^ (n - 1) * deriv w ε := by
     intro r hr ε hε hεr
     exact constant_of_has_deriv_right_zero h_cont.continuousOn
-      (fun t ht => (h_deriv_zero_at t (lt_of_lt_of_le hε ht.1)).hasDerivWithinAt)
+      (fun t ht ↦ (h_deriv_zero_at t (lt_of_lt_of_le hε ht.1)).hasDerivWithinAt)
       r ⟨hεr, le_rfl⟩
   have hderiv_zero : ∀ r : ℝ, 0 < r → deriv w r = 0 := by
     intro r hr
     suffices hsuff : r ^ (n - 1) * deriv w r = 0 from
       (mul_eq_zero.mp hsuff).resolve_left (pow_ne_zero _ hr.ne')
     -- h(ε) = h(r) for ε ∈ (0, r), and h(ε) → 0 as ε → 0+, so h(r) = 0
-    have h_ev : (fun ε => ε ^ (n - 1) * deriv w ε) =ᶠ[nhdsWithin 0 (Ioi 0)]
-        (fun _ => r ^ (n - 1) * deriv w r) := by
+    have h_ev : (fun ε ↦ ε ^ (n - 1) * deriv w ε) =ᶠ[nhdsWithin 0 (Ioi 0)]
+        (fun _ ↦ r ^ (n - 1) * deriv w r) := by
       filter_upwards [self_mem_nhdsWithin,
         nhdsWithin_le_nhds (Iio_mem_nhds hr)] with ε hε hεr
       exact (h_const_interval r hr ε hε hεr.le).symm
@@ -440,7 +440,7 @@ theorem radial_harmonic_const {n : ℕ} (hn : 2 ≤ n) {u : Heat.E n → ℝ} (h
     have h1 : ContinuousAt (deriv w) 0 := hw'_cont.continuousAt
     have h2 : Tendsto (deriv w) (nhdsWithin 0 (Ioi 0)) (nhds (deriv w 0)) :=
       h1.tendsto.mono_left nhdsWithin_le_nhds
-    have h3 : (deriv w) =ᶠ[nhdsWithin 0 (Ioi 0)] (fun _ => (0 : ℝ)) := by
+    have h3 : (deriv w) =ᶠ[nhdsWithin 0 (Ioi 0)] (fun _ ↦ (0 : ℝ)) := by
       filter_upwards [self_mem_nhdsWithin] with t ht
       exact hderiv_zero t ht
     exact tendsto_nhds_unique ((tendsto_congr' h3).mp h2) tendsto_const_nhds
@@ -449,7 +449,7 @@ theorem radial_harmonic_const {n : ℕ} (hn : 2 ≤ n) {u : Heat.E n → ℝ} (h
     suffices ∀ c, 0 ≤ c → w c = w 0 by intro a b ha hb; rw [this a ha, this b hb]
     intro c hc
     exact constant_of_has_deriv_right_zero (hw_diff.continuous.continuousOn)
-      (fun t ht => by
+      (fun t ht ↦ by
         have h0 : deriv w t = 0 := by
           rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
           · exact hderiv_w_zero
@@ -468,14 +468,14 @@ version of `laplacian_radial_of_contDiffOn` needed on annuli, where `φ` is only
 on an interval of radii. -/
 theorem laplacian_radial_of_contDiffOn_isOpen {n : ℕ} {φ : ℝ → ℝ} {S : Set ℝ} (hS : IsOpen S)
     (hφ : ContDiffOn ℝ 2 φ S) {x : Heat.E n} (hx : x ≠ 0) (hxS : ‖x‖ ∈ S) :
-    Heat.laplacian (fun y => φ ‖y‖) x =
+    Heat.laplacian (fun y ↦ φ ‖y‖) x =
       deriv (deriv φ) ‖x‖ + ((n : ℝ) - 1) * deriv φ ‖x‖ / ‖x‖ := by
   have hr : (0 : ℝ) < ‖x‖ := norm_pos_iff.mpr hx
   have hφ'_at : ContDiffAt ℝ 1 (deriv φ) ‖x‖ :=
     (hφ.contDiffAt (hS.mem_nhds hxS)).derivWithin (by norm_num)
   have hφ'_diff_at : DifferentiableAt ℝ (deriv φ) ‖x‖ := hφ'_at.differentiableAt (by norm_num)
-  set g : ℝ → ℝ := fun r => deriv φ r / r
-  have hgrad_eq : gradient (fun y => φ ‖y‖) =ᶠ[𝓝 x] fun y : Heat.E n => g ‖y‖ • y := by
+  set g : ℝ → ℝ := fun r ↦ deriv φ r / r
+  have hgrad_eq : gradient (fun y ↦ φ ‖y‖) =ᶠ[𝓝 x] fun y : Heat.E n ↦ g ‖y‖ • y := by
     have hS' : {y : Heat.E n | ‖y‖ ∈ S} ∈ 𝓝 x := (hS.preimage continuous_norm).mem_nhds hxS
     filter_upwards [IsOpen.mem_nhds isOpen_ne hx, hS'] with y hy hyS
     have hd : DifferentiableAt ℝ φ ‖y‖ :=

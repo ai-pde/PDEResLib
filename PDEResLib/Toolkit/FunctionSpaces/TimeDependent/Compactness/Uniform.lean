@@ -78,9 +78,9 @@ private theorem norm_sub_le_of_mem_closure_image {η Cη M : ℝ} (hη : 0 ≤ �
 calculus. -/
 private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Function.Injective j)
     {M : ℝ} {f : ℝ → X} {g : ℝ → Y} (hfM : ∀ᵐ t ∂(volume.restrict (Ioo a b)), ‖f t‖ ≤ M)
-    (hg : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => j (i (f t))) 1 g)
+    (hg : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ j (i (f t))) 1 g)
     (hgi : IntegrableOn g (Ioo a b)) :
-    ∃ v : C(Icc a b, B), (fun t => i (f t)) =ᵐ[volume.restrict (Ioo a b)] IccExtend hab.le v ∧
+    ∃ v : C(Icc a b, B), (fun t ↦ i (f t)) =ᵐ[volume.restrict (Ioo a b)] IccExtend hab.le v ∧
       (∀ t, v t ∈ closure (i '' closedBall 0 M)) ∧
       ∀ s t : Icc a b, j (v t) - j (v s) = ∫ τ in (s : ℝ)..t, g τ := by
   obtain ⟨ũ, hcont, hae, hFTC⟩ := hg.exists_continuousOn_Icc hab hgi
@@ -92,23 +92,23 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
     filter_upwards [hae, hfM] with t h1 h2
     exact ⟨h1, subset_closure ⟨f t, mem_closedBall_zero_iff.2 h2, rfl⟩⟩
   have hne : (j '' K).Nonempty := by
-    haveI : (ae (volume.restrict (Ioo a b))).NeBot :=
+    have : (ae (volume.restrict (Ioo a b))).NeBot :=
       ae_restrict_neBot.2 (by rw [Real.volume_Ioo]; simpa using hab)
     obtain ⟨t, ht⟩ := hgood.exists
     exact ⟨_, _, ht.2, rfl⟩
   -- `ũ` takes values in `j '' K` on `[a, b]`
   have hmem : ∀ t ∈ Icc a b, ũ t ∈ j '' K := by
-    have heq : EqOn (fun t => infDist (ũ t) (j '' K)) (fun _ => (0 : ℝ)) (Icc a b) := by
+    have heq : EqOn (fun t ↦ infDist (ũ t) (j '' K)) (fun _ ↦ (0 : ℝ)) (Icc a b) := by
       refine eqOn_Icc_of_ae_eq hab ((continuous_infDist_pt _).comp_continuousOn hcont)
-        continuousOn_const (hgood.mono fun t ht => ?_)
+        continuousOn_const (hgood.mono fun t ht ↦ ?_)
       show infDist (ũ t) (j '' K) = 0
       rw [ht.1]
       exact infDist_zero_of_mem ⟨_, ht.2, rfl⟩
     intro t ht
     rw [hjK.mem_iff_infDist_zero hne]
     exact heq ht
-  set w : ℝ → B := fun t => Function.invFunOn j K (ũ t) with hwdef
-  have hw : ∀ t ∈ Icc a b, w t ∈ K ∧ j (w t) = ũ t := fun t ht =>
+  set w : ℝ → B := fun t ↦ Function.invFunOn j K (ũ t) with hwdef
+  have hw : ∀ t ∈ Icc a b, w t ∈ K ∧ j (w t) = ũ t := fun t ht ↦
     ⟨Function.invFunOn_mem (hmem t ht), Function.invFunOn_eq (hmem t ht)⟩
   -- continuity of `w` on `[a, b]`, from Ehrling's lemma
   have hwc : ContinuousOn w (Icc a b) := by
@@ -119,7 +119,7 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
     obtain ⟨Cη, hCη0, hEhr⟩ := hi.exists_norm_le_mul_add_mul_norm_comp j hj hη0
     obtain ⟨δ, hδ, hδu⟩ := Metric.continuousOn_iff.1 hcont t ht (ε / (2 * (Cη + 1)))
       (by positivity)
-    refine ⟨δ, hδ, fun s hs hst => ?_⟩
+    refine ⟨δ, hδ, fun s hs hst ↦ ?_⟩
     have hd := hδu s hs hst
     rw [dist_eq_norm] at hd ⊢
     have h1 := norm_sub_le_of_mem_closure_image hη0.le hEhr (hw s hs).1 (hw t ht).1
@@ -132,7 +132,7 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
       rw [mul_div_assoc', div_lt_div_iff₀ (by positivity) two_pos]
       nlinarith
     linarith
-  refine ⟨⟨(Icc a b).restrict w, hwc.restrict⟩, ?_, fun t => (hw t t.2).1, fun s t => ?_⟩
+  refine ⟨⟨(Icc a b).domRestrict w, hwc.domRestrict⟩, ?_, fun t ↦ (hw t t.2).1, fun s t ↦ ?_⟩
   · filter_upwards [hgood, ae_restrict_mem measurableSet_Ioo] with t ht htI
     have htI' : t ∈ Icc a b := Ioo_subset_Icc_self htI
     rw [IccExtend_of_mem hab.le _ htI']
@@ -146,7 +146,8 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
 private theorem ae_norm_le_of_eLpNorm_top_le {E : Type*} [NormedAddCommGroup E] {μ : Measure ℝ}
     {f : ℝ → E} {C : ℝ≥0} (h : eLpNorm f ∞ μ ≤ C) : ∀ᵐ t ∂μ, ‖f t‖ ≤ C := by
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with t ht
-  rw [eLpNorm_exponent_top] at h
+  rw [eLpNorm_exponent_top
+    (aestronglyMeasurable_of_eLpNorm_ne_top (h.trans_lt ENNReal.coe_lt_top).ne)] at h
   have := ht.trans h
   rw [← ofReal_norm, ← ENNReal.ofReal_coe_nnreal] at this
   exact (ENNReal.ofReal_le_ofReal_iff C.coe_nonneg).1 this
@@ -158,9 +159,9 @@ continuous on `[a, b]` with values in `B`, and `j (v t) - j (v s) = ∫_s^t g`. 
 theorem exists_continuous_ae_eq_of_bounded_of_deriv (hab : a < b) (hi : IsCompactOperator i)
     (hj : Function.Injective j) {f : ℝ → X} {g : ℝ → Y}
     (hf : eLpNorm f ∞ (volume.restrict (Ioo a b)) ≠ ∞)
-    (hg : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => j (i (f t))) 1 g)
+    (hg : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ j (i (f t))) 1 g)
     (hgi : IntegrableOn g (Ioo a b)) :
-    ∃ v : C(Icc a b, B), (fun t => i (f t)) =ᵐ[volume.restrict (Ioo a b)] IccExtend hab.le v ∧
+    ∃ v : C(Icc a b, B), (fun t ↦ i (f t)) =ᵐ[volume.restrict (Ioo a b)] IccExtend hab.le v ∧
       ∀ s t : Icc a b, j (v t) - j (v s) = ∫ τ in (s : ℝ)..t, g τ := by
   obtain ⟨v, hv, -, hFTC⟩ := exists_rep hab hi hj
     (ae_norm_le_of_eLpNorm_top_le (C := (eLpNorm f ∞ _).toNNReal) (ENNReal.coe_toNNReal hf).ge)
@@ -175,15 +176,15 @@ spaces, and `1 < r`. If `f k` is bounded in `L^∞(a, b; X)` and the weak time d
 theorem exists_isCompact_closure_of_bounded_of_bounded_deriv (hab : a < b) (hr : 1 < r)
     (hi : IsCompactOperator i) (hj : Function.Injective j) {f : ι → ℝ → X} {g : ι → ℝ → Y}
     {C C' : ℝ≥0} (hfC : ∀ k, eLpNorm (f k) ∞ (volume.restrict (Ioo a b)) ≤ C)
-    (hg : ∀ k, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => j (i (f k t))) 1 (g k))
+    (hg : ∀ k, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ j (i (f k t))) 1 (g k))
     (hgC : ∀ k, eLpNorm (g k) r (volume.restrict (Ioo a b)) ≤ C') :
     ∃ v : ι → C(Icc a b, B),
-      (∀ k, (fun t => i (f k t)) =ᵐ[volume.restrict (Ioo a b)] IccExtend hab.le (v k)) ∧
+      (∀ k, (fun t ↦ i (f k t)) =ᵐ[volume.restrict (Ioo a b)] IccExtend hab.le (v k)) ∧
       IsCompact (closure (range v)) := by
-  have hgm : ∀ k, MemLp (g k) r (volume.restrict (Ioo a b)) := fun k =>
-    ⟨(hg k).2.1.aestronglyMeasurable, (hgC k).trans_lt ENNReal.coe_lt_top⟩
-  have hgi : ∀ k, IntegrableOn (g k) (Ioo a b) := fun k => (hgm k).integrable hr.le
-  choose v hv hvK hFTC using fun k =>
+  have hgm : ∀ k, MemLp (g k) r (volume.restrict (Ioo a b)) := fun k ↦
+    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hr).ne').2 ((hgC k).trans_lt ENNReal.coe_lt_top))
+  have hgi : ∀ k, IntegrableOn (g k) (Ioo a b) := fun k ↦ (hgm k).integrable hr.le
+  choose v hv hvK hFTC using fun k ↦
     exists_rep hab hi hj (ae_norm_le_of_eLpNorm_top_le (hfC k)) (hg k) (hgi k)
   refine ⟨v, hv, ?_⟩
   set K := closure (i '' closedBall (0 : X) C)
@@ -205,7 +206,7 @@ theorem exists_isCompact_closure_of_bounded_of_bounded_deriv (hab : a < b) (hr :
     set κ := Cη * C' with hκ
     have hκ0 : 0 ≤ κ := mul_nonneg hCη0 C'.coe_nonneg
     set δ := (ε / (2 * (κ + 1))) ^ θ⁻¹ with hδ
-    refine ⟨δ, by positivity, fun s t hst k => ?_⟩
+    refine ⟨δ, by positivity, fun s t hst k ↦ ?_⟩
     rw [dist_eq_norm]
     have h1 := norm_sub_le_of_mem_closure_image hη0.le hEhr (hvK k s) (hvK k t)
     have h2 : ‖j (v k s) - j (v k t)‖ ≤ |(s : ℝ) - t| ^ θ * C' := by
@@ -231,16 +232,16 @@ theorem exists_isCompact_closure_of_bounded_of_bounded_deriv (hab : a < b) (hr :
       _ < ε := by linarith
   -- Arzelà–Ascoli
   set Φ := ContinuousMap.isometryEquivBoundedOfCompact (Icc a b) B
-  have hA : IsCompact (closure (range fun k => Φ (v k))) := by
+  have hA : IsCompact (closure (range fun k ↦ Φ (v k))) := by
     refine BoundedContinuousFunction.arzela_ascoli K hK _ ?_ ?_
     · rintro _ t ⟨k, rfl⟩
       exact hvK k t
-    · refine (Metric.uniformEquicontinuous_iff.2 fun ε hε => ?_).equicontinuous
+    · refine (Metric.uniformEquicontinuous_iff.2 fun ε hε ↦ ?_).equicontinuous
       obtain ⟨δ, hδ, hδε⟩ := hmod ε hε
-      exact ⟨δ, hδ, fun s t hst => by rintro ⟨_, k, rfl⟩; exact hδε s t hst k⟩
-  have hrange : range v = Φ.symm '' range fun k => Φ (v k) := by
+      exact ⟨δ, hδ, fun s t hst ↦ by rintro ⟨_, k, rfl⟩; exact hδε s t hst k⟩
+  have hrange : range v = Φ.symm '' range fun k ↦ Φ (v k) := by
     rw [← range_comp]; simp [Function.comp_def]
-  have e := Φ.symm.toHomeomorph.image_closure (range fun k => Φ (v k))
+  have e := Φ.symm.toHomeomorph.image_closure (range fun k ↦ Φ (v k))
   rw [IsometryEquiv.coe_toHomeomorph] at e
   rw [hrange, ← e]
   exact hA.image Φ.symm.continuous
@@ -252,14 +253,14 @@ uniformly on `[a, b]` to a continuous function `w : C([a, b]; B)`. -/
 theorem exists_subseq_tendstoUniformly_of_bounded_of_bounded_deriv (hab : a < b) (hr : 1 < r)
     (hi : IsCompactOperator i) (hj : Function.Injective j) {f : ℕ → ℝ → X} {g : ℕ → ℝ → Y}
     {C C' : ℝ≥0} (hfC : ∀ n, eLpNorm (f n) ∞ (volume.restrict (Ioo a b)) ≤ C)
-    (hg : ∀ n, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => j (i (f n t))) 1 (g n))
+    (hg : ∀ n, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ j (i (f n t))) 1 (g n))
     (hgC : ∀ n, eLpNorm (g n) r (volume.restrict (Ioo a b)) ≤ C') :
     ∃ v : ℕ → C(Icc a b, B),
-      (∀ n, (fun t => i (f n t)) =ᵐ[volume.restrict (Ioo a b)] IccExtend hab.le (v n)) ∧
+      (∀ n, (fun t ↦ i (f n t)) =ᵐ[volume.restrict (Ioo a b)] IccExtend hab.le (v n)) ∧
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ w : C(Icc a b, B),
-        TendstoUniformly (fun n => ⇑(v (φ n))) w atTop := by
+        TendstoUniformly (fun n ↦ ⇑(v (φ n))) w atTop := by
   obtain ⟨v, hv, hK⟩ := exists_isCompact_closure_of_bounded_of_bounded_deriv hab hr hi hj hfC hg hgC
-  obtain ⟨w, -, φ, hφ, hlim⟩ := hK.tendsto_subseq fun n => subset_closure (mem_range_self n)
+  obtain ⟨w, -, φ, hφ, hlim⟩ := hK.tendsto_subseq fun n ↦ subset_closure (mem_range_self n)
   exact ⟨v, hv, φ, hφ, w, ContinuousMap.tendsto_iff_tendstoUniformly.1 hlim⟩
 
 end TimeDependent

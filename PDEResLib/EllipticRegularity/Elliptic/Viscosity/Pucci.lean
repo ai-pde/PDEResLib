@@ -2,7 +2,9 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Data.Real.Pointwise
+import Mathlib.Algebra.Group.Pointwise.Set.Basic
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Basic.Real.Pointwise
 
 /-!
 # Pucci extremal operators
@@ -27,6 +29,7 @@ is stated for the classes defined by `𝓜⁻` and `𝓜⁺` (Caffarelli–Cabr�
 -/
 
 open Matrix
+open scoped Pointwise
 
 noncomputable section
 
@@ -41,11 +44,11 @@ def ellipticSet (d : ℕ) (lam Lam : ℝ) : Set (Matrix (Fin d) (Fin d) ℝ) :=
 
 /-- The Pucci maximal operator `𝓜⁺(M) = sup_{A ∈ 𝒜} tr(A M)`. -/
 def pucciPlus (lam Lam : ℝ) (M : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
-  sSup ((fun A => (A * M).trace) '' ellipticSet d lam Lam)
+  sSup ((fun A ↦ (A * M).trace) '' ellipticSet d lam Lam)
 
 /-- The Pucci minimal operator `𝓜⁻(M) = inf_{A ∈ 𝒜} tr(A M)`. -/
 def pucciMinus (lam Lam : ℝ) (M : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
-  sInf ((fun A => (A * M).trace) '' ellipticSet d lam Lam)
+  sInf ((fun A ↦ (A * M).trace) '' ellipticSet d lam Lam)
 
 variable {lam Lam : ℝ} {M N : Matrix (Fin d) (Fin d) ℝ}
 
@@ -54,7 +57,7 @@ theorem trace_mul_nonneg_of_posSemidef {A B : Matrix (Fin d) (Fin d) ℝ} (hA : 
     (hB : B.PosSemidef) : 0 ≤ (A * B).trace := by
   obtain ⟨m, v, rfl⟩ := posSemidef_iff_eq_sum_vecMulVec.mp hB
   rw [Matrix.mul_sum, trace_sum]
-  refine Finset.sum_nonneg fun i _ => ?_
+  refine Finset.sum_nonneg fun i _ ↦ ?_
   rw [mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
   exact hA.dotProduct_mulVec_nonneg (v i)
 
@@ -94,20 +97,20 @@ theorem trace_mul_le_bound (hl : 0 ≤ lam) {A : Matrix (Fin d) (Fin d) ℝ}
 
 /-- The set `{tr(A M) : A ∈ 𝒜}` is nonempty. -/
 theorem pucci_image_nonempty (hlL : lam ≤ Lam) (M : Matrix (Fin d) (Fin d) ℝ) :
-    ((fun A => (A * M).trace) '' ellipticSet d lam Lam).Nonempty :=
+    ((fun A ↦ (A * M).trace) '' ellipticSet d lam Lam).Nonempty :=
   ⟨_, _, smul_one_mem_ellipticSet hlL, rfl⟩
 
 /-- The set `{tr(A M) : A ∈ 𝒜}` is bounded above (for `λ ≥ 0`). -/
 theorem pucci_image_bddAbove (hl : 0 ≤ lam) (M : Matrix (Fin d) (Fin d) ℝ) :
-    BddAbove ((fun A => (A * M).trace) '' ellipticSet d lam Lam) := by
+    BddAbove ((fun A ↦ (A * M).trace) '' ellipticSet d lam Lam) := by
   refine ⟨Lam * (1 + M * Mᵀ).trace / 2, ?_⟩
   rintro _ ⟨A, hA, rfl⟩
   exact trace_mul_le_bound hl hA M
 
 /-- `{tr(A M) : A ∈ 𝒜} = −{tr(A (−M)) : A ∈ 𝒜}`. -/
 theorem pucci_image_neg (M : Matrix (Fin d) (Fin d) ℝ) :
-    (fun A => (A * M).trace) '' ellipticSet d lam Lam =
-      -((fun A => (A * -M).trace) '' ellipticSet d lam Lam) := by
+    (fun A ↦ (A * M).trace) '' ellipticSet d lam Lam =
+      -((fun A ↦ (A * -M).trace) '' ellipticSet d lam Lam) := by
   ext x
   simp [trace_neg, neg_eq_iff_eq_neg]
 
@@ -173,8 +176,8 @@ theorem pucciMinus_add_pucciPlus_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
 theorem pucciPlus_smul {t : ℝ} (ht : 0 ≤ t) :
     pucciPlus lam Lam (t • M) = t * pucciPlus lam Lam M := by
   open Pointwise in
-  have : (fun A => (A * (t • M)).trace) '' ellipticSet d lam Lam =
-      t • (fun A => (A * M).trace) '' ellipticSet d lam Lam := by
+  have : (fun A ↦ (A * (t • M)).trace) '' ellipticSet d lam Lam =
+      t • (fun A ↦ (A * M).trace) '' ellipticSet d lam Lam := by
     rw [← Set.image_smul, Set.image_image]
     simp [trace_smul]
   rw [pucciPlus, this, Real.sSup_smul_of_nonneg ht, smul_eq_mul, pucciPlus]

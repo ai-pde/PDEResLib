@@ -34,7 +34,7 @@ theorem exists_local_bracket_maxwellian_product_le (p a b : ℝ) (hab : 2 * b < 
   let k : ℝ := (2 * Real.pi) ^ (-(3 : ℝ) / 2)
   let D := k ^ (-b) * k ^ a * Real.exp (a / 2)
   have hD : 0 ≤ D := by unfold D k; positivity
-  refine ⟨D * A, mul_nonneg hD hA, fun w y hwy => ?_⟩
+  refine ⟨D * A, mul_nonneg hD hA, fun w y hwy ↦ ?_⟩
   have hnw : ‖w‖ ≤ 1 + ‖y‖ := by linarith [norm_le_norm_sub_add w y]
   have hsq : ‖w‖ ^ 2 ≤ 2 * ‖y‖ ^ 2 + 2 := by
     have h := pow_le_pow_left₀ (norm_nonneg _) hnw 2
@@ -136,7 +136,7 @@ theorem exists_enorm_bracket_increment_local (ℓ : ℝ) (hℓ : 0 ≤ ℓ) :
         C * ENNReal.ofReal (bracket v ^ ℓ) * ‖w - v‖ₑ := by
   obtain ⟨D, hD, hTaylor⟩ := exists_enorm_local_bracketTaylorRemainder_le ℓ hℓ
   let W (v : V) := bracket v ^ ℓ
-  refine ⟨D + ENNReal.ofReal |ℓ|, by finiteness, fun v w hvw => ?_⟩
+  refine ⟨D + ENNReal.ofReal |ℓ|, by finiteness, fun v w hvw ↦ ?_⟩
   let d := w - v
   have hder : ‖fderiv ℝ W v d‖ₑ ≤
       ENNReal.ofReal |ℓ| * ENNReal.ofReal (bracket v ^ ℓ) * ‖d‖ₑ := by
@@ -159,7 +159,7 @@ theorem exists_enorm_bracket_increment_local (ℓ : ℝ) (hℓ : 0 ≤ ℓ) :
     exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hr (bracket_rpow_nonneg _ _))
   change ‖W w - W v‖ₑ ≤ _
   rw [← sub_add_cancel (W w - W v) (fderiv ℝ W v d)]
-  exact ((enorm_add_le _ _).trans (add_le_add hR' hder)).trans_eq (by rw [add_mul, add_mul])
+  exact ((eNorm_add_le _ _).trans (add_le_add hR' hder)).trans_eq (by rw [add_mul, add_mul])
 
 /-- AMUXY JFA 2012, Corollary 3.15, the two absolute local gain factors.
 Freezing the residual Gaussian at the incoming partner retains a second
@@ -194,7 +194,7 @@ theorem exists_enorm_localCommutator_gain_factors_of_bounds (ℓ : ℝ) (hℓ : 
     rw [postVel_sub_self_eq_neg, norm_neg]
     exact (norm_postVelStar_zero_le (v - u) hσ).trans hlocal
   have habs : ‖Δ‖ₑ ≤ A * ENNReal.ofReal (bracket w ^ ℓ) * ‖w - v‖ₑ := by
-    simpa only [Δ, norm_sub_rev v w, enorm_sub_rev] using hAbs w v (by rwa [norm_sub_rev])
+    simpa only [Δ, norm_sub_rev v w, eNorm_sub_rev] using hAbs w v (by rwa [norm_sub_rev])
   have h₁ : ENNReal.ofReal (bracket w ^ ℓ) * ‖R w y‖ₑ ≤ ENNReal.ofReal B := by
     rw [← ofReal_norm, ← ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
     exact ENNReal.ofReal_le_ofReal (hR₁ w y hwy)
@@ -205,7 +205,7 @@ theorem exists_enorm_localCommutator_gain_factors_of_bounds (ℓ : ℝ) (hℓ : 
       ← ENNReal.ofReal_mul hB]
     apply ENNReal.ofReal_le_ofReal
     simpa only [hy, norm_neg] using hR₂ w y u hwy hwu
-  constructor <;> rw [enorm_mul]
+  constructor <;> rw [eNorm_mul]
   · refine (mul_le_mul' le_rfl habs).trans ?_
     calc
       _ = A * (ENNReal.ofReal (bracket w ^ ℓ) * ‖R w y‖ₑ) * ‖w - v‖ₑ := by
@@ -246,7 +246,7 @@ theorem exists_localCommutatorGaussian_first_difference_le (ℓ : ℝ) :
     (by norm_num [a, b]) (by norm_num [a])
   obtain ⟨L, hL, hLip⟩ := exists_abs_stdMaxwellian_rpow_sub_le_min (d := 3) (a := b)
     (by norm_num [b])
-  refine ⟨A * B * L, by positivity, fun w v u hw hv => ?_⟩
+  refine ⟨A * B * L, by positivity, fun w v u hw hv ↦ ?_⟩
   have hM (z : V) (p : ℝ) := Real.rpow_pos_of_pos (stdMaxwellian_pos z) p
   have he : localCommutatorGaussian w u - localCommutatorGaussian v u =
       (M w ^ (-b) * M u ^ a) * (M v ^ (-b) * M u ^ a) * (M v ^ b - M w ^ b) := by

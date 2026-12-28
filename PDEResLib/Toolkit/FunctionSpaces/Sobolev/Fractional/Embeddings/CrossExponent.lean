@@ -47,7 +47,7 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpa
 private theorem exists_norm_sub_le_of_isBounded {Ω : Set E} (hb : Bornology.IsBounded Ω) :
     ∃ R : ℝ, ∀ x ∈ Ω, ∀ y ∈ Ω, ‖x - y‖ ≤ R := by
   obtain ⟨C, hC⟩ := hb.exists_norm_le
-  exact ⟨C + C, fun x hx y hy => (norm_sub_le x y).trans (add_le_add (hC x hx) (hC y hy))⟩
+  exact ⟨C + C, fun x hx y hy ↦ (norm_sub_le x y).trans (add_le_add (hC x hx) (hC y hy))⟩
 
 section SameBand
 
@@ -74,13 +74,13 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
   · rcases hqp.lt_or_eq with hqp | rfl
     · obtain ⟨C, hC, hle⟩ := exists_fracDiffENorm_le_mul (μ := μ) (G := G) hb
         (zero_lt_one.trans_le hq1).ne' hqp hσθ
-      exact (hle g hg.1).trans_lt (ENNReal.mul_lt_top hC.lt_top hgθ.lt_top)
-    · exact fracDiffENorm_lt_top_of_le hp1 hp hb.measure_lt_top.ne hσ0 hσθ.le hg.1 hgθ hg.2.ne
-  have hMorrey : n < θ * p.toReal → fracDiffENorm μ Ω ⊤ (θ - n / p.toReal) g < ⊤ := fun hθn => by
+      exact (hle g hg.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top hgθ.lt_top)
+    · exact fracDiffENorm_lt_top_of_le hp1 hp hb.measure_lt_top.ne hσ0 hσθ.le hg.aestronglyMeasurable hgθ hg.eLpNorm_ne_top
+  have hMorrey : n < θ * p.toReal → fracDiffENorm μ Ω ⊤ (θ - n / p.toReal) g < ⊤ := fun hθn ↦ by
     obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := G) hb hΩ hp1 hp hθ0
       hθ1 hθn
-    exact (hle g hg.1).trans_lt (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
-      ⟨hg.2, hgθ.lt_top⟩))
+    exact (hle g hg.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
+      ⟨hg.eLpNorm_lt_top, hgθ.lt_top⟩))
   -- `q = ∞`: Morrey
   rcases eq_or_ne q ⊤ with rfl | hqt
   · simp only [ENNReal.toReal_top, inv_zero, mul_zero, sub_zero] at hsob
@@ -96,7 +96,7 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
   · -- Hölder leg
     set α := θ - n / p.toReal
     have hH := hMorrey hθn
-    have h := fracDiffENorm_rpow_le_of_fracDiffENorm_top (μ := μ) (Ω := Ω) (g := g) hp0
+    have h := fracDiffENorm_rpow_le_of_fracDiffENorm_top (μ := μ) (Ω := Ω) (g := g) hg.aestronglyMeasurable hp0
       hpq.le hqt hH.ne σ
     set τ := (σ * q.toReal - α * (q.toReal - p.toReal)) / p.toReal
     have hτθ : τ ≤ θ := by
@@ -175,7 +175,7 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
       obtain ⟨C, hC, hle⟩ := hL.exists_eLpNorm_le_fracDiffENorm μ G hΩ hb hp1 hp hpq₂ (s := θ)
         (by rw [one_div, one_div, hq₂x]; simp only [x, ι]; linarith)
       exact ((hle g hg).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
-        ⟨hg.2, hgθ.lt_top⟩))).ne
+        ⟨hg.eLpNorm_lt_top, hgθ.lt_top⟩))).ne
     set ϑ := (q.toReal⁻¹ - x) / (p.toReal⁻¹ - x)
     have hden : 0 < p.toReal⁻¹ - x := by
       have : q.toReal⁻¹ < p.toReal⁻¹ := inv_strictAnti₀ hP hPQ
@@ -199,7 +199,7 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
         have : σ * (θ / n - η) - (D / n + σ / n - η) * θ = η * (θ - σ) - θ * D / n := by ring
         linarith
       exact lt_of_mul_lt_mul_right key hden.le
-    exact fracDiffENorm_lt_top_of_fracDiffENorm_ne_top hb hp0 hp hq₂1 hq₂t hϑ0 hϑ1 hrel hσϑ hg.1 hgθ
+    exact fracDiffENorm_lt_top_of_fracDiffENorm_ne_top hb hp0 hp hq₂1 hq₂t hϑ0 hϑ1 hrel hσϑ hg.aestronglyMeasurable hgθ
         hg₂
 
 end SameBand
@@ -227,7 +227,7 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
   have hQ0 : 0 ≤ q.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
   -- the integer part
   have hcond : ∀ j : ℕ, (j : ℝ) ≤ s → q ≤ p ∨ p.toReal⁻¹ - (t - j) / n < q.toReal⁻¹ :=
-    fun j hj => by
+    fun j hj ↦ by
     rcases le_or_gt q p with h' | -
     · exact Or.inl h'
     right
@@ -236,7 +236,7 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
     rw [e, div_lt_iff₀ hn]
     linarith
   refine ⟨h.memWkp_of_hasConeCondition hΩc hb hp1 hp ht (hm.trans hst.le) hq1
-    (hcond _ hm), fun hσ => ?_⟩
+    (hcond _ hm), fun hσ ↦ ?_⟩
   -- the fractional part
   set m := ⌊s⌋₊ with hmdef
   set σ := Int.fract s with hσdef
@@ -266,7 +266,7 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
     have ha1 : 1 ≤ a := ENNReal.one_le_inv_ofReal ((min_le_left _ _).trans hPi1)
     have hat : a ≠ ⊤ := ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hx0).ne'
     have hcondA : ∀ j : ℕ, j ≤ m + 1 → a ≤ p ∨ p.toReal⁻¹ - (t - j) / n < a.toReal⁻¹ :=
-      fun j hj => by
+      fun j hj ↦ by
       by_cases hyp : y ≤ p.toReal⁻¹
       · right
         rw [hax, hx, min_eq_right hyp, hy]
@@ -290,10 +290,7 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
     have hW : MemWkp μ Ω p 1 (weakIteratedFDeriv μ Ω m f) :=
       h.1.weakIteratedFDeriv_memWkp (by omega)
     have hDg' : MemLp (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω m f)) a (μ.restrict Ω) :=
-      (hDA.congr_norm ((continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (m + 1) => E)
-        F).continuous.comp_aestronglyMeasurable hDA.1) (Filter.Eventually.of_forall fun x =>
-        (LinearIsometryEquiv.norm_map _ _).symm)).ae_eq
-        (h.1.hasWeakFDeriv_weakIteratedFDeriv hlt).weakFDeriv_ae_eq.symm
+      h.1.memLp_weakFDeriv_weakIteratedFDeriv hlt hDA
     have hgW : MemWkp μ Ω a 1 (weakIteratedFDeriv μ Ω m f) :=
       memWkp_one_iff.2 ⟨hgA, _, hW.hasWeakFDeriv_weakFDeriv le_rfl, hDg'⟩
     have hθ0 : 0 < θ := by rw [hθ]; linarith

@@ -36,7 +36,7 @@ private theorem exists_scaled_gradient_pairing_le :
   have htwo : eLpNorm (fderiv ℝ Tᵣ) 2 volume ≤
       D * ENNReal.ofReal L * eLpNorm T 2 volume := by
     have hb := FourierL2.eLpNorm_fderiv_re_two_le_of_fourier_support_ball T
-      (R := 2 * L) (by positivity) (fun ξ hξ => (hTs ξ hξ).le)
+      (R := 2 * L) (by positivity) (fun ξ hξ ↦ (hTs ξ hξ).le)
     refine hb.trans_eq ?_
     rw [finrank_euclideanSpace_fin, Nat.cast_ofNat, show 2 * Real.pi * (2 * L) = 4 * Real.pi * L by
       ring, ENNReal.ofReal_mul (by positivity)]
@@ -91,11 +91,11 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_bounded_kinet
     {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hf : IsForwardSupported K) (hs₀ : 0 < s) (hs : s < 1) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧
-      ∀ {φ : ℝ → ℝ}, Measurable φ → Integrable (fun z : Vel 3 => (φ ‖z‖ : ℂ)) →
+      ∀ {φ : ℝ → ℝ}, Measurable φ → Integrable (fun z : Vel 3 ↦ (φ ‖z‖ : ℂ)) →
       ∀ {M : ℝ}, 0 ≤ M → (∀ u > 0, |φ u| ≤ M * u ^ (-2 * s)) →
       ∀ {g : Vel 3 → ℝ}, Measurable g → Integrable g →
       ∀ H : 𝓢(Vel 3, ℝ), ∀ T : 𝓢(Vel 3, ℂ), (∀ v, (T v).im = 0) →
-      Tendsto (fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) φ g H T)
+      Tendsto (fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) φ g H T)
         (𝓝[>] 0) (𝓝 (signedWeakCollision K φ g H T)) →
       ∀ L : ℝ, 0 < L → (∀ ξ, 𝓕 (T : Vel 3 → ℂ) ξ ≠ 0 → ‖ξ‖ < 2 * L) →
       ‖signedWeakCollision K φ g H T‖ₑ ≤
@@ -116,7 +116,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_bounded_kinet
     unfold smallDisplacementIndicator
     split_ifs <;> norm_num
   have hψ₀ (a : ℝ) (ha : 1 < a) : smallDisplacementIndicator a = 0 :=
-    if_neg (not_le_of_gt ha)
+    ite_eq_right (not_le_of_gt ha)
   have ha (z : Vel 3) : ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖φ ‖z‖‖ₑ ≤ ENNReal.ofReal M := by
     by_cases hz : z = 0
     · simp [hz, Real.zero_rpow (by positivity : 2 * s ≠ 0)]
@@ -133,11 +133,14 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_bounded_kinet
   have hT (v : Vel 3) : ((Tᵣ v : ℝ) : ℂ) = T v :=
     Complex.ext rfl (by simpa only [Complex.ofReal_im] using (hTr v).symm)
   have hnT : eLpNorm Tᵣ 2 volume = eLpNorm T 2 volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun v => by rw [← hT v, Complex.norm_real])
+    eLpNorm_congr_norm_ae Tᵣ.continuous.aestronglyMeasurable
+      T.continuous.aestronglyMeasurable (ae_of_all _ fun v ↦ by
+        change ‖Tᵣ v‖ = ‖T v‖
+        rw [← hT v, Complex.norm_real])
   have hHess : eLpNorm (fderiv ℝ (fderiv ℝ Tᵣ)) 2 volume ≤
       E * ENNReal.ofReal (L ^ 2) * eLpNorm T 2 volume := by
     have hb := FourierL2.eLpNorm_fderiv_fderiv_re_le_of_fourier_support_ball T
-      (R := 2 * L) (by positivity) (fun ξ hξ => (hTs ξ hξ).le)
+      (R := 2 * L) (by positivity) (fun ξ hξ ↦ (hTs ξ hξ).le)
     rw [finrank_euclideanSpace_fin] at hb
     norm_num only [Nat.cast_ofNat, show (3 : ℝ≥0∞) ^ 2 = 9 by norm_num] at hb
     refine hb.trans_eq ?_
@@ -155,7 +158,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_bounded_kinet
       ENNReal.ofReal (L ^ (2 * s)) := by
     rw [Real.inv_rpow hL.le, ← Real.rpow_neg hL.le, ← Real.rpow_natCast]
     exact hpow _ _ (by norm_num)
-  refine le_of_tendsto hlim.enorm ?_
+  refine le_of_tendsto hlim.eNorm ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   have hε' : 0 < ε := hε
   let U (z : Vel 3) := ∫ σ : sphere (0 : Vel 3) 1,
@@ -170,7 +173,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_bounded_kinet
   rw [hcast, ← ofReal_norm, Complex.norm_real, ofReal_norm, add_mul, add_mul]
   calc
     ‖W‖ₑ = ‖(W + I) - I‖ₑ := by rw [add_sub_cancel_right]
-    _ ≤ ‖I‖ₑ + ‖W + I‖ₑ := by rw [add_comm ‖I‖ₑ ‖W + I‖ₑ]; exact enorm_sub_le
+    _ ≤ ‖I‖ₑ + ‖W + I‖ₑ := by rw [add_comm ‖I‖ₑ ‖W + I‖ₑ]; exact eNorm_sub_le
     _ ≤ _ := by
       apply add_le_add
       · have hI := h.enorm_integral_cutoff_firstOrder_le_one hs hε' hL hψ
@@ -223,8 +226,8 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_small_output_le_of_
     hf hs₀ hs
   refine ⟨B, hB, ?_⟩
   intro φ hφ P hP M hM hweighted g hg hgi H T hTr L hL hTs
-  have hφi : Integrable (fun z : Vel 3 => (φ ‖z‖ : ℂ)) :=
-    P.integrable.congr (ae_of_all _ fun z => (hP z).symm)
+  have hφi : Integrable (fun z : Vel 3 ↦ (φ ‖z‖ : ℂ)) :=
+    P.integrable.congr (ae_of_all _ fun z ↦ (hP z).symm)
   exact hbound hφ hφi hM hweighted hg hgi H T hTr
     (h.tendsto_signedWeakCollision_angularTruncation_of_schwartz
       (by decide) hs₀.le hs hφ P hP hgi H.integrable T) L hL hTs

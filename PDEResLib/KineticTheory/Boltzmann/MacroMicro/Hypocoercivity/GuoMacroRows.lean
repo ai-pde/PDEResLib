@@ -16,25 +16,25 @@ private theorem zeroCoefficients_field (v : Vel 3) : zeroCoefficients.field v = 
   simp [zeroCoefficients, MacroCoefficients.field, MacroCoefficients.polynomial]
 
 private theorem modeDualMoment_of_expansion (f : ModeVelocity) (r : MacroMomentIdx → ℝ)
-    (hf : (f : Vel 3 → ℝ) =ᵐ[volume] fun v => ∑ i, r i * macroMomentSchwartz i v)
+    (hf : (f : Vel 3 → ℝ) =ᵐ[volume] fun v ↦ ∑ i, r i * macroMomentSchwartz i v)
     (i : MacroMomentIdx) : modeDualMoment i f = r i := by
   let φ (j : MacroMomentIdx) : ModeVelocity := (macroMomentSchwartz j).toLp 2 volume
   have he : f = ∑ j, r j • φ j := by
     apply Lp.ext
-    filter_upwards [hf, Lp.coeFn_finsetSum (s := Finset.univ) (fun j => r j • φ j),
-      ae_all_iff.mpr (fun j => Lp.coeFn_smul (r j) (φ j)),
-      ae_all_iff.mpr (fun j => (macroMomentSchwartz j).coeFn_toLp 2 volume)] with v h h₁ h₂ h₃
+    filter_upwards [hf, Lp.coeFn_finsetSum (s := Finset.univ) (fun j ↦ r j • φ j),
+      ae_all_iff.mpr (fun j ↦ Lp.coeFn_smul (r j) (φ j)),
+      ae_all_iff.mpr (fun j ↦ (macroMomentSchwartz j).coeFn_toLp two_ne_zero volume)] with v h h₁ h₂ h₃
     rw [h, h₁, Finset.sum_apply]
-    exact Finset.sum_congr rfl fun j _ => by rw [h₂ j, Pi.smul_apply, smul_eq_mul, h₃ j]
+    exact Finset.sum_congr rfl fun j _ ↦ by rw [h₂ j, Pi.smul_apply, smul_eq_mul, h₃ j]
   rw [he, modeDualMoment, innerSL_apply_apply, real_inner_comm, sum_inner]
   simp only [φ, real_inner_smul_left, inner_macroMoment_macroMomentDual, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_eq', if_pos (Finset.mem_univ _)]
+  rw [Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)]
 
 /-- The velocity coefficients of a macroscopic input are the time-derivative part of
 the thirteen moment equations with the spatial derivative set to zero. -/
 theorem modeDualMoment_macro {f : ModeVelocity} (hf : f ∈ modeMacroVelocity) (i : MacroMomentIdx) :
     modeDualMoment i f = macroTransportMomentCoefficients (modeMacroCoefficients f)
-      (fun _ => zeroCoefficients) i := by
+      (fun _ ↦ zeroCoefficients) i := by
   apply modeDualMoment_of_expansion
   filter_upwards [modeMacroVelocity_eq_field hf] with v hv
   rw [hv, ← macroTransport_field_eq_sum]
@@ -45,13 +45,13 @@ the spatial-derivative part of the thirteen moment equations. -/
 theorem modeDualMoment_speed_macro (ξ : Vel 3) (f : (modeSpeedOp ξ).domain)
     (hf : (f : ModeVelocity) ∈ modeMacroVelocity) (i : MacroMomentIdx) :
     modeDualMoment i (modeSpeedOp ξ f) = macroTransportMomentCoefficients zeroCoefficients
-      (fun j => (modeMacroCoefficients f).scale (ξ j)) i := by
+      (fun j ↦ (modeMacroCoefficients f).scale (ξ j)) i := by
   apply modeDualMoment_of_expansion
   filter_upwards [modeSpeedOp_apply_ae ξ f, modeMacroVelocity_eq_field hf] with v h₁ h₂
   rw [h₁, h₂, ← macroTransport_field_eq_sum, zeroCoefficients_field, zero_add, modeSpeed,
     PiLp.inner_apply, Finset.sum_mul]
   simp only [Real.inner_apply, MacroCoefficients.scale_field]
-  exact Finset.sum_congr rfl fun _ _ => by ring
+  exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- The cubic and stress rows have zero value on a macroscopic input. -/
 theorem inner_guoVelocityInteraction_macro_left (ξ : Vel 3) (δ : ℝ) {f : ModeVelocity}
@@ -68,7 +68,7 @@ theorem inner_guoVelocityInteraction_macro_left (ξ : Vel 3) (δ : ℝ) {f : Mod
 /-- Contraction of the JFA stress row with the momentum gradient at frequency `ξ`. -/
 private theorem sum_modeStress_gradient (ξ : Vel 3) (c : MacroCoefficients) :
     (∑ i, (∑ j, ξ j * macroMomentumStress
-        (macroTransportMomentCoefficients zeroCoefficients (fun k => c.scale (ξ k))) i j) *
+        (macroTransportMomentCoefficients zeroCoefficients (fun k ↦ c.scale (ξ k))) i j) *
           c.momentum i) =
       (∑ j, ξ j ^ 2) * (∑ i, c.momentum i ^ 2) +
         ∑ i, (ξ i * c.momentum i) ^ 2 := by
@@ -88,11 +88,11 @@ theorem inner_guoVelocityInteraction_speed (ξ : Vel 3) (δ : ℝ) (f : (modeSpe
   rw [inner_guoVelocityInteraction]
   simp_rw [modeDualMoment_speed_macro ξ f hf]
   change guoModeWeight ξ * (δ * (∑ j, ξ j *
-    macroTransportMomentCoefficients zeroCoefficients (fun k => c.scale (ξ k)) (.linear j)) *
+    macroTransportMomentCoefficients zeroCoefficients (fun k ↦ c.scale (ξ k)) (.linear j)) *
     c.density + (∑ i, (∑ j, ξ j * macroMomentumStress
-      (macroTransportMomentCoefficients zeroCoefficients (fun k => c.scale (ξ k))) i j) *
+      (macroTransportMomentCoefficients zeroCoefficients (fun k ↦ c.scale (ξ k))) i j) *
        c.momentum i) + (∑ j, ξ j *
-    macroTransportMomentCoefficients zeroCoefficients (fun k => c.scale (ξ k)) (.cubic j)) *
+    macroTransportMomentCoefficients zeroCoefficients (fun k ↦ c.scale (ξ k)) (.cubic j)) *
       c.energy) = _
   rw [sum_modeStress_gradient]
   congr 1

@@ -35,22 +35,22 @@ lemma galerkin_bound_L2_pointwise
     nlinarith [hMpos, hθ, h2]
   -- the energy is absolutely continuous on `[0,T]`; that is all Grönwall needs
   have hηac : AbsolutelyContinuousOnInterval
-      (fun t => ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) 0 T := uapprox_L2_normSq_ac G hreg
-  have hφint : IntervalIntegrable (fun t => ‖f t‖ ^ 2) MeasureTheory.volume 0 T := by
+      (fun t ↦ ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) 0 T := uapprox_L2_normSq_ac G hreg
+  have hφint : IntervalIntegrable (fun t ↦ ‖f t‖ ^ 2) MeasureTheory.volume 0 T := by
     apply MeasureTheory.IntegrableOn.intervalIntegrable
     rw [Set.uIcc_of_le hT.le]
-    have hnorm : MemLp (fun t => ‖f t‖) 2 (MeasureTheory.volume.restrict (Set.Icc (0:ℝ) T)) :=
+    have hnorm : MemLp (fun t ↦ ‖f t‖) 2 (MeasureTheory.volume.restrict (Set.Icc (0:ℝ) T)) :=
       (Lp.memLp f).norm
     exact hnorm.integrable_sq
   have hineq : ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Icc (0:ℝ) T)),
-      deriv (fun t => ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) t
+      deriv (fun t ↦ ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) t
         ≤ (1 + 2 * (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)))
             * ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2 + ‖f t‖ ^ 2 := by
     filter_upwards [galerkin_diff_ineq hθ hMpos G P T f g dCoeffs hP_para hP_bdd
       (hreg.ae_differentiableAt hT.le) hODE] with t hC2
     nlinarith [hC2, mul_nonneg hθ.le (sq_nonneg ‖uapprox G dCoeffs t‖)]
   have hgron := gronwall_integrating_factor_ac hT.le hKnn hηac hφint hineq
-    (fun t _ => sq_nonneg _) (uapprox_init G P T f g dCoeffs hODE) (sq_nonneg _)
+    (fun t _ ↦ sq_nonneg _) (uapprox_init G P T f g dCoeffs hODE) (sq_nonneg _)
   have hfnorm : (∫ s in (0:ℝ)..T, ‖f s‖ ^ 2) = ‖f‖ ^ 2 := by
     rw [intervalIntegral.integral_of_le hT.le, ← MeasureTheory.integral_Icc_eq_integral_Ioc,
         ← L2TL2_norm_sq]
@@ -81,47 +81,47 @@ lemma galerkin_bound_H1_integral
   intro f g m dCoeffs hreg hODE
   -- the energy `η = ‖uₘ(·)‖²_{L²} = ∑ₖ dₖ²` is continuous and absolutely continuous
   have hηac : AbsolutelyContinuousOnInterval
-      (fun t => ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) 0 T := uapprox_L2_normSq_ac G hreg
-  have hηcont : Continuous (fun t => ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) := by
-    have hfun : (fun t => ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2)
-        = fun t => ∑ k : Fin m, dCoeffs k t ^ 2 := by
+      (fun t ↦ ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) 0 T := uapprox_L2_normSq_ac G hreg
+  have hηcont : Continuous (fun t ↦ ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) := by
+    have hfun : (fun t ↦ ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2)
+        = fun t ↦ ∑ k : Fin m, dCoeffs k t ^ 2 := by
       funext s; exact uapprox_L2_normSq G dCoeffs s
     rw [hfun]
-    exact continuous_finsetSum _ (fun k _ => (hreg.cont k).pow 2)
-  have hHcont : Continuous (fun t => ‖uapprox G dCoeffs t‖ ^ 2) :=
+    exact continuous_finsetSum _ (fun k _ ↦ (hreg.cont k).pow 2)
+  have hHcont : Continuous (fun t ↦ ‖uapprox G dCoeffs t‖ ^ 2) :=
     (continuous_finsetSum _
-      (fun k _ => (hreg.cont k).smul continuous_const)).norm.pow 2
-  have hηint : IntegrableOn (fun t => ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2)
+      (fun k _ ↦ (hreg.cont k).smul continuous_const)).norm.pow 2
+  have hηint : IntegrableOn (fun t ↦ ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2)
       (Set.Icc (0:ℝ) T) := hηcont.integrableOn_Icc
   -- `deriv η` is merely `L¹` here - exactly what absolute continuity delivers
   have hη'int : IntegrableOn
-      (fun t => deriv (fun t => ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) t)
+      (fun t ↦ deriv (fun t ↦ ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) t)
       (Set.Icc (0:ℝ) T) := by
     have h := hηac.intervalIntegrable_deriv
     rwa [intervalIntegrable_iff_integrableOn_Icc_of_le hT.le] at h
-  have hHint : IntegrableOn (fun t => ‖uapprox G dCoeffs t‖ ^ 2)
+  have hHint : IntegrableOn (fun t ↦ ‖uapprox G dCoeffs t‖ ^ 2)
       (Set.Icc (0:ℝ) T) := hHcont.integrableOn_Icc
-  have hφint : IntegrableOn (fun t => ‖f t‖ ^ 2) (Set.Icc (0:ℝ) T) := by
-    have hnorm : MemLp (fun t => ‖f t‖) 2 (MeasureTheory.volume.restrict (Set.Icc (0:ℝ) T)) :=
+  have hφint : IntegrableOn (fun t ↦ ‖f t‖ ^ 2) (Set.Icc (0:ℝ) T) := by
+    have hnorm : MemLp (fun t ↦ ‖f t‖) 2 (MeasureTheory.volume.restrict (Set.Icc (0:ℝ) T)) :=
       (Lp.memLp f).norm
     exact hnorm.integrable_sq
   have hae : ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Icc (0:ℝ) T)),
       θ * ‖uapprox G dCoeffs t‖ ^ 2
         ≤ (1 + 2 * (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)))
             * ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2 + ‖f t‖ ^ 2
-          - deriv (fun t => ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) t := by
+          - deriv (fun t ↦ ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) t := by
     filter_upwards [galerkin_diff_ineq hθ hMpos G P T f g dCoeffs hP_para hP_bdd
       (hreg.ae_differentiableAt hT.le) hODE] with t ht
     linarith [ht]
-  have hKη_int : IntegrableOn (fun t => (1 + 2 * (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)))
+  have hKη_int : IntegrableOn (fun t ↦ (1 + 2 * (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)))
       * ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) (Set.Icc (0:ℝ) T) := hηint.const_mul _
-  have hKηφ_int : IntegrableOn (fun t => (1 + 2 * (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)))
+  have hKηφ_int : IntegrableOn (fun t ↦ (1 + 2 * (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)))
       * ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2 + ‖f t‖ ^ 2) (Set.Icc (0:ℝ) T) :=
     hKη_int.add hφint
   have hmono : (∫ t in Set.Icc (0:ℝ) T, θ * ‖uapprox G dCoeffs t‖ ^ 2)
       ≤ ∫ t in Set.Icc (0:ℝ) T, ((1 + 2 * (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)))
           * ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2 + ‖f t‖ ^ 2
-          - deriv (fun t => ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) t) :=
+          - deriv (fun t ↦ ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) t) :=
     MeasureTheory.integral_mono_ae (hHint.const_mul θ) (hKηφ_int.sub hη'int) hae
   rw [MeasureTheory.integral_const_mul,
       MeasureTheory.integral_sub hKηφ_int hη'int,
@@ -129,7 +129,7 @@ lemma galerkin_bound_H1_integral
       MeasureTheory.integral_const_mul] at hmono
   -- FTC for absolutely continuous functions replaces the classical `C¹` FTC here
   have hFTCη : (∫ t in Set.Icc (0:ℝ) T,
-        deriv (fun t => ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) t)
+        deriv (fun t ↦ ‖WkpU.toLp (uapprox G dCoeffs t).val‖ ^ 2) t)
       = ‖WkpU.toLp (uapprox G dCoeffs T).val‖ ^ 2
         - ‖WkpU.toLp (uapprox G dCoeffs 0).val‖ ^ 2 := by
     rw [MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hT.le]
@@ -165,22 +165,22 @@ lemma galerkinProj_toLp (G : GalerkinBasis d U hU) (m : ℕ) (v : H1U0 d U hU) :
     WkpU.toLp (galerkinProj G m v).val
       = ∑ k : Fin m, (inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val) : ℝ)
           • WkpU.toLp (G.w (k : ℕ)).val :=
-  galerkin_combo_toLp G (fun k => inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val))
+  galerkin_combo_toLp G (fun k ↦ inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val))
 
 /-- The projection is `L²`-non-expansive: `‖P_m v‖_{L²} ≤ ‖v‖_{H¹}` (Parseval + Bessel). -/
 lemma galerkinProj_L2_le (G : GalerkinBasis d U hU) (m : ℕ) (v : H1U0 d U hU) :
     ‖WkpU.toLp (galerkinProj G m v).val‖ ≤ ‖v‖ := by
-  have hon : Orthonormal ℝ (fun k : Fin m => WkpU.toLp (G.w (k : ℕ)).val) :=
+  have hon : Orthonormal ℝ (fun k : Fin m ↦ WkpU.toLp (G.w (k : ℕ)).val) :=
     G.orthonormal_L2.comp _ Fin.val_injective
   have hnorm_eq : ‖WkpU.toLp (galerkinProj G m v).val‖ ^ 2
       = ∑ k : Fin m, (inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val) : ℝ) ^ 2 :=
-    galerkin_combo_normSq G (fun k => inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val))
+    galerkin_combo_normSq G (fun k ↦ inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val))
   have hbessel : (∑ k : Fin m,
       (inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val) : ℝ) ^ 2)
       ≤ ‖WkpU.toLp v.val‖ ^ 2 := by
     refine le_trans (le_of_eq ?_) (hon.sum_inner_products_le (x := WkpU.toLp v.val)
       (s := Finset.univ))
-    refine Finset.sum_congr rfl (fun k _ => ?_)
+    refine Finset.sum_congr rfl (fun k _ ↦ ?_)
     rw [Real.norm_eq_abs, sq_abs, real_inner_comm]
   have hL2 := H1U0.l2_norm_le_norm v
   nlinarith [hnorm_eq, hbessel, hL2, norm_nonneg (WkpU.toLp (galerkinProj G m v).val),
@@ -205,22 +205,22 @@ lemma galerkin_uprime_pairing {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen 
       = ∑ k : Fin m, deriv (dCoeffs k) t
           * inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val) := by
     unfold u'approx
-    rw [galerkin_combo_toLp G (fun k => deriv (dCoeffs k) t), sum_inner]
-    exact Finset.sum_congr rfl (fun k _ => by rw [real_inner_smul_left, real_inner_comm])
+    rw [galerkin_combo_toLp G (fun k ↦ deriv (dCoeffs k) t), sum_inner]
+    exact Finset.sum_congr rfl (fun k _ ↦ by rw [real_inner_smul_left, real_inner_comm])
   have e2 : inner ℝ fL2 (WkpU.toLp (galerkinProj G m v).val)
       = ∑ k : Fin m, inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val)
           * inner ℝ fL2 (WkpU.toLp (G.w (k : ℕ)).val) := by
     rw [galerkinProj_toLp, inner_sum]
-    exact Finset.sum_congr rfl (fun k _ => by rw [real_inner_smul_right])
+    exact Finset.sum_congr rfl (fun k _ ↦ by rw [real_inner_smul_right])
   have e3 : parabilinform P (uapprox G dCoeffs t) (galerkinProj G m v)
       = ∑ k : Fin m, inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val)
           * ∑ j : Fin m, dCoeffs j t * parabilinform P (G.w (j : ℕ)) (G.w (k : ℕ)) := by
     unfold galerkinProj uapprox
     rw [parabilinform_sum_right (P := P) hP_bdd]
-    refine Finset.sum_congr rfl (fun k _ => ?_)
+    refine Finset.sum_congr rfl (fun k _ ↦ ?_)
     rw [parabilinform_sum_left (P := P) hP_bdd]
   rw [e1, e2, e3, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl (fun k _ => ?_)
+  refine Finset.sum_congr rfl (fun k _ ↦ ?_)
   linear_combination (inner ℝ (WkpU.toLp v.val) (WkpU.toLp (G.w (k : ℕ)).val) : ℝ) * hODE k
 
 -- Energy bound 3: L²(0,T; H⁻¹) integral on u'_m  ∫ ‖u'_m(t)‖²_H⁻¹ ≤ C(‖f‖² + ‖g‖²)
@@ -247,7 +247,7 @@ lemma galerkin_bound_Hinv_integral
     obtain ⟨hODE1, _⟩ := hODE
     filter_upwards [ae_all_iff.2 hODE1] with t ht
     rw [hinvNormOfH1]
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) (fun v => ?_)
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) (fun v ↦ ?_)
     rw [L2ToHinvCLM_apply, galerkin_uprime_pairing G (P t) (hP_bdd t) dCoeffs t (f t) ht v]
     have hb1 : |inner ℝ (f t) (WkpU.toLp (galerkinProj G m v).val)| ≤ ‖f t‖ * ‖v‖ :=
       (abs_real_inner_le_norm _ _).trans
@@ -267,32 +267,32 @@ lemma galerkin_bound_Hinv_integral
       _ = (‖f t‖ + M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖uapprox G dCoeffs t‖) * ‖v‖ := by ring
   -- `deriv dₖ` is no longer continuous, merely square integrable; that is still enough for the
   -- integrability of `hinvNormOfH1(u'ₘ·)²`
-  have heq : (fun t => hinvNormOfH1 (u'approx G dCoeffs t))
-      = fun t => ‖∑ k : Fin m,
+  have heq : (fun t ↦ hinvNormOfH1 (u'approx G dCoeffs t))
+      = fun t ↦ ‖∑ k : Fin m,
           deriv (dCoeffs k) t
             • L2ToHinvCLM (d := d) (U := U) (hU := hU) (WkpU.toLp (G.w (k : ℕ)).val)‖ := by
     funext t
     rw [hinvNormOfH1]
     refine congrArg norm ?_
     unfold u'approx
-    rw [galerkin_combo_toLp G (fun k => deriv (dCoeffs k) t), map_sum]
-    exact Finset.sum_congr rfl (fun k _ => map_smul _ _ _)
-  have hmemHinv : MemLp (fun t => hinvNormOfH1 (u'approx G dCoeffs t)) 2
+    rw [galerkin_combo_toLp G (fun k ↦ deriv (dCoeffs k) t), map_sum]
+    exact Finset.sum_congr rfl (fun k _ ↦ map_smul _ _ _)
+  have hmemHinv : MemLp (fun t ↦ hinvNormOfH1 (u'approx G dCoeffs t)) 2
       (MeasureTheory.volume.restrict (Set.Icc (0:ℝ) T)) := by
     rw [heq]
-    exact (memLp_finsetSum _ (fun k _ =>
+    exact (memLp_finsetSum _ (fun k _ ↦
       (hreg.derivMemLp k).smul_const
         (L2ToHinvCLM (d := d) (U := U) (hU := hU) (WkpU.toLp (G.w (k : ℕ)).val)))).norm
-  have hHinvint : IntegrableOn (fun t => hinvNormOfH1 (u'approx G dCoeffs t) ^ 2)
+  have hHinvint : IntegrableOn (fun t ↦ hinvNormOfH1 (u'approx G dCoeffs t) ^ 2)
       (Set.Icc (0:ℝ) T) := by
     exact hmemHinv.integrable_sq
-  have hφint : IntegrableOn (fun t => ‖f t‖ ^ 2) (Set.Icc (0:ℝ) T) := by
-    have hnorm : MemLp (fun t => ‖f t‖) 2 (MeasureTheory.volume.restrict (Set.Icc (0:ℝ) T)) :=
+  have hφint : IntegrableOn (fun t ↦ ‖f t‖ ^ 2) (Set.Icc (0:ℝ) T) := by
+    have hnorm : MemLp (fun t ↦ ‖f t‖) 2 (MeasureTheory.volume.restrict (Set.Icc (0:ℝ) T)) :=
       (Lp.memLp f).norm
     exact hnorm.integrable_sq
-  have hHint : IntegrableOn (fun t => ‖uapprox G dCoeffs t‖ ^ 2) (Set.Icc (0:ℝ) T) :=
+  have hHint : IntegrableOn (fun t ↦ ‖uapprox G dCoeffs t‖ ^ 2) (Set.Icc (0:ℝ) T) :=
     ((continuous_finsetSum _
-      (fun k _ => (hreg.cont k).smul continuous_const)).norm.pow 2).integrableOn_Icc
+      (fun k _ ↦ (hreg.cont k).smul continuous_const)).norm.pow 2).integrableOn_Icc
   -- square bound
   have hsq : ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Icc (0:ℝ) T)),
       hinvNormOfH1 (u'approx G dCoeffs t) ^ 2
@@ -301,7 +301,7 @@ lemma galerkin_bound_Hinv_integral
     filter_upwards [hpoint] with t hpt
     have h0 := hinvNormOfH1_nonneg (u'approx G dCoeffs t)
     nlinarith [hpt, h0, sq_nonneg (‖f t‖ - M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖uapprox G dCoeffs t‖)]
-  have hRHSint : IntegrableOn (fun t => 2 * ‖f t‖ ^ 2
+  have hRHSint : IntegrableOn (fun t ↦ 2 * ‖f t‖ ^ 2
       + 2 * (M * ((d : ℝ) ^ 2 + (d : ℝ) + 1)) ^ 2 * ‖uapprox G dCoeffs t‖ ^ 2)
       (Set.Icc (0:ℝ) T) := (hφint.const_mul 2).add (hHint.const_mul _)
   calc (∫ t in Set.Icc (0:ℝ) T, hinvNormOfH1 (u'approx G dCoeffs t) ^ 2)

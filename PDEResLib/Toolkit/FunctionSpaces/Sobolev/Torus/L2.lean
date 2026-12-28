@@ -104,7 +104,7 @@ theorem toL2_fourierMode (hs : 0 ≤ s) (k : d → ℤ) :
 
 /-- `f ∈ L²(𝕋ᵈ)` lies in `Hˢ`: `Σ ⟨k⟩^{2s} |f̂(k)|² < ∞`. -/
 def MemHs (s : ℝ) (f : L²(𝕋)) : Prop :=
-  Summable fun k => bracket k ^ (2 * s) * ‖mFourierCoeff (f : UnitAddTorus d → ℂ) k‖ ^ 2
+  Summable fun k ↦ bracket k ^ (2 * s) * ‖mFourierCoeff (f : UnitAddTorus d → ℂ) k‖ ^ 2
 
 /-- The element of `Hˢ` represented by `f ∈ L²` with `MemHs s f`. -/
 def ofL2 (f : L²(𝕋)) (hf : MemHs s f) : TorusSobolev d s := ofCoeff _ hf
@@ -129,7 +129,7 @@ theorem memHs_toL2 (hs : 0 ≤ s) (u : TorusSobolev d s) : MemHs s (toL2 hs u) :
 /-- `f ∈ L²` lies in `Hˢ` iff it is in the range of `toL2`. -/
 theorem memHs_iff_mem_range (hs : 0 ≤ s) (f : L²(𝕋)) :
     MemHs s f ↔ f ∈ Set.range (toL2 (d := d) hs) :=
-  ⟨fun hf => ⟨ofL2 f hf, toL2_ofL2 hs f hf⟩, fun ⟨u, hu⟩ => hu ▸ memHs_toL2 hs u⟩
+  ⟨fun hf ↦ ⟨ofL2 f hf, toL2_ofL2 hs f hf⟩, fun ⟨u, hu⟩ ↦ hu ▸ memHs_toL2 hs u⟩
 
 /-- Every `f ∈ L²` lies in `H⁰`. -/
 theorem memHs_zero (f : L²(𝕋)) : MemHs 0 f := by
@@ -138,26 +138,26 @@ theorem memHs_zero (f : L²(𝕋)) : MemHs 0 f := by
 
 /-- `MemHs` is monotone in `s`: `Hˢ ⊂ Hᵗ` for `t ≤ s`. -/
 theorem MemHs.mono {f : L²(𝕋)} (hf : MemHs s f) (h : t ≤ s) : MemHs t f :=
-  Summable.of_nonneg_of_le (fun k => mul_nonneg (rpow_bracket_pos k _).le (sq_nonneg _))
-    (fun k => mul_le_mul_of_nonneg_right (rpow_bracket_le_rpow k (by linarith)) (sq_nonneg _)) hf
+  Summable.of_nonneg_of_le (fun k ↦ mul_nonneg (rpow_bracket_pos k _).le (sq_nonneg _))
+    (fun k ↦ mul_le_mul_of_nonneg_right (rpow_bracket_le_rpow k (by linarith)) (sq_nonneg _)) hf
 
 /-- `toL2` on `H⁰` is the Parseval isometry `l2Equiv`. -/
 theorem toL2_zero (u : TorusSobolev d 0) : toL2 le_rfl u = l2Equiv u :=
-  mFourierBasis.repr.injective <| lp.ext <| funext fun j => by
+  mFourierBasis.repr.injective <| lp.ext <| funext fun j ↦ by
     rw [mFourierBasis_repr, mFourierBasis_repr, mFourierCoeff_toL2, mFourierCoeff_l2Equiv]
 
 /-- Compatibility of `toL2` with the inclusions: the `L²` function of `u ∈ Hˢ` does not depend on
 the space `Hᵗ ⊃ Hˢ` it is viewed in. -/
 theorem toL2_inclusion (hs : 0 ≤ s) (ht : 0 ≤ t) (h : t ≤ s) (u : TorusSobolev d s) :
     toL2 ht (inclusion h u) = toL2 hs u :=
-  mFourierBasis.repr.injective <| lp.ext <| funext fun j => by
+  mFourierBasis.repr.injective <| lp.ext <| funext fun j ↦ by
     rw [mFourierBasis_repr, mFourierBasis_repr, mFourierCoeff_toL2, mFourierCoeff_toL2,
       coeff_inclusion]
 
 /-- Compatibility of `toL2` with the identification `ofEq` of equal exponents. -/
 theorem toL2_ofEq (hs : 0 ≤ s) (ht : 0 ≤ t) (h : s = t) (u : TorusSobolev d s) :
     toL2 ht (ofEq h u) = toL2 hs u :=
-  mFourierBasis.repr.injective <| lp.ext <| funext fun j => by
+  mFourierBasis.repr.injective <| lp.ext <| funext fun j ↦ by
     rw [mFourierBasis_repr, mFourierBasis_repr, mFourierCoeff_toL2, mFourierCoeff_toL2,
       coeff_ofEq]
 

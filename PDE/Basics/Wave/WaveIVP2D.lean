@@ -67,9 +67,9 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 /-- The coordinate projection `ℝ³ → ℝ²`, `(x₁, x₂, x₃) ↦ (x₁, x₂)`,
 as a continuous linear map. -/
 noncomputable def coordProj : E3 →L[ℝ] E2 where
-  toFun := fun x => (EuclideanSpace.equiv (ι := Fin 2) ℝ).symm (fun i => x (Fin.castSucc i))
-  map_add' := fun _ _ => by ext; simp [EuclideanSpace.equiv]
-  map_smul' := fun _ _ => by ext; simp [EuclideanSpace.equiv]
+  toFun := fun x ↦ (EuclideanSpace.equiv (ι := Fin 2) ℝ).symm (fun i ↦ x (Fin.castSucc i))
+  map_add' := fun _ _ ↦ by ext; simp [EuclideanSpace.equiv]
+  map_smul' := fun _ _ ↦ by ext; simp [EuclideanSpace.equiv]
   cont := by
     apply continuous_induced_rng.mpr
     apply continuous_pi; intro i
@@ -81,18 +81,18 @@ noncomputable def coordProj : E3 →L[ℝ] E2 where
 
 /-- The embedding `ℝ² ↪ ℝ³`, `(x₁, x₂) ↦ (x₁, x₂, 0)`, as a continuous linear map. -/
 noncomputable def coordEmbed : E2 →L[ℝ] E3 where
-  toFun := fun x => (EuclideanSpace.equiv (ι := Fin 3) ℝ).symm
-    (fun i => if h : (i : ℕ) ≤ 1 then x ⟨i.val, by omega⟩ else 0)
-  map_add' := fun _ _ => by
+  toFun := fun x ↦ (EuclideanSpace.equiv (ι := Fin 3) ℝ).symm
+    (fun i ↦ if h : (i : ℕ) ≤ 1 then x ⟨i.val, by omega⟩ else 0)
+  map_add' := fun _ _ ↦ by
     ext i; simp [EuclideanSpace.equiv]; split_ifs with h <;> simp
-  map_smul' := fun _ _ => by
+  map_smul' := fun _ _ ↦ by
     ext i; simp [EuclideanSpace.equiv]
   cont := by
     apply continuous_induced_rng.mpr
     apply continuous_pi; intro i
     by_cases h : (i : ℕ) ≤ 1
     · exact (EuclideanSpace.proj (𝕜 := ℝ) ⟨i.val, by omega⟩).continuous.congr
-        (fun x => by simp [EuclideanSpace.equiv, h])
+        (fun x ↦ by simp [EuclideanSpace.equiv, h])
     · convert continuous_const (y := (0 : ℝ))
       simp [EuclideanSpace.equiv, h]
 
@@ -129,7 +129,7 @@ theorem laplacian_comp_coordProj (f : E2 → ℝ)
       laplacian_eq_iteratedFDeriv_orthonormalBasis f b₂]
   have hcomp : iteratedFDeriv ℝ 2 (f ∘ coordProj) x =
       (iteratedFDeriv ℝ 2 f (coordProj x)).compContinuousLinearMap
-        (fun _ => coordProj) :=
+        (fun _ ↦ coordProj) :=
     ContinuousLinearMap.iteratedFDeriv_comp_right coordProj hf x le_rfl
   have h_eq : ∀ (v w : E3),
       (iteratedFDeriv ℝ 2 (f ∘ coordProj) x) ![v, w] =
@@ -142,7 +142,7 @@ theorem laplacian_comp_coordProj (f : E2 → ℝ)
     show (iteratedFDeriv ℝ 2 f (coordProj x)) ![0, 0] = 0 from
       (iteratedFDeriv ℝ 2 f (coordProj x)).map_coord_zero 0 rfl,
     add_zero]
-  exact Finset.sum_congr rfl fun i _ => by rw [coordProj_basisFun_castSucc]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [coordProj_basisFun_castSucc]
 
 /-! ### L3: gradient inner product under projection -/
 
@@ -174,7 +174,7 @@ structure IsSolutionWaveIVP2D (c : ℝ) (φ ψ : EuclideanSpace ℝ (Fin 2) → 
   contDiff : ContDiff ℝ 2 (Function.uncurry u)
   /-- The wave equation `u_tt = c² Δu` holds for positive times. -/
   waveEq : ∀ (x : EuclideanSpace ℝ (Fin 2)) (t : ℝ), 0 < t →
-    deriv (deriv (u x)) t = c ^ 2 * Δ (fun y => u y t) x
+    deriv (deriv (u x)) t = c ^ 2 * Δ (fun y ↦ u y t) x
   /-- Initial displacement: `u(𝐱, 0) = φ(𝐱)`. -/
   initPos : ∀ x : EuclideanSpace ℝ (Fin 2), u x 0 = φ x
   /-- Initial velocity: `u_t(𝐱, 0) = ψ(𝐱)`. -/
@@ -204,17 +204,17 @@ theorem IsSolutionWaveIVP2D.lift
     {c : ℝ} {φ ψ : E2 → ℝ} {u : E2 → ℝ → ℝ}
     (hu : IsSolutionWaveIVP2D c φ ψ u) :
     IsSolutionWaveIVP3D c (φ ∘ coordProj) (ψ ∘ coordProj)
-      (fun x t => u (coordProj x) t) where
+      (fun x t ↦ u (coordProj x) t) where
   contDiff := hu.contDiff.comp (coordProj.contDiff.prodMap contDiff_id)
   waveEq := by
     intro x t ht
     rw [hu.waveEq (coordProj x) t ht]
     congr 1
-    have hut : ContDiff ℝ 2 (fun z => u z t) :=
+    have hut : ContDiff ℝ 2 (fun z ↦ u z t) :=
       hu.contDiff.comp (contDiff_id.prodMk contDiff_const)
     exact (laplacian_comp_coordProj _ hut x).symm
-  initPos := fun x => hu.initPos (coordProj x)
-  initVel := fun x => hu.initVel (coordProj x)
+  initPos := fun x ↦ hu.initPos (coordProj x)
+  initVel := fun x ↦ hu.initVel (coordProj x)
 
 /-! ### L4: Sphere-to-disk integral collapse -/
 
@@ -242,7 +242,7 @@ theorem integral_sphere_cylindrical_collapse
       2 * ∫ z in Metric.ball (coordProj x₀) ρ,
         G z * (ρ / Real.sqrt (ρ ^ 2 - ‖z - coordProj x₀‖ ^ 2)) := by
   -- Step 1: Set up translated function G'(z) = G(z + coordProj x₀), centered at 0
-  set G' : EuclideanSpace ℝ (Fin 2) → ℝ := fun z => G (z + coordProj x₀) with hG'_def
+  set G' : EuclideanSpace ℝ (Fin 2) → ℝ := fun z ↦ G (z + coordProj x₀) with hG'_def
   have hG' : Continuous G' := hG.comp (continuous_id.add continuous_const)
   -- Step 2: Translate sphere integral from center x₀ to center 0
   -- Using: map (· + x₀) surfaceArea = surfaceArea (translation invariance)
@@ -250,15 +250,15 @@ theorem integral_sphere_cylindrical_collapse
     refine ⟨(Homeomorph.addRight x₀).continuous.measurable, ?_⟩
     unfold surfaceArea
     have h := (isometry_add_right x₀).map_euclideanHausdorffMeasure (d := 2)
-    rwa [Set.range_eq_univ.mpr (fun y => ⟨y - x₀, sub_add_cancel y x₀⟩),
+    rwa [Set.range_eq_univ.mpr (fun y ↦ ⟨y - x₀, sub_add_cancel y x₀⟩),
       Measure.restrict_univ] at h
   have h_sa_emb : MeasurableEmbedding (· + x₀ : E3 → E3) :=
     (Homeomorph.addRight x₀).measurableEmbedding
   have h_sphere_pre : (· + x₀) ⁻¹' Metric.sphere x₀ ρ = Metric.sphere 0 ρ := by
-    ext y; simp [dist_eq_norm]
+    ext y; simp
   -- Use setIntegral_preimage_emb: ∫ x in f⁻¹' s, g(f x) ∂μ = ∫ y in s, g y ∂ν
   have h_sphere_cov := h_sa_mp.setIntegral_preimage_emb h_sa_emb
-    (fun y => G (coordProj y)) (Metric.sphere x₀ ρ)
+    (fun y ↦ G (coordProj y)) (Metric.sphere x₀ ρ)
   rw [h_sphere_pre] at h_sphere_cov
   -- h_sphere_cov : ∫ x in sphere 0 ρ, G(coordProj(x + x₀)) ∂sA = ∫ y in sphere x₀ ρ, G(coordProj y) ∂sA
   -- Rewrite LHS using coordProj(x + x₀) = coordProj x + coordProj x₀ = G'(coordProj x)
@@ -277,7 +277,7 @@ theorem integral_sphere_cylindrical_collapse
   have h_ball_pre : (· + coordProj x₀) ⁻¹' Metric.ball (coordProj x₀) ρ =
       Metric.ball 0 ρ := by ext z; simp [dist_eq_norm]
   have h_ball_cov := h_vol_mp.setIntegral_preimage_emb h_vol_emb
-    (fun z => G z * (ρ / Real.sqrt (ρ ^ 2 - ‖z - coordProj x₀‖ ^ 2)))
+    (fun z ↦ G z * (ρ / Real.sqrt (ρ ^ 2 - ‖z - coordProj x₀‖ ^ 2)))
     (Metric.ball (coordProj x₀) ρ)
   rw [h_ball_pre] at h_ball_cov
   have h_ball_translate :
@@ -300,12 +300,12 @@ theorem integral_sphere_cylindrical_collapse
     E_to_EN2.toHomeomorph.measurableEmbedding
   have h_sphere_en2 : E_to_EN2 ⁻¹' Metric.sphere (0 : GeneralizedGraphFull.EN 2) ρ =
       Metric.sphere (0 : E3) ρ := by
-    ext x; simp [dist_eq_norm]
+    ext x; simp
   -- Key bridge: coordProj x = (WithLp.ofLp (E_to_EN2 x)).1
   have h_proj_fwd : ∀ x : E3,
-      coordProj x = (WithLp.ofLp (E_to_EN2 x)).1 := fun x => by ext i; rfl
+      coordProj x = (WithLp.ofLp (E_to_EN2 x)).1 := fun x ↦ by ext i; rfl
   have h_en2_cov := h_en2_mp.setIntegral_preimage_emb h_en2_emb
-    (fun y => G' ((WithLp.ofLp y).1))
+    (fun y ↦ G' ((WithLp.ofLp y).1))
     (Metric.sphere (0 : GeneralizedGraphFull.EN 2) ρ)
   rw [h_sphere_en2] at h_en2_cov
   -- h_en2_cov : ∫ x in sphere(0:E3) ρ, G'((ofLp(E_to_EN2 x)).1) ∂sA = ∫ y in sphere(0:EN2) ρ, G'((ofLp y).1) ∂μHE
@@ -313,8 +313,8 @@ theorem integral_sphere_cylindrical_collapse
       ∫ y in Metric.sphere (0 : E3) ρ, G' (coordProj y) ∂surfaceArea =
       ∫ y in Metric.sphere (0 : GeneralizedGraphFull.EN 2) ρ,
         G' ((WithLp.ofLp y).1) ∂μHE[2] := by
-    rw [show (fun y : E3 => G' (coordProj y)) =
-      (fun y => G' ((WithLp.ofLp (E_to_EN2 y)).1)) from funext fun x => by rw [h_proj_fwd]]
+    rw [show (fun y : E3 ↦ G' (coordProj y)) =
+      (fun y ↦ G' ((WithLp.ofLp (E_to_EN2 y)).1)) from funext fun x ↦ by rw [h_proj_fwd]]
     exact h_en2_cov
   -- Step 5: Apply integral_sphere_horizontal_collapse_EN2
   -- baseBall 2 ρ = Metric.ball 0 ρ in EM 2 = E2
@@ -343,7 +343,7 @@ theorem IsSolutionWaveIVP2D.eq_poisson2D_of_contDiff_one {c : ℝ} (hc : 0 < c)
     (x : EuclideanSpace ℝ (Fin 2)) {t : ℝ} (ht : 0 < t) :
     u x t = poisson2D c φ ψ x t := by
   -- Step 1: Lift to a 3D solution
-  set u₃ : E3 → ℝ → ℝ := fun y s => u (coordProj y) s with hu₃_def
+  set u₃ : E3 → ℝ → ℝ := fun y s ↦ u (coordProj y) s with hu₃_def
   set ι := (coordEmbed : E2 →L[ℝ] E3) with hι_def
   have hu₃ : IsSolutionWaveIVP3D c (φ ∘ coordProj) (ψ ∘ coordProj) u₃ := hu.lift
   have hct : 0 < c * t := mul_pos hc ht
@@ -352,7 +352,7 @@ theorem IsSolutionWaveIVP2D.eq_poisson2D_of_contDiff_one {c : ℝ} (hc : 0 < c)
   -- Step 2: Apply Kirchhoff's formula to the lifted 3D solution
   rw [← hval, hu₃.eq_kirchhoff hc (ι x) ht]
   -- Step 3: Rewrite the integrand using L3
-  set F : E2 → ℝ := fun z => φ z + ⟪gradient φ z, z - x⟫ + t * ψ z with hF_def
+  set F : E2 → ℝ := fun z ↦ φ z + ⟪gradient φ z, z - x⟫ + t * ψ z with hF_def
   have h_integrand : ∀ y : E3,
       (φ ∘ coordProj) y + ⟪gradient (φ ∘ coordProj) y, y - ι x⟫ +
         t * (ψ ∘ coordProj) y = F (coordProj y) := by
@@ -366,7 +366,7 @@ theorem IsSolutionWaveIVP2D.eq_poisson2D_of_contDiff_one {c : ℝ} (hc : 0 < c)
   have hF_cont : Continuous F := by
     apply ((hφ.continuous).add ?_).add (continuous_const.mul hψ)
     have hgrad : Continuous (gradient φ) := by
-      show Continuous fun x =>
+      show Continuous fun x ↦
         (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 2))).symm (fderiv ℝ φ x)
       exact (LinearIsometryEquiv.continuous _).comp (hφ.continuous_fderiv (by norm_num))
     exact hgrad.inner (continuous_id.sub continuous_const)
@@ -375,7 +375,7 @@ theorem IsSolutionWaveIVP2D.eq_poisson2D_of_contDiff_one {c : ℝ} (hc : 0 < c)
         ((φ ∘ coordProj) y + ⟪gradient (φ ∘ coordProj) y, y - ι x⟫ +
           t * (ψ ∘ coordProj) y) ∂surfaceArea =
       ∫ y in Metric.sphere (ι x) (c * t), F (coordProj y) ∂surfaceArea :=
-    setIntegral_congr_fun Metric.isClosed_sphere.measurableSet fun y _ => h_integrand y
+    setIntegral_congr_fun Metric.isClosed_sphere.measurableSet fun y _ ↦ h_integrand y
   rw [h_rw]
   -- Step 4: Apply L4 (sphere-to-disk collapse)
   rw [integral_sphere_cylindrical_collapse hF_cont (ι x) hct, hPι]
@@ -383,7 +383,7 @@ theorem IsSolutionWaveIVP2D.eq_poisson2D_of_contDiff_one {c : ℝ} (hc : 0 < c)
   unfold poisson2D
   -- Factor ct out of the disk integral
   simp_rw [show ∀ z : E2, F z * (c * t / Real.sqrt ((c * t) ^ 2 - ‖z - x‖ ^ 2)) =
-      c * t * (F z / Real.sqrt ((c * t) ^ 2 - ‖z - x‖ ^ 2)) from fun z => by ring]
+      c * t * (F z / Real.sqrt ((c * t) ^ 2 - ‖z - x‖ ^ 2)) from fun z ↦ by ring]
   rw [integral_const_mul, show (c * t) ^ 2 = c ^ 2 * t ^ 2 from by ring]
   have hcne : (c : ℝ) ≠ 0 := hc.ne'
   have htne : (t : ℝ) ≠ 0 := ht.ne'
@@ -405,7 +405,7 @@ theorem IsSolutionWaveIVP2D.eq_poisson2D {c : ℝ} (hc : 0 < c)
 /-- The initial displacement `φ = u(·, 0)` of a classical (`C²`) solution is `C²`. -/
 theorem IsSolutionWaveIVP2D.contDiff_initPos {c : ℝ} {φ ψ : E2 → ℝ} {u : E2 → ℝ → ℝ}
     (hu : IsSolutionWaveIVP2D c φ ψ u) : ContDiff ℝ 2 φ := by
-  have : φ = fun x => u x 0 := funext fun x => (hu.initPos x).symm
+  have : φ = fun x ↦ u x 0 := funext fun x ↦ (hu.initPos x).symm
   rw [this]; exact hu.contDiff.comp (contDiff_id.prodMk contDiff_const)
 
 /-! ### Zero initial displacement: Poisson's formula with only continuous velocity data -/
@@ -413,14 +413,14 @@ theorem IsSolutionWaveIVP2D.contDiff_initPos {c : ℝ} {φ ψ : E2 → ℝ} {u :
 /-- The initial velocity `ψ = u_t(·, 0)` of a classical (`C²`) solution is continuous. -/
 theorem IsSolutionWaveIVP2D.continuous_initVel {c : ℝ} {φ ψ : E2 → ℝ} {u : E2 → ℝ → ℝ}
     (hu : IsSolutionWaveIVP2D c φ ψ u) : Continuous ψ := by
-  have : ψ = fun x => deriv (u x) 0 := funext fun x => (hu.initVel x).symm
+  have : ψ = fun x ↦ deriv (u x) 0 := funext fun x ↦ (hu.initVel x).symm
   rw [this]
   have hd : ∀ x, DifferentiableAt ℝ (Function.uncurry u) (x, 0) :=
-    fun x => hu.contDiff.differentiable (by norm_num) (x, 0)
-  have heq : (fun x => deriv (u x) 0) = fun x =>
+    fun x ↦ hu.contDiff.differentiable (by norm_num) (x, 0)
+  have heq : (fun x ↦ deriv (u x) 0) = fun x ↦
       fderiv ℝ (Function.uncurry u) (x, 0) (0, 1) := by
     funext x
-    have hline : HasDerivAt (fun τ : ℝ => ((x : E2), τ)) (0, 1) (0 : ℝ) :=
+    have hline : HasDerivAt (fun τ : ℝ ↦ ((x : E2), τ)) (0, 1) (0 : ℝ) :=
       (hasDerivAt_const 0 x).prodMk (hasDerivAt_id 0)
     have h := (hd x).hasFDerivAt.comp_hasDerivAt (0 : ℝ) hline
     simp only [Function.uncurry, Function.comp_def] at h
@@ -450,34 +450,34 @@ term vanishes and only the continuity of `ψ`, which follows from the `C²` regu
 solution, is needed. Proved by the method of descent (lift, Kirchhoff's formula,
 `integral_sphere_cylindrical_collapse`). -/
 theorem IsSolutionWaveIVP2D.eq_poisson2D_of_initPos_zero {c : ℝ} (hc : 0 < c)
-    {ψ : E2 → ℝ} {u : E2 → ℝ → ℝ} (hu : IsSolutionWaveIVP2D c (fun _ => 0) ψ u)
+    {ψ : E2 → ℝ} {u : E2 → ℝ → ℝ} (hu : IsSolutionWaveIVP2D c (fun _ ↦ 0) ψ u)
     (x : E2) {t : ℝ} (ht : 0 < t) :
     u x t = (1 / (2 * π * c)) *
       ∫ y in Metric.ball x (c * t), ψ y / Real.sqrt (c ^ 2 * t ^ 2 - ‖y - x‖ ^ 2) := by
   have hψ : Continuous ψ := hu.continuous_initVel
-  set u₃ : E3 → ℝ → ℝ := fun y s => u (coordProj y) s with hu₃_def
+  set u₃ : E3 → ℝ → ℝ := fun y s ↦ u (coordProj y) s with hu₃_def
   set ι := (coordEmbed : E2 →L[ℝ] E3) with hι_def
-  have hu₃ : IsSolutionWaveIVP3D c ((fun _ => 0) ∘ coordProj) (ψ ∘ coordProj) u₃ := hu.lift
+  have hu₃ : IsSolutionWaveIVP3D c ((fun _ ↦ 0) ∘ coordProj) (ψ ∘ coordProj) u₃ := hu.lift
   have hct : 0 < c * t := mul_pos hc ht
   have hPι : coordProj (ι x) = x := coordProj_coordEmbed x
   have hval : u₃ (ι x) t = u x t := by simp [hu₃_def, hPι]
   rw [← hval, hu₃.eq_kirchhoff hc (ι x) ht]
   have h_integrand : ∀ y : E3,
-      ((fun _ => (0:ℝ)) ∘ coordProj) y + ⟪gradient ((fun _ => (0:ℝ)) ∘ coordProj) y, y - ι x⟫ +
-        t * (ψ ∘ coordProj) y = (fun z => t * ψ z) (coordProj y) := by
+      ((fun _ ↦ (0:ℝ)) ∘ coordProj) y + ⟪gradient ((fun _ ↦ (0:ℝ)) ∘ coordProj) y, y - ι x⟫ +
+        t * (ψ ∘ coordProj) y = (fun z ↦ t * ψ z) (coordProj y) := by
     intro y
-    have hg : gradient ((fun _ : E2 => (0:ℝ)) ∘ coordProj) y = 0 := gradient_fun_const y 0
+    have hg : gradient ((fun _ : E2 ↦ (0:ℝ)) ∘ coordProj) y = 0 := gradient_fun_const y 0
     rw [hg, inner_zero_left]
     simp only [Function.comp_apply, zero_add]
-  have hF_cont : Continuous (fun z : E2 => t * ψ z) := continuous_const.mul hψ
+  have hF_cont : Continuous (fun z : E2 ↦ t * ψ z) := continuous_const.mul hψ
   have h_rw : ∫ y in Metric.sphere (ι x) (c * t),
-        (((fun _ => (0:ℝ)) ∘ coordProj) y + ⟪gradient ((fun _ => (0:ℝ)) ∘ coordProj) y, y - ι x⟫ +
+        (((fun _ ↦ (0:ℝ)) ∘ coordProj) y + ⟪gradient ((fun _ ↦ (0:ℝ)) ∘ coordProj) y, y - ι x⟫ +
           t * (ψ ∘ coordProj) y) ∂surfaceArea =
-      ∫ y in Metric.sphere (ι x) (c * t), (fun z => t * ψ z) (coordProj y) ∂surfaceArea :=
-    setIntegral_congr_fun Metric.isClosed_sphere.measurableSet fun y _ => h_integrand y
+      ∫ y in Metric.sphere (ι x) (c * t), (fun z ↦ t * ψ z) (coordProj y) ∂surfaceArea :=
+    setIntegral_congr_fun Metric.isClosed_sphere.measurableSet fun y _ ↦ h_integrand y
   rw [h_rw, integral_sphere_cylindrical_collapse hF_cont (ι x) hct, hPι]
-  simp_rw [show ∀ z : E2, (fun z => t * ψ z) z * (c * t / Real.sqrt ((c * t) ^ 2 - ‖z - x‖ ^ 2)) =
-      (c * t * t) * (ψ z / Real.sqrt ((c * t) ^ 2 - ‖z - x‖ ^ 2)) from fun z => by ring]
+  simp_rw [show ∀ z : E2, (fun z ↦ t * ψ z) z * (c * t / Real.sqrt ((c * t) ^ 2 - ‖z - x‖ ^ 2)) =
+      (c * t * t) * (ψ z / Real.sqrt ((c * t) ^ 2 - ‖z - x‖ ^ 2)) from fun z ↦ by ring]
   rw [integral_const_mul, show (c * t) ^ 2 = c ^ 2 * t ^ 2 from by ring]
   have hcne : (c : ℝ) ≠ 0 := hc.ne'
   have htne : (t : ℝ) ≠ 0 := ht.ne'

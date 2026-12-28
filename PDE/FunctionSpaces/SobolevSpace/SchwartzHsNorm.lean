@@ -60,11 +60,11 @@ theorem weight_mul_interpolate (s₁ s₂ θ : ℝ) (hθ0 : 0 ≤ θ) (hθ1 : θ
   ring
 
 theorem measurable_integrand (s : ℝ) (u : 𝓢(V, ℂ)) :
-    Measurable fun ξ => weight s ξ * ‖fourierTransformCLM ℂ u ξ‖ₑ ^ (2 : ℝ) := by
+    Measurable fun ξ ↦ weight s ξ * ‖fourierTransformCLM ℂ u ξ‖ₑ ^ (2 : ℝ) := by
   unfold weight
   refine Measurable.mul ?_ ?_
   · exact (ENNReal.measurable_ofReal.comp (by fun_prop)).pow_const s
-  · exact ((fourierTransformCLM ℂ u).continuous.measurable.enorm).pow_const _
+  · exact ((fourierTransformCLM ℂ u).continuous.measurable.eNorm).pow_const _
 
 /-- **Interpolation of `Hˢ` norms on the Schwartz space**: for `0 < θ < 1`,
 `‖u‖_{H^{θ s₁ + (1−θ) s₂}} ≤ ‖u‖_{H^{s₁}}^θ ‖u‖_{H^{s₂}}^{1−θ}`. -/

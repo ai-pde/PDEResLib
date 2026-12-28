@@ -57,6 +57,8 @@ def ofContinuousDomain (hb : IsBounded (Ω : Set E)) {f : E → ℝ} (hf : Conti
   ((memLp_restrict_of_continuousOn (μ := volume) hb.isCompact_closure
     hf.continuousOn).mono_measure (Measure.restrict_mono subset_closure le_rfl)).toLp f
 
+/-- If `(Ω : Set E)` is bounded and `f` is continuous, then `(ofContinuousDomain hb hf : E → ℝ)`
+agrees with `f` almost everywhere with respect to `volume.restrict (Ω : Set E)`. -/
 theorem ofContinuousDomain_ae_eq (hb : IsBounded (Ω : Set E)) {f : E → ℝ} (hf : Continuous f) :
     (ofContinuousDomain hb hf : E → ℝ) =ᵐ[volume.restrict (Ω : Set E)] f :=
   MemLp.coeFn_toLp _
@@ -66,6 +68,9 @@ def ofContinuousBoundary (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBound
     {g : E → ℝ} (hg : Continuous g) : Lp ℝ 2 (boundaryMeasure (Ω : Set E)) :=
   (hΩ.memLp_boundaryMeasure hb hg.continuousOn 2).toLp g
 
+/-- Assume `HasLipschitzBoundary (Ω : Set E)`, `(Ω : Set E)` is bounded, and `g` is continuous.
+Then `(ofContinuousBoundary hΩ hb hg : E → ℝ)` agrees with `g` almost everywhere with respect to
+`boundaryMeasure (Ω : Set E)`. -/
 theorem ofContinuousBoundary_ae_eq (hΩ : HasLipschitzBoundary (Ω : Set E))
     (hb : IsBounded (Ω : Set E)) {g : E → ℝ} (hg : Continuous g) :
     (ofContinuousBoundary hΩ hb hg : E → ℝ) =ᵐ[boundaryMeasure (Ω : Set E)] g :=
@@ -135,7 +140,7 @@ theorem isWeakSolution_iff {β : ℝ} {F : Lp ℝ 2 (volume.restrict (Ω : Set E
     IsWeakSolution β F G u ↔ ∀ w : WkpSpace volume Ω 2 1 ℝ,
       dirichletForm u w + β * ⟪trace volume Ω 2 ℝ u, trace volume Ω 2 ℝ w⟫ =
         -⟪F, w.toLp⟫ + ⟪G, trace volume Ω 2 ℝ w⟫ :=
-  forall_congr' fun w => by rw [robinRHS_apply, inner_neg_left]; rfl
+  forall_congr' fun w ↦ by rw [robinRHS_apply, inner_neg_left]; rfl
 
 /-- **Coercivity** of the Robin form for `β > 0` on a bounded Lipschitz domain (trace Poincaré
 inequality). -/
@@ -187,9 +192,13 @@ theorem isWeakSolution_of_forall_testFunction (hΩ : HasLipschitzBoundary (Ω : 
       robinBilin (trace volume Ω 2 ℝ) β u w = robinRHS (trace volume Ω 2 ℝ) (-F) G w} :=
     isClosed_eq (robinBilin (trace volume Ω 2 ℝ) β u).continuous
       (robinRHS (trace volume Ω 2 ℝ) (-F) G).continuous
-  exact closure_minimal (fun w hw => h hw.choose w hw.choose_spec) hcl
-    (WkpSpace.dense_setOf_testFunction_of_hasLipschitzBoundary (μ := volume) (k := 1)
-      ENNReal.ofNat_ne_top hΩ w)
+  let D := {w : WkpSpace volume Ω 2 1 ℝ | ∃ φ : 𝓓((⊤ : Opens E), ℝ),
+    (w : E → ℝ) =ᵐ[volume.restrict (Ω : Set E)] φ}
+  have hd : Dense D :=
+    WkpSpace.dense_setOf_testFunction_of_hasLipschitzBoundary ENNReal.ofNat_ne_top hΩ
+  refine closure_minimal (s := D) ?_ hcl (hd w)
+  rintro v ⟨φ, hφ⟩
+  exact h φ v hφ
 
 /-! ### A classical solution is the weak solution -/
 
@@ -225,7 +234,7 @@ theorem IsClassicalSolution.isWeakSolution_of_ae_eq (hC1 : HasCkBoundary 1 (Ω :
     (hwu : (w : E → ℝ) =ᵐ[volume.restrict (Ω : Set E)] u) :
     IsWeakSolution β (ofContinuousDomain hb hf)
       (ofContinuousBoundary (hC1.hasLipschitzBoundary le_rfl) hb hg) w :=
-  isWeakSolution_of_forall_testFunction (hC1.hasLipschitzBoundary le_rfl) fun φ _ hφ =>
+  isWeakSolution_of_forall_testFunction (hC1.hasLipschitzBoundary le_rfl) fun φ _ hφ ↦
     h.robinForm_trace_eq hC1 hb hf hg hwu (φ.contDiff.of_le (by exact_mod_cast le_top)) hφ
 
 /-- **A classical solution gives a weak solution**: the class of `u` in `H¹(Ω)` (`u` is `C²` on a

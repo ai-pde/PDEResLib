@@ -112,8 +112,9 @@ omit [FiniteDimensional ℝ E] in
 theorem eLpNorm_fderiv_one_eq_ofReal_of_contDiff {u : E → ℝ} (hu : ContDiff ℝ 1 u)
     (h2u : HasCompactSupport u) :
     eLpNorm (fderiv ℝ u) 1 μ = ENNReal.ofReal (∫ x, ‖fderiv ℝ u x‖ ∂μ) := by
-  rw [eLpNorm_one_eq_lintegral_enorm, ofReal_integral_norm_eq_lintegral_enorm]
-  exact memLp_one_iff_integrable.mp (memLp_fderiv_of_contDiff_hasCompactSupport μ hu h2u 1)
+  have h := memLp_fderiv_of_contDiff_hasCompactSupport μ hu h2u 1
+  rw [eLpNorm_one_eq_lintegral_eNorm h.aestronglyMeasurable, ofReal_integral_norm_eq_lintegral_eNorm]
+  exact memLp_one_iff_integrable.mp h
 
 /-- **Gagliardo–Nirenberg–Sobolev, endpoint `p = 1`** (`eLpNorm` form): if `n = dim E ≥ 2`,
 there is `C > 0` with `‖u‖_{L^{n/(n−1)}} ≤ C ‖Du‖_{L¹}` for all `u ∈ C¹_c(E)`. -/
@@ -126,7 +127,7 @@ theorem gns_endpoint_eLpNorm (hn : 2 ≤ finrank ℝ E) {q : ℝ}
   have hconj : NNReal.HolderConjugate (n : ℝ≥0) (NNReal.conjExponent n) :=
     NNReal.HolderConjugate.conjExponent hn1
   set K : ℝ≥0 := eLpNormLESNormFDerivOneConst μ (NNReal.conjExponent n)
-  refine ⟨(K : ℝ) + 1, by positivity, fun u hu h2u => ?_⟩
+  refine ⟨(K : ℝ) + 1, by positivity, fun u hu h2u ↦ ?_⟩
   have h := eLpNorm_le_eLpNorm_fderiv_one μ hu h2u hconj
   have hqq : ENNReal.ofReal q = ((NNReal.conjExponent n : ℝ≥0) : ℝ≥0∞) := by
     rw [← ENNReal.ofReal_coe_nnreal]
@@ -151,7 +152,7 @@ theorem gns_endpoint (hn : 2 ≤ finrank ℝ E) {q : ℝ}
     rw [hq]
     have : (2 : ℝ) ≤ finrank ℝ E := by exact_mod_cast hn
     apply div_pos <;> linarith
-  refine ⟨C, hC, fun u hu h2u => ?_⟩
+  refine ⟨C, hC, fun u hu h2u ↦ ?_⟩
   have h1 := h u hu h2u
   rw [eLpNorm_eq_ofReal_of_contDiff μ hu h2u hq0, eLpNorm_fderiv_one_eq_ofReal_of_contDiff μ hu h2u,
     ← ENNReal.ofReal_mul hC.le] at h1
@@ -176,7 +177,7 @@ theorem gns_eLpNorm {p q : ℝ} (hp : 1 ≤ p) (hpn : p < finrank ℝ E)
     rw [Real.coe_toNNReal _ hq0.le, Real.coe_toNNReal _ hp0.le, hq]
     exact inv_sobolevConjugate hp0 hpn
   set K : ℝ≥0 := SNormLESNormFDerivOfEqConst ℝ μ p.toNNReal
-  refine ⟨(K : ℝ) + 1, by positivity, fun u hu h2u => ?_⟩
+  refine ⟨(K : ℝ) + 1, by positivity, fun u hu h2u ↦ ?_⟩
   have h := eLpNorm_le_eLpNorm_fderiv_of_eq μ hu h2u hp1 hn0 hp'
   show eLpNorm u (q.toNNReal : ℝ≥0∞) μ
     ≤ ENNReal.ofReal ((K : ℝ) + 1) * eLpNorm (fderiv ℝ u) (p.toNNReal : ℝ≥0∞) μ
@@ -196,7 +197,7 @@ theorem gns {p q : ℝ} (hp : 1 ≤ p) (hpn : p < finrank ℝ E)
   obtain ⟨C, hC, h⟩ := gns_eLpNorm μ hp hpn hq
   have hp0 : 0 < p := by linarith
   have hq0 : 0 < q := hq ▸ sobolevConjugate_pos hp0 hpn
-  refine ⟨C, hC, fun u hu h2u => ?_⟩
+  refine ⟨C, hC, fun u hu h2u ↦ ?_⟩
   have h1 := h u hu h2u
   rw [eLpNorm_eq_ofReal_of_contDiff μ hu h2u hq0, eLpNorm_fderiv_eq_ofReal_of_contDiff μ hu h2u hp0,
     ← ENNReal.ofReal_mul hC.le] at h1
@@ -220,7 +221,7 @@ theorem gns_le_eLpNorm {s : Set E} (hs : Bornology.IsBounded s) {p q : ℝ} (hp 
     rw [Real.coe_toNNReal _ hq0.le, Real.coe_toNNReal _ hp0.le, ← inv_sobolevConjugate hp0 hpn]
     exact inv_anti₀ hq0 hq
   set K : ℝ≥0 := eLpNormLESNormFDerivOfLeConst ℝ μ s p.toNNReal q.toNNReal
-  refine ⟨(K : ℝ) + 1, by positivity, fun u hu h2u => ?_⟩
+  refine ⟨(K : ℝ) + 1, by positivity, fun u hu h2u ↦ ?_⟩
   have h := eLpNorm_le_eLpNorm_fderiv_of_le μ hu h2u hp1 hpn' hpq hs
   show eLpNorm u (q.toNNReal : ℝ≥0∞) μ
     ≤ ENNReal.ofReal ((K : ℝ) + 1) * eLpNorm (fderiv ℝ u) (p.toNNReal : ℝ≥0∞) μ
@@ -272,14 +273,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- `|u|^γ` is `C¹` for `u ∈ C¹` and `γ > 1`. -/
 theorem contDiff_norm_rpow_comp {u : E → ℝ} (hu : ContDiff ℝ 1 u) {γ : ℝ} (hγ : 1 < γ) :
-    ContDiff ℝ 1 (fun x => ‖u x‖ ^ γ) :=
+    ContDiff ℝ 1 (fun x ↦ ‖u x‖ ^ γ) :=
   (contDiff_norm_rpow hγ).comp hu
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- `|u|^γ` has compact support if `u` does (`γ > 0`). -/
 theorem hasCompactSupport_norm_rpow_comp {u : E → ℝ} (h2u : HasCompactSupport u) {γ : ℝ}
-    (hγ : 0 < γ) : HasCompactSupport (fun x => ‖u x‖ ^ γ) :=
-  h2u.comp_left (g := fun t : ℝ => ‖t‖ ^ γ) (by simp [Real.zero_rpow hγ.ne'])
+    (hγ : 0 < γ) : HasCompactSupport (fun x ↦ ‖u x‖ ^ γ) :=
+  h2u.comp_left (g := fun t : ℝ ↦ ‖t‖ ^ γ) (by simp [Real.zero_rpow hγ.ne'])
 
 omit [FiniteDimensional ℝ E] in
 /-- **GNS from the endpoint inequality** (Evans' argument). If the endpoint inequality
@@ -325,7 +326,7 @@ theorem gns_of_endpoint {Cn q₁ : ℝ} (hq₁ : q₁ = (finrank ℝ E : ℝ) / 
   have hexp : q⁻¹ = q₁⁻¹ - p'⁻¹ := by
     rw [hq', hq₁, hp'_def]; field_simp; ring
   -- the function `v = |u|^γ`
-  set v : E → ℝ := fun x => ‖u x‖ ^ γ with hv_def
+  set v : E → ℝ := fun x ↦ ‖u x‖ ^ γ with hv_def
   have hv : ContDiff ℝ 1 v := contDiff_norm_rpow_comp hu hγ
   have h2v : HasCompactSupport v := hasCompactSupport_norm_rpow_comp h2u hγ0
   have hvq : ∀ x, |v x| ^ q₁ = |u x| ^ q := by
@@ -335,32 +336,32 @@ theorem gns_of_endpoint {Cn q₁ : ℝ} (hq₁ : q₁ = (finrank ℝ E : ℝ) / 
       Real.norm_eq_abs]
   -- pointwise derivative bound
   have hDv : ∀ x, ‖fderiv ℝ v x‖ ≤ γ * ‖u x‖ ^ (γ - 1) * ‖fderiv ℝ u x‖ :=
-    fun x => norm_fderiv_norm_rpow_le (hu.differentiable one_ne_zero) hγ
+    fun x ↦ norm_fderiv_norm_rpow_le (hu.differentiable one_ne_zero) hγ
   -- integrability
-  set w : E → ℝ := fun x => ‖u x‖ ^ (γ - 1) with hw_def
+  set w : E → ℝ := fun x ↦ ‖u x‖ ^ (γ - 1) with hw_def
   have hw_cont : Continuous w := (Real.continuous_rpow_const hγ1.le).comp hu.continuous.norm
   have hw_cs : HasCompactSupport w := hasCompactSupport_norm_rpow_comp h2u hγ1
-  have hDu_cont : Continuous fun x => ‖fderiv ℝ u x‖ := (hu.continuous_fderiv one_ne_zero).norm
-  have hDu_cs : HasCompactSupport fun x => ‖fderiv ℝ u x‖ := (h2u.fderiv (𝕜 := ℝ)).norm
-  have hwDu_int : Integrable (fun x => w x * ‖fderiv ℝ u x‖) μ :=
+  have hDu_cont : Continuous fun x ↦ ‖fderiv ℝ u x‖ := (hu.continuous_fderiv one_ne_zero).norm
+  have hDu_cs : HasCompactSupport fun x ↦ ‖fderiv ℝ u x‖ := (h2u.fderiv (𝕜 := ℝ)).norm
+  have hwDu_int : Integrable (fun x ↦ w x * ‖fderiv ℝ u x‖) μ :=
     (hw_cont.mul hDu_cont).integrable_of_hasCompactSupport (hw_cs.mul_right)
-  have hDv_int_nonneg : 0 ≤ ∫ x, ‖fderiv ℝ v x‖ ∂μ := integral_nonneg fun x => norm_nonneg _
+  have hDv_int_nonneg : 0 ≤ ∫ x, ‖fderiv ℝ v x‖ ∂μ := integral_nonneg fun x ↦ norm_nonneg _
   -- step 1: the endpoint inequality for `v`
   have h1 := hend v hv h2v
   simp_rw [hvq] at h1
   -- step 2: `∫ ‖Dv‖ ≤ γ ∫ |u|^{γ−1} ‖Du‖`
   have h2 : ∫ x, ‖fderiv ℝ v x‖ ∂μ ≤ γ * ∫ x, w x * ‖fderiv ℝ u x‖ ∂μ := by
     rw [← integral_const_mul]
-    refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun x => norm_nonneg _)
-      (hwDu_int.const_mul γ) (Filter.Eventually.of_forall fun x => ?_)
+    refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun x ↦ norm_nonneg _)
+      (hwDu_int.const_mul γ) (Filter.Eventually.of_forall fun x ↦ ?_)
     dsimp only
     rw [← mul_assoc]; exact hDv x
   -- step 3: Hölder
   have h3 : ∫ x, w x * ‖fderiv ℝ u x‖ ∂μ
       ≤ (∫ x, w x ^ p' ∂μ) ^ (1 / p') * (∫ x, ‖fderiv ℝ u x‖ ^ p ∂μ) ^ (1 / p) :=
     integral_mul_le_Lp_mul_Lq_of_nonneg hconj
-      (Filter.Eventually.of_forall fun x => Real.rpow_nonneg (norm_nonneg _) _)
-      (Filter.Eventually.of_forall fun x => norm_nonneg _)
+      (Filter.Eventually.of_forall fun x ↦ Real.rpow_nonneg (norm_nonneg _) _)
+      (Filter.Eventually.of_forall fun x ↦ norm_nonneg _)
       (hw_cont.memLp_of_hasCompactSupport hw_cs) (hDu_cont.memLp_of_hasCompactSupport hDu_cs)
   have hwp' : ∀ x, w x ^ p' = |u x| ^ q := by
     intro x; rw [hw_def]; dsimp only
@@ -369,7 +370,7 @@ theorem gns_of_endpoint {Cn q₁ : ℝ} (hq₁ : q₁ = (finrank ℝ E : ℝ) / 
   -- combine
   set X : ℝ := ∫ x, |u x| ^ q ∂μ with hX
   set B : ℝ := (∫ x, ‖fderiv ℝ u x‖ ^ p ∂μ) ^ p⁻¹ with hB
-  have hX0 : 0 ≤ X := integral_nonneg fun x => by positivity
+  have hX0 : 0 ≤ X := integral_nonneg fun x ↦ by positivity
   have hB0 : 0 ≤ B := by positivity
   have hmain : X ^ q₁⁻¹ ≤ (|Cn| * γ) * (X ^ p'⁻¹ * B) := by
     calc X ^ q₁⁻¹ ≤ Cn * ∫ x, ‖fderiv ℝ v x‖ ∂μ := h1

@@ -8,7 +8,7 @@ Copied from `Galerkin/Tests/Problem105/Space.lean`; declarations renamed.
 
 Because of the loss of a derivative,
 the solution map of the linearized problem is a contraction only
-in a weaker norm (`L²`) on an `Hˢ`-bounded set: this is Kato's two-norm scheme (`Toolkit/Kato`). The
+in a weaker norm (`L²`) on an `Hˢ`-bounded set: this is Kato's two-norm scheme (`Hyperbolic/Kato/Basic.lean`). The
 space is
 
   `X_{T,R} = Kato.paths T B_R = {g ∈ C([0,T]; L²) : g(t) ∈ B_R for all t}`,
@@ -40,9 +40,10 @@ open PDEResLib.TorusSobolev (VectorField Solenoidal conv conv_comm sobolevConst
 variable {d : Type*} [Fintype d] {s : ℝ}
 
 /-- `B_R = VectorField.inclusion(Hˢ_σ ∩ B̄_R(0)) ⊂ L²`. -/
-def ballL2 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (R : ℝ) : Set (VectorField d 0) :=
+noncomputable def ballL2 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (R : ℝ) : Set (VectorField d 0) :=
   l2emb hs '' Metric.closedBall 0 R
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `ballL2 (d := d) hs R` is closed. -/
 theorem isClosed_ballL2 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (R : ℝ) :
     IsClosed (ballL2 (d := d) hs R) := by
   have h0 : (0 : ℝ) ≤ s := by linarith [one_le_of_half_card_add_one_lt hs]
@@ -57,7 +58,7 @@ theorem isClosed_ballL2 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (R : ℝ) :
     exact ⟨⟨x, hx⟩, by simpa using hxR, l2emb_apply hs ⟨x, hx⟩⟩
 
 /-- The fixed-point space `X_{T,R} = {g ∈ C([0,T]; L²) : g(t) ∈ B_R ∀ t}`. -/
-abbrev eulerSpace (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (T R : ℝ) : Set C(Icc (0 : ℝ) T,
+noncomputable abbrev eulerSpace (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (T R : ℝ) : Set C(Icc (0 : ℝ) T,
     VectorField d 0) :=
   Kato.paths T (ballL2 hs R)
 
@@ -67,21 +68,21 @@ theorem stronglyMeasurable_lift (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T R :
     StronglyMeasurable (Kato.lift (l2emb hs) hT g) := by
   have h0 : (0 : ℝ) ≤ s := by linarith [one_le_of_half_card_add_one_lt hs]
   -- `P_N x ∈ Hˢ_σ` for `x ∈ Hˢ_σ`
-  have hmem : ∀ N (x : Solenoidal d s), projSmooth N h0 (l2emb hs x) ∈ solenoidal d s := fun N x =>
+  have hmem : ∀ N (x : Solenoidal d s), projSmooth N h0 (l2emb hs x) ∈ solenoidal d s := fun N x ↦
       by
     obtain ⟨hr, hd⟩ := x.2
-    refine ⟨fun i k => ?_, fun k => ?_⟩
+    refine ⟨fun i k ↦ ?_, fun k ↦ ?_⟩
     · have := (IsReal.proj N hr) i k
       simpa only [l2emb_apply, coeff_projSmooth, coeff_inclusion, coeff_proj] using this
     · have := (IsDivFree.proj N hd) k
       simpa only [l2emb_apply, coeff_projSmooth, coeff_inclusion, coeff_proj] using this
-  refine Kato.stronglyMeasurable_lift _ hT (fun t => image_subset_range _ _ (hg t))
-    (fun N y => (solenoidal d s).orthogonalProjectionOnto (projSmooth N h0 y))
-    (fun N => (solenoidal d s).orthogonalProjectionOnto.continuous.comp
+  refine Kato.stronglyMeasurable_lift _ hT (fun t ↦ image_subset_range _ _ (hg t))
+    (fun N y ↦ (solenoidal d s).orthogonalProjectionOnto (projSmooth N h0 y))
+    (fun N ↦ (solenoidal d s).orthogonalProjectionOnto.continuous.comp
         (projSmooth N h0).continuous)
-    fun x => ?_
+    fun x ↦ ?_
   have hP : ∀ N, (solenoidal d s).orthogonalProjectionOnto (projSmooth N h0 (l2emb hs x))
-      = ⟨_, hmem N x⟩ := fun N =>
+      = ⟨_, hmem N x⟩ := fun N ↦
     Submodule.orthogonalProjectionOnto_mem_subspace_eq_self (K := solenoidal d s) ⟨_, hmem N x⟩
   simp only [hP]
   refine tendsto_subtype_rng.2 ?_
@@ -113,7 +114,7 @@ theorem dist_le_of_ae_sq_le {E : Type*} [NormedAddCommGroup E] {T K : ℝ} (hT :
     rw [dist_eq_norm, ← h1, ← h2]
     refine Real.le_sqrt_of_sq_le (ht.trans (mul_le_mul_of_nonneg_left ?_ hK))
     have hb := intervalIntegral.norm_integral_le_of_norm_le_const_ae (a := 0) (b := t)
-      (C := D * W) (f := fun τ =>
+      (C := D * W) (f := fun τ ↦
         ‖g₁ (projIcc 0 T hT.le τ) - g₂ (projIcc 0 T hT.le τ)‖ * ‖w₁ τ - w₂ τ‖) (by
         filter_upwards [hint] with τ hτ hτt
         rw [uIoc_of_le htm.1.le] at hτt

@@ -26,18 +26,18 @@ namespace Hyperbolic
 `(d/dt) ∫_{a(t)}^{b(t)} v(x,t) dx = v(b,t) b' − v(a,t) a' + ∫_{a(t)}^{b(t)} ∂_t v(x,t) dx`. -/
 def LeibnizRule (v : ℝ × ℝ → ℝ) : Prop :=
   ∀ (a b : ℝ → ℝ) (a' b' t : ℝ), HasDerivAt a a' t → HasDerivAt b b' t →
-    HasDerivAt (fun τ => ∫ x in a τ..b τ, v (x, τ))
+    HasDerivAt (fun τ ↦ ∫ x in a τ..b τ, v (x, τ))
       (v (b t, t) * b' - v (a t, t) * a' + ∫ x in a t..b t, fderiv ℝ v (x, t) (0, 1)) t
 
 /-- Every `C¹` integrand satisfies the Leibniz rule (`LeibnizIntegralRule.hasDerivAt_intervalIntegral_moving`),
 so `LeibnizRule v` need not be assumed for `C¹` functions `v`. -/
 theorem leibnizRule_of_contDiff {v : ℝ × ℝ → ℝ} (hv : ContDiff ℝ 1 v) : LeibnizRule v :=
-  fun _ _ _ _ _ ha hb => LeibnizIntegralRule.hasDerivAt_intervalIntegral_moving hv ha hb
+  fun _ _ _ _ _ ha hb ↦ LeibnizIntegralRule.hasDerivAt_intervalIntegral_moving hv ha hb
 
 /-- Horizontal slice derivative of a `C¹` function on `ℝ × ℝ`. -/
 theorem hasDerivAt_slice_x {v : ℝ × ℝ → ℝ} (hv : ContDiff ℝ 1 v) (x t : ℝ) :
-    HasDerivAt (fun x => v (x, t)) (fderiv ℝ v (x, t) (1, 0)) x := by
-  have h := Characteristics.hasDerivAt_comp_curve (X := fun x => x) (Y := fun _ => t) (X' := 1)
+    HasDerivAt (fun x ↦ v (x, t)) (fderiv ℝ v (x, t) (1, 0)) x := by
+  have h := Characteristics.hasDerivAt_comp_curve (X := fun x ↦ x) (Y := fun _ ↦ t) (X' := 1)
     (Y' := 0) (s := x) (hv.differentiable one_ne_zero (x, t)) (hasDerivAt_id x)
     (hasDerivAt_const x t)
   simpa using h
@@ -49,20 +49,20 @@ theorem integral_deriv_t_eq {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q) {v : ℝ �
     (hpde : ∀ p, fderiv ℝ v p (0, 1) + deriv q (v p) * fderiv ℝ v p (1, 0) = 0)
     (α β t : ℝ) :
     ∫ x in α..β, fderiv ℝ v (x, t) (0, 1) = q (v (α, t)) - q (v (β, t)) := by
-  have hslice : ∀ x, HasDerivAt (fun x => q (v (x, t)))
-      (deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0)) x := fun x =>
+  have hslice : ∀ x, HasDerivAt (fun x ↦ q (v (x, t)))
+      (deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0)) x := fun x ↦
     ((hq.differentiable one_ne_zero) (v (x, t))).hasDerivAt.comp x (hasDerivAt_slice_x hv x t)
-  have hc : Continuous fun x => deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) := by
-    have h1 : Continuous fun x : ℝ => v (x, t) :=
+  have hc : Continuous fun x ↦ deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) := by
+    have h1 : Continuous fun x : ℝ ↦ v (x, t) :=
       hv.continuous.comp (continuous_id.prodMk continuous_const)
-    have h2 : Continuous fun x : ℝ => fderiv ℝ v (x, t) :=
+    have h2 : Continuous fun x : ℝ ↦ fderiv ℝ v (x, t) :=
       (hv.continuous_fderiv one_ne_zero).comp (continuous_id.prodMk continuous_const)
     exact ((hq.continuous_deriv le_rfl).comp h1).mul (h2.clm_apply continuous_const)
   have hint : ∫ x in α..β, deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) =
       q (v (β, t)) - q (v (α, t)) :=
-    integral_eq_sub_of_hasDerivAt (fun x _ => hslice x) (hc.intervalIntegrable _ _)
+    integral_eq_sub_of_hasDerivAt (fun x _ ↦ hslice x) (hc.intervalIntegrable _ _)
   have heq : ∀ x, fderiv ℝ v (x, t) (0, 1) = -(deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0)) :=
-    fun x => by linarith [hpde (x, t)]
+    fun x ↦ by linarith [hpde (x, t)]
   simp_rw [heq]
   rw [integral_neg, hint]
   ring
@@ -78,13 +78,13 @@ theorem rankine_hugoniot {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q) {uL uR : ℝ 
     (hpdeR : ∀ p, fderiv ℝ uR p (0, 1) + deriv q (uR p) * fderiv ℝ uR p (1, 0) = 0)
     (hLeibL : LeibnizRule uL) (hLeibR : LeibnizRule uR)
     {s : ℝ → ℝ} {s' t a b : ℝ} (hs : HasDerivAt s s' t)
-    (hcons : HasDerivAt (fun τ => (∫ x in a..s τ, uL (x, τ)) + ∫ x in s τ..b, uR (x, τ))
+    (hcons : HasDerivAt (fun τ ↦ (∫ x in a..s τ, uL (x, τ)) + ∫ x in s τ..b, uR (x, τ))
       (q (uL (a, t)) - q (uR (b, t))) t) :
     s' * (uL (s t, t) - uR (s t, t)) = q (uL (s t, t)) - q (uR (s t, t)) := by
-  have h1 := hLeibL (fun _ => a) s 0 s' t (hasDerivAt_const t a) hs
-  have h2 := hLeibR s (fun _ => b) s' 0 t hs (hasDerivAt_const t b)
+  have h1 := hLeibL (fun _ ↦ a) s 0 s' t (hasDerivAt_const t a) hs
+  have h2 := hLeibR s (fun _ ↦ b) s' 0 t hs (hasDerivAt_const t b)
   have h := h1.add h2
-  have hM : HasDerivAt (fun τ => (∫ x in a..s τ, uL (x, τ)) + ∫ x in s τ..b, uR (x, τ))
+  have hM : HasDerivAt (fun τ ↦ (∫ x in a..s τ, uL (x, τ)) + ∫ x in s τ..b, uR (x, τ))
       ((uL (s t, t) * s' - uL (a, t) * 0 + ∫ x in a..s t, fderiv ℝ uL (x, t) (0, 1)) +
         (uR (b, t) * 0 - uR (s t, t) * s' + ∫ x in s t..b, fderiv ℝ uR (x, t) (0, 1))) t := h
   have huniq := hM.unique hcons
@@ -116,8 +116,8 @@ theorem eq_shockSpeed_of_rh (q : ℝ → ℝ) {uL uR s' : ℝ} (h : uL ≠ uR)
 /-- The conservation-law expression `u_t + q'(u) u_x` of a `C¹` function is continuous (`q ∈ C¹`). -/
 theorem continuous_conservationExpr {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q) {v : ℝ × ℝ → ℝ}
     (hv : ContDiff ℝ 1 v) :
-    Continuous fun p => fderiv ℝ v p (0, 1) + deriv q (v p) * fderiv ℝ v p (1, 0) := by
-  have h1 : Continuous fun p => fderiv ℝ v p := hv.continuous_fderiv one_ne_zero
+    Continuous fun p ↦ fderiv ℝ v p (0, 1) + deriv q (v p) * fderiv ℝ v p (1, 0) := by
+  have h1 : Continuous fun p ↦ fderiv ℝ v p := hv.continuous_fderiv one_ne_zero
   exact (h1.clm_apply continuous_const).add
     (((hq.continuous_deriv le_rfl).comp hv.continuous).mul (h1.clm_apply continuous_const))
 
@@ -128,12 +128,12 @@ theorem conservation_at_of_forall_lt {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q) {
     (h : ∀ x, x < c →
       fderiv ℝ v (x, t) (0, 1) + deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) = 0) :
     fderiv ℝ v (c, t) (0, 1) + deriv q (v (c, t)) * fderiv ℝ v (c, t) (1, 0) = 0 := by
-  have hg : Continuous fun x : ℝ =>
+  have hg : Continuous fun x : ℝ ↦
       fderiv ℝ v (x, t) (0, 1) + deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) :=
     (continuous_conservationExpr hq hv).comp (continuous_id.prodMk continuous_const)
   have hcl : closure (Iio c) ⊆ {x : ℝ |
       fderiv ℝ v (x, t) (0, 1) + deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) = 0} :=
-    closure_minimal (fun x hx => h x hx) (isClosed_eq hg continuous_const)
+    closure_minimal (fun x hx ↦ h x hx) (isClosed_eq hg continuous_const)
   rw [closure_Iio] at hcl
   exact hcl (mem_Iic.mpr le_rfl)
 
@@ -144,12 +144,12 @@ theorem conservation_at_of_forall_gt {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q) {
     (h : ∀ x, c < x →
       fderiv ℝ v (x, t) (0, 1) + deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) = 0) :
     fderiv ℝ v (c, t) (0, 1) + deriv q (v (c, t)) * fderiv ℝ v (c, t) (1, 0) = 0 := by
-  have hg : Continuous fun x : ℝ =>
+  have hg : Continuous fun x : ℝ ↦
       fderiv ℝ v (x, t) (0, 1) + deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) :=
     (continuous_conservationExpr hq hv).comp (continuous_id.prodMk continuous_const)
   have hcl : closure (Ioi c) ⊆ {x : ℝ |
       fderiv ℝ v (x, t) (0, 1) + deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) = 0} :=
-    closure_minimal (fun x hx => h x hx) (isClosed_eq hg continuous_const)
+    closure_minimal (fun x hx ↦ h x hx) (isClosed_eq hg continuous_const)
   rw [closure_Ioi] at hcl
   exact hcl (mem_Ici.mpr le_rfl)
 
@@ -160,21 +160,21 @@ theorem integral_deriv_t_eq_of_uIcc {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q) {v
     (hpde : ∀ x ∈ uIcc α β,
       fderiv ℝ v (x, t) (0, 1) + deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) = 0) :
     ∫ x in α..β, fderiv ℝ v (x, t) (0, 1) = q (v (α, t)) - q (v (β, t)) := by
-  have hslice : ∀ x, HasDerivAt (fun x => q (v (x, t)))
-      (deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0)) x := fun x =>
+  have hslice : ∀ x, HasDerivAt (fun x ↦ q (v (x, t)))
+      (deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0)) x := fun x ↦
     ((hq.differentiable one_ne_zero) (v (x, t))).hasDerivAt.comp x (hasDerivAt_slice_x hv x t)
-  have hc : Continuous fun x => deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) := by
-    have h1 : Continuous fun x : ℝ => v (x, t) :=
+  have hc : Continuous fun x ↦ deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) := by
+    have h1 : Continuous fun x : ℝ ↦ v (x, t) :=
       hv.continuous.comp (continuous_id.prodMk continuous_const)
-    have h2 : Continuous fun x : ℝ => fderiv ℝ v (x, t) :=
+    have h2 : Continuous fun x : ℝ ↦ fderiv ℝ v (x, t) :=
       (hv.continuous_fderiv one_ne_zero).comp (continuous_id.prodMk continuous_const)
     exact ((hq.continuous_deriv le_rfl).comp h1).mul (h2.clm_apply continuous_const)
   have hint : ∫ x in α..β, deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0) =
       q (v (β, t)) - q (v (α, t)) :=
-    integral_eq_sub_of_hasDerivAt (fun x _ => hslice x) (hc.intervalIntegrable _ _)
+    integral_eq_sub_of_hasDerivAt (fun x _ ↦ hslice x) (hc.intervalIntegrable _ _)
   have heq : ∀ x ∈ uIcc α β,
       fderiv ℝ v (x, t) (0, 1) = -(deriv q (v (x, t)) * fderiv ℝ v (x, t) (1, 0)) :=
-    fun x hx => by linarith [hpde x hx]
+    fun x hx ↦ by linarith [hpde x hx]
   rw [intervalIntegral.integral_congr heq, integral_neg, hint]
   ring
 
@@ -189,13 +189,13 @@ theorem rankine_hugoniot_of_sides {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q) {uL 
     (hpdeR : ∀ p : ℝ × ℝ, s p.2 < p.1 →
       fderiv ℝ uR p (0, 1) + deriv q (uR p) * fderiv ℝ uR p (1, 0) = 0)
     {s' t a b : ℝ} (hs : HasDerivAt s s' t) (ha : a ≤ s t) (hb : s t ≤ b)
-    (hcons : HasDerivAt (fun τ => (∫ x in a..s τ, uL (x, τ)) + ∫ x in s τ..b, uR (x, τ))
+    (hcons : HasDerivAt (fun τ ↦ (∫ x in a..s τ, uL (x, τ)) + ∫ x in s τ..b, uR (x, τ))
       (q (uL (a, t)) - q (uR (b, t))) t) :
     s' * (uL (s t, t) - uR (s t, t)) = q (uL (s t, t)) - q (uR (s t, t)) := by
-  have h1 := leibnizRule_of_contDiff hL (fun _ => a) s 0 s' t (hasDerivAt_const t a) hs
-  have h2 := leibnizRule_of_contDiff hR s (fun _ => b) s' 0 t hs (hasDerivAt_const t b)
+  have h1 := leibnizRule_of_contDiff hL (fun _ ↦ a) s 0 s' t (hasDerivAt_const t a) hs
+  have h2 := leibnizRule_of_contDiff hR s (fun _ ↦ b) s' 0 t hs (hasDerivAt_const t b)
   have h := h1.add h2
-  have hM : HasDerivAt (fun τ => (∫ x in a..s τ, uL (x, τ)) + ∫ x in s τ..b, uR (x, τ))
+  have hM : HasDerivAt (fun τ ↦ (∫ x in a..s τ, uL (x, τ)) + ∫ x in s τ..b, uR (x, τ))
       ((uL (s t, t) * s' - uL (a, t) * 0 + ∫ x in a..s t, fderiv ℝ uL (x, t) (0, 1)) +
         (uR (b, t) * 0 - uR (s t, t) * s' + ∫ x in s t..b, fderiv ℝ uR (x, t) (0, 1))) t := h
   have huniq := hM.unique hcons
@@ -206,7 +206,7 @@ theorem rankine_hugoniot_of_sides {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q) {uL 
     rcases lt_or_eq_of_le hx.2 with hlt | heq
     · exact hpdeL (x, t) hlt
     · subst heq
-      exact conservation_at_of_forall_lt hq hL fun y hy => hpdeL (y, t) hy
+      exact conservation_at_of_forall_lt hq hL fun y hy ↦ hpdeL (y, t) hy
   have hpdeR' : ∀ x ∈ uIcc (s t) b,
       fderiv ℝ uR (x, t) (0, 1) + deriv q (uR (x, t)) * fderiv ℝ uR (x, t) (1, 0) = 0 := by
     intro x hx
@@ -214,7 +214,7 @@ theorem rankine_hugoniot_of_sides {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q) {uL 
     rcases lt_or_eq_of_le hx.1 with hlt | heq
     · exact hpdeR (x, t) hlt
     · subst heq
-      exact conservation_at_of_forall_gt hq hR fun y hy => hpdeR (y, t) hy
+      exact conservation_at_of_forall_gt hq hR fun y hy ↦ hpdeR (y, t) hy
   rw [integral_deriv_t_eq_of_uIcc hq hL hpdeL', integral_deriv_t_eq_of_uIcc hq hR hpdeR'] at huniq
   linarith
 
@@ -228,13 +228,13 @@ theorem intervalIntegral_split_of_piecewise {u uL uR : ℝ → ℝ} {a b c : ℝ
     (huL : ∀ x, x < c → u x = uL x) (huR : ∀ x, c < x → u x = uR x) :
     ∫ x in a..b, u x = (∫ x in a..c, uL x) + ∫ x in c..b, uR x := by
   have hL' : ∫ x in a..c, u x = ∫ x in a..c, uL x :=
-    intervalIntegral.integral_congr_Ioo_of_le hac fun x hx => huL x hx.2
+    intervalIntegral.integral_congr_Ioo_of_le hac fun x hx ↦ huL x hx.2
   have hR' : ∫ x in c..b, u x = ∫ x in c..b, uR x :=
-    intervalIntegral.integral_congr_Ioo_of_le hcb fun x hx => huR x hx.1
+    intervalIntegral.integral_congr_Ioo_of_le hcb fun x hx ↦ huR x hx.1
   have hLi : IntervalIntegrable u MeasureTheory.volume a c :=
-    hL.congr_uIoo fun x hx => by rw [uIoo_of_le hac] at hx; exact (huL x hx.2).symm
+    hL.congr_uIoo fun x hx ↦ by rw [uIoo_of_le hac] at hx; exact (huL x hx.2).symm
   have hRi : IntervalIntegrable u MeasureTheory.volume c b :=
-    hR.congr_uIoo fun x hx => by rw [uIoo_of_le hcb] at hx; exact (huR x hx.1).symm
+    hR.congr_uIoo fun x hx ↦ by rw [uIoo_of_le hcb] at hx; exact (huR x hx.1).symm
   rw [← intervalIntegral.integral_add_adjacent_intervals hLi hRi, hL', hR']
 
 /-- **Rankine–Hugoniot condition for a glued piecewise-smooth solution.**  Let `u` coincide with
@@ -251,17 +251,17 @@ theorem rankine_hugoniot_piecewise {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q) {uL
     (hpdeR : ∀ p : ℝ × ℝ, s p.2 < p.1 →
       fderiv ℝ uR p (0, 1) + deriv q (uR p) * fderiv ℝ uR p (1, 0) = 0)
     {s' t a b : ℝ} (hs : HasDerivAt s s' t) (ha : a < s t) (hb : s t < b)
-    (hcons : HasDerivAt (fun τ => ∫ x in a..b, u (x, τ)) (q (u (a, t)) - q (u (b, t))) t) :
+    (hcons : HasDerivAt (fun τ ↦ ∫ x in a..b, u (x, τ)) (q (u (a, t)) - q (u (b, t))) t) :
     s' * (uL (s t, t) - uR (s t, t)) = q (uL (s t, t)) - q (uR (s t, t)) := by
   have hev : ∀ᶠ τ in nhds t, s τ ∈ Ioo a b := hs.continuousAt.preimage_mem_nhds (Ioo_mem_nhds ha hb)
-  have hmass : (fun τ => (∫ x in a..s τ, uL (x, τ)) + ∫ x in s τ..b, uR (x, τ)) =ᶠ[nhds t]
-      fun τ => ∫ x in a..b, u (x, τ) := by
+  have hmass : (fun τ ↦ (∫ x in a..s τ, uL (x, τ)) + ∫ x in s τ..b, uR (x, τ)) =ᶠ[nhds t]
+      fun τ ↦ ∫ x in a..b, u (x, τ) := by
     filter_upwards [hev] with τ hτ
     symm
     exact intervalIntegral_split_of_piecewise hτ.1.le hτ.2.le
       ((hL.continuous.comp (continuous_id.prodMk continuous_const)).intervalIntegrable _ _)
       ((hR.continuous.comp (continuous_id.prodMk continuous_const)).intervalIntegrable _ _)
-      (fun x hx => huL (x, τ) hx) (fun x hx => huR (x, τ) hx)
+      (fun x hx ↦ huL (x, τ) hx) (fun x hx ↦ huR (x, τ) hx)
   have hcons' := hcons.congr_of_eventuallyEq hmass
   rw [huL (a, t) ha, huR (b, t) hb] at hcons'
   exact rankine_hugoniot_of_sides hq hL hR hpdeL hpdeR hs ha.le hb.le hcons'

@@ -63,6 +63,8 @@ namespace KineticTheory.LinearCauchy
 variable {d : ℕ} {ν : Measure (Vel d × Vel d)} [IsFiniteMeasureOnCompacts ν]
 
 omit [IsFiniteMeasureOnCompacts ν] in
+/-- If `g` belongs to $L^2$ with respect to `ν` and `h` belongs to $L^2$ with respect to `ν`, then
+`⟪hg.toLp g, hh.toLp h⟫` is the integral `∫ p, g p * h p ∂ν`. -/
 private theorem inner_toLp {g h : Vel d × Vel d → ℝ} (hg : MemLp g 2 ν) (hh : MemLp h 2 ν) :
     ⟪hg.toLp g, hh.toLp h⟫ = ∫ p, g p * h p ∂ν := by
   rw [L2.inner_def]
@@ -74,7 +76,7 @@ private theorem inner_toLp {g h : Vel d × Vel d → ℝ} (hg : MemLp g 2 ν) (h
 private theorem norm_sectionLp_sq {I : Set ℝ} {ψ : ℝ × (Vel d × Vel d) → ℝ}
     (hψ : IsTimeTestFunction I ψ) (t : ℝ) :
     ‖sectionLp 2 ν ψ t‖ ^ 2 = ∫ p, ψ (t, p) ^ 2 ∂ν := by
-  have hm : MemLp (fun p => ψ (t, p)) 2 ν :=
+  have hm : MemLp (fun p ↦ ψ (t, p)) 2 ν :=
     memLp_prodMk_left_of_hasCompactSupport hψ.1.continuous hψ.2.1 t
   simp_rw [sectionLp_of_memLp hm, ← real_inner_self_eq_norm_sq, inner_toLp hm hm, sq]
 
@@ -89,7 +91,7 @@ theorem exists_integral_mul_formalAdjoint_eq {T α lam M : ℝ} (hT : 0 ≤ T) (
     (hadd : ∀ t ∈ Ioo 0 T, ∀ φ₁ φ₂, IsTestFunction φ₁ → IsTestFunction φ₂ →
       Ladj t (φ₁ + φ₂) = Ladj t φ₁ + Ladj t φ₂)
     (hsmul : ∀ t ∈ Ioo 0 T, ∀ (c : ℝ) φ, IsTestFunction φ → Ladj t (c • φ) = c • Ladj t φ)
-    (hL : ∀ ψ, IsTimeTestFunction (Iio T) ψ → MemLp (fun q => Ladj q.1 (fun p => ψ (q.1, p)) q.2)
+    (hL : ∀ ψ, IsTimeTestFunction (Iio T) ψ → MemLp (fun q ↦ Ladj q.1 (fun p ↦ ψ (q.1, p)) q.2)
       2 ((volume.restrict (Ioo 0 T)).prod ν))
     (N : (ℝ × (Vel d × Vel d) → ℝ) → ℝ → ℝ)
     (hN : ∀ ψ, IsTimeTestFunction (Iio T) ψ → ∀ s ∈ Icc 0 T, 0 ≤ N ψ s)
@@ -105,43 +107,43 @@ theorem exists_integral_mul_formalAdjoint_eq {T α lam M : ℝ} (hT : 0 ≤ T) (
       (eLpNorm (Function.uncurry f) 2 ((volume.restrict (Ioo 0 T)).prod ν)).toReal ≤
         2 * backwardEnergyConst 0 T lam * M ∧
       ∀ ψ : timeTestFunctions d (Iio T),
-        Integrable (fun q => f q.1 q.2 * formalAdjoint Ladj ψ q)
+        Integrable (fun q ↦ f q.1 q.2 * formalAdjoint Ladj ψ q)
             ((volume.restrict (Ioo 0 T)).prod ν) ∧
           ∫ t in Ioo 0 T, ∫ p, f t p * formalAdjoint Ladj ψ (t, p) ∂ν = ℓ ψ := by
-  haveI : IsSeparable ν := isSeparable_of_sigmaFinite _
+  have : IsSeparable ν := isSeparable_of_sigmaFinite _
   set μ := volume.restrict (Ioo (0 : ℝ) T)
   set U := lpUncurry ℝ (E := ℝ) (μ := μ) (ν := ν) (p := 2) ENNReal.ofNat_ne_top
-  have hP : ∀ ψ : timeTestFunctions d (Iio T), MemLp (formalAdjoint Ladj ψ) 2 (μ.prod ν) := fun ψ =>
+  have hP : ∀ ψ : timeTestFunctions d (Iio T), MemLp (formalAdjoint Ladj ψ) 2 (μ.prod ν) := fun ψ ↦
     (memLp_transportAdjoint ψ.2 2 _).sub (hL ψ ψ.2)
   have hfst : ∀ᵐ q ∂(μ.prod ν), q.1 ∈ Ioo 0 T :=
     Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioo)
   -- the adjoint image `t ↦ [P†ψ(t, ·)]` in `L²(0, T; L²(ν))`
   let Pstar : timeTestFunctions d (Iio T) →ₗ[ℝ] Lp (Lp ℝ 2 ν) 2 μ :=
-    { toFun := fun ψ => U.symm ((hP ψ).toLp _)
-      map_add' := fun ψ₁ ψ₂ => by
+    { toFun := fun ψ ↦ U.symm ((hP ψ).toLp _)
+      map_add' := fun ψ₁ ψ₂ ↦ by
         rw [← map_add, ← MemLp.toLp_add]
         refine congrArg U.symm (MemLp.toLp_congr _ _ ?_)
         filter_upwards [hfst] with q hq
         exact formalAdjoint_add ψ₁.2 ψ₂.2 (hadd q.1 hq)
-      map_smul' := fun c ψ => by
+      map_smul' := fun c ψ ↦ by
         rw [RingHom.id_apply, ← map_smul, ← MemLp.toLp_const_smul]
         refine congrArg U.symm (MemLp.toLp_congr _ _ ?_)
         filter_upwards [hfst] with q hq
         exact formalAdjoint_smul ψ.2 c (hsmul q.1 hq) }
   have hPstar : ∀ ψ : timeTestFunctions d (Iio T), ∀ᵐ s ∂μ, (Pstar ψ s : Vel d × Vel d → ℝ) =ᵐ[ν]
-      fun p => formalAdjoint Ladj ψ (s, p) := fun ψ => by
+      fun p ↦ formalAdjoint Ladj ψ (s, p) := fun ψ ↦ by
     filter_upwards [lpUncurry_symm_apply_ae ℝ ENNReal.ofNat_ne_top ((hP ψ).toLp _),
       Measure.ae_ae_of_ae_prod (hP ψ).coeFn_toLp] with s h1 h2
     exact h1.trans h2
   -- the time profile `t ↦ [ψ(t, ·)]`
   have hsec : ∀ (ψ : timeTestFunctions d (Iio T)) (s : ℝ),
-      (sectionLp 2 ν ψ.1 s : Vel d × Vel d → ℝ) =ᵐ[ν] fun p => ψ.1 (s, p) := fun ψ s => by
+      (sectionLp 2 ν ψ.1 s : Vel d × Vel d → ℝ) =ᵐ[ν] fun p ↦ ψ.1 (s, p) := fun ψ s ↦ by
     rw [sectionLp_of_memLp (memLp_prodMk_left_of_hasCompactSupport ψ.2.1.continuous ψ.2.2.1 s)]
     exact MemLp.coeFn_toLp _
   have hinner : ∀ ψ : timeTestFunctions d (Iio T), ∀ t ∈ Icc 0 T,
       ∫ s in t..T, ⟪(Pstar ψ : ℝ → Lp ℝ 2 ν) s, sectionLp 2 ν ψ.1 s⟫ =
         ∫ s in t..T, ∫ p, formalAdjoint Ladj ψ (s, p) * ψ.1 (s, p) ∂ν :=
-      fun ψ t ht => by
+      fun ψ t ht ↦ by
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards [(ae_restrict_iff' measurableSet_Ioo).1 (hPstar ψ),
       compl_mem_ae_iff.2 (measure_singleton T)] with s hs hsT hsI
@@ -151,20 +153,20 @@ theorem exists_integral_mul_formalAdjoint_eq {T α lam M : ℝ} (hT : 0 ≤ T) (
     filter_upwards [hs ⟨ht.1.trans_lt hsI.1, lt_of_le_of_ne hsI.2 hsT⟩, hsec ψ s] with p h1 h2
     rw [h1, h2, Real.inner_apply]
   obtain ⟨G, hG, hGn⟩ := exists_inner_eq_of_backward_energy_le hT hα hM
-    (fun ψ : timeTestFunctions d (Iio T) => sectionLp 2 ν ψ.1) Pstar
-    (fun ψ : timeTestFunctions d (Iio T) => N ψ)
-    (fun ψ => (continuous_sectionLp_of_hasCompactSupport ψ.2.1.continuous ψ.2.2.1).continuousOn)
-    (fun ψ => hN ψ ψ.2)
-    (fun ψ t ht => by
+    (fun ψ : timeTestFunctions d (Iio T) ↦ sectionLp 2 ν ψ.1) Pstar
+    (fun ψ : timeTestFunctions d (Iio T) ↦ N ψ)
+    (fun ψ ↦ (continuous_sectionLp_of_hasCompactSupport ψ.2.1.continuous ψ.2.2.1).continuousOn)
+    (fun ψ ↦ hN ψ ψ.2)
+    (fun ψ t ht ↦ by
       rw [norm_sectionLp_sq ψ.2, hinner ψ t ht,
-        intervalIntegral.integral_congr fun s _ => norm_sectionLp_sq (ν := ν) ψ.2 s]
+        intervalIntegral.integral_congr fun s _ ↦ norm_sectionLp_sq (ν := ν) ψ.2 s]
       exact hE ψ ψ.2 t ht)
-    ℓ (fun ψ => by
+    ℓ (fun ψ ↦ by
       rw [← Real.sqrt_sq (norm_nonneg _), norm_sectionLp_sq ψ.2]
       exact hℓ ψ)
   -- back to a function of `(t, x, v)`
   set g := U G
-  refine ⟨fun t p => g (t, p), Lp.memLp g, ?_, fun ψ => ⟨(Lp.memLp g).integrable_mul (hP ψ), ?_⟩⟩
+  refine ⟨fun t p ↦ g (t, p), Lp.memLp g, ?_, fun ψ ↦ ⟨(Lp.memLp g).integrable_mul (hP ψ), ?_⟩⟩
   · change (eLpNorm g 2 (μ.prod ν)).toReal ≤ _
     rwa [← Lp.norm_def, LinearIsometryEquiv.norm_map]
   · rw [← hG ψ, L2.inner_def, show G = U.symm g from (U.symm_apply_apply G).symm]
@@ -187,7 +189,7 @@ theorem exists_isWeakSolution_of_adjoint_estimate {T α lam M : ℝ} (hT : 0 ≤
     (hadd : ∀ t ∈ Ioo 0 T, ∀ φ₁ φ₂, IsTestFunction φ₁ → IsTestFunction φ₂ →
       Ladj t (φ₁ + φ₂) = Ladj t φ₁ + Ladj t φ₂)
     (hsmul : ∀ t ∈ Ioo 0 T, ∀ (c : ℝ) φ, IsTestFunction φ → Ladj t (c • φ) = c • Ladj t φ)
-    (hL : ∀ ψ, IsTimeTestFunction (Iio T) ψ → MemLp (fun q => Ladj q.1 (fun p => ψ (q.1, p)) q.2)
+    (hL : ∀ ψ, IsTimeTestFunction (Iio T) ψ → MemLp (fun q ↦ Ladj q.1 (fun p ↦ ψ (q.1, p)) q.2)
       2 ((volume.restrict (Ioo 0 T)).prod ν))
     (N : (ℝ × (Vel d × Vel d) → ℝ) → ℝ → ℝ)
     (hN : ∀ ψ, IsTimeTestFunction (Iio T) ψ → ∀ s ∈ Icc 0 T, 0 ≤ N ψ s)
@@ -196,9 +198,9 @@ theorem exists_isWeakSolution_of_adjoint_estimate {T α lam M : ℝ} (hT : 0 ≤
         lam * (∫ s in t..T, ∫ p, ψ (s, p) ^ 2 ∂ν) +
           2 * ∫ s in t..T, ∫ p, formalAdjoint Ladj ψ (s, p) * ψ (s, p) ∂ν)
     (S : ℝ → Vel d × Vel d → ℝ) (f₀ : Vel d × Vel d → ℝ)
-    (hf₀ : ∀ ψ, IsTimeTestFunction (Iio T) ψ → Integrable (fun p => f₀ p * ψ (0, p)) ν)
+    (hf₀ : ∀ ψ, IsTimeTestFunction (Iio T) ψ → Integrable (fun p ↦ f₀ p * ψ (0, p)) ν)
     (hS : ∀ ψ, IsTimeTestFunction (Iio T) ψ →
-      Integrable (fun q => S q.1 q.2 * ψ q) ((volume.restrict (Ioo 0 T)).prod ν))
+      Integrable (fun q ↦ S q.1 q.2 * ψ q) ((volume.restrict (Ioo 0 T)).prod ν))
     (hdata : ∀ ψ, IsTimeTestFunction (Iio T) ψ →
       |(∫ p, f₀ p * ψ (0, p) ∂ν) + ∫ t in Ioo 0 T, ∫ p, S t p * ψ (t, p) ∂ν| ≤
         M * (√(∫ p, ψ (0, p) ^ 2 ∂ν) + √(α * ∫ s in (0)..T, N ψ s))) :
@@ -208,23 +210,23 @@ theorem exists_isWeakSolution_of_adjoint_estimate {T α lam M : ℝ} (hT : 0 ≤
         2 * backwardEnergyConst 0 T lam * M ∧
       IsWeakSolution ν Ladj S f₀ f T := by
   let ℓ : timeTestFunctions d (Iio T) →ₗ[ℝ] ℝ :=
-    { toFun := fun ψ => (∫ p, f₀ p * (ψ : ℝ × (Vel d × Vel d) → ℝ) (0, p) ∂ν) +
+    { toFun := fun ψ ↦ (∫ p, f₀ p * (ψ : ℝ × (Vel d × Vel d) → ℝ) (0, p) ∂ν) +
         ∫ q, S q.1 q.2 * (ψ : ℝ × (Vel d × Vel d) → ℝ) q ∂((volume.restrict (Ioo 0 T)).prod ν)
-      map_add' := fun ψ₁ ψ₂ => by
+      map_add' := fun ψ₁ ψ₂ ↦ by
         simp only [Submodule.coe_add, Pi.add_apply, mul_add]
         rw [integral_add (hf₀ _ ψ₁.2) (hf₀ _ ψ₂.2), integral_add (hS _ ψ₁.2) (hS _ ψ₂.2)]
         ring
-      map_smul' := fun c ψ => by
+      map_smul' := fun c ψ ↦ by
         simp only [Submodule.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply,
           mul_left_comm _ c, integral_const_mul]
         ring }
   have hℓ : ∀ ψ : timeTestFunctions d (Iio T), ℓ ψ = (∫ p, f₀ p * ψ.1 (0, p) ∂ν) +
-      ∫ t in Ioo 0 T, ∫ p, S t p * ψ.1 (t, p) ∂ν := fun ψ => by
+      ∫ t in Ioo 0 T, ∫ p, S t p * ψ.1 (t, p) ∂ν := fun ψ ↦ by
     simp only [ℓ, LinearMap.coe_mk, AddHom.coe_mk]
     rw [integral_prod _ (hS _ ψ.2)]
   obtain ⟨f, hf, hfn, hw⟩ := exists_integral_mul_formalAdjoint_eq hT hα hM Ladj hadd hsmul hL N
-    hN hE ℓ fun ψ => (hℓ ψ).symm ▸ hdata ψ ψ.2
-  exact ⟨f, hf, hfn, fun ψ hψ => ⟨(hw ⟨ψ, hψ⟩).1, (hw ⟨ψ, hψ⟩).2.trans (hℓ ⟨ψ, hψ⟩)⟩⟩
+    hN hE ℓ fun ψ ↦ (hℓ ψ).symm ▸ hdata ψ ψ.2
+  exact ⟨f, hf, hfn, fun ψ hψ ↦ ⟨(hw ⟨ψ, hψ⟩).1, (hw ⟨ψ, hψ⟩).2.trans (hℓ ⟨ψ, hψ⟩)⟩⟩
 
 /-- **Existence by duality for square-integrable initial data**: under the hypotheses of
 `exists_isWeakSolution_of_adjoint_estimate` on the operator, every `f₀ ∈ L²(ν)` is the initial
@@ -235,7 +237,7 @@ theorem exists_isWeakSolution_of_memLp {T α lam : ℝ} (hT : 0 ≤ T) (hα : 0 
     (hadd : ∀ t ∈ Ioo 0 T, ∀ φ₁ φ₂, IsTestFunction φ₁ → IsTestFunction φ₂ →
       Ladj t (φ₁ + φ₂) = Ladj t φ₁ + Ladj t φ₂)
     (hsmul : ∀ t ∈ Ioo 0 T, ∀ (c : ℝ) φ, IsTestFunction φ → Ladj t (c • φ) = c • Ladj t φ)
-    (hL : ∀ ψ, IsTimeTestFunction (Iio T) ψ → MemLp (fun q => Ladj q.1 (fun p => ψ (q.1, p)) q.2)
+    (hL : ∀ ψ, IsTimeTestFunction (Iio T) ψ → MemLp (fun q ↦ Ladj q.1 (fun p ↦ ψ (q.1, p)) q.2)
       2 ((volume.restrict (Ioo 0 T)).prod ν))
     (N : (ℝ × (Vel d × Vel d) → ℝ) → ℝ → ℝ)
     (hN : ∀ ψ, IsTimeTestFunction (Iio T) ψ → ∀ s ∈ Icc 0 T, 0 ≤ N ψ s)
@@ -249,11 +251,11 @@ theorem exists_isWeakSolution_of_memLp {T α lam : ℝ} (hT : 0 ≤ T) (hα : 0 
       (eLpNorm (Function.uncurry f) 2 ((volume.restrict (Ioo 0 T)).prod ν)).toReal ≤
         2 * backwardEnergyConst 0 T lam * (eLpNorm f₀ 2 ν).toReal ∧
       IsWeakSolution ν Ladj 0 f₀ f T := by
-  have hψ0 : ∀ ψ, IsTimeTestFunction (Iio T) ψ → MemLp (fun p => ψ (0, p)) 2 ν := fun ψ hψ =>
+  have hψ0 : ∀ ψ, IsTimeTestFunction (Iio T) ψ → MemLp (fun p ↦ ψ (0, p)) 2 ν := fun ψ hψ ↦
     memLp_prodMk_left_of_hasCompactSupport hψ.1.continuous hψ.2.1 0
   refine exists_isWeakSolution_of_adjoint_estimate hT hα ENNReal.toReal_nonneg Ladj hadd hsmul
-    hL N hN hE 0 f₀ (fun ψ hψ => hf₀.integrable_mul (hψ0 ψ hψ)) (fun _ _ => by simp)
-    fun ψ hψ => ?_
+    hL N hN hE 0 f₀ (fun ψ hψ ↦ hf₀.integrable_mul (hψ0 ψ hψ)) (fun _ _ ↦ by simp)
+    fun ψ hψ ↦ ?_
   have hCS := abs_real_inner_le_norm (hf₀.toLp f₀) ((hψ0 ψ hψ).toLp _)
   have h2 : ‖(hψ0 ψ hψ).toLp _‖ = √(∫ p, ψ (0, p) ^ 2 ∂ν) := by
     rw [← Real.sqrt_sq (norm_nonneg _), ← real_inner_self_eq_norm_sq, inner_toLp]

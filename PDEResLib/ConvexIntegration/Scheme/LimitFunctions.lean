@@ -110,7 +110,7 @@ theorem w_snd (s : ClassicalDefect (Fin (n + 1))) (t : ℝ) (i : Fin (n + 1)) :
 theorem not_mem_Iσ_of_not_mem_Ioo {t : ℝ} (ht : t ∉ Ioo (0 : ℝ) 1) (q : ℕ) :
     t ∉ Iσ (dyad (q + 1) / 2) := by
   rw [Iσ_dyad_half]
-  exact fun h => ht (J_subset_Ioo _ h)
+  exact fun h ↦ ht (J_subset_Ioo _ h)
 
 /-- If `t` lies outside `Ioo (0 : ℝ) 1`, then `D.sch.ρ (D.sq q) t` equals `D.sch.ρ D.s₀ t`. -/
 theorem ρ_sq_eq_off {t : ℝ} (ht : t ∉ Ioo (0 : ℝ) 1) (q : ℕ) :
@@ -145,64 +145,64 @@ noncomputable def limu : ℝ → Lp (Fin (n + 1) → ℝ) p' (vol (Fin (n + 1)))
 /-- `(u_∞, ∇u_∞) = lim (u_q, ∇u_q)` in `L^{p̃} × (L^{p̃})^{n+1}` (everywhere). -/
 noncomputable def limw : ℝ → W1pSpace (Fin (n + 1)) pt := Scheme.limitw D.hasStep D.η_pos D.s₀
 
-/-- If `t ∈ Ioo (0 : ℝ) 1`, then the map `fun q => (D.sq q).ρ_smooth.toLp p t` converges to
+/-- If `t ∈ Ioo (0 : ℝ) 1`, then the map `fun q ↦ (D.sq q).ρ_smooth.toLp p t` converges to
 `D.limρ t` at infinity. -/
 theorem tendsto_limρ {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
-    Tendsto (fun q => (D.sq q).ρ_smooth.toLp p t) atTop (𝓝 (D.limρ t)) :=
+    Tendsto (fun q ↦ (D.sq q).ρ_smooth.toLp p t) atTop (𝓝 (D.limρ t)) :=
   Scheme.tendsto_limitρ D.hasStep D.η_pos D.s₀ ht
 
-/-- If `t ∈ Ioo (0 : ℝ) 1`, then the map `fun q => (D.sq q).u_smooth.toLp p' t` converges to
+/-- If `t ∈ Ioo (0 : ℝ) 1`, then the map `fun q ↦ (D.sq q).u_smooth.toLp p' t` converges to
 `D.limu t` at infinity. -/
 theorem tendsto_limu {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
-    Tendsto (fun q => (D.sq q).u_smooth.toLp p' t) atTop (𝓝 (D.limu t)) :=
+    Tendsto (fun q ↦ (D.sq q).u_smooth.toLp p' t) atTop (𝓝 (D.limu t)) :=
   Scheme.tendsto_limitu D.hasStep D.η_pos D.s₀ ht
 
-/-- The map `fun q => (D.sq q).w pt t` converges to `D.limw t` at infinity. -/
-theorem tendsto_limw (t : ℝ) : Tendsto (fun q => (D.sq q).w pt t) atTop (𝓝 (D.limw t)) :=
+/-- The map `fun q ↦ (D.sq q).w pt t` converges to `D.limw t` at infinity. -/
+theorem tendsto_limw (t : ℝ) : Tendsto (fun q ↦ (D.sq q).w pt t) atTop (𝓝 (D.limw t)) :=
   Scheme.tendsto_limitw D.hasStep D.η_pos D.s₀ t
 
-/-- `fun q t => (D.sq q).ρ_smooth.toLp p t` converges locally uniformly to `D.limρ` on `Ioo 0 1`
+/-- `fun q t ↦ (D.sq q).ρ_smooth.toLp p t` converges locally uniformly to `D.limρ` on `Ioo 0 1`
 along `atTop`. -/
 theorem tendstoLocallyUniformlyOn_ρ :
-    TendstoLocallyUniformlyOn (fun q t => (D.sq q).ρ_smooth.toLp p t) D.limρ atTop
+    TendstoLocallyUniformlyOn (fun q t ↦ (D.sq q).ρ_smooth.toLp p t) D.limρ atTop
       (Ioo 0 1) :=
   Scheme.tendstoLocallyUniformlyOn_ρ D.hasStep D.η_pos D.s₀
 
-/-- `fun q t => (D.sq q).u_smooth.toLp p' t` converges locally uniformly to `D.limu` on `Ioo 0 1`
+/-- `fun q t ↦ (D.sq q).u_smooth.toLp p' t` converges locally uniformly to `D.limu` on `Ioo 0 1`
 along `atTop`. -/
 theorem tendstoLocallyUniformlyOn_u :
-    TendstoLocallyUniformlyOn (fun q t => (D.sq q).u_smooth.toLp p' t) D.limu atTop
+    TendstoLocallyUniformlyOn (fun q t ↦ (D.sq q).u_smooth.toLp p' t) D.limu atTop
       (Ioo 0 1) :=
   Scheme.tendstoLocallyUniformlyOn_u D.hasStep D.η_pos D.s₀
 
-/-- `fun q t => (D.sq q).w pt t` converges uniformly to `D.limw` along `atTop`. -/
+/-- `fun q t ↦ (D.sq q).w pt t` converges uniformly to `D.limw` along `atTop`. -/
 theorem tendstoUniformly_w :
-    TendstoUniformly (fun q t => (D.sq q).w pt t) D.limw atTop :=
+    TendstoUniformly (fun q t ↦ (D.sq q).w pt t) D.limw atTop :=
   Scheme.tendstoUniformly_w D.hasStep D.η_pos D.s₀
 
 /-- `s.w pt` is continuous. -/
 theorem continuous_w (s : ClassicalDefect (Fin (n + 1))) : Continuous (s.w pt) :=
   (s.u_smooth.continuous_toLp pt).prodMk
-    (continuous_pi fun i => (s.pd_u_smooth i).continuous_toLp pt)
+    (continuous_pi fun i ↦ (s.pd_u_smooth i).continuous_toLp pt)
 
 /-- `D.limρ` is continuous on `Ioo 0 1`. -/
 theorem continuousOn_limρ : ContinuousOn D.limρ (Ioo 0 1) :=
-  Scheme.continuousOn_limitρ D.hasStep D.η_pos D.s₀ fun q =>
+  Scheme.continuousOn_limitρ D.hasStep D.η_pos D.s₀ fun q ↦
     ((D.sq q).ρ_smooth.continuous_toLp p).continuousOn
 
 /-- `D.limu` is continuous on `Ioo 0 1`. -/
 theorem continuousOn_limu : ContinuousOn D.limu (Ioo 0 1) :=
-  Scheme.continuousOn_limitu D.hasStep D.η_pos D.s₀ fun q =>
+  Scheme.continuousOn_limitu D.hasStep D.η_pos D.s₀ fun q ↦
     ((D.sq q).u_smooth.continuous_toLp p').continuousOn
 
 /-- `D.limw` is continuous. -/
 theorem continuous_limw : Continuous D.limw :=
-  Scheme.continuous_limitw D.hasStep D.η_pos D.s₀ fun q => continuous_w (D.sq q)
+  Scheme.continuous_limitw D.hasStep D.η_pos D.s₀ fun q ↦ continuous_w (D.sq q)
 
 /-- Outside `(0,1)` the `W^{1,p̃}` limit is the initial field. -/
 theorem limw_eq_off {t : ℝ} (ht : t ∉ Ioo (0 : ℝ) 1) : D.limw t = D.s₀.w pt t := by
   refine tendsto_nhds_unique (D.tendsto_limw t) ?_
-  have : (fun q => (D.sq q).w pt t) = fun _ => D.s₀.w pt t := funext fun q => D.w_sq_eq_off ht q
+  have : (fun q ↦ (D.sq q).w pt t) = fun _ ↦ D.s₀.w pt t := funext fun q ↦ D.w_sq_eq_off ht q
   rw [this]
   exact tendsto_const_nhds
 
@@ -283,8 +283,8 @@ theorem u_eq_of_mem {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) : D.u t = ⇑(D.limu 
 theorem u_eq_of_notMem {t : ℝ} (ht : t ∉ Ioo (0 : ℝ) 1) : D.u t = D.s₀.u t := by
   funext x; simp [u, ht]
 
-/-- The map `fun x => D.Du t x i` equals the underlying function of `(D.limw t).2 i`. -/
-theorem Du_eq (t : ℝ) (i : Fin (n + 1)) : (fun x => D.Du t x i) = ⇑((D.limw t).2 i) := rfl
+/-- The map `fun x ↦ D.Du t x i` equals the underlying function of `(D.limw t).2 i`. -/
+theorem Du_eq (t : ℝ) (i : Fin (n + 1)) : (fun x ↦ D.Du t x i) = ⇑((D.limw t).2 i) := rfl
 
 /-- `D.ρ 0` equals `D.s₀.ρ 0`. -/
 @[simp] theorem ρ_zero : D.ρ 0 = D.s₀.ρ 0 := D.ρ_eq_of_notMem (by simp)
@@ -307,36 +307,36 @@ theorem memLp_u (t : ℝ) : MemLp (D.u t) p' (vol (Fin (n + 1))) := by
   · rw [D.u_eq_of_mem ht]; exact Lp.memLp _
   · rw [D.u_eq_of_notMem ht]; exact D.s₀.u_smooth.memLp t p'
 
-/-- The map `fun x => D.Du t x i` belongs to $L^{pt}$ with respect to `vol (Fin (n + 1))`. -/
+/-- The map `fun x ↦ D.Du t x i` belongs to $L^{pt}$ with respect to `vol (Fin (n + 1))`. -/
 theorem memLp_Du (t : ℝ) (i : Fin (n + 1)) :
-    MemLp (fun x => D.Du t x i) pt (vol (Fin (n + 1))) := by
+    MemLp (fun x ↦ D.Du t x i) pt (vol (Fin (n + 1))) := by
   rw [Du_eq]; exact Lp.memLp _
 
 /-- `‖ρ_q(t) − ρ(t)‖_{L^p}` as a distance in `L^p`, for `t ∈ (0,1)`. -/
 theorem eLpNorm_ρ_sq_sub_ρ {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) (q : ℕ) :
-    eLpNorm (fun x => (D.sq q).ρ t x - D.ρ t x) p (vol (Fin (n + 1)))
+    eLpNorm (fun x ↦ (D.sq q).ρ t x - D.ρ t x) p (vol (Fin (n + 1)))
       = edist ((D.sq q).ρ_smooth.toLp p t) (D.limρ t) := by
   rw [D.ρ_eq_of_mem ht]
   exact (D.sq q).ρ_smooth.eLpNorm_sub_coe p _ t
 
-/-- If `t ∈ Ioo (0 : ℝ) 1`, then `eLpNorm (fun x => (D.sq q).u t x - D.u t x) p' (vol (Fin (n +
+/-- If `t ∈ Ioo (0 : ℝ) 1`, then `eLpNorm (fun x ↦ (D.sq q).u t x - D.u t x) p' (vol (Fin (n +
 1)))` equals `edist ((D.sq q).u_smooth.toLp p' t) (D.limu t)`. -/
 theorem eLpNorm_u_sq_sub_u {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) (q : ℕ) :
-    eLpNorm (fun x => (D.sq q).u t x - D.u t x) p' (vol (Fin (n + 1)))
+    eLpNorm (fun x ↦ (D.sq q).u t x - D.u t x) p' (vol (Fin (n + 1)))
       = edist ((D.sq q).u_smooth.toLp p' t) (D.limu t) := by
   rw [D.u_eq_of_mem ht]
   exact (D.sq q).u_smooth.eLpNorm_sub_coe p' _ t
 
 /-- `‖ρ(t) − ρ₀(t)‖_{L^p}` as a distance in `L^p`, for `t ∈ (0,1)`. -/
 theorem eLpNorm_ρ_sub_ρ₀ {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
-    eLpNorm (fun x => D.ρ t x - D.s₀.ρ t x) p (vol (Fin (n + 1)))
+    eLpNorm (fun x ↦ D.ρ t x - D.s₀.ρ t x) p (vol (Fin (n + 1)))
       = ENNReal.ofReal ‖D.limρ t - D.s₀.ρ_smooth.toLp p t‖ := by
   rw [D.ρ_eq_of_mem ht, D.s₀.ρ_smooth.eLpNorm_coe_sub p _ t, edist_dist, dist_eq_norm]
 
-/-- If `t ∈ Ioo (0 : ℝ) 1`, then `eLpNorm (fun x => D.u t x - D.s₀.u t x) p' (vol (Fin (n + 1)))`
+/-- If `t ∈ Ioo (0 : ℝ) 1`, then `eLpNorm (fun x ↦ D.u t x - D.s₀.u t x) p' (vol (Fin (n + 1)))`
 equals `ENNReal.ofReal ‖D.limu t - D.s₀.u_smooth.toLp p' t‖`. -/
 theorem eLpNorm_u_sub_u₀ {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
-    eLpNorm (fun x => D.u t x - D.s₀.u t x) p' (vol (Fin (n + 1)))
+    eLpNorm (fun x ↦ D.u t x - D.s₀.u t x) p' (vol (Fin (n + 1)))
       = ENNReal.ofReal ‖D.limu t - D.s₀.u_smooth.toLp p' t‖ := by
   rw [D.u_eq_of_mem ht, D.s₀.u_smooth.eLpNorm_coe_sub p' _ t, edist_dist, dist_eq_norm]
 

@@ -1,7 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Normal
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.AreaFormula
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Flatten
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.PartitionOfUnity
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.Flatten
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.PartitionOfUnity
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.InnerProductSpace.Laplacian
@@ -93,7 +93,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- The Riesz vector of `ℓ` is orthogonal to `ker ℓ`. -/
 private theorem toDual_symm_mem_orthogonal (ℓ : E →L[ℝ] ℝ) :
     (InnerProductSpace.toDual ℝ E).symm ℓ ∈ (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))ᗮ :=
-  (Submodule.mem_orthogonal _ _).2 fun u hu => by
+  (Submodule.mem_orthogonal _ _).2 fun u hu ↦ by
     rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]; exact hu
 
 /-- A vector orthogonal to `ker ℓ` is a multiple of the Riesz vector `a` of `ℓ`:
@@ -154,28 +154,28 @@ theorem map_kerProdEquivAlong_volume (hv : ℓ v = 1) :
     (volume : Measure E).map (kerProdEquivAlong ℓ hv) =
       (‖ℓ‖₊⁻¹ : ℝ≥0) • (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))).prod
         volume := by
-  have hℓ : ℓ ≠ 0 := fun h => by simp [h] at hv
+  have hℓ : ℓ ≠ 0 := fun h ↦ by simp [h] at hv
   have hn : 0 < ‖ℓ‖ := norm_pos_iff.2 hℓ
   set H := LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)
   set e := orthogonalKerEquiv hℓ
   -- `ℓ` on `Hᗮ` pushes volume forward to `‖ℓ‖⁻¹ • volume`
-  have hℓ' : MeasurePreserving (fun q : Hᗮ => ℓ q) volume
+  have hℓ' : MeasurePreserving (fun q : Hᗮ ↦ ℓ q) volume
       (ENNReal.ofReal |‖ℓ‖⁻¹| • volume) := by
-    have h1 : (fun q : Hᗮ => ℓ q) = (fun t => ‖ℓ‖ * t) ∘ e := by
+    have h1 : (fun q : Hᗮ ↦ ℓ q) = (fun t ↦ ‖ℓ‖ * t) ∘ e := by
       ext q
       change ℓ q = ‖ℓ‖ * (‖ℓ‖⁻¹ * ℓ q)
       field_simp
     rw [h1]
     exact ⟨by fun_prop, by rw [← map_map (by fun_prop) e.continuous.measurable,
       e.measurePreserving.map_eq, Real.map_volume_mul_left hn.ne']⟩
-  have hK := hℓ'.skew_product (g := fun (q : Hᗮ) (p : H) => p + kerProjAlong ℓ hv q)
+  have hK := hℓ'.skew_product (g := fun (q : Hᗮ) (p : H) ↦ p + kerProjAlong ℓ hv q)
     (μc := (volume : Measure H)) (by fun_prop)
-    (Filter.Eventually.of_forall fun q => map_add_right_eq_self _ _)
+    (Filter.Eventually.of_forall fun q ↦ map_add_right_eq_self _ _)
   have hM := (H.measurePreserving_measurableEquivProd (0 : E))
   rw [InnerProductSpace.euclideanHausdorffMeasure_eq_volume] at hM
   have hall := (measurePreserving_swap.comp hK).comp (measurePreserving_swap.comp hM)
   have hfun : (kerProdEquivAlong ℓ hv : E → H × ℝ) =
-      (Prod.swap ∘ fun p : Hᗮ × H => (ℓ p.1, p.2 + kerProjAlong ℓ hv p.1)) ∘
+      (Prod.swap ∘ fun p : Hᗮ × H ↦ (ℓ p.1, p.2 + kerProjAlong ℓ hv p.1)) ∘
         (Prod.swap ∘ H.measurableEquivProd (0 : E)) := by
     ext x <;>
     · have h0 : ℓ (H.starProjection x) = 0 := H.starProjection_apply_mem x
@@ -192,9 +192,9 @@ theorem integral_eq_inv_norm_smul_integral_integral (hv : ℓ v = 1) {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} (hf : Integrable f) :
     ∫ x, f x = ‖ℓ‖⁻¹ • ∫ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ), ∫ t : ℝ, f ((y : E) + t • v)
       ∂volume ∂μHE[finrank ℝ E - 1] := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker hv
   rw [integral_eq_integral_integral_of_map_eq hv (map_kerProdEquivAlong_volume hv) hf,
-    NNReal.smul_def, NNReal.coe_inv, coe_nnnorm]
+    NNReal.smul_def, NNReal.coe_inv, coe_nnNorm]
 
 end Volume
 
@@ -211,30 +211,30 @@ theorem setIntegral_fderiv_apply_eq_zero_of_add_smul_mem_iff (μ : Measure E)
     [μ.IsAddHaarMeasure] {s : Set E} (hs : MeasurableSet s) {u : E}
     (hsu : ∀ (x : E) (t : ℝ), x + t • u ∈ s ↔ x ∈ s) {φ : E → F} (hφ : ContDiff ℝ 1 φ)
     (hφc : HasCompactSupport φ) : ∫ x in s, fderiv ℝ φ x u ∂μ = 0 := by
-  have hD : Continuous fun x => fderiv ℝ φ x u :=
+  have hD : Continuous fun x ↦ fderiv ℝ φ x u :=
     (hφ.continuous_fderiv one_ne_zero).clm_apply continuous_const
   have key := integral_bilinear_hasLineDerivAt_right_eq_neg_left_of_integrable (μ := μ)
-    (f := s.indicator fun _ => (1 : ℝ)) (f' := fun _ => 0) (g := φ)
-    (g' := fun x => fderiv ℝ φ x u) (v := u) (B := ContinuousLinearMap.lsmul ℝ ℝ)
+    (f := s.indicator fun _ ↦ (1 : ℝ)) (f' := fun _ ↦ 0) (g := φ)
+    (g' := fun x ↦ fderiv ℝ φ x u) (v := u) (B := ContinuousLinearMap.lsmul ℝ ℝ)
     (by simp) ?_ ?_ ?_ ?_
   · rw [← integral_indicator hs]
-    refine (integral_congr_ae (Eventually.of_forall fun x => ?_)).trans (key.trans (by simp))
+    refine (integral_congr_ae (Eventually.of_forall fun x ↦ ?_)).trans (key.trans (by simp))
     by_cases hx : x ∈ s <;> simp [hx]
   · refine ((hD.integrable_of_hasCompactSupport (hφc.fderiv_apply ℝ u)).indicator hs).congr
-      (Eventually.of_forall fun x => ?_)
+      (Eventually.of_forall fun x ↦ ?_)
     by_cases hx : x ∈ s <;> simp [hx]
   · refine ((hφ.continuous.integrable_of_hasCompactSupport hφc).indicator hs).congr
-      (Eventually.of_forall fun x => ?_)
+      (Eventually.of_forall fun x ↦ ?_)
     by_cases hx : x ∈ s <;> simp [hx]
   · intro x _
     change HasDerivAt _ _ _
-    have : (fun t : ℝ => s.indicator (fun _ => (1 : ℝ)) (x + t • u)) =
-        fun _ => s.indicator (fun _ => (1 : ℝ)) x := by
+    have : (fun t : ℝ ↦ s.indicator (fun _ ↦ (1 : ℝ)) (x + t • u)) =
+        fun _ ↦ s.indicator (fun _ ↦ (1 : ℝ)) x := by
       ext t
       by_cases hx : x ∈ s <;> simp [hsu, hx]
     rw [this]
     exact hasDerivAt_const _ _
-  · exact fun x _ => ((hφ.differentiable one_ne_zero) x).hasFDerivAt.hasLineDerivAt u
+  · exact fun x _ ↦ ((hφ.differentiable one_ne_zero) x).hasFDerivAt.hasLineDerivAt u
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] {ℓ : E →L[ℝ] ℝ} {v : E}
@@ -252,7 +252,7 @@ theorem setIntegral_fderiv_apply_setOf_lt (hv : ℓ v = 1)
         ∂μHE[finrank ℝ E - 1] := by
   set π := kerProjAlong ℓ hv
   -- the flattening map `Ψ z = z + g (π z) • v` and `ψ = φ ∘ Ψ`
-  set Ψ : E → E := fun z => z + g (π z) • v with hΨ_def
+  set Ψ : E → E := fun z ↦ z + g (π z) • v with hΨ_def
   have hΨS : Ψ = (shearAlong ℓ hv g 0).symm := by ext z; simp [Ψ, π]
   have hΨmp : MeasurePreserving Ψ volume volume := by
     rw [hΨS]; exact measurePreserving_shearAlong_symm ℓ hv volume hg.continuous.measurable
@@ -260,7 +260,7 @@ theorem setIntegral_fderiv_apply_setOf_lt (hv : ℓ v = 1)
     rw [hΨS, ← coe_shearAlongHomeomorph_symm ℓ hv hg.continuous]
     exact (shearAlongHomeomorph ℓ hv hg.continuous).symm.measurableEmbedding
   have hgd : ∀ y, HasFDerivAt g (fderiv ℝ g y) y :=
-    fun y => ((hg.differentiable one_ne_zero) y).hasFDerivAt
+    fun y ↦ ((hg.differentiable one_ne_zero) y).hasFDerivAt
   have hΨd : ∀ z, HasFDerivAt Ψ (ContinuousLinearMap.id ℝ E +
       (fderiv ℝ g (π z) ∘L (π : E →L[ℝ] LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))).smulRight v) z := by
     intro z
@@ -272,13 +272,13 @@ theorem setIntegral_fderiv_apply_setOf_lt (hv : ℓ v = 1)
     have := hφc.comp_homeomorph (shearAlongHomeomorph ℓ hv (c := 0) hg.continuous).symm
     rwa [coe_shearAlongHomeomorph_symm, ← hΨS] at this
   have hφd : ∀ x, HasFDerivAt φ (fderiv ℝ φ x) x :=
-    fun x => ((hφ.differentiable one_ne_zero) x).hasFDerivAt
+    fun x ↦ ((hφ.differentiable one_ne_zero) x).hasFDerivAt
   have hψd : ∀ z, fderiv ℝ ψ z = fderiv ℝ φ (Ψ z) ∘L (ContinuousLinearMap.id ℝ E +
       (fderiv ℝ g (π z) ∘L (π : E →L[ℝ] LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))).smulRight v) :=
-    fun z => ((hφd (Ψ z)).comp z (hΨd z)).fderiv
+    fun z ↦ ((hφd (Ψ z)).comp z (hΨd z)).fderiv
   have hπv : π v = 0 := by ext1; simp [π]
   -- the pointwise splitting of the integrand
-  set a : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ := fun y => ℓ w - fderiv ℝ g y (π w)
+  set a : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ := fun y ↦ ℓ w - fderiv ℝ g y (π w)
   have hsplit : ∀ z, fderiv ℝ φ (Ψ z) w =
       fderiv ℝ ψ z (π w) + a (π z) • fderiv ℝ ψ z v := by
     intro z
@@ -293,44 +293,44 @@ theorem setIntegral_fderiv_apply_setOf_lt (hv : ℓ v = 1)
   -- flatten the region with `Ψ`
   have hpre : Ψ ⁻¹' {x | g (π x) < ℓ x} = {z | 0 < ℓ z} := by
     ext z
-    simp only [mem_preimage, mem_setOf_eq, Ψ, π]
+    simp only [mem_preimage, mem_ofPred_eq, Ψ, π]
     rw [kerProjAlong_add_smul, map_add, map_smul, hv, smul_eq_mul, mul_one]
     constructor <;> intro h <;> linarith
   have hH : MeasurableSet {z : E | 0 < ℓ z} := measurableSet_lt measurable_const ℓ.measurable
   rw [← hΨmp.setIntegral_preimage_emb hΨme, hpre]
   simp_rw [hsplit]
-  have hDψ : ∀ u, Continuous fun z => fderiv ℝ ψ z u :=
-    fun u => (hψ.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hint1 : Integrable (fun z => fderiv ℝ ψ z (π w)) :=
+  have hDψ : ∀ u, Continuous fun z ↦ fderiv ℝ ψ z u :=
+    fun u ↦ (hψ.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  have hint1 : Integrable (fun z ↦ fderiv ℝ ψ z (π w)) :=
     (hDψ _).integrable_of_hasCompactSupport (hψc.fderiv_apply ℝ _)
   have hac : Continuous a := continuous_const.sub
     ((hg.continuous_fderiv one_ne_zero).clm_apply continuous_const)
-  have hint2 : Integrable (fun z => a (π z) • fderiv ℝ ψ z v) :=
+  have hint2 : Integrable (fun z ↦ a (π z) • fderiv ℝ ψ z v) :=
     ((hac.comp π.continuous).smul (hDψ v)).integrable_of_hasCompactSupport
       (hψc.fderiv_apply ℝ v).smul_left
   rw [integral_add hint1.integrableOn hint2.integrableOn,
     setIntegral_fderiv_apply_eq_zero_of_add_smul_mem_iff volume hH (u := (π w : E))
-      (fun x t => by simp) hψ hψc, zero_add, ← integral_indicator hH,
+      (fun x t ↦ by simp) hψ hψc, zero_add, ← integral_indicator hH,
     integral_eq_inv_norm_smul_integral_integral hv (hint2.indicator hH)]
   congr 1
-  refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
   -- the fundamental theorem of calculus along the transversal line through `y`
-  have hind : ∀ t : ℝ, {z | 0 < ℓ z}.indicator (fun z => a (π z) • fderiv ℝ ψ z v)
-      ((y : E) + t • v) = (Ioi 0).indicator (fun t => a y • fderiv ℝ ψ ((y : E) + t • v) v) t := by
+  have hind : ∀ t : ℝ, {z | 0 < ℓ z}.indicator (fun z ↦ a (π z) • fderiv ℝ ψ z v)
+      ((y : E) + t • v) = (Ioi 0).indicator (fun t ↦ a y • fderiv ℝ ψ ((y : E) + t • v) v) t := by
     intro t
     by_cases ht : 0 < t <;> simp [ht, hv, π]
   have hv0 : v ≠ 0 := ne_zero_of_apply_eq_one hv
-  have hemb : Topology.IsClosedEmbedding fun t : ℝ => (y : E) + t • v :=
+  have hemb : Topology.IsClosedEmbedding fun t : ℝ ↦ (y : E) + t • v :=
     (Homeomorph.addLeft (y : E)).isClosedEmbedding.comp (isClosedEmbedding_smul_left hv0)
-  have hderiv : ∀ t ∈ Ici (0 : ℝ), HasDerivAt (fun t : ℝ => ψ ((y : E) + t • v))
-      (fderiv ℝ ψ ((y : E) + t • v) v) t := fun t _ => by
+  have hderiv : ∀ t ∈ Ici (0 : ℝ), HasDerivAt (fun t : ℝ ↦ ψ ((y : E) + t • v))
+      (fderiv ℝ ψ ((y : E) + t • v) v) t := fun t _ ↦ by
     have h1 := ((hasDerivAt_id t).smul_const v).const_add (y : E)
     simp only [id, one_smul] at h1
     exact ((hψ.differentiable one_ne_zero) _).hasFDerivAt.comp_hasDerivAt t h1
-  have hint3 : IntegrableOn (fun t : ℝ => fderiv ℝ ψ ((y : E) + t • v) v) (Ioi 0) :=
+  have hint3 : IntegrableOn (fun t : ℝ ↦ fderiv ℝ ψ ((y : E) + t • v) v) (Ioi 0) :=
     ((hDψ v).comp hemb.continuous).integrable_of_hasCompactSupport
       ((hψc.fderiv_apply ℝ v).comp_isClosedEmbedding hemb) |>.integrableOn
-  have hlim : Tendsto (fun t : ℝ => ψ ((y : E) + t • v)) atTop (𝓝 0) :=
+  have hlim : Tendsto (fun t : ℝ ↦ ψ ((y : E) + t • v)) atTop (𝓝 0) :=
     ((hψc.comp_isClosedEmbedding hemb).is_zero_at_infty).mono_left atTop_le_cocompact
   simp_rw [hind]
   rw [integral_indicator measurableSet_Ioi, integral_smul,
@@ -360,10 +360,10 @@ theorem GraphChart.setIntegral_interior_fderiv_apply_eq (c : GraphChart R Ω)
   have hφc : HasCompactSupport φ :=
     isCompact_of_isClosed_isBounded (isClosed_tsupport φ)
       ((c.isBounded_cylinder _ _).subset hφs)
-  have hD0 : ∀ x ∉ c.cylinder c.r c.h, fderiv ℝ φ x = 0 := fun x hx =>
-    Function.notMem_support.1 fun h => hx (hφs (support_fderiv_subset ℝ h))
-  have h0 : ∀ x ∉ c.cylinder c.r c.h, φ x = 0 := fun x hx =>
-    image_eq_zero_of_notMem_tsupport fun h => hx (hφs h)
+  have hD0 : ∀ x ∉ c.cylinder c.r c.h, fderiv ℝ φ x = 0 := fun x hx ↦
+    Function.notMem_support.1 fun h ↦ hx (hφs (support_fderiv_subset ℝ h))
+  have h0 : ∀ x ∉ c.cylinder c.r c.h, φ x = 0 := fun x hx ↦
+    image_eq_zero_of_notMem_tsupport fun h ↦ hx (hφs h)
   -- the volume side: `interior Ω` may be replaced by the supergraph
   have hL : ∫ x in interior Ω, fderiv ℝ φ x w =
       ∫ x in {x | c.g (π x) < c.ℓ x}, fderiv ℝ φ x w := by
@@ -375,25 +375,25 @@ theorem GraphChart.setIntegral_interior_fderiv_apply_eq (c : GraphChart R Ω)
     by_cases hx : x ∈ c.cylinder c.r c.h
     · have hiff : x ∈ interior Ω ↔ c.g (π x) < c.ℓ x := by
         have h := Set.ext_iff.1 (c.interior_inter_cylinder le_rfl le_rfl) x
-        simp only [mem_inter_iff, mem_setOf_eq, hx, and_true, true_and] at h
+        simp only [mem_inter_iff, mem_ofPred_eq, hx, and_true, true_and] at h
         exact h
       by_cases hxi : x ∈ interior Ω
       · simp [indicator_of_mem hxi, indicator_of_mem (show x ∈ {x | c.g (π x) < c.ℓ x} from
           hiff.1 hxi)]
       · rw [indicator_of_notMem hxi, indicator_of_notMem (show x ∉ {x | c.g (π x) < c.ℓ x} from
-          fun h => hxi (hiff.2 h))]
+          fun h ↦ hxi (hiff.2 h))]
     · simp [Set.indicator_apply, hD0 x hx]
   -- the boundary side: the area formula and the chart formula for the normal
   have hR : ∫ x, ⟪w, outwardNormal Ω x⟫ • φ x ∂boundaryMeasure Ω =
       ‖c.ℓ‖⁻¹ • ∫ y, (fderiv ℝ c.g y (π w) - c.ℓ w) • φ (graphAlong c.ℓ c.v c.g y)
         ∂μHE[finrank ℝ E - 1] := by
     rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := c.cylinder c.r c.h)
-      fun x hx => by simp [h0 x hx],
+      fun x hx ↦ by simp [h0 x hx],
       c.setIntegral_boundaryMeasure_cylinder le_rfl c.h_pos le_rfl
-        (fun y _ => (hg.differentiable one_ne_zero) y),
+        (fun y _ ↦ (hg.differentiable one_ne_zero) y),
       ← setIntegral_eq_integral_of_forall_compl_eq_zero
         (s := ball (π c.center) c.r) (μ := μHE[finrank ℝ E - 1]), ← integral_smul]
-    · refine setIntegral_congr_fun measurableSet_ball fun y hy => ?_
+    · refine setIntegral_congr_fun measurableSet_ball fun y hy ↦ ?_
       have := c.inner_outwardNormal_graphAlong_mul hy
         ((hg.differentiable one_ne_zero) y).hasFDerivAt w
       rw [smul_smul, smul_smul, mul_comm, this, div_eq_inv_mul]
@@ -432,10 +432,10 @@ theorem exists_contDiff_eqOn_of_contDiffOn {k : ℕ∞} {s O : Set E} (hs : IsCl
     (hO : IsOpen O) (hsO : s ⊆ O) {φ : E → F} (hφ : ContDiffOn ℝ k φ O) :
     ∃ G : E → F, ContDiff ℝ k G ∧ EqOn G φ s := by
   obtain ⟨f, hf⟩ := SmoothPartitionOfUnity.exists_isSubordinate 𝓘(ℝ, E) hs
-    (fun _ : Unit => O) (fun _ => hO) fun x hx => mem_iUnion.2 ⟨(), hsO hx⟩
+    (fun _ : Unit ↦ O) (fun _ ↦ hO) fun x hx ↦ mem_iUnion.2 ⟨(), hsO hx⟩
   have hχ : ContDiff ℝ k (f ()) :=
     (contMDiff_iff_contDiff.1 (f ()).contMDiff).of_le (by exact_mod_cast le_top)
-  refine ⟨_, contDiff_smul_of_tsupport_subset hχ hO (hf ()) hφ, fun x hx => ?_⟩
+  refine ⟨_, contDiff_smul_of_tsupport_subset hχ hO (hf ()) hφ, fun x hx ↦ ?_⟩
   have := f.sum_eq_one hx
   rw [finsum_eq_sum_of_fintype, Fintype.sum_unique] at this
   simp [this]
@@ -451,10 +451,10 @@ private theorem integrableOn_of_continuousOn {G : Type*} [NormedAddCommGroup G]
 continuous on `∂Ω`. -/
 theorem HasCkBoundary.integrable_inner_outwardNormal_smul (h : HasCkBoundary 1 Ω)
     (hb : IsBounded Ω) {f : E → F} (hf : ContinuousOn f (frontier Ω)) (w : E) :
-    Integrable (fun x => ⟪w, outwardNormal Ω x⟫ • f x) (boundaryMeasure Ω) := by
+    Integrable (fun x ↦ ⟪w, outwardNormal Ω x⟫ • f x) (boundaryMeasure Ω) := by
   have hνm : Measurable (outwardNormal Ω) := h.measurable_outwardNormal le_rfl
   refine (memLp_one_iff_integrable.1 ((h.hasLipschitzBoundary le_rfl).memLp_boundaryMeasure hb
-    hf 1)).bdd_smul ‖w‖ (by fun_prop) (Eventually.of_forall fun x => ?_)
+    hf 1)).bdd_smul ‖w‖ (by fun_prop) (Eventually.of_forall fun x ↦ ?_)
   rw [Real.norm_eq_abs]
   exact (abs_real_inner_le_norm _ _).trans
     (mul_le_of_le_one_right (norm_nonneg _) (norm_outwardNormal_le_one x))
@@ -477,45 +477,45 @@ theorem HasCkBoundary.setIntegral_fderiv_apply_eq (h : HasCkBoundary 1 Ω) (hb :
     rintro (_ | i)
     · exact hnone.trans (interior_subset.trans (subset_closure.trans hΩO))
     · exact (hsome i).trans inter_subset_right
-  set φi : Option A.ι → E → F := fun i x => ψ i x • φ x
-  have hφi : ∀ i, ContDiff ℝ 1 (φi i) := fun i =>
+  set φi : Option A.ι → E → F := fun i x ↦ ψ i x • φ x
+  have hφi : ∀ i, ContDiff ℝ 1 (φi i) := fun i ↦
     contDiff_smul_of_tsupport_subset ((hψ i).of_le (by exact_mod_cast le_top)) hO (hψO i) hφ
-  have hφis : ∀ i, tsupport (φi i) ⊆ tsupport (ψ i) := fun i => tsupport_smul_subset_left _ _
-  have hφic : ∀ i, HasCompactSupport (φi i) := fun i => (hψc i).smul_right
-  have hsumφ : ∀ x ∈ closure Ω, ∑ i, φi i x = φ x := fun x hx => by
+  have hφis : ∀ i, tsupport (φi i) ⊆ tsupport (ψ i) := fun i ↦ tsupport_smul_subset_left _ _
+  have hφic : ∀ i, HasCompactSupport (φi i) := fun i ↦ (hψc i).smul_right
+  have hsumφ : ∀ x ∈ closure Ω, ∑ i, φi i x = φ x := fun x hx ↦ by
     simp only [φi, ← Finset.sum_smul, hsum x hx, one_smul]
   -- the volume side
   have hL : ∫ x in Ω, fderiv ℝ φ x w = ∑ i, ∫ x in interior Ω, fderiv ℝ (φi i) x w := by
-    rw [A.restrict_eq_restrict_interior volume, ← integral_finsetSum _ fun i _ =>
+    rw [A.restrict_eq_restrict_interior volume, ← integral_finsetSum _ fun i _ ↦
       (((hφi i).continuous_fderiv one_ne_zero).clm_apply continuous_const
         ).integrable_of_hasCompactSupport ((hφic i).fderiv_apply ℝ w) |>.integrableOn]
-    refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx => ?_
-    have hev : (fun y => ∑ i, φi i y) =ᶠ[𝓝 x] φ := by
+    refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx ↦ ?_
+    have hev : (fun y ↦ ∑ i, φi i y) =ᶠ[𝓝 x] φ := by
       filter_upwards [isOpen_interior.mem_nhds hx] with y hy
       exact hsumφ y (subset_closure (interior_subset hy))
-    rw [← hev.fderiv_eq, fderiv_fun_sum fun i _ => (hφi i).differentiable one_ne_zero x]
+    rw [← hev.fderiv_eq, fderiv_fun_sum fun i _ ↦ (hφi i).differentiable one_ne_zero x]
     simp only [FunLike.coe_sum, Finset.sum_apply]
   -- the boundary side
-  have hint : ∀ i, Integrable (fun x => ⟪w, outwardNormal Ω x⟫ • φi i x)
-      (boundaryMeasure Ω) := fun i =>
+  have hint : ∀ i, Integrable (fun x ↦ ⟪w, outwardNormal Ω x⟫ • φi i x)
+      (boundaryMeasure Ω) := fun i ↦
     h.integrable_inner_outwardNormal_smul hb (hφi i).continuous.continuousOn w
   have hR : ∫ x, ⟪w, outwardNormal Ω x⟫ • φ x ∂boundaryMeasure Ω =
       ∑ i, ∫ x, ⟪w, outwardNormal Ω x⟫ • φi i x ∂boundaryMeasure Ω := by
-    rw [← integral_finsetSum _ fun i _ => hint i]
-    refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx => ?_)
+    rw [← integral_finsetSum _ fun i _ ↦ hint i]
+    refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
     simp only [← Finset.smul_sum, hsumφ x (frontier_subset_closure hx)]
   rw [hL, hR]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rcases i with _ | j
   · -- the interior piece: both sides vanish
-    have hz : ∀ x ∉ interior Ω, φi none x = 0 := fun x hx =>
-      image_eq_zero_of_notMem_tsupport fun h' => hx (hnone (hφis none h'))
-    rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
-        rw [Function.notMem_support.1 fun h' => hx (hnone (hφis none
+    have hz : ∀ x ∉ interior Ω, φi none x = 0 := fun x hx ↦
+      image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hnone (hφis none h'))
+    rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+        rw [Function.notMem_support.1 fun h' ↦ hx (hnone (hφis none
           (support_fderiv_subset ℝ h'))), zero_apply],
       ← setIntegral_univ, setIntegral_fderiv_apply_eq_zero_of_add_smul_mem_iff volume
-        MeasurableSet.univ (fun _ _ => by simp) (hφi none) (hφic none)]
-    refine (integral_eq_zero_of_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx => ?_)).symm
+        MeasurableSet.univ (fun _ _ ↦ by simp) (hφi none) (hφic none)]
+    refine (integral_eq_zero_of_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)).symm
     simp [hz x hx.2]
   · -- a chart piece
     have hcyl : tsupport (φi (some j)) ⊆ (A.chart j).cylinder (A.chart j).r (A.chart j).h := by
@@ -551,11 +551,11 @@ theorem HasCkBoundary.setIntegral_sum_fderiv_apply_eq (h : HasCkBoundary 1 Ω)
     {φ : ι → E → F} (hφ : ∀ i, ContDiffOn ℝ 1 (φ i) O) (w : ι → E) :
     ∫ x in Ω, ∑ i, fderiv ℝ (φ i) x (w i) =
       ∫ x, ∑ i, ⟪w i, outwardNormal Ω x⟫ • φ i x ∂boundaryMeasure Ω := by
-  rw [integral_finsetSum _ fun i _ => integrableOn_of_continuousOn hb hΩO
+  rw [integral_finsetSum _ fun i _ ↦ integrableOn_of_continuousOn hb hΩO
       (((hφ i).continuousOn_fderiv_of_isOpen hO le_rfl).clm_apply continuousOn_const),
-    integral_finsetSum _ fun i _ => h.integrable_inner_outwardNormal_smul hb
+    integral_finsetSum _ fun i _ ↦ h.integrable_inner_outwardNormal_smul hb
       ((hφ i).continuousOn.mono (frontier_subset_closure.trans hΩO)) (w i)]
-  exact Finset.sum_congr rfl fun i _ => h.setIntegral_fderiv_apply_eq hb hO hΩO (hφ i) (w i)
+  exact Finset.sum_congr rfl fun i _ ↦ h.setIntegral_fderiv_apply_eq hb hO hΩO (hφ i) (w i)
 
 /-- **The divergence identity**, operator form: on a bounded `C¹` domain, for `φ : E → F` of
 class `C¹` on an open set containing `closure Ω`, `∫_Ω Dφ dx = ∫_{∂Ω} ν ⊗ φ dσ`, where
@@ -570,11 +570,11 @@ theorem HasCkBoundary.setIntegral_fderiv_eq [CompleteSpace F] (h : HasCkBoundary
   have hφi : Integrable φ (boundaryMeasure Ω) :=
     memLp_one_iff_integrable.1 ((h.hasLipschitzBoundary le_rfl).memLp_boundaryMeasure hb hφf 1)
   have hνm : Measurable (outwardNormal Ω) := h.measurable_outwardNormal le_rfl
-  have hint : Integrable (fun x => (innerSL ℝ (outwardNormal Ω x)).smulRight (φ x))
+  have hint : Integrable (fun x ↦ (innerSL ℝ (outwardNormal Ω x)).smulRight (φ x))
       (boundaryMeasure Ω) := by
-    refine hφi.norm.mono' ((ContinuousLinearMap.smulRightL ℝ E F).aestronglyMeasurable_comp₂
+    refine hφi.norm.mono' ((StrongDual.smulRightL ℝ E F).aestronglyMeasurable_comp₂
       ((innerSL ℝ).continuous.comp_aestronglyMeasurable hνm.aestronglyMeasurable)
-      hφi.aestronglyMeasurable) (Eventually.of_forall fun x => ?_)
+      hφi.aestronglyMeasurable) (Eventually.of_forall fun x ↦ ?_)
     rw [ContinuousLinearMap.norm_smulRight_apply, innerSL_apply_norm]
     exact mul_le_of_le_one_left (norm_nonneg _) (norm_outwardNormal_le_one x)
   ext w
@@ -601,21 +601,21 @@ theorem HasCkBoundary.setIntegral_divergence_eq (h : HasCkBoundary 1 Ω) (hb : I
       ∫ x, ⟪V x, outwardNormal Ω x⟫ ∂boundaryMeasure Ω := by
   set b := stdOrthonormalBasis ℝ E
   have key := h.setIntegral_sum_fderiv_apply_eq hb hO hΩO
-    (φ := fun i x => ⟪b i, V x⟫) (fun i => contDiffOn_const.inner ℝ hV) fun i => b i
+    (φ := fun i x ↦ ⟪b i, V x⟫) (fun i ↦ contDiffOn_const.inner ℝ hV) fun i ↦ b i
   rw [h.restrict_volume_eq_restrict_interior hb] at key ⊢
   convert key using 1
-  · refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx => ?_
+  · refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx ↦ ?_
     have hVd := ((contDiffAt_of_mem hO hΩO hV hx).differentiableAt one_ne_zero).hasFDerivAt
     rw [LinearMap.trace_eq_sum_inner _ b]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hc : HasFDerivAt (fun y => ⟪b i, V y⟫) ((innerSL ℝ (b i)).comp (fderiv ℝ V x)) x :=
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hc : HasFDerivAt (fun y ↦ ⟪b i, V y⟫) ((innerSL ℝ (b i)).comp (fderiv ℝ V x)) x :=
       (innerSL ℝ (b i)).hasFDerivAt.comp x hVd
     rw [hc.fderiv]
     simp [b]
-  · refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  · refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
     dsimp only
     rw [← b.sum_inner_mul_inner (V x) (outwardNormal Ω x)]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [smul_eq_mul, real_inner_comm (b i) (V x), mul_comm]
 
 /-- **Integration by parts against a vector field**: on a bounded `C¹` domain, for `w : E → ℝ`
@@ -627,19 +627,19 @@ theorem HasCkBoundary.setIntegral_fderiv_apply_field_eq (h : HasCkBoundary 1 Ω)
     ∫ x in Ω, fderiv ℝ w x (G x) =
       ∫ x, w x * ⟪G x, outwardNormal Ω x⟫ ∂boundaryMeasure Ω -
         ∫ x in Ω, w x * LinearMap.trace ℝ E (fderiv ℝ G x : E →ₗ[ℝ] E) := by
-  have htr : Continuous fun A : E →L[ℝ] E => LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) :=
+  have htr : Continuous fun A : E →L[ℝ] E ↦ LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) :=
     (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ).continuous_of_finiteDimensional
-  have hi1 : IntegrableOn (fun x => fderiv ℝ w x (G x)) Ω :=
+  have hi1 : IntegrableOn (fun x ↦ fderiv ℝ w x (G x)) Ω :=
     integrableOn_of_continuousOn hb hΩO
       ((hw.continuousOn_fderiv_of_isOpen hO le_rfl).clm_apply hG.continuousOn)
-  have hi2 : IntegrableOn (fun x => w x * LinearMap.trace ℝ E (fderiv ℝ G x : E →ₗ[ℝ] E)) Ω :=
+  have hi2 : IntegrableOn (fun x ↦ w x * LinearMap.trace ℝ E (fderiv ℝ G x : E →ₗ[ℝ] E)) Ω :=
     integrableOn_of_continuousOn hb hΩO
       (hw.continuousOn.mul (htr.comp_continuousOn (hG.continuousOn_fderiv_of_isOpen hO le_rfl)))
   have key := h.setIntegral_divergence_eq hb hO hΩO (hw.smul hG)
   rw [eq_sub_iff_add_eq, ← integral_add hi1 hi2]
   convert key using 1
   · rw [h.restrict_volume_eq_restrict_interior hb]
-    refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx => ?_
+    refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx ↦ ?_
     have hx' : O ∈ 𝓝 x := hO.mem_nhds (hΩO (subset_closure (interior_subset hx)))
     rw [fderiv_smul ((hw.contDiffAt hx').differentiableAt one_ne_zero)
       ((hG.contDiffAt hx').differentiableAt one_ne_zero)]
@@ -657,18 +657,18 @@ theorem HasCkBoundary.setIntegral_bilinear_fderiv_apply_eq (h : HasCkBoundary 1 
     ∫ x in Ω, B (fderiv ℝ f x w) (g x) =
       ∫ x, ⟪w, outwardNormal Ω x⟫ • B (f x) (g x) ∂boundaryMeasure Ω -
         ∫ x in Ω, B (f x) (fderiv ℝ g x w) := by
-  have hfg : ContDiffOn ℝ 1 (fun x => B (f x) (g x)) O :=
+  have hfg : ContDiffOn ℝ 1 (fun x ↦ B (f x) (g x)) O :=
     (B.contDiff.comp_contDiffOn hf).clm_apply hg
-  have hi1 : IntegrableOn (fun x => B (fderiv ℝ f x w) (g x)) Ω :=
+  have hi1 : IntegrableOn (fun x ↦ B (fderiv ℝ f x w) (g x)) Ω :=
     integrableOn_of_continuousOn hb hΩO ((B.continuous.comp_continuousOn
       ((hf.continuousOn_fderiv_of_isOpen hO le_rfl).clm_apply continuousOn_const)).clm_apply
         hg.continuousOn)
-  have hi2 : IntegrableOn (fun x => B (f x) (fderiv ℝ g x w)) Ω :=
+  have hi2 : IntegrableOn (fun x ↦ B (f x) (fderiv ℝ g x w)) Ω :=
     integrableOn_of_continuousOn hb hΩO ((B.continuous.comp_continuousOn hf.continuousOn).clm_apply
       ((hg.continuousOn_fderiv_of_isOpen hO le_rfl).clm_apply continuousOn_const))
   rw [eq_sub_iff_add_eq, ← integral_add hi1 hi2, ← h.setIntegral_fderiv_apply_eq hb hO hΩO hfg w,
     h.restrict_volume_eq_restrict_interior hb]
-  refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx => ?_
+  refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx ↦ ?_
   rw [(B.hasFDerivAt_of_bilinear
     ((contDiffAt_of_mem hO hΩO hf hx).differentiableAt one_ne_zero).hasFDerivAt
     ((contDiffAt_of_mem hO hΩO hg hx).differentiableAt one_ne_zero).hasFDerivAt).fderiv]
@@ -704,7 +704,7 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- `D(Du(·) a)(x) b = D²u(x)(b, a)`. -/
 private theorem fderiv_fderiv_apply_eq_iteratedFDeriv {u : E → F} {x : E}
     (hu : ContDiffAt ℝ 2 u x) (a b : E) :
-    fderiv ℝ (fun y => fderiv ℝ u y a) x b = iteratedFDeriv ℝ 2 u x ![b, a] := by
+    fderiv ℝ (fun y ↦ fderiv ℝ u y a) x b = iteratedFDeriv ℝ 2 u x ![b, a] := by
   have hd : DifferentiableAt ℝ (fderiv ℝ u) x :=
     (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   rw [iteratedFDeriv_two_apply, (hd.hasFDerivAt.clm_apply (hasFDerivAt_const a x)).fderiv]
@@ -713,20 +713,20 @@ private theorem fderiv_fderiv_apply_eq_iteratedFDeriv {u : E → F} {x : E}
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The Laplacian in the standard orthonormal basis `b`: `Δu(x) = ∑ᵢ D(Du(·) bᵢ)(x) bᵢ`. -/
 private theorem laplacian_apply_eq_sum {u : E → F} {x : E} (hu : ContDiffAt ℝ 2 u x) :
-    Δ u x = ∑ i, fderiv ℝ (fun y => fderiv ℝ u y (stdOrthonormalBasis ℝ E i)) x
+    Δ u x = ∑ i, fderiv ℝ (fun y ↦ fderiv ℝ u y (stdOrthonormalBasis ℝ E i)) x
       (stdOrthonormalBasis ℝ E i) := by
   rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis u (stdOrthonormalBasis ℝ E)]
-  exact Finset.sum_congr rfl fun i _ => (fderiv_fderiv_apply_eq_iteratedFDeriv hu _ _).symm
+  exact Finset.sum_congr rfl fun i _ ↦ (fderiv_fderiv_apply_eq_iteratedFDeriv hu _ _).symm
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The Laplacian of a function `C²` on an open set is continuous there. -/
 private theorem continuousOn_laplacian (hO : IsOpen O) {u : E → F} (hu : ContDiffOn ℝ 2 u O) :
     ContinuousOn (Δ u) O := by
-  have hc : ∀ i, ContDiffOn ℝ 1 (fun x => fderiv ℝ u x (stdOrthonormalBasis ℝ E i)) O :=
-    fun i => (hu.fderiv_of_isOpen hO (by norm_num)).clm_apply contDiffOn_const
-  exact (continuousOn_finsetSum _ fun i _ =>
+  have hc : ∀ i, ContDiffOn ℝ 1 (fun x ↦ fderiv ℝ u x (stdOrthonormalBasis ℝ E i)) O :=
+    fun i ↦ (hu.fderiv_of_isOpen hO (by norm_num)).clm_apply contDiffOn_const
+  exact (continuousOn_finsetSum _ fun i _ ↦
     ((hc i).continuousOn_fderiv_of_isOpen hO le_rfl).clm_apply continuousOn_const).congr
-      fun x hx => laplacian_apply_eq_sum (hu.contDiffAt (hO.mem_nhds hx))
+      fun x hx ↦ laplacian_apply_eq_sum (hu.contDiffAt (hO.mem_nhds hx))
 
 /-- **Gauss's theorem for the Laplacian**: on a bounded `C¹` domain, for `u : E → F` of class
 `C²` on an open set containing `closure Ω`, `∫_Ω Δu dx = ∫_{∂Ω} ∂_ν u dσ`, `∂_ν u = Du(x) ν`. -/
@@ -735,13 +735,13 @@ theorem HasCkBoundary.setIntegral_laplacian_eq (h : HasCkBoundary 1 Ω) (hb : Is
     ∫ x in Ω, Δ u x = ∫ x, fderiv ℝ u x (outwardNormal Ω x) ∂boundaryMeasure Ω := by
   set b := stdOrthonormalBasis ℝ E
   have key := h.setIntegral_sum_fderiv_apply_eq hb hO hΩO
-    (φ := fun i x => fderiv ℝ u x (b i))
-    (fun i => (hu.fderiv_of_isOpen hO (by norm_num)).clm_apply contDiffOn_const) fun i => b i
+    (φ := fun i x ↦ fderiv ℝ u x (b i))
+    (fun i ↦ (hu.fderiv_of_isOpen hO (by norm_num)).clm_apply contDiffOn_const) fun i ↦ b i
   rw [h.restrict_volume_eq_restrict_interior hb] at key ⊢
   convert key using 1
-  · exact setIntegral_congr_fun isOpen_interior.measurableSet fun x hx =>
+  · exact setIntegral_congr_fun isOpen_interior.measurableSet fun x hx ↦
       laplacian_apply_eq_sum (contDiffAt_of_mem hO hΩO hu hx)
-  · refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  · refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
     dsimp only
     conv_lhs => rw [← b.sum_repr' (outwardNormal Ω x)]
     simp [_root_.map_sum, map_smul]
@@ -763,32 +763,32 @@ theorem HasCkBoundary.setIntegral_smul_laplacian_add_eq (h : HasCkBoundary 1 Ω)
     ∫ x in Ω, (u x • Δ v x + fderiv ℝ v x (gradient u x)) =
       ∫ x, u x • fderiv ℝ v x (outwardNormal Ω x) ∂boundaryMeasure Ω := by
   set b := stdOrthonormalBasis ℝ E
-  have hc : ∀ i, ContDiffOn ℝ 1 (fun x => fderiv ℝ v x (b i)) O :=
-    fun i => (hv.fderiv_of_isOpen hO (by norm_num)).clm_apply contDiffOn_const
+  have hc : ∀ i, ContDiffOn ℝ 1 (fun x ↦ fderiv ℝ v x (b i)) O :=
+    fun i ↦ (hv.fderiv_of_isOpen hO (by norm_num)).clm_apply contDiffOn_const
   have key := h.setIntegral_sum_fderiv_apply_eq hb hO hΩO
-    (φ := fun i x => u x • fderiv ℝ v x (b i)) (fun i => hu.smul (hc i)) fun i => b i
+    (φ := fun i x ↦ u x • fderiv ℝ v x (b i)) (fun i ↦ hu.smul (hc i)) fun i ↦ b i
   rw [h.restrict_volume_eq_restrict_interior hb] at key ⊢
   convert key using 1
-  · refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx => ?_
+  · refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx ↦ ?_
     have hud := ((contDiffAt_of_mem hO hΩO hu hx).differentiableAt one_ne_zero).hasFDerivAt
-    have hcd : ∀ i, HasFDerivAt (fun x => fderiv ℝ v x (b i))
-        (fderiv ℝ (fun x => fderiv ℝ v x (b i)) x) x := fun i =>
+    have hcd : ∀ i, HasFDerivAt (fun x ↦ fderiv ℝ v x (b i))
+        (fderiv ℝ (fun x ↦ fderiv ℝ v x (b i)) x) x := fun i ↦
       ((contDiffAt_of_mem hO hΩO (hc i) hx).differentiableAt one_ne_zero).hasFDerivAt
-    have hsm : ∀ i, fderiv ℝ (fun x => u x • fderiv ℝ v x (b i)) x (b i) =
+    have hsm : ∀ i, fderiv ℝ (fun x ↦ u x • fderiv ℝ v x (b i)) x (b i) =
         fderiv ℝ u x (b i) • fderiv ℝ v x (b i) +
-          u x • fderiv ℝ (fun x => fderiv ℝ v x (b i)) x (b i) := fun i => by
-      rw [show (fun x => u x • fderiv ℝ v x (b i)) = u • fun x => fderiv ℝ v x (b i) from rfl,
+          u x • fderiv ℝ (fun x ↦ fderiv ℝ v x (b i)) x (b i) := fun i ↦ by
+      rw [show (fun x ↦ u x • fderiv ℝ v x (b i)) = u • fun x ↦ fderiv ℝ v x (b i) from rfl,
         (hud.smul (hcd i)).fderiv]
       simp [add_comm]
     have hgrad : fderiv ℝ v x (gradient u x) = ∑ i, fderiv ℝ u x (b i) • fderiv ℝ v x (b i) := by
       conv_lhs => rw [← b.sum_repr' (gradient u x)]
       simp only [_root_.map_sum, map_smul, gradient]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]
     simp only [hsm, Finset.sum_add_distrib, ← Finset.smul_sum, hgrad,
       laplacian_apply_eq_sum (contDiffAt_of_mem hO hΩO hv hx), add_comm]
     rfl
-  · refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  · refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
     dsimp only
     conv_lhs => rw [← b.sum_repr' (outwardNormal Ω x)]
     simp [_root_.map_sum, map_smul, Finset.smul_sum, smul_comm (u x)]
@@ -814,13 +814,13 @@ theorem HasCkBoundary.setIntegral_mul_laplacian_sub_eq (h : HasCkBoundary 1 Ω)
     ∫ x in Ω, (u x * Δ v x - v x * Δ u x) =
       ∫ x, u x * ⟪gradient v x, outwardNormal Ω x⟫ ∂boundaryMeasure Ω -
         ∫ x, v x * ⟪gradient u x, outwardNormal Ω x⟫ ∂boundaryMeasure Ω := by
-  have hgrad : ∀ {f : E → ℝ}, ContDiffOn ℝ 2 f O → ContinuousOn (gradient f) O := fun hf =>
+  have hgrad : ∀ {f : E → ℝ}, ContDiffOn ℝ 2 f O → ContinuousOn (gradient f) O := fun hf ↦
     (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
       (hf.continuousOn_fderiv_of_isOpen hO (by norm_num))
-  have hi1 : IntegrableOn (fun x => u x * Δ v x + ⟪gradient u x, gradient v x⟫) Ω :=
+  have hi1 : IntegrableOn (fun x ↦ u x * Δ v x + ⟪gradient u x, gradient v x⟫) Ω :=
     integrableOn_of_continuousOn hb hΩO ((hu.continuousOn.mul (continuousOn_laplacian hO hv)).add
       ((hgrad hu).inner (hgrad hv)))
-  have hi2 : IntegrableOn (fun x => v x * Δ u x + ⟪gradient v x, gradient u x⟫) Ω :=
+  have hi2 : IntegrableOn (fun x ↦ v x * Δ u x + ⟪gradient v x, gradient u x⟫) Ω :=
     integrableOn_of_continuousOn hb hΩO ((hv.continuousOn.mul (continuousOn_laplacian hO hu)).add
       ((hgrad hv).inner (hgrad hu)))
   rw [← h.setIntegral_mul_laplacian_add_inner_gradient_eq hb hO hΩO (hu.of_le (by norm_num)) hv,

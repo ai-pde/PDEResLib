@@ -48,17 +48,17 @@ noncomputable def heatConvolutionHK (α : ℝ) (g : ℝ → ℝ) (x t : ℝ) : �
 
 /-- Partial derivative of the heat kernel with respect to time $t$. -/
 noncomputable def HKt (α : ℝ) (x t : ℝ) : ℝ :=
-  deriv (fun τ => heatKernel α x τ) t
+  deriv (fun τ ↦ heatKernel α x τ) t
 
 
 /-- Partial derivative of the heat kernel with respect to space $x$. -/
 noncomputable def HKx (α : ℝ) (x t : ℝ) : ℝ :=
-  deriv (fun ξ => heatKernel α ξ t) x
+  deriv (fun ξ ↦ heatKernel α ξ t) x
 
 
 /-- Second partial derivative of the heat kernel with respect to space $x$. -/
 noncomputable def HKxx (α : ℝ) (x t : ℝ) : ℝ :=
-  deriv (fun x' => HKx α x' t) x
+  deriv (fun x' ↦ HKx α x' t) x
 
 
 @[simp] lemma sq_sub_comm (x y : ℝ) : (y - x)^2 = (x - y)^2 := by ring
@@ -103,39 +103,39 @@ differentiate under the integral.
 section Regularity
 
 lemma cont_HKt {α x t : ℝ} (hα : 0 < α) (ht : 0 < t) :
-  Continuous (fun y : ℝ => HKt α (x-y) t) := by
+  Continuous (fun y : ℝ ↦ HKt α (x-y) t) := by
   simp_rw [HKt_eq_derivative hα ht]
   continuity
 
 lemma meas_HKt {α x t : ℝ} (hα : 0 < α) (ht : 0 < t) :
-  AEStronglyMeasurable (fun y : ℝ => HKt α (x-y) t) :=
+  AEStronglyMeasurable (fun y : ℝ ↦ HKt α (x-y) t) :=
   (cont_HKt hα ht).aestronglyMeasurable
 
 lemma cont_HKx {α x t : ℝ}(hα : 0 < α) (ht : 0 < t):
-  Continuous (fun y : ℝ => HKx α (x - y) t) := by
+  Continuous (fun y : ℝ ↦ HKx α (x - y) t) := by
   simp_rw [HKx_eq_derivative ht hα]
   continuity
 
 lemma meas_HKx {α x t : ℝ}(hα : 0 < α) (ht : 0 < t):
-  AEStronglyMeasurable (fun y : ℝ => HKx α (x - y) t) :=
+  AEStronglyMeasurable (fun y : ℝ ↦ HKx α (x - y) t) :=
   (cont_HKx hα ht).aestronglyMeasurable
 
 lemma cont_HKxx {α x t : ℝ}(hα : 0 < α) (ht : 0 < t) :
-    Continuous (fun y : ℝ => HKxx α (x - y) t) := by
+    Continuous (fun y : ℝ ↦ HKxx α (x - y) t) := by
   simp_rw [HKxx_eq_derivative ht hα]
   continuity
 
 lemma meas_HKxx {α x t : ℝ}(hα : 0 < α) (ht : 0 < t) :
-    AEStronglyMeasurable (fun y : ℝ => HKxx α (x - y) t) :=
+    AEStronglyMeasurable (fun y : ℝ ↦ HKxx α (x - y) t) :=
   (cont_HKxx (α := α) (t:= t) (x := x) hα ht).aestronglyMeasurable
 
 lemma cont_heatKernel {α x t : ℝ} :
-  Continuous (fun y : ℝ => heatKernel α (x-y) t) := by
+  Continuous (fun y : ℝ ↦ heatKernel α (x-y) t) := by
   unfold heatKernel
   continuity
 
 lemma meas_heatKernel {α x t : ℝ} :
-  AEStronglyMeasurable (fun y : ℝ => heatKernel α (x-y) t) :=
+  AEStronglyMeasurable (fun y : ℝ ↦ heatKernel α (x-y) t) :=
   (cont_heatKernel).aestronglyMeasurable
 
 end Regularity
@@ -179,7 +179,7 @@ lemma heatKernel_bound_pointwise {α x t : ℝ}
 
 
 lemma Linfty_heatKernel{α x t : ℝ} (hα : 0 < α) (ht : 0 < t) :
-  MemLp (fun y : ℝ => heatKernel α (x-y) t) ∞ volume := by
+  MemLp (fun y : ℝ ↦ heatKernel α (x-y) t) ∞ volume := by
   refine memLp_top_of_bound (meas_heatKernel)
              (1 / Real.sqrt (4 * Real.pi * α * t)) ?_
   filter_upwards with y
@@ -251,7 +251,7 @@ lemma pointwise_bound_HKt {α : ℝ} {x t : ℝ} (ht : 0 < t) (hα : 0 < α) :
 
 
 lemma HKt_Linfinity_bound {α : ℝ} {x t : ℝ} (ht : 0 < t) (hα : 0 < α) :
-    MemLp (fun y => HKt α (x - y) t) ∞ volume := by
+    MemLp (fun y ↦ HKt α (x - y) t) ∞ volume := by
   refine memLp_top_of_bound (meas_HKt hα ht) ((3/(2*t)) * (c α t)) ?_
   filter_upwards with y
   exact pointwise_bound_HKt ht hα
@@ -298,7 +298,7 @@ lemma pointwise_bound_HKx
 
 
 lemma HKx_Linfinity_bound {α : ℝ} {x t : ℝ} (ht : 0 < t) (hα : 0 < α) :
-    MemLp (fun y => HKx α (x - y) t) ∞ volume := by
+    MemLp (fun y ↦ HKx α (x - y) t) ∞ volume := by
   refine memLp_top_of_bound (meas_HKx hα ht) (Kx α t) ?_
   filter_upwards with y
   exact pointwise_bound_HKx ht hα
@@ -385,7 +385,7 @@ lemma pointwise_bound_HKxx {α x t : ℝ} (ht : 0 < t) (hα : 0 < α) :
 
 
 lemma HKxx_Linfinity_bound {α : ℝ} {x t : ℝ} (ht : 0 < t) (hα : 0 < α) :
-    MemLp (fun y => HKxx α (x - y) t) ∞ volume := by
+    MemLp (fun y ↦ HKxx α (x - y) t) ∞ volume := by
   have bound := Kxx α t
   refine memLp_top_of_bound (meas_HKxx hα ht) (Kxx α t) ?_
   filter_upwards with y
@@ -414,7 +414,7 @@ multiplied by an integrable function $g$
 section Integrability
 
 lemma integrable_heatKernel (hα : 0 < α) (ht : 0 < t) :
-    Integrable (fun x : ℝ => heatKernel α x t) := by
+    Integrable (fun x : ℝ ↦ heatKernel α x t) := by
   by_contra h
   have h0 := integral_undef h
   simpa [h0] using integral_heatKernel_one_gaussian α t hα ht
@@ -422,9 +422,9 @@ lemma integrable_heatKernel (hα : 0 < α) (ht : 0 < t) :
 
 lemma integrable_heatKernel_slice
     (hα : 0 < α) (ht : 0 < t) (x : ℝ) :
-    Integrable (fun y : ℝ => heatKernel α (x - y) t) := by
-   have : (fun y : ℝ => heatKernel α (x - y) t)
-      = (fun y : ℝ => heatKernel α y t) ∘ (fun y => -y + x) := by
+    Integrable (fun y : ℝ ↦ heatKernel α (x - y) t) := by
+   have : (fun y : ℝ ↦ heatKernel α (x - y) t)
+      = (fun y : ℝ ↦ heatKernel α y t) ∘ (fun y ↦ -y + x) := by
     ext y
     simp [sub_eq_neg_add]
    rw [this]
@@ -436,23 +436,23 @@ lemma integrable_heatKernel_mul_of_Linfty
     (hα : 0 < α) (ht : 0 < t)
     (hg_meas : AEStronglyMeasurable g)
     (hBound : ∀ y, |g y| ≤ B) :
-    Integrable (fun y : ℝ => heatKernel α (x - y) t * |g y|) := by
+    Integrable (fun y : ℝ ↦ heatKernel α (x - y) t * |g y|) := by
 
     have hg_abs_meas : AEStronglyMeasurable |g|
       := AEStronglyMeasurable.norm hg_meas
 
     have Linfty_g :
-     MemLp (fun y : ℝ => |g y|) ∞ volume := by
+     MemLp (fun y : ℝ ↦ |g y|) ∞ volume := by
      refine memLp_top_of_bound hg_abs_meas B ?_
      filter_upwards with y
      rw [Real.norm_eq_abs, abs_abs]
      exact hBound y
 
-    have h_fun : (fun y : ℝ => heatKernel α (x - y) t * |g y|)
-        = (fun y => |g y| * heatKernel α (x - y) t) := by
+    have h_fun : (fun y : ℝ ↦ heatKernel α (x - y) t * |g y|)
+        = (fun y ↦ |g y| * heatKernel α (x - y) t) := by
       ext y; exact mul_comm _ _
     rw [h_fun]
-    exact Integrable.smul_of_top_right
+    exact Integrable.mul_of_top_right
          (integrable_heatKernel_slice hα ht x) (Linfty_g)
 
 
@@ -460,28 +460,28 @@ lemma integrable_heatKernel_mul_of_L1
     {α : ℝ} (g : ℝ → ℝ) {x t : ℝ}
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
-    Integrable (fun y : ℝ => heatKernel α (x - y) t * g y) := by
-   exact Integrable.smul_of_top_right hg (Linfty_heatKernel hα ht)
+    Integrable (fun y : ℝ ↦ heatKernel α (x - y) t * g y) := by
+   exact Integrable.mul_of_top_right hg (Linfty_heatKernel hα ht)
 
 
 lemma aestronglyMeasurable_heatKernel_mul
     {α x t : ℝ} (hα : 0 < α) (ht : 0 < t) (g : ℝ → ℝ) (hg : Integrable g volume) :
-      AEStronglyMeasurable (fun y : ℝ => heatKernel α (x - y) t * g y) volume:= by
+      AEStronglyMeasurable (fun y : ℝ ↦ heatKernel α (x - y) t * g y) volume:= by
         exact (integrable_heatKernel_mul_of_L1 g hα ht hg).aestronglyMeasurable
 
 
 lemma eventually_aestronglyMeasurable_heatKernel_mul
     {α : ℝ} (g : ℝ → ℝ) (hg : Integrable g volume) {x t : ℝ} (ht : 0 < t) :
-    ∀ᶠ τ in 𝓝 t, AEStronglyMeasurable (fun y => heatKernel α (x - y) τ * g y) volume := by
+    ∀ᶠ τ in 𝓝 t, AEStronglyMeasurable (fun y ↦ heatKernel α (x - y) τ * g y) volume := by
   filter_upwards [eventually_gt_nhds ht] with τ hτ
-  have : Continuous (fun y => heatKernel α (x - y) τ) := by continuity
+  have : Continuous (fun y ↦ heatKernel α (x - y) τ) := by continuity
   exact (this.aestronglyMeasurable).mul hg.aestronglyMeasurable
 
 
 lemma aestronglyMeasurable_HKt_mul
     {α x t : ℝ} (g : ℝ → ℝ)
     (hg : Integrable g) (hα : 0 < α) (ht : 0 < t) :
-    AEStronglyMeasurable (fun y : ℝ => HKt α (x - y) t * g y) volume := by
+    AEStronglyMeasurable (fun y : ℝ ↦ HKt α (x - y) t * g y) volume := by
     exact (meas_HKt hα ht).mul hg.aestronglyMeasurable
 
 
@@ -489,14 +489,14 @@ lemma integ_HKt_mul_of_L1
     {α : ℝ} (g : ℝ → ℝ) {x t : ℝ}
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
-    Integrable (fun y : ℝ => HKt α (x - y) t * g y) := by
-   exact Integrable.smul_of_top_right hg (HKt_Linfinity_bound ht hα)
+    Integrable (fun y : ℝ ↦ HKt α (x - y) t * g y) := by
+   exact Integrable.mul_of_top_right hg (HKt_Linfinity_bound ht hα)
 
 
 lemma aestronglyMeasurable_HKx_mul
     {α x t : ℝ} (g : ℝ → ℝ)
     (hg : Integrable g)(hα : 0 < α) (ht : 0 < t):
-    AEStronglyMeasurable (fun y : ℝ => HKx α (x - y) t * g y) volume := by
+    AEStronglyMeasurable (fun y : ℝ ↦ HKx α (x - y) t * g y) volume := by
     exact (meas_HKx hα ht).mul hg.aestronglyMeasurable
 
 
@@ -504,14 +504,14 @@ lemma integ_HKx_mul_of_L1
     {α : ℝ} (g : ℝ → ℝ) {x t : ℝ}
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
-    Integrable (fun y : ℝ => HKx α (x - y) t * g y) := by
-   exact Integrable.smul_of_top_right hg (HKx_Linfinity_bound ht hα)
+    Integrable (fun y : ℝ ↦ HKx α (x - y) t * g y) := by
+   exact Integrable.mul_of_top_right hg (HKx_Linfinity_bound ht hα)
 
 
 lemma aestronglyMeasurable_HKxx_mul
     {α x t : ℝ} (g : ℝ → ℝ)
     (hg : Integrable g)(ht : 0 < t) (hα : 0 < α):
-    AEStronglyMeasurable (fun y : ℝ => HKxx α (x - y) t * g y) volume := by
+    AEStronglyMeasurable (fun y : ℝ ↦ HKxx α (x - y) t * g y) volume := by
   exact (meas_HKxx hα ht).mul hg.aestronglyMeasurable
 
 
@@ -519,8 +519,8 @@ lemma integ_HKxx_mul_of_L1
     {α : ℝ} (g : ℝ → ℝ) {x t : ℝ}
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
-    Integrable (fun y : ℝ => HKxx α (x - y) t * g y) := by
-   exact Integrable.smul_of_top_right hg (HKxx_Linfinity_bound ht hα)
+    Integrable (fun y : ℝ ↦ HKxx α (x - y) t * g y) := by
+   exact Integrable.mul_of_top_right hg (HKxx_Linfinity_bound ht hα)
 
 end Integrability
 
@@ -536,7 +536,7 @@ section SwapDerivatives
 
 lemma diff_HKt_mul {α : ℝ} {x t : ℝ} (g : ℝ → ℝ) (ht : 0 < t) (hα : 0 < α):
   ∀ᵐ y ∂volume, ∀ τ ∈ Metric.ball t (t/2),
-    HasDerivAt (fun τ' => heatKernel α (x - y) τ' * g y) (HKt α (x - y) τ * g y) τ
+    HasDerivAt (fun τ' ↦ heatKernel α (x - y) τ' * g y) (HKt α (x - y) τ * g y) τ
   := by
   filter_upwards with y
   intro τ hτ
@@ -544,29 +544,29 @@ lemma diff_HKt_mul {α : ℝ} {x t : ℝ} (g : ℝ → ℝ) (ht : 0 < t) (hα : 
     rw [Metric.mem_ball, Real.dist_eq] at hτ
     have := abs_sub_lt_iff.mp hτ
     linarith
-  have h_deriv : HasDerivAt (fun τ' => heatKernel α (x - y) τ') (HKt α (x - y) τ) τ := by
+  have h_deriv : HasDerivAt (fun τ' ↦ heatKernel α (x - y) τ') (HKt α (x - y) τ) τ := by
     rw [HKt_eq_derivative hα τ_pos (x := x - y)]
     exact hasDerivAt_heatKernel_t α hα τ_pos
   exact (h_deriv.mul_const (g y))
 
 lemma diff_HKx_mul {α : ℝ} {x t : ℝ} (g : ℝ → ℝ) (ht : 0 < t) (hα : 0 < α):
     ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1,
-      HasDerivAt (fun x'' => heatKernel α (x'' - y) t * g y) (HKx α (x' - y) t * g y) x' := by
+      HasDerivAt (fun x'' ↦ heatKernel α (x'' - y) t * g y) (HKx α (x' - y) t * g y) x' := by
   refine Eventually.of_forall ?_
   intro y x' hx'
-  have hΦx : HasDerivAt (fun r => heatKernel α r t) (HKx α (x' - y) t) (x' - y) := by
+  have hΦx : HasDerivAt (fun r ↦ heatKernel α r t) (HKx α (x' - y) t) (x' - y) := by
     rw [HKx_eq_derivative]
     exact hasDerivAt_heatKernel_x (x := x' - y) ht hα
     exact ht; exact hα
 
   -- inner map r(x'') = x'' - y
-  have hlin : HasDerivAt (fun x'' : ℝ => x'' - y) (1 - 0) x' := by
+  have hlin : HasDerivAt (fun x'' : ℝ ↦ x'' - y) (1 - 0) x' := by
     exact HasDerivAt.sub (hasDerivAt_id x') (hasDerivAt_const x' y)
 
-  have hcomp : HasDerivAt ((fun r => heatKernel α r t) ∘ (fun x'' => x'' - y)) (HKx α (x' - y) t * (1-0)) x' :=
+  have hcomp : HasDerivAt ((fun r ↦ heatKernel α r t) ∘ (fun x'' ↦ x'' - y)) (HKx α (x' - y) t * (1-0)) x' :=
     HasDerivAt.comp x' hΦx hlin
 
-  have h_simplify : ((fun r => heatKernel α r t) ∘ (fun x'' => x'' - y)) = (fun x'' => heatKernel α (x'' - y) t) := by
+  have h_simplify : ((fun r ↦ heatKernel α r t) ∘ (fun x'' ↦ x'' - y)) = (fun x'' ↦ heatKernel α (x'' - y) t) := by
     ext x''; rfl
   rw [h_simplify] at hcomp
   simpa using hcomp.mul_const (g y)
@@ -574,22 +574,22 @@ lemma diff_HKx_mul {α : ℝ} {x t : ℝ} (g : ℝ → ℝ) (ht : 0 < t) (hα : 
 
 lemma diff_HKxx_mul {α : ℝ} {x t : ℝ} (g : ℝ → ℝ)(ht : 0 < t) (hα : 0 < α):
     ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1,
-      HasDerivAt (fun x'' => HKx α (x'' - y) t * g y) (HKxx α (x' - y) t * g y) x' := by
+      HasDerivAt (fun x'' ↦ HKx α (x'' - y) t * g y) (HKxx α (x' - y) t * g y) x' := by
   refine Eventually.of_forall ?_
   intro y x' hx'
 
-  have hHKxx : HasDerivAt (fun r => HKx α r t) (HKxx α (x' - y) t) (x' - y) := by
+  have hHKxx : HasDerivAt (fun r ↦ HKx α r t) (HKxx α (x' - y) t) (x' - y) := by
     rw [HKxx_eq_derivative]
     exact hasDerivAt_heatKernel_xx ht hα (α := α) (t := t) (x := x' - y)
     exact ht; exact hα
 
-  have hlin : HasDerivAt (fun x'' : ℝ => x'' - y) (1 - 0) x' := by
+  have hlin : HasDerivAt (fun x'' : ℝ ↦ x'' - y) (1 - 0) x' := by
     exact HasDerivAt.sub (hasDerivAt_id x') (hasDerivAt_const x' y)
 
-  have hcomp : HasDerivAt ((fun r => HKx α r t) ∘ (fun x'' => x'' - y)) (HKxx α (x' - y) t * (1-0)) x' :=
+  have hcomp : HasDerivAt ((fun r ↦ HKx α r t) ∘ (fun x'' ↦ x'' - y)) (HKxx α (x' - y) t * (1-0)) x' :=
     HasDerivAt.comp x' hHKxx hlin
 
-  have h_simplify : ((fun r => HKx α r t) ∘ (fun x'' => x'' - y)) = (fun x'' => HKx α (x'' - y) t) := by
+  have h_simplify : ((fun r ↦ HKx α r t) ∘ (fun x'' ↦ x'' - y)) = (fun x'' ↦ HKx α (x'' - y) t) := by
     ext x''; rfl
   rw [h_simplify] at hcomp
   simpa using hcomp.mul_const (g y)
@@ -600,7 +600,7 @@ lemma swap_t_heatKernel
   {α : ℝ} {x t : ℝ} (g : ℝ → ℝ) (ht : 0 < t) (hα : 0 < α)
   (hg : Integrable g) :
     HasDerivAt
-      (fun τ => ∫ y, heatKernel α (x - y) τ * g y ∂volume)
+      (fun τ ↦ ∫ y, heatKernel α (x - y) τ * g y ∂volume)
       (∫ y, HKt α (x - y) t * g y ∂volume) t := by
     have t_pos: t/2 > 0 := by positivity
     have τ_pos: ∀ τ ∈ Metric.ball t (t/2), τ > 0 := by
@@ -611,23 +611,23 @@ lemma swap_t_heatKernel
     have mem_nhds : Metric.ball t (t/2) ∈ 𝓝 t := Metric.ball_mem_nhds t (by linarith)
 
     have meas_HK_mul : ∀ᶠ τ in 𝓝 t,
-       AEStronglyMeasurable (fun y : ℝ => heatKernel α (x - y) τ * g y) volume
+       AEStronglyMeasurable (fun y : ℝ ↦ heatKernel α (x - y) τ * g y) volume
        := by
        filter_upwards [mem_nhds] with τ hτ
        exact aestronglyMeasurable_heatKernel_mul hα (τ_pos τ hτ) g hg
 
-    have integ_HK_mul: Integrable (fun y : ℝ => heatKernel α (x - y) t * g y)
+    have integ_HK_mul: Integrable (fun y : ℝ ↦ heatKernel α (x - y) t * g y)
       := integrable_heatKernel_mul_of_L1 g hα ht hg
 
-    have integ_HKt_mul: Integrable (fun y : ℝ => HKt α (x - y) t * g y)
+    have integ_HKt_mul: Integrable (fun y : ℝ ↦ HKt α (x - y) t * g y)
       := integ_HKt_mul_of_L1 g hα ht hg
 
     have meas_HKt_mul:
-      AEStronglyMeasurable (fun y : ℝ => HKt α (x - y) t * g y) volume
+      AEStronglyMeasurable (fun y : ℝ ↦ HKt α (x - y) t * g y) volume
       := aestronglyMeasurable_HKt_mul g hg hα ht
 
     have diff_HK_mul' : ∀ᵐ y ∂volume, ∀ τ ∈ Metric.ball t (t/2),
-      HasDerivAt (fun τ' => heatKernel α (x - y) τ' * g y) (HKt α (x - y) τ * g y) τ
+      HasDerivAt (fun τ' ↦ heatKernel α (x - y) τ' * g y) (HKt α (x - y) τ * g y) τ
         := by
         filter_upwards [@diff_HKt_mul α x t g ht hα] with y hy
         intro τ hτ
@@ -655,11 +655,12 @@ lemma swap_t_heatKernel
             · linarith [τ_lower]
             · exact mono_Coeff (by linarith) (by linarith) hα (by linarith)
 
-    have Integ_dominate_fun: Integrable (fun y : ℝ => (3/t) * (c α (t/2)) * |g y|)
+    have Integ_dominate_fun: Integrable (fun y : ℝ ↦ (3/t) * (c α (t/2)) * |g y|)
       := by
       simpa using (hg.abs).const_mul ((3 / t) * (c α (t/2)))
 
     have result := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+      (F := fun τ y ↦ heatKernel α (x - y) τ * g y) (F' := fun τ y ↦ HKt α (x - y) τ * g y)
       mem_nhds meas_HK_mul integ_HK_mul meas_HKt_mul dominate_fun Integ_dominate_fun diff_HK_mul'
 
     exact result.2
@@ -670,31 +671,31 @@ lemma swap_x_heatKernel
   {α : ℝ} {x t : ℝ} (g : ℝ → ℝ) (ht : 0 < t) (hα : 0 < α)
   (hg : Integrable g) :
     HasDerivAt
-      (fun x' => ∫ y, heatKernel α (x' - y) t * g y ∂volume)
+      (fun x' ↦ ∫ y, heatKernel α (x' - y) t * g y ∂volume)
       (∫ y, HKx α (x - y) t * g y ∂volume) x := by
     have t_pos: t/2 > 0 := by positivity
 
     have mem_nhds : Metric.ball x 1 ∈ 𝓝 x := Metric.ball_mem_nhds x (by norm_num)
 
     have meas_HK_mul : ∀ᶠ x' in 𝓝 x,
-      AEStronglyMeasurable (fun y : ℝ => heatKernel α (x' - y) t * g y) volume := by
+      AEStronglyMeasurable (fun y : ℝ ↦ heatKernel α (x' - y) t * g y) volume := by
         filter_upwards [mem_nhds] with τ hτ
         exact aestronglyMeasurable_heatKernel_mul hα ht g hg
 
     have integ_HK_mul :
-      Integrable (fun y : ℝ => heatKernel α (x - y) t * g y) :=
+      Integrable (fun y : ℝ ↦ heatKernel α (x - y) t * g y) :=
       integrable_heatKernel_mul_of_L1 g hα ht hg
 
     have integ_HKx_mul :
-      Integrable (fun y : ℝ => HKx α (x - y) t * g y) := by
+      Integrable (fun y : ℝ ↦ HKx α (x - y) t * g y) := by
       simpa using integ_HKx_mul_of_L1 g hα ht hg
 
     have meas_HKx_mul:
-      AEStronglyMeasurable (fun y : ℝ => HKx α (x - y) t * g y) volume
+      AEStronglyMeasurable (fun y : ℝ ↦ HKx α (x - y) t * g y) volume
       := aestronglyMeasurable_HKx_mul g hg hα ht
 
     have diff_HK_mul' : ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1,
-        HasDerivAt (fun x'' => heatKernel α (x'' - y) t * g y) (HKx α (x' - y) t * g y) x' := by
+        HasDerivAt (fun x'' ↦ heatKernel α (x'' - y) t * g y) (HKx α (x' - y) t * g y) x' := by
       filter_upwards [diff_HKx_mul (α := α) (t := t) (x := x) g ht hα] with y hy
       intro x' hx'
       have h := hy x' hx'
@@ -714,11 +715,12 @@ lemma swap_x_heatKernel
           dsimp [Kx]
 
     have Integ_dominate_fun :
-        Integrable (fun y : ℝ => (1 / (2 * Real.sqrt Real.pi * α * t)) * |g y|) :=
+        Integrable (fun y : ℝ ↦ (1 / (2 * Real.sqrt Real.pi * α * t)) * |g y|) :=
       (hg.abs.const_mul (1 / (2 * Real.sqrt Real.pi * α * t)))
 
     have result :=
       hasDerivAt_integral_of_dominated_loc_of_deriv_le
+        (F := fun x' y ↦ heatKernel α (x' - y) t * g y) (F' := fun x' y ↦ HKx α (x' - y) t * g y)
         mem_nhds
         meas_HK_mul
         integ_HK_mul
@@ -735,29 +737,29 @@ lemma swap_xx_heatKernel
   {α : ℝ} {x t : ℝ} (g : ℝ → ℝ) (ht : 0 < t) (hα : 0 < α)
   (hg : Integrable g) :
     HasDerivAt
-      (fun x' => ∫ y, HKx α (x' - y) t * g y ∂volume)
+      (fun x' ↦ ∫ y, HKx α (x' - y) t * g y ∂volume)
       (∫ y, HKxx α (x - y) t * g y ∂volume) x := by
     have mem_nhds : Metric.ball x 1 ∈ 𝓝 x := Metric.ball_mem_nhds x (by norm_num)
 
     have meas_HKx_mul : ∀ᶠ x' in 𝓝 x,
-      AEStronglyMeasurable (fun y : ℝ => HKx α (x' - y) t * g y) volume := by
+      AEStronglyMeasurable (fun y : ℝ ↦ HKx α (x' - y) t * g y) volume := by
         filter_upwards [mem_nhds] with τ hτ
         exact aestronglyMeasurable_HKx_mul g hg hα ht
 
     have integ_HKx_mul :
-      Integrable (fun y : ℝ => HKx α (x - y) t * g y) :=
+      Integrable (fun y : ℝ ↦ HKx α (x - y) t * g y) :=
       integ_HKx_mul_of_L1 g hα ht hg
 
     have integ_HKxx_mul :
-      Integrable (fun y : ℝ => HKxx α (x - y) t * g y) := by
+      Integrable (fun y : ℝ ↦ HKxx α (x - y) t * g y) := by
       simpa using integ_HKxx_mul_of_L1 g hα ht hg
 
     have meas_HKxx_mul:
-      AEStronglyMeasurable (fun y : ℝ => HKxx α (x - y) t * g y) volume
+      AEStronglyMeasurable (fun y : ℝ ↦ HKxx α (x - y) t * g y) volume
       := aestronglyMeasurable_HKxx_mul g hg ht hα
 
     have diff_HKx_mul' : ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1,
-        HasDerivAt (fun x'' => HKx α (x'' - y) t * g y) (HKxx α (x' - y) t * g y) x' := by
+        HasDerivAt (fun x'' ↦ HKx α (x'' - y) t * g y) (HKxx α (x' - y) t * g y) x' := by
       filter_upwards [diff_HKxx_mul (α := α) (t := t) (x := x) g ht hα] with y hy
       intro x' hx'
       have h := hy x' hx'
@@ -775,11 +777,12 @@ lemma swap_xx_heatKernel
           exact pointwise_bound_HKxx ht hα
 
     have Integ_dominate_fun :
-        Integrable (fun y : ℝ => Kxx α t * |g y|) :=
+        Integrable (fun y : ℝ ↦ Kxx α t * |g y|) :=
       (hg.abs.const_mul (Kxx α t))
 
     have result :=
       hasDerivAt_integral_of_dominated_loc_of_deriv_le
+        (F := fun x' y ↦ HKx α (x' - y) t * g y) (F' := fun x' y ↦ HKxx α (x' - y) t * g y)
         mem_nhds
         meas_HKx_mul
         integ_HKx_mul
@@ -803,73 +806,73 @@ solves the heat equation $u_t = \alpha u_{xx}$.
 theorem heat_from_convolution_heatKernel
   {α : ℝ} (g : ℝ → ℝ) (hα : 0 < α) (ht : 0 < t) (hg : Integrable g) :
   ∀ x,
-    deriv (fun τ => heatConvolutionHK α g x τ) t
-      = α * deriv (fun x' => deriv (fun x'' => heatConvolutionHK α g x'' t) x') x := by
+    deriv (fun τ ↦ heatConvolutionHK α g x τ) t
+      = α * deriv (fun x' ↦ deriv (fun x'' ↦ heatConvolutionHK α g x'' t) x') x := by
   intro x
   classical
 
-  have swap_t : HasDerivAt (fun τ => ∫ y, heatKernel α (x - y) τ * g y) (∫ y, HKt α (x - y) t * g y) t :=
+  have swap_t : HasDerivAt (fun τ ↦ ∫ y, heatKernel α (x - y) τ * g y) (∫ y, HKt α (x - y) t * g y) t :=
     swap_t_heatKernel g ht hα hg
 
-  have swap_x : HasDerivAt (fun x' => ∫ y, heatKernel α (x' - y) t * g y) (∫ y, HKx α (x - y) t * g y) x :=
+  have swap_x : HasDerivAt (fun x' ↦ ∫ y, heatKernel α (x' - y) t * g y) (∫ y, HKx α (x - y) t * g y) x :=
     swap_x_heatKernel g ht hα hg
 
-  have swap_xx : HasDerivAt (fun x' => ∫ y, HKx α (x' - y) t * g y) (∫ y, HKxx α (x - y) t * g y) x :=
+  have swap_xx : HasDerivAt (fun x' ↦ ∫ y, HKx α (x' - y) t * g y) (∫ y, HKxx α (x - y) t * g y) x :=
     swap_xx_heatKernel g ht hα hg
 
   -- u_t(x,t)
   have hut :
-      deriv (fun τ => heatConvolutionHK α g x τ) t
+      deriv (fun τ ↦ heatConvolutionHK α g x τ) t
         = ∫ y, HKt α (x - y) t * g y := by
     simpa [heatConvolutionHK, HKt] using swap_t.deriv
 
-  have swap_x_forall : ∀ x', HasDerivAt (fun x'' => ∫ y, heatKernel α (x'' - y) t * g y)
+  have swap_x_forall : ∀ x', HasDerivAt (fun x'' ↦ ∫ y, heatKernel α (x'' - y) t * g y)
                             (∫ y, HKx α (x' - y) t * g y) x' := by
     intro x'
     exact swap_x_heatKernel g ht hα hg (x := x')
 
   have hDx :
-      (fun x' => deriv (fun z => heatConvolutionHK α g z t) x')
-        = (fun x' => ∫ y, HKx α (x' - y) t * g y) := by
+      (fun x' ↦ deriv (fun z ↦ heatConvolutionHK α g z t) x')
+        = (fun x' ↦ ∫ y, HKx α (x' - y) t * g y) := by
     funext x'
     simpa [heatConvolutionHK, HKx] using (swap_x_forall x').deriv
 
   -- differentiate that function at x
   have hDx_at :
-      deriv (fun x' => deriv (fun z => heatConvolutionHK α g z t) x') x
-        = deriv (fun x' => ∫ y, HKx α (x' - y) t * g y) x := by
-    simpa using congrArg (fun f : ℝ → ℝ => deriv f x) hDx
+      deriv (fun x' ↦ deriv (fun z ↦ heatConvolutionHK α g z t) x') x
+        = deriv (fun x' ↦ ∫ y, HKx α (x' - y) t * g y) x := by
+    simpa using congrArg (fun f : ℝ → ℝ ↦ deriv f x) hDx
 
   -- compute that derivative via the second swap
   have hx :
-      deriv (fun x' => ∫ y, HKx α (x' - y) t * g y) x
+      deriv (fun x' ↦ ∫ y, HKx α (x' - y) t * g y) x
         = ∫ y, HKxx α (x - y) t * g y := by
     simpa [HKx, HKxx] using swap_xx.deriv
 
   -- name u_xx(x,t)
   have huxx :
-      deriv (fun x' => deriv (fun z => heatConvolutionHK α g z t) x') x
+      deriv (fun x' ↦ deriv (fun z ↦ heatConvolutionHK α g z t) x') x
         = ∫ y, HKxx α (x - y) t * g y := hDx_at.trans hx
 
   -- Use the established PDE for the heat kernel
-  have HK_solves : ∀ y, HKt α (x - y) t = α * HKxx α (x - y) t := fun y =>
+  have HK_solves : ∀ y, HKt α (x - y) t = α * HKxx α (x - y) t := fun y ↦
     heatKernel_solves_heat_eq (hα := hα) (ht := ht) (x := x - y)
 
   -- finish: substitute the kernel PDE inside the integrand and pull α out
   calc
-    deriv (fun τ => heatConvolutionHK α g x τ) t
+    deriv (fun τ ↦ heatConvolutionHK α g x τ) t
         = ∫ y, HKt α (x - y) t * g y := hut
     _   = ∫ y, α * (HKxx α (x - y) t * g y) := by
-            have hpt : (fun y : ℝ => HKt α (x - y) t * g y)
-                     = (fun y : ℝ => α * (HKxx α (x - y) t * g y)) := by
+            have hpt : (fun y : ℝ ↦ HKt α (x - y) t * g y)
+                     = (fun y : ℝ ↦ α * (HKxx α (x - y) t * g y)) := by
               funext y
               simpa [mul_left_comm, mul_assoc] using
-                congrArg (fun r => r * g y) (HK_solves y)
-            simpa using congrArg (fun f : ℝ → ℝ => ∫ y, f y) hpt
+                congrArg (fun r ↦ r * g y) (HK_solves y)
+            simpa using congrArg (fun f : ℝ → ℝ ↦ ∫ y, f y) hpt
     _   = α * ∫ y, HKxx α (x - y) t * g y := by
             simpa [mul_comm, mul_left_comm, mul_assoc] using
-              (MeasureTheory.integral_const_mul α (fun y : ℝ => HKxx α (x - y) t * g y))
-    _   = α * deriv (fun x' => deriv (fun z => heatConvolutionHK α g z t) x') x := by
+              (MeasureTheory.integral_const_mul α (fun y : ℝ ↦ HKxx α (x - y) t * g y))
+    _   = α * deriv (fun x' ↦ deriv (fun z ↦ heatConvolutionHK α g z t) x') x := by
             simp [huxx]
 
 end Heat

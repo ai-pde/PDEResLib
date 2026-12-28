@@ -1,6 +1,6 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Instance
 import PDEResLib.KineticTheory.Implosion.MicroLinear
-import PDEResLib.KineticTheory.Landau.Conservation
+import PDEResLib.KineticTheory.Landau.Schwartz.Conservation
 import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroRegular
 import Mathlib.MeasureTheory.Group.LIntegral
 
@@ -64,7 +64,7 @@ theorem YkLamNormSq_pred_le (B : Background) (Q : CollisionOperator) (Wt : Spati
           B.YLamNormSq Q s η (B.Dab Wt s p.1 p.2 g)
       = ∑ p ∈ miPairs (k - 1), ENNReal.ofReal ν * (ENNReal.ofReal (Background.yCoeff ν k p.1 p.2) *
           B.YLamNormSq Q s η (B.Dab Wt s p.1 p.2 g)) := by
-        refine Finset.sum_congr rfl fun p _ => ?_
+        refine Finset.sum_congr rfl fun p _ ↦ ?_
         rw [← mul_assoc, ← ENNReal.ofReal_mul hν.le, yCoeff_pred hν hk]
     _ ≤ _ := Finset.sum_le_sum_of_subset (Implosion.Background.FMAux.miPairs_mono (Nat.sub_le k 1))
 
@@ -75,9 +75,9 @@ Lemma 6.5. -/
 theorem linColl_eq_nonlinColl (B : Background) (Q : CollisionOperator) (s : ℝ) (g : PhaseFn)
     (X V : Vel 3) :
     B.linColl Q s g X V =
-      B.nonlinColl Q s (fun Y W => B.rhoS s Y * √(B.M1 s Y W)) g X V +
-        B.nonlinColl Q s g (fun Y W => B.rhoS s Y * √(B.M1 s Y W)) X V := by
-  have hM : (fun W => √(B.M1 s X W) * (B.rhoS s X * √(B.M1 s X W))) = B.M s X := by
+      B.nonlinColl Q s (fun Y W ↦ B.rhoS s Y * √(B.M1 s Y W)) g X V +
+        B.nonlinColl Q s g (fun Y W ↦ B.rhoS s Y * √(B.M1 s Y W)) X V := by
+  have hM : (fun W ↦ √(B.M1 s X W) * (B.rhoS s X * √(B.M1 s X W))) = B.M s X := by
     funext W
     have h0 : 0 ≤ B.M1 s X W := by
       unfold Background.M1 Background.thetaS maxwellian; positivity
@@ -91,7 +91,7 @@ theorem linColl_eq_nonlinColl (B : Background) (Q : CollisionOperator) (s : ℝ)
 /-- The change of variables `V = Ū + C̄_s V̊`: `∫ F(V̊) dV = C̄_s³ ∫ F`. -/
 theorem integral_comp_ring (C : ℝ) (hC : 0 < C) (U : Vel 3) (F : Vel 3 → ℝ) :
     ∫ V, F (C⁻¹ • (V - U)) = C ^ 3 * ∫ W, F W := by
-  rw [integral_sub_right_eq_self (fun V => F (C⁻¹ • V)) U,
+  rw [integral_sub_right_eq_self (fun V ↦ F (C⁻¹ • V)) U,
     Measure.integral_comp_smul (μ := (volume : Measure (Vel 3))) F C⁻¹,
     finrank_euclideanSpace_fin, smul_eq_mul]
   congr 1
@@ -111,8 +111,8 @@ theorem basis_eq_refBasis (B : Background) (s : ℝ) (X V : Vel 3) (i : Fin 5) :
 
 /-- `(P_m g)(Ū + C̄_s ·) = P_m^µ g̊`. -/
 theorem projMicro_rescale (B : Background) (s : ℝ) (g : PhaseFn) (X : Vel 3) :
-    (fun W => B.projMicro s g X (B.Ubar X + B.Cs s X • W)) =
-      refProjMicro (fun W => g X (B.Ubar X + B.Cs s X • W)) := by
+    (fun W ↦ B.projMicro s g X (B.Ubar X + B.Cs s X • W)) =
+      refProjMicro (fun W ↦ g X (B.Ubar X + B.Cs s X • W)) := by
   have hC := B.Cs_pos s X
   set C := B.Cs s X with hCdef
   set U := B.Ubar X
@@ -124,19 +124,19 @@ theorem projMicro_rescale (B : Background) (s : ℝ) (g : PhaseFn) (X : Vel 3) :
     intro i
     unfold pairV
     simp_rw [basis_eq_refBasis B]
-    have : (fun V => g X V * (√(C⁻¹ ^ 3) * refBasis i (B.Vring s X V))) =
-        fun V => √(C⁻¹ ^ 3) * (fun w => g X (U + C • w) * refBasis i w) (C⁻¹ • (V - U)) := by
+    have : (fun V ↦ g X V * (√(C⁻¹ ^ 3) * refBasis i (B.Vring s X V))) =
+        fun V ↦ √(C⁻¹ ^ 3) * (fun w ↦ g X (U + C • w) * refBasis i w) (C⁻¹ • (V - U)) := by
       funext V
       simp only [Background.Vring, ring_cancel hC]
       ring
     rw [this, integral_const_mul,
-      integral_comp_ring C hC U (fun w => g X (U + C • w) * refBasis i w), mul_assoc]
+      integral_comp_ring C hC U (fun w ↦ g X (U + C • w) * refBasis i w), mul_assoc]
   have hsq : √(C⁻¹ ^ 3) * C ^ 3 * √(C⁻¹ ^ 3) = 1 := by
     rw [mul_comm, ← mul_assoc, Real.mul_self_sqrt (by positivity), inv_pow,
       inv_mul_cancel₀ (by positivity)]
   unfold Background.projMicro Background.projMacro refProjMicro refProjMacro
-  congr 1
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine congrArg (fun t : ℝ ↦ g X (U + C • W) - t) ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [hpair, basis_eq_refBasis B, hV]
   calc √(C⁻¹ ^ 3) * C ^ 3 * (∫ w, g X (U + C • w) * refBasis i w) *
         (√(C⁻¹ ^ 3) * refBasis i W)
@@ -158,22 +158,22 @@ theorem isPhaseRegular_projMacro {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular �
     (B' : Background) {s : ℝ} (hs : 0 ≤ s) : IsPhaseRegular η (B'.projMacro s g) := by
   exact PMReg.isPhaseRegular_projMacro' hg B' hs
 
-/-- If `f` is a Schwartz function and `h` is a Schwartz function, then the map `fun V => f V - h
+/-- If `f` is a Schwartz function and `h` is a Schwartz function, then the map `fun V ↦ f V - h
 V` is a Schwartz function. -/
 theorem isSchwartzFn_sub_mc {f h : Vel 3 → ℝ} (hf : IsSchwartzFn f) (hh : IsSchwartzFn h) :
-    IsSchwartzFn fun V => f V - h V := by
+    IsSchwartzFn fun V ↦ f V - h V := by
   obtain ⟨φ, rfl⟩ := hf; obtain ⟨ψ, rfl⟩ := hh
   exact ⟨φ - ψ, by funext V; simp⟩
 
-/-- If `h` is a Schwartz function, then the map `fun V => -h V` is a Schwartz function. -/
-theorem isSchwartzFn_neg_mc {h : Vel 3 → ℝ} (hh : IsSchwartzFn h) : IsSchwartzFn fun V => -h V := by
+/-- If `h` is a Schwartz function, then the map `fun V ↦ -h V` is a Schwartz function. -/
+theorem isSchwartzFn_neg_mc {h : Vel 3 → ℝ} (hh : IsSchwartzFn h) : IsSchwartzFn fun V ↦ -h V := by
   obtain ⟨ψ, rfl⟩ := hh
   exact ⟨-ψ, by funext V; simp⟩
 
-/-- If `k` is a Schwartz function, then the map `fun W => k (B'.Ubar X + B'.Cs s X • W)` is a
+/-- If `k` is a Schwartz function, then the map `fun W ↦ k (B'.Ubar X + B'.Cs s X • W)` is a
 Schwartz function. -/
 theorem isSchwartzFn_rescale_mc (B' : Background) (s : ℝ) (X : Vel 3) {k : Vel 3 → ℝ}
-    (hk : IsSchwartzFn k) : IsSchwartzFn fun W => k (B'.Ubar X + B'.Cs s X • W) := by
+    (hk : IsSchwartzFn k) : IsSchwartzFn fun W ↦ k (B'.Ubar X + B'.Cs s X • W) := by
   have h1 := isSchwartzFn_comp_smul (isSchwartzFn_comp_add hk (B'.Ubar X)) (B'.Cs_pos s X).ne'
   simpa [add_comm] using h1
 
@@ -190,17 +190,17 @@ theorem sq_sqrt_add_le_mc {A B t : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (ht : 0 < 
 the triangle inequality `CollisionOperator.dissNorm_add_le`). -/
 theorem sigmaNormSq_add_le_mc (B' : Background) (Q : CollisionOperator) (s : ℝ) (X : Vel 3)
     {f h : Vel 3 → ℝ} (hf : IsSchwartzFn f) (hh : IsSchwartzFn h) {t : ℝ} (ht : 0 < t) :
-    B'.sigmaNormSq Q s X (fun V => f V + h V) ≤
+    B'.sigmaNormSq Q s X (fun V ↦ f V + h V) ≤
       ENNReal.ofReal (1 + t) * B'.sigmaNormSq Q s X f +
         ENNReal.ofReal (1 + t⁻¹) * B'.sigmaNormSq Q s X h := by
-  set F : Vel 3 → ℝ := fun W => f (B'.Ubar X + B'.Cs s X • W) with hFdef
-  set H : Vel 3 → ℝ := fun W => h (B'.Ubar X + B'.Cs s X • W) with hHdef
+  set F : Vel 3 → ℝ := fun W ↦ f (B'.Ubar X + B'.Cs s X • W) with hFdef
+  set H : Vel 3 → ℝ := fun W ↦ h (B'.Ubar X + B'.Cs s X • W) with hHdef
   have hF := isSchwartzFn_rescale_mc B' s X hf
   have hH := isSchwartzFn_rescale_mc B' s X hh
   have htri := Q.dissNorm_add_le hF hH
   have hFt := Q.dissNormSq_lt_top hF
   have hHt := Q.dissNormSq_lt_top hH
-  have heq : (fun W => (fun V => f V + h V) (B'.Ubar X + B'.Cs s X • W)) = F + H := rfl
+  have heq : (fun W ↦ (fun V ↦ f V + h V) (B'.Ubar X + B'.Cs s X • W)) = F + H := rfl
   unfold Background.sigmaNormSq
   rw [heq, ← hFdef, ← hHdef]
   set A := (Q.dissNormSq F).toReal
@@ -226,12 +226,12 @@ theorem sigmaNormSq_add_le_mc (B' : Background) (Q : CollisionOperator) (s : ℝ
           ENNReal.ofReal (1 + t⁻¹) * Q.dissNormSq H) := mul_le_mul_right hFH _
     _ = _ := by ring
 
-/-- `B'.sigmaNormSq Q s X (fun V => -h V)` equals `B'.sigmaNormSq Q s X h`. -/
+/-- `B'.sigmaNormSq Q s X (fun V ↦ -h V)` equals `B'.sigmaNormSq Q s X h`. -/
 theorem sigmaNormSq_neg_mc (B' : Background) (Q : CollisionOperator) (s : ℝ) (X : Vel 3)
-    (h : Vel 3 → ℝ) : B'.sigmaNormSq Q s X (fun V => -h V) = B'.sigmaNormSq Q s X h := by
+    (h : Vel 3 → ℝ) : B'.sigmaNormSq Q s X (fun V ↦ -h V) = B'.sigmaNormSq Q s X h := by
   unfold Background.sigmaNormSq
-  have e : (fun W => (fun V => -h V) (B'.Ubar X + B'.Cs s X • W)) =
-      (-1 : ℝ) • fun W => h (B'.Ubar X + B'.Cs s X • W) := by
+  have e : (fun W ↦ (fun V ↦ -h V) (B'.Ubar X + B'.Cs s X • W)) =
+      (-1 : ℝ) • fun W ↦ h (B'.Ubar X + B'.Cs s X • W) := by
     funext W; simp
   rw [e, Q.dissNormSq_smul]
   norm_num
@@ -245,8 +245,8 @@ theorem SmS.of_phaseRegular {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) 
   ⟨hf.1, hf.schwartzFn⟩
 
 /-- The class of smooth phase families is closed under subtraction. -/
-theorem SmS.sub {f h : PhaseFn} (hf : SmS f) (hh : SmS h) : SmS fun X V => f X V - h X V :=
-  ⟨hf.1.sub hh.1, fun X => isSchwartzFn_sub_mc (hf.2 X) (hh.2 X)⟩
+theorem SmS.sub {f h : PhaseFn} (hf : SmS f) (hh : SmS h) : SmS fun X V ↦ f X V - h X V :=
+  ⟨hf.1.sub hh.1, fun X ↦ isSchwartzFn_sub_mc (hf.2 X) (hh.2 X)⟩
 
 /-- `‖g‖²_{Yᵏ_{Λ,η}}` as a real sum (finite terms). -/
 theorem YkLamNormSq_toReal_mc (B' : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
@@ -255,8 +255,8 @@ theorem YkLamNormSq_toReal_mc (B' : Background) (Q : CollisionOperator) (Wt : Sp
     (B'.YkLamNormSq Q Wt s ν k η h).toReal = ∑ p ∈ miPairs k,
       Background.yCoeff ν k p.1 p.2 * (B'.YLamNormSq Q s η (B'.Dab Wt s p.1 p.2 h)).toReal := by
   unfold Background.YkLamNormSq
-  rw [ENNReal.toReal_sum fun p hp => ENNReal.mul_ne_top ENNReal.ofReal_ne_top (hfin p hp).ne]
-  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [ENNReal.toReal_sum fun p hp ↦ ENNReal.mul_ne_top ENNReal.ofReal_ne_top (hfin p hp).ne]
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Implosion.Background.yCoeff_nonneg_ml hν k p.1
       p.2)]
 
@@ -298,28 +298,28 @@ include hγ in
 continuous in `(X, W)`). -/
 theorem measurable_sigmaNormSq_landau (B' : Background) (s : ℝ) {G : PhaseFn}
     (hG : PhaseCalc.Sm G) :
-    Measurable fun X => B'.sigmaNormSq (landau γ hγ hc ht) s X (G X) := by
-  have hCc : ContDiff ℝ ∞ fun X => B'.Cs s X := Background.SpAux.contDiff_Cs B' s
+    Measurable fun X ↦ B'.sigmaNormSq (landau γ hγ hc ht) s X (G X) := by
+  have hCc : ContDiff ℝ ∞ fun X ↦ B'.Cs s X := Background.SpAux.contDiff_Cs B' s
   have hUc : ContDiff ℝ ∞ B'.Ubar := B'.contDiff_Ubar
-  set H : Vel 3 × Vel 3 → Vel 3 → ℝ := fun p W => G p.1 (B'.Ubar p.1 + B'.Cs s p.1 • W)
+  set H : Vel 3 × Vel 3 → Vel 3 → ℝ := fun p W ↦ G p.1 (B'.Ubar p.1 + B'.Cs s p.1 • W)
     with hH
   have hHc : ContDiff ℝ ∞ (Function.uncurry H) := by
-    have : Function.uncurry H = (PhaseCalc.jt G) ∘ fun q : (Vel 3 × Vel 3) × Vel 3 =>
+    have : Function.uncurry H = (PhaseCalc.jt G) ∘ fun q : (Vel 3 × Vel 3) × Vel 3 ↦
         (q.1.1, B'.Ubar q.1.1 + B'.Cs s q.1.1 • q.2) := rfl
     rw [this]
     exact hG.comp (contDiff_fst.fst.prodMk ((hUc.comp contDiff_fst.fst).add
       ((hCc.comp contDiff_fst.fst).smul contDiff_snd)))
-  have hD : Continuous fun p : Vel 3 × Vel 3 => fderiv ℝ (H p) p.2 :=
+  have hD : Continuous fun p : Vel 3 × Vel 3 ↦ fderiv ℝ (H p) p.2 :=
     (hHc.fderiv (n := 0) contDiff_snd (by simp)).continuous
-  have hgr : Continuous fun p : Vel 3 × Vel 3 => gradient (H p) p.2 :=
+  have hgr : Continuous fun p : Vel 3 × Vel 3 ↦ gradient (H p) p.2 :=
     (InnerProductSpace.toDual ℝ (Vel 3)).symm.continuous.comp hD
   obtain ⟨μS, hμS⟩ := isSchwartzFn_mu
   have hA := (hasTemperateGrowth_diffCLM (γ := γ) (by linarith) μS).1.continuous
-  have e : ∀ v ξ, diffMatrix γ mu v ξ = diffCLM γ μS v ξ := fun v ξ => by
+  have e : ∀ v ξ, diffMatrix γ mu v ξ = diffCLM γ μS v ξ := fun v ξ ↦ by
     rw [← hμS]; exact diffMatrix_eq_diffCLM (by linarith) μS v ξ
-  have hHp : Continuous fun p : Vel 3 × Vel 3 => H p p.2 :=
+  have hHp : Continuous fun p : Vel 3 × Vel 3 ↦ H p p.2 :=
     hHc.continuous.comp (continuous_id.prodMk continuous_snd)
-  have hF : Continuous fun p : Vel 3 × Vel 3 =>
+  have hF : Continuous fun p : Vel 3 × Vel 3 ↦
       ⟪diffMatrix γ mu p.2 (gradient (H p) p.2), gradient (H p) p.2⟫ +
         kappa2 ^ 2 * ⟪diffMatrix γ mu p.2 p.2, p.2⟫ * H p p.2 ^ 2 := by
     simp only [e]
@@ -335,19 +335,19 @@ include hγ in
 /-- `‖f + h‖²_{Y_{Λ,η}} ≤ (1 + t)‖f‖²_{Y_{Λ,η}} + (1 + 1/t)‖h‖²_{Y_{Λ,η}}`. -/
 theorem YLamNormSq_add_le_mc (B' : Background) (s η : ℝ) {f h : PhaseFn} (hf : SmS f)
     (hh : SmS h) {t : ℝ} (ht0 : 0 < t) :
-    B'.YLamNormSq (landau γ hγ hc ht) s η (fun X V => f X V + h X V) ≤
+    B'.YLamNormSq (landau γ hγ hc ht) s η (fun X V ↦ f X V + h X V) ≤
       ENNReal.ofReal (1 + t) * B'.YLamNormSq (landau γ hγ hc ht) s η f +
         ENNReal.ofReal (1 + t⁻¹) * B'.YLamNormSq (landau γ hγ hc ht) s η h := by
   unfold Background.YLamNormSq
-  have hm : ∀ {G : PhaseFn}, SmS G → Measurable fun X => ENNReal.ofReal (bracket X ^ η) *
-      B'.sigmaNormSq (landau γ hγ hc ht) s X (G X) := fun hG =>
+  have hm : ∀ {G : PhaseFn}, SmS G → Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η) *
+      B'.sigmaNormSq (landau γ hγ hc ht) s X (G X) := fun hG ↦
     (measurable_ofReal_bracket η).mul (measurable_sigmaNormSq_landau hγ hc ht B' s hG.1)
   calc ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
-        B'.sigmaNormSq (landau γ hγ hc ht) s X (fun V => f X V + h X V)
+        B'.sigmaNormSq (landau γ hγ hc ht) s X (fun V ↦ f X V + h X V)
       ≤ ∫⁻ X, (ENNReal.ofReal (1 + t) * (ENNReal.ofReal (bracket X ^ η) *
           B'.sigmaNormSq (landau γ hγ hc ht) s X (f X)) + ENNReal.ofReal (1 + t⁻¹) *
           (ENNReal.ofReal (bracket X ^ η) * B'.sigmaNormSq (landau γ hγ hc ht) s X (h X))) := by
-        refine lintegral_mono fun X => ?_
+        refine lintegral_mono fun X ↦ ?_
         refine (mul_le_mul_right (sigmaNormSq_add_le_mc B' _ s X (hf.2 X) (hh.2 X) ht0) _).trans
           (le_of_eq ?_)
         ring
@@ -356,19 +356,19 @@ theorem YLamNormSq_add_le_mc (B' : Background) (s η : ℝ) {f h : PhaseFn} (hf 
           lintegral_const_mul _ (hm hh)]
 
 include hγ in
-/-- Assume `0 < t`, `SmS f`, and `SmS h`. Then `B'.YLamNormSq (landau γ hγ hc ht) s η (fun X V =>
+/-- Assume `0 < t`, `SmS f`, and `SmS h`. Then `B'.YLamNormSq (landau γ hγ hc ht) s η (fun X V ↦
 f X V - h X V)` is bounded above by `ENNReal.ofReal (1 + t) * B'.YLamNormSq (landau γ hγ hc ht) s
 η f + ENNReal.ofReal (1 + t⁻¹) * B'.YLamNormSq (landau γ hγ hc ht) s η h`. -/
 theorem YLamNormSq_sub_le_mc (B' : Background) (s η : ℝ) {f h : PhaseFn} (hf : SmS f)
     (hh : SmS h) {t : ℝ} (ht0 : 0 < t) :
-    B'.YLamNormSq (landau γ hγ hc ht) s η (fun X V => f X V - h X V) ≤
+    B'.YLamNormSq (landau γ hγ hc ht) s η (fun X V ↦ f X V - h X V) ≤
       ENNReal.ofReal (1 + t) * B'.YLamNormSq (landau γ hγ hc ht) s η f +
         ENNReal.ofReal (1 + t⁻¹) * B'.YLamNormSq (landau γ hγ hc ht) s η h := by
-  have hn : SmS fun X V => -h X V :=
-    ⟨hh.1.neg, fun X => isSchwartzFn_neg_mc (hh.2 X)⟩
-  have e1 : (fun X V => f X V - h X V) = fun X V => f X V + (fun X V => -h X V) X V := by
+  have hn : SmS fun X V ↦ -h X V :=
+    ⟨hh.1.neg, fun X ↦ isSchwartzFn_neg_mc (hh.2 X)⟩
+  have e1 : (fun X V ↦ f X V - h X V) = fun X V ↦ f X V + (fun X V ↦ -h X V) X V := by
     funext X V; ring
-  have e2 : B'.YLamNormSq (landau γ hγ hc ht) s η (fun X V => -h X V) =
+  have e2 : B'.YLamNormSq (landau γ hγ hc ht) s η (fun X V ↦ -h X V) =
       B'.YLamNormSq (landau γ hγ hc ht) s η h := by
     unfold Background.YLamNormSq
     simp_rw [sigmaNormSq_neg_mc]
@@ -393,20 +393,20 @@ theorem linColl_coercive_local (s : ℝ) (g : PhaseFn) (X : Vel 3) (hg : ∀ X, 
   have hC := B.Cs_pos s X
   set C := B.Cs s X with hCdef
   set U := B.Ubar X with hUdef
-  set gr : Vel 3 → ℝ := fun W => g X (U + C • W) with hgr
+  set gr : Vel 3 → ℝ := fun W ↦ g X (U + C • W) with hgr
   have hgrS : IsSchwartzFn gr := by
     have h1 := isSchwartzFn_comp_smul (isSchwartzFn_comp_add (hg X) U) hC.ne'
-    have : (fun w => g X (C • w + U)) = gr := by funext w; simp only [hgr, add_comm]
+    have : (fun w ↦ g X (C • w + U)) = gr := by funext w; simp only [hgr, add_comm]
     simpa [this] using h1
   have hint : ∀ V, B.linColl (landau γ hγ hc ht) s g X V * g X V =
-      C ^ (γ + 3) * (fun W => (landau γ hγ hc ht).refLin gr W * gr W) (C⁻¹ • (V - U)) := by
+      C ^ (γ + 3) * (fun W ↦ (landau γ hγ hc ht).refLin gr W * gr W) (C⁻¹ • (V - U)) := by
     intro V
     rw [B.scaledLin_eq _ s hg X V, landau_γ]
     simp only [hgr, Background.Vring, ring_cancel hC]
     ring
   simp_rw [hint]
   rw [integral_const_mul,
-    integral_comp_ring C hC U (fun W => (landau γ hγ hc ht).refLin gr W * gr W)]
+    integral_comp_ring C hC U (fun W ↦ (landau γ hγ hc ht).refLin gr W * gr W)]
   have hcoer := hc.spec gr hgrS
   have hD : (B.sigmaNormSq (landau γ hγ hc ht) s X (B.projMicro s g X)).toReal =
       C ^ (γ + 6) * (landauDissNormSq γ (refProjMicro gr)).toReal := by
@@ -430,9 +430,9 @@ theorem lintegral_comp_add_smul (U : Vel 3) {C : ℝ} (hC : 0 < C) (G : Vel 3 �
   let e : Vel 3 ≃ᵐ Vel 3 := (Homeomorph.smulOfNeZero C hC.ne').toMeasurableEquiv
   have he : (Measure.map e volume : Measure (Vel 3)) = Measure.map (C • ·) volume := rfl
   have h1 : ∫⁻ W, G (U + C • W) = ∫⁻ y, G (U + y) ∂(Measure.map e volume) :=
-    (lintegral_map_equiv (fun y => G (U + y)) e).symm
+    (lintegral_map_equiv (fun y ↦ G (U + y)) e).symm
   rw [h1, he, Measure.map_addHaar_smul volume hC.ne', lintegral_smul_measure,
-    lintegral_add_left_eq_self (fun y => G y) U, finrank_euclideanSpace_fin,
+    lintegral_add_left_eq_self (fun y ↦ G y) U, finrank_euclideanSpace_fin,
     abs_of_pos (by positivity)]
   rfl
 
@@ -443,10 +443,10 @@ theorem landauDissNormSq_le_weight {γ : ℝ} (hγ : 0 ≤ γ) : ∃ C₁ : ℝ,
       ∫⁻ v, ENNReal.ofReal ((1 + ‖v‖) ^ (γ + 2) * (g v ^ 2 + ‖fderiv ℝ g v‖ ^ 2)) := by
   obtain ⟨C₀, hC₀, h⟩ := exists_inner_diffMatrix_maxwellian_le (d := 3) hγ (θ := 3 / 5)
     (by norm_num)
-  refine ⟨C₀ * (1 + kappa2 ^ 2), by positivity, fun g => ?_⟩
+  refine ⟨C₀ * (1 + kappa2 ^ 2), by positivity, fun g ↦ ?_⟩
   unfold landauDissNormSq
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun v => ?_
+  refine lintegral_mono fun v ↦ ?_
   rw [← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
   have hg : ‖gradient g v‖ = ‖fderiv ℝ g v‖ := by rw [gradient, LinearIsometryEquiv.norm_map]
@@ -463,11 +463,11 @@ theorem landauDissNormSq_le_weight {γ : ℝ} (hγ : 0 ≤ γ) : ∃ C₁ : ℝ,
     mul_nonneg (mul_nonneg hC₀.le hv) (sq_nonneg ‖fderiv ℝ g v‖),
     mul_nonneg (mul_nonneg (mul_nonneg hk hC₀.le) hv) (sq_nonneg ‖fderiv ℝ g v‖)]
 
-/-- The norm of `fderiv ℝ (fun W => F (U + C • W)) W` equals `|C| * ‖fderiv ℝ F (U + C • W)‖`. -/
+/-- The norm of `fderiv ℝ (fun W ↦ F (U + C • W)) W` equals `|C| * ‖fderiv ℝ F (U + C • W)‖`. -/
 theorem norm_fderiv_comp_affine (F : Vel 3 → ℝ) (U : Vel 3) (C : ℝ) (W : Vel 3) :
-    ‖fderiv ℝ (fun W => F (U + C • W)) W‖ = |C| * ‖fderiv ℝ F (U + C • W)‖ := by
-  have h : fderiv ℝ (fun W => F (U + C • W)) W = C • fderiv ℝ (fun y => F (U + y)) (C • W) :=
-    fderiv_comp_smul (f := fun y => F (U + y)) C
+    ‖fderiv ℝ (fun W ↦ F (U + C • W)) W‖ = |C| * ‖fderiv ℝ F (U + C • W)‖ := by
+  have h : fderiv ℝ (fun W ↦ F (U + C • W)) W = C • fderiv ℝ (fun y ↦ F (U + y)) (C • W) :=
+    fderiv_comp_smul (f := fun y ↦ F (U + y)) C
   rw [h, fderiv_comp_add_left, norm_smul, Real.norm_eq_abs]
 
 
@@ -479,18 +479,18 @@ theorem sigmaNormSq_le_H1 : ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ (B' : Background) (
       ENNReal.ofReal (C₁ * K * (K + M + 1) ^ (γ + 2) * (1 + K ^ 2)) *
         ∫⁻ V, ENNReal.ofReal ((1 + ‖V‖) ^ (γ + 2) * (F V ^ 2 + ‖fderiv ℝ F V‖ ^ 2)) := by
   obtain ⟨C₁, hC₁, hH1⟩ := landauDissNormSq_le_weight hγ
-  refine ⟨C₁, hC₁, fun B' s X F K M hK hM => ?_⟩
+  refine ⟨C₁, hC₁, fun B' s X F K M hK hM ↦ ?_⟩
   have hC := B'.Cs_pos s X
   set C := B'.Cs s X with hCdef
   set U := B'.Ubar X with hUdef
   have hK0 : 0 < K := hC.trans_le hK
   have hM0 : 0 ≤ M := (norm_nonneg _).trans hM
   set L := K + M + 1 with hL
-  set H : Vel 3 → ℝ≥0∞ := fun V =>
+  set H : Vel 3 → ℝ≥0∞ := fun V ↦
     ENNReal.ofReal ((1 + ‖V‖) ^ (γ + 2) * (F V ^ 2 + ‖fderiv ℝ F V‖ ^ 2)) with hH
   -- pointwise bound
   have hpt : ∀ W : Vel 3, ENNReal.ofReal ((1 + ‖W‖) ^ (γ + 2) * (F (U + C • W) ^ 2 +
-      ‖fderiv ℝ (fun W => F (U + C • W)) W‖ ^ 2)) ≤
+      ‖fderiv ℝ (fun W ↦ F (U + C • W)) W‖ ^ 2)) ≤
       ENNReal.ofReal ((C ^ (γ + 2))⁻¹ * L ^ (γ + 2) * (1 + K ^ 2)) * H (U + C • W) := by
     intro W
     rw [hH, ← ENNReal.ofReal_mul (by positivity)]
@@ -525,7 +525,7 @@ theorem sigmaNormSq_le_H1 : ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ (B' : Background) (
     rw [landau_dissNormSq]
     refine mul_le_mul_right ((hH1 _).trans (mul_le_mul_right ?_ _)) _
     rw [← lintegral_comp_add_smul U hC H, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    exact lintegral_mono fun W => hpt W
+    exact lintegral_mono fun W ↦ hpt W
   have hC2 : 0 < C ^ (γ + 2) := by positivity
   calc B'.sigmaNormSq (landau γ hγ hc ht) s X F ≤ _ := hlt
     _ = ENNReal.ofReal (C₁ * C * L ^ (γ + 2) * (1 + K ^ 2)) * ∫⁻ V, H V := by
@@ -553,16 +553,16 @@ theorem Dab_weightedH1_lt_top {γ η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular �
   obtain ⟨c0, Kc, hc0, hKc, hb⟩ := Background.SpAux.Cs_bounds B'
   obtain ⟨KU, hKU0, hU⟩ := Background.SpAux.Ubar_le B'
   have hsib : B'.Sibling B' := ⟨rfl, rfl⟩
-  have hCs : ∀ X, B'.Cs s X ≤ Kc := fun X => (hb B' hsib s X).2 hs
-  refine ⟨Kc, KU * Kc, fun X => ⟨hCs X, (hU B' hsib s X).trans
+  have hCs : ∀ X, B'.Cs s X ≤ Kc := fun X ↦ (hb B' hsib s X).2 hs
+  refine ⟨Kc, KU * Kc, fun X ↦ ⟨hCs X, (hU B' hsib s X).trans
     (mul_le_mul_of_nonneg_left (hCs X) hKU0)⟩, ?_⟩
   obtain ⟨cφ, Cφ, hcφ, hφ⟩ := Wt.comparable
   have hSm : PhaseCalc.Sm g := hg.1
-  have hSmP : ∀ β' : MI, PhaseCalc.Sm (pdXV α β' g) := fun β' => by
+  have hSmP : ∀ β' : MI, PhaseCalc.Sm (pdXV α β' g) := fun β' ↦ by
     rw [PhaseCalc.pdXV_eq hSm]; exact hSm.ddLs _
-  have hcont : ∀ β' : MI, Continuous fun p : Vel 3 × Vel 3 => pdXV α β' g p.1 p.2 :=
-    fun β' => (hSmP β').continuous
-  have hdiff : ∀ (β' : MI) (X : Vel 3), Differentiable ℝ (pdXV α β' g X) := fun β' X =>
+  have hcont : ∀ β' : MI, Continuous fun p : Vel 3 × Vel 3 ↦ pdXV α β' g p.1 p.2 :=
+    fun β' ↦ (hSmP β').continuous
+  have hdiff : ∀ (β' : MI) (X : Vel 3), Differentiable ℝ (pdXV α β' g X) := fun β' X ↦
     ((hSmP β').comp (contDiff_const.prodMk contDiff_id)).differentiable (by simp)
   have hpdV : ∀ i : Fin 3, pdV i (pdXV α β g) = pdXV α (β + Pi.single i 1) g := by
     intro i
@@ -573,9 +573,9 @@ theorem Dab_weightedH1_lt_top {γ η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular �
   set m : ℕ := ⌈max (γ + 2) 0⌉₊
   set M₀ : ℝ := |Cφ| ^ n * Kc ^ β.abs
   set C : ℝ := 3 * 2 ^ m * M₀ ^ 2
-  set F : MI → Vel 3 → Vel 3 → ℝ≥0∞ := fun β' X V =>
+  set F : MI → Vel 3 → Vel 3 → ℝ≥0∞ := fun β' X V ↦
     ENNReal.ofReal (bracket X ^ (η + 2 * n) * bracket V ^ m * pdXV α β' g X V ^ 2) with hF
-  have hFm : ∀ β', Measurable (Function.uncurry (F β')) := fun β' =>
+  have hFm : ∀ β', Measurable (Function.uncurry (F β')) := fun β' ↦
     ENNReal.measurable_ofReal.comp (((((contDiff_bracket_rpow _).continuous.comp
       continuous_fst).mul ((continuous_bracket.comp continuous_snd).pow m)).mul
       ((hcont β').pow 2)).measurable)
@@ -587,12 +587,12 @@ theorem Dab_weightedH1_lt_top {γ η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular �
     have hJ := bracket_pos X
     have hJV := bracket_pos V
     set A := Wt.φ X ^ n * B'.Cs s X ^ β.abs with hA
-    have hDab : B'.Dab Wt s α β g X = fun V => A * pdXV α β g X V := rfl
+    have hDab : B'.Dab Wt s α β g X = fun V ↦ A * pdXV α β g X V := rfl
     have hfd : ‖fderiv ℝ (B'.Dab Wt s α β g X) V‖ = |A| * ‖fderiv ℝ (pdXV α β g X) V‖ := by
       rw [hDab, fderiv_const_mul (hdiff β X V), norm_smul, Real.norm_eq_abs]
     have hN := norm_clm_sq_le (fderiv ℝ (pdXV α β g X) V)
     have hPi : ∀ i : Fin 3, fderiv ℝ (pdXV α β g X) V (EuclideanSpace.single i 1) =
-        pdXV α (β + Pi.single i 1) g X V := fun i => by rw [← hpdV i]; rfl
+        pdXV α (β + Pi.single i 1) g X V := fun i ↦ by rw [← hpdV i]; rfl
     simp only [hPi] at hN
     have hφX : 0 < Wt.φ X := lt_of_lt_of_le (mul_pos hcφ hJ) (hφ X).1
     have hA2 : A ^ 2 ≤ M₀ ^ 2 * (bracket X ^ n) ^ 2 := by
@@ -621,14 +621,14 @@ theorem Dab_weightedH1_lt_top {γ η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular �
       rw [Real.rpow_add hJ, ← pow_mul, ← Real.rpow_natCast]; push_cast; ring_nf
     rw [← ENNReal.ofReal_mul (by positivity)]
     simp only [hF]
-    rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => by positivity),
-      ← ENNReal.ofReal_add (by positivity) (Finset.sum_nonneg fun i _ => by positivity),
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ by positivity),
+      ← ENNReal.ofReal_add (by positivity) (Finset.sum_nonneg fun i _ ↦ by positivity),
       ← ENNReal.ofReal_mul (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [hfd, show B'.Dab Wt s α β g X V = A * pdXV α β g X V from rfl]
     set P0 := pdXV α β g X V
     set S := ∑ i : Fin 3, pdXV α (β + Pi.single i 1) g X V ^ 2
-    have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => sq_nonneg _
+    have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
     have hsum : ∑ i : Fin 3, bracket X ^ (η + 2 * n) * bracket V ^ m *
         pdXV α (β + Pi.single i 1) g X V ^ 2 = bracket X ^ (η + 2 * n) * bracket V ^ m * S := by
       rw [Finset.mul_sum]
@@ -649,28 +649,28 @@ theorem Dab_weightedH1_lt_top {γ η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular �
           bracket X ^ η * (bracket X ^ n) ^ 2 * bracket V ^ m * S) := by ring
       _ = _ := by rw [e2]
   -- integration
-  have hin : ∀ β' X, Measurable (F β' X) := fun β' X => (hFm β').of_uncurry_left
-  have hout : ∀ β', Measurable fun X => ∫⁻ V, F β' X V := fun β' =>
+  have hin : ∀ β' X, Measurable (F β' X) := fun β' X ↦ (hFm β').of_uncurry_left
+  have hout : ∀ β', Measurable fun X ↦ ∫⁻ V, F β' X V := fun β' ↦
     (hFm β').lintegral_prod_right
-  have hfin : ∀ β', ∫⁻ X, ∫⁻ V, F β' X V < ⊤ := fun β' => hg.2 α β' m
+  have hfin : ∀ β', ∫⁻ X, ∫⁻ V, F β' X V < ⊤ := fun β' ↦ hg.2 α β' m
   calc ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal ((1 + ‖V‖) ^ (γ + 2) *
         (B'.Dab Wt s α β g X V ^ 2 + ‖fderiv ℝ (B'.Dab Wt s α β g X) V‖ ^ 2))
       ≤ ∫⁻ X, ∫⁻ V, ENNReal.ofReal C * (F β X V + ∑ i : Fin 3, F (β + Pi.single i 1) X V) := by
-        refine lintegral_mono fun X => ?_
+        refine lintegral_mono fun X ↦ ?_
         rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        exact lintegral_mono fun V => key X V
+        exact lintegral_mono fun V ↦ key X V
     _ = ENNReal.ofReal C * ((∫⁻ X, ∫⁻ V, F β X V) +
           ∑ i : Fin 3, ∫⁻ X, ∫⁻ V, F (β + Pi.single i 1) X V) := by
         have e : ∀ X, ∫⁻ V, ENNReal.ofReal C * (F β X V +
             ∑ i : Fin 3, F (β + Pi.single i 1) X V) = ENNReal.ofReal C *
-            ((∫⁻ V, F β X V) + ∑ i : Fin 3, ∫⁻ V, F (β + Pi.single i 1) X V) := fun X => by
+            ((∫⁻ V, F β X V) + ∑ i : Fin 3, ∫⁻ V, F (β + Pi.single i 1) X V) := fun X ↦ by
           rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_add_left (hin β X),
-            lintegral_finsetSum _ fun i _ => hin _ X]
+            lintegral_finsetSum _ fun i _ ↦ hin _ X]
         simp_rw [e]
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_add_left (hout β),
-          lintegral_finsetSum _ fun i _ => hout _]
+          lintegral_finsetSum _ fun i _ ↦ hout _]
     _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.add_lt_top.2 ⟨hfin β,
-        ENNReal.sum_lt_top.2 fun i _ => hfin _⟩)
+        ENNReal.sum_lt_top.2 fun i _ ↦ hfin _⟩)
 
 /-- The `Y^k_{Λ,η}` norms of phase-regular functions are finite (`‖·‖²_σ ≲ ∫ Λ(g² + |C̄_s∇_V g|²)`,
 (8.6), and `Λ ≲ ⟨V⟩^{γ+2}`). -/
@@ -678,7 +678,7 @@ theorem YkLamNormSq_lt_top {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (
     {s : ℝ} (hs : 0 ≤ s) (ν : ℝ) (k : ℕ) :
     B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g < ⊤ := by
   unfold Background.YkLamNormSq
-  refine ENNReal.sum_lt_top.2 fun p _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
+  refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
   obtain ⟨K, M, hKM, hfin⟩ := Dab_weightedH1_lt_top Wt hg B' hs p.1 p.2 (γ := γ)
   obtain ⟨C₁, hC₁, hσ⟩ := sigmaNormSq_le_H1 hγ hc ht
   set D := C₁ * K * (K + M + 1) ^ (γ + 2) * (1 + K ^ 2)
@@ -688,7 +688,7 @@ theorem YkLamNormSq_lt_top {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (
       ≤ ∫⁻ X, ENNReal.ofReal D * (ENNReal.ofReal (bracket X ^ η) *
           ∫⁻ V, ENNReal.ofReal ((1 + ‖V‖) ^ (γ + 2) * (B'.Dab Wt s p.1 p.2 g X V ^ 2 +
             ‖fderiv ℝ (B'.Dab Wt s p.1 p.2 g X) V‖ ^ 2))) := by
-        refine lintegral_mono fun X => ?_
+        refine lintegral_mono fun X ↦ ?_
         rw [mul_left_comm]
         exact mul_le_mul_right (hσ B' s X _ (hKM X).1 (hKM X).2) _
     _ = ENNReal.ofReal D * ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *

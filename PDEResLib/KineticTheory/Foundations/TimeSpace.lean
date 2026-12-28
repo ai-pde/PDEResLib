@@ -46,8 +46,8 @@ variable {d : ℕ}
 
 /-- The coordinates `(t, x)` of time-space as a linear equivalence. -/
 private def timeSpaceLinearEquiv : WithLp 2 (ℝ × Vel d) ≃ₗ[ℝ] TimeSpace d where
-  toFun q := WithLp.toLp 2 fun i => Option.elim i (WithLp.ofLp q).1 fun j => (WithLp.ofLp q).2 j
-  invFun z := WithLp.toLp 2 (z none, WithLp.toLp 2 fun j => z (some j))
+  toFun q := WithLp.toLp 2 fun i ↦ Option.elim i (WithLp.ofLp q).1 fun j ↦ (WithLp.ofLp q).2 j
+  invFun z := WithLp.toLp 2 (z none, WithLp.toLp 2 fun j ↦ z (some j))
   map_add' q q' := by
     ext i
     cases i <;> rfl
@@ -62,7 +62,7 @@ private def timeSpaceLinearEquiv : WithLp 2 (ℝ × Vel d) ≃ₗ[ℝ] TimeSpace
 /-- Time-space is `ℝ × Vel d` with the `L²` product norm: the coordinates `(t, x)` as a linear
 isometry equivalence. -/
 def timeSpaceIsometry : WithLp 2 (ℝ × Vel d) ≃ₗᵢ[ℝ] TimeSpace d :=
-  timeSpaceLinearEquiv.isometryOfInner fun q q' => by
+  timeSpaceLinearEquiv.isometryOfInner fun q q' ↦ by
     simp [timeSpaceLinearEquiv, EuclideanSpace.inner_eq_star_dotProduct, WithLp.prod_inner_apply,
       dotProduct, Fintype.sum_option, mul_comm]
 
@@ -71,19 +71,23 @@ def timeSpaceEquiv : (ℝ × Vel d) ≃L[ℝ] TimeSpace d :=
   (WithLp.prodContinuousLinearEquiv 2 ℝ ℝ (Vel d)).symm.trans
     timeSpaceIsometry.toContinuousLinearEquiv
 
+/-- `timeSpaceEquiv q none` equals `q.1`. -/
 @[simp]
 theorem timeSpaceEquiv_apply_none (q : ℝ × Vel d) : timeSpaceEquiv q none = q.1 :=
   rfl
 
+/-- `timeSpaceEquiv q (some i)` equals `q.2 i`. -/
 @[simp]
 theorem timeSpaceEquiv_apply_some (q : ℝ × Vel d) (i : Fin d) :
     timeSpaceEquiv q (some i) = q.2 i :=
   rfl
 
+/-- `timeSpaceEquiv.symm z` equals `(z none, WithLp.toLp 2 fun i ↦ z (some i))`. -/
 theorem timeSpaceEquiv_symm_apply (z : TimeSpace d) :
-    timeSpaceEquiv.symm z = (z none, WithLp.toLp 2 fun i => z (some i)) :=
+    timeSpaceEquiv.symm z = (z none, WithLp.toLp 2 fun i ↦ z (some i)) :=
   rfl
 
+/-- `timeSpaceEquiv q` equals `timeSpaceIsometry (WithLp.toLp 2 q)`. -/
 theorem timeSpaceEquiv_eq_timeSpaceIsometry (q : ℝ × Vel d) :
     timeSpaceEquiv q = timeSpaceIsometry (WithLp.toLp 2 q) :=
   rfl
@@ -94,10 +98,12 @@ theorem norm_timeSpaceEquiv_sq (q : ℝ × Vel d) : ‖timeSpaceEquiv q‖ ^ 2 =
     WithLp.prod_norm_sq_eq_of_L2, Real.norm_eq_abs, sq_abs]
   rfl
 
+/-- `timeSpaceEquiv (d := d)` preserves volume. -/
 theorem measurePreserving_timeSpaceEquiv :
     MeasurePreserving (timeSpaceEquiv (d := d)) :=
   (timeSpaceIsometry.measurePreserving).comp (WithLp.volume_preserving_toLp ℝ (Vel d))
 
+/-- The inverse time-space coordinate equivalence preserves volume. -/
 theorem measurePreserving_timeSpaceEquiv_symm :
     MeasurePreserving (timeSpaceEquiv (d := d)).symm :=
   (WithLp.volume_preserving_ofLp ℝ (Vel d)).comp timeSpaceIsometry.symm.measurePreserving

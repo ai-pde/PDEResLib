@@ -57,25 +57,25 @@ private theorem abs_exp_neg_sub_exp_neg_le {u v : ℝ} (hu : 0 ≤ u) (hv : 0 �
 `R b e^{-B b} ≤ ∫_a^b α β e^{-B}`, and `∫_a^b β e^{-B} = 1 - e^{-B b}`. -/
 private theorem integral_mul_exp_neg_le_aux (hab : a ≤ b) (hβ : IntervalIntegrable β volume a b)
     (hβ0 : ∀ᵐ s ∂volume.restrict (Icc a b), 0 ≤ β s)
-    (hβφ : IntervalIntegrable (fun s => β s * φ s) volume a b)
-    (hαβ : IntervalIntegrable (fun s => α s * β s) volume a b)
+    (hβφ : IntervalIntegrable (fun s ↦ β s * φ s) volume a b)
+    (hαβ : IntervalIntegrable (fun s ↦ α s * β s) volume a b)
     (hφ : ∀ t ∈ Icc a b, φ t ≤ α t + ∫ s in a..t, β s * φ s) :
     (∫ s in a..b, β s * φ s) * Real.exp (-∫ s in a..b, β s) ≤
         ∫ s in a..b, α s * β s * Real.exp (-∫ r in a..s, β r) ∧
       ∫ s in a..b, β s * Real.exp (-∫ r in a..s, β r) = 1 - Real.exp (-∫ s in a..b, β s) := by
   have hu : uIcc a b = Icc a b := uIcc_of_le hab
-  set R : ℝ → ℝ := fun t => ∫ s in a..t, β s * φ s with hR
-  set B : ℝ → ℝ := fun t => ∫ s in a..t, β s with hB
-  set E : ℝ → ℝ := fun t => Real.exp (-B t) with hE
+  set R : ℝ → ℝ := fun t ↦ ∫ s in a..t, β s * φ s with hR
+  set B : ℝ → ℝ := fun t ↦ ∫ s in a..t, β s with hB
+  set E : ℝ → ℝ := fun t ↦ Real.exp (-B t) with hE
   have hRac : AbsolutelyContinuousOnInterval R a b :=
     hβφ.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
   have hBac : AbsolutelyContinuousOnInterval B a b :=
     hβ.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
-  have hB0 : ∀ x ∈ Icc a b, 0 ≤ B x := fun x hx =>
+  have hB0 : ∀ x ∈ Icc a b, 0 ≤ B x := fun x hx ↦
     intervalIntegral.integral_nonneg_of_ae_restrict hx.1
       (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc le_rfl hx.2) hβ0)
   have hEac : AbsolutelyContinuousOnInterval E a b := by
-    refine hBac.of_dist_le_mul zero_le_one fun x hx y hy => ?_
+    refine hBac.of_dist_le_mul zero_le_one fun x hx y hy ↦ ?_
     rw [hu] at hx hy
     rw [one_mul, Real.dist_eq, Real.dist_eq]
     exact abs_exp_neg_sub_exp_neg_le (hB0 x hx) (hB0 y hy)
@@ -99,17 +99,17 @@ private theorem integral_mul_exp_neg_le_aux (hab : a ≤ b) (hβ : IntervalInteg
     linarith
   refine ⟨?_, hβE⟩
   -- the comparison for `F = R E`
-  have hFac : AbsolutelyContinuousOnInterval (fun t => R t * E t) a b := hRac.fun_mul hEac
+  have hFac : AbsolutelyContinuousOnInterval (fun t ↦ R t * E t) a b := hRac.fun_mul hEac
   have hFTC := hFac.integral_deriv_eq_sub
   have hRa : R a = 0 := by simp [hR]
   rw [hRa, zero_mul, sub_zero] at hFTC
-  have hαβE : IntervalIntegrable (fun s => α s * β s * E s) volume a b := hαβ.mul_continuousOn hEc
+  have hαβE : IntervalIntegrable (fun s ↦ α s * β s * E s) volume a b := hαβ.mul_continuousOn hEc
   rw [← hFTC]
   refine intervalIntegral.integral_mono_ae_restrict hab hFac.intervalIntegrable_deriv hαβE ?_
   filter_upwards [ae_restrict_of_ae hderiv, hβ0, ae_restrict_mem measurableSet_Icc]
     with x hx hβx hxI
   obtain ⟨hRd, hEd⟩ := hx (hu ▸ hxI)
-  have hFd : HasDerivAt (fun t => R t * E t) (β x * φ x * E x + R x * (E x * -β x)) x :=
+  have hFd : HasDerivAt (fun t ↦ R t * E t) (β x * φ x * E x + R x * (E x * -β x)) x :=
     hRd.mul hEd
   rw [hFd.deriv]
   have hφx := hφ x hxI
@@ -123,8 +123,8 @@ private theorem integral_mul_exp_neg_le_aux (hab : a ≤ b) (hβ : IntervalInteg
 `φ t ≤ α t + ∫_a^t α s β s exp (∫_s^t β) ds` for `t ∈ [a, b]`. -/
 theorem le_add_integral_mul_exp_of_le_add_integral_mul (hβ : IntervalIntegrable β volume a b)
     (hβ0 : ∀ᵐ s ∂volume.restrict (Icc a b), 0 ≤ β s)
-    (hβφ : IntervalIntegrable (fun s => β s * φ s) volume a b)
-    (hαβ : IntervalIntegrable (fun s => α s * β s) volume a b)
+    (hβφ : IntervalIntegrable (fun s ↦ β s * φ s) volume a b)
+    (hαβ : IntervalIntegrable (fun s ↦ α s * β s) volume a b)
     (hφ : ∀ t ∈ Icc a b, φ t ≤ α t + ∫ s in a..t, β s * φ s) {t : ℝ} (ht : t ∈ Icc a b) :
     φ t ≤ α t + ∫ s in a..t, α s * β s * Real.exp (∫ r in s..t, β r) := by
   have hsub : uIcc a t ⊆ uIcc a b := uIcc_subset_uIcc left_mem_uIcc (Icc_subset_uIcc ht)
@@ -132,13 +132,13 @@ theorem le_add_integral_mul_exp_of_le_add_integral_mul (hβ : IntervalIntegrable
   obtain ⟨h1, -⟩ := integral_mul_exp_neg_le_aux ht.1 hβt
     (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc le_rfl ht.2) hβ0)
     (hβφ.mono_set hsub) (hαβ.mono_set hsub)
-    (fun s hs => hφ s ⟨hs.1, hs.2.trans ht.2⟩)
-  set B : ℝ → ℝ := fun t => ∫ s in a..t, β s with hB
+    (fun s hs ↦ hφ s ⟨hs.1, hs.2.trans ht.2⟩)
+  set B : ℝ → ℝ := fun t ↦ ∫ s in a..t, β s with hB
   have hR : ∫ s in a..t, β s * φ s ≤ ∫ s in a..t, α s * β s * Real.exp (∫ r in s..t, β r) := by
     have hexp : ∫ s in a..t, α s * β s * Real.exp (∫ r in s..t, β r) =
         Real.exp (B t) * ∫ s in a..t, α s * β s * Real.exp (-B s) := by
       rw [← intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_congr fun s hs => ?_
+      refine intervalIntegral.integral_congr fun s hs ↦ ?_
       have hs' : s ∈ uIcc a b := uIcc_subset_uIcc left_mem_uIcc (Icc_subset_uIcc ht)
         (uIcc_subset_uIcc left_mem_uIcc right_mem_uIcc hs)
       have e : ∫ r in s..t, β r = B t - B s :=
@@ -156,21 +156,21 @@ integrable, `α` monotone on `[a, b]`, and `φ t ≤ α t + ∫_a^t β s φ s ds
 `β φ` integrable. Then `φ t ≤ α t exp (∫_a^t β)` for `t ∈ [a, b]`. -/
 theorem le_mul_exp_of_le_add_integral_mul (hβ : IntervalIntegrable β volume a b)
     (hβ0 : ∀ᵐ s ∂volume.restrict (Icc a b), 0 ≤ β s)
-    (hβφ : IntervalIntegrable (fun s => β s * φ s) volume a b) (hα : MonotoneOn α (Icc a b))
+    (hβφ : IntervalIntegrable (fun s ↦ β s * φ s) volume a b) (hα : MonotoneOn α (Icc a b))
     (hφ : ∀ t ∈ Icc a b, φ t ≤ α t + ∫ s in a..t, β s * φ s) {t : ℝ} (ht : t ∈ Icc a b) :
     φ t ≤ α t * Real.exp (∫ s in a..t, β s) := by
   have hsub : uIcc a t ⊆ uIcc a b := uIcc_subset_uIcc left_mem_uIcc (Icc_subset_uIcc ht)
   have hβt : IntervalIntegrable β volume a t := hβ.mono_set hsub
-  obtain ⟨h1, h2⟩ := integral_mul_exp_neg_le_aux (α := fun _ => α t) ht.1 hβt
+  obtain ⟨h1, h2⟩ := integral_mul_exp_neg_le_aux (α := fun _ ↦ α t) ht.1 hβt
     (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc le_rfl ht.2) hβ0)
     (hβφ.mono_set hsub) (hβt.const_mul (α t))
-    (fun s hs => (hφ s ⟨hs.1, hs.2.trans ht.2⟩).trans (by
+    (fun s hs ↦ (hφ s ⟨hs.1, hs.2.trans ht.2⟩).trans (by
       gcongr; exact hα ⟨hs.1, hs.2.trans ht.2⟩ ht hs.2))
   set B : ℝ := ∫ s in a..t, β s
   have h3 : ∫ s in a..t, α t * β s * Real.exp (-∫ r in a..s, β r) =
       α t * (1 - Real.exp (-B)) := by
     rw [← h2, ← intervalIntegral.integral_const_mul]
-    exact intervalIntegral.integral_congr fun s _ => by ring
+    exact intervalIntegral.integral_congr fun s _ ↦ by ring
   rw [h3] at h1
   have h4 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos B).le
   rw [mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h4
@@ -183,18 +183,18 @@ theorem le_mul_exp_of_le_add_integral_mul (hβ : IntervalIntegrable β volume a 
 `[a, b]`, with `β ≥ 0` a.e. integrable and `β φ` integrable, then `φ t ≤ C exp (∫_a^t β)`. -/
 theorem le_mul_exp_of_le_add_integral_mul_const {C : ℝ} (hβ : IntervalIntegrable β volume a b)
     (hβ0 : ∀ᵐ s ∂volume.restrict (Icc a b), 0 ≤ β s)
-    (hβφ : IntervalIntegrable (fun s => β s * φ s) volume a b)
+    (hβφ : IntervalIntegrable (fun s ↦ β s * φ s) volume a b)
     (hφ : ∀ t ∈ Icc a b, φ t ≤ C + ∫ s in a..t, β s * φ s) {t : ℝ} (ht : t ∈ Icc a b) :
     φ t ≤ C * Real.exp (∫ s in a..t, β s) :=
-  le_mul_exp_of_le_add_integral_mul (α := fun _ => C) hβ hβ0 hβφ monotoneOn_const hφ ht
+  le_mul_exp_of_le_add_integral_mul (α := fun _ ↦ C) hβ hβ0 hβφ monotoneOn_const hφ ht
 
 /-- **Grönwall's inequality, homogeneous case**: if `φ t ≤ ∫_a^t β s φ s ds` on `[a, b]`, with
 `β ≥ 0` a.e. integrable and `β φ` integrable, then `φ ≤ 0` on `[a, b]`. -/
 theorem nonpos_of_le_integral_mul (hβ : IntervalIntegrable β volume a b)
     (hβ0 : ∀ᵐ s ∂volume.restrict (Icc a b), 0 ≤ β s)
-    (hβφ : IntervalIntegrable (fun s => β s * φ s) volume a b)
+    (hβφ : IntervalIntegrable (fun s ↦ β s * φ s) volume a b)
     (hφ : ∀ t ∈ Icc a b, φ t ≤ ∫ s in a..t, β s * φ s) {t : ℝ} (ht : t ∈ Icc a b) : φ t ≤ 0 := by
   simpa using le_mul_exp_of_le_add_integral_mul_const (C := 0) hβ hβ0 hβφ
-    (fun s hs => by simpa using hφ s hs) ht
+    (fun s hs ↦ by simpa using hφ s hs) ht
 
 end PDEResLib

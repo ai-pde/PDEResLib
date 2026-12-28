@@ -56,42 +56,62 @@ variable {α : Type*} {m : MeasurableSpace α} {ν : Measure α} {p : ℝ≥0∞
 /-- `‖A‖_{Lᵖ} ≤ Σᵢ ‖A eᵢ‖_{Lᵖ}` for a family `A` of `1`-multilinear maps on `ℝⁿ` (`1 ≤ p`). -/
 theorem eLpNorm_le_sum_eLpNorm_apply_single {A : α → EuclideanSpace ℝ (Fin n) [×1]→L[ℝ] F}
     (hA : AEStronglyMeasurable A ν) (hp : 1 ≤ p) :
-    eLpNorm A p ν ≤ ∑ i, eLpNorm (fun x => A x fun _ => EuclideanSpace.single i 1) p ν := by
+    eLpNorm A p ν ≤ ∑ i, eLpNorm (fun x ↦ A x fun _ ↦ EuclideanSpace.single i 1) p ν := by
   have hm : ∀ i : Fin n, AEStronglyMeasurable
-      (fun x => ‖A x fun _ => EuclideanSpace.single i (1 : ℝ)‖) ν := fun i =>
-    ((continuous_eval_const _).comp_aestronglyMeasurable hA).norm
+      (fun x ↦ A x fun _ ↦ EuclideanSpace.single i (1 : ℝ)) ν := fun i ↦
+    (continuous_eval_const _).comp_aestronglyMeasurable hA
   calc eLpNorm A p ν
-      ≤ eLpNorm (∑ i, fun x => ‖A x fun _ => EuclideanSpace.single i (1 : ℝ)‖) p ν := by
-        refine eLpNorm_mono_real fun x => ?_
+      ≤ eLpNorm (∑ i, fun x ↦ ‖A x fun _ ↦ EuclideanSpace.single i (1 : ℝ)‖) p ν := by
+        refine eLpNorm_mono_real hA fun x ↦ ?_
         rw [Finset.sum_apply]
         exact norm_le_sum_norm_apply_single_fin_one (A x)
-    _ ≤ ∑ i, eLpNorm (fun x => ‖A x fun _ => EuclideanSpace.single i (1 : ℝ)‖) p ν :=
-        eLpNorm_sum_le (fun i _ => hm i) hp
-    _ = _ := Finset.sum_congr rfl fun i _ => eLpNorm_norm _
+    _ ≤ ∑ i, eLpNorm (fun x ↦ ‖A x fun _ ↦ EuclideanSpace.single i (1 : ℝ)‖) p ν :=
+        eLpNorm_sum_le hp
+    _ = _ := Finset.sum_congr rfl fun i _ ↦ eLpNorm_norm _ (hm i)
 
 /-- `‖A‖_{Lᵖ} ≤ Σᵢ ‖A eᵢ‖_{Lᵖ}` for a family `A` of continuous linear maps on `ℝⁿ` (`1 ≤ p`), e.g.
 `‖Dφ‖_p ≤ Σᵢ ‖∂ᵢφ‖_p` for a `C¹` function `φ`. -/
 theorem eLpNorm_le_sum_eLpNorm_apply_single' {A : α → EuclideanSpace ℝ (Fin n) →L[ℝ] F}
     (hA : AEStronglyMeasurable A ν) (hp : 1 ≤ p) :
-    eLpNorm A p ν ≤ ∑ i, eLpNorm (fun x => A x (EuclideanSpace.single i 1)) p ν := by
+    eLpNorm A p ν ≤ ∑ i, eLpNorm (fun x ↦ A x (EuclideanSpace.single i 1)) p ν := by
   set e := (continuousMultilinearCurryFin1 ℝ (EuclideanSpace ℝ (Fin n)) F).symm
   have h := eLpNorm_le_sum_eLpNorm_apply_single (e.continuous.comp_aestronglyMeasurable hA) hp
-  rw [eLpNorm_congr_norm_ae (Eventually.of_forall fun x => e.norm_map (A x))] at h
+  rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x ↦ e.norm_map (A x))] at h
   simpa [e] using h
 
 /-- `Σᵢ ‖A eᵢ‖_{Lᵖ} ≤ n ‖A‖_{Lᵖ}` for a family `A` of `1`-multilinear maps on `ℝⁿ`. -/
 theorem sum_eLpNorm_apply_single_le (A : α → EuclideanSpace ℝ (Fin n) [×1]→L[ℝ] F) :
-    ∑ i, eLpNorm (fun x => A x fun _ => EuclideanSpace.single i 1) p ν ≤ n * eLpNorm A p ν := by
-  calc ∑ i, eLpNorm (fun x => A x fun _ => EuclideanSpace.single i 1) p ν
-      ≤ ∑ _i : Fin n, eLpNorm A p ν := Finset.sum_le_sum fun i _ => eLpNorm_mono fun x => by
-        simpa using (A x).le_opNorm fun _ => EuclideanSpace.single i (1 : ℝ)
+    ∑ i, eLpNorm (fun x ↦ A x fun _ ↦ EuclideanSpace.single i 1) p ν ≤
+      n * eLpNorm A p ν := by
+  by_cases hA : AEStronglyMeasurable A ν
+  swap
+  · rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp
+    · rw [eLpNorm_of_not_aestronglyMeasurable hA, ENNReal.mul_top (by exact_mod_cast hn.ne')]
+      exact le_top
+  calc ∑ i, eLpNorm (fun x ↦ A x fun _ ↦ EuclideanSpace.single i 1) p ν
+      ≤ ∑ _i : Fin n, eLpNorm A p ν := by
+        refine Finset.sum_le_sum fun i _ ↦
+          eLpNorm_mono_eNorm_ae ((ContinuousMultilinearMap.apply ℝ
+            (fun _ : Fin 1 ↦ EuclideanSpace ℝ (Fin n)) F _).continuous.comp_aestronglyMeasurable hA)
+            (ae_of_all _ fun x ↦ ?_)
+        rw [← ofReal_norm, ← ofReal_norm]
+        exact ENNReal.ofReal_le_ofReal (by
+          simpa using (A x).le_opNorm fun _ ↦ EuclideanSpace.single i (1 : ℝ))
     _ = n * eLpNorm A p ν := by simp
 
 /-- `Σᵢ ‖A eᵢ‖_{Lᵖ} ≤ n ‖A‖_{Lᵖ}` for a family `A` of continuous linear maps on `ℝⁿ`. -/
 theorem sum_eLpNorm_apply_single_le' (A : α → EuclideanSpace ℝ (Fin n) →L[ℝ] F) :
-    ∑ i, eLpNorm (fun x => A x (EuclideanSpace.single i 1)) p ν ≤ n * eLpNorm A p ν := by
-  calc ∑ i, eLpNorm (fun x => A x (EuclideanSpace.single i 1)) p ν
-      ≤ ∑ _i : Fin n, eLpNorm A p ν := Finset.sum_le_sum fun i _ => eLpNorm_mono fun x => by
+    ∑ i, eLpNorm (fun x ↦ A x (EuclideanSpace.single i 1)) p ν ≤ n * eLpNorm A p ν := by
+  by_cases hA : AEStronglyMeasurable A ν
+  swap
+  · rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp
+    · rw [eLpNorm_of_not_aestronglyMeasurable hA, ENNReal.mul_top (by exact_mod_cast hn.ne')]
+      exact le_top
+  calc ∑ i, eLpNorm (fun x ↦ A x (EuclideanSpace.single i 1)) p ν
+      ≤ ∑ _i : Fin n, eLpNorm A p ν := Finset.sum_le_sum fun i _ ↦
+        eLpNorm_mono (hA.apply_continuousLinearMap _) fun x ↦ by
         simpa using (A x).le_opNorm (EuclideanSpace.single i (1 : ℝ))
     _ = n * eLpNorm A p ν := by simp
 
@@ -110,14 +130,14 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_one_le_sum (hu : MemWkp μ Ω p 1 u) (
       ∑ i, eLpNorm (weakPartialDeriv μ Ω (Pi.single i 1) u) p (μ.restrict Ω) := by
   refine (eLpNorm_le_sum_eLpNorm_apply_single
     (hu.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable hp).trans (le_of_eq ?_)
-  exact Finset.sum_congr rfl fun i _ =>
+  exact Finset.sum_congr rfl fun i _ ↦
     eLpNorm_congr_ae (hu.weakPartialDeriv_single_ae_eq le_rfl i).symm
 
 /-- `Σᵢ ‖∂ᵢu‖_{L^r(Ω)} ≤ n ‖Du‖_{L^r(Ω)}` for `u ∈ W^{1,p}(Ω)` and every `r`. -/
 theorem MemWkp.sum_eLpNorm_weakPartialDeriv_le (hu : MemWkp μ Ω p 1 u) (r : ℝ≥0∞) :
     ∑ i, eLpNorm (weakPartialDeriv μ Ω (Pi.single i 1) u) r (μ.restrict Ω) ≤
       n * eLpNorm (weakIteratedFDeriv μ Ω 1 u) r (μ.restrict Ω) := by
-  refine le_of_eq_of_le (Finset.sum_congr rfl fun i _ => eLpNorm_congr_ae
+  refine le_of_eq_of_le (Finset.sum_congr rfl fun i _ ↦ eLpNorm_congr_ae
     (hu.weakPartialDeriv_single_ae_eq le_rfl i)) ?_
   exact sum_eLpNorm_apply_single_le _
 
@@ -180,7 +200,7 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp_sum {q r C : ℝ≥0∞}
       eLpNorm v q μ ≤ C * ∑ i, eLpNorm (weakPartialDeriv μ ⊤ (Pi.single i 1) v) r μ)
     {φ : EuclideanSpace ℝ (Fin n) → F} (hφ : ContDiff ℝ 1 φ) (hφc : HasCompactSupport φ) :
     eLpNorm φ q μ ≤ C * n * eLpNorm (fderiv ℝ φ) r μ := by
-  refine eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp (fun v hv => (h v hv).trans ?_) hφ hφc
+  refine eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp (fun v hv ↦ (h v hv).trans ?_) hφ hφc
   rw [mul_assoc]
   gcongr
   simpa only [restrict_top_eq] using hv.sum_eLpNorm_weakPartialDeriv_le r
@@ -200,7 +220,7 @@ theorem MemWkp.eLpNorm_le_sum_eLpNorm_weakPartialDeriv_of_endpoint {G : Type*}
       ∑ i, eLpNorm (weakPartialDeriv μ ⊤ (Pi.single i 1) u) p μ := by
   have hfin : finrank ℝ (EuclideanSpace ℝ (Fin n)) = n := finrank_euclideanSpace_fin
   have h := hu.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint (Cn := Cn * n)
-    (by rwa [hfin]) (fun v hv => by
+    (by rwa [hfin]) (fun v hv ↦ by
       push_cast
       rw [mul_assoc]
       refine (hend v hv).trans ?_

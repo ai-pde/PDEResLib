@@ -32,16 +32,16 @@ def l2RelaxationExample : LinearEvolutionData (Lp ℝ 2 ν) (Lp ℝ 2 ν) (Lp �
   skewForm := 0
   skewConst := 0
   skewConst_nonneg := le_rfl
-  abs_skewForm_self_le := fun v => by simp
-  gardingForm := fun _ => innerSL ℝ
+  abs_skewForm_self_le := fun v ↦ by simp
+  gardingForm := fun _ ↦ innerSL ℝ
   memLp_gardingForm := memLp_const (μ := volume.restrict (Ioo (0 : ℝ) 1))
     (innerSL ℝ : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν →L[ℝ] ℝ)
   gardingConst := 1
   gardingConst_pos := one_pos
   gardingCoeff := 0
   integrableOn_gardingCoeff := integrableOn_zero
-  gardingCoeff_nonneg := Filter.Eventually.of_forall fun _ => le_rfl
-  garding := Filter.Eventually.of_forall fun _ v => by
+  gardingCoeff_nonneg := Filter.Eventually.of_forall fun _ ↦ le_rfl
+  garding := Filter.Eventually.of_forall fun _ v ↦ by
     simp only [ContinuousLinearMap.id_apply, one_mul, Pi.zero_apply, zero_mul, sub_zero]
     exact (real_inner_self_eq_norm_sq v).ge
 
@@ -64,11 +64,11 @@ theorem l2RelaxationExample_exists_nonneg_weak_solution {u₀ : Lp ℝ 2 ν} (hu
       (l2RelaxationExample ν).IsWeakSolution u₀ F u ∧
       ∀ᵐ t ∂volume.restrict (Ioo (0 : ℝ) 1), 0 ≤ u t := by
   obtain ⟨u, hu, -, -, hpos⟩ := (l2NegPart ν).exists_nonneg_weak_solution
-    (P := l2RelaxationExample ν) hF (fun v => by simp [l2RelaxationExample])
-    (Filter.Eventually.of_forall fun t v => (L2.inner_sub_inf_zero_inf_zero v).ge)
-    (fun v => (L2.inner_sub_inf_zero_inf_zero v).ge)
-    (fun v => (L2.inner_sub_inf_zero_inf_zero v).ge)
-    (hF0.mono fun t ht v => ht _ inf_le_right) hu₀
+    (P := l2RelaxationExample ν) hF (fun v ↦ by simp [l2RelaxationExample])
+    (Filter.Eventually.of_forall fun t v ↦ (L2.inner_sub_inf_zero_inf_zero v).ge)
+    (fun v ↦ (L2.inner_sub_inf_zero_inf_zero v).ge)
+    (fun v ↦ (L2.inner_sub_inf_zero_inf_zero v).ge)
+    (hF0.mono fun t ht v ↦ ht _ inf_le_right) hu₀
   exact ⟨u, hu, hpos⟩
 
 end PDEResLib.LinearEvolutionData

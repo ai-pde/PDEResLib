@@ -43,7 +43,7 @@ theorem anisoLaplacian_one (f : E → ℝ) (x : E) : anisoLaplacian 1 f x = Δ f
   rw [laplacian_eq_iteratedFDeriv_orthonormalBasis f (EuclideanSpace.basisFun (Fin n) ℝ)]
   simp_rw [EuclideanSpace.basisFun_apply]
   congr 1; ext i
-  simp [one_apply, ite_mul, one_mul, zero_mul, mem_univ]
+  simp [Matrix.one_apply, ite_mul, one_mul, zero_mul, mem_univ]
 
 /-- The continuous linear map `x ↦ M x` on `ℝⁿ`. -/
 noncomputable def matCLM (M : Matrix (Fin n) (Fin n) ℝ) : E →L[ℝ] E :=
@@ -58,7 +58,7 @@ theorem matCLM_stdVec (M : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
     rw [show (toEuclideanCLM (𝕜 := ℝ) M (EuclideanSpace.single i 1) : E) =
       (toEuclideanLin M) (EuclideanSpace.single i 1) from by
         rw [← coe_toEuclideanCLM_eq_toEuclideanLin]; rfl]
-    rw [toEuclideanLin_apply, WithLp.ofLp_toLp]
+    rw [Matrix.toLpLin_apply, WithLp.ofLp_toLp]
   rw [WithLp.ofLp_sum]; simp_rw [WithLp.ofLp_smul]
   funext j
   simp [mulVec, dotProduct, Pi.single_apply, smul_eq_mul, sum_ite_eq', mem_univ]
@@ -82,7 +82,7 @@ private lemma vec2_eq_update1 {a : E} {x : E} :
     (![a, x] : Fin 2 → E) = Function.update (![a, 0]) 1 x := by
   funext k; fin_cases k <;> simp [Function.update]
 
-private lemma cmm_linear0 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 => E) ℝ)
+private lemma cmm_linear0 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 ↦ E) ℝ)
     (f : Fin n → E) (b : E) :
     T ![∑ k, f k, b] = ∑ k, T ![f k, b] := by
   have h := T.toMultilinearMap.map_update_sum univ 0 f (![0, b])
@@ -90,12 +90,12 @@ private lemma cmm_linear0 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 => E)
   rw [← vec2_eq_update0 (b := b) (x := ∑ k, f k)] at h
   rw [h]; congr 1; ext k; congr 1; exact (vec2_eq_update0).symm
 
-private lemma cmm_smul0 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 => E) ℝ)
+private lemma cmm_smul0 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 ↦ E) ℝ)
     (c : ℝ) (a b : E) : T ![c • a, b] = c • T ![a, b] := by
   have h := T.map_update_smul (![0, b]) 0 c a
   rwa [← vec2_eq_update0, ← vec2_eq_update0] at h
 
-private lemma cmm_linear1 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 => E) ℝ)
+private lemma cmm_linear1 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 ↦ E) ℝ)
     (a : E) (f : Fin n → E) :
     T ![a, ∑ k, f k] = ∑ k, T ![a, f k] := by
   have h := T.toMultilinearMap.map_update_sum univ 1 f (![a, 0])
@@ -103,7 +103,7 @@ private lemma cmm_linear1 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 => E)
   rw [← vec2_eq_update1 (a := a) (x := ∑ k, f k)] at h
   rw [h]; congr 1; ext k; congr 1; exact (vec2_eq_update1).symm
 
-private lemma cmm_smul1 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 => E) ℝ)
+private lemma cmm_smul1 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 ↦ E) ℝ)
     (a : E) (c : ℝ) (b : E) : T ![a, c • b] = c • T ![a, b] := by
   have h := T.map_update_smul (![a, 0]) 1 c b
   rwa [← vec2_eq_update1, ← vec2_eq_update1] at h
@@ -113,20 +113,20 @@ private lemma cmm_smul1 (T : ContinuousMultilinearMap ℝ (fun _ : Fin 2 => E) �
 private lemma sum_comm_three {α β γ δ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     [AddCommMonoid δ] (f : α → β → γ → δ) :
     ∑ a, ∑ b, ∑ c, f a b c = ∑ c, ∑ a, ∑ b, f a b c := by
-  simp_rw [show ∀ a, ∑ b, ∑ c, f a b c = ∑ c, ∑ b, f a b c from fun a => Finset.sum_comm]
+  simp_rw [show ∀ a, ∑ b, ∑ c, f a b c = ∑ c, ∑ b, f a b c from fun a ↦ Finset.sum_comm]
   exact Finset.sum_comm
 
 private lemma sum_comm_four {α β γ δ ε : Type*} [Fintype α] [Fintype β] [Fintype γ] [Fintype δ]
     [AddCommMonoid ε] (f : α → β → γ → δ → ε) :
     ∑ a, ∑ b, ∑ c, ∑ d, f a b c d = ∑ c, ∑ d, ∑ a, ∑ b, f a b c d := by
-  rw [sum_comm_three (fun a b c => ∑ d, f a b c d)]
-  congr 1; funext c; exact sum_comm_three (fun a b d => f a b c d)
+  rw [sum_comm_three (fun a b c ↦ ∑ d, f a b c d)]
+  congr 1; funext c; exact sum_comm_three (fun a b d ↦ f a b c d)
 
 private lemma sum_rearrange (A M : Matrix (Fin n) (Fin n) ℝ) (T : Fin n → Fin n → ℝ) :
     ∑ i, ∑ j, A i j * (∑ k, ∑ l, M k i * M l j * T k l) =
     ∑ k, ∑ l, (M * A * Mᵀ) k l * T k l := by
   have hcoeff : ∀ k l, (M * A * Mᵀ) k l = ∑ i, ∑ j, M k i * A i j * M l j := by
-    intro k l; simp only [mul_apply, transpose_apply, Finset.sum_mul]; rw [Finset.sum_comm]
+    intro k l; simp only [Matrix.mul_apply, transpose_apply, Finset.sum_mul]; rw [Finset.sum_comm]
   simp_rw [hcoeff, Finset.sum_mul, Finset.mul_sum]
   rw [sum_comm_four]
   congr 1; funext k; congr 1; funext l; congr 1; funext i; congr 1; funext j; ring
@@ -143,18 +143,18 @@ theorem anisoLaplacian_comp (A M : Matrix (Fin n) (Fin n) ℝ) {v : E → ℝ} (
     intro i j
     rw [ContinuousLinearMap.iteratedFDeriv_comp_right (matCLM M) hv x le_rfl,
       ContinuousMultilinearMap.compContinuousLinearMap_apply]
-    have harg : (fun k => matCLM M (![stdVec i, stdVec j] k)) =
+    have harg : (fun k ↦ matCLM M (![stdVec i, stdVec j] k)) =
       ![matCLM M (stdVec i), matCLM M (stdVec j)] := by
       funext k; fin_cases k <;> rfl
     rw [harg, matCLM_stdVec, matCLM_stdVec]
     let T := iteratedFDeriv ℝ 2 v (matCLM M x)
-    rw [cmm_linear0 T (fun k => M k i • stdVec k)]
+    rw [cmm_linear0 T (fun k ↦ M k i • stdVec k)]
     congr 1; ext k
-    rw [cmm_smul0, cmm_linear1 T (stdVec k) (fun l => M l j • stdVec l)]
+    rw [cmm_smul0, cmm_linear1 T (stdVec k) (fun l ↦ M l j • stdVec l)]
     simp_rw [cmm_smul1, smul_eq_mul, mul_assoc]
     rw [Finset.mul_sum]
   simp_rw [hCombined]
-  exact sum_rearrange A M (fun k l => (iteratedFDeriv ℝ 2 v (matCLM M x)) ![stdVec k, stdVec l])
+  exact sum_rearrange A M (fun k l ↦ (iteratedFDeriv ℝ 2 v (matCLM M x)) ![stdVec k, stdVec l])
 
 /-- A positive definite matrix is congruent to the identity: `M A Mᵀ = 1` for some invertible `M`
 (`A = Bᵀ B`, `M = (Bᵀ)⁻¹`). -/
@@ -180,9 +180,9 @@ supported. -/
 theorem hasCompactSupport_comp_matCLM {f : E → ℝ} (hf : HasCompactSupport f)
     {M : Matrix (Fin n) (Fin n) ℝ} (hM : IsUnit M.det) :
     HasCompactSupport (f ∘ matCLM M) := by
-  let e : E ≃L[ℝ] E := ContinuousLinearEquiv.equivOfInverse (matCLM M) (matCLM M⁻¹)
-    (fun x => by simp [matCLM_mul, nonsing_inv_mul M hM, matCLM_one])
-    (fun x => by simp [matCLM_mul, mul_nonsing_inv M hM, matCLM_one])
+  let e : E ≃L[ℝ] E := ContinuousLinearEquiv.ofContinuousLinearMap (matCLM M) (matCLM M⁻¹)
+    (ContinuousLinearMap.ext fun x ↦ by simp [matCLM_mul, mul_nonsing_inv M hM, matCLM_one])
+    (ContinuousLinearMap.ext fun x ↦ by simp [matCLM_mul, nonsing_inv_mul M hM, matCLM_one])
   exact hf.comp_homeomorph e.toHomeomorph
 
 /-- Classical solution of the anisotropic wave equation `u_tt = Σ aᵢⱼ u_{xᵢxⱼ}` with data
@@ -190,14 +190,14 @@ theorem hasCompactSupport_comp_matCLM {f : E → ℝ} (hf : HasCompactSupport f)
 structure IsAnisotropicWaveSolution (A : Matrix (Fin n) (Fin n) ℝ) (φ ψ : E → ℝ)
     (u : E → ℝ → ℝ) : Prop where
   contDiff : ContDiff ℝ 2 (Function.uncurry u)
-  waveEq : ∀ x t, 0 < t → deriv (deriv (u x)) t = anisoLaplacian A (fun y => u y t) x
+  waveEq : ∀ x t, 0 < t → deriv (deriv (u x)) t = anisoLaplacian A (fun y ↦ u y t) x
   initPos : ∀ x, u x 0 = φ x
   initVel : ∀ x, deriv (u x) 0 = ψ x
 
 /-- Classical solution of the standard wave equation `v_tt = Δv` in `ℝⁿ` with data `φ, ψ`. -/
 structure IsWaveSolutionND (φ ψ : E → ℝ) (v : E → ℝ → ℝ) : Prop where
   contDiff : ContDiff ℝ 2 (Function.uncurry v)
-  waveEq : ∀ x t, 0 < t → deriv (deriv (v x)) t = Δ (fun y => v y t) x
+  waveEq : ∀ x t, 0 < t → deriv (deriv (v x)) t = Δ (fun y ↦ v y t) x
   initPos : ∀ x, v x 0 = φ x
   initVel : ∀ x, deriv (v x) 0 = ψ x
 
@@ -217,9 +217,9 @@ anisotropic equation, then `v(y,t) = u(M⁻¹ y, t)` solves `v_tt = Δv` with da
 theorem IsAnisotropicWaveSolution.comp {A M : Matrix (Fin n) (Fin n) ℝ} (hM : IsUnit M.det)
     (hMA : M * A * Mᵀ = 1) {φ ψ : E → ℝ} {u : E → ℝ → ℝ}
     (hu : IsAnisotropicWaveSolution A φ ψ u) :
-    IsWaveSolutionND (φ ∘ matCLM M⁻¹) (ψ ∘ matCLM M⁻¹) (fun y t => u (matCLM M⁻¹ y) t) where
+    IsWaveSolutionND (φ ∘ matCLM M⁻¹) (ψ ∘ matCLM M⁻¹) (fun y t ↦ u (matCLM M⁻¹ y) t) where
   contDiff := by
-    have heq : Function.uncurry (fun y t => u (matCLM M⁻¹ y) t) =
+    have heq : Function.uncurry (fun y t ↦ u (matCLM M⁻¹ y) t) =
       (Function.uncurry u) ∘ (Prod.map (matCLM M⁻¹) id) := by
       ext ⟨y, t⟩; simp [Function.uncurry, Prod.map]
     rw [heq]
@@ -227,20 +227,20 @@ theorem IsAnisotropicWaveSolution.comp {A M : Matrix (Fin n) (Fin n) ℝ} (hM : 
   waveEq := by
     intro y t ht
     rw [hu.waveEq _ t ht, ← anisoLaplacian_one]
-    have hfut : ContDiff ℝ 2 (fun z : E => u z t) :=
+    have hfut : ContDiff ℝ 2 (fun z : E ↦ u z t) :=
       hu.contDiff.comp (contDiff_id.prodMk contDiff_const)
-    rw [show (fun z => u (matCLM M⁻¹ z) t) = (fun z => u z t) ∘ matCLM M⁻¹ from rfl,
+    rw [show (fun z ↦ u (matCLM M⁻¹ z) t) = (fun z ↦ u z t) ∘ matCLM M⁻¹ from rfl,
       anisoLaplacian_comp 1 M⁻¹ hfut y, mul_one, transpose_nonsing_inv,
       mat_inv_congr hM hMA]
-  initPos := fun y => hu.initPos _
-  initVel := fun y => hu.initVel _
+  initPos := fun y ↦ hu.initPos _
+  initVel := fun y ↦ hu.initVel _
 
 /-- **Finite propagation speed for the standard wave equation in `ℝⁿ`** (statement; given
 material): compactly supported data give compactly supported time slices. -/
 def FiniteSpeedND (n : ℕ) : Prop :=
   ∀ (φ ψ : EuclideanSpace ℝ (Fin n) → ℝ) (v : EuclideanSpace ℝ (Fin n) → ℝ → ℝ),
     IsWaveSolutionND φ ψ v → HasCompactSupport φ → HasCompactSupport ψ →
-      ∀ t, 0 ≤ t → HasCompactSupport (fun y => v y t)
+      ∀ t, 0 ≤ t → HasCompactSupport (fun y ↦ v y t)
 
 /-- **Compact support for the anisotropic wave equation**: for `A` positive definite and compactly
 supported data, every time slice of the solution is compactly supported (via the change of
@@ -248,14 +248,14 @@ variables and finite propagation speed for the standard wave equation). -/
 theorem IsAnisotropicWaveSolution.hasCompactSupport (hfs : FiniteSpeedND n)
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) {φ ψ : E → ℝ} {u : E → ℝ → ℝ}
     (hu : IsAnisotropicWaveSolution A φ ψ u) (hφ : HasCompactSupport φ)
-    (hψ : HasCompactSupport ψ) {t : ℝ} (ht : 0 ≤ t) : HasCompactSupport (fun x => u x t) := by
+    (hψ : HasCompactSupport ψ) {t : ℝ} (ht : 0 ≤ t) : HasCompactSupport (fun x ↦ u x t) := by
   obtain ⟨M, hM, hMA⟩ := exists_congr_eq_one_of_posDef hA
   have hv := hu.comp hM hMA
   have hMinv : IsUnit M⁻¹.det := Matrix.isUnit_nonsing_inv_det M hM
   have h1 := hfs _ _ _ hv (hasCompactSupport_comp_matCLM hφ hMinv)
     (hasCompactSupport_comp_matCLM hψ hMinv) t ht
   have h2 := hasCompactSupport_comp_matCLM h1 hM
-  have heq : ((fun y => u (matCLM M⁻¹ y) t) ∘ matCLM M) = fun x => u x t := by
+  have heq : ((fun y ↦ u (matCLM M⁻¹ y) t) ∘ matCLM M) = fun x ↦ u x t := by
     funext x
     simp only [Function.comp, matCLM_mul, Matrix.nonsing_inv_mul M hM, matCLM_one]
   rwa [heq] at h2

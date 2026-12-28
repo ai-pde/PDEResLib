@@ -51,19 +51,19 @@ structure TransportEnergySpace (d : ℕ) (W : Type*) [NormedAddCommGroup W] [Nor
   /-- Position translation `f ↦ f(· - h, ·)` on `W`. -/
   translate : Vel d → W →ₗᵢ[ℝ] W
   toL2_translate_ae : ∀ h w,
-    (toL2 (translate h w) : Vel d × Vel d → ℝ) =ᵐ[volume] fun z => toL2 w (z.1 - h, z.2)
-  continuous_translate : ∀ w, Continuous fun h => translate h w
+    (toL2 (translate h w) : Vel d × Vel d → ℝ) =ᵐ[volume] fun z ↦ toL2 w (z.1 - h, z.2)
+  continuous_translate : ∀ w, Continuous fun h ↦ translate h w
   /-- The velocity cutoff profile. -/
   cutoff : ℕ → Vel d → ℝ
   contDiff_cutoff : ∀ n, ContDiff ℝ ∞ (cutoff n)
   hasCompactSupport_cutoff : ∀ n, HasCompactSupport (cutoff n)
   exists_abs_cutoff_le : ∃ C, ∀ n v, |cutoff n v| ≤ C
-  tendsto_cutoff : ∀ v, Tendsto (fun n => cutoff n v) atTop (𝓝 1)
+  tendsto_cutoff : ∀ v, Tendsto (fun n ↦ cutoff n v) atTop (𝓝 1)
   /-- Multiplication by the cutoff on `W`. -/
   cutoffOp : ℕ → W →L[ℝ] W
   toL2_cutoffOp_ae : ∀ n w,
-    (toL2 (cutoffOp n w) : Vel d × Vel d → ℝ) =ᵐ[volume] fun z => cutoff n z.2 * toL2 w z
-  tendsto_cutoffOp : ∀ w, Tendsto (fun n => cutoffOp n w) atTop (𝓝 w)
+    (toL2 (cutoffOp n w) : Vel d × Vel d → ℝ) =ᵐ[volume] fun z ↦ cutoff n z.2 * toL2 w z
+  tendsto_cutoffOp : ∀ w, Tendsto (fun n ↦ cutoffOp n w) atTop (𝓝 w)
 
 namespace TransportEnergySpace
 
@@ -94,12 +94,12 @@ theorem toL2_cutoffOp (n : ℕ) (w : W) :
 
 /-- The cutoffs are uniformly bounded on `W`. -/
 theorem exists_norm_cutoffOp_le : ∃ C, ∀ n w, ‖E.cutoffOp n w‖ ≤ C * ‖w‖ := by
-  have h : ∀ w, ∃ C, ∀ n, ‖E.cutoffOp n w‖ ≤ C := fun w => by
+  have h : ∀ w, ∃ C, ∀ n, ‖E.cutoffOp n w‖ ≤ C := fun w ↦ by
     obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.1
       (Metric.isBounded_range_of_tendsto _ (E.tendsto_cutoffOp w))
-    exact ⟨C, fun n => hC _ ⟨n, rfl⟩⟩
+    exact ⟨C, fun n ↦ hC _ ⟨n, rfl⟩⟩
   obtain ⟨C, hC⟩ := banach_steinhaus h
-  exact ⟨C, fun n w => (E.cutoffOp n).le_of_opNorm_le (hC n) w⟩
+  exact ⟨C, fun n w ↦ (E.cutoffOp n).le_of_opNorm_le (hC n) w⟩
 
 /-- `W ⊂ L² ⊂ W'`. -/
 def toGelfandTriple : PDEResLib.GelfandTriple W L²[d] where
@@ -133,8 +133,8 @@ theorem norm_convolve_normed_le (φ : ContDiffBump (0 : Vel d)) (w : W) :
   norm_translationAverage_normed_le _ E.continuous_translate φ w
 
 theorem tendsto_convolve_normed (w : W) {φ : ℕ → ContDiffBump (0 : Vel d)}
-    (hφ : Tendsto (fun n => (φ n).rOut) atTop (𝓝 0)) :
-    Tendsto (fun n => E.convolve ((φ n).normed volume) (φ n).integrable_normed w)
+    (hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ E.convolve ((φ n).normed volume) (φ n).integrable_normed w)
       atTop (𝓝 w) :=
   tendsto_translationAverage_normed _ E.continuous_translate w (E.translate_zero w) hφ
 
@@ -143,8 +143,8 @@ and admissible time test `η`,
 `-∫₀ᵀ ⟨u, φ⟩ η' = η(0) ⟨u₀, φ⟩ + ∫₀ᵀ (F(t)(φ) + ⟨c u, φ⟩ + ⟨u, v·∇ₓφ⟩) η`. -/
 def IsWeakSolution (T : ℝ) (c : Vel d × Vel d → ℝ) (F : ℝ → StrongDual ℝ W) (u₀ : L²[d])
     (u : ℝ → W) : Prop :=
-  HasWeakTransportEquation T u₀ (fun t => E.toL2 (u t))
-    fun t φ => F t (E.ofTest φ) + ∫ z, c z * E.toL2 (u t) z * φ.1 z
+  HasWeakTransportEquation T u₀ (fun t ↦ E.toL2 (u t))
+    fun t φ ↦ F t (E.ofTest φ) + ∫ z, c z * E.toL2 (u t) z * φ.1 z
 
 end TransportEnergySpace
 

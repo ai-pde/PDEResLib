@@ -5,7 +5,7 @@ import PDEResLib.Toolkit.Calculus.Differentiation.MinimumPrinciple
 /-!
 # Local well-posedness: Proposition 10.2, barrier and comparison
 
-Part of `KineticTheory/Equations/Landau/Implosion/LocalExistence.lean`. The Gaussian barrier
+Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. The Gaussian barrier
 `gaussBarrier` (10.10), Landau subsolutions, the first-touching-point lemma, the comparison
 principle (`landau_comparison_barrier`, `landau_comparison`) and `gaussBarrier_props`.
 -/
@@ -26,56 +26,56 @@ open FluidEquations.CompressibleEuler.Implosion (div3 velField)
 /-- `∂_k ∂_e` of `f − g + c h` for `C²` functions. -/
 theorem cmp_fderiv_fderiv_comb {f g h : Vel 3 → ℝ} (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g)
     (hh : ContDiff ℝ 2 h) (c : ℝ) (v e k : Vel 3) :
-    fderiv ℝ (fun x => fderiv ℝ (fun y => f y - g y + c * h y) x e) v k =
-      fderiv ℝ (fun x => fderiv ℝ f x e) v k - fderiv ℝ (fun x => fderiv ℝ g x e) v k +
-        c * fderiv ℝ (fun x => fderiv ℝ h x e) v k := by
-  have d1 : ∀ {u : Vel 3 → ℝ}, ContDiff ℝ 2 u → Differentiable ℝ u := fun hu =>
+    fderiv ℝ (fun x ↦ fderiv ℝ (fun y ↦ f y - g y + c * h y) x e) v k =
+      fderiv ℝ (fun x ↦ fderiv ℝ f x e) v k - fderiv ℝ (fun x ↦ fderiv ℝ g x e) v k +
+        c * fderiv ℝ (fun x ↦ fderiv ℝ h x e) v k := by
+  have d1 : ∀ {u : Vel 3 → ℝ}, ContDiff ℝ 2 u → Differentiable ℝ u := fun hu ↦
     hu.differentiable (by norm_num)
-  have d2 : ∀ {u : Vel 3 → ℝ}, ContDiff ℝ 2 u → Differentiable ℝ (fun x => fderiv ℝ u x e) :=
-    fun hu => ((hu.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)).clm_apply
+  have d2 : ∀ {u : Vel 3 → ℝ}, ContDiff ℝ 2 u → Differentiable ℝ (fun x ↦ fderiv ℝ u x e) :=
+    fun hu ↦ ((hu.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)).clm_apply
       (differentiable_const e)
-  have e1 : (fun x => fderiv ℝ (fun y => f y - g y + c * h y) x e) =
-      fun x => fderiv ℝ f x e - fderiv ℝ g x e + c * fderiv ℝ h x e := by
+  have e1 : (fun x ↦ fderiv ℝ (fun y ↦ f y - g y + c * h y) x e) =
+      fun x ↦ fderiv ℝ f x e - fderiv ℝ g x e + c * fderiv ℝ h x e := by
     funext x
-    have hd : HasFDerivAt (fun y => f y - g y + c * h y)
+    have hd : HasFDerivAt (fun y ↦ f y - g y + c * h y)
         (fderiv ℝ f x - fderiv ℝ g x + c • fderiv ℝ h x) x :=
       ((d1 hf x).hasFDerivAt.sub (d1 hg x).hasFDerivAt).add
         ((d1 hh x).hasFDerivAt.const_mul c)
     rw [hd.fderiv]
     simp
-  have hd : HasFDerivAt (fun x => fderiv ℝ f x e - fderiv ℝ g x e + c * fderiv ℝ h x e)
-      (fderiv ℝ (fun x => fderiv ℝ f x e) v - fderiv ℝ (fun x => fderiv ℝ g x e) v +
-        c • fderiv ℝ (fun x => fderiv ℝ h x e) v) v :=
+  have hd : HasFDerivAt (fun x ↦ fderiv ℝ f x e - fderiv ℝ g x e + c * fderiv ℝ h x e)
+      (fderiv ℝ (fun x ↦ fderiv ℝ f x e) v - fderiv ℝ (fun x ↦ fderiv ℝ g x e) v +
+        c • fderiv ℝ (fun x ↦ fderiv ℝ h x e) v) v :=
     ((d2 hf v).hasFDerivAt.sub (d2 hg v).hasFDerivAt).add ((d2 hh v).hasFDerivAt.const_mul c)
   rw [e1, hd.fderiv]
   simp
 
 /-- Slices of a jointly smooth function of `(X, V)` are smooth. -/
 theorem cmp_slice_contDiff {g : Vel 3 → Vel 3 → ℝ}
-    (h : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => g p.1 p.2)) :
-    (∀ V, ContDiff ℝ ∞ (fun Y => g Y V)) ∧ ∀ X, ContDiff ℝ ∞ (g X) :=
-  ⟨fun _ => h.comp (contDiff_id.prodMk contDiff_const),
-    fun _ => h.comp (contDiff_const.prodMk contDiff_id)⟩
+    (h : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2)) :
+    (∀ V, ContDiff ℝ ∞ (fun Y ↦ g Y V)) ∧ ∀ X, ContDiff ℝ ∞ (g X) :=
+  ⟨fun _ ↦ h.comp (contDiff_id.prodMk contDiff_const),
+    fun _ ↦ h.comp (contDiff_const.prodMk contDiff_id)⟩
 
 /-- **The non-divergence form with the Hessian against `A[F]`**: for Schwartz `F` and `g ∈ C²`,
 `Q(F, g)(V) = Σⱼ ∂_{A[F]eⱼ}∂_{eⱼ} g(V) − g(V) ∇·b[F](V)` (`collision_eq_nondiv` and the symmetry
 of `A[F]`). -/
 theorem cmp_collision_D2 {γ : ℝ} (hγ : 0 ≤ γ) {F : Vel 3 → ℝ} (hF : IsSchwartzFn F)
     {g : Vel 3 → ℝ} (hg : ContDiff ℝ 2 g) (V : Vel 3) :
-    collision γ F g V = ∑ j, fderiv ℝ (fun x => fderiv ℝ g x (EuclideanSpace.basisFun (Fin 3) ℝ j))
+    collision γ F g V = ∑ j, fderiv ℝ (fun x ↦ fderiv ℝ g x (EuclideanSpace.basisFun (Fin 3) ℝ j))
         V (diffMatrix γ F V (EuclideanSpace.basisFun (Fin 3) ℝ j)) -
       g V * divergence (drift γ F) V := by
   obtain ⟨φ, hφ⟩ := hF
   have hFd : Differentiable ℝ F := hφ ▸ φ.differentiable
-  have hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * F w := by
+  have hfi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * F w := by
     rw [← hφ]; exact integrable_weight_mul_schwartz φ (by linarith)
-  have hgi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient F w‖ := by
+  have hgi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * ‖gradient F w‖ := by
     rw [← hφ]; exact integrable_weight_mul_norm_gradient_schwartz φ (by linarith)
   have hfm : AEStronglyMeasurable F := hFd.continuous.aestronglyMeasurable
-  have hfi' : Integrable fun w => (1 + ‖w - 0‖) ^ (γ + 2) * F w := by simpa using hfi
+  have hfi' : Integrable fun w ↦ (1 + ‖w - 0‖) ^ (γ + 2) * F w := by simpa using hfi
   rw [collision_eq_nondiv (d := 3) hγ hFd hfi hgi hg V]
   congr 1
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [inner_diffMatrix_comm (by linarith) hfm hfi', inner_gradient_left]
 
 /-- **`tr(A ∇²w) ≥ 0` at a minimum**: for a symmetric positive semidefinite `A` and `w ∈ C²` with
@@ -84,16 +84,16 @@ a local minimum at `V`, `Σⱼ ∂_{Aeⱼ}∂_{eⱼ} w(V) ≥ 0` (second-derivat
 theorem cmp_trace_hess_nonneg {A : Vel 3 →L[ℝ] Vel 3} (hA : ∀ x y, ⟪A x, y⟫ = ⟪x, A y⟫)
     (hApos : ∀ x, 0 ≤ ⟪A x, x⟫) {w : Vel 3 → ℝ} (hw : ContDiff ℝ 2 w) {V : Vel 3}
     (hmin : IsLocalMin w V) :
-    0 ≤ ∑ j, fderiv ℝ (fun x => fderiv ℝ w x (EuclideanSpace.basisFun (Fin 3) ℝ j)) V
+    0 ≤ ∑ j, fderiv ℝ (fun x ↦ fderiv ℝ w x (EuclideanSpace.basisFun (Fin 3) ℝ j)) V
       (A (EuclideanSpace.basisFun (Fin 3) ℝ j)) := by
   set H := fderiv ℝ (fderiv ℝ w) V with hH
   have hdw : DifferentiableAt ℝ (fderiv ℝ w) V :=
     ((hw.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)) V
-  have hHk : ∀ e k, fderiv ℝ (fun x => fderiv ℝ w x e) V k = H k e := by
+  have hHk : ∀ e k, fderiv ℝ (fun x ↦ fderiv ℝ w x e) V k = H k e := by
     intro e k
     rw [fderiv_clm_apply hdw (differentiableAt_const e)]
     simp [hH]
-  have hpos : ∀ x, 0 ≤ H x x := fun x => by
+  have hpos : ∀ x, 0 ≤ H x x := fun x ↦ by
     rw [← hHk]
     exact Toolkit.Calculus.IsLocalMin.fderiv_fderiv_nonneg hw.contDiffAt hmin x
   have h := Toolkit.Calculus.sum_bilin_apply_symm_nonneg (EuclideanSpace.basisFun (Fin 3) ℝ)
@@ -114,7 +114,7 @@ open SliceEmb (seE seE_update seInd seInd_insert seInd_empty seInd_abs se_sq_sum
 
 /-- The Gaussian barrier `ψ = c e^{b(ε₀⁻¹ − ε_s⁻¹)} ⟨X⟩^{−l} M^a` of (10.10). -/
 def gaussBarrier (Q : CollisionOperator) (B' : Background) (ε₀ c b l a : ℝ) : ℝ → PhaseFn :=
-  fun s X V => c * Real.exp (b * (ε₀⁻¹ - (B'.eps Q ε₀ s)⁻¹)) * bracket X ^ (-l) * B'.M s X V ^ a
+  fun s X V ↦ c * Real.exp (b * (ε₀⁻¹ - (B'.eps Q ε₀ s)⁻¹)) * bracket X ^ (-l) * B'.M s X V ^ a
 
 /-- `ψ` is a classical subsolution on `(0, T)` of the self-similar Landau equation linearized in
 its second slot at `F`: `∂_s ψ + (c̄_x X + V)·∇_X ψ + c̄_v V·∇_V ψ ≤ ε_s⁻¹ Q(F, ψ)`. (For
@@ -122,7 +122,7 @@ its second slot at `F`: `∂_s ψ + (c̄_x X + V)·∇_X ψ + c̄_v V·∇_V ψ 
 def IsLandauSubsolution (Q : CollisionOperator) (B' : Background) (ε₀ T : ℝ)
     (F ψ : ℝ → PhaseFn) : Prop :=
   ∀ s ∈ Ioo 0 T, ∀ X V,
-    deriv (fun τ => ψ τ X V) s + fderiv ℝ (fun Y => ψ s Y V) X (B'.cx • X + V) +
+    deriv (fun τ ↦ ψ τ X V) s + fderiv ℝ (fun Y ↦ ψ s Y V) X (B'.cx • X + V) +
         fderiv ℝ (ψ s X) V (B'.cv • V) ≤ (B'.eps Q ε₀ s)⁻¹ * Q.Q (F s X) (ψ s X) V
 
 /-- **The first touching time** (the compactness part of the parabolic minimum principle): if `w`
@@ -131,7 +131,7 @@ is continuous on `[0, s₁] × E`, positive at `s = 0` and outside a ball, and h
 `[0, s₁] × E`. -/
 theorem lwp_first_touch {E : Type*} [NormedAddCommGroup E] [ProperSpace E]
     {w : ℝ → E → ℝ} {s₁ R : ℝ}
-    (hc : ContinuousOn (fun p : ℝ × E => w p.1 p.2) (Icc 0 s₁ ×ˢ univ))
+    (hc : ContinuousOn (fun p : ℝ × E ↦ w p.1 p.2) (Icc 0 s₁ ×ˢ univ))
     (h0 : ∀ z, 0 < w 0 z) (hR : ∀ s ∈ Icc 0 s₁, ∀ z, R ≤ ‖z‖ → 0 < w s z)
     (htouch : ∀ s ∈ Ioc 0 s₁, ∀ z, w s z = 0 → (∀ s' ∈ Ico 0 s, ∀ z', 0 < w s' z') →
       (∀ z', 0 ≤ w s z') → False) :
@@ -140,7 +140,7 @@ theorem lwp_first_touch {E : Type*} [NormedAddCommGroup E] [ProperSpace E]
   push Not at hne
   obtain ⟨s₀, hs₀, z₀, hz₀⟩ := hne
   set K : Set (ℝ × E) := Icc 0 s₁ ×ˢ Metric.closedBall 0 R with hK
-  set S : Set (ℝ × E) := K ∩ (fun p : ℝ × E => w p.1 p.2) ⁻¹' Iic 0 with hS
+  set S : Set (ℝ × E) := K ∩ (fun p : ℝ × E ↦ w p.1 p.2) ⁻¹' Iic 0 with hS
   have hKc : IsCompact K := isCompact_Icc.prod (isCompact_closedBall 0 R)
   have hKsub : K ⊆ Icc 0 s₁ ×ˢ univ := prod_mono le_rfl (subset_univ _)
   have hSc : IsCompact S :=
@@ -170,10 +170,10 @@ theorem lwp_first_touch {E : Type*} [NormedAddCommGroup E] [ProperSpace E]
   have hat : ∀ z', 0 ≤ w p.1 z' := by
     intro z'
     by_contra h
-    have hcw : ContinuousWithinAt (fun q : ℝ × E => w q.1 q.2) (Icc 0 s₁ ×ˢ univ) (p.1, z') :=
+    have hcw : ContinuousWithinAt (fun q : ℝ × E ↦ w q.1 q.2) (Icc 0 s₁ ×ˢ univ) (p.1, z') :=
       hc _ ⟨⟨hp0, hp1⟩, mem_univ _⟩
     have hev := hcw.eventually (Iio_mem_nhds (not_le.1 h))
-    have hlim : Tendsto (fun t : ℝ => ((t, z') : ℝ × E)) (𝓝[<] p.1)
+    have hlim : Tendsto (fun t : ℝ ↦ ((t, z') : ℝ × E)) (𝓝[<] p.1)
         (𝓝[Icc 0 s₁ ×ˢ univ] (p.1, z')) := by
       refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
       · exact ((continuous_id.prodMk continuous_const).tendsto p.1).mono_left
@@ -190,79 +190,79 @@ using only the time derivative of `F̃` at `s` and the smoothness of `F̃(s)` in
 `∂_s F + ∇_X F·(c̄_x X + V) + ∇_V F·(c̄_v V) = ε_s⁻¹ Q(F, F)`. -/
 theorem cmp_selfSimilar_pointwise {T : ℝ} {Ft : ℝ → PhaseFn}
     (hsol : IsAugmentedSolutionOn H B' ε₀ 0 W1 T Ft) {s : ℝ} (hs : s ∈ Ioo 0 T) (X V : Vel 3) :
-    ∃ d, HasDerivAt (fun τ => B'.M τ X V + √(B'.M1 τ X V) * Ft τ X V) d s ∧
-      d + fderiv ℝ (fun Y => B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V) X (B'.cx • X + V) +
-        fderiv ℝ (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W) V (B'.cv • V) =
+    ∃ d, HasDerivAt (fun τ ↦ B'.M τ X V + √(B'.M1 τ X V) * Ft τ X V) d s ∧
+      d + fderiv ℝ (fun Y ↦ B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V) X (B'.cx • X + V) +
+        fderiv ℝ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W) V (B'.cv • V) =
       (B'.eps (landau γ hγ hc ht) ε₀ s)⁻¹ *
-        collision γ (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W)
-          (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W) V := by
+        collision γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W)
+          (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W) V := by
   set p : ℝ × Vel 3 × Vel 3 := (s, X, V) with hp
   have hm1 := B'.M1_pos s X V
   have hq0 : 0 < √(B'.M1 s X V) := Real.sqrt_pos.2 hm1
   have hq2 : √(B'.M1 s X V) ^ 2 = B'.M1 s X V := Real.sq_sqrt hm1.le
   have hM1 : HasFDerivAt (unc3 B'.M1) (fderiv ℝ (unc3 B'.M1) p) p :=
     (B'.contDiff_M1.differentiable (by simp) p).hasFDerivAt
-  have hsq : HasFDerivAt (unc3 fun τ Y W => √(B'.M1 τ Y W)) _ p := hM1.sqrt hm1.ne'
-  have hlog : HasFDerivAt (unc3 fun τ Y W => Real.log (B'.M1 τ Y W)) _ p := hM1.log hm1.ne'
+  have hsq : HasFDerivAt (unc3 fun τ Y W ↦ √(B'.M1 τ Y W)) _ p := hM1.sqrt hm1.ne'
+  have hlog : HasFDerivAt (unc3 fun τ Y W ↦ Real.log (B'.M1 τ Y W)) _ p := hM1.log hm1.ne'
   have hreg := (hsol.1 s ⟨hs.1.le, hs.2⟩).1
   have dτ : ∀ {f : ℝ × Vel 3 × Vel 3 → ℝ}, ContDiff ℝ ∞ f →
-      DifferentiableAt ℝ (fun τ => f (τ, X, V)) s := fun hf =>
+      DifferentiableAt ℝ (fun τ ↦ f (τ, X, V)) s := fun hf ↦
     ((hf.comp (contDiff_id.prodMk contDiff_const)).differentiable (by simp)) s
   have dY : ∀ {f : ℝ × Vel 3 × Vel 3 → ℝ}, ContDiff ℝ ∞ f →
-      DifferentiableAt ℝ (fun Y => f (s, Y, V)) X := fun hf =>
+      DifferentiableAt ℝ (fun Y ↦ f (s, Y, V)) X := fun hf ↦
     ((hf.comp (contDiff_const.prodMk (contDiff_id.prodMk contDiff_const))).differentiable
       (by simp)) X
   have dW : ∀ {f : ℝ × Vel 3 × Vel 3 → ℝ}, ContDiff ℝ ∞ f →
-      DifferentiableAt ℝ (fun W => f (s, X, W)) V := fun hf =>
+      DifferentiableAt ℝ (fun W ↦ f (s, X, W)) V := fun hf ↦
     ((hf.comp (contDiff_const.prodMk (contDiff_const.prodMk contDiff_id))).differentiable
       (by simp)) V
-  have dFY : DifferentiableAt ℝ (fun Y => Ft s Y V) X :=
+  have dFY : DifferentiableAt ℝ (fun Y ↦ Ft s Y V) X :=
     ((hreg.comp (contDiff_id.prodMk contDiff_const)).differentiable (by simp)) X
-  have dFW : DifferentiableAt ℝ (fun W => Ft s X W) V :=
+  have dFW : DifferentiableAt ℝ (fun W ↦ Ft s X W) V :=
     ((hreg.comp (contDiff_const.prodMk contDiff_id)).differentiable (by simp)) V
-  have dMY : DifferentiableAt ℝ (fun Y => B'.M s Y V) X := dY B'.contDiff_M
-  have dMW : DifferentiableAt ℝ (fun W => B'.M s X W) V := dW B'.contDiff_M
-  have dqY : DifferentiableAt ℝ (fun Y => √(B'.M1 s Y V)) X := dY B'.contDiff_sqrtM1
-  have dqW : DifferentiableAt ℝ (fun W => √(B'.M1 s X W)) V := dW B'.contDiff_sqrtM1
-  have hMτ : HasDerivAt (fun τ => B'.M τ X V) (deriv (fun τ => B'.M τ X V) s) s :=
+  have dMY : DifferentiableAt ℝ (fun Y ↦ B'.M s Y V) X := dY B'.contDiff_M
+  have dMW : DifferentiableAt ℝ (fun W ↦ B'.M s X W) V := dW B'.contDiff_M
+  have dqY : DifferentiableAt ℝ (fun Y ↦ √(B'.M1 s Y V)) X := dY B'.contDiff_sqrtM1
+  have dqW : DifferentiableAt ℝ (fun W ↦ √(B'.M1 s X W)) V := dW B'.contDiff_sqrtM1
+  have hMτ : HasDerivAt (fun τ ↦ B'.M τ X V) (deriv (fun τ ↦ B'.M τ X V) s) s :=
     (dτ B'.contDiff_M).hasDerivAt
-  have hqτ : HasDerivAt (fun τ => √(B'.M1 τ X V)) (deriv (fun τ => √(B'.M1 τ X V)) s) s :=
+  have hqτ : HasDerivAt (fun τ ↦ √(B'.M1 τ X V)) (deriv (fun τ ↦ √(B'.M1 τ X V)) s) s :=
     (dτ B'.contDiff_sqrtM1).hasDerivAt
   have hFτ := hsol.2.2 s hs X V
   refine ⟨_, hMτ.add (hqτ.mul hFτ), ?_⟩
-  have hFY : HasFDerivAt (fun Y => B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V)
-      (fderiv ℝ (fun Y => B'.M s Y V) X + (√(B'.M1 s X V) • fderiv ℝ (fun Y => Ft s Y V) X +
-        Ft s X V • fderiv ℝ (fun Y => √(B'.M1 s Y V)) X)) X :=
+  have hFY : HasFDerivAt (fun Y ↦ B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V)
+      (fderiv ℝ (fun Y ↦ B'.M s Y V) X + (√(B'.M1 s X V) • fderiv ℝ (fun Y ↦ Ft s Y V) X +
+        Ft s X V • fderiv ℝ (fun Y ↦ √(B'.M1 s Y V)) X)) X :=
     dMY.hasFDerivAt.add (dqY.hasFDerivAt.mul dFY.hasFDerivAt)
-  have hFW : HasFDerivAt (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W)
-      (fderiv ℝ (fun W => B'.M s X W) V + (√(B'.M1 s X V) • fderiv ℝ (fun W => Ft s X W) V +
-        Ft s X V • fderiv ℝ (fun W => √(B'.M1 s X W)) V)) V :=
+  have hFW : HasFDerivAt (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W)
+      (fderiv ℝ (fun W ↦ B'.M s X W) V + (√(B'.M1 s X V) • fderiv ℝ (fun W ↦ Ft s X W) V +
+        Ft s X V • fderiv ℝ (fun W ↦ √(B'.M1 s X W)) V)) V :=
     dMW.hasFDerivAt.add (dqW.hasFDerivAt.mul dFW.hasFDerivAt)
   rw [hFY.fderiv, hFW.fderiv]
   -- the self-similar derivatives of `√M₁` and `log M₁`
   have eq := ssDeriv_eq (cx := B'.cx) (cv := B'.cv) hsq
   have eL := ssDeriv_eq (cx := B'.cx) (cv := B'.cv) hlog
   simp only [ssDeriv] at eq eL
-  have eD : B'.dM s X V - 3 / 2 * B'.cv = 1 / 2 * (deriv (fun τ => Real.log (B'.M1 τ X V)) s +
-      fderiv ℝ (fun Y => Real.log (B'.M1 s Y V)) X (B'.cx • X + V) +
-      fderiv ℝ (fun W => Real.log (B'.M1 s X W)) V (B'.cv • V)) := by
+  have eD : B'.dM s X V - 3 / 2 * B'.cv = 1 / 2 * (deriv (fun τ ↦ Real.log (B'.M1 τ X V)) s +
+      fderiv ℝ (fun Y ↦ Real.log (B'.M1 s Y V)) X (B'.cx • X + V) +
+      fderiv ℝ (fun W ↦ Real.log (B'.M1 s X W)) V (B'.cv • V)) := by
     simp only [Background.dM, Background.transport, add_comm V]; ring
   set m := fderiv ℝ (unc3 B'.M1) p (1, B'.cx • X + V, B'.cv • V) with hm
-  have eq' : deriv (fun τ => √(B'.M1 τ X V)) s +
-      fderiv ℝ (fun Y => √(B'.M1 s Y V)) X (B'.cx • X + V) +
-      fderiv ℝ (fun W => √(B'.M1 s X W)) V (B'.cv • V) = 1 / (2 * √(B'.M1 s X V)) * m :=
+  have eq' : deriv (fun τ ↦ √(B'.M1 τ X V)) s +
+      fderiv ℝ (fun Y ↦ √(B'.M1 s Y V)) X (B'.cx • X + V) +
+      fderiv ℝ (fun W ↦ √(B'.M1 s X W)) V (B'.cv • V) = 1 / (2 * √(B'.M1 s X V)) * m :=
     eq
   have eL' : B'.dM s X V - 3 / 2 * B'.cv = 1 / 2 * ((B'.M1 s X V)⁻¹ * m) := by
     rw [eD, eL]; rfl
   -- the collision term
-  set u : Vel 3 → ℝ := fun W => √(B'.M1 s X W) * Ft s X W with hu
+  set u : Vel 3 → ℝ := fun W ↦ √(B'.M1 s X W) * Ft s X W with hu
   have hMS := B'.isSchwartzFn_M s X
   have huS : IsSchwartzFn u := B'.isSchwartzFn_sqrtM1_mul s X
     ((hsol.1 s ⟨hs.1.le, hs.2⟩).schwartzFn X)
   have hMuS : IsSchwartzFn (B'.M s X + u) := by
     obtain ⟨φ, hφ⟩ := hMS; obtain ⟨ψ, hψ⟩ := huS
     exact ⟨φ + ψ, by funext W; exact congrArg₂ (· + ·) (congrFun hφ W) (congrFun hψ W)⟩
-  have hFsX : (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W) = B'.M s X + u := rfl
+  have hFsX : (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W) = B'.M s X + u := rfl
   set Q := landau γ hγ hc ht with hQ
   have hMM : Q.Q (B'.M s X) (B'.M s X) = 0 :=
     Q.maxwellian_self (B'.rhoS s X) (B'.Ubar X) (B'.thetaS s X) (B'.thetaS_pos s X)
@@ -271,33 +271,32 @@ theorem cmp_selfSimilar_pointwise {T : ℝ} {Ft : ℝ → PhaseFn}
     rw [Q.add_left hMS huS hMuS, Q.add_right hMS hMS huS, Q.add_right huS hMS huS, hMM]
     simp only [Pi.add_apply, Pi.zero_apply]
     ring
-  have hcoll : collision γ (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W)
-      (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W) V =
+  have hcoll : collision γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W)
+      (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W) V =
       Q.Q (B'.M s X + u) (B'.M s X + u) V := by rw [hFsX]; rfl
   rw [hcoll, eQ]
-  have hR : augRHS H B' ε₀ 0 W1 s (Ft s) X V = -(fderiv ℝ (fun Y => Ft s Y V) X (B'.cx • X + V) +
-      fderiv ℝ (fun W => Ft s X W) V (B'.cv • V)) - (B'.dM s X V - 3 / 2 * B'.cv) * Ft s X V +
+  have hR : augRHS H B' ε₀ 0 W1 s (Ft s) X V = -(fderiv ℝ (fun Y ↦ Ft s Y V) X (B'.cx • X + V) +
+      fderiv ℝ (fun W ↦ Ft s X W) V (B'.cv • V)) - (B'.dM s X V - 3 / 2 * B'.cv) * Ft s X V +
       (B'.eps Q ε₀ s)⁻¹ * ((√(B'.M1 s X V))⁻¹ * (Q.Q (B'.M s X) u V + Q.Q u (B'.M s X) V) +
         (√(B'.M1 s X V))⁻¹ * Q.Q u u V) - (√(B'.M1 s X V))⁻¹ * B'.errorM s X V := by
     simp only [augRHS, Background.transport, Background.linColl, Background.nonlinColl, add_comm V,
       zero_mul, add_zero, hQ]
     rfl
-  have hE : B'.errorM s X V = deriv (fun τ => B'.M τ X V) s +
-      fderiv ℝ (fun Y => B'.M s Y V) X (B'.cx • X + V) +
-      fderiv ℝ (fun W => B'.M s X W) V (B'.cv • V) := rfl
+  have hE : B'.errorM s X V = deriv (fun τ ↦ B'.M τ X V) s +
+      fderiv ℝ (fun Y ↦ B'.M s Y V) X (B'.cx • X + V) +
+      fderiv ℝ (fun W ↦ B'.M s X W) V (B'.cv • V) := rfl
   rw [hR, eL', hE]
   simp only [add_apply, smul_apply, smul_eq_mul]
   set q := √(B'.M1 s X V) with hqdef
   have hqne : q ≠ 0 := hq0.ne'
-  have hdq : deriv (fun τ => √(B'.M1 τ X V)) s = 1 / (2 * q) * m -
-      fderiv ℝ (fun Y => √(B'.M1 s Y V)) X (B'.cx • X + V) -
-      fderiv ℝ (fun W => √(B'.M1 s X W)) V (B'.cv • V) := by linarith [eq']
+  have hdq : deriv (fun τ ↦ √(B'.M1 τ X V)) s = 1 / (2 * q) * m -
+      fderiv ℝ (fun Y ↦ √(B'.M1 s Y V)) X (B'.cx • X + V) -
+      fderiv ℝ (fun W ↦ √(B'.M1 s X W)) V (B'.cv • V) := by linarith [eq']
   rw [hdq, ← hq2]
   field_simp
   ring
 
 variable (hγ hc ht B Wt P) in
-set_option maxHeartbeats 400000 in
 /-- **Helper: the barrier argument of the comparison principle** (BCGJVY §10.5). For a solution
 `F̃` of (10.1) with `g = 0` in the small class and a subsolution `0 ≤ ψ ≤ K M`, on each `[0, s₁]`
 there are `Φ > 0` and `λ` such that for every `κ > 0` the function
@@ -325,12 +324,12 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
     ∃ ζ : ℝ, 0 < ζ ∧ ∀ ε₀, 0 < ε₀ → ε₀ ≤ 1 → ∀ B', B.Sibling B' →
     ∀ W1 T Ft, IsAugmentedSolutionOn H B' ε₀ 0 W1 T Ft →
       (∀ s ∈ Ico 0 T, ykL Wt B' P s (Ft s) < ζ) →
-      ∀ ψ : ℝ → PhaseFn, ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => ψ p.1 p.2.1 p.2.2) →
+      ∀ ψ : ℝ → PhaseFn, ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ ψ p.1 p.2.1 p.2.2) →
       (∃ K : ℝ, ∀ s, 0 ≤ s → ∀ X V, 0 ≤ ψ s X V ∧ ψ s X V ≤ K * B'.M s X V) →
       IsLandauSubsolution (landau γ hγ hc ht) B' ε₀ T
-        (fun s X V => B'.M s X V + √(B'.M1 s X V) * Ft s X V) ψ →
+        (fun s X V ↦ B'.M s X V + √(B'.M1 s X V) * Ft s X V) ψ →
       ∀ s₁ ∈ Ico 0 T, ∃ Φ : Vel 3 × Vel 3 → ℝ, (∀ z, 0 < Φ z) ∧ ∃ lam : ℝ, ∀ κ, 0 < κ →
-        ContinuousOn (fun p : ℝ × (Vel 3 × Vel 3) => B'.M p.1 p.2.1 p.2.2 +
+        ContinuousOn (fun p : ℝ × (Vel 3 × Vel 3) ↦ B'.M p.1 p.2.1 p.2.2 +
           √(B'.M1 p.1 p.2.1 p.2.2) * Ft p.1 p.2.1 p.2.2 - ψ p.1 p.2.1 p.2.2 +
             κ * Real.exp (lam * p.1) * Φ p.2) (Icc 0 s₁ ×ˢ univ) ∧
         (∃ R, ∀ s ∈ Icc 0 s₁, ∀ z : Vel 3 × Vel 3, R ≤ ‖z‖ → 0 < B'.M s z.1 z.2 +
@@ -348,21 +347,21 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
   obtain ⟨Cd, hCd0, hCd⟩ := cmp_decay B Wt P.ν_pos P.ν_le_one (p + 1)
   refine ⟨min (min ζA ζ₀) 1, lt_min (lt_min hζA hζ₀) one_pos, ?_⟩
   intro ε₀ hε₀ hε₁ B' hB W1 T Ft hsol hsmall ψ hψ hψb hsub s₁ hs₁
-  have hsA : ∀ s ∈ Ico 0 T, ykL Wt B' P s (Ft s) ≤ ζA := fun s hs =>
+  have hsA : ∀ s ∈ Ico 0 T, ykL Wt B' P s (Ft s) ≤ ζA := fun s hs ↦
     ((hsmall s hs).le.trans (min_le_left _ _)).trans (min_le_left _ _)
-  have hs0 : ∀ s ∈ Ico 0 T, ykL Wt B' P s (Ft s) ≤ ζ₀ := fun s hs =>
+  have hs0 : ∀ s ∈ Ico 0 T, ykL Wt B' P s (Ft s) ≤ ζ₀ := fun s hs ↦
     ((hsmall s hs).le.trans (min_le_left _ _)).trans (min_le_right _ _)
-  have hs1 : ∀ s ∈ Ico 0 T, ykL Wt B' P s (Ft s) ≤ 1 := fun s hs =>
+  have hs1 : ∀ s ∈ Ico 0 T, ykL Wt B' P s (Ft s) ≤ 1 := fun s hs ↦
     (hsmall s hs).le.trans (min_le_right _ _)
   have hr : B'.r = B.r := by simp [Background.r, hB.1]
   have hω : 0 ≤ omega γ B.r := hadm.omega_pos.le
   set E : ℝ := ε₀⁻¹ * Real.exp (omega γ B.r * s₁) with hE
   obtain ⟨lam, hlam⟩ := hbar E
-  set Φ : Vel 3 × Vel 3 → ℝ := fun z => cmpWeight p z.1 z.2 with hΦ
-  have hΦpos : ∀ z, 0 < Φ z := fun z =>
+  set Φ : Vel 3 × Vel 3 → ℝ := fun z ↦ cmpWeight p z.1 z.2 with hΦ
+  have hΦpos : ∀ z, 0 < Φ z := fun z ↦
     mul_pos (bracket_pos _) (Real.rpow_pos_of_pos (bracket_pos _) _)
-  have hsT : ∀ s ∈ Icc 0 s₁, s ∈ Ico 0 T := fun s hs => ⟨hs.1, lt_of_le_of_lt hs.2 hs₁.2⟩
-  refine ⟨Φ, hΦpos, lam, fun κ hκ => ⟨?_, ?_, ?_⟩⟩
+  have hsT : ∀ s ∈ Icc 0 s₁, s ∈ Ico 0 T := fun s hs ↦ ⟨hs.1, lt_of_le_of_lt hs.2 hs₁.2⟩
+  refine ⟨Φ, hΦpos, lam, fun κ hκ ↦ ⟨?_, ?_, ?_⟩⟩
   · -- continuity
     have hFc := cmp_continuousOn H hB hsol hs1 hs₁
     have hΦc : Continuous Φ := by
@@ -378,7 +377,7 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
     obtain ⟨K, hK⟩ := hψb
     set m := κ * Real.exp (-(|lam| * s₁)) with hm
     have hm0 : 0 < m := mul_pos hκ (Real.exp_pos _)
-    refine ⟨(|K| + 1) * Cd / m + 1, fun s hs z hz => ?_⟩
+    refine ⟨(|K| + 1) * Cd / m + 1, fun s hs z hz ↦ ?_⟩
     have hd := hCd B' hB s hs.1 (Ft s) (hsol.1 s (hsT s hs)) (hs1 s (hsT s hs)) z.1 z.2
     obtain ⟨hψ0, hψK⟩ := hK s hs.1 z.1 z.2
     have hM0 : 0 < B'.M s z.1 z.2 := by
@@ -397,14 +396,13 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
         rw [abs_mul, abs_of_nonneg hs.1]; exact mul_le_mul_of_nonneg_left hs.2 (abs_nonneg _)
       linarith [neg_abs_le (lam * s)]
     have hJj : ‖z‖ ≤ J * j := by
-      have h1 : ‖z.1‖ ≤ J := by
-        rw [hJ]; unfold bracket; exact Real.le_sqrt_of_sq_le (by nlinarith [norm_nonneg z.1])
-      have h2 : ‖z.2‖ ≤ j := by
-        rw [hj]; unfold bracket; exact Real.le_sqrt_of_sq_le (by nlinarith [norm_nonneg z.2])
+      have h1 : ‖z.1‖ ≤ J := PDEResLib.norm_le_bracket _
+      have h2 : ‖z.2‖ ≤ j := PDEResLib.norm_le_bracket _
       have hJ1 : 1 ≤ J := one_le_bracket _
       have hj1 : 1 ≤ j := one_le_bracket _
       rw [Prod.norm_def]
-      refine max_le ?_ ?_ <;> nlinarith [norm_nonneg z.1, norm_nonneg z.2]
+      exact max_le (h1.trans (le_mul_of_one_le_right hJ0.le hj1))
+        (h2.trans (le_mul_of_one_le_left hj0.le hJ1))
     have hbig : (|K| + 1) * Cd < m * (J * j) := by
       have h1 : (|K| + 1) * Cd / m < J * j := by linarith
       rw [div_lt_iff₀ hm0] at h1
@@ -416,7 +414,8 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
       have h2 : ψ s z.1 z.2 ≤ |K| * B'.M s z.1 z.2 :=
         hψK.trans (mul_le_mul_of_nonneg_right (le_abs_self K) hM0.le)
       have h3 : 0 ≤ √(B'.M1 s z.1 z.2) * |Ft s z.1 z.2| := mul_nonneg hq0 (abs_nonneg _)
-      nlinarith [abs_nonneg K]
+      have h4 : 0 ≤ |K| * (√(B'.M1 s z.1 z.2) * |Ft s z.1 z.2|) := mul_nonneg (abs_nonneg K) h3
+      linarith only [h1, h2, h3, h4, hM0]
     have hΦz : Φ z = J * j ^ (-p) := rfl
     rw [hΦz]
     have hA : (|K| + 1) * (B'.M s z.1 z.2 + √(B'.M1 s z.1 z.2) * |Ft s z.1 z.2|) ≤
@@ -428,7 +427,7 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
       rw [show (|K| + 1) * Cd * (j ^ (-p) / j) = (|K| + 1) * Cd * j ^ (-p) / j by ring,
         div_lt_iff₀ hj0]
       have := mul_lt_mul_of_pos_right hbig hjp
-      nlinarith
+      exact this.trans_eq (by ring)
     linarith
   · -- no first zero
     intro s hs z hz0 hbefore hat
@@ -449,8 +448,8 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
       rw [he']
       constructor
       · have h1 : 1 ≤ ε₀⁻¹ := one_le_inv_iff₀.2 ⟨hε₀, hε₁⟩
-        have h2 : 1 ≤ Real.exp (omega γ B.r * s) := Real.one_le_exp (by nlinarith [hs.1])
-        nlinarith
+        have h2 : 1 ≤ Real.exp (omega γ B.r * s) := Real.one_le_exp (mul_nonneg hω hs.1.le)
+        exact one_le_mul_of_one_le_of_one_le h1 h2
       · rw [hE]; gcongr; exact hs.2
     have he0 : 0 < e := lt_of_lt_of_le one_pos heI.1
     -- the barrier, the equation and the subsolution at `(s, X, V)`
@@ -460,64 +459,64 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
     simp only [landau_Q] at hsub'
     -- smoothness of the slices
     have cY : ∀ {f : ℝ × Vel 3 × Vel 3 → ℝ}, ContDiff ℝ ∞ f →
-        ContDiff ℝ ∞ (fun Y => f (s, Y, V)) := fun hf =>
+        ContDiff ℝ ∞ (fun Y ↦ f (s, Y, V)) := fun hf ↦
       hf.comp (contDiff_const.prodMk (contDiff_id.prodMk contDiff_const))
     have cW : ∀ {f : ℝ × Vel 3 × Vel 3 → ℝ}, ContDiff ℝ ∞ f →
-        ContDiff ℝ ∞ (fun W => f (s, X, W)) := fun hf =>
+        ContDiff ℝ ∞ (fun W ↦ f (s, X, W)) := fun hf ↦
       hf.comp (contDiff_const.prodMk (contDiff_const.prodMk contDiff_id))
-    have cMY : ContDiff ℝ ∞ (fun Y => B'.M s Y V) :=
-      cY (f := fun p : ℝ × Vel 3 × Vel 3 => B'.M p.1 p.2.1 p.2.2) B'.contDiff_M
-    have cqY : ContDiff ℝ ∞ (fun Y => √(B'.M1 s Y V)) :=
-      cY (f := fun p : ℝ × Vel 3 × Vel 3 => √(B'.M1 p.1 p.2.1 p.2.2)) B'.contDiff_sqrtM1
-    have cMW : ContDiff ℝ ∞ (fun W => B'.M s X W) :=
-      cW (f := fun p : ℝ × Vel 3 × Vel 3 => B'.M p.1 p.2.1 p.2.2) B'.contDiff_M
-    have cqW : ContDiff ℝ ∞ (fun W => √(B'.M1 s X W)) :=
-      cW (f := fun p : ℝ × Vel 3 × Vel 3 => √(B'.M1 p.1 p.2.1 p.2.2)) B'.contDiff_sqrtM1
-    have cTY : ContDiff ℝ ∞ (fun Y => Ft s Y V) := (cmp_slice_contDiff hreg.1).1 V
-    have cTW : ContDiff ℝ ∞ (fun W => Ft s X W) := (cmp_slice_contDiff hreg.1).2 X
-    have cFY : ContDiff ℝ ∞ (fun Y => B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V) :=
-      ContDiff.add (f := fun Y => B'.M s Y V) (g := fun Y => √(B'.M1 s Y V) * Ft s Y V) cMY
-        (ContDiff.mul (f := fun Y => √(B'.M1 s Y V)) (g := fun Y => Ft s Y V) cqY cTY)
-    have cFW : ContDiff ℝ ∞ (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W) :=
-      ContDiff.add (f := fun W => B'.M s X W) (g := fun W => √(B'.M1 s X W) * Ft s X W) cMW
-        (ContDiff.mul (f := fun W => √(B'.M1 s X W)) (g := fun W => Ft s X W) cqW cTW)
-    have cψY : ContDiff ℝ ∞ (fun Y => ψ s Y V) :=
-      cY (f := fun p : ℝ × Vel 3 × Vel 3 => ψ p.1 p.2.1 p.2.2) hψ
-    have cψW : ContDiff ℝ ∞ (fun W => ψ s X W) :=
-      cW (f := fun p : ℝ × Vel 3 × Vel 3 => ψ p.1 p.2.1 p.2.2) hψ
-    have cΦY : ContDiff ℝ ∞ (fun Y => cmpWeight p Y V) := contDiff_bracket.mul contDiff_const
+    have cMY : ContDiff ℝ ∞ (fun Y ↦ B'.M s Y V) :=
+      cY (f := fun p : ℝ × Vel 3 × Vel 3 ↦ B'.M p.1 p.2.1 p.2.2) B'.contDiff_M
+    have cqY : ContDiff ℝ ∞ (fun Y ↦ √(B'.M1 s Y V)) :=
+      cY (f := fun p : ℝ × Vel 3 × Vel 3 ↦ √(B'.M1 p.1 p.2.1 p.2.2)) B'.contDiff_sqrtM1
+    have cMW : ContDiff ℝ ∞ (fun W ↦ B'.M s X W) :=
+      cW (f := fun p : ℝ × Vel 3 × Vel 3 ↦ B'.M p.1 p.2.1 p.2.2) B'.contDiff_M
+    have cqW : ContDiff ℝ ∞ (fun W ↦ √(B'.M1 s X W)) :=
+      cW (f := fun p : ℝ × Vel 3 × Vel 3 ↦ √(B'.M1 p.1 p.2.1 p.2.2)) B'.contDiff_sqrtM1
+    have cTY : ContDiff ℝ ∞ (fun Y ↦ Ft s Y V) := (cmp_slice_contDiff hreg.1).1 V
+    have cTW : ContDiff ℝ ∞ (fun W ↦ Ft s X W) := (cmp_slice_contDiff hreg.1).2 X
+    have cFY : ContDiff ℝ ∞ (fun Y ↦ B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V) :=
+      ContDiff.add (f := fun Y ↦ B'.M s Y V) (g := fun Y ↦ √(B'.M1 s Y V) * Ft s Y V) cMY
+        (ContDiff.mul (f := fun Y ↦ √(B'.M1 s Y V)) (g := fun Y ↦ Ft s Y V) cqY cTY)
+    have cFW : ContDiff ℝ ∞ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W) :=
+      ContDiff.add (f := fun W ↦ B'.M s X W) (g := fun W ↦ √(B'.M1 s X W) * Ft s X W) cMW
+        (ContDiff.mul (f := fun W ↦ √(B'.M1 s X W)) (g := fun W ↦ Ft s X W) cqW cTW)
+    have cψY : ContDiff ℝ ∞ (fun Y ↦ ψ s Y V) :=
+      cY (f := fun p : ℝ × Vel 3 × Vel 3 ↦ ψ p.1 p.2.1 p.2.2) hψ
+    have cψW : ContDiff ℝ ∞ (fun W ↦ ψ s X W) :=
+      cW (f := fun p : ℝ × Vel 3 × Vel 3 ↦ ψ p.1 p.2.1 p.2.2) hψ
+    have cΦY : ContDiff ℝ ∞ (fun Y ↦ cmpWeight p Y V) := contDiff_bracket.mul contDiff_const
     have cΦW : ContDiff ℝ ∞ (cmpWeight p X) :=
       contDiff_const.mul (contDiff_bracket_rpow (-p))
-    have h2 : ∀ {f : Vel 3 → ℝ}, ContDiff ℝ ∞ f → ContDiff ℝ 2 f := fun hf =>
+    have h2 : ∀ {f : Vel 3 → ℝ}, ContDiff ℝ ∞ f → ContDiff ℝ 2 f := fun hf ↦
       hf.of_le (WithTop.coe_le_coe.2 le_top)
     -- `w(s, ·)` is minimal at `z`: the gradients vanish
     have hmin : ∀ z', B'.M s z.1 z.2 + √(B'.M1 s z.1 z.2) * Ft s z.1 z.2 - ψ s z.1 z.2 +
         κ' * Φ z ≤ B'.M s z'.1 z'.2 + √(B'.M1 s z'.1 z'.2) * Ft s z'.1 z'.2 - ψ s z'.1 z'.2 +
-          κ' * Φ z' := fun z' => by
+          κ' * Φ z' := fun z' ↦ by
       have := hat z'; rw [hκ']; linarith
-    have hminY : IsLocalMin (fun Y => (B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V) - ψ s Y V +
-        κ' * cmpWeight p Y V) X := Filter.Eventually.of_forall fun Y => hmin (Y, V)
-    have hminW : IsLocalMin (fun W => (B'.M s X W + √(B'.M1 s X W) * Ft s X W) - ψ s X W +
-        κ' * cmpWeight p X W) V := Filter.Eventually.of_forall fun W => hmin (X, W)
-    have dfY : HasFDerivAt (fun Y => (B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V) - ψ s Y V +
-        κ' * cmpWeight p Y V) (fderiv ℝ (fun Y => B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V) X -
-          fderiv ℝ (fun Y => ψ s Y V) X + κ' • fderiv ℝ (fun Y => cmpWeight p Y V) X) X :=
+    have hminY : IsLocalMin (fun Y ↦ (B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V) - ψ s Y V +
+        κ' * cmpWeight p Y V) X := Filter.Eventually.of_forall fun Y ↦ hmin (Y, V)
+    have hminW : IsLocalMin (fun W ↦ (B'.M s X W + √(B'.M1 s X W) * Ft s X W) - ψ s X W +
+        κ' * cmpWeight p X W) V := Filter.Eventually.of_forall fun W ↦ hmin (X, W)
+    have dfY : HasFDerivAt (fun Y ↦ (B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V) - ψ s Y V +
+        κ' * cmpWeight p Y V) (fderiv ℝ (fun Y ↦ B'.M s Y V + √(B'.M1 s Y V) * Ft s Y V) X -
+          fderiv ℝ (fun Y ↦ ψ s Y V) X + κ' • fderiv ℝ (fun Y ↦ cmpWeight p Y V) X) X :=
       ((cFY.differentiable (by simp) X).hasFDerivAt.sub
         (cψY.differentiable (by simp) X).hasFDerivAt).add
         ((cΦY.differentiable (by simp) X).hasFDerivAt.const_mul κ')
-    have dfW : HasFDerivAt (fun W => (B'.M s X W + √(B'.M1 s X W) * Ft s X W) - ψ s X W +
-        κ' * cmpWeight p X W) (fderiv ℝ (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W) V -
-          fderiv ℝ (fun W => ψ s X W) V + κ' • fderiv ℝ (cmpWeight p X) V) V :=
+    have dfW : HasFDerivAt (fun W ↦ (B'.M s X W + √(B'.M1 s X W) * Ft s X W) - ψ s X W +
+        κ' * cmpWeight p X W) (fderiv ℝ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W) V -
+          fderiv ℝ (fun W ↦ ψ s X W) V + κ' • fderiv ℝ (cmpWeight p X) V) V :=
       ((cFW.differentiable (by simp) V).hasFDerivAt.sub
         (cψW.differentiable (by simp) V).hasFDerivAt).add
         ((cΦW.differentiable (by simp) V).hasFDerivAt.const_mul κ')
-    have hY0 := congrArg (fun L => L (B'.cx • X + V)) (dfY.fderiv.symm.trans hminY.fderiv_eq_zero)
-    have hW0 := congrArg (fun L => L (B'.cv • V)) (dfW.fderiv.symm.trans hminW.fderiv_eq_zero)
+    have hY0 := congrArg (fun L ↦ L (B'.cx • X + V)) (dfY.fderiv.symm.trans hminY.fderiv_eq_zero)
+    have hW0 := congrArg (fun L ↦ L (B'.cv • V)) (dfW.fderiv.symm.trans hminW.fderiv_eq_zero)
     simp only [add_apply, sub_apply, smul_apply, smul_eq_mul, zero_apply] at hY0 hW0
     -- the time derivative at the first touching time is `≤ 0`
-    have hψτ : HasDerivAt (fun τ => ψ τ X V) (deriv (fun τ => ψ τ X V) s) s :=
+    have hψτ : HasDerivAt (fun τ ↦ ψ τ X V) (deriv (fun τ ↦ ψ τ X V) s) s :=
       ((hψ.comp (contDiff_id.prodMk contDiff_const)).differentiable (by simp) s).hasDerivAt
-    have hΦτ : HasDerivAt (fun τ => κ * Real.exp (lam * τ) * Φ z)
+    have hΦτ : HasDerivAt (fun τ ↦ κ * Real.exp (lam * τ) * Φ z)
         (κ * (Real.exp (lam * s) * (lam * 1)) * Φ z) s :=
       (((((hasDerivAt_id s).const_mul lam).exp).const_mul κ).mul_const (Φ z))
     have hw := (hd.sub hψτ).add hΦτ
@@ -525,29 +524,29 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
       filter_upwards [Ioo_mem_nhdsLT hs.1] with τ hτ
       exact hbefore τ ⟨hτ.1.le, hτ.2⟩ z)
     -- the second-order term: `Q(F, F) − Q(F, ψ) + κ'Q(F, Φ) ≥ 0`
-    set Fs : Vel 3 → ℝ := fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W with hFs
+    set Fs : Vel 3 → ℝ := fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W with hFs
     have hFS : IsSchwartzFn Fs := by
       obtain ⟨φ₁, h₁⟩ := B'.isSchwartzFn_M s X
       obtain ⟨φ₂, h₂⟩ := B'.isSchwartzFn_sqrtM1_mul s X (hreg.schwartzFn X)
-      exact ⟨φ₁ + φ₂, funext fun W => by
+      exact ⟨φ₁ + φ₂, funext fun W ↦ by
         rw [show (φ₁ + φ₂) W = φ₁ W + φ₂ W from rfl, congrFun h₁ W, congrFun h₂ W]⟩
     obtain ⟨φ, hφ⟩ := hFS
     have hγ' : -1 < γ := by linarith
     set A : Vel 3 →L[ℝ] Vel 3 := diffCLM γ φ V with hAdef
-    have hAeq : ∀ ξ, diffMatrix γ Fs V ξ = A ξ := fun ξ => by
+    have hAeq : ∀ ξ, diffMatrix γ Fs V ξ = A ξ := fun ξ ↦ by
       rw [← hφ]; exact diffMatrix_eq_diffCLM hγ' φ V ξ
     have hFd : Differentiable ℝ Fs := hφ ▸ φ.differentiable
     have hfm : AEStronglyMeasurable Fs := hFd.continuous.aestronglyMeasurable
-    have hfi' : Integrable fun w => (1 + ‖w - 0‖) ^ (γ + 2) * Fs w := by
+    have hfi' : Integrable fun w ↦ (1 + ‖w - 0‖) ^ (γ + 2) * Fs w := by
       rw [← hφ]; simpa using integrable_weight_mul_schwartz φ (by linarith)
-    have hAs : ∀ x y, ⟪A x, y⟫ = ⟪x, A y⟫ := fun x y => by
+    have hAs : ∀ x y, ⟪A x, y⟫ = ⟪x, A y⟫ := fun x y ↦ by
       rw [← hAeq, ← hAeq]; exact inner_diffMatrix_comm (by linarith) hfm hfi' V x y
-    have hApos : ∀ ξ, 0 ≤ ⟪A ξ, ξ⟫ := fun ξ => by
+    have hApos : ∀ ξ, 0 ≤ ⟪A ξ, ξ⟫ := fun ξ ↦ by
       have hMS := B'.isSchwartzFn_M s X
       have ha : 0 ≤ ⟪diffMatrix γ (B'.M s X) V ξ, ξ⟫ := by
         unfold diffMatrix
         rw [real_inner_comm, ← integral_inner (lwp_integrable_kernel hγ hadm.le_two hMS V ξ)]
-        refine integral_nonneg fun vs => ?_
+        refine integral_nonneg fun vs ↦ ?_
         rw [real_inner_smul_right, real_inner_comm]
         have hMn : 0 ≤ B'.M s X vs := by
           rw [B'.M_eq_mu]; exact (maxwellian_pos one_pos (by norm_num) _).le
@@ -559,16 +558,16 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
     have hcF := cmp_collision_D2 hγ ⟨φ, hφ⟩ (h2 cFW) V
     have hcψ := cmp_collision_D2 hγ ⟨φ, hφ⟩ (h2 cψW) V
     have hcΦ := cmp_collision_D2 hγ ⟨φ, hφ⟩ (h2 cΦW) V
-    have hcomb : ∀ j, fderiv ℝ (fun x => fderiv ℝ (fun W => Fs W - ψ s X W +
+    have hcomb : ∀ j, fderiv ℝ (fun x ↦ fderiv ℝ (fun W ↦ Fs W - ψ s X W +
         κ' * cmpWeight p X W) x (EuclideanSpace.basisFun (Fin 3) ℝ j)) V
         (A (EuclideanSpace.basisFun (Fin 3) ℝ j)) =
-        fderiv ℝ (fun x => fderiv ℝ Fs x (EuclideanSpace.basisFun (Fin 3) ℝ j)) V
+        fderiv ℝ (fun x ↦ fderiv ℝ Fs x (EuclideanSpace.basisFun (Fin 3) ℝ j)) V
           (diffMatrix γ Fs V (EuclideanSpace.basisFun (Fin 3) ℝ j)) -
-        fderiv ℝ (fun x => fderiv ℝ (fun W => ψ s X W) x (EuclideanSpace.basisFun (Fin 3) ℝ j))
+        fderiv ℝ (fun x ↦ fderiv ℝ (fun W ↦ ψ s X W) x (EuclideanSpace.basisFun (Fin 3) ℝ j))
           V (diffMatrix γ Fs V (EuclideanSpace.basisFun (Fin 3) ℝ j)) +
-        κ' * fderiv ℝ (fun x => fderiv ℝ (cmpWeight p X) x
+        κ' * fderiv ℝ (fun x ↦ fderiv ℝ (cmpWeight p X) x
           (EuclideanSpace.basisFun (Fin 3) ℝ j)) V
-          (diffMatrix γ Fs V (EuclideanSpace.basisFun (Fin 3) ℝ j)) := fun j => by
+          (diffMatrix γ Fs V (EuclideanSpace.basisFun (Fin 3) ℝ j)) := fun j ↦ by
       rw [hAeq]; exact cmp_fderiv_fderiv_comb (h2 cFW) (h2 cψW) (h2 cΦW) κ' V _ _
     simp_rw [hcomb, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum] at hHess
     have hw0 : Fs V - ψ s X V + κ' * cmpWeight p X V = 0 := by
@@ -578,17 +577,18 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
       rw [hcF, hcψ, hcΦ]
       have : (Fs V - ψ s X V + κ' * cmpWeight p X V) * divergence (drift γ Fs) V = 0 := by
         rw [hw0, zero_mul]
-      nlinarith
+      linarith only [hHess, this]
     -- conclude
     have hΦz : Φ z = cmpWeight p X V := rfl
     have hbar2 : κ' * (e * collision γ Fs (cmpWeight p X) V) < κ' * (lam * cmpWeight p X V +
-        fderiv ℝ (fun Y => cmpWeight p Y V) X (B'.cx • X + V) +
+        fderiv ℝ (fun Y ↦ cmpWeight p Y V) X (B'.cx • X + V) +
         fderiv ℝ (cmpWeight p X) V (B'.cv • V)) := mul_lt_mul_of_pos_left hbar' hκ'0
     have hQe := mul_nonneg he0.le hQsum
     rw [hΦz] at htime
     have hκe : κ * (Real.exp (lam * s) * (lam * 1)) = κ' * lam := by rw [hκ']; ring
     rw [hκe] at htime
-    nlinarith
+    rw [← he] at hdeq hsub'
+    linarith only [htime, hdeq, hsub', hY0, hW0, hbar2, hQe]
 
 variable (hγ hc ht B Wt P) in
 /-- **Comparison principle** for the self-similar Landau equation (the maximum-principle part of
@@ -615,22 +615,22 @@ theorem landau_comparison (hadm : Admissible γ B.r) :
     ∃ ζ : ℝ, 0 < ζ ∧ ∀ ε₀, 0 < ε₀ → ε₀ ≤ 1 → ∀ B', B.Sibling B' →
     ∀ W1 T Ft, IsAugmentedSolutionOn H B' ε₀ 0 W1 T Ft →
       (∀ s ∈ Ico 0 T, ykL Wt B' P s (Ft s) < ζ) →
-      ∀ ψ : ℝ → PhaseFn, ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => ψ p.1 p.2.1 p.2.2) →
+      ∀ ψ : ℝ → PhaseFn, ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ ψ p.1 p.2.1 p.2.2) →
       (∃ K : ℝ, ∀ s, 0 ≤ s → ∀ X V, 0 ≤ ψ s X V ∧ ψ s X V ≤ K * B'.M s X V) →
       IsLandauSubsolution (landau γ hγ hc ht) B' ε₀ T
-        (fun s X V => B'.M s X V + √(B'.M1 s X V) * Ft s X V) ψ →
+        (fun s X V ↦ B'.M s X V + √(B'.M1 s X V) * Ft s X V) ψ →
       (∀ X V, ψ 0 X V ≤ B'.M 0 X V + √(B'.M1 0 X V) * Ft 0 X V) →
       ∀ s ∈ Ico 0 T, ∀ X V, ψ s X V ≤ B'.M s X V + √(B'.M1 s X V) * Ft s X V := by
   obtain ⟨ζ, hζ, hbar⟩ := landau_comparison_barrier hγ hc ht B Wt P H hadm
-  refine ⟨ζ, hζ, fun ε₀ hε₀ hε₁ B' hB W1 T Ft hsol hsmall ψ hψ hψb hsub h0 s hs X V => ?_⟩
+  refine ⟨ζ, hζ, fun ε₀ hε₀ hε₁ B' hB W1 T Ft hsol hsmall ψ hψ hψb hsub h0 s hs X V ↦ ?_⟩
   obtain ⟨Φ, hΦ, lam, hw⟩ := hbar ε₀ hε₀ hε₁ B' hB W1 T Ft hsol hsmall ψ hψ hψb hsub s hs
   -- for every `κ > 0`, `F − ψ + κ e^{λ s} Φ > 0`
   have key : ∀ κ, 0 < κ → 0 < B'.M s X V + √(B'.M1 s X V) * Ft s X V - ψ s X V +
       κ * Real.exp (lam * s) * Φ (X, V) := by
     intro κ hκ
     obtain ⟨hcont, ⟨R, hR⟩, htouch⟩ := hw κ hκ
-    refine lwp_first_touch (w := fun s z => B'.M s z.1 z.2 + √(B'.M1 s z.1 z.2) * Ft s z.1 z.2 -
-      ψ s z.1 z.2 + κ * Real.exp (lam * s) * Φ z) hcont (fun z => ?_) hR htouch s
+    refine lwp_first_touch (w := fun s z ↦ B'.M s z.1 z.2 + √(B'.M1 s z.1 z.2) * Ft s z.1 z.2 -
+      ψ s z.1 z.2 + κ * Real.exp (lam * s) * Φ z) hcont (fun z ↦ ?_) hR htouch s
       ⟨hs.1, le_rfl⟩ (X, V)
     have := h0 z.1 z.2
     have := mul_pos (mul_pos hκ (Real.exp_pos (lam * 0))) (hΦ z)
@@ -662,23 +662,23 @@ theorem lwp_mu_le_one (w : Vel 3) : mu w ≤ 1 := by
 theorem gaussBarrier_props (Q : CollisionOperator) (B' : Background) {ε₀ c b l a : ℝ}
     (hε₀ : 0 < ε₀) (hc : 0 < c) (hb : 0 ≤ b) (hl : 0 ≤ l) (ha : 1 ≤ a)
     (hω : 0 ≤ omega Q.γ B'.r) :
-    ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => gaussBarrier Q B' ε₀ c b l a p.1 p.2.1 p.2.2) ∧
+    ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ gaussBarrier Q B' ε₀ c b l a p.1 p.2.1 p.2.2) ∧
     ∀ s, 0 ≤ s → ∀ X V, 0 ≤ gaussBarrier Q B' ε₀ c b l a s X V ∧
       gaussBarrier Q B' ε₀ c b l a s X V ≤ c * B'.M s X V := by
-  have hMpos : ∀ s X V, 0 < B'.M s X V := fun s X V => by
+  have hMpos : ∀ s X V, 0 < B'.M s X V := fun s X V ↦ by
     rw [B'.M_eq_mu]; exact maxwellian_pos one_pos (by norm_num) _
   constructor
-  · have hE : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => (B'.eps Q ε₀ p.1)⁻¹) := by
+  · have hE : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ (B'.eps Q ε₀ p.1)⁻¹) := by
       unfold Background.eps
       exact (contDiff_const.mul (Real.contDiff_exp.comp
-        ((contDiff_const.mul contDiff_fst).neg))).inv fun p => (mul_pos hε₀ (Real.exp_pos _)).ne'
-    have hM : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => B'.M p.1 p.2.1 p.2.2 ^ a) :=
-      B'.contDiff_M.rpow_const_of_ne fun p => (hMpos _ _ _).ne'
-    have hj : ContDiff ℝ ∞ (fun v : Vel 3 => bracket v) := by
+        ((contDiff_const.mul contDiff_fst).neg))).inv fun p ↦ (mul_pos hε₀ (Real.exp_pos _)).ne'
+    have hM : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ B'.M p.1 p.2.1 p.2.2 ^ a) :=
+      B'.contDiff_M.rpow_const_of_ne fun p ↦ (hMpos _ _ _).ne'
+    have hj : ContDiff ℝ ∞ (fun v : Vel 3 ↦ bracket v) := by
       unfold bracket
-      exact (contDiff_const.add (contDiff_norm_sq ℝ)).sqrt fun v => by positivity
-    have hJ : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => bracket p.2.1 ^ (-l)) :=
-      (hj.rpow_const_of_ne fun v => (by unfold bracket; positivity : 0 < bracket v).ne').comp
+      exact (contDiff_const.add (contDiff_norm_sq ℝ)).sqrt fun v ↦ by positivity
+    have hJ : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ bracket p.2.1 ^ (-l)) :=
+      (hj.rpow_const_of_ne fun v ↦ (by unfold bracket; positivity : 0 < bracket v).ne').comp
         (contDiff_snd.fst)
     exact ((contDiff_const.mul (Real.contDiff_exp.comp
       (contDiff_const.mul (contDiff_const.sub hE)))).mul hJ).mul hM

@@ -27,7 +27,7 @@ def IsWeakTransportMode (τ : ℝ) (k : Vel d) (f g : L²ᵥ) : Prop :=
   Lp.toTemperedDistribution g =
     (2 * (Real.pi : ℂ) * τ * Complex.I) • Lp.toTemperedDistribution f +
     (2 * (Real.pi : ℂ) * Complex.I) •
-      smulLeftCLM ℂ (fun v : Vel d => (⟪v, k⟫ : ℂ)) (Lp.toTemperedDistribution f)
+      smulLeftCLM ℂ (fun v : Vel d ↦ (⟪v, k⟫ : ℂ)) (Lp.toTemperedDistribution f)
 
 /-- The stationary case of the weak transport equation at a spatial frequency. -/
 abbrev IsStationaryTransportMode (k : Vel d) (f g : L²ᵥ) : Prop :=
@@ -38,18 +38,19 @@ directional derivative plus the imaginary time-frequency multiplier. -/
 theorem IsWeakTransportMode.hasWeakLineDeriv_fourier
     {τ : ℝ} {k : Vel d} {f g : L²ᵥ} (h : IsWeakTransportMode τ k f g) :
     HasWeakLineDeriv volume ⊤ (𝓕 f : L²ᵥ) k
-      (fun η => ((2 * Real.pi * τ : ℝ) : ℂ) * Complex.I * (𝓕 f : L²ᵥ) η -
+      (fun η ↦ ((2 * Real.pi * τ : ℝ) : ℂ) * Complex.I * (𝓕 f : L²ᵥ) η -
         (𝓕 g : L²ᵥ) η) := by
   let c : ℂ := ((2 * Real.pi * τ : ℝ) : ℂ) * Complex.I
   let F : L²ᵥ := 𝓕 f
   let G : L²ᵥ := 𝓕 g
   have hcalc : c • Lp.toTemperedDistribution f - Lp.toTemperedDistribution g =
       -(2 * (Real.pi : ℂ) * Complex.I) •
-        smulLeftCLM ℂ (fun v : Vel d => (⟪v, k⟫ : ℂ)) (Lp.toTemperedDistribution f) := by
-    rw [h, neg_smul]
+        smulLeftCLM ℂ (fun v : Vel d ↦ (⟪v, k⟫ : ℂ)) (Lp.toTemperedDistribution f) := by
+    rw [h]
     dsimp [c]
     push_cast
-    abel
+    abel_nf
+    simp only [smul_assoc]
   have hweak : HasWeakLineDeriv volume ⊤ F k (c • F - G : L²ᵥ) := by
     apply hasWeakLineDeriv_coeFn_iff_lineDerivOp.mpr
     change LineDeriv.lineDerivOp k (Lp.toTemperedDistribution (𝓕 f : L²ᵥ)) =

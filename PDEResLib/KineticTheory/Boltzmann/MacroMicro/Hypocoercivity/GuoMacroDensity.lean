@@ -11,14 +11,14 @@ namespace KineticTheory.Boltzmann.Hypocoercivity
 
 private theorem densityVector_apply_ae :
     (modeMacroCoefficientVector .mass : Vel 3 → ℝ) =ᵐ[volume]
-      fun v => ((5 - ‖v‖ ^ 2) / 2) * stdMaxwellian 3 v ^ (1 / 2 : ℝ) := by
+      fun v ↦ ((5 - ‖v‖ ^ 2) / 2) * stdMaxwellian 3 v ^ (1 / 2 : ℝ) := by
   let m : ModeVelocity := macroBasisL2 .mass
   let e : ModeVelocity := macroBasisL2 .energy
   let a := 3 / Real.sqrt 6
   have hs : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
   filter_upwards [Lp.coeFn_sub m (a • e), Lp.coeFn_smul a e,
-    (macroBasisSchwartz (d := 3) .mass).coeFn_toLp 2 volume,
-    (macroBasisSchwartz (d := 3) .energy).coeFn_toLp 2 volume] with v h₁ h₂ h₃ h₄
+    (macroBasisSchwartz (d := 3) .mass).coeFn_toLp two_ne_zero volume,
+    (macroBasisSchwartz (d := 3) .energy).coeFn_toLp two_ne_zero volume] with v h₁ h₂ h₃ h₄
   change (m - a • e : ModeVelocity) v = _
   rw [h₁, Pi.sub_apply, h₂, Pi.smul_apply, smul_eq_mul]
   change (macroBasisSchwartz (d := 3) .mass).toLp 2 volume v -
@@ -58,7 +58,7 @@ private theorem integral_modeDensity_weight (ξ : Vel 3) (c : MacroCoefficients)
   have h₀ : Integrable f₀ := by dsimp only [f₀, M]; maxwellian_integrable
   have h₁ : Integrable f₁ := by dsimp only [f₁, M]; maxwellian_integrable
   have h₂ : Integrable f₂ := by dsimp only [f₂, M]; maxwellian_integrable
-  have hOdd : (∫ v, f₀ v) = 0 := integral_odd_velocity _ (fun v => by
+  have hOdd : (∫ v, f₀ v) = 0 := integral_odd_velocity _ (fun v ↦ by
     have hMv : M (-v) = M v := by simp [M, maxwellian, norm_neg]
     simp only [f₀, hMv, norm_neg, inner_neg_right]
     ring)

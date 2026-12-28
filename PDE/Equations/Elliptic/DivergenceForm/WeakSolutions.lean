@@ -66,12 +66,12 @@ noncomputable def bilinCLM (P : ParabolicCoeffs d) {M : ℝ} (hM : P.IsBounded M
     H1U0 d U hU →L[ℝ] H1U0 d U hU →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
     (LinearMap.mk₂ ℝ (parabilinform P)
-      (fun u₁ u₂ v => parabilinform_add_left P hM u₁ u₂ v)
-      (fun k u v => (parabilinform_smul_left P k u v).trans (smul_eq_mul k _).symm)
-      (fun u v₁ v₂ => parabilinform_add_right P hM u v₁ v₂)
-      (fun k u v => (parabilinform_smul_right P k u v).trans (smul_eq_mul k _).symm))
+      (fun u₁ u₂ v ↦ parabilinform_add_left P hM u₁ u₂ v)
+      (fun k u v ↦ (parabilinform_smul_left P k u v).trans (smul_eq_mul k _).symm)
+      (fun u v₁ v₂ ↦ parabilinform_add_right P hM u v₁ v₂)
+      (fun k u v ↦ (parabilinform_smul_right P k u v).trans (smul_eq_mul k _).symm))
     (M * ((d : ℝ) ^ 2 + (d : ℝ) + 1))
-    (fun u v => by
+    (fun u v ↦ by
       show ‖parabilinform P u v‖ ≤ M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖
       rw [Real.norm_eq_abs]
       exact parabilinform_bound P M hM u v)
@@ -87,7 +87,7 @@ lemma parabilinform_of_secondOrderOnly (P : ParabolicCoeffs d)
     parabilinform P u v
       = ∫ x, (∑ i, ∑ j, P.a i j x * partialU i u x * partialU j v x) ∂(μU d U) := by
   unfold parabilinform
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   simp [h2.1, h2.2]
 
 /-- **Coercivity of the elliptic form under the Poincaré inequality** (the
@@ -103,27 +103,27 @@ theorem bilinCLM_isCoercive (P : ParabolicCoeffs d) {M θ Cp : ℝ}
     IsCoercive (bilinCLM (hU := hU) P hM) := by
   have hθ : 0 < θ := hP_ell.1
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
-  refine ⟨θ / (1 + Cp), div_pos hθ h1Cp, fun u => ?_⟩
-  have hpu : ∀ i, MemLp (partialU i u) 2 (μU d U) := fun i =>
-    WkpU.weakDeriv_memLp u.val 1 (le_refl 1) (fun _ => i)
+  refine ⟨θ / (1 + Cp), div_pos hθ h1Cp, fun u ↦ ?_⟩
+  have hpu : ∀ i, MemLp (partialU i u) 2 (μU d U) := fun i ↦
+    WkpU.weakDeriv_memLp u.val 1 (le_refl 1) (fun _ ↦ i)
   -- the gradient part of the H¹ norm
   set T := ∑ i : Fin d, ‖(hpu i).toLp (partialU i u)‖ ^ 2 with hT
   -- principal lower bound: θ T ≤ B u u
   have hgrad : θ * T ≤ bilinCLM (hU := hU) P hM u u := by
     have h := parabilinform_principal_lower P hP_ell hM.1 u
-    rw [Finset.sum_congr rfl (fun i (_ : i ∈ (Finset.univ : Finset (Fin d))) =>
+    rw [Finset.sum_congr rfl (fun i (_ : i ∈ (Finset.univ : Finset (Fin d))) ↦
       (norm_toLp_sq (partialU i u) (hpu i)).symm)] at h
     rw [bilinCLM_apply, parabilinform_of_secondOrderOnly P h2 u u]
     exact h
   -- norm split and Poincaré, both reindexed over `Fin d`
   have hsplit : ‖u‖ ^ 2 = ‖WkpU.toLp u.val‖ ^ 2 + T := by
     rw [H1_norm_sq_split u,
-        sum_funUnique_fin (fun s => ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)]
-    exact congrArg (‖WkpU.toLp u.val‖ ^ 2 + ·) (Finset.sum_congr rfl (fun i _ => rfl))
+        sum_funUnique_fin (fun s ↦ ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)]
+    exact congrArg (‖WkpU.toLp u.val‖ ^ 2 + ·) (Finset.sum_congr rfl (fun i _ ↦ rfl))
   have hPoin : ‖WkpU.toLp u.val‖ ^ 2 ≤ Cp * T := by
     have h := hPoincare u
-    rw [sum_funUnique_fin (fun s => ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)] at h
-    exact h.trans (le_of_eq (congrArg (Cp * ·) (Finset.sum_congr rfl (fun i _ => rfl))))
+    rw [sum_funUnique_fin (fun s ↦ ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)] at h
+    exact h.trans (le_of_eq (congrArg (Cp * ·) (Finset.sum_congr rfl (fun i _ ↦ rfl))))
   -- combine: ‖u‖² ≤ (1 + Cp) T, hence (θ/(1+Cp)) ‖u‖² ≤ θ T ≤ B u u
   have hkey : ‖u‖ ^ 2 ≤ (1 + Cp) * T := by rw [hsplit]; linarith
   calc θ / (1 + Cp) * ‖u‖ * ‖u‖
@@ -149,7 +149,7 @@ theorem existsUnique_weakSolution (P : ParabolicCoeffs d) {M θ Cp : ℝ}
     (f : Lp ℝ 2 (μU d U)) :
     ∃! u : H1U0 d U hU, IsWeakSolution P f u := by
   have hcoer := bilinCLM_isCoercive P hM h2 hP_ell hCp hPoincare
-  refine ⟨hcoer.continuousLinearEquivOfBilin.symm (rieszRepL2 f), fun v => ?_, fun u' hu' => ?_⟩
+  refine ⟨hcoer.continuousLinearEquivOfBilin.symm (rieszRepL2 f), fun v ↦ ?_, fun u' hu' ↦ ?_⟩
   · -- `B(u₀, v) = ⟪equiv u₀, v⟫ = ⟪rieszRepL2 f, v⟫ = (f, v)_{L²}`
     have h1 := hcoer.continuousLinearEquivOfBilin_apply
       (hcoer.continuousLinearEquivOfBilin.symm (rieszRepL2 f)) v
@@ -162,7 +162,7 @@ theorem existsUnique_weakSolution (P : ParabolicCoeffs d) {M θ Cp : ℝ}
       _ = inner ℝ (rieszRepL2 f) v := h1.symm
       _ = inner ℝ f (WkpU.toLp v.val) := h2'.symm
   · -- uniqueness via the Lax–Milgram uniqueness lemma
-    have hrep : ∀ w, inner ℝ (rieszRepL2 f) w = bilinCLM (hU := hU) P hM u' w := fun w => by
+    have hrep : ∀ w, inner ℝ (rieszRepL2 f) w = bilinCLM (hU := hU) P hM u' w := fun w ↦ by
       have h2' := rieszRepL2_spec f w
       rw [L2ToHinvCLM_apply] at h2'
       calc inner ℝ (rieszRepL2 f) w

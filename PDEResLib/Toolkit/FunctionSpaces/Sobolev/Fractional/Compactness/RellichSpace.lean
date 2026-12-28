@@ -59,13 +59,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 theorem WkpSpace.totallyBounded_of_forall_derivLp {S : Set (WkpSpace μ Ω p k F)}
     (h : ∀ j (hj : j ≤ k), TotallyBounded (derivLp j hj '' S)) : TotallyBounded S := by
   have hpi : TotallyBounded
-      ((fun u (j : Fin (k + 1)) => derivLp j (Nat.lt_succ_iff.1 j.2) u) '' S) := by
-    refine totallyBounded_pi_of_forall fun j => ?_
+      ((fun u (j : Fin (k + 1)) ↦ derivLp j (Nat.lt_succ_iff.1 j.2) u) '' S) := by
+    refine totallyBounded_pi_of_forall fun j ↦ ?_
     rw [image_image]
     exact h j (Nat.lt_succ_iff.1 j.2)
   have hS : TotallyBounded (toPiLp μ Ω p k F '' S) := by
     have h' := hpi.image (PiLp.uniformContinuous_toLp p
-      (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)))
+      (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)))
     rw [image_image] at h'
     exact h'
   exact (totallyBounded_preimage (toPiLpₗᵢ μ Ω p k F).isometry.isUniformInducing hS).subset
@@ -94,7 +94,7 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded
       fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ f) ≤ ENNReal.ofReal R ∧
       u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f}) :
     TotallyBounded (toWkpSpace '' closedBall (0 : WspSpace μ Ω p s F) R) := by
-  refine WkpSpace.totallyBounded_of_forall_derivLp fun j hj => ?_
+  refine WkpSpace.totallyBounded_of_forall_derivLp fun j hj ↦ ?_
   set L : (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j :=
     ((FrobeniusMultilinear.continuousLinearEquiv E F j).symm :
       (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j) with hL
@@ -105,11 +105,12 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded
   have hvR : ‖v‖ ≤ R := (norm_toWkpSpace_le u).trans hu
   -- the operator norm of `D^i v` is bounded by its Frobenius norm
   have hD : ∀ i (hi : i ≤ ⌊s⌋₊), eLpNorm (weakIteratedFDeriv μ Ω i v) p (μ.restrict Ω) ≤
-      ENNReal.ofReal R := fun i hi => by
+      ENNReal.ofReal R := fun i hi ↦ by
     calc eLpNorm (weakIteratedFDeriv μ Ω i v) p (μ.restrict Ω)
         ≤ ‖WkpSpace.derivLp i hi v‖ₑ := by
           rw [WkpSpace.enorm_derivLp]
-          exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+          exact eLpNorm_mono (v.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable fun x ↦
+            FrobeniusMultilinear.norm_le_norm_toFrobenius _
       _ ≤ ENNReal.ofReal R := by
           rw [← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_derivLp_le i hi v).trans hvR)
@@ -118,8 +119,10 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded
       ENNReal.ofReal R := by
     calc fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ v)
         ≤ (1 : ℝ≥0) * fracDiffENorm μ Ω p (Int.fract s)
-            (fun x => FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ v x)) := by
-          refine fracDiffENorm_le_mul_of_norm_sub_le fun x y => ?_
+            (fun x ↦ FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ v x)) := by
+          refine fracDiffENorm_le_mul_of_norm_sub_le
+            ((v.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _)
+            fun x y ↦ ?_
           rw [NNReal.coe_one, one_mul, ← FrobeniusMultilinear.toFrobenius_sub]
           exact FrobeniusMultilinear.norm_le_norm_toFrobenius _
       _ = homogeneousWspENorm μ Ω p s u := by
@@ -155,9 +158,9 @@ theorem WspSpace.exists_subseq_tendsto_toWkpSpace_of_totallyBounded
     (h : ∀ R, TotallyBounded (toWkpSpace '' closedBall (0 : WspSpace μ Ω p s F) R))
     (u : ℕ → WspSpace μ Ω p s F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p ⌊s⌋₊ F), StrictMono φ ∧
-      Tendsto (fun n => (u (φ n)).toWkpSpace) atTop (𝓝 a) := by
+      Tendsto (fun n ↦ (u (φ n)).toWkpSpace) atTop (𝓝 a) := by
   obtain ⟨a, -, φ, hφ, hlim⟩ := ((h C).closure.isCompact_of_isClosed isClosed_closure
-    ).tendsto_subseq fun n => subset_closure ⟨u n, mem_closedBall_zero_iff.2 (hC n), rfl⟩
+    ).tendsto_subseq fun n ↦ subset_closure ⟨u n, mem_closedBall_zero_iff.2 (hC n), rfl⟩
   exact ⟨φ, a, hφ, hlim⟩
 
 /-- **Bounded sequences of `W^{s,p}(Ω)` subconverge in `W^{k,p}(Ω)`, `k ≤ ⌊s⌋₊`**, if the images
@@ -167,7 +170,7 @@ theorem WspSpace.exists_subseq_tendsto_inclusion_toWkpSpace_of_totallyBounded {k
     (h : ∀ R, TotallyBounded (toWkpSpace '' closedBall (0 : WspSpace μ Ω p s F) R))
     (u : ℕ → WspSpace μ Ω p s F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p k F), StrictMono φ ∧
-      Tendsto (fun n => WkpSpace.inclusion ℝ μ Ω p F hk (u (φ n)).toWkpSpace) atTop (𝓝 a) := by
+      Tendsto (fun n ↦ WkpSpace.inclusion ℝ μ Ω p F hk (u (φ n)).toWkpSpace) atTop (𝓝 a) := by
   obtain ⟨φ, a, hφ, hlim⟩ := exists_subseq_tendsto_toWkpSpace_of_totallyBounded h u hC
   exact ⟨φ, _, hφ, ((WkpSpace.inclusion ℝ μ Ω p F hk).continuous.tendsto a).comp hlim⟩
 
@@ -187,7 +190,7 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_convex (hp : p �
     (hs : Int.fract s ≠ 0) (hΩc : Convex ℝ (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (R : ℝ) :
     TotallyBounded (toWkpSpace '' closedBall (0 : WspSpace μ Ω p s F) R) :=
-  totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded hs fun _ hj =>
+  totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded hs fun _ hj ↦
     totallyBounded_setOf_weakIteratedFDeriv_of_convex hp hΩc hΩb
       ((Int.fract_nonneg s).lt_of_ne' hs) R hj
 
@@ -216,7 +219,7 @@ theorem WspSpace.exists_subseq_tendsto_toWkpSpace_of_convex (hp : p ≠ ∞) (hs
     (hΩc : Convex ℝ (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WspSpace μ Ω p s F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p ⌊s⌋₊ F), StrictMono φ ∧
-      Tendsto (fun n => (u (φ n)).toWkpSpace) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ (u (φ n)).toWkpSpace) atTop (𝓝 a) :=
   exists_subseq_tendsto_toWkpSpace_of_totallyBounded
     (totallyBounded_toWkpSpace_image_closedBall_of_convex hp hs hΩc hΩb) u hC
 

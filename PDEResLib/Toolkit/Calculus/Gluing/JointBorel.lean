@@ -38,7 +38,7 @@ namespace Toolkit.Calculus
 theorem exists_borelCutoff : ∃ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ ∧ (∀ t, |t| ≤ 1 / 2 → ψ t = 1) ∧
     ∀ t, 1 ≤ |t| → ψ t = 0 := by
   let b : ContDiffBump (0 : ℝ) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
-  refine ⟨b, b.contDiff, fun t ht => b.one_of_mem_closedBall ?_, fun t ht => ?_⟩
+  refine ⟨b, b.contDiff, fun t ht ↦ b.one_of_mem_closedBall ?_, fun t ht ↦ ?_⟩
   · show dist t 0 ≤ (1 : ℝ) / 2
     rw [Real.dist_eq, sub_zero]; exact ht
   · exact b.zero_of_le_dist (show (1 : ℝ) ≤ dist t 0 by rw [Real.dist_eq, sub_zero]; exact ht)
@@ -48,7 +48,7 @@ variable {ψ : ℝ → ℝ}
 /-- The Borel terms vanish, with all derivatives, for `|s| ≥ ε` (`ε > 0`). -/
 theorem iteratedDeriv_borelTerm_eq_zero_of_le (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {ε : ℝ}
     (hε : 0 < ε) (j i : ℕ) {s : ℝ} (hs : ε < |s|) : iteratedDeriv i (borelTerm ψ ε j) s = 0 := by
-  have h : borelTerm ψ ε j =ᶠ[𝓝 s] fun _ => (0 : ℝ) := by
+  have h : borelTerm ψ ε j =ᶠ[𝓝 s] fun _ ↦ (0 : ℝ) := by
     have ho : IsOpen {t : ℝ | ε < |t|} := isOpen_lt continuous_const continuous_abs
     filter_upwards [ho.mem_nhds hs] with t ht
     have h1 : 1 ≤ |ε⁻¹ * t| := by
@@ -64,13 +64,13 @@ theorem abs_iteratedDeriv_borelTerm_le' (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ 
     ∃ A : ℕ → ℝ, (∀ i, 0 ≤ A i) ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ i j : ℕ, i < j → ∀ t,
       |iteratedDeriv i (borelTerm ψ ε j) t| ≤ A i * (ε / ((j - i)! : ℝ)) := by
   obtain ⟨M, hM⟩ := exists_iteratedDeriv_le hψ hψ0
-  have hM0 : ∀ i, 0 ≤ M i := fun i => (norm_nonneg _).trans (hM i 0)
-  refine ⟨fun i => ∑ l ∈ Finset.range (i + 1), (i.choose l : ℝ) * M l,
-    fun i => Finset.sum_nonneg fun l _ => mul_nonneg (by positivity) (hM0 l), ?_⟩
+  have hM0 : ∀ i, 0 ≤ M i := fun i ↦ (norm_nonneg _).trans (hM i 0)
+  refine ⟨fun i ↦ ∑ l ∈ Finset.range (i + 1), (i.choose l : ℝ) * M l,
+    fun i ↦ Finset.sum_nonneg fun l _ ↦ mul_nonneg (by positivity) (hM0 l), ?_⟩
   intro ε hε hε1 i j hij t
   refine (abs_iteratedDeriv_borelTerm_le hψ hψ0 hM hε hij.le t).trans ?_
   have hA : 0 ≤ ∑ l ∈ Finset.range (i + 1), (i.choose l : ℝ) * M l :=
-    Finset.sum_nonneg fun l _ => mul_nonneg (by positivity) (hM0 l)
+    Finset.sum_nonneg fun l _ ↦ mul_nonneg (by positivity) (hM0 l)
   have hpow : ε ^ (j - i) ≤ ε := by
     calc ε ^ (j - i) ≤ ε ^ 1 := pow_le_pow_of_le_one hε.le hε1 (by omega)
       _ = ε := pow_one _
@@ -95,6 +95,7 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
 def borelTermSmul (ψ : ℝ → ℝ) (ε : ℝ) (j : ℕ) (v : E → V) (p : ℝ × E) : V :=
   borelTerm ψ ε j p.1 • v p.2
 
+/-- If `ψ` is smooth and `v` is smooth, then `borelTermSmul ψ ε j v` is smooth. -/
 theorem contDiff_borelTermSmul (hψ : ContDiff ℝ ∞ ψ) (ε : ℝ) (j : ℕ) {v : E → V}
     (hv : ContDiff ℝ ∞ v) : ContDiff ℝ ∞ (borelTermSmul ψ ε j v) :=
   ((contDiff_borelTerm hψ ε j).comp contDiff_fst).smul (hv.comp contDiff_snd)
@@ -111,7 +112,7 @@ theorem norm_iteratedFDeriv_borelTermSmul_le (hψ : ContDiff ℝ ∞ ψ) (ε : �
   have h2 : ContDiff ℝ ∞ (v ∘ ContinuousLinearMap.snd ℝ ℝ E) :=
     hv.comp (ContinuousLinearMap.snd ℝ ℝ E).contDiff
   refine (norm_iteratedFDeriv_smul_le h1 h2 p (by exact_mod_cast le_top)).trans
-    (Finset.sum_le_sum fun i _ => ?_)
+    (Finset.sum_le_sum fun i _ ↦ ?_)
   have ha := norm_iteratedFDeriv_comp_clm_le_jb (contDiff_borelTerm hψ ε j)
     (ContinuousLinearMap.fst ℝ ℝ E) (ContinuousLinearMap.norm_fst_le ℝ ℝ E) i p
   have hb := norm_iteratedFDeriv_comp_clm_le_jb hv (ContinuousLinearMap.snd ℝ ℝ E)
@@ -136,25 +137,25 @@ omit [CompleteSpace V] in
 /-- **The Borel terms have locally summable derivative bounds.** -/
 theorem locSummableDerivs_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0)
     {ε : ℕ → ℝ} {v : ℕ → E → V} (hv : ∀ j, ContDiff ℝ ∞ (v j)) (hε : BorelScalesOK ε v) :
-    LocSummableDerivs fun j => borelTermSmul ψ (ε j) j (v j) := by
+    LocSummableDerivs fun j ↦ borelTermSmul ψ (ε j) j (v j) := by
   obtain ⟨A, hA0, hA⟩ := abs_iteratedDeriv_borelTerm_le' hψ hψ0
   intro p₀
-  refine ⟨1, one_pos, fun k => ?_⟩
+  refine ⟨1, one_pos, fun k ↦ ?_⟩
   obtain ⟨j₀, hj₀⟩ := hε.2 (‖p₀.2‖ + 1) k
   -- finitely many terms: bounded on the compact closed ball
   have hB : ∀ j, ∃ B : ℝ, ∀ p ∈ closedBall p₀ 1,
-      ‖iteratedFDeriv ℝ k (borelTermSmul ψ (ε j) j (v j)) p‖ ≤ B := fun j =>
+      ‖iteratedFDeriv ℝ k (borelTermSmul ψ (ε j) j (v j)) p‖ ≤ B := fun j ↦
     (isCompact_closedBall p₀ 1).exists_bound_of_continuousOn
       ((contDiff_borelTermSmul hψ _ j (hv j)).continuous_iteratedFDeriv
         (by exact_mod_cast le_top)).continuousOn
   choose B hB using hB
   set S : ℝ := ∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) * A i
-  set u : ℕ → ℝ := fun j => if j₀ + k + 1 ≤ j then S / ((j - k)! : ℝ) else B j
-  refine ⟨u, ?_, fun j p hp => ?_⟩
+  set u : ℕ → ℝ := fun j ↦ if j₀ + k + 1 ≤ j then S / ((j - k)! : ℝ) else B j
+  refine ⟨u, ?_, fun j p hp ↦ ?_⟩
   · rw [← summable_nat_add_iff (j₀ + k + 1)]
-    have e : (fun j => u (j + (j₀ + k + 1))) = fun j => S / ((j + (j₀ + k + 1) - k)! : ℝ) := by
+    have e : (fun j ↦ u (j + (j₀ + k + 1))) = fun j ↦ S / ((j + (j₀ + k + 1) - k)! : ℝ) := by
       funext j
-      simp only [u, if_pos (by omega : j₀ + k + 1 ≤ j + (j₀ + k + 1))]
+      simp only [u, ite_eq_left (by omega : j₀ + k + 1 ≤ j + (j₀ + k + 1))]
     rw [e]
     have h := (summable_nat_add_iff j₀).2 (summable_inv_factorial_sub S k)
     convert h using 2 with j
@@ -164,7 +165,7 @@ theorem locSummableDerivs_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 
     split_ifs with hj
     · refine (norm_iteratedFDeriv_borelTermSmul_le hψ _ j (hv j) k p).trans ?_
       rw [Finset.sum_div]
-      refine Finset.sum_le_sum fun i hi => ?_
+      refine Finset.sum_le_sum fun i hi ↦ ?_
       have hik : i ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
       have hX : p.2 ∈ ball (0 : E) (‖p₀.2‖ + 1) := by
         rw [mem_ball_zero_iff]
@@ -202,7 +203,7 @@ variable {ε : ℕ → ℝ} {v : ℕ → E → V}
 theorem contDiff_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0)
     (hv : ∀ j, ContDiff ℝ ∞ (v j)) (hε : BorelScalesOK ε v) :
     ContDiff ℝ ∞ (jointBorel ψ ε v) :=
-  contDiff_tsum_of_loc (fun j => contDiff_borelTermSmul hψ _ j (hv j))
+  contDiff_tsum_of_loc (fun j ↦ contDiff_borelTermSmul hψ _ j (hv j))
     (locSummableDerivs_jointBorel hψ hψ0 hv hε)
 
 /-- **Termwise derivatives**: `DᵏG = Σⱼ DᵏTⱼ`. -/
@@ -210,7 +211,7 @@ theorem iteratedFDeriv_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 �
     (hv : ∀ j, ContDiff ℝ ∞ (v j)) (hε : BorelScalesOK ε v) (k : ℕ) (p : ℝ × E) :
     iteratedFDeriv ℝ k (jointBorel ψ ε v) p =
       ∑' j, iteratedFDeriv ℝ k (borelTermSmul ψ (ε j) j (v j)) p :=
-  iteratedFDeriv_tsum_of_loc (fun j => contDiff_borelTermSmul hψ _ j (hv j))
+  iteratedFDeriv_tsum_of_loc (fun j ↦ contDiff_borelTermSmul hψ _ j (hv j))
     (locSummableDerivs_jointBorel hψ hψ0 hv hε) k p
 
 omit [FiniteDimensional ℝ E] in
@@ -219,10 +220,10 @@ omit [FiniteDimensional ℝ E] in
 theorem iteratedDeriv_slice_jointBorel_zero (hψ : ContDiff ℝ ∞ ψ)
     (hψ1 : ∀ t, |t| ≤ 1 / 2 → ψ t = 1) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0)
     (hε : BorelScalesOK ε v) (m : ℕ) (X : E) :
-    iteratedDeriv m (fun t => jointBorel ψ ε v (t, X)) 0 = v m X := by
+    iteratedDeriv m (fun t ↦ jointBorel ψ ε v (t, X)) 0 = v m X := by
   obtain ⟨j₀, hj₀⟩ := hε.2 (‖X‖ + 1) 0
   have hX : X ∈ ball (0 : E) (‖X‖ + 1) := by rw [mem_ball_zero_iff]; linarith
-  have hb := contDiff_borel hψ hψ1 hψ0 hε.1 (v := fun j => v j X) (j₀ := j₀) fun j hj => by
+  have hb := contDiff_borel hψ hψ1 hψ0 hε.1 (v := fun j ↦ v j X) (j₀ := j₀) fun j hj ↦ by
     have := hj₀ j hj 0 le_rfl X hX
     rwa [norm_iteratedFDeriv_zero] at this
   exact hb.2 m
@@ -230,35 +231,34 @@ theorem iteratedDeriv_slice_jointBorel_zero (hψ : ContDiff ℝ ∞ ψ)
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [CompleteSpace V] in
 /-- The time slices of the joint Borel series are the one-dimensional Borel series. -/
 theorem jointBorel_slice_eq (X : E) :
-    (fun t => jointBorel ψ ε v (t, X)) = borel ψ ε (fun j => v j X) := rfl
+    (fun t ↦ jointBorel ψ ε v (t, X)) = borel ψ ε (fun j ↦ v j X) := rfl
 
 /-- **The `X`-slices**: `D_Xᵐ G(s, ·)(X) = Σⱼ βⱼ(s) Dᵐvⱼ(X)`. -/
 theorem iteratedFDeriv_slice_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0)
     (hv : ∀ j, ContDiff ℝ ∞ (v j)) (hε : BorelScalesOK ε v) (s : ℝ) (m : ℕ) (X : E) :
-    iteratedFDeriv ℝ m (fun Y => jointBorel ψ ε v (s, Y)) X =
+    iteratedFDeriv ℝ m (fun Y ↦ jointBorel ψ ε v (s, Y)) X =
       ∑' j, borelTerm ψ (ε j) j s • iteratedFDeriv ℝ m (v j) X := by
   obtain ⟨A, hA0, hA⟩ := abs_iteratedDeriv_borelTerm_le' hψ hψ0
-  have hcd : ∀ j, ContDiff ℝ ∞ fun Y => borelTerm ψ (ε j) j s • v j Y := fun j =>
+  have hcd : ∀ j, ContDiff ℝ ∞ fun Y ↦ borelTerm ψ (ε j) j s • v j Y := fun j ↦
     contDiff_const.smul (hv j)
-  have hloc : LocSummableDerivs fun j (Y : E) => borelTerm ψ (ε j) j s • v j Y := by
+  have hloc : LocSummableDerivs fun j (Y : E) ↦ borelTerm ψ (ε j) j s • v j Y := by
     intro X₀
-    refine ⟨1, one_pos, fun k => ?_⟩
+    refine ⟨1, one_pos, fun k ↦ ?_⟩
     obtain ⟨j₀, hj₀⟩ := hε.2 (‖X₀‖ + 1) k
     have hB : ∀ j, ∃ B : ℝ, ∀ Y ∈ closedBall X₀ 1,
-        ‖iteratedFDeriv ℝ k (fun Y => borelTerm ψ (ε j) j s • v j Y) Y‖ ≤ B := fun j =>
+        ‖iteratedFDeriv ℝ k (fun Y ↦ borelTerm ψ (ε j) j s • v j Y) Y‖ ≤ B := fun j ↦
       (isCompact_closedBall X₀ 1).exists_bound_of_continuousOn
         (((hcd j).continuous_iteratedFDeriv (by exact_mod_cast le_top)).continuousOn)
     choose B hB using hB
-    set u : ℕ → ℝ := fun j => if j₀ + 1 ≤ j then A 0 / ((j - 0)! : ℝ) else B j
-    refine ⟨u, ?_, fun j Y hY => ?_⟩
+    set u : ℕ → ℝ := fun j ↦ if j₀ + 1 ≤ j then A 0 / ((j - 0)! : ℝ) else B j
+    refine ⟨u, ?_, fun j Y hY ↦ ?_⟩
     · rw [← summable_nat_add_iff (j₀ + 1)]
-      have e : (fun j => u (j + (j₀ + 1))) = fun j => A 0 / ((j + (j₀ + 1) - 0)! : ℝ) := by
+      have e : (fun j ↦ u (j + (j₀ + 1))) = fun j ↦ A 0 / ((j + (j₀ + 1) - 0)! : ℝ) := by
         funext j
-        simp only [u, if_pos (by omega : j₀ + 1 ≤ j + (j₀ + 1))]
+        simp only [u, ite_eq_left (by omega : j₀ + 1 ≤ j + (j₀ + 1))]
       rw [e]
       have h := (summable_nat_add_iff j₀).2 (summable_inv_factorial_sub (A 0) 0)
       convert h using 2 with j
-      congr 3
     · simp only [u]
       split_ifs with hj
       · have hY' : Y ∈ ball (0 : E) (‖X₀‖ + 1) := by
@@ -279,8 +279,8 @@ theorem iteratedFDeriv_slice_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ 
           _ ≤ A 0 / ((j - 0)! : ℝ) * 1 := by gcongr; exact div_nonneg (hA0 0) (by positivity)
           _ = A 0 / ((j - 0)! : ℝ) := mul_one _
       · exact hB j Y (ball_subset_closedBall hY)
-  rw [show (fun Y => jointBorel ψ ε v (s, Y)) =
-      fun Y => ∑' j, borelTerm ψ (ε j) j s • v j Y from rfl,
+  rw [show (fun Y ↦ jointBorel ψ ε v (s, Y)) =
+      fun Y ↦ ∑' j, borelTerm ψ (ε j) j s • v j Y from rfl,
     iteratedFDeriv_tsum_of_loc hcd hloc]
   congr 1
   funext j

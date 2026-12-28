@@ -33,7 +33,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- If `f` is periodic, then `_root_.iteratedFDeriv ℝ n f` is periodic. -/
 theorem IsPeriodic.iteratedFDeriv {f : (ι → ℝ) → E} (hf : IsPeriodic f) (n : ℕ) :
-    IsPeriodic (_root_.iteratedFDeriv ℝ n f) := fun m x => by
+    IsPeriodic (_root_.iteratedFDeriv ℝ n f) := fun m x ↦ by
   rw [← _root_.iteratedFDeriv_comp_add_right n (latticePt m) x]
   congr 1
   funext z
@@ -41,16 +41,16 @@ theorem IsPeriodic.iteratedFDeriv {f : (ι → ℝ) → E} (hf : IsPeriodic f) (
 
 /-- If `f` is periodic, then `_root_.fderiv ℝ f` is periodic. -/
 theorem IsPeriodic.fderiv {f : (ι → ℝ) → E} (hf : IsPeriodic f) :
-    IsPeriodic (_root_.fderiv ℝ f) := fun m x => by
+    IsPeriodic (_root_.fderiv ℝ f) := fun m x ↦ by
   rw [← _root_.fderiv_comp_add_right (latticePt m)]
   congr 1
   funext z
   exact hf m z
 
-/-- If `f` is periodic, then the map `fun x => _root_.fderiv ℝ f x v` is periodic. -/
+/-- If `f` is periodic, then the map `fun x ↦ _root_.fderiv ℝ f x v` is periodic. -/
 theorem IsPeriodic.fderiv_apply {f : (ι → ℝ) → E} (hf : IsPeriodic f) (v : ι → ℝ) :
-    IsPeriodic (fun x => _root_.fderiv ℝ f x v) :=
-  hf.fderiv.comp' fun L => L v
+    IsPeriodic (fun x ↦ _root_.fderiv ℝ f x v) :=
+  hf.fderiv.comp' fun L ↦ L v
 
 /-- A periodic `C^n` function has bounded derivatives of every order `k ≤ n`. -/
 theorem IsPeriodic.exists_bound_iteratedFDeriv {f : (ι → ℝ) → E} (hf : IsPeriodic f) {k : ℕ}
@@ -63,20 +63,20 @@ theorem IsPeriodic.exists_bound_iteratedFDeriv {f : (ι → ℝ) → E} (hf : Is
 /-- `D^k (f(c ·))(x) = c^k (D^k f)(c x)` for `f ∈ C^k`. -/
 theorem iteratedFDeriv_const_smul_apply {f : (ι → ℝ) → E} {k : ℕ} (hf : ContDiff ℝ k f) (c : ℝ)
     (x : ι → ℝ) :
-    iteratedFDeriv ℝ k (fun z => f (c • z)) x = c ^ k • iteratedFDeriv ℝ k f (c • x) :=
+    iteratedFDeriv ℝ k (fun z ↦ f (c • z)) x = c ^ k • iteratedFDeriv ℝ k f (c • x) :=
   congrFun (iteratedFDeriv_comp_const_smul c hf) x
 
-/-- If `f` is of differentiability order `k`, then the norm of `iteratedFDeriv ℝ k (fun z => f (c
+/-- If `f` is of differentiability order `k`, then the norm of `iteratedFDeriv ℝ k (fun z ↦ f (c
 • z)) x` equals `|c| ^ k * ‖iteratedFDeriv ℝ k f (c • x)‖`. -/
 theorem norm_iteratedFDeriv_const_smul {f : (ι → ℝ) → E} {k : ℕ} (hf : ContDiff ℝ k f) (c : ℝ)
     (x : ι → ℝ) :
-    ‖iteratedFDeriv ℝ k (fun z => f (c • z)) x‖ = |c| ^ k * ‖iteratedFDeriv ℝ k f (c • x)‖ := by
+    ‖iteratedFDeriv ℝ k (fun z ↦ f (c • z)) x‖ = |c| ^ k * ‖iteratedFDeriv ℝ k f (c • x)‖ := by
   rw [iteratedFDeriv_const_smul_apply hf c x, norm_smul, norm_pow, Real.norm_eq_abs]
 
 /-- `D^k (f(n ·))(x) = n^k (D^k f)(n x)` for `n ∈ ℕ`. -/
 theorem iteratedFDeriv_nsmul_apply {f : (ι → ℝ) → E} {k : ℕ} (hf : ContDiff ℝ k f) (n : ℕ)
     (x : ι → ℝ) :
-    iteratedFDeriv ℝ k (fun z => f ((n : ℝ) • z)) x
+    iteratedFDeriv ℝ k (fun z ↦ f ((n : ℝ) • z)) x
       = (n : ℝ) ^ k • iteratedFDeriv ℝ k f ((n : ℝ) • x) :=
   iteratedFDeriv_const_smul_apply hf n x
 
@@ -84,16 +84,22 @@ theorem iteratedFDeriv_nsmul_apply {f : (ι → ℝ) → E} {k : ℕ} (hf : Cont
 `f ∈ C^k`, `n ∈ ℕ`, `n ≠ 0` and `p < ∞`. -/
 theorem eLpNorm_iteratedFDeriv_nsmul {f : (ι → ℝ) → E} (hf : IsPeriodic f) {k : ℕ}
     (hc : ContDiff ℝ k f) {n : ℕ} (hn : n ≠ 0) {p : ENNReal} (hp : p ≠ ⊤) :
-    eLpNorm (iteratedFDeriv ℝ k (fun z => f ((n : ℝ) • z))) p (vol ι)
+    eLpNorm (iteratedFDeriv ℝ k (fun z ↦ f ((n : ℝ) • z))) p (vol ι)
       = (n : ENNReal) ^ k * eLpNorm (iteratedFDeriv ℝ k f) p (vol ι) := by
-  have h : iteratedFDeriv ℝ k (fun z => f ((n : ℝ) • z))
-      = (n : ℝ) ^ k • fun x => iteratedFDeriv ℝ k f ((n : ℝ) • x) := by
+  have h : iteratedFDeriv ℝ k (fun z ↦ f ((n : ℝ) • z))
+      = (n : ℝ) ^ k • fun x ↦ iteratedFDeriv ℝ k f ((n : ℝ) • x) := by
     funext x; exact iteratedFDeriv_nsmul_apply hc n x
-  have hs := eLpNorm_const_smul ((n : ℝ) ^ k) (fun x => iteratedFDeriv ℝ k f ((n : ℝ) • x)) p
+  have hs := eLpNorm_const_smul ((n : ℝ) ^ k) (fun x ↦ iteratedFDeriv ℝ k f ((n : ℝ) • x)) p
     (vol ι)
-  rw [h, hs, eLpNorm_nsmul (hf.iteratedFDeriv k) hn hp]
+  have hm : AEStronglyMeasurable (iteratedFDeriv ℝ k f) (vol ι) :=
+    (hc.continuous_iteratedFDeriv le_rfl).aestronglyMeasurable
+  have hmc : AEStronglyMeasurable (fun x ↦ iteratedFDeriv ℝ k f ((n : ℝ) • x)) (vol ι) :=
+    ((hc.continuous_iteratedFDeriv le_rfl).comp (continuous_const_smul _)).aestronglyMeasurable
+  have hdilate := eLpNorm_nsmul (hf.iteratedFDeriv k)
+    (hc.continuous_iteratedFDeriv le_rfl).aestronglyMeasurable hn hp
+  rw [h, hs, hdilate]
   congr 1
-  rw [enorm_pow, Real.enorm_natCast]
+  rw [eNorm_pow, Real.eNorm_natCast]
 
 /-! ### Coordinate differential operators on `ℝ^ι` -/
 
@@ -107,11 +113,11 @@ noncomputable def pd (i : ι) (f : (ι → ℝ) → E) (x : ι → ℝ) : E :=
 omit [Fintype ι] in
 /-- The gradient `∇f = (∂₁ f, …, ∂_d f)` of a scalar function. -/
 noncomputable def grad (f : (ι → ℝ) → ℝ) (x : ι → ℝ) : ι → ℝ :=
-  fun i => pd i f x
+  fun i ↦ pd i f x
 
 /-- The divergence `div F = Σᵢ ∂ᵢ Fᵢ` of a vector field. -/
 noncomputable def div (F : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) : ℝ :=
-  ∑ i, pd i (fun y => F y i) x
+  ∑ i, pd i (fun y ↦ F y i) x
 
 /-- The Laplacian `Δf = Σᵢ ∂ᵢ∂ᵢ f`. -/
 noncomputable def lap (f : (ι → ℝ) → ℝ) (x : ι → ℝ) : ℝ :=
@@ -139,15 +145,15 @@ theorem IsPeriodic.pd (hf : IsPeriodic f) (i : ι) : IsPeriodic (Torus.pd i f) :
 
 /-- If `f` is periodic, then `Torus.grad f` is periodic. -/
 theorem IsPeriodic.grad {f : (ι → ℝ) → ℝ} (hf : IsPeriodic f) : IsPeriodic (Torus.grad f) :=
-  IsPeriodic.pi fun i => hf.pd i
+  IsPeriodic.pi fun i ↦ hf.pd i
 
 /-- If `F` is periodic, then `Torus.div F` is periodic. -/
 theorem IsPeriodic.div {F : (ι → ℝ) → ι → ℝ} (hF : IsPeriodic F) : IsPeriodic (Torus.div F) :=
-  IsPeriodic.sum Finset.univ fun i _ => (hF.apply i).pd i
+  IsPeriodic.sum Finset.univ fun i _ ↦ (hF.apply i).pd i
 
 /-- If `f` is periodic, then `Torus.lap f` is periodic. -/
 theorem IsPeriodic.lap {f : (ι → ℝ) → ℝ} (hf : IsPeriodic f) : IsPeriodic (Torus.lap f) :=
-  IsPeriodic.sum Finset.univ fun i _ => (hf.pd i).pd i
+  IsPeriodic.sum Finset.univ fun i _ ↦ (hf.pd i).pd i
 
 /-- `∂ᵢ f ∈ C^k` when `f ∈ C^{k+1}`. -/
 theorem contDiff_pd {k n : WithTop ℕ∞} (hf : ContDiff ℝ n f) (hkn : k + 1 ≤ n) (i : ι) :
@@ -161,21 +167,21 @@ theorem contDiff_pd_smooth (hf : ContDiff ℝ ∞ f) (i : ι) : ContDiff ℝ ∞
 /-- `∇f ∈ C^k` when `f ∈ C^{k+1}`. -/
 theorem contDiff_grad {f : (ι → ℝ) → ℝ} {k n : WithTop ℕ∞} (hf : ContDiff ℝ n f) (hkn : k + 1 ≤ n) :
     ContDiff ℝ k (grad f) :=
-  contDiff_pi.2 fun i => contDiff_pd hf hkn i
+  contDiff_pi.2 fun i ↦ contDiff_pd hf hkn i
 
 /-- If `f` is smooth, then the gradient of `f` is smooth. -/
 theorem contDiff_grad_smooth {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (grad f) :=
-  contDiff_pi.2 fun i => contDiff_pd_smooth hf i
+  contDiff_pi.2 fun i ↦ contDiff_pd_smooth hf i
 
 /-- If `F` is smooth, then the divergence of `F` is smooth. -/
 theorem contDiff_div_smooth {F : (ι → ℝ) → ι → ℝ} (hF : ContDiff ℝ ∞ F) :
     ContDiff ℝ ∞ (div F) :=
-  ContDiff.sum fun i _ => contDiff_pd_smooth ((contDiff_apply ℝ ℝ i).comp hF) i
+  ContDiff.sum fun i _ ↦ contDiff_pd_smooth ((contDiff_apply ℝ (fun _ ↦ ℝ) i).comp hF) i
 
 /-- If `f` is smooth, then the Laplacian of `f` is smooth. -/
 theorem contDiff_lap_smooth {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (lap f) :=
-  ContDiff.sum fun i _ => contDiff_pd_smooth (contDiff_pd_smooth hf i) i
+  ContDiff.sum fun i _ ↦ contDiff_pd_smooth (contDiff_pd_smooth hf i) i
 
 /-- If `f` is of differentiability order `n` and `1 ≤ n`, then the partial derivative of `f` in
 direction `i` is continuous. -/
@@ -214,19 +220,19 @@ theorem pd_const_smul (hf : Differentiable ℝ f) (c : ℝ) (i : ι) : pd i (c �
   rfl
 
 omit [Fintype ι] in
-/-- The partial derivative of `(fun _ : ι → ℝ => a)` in direction `i` vanishes. -/
-theorem pd_const (a : E) (i : ι) : pd i (fun _ : ι → ℝ => a) = 0 := by
+/-- The partial derivative of `(fun _ : ι → ℝ ↦ a)` in direction `i` vanishes. -/
+theorem pd_const (a : E) (i : ι) : pd i (fun _ : ι → ℝ ↦ a) = 0 := by
   funext x
   simp [pd]
 
-/-- If `∀ j ∈ s, Differentiable ℝ (F j)`, then the partial derivative of `(fun x => ∑ j ∈ s, F j
-x)` in direction `i` is given pointwise by `fun x => ∑ j ∈ s, pd i (F j) x`. -/
+/-- If `∀ j ∈ s, Differentiable ℝ (F j)`, then the partial derivative of `(fun x ↦ ∑ j ∈ s, F j
+x)` in direction `i` is given pointwise by `fun x ↦ ∑ j ∈ s, pd i (F j) x`. -/
 theorem pd_sum {δ : Type*} (s : Finset δ) {F : δ → (ι → ℝ) → E}
     (hF : ∀ j ∈ s, Differentiable ℝ (F j)) (i : ι) :
-    pd i (fun x => ∑ j ∈ s, F j x) = fun x => ∑ j ∈ s, pd i (F j) x := by
+    pd i (fun x ↦ ∑ j ∈ s, F j x) = fun x ↦ ∑ j ∈ s, pd i (F j) x := by
   funext x
   simp only [pd]
-  rw [fderiv_fun_sum (fun j hj => hF j hj x)]
+  rw [fderiv_fun_sum (fun j hj ↦ hF j hj x)]
   simp
 
 /-- Leibniz rule for scalar functions. -/
@@ -240,7 +246,7 @@ theorem pd_mul {f g : (ι → ℝ) → ℝ} (hf : Differentiable ℝ f) (hg : Di
 
 /-- Leibniz rule for a scalar times a vector-valued function. -/
 theorem pd_smul {φ : (ι → ℝ) → ℝ} (hφ : Differentiable ℝ φ) (hf : Differentiable ℝ f) (i : ι) :
-    pd i (fun x => φ x • f x) = fun x => pd i φ x • f x + φ x • pd i f x := by
+    pd i (fun x ↦ φ x • f x) = fun x ↦ pd i φ x • f x + φ x • pd i f x := by
   funext x
   simp only [pd]
   rw [fderiv_fun_smul (hφ x) (hf x)]
@@ -250,7 +256,7 @@ theorem pd_smul {φ : (ι → ℝ) → ℝ} (hφ : Differentiable ℝ φ) (hf : 
 
 /-- `∂ᵢ (f(c ·))(x) = c ∂ᵢ f (c x)`. -/
 theorem pd_comp_const_smul (c : ℝ) (i : ι) :
-    pd i (fun z => f (c • z)) = fun x => c • pd i f (c • x) := by
+    pd i (fun z ↦ f (c • z)) = fun x ↦ c • pd i f (c • x) := by
   funext x
   simp only [pd]
   rw [fderiv_comp_smul]

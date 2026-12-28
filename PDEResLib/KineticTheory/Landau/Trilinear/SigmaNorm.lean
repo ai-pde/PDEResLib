@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Landau.Trilinear.Kernel
 /-!
 # Landau trilinear estimates: the σ-norm (BCGJVY §5.2, Corollary 5.3)
 
-Part of `KineticTheory/Equations/Landau/Trilinear.lean`. Trilinear building blocks (§5.2), the quadratic
+Part of `KineticTheory/Landau/Trilinear/Main.lean`. Trilinear building blocks (§5.2), the quadratic
 form `Σ`, compact-support bookkeeping, continuity of `A[f]`, a Hardy-type inequality and
 Corollary 5.3 (equivalence of the σ-norm).
 -/
@@ -29,7 +29,7 @@ theorem gradient_sqrtMaxwellian (hθ : 0 < θ) (v : Vel d) :
     gradient (sqrtMaxwellian u θ) v = -(sqrtMaxwellian u θ v) • ((2 * θ)⁻¹ • (v - u)) := by
   set c : ℝ := (2 * π * θ) ^ (-(d : ℝ) / 4) / (2 * π * (2 * θ)) ^ (-(d : ℝ) / 2)
   have hc : (2 * π * (2 * θ)) ^ (-(d : ℝ) / 2) ≠ 0 := (rpow_pos_of_pos (by positivity) _).ne'
-  have hs : sqrtMaxwellian (d := d) u θ = fun x => c * maxwellian 1 u (2 * θ) x := by
+  have hs : sqrtMaxwellian (d := d) u θ = fun x ↦ c * maxwellian 1 u (2 * θ) x := by
     funext x
     rw [sqrtMaxwellian_eq hθ, maxwellian]
     simp only [c]
@@ -39,27 +39,27 @@ theorem gradient_sqrtMaxwellian (hθ : 0 < θ) (v : Vel d) :
   congr 1
   field_simp
 
-/-- If `0 < θ`, then the gradient of `fun x => (sqrtMaxwellian u θ x)⁻¹` at `v` equals
+/-- If `0 < θ`, then the gradient of `fun x ↦ (sqrtMaxwellian u θ x)⁻¹` at `v` equals
 `(sqrtMaxwellian u θ v)⁻¹ • ((2 * θ)⁻¹ • (v - u))`. -/
 theorem gradient_inv_sqrtMaxwellian (hθ : 0 < θ) (v : Vel d) :
-    gradient (fun x => (sqrtMaxwellian u θ x)⁻¹) v =
+    gradient (fun x ↦ (sqrtMaxwellian u θ x)⁻¹) v =
       (sqrtMaxwellian u θ v)⁻¹ • ((2 * θ)⁻¹ • (v - u)) := by
   have hs := (sqrtMaxwellian_pos (u := u) hθ v).ne'
   have hd : DifferentiableAt ℝ (sqrtMaxwellian (d := d) u θ) v :=
     (contDiff_sqrtMaxwellian (n := 1) hθ).differentiable one_ne_zero v
-  have hdi : DifferentiableAt ℝ (fun x => (sqrtMaxwellian (d := d) u θ x)⁻¹) v :=
+  have hdi : DifferentiableAt ℝ (fun x ↦ (sqrtMaxwellian (d := d) u θ x)⁻¹) v :=
     (contDiff_inv_sqrtMaxwellian (n := 1) hθ).differentiable one_ne_zero v
-  have h1 : (fun x => sqrtMaxwellian u θ x * (sqrtMaxwellian u θ x)⁻¹) = fun _ => (1 : ℝ) :=
-    funext fun x => mul_inv_cancel₀ (sqrtMaxwellian_pos hθ x).ne'
+  have h1 : (fun x ↦ sqrtMaxwellian u θ x * (sqrtMaxwellian u θ x)⁻¹) = fun _ ↦ (1 : ℝ) :=
+    funext fun x ↦ mul_inv_cancel₀ (sqrtMaxwellian_pos hθ x).ne'
   have h2 := gradient_mul_eq hd hdi
   rw [h1, gradient_sqrtMaxwellian hθ] at h2
-  have h0 : gradient (fun _ : Vel d => (1 : ℝ)) v = 0 := by simp [gradient]
+  have h0 : gradient (fun _ : Vel d ↦ (1 : ℝ)) v = 0 := by simp [gradient]
   rw [h0] at h2
   have e : (sqrtMaxwellian u θ v)⁻¹ • (-(sqrtMaxwellian u θ v) • ((2 * θ)⁻¹ • (v - u))) =
       -((2 * θ)⁻¹ • (v - u)) := by
     rw [smul_smul, mul_neg, inv_mul_cancel₀ hs, neg_smul, one_smul]
   rw [e] at h2
-  have h3 : sqrtMaxwellian u θ v • gradient (fun x => (sqrtMaxwellian u θ x)⁻¹) v =
+  have h3 : sqrtMaxwellian u θ v • gradient (fun x ↦ (sqrtMaxwellian u θ x)⁻¹) v =
       (2 * θ)⁻¹ • (v - u) := add_neg_eq_zero.mp h2.symm
   rw [← h3, smul_smul, inv_mul_cancel₀ hs, one_smul]
 
@@ -71,28 +71,28 @@ theorem integral_nonlinOp_mul (hγ : -1 < γ) (hθ : 0 < θ) {f g h : Vel d → 
     (hf : ContDiff ℝ 2 f) (hfc : HasCompactSupport f) (hg : ContDiff ℝ 2 g)
     (hgc : HasCompactSupport g) (hh : ContDiff ℝ 2 h) (hhc : HasCompactSupport h) :
     ∫ v, nonlinOp γ u θ f g v * h v =
-      -∫ v, ⟪diffMatrix γ (fun w => sqrtMaxwellian u θ w * f w) v
+      -∫ v, ⟪diffMatrix γ (fun w ↦ sqrtMaxwellian u θ w * f w) v
             (gradient g v - g v • ((2 * θ)⁻¹ • (v - u))) -
-          g v • drift γ (fun w => sqrtMaxwellian u θ w * f w) v,
+          g v • drift γ (fun w ↦ sqrtMaxwellian u θ w * f w) v,
         gradient h v + h v • ((2 * θ)⁻¹ • (v - u))⟫ := by
   obtain ⟨hF, hFi, hFg⟩ := sqrtMaxwellian_mul_regular (u := u) hγ hθ hf hfc
   obtain ⟨hG, -, -⟩ := sqrtMaxwellian_mul_regular (u := u) hγ hθ hg hgc
-  have hφ : ContDiff ℝ 2 fun v => (sqrtMaxwellian u θ v)⁻¹ * h v :=
+  have hφ : ContDiff ℝ 2 fun v ↦ (sqrtMaxwellian u θ v)⁻¹ * h v :=
     (contDiff_inv_sqrtMaxwellian hθ).mul hh
-  have hφc : HasCompactSupport fun v => (sqrtMaxwellian u θ v)⁻¹ * h v := hhc.mul_left
+  have hφc : HasCompactSupport fun v ↦ (sqrtMaxwellian u θ v)⁻¹ * h v := hhc.mul_left
   have hFl := contDiff_landauFlux hγ (hF.differentiable (by norm_num)) hFi hFg hG
   have e1 : ∀ v, nonlinOp γ u θ f g v * h v =
-      divergence (landauFlux γ (fun w => sqrtMaxwellian u θ w * f w)
-        (fun w => sqrtMaxwellian u θ w * g w)) v * ((sqrtMaxwellian u θ v)⁻¹ * h v) := by
+      divergence (landauFlux γ (fun w ↦ sqrtMaxwellian u θ w * f w)
+        (fun w ↦ sqrtMaxwellian u θ w * g w)) v * ((sqrtMaxwellian u θ v)⁻¹ * h v) := by
     intro v; rw [nonlinOp, collision_eq_divergence]; ring
   simp_rw [e1]
   rw [integral_divergence_mul hFl (hφ.of_le (by norm_num)) hφc]
-  congr 1
-  refine integral_congr_ae (Eventually.of_forall fun v => ?_)
+  apply congrArg Neg.neg
+  refine integral_congr_ae (Eventually.of_forall fun v ↦ ?_)
   have hs := (sqrtMaxwellian_pos (u := u) hθ v).ne'
   have hsd : DifferentiableAt ℝ (sqrtMaxwellian (d := d) u θ) v :=
     (contDiff_sqrtMaxwellian (n := 1) hθ).differentiable one_ne_zero v
-  have hsid : DifferentiableAt ℝ (fun x => (sqrtMaxwellian (d := d) u θ x)⁻¹) v :=
+  have hsid : DifferentiableAt ℝ (fun x ↦ (sqrtMaxwellian (d := d) u θ x)⁻¹) v :=
     (contDiff_inv_sqrtMaxwellian (n := 1) hθ).differentiable one_ne_zero v
   have hgd : DifferentiableAt ℝ g v := hg.differentiable (by norm_num) v
   have hhd : DifferentiableAt ℝ h v := hh.differentiable (by norm_num) v
@@ -100,8 +100,8 @@ theorem integral_nonlinOp_mul (hγ : -1 < γ) (hθ : 0 < θ) {f g h : Vel d → 
   rw [gradient_mul_eq hsd hgd, gradient_mul_eq hsid hhd, gradient_sqrtMaxwellian hθ,
     gradient_inv_sqrtMaxwellian hθ]
   set ℓ : Vel d := (2 * θ)⁻¹ • (v - u)
-  set A := diffMatrix γ (fun w => sqrtMaxwellian u θ w * f w) v
-  set b := drift γ (fun w => sqrtMaxwellian u θ w * f w) v
+  set A := diffMatrix γ (fun w ↦ sqrtMaxwellian u θ w * f w) v
+  set b := drift γ (fun w ↦ sqrtMaxwellian u θ w * f w) v
   set σ := sqrtMaxwellian u θ v
   have hA : A (σ • gradient g v + g v • -σ • ℓ) = σ • A (gradient g v - g v • ℓ) := by
     rw [show σ • gradient g v + g v • -σ • ℓ = σ • (gradient g v - g v • ℓ) by module]
@@ -195,9 +195,9 @@ theorem sigmaForm_radial (c : ℝ) (v : Vel d) :
   rw [sigmaForm, hz, hi, norm_zero]
   ring
 
-/-- If `X` is measurable, then the map `fun v => sigmaForm u γ v (X v)` is measurable. -/
+/-- If `X` is measurable, then the map `fun v ↦ sigmaForm u γ v (X v)` is measurable. -/
 theorem measurable_sigmaForm {X : Vel d → Vel d} (hX : Measurable X) :
-    Measurable fun v => sigmaForm u γ v (X v) := by
+    Measurable fun v ↦ sigmaForm u γ v (X v) := by
   simp only [sigmaForm, unitDir]; fun_prop
 
 end SigmaForm
@@ -212,8 +212,8 @@ variable {γ : ℝ}
 theorem hasCompactSupport_of_gradient {g F : Vel d → ℝ} (hgc : HasCompactSupport g)
     (h : ∀ x, g x = 0 → gradient g x = 0 → F x = 0) : HasCompactSupport F :=
   HasCompactSupport.intro (hgc.isCompact.union (hasCompactSupport_gradient hgc).isCompact)
-    fun x hx => h x (image_eq_zero_of_notMem_tsupport fun h' => hx (Or.inl h'))
-      (image_eq_zero_of_notMem_tsupport fun h' => hx (Or.inr h'))
+    fun x hx ↦ h x (image_eq_zero_of_notMem_tsupport fun h' ↦ hx (Or.inl h'))
+      (image_eq_zero_of_notMem_tsupport fun h' ↦ hx (Or.inr h'))
 
 /-- Assume `g` has compact support, `F` is continuous, and `∀ x, g x = 0 → gradient g x = 0 → F x
 = 0`. Then `F` is integrable. -/
@@ -221,12 +221,12 @@ theorem integrable_of_gradient {g F : Vel d → ℝ} (hgc : HasCompactSupport g)
     (h : ∀ x, g x = 0 → gradient g x = 0 → F x = 0) : Integrable F :=
   hF.integrable_of_hasCompactSupport (hasCompactSupport_of_gradient hgc h)
 
-/-- Assume `-1 < γ`, `f` is almost everywhere strongly measurable, and `fun w => (1 + ‖w‖) ^ (γ +
+/-- Assume `-1 < γ`, `f` is almost everywhere strongly measurable, and `fun w ↦ (1 + ‖w‖) ^ (γ +
 2) * f w` is integrable. Then `diffMatrix γ f v ξ` expands as the sum `∑ j,
 ⟪EuclideanSpace.basisFun (Fin d) ℝ j, ξ⟫ • diffMatrix γ f v (EuclideanSpace.basisFun (Fin d) ℝ
 j)`. -/
 theorem diffMatrix_eq_sum_basis (hγ : -1 < γ) {f : Vel d → ℝ} (hf : AEStronglyMeasurable f)
-    (hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * f w) (v ξ : Vel d) :
+    (hfi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * f w) (v ξ : Vel d) :
     diffMatrix γ f v ξ = ∑ j, ⟪EuclideanSpace.basisFun (Fin d) ℝ j, ξ⟫ •
       diffMatrix γ f v (EuclideanSpace.basisFun (Fin d) ℝ j) := by
   set b := EuclideanSpace.basisFun (Fin d) ℝ
@@ -236,29 +236,29 @@ theorem diffMatrix_eq_sum_basis (hγ : -1 < γ) {f : Vel d → ℝ} (hf : AEStro
     rw [← kernelLin_apply, map_sum, Finset.smul_sum]
     simp only [map_smul, kernelLin_apply, smul_comm (f w)]
   simp only [diffMatrix, e]
-  rw [integral_finsetSum _ fun j _ => ?_]
+  rw [integral_finsetSum _ fun j _ ↦ ?_]
   · simp only [integral_smul]
   · exact (integrable_smul_kernel hγ hf hfi v (b j)).smul ⟪b j, ξ⟫
 
-/-- Assume `-1 < γ`, `f` is almost everywhere strongly measurable, `fun w => (1 + ‖w‖) ^ (γ + 2) *
-f w` is integrable, and `X` is continuous. Then the map `fun v => diffMatrix γ f v (X v)` is
+/-- Assume `-1 < γ`, `f` is almost everywhere strongly measurable, `fun w ↦ (1 + ‖w‖) ^ (γ + 2) *
+f w` is integrable, and `X` is continuous. Then the map `fun v ↦ diffMatrix γ f v (X v)` is
 continuous. -/
 theorem continuous_diffMatrix_apply (hγ : -1 < γ) {f : Vel d → ℝ} (hf : AEStronglyMeasurable f)
-    (hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * f w) {X : Vel d → Vel d}
-    (hX : Continuous X) : Continuous fun v => diffMatrix γ f v (X v) := by
-  have e : (fun v => diffMatrix γ f v (X v)) = fun v => ∑ j,
+    (hfi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * f w) {X : Vel d → Vel d}
+    (hX : Continuous X) : Continuous fun v ↦ diffMatrix γ f v (X v) := by
+  have e : (fun v ↦ diffMatrix γ f v (X v)) = fun v ↦ ∑ j,
       ⟪EuclideanSpace.basisFun (Fin d) ℝ j, X v⟫ •
         diffMatrix γ f v (EuclideanSpace.basisFun (Fin d) ℝ j) :=
-    funext fun v => diffMatrix_eq_sum_basis hγ hf hfi v (X v)
+    funext fun v ↦ diffMatrix_eq_sum_basis hγ hf hfi v (X v)
   rw [e]
-  refine continuous_finsetSum _ fun j _ => ?_
-  have h1 : Continuous fun v => ⟪EuclideanSpace.basisFun (Fin d) ℝ j, X v⟫ :=
+  refine continuous_finsetSum _ fun j _ ↦ ?_
+  have h1 : Continuous fun v ↦ ⟪EuclideanSpace.basisFun (Fin d) ℝ j, X v⟫ :=
     continuous_const.inner hX
   exact h1.smul (contDiff_diffMatrix hγ hf hfi (EuclideanSpace.basisFun (Fin d) ℝ j)).continuous
 
-/-- `divergence (fun x : Vel d => x - u) v` equals `d`. -/
-theorem divergence_sub_const (u v : Vel d) : divergence (fun x : Vel d => x - u) v = d := by
-  have h : fderiv ℝ (fun x : Vel d => x - u) v = ContinuousLinearMap.id ℝ (Vel d) := by
+/-- `divergence (fun x : Vel d ↦ x - u) v` equals `d`. -/
+theorem divergence_sub_const (u v : Vel d) : divergence (fun x : Vel d ↦ x - u) v = d := by
+  have h : fderiv ℝ (fun x : Vel d ↦ x - u) v = ContinuousLinearMap.id ℝ (Vel d) := by
     rw [fderiv_sub_const]; exact fderiv_fun_id
   rw [divergence, h, ContinuousLinearMap.coe_id, LinearMap.trace_id, finrank_euclideanSpace_fin]
 
@@ -267,12 +267,12 @@ inequality `mul_integral_sq_le_integral_norm_sub_sq_mul_sq_add`. -/
 theorem mul_integral_sq_eq_neg_two_mul_integral_mul_inner {g : Vel d → ℝ} (hg : ContDiff ℝ 1 g)
     (hgc : HasCompactSupport g)
     (u : Vel d) : (d : ℝ) * ∫ v, g v ^ 2 = -(2 * ∫ v, g v * ⟪v - u, gradient g v⟫) := by
-  have hφ : ContDiff ℝ 1 fun v => g v * g v := hg.mul hg
-  have h := integral_divergence_mul (F := fun x : Vel d => x - u)
+  have hφ : ContDiff ℝ 1 fun v ↦ g v * g v := hg.mul hg
+  have h := integral_divergence_mul (F := fun x : Vel d ↦ x - u)
     (contDiff_id.sub contDiff_const) hφ hgc.mul_left
   simp only [divergence_sub_const] at h
   have hgd := hg.differentiable one_ne_zero
-  have e : ∀ v, ⟪v - u, gradient (fun v => g v * g v) v⟫ = 2 * (g v * ⟪v - u, gradient g v⟫) := by
+  have e : ∀ v, ⟪v - u, gradient (fun v ↦ g v * g v) v⟫ = 2 * (g v * ⟪v - u, gradient g v⟫) := by
     intro v
     rw [gradient_mul_eq (hgd v) (hgd v), inner_add_right, real_inner_smul_right]
     ring
@@ -285,15 +285,15 @@ theorem mul_integral_sq_le_integral_norm_sub_sq_mul_sq_add {g : Vel d → ℝ} (
     (hgc : HasCompactSupport g) (u : Vel d) :
     (d : ℝ) * ∫ v, g v ^ 2 ≤ ∫ v, (‖v - u‖ ^ 2 * g v ^ 2 + ‖gradient g v‖ ^ 2) := by
   have hgr := continuous_gradient hg
-  have i1 : Integrable fun v => g v * ⟪v - u, gradient g v⟫ :=
+  have i1 : Integrable fun v ↦ g v * ⟪v - u, gradient g v⟫ :=
     (hg.continuous.mul ((continuous_id.sub continuous_const).inner hgr)
       ).integrable_of_hasCompactSupport hgc.mul_right
-  have i2 : Integrable fun v => ‖v - u‖ ^ 2 * g v ^ 2 + ‖gradient g v‖ ^ 2 :=
-    integrable_of_gradient hgc (by fun_prop) fun x h1 h2 => by simp [h1, h2]
+  have i2 : Integrable fun v ↦ ‖v - u‖ ^ 2 * g v ^ 2 + ‖gradient g v‖ ^ 2 :=
+    integrable_of_gradient hgc (by fun_prop) fun x h1 h2 ↦ by simp [h1, h2]
   rw
       [mul_integral_sq_eq_neg_two_mul_integral_mul_inner hg hgc u, ← integral_const_mul, ←
           integral_neg]
-  refine integral_mono (i1.const_mul 2).neg i2 fun v => ?_
+  refine integral_mono (i1.const_mul 2).neg i2 fun v ↦ ?_
   have hX : |⟪v - u, gradient g v⟫| ≤ ‖v - u‖ * ‖gradient g v‖ := abs_real_inner_le_norm _ _
   have h1 : -(2 * (g v * ⟪v - u, gradient g v⟫)) ≤ 2 * (|g v| * |⟪v - u, gradient g v⟫|) := by
     rw [← abs_mul]; linarith [neg_abs_le (g v * ⟪v - u, gradient g v⟫)]
@@ -358,12 +358,12 @@ theorem exists_sigmaNormSq_equiv (hd : 2 ≤ d) (hγ : 0 ≤ γ) (hθ : 0 < θ) 
   have hlow' : ∀ v ξ, c * sigmaForm u γ v ξ ≤ ⟪diffMatrix γ (maxwellian 1 u θ) v ξ, ξ⟫ := hlow
   have hMc : Continuous (maxwellian (d := d) 1 u θ) := continuous_maxwellian
   have hMm : Measurable (maxwellian (d := d) 1 u θ) := hMc.measurable
-  have hM0 : ∀ w, 0 ≤ maxwellian (d := d) 1 u θ w := fun w => (maxwellian_pos one_pos hθ w).le
-  have hi1 : Integrable fun w => (1 + ‖w - u‖) ^ (γ + 2) * maxwellian 1 u θ w :=
+  have hM0 : ∀ w, 0 ≤ maxwellian (d := d) 1 u θ w := fun w ↦ (maxwellian_pos one_pos hθ w).le
+  have hi1 : Integrable fun w ↦ (1 + ‖w - u‖) ^ (γ + 2) * maxwellian 1 u θ w :=
     integrable_weight_center_mul_maxwellian hθ (by linarith) u
-  have hi2 : Integrable fun w => (1 + ‖w - u‖) ^ (γ + 2) * (‖w - u‖ ^ 2 * maxwellian 1 u θ w) := by
+  have hi2 : Integrable fun w ↦ (1 + ‖w - u‖) ^ (γ + 2) * (‖w - u‖ ^ 2 * maxwellian 1 u θ w) := by
     refine (integrable_weight_center_mul_maxwellian (ρ := 1) hθ (k := γ + 4) (by linarith)
-      u).mono' (by fun_prop) (Eventually.of_forall fun w => ?_)
+      u).mono' (by fun_prop) (Eventually.of_forall fun w ↦ ?_)
     have hW : 0 < 1 + ‖w - u‖ := by linarith [norm_nonneg (w - u)]
     have e : (1 + ‖w - u‖) ^ (γ + 4) = (1 + ‖w - u‖) ^ (γ + 2) * (1 + ‖w - u‖) ^ 2 := by
       rw [show γ + 4 = (γ + 2) + 2 by ring, rpow_add hW, rpow_two]
@@ -379,12 +379,12 @@ theorem exists_sigmaNormSq_equiv (hd : 2 ≤ d) (hγ : 0 ≤ γ) (hθ : 0 < θ) 
     + ∫ w, (1 + ‖w - u‖) ^ (γ + 2) * (‖w - u‖ ^ 2 * |maxwellian 1 u θ w|)) with hKdef
   have hK0 : 0 ≤ K := by
     have h1 : 0 ≤ ∫ w, (1 + ‖w - u‖) ^ (γ + 2) * |maxwellian 1 u θ w| :=
-      integral_nonneg fun w => by positivity
+      integral_nonneg fun w ↦ by positivity
     have h2 : 0 ≤ ∫ w, (1 + ‖w - u‖) ^ (γ + 2) * (‖w - u‖ ^ 2 * |maxwellian 1 u θ w|) :=
-      integral_nonneg fun w => by positivity
+      integral_nonneg fun w ↦ by positivity
     rw [hKdef]; positivity
   have hup : ∀ v ξ, ⟪diffMatrix γ (maxwellian 1 u θ) v ξ, ξ⟫ ≤ K * sigmaForm u γ v ξ :=
-    fun v ξ => (le_abs_self _).trans (hK v ξ)
+    fun v ξ ↦ (le_abs_self _).trans (hK v ξ)
   set q : ℝ := (2 * θ)⁻¹ ^ 2 with hqdef
   have hq : 0 < q := by positivity
   set c' : ℝ := c * q / (1 + q) with hc'def
@@ -395,53 +395,53 @@ theorem exists_sigmaNormSq_equiv (hd : 2 ≤ d) (hγ : 0 ≤ γ) (hθ : 0 < θ) 
     rw [hc'def, div_le_iff₀ (by positivity)]; nlinarith [mul_pos hc hq]
   set C : ℝ := (4 + 2 ^ (γ + 1)) / c' + K * (1 + q) with hCdef
   have hC1 : 0 < (4 + 2 ^ (γ + 1)) / c' := by positivity
-  refine ⟨C, by positivity, fun g hg hgc => ?_⟩
+  refine ⟨C, by positivity, fun g hg hgc ↦ ?_⟩
   have hg1 : ContDiff ℝ 1 g := hg.of_le (by norm_num)
   have hgr := continuous_gradient hg1
   have hgc' := hg.continuous
-  have hW0 : Continuous fun v : Vel d => (1 + ‖v - u‖) ^ γ :=
-    Continuous.rpow_const (f := fun v : Vel d => 1 + ‖v - u‖) (by fun_prop)
-      fun v => Or.inl (by positivity)
-  have hW2 : Continuous fun v : Vel d => (1 + ‖v - u‖) ^ (γ + 2) :=
-    Continuous.rpow_const (f := fun v : Vel d => 1 + ‖v - u‖) (by fun_prop)
-      fun v => Or.inl (by positivity)
+  have hW0 : Continuous fun v : Vel d ↦ (1 + ‖v - u‖) ^ γ :=
+    Continuous.rpow_const (f := fun v : Vel d ↦ 1 + ‖v - u‖) (by fun_prop)
+      fun v ↦ Or.inl (by positivity)
+  have hW2 : Continuous fun v : Vel d ↦ (1 + ‖v - u‖) ^ (γ + 2) :=
+    Continuous.rpow_const (f := fun v : Vel d ↦ 1 + ‖v - u‖) (by fun_prop)
+      fun v ↦ Or.inl (by positivity)
   -- the integrands
   have hrad : ∀ v, sigmaForm u γ v ((2 * θ)⁻¹ • (v - u)) =
-      (1 + ‖v - u‖) ^ γ * (q * ‖v - u‖ ^ 2) := fun v => by rw [sigmaForm_radial]
+      (1 + ‖v - u‖) ^ γ * (q * ‖v - u‖ ^ 2) := fun v ↦ by rw [sigmaForm_radial]
   have hsig : sigmaNormSq γ 1 u θ g = ∫ v,
       (⟪diffMatrix γ (maxwellian 1 u θ) v (gradient g v), gradient g v⟫ +
         ⟪diffMatrix γ (maxwellian 1 u θ) v ((2 * θ)⁻¹ • (v - u)), (2 * θ)⁻¹ • (v - u)⟫ *
           g v ^ 2) := rfl
-  have hMi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * maxwellian 1 u θ w :=
+  have hMi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * maxwellian 1 u θ w :=
     integrable_weight_mul_maxwellian hθ (by linarith)
-  have hsI : Integrable fun v =>
+  have hsI : Integrable fun v ↦
       (⟪diffMatrix γ (maxwellian 1 u θ) v (gradient g v), gradient g v⟫ +
         ⟪diffMatrix γ (maxwellian 1 u θ) v ((2 * θ)⁻¹ • (v - u)), (2 * θ)⁻¹ • (v - u)⟫ *
           g v ^ 2) := by
-    refine integrable_of_gradient hgc ?_ fun x h1 h2 => by simp [h1, h2]
+    refine integrable_of_gradient hgc ?_ fun x h1 h2 ↦ by simp [h1, h2]
     have c1 := continuous_diffMatrix_apply (by linarith) hMm.aestronglyMeasurable hMi hgr
     have c2 := continuous_diffMatrix_apply (by linarith) hMm.aestronglyMeasurable hMi
-      (X := fun v => (2 * θ)⁻¹ • (v - u)) (by fun_prop)
+      (X := fun v ↦ (2 * θ)⁻¹ • (v - u)) (by fun_prop)
     exact (c1.inner hgr).add ((c2.inner (by fun_prop)).mul (hgc'.pow 2))
-  have hSm : Measurable fun v => sigmaForm u γ v (gradient g v) :=
+  have hSm : Measurable fun v ↦ sigmaForm u γ v (gradient g v) :=
     measurable_sigmaForm hgr.measurable
-  have hSI : Integrable fun v => sigmaForm u γ v (gradient g v) := by
-    refine Integrable.mono' (g := fun v => (1 + ‖v - u‖) ^ (γ + 2) * ‖gradient g v‖ ^ 2)
-      (integrable_of_gradient hgc (by fun_prop) fun x h1 h2 => by simp [h2])
-      hSm.aestronglyMeasurable (Eventually.of_forall fun v => ?_)
+  have hSI : Integrable fun v ↦ sigmaForm u γ v (gradient g v) := by
+    refine Integrable.mono' (g := fun v ↦ (1 + ‖v - u‖) ^ (γ + 2) * ‖gradient g v‖ ^ 2)
+      (integrable_of_gradient hgc (by fun_prop) fun x h1 h2 ↦ by simp [h2])
+      hSm.aestronglyMeasurable (Eventually.of_forall fun v ↦ ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (sigmaForm_nonneg v _)]
     exact sigmaForm_le v _
-  have hPI : Integrable fun v => (1 + ‖v - u‖) ^ (γ + 2) * g v ^ 2 :=
-    integrable_of_gradient hgc (by fun_prop) fun x h1 h2 => by simp [h1]
-  have hRI : Integrable fun v => (1 + ‖v - u‖) ^ γ * ‖v - u‖ ^ 2 * g v ^ 2 :=
-    integrable_of_gradient hgc (by fun_prop) fun x h1 h2 => by simp [h1]
-  have hgI : Integrable fun v => g v ^ 2 :=
-    integrable_of_gradient hgc (by fun_prop) fun x h1 h2 => by simp [h1]
-  have hTI : Integrable fun v =>
+  have hPI : Integrable fun v ↦ (1 + ‖v - u‖) ^ (γ + 2) * g v ^ 2 :=
+    integrable_of_gradient hgc (by fun_prop) fun x h1 h2 ↦ by simp [h1]
+  have hRI : Integrable fun v ↦ (1 + ‖v - u‖) ^ γ * ‖v - u‖ ^ 2 * g v ^ 2 :=
+    integrable_of_gradient hgc (by fun_prop) fun x h1 h2 ↦ by simp [h1]
+  have hgI : Integrable fun v ↦ g v ^ 2 :=
+    integrable_of_gradient hgc (by fun_prop) fun x h1 h2 ↦ by simp [h1]
+  have hTI : Integrable fun v ↦
       (1 + ‖v - u‖) ^ γ * ‖v - u‖ ^ 2 * g v ^ 2 + sigmaForm u γ v (gradient g v) :=
     hRI.add hSI
-  have hHI : Integrable fun v => ‖v - u‖ ^ 2 * g v ^ 2 + ‖gradient g v‖ ^ 2 :=
-    integrable_of_gradient hgc (by fun_prop) fun x h1 h2 => by simp [h1, h2]
+  have hHI : Integrable fun v ↦ ‖v - u‖ ^ 2 * g v ^ 2 + ‖gradient g v‖ ^ 2 :=
+    integrable_of_gradient hgc (by fun_prop) fun x h1 h2 ↦ by simp [h1, h2]
   -- pointwise bounds
   have pt_low : ∀ v, c' * ((1 + ‖v - u‖) ^ γ * ‖v - u‖ ^ 2 * g v ^ 2 +
       sigmaForm u γ v (gradient g v)) ≤
@@ -492,10 +492,10 @@ theorem exists_sigmaNormSq_equiv (hd : 2 ≤ d) (hγ : 0 ≤ γ) (hθ : 0 < θ) 
   set IP := ∫ v, (1 + ‖v - u‖) ^ (γ + 2) * g v ^ 2
   set Ig := ∫ v, g v ^ 2
   have hIT : IT = IR + IS := integral_add hRI hSI
-  have hIS0 : 0 ≤ IS := integral_nonneg fun v => sigmaForm_nonneg v _
-  have hIR0 : 0 ≤ IR := integral_nonneg fun v => by positivity
-  have hIP0 : 0 ≤ IP := integral_nonneg fun v => by positivity
-  have hIg0 : 0 ≤ Ig := integral_nonneg fun v => by positivity
+  have hIS0 : 0 ≤ IS := integral_nonneg fun v ↦ sigmaForm_nonneg v _
+  have hIR0 : 0 ≤ IR := integral_nonneg fun v ↦ by positivity
+  have hIP0 : 0 ≤ IP := integral_nonneg fun v ↦ by positivity
+  have hIg0 : 0 ≤ Ig := integral_nonneg fun v ↦ by positivity
   have hlowI : c' * IT ≤ σ := by
     rw [hsig, ← integral_const_mul]; exact integral_mono (hTI.const_mul c') hsI pt_low
   have hupI : σ ≤ K * (1 + q) * (IP + IS) := by

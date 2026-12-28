@@ -32,16 +32,16 @@ theorem HasAngularTailBound.norm_scaled_integral_displacement_cutoff_postVelStar
   let t (σ : S) := ⟪z, (σ : Vel d)⟫ / ‖z‖
   let u (σ : S) := postVelStar z 0 σ
   have hu : Continuous u := by unfold u postVelStar; fun_prop
-  have hb : Measurable (fun σ => b (t σ)) :=
+  have hb : Measurable (fun σ ↦ b (t σ)) :=
     (K.measurable_angularTruncation_ang h.measurable_ang ε).comp (by unfold t; fun_prop)
-  have hψu : Measurable (fun σ => ψ (r * ‖u σ‖)) :=
+  have hψu : Measurable (fun σ ↦ ψ (r * ‖u σ‖)) :=
     hψ.comp (measurable_const.mul hu.norm.measurable)
   have hb₀ (σ : S) : 0 ≤ b (t σ) := (K.angularTruncation ε).ang_nonneg _
   have hM : 0 ≤ M := (abs_nonneg _).trans (hbound 0)
   have hunit : ‖(‖z‖ : ℝ)⁻¹ • z‖ = 1 := norm_smul_inv_norm (𝕜 := ℝ) hz
   have hmass := h.lintegral_sphere_angularTruncation_le hd hunit hε
   simp only [real_inner_smul_left, ← div_eq_inv_mul] at hmass
-  have hint : Integrable (fun σ => (b (t σ) * ψ (r * ‖u σ‖)) • u σ) (sphereMeasure d) := by
+  have hint : Integrable (fun σ ↦ (b (t σ) * ψ (r * ‖u σ‖)) • u σ) (sphereMeasure d) := by
     refine ⟨((hb.mul hψu).smul hu.measurable).aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_norm]
     have hp (σ : S) :

@@ -36,19 +36,19 @@ def expNeg (b : ℂ) (u : ℝ) : ℂ := Complex.exp (-b * u)
 
 theorem hasDerivAt_expNeg (b : ℂ) (u : ℝ) :
     HasDerivAt (expNeg b) (-b * Complex.exp (-b * u)) u := by
-  have h1 : HasDerivAt (fun w : ℂ => Complex.exp (-b * w))
+  have h1 : HasDerivAt (fun w : ℂ ↦ Complex.exp (-b * w))
       (Complex.exp (-b * (u : ℂ)) * (-b)) (u : ℂ) := by
     have h := ((hasDerivAt_id' (u : ℂ)).const_mul (-b)).cexp
     simpa using h
   have h2 := h1.comp_ofReal
-  have h3 : HasDerivAt (fun y : ℝ => Complex.exp (-b * (y : ℂ)))
+  have h3 : HasDerivAt (fun y : ℝ ↦ Complex.exp (-b * (y : ℂ)))
       (Complex.exp (-b * (u : ℂ)) * (-b)) u := h2
   unfold expNeg
   convert h3 using 1
   ring
 
 theorem iteratedDeriv_expNeg (b : ℂ) (n : ℕ) :
-    iteratedDeriv n (expNeg b) = fun u : ℝ => (-b) ^ n * Complex.exp (-b * u) := by
+    iteratedDeriv n (expNeg b) = fun u : ℝ ↦ (-b) ^ n * Complex.exp (-b * u) := by
   induction n with
   | zero =>
     funext u
@@ -56,15 +56,15 @@ theorem iteratedDeriv_expNeg (b : ℂ) (n : ℕ) :
   | succ n ih =>
     rw [iteratedDeriv_succ, ih]
     funext u
-    have h : HasDerivAt (fun u : ℝ => (-b) ^ n * expNeg b u)
+    have h : HasDerivAt (fun u : ℝ ↦ (-b) ^ n * expNeg b u)
         ((-b) ^ n * (-b * Complex.exp (-b * u))) u := (hasDerivAt_expNeg b u).const_mul _
-    have e : (fun u : ℝ => (-b) ^ n * Complex.exp (-b * u)) =
-        fun u : ℝ => (-b) ^ n * expNeg b u := rfl
+    have e : (fun u : ℝ ↦ (-b) ^ n * Complex.exp (-b * u)) =
+        fun u : ℝ ↦ (-b) ^ n * expNeg b u := rfl
     rw [e, h.deriv]
     ring
 
 theorem contDiff_expNeg (b : ℂ) : ContDiff ℝ ∞ (expNeg b) := by
-  have h1 : ContDiff ℝ ∞ (fun u : ℝ => -b * (u : ℂ)) :=
+  have h1 : ContDiff ℝ ∞ (fun u : ℝ ↦ -b * (u : ℂ)) :=
     contDiff_const.mul Complex.ofRealCLM.contDiff
   exact ((Complex.contDiff_exp (𝕜 := ℂ)).restrict_scalars ℝ).comp h1
 
@@ -127,7 +127,7 @@ def gaussianFn (b : ℂ) (x : V) : ℂ := Complex.exp (-b * ‖x‖ ^ 2)
 
 omit [InnerProductSpace ℝ V] in
 theorem gaussianFn_eq_comp (b : ℂ) :
-    gaussianFn (V := V) b = expNeg b ∘ (fun x : V => ‖x‖ ^ 2) := by
+    gaussianFn (V := V) b = expNeg b ∘ (fun x : V ↦ ‖x‖ ^ 2) := by
   funext x
   simp only [gaussianFn, expNeg, Function.comp_apply]
   push_cast
@@ -154,18 +154,18 @@ theorem decay_gaussianFn (b : ℂ) (hb : 0 < b.re) (k n : ℕ) :
   obtain ⟨m, C', hC'0, hC'⟩ :=
     (Function.hasTemperateGrowth_norm_sq V).norm_iteratedFDeriv_le_uniform n
   refine ⟨(n.factorial : ℝ) * (1 + ‖b‖) ^ n * (1 + C') ^ n *
-    (2 ^ (k + m * n) * (1 + (k + m * n).factorial / b.re ^ (k + m * n))), fun x => ?_⟩
+    (2 ^ (k + m * n) * (1 + (k + m * n).factorial / b.re ^ (k + m * n))), fun x ↦ ?_⟩
   set D : ℝ := (1 + C') * (1 + ‖x‖) ^ m with hD
   have hD1 : 1 ≤ D := by
     rw [hD]
     have h1 : (1 : ℝ) ≤ (1 + ‖x‖) ^ m := one_le_pow₀ (by linarith [norm_nonneg x])
     nlinarith
-  have hC : ∀ i ≤ n, ‖iteratedFDeriv ℝ i (expNeg b) ((fun x : V => ‖x‖ ^ 2) x)‖ ≤
-      (1 + ‖b‖) ^ n * Real.exp (-b.re * ‖x‖ ^ 2) := fun i hi =>
+  have hC : ∀ i ≤ n, ‖iteratedFDeriv ℝ i (expNeg b) ((fun x : V ↦ ‖x‖ ^ 2) x)‖ ≤
+      (1 + ‖b‖) ^ n * Real.exp (-b.re * ‖x‖ ^ 2) := fun i hi ↦
     norm_iteratedFDeriv_expNeg_le b hi _
-  have hDi : ∀ i : ℕ, 1 ≤ i → i ≤ n → ‖iteratedFDeriv ℝ i (fun x : V => ‖x‖ ^ 2) x‖ ≤ D ^ i := by
+  have hDi : ∀ i : ℕ, 1 ≤ i → i ≤ n → ‖iteratedFDeriv ℝ i (fun x : V ↦ ‖x‖ ^ 2) x‖ ≤ D ^ i := by
     intro i hi1 hin
-    calc ‖iteratedFDeriv ℝ i (fun x : V => ‖x‖ ^ 2) x‖ ≤ C' * (1 + ‖x‖) ^ m := hC' i hin x
+    calc ‖iteratedFDeriv ℝ i (fun x : V ↦ ‖x‖ ^ 2) x‖ ≤ C' * (1 + ‖x‖) ^ m := hC' i hin x
       _ ≤ D := by
           rw [hD]
           have : 0 ≤ (1 + ‖x‖) ^ m := by positivity
@@ -183,7 +183,7 @@ theorem decay_gaussianFn (b : ℂ) (hb : 0 < b.re) (k n : ℕ) :
       _ = (1 + ‖x‖) ^ (k + m * n) * Real.exp (-b.re * ‖x‖ ^ 2) := by rw [pow_add]
       _ ≤ 2 ^ (k + m * n) * (1 + (k + m * n).factorial / b.re ^ (k + m * n)) :=
           one_add_pow_mul_exp_le hb _ (norm_nonneg x)
-  calc ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (expNeg b ∘ fun x : V => ‖x‖ ^ 2) x‖
+  calc ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (expNeg b ∘ fun x : V ↦ ‖x‖ ^ 2) x‖
       ≤ ‖x‖ ^ k * ((n.factorial : ℝ) * ((1 + ‖b‖) ^ n * Real.exp (-b.re * ‖x‖ ^ 2)) * D ^ n) := by
         gcongr
     _ = (n.factorial : ℝ) * (1 + ‖b‖) ^ n * (1 + C') ^ n *
@@ -200,11 +200,12 @@ def gaussianS (b : ℂ) (hb : 0 < b.re) : 𝓢(V, ℂ) where
   smooth' := contDiff_gaussianFn b
   decay' := decay_gaussianFn b hb
 
+/-- If `0 < b.re`, then `gaussianS b hb x` equals `Complex.exp (-b * ‖x‖ ^ 2)`. -/
 @[simp] theorem gaussianS_apply (b : ℂ) (hb : 0 < b.re) (x : V) :
     gaussianS b hb x = Complex.exp (-b * ‖x‖ ^ 2) := rfl
 
 theorem coe_gaussianS (b : ℂ) (hb : 0 < b.re) :
-    (gaussianS b hb : V → ℂ) = fun x => Complex.exp (-b * ‖x‖ ^ 2) := rfl
+    (gaussianS b hb : V → ℂ) = fun x ↦ Complex.exp (-b * ‖x‖ ^ 2) := rfl
 
 theorem norm_gaussianS (b : ℂ) (hb : 0 < b.re) (x : V) :
     ‖gaussianS b hb x‖ = Real.exp (-b.re * ‖x‖ ^ 2) := norm_gaussianFn b x

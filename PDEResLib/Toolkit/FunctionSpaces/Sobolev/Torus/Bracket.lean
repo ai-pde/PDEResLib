@@ -1,6 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.Basic
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.PoissonSummation
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.PeetreInequality
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.PeetreInequality
 import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 
 /-!
@@ -53,7 +53,7 @@ theorem bracket_eq_sqrt_norm (k : d → ℤ) :
 /-- `|k − m|² = |m − k|²`. -/
 theorem normSq_sub_comm (k m : d → ℤ) : normSq (k - m) = normSq (m - k) := by
   unfold normSq
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [Pi.sub_apply, Int.cast_sub]
   ring
 
@@ -69,19 +69,19 @@ private theorem rpow_bracket_eq_half (k : d → ℤ) (s : ℝ) :
 
 /-- **Lattice sums**: `Σₖ ⟨k⟩^{−r} < ∞` for `r > d`. -/
 theorem summable_rpow_bracket_neg {r : ℝ} (hr : (Fintype.card d : ℝ) < r) :
-    Summable fun k : d → ℤ => bracket k ^ (-r) := by
+    Summable fun k : d → ℤ ↦ bracket k ^ (-r) := by
   have hΛ := ZLattice.summable_norm_rpow (PoissonSummation.Λ (ι := d)) (-r)
     (by rw [PoissonSummation.finrank_Λ]; linarith)
-  have hZ : Summable fun m : d → ℤ => ‖PoissonSummation.latticePt m‖ ^ (-r) := by
+  have hZ : Summable fun m : d → ℤ ↦ ‖PoissonSummation.latticePt m‖ ^ (-r) := by
     have := hΛ.comp_injective (PoissonSummation.latticeEquiv (ι := d)).injective
     simpa [Function.comp_def] using this
   refine Summable.of_norm_bounded_eventually hZ ?_
   filter_upwards [(Set.finite_singleton (0 : d → ℤ)).compl_mem_cofinite] with k hk
   have hk0 : k ≠ 0 := hk
   have hpos : 0 < ‖PoissonSummation.latticePt k‖ := by
-    refine norm_pos_iff.2 fun h0 => hk0 ?_
+    refine norm_pos_iff.2 fun h0 ↦ hk0 ?_
     ext i
-    have := congrArg (fun x : EuclideanSpace ℝ d => x i) h0
+    have := congrArg (fun x : EuclideanSpace ℝ d ↦ x i) h0
     simpa using this
   rw [Real.norm_of_nonneg (rpow_bracket_pos k _).le]
   have hd : (0 : ℝ) ≤ Fintype.card d := Nat.cast_nonneg _

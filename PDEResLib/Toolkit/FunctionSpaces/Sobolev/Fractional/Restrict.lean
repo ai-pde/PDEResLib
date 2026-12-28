@@ -62,7 +62,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 /-- **Restriction**: `W^{s,p}(Ω) ⊆ W^{s,p}(Ω')` for open `Ω' ⊆ Ω`. -/
 theorem MemWsp.mono_set [SFinite μ] (h : MemWsp μ Ω p s f) (hΩ : Ω' ≤ Ω) :
     MemWsp μ Ω' p s f := by
-  refine ⟨h.1.mono_set hΩ, fun hs => ?_⟩
+  refine ⟨h.1.mono_set hΩ, fun hs ↦ ?_⟩
   have hD := h.1.hasWeakFTaylorSeriesUpTo
   rw [fracDiffENorm_congr_ae ((hD.mono_set hΩ).weakIteratedFDeriv_ae_eq le_rfl)]
   exact (fracDiffENorm_mono_set hΩ _).trans_lt (h.2 hs)
@@ -113,7 +113,7 @@ theorem norm_restrictₗ_le (hΩ : Ω' ≤ Ω) (u : WspSpace μ Ω p s F) :
   · exact WkpSpace.norm_restrictₗ_le hΩ u.toWkpSpace
   by_cases hs : Int.fract s = 0
   · simp [fracDiffQuotLp_of_fract_eq_zero hs]
-  rw [toProdLp_snd, toProdLp_snd, ← enorm_le_iff_norm_le, enorm_fracDiffQuotLp hs,
+  rw [toProdLp_snd, toProdLp_snd, ← eNorm_le_iff_norm_le, enorm_fracDiffQuotLp hs,
     enorm_fracDiffQuotLp hs, homogeneousWspENorm_congr_ae (coeFn_restrictₗ hΩ u)]
   exact homogeneousWspENorm_mono_set hΩ _
 
@@ -121,7 +121,7 @@ variable (p s F) in
 /-- **Restriction** `W^{s,p}(Ω; F) → W^{s,p}(Ω'; F)` to an open subset `Ω' ⊆ Ω`, a continuous
 linear map of norm at most `1`. -/
 def restrict (hΩ : Ω' ≤ Ω) : WspSpace μ Ω p s F →L[ℝ] WspSpace μ Ω' p s F :=
-  (restrictₗ p s F hΩ).mkContinuous 1 fun u => by simpa using norm_restrictₗ_le hΩ u
+  (restrictₗ p s F hΩ).mkContinuous 1 fun u ↦ by simpa using norm_restrictₗ_le hΩ u
 
 /-- The restriction of `u` is a.e. equal to `u` on `Ω'`. -/
 theorem coeFn_restrict (hΩ : Ω' ≤ Ω) (u : WspSpace μ Ω p s F) :

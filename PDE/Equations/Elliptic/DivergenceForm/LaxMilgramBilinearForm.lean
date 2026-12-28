@@ -26,8 +26,8 @@ theorem laxMilgram_of_bilin_bound {V : Type*} [NormedAddCommGroup V] [InnerProdu
     [CompleteSpace V] (a : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) {M α : ℝ} (hα : 0 < α)
     (hbdd : ∀ u v : V, |a u v| ≤ M * ‖u‖ * ‖v‖) (hcoer : ∀ v : V, α * ‖v‖ ^ 2 ≤ a v v)
     (ℓ : V →L[ℝ] ℝ) : ∃! u : V, ∀ v : V, a u v = ℓ v :=
-  laxMilgram_of_coercive (LinearMap.mkContinuous₂ a M fun u v => by
-    rw [Real.norm_eq_abs]; exact hbdd u v) hα (fun v => hcoer v) ℓ
+  laxMilgram_of_coercive (LinearMap.mkContinuous₂ a M fun u v ↦ by
+    rw [Real.norm_eq_abs]; exact hbdd u v) hα (fun v ↦ hcoer v) ℓ
 
 /-- **A priori bound in Lax–Milgram**: if `a(v,v) ≥ α ‖v‖²` with `α > 0` and `a(u, v) = ℓ(v)` for
 all `v`, then `‖u‖ ≤ α⁻¹ ‖ℓ‖_{V*}` (`α ‖u‖² ≤ a(u,u) = ℓ(u) ≤ ‖ℓ‖ ‖u‖`). -/
@@ -56,6 +56,6 @@ theorem laxMilgram_of_bilin_bound_with_estimate {V : Type*} [NormedAddCommGroup 
     (ℓ : V →L[ℝ] ℝ) :
     (∃! u : V, ∀ v : V, a u v = ℓ v) ∧ ∀ u : V, (∀ v : V, a u v = ℓ v) → ‖u‖ ≤ α⁻¹ * ‖ℓ‖ :=
   ⟨laxMilgram_of_bilin_bound a hα hbdd hcoer ℓ,
-    fun _ hu => norm_le_of_coercive_solution a hα hcoer ℓ hu⟩
+    fun _ hu ↦ norm_le_of_coercive_solution a hα hcoer ℓ hu⟩
 
 end Elliptic

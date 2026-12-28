@@ -39,18 +39,18 @@ def complexRotationWeakerTriple : WeakerTriple ℂ ℂ ℂ complexRotationExampl
   skewForm := (innerSL ℝ).comp complexRotation
   skewConst := 0
   skewConst_nonneg := le_rfl
-  abs_skewForm_self_le := fun w => by
+  abs_skewForm_self_le := fun w ↦ by
     have h : ((innerSL ℝ).comp complexRotation : ℂ →L[ℝ] ℂ →L[ℝ] ℝ) w w = 0 :=
       inner_complexRotation_self w
     simp only [ContinuousLinearMap.id_apply, h, abs_zero, zero_mul, le_refl]
-  gardingForm := fun _ => innerSL ℝ
+  gardingForm := fun _ ↦ innerSL ℝ
   memLp_gardingForm := memLp_const (innerSL ℝ : ℂ →L[ℝ] ℂ →L[ℝ] ℝ)
   gardingConst := 1
   gardingConst_nonneg := zero_le_one
   gardingCoeff := 0
   integrableOn_gardingCoeff := integrableOn_zero
-  gardingCoeff_nonneg := Eventually.of_forall fun _ => le_rfl
-  garding := Eventually.of_forall fun _ w => by
+  gardingCoeff_nonneg := Eventually.of_forall fun _ ↦ le_rfl
+  garding := Eventually.of_forall fun _ w ↦ by
     simp only [ContinuousLinearMap.id_apply, one_mul, Pi.zero_apply, zero_mul, sub_zero]
     exact (real_inner_self_eq_norm_sq w).ge
 
@@ -68,10 +68,10 @@ theorem complexRotationExample_existsUnique (u₀ : ℂ) {F : ℝ → StrongDual
       ∀ v : ℝ → ℂ, MemLp v 2 (volume.restrict (Ioo 0 1)) →
         complexRotationExample.IsWeakSolution u₀ F v → v =ᵐ[volume.restrict (Ioo 0 1)] u := by
   obtain ⟨u, hu, -, -⟩ := complexRotationExample_exists_weak_solution u₀ hF
-  refine ⟨u, hu, fun v hv hsol => ?_⟩
+  refine ⟨u, hu, fun v hv hsol ↦ ?_⟩
   exact complexRotationExample.ae_eq_of_isWeakSolution complexRotationWeakerTriple
-    dense_span_univ (fun φ _ => ⟨φ, fun _ => rfl, fun _ => rfl, Eventually.of_forall
-      fun _ _ => rfl⟩) hv (Lp.memLp u) hsol hu
+    dense_span_univ (fun φ _ ↦ ⟨φ, fun _ ↦ rfl, fun _ ↦ rfl, Eventually.of_forall
+      fun _ _ ↦ rfl⟩) hv (Lp.memLp u) hsol hu
 
 /-- The model problem with the skew form given as a partially defined map on `ℂ` (domain `ℂ`)
 and trivial truncations `P N = 1`. -/
@@ -82,34 +82,34 @@ def complexRotationProjected : ProjectedEvolutionData ℂ ℂ ℂ where
   incWH := ContinuousLinearMap.id ℝ ℂ
   injective := Function.injective_id
   denseRange := Function.Surjective.denseRange Function.surjective_id
-  proj := fun _ => ContinuousLinearMap.id ℝ ℂ
-  proj_proj := fun _ _ => rfl
-  inner_proj_left := fun _ _ _ => rfl
-  tendsto_proj := fun _ => tendsto_const_nhds
-  projV := fun _ => LinearMap.id
-  incWH_incVW_projV := fun _ _ => rfl
+  proj := fun _ ↦ ContinuousLinearMap.id ℝ ℂ
+  proj_proj := fun _ _ ↦ rfl
+  inner_proj_left := fun _ _ _ ↦ rfl
+  tendsto_proj := fun _ ↦ tendsto_const_nhds
+  projV := fun _ ↦ LinearMap.id
+  incWH_incVW_projV := fun _ _ ↦ rfl
   skewForm := ((innerSL ℝ).comp complexRotation : ℂ →L[ℝ] StrongDual ℝ ℂ).toLinearMap.toPMap ⊤
-  projV_mem_domain := fun _ _ => Submodule.mem_top
-  skewForm_projV := fun _ _ _ => rfl
-  exists_norm_skewForm_projV_le := fun _ =>
-    ⟨‖((innerSL ℝ).comp complexRotation : ℂ →L[ℝ] StrongDual ℝ ℂ)‖, fun v => by
+  projV_mem_domain := fun _ _ ↦ Submodule.mem_top
+  skewForm_projV := fun _ _ _ ↦ rfl
+  exists_norm_skewForm_projV_le := fun _ ↦
+    ⟨‖((innerSL ℝ).comp complexRotation : ℂ →L[ℝ] StrongDual ℝ ℂ)‖, fun v ↦ by
       exact ContinuousLinearMap.le_opNorm
         ((innerSL ℝ).comp complexRotation : ℂ →L[ℝ] StrongDual ℝ ℂ) v⟩
   skewConst := 0
   skewConst_nonneg := le_rfl
-  abs_skewForm_self_le := fun d => by
+  abs_skewForm_self_le := fun d ↦ by
     change |((innerSL ℝ).comp complexRotation : ℂ →L[ℝ] ℂ →L[ℝ] ℝ) d d| ≤ 0 * ‖(d : ℂ)‖ ^ 2
     rw [show ((innerSL ℝ).comp complexRotation : ℂ →L[ℝ] ℂ →L[ℝ] ℝ) d d = 0 from
       inner_complexRotation_self d, abs_zero, zero_mul]
-  gardingForm := fun _ => innerSL ℝ
+  gardingForm := fun _ ↦ innerSL ℝ
   memLp_gardingForm :=
     memLp_const (μ := volume.restrict (Ioo (0 : ℝ) 1)) (innerSL ℝ : ℂ →L[ℝ] ℂ →L[ℝ] ℝ)
   gardingConst := 1
   gardingConst_pos := one_pos
   gardingCoeff := 0
   integrableOn_gardingCoeff := integrableOn_zero
-  gardingCoeff_nonneg := Eventually.of_forall fun _ => le_rfl
-  garding := Eventually.of_forall fun _ v => by
+  gardingCoeff_nonneg := Eventually.of_forall fun _ ↦ le_rfl
+  garding := Eventually.of_forall fun _ v ↦ by
     simp only [ContinuousLinearMap.id_apply, one_mul, Pi.zero_apply, zero_mul, sub_zero]
     exact (real_inner_self_eq_norm_sq v).ge
 
@@ -130,9 +130,9 @@ theorem complexRotationProjected_existsUnique (u₀ : ℂ) {F : ℝ → StrongDu
     simp [ProjectedEvolutionData.energyBound, complexRotationProjected]
   obtain ⟨u, hu, h1, -⟩ := complexRotationProjected.exists_weak_solution u₀ (F := F) hF
   rw [hE] at h1
-  refine ⟨u, hu, h1, fun v hv hsol => ?_⟩
+  refine ⟨u, hu, h1, fun v hv hsol ↦ ?_⟩
   exact complexRotationProjected.ae_eq_of_isWeakSolution complexRotationWeakerTriple
-    dense_span_univ (fun φ _ => ⟨φ, Submodule.mem_top, fun _ => rfl, fun _ => rfl,
-      Eventually.of_forall fun _ _ => rfl⟩) hv (Lp.memLp u) hsol hu
+    dense_span_univ (fun φ _ ↦ ⟨φ, Submodule.mem_top, fun _ ↦ rfl, fun _ ↦ rfl,
+      Eventually.of_forall fun _ _ ↦ rfl⟩) hv (Lp.memLp u) hsol hu
 
 end PDEResLib.LinearEvolutionData

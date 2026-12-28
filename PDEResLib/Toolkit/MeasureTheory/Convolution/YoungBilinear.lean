@@ -50,9 +50,9 @@ omit [NormedSpace ℝ G] [BorelSpace G] [FiniteDimensional ℝ G] [μ.IsAddHaarM
 theorem enorm_convolution_le_bilin (k : G → E) (f : G → F) (x : G) :
     ‖(k ⋆[L, μ] f) x‖ₑ ≤ ‖L‖ₑ * ∫⁻ t, ‖k t‖ₑ * ‖f (x - t)‖ₑ ∂μ := by
   rw [convolution_def]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
-  rw [← lintegral_const_mul' _ _ enorm_ne_top]
-  exact lintegral_mono fun t => enorm_bilin_apply_le L _ _
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
+  rw [← lintegral_const_mul' _ _ eNorm_ne_top]
+  exact lintegral_mono fun t ↦ enorm_bilin_apply_le L _ _
 
 /-! ### Finite exponents -/
 
@@ -65,19 +65,19 @@ theorem eLpNorm_convolution_le_bilin_of_real {k : G → E} {f : G → F}
       ‖L‖ₑ * (eLpNorm k (ENNReal.ofReal r) μ * eLpNorm f (ENNReal.ofReal p) μ) := by
   have hp0 : 0 < p := by linarith
   have hr0 : 0 < r := by linarith
-  set K : G → ℝ≥0∞ := fun t => ‖k t‖ₑ with hKdef
-  set F : G → ℝ≥0∞ := fun t => ‖f t‖ₑ with hFdef
-  have hK : AEMeasurable K μ := hk.enorm
-  have hF : AEMeasurable F μ := hf.enorm
+  set K : G → ℝ≥0∞ := fun t ↦ ‖k t‖ₑ with hKdef
+  set F : G → ℝ≥0∞ := fun t ↦ ‖f t‖ₑ with hFdef
+  have hK : AEMeasurable K μ := hk.eNorm
+  have hF : AEMeasurable F μ := hf.eNorm
   set A := ∫⁻ t, K t ^ r ∂μ with hA
   set B := ∫⁻ t, F t ^ p ∂μ with hB
   have hkA : eLpNorm k (ENNReal.ofReal r) μ = A ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f (ENNReal.ofReal p) μ = B ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top,
+  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top (by fun_prop),
     ENNReal.toReal_ofReal hq.le]
   have hpt : ∀ x, ‖(k ⋆[L, μ] f) x‖ₑ ^ q ≤ ‖L‖ₑ ^ q * (∫⁻ t, K t * F (x - t) ∂μ) ^ q := by
     intro x
@@ -87,7 +87,7 @@ theorem eLpNorm_convolution_le_bilin_of_real {k : G → E} {f : G → F}
     calc ∫⁻ x, ‖(k ⋆[L, μ] f) x‖ₑ ^ q ∂μ
         ≤ ∫⁻ x, ‖L‖ₑ ^ q * (∫⁻ t, K t * F (x - t) ∂μ) ^ q ∂μ := lintegral_mono hpt
       _ = ‖L‖ₑ ^ q * ∫⁻ x, (∫⁻ t, K t * F (x - t) ∂μ) ^ q ∂μ := lintegral_const_mul' _ _
-          (ENNReal.rpow_ne_top_of_nonneg hq.le enorm_ne_top)
+          (ENNReal.rpow_ne_top_of_nonneg hq.le eNorm_ne_top)
       _ ≤ ‖L‖ₑ ^ q * (A ^ (q / r) * B ^ (q / p)) := by
           gcongr
           exact lintegral_rpow_lintegral_mul_le μ hK hF hp hr hq hpqr
@@ -110,52 +110,54 @@ theorem eLpNorm_convolution_le_bilin_top {k : G → E} {f : G → F} (hk : AEStr
       ‖L‖ₑ * (eLpNorm k (ENNReal.ofReal r) μ * eLpNorm f (ENNReal.ofReal p) μ) := by
   have hp0 : 0 < p := hpr.pos
   have hr0 : 0 < r := hpr.symm.pos
-  have hK : AEMeasurable (fun t => ‖k t‖ₑ) μ := hk.enorm
-  have hF : AEMeasurable (fun t => ‖f t‖ₑ) μ := hf.enorm
+  have hK : AEMeasurable (fun t ↦ ‖k t‖ₑ) μ := hk.eNorm
+  have hF : AEMeasurable (fun t ↦ ‖f t‖ₑ) μ := hf.eNorm
   have hkA : eLpNorm k (ENNReal.ofReal r) μ = (∫⁻ t, ‖k t‖ₑ ^ r ∂μ) ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f (ENNReal.ofReal p) μ = (∫⁻ t, ‖f t‖ₑ ^ p ∂μ) ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_exponent_top]
-  refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x => ?_)
+  rw [hkA, hfB, eLpNorm_exponent_top (by fun_prop)]
+  refine eLpNormEssSup_le_of_ae_eNorm_bound (Eventually.of_forall fun x ↦ ?_)
   refine (enorm_convolution_le_bilin μ L k f x).trans ?_
   gcongr
-  have hFx : AEMeasurable (fun t => ‖f (x - t)‖ₑ) μ :=
+  have hFx : AEMeasurable (fun t ↦ ‖f (x - t)‖ₑ) μ :=
     hF.comp_quasiMeasurePreserving (Measure.measurePreserving_sub_left μ x).quasiMeasurePreserving
-  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpr.symm (f := fun t => ‖k t‖ₑ)
-    (g := fun t => ‖f (x - t)‖ₑ) hK hFx
+  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpr.symm (f := fun t ↦ ‖k t‖ₑ)
+    (g := fun t ↦ ‖f (x - t)‖ₑ) hK hFx
   simp only [Pi.mul_apply] at h
   refine h.trans (le_of_eq ?_)
   congr 2
-  exact lintegral_sub_left_eq_self (fun t => ‖f t‖ₑ ^ p) x
+  exact lintegral_sub_left_eq_self (fun t ↦ ‖f t‖ₑ ^ p) x
 
 /-- **`r = ∞`, `p = 1`**: `‖k ⋆[L] f‖_{L^∞} ≤ ‖L‖ ‖k‖_{L^∞} ‖f‖_{L¹}`. -/
 theorem eLpNorm_convolution_le_bilin_top_left {k : G → E} {f : G → F}
-    (hf : AEStronglyMeasurable f μ) :
+    (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) :
     eLpNorm (k ⋆[L, μ] f) ∞ μ ≤ ‖L‖ₑ * (eLpNorm k ∞ μ * eLpNorm f 1 μ) := by
-  have hF : AEMeasurable (fun t => ‖f t‖ₑ) μ := hf.enorm
-  rw [eLpNorm_exponent_top, eLpNorm_exponent_top, eLpNorm_one_eq_lintegral_enorm]
-  refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x => ?_)
+  have hF : AEMeasurable (fun t ↦ ‖f t‖ₑ) μ := hf.eNorm
+  rw [eLpNorm_exponent_top (hk.convolution _ hf), eLpNorm_exponent_top hk,
+    eLpNorm_one_eq_lintegral_eNorm hf]
+  refine eLpNormEssSup_le_of_ae_eNorm_bound (Eventually.of_forall fun x ↦ ?_)
   refine (enorm_convolution_le_bilin μ L k f x).trans ?_
   gcongr
-  have hFx : AEMeasurable (fun t => ‖f (x - t)‖ₑ) μ :=
+  have hFx : AEMeasurable (fun t ↦ ‖f (x - t)‖ₑ) μ :=
     hF.comp_quasiMeasurePreserving (Measure.measurePreserving_sub_left μ x).quasiMeasurePreserving
   calc ∫⁻ t, ‖k t‖ₑ * ‖f (x - t)‖ₑ ∂μ ≤ ∫⁻ t, eLpNormEssSup k μ * ‖f (x - t)‖ₑ ∂μ := by
         refine lintegral_mono_ae ?_
         filter_upwards [ae_le_eLpNormEssSup (f := k) (μ := μ)] with t ht
         gcongr
     _ = eLpNormEssSup k μ * ∫⁻ t, ‖f t‖ₑ ∂μ := by
-        rw [lintegral_const_mul'' _ hFx, lintegral_sub_left_eq_self (fun t => ‖f t‖ₑ) x]
+        rw [lintegral_const_mul'' _ hFx, lintegral_sub_left_eq_self (fun t ↦ ‖f t‖ₑ) x]
 
 /-- **`p = ∞`, `r = 1`**: `‖k ⋆[L] f‖_{L^∞} ≤ ‖L‖ ‖k‖_{L¹} ‖f‖_{L^∞}`. -/
 theorem eLpNorm_convolution_le_bilin_top_right {k : G → E} {f : G → F}
-    (hk : AEStronglyMeasurable k μ) :
+    (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) :
     eLpNorm (k ⋆[L, μ] f) ∞ μ ≤ ‖L‖ₑ * (eLpNorm k 1 μ * eLpNorm f ∞ μ) := by
-  have hK : AEMeasurable (fun t => ‖k t‖ₑ) μ := hk.enorm
-  rw [eLpNorm_exponent_top, eLpNorm_exponent_top, eLpNorm_one_eq_lintegral_enorm]
-  refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x => ?_)
+  have hK : AEMeasurable (fun t ↦ ‖k t‖ₑ) μ := hk.eNorm
+  rw [eLpNorm_exponent_top (hk.convolution _ hf), eLpNorm_exponent_top hf,
+    eLpNorm_one_eq_lintegral_eNorm hk]
+  refine eLpNormEssSup_le_of_ae_eNorm_bound (Eventually.of_forall fun x ↦ ?_)
   refine (enorm_convolution_le_bilin μ L k f x).trans ?_
   gcongr
   have hae : ∀ᵐ t ∂μ, ‖f (x - t)‖ₑ ≤ eLpNormEssSup f μ :=
@@ -193,7 +195,7 @@ theorem eLpNorm_convolution_le_bilin {k : G → E} {f : G → F} (hk : AEStrongl
       rw [hq, ENNReal.inv_top, add_zero] at hpqr
       exact ENNReal.inv_eq_one.mp hpqr
     subst hq; subst hr1
-    exact eLpNorm_convolution_le_bilin_top_right μ L hk
+    exact eLpNorm_convolution_le_bilin_top_right μ L hk hf
   by_cases hrt : r = ∞
   · subst hrt
     rw [ENNReal.inv_top, add_zero] at hpqr
@@ -202,7 +204,7 @@ theorem eLpNorm_convolution_le_bilin {k : G → E} {f : G → F} (hk : AEStrongl
       rw [hq, ENNReal.inv_top, add_zero] at hpqr
       exact ENNReal.inv_eq_one.mp hpqr
     subst hq; subst hp1
-    exact eLpNorm_convolution_le_bilin_top_left μ L hf
+    exact eLpNorm_convolution_le_bilin_top_left μ L hk hf
   have hpR : 1 ≤ p.toReal := by
     rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hpt hp
   have hrR : 1 ≤ r.toReal := by
@@ -266,8 +268,8 @@ theorem convolution_mul_apply (k f : G → ℂ) (x : G) :
     (k ⋆[ContinuousLinearMap.mul ℝ ℂ, μ] f) x = ∫ y, k (x - y) * f y ∂μ := by
   rw [convolution_def]
   show ∫ t, k t * f (x - t) ∂μ = _
-  rw [← integral_sub_left_eq_self (fun t => k t * f (x - t)) μ x]
-  refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+  rw [← integral_sub_left_eq_self (fun t ↦ k t * f (x - t)) μ x]
+  refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
   show k (x - y) * f (x - (x - y)) = k (x - y) * f y
   rw [_root_.sub_sub_cancel]
 

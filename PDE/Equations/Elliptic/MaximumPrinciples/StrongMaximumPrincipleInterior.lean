@@ -22,20 +22,20 @@ private lemma ellipticOp_const_zero {n : ℕ}
     (A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n) → Fin n → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
-    ellipticOp A b (fun _ => 0) (fun _ : EuclideanSpace ℝ (Fin n) => (0 : ℝ)) x = 0 := by
+    ellipticOp A b (fun _ ↦ 0) (fun _ : EuclideanSpace ℝ (Fin n) ↦ (0 : ℝ)) x = 0 := by
   unfold ellipticOp
   have h_hess : ∀ i j : Fin n,
-      hessianEntry (fun _ : EuclideanSpace ℝ (Fin n) => (0 : ℝ)) x i j = 0 := by
+      hessianEntry (fun _ : EuclideanSpace ℝ (Fin n) ↦ (0 : ℝ)) x i j = 0 := by
     intro i j
     simp [hessianEntry, iteratedFDeriv_const_of_ne (by norm_num : (2 : ℕ) ≠ 0)]
   have h_fderiv : ∀ i : Fin n,
-      fderiv ℝ (fun _ : EuclideanSpace ℝ (Fin n) => (0 : ℝ)) x (EuclideanSpace.single i 1) = 0 := by
+      fderiv ℝ (fun _ : EuclideanSpace ℝ (Fin n) ↦ (0 : ℝ)) x (EuclideanSpace.single i 1) = 0 := by
     intro i
-    have : fderiv ℝ (fun _ : EuclideanSpace ℝ (Fin n) => (0 : ℝ)) x = 0 :=
+    have : fderiv ℝ (fun _ : EuclideanSpace ℝ (Fin n) ↦ (0 : ℝ)) x = 0 :=
       (hasFDerivAt_const (0 : ℝ) x).fderiv
     rw [this]; simp
-  simp only [Pi.zero_apply, zero_mul, add_zero, h_hess, h_fderiv, mul_zero,
-    Finset.sum_const_zero, neg_zero, zero_add]
+  simp only [add_zero, h_hess, h_fderiv, mul_zero,
+    Finset.sum_const_zero, neg_zero]
 
 /-- The elliptic operator negates: `L(-u) = -L(u)`. -/
 private lemma ellipticOp_neg_eq {n : ℕ}
@@ -43,10 +43,10 @@ private lemma ellipticOp_neg_eq {n : ℕ}
     {b : EuclideanSpace ℝ (Fin n) → Fin n → ℝ}
     {u : EuclideanSpace ℝ (Fin n) → ℝ} {x : EuclideanSpace ℝ (Fin n)}
     (hu : ContDiffAt ℝ 2 u x) :
-    ellipticOp A b (fun _ => 0) (fun y => -u y) x =
-      -ellipticOp A b (fun _ => 0) u x := by
-  have heq : (fun y => -u y) =
-      (fun y => (fun _ : EuclideanSpace ℝ (Fin n) => (0 : ℝ)) y + (-1 : ℝ) * u y) := by
+    ellipticOp A b (fun _ ↦ 0) (fun y ↦ -u y) x =
+      -ellipticOp A b (fun _ ↦ 0) u x := by
+  have heq : (fun y ↦ -u y) =
+      (fun y ↦ (fun _ : EuclideanSpace ℝ (Fin n) ↦ (0 : ℝ)) y + (-1 : ℝ) * u y) := by
     ext y; simp
   rw [heq, ellipticOp_add_mul contDiffAt_const hu (-1), ellipticOp_const_zero]
   ring
@@ -60,12 +60,12 @@ theorem strong_max_principle_interior {n : ℕ} {U : Set (EuclideanSpace ℝ (Fi
     (hA : IsUniformlyElliptic A U θ) (hAsymm : ∀ x ∈ U, (A x).IsSymm)
     (hAbd : ∀ x ∈ U, ∀ i j, |A x i j| ≤ K) (hb : ∀ x ∈ U, ∀ i, |b x i| ≤ M)
     {u : EuclideanSpace ℝ (Fin n) → ℝ} (hu_smooth : ∀ x ∈ U, ContDiffAt ℝ 2 u x)
-    (hsub : ∀ x ∈ U, ellipticOp A b (fun _ => 0) u x ≤ 0)
+    (hsub : ∀ x ∈ U, ellipticOp A b (fun _ ↦ 0) u x ≤ 0)
     {xm : EuclideanSpace ℝ (Fin n)} (hxm : xm ∈ U) (hmax : ∀ x ∈ U, u x ≤ u xm) :
     ∀ x ∈ U, u x = u xm := by
   -- u is continuous on U (from C² smoothness)
   have hu_cont_U : ContinuousOn u U :=
-    fun x hx => (hu_smooth x hx).continuousAt.continuousWithinAt
+    fun x hx ↦ (hu_smooth x hx).continuousAt.continuousWithinAt
   -- V₁ = {x ∈ U | u x = u xm} is open: for each point, strong_max_principle on a ball gives a
   -- neighbourhood inside V₁
   have hV₁_open : IsOpen (U ∩ u ⁻¹' {u xm}) := by
@@ -78,19 +78,19 @@ theorem strong_max_principle_interior {n : ℕ} {U : Set (EuclideanSpace ℝ (Fi
     have hcl_sub : closure (Metric.ball x (r / 2)) ⊆ U :=
       (Metric.closure_ball_subset_closedBall.trans
         (Metric.closedBall_subset_ball (by linarith : r / 2 < r))).trans hball_r
-    refine ⟨Metric.ball x (r / 2), fun z hz => ⟨hball_sub hz, ?_⟩, Metric.isOpen_ball,
+    refine ⟨Metric.ball x (r / 2), fun z hz ↦ ⟨hball_sub hz, ?_⟩, Metric.isOpen_ball,
            Metric.mem_ball_self hr2⟩
     have := strong_max_principle Metric.isOpen_ball
       (convex_ball x (r / 2)).isPreconnected
-      ⟨hA.1, fun y hy ξ => hA.2 y (hball_sub hy) ξ⟩
-      (fun y hy => hAsymm y (hball_sub hy))
-      (fun y hy i j => hAbd y (hball_sub hy) i j)
-      (fun y hy i => hb y (hball_sub hy) i)
+      ⟨hA.1, fun y hy ξ ↦ hA.2 y (hball_sub hy) ξ⟩
+      (fun y hy ↦ hAsymm y (hball_sub hy))
+      (fun y hy i j ↦ hAbd y (hball_sub hy) i j)
+      (fun y hy i ↦ hb y (hball_sub hy) i)
       (hu_cont_U.mono hcl_sub)
-      (fun y hy => hu_smooth y (hball_sub hy))
-      (fun y hy => hsub y (hball_sub hy))
+      (fun y hy ↦ hu_smooth y (hball_sub hy))
+      (fun y hy ↦ hsub y (hball_sub hy))
       (Metric.mem_ball_self hr2)
-      (fun y hy => le_of_le_of_eq (hmax y (hball_sub hy)) hxeq.symm)
+      (fun y hy ↦ le_of_le_of_eq (hmax y (hball_sub hy)) hxeq.symm)
       z hz
     exact this.trans hxeq
   -- V₂ = {x ∈ U | u x < u xm} is open by continuity
@@ -119,14 +119,14 @@ theorem strong_min_principle_interior {n : ℕ} {U : Set (EuclideanSpace ℝ (Fi
     (hA : IsUniformlyElliptic A U θ) (hAsymm : ∀ x ∈ U, (A x).IsSymm)
     (hAbd : ∀ x ∈ U, ∀ i j, |A x i j| ≤ K) (hb : ∀ x ∈ U, ∀ i, |b x i| ≤ M)
     {u : EuclideanSpace ℝ (Fin n) → ℝ} (hu_smooth : ∀ x ∈ U, ContDiffAt ℝ 2 u x)
-    (hsuper : ∀ x ∈ U, 0 ≤ ellipticOp A b (fun _ => 0) u x)
+    (hsuper : ∀ x ∈ U, 0 ≤ ellipticOp A b (fun _ ↦ 0) u x)
     {xm : EuclideanSpace ℝ (Fin n)} (hxm : xm ∈ U) (hmin : ∀ x ∈ U, u xm ≤ u x) :
     ∀ x ∈ U, u x = u xm := by
   -- Apply strong_max_principle_interior to -u
   have h := strong_max_principle_interior hUopen hUconn hA hAsymm hAbd hb
-    (fun x hx => (hu_smooth x hx).neg)
-    (fun x hx => by rw [ellipticOp_neg_eq (hu_smooth x hx)]; linarith [hsuper x hx])
-    hxm (fun x hx => neg_le_neg (hmin x hx))
+    (fun x hx ↦ (hu_smooth x hx).neg)
+    (fun x hx ↦ by rw [ellipticOp_neg_eq (hu_smooth x hx)]; linarith [hsuper x hx])
+    hxm (fun x hx ↦ neg_le_neg (hmin x hx))
   intro x hxU; linarith [h x hxU]
 
 /-- **Harmonic functions**: a nonnegative harmonic function on an open connected set vanishing at
@@ -138,22 +138,22 @@ theorem harmonic_eq_zero_of_nonneg_of_eq_zero {n : ℕ} (_hn : 0 < n)
     {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ U) (hw₀ : w x₀ = 0) : ∀ x ∈ U, w x = 0 := by
   -- w satisfies ellipticOp I 0 0 w = -Δw = 0 ≥ 0, so w is a supersolution.
   -- w ≥ 0 with minimum 0 at x₀. Strong minimum principle gives w constant.
-  have hA : IsUniformlyElliptic (fun _ => (1 : Matrix (Fin n) (Fin n) ℝ)) U 1 := by
-    refine ⟨one_pos, fun x _ ξ => ?_⟩
+  have hA : IsUniformlyElliptic (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) U 1 := by
+    refine ⟨one_pos, fun x _ ξ ↦ ?_⟩
     simp only [one_mul, Matrix.one_mulVec]
     exact le_of_eq (by simp [dotProduct, sq])
   have hAsymm : ∀ x ∈ U, ((1 : Matrix (Fin n) (Fin n) ℝ)).IsSymm :=
-    fun _ _ => Matrix.isSymm_one
+    fun _ _ ↦ Matrix.isSymm_one
   have hAbd : ∀ x ∈ U, ∀ i j, |(1 : Matrix (Fin n) (Fin n) ℝ) i j| ≤ 1 := by
     intro _ _ i j; simp [Matrix.one_apply]; split_ifs <;> norm_num
-  have hbz : ∀ x ∈ U, ∀ i, |(fun (_ : Fin n) => (0 : ℝ)) i| ≤ 0 :=
-    fun _ _ i => by simp
+  have hbz : ∀ x ∈ U, ∀ i, |(fun (_ : Fin n) ↦ (0 : ℝ)) i| ≤ 0 :=
+    fun _ _ i ↦ by simp
   have hsuper : ∀ x ∈ U,
-      0 ≤ ellipticOp (fun _ => 1) (fun _ (_ : Fin n) => 0) (fun _ => 0) w x := by
+      0 ≤ ellipticOp (fun _ ↦ 1) (fun _ (_ : Fin n) ↦ 0) (fun _ ↦ 0) w x := by
     intro x hx
     rw [ellipticOp_identity_eq_neg_laplacian (hw x hx), hharm x hx, neg_zero]
   have h := strong_min_principle_interior hUopen hUconn hA hAsymm hAbd hbz hw hsuper hx₀
-    (fun x hx => by linarith [hnonneg x hx])
+    (fun x hx ↦ by linarith [hnonneg x hx])
   intro x hxU; linarith [h x hxU]
 
 end Elliptic

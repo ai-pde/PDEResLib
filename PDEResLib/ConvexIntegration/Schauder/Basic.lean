@@ -25,7 +25,7 @@ namespace Schauder
 variable {d : ℕ}
 
 /-- The Laplacian `lap u = Σᵢ ∂ᵢ∂ᵢ u`. -/
-noncomputable def lap (u : (Fin d → ℝ) → ℝ) : (Fin d → ℝ) → ℝ := fun x => ∑ i, pd i (pd i u) x
+noncomputable def lap (u : (Fin d → ℝ) → ℝ) : (Fin d → ℝ) → ℝ := fun x ↦ ∑ i, pd i (pd i u) x
 
 variable {u f : (Fin d → ℝ) → ℝ}
 
@@ -53,18 +53,18 @@ theorem contDiff_pd_pd (hu : ContDiff ℝ ∞ u) (i j : Fin d) : ContDiff ℝ �
 
 /-- If `u` is smooth, then the Laplacian of `u` is smooth. -/
 theorem contDiff_lap (hu : ContDiff ℝ ∞ u) : ContDiff ℝ ∞ (lap u) :=
-  ContDiff.sum fun i _ => contDiff_pd_pd hu i i
+  ContDiff.sum fun i _ ↦ contDiff_pd_pd hu i i
 
 /-- If `u` is periodic, then `Schauder.lap u` is periodic. -/
 theorem IsPeriodic.lap (hu : IsPeriodic u) : IsPeriodic (Schauder.lap u) :=
-  IsPeriodic.sum Finset.univ fun i _ => (hu.pd i).pd i
+  IsPeriodic.sum Finset.univ fun i _ ↦ (hu.pd i).pd i
 
 /-- `∂ᵢ (lap u) = lap (∂ᵢ u)`. -/
 theorem pd_lap (hu : ContDiff ℝ ∞ u) (i : Fin d) : pd i (lap u) = lap (pd i u) := by
   unfold Schauder.lap
-  rw [pd_sum _ (fun j _ => (contDiff_pd_pd hu j j).differentiable (by simp))]
+  rw [pd_sum _ (fun j _ ↦ (contDiff_pd_pd hu j j).differentiable (by simp))]
   funext x
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [pd_comm ((contDiff_pd_smooth hu j).of_le (by norm_cast)) i j,
     pd_comm (hu.of_le (by norm_cast)) i j]
 
@@ -76,7 +76,7 @@ theorem lap_add {v : (Fin d → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u) (hv : Co
   simp_rw [pd_add (hu.differentiable (by simp)) (hv.differentiable (by simp))]
   simp only [Pi.add_apply]
   rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [pd_add ((contDiff_pd_smooth hu i).differentiable (by simp))
     ((contDiff_pd_smooth hv i).differentiable (by simp))]
   rfl
@@ -87,7 +87,7 @@ theorem lap_const_smul (hu : ContDiff ℝ ∞ u) (c : ℝ) : lap (c • u) = c �
   funext x
   simp_rw [pd_const_smul (hu.differentiable (by simp))]
   simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [pd_const_smul ((contDiff_pd_smooth hu i).differentiable (by simp))]
   rfl
 

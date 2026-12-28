@@ -71,14 +71,15 @@ variable {V H : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace
 `H`. -/
 def j : H →L[ℝ] StrongDual ℝ V :=
   LinearMap.mkContinuous
-    { toFun := fun h => (innerSL ℝ h).comp G.ι
-      map_add' := fun h k => by ext v; simp
-      map_smul' := fun c h => by ext v; simp }
-    ‖G.ι‖ fun h => ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => by
+    { toFun := fun h ↦ (innerSL ℝ h).comp G.ι
+      map_add' := fun h k ↦ by ext v; simp
+      map_smul' := fun c h ↦ by ext v; simp }
+    ‖G.ι‖ fun h ↦ ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ by
       calc ‖⟪h, G.ι v⟫‖ ≤ ‖h‖ * ‖G.ι v‖ := norm_inner_le_norm _ _
         _ ≤ ‖h‖ * (‖G.ι‖ * ‖v‖) := by gcongr; exact G.ι.le_opNorm v
         _ = ‖G.ι‖ * ‖h‖ * ‖v‖ := by ring
 
+/-- `G.j h v` equals `⟪h, G.ι v⟫`. -/
 @[simp]
 theorem j_apply (h : H) (v : V) : G.j h v = ⟪h, G.ι v⟫ :=
   rfl
@@ -97,24 +98,26 @@ theorem norm_j_apply_le (h : H) : ‖G.j h‖ ≤ ‖G.ι‖ * ‖h‖ :=
 
 /-- An element of `H` orthogonal to the range of `ι` is zero (`ι` has dense range). -/
 theorem eq_zero_of_inner_ι_eq_zero {h : H} (hh : ∀ v, ⟪h, G.ι v⟫ = 0) : h = 0 := by
-  have hall : ∀ x : H, ⟪h, x⟫ = 0 := fun x =>
+  have hall : ∀ x : H, ⟪h, x⟫ = 0 := fun x ↦
     G.denseRange.induction_on x (isClosed_eq (continuous_const.inner continuous_id)
       continuous_const) hh
   exact inner_self_eq_zero.1 (hall h)
 
 /-- `j` is injective, because `ι` has dense range. -/
 theorem j_injective : Function.Injective G.j := by
-  refine (injective_iff_map_eq_zero G.j).2 fun h hh => G.eq_zero_of_inner_ι_eq_zero fun v => ?_
+  refine (injective_iff_map_eq_zero G.j).2 fun h hh ↦ G.eq_zero_of_inner_ι_eq_zero fun v ↦ ?_
   rw [← j_apply, hh]; rfl
 
 /-- The composite embedding `V → H → V'`, `u ↦ ⟪ι u, ι ·⟫`. -/
 def jι : V →L[ℝ] StrongDual ℝ V :=
   G.j.comp G.ι
 
+/-- `G.jι u v` equals `⟪G.ι u, G.ι v⟫`. -/
 @[simp]
 theorem jι_apply (u v : V) : G.jι u v = ⟪G.ι u, G.ι v⟫ :=
   rfl
 
+/-- `G.jι u` equals `G.j (G.ι u)`. -/
 theorem jι_apply_eq (u : V) : G.jι u = G.j (G.ι u) :=
   rfl
 
@@ -136,6 +139,7 @@ def refl (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
   injective := Function.injective_id
   denseRange := denseRange_id
 
+/-- `(refl H).ι` equals `ContinuousLinearMap.id ℝ H`. -/
 @[simp]
 theorem refl_ι : (refl H).ι = ContinuousLinearMap.id ℝ H :=
   rfl
@@ -152,11 +156,11 @@ theorem not_finiteDimensional (hH : ¬FiniteDimensional ℝ H) : ¬FiniteDimensi
   intro hV
   apply hH
   have hcl : IsClosed (LinearMap.range (G.ι : V →ₗ[ℝ] H) : Set H) :=
-    Submodule.closed_of_finiteDimensional _
+    Submodule.isClosed_of_finiteDimensional _
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hcl
   have hrange : Set.range G.ι = Set.univ := by
     rw [← hcl.closure_eq, G.denseRange.closure_range]
-  exact Module.Finite.of_surjective (G.ι : V →ₗ[ℝ] H) fun h =>
+  exact Module.Finite.of_surjective (G.ι : V →ₗ[ℝ] H) fun h ↦
     (Set.ext_iff.1 hrange h).2 (Set.mem_univ h)
 
 /-! ### Hilbert spaces `V` -/

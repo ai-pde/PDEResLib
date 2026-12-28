@@ -47,7 +47,7 @@ where $C'$ depends only on $C,\gamma,\beta,\varepsilon$. -/
 theorem exists_eq_zero_of_level_radius {C γ β ε : ℝ} (hC : 0 < C) (hγ : 0 ≤ γ) (hβ : 0 < β)
     (hε : 0 < ε) :
     ∃ C' : ℝ, 0 < C' ∧ ∀ (U : ℝ → ℝ → ℝ) (k₀ R : ℝ), 0 < R →
-      (∀ k ρ, 0 ≤ U k ρ) → (∀ ρ, Antitone fun k => U k ρ) → (∀ k, Monotone (U k)) →
+      (∀ k ρ, 0 ≤ U k ρ) → (∀ ρ, Antitone fun k ↦ U k ρ) → (∀ k, Monotone (U k)) →
       (∀ k h ρ r, k < h → R / 2 ≤ ρ → ρ < r → r ≤ R →
         U h ρ ≤ C * (r - ρ) ^ (-γ) * (h - k) ^ (-β) * U k r ^ (1 + ε)) →
       U (k₀ + C' * R ^ (-γ / β) * U k₀ R ^ (ε / β)) (R / 2) = 0 := by
@@ -74,12 +74,12 @@ theorem exists_eq_zero_of_level_radius {C γ β ε : ℝ} (hC : 0 < C) (hγ : 0 
       ← Real.rpow_mul hR.le, ← Real.rpow_mul hpos.le, div_mul_cancel₀ _ hβ.ne',
       div_mul_cancel₀ _ hβ.ne', div_mul_cancel₀ _ hβ.ne', Real.rpow_one]
   -- levels `k_n = k₀ + d (1 − 2⁻ⁿ)`, radii `ρ_n = (R/2)(1 + 2⁻ⁿ)`, and `Y_n = U(k_n, ρ_n)`
-  set k : ℕ → ℝ := fun n => k₀ + d * (1 - (1 / 2 : ℝ) ^ n) with hk
-  set ρ : ℕ → ℝ := fun n => R / 2 * (1 + (1 / 2 : ℝ) ^ n) with hρ
-  set Y : ℕ → ℝ := fun n => U (k n) (ρ n) with hY
+  set k : ℕ → ℝ := fun n ↦ k₀ + d * (1 - (1 / 2 : ℝ) ^ n) with hk
+  set ρ : ℕ → ℝ := fun n ↦ R / 2 * (1 + (1 / 2 : ℝ) ^ n) with hρ
+  set Y : ℕ → ℝ := fun n ↦ U (k n) (ρ n) with hY
   set C₀ := (b ^ (1 / ε) * U₀ ^ ε)⁻¹ with hC₀
   have hC₀0 : 0 < C₀ := by positivity
-  have hYrec : ∀ n, Y (n + 1) ≤ C₀ * b ^ n * Y n ^ (1 + ε) := fun n => by
+  have hYrec : ∀ n, Y (n + 1) ≤ C₀ * b ^ n * Y n ^ (1 + ε) := fun n ↦ by
     have ht0 : 0 < (1 / 2 : ℝ) ^ n := by positivity
     have ht1 : (1 / 2 : ℝ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
     have ht2 : (1 / 2 : ℝ) ^ (n + 1) = (1 / 2 : ℝ) ^ n / 2 := by ring
@@ -115,9 +115,9 @@ theorem exists_eq_zero_of_level_radius {C γ β ε : ℝ} (hC : 0 < C) (hγ : 0 
       ← Real.rpow_mul hpos.le, mul_one_div_cancel hε.ne', Real.rpow_one, neg_div,
       Real.rpow_neg hb0.le, show 1 / ε * (1 / ε) = 1 / ε ^ 2 by ring]
     field_simp
-  have hlim := tendsto_zero_of_recurrence hC₀0 hb hε (fun n => hU0 _ _) hYrec hinit
+  have hlim := tendsto_zero_of_recurrence hC₀0 hb hε (fun n ↦ hU0 _ _) hYrec hinit
   -- `U(k₀ + d, R/2) ≤ Y_n → 0`
-  have hle : ∀ n, U (k₀ + d) (R / 2) ≤ Y n := fun n => by
+  have hle : ∀ n, U (k₀ + d) (R / 2) ≤ Y n := fun n ↦ by
     have ht0 : 0 < (1 / 2 : ℝ) ^ n := by positivity
     calc U (k₀ + d) (R / 2) ≤ U (k₀ + d) (ρ n) := hUρ _ (by simp only [hρ]; nlinarith)
       _ ≤ Y n := hUk _ (by simp only [hk]; nlinarith)
@@ -234,13 +234,13 @@ theorem le_of_le_mul_add {ϑ γ : ℝ} (hϑ0 : 0 ≤ ϑ) (hϑ1 : ϑ < 1) (hγ : 
   set L := R₀ - ρ₀ with hL
   have hL0 : 0 < L := by linarith
   -- radii `t_i = ρ₀ + (1 − τⁱ) L`, with `t_{i+1} − t_i = (1 − τ) τⁱ L`
-  set t : ℕ → ℝ := fun i => ρ₀ + (1 - τ ^ i) * L with ht
-  have hti : ∀ i, t i ∈ Set.Icc ρ₀ R₀ := fun i => by
+  set t : ℕ → ℝ := fun i ↦ ρ₀ + (1 - τ ^ i) * L with ht
+  have hti : ∀ i, t i ∈ Set.Icc ρ₀ R₀ := fun i ↦ by
     have := pow_le_one₀ hτ0.le hτ1.le (n := i)
     have := pow_nonneg hτ0.le i
     constructor <;> simp only [ht] <;> nlinarith
   have hstep : ∀ i, f (t i) ≤ ϑ * f (t (i + 1)) +
-      (A * (1 - τ) ^ (-γ) * L ^ (-γ) * (q⁻¹) ^ i + B) := fun i => by
+      (A * (1 - τ) ^ (-γ) * L ^ (-γ) * (q⁻¹) ^ i + B) := fun i ↦ by
     have hd : t (i + 1) - t i = (1 - τ) * τ ^ i * L := by simp only [ht]; ring
     have hpos : 0 < (1 - τ) * τ ^ i * L := mul_pos (mul_pos (by linarith) (pow_pos hτ0 i)) hL0
     have := hrec (t i) (t (i + 1)) (hti i).1 (by linarith) (hti _).2
@@ -251,15 +251,15 @@ theorem le_of_le_mul_add {ϑ γ : ℝ} (hϑ0 : 0 ≤ ϑ) (hϑ1 : ϑ < 1) (hγ : 
   -- the geometric sums are bounded independently of `k`
   have hsum : ∀ k, ∑ i ∈ Finset.range k,
       ϑ ^ i * (A * (1 - τ) ^ (-γ) * L ^ (-γ) * (q⁻¹) ^ i + B) ≤
-        c₁ * (A * L ^ (-γ)) + c₂ * B := fun k => by
-    have hg : ∀ x : ℝ, 0 ≤ x → x < 1 → ∑ i ∈ Finset.range k, x ^ i ≤ 1 / (1 - x) := fun x h0 h1 => by
+        c₁ * (A * L ^ (-γ)) + c₂ * B := fun k ↦ by
+    have hg : ∀ x : ℝ, 0 ≤ x → x < 1 → ∑ i ∈ Finset.range k, x ^ i ≤ 1 / (1 - x) := fun x h0 h1 ↦ by
       have := geom_sum_Ico_le_of_lt_one (m := 0) (n := k) h0 h1
       rwa [← Finset.range_eq_Ico, pow_zero] at this
     have e : ∑ i ∈ Finset.range k, ϑ ^ i * (A * (1 - τ) ^ (-γ) * L ^ (-γ) * (q⁻¹) ^ i + B) =
         A * (1 - τ) ^ (-γ) * L ^ (-γ) * ∑ i ∈ Finset.range k, (ϑ / q) ^ i +
           B * ∑ i ∈ Finset.range k, ϑ ^ i := by
       rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [div_pow, div_eq_mul_inv, inv_pow]; ring
     have h1 := hg _ (by positivity) hϑq
     have h2 := hg _ hϑ0 hϑ1
@@ -269,13 +269,13 @@ theorem le_of_le_mul_add {ϑ γ : ℝ} (hϑ0 : 0 ≤ ϑ) (hϑ1 : ϑ < 1) (hγ : 
     calc _ ≤ A * (1 - τ) ^ (-γ) * L ^ (-γ) * (1 / (1 - ϑ / q)) + B * (1 / (1 - ϑ)) := by gcongr
       _ = _ := by simp only [c₁, c₂]; ring
   -- let `k → ∞`: `ϑᵏ f(t_k) ≤ ϑᵏ M → 0`
-  have hbound : ∀ k, f ρ₀ ≤ ϑ ^ k * M + (c₁ * (A * L ^ (-γ)) + c₂ * B) := fun k => by
+  have hbound : ∀ k, f ρ₀ ≤ ϑ ^ k * M + (c₁ * (A * L ^ (-γ)) + c₂ * B) := fun k ↦ by
     have h0 : t 0 = ρ₀ := by simp [ht]
     have := hunroll k
     rw [h0] at this
     have hfk : f (t k) ≤ M := hM ⟨t k, hti k, rfl⟩
     nlinarith [pow_nonneg hϑ0 k, hsum k]
-  have hlim : Tendsto (fun k : ℕ => ϑ ^ k * M + (c₁ * (A * L ^ (-γ)) + c₂ * B)) atTop
+  have hlim : Tendsto (fun k : ℕ ↦ ϑ ^ k * M + (c₁ * (A * L ^ (-γ)) + c₂ * B)) atTop
       (𝓝 (0 * M + (c₁ * (A * L ^ (-γ)) + c₂ * B))) :=
     ((tendsto_pow_atTop_nhds_zero_of_lt_one hϑ0 hϑ1).mul_const M).add_const _
   have hfin := ge_of_tendsto' hlim hbound

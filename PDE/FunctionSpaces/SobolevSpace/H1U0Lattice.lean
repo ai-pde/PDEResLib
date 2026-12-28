@@ -43,33 +43,33 @@ theorem tendsto_eLpNorm_zero_of_dominated {X : Type*} [MeasurableSpace X] {μ : 
     {p : ℝ≥0∞} (hp0 : p ≠ 0) (hpt : p ≠ ⊤) {f : ℕ → X → ℝ} {g : X → ℝ}
     (hf : ∀ n, AEStronglyMeasurable (f n) μ) (hg : MemLp g p μ)
     (hfg : ∀ n, ∀ᵐ x ∂μ, ‖f n x‖ ≤ ‖g x‖)
-    (hlim : ∀ᵐ x ∂μ, Tendsto (fun n => f n x) atTop (𝓝 0)) :
-    Tendsto (fun n => eLpNorm (f n) p μ) atTop (𝓝 0) := by
+    (hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ eLpNorm (f n) p μ) atTop (𝓝 0) := by
   have hpR : 0 < p.toReal := ENNReal.toReal_pos hp0 hpt
-  have hlint : Tendsto (fun n => ∫⁻ x, ‖f n x‖ₑ ^ p.toReal ∂μ) atTop (𝓝 0) := by
+  have hlint : Tendsto (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ p.toReal ∂μ) atTop (𝓝 0) := by
     have h0 : (∫⁻ (_x : X), ‖(0 : ℝ)‖ₑ ^ p.toReal ∂μ) = 0 := by
       simp [ENNReal.zero_rpow_of_pos hpR]
     rw [← h0]
-    refine tendsto_lintegral_of_dominated_convergence' (fun x => ‖g x‖ₑ ^ p.toReal) ?_ ?_ ?_ ?_
+    refine tendsto_lintegral_of_dominated_convergence' (fun x ↦ ‖g x‖ₑ ^ p.toReal) ?_ ?_ ?_ ?_
     · intro n
-      exact (hf n).aemeasurable.enorm.pow_const _
+      exact (hf n).aemeasurable.eNorm.pow_const _
     · intro n
       filter_upwards [hfg n] with x hx
       refine ENNReal.rpow_le_rpow ?_ hpR.le
       rw [← ofReal_norm, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal hx
     · have := hg.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt] at this
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg.aestronglyMeasurable] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · filter_upwards [hlim] with x hx
-      have h1 : Tendsto (fun n => ‖f n x‖ₑ) atTop (𝓝 ‖(0 : ℝ)‖ₑ) :=
-        (continuous_enorm.tendsto _).comp hx
+      have h1 : Tendsto (fun n ↦ ‖f n x‖ₑ) atTop (𝓝 ‖(0 : ℝ)‖ₑ) :=
+        (continuous_eNorm.tendsto _).comp hx
       have h2 := (ENNReal.continuous_rpow_const (y := p.toReal)).continuousAt.tendsto.comp h1
-      have h3 : Tendsto (fun n => ‖f n x‖ₑ ^ p.toReal) atTop (𝓝 (‖(0 : ℝ)‖ₑ ^ p.toReal)) := h2
+      have h3 : Tendsto (fun n ↦ ‖f n x‖ₑ ^ p.toReal) atTop (𝓝 (‖(0 : ℝ)‖ₑ ^ p.toReal)) := h2
       exact h3
   have heq : ∀ n, eLpNorm (f n) p μ
       = (∫⁻ x, ‖f n x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
-    fun n => eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+    fun n ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (by fun_prop)
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
     rw [ENNReal.zero_rpow_of_pos (by positivity)]
@@ -90,14 +90,14 @@ noncomputable def posPartElem [Fact (1 ≤ p)] (u : WkpU d 1 p U hU) : WkpU d 1 
   ⟨posPartClass hU u.val, posPartClass_mem_WkpU u⟩
 
 theorem posPartElem_coe [Fact (1 ≤ p)] (u : WkpU d 1 p U hU) :
-    ⇑(posPartElem u) =ᵐ[μU d U] fun x => max ((u : (Fin d → ℝ) → ℝ) x) 0 :=
+    ⇑(posPartElem u) =ᵐ[μU d U] fun x ↦ max ((u : (Fin d → ℝ) → ℝ) x) 0 :=
   posPartClass_coe hU u.val
 
 /-- `D u⁺ = 1_{u>0} Du` a.e. -/
 theorem weakDeriv_posPartElem_ae [Fact (1 ≤ p)] (u : WkpU d 1 p U hU) (i : Fin d) :
-    (WkpU.weakDeriv (posPartElem u) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d U] fun x => (if 0 < (u : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0) *
-          (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x :=
+    (WkpU.weakDeriv (posPartElem u) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ)
+      =ᵐ[μU d U] fun x ↦ (if 0 < (u : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0) *
+          (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x :=
   weakDeriv_posPartClass_ae u i
 
 theorem posPartElem_coe_nonneg [Fact (1 ≤ p)] (u : WkpU d 1 p U hU) :
@@ -117,40 +117,40 @@ theorem posPartElem_eq_self [Fact (1 ≤ p)] {u : WkpU d 1 p U hU}
 /-- `uₙ → u` in `W^{1,p}(U)` implies `‖uₙ − u‖_p → 0`. -/
 theorem tendsto_eLpNorm_sub_of_tendsto [Fact (1 ≤ p)] {u : ℕ → WkpU d 1 p U hU}
     {u₀ : WkpU d 1 p U hU} (h : Tendsto u atTop (𝓝 u₀)) :
-    Tendsto (fun n => eLpNorm (fun x => (u n : (Fin d → ℝ) → ℝ) x - (u₀ : (Fin d → ℝ) → ℝ) x)
+    Tendsto (fun n ↦ eLpNorm (fun x ↦ (u n : (Fin d → ℝ) → ℝ) x - (u₀ : (Fin d → ℝ) → ℝ) x)
       p (μU d U)) atTop (𝓝 0) := by
   have h0 := (WkpU.tendsto_iff_all_derivELpNorm.mp h) ⟨0, Nat.succ_pos 1⟩ Fin.elim0
-  refine h0.congr fun n => ?_
+  refine h0.congr fun n ↦ ?_
   simp only [WkpU.derivELpNorm]
   exact eLpNorm_congr_ae (WkpU.coeFn_sub' (u n) u₀)
 
 /-- `uₙ → u` in `W^{1,p}(U)` implies `‖∂ᵢuₙ − ∂ᵢu‖_p → 0`. -/
 theorem tendsto_eLpNorm_weakDeriv_sub_of_tendsto [Fact (1 ≤ p)] {u : ℕ → WkpU d 1 p U hU}
     {u₀ : WkpU d 1 p U hU} (h : Tendsto u atTop (𝓝 u₀)) (i : Fin d) :
-    Tendsto (fun n => eLpNorm (fun x =>
-      (WkpU.weakDeriv (u n) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x
-        - (WkpU.weakDeriv u₀ 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x) p (μU d U))
+    Tendsto (fun n ↦ eLpNorm (fun x ↦
+      (WkpU.weakDeriv (u n) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x
+        - (WkpU.weakDeriv u₀ 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x) p (μU d U))
       atTop (𝓝 0) := by
-  have h1 := (WkpU.tendsto_iff_all_derivELpNorm.mp h) ⟨1, Nat.lt_succ_self 1⟩ (fun _ => i)
-  refine h1.congr fun n => ?_
-  have h2 := WkpU.eLpNorm_weakDeriv_eq (u n - u₀) 1 le_rfl (fun _ => i)
-  have h3 : eLpNorm (WkpU.weakDeriv (u n - u₀) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ)
-      p (μU d U) = eLpNorm (fun x =>
-        (WkpU.weakDeriv (u n) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x
-          - (WkpU.weakDeriv u₀ 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x) p (μU d U) :=
-    eLpNorm_congr_ae (WkpU.weakDeriv_sub (u n) u₀ 1 le_rfl (fun _ => i))
+  have h1 := (WkpU.tendsto_iff_all_derivELpNorm.mp h) ⟨1, Nat.lt_succ_self 1⟩ (fun _ ↦ i)
+  refine h1.congr fun n ↦ ?_
+  have h2 := WkpU.eLpNorm_weakDeriv_eq (u n - u₀) 1 le_rfl (fun _ ↦ i)
+  have h3 : eLpNorm (WkpU.weakDeriv (u n - u₀) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ)
+      p (μU d U) = eLpNorm (fun x ↦
+        (WkpU.weakDeriv (u n) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x
+          - (WkpU.weakDeriv u₀ 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x) p (μU d U) :=
+    eLpNorm_congr_ae (WkpU.weakDeriv_sub (u n) u₀ 1 le_rfl (fun _ ↦ i))
   exact h2.symm.trans h3
 
 /-- A sequence converging in `W^{1,p}(U)` has a subsequence converging a.e. -/
 theorem exists_subseq_ae_tendsto [Fact (1 ≤ p)] {u : ℕ → WkpU d 1 p U hU}
     {u₀ : WkpU d 1 p U hU} (h : Tendsto u atTop (𝓝 u₀)) :
     ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∀ᵐ x ∂(μU d U),
-      Tendsto (fun k => (u (ns k) : (Fin d → ℝ) → ℝ) x) atTop (𝓝 ((u₀ : (Fin d → ℝ) → ℝ) x)) := by
+      Tendsto (fun k ↦ (u (ns k) : (Fin d → ℝ) → ℝ) x) atTop (𝓝 ((u₀ : (Fin d → ℝ) → ℝ) x)) := by
   have hp1 : (1 : ℝ≥0∞) ≤ p := Fact.out
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp1).ne'
-  have hm : TendstoInMeasure (μU d U) (fun n => ((u n : (Fin d → ℝ) → ℝ))) atTop
+  have hm : TendstoInMeasure (μU d U) (fun n ↦ ((u n : (Fin d → ℝ) → ℝ))) atTop
       (u₀ : (Fin d → ℝ) → ℝ) :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 (fun n => (WkpU.memLp (u n)).1) (WkpU.memLp u₀).1
+    tendstoInMeasure_of_tendsto_eLpNorm hp0
       (tendsto_eLpNorm_sub_of_tendsto h)
   exact hm.exists_seq_tendsto_ae
 
@@ -165,59 +165,59 @@ theorem abs_indicator_pos_sub_le_one (a b : ℝ) :
 theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
     {u : ℕ → WkpU d 1 p U hU} {u₀ : WkpU d 1 p U hU} (h : Tendsto u atTop (𝓝 u₀))
     (hae : ∀ᵐ x ∂(μU d U),
-      Tendsto (fun n => (u n : (Fin d → ℝ) → ℝ) x) atTop (𝓝 ((u₀ : (Fin d → ℝ) → ℝ) x))) :
-    Tendsto (fun n => posPartElem (u n)) atTop (𝓝 (posPartElem u₀)) := by
+      Tendsto (fun n ↦ (u n : (Fin d → ℝ) → ℝ) x) atTop (𝓝 ((u₀ : (Fin d → ℝ) → ℝ) x))) :
+    Tendsto (fun n ↦ posPartElem (u n)) atTop (𝓝 (posPartElem u₀)) := by
   have hp1 : (1 : ℝ≥0∞) ≤ p := Fact.out
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp1).ne'
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine WkpU.tendsto_norm_zero_of_components ?_ ?_
   · -- `‖uₙ⁺ − u⁺‖_p ≤ ‖uₙ − u‖_p`
     have h0 := tendsto_eLpNorm_sub_of_tendsto h
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ => bot_le)
-      fun n => ?_
-    refine eLpNorm_mono_ae ?_
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ bot_le)
+      fun n ↦ ?_
+    refine eLpNorm_mono_ae (by fun_prop) ?_
     filter_upwards [WkpU.coeFn_sub' (posPartElem (u n)) (posPartElem u₀), posPartElem_coe (u n),
       posPartElem_coe u₀] with x h1 h2 h3
     rw [h1, h2, h3, Real.norm_eq_abs, Real.norm_eq_abs]
     exact abs_max_sub_max_le_abs _ _ 0
   · intro i
     set Dn : ℕ → (Fin d → ℝ) → ℝ :=
-      fun n => (WkpU.weakDeriv (u n) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) with hDn
+      fun n ↦ (WkpU.weakDeriv (u n) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) with hDn
     set D₀ : (Fin d → ℝ) → ℝ :=
-      (WkpU.weakDeriv u₀ 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) with hD₀
+      (WkpU.weakDeriv u₀ 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) with hD₀
     set a : ℕ → (Fin d → ℝ) → ℝ :=
-      fun n x => if 0 < (u n : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0 with ha
+      fun n x ↦ if 0 < (u n : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0 with ha
     set a₀ : (Fin d → ℝ) → ℝ :=
-      fun x => if 0 < (u₀ : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0 with ha₀
+      fun x ↦ if 0 < (u₀ : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0 with ha₀
     have hDn_meas : ∀ n, AEStronglyMeasurable (Dn n) (μU d U) :=
-      fun n => (WkpU.weakDeriv_memLp (u n) 1 le_rfl (fun _ => i)).1
-    have hD₀_mem : MemLp D₀ p (μU d U) := WkpU.weakDeriv_memLp u₀ 1 le_rfl (fun _ => i)
+      fun n ↦ (WkpU.weakDeriv_memLp (u n) 1 le_rfl (fun _ ↦ i)).aestronglyMeasurable
+    have hD₀_mem : MemLp D₀ p (μU d U) := WkpU.weakDeriv_memLp u₀ 1 le_rfl (fun _ ↦ i)
     have ha_meas : ∀ n, AEStronglyMeasurable (a n) (μU d U) :=
-      fun n => aestronglyMeasurable_indicator_pos (WkpU.aestronglyMeasurable (u n))
+      fun n ↦ aestronglyMeasurable_indicator_pos (WkpU.aestronglyMeasurable (u n))
     have ha₀_meas : AEStronglyMeasurable a₀ (μU d U) :=
       aestronglyMeasurable_indicator_pos (WkpU.aestronglyMeasurable u₀)
     -- the two pieces
-    set A : ℕ → (Fin d → ℝ) → ℝ := fun n x => a n x * (Dn n x - D₀ x) with hA
-    set B : ℕ → (Fin d → ℝ) → ℝ := fun n x => (a n x - a₀ x) * D₀ x with hB
+    set A : ℕ → (Fin d → ℝ) → ℝ := fun n x ↦ a n x * (Dn n x - D₀ x) with hA
+    set B : ℕ → (Fin d → ℝ) → ℝ := fun n x ↦ (a n x - a₀ x) * D₀ x with hB
     have hA_meas : ∀ n, AEStronglyMeasurable (A n) (μU d U) :=
-      fun n => (ha_meas n).mul ((hDn_meas n).sub hD₀_mem.1)
+      fun n ↦ (ha_meas n).mul ((hDn_meas n).sub hD₀_mem.aestronglyMeasurable)
     have hB_meas : ∀ n, AEStronglyMeasurable (B n) (μU d U) :=
-      fun n => ((ha_meas n).sub ha₀_meas).mul hD₀_mem.1
+      fun n ↦ ((ha_meas n).sub ha₀_meas).mul hD₀_mem.aestronglyMeasurable
     -- `A n → 0` in `Lᵖ`
-    have hAlim : Tendsto (fun n => eLpNorm (A n) p (μU d U)) atTop (𝓝 0) := by
+    have hAlim : Tendsto (fun n ↦ eLpNorm (A n) p (μU d U)) atTop (𝓝 0) := by
       have h1 := tendsto_eLpNorm_weakDeriv_sub_of_tendsto h i
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ => bot_le)
-        fun n => ?_
-      refine eLpNorm_mono_ae (ae_of_all _ fun x => ?_)
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ bot_le)
+        fun n ↦ ?_
+      refine eLpNorm_mono_ae (by fun_prop) (ae_of_all _ fun x ↦ ?_)
       simp only [hA, Real.norm_eq_abs, abs_mul]
       calc |a n x| * |Dn n x - D₀ x| ≤ 1 * |Dn n x - D₀ x| :=
             mul_le_mul_of_nonneg_right (abs_indicator_pos_le_one _) (abs_nonneg _)
         _ = |Dn n x - D₀ x| := one_mul _
     -- `B n → 0` in `Lᵖ` by dominated convergence
-    have hBlim : Tendsto (fun n => eLpNorm (B n) p (μU d U)) atTop (𝓝 0) := by
+    have hBlim : Tendsto (fun n ↦ eLpNorm (B n) p (μU d U)) atTop (𝓝 0) := by
       refine tendsto_eLpNorm_zero_of_dominated hp0 hpt hB_meas hD₀_mem ?_ ?_
       · intro n
-        refine ae_of_all _ fun x => ?_
+        refine ae_of_all _ fun x ↦ ?_
         simp only [hB, Real.norm_eq_abs, abs_mul]
         calc |a n x - a₀ x| * |D₀ x| ≤ 1 * |D₀ x| :=
               mul_le_mul_of_nonneg_right (abs_indicator_pos_sub_le_one _ _) (abs_nonneg _)
@@ -228,46 +228,46 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
             hx.eventually (eventually_lt_nhds hneg)
           refine tendsto_const_nhds.congr' ?_
           filter_upwards [hev] with n hn
-          simp only [hB, ha, ha₀, if_neg (not_lt.mpr hn.le), if_neg (not_lt.mpr hneg.le),
+          simp only [hB, ha, ha₀, ite_eq_right (not_lt.mpr hn.le), ite_eq_right (not_lt.mpr hneg.le),
             sub_self, zero_mul]
         · have hD : D₀ x = 0 := hx0 hzero
-          refine tendsto_const_nhds.congr fun n => ?_
+          refine tendsto_const_nhds.congr fun n ↦ ?_
           simp only [hB, hD, mul_zero]
         · have hev : ∀ᶠ n in atTop, 0 < (u n : (Fin d → ℝ) → ℝ) x :=
             hx.eventually (eventually_gt_nhds hpos)
           refine tendsto_const_nhds.congr' ?_
           filter_upwards [hev] with n hn
-          simp only [hB, ha, ha₀, if_pos hn, if_pos hpos, sub_self, zero_mul]
+          simp only [hB, ha, ha₀, ite_eq_left hn, ite_eq_left hpos, sub_self, zero_mul]
     have hsum := hAlim.add hBlim
     rw [add_zero] at hsum
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => bot_le)
-      fun n => ?_
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ ↦ bot_le)
+      fun n ↦ ?_
     have heq : eLpNorm (WkpU.weakDeriv (posPartElem (u n) - posPartElem u₀) 1 le_rfl
-        (fun _ => i) : (Fin d → ℝ) → ℝ) p (μU d U) = eLpNorm (A n + B n) p (μU d U) := by
+        (fun _ ↦ i) : (Fin d → ℝ) → ℝ) p (μU d U) = eLpNorm (A n + B n) p (μU d U) := by
       refine eLpNorm_congr_ae ?_
       filter_upwards [WkpU.weakDeriv_sub (posPartElem (u n)) (posPartElem u₀) 1 le_rfl
-        (fun _ => i), weakDeriv_posPartElem_ae (u n) i, weakDeriv_posPartElem_ae u₀ i]
+        (fun _ ↦ i), weakDeriv_posPartElem_ae (u n) i, weakDeriv_posPartElem_ae u₀ i]
         with x h1 h2 h3
       rw [h1, h2, h3]
       simp only [Pi.add_apply, hA, hB, ha, ha₀, hDn, hD₀]
       ring
     rw [heq]
-    exact eLpNorm_add_le (hA_meas n) (hB_meas n) hp1
+    exact eLpNorm_add_le hp1
 
 /-- **`W^{1,p}`-continuity of the positive part** (`1 ≤ p < ∞`): `uₙ → u` in `W^{1,p}(U)` implies
 `uₙ⁺ → u⁺` in `W^{1,p}(U)`. -/
 theorem tendsto_posPartElem [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
     {u : ℕ → WkpU d 1 p U hU} {u₀ : WkpU d 1 p U hU} (h : Tendsto u atTop (𝓝 u₀)) :
-    Tendsto (fun n => posPartElem (u n)) atTop (𝓝 (posPartElem u₀)) := by
-  refine tendsto_of_subseq_tendsto fun ns hns => ?_
-  have h' : Tendsto (fun k => u (ns k)) atTop (𝓝 u₀) := h.comp hns
+    Tendsto (fun n ↦ posPartElem (u n)) atTop (𝓝 (posPartElem u₀)) := by
+  refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
+  have h' : Tendsto (fun k ↦ u (ns k)) atTop (𝓝 u₀) := h.comp hns
   obtain ⟨ms, hms, hae⟩ := exists_subseq_ae_tendsto h'
   exact ⟨ms, tendsto_posPartElem_of_ae_tendsto hpt (h'.comp hms.tendsto_atTop) hae⟩
 
 /-- The map `u ↦ u⁺` is continuous on `W^{1,p}(U)` (`1 ≤ p < ∞`). -/
 theorem continuous_posPartElem [Fact (1 ≤ p)] (hpt : p ≠ ⊤) :
     Continuous (posPartElem : WkpU d 1 p U hU → WkpU d 1 p U hU) :=
-  SeqContinuous.continuous fun _u _u₀ h => tendsto_posPartElem hpt h
+  SeqContinuous.continuous fun _u _u₀ h ↦ tendsto_posPartElem hpt h
 
 /-! ## Closure lemmas for `W₀^{1,p}(U)` -/
 
@@ -307,7 +307,7 @@ theorem posPartElem_mem_WkpU0_of_mem_baseSet [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
 theorem posPartElem_mem_WkpU0 [Fact (1 ≤ p)] (hpt : p ≠ ⊤) {u : WkpU d 1 p U hU}
     (hu : u ∈ WkpU0 d 1 p U hU) : posPartElem u ∈ WkpU0 d 1 p U hU := by
   obtain ⟨w, hw, hlim⟩ := exists_baseSet_seq_tendsto hu
-  exact mem_WkpU0_of_tendsto (fun n => posPartElem_mem_WkpU0_of_mem_baseSet hpt (hw n))
+  exact mem_WkpU0_of_tendsto (fun n ↦ posPartElem_mem_WkpU0_of_mem_baseSet hpt (hw n))
     (tendsto_posPartElem hpt hlim)
 
 /-- The negative part `u⁻ = max(−u, 0)` as an element of `W^{1,p}(U)`. -/
@@ -315,7 +315,7 @@ noncomputable def negPartElem [Fact (1 ≤ p)] (u : WkpU d 1 p U hU) : WkpU d 1 
   posPartElem (-u)
 
 theorem negPartElem_coe [Fact (1 ≤ p)] (u : WkpU d 1 p U hU) :
-    ⇑(negPartElem u) =ᵐ[μU d U] fun x => max (-(u : (Fin d → ℝ) → ℝ) x) 0 := by
+    ⇑(negPartElem u) =ᵐ[μU d U] fun x ↦ max (-(u : (Fin d → ℝ) → ℝ) x) 0 := by
   filter_upwards [posPartElem_coe (-u), AEEqFun.coeFn_neg (u : (Fin d → ℝ) →ₘ[μU d U] ℝ)]
     with x h1 h2
   rw [negPartElem, h1]
@@ -332,7 +332,7 @@ noncomputable def absElem [Fact (1 ≤ p)] (u : WkpU d 1 p U hU) : WkpU d 1 p U 
   posPartElem u + negPartElem u
 
 theorem absElem_coe [Fact (1 ≤ p)] (u : WkpU d 1 p U hU) :
-    ⇑(absElem u) =ᵐ[μU d U] fun x => |(u : (Fin d → ℝ) → ℝ) x| := by
+    ⇑(absElem u) =ᵐ[μU d U] fun x ↦ |(u : (Fin d → ℝ) → ℝ) x| := by
   filter_upwards [WkpU.coeFn_add (posPartElem u) (negPartElem u), posPartElem_coe u,
     negPartElem_coe u] with x h1 h2 h3
   rw [absElem, h1, h2, h3]
@@ -348,7 +348,7 @@ noncomputable def maxElem [Fact (1 ≤ p)] (u v : WkpU d 1 p U hU) : WkpU d 1 p 
   v + posPartElem (u - v)
 
 theorem maxElem_coe [Fact (1 ≤ p)] (u v : WkpU d 1 p U hU) :
-    ⇑(maxElem u v) =ᵐ[μU d U] fun x => max ((u : (Fin d → ℝ) → ℝ) x) ((v : (Fin d → ℝ) → ℝ) x) := by
+    ⇑(maxElem u v) =ᵐ[μU d U] fun x ↦ max ((u : (Fin d → ℝ) → ℝ) x) ((v : (Fin d → ℝ) → ℝ) x) := by
   filter_upwards [WkpU.coeFn_add v (posPartElem (u - v)), posPartElem_coe (u - v),
     WkpU.coeFn_sub' u v] with x h1 h2 h3
   rw [maxElem, h1, h2, h3]
@@ -361,7 +361,7 @@ noncomputable def minElem [Fact (1 ≤ p)] (u v : WkpU d 1 p U hU) : WkpU d 1 p 
   u - posPartElem (u - v)
 
 theorem minElem_coe [Fact (1 ≤ p)] (u v : WkpU d 1 p U hU) :
-    ⇑(minElem u v) =ᵐ[μU d U] fun x => min ((u : (Fin d → ℝ) → ℝ) x) ((v : (Fin d → ℝ) → ℝ) x) := by
+    ⇑(minElem u v) =ᵐ[μU d U] fun x ↦ min ((u : (Fin d → ℝ) → ℝ) x) ((v : (Fin d → ℝ) → ℝ) x) := by
   filter_upwards [WkpU.coeFn_sub' u (posPartElem (u - v)), posPartElem_coe (u - v),
     WkpU.coeFn_sub' u v] with x h1 h2 h3
   rw [minElem, h1, h2, h3]
@@ -384,7 +384,7 @@ theorem minElem_mem_WkpU0 [Fact (1 ≤ p)] (hpt : p ≠ ⊤) {u v : WkpU d 1 p U
 /-- `z ↦ min(u, z)` is sequentially continuous on `W^{1,p}(U)`. -/
 theorem tendsto_minElem [Fact (1 ≤ p)] (hpt : p ≠ ⊤) (u : WkpU d 1 p U hU)
     {v : ℕ → WkpU d 1 p U hU} {v₀ : WkpU d 1 p U hU} (h : Tendsto v atTop (𝓝 v₀)) :
-    Tendsto (fun n => minElem u (v n)) atTop (𝓝 (minElem u v₀)) :=
+    Tendsto (fun n ↦ minElem u (v n)) atTop (𝓝 (minElem u v₀)) :=
   tendsto_const_nhds.sub (tendsto_posPartElem hpt (tendsto_const_nhds.sub h))
 
 /-! ## The squeeze property -/
@@ -407,7 +407,7 @@ theorem mem_WkpU0_of_ae_le_of_mem [Fact (1 ≤ p)] (hpt : p ≠ ⊤) {u v : WkpU
     rw [h1, h2, h3, image_eq_zero_of_notMem_tsupport hx, max_self]
     exact min_eq_right h4
   -- `min(u, wₙ⁺) → min(u, v⁺) = u`
-  have hlim2 : Tendsto (fun n => minElem u (posPartElem (w n))) atTop
+  have hlim2 : Tendsto (fun n ↦ minElem u (posPartElem (w n))) atTop
       (𝓝 (minElem u (posPartElem v))) :=
     tendsto_minElem hpt u (tendsto_posPartElem hpt hlim)
   have heq : minElem u (posPartElem v) = u := by
@@ -457,10 +457,10 @@ theorem posPartElem_sub_const_mem_WkpU0_of_continuousOn [Fact (1 ≤ p)] (hpt : 
     (hb : Bornology.IsBounded U) (ψ : WkpU d 1 p U hU) {ψc : (Fin d → ℝ) → ℝ}
     (hψc : ContinuousOn ψc (closure U)) (hψ : ⇑ψ =ᵐ[μU d U] ψc) {M : ℝ}
     (hM : ∀ x ∈ frontier U, ψc x ≤ M) (c : WkpU d 1 p U hU)
-    (hc : ⇑c =ᵐ[μU d U] fun _ => M) :
+    (hc : ⇑c =ᵐ[μU d U] fun _ ↦ M) :
     posPartElem (ψ - c) ∈ WkpU0 d 1 p U hU := by
-  set ε : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1) with hε
-  have hεpos : ∀ n, 0 < ε n := fun n => by simp only [hε]; positivity
+  set ε : ℕ → ℝ := fun n ↦ 1 / ((n : ℝ) + 1) with hε
+  have hεpos : ∀ n, 0 < ε n := fun n ↦ by simp only [hε]; positivity
   set one : WkpU d 1 p U hU := constClassP hU hb p 1 with hone
   have hmemU : ∀ᵐ x ∂(μU d U), x ∈ U := by unfold μU; exact ae_restrict_mem hU.measurableSet
   -- the truncations `(ψ − (M + εₙ))⁺` lie in `W₀^{1,p}(U)`
@@ -489,8 +489,8 @@ theorem posPartElem_sub_const_mem_WkpU0_of_continuousOn [Fact (1 ≤ p)] (hpt : 
     simp only [smul_eq_mul, mul_one]
     linarith
   -- `ψ − (c + εₙ·1) → ψ − c` in `W^{1,p}(U)`
-  have hlim : Tendsto (fun n => ψ - (c + ε n • one)) atTop (𝓝 (ψ - c)) := by
-    have h1 : Tendsto (fun n => ε n • one) atTop (𝓝 ((0 : ℝ) • one)) :=
+  have hlim : Tendsto (fun n ↦ ψ - (c + ε n • one)) atTop (𝓝 (ψ - c)) := by
+    have h1 : Tendsto (fun n ↦ ε n • one) atTop (𝓝 ((0 : ℝ) • one)) :=
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).smul_const one
     rw [zero_smul] at h1
     have h2 := (tendsto_const_nhds (x := c)).add h1
@@ -505,7 +505,7 @@ theorem posPartElem_sub_const_mem_WkpU0_of_sub_mem_of_continuousOn [Fact (1 ≤ 
     (hb : Bornology.IsBounded U) {u ψ : WkpU d 1 p U hU} (h1 : u - ψ ∈ WkpU0 d 1 p U hU)
     {ψc : (Fin d → ℝ) → ℝ} (hψc : ContinuousOn ψc (closure U)) (hψ : ⇑ψ =ᵐ[μU d U] ψc) {M : ℝ}
     (hM : ∀ x ∈ frontier U, ψc x ≤ M) (c : WkpU d 1 p U hU)
-    (hc : ⇑c =ᵐ[μU d U] fun _ => M) :
+    (hc : ⇑c =ᵐ[μU d U] fun _ ↦ M) :
     posPartElem (u - c) ∈ WkpU0 d 1 p U hU :=
   posPartElem_sub_mem_WkpU0_of_sub_mem hpt h1
     (posPartElem_sub_const_mem_WkpU0_of_continuousOn hpt hb ψ hψc hψ hM c hc)

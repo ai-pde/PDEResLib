@@ -39,9 +39,9 @@ theorem Background.YkNorm_le_of_eta_le_mg (B' : Background) (Wt : SpatialWeight)
     (hg : IsPhaseRegular η' g) : B'.YkNorm Wt s ν k η g ≤ B'.YkNorm Wt s ν k η' g := by
   unfold Background.YkNorm Background.YkNormSq
   refine Real.sqrt_le_sqrt (ENNReal.toReal_mono ?_ ?_)
-  · exact ENNReal.sum_ne_top.2 fun p _ => ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+  · exact ENNReal.sum_ne_top.2 fun p _ ↦ ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (B'.YNormSq_Dab_lt_top_of_regular Wt hs hg p.1 p.2).ne
-  · exact Finset.sum_le_sum fun p _ => by gcongr; exact YNormSq_mono_lw h _
+  · exact Finset.sum_le_sum fun p _ ↦ by gcongr; exact YNormSq_mono_lw h _
 
 /-- **The final bookkeeping of the micro bound** (Young's inequality): from Theorem 6.3 along the
 micro equation (`hL`, with `D = d/ds‖F̃_m‖²`, `N = ‖F̃_m‖`, `L = ‖F̃_m‖_Λ`), the smallness of the
@@ -116,7 +116,7 @@ theorem boot_norms_mg (H : MacroStability B Q Wt P) :
   set B' := B.atScale Q δ hR with hB'
   set ε := B'.eps Q δ s with hεdef
   have hε1 : ε ≤ 1 := hεδ.trans hδle
-  have hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a := fun hab =>
+  have hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a := fun hab ↦
     Real.rpow_le_rpow_of_exponent_ge hε0 hε1 hab
   set W2 := H.A2 W1hat s with hW2def
   have hW2 : IsMacroRegular ηb W2 := ((H.A2_solves W1hat hW).1.2.1 s).1
@@ -216,11 +216,11 @@ theorem micro_bound_mg (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
       (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1hat s) < (B'.eps Q δ s) ^ (2 / 3 : ℝ)) →
       ∀ (T : ℝ) W1 Fm, H.IsSystemOn B' δ W1hat W1 Fm T → ∀ s ∈ Ioo 0 T,
       H.BootAt B' δ W1hat W1 Fm s →
-      ∃ D, HasDerivAt (fun τ => B'.YkNorm Wt τ P.ν (2 * P.k + 2) η (Fm τ) ^ 2) D s ∧
+      ∃ D, HasDerivAt (fun τ ↦ B'.YkNorm Wt τ P.ν (2 * P.k + 2) η (Fm τ) ^ 2) D s ∧
         D ≤ -(4 * B.lamEta η) * B'.YkNorm Wt s P.ν (2 * P.k + 2) η (Fm s) ^ 2 -
             2 * B'.YkInner Wt s P.ν (2 * P.k + 2) η
               (B'.projMicro s (freeTransport (B'.FM s (W1 s + H.A2 W1hat s)))) (Fm s) -
-            2 * B'.YkInner Wt s P.ν (2 * P.k + 2) η (B'.projMicro s fun X V =>
+            2 * B'.YkInner Wt s P.ν (2 * P.k + 2) η (B'.projMicro s fun X V ↦
               (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s (W1 s + H.A2 W1hat s) X V)
               (Fm s) -
             5 * E.Cγ / 24 * ((B'.eps Q δ s)⁻¹ *
@@ -292,14 +292,14 @@ theorem micro_bound_mg (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
   have hFMl : IsPhaseRegular ηl FMW := (B'.isRegularFamily_FM_rf hWl).isPhaseRegular s
   have hmac : B'.projMacro s FMW = FMW := B'.projMacro_FM_bs s W
   -- the nonlinear pieces
-  have hsl : ∀ X, IsSchwartzFn (fun V => √(B'.M1 s X V) * Fm s X V) :=
+  have hsl : ∀ X, IsSchwartzFn (fun V ↦ √(B'.M1 s X V) * Fm s X V) :=
     B'.isSchwartzFn_sqrtM1_mul_of_phaseRegular_bs Wt hg hs0
-  have hslM : ∀ X, IsSchwartzFn (fun V => √(B'.M1 s X V) * FMW X V) := fun X =>
+  have hslM : ∀ X, IsSchwartzFn (fun V ↦ √(B'.M1 s X V) * FMW X V) := fun X ↦
     B'.isSchwartzFn_sqrtM1_mul s X (B'.isSchwartzFn_FM_rm s W X)
   have ylin : ∀ {f g : PhaseFn}, IsPhaseRegular ηb f → IsPhaseRegular ηb g →
-      Background.YLin B' Wt s η (B'.nonlinColl Q s f g) := fun hf hg' =>
+      Background.YLin B' Wt s η (B'.nonlinColl Q s f g) := fun hf hg' ↦
     have h := Background.nonlinColl_ylin_bs Q Wt hB hs0 hf hg'
-    ⟨h.1, fun a b => lt_of_le_of_lt (YNormSq_mono_lw hηb _) (h.2 a b)⟩
+    ⟨h.1, fun a b ↦ lt_of_le_of_lt (YNormSq_mono_lw hηb _) (h.2 a b)⟩
   have hsplit := bar_micro_split_bs Q Wt hB hs0 ν k' hηb hgη hWη (hsys.2.2.2.1 s hs).2
     ⟨ylin hg hg, ylin hg hFMr, ylin hFMr hg, ylin hFMr hFMr⟩
     (B'.nonlinColl_add_add_bs Q s hsl hslM)

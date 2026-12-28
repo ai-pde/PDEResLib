@@ -14,8 +14,8 @@ Used by `PDE.Methods.Galerkin.Parabolic.LimitPassage`. -/
 lemma clm_tendsto_of_tendsto_inner
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     (Λ : E →L[ℝ] ℝ) {xseq : ℕ → E} {x : E}
-    (hweak : ∀ ψ : E, Tendsto (fun n => inner ℝ (xseq n) ψ) atTop (𝓝 (inner ℝ x ψ))) :
-    Tendsto (fun n => Λ (xseq n)) atTop (𝓝 (Λ x)) := by
+    (hweak : ∀ ψ : E, Tendsto (fun n ↦ inner ℝ (xseq n) ψ) atTop (𝓝 (inner ℝ x ψ))) :
+    Tendsto (fun n ↦ Λ (xseq n)) atTop (𝓝 (Λ x)) := by
   set ψ : E := LinearIsometryEquiv.symm (InnerProductSpace.toDual ℝ E) Λ with hψ
   have hΛ : ∀ y : E, Λ y = inner ℝ y ψ := by
     intro y
@@ -29,11 +29,11 @@ absorbs the weak-limit uniqueness step without any heartbeat risk. -/
 lemma weak_limit_eq_of_clm
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     (Λ : E →L[ℝ] ℝ) {xseq : ℕ → E} {x : E} {b : ℕ → ℝ} {c : ℝ}
-    (hweak : ∀ ψ : E, Tendsto (fun n => inner ℝ (xseq n) ψ) atTop (𝓝 (inner ℝ x ψ)))
+    (hweak : ∀ ψ : E, Tendsto (fun n ↦ inner ℝ (xseq n) ψ) atTop (𝓝 (inner ℝ x ψ)))
     (hb : Tendsto b atTop (𝓝 c)) (hkey : ∀ n, Λ (xseq n) = b n) :
     Λ x = c :=
   tendsto_nhds_unique (clm_tendsto_of_tendsto_inner Λ hweak)
-    (Filter.Tendsto.congr (fun n => Eq.symm (hkey n)) hb)
+    (Filter.Tendsto.congr (fun n ↦ Eq.symm (hkey n)) hb)
 
 
 /-- **(Fielded analytic lemma) Fundamental lemma of the calculus of variations on `[0,T]`.**  A
@@ -57,7 +57,7 @@ lemma fundamental_lemma_cov {T : ℝ} (h : ℝ → ℝ)
   have haeIoo : ∀ᵐ x ∂(volume.restrict (Set.Icc (0:ℝ) T)), x ∈ Set.Ioo (0:ℝ) T := by
     rw [ae_restrict_iff' measurableSet_Icc]
     filter_upwards [Ioo_ae_eq_Icc (a := (0:ℝ)) (b := T)] with x hx hxIcc
-    exact (iff_of_eq hx).mpr hxIcc
+    exact hx.mpr hxIcc
   filter_upwards [hres, haeIoo] with x h1 h2
   exact h1 h2
 
@@ -67,9 +67,9 @@ if `xₙ ⇀ a` weakly (`⟪xₙ, ψ⟫ → ⟪a, ψ⟫` for all `ψ`), then `Ψ
 `InnerProductSpace.toDual` stays cheap (instantiating at concrete Bochner spaces is done later). -/
 lemma clm_tendsto_of_weak {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (Ψ : E →L[ℝ] ℝ) {x : ℕ → E} {a : E}
-    (h : ∀ ψ : E, Tendsto (fun n => inner ℝ (x n) ψ) atTop (𝓝 (inner ℝ a ψ))) :
-    Tendsto (fun n => Ψ (x n)) atTop (𝓝 (Ψ a)) := by
-  have key : ∀ z : E, Ψ z = inner ℝ z ((InnerProductSpace.toDual ℝ E).symm Ψ) := fun z => by
+    (h : ∀ ψ : E, Tendsto (fun n ↦ inner ℝ (x n) ψ) atTop (𝓝 (inner ℝ a ψ))) :
+    Tendsto (fun n ↦ Ψ (x n)) atTop (𝓝 (Ψ a)) := by
+  have key : ∀ z : E, Ψ z = inner ℝ z ((InnerProductSpace.toDual ℝ E).symm Ψ) := fun z ↦ by
     rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]
   simp only [key]
   exact h ((InnerProductSpace.toDual ℝ E).symm Ψ)
@@ -85,7 +85,7 @@ lemma dominated_time_integrable {T : ℝ} (φ h g : ℝ → ℝ) (C : ℝ)
     (hmeas : AEStronglyMeasurable h (volume.restrict (Set.Icc (0:ℝ) T)))
     (hg : Integrable g (volume.restrict (Set.Icc (0:ℝ) T)))
     (hbound : ∀ᵐ t ∂(volume.restrict (Set.Icc (0:ℝ) T)), |h t| ≤ g t) :
-    IntegrableOn (fun t => φ t * h t) (Set.Icc (0:ℝ) T) := by
+    IntegrableOn (fun t ↦ φ t * h t) (Set.Icc (0:ℝ) T) := by
   have hh_int : Integrable h (volume.restrict (Set.Icc (0:ℝ) T)) := by
     refine Integrable.mono' hg hmeas ?_
     filter_upwards [hbound] with t ht

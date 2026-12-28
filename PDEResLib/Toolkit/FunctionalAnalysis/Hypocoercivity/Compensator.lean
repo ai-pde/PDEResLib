@@ -92,7 +92,7 @@ private theorem compensatorGraphPoint_mem (hS : S.IsClosed) (f : H) :
     S.compensatorGraphPoint f ∈ S.graphL2 := by
   have hcl : S.graphL2ᗮᗮ = S.graphL2 := by
     rw [Submodule.orthogonal_orthogonal_eq_closure]
-    exact Submodule.ext fun p => by
+    exact Submodule.ext fun p ↦ by
       rw [← SetLike.mem_coe, Submodule.topologicalClosure_coe, (isClosed_graphL2 hS).closure_eq]
       rfl
   have h := (S.graphL2ᗮᗮ).starProjection_apply_mem (WithLp.toLp 2 ((0 : H), f))
@@ -193,7 +193,7 @@ theorem norm_compensator_le (hS : S.IsClosed) : ‖S.compensator‖ ≤ 1 / 2 :=
 
 /-- `‖S A‖ ≤ 1`. -/
 theorem norm_compCompensator_le (hS : S.IsClosed) : ‖S.compCompensator‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f => by
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ by
     rw [one_mul]; exact norm_compCompensator_apply_le hS f
 
 end LinearPMap

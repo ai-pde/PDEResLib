@@ -36,7 +36,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
   [MeasurableSpace V] [BorelSpace V]
 
 /-- The adjoint kernel `K̃(z) = conj (K (−z))`. -/
-def adjKernel (K : V → ℂ) : V → ℂ := fun z => (starRingEnd ℂ) (K (-z))
+def adjKernel (K : V → ℂ) : V → ℂ := fun z ↦ (starRingEnd ℂ) (K (-z))
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem norm_adjKernel (K : V → ℂ) (z : V) : ‖adjKernel K z‖ = ‖K (-z)‖ := by
@@ -47,6 +47,7 @@ theorem continuous_adjKernel {K : V → ℂ} (hK : Continuous K) : Continuous (a
   Complex.continuous_conj.comp (hK.comp continuous_neg)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `K` is differentiable, then `adjKernel K` is differentiable. -/
 theorem differentiable_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) :
     Differentiable ℝ (adjKernel K) :=
   Complex.conjCLE.differentiable.comp (hK.comp differentiable_id.neg)
@@ -56,11 +57,13 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem hasFDerivAt_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
     HasFDerivAt (adjKernel K)
       ((Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V))) z := by
-  have h1 : HasFDerivAt (fun z : V => -z) (-ContinuousLinearMap.id ℝ V) z := (hasFDerivAt_id z).neg
+  have h1 : HasFDerivAt (fun z : V ↦ -z) (-ContinuousLinearMap.id ℝ V) z := (hasFDerivAt_id z).neg
   have h2 := (hK (-z)).hasFDerivAt.comp z h1
   exact Complex.conjCLE.hasFDerivAt.comp z h2
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `K` is differentiable, then the norm of `fderiv ℝ (adjKernel K) z` equals the norm of
+`fderiv ℝ K (-z)`. -/
 theorem norm_fderiv_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
     ‖fderiv ℝ (adjKernel K) z‖ = ‖fderiv ℝ K (-z)‖ := by
   rw [(hasFDerivAt_adjKernel hK z).fderiv]
@@ -77,7 +80,7 @@ theorem conj_fourierChar_neg (a : ℝ) :
 
 /-- `K̃ = 𝓕⁻(conj m)` when `K = 𝓕⁻ m` (any `m`; the junk values agree too). -/
 theorem adjKernel_fourierInv (m : V → ℂ) :
-    adjKernel (𝓕⁻ m) = 𝓕⁻ (fun w => (starRingEnd ℂ) (m w)) := by
+    adjKernel (𝓕⁻ m) = 𝓕⁻ (fun w ↦ (starRingEnd ℂ) (m w)) := by
   funext z
   simp only [adjKernel]
   rw [Real.fourierInv_eq, Real.fourierInv_eq, ← integral_conj]
@@ -89,16 +92,16 @@ theorem adjKernel_fourierInv (m : V → ℂ) :
 /-- The integrand of the pairing identity. -/
 theorem integrable_pairing_integrand {K f g : V → ℂ} {M : ℝ} (hKc : Continuous K)
     (hK : ∀ x, ‖K x‖ ≤ M) (hf : Integrable f) (hg : Integrable g) :
-    Integrable (Function.uncurry fun x y => K (x - y) * f y * (starRingEnd ℂ) (g x))
+    Integrable (Function.uncurry fun x y ↦ K (x - y) * f y * (starRingEnd ℂ) (g x))
       (volume.prod volume) := by
-  have hgc : Integrable (fun x => (starRingEnd ℂ) (g x)) :=
+  have hgc : Integrable (fun x ↦ (starRingEnd ℂ) (g x)) :=
     (Complex.conjCLE : ℂ →L[ℝ] ℂ).integrable_comp hg
-  have h1 : Integrable (fun z : V × V => (starRingEnd ℂ) (g z.1) * f z.2) (volume.prod volume) :=
+  have h1 : Integrable (fun z : V × V ↦ (starRingEnd ℂ) (g z.1) * f z.2) (volume.prod volume) :=
     hgc.mul_prod hf
-  have hKm : AEStronglyMeasurable (fun z : V × V => K (z.1 - z.2)) (volume.prod volume) :=
+  have hKm : AEStronglyMeasurable (fun z : V × V ↦ K (z.1 - z.2)) (volume.prod volume) :=
     (hKc.measurable.comp (measurable_fst.sub measurable_snd)).aestronglyMeasurable
-  have h2 := h1.bdd_mul hKm (Filter.Eventually.of_forall fun z => hK (z.1 - z.2))
-  refine h2.congr (Filter.Eventually.of_forall fun z => ?_)
+  have h2 := h1.bdd_mul hKm (Filter.Eventually.of_forall fun z ↦ hK (z.1 - z.2))
+  refine h2.congr (Filter.Eventually.of_forall fun z ↦ ?_)
   simp only [Function.uncurry]
   ring
 
@@ -118,10 +121,10 @@ theorem integral_conv_mul_conj {K f g : V → ℂ} {M : ℝ} (hKc : Continuous K
     ∫ x, conv K f x * (starRingEnd ℂ) (g x) =
       ∫ y, f y * (starRingEnd ℂ) (conv (adjKernel K) g y) := by
   have hL : ∀ x, conv K f x * (starRingEnd ℂ) (g x) =
-      ∫ y, K (x - y) * f y * (starRingEnd ℂ) (g x) := fun x => by
+      ∫ y, K (x - y) * f y * (starRingEnd ℂ) (g x) := fun x ↦ by
     unfold conv; rw [integral_mul_const]
   have hR : ∀ y, f y * (starRingEnd ℂ) (conv (adjKernel K) g y) =
-      ∫ x, K (x - y) * f y * (starRingEnd ℂ) (g x) := fun y => by
+      ∫ x, K (x - y) * f y * (starRingEnd ℂ) (g x) := fun y ↦ by
     rw [conj_conv_adjKernel, ← integral_const_mul]
     congr 1
     funext x
@@ -164,8 +167,8 @@ theorem fourierInv_zero_dim (f : EuclideanSpace ℝ (Fin 0) → ℂ) (w x : Eucl
 multiplier `𝓕⁻(m · 𝓕 f)` is `m 0 * f`, so `‖𝓕⁻(m 𝓕 f)‖_p ≤ C₀ ‖f‖_p` when `|m| ≤ C₀`. -/
 theorem eLpNorm_fourierInv_mul_fourier_le_zero_dim {m : EuclideanSpace ℝ (Fin 0) → ℂ} {C₀ : ℝ}
     (hC₀ : ∀ w, ‖m w‖ ≤ C₀) (f : EuclideanSpace ℝ (Fin 0) → ℂ) (p : ℝ≥0∞) :
-    eLpNorm (𝓕⁻ (fun w => m w * 𝓕 f w)) p volume ≤ ENNReal.ofReal C₀ * eLpNorm f p volume := by
-  have h : 𝓕⁻ (fun w => m w * 𝓕 f w) = (m 0) • f := by
+    eLpNorm (𝓕⁻ (fun w ↦ m w * 𝓕 f w)) p volume ≤ ENNReal.ofReal C₀ * eLpNorm f p volume := by
+  have h : 𝓕⁻ (fun w ↦ m w * 𝓕 f w) = (m 0) • f := by
     funext x
     rw [fourierInv_zero_dim _ x 0, fourier_zero_dim f 0 x, Pi.smul_apply, smul_eq_mul]
   rw [h, eLpNorm_const_smul, ← ofReal_norm]

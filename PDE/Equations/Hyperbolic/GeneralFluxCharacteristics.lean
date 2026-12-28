@@ -64,14 +64,14 @@ theorem eq_along_characteristic (ha : ContDiff ℝ 1 a) (hu : IsClassicalSolutio
   · simp [hu.init]
   set c := a (f ξ) with hc
   set S : Set (ℝ × ℝ) := univ ×ˢ Ico 0 T with hS
-  set X : ℝ → ℝ := fun s => ξ + s * c with hX
-  set φ : ℝ → ℝ := fun s => u (X s) s - f ξ with hφ
+  set X : ℝ → ℝ := fun s ↦ ξ + s * c with hX
+  set φ : ℝ → ℝ := fun s ↦ u (X s) s - f ξ with hφ
   have hφ0 : φ 0 = 0 := by simp [φ, X, hu.init]
-  have hcurve : Continuous (fun s => (X s, s)) := by fun_prop
-  have hmaps : MapsTo (fun s => (X s, s)) (Icc 0 t) S := fun s hs =>
+  have hcurve : Continuous (fun s ↦ (X s, s)) := by fun_prop
+  have hmaps : MapsTo (fun s ↦ (X s, s)) (Icc 0 t) S := fun s hs ↦
     ⟨trivial, hs.1, lt_of_le_of_lt hs.2 htT⟩
   have hcontφ : ContinuousOn φ (Icc 0 t) := by
-    have : ContinuousOn (fun s => uncurry u (X s, s)) (Icc 0 t) :=
+    have : ContinuousOn (fun s ↦ uncurry u (X s, s)) (Icc 0 t) :=
       hu.contDiffOn.continuousOn.comp hcurve.continuousOn hmaps
     exact this.sub continuousOn_const
   -- bound on `u` along the curve, hence a Lipschitz bound for `a` on the relevant interval
@@ -94,7 +94,7 @@ theorem eq_along_characteristic (ha : ContDiff ℝ 1 a) (hu : IsClassicalSolutio
       simp only [φ] at h1
       constructor <;> linarith
     have := Convex.norm_image_sub_le_of_norm_deriv_le (f := a)
-      (fun x _ => (ha.differentiable one_ne_zero) x) (fun x hx => hK x hx) (convex_Icc _ _) hus hfξ
+      (fun x _ ↦ (ha.differentiable one_ne_zero) x) (fun x hx ↦ hK x hx) (convex_Icc _ _) hus hfξ
     rw [Real.norm_eq_abs, Real.norm_eq_abs] at this
     calc |a (f ξ) - a (u (X s) s)| ≤ K * |f ξ - u (X s) s| := this
       _ = K * |φ s| := by
@@ -105,13 +105,13 @@ theorem eq_along_characteristic (ha : ContDiff ℝ 1 a) (hu : IsClassicalSolutio
         ring
   -- bound on `u_x` along the curve, via continuity of the (within) derivative up to `t = 0`
   have hUD : UniqueDiffOn ℝ S := uniqueDiffOn_univ.prod (uniqueDiffOn_Ico 0 T)
-  have hDcont : ContinuousOn (fun s => fderivWithin ℝ (uncurry u) S (X s, s)) (Icc 0 t) :=
+  have hDcont : ContinuousOn (fun s ↦ fderivWithin ℝ (uncurry u) S (X s, s)) (Icc 0 t) :=
     (hu.contDiffOn.continuousOn_fderivWithin hUD le_rfl).comp hcurve.continuousOn hmaps
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hDcont
   have hC0 : 0 ≤ C := le_trans (norm_nonneg _) (hC 0 ⟨le_rfl, ht⟩)
-  have hsS : ∀ s ∈ Ioo 0 t, S ∈ 𝓝 (X s, s) := fun s hs =>
+  have hsS : ∀ s ∈ Ioo 0 t, S ∈ 𝓝 (X s, s) := fun s hs ↦
     strip_mem_nhds hs.1 (hs.2.trans htT)
-  have hdiff : ∀ s ∈ Ioo 0 t, DifferentiableAt ℝ (uncurry u) (X s, s) := fun s hs =>
+  have hdiff : ∀ s ∈ Ioo 0 t, DifferentiableAt ℝ (uncurry u) (X s, s) := fun s hs ↦
     hu.differentiableAt hs.1 (hs.2.trans htT)
   have hdx_eq : ∀ s ∈ Ioo 0 t, dx u (X s) s = fderivWithin ℝ (uncurry u) S (X s, s) (1, 0) := by
     intro s hs
@@ -135,11 +135,11 @@ theorem eq_along_characteristic (ha : ContDiff ℝ 1 a) (hu : IsClassicalSolutio
       HasDerivAt φ ((c - a (u (X s) s)) * dx u (X s) s) s := by
     intro s hs
     have hXd : HasDerivAt X c s := by
-      have h0 : HasDerivAt (fun y : ℝ => ξ + y * c) c s := by
+      have h0 : HasDerivAt (fun y : ℝ ↦ ξ + y * c) c s := by
         simpa using ((hasDerivAt_id' s).mul_const c).const_add ξ
       exact h0
     have h := Characteristics.hasDerivAt_comp_curve (u := uncurry u) (X := X)
-      (Y := fun s => s) (hdiff s hs) hXd (hasDerivAt_id s)
+      (Y := fun s ↦ s) (hdiff s hs) hXd (hasDerivAt_id s)
     have e1 : fderiv ℝ (uncurry u) (X s, s) (1, 0) = dx u (X s) s := by
       rw [Characteristics.fderiv_apply_one_zero_eq_deriv (hdiff s hs)]; rfl
     have e2 : fderiv ℝ (uncurry u) (X s, s) (0, 1) = dt u (X s) s := by
@@ -155,10 +155,10 @@ theorem eq_along_characteristic (ha : ContDiff ℝ 1 a) (hu : IsClassicalSolutio
   have hbound : ∀ ε ∈ Ioo 0 t, |φ t| ≤ |φ ε| * Real.exp (K * C * t) := by
     intro ε hε
     have hg := norm_le_gronwallBound_of_norm_deriv_right_le (f := φ)
-      (f' := fun s => (c - a (u (X s) s)) * dx u (X s) s) (δ := ‖φ ε‖) (K := K * C) (ε := 0)
+      (f' := fun s ↦ (c - a (u (X s) s)) * dx u (X s) s) (δ := ‖φ ε‖) (K := K * C) (ε := 0)
       (a := ε) (b := t) (hcontφ.mono (Icc_subset_Icc hε.1.le le_rfl))
-      (fun s hs => (hderiv s ⟨hε.1.trans_le hs.1, hs.2⟩).hasDerivWithinAt) le_rfl
-      (fun s hs => by
+      (fun s hs ↦ (hderiv s ⟨hε.1.trans_le hs.1, hs.2⟩).hasDerivWithinAt) le_rfl
+      (fun s hs ↦ by
         have hs' : s ∈ Icc 0 t := ⟨hε.1.le.trans hs.1, hs.2.le⟩
         have hsopen : s ∈ Ioo 0 t := ⟨hε.1.trans_le hs.1, hs.2⟩
         rw [add_zero, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
@@ -201,25 +201,25 @@ theorem dx_mul_eq (ha : ContDiff ℝ 1 a) (hf : ContDiff ℝ 1 f) (hu : IsClassi
     {ξ t : ℝ} (ht : 0 < t) (htT : t < T) :
     dx u (ξ + t * a (f ξ)) t * (1 + t * deriv (a ∘ f) ξ) = deriv f ξ := by
   have hg : ContDiff ℝ 1 (a ∘ f) := ha.comp hf
-  have hX : HasDerivAt (fun ζ => ζ + t * a (f ζ)) (1 + t * deriv (a ∘ f) ξ) ξ := by
+  have hX : HasDerivAt (fun ζ ↦ ζ + t * a (f ζ)) (1 + t * deriv (a ∘ f) ξ) ξ := by
     have h1 : HasDerivAt (a ∘ f) (deriv (a ∘ f) ξ) ξ :=
       ((hg.differentiable one_ne_zero) ξ).hasDerivAt
-    have h2 : HasDerivAt (fun ζ => t * (a ∘ f) ζ) (t * deriv (a ∘ f) ξ) ξ := h1.const_mul t
-    have h3 : HasDerivAt (fun ζ => ζ + t * (a ∘ f) ζ) (1 + t * deriv (a ∘ f) ξ) ξ :=
+    have h2 : HasDerivAt (fun ζ ↦ t * (a ∘ f) ζ) (t * deriv (a ∘ f) ξ) ξ := h1.const_mul t
+    have h3 : HasDerivAt (fun ζ ↦ ζ + t * (a ∘ f) ζ) (1 + t * deriv (a ∘ f) ξ) ξ :=
       (hasDerivAt_id' ξ).add h2
     exact h3
   have hdiff : DifferentiableAt ℝ (uncurry u) (ξ + t * a (f ξ), t) := hu.differentiableAt ht htT
-  have hslice : HasDerivAt (fun x => u x t) (dx u (ξ + t * a (f ξ)) t) (ξ + t * a (f ξ)) := by
-    have h1 : DifferentiableAt ℝ (fun x : ℝ => (x, t)) (ξ + t * a (f ξ)) :=
+  have hslice : HasDerivAt (fun x ↦ u x t) (dx u (ξ + t * a (f ξ)) t) (ξ + t * a (f ξ)) := by
+    have h1 : DifferentiableAt ℝ (fun x : ℝ ↦ (x, t)) (ξ + t * a (f ξ)) :=
       differentiableAt_id.prodMk (differentiableAt_const t)
-    have h2 : DifferentiableAt ℝ (uncurry u ∘ fun x : ℝ => (x, t)) (ξ + t * a (f ξ)) :=
+    have h2 : DifferentiableAt ℝ (uncurry u ∘ fun x : ℝ ↦ (x, t)) (ξ + t * a (f ξ)) :=
       DifferentiableAt.comp (ξ + t * a (f ξ)) hdiff h1
-    have : DifferentiableAt ℝ (fun x => u x t) (ξ + t * a (f ξ)) := h2
+    have : DifferentiableAt ℝ (fun x ↦ u x t) (ξ + t * a (f ξ)) := h2
     exact this.hasDerivAt
   have hcomp := hslice.comp ξ hX
   have hf' : HasDerivAt f (deriv f ξ) ξ := ((hf.differentiable one_ne_zero) ξ).hasDerivAt
   have hcomp' : HasDerivAt f (dx u (ξ + t * a (f ξ)) t * (1 + t * deriv (a ∘ f) ξ)) ξ :=
-    hcomp.congr_of_eventuallyEq (Eventually.of_forall fun ζ =>
+    hcomp.congr_of_eventuallyEq (Eventually.of_forall fun ζ ↦
       (hu.eq_along_characteristic ha (ξ := ζ) ht.le htT).symm)
   exact hcomp'.unique hf'
 
@@ -273,14 +273,14 @@ theorem solFlux_zero (h : Burgers.BreakingData (a ∘ f) M B) (x : ℝ) : solFlu
 
 theorem hasDerivAt_solFlux_x (hf : ContDiff ℝ 1 f) (h : Burgers.BreakingData (a ∘ f) M B) {t : ℝ}
     (ht : 0 ≤ t) (htM : t * M < 1) (x : ℝ) :
-    HasDerivAt (fun x => solFlux a f x t)
+    HasDerivAt (fun x ↦ solFlux a f x t)
       (deriv f (Burgers.label (a ∘ f) t x) *
         (1 / (1 + t * deriv (a ∘ f) (Burgers.label (a ∘ f) t x)))) x :=
   ((hf.differentiable one_ne_zero) _).hasDerivAt.comp x (Burgers.hasDerivAt_label_x h ht htM x)
 
 theorem hasDerivAt_solFlux_t (hf : ContDiff ℝ 1 f) (h : Burgers.BreakingData (a ∘ f) M B) {t : ℝ}
     (ht : 0 ≤ t) (htM : t * M < 1) (x : ℝ) :
-    HasDerivAt (fun t => solFlux a f x t)
+    HasDerivAt (fun t ↦ solFlux a f x t)
       (deriv f (Burgers.label (a ∘ f) t x) *
         (-(a ∘ f) (Burgers.label (a ∘ f) t x) /
           (1 + t * deriv (a ∘ f) (Burgers.label (a ∘ f) t x)))) t :=
@@ -301,7 +301,7 @@ theorem solFlux_pde (hf : ContDiff ℝ 1 f) (h : Burgers.BreakingData (a ∘ f) 
 theorem contDiffAt_solFlux (hf : ContDiff ℝ 1 f) (h : Burgers.BreakingData (a ∘ f) M B) {t : ℝ}
     (ht : 0 ≤ t) (htM : t * M < 1) (x : ℝ) :
     ContDiffAt ℝ 1 (uncurry (solFlux a f)) (x, t) := by
-  have hl : ContDiffAt ℝ 1 (fun p : ℝ × ℝ => Burgers.label (a ∘ f) p.2 p.1) (x, t) := by
+  have hl : ContDiffAt ℝ 1 (fun p : ℝ × ℝ ↦ Burgers.label (a ∘ f) p.2 p.1) (x, t) := by
     have := Burgers.contDiffAt_label h (n := 1) le_rfl h.contDiff ht htM x
     exact_mod_cast this
   exact hf.contDiffAt.comp (x, t) hl
@@ -315,7 +315,7 @@ theorem isClassicalSolution_solFlux (hf : ContDiff ℝ 1 f) (h : Burgers.Breakin
       have := hp.2.2.trans_le hT
       rwa [lt_div_iff₀ h.M_pos] at this
     exact (contDiffAt_solFlux hf h hp.2.1 htM p.1).contDiffWithinAt
-  pde := fun x t ht htT => by
+  pde := fun x t ht htT ↦ by
     have htM : t * M < 1 := by
       have := htT.trans_le hT
       rwa [lt_div_iff₀ h.M_pos] at this

@@ -37,8 +37,8 @@ theorem ae_norm_le_of_forall_ae_norm_apply_le [SeparableSpace E] {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] {ν : Measure E} {D : E → E →L[ℝ] F} {C : ℝ≥0}
     (h : ∀ v, ∀ᵐ x ∂ν, ‖D x v‖ ≤ C * ‖v‖) : ∀ᵐ x ∂ν, ‖D x‖ ≤ C := by
   obtain ⟨s, hsc, hsd⟩ := exists_countable_dense E
-  filter_upwards [(ae_ball_iff hsc).2 fun v _ => h v] with x hx
-  refine ContinuousLinearMap.opNorm_le_bound _ C.2 fun v => ?_
+  filter_upwards [(ae_ball_iff hsc).2 fun v _ ↦ h v] with x hx
+  refine ContinuousLinearMap.opNorm_le_bound _ C.2 fun v ↦ ?_
   have hcl : IsClosed {v : E | ‖D x v‖ ≤ C * ‖v‖} :=
     isClosed_le (D x).continuous.norm (continuous_const.mul continuous_norm)
   have : closure s ⊆ {v : E | ‖D x v‖ ≤ C * ‖v‖} := hcl.closure_subset_iff.2 hx
@@ -48,17 +48,20 @@ theorem ae_norm_le_of_forall_ae_norm_apply_le [SeparableSpace E] {F : Type*}
 `v ∈ E` and arbitrarily small `t > 0`, `‖f (· + t • v) - f‖_{L^∞} ≤ C ‖t • v‖`, then
 `f ∈ W^{1,∞}(E)` and `‖Df‖ ≤ C` a.e. (operator norm). -/
 theorem memWkp_top_of_frequently_eLpNorm_sub_le {f : E → ℝ} (hf : MemLp f ⊤ μ) {C : ℝ≥0}
-    (hC : ∀ v : E, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x => f (x + t • v) - f x) ⊤ μ ≤
+    (hC : ∀ v : E, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • v) - f x) ⊤ μ ≤
       C * ‖t • v‖ₑ) :
     MemWkp μ ⊤ ⊤ 1 f ∧ ∀ᵐ x ∂μ, ‖weakFDeriv μ ⊤ f x‖ ≤ C := by
   have hset : ∀ t : ℝ, ∀ v : E, {x | x ∈ (⊤ : Opens E) ∧ x + t • v ∈ (⊤ : Opens E)} = univ :=
-    fun t v => eq_univ_of_forall fun x => ⟨trivial, trivial⟩
+    fun t v ↦ eq_univ_of_forall fun x ↦ ⟨trivial, trivial⟩
   obtain ⟨hW, hb⟩ := memWkp_one_of_frequently_eLpNorm_sub_le (Ω := ⊤) (μ := μ) ENNReal.one_lt_top
-    (by simpa using hf) (C := C) fun v => by simpa only [hset, Measure.restrict_univ] using hC v
-  refine ⟨hW, ae_norm_le_of_forall_ae_norm_apply_le fun v => ?_⟩
+    (by simpa using hf) (C := C) fun v ↦ by simpa only [hset, Measure.restrict_univ] using hC v
+  refine ⟨hW, ae_norm_le_of_forall_ae_norm_apply_le fun v ↦ ?_⟩
   have h₁ := hb v
-  rw [Opens.coe_top, Measure.restrict_univ, eLpNorm_exponent_top] at h₁
-  filter_upwards [ae_le_eLpNormEssSup (μ := μ) (f := fun x => weakFDeriv μ ⊤ f x v)] with x hx
+  have hDm : AEStronglyMeasurable (weakFDeriv μ ⊤ f) μ := by
+    simpa only [restrict_top_eq] using (hW.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+  rw [Opens.coe_top, Measure.restrict_univ, 
+    eLpNorm_exponent_top (hDm.apply_continuousLinearMap v)] at h₁
+  filter_upwards [ae_le_eLpNormEssSup (μ := μ) (f := fun x ↦ weakFDeriv μ ⊤ f x v)] with x hx
   have h₂ := hx.trans h₁
   rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal] at h₂
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1
@@ -69,7 +72,7 @@ for every `v ∈ E` and arbitrarily small `t > 0`, `‖f (· + t • v) - f‖_{
 agrees a.e. with a `C`-Lipschitz function. -/
 theorem exists_lipschitzWith_ae_eq_of_frequently_eLpNorm_sub_le {f : E → ℝ} (hf : MemLp f ⊤ μ)
     {C : ℝ≥0} (hC : ∀ v : E, ∃ᶠ t in 𝓝[>] (0 : ℝ),
-      eLpNorm (fun x => f (x + t • v) - f x) ⊤ μ ≤ C * ‖t • v‖ₑ) :
+      eLpNorm (fun x ↦ f (x + t • v) - f x) ⊤ μ ≤ C * ‖t • v‖ₑ) :
     ∃ g : E → ℝ, LipschitzWith C g ∧ g =ᵐ[μ] f := by
   obtain ⟨hW, hb⟩ := memWkp_top_of_frequently_eLpNorm_sub_le hf hC
   exact (hW.hasWeakFDeriv_weakFDeriv le_rfl).exists_lipschitzWith_ae_eq hb

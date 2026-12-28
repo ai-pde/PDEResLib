@@ -35,8 +35,8 @@ theorem parabilinform_congr_on (P P' : ParabolicCoeffs d)
   refine integral_congr_ae ?_
   have hmem : ∀ᵐ x ∂(μU d U), x ∈ U := ae_restrict_mem hU.measurableSet
   filter_upwards [hmem] with x hx
-  have h1 : ∀ i j, P.a i j x = P'.a i j x := fun i j => ha i j x hx
-  have h2 : ∀ i, P.b i x = P'.b i x := fun i => hb i x hx
+  have h1 : ∀ i j, P.a i j x = P'.a i j x := fun i j ↦ ha i j x hx
+  have h2 : ∀ i, P.b i x = P'.b i x := fun i ↦ hb i x hx
   simp only [h1, h2, hc x hx]
 
 /-- **Pointwise Young inequality for the drift term**: if `Σᵢ bᵢ² ≤ Mb²` and `Mb² ≤ 4AC` with
@@ -47,7 +47,7 @@ theorem neg_le_drift_term {b p : Fin d → ℝ} {Mb A C w : ℝ} (hA : 0 ≤ A) 
   have hCS := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ b p
   set Pp := ∑ i, p i ^ 2 with hPp_def
   set Q := w * w with hQ_def
-  have hPp : 0 ≤ Pp := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hPp : 0 ≤ Pp := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hQ : 0 ≤ Q := mul_self_nonneg w
   have h1 : ((∑ i, b i * p i) * w) ^ 2 ≤ 4 * A * C * Pp * Q := by
     have hstep : (∑ i, b i * p i) ^ 2 ≤ Mb ^ 2 * Pp :=
@@ -96,28 +96,28 @@ theorem bilinCLM_isCoercive_of_drift_potential (P : ParabolicCoeffs d) {M θ Mb 
     rw [hMb_eq]
     have := mul_le_mul_of_nonneg_right hsr h4.le
     nlinarith
-  refine ⟨(1 - s) * min θ c₀, mul_pos (by linarith) (lt_min hθ hc₀), fun u => ?_⟩
-  have hpu : ∀ i, MemLp (partialU i u) 2 (μU d U) := fun i =>
-    WkpU.weakDeriv_memLp u.val 1 (le_refl 1) (fun _ => i)
-  have huf : MemLp (fun x => (u : (Fin d → ℝ) → ℝ) x) 2 (μU d U) := WkpU.memLp u.val
+  refine ⟨(1 - s) * min θ c₀, mul_pos (by linarith) (lt_min hθ hc₀), fun u ↦ ?_⟩
+  have hpu : ∀ i, MemLp (partialU i u) 2 (μU d U) := fun i ↦
+    WkpU.weakDeriv_memLp u.val 1 (le_refl 1) (fun _ ↦ i)
+  have huf : MemLp (fun x ↦ (u : (Fin d → ℝ) → ℝ) x) 2 (μU d U) := WkpU.memLp u.val
   -- integrability of the three groups
   have hIa : ∀ i j, Integrable
-      (fun x => P.a i j x * partialU i u x * partialU j u x) (μU d U) :=
-    fun i j => coeff_integrable (P.a i j) (P.aMeasurable i j) (hMa i j) _ _ (hpu i) (hpu j)
+      (fun x ↦ P.a i j x * partialU i u x * partialU j u x) (μU d U) :=
+    fun i j ↦ coeff_integrable (P.a i j) (P.aMeasurable i j) (hMa i j) _ _ (hpu i) (hpu j)
   have hIA : Integrable
-      (fun x => ∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x) (μU d U) :=
-    integrable_finsetSum _ (fun i _ => integrable_finsetSum _ (fun j _ => hIa i j))
+      (fun x ↦ ∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x) (μU d U) :=
+    integrable_finsetSum _ (fun i _ ↦ integrable_finsetSum _ (fun j _ ↦ hIa i j))
   have hIb_term : ∀ i, Integrable
-      (fun x => P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
-    fun i => coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (hpu i) huf
+      (fun x ↦ P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
+    fun i ↦ coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (hpu i) huf
   have hIB : Integrable
-      (fun x => ∑ i, P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
-    integrable_finsetSum _ (fun i _ => hIb_term i)
+      (fun x ↦ ∑ i, P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
+    integrable_finsetSum _ (fun i _ ↦ hIb_term i)
   have hIC : Integrable
-      (fun x => P.c x * (u : (Fin d → ℝ) → ℝ) x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
+      (fun x ↦ P.c x * (u : (Fin d → ℝ) → ℝ) x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
     coeff_integrable P.c P.cMeasurable hMc _ _ huf huf
   have hIAB : Integrable
-      (fun x => (∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x)
+      (fun x ↦ (∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x)
         + (∑ i, P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x)) (μU d U) := hIA.add hIB
   have hsplit : parabilinform P u u
       = (∫ x, (∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x) ∂(μU d U))
@@ -130,34 +130,34 @@ theorem bilinCLM_isCoercive_of_drift_potential (P : ParabolicCoeffs d) {M θ Mb 
   set L := ‖WkpU.toLp u.val‖ ^ 2 with hL
   have hsplitN : ‖u‖ ^ 2 = L + T := by
     rw [H1_norm_sq_split u,
-        sum_funUnique_fin (fun s => ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)]
-    exact congrArg (‖WkpU.toLp u.val‖ ^ 2 + ·) (Finset.sum_congr rfl (fun i _ => rfl))
+        sum_funUnique_fin (fun s ↦ ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)]
+    exact congrArg (‖WkpU.toLp u.val‖ ^ 2 + ·) (Finset.sum_congr rfl (fun i _ ↦ rfl))
   have hgrad : θ * T ≤ ∫ x, (∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x) ∂(μU d U) := by
     have h := parabilinform_principal_lower P hell hMa u
-    rwa [Finset.sum_congr rfl (fun i (_ : i ∈ (Finset.univ : Finset (Fin d))) =>
+    rwa [Finset.sum_congr rfl (fun i (_ : i ∈ (Finset.univ : Finset (Fin d))) ↦
       (norm_toLp_sq (partialU i u) (hpu i)).symm)] at h
-  have hIsq : ∀ i, Integrable (fun x => partialU i u x ^ 2) (μU d U) := fun i =>
+  have hIsq : ∀ i, Integrable (fun x ↦ partialU i u x ^ 2) (μU d U) := fun i ↦
     (hpu i).integrable_sq
   have hT_int : T = ∫ x, (∑ i, partialU i u x ^ 2) ∂(μU d U) := by
-    rw [integral_finsetSum Finset.univ (fun i _ => hIsq i)]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [integral_finsetSum Finset.univ (fun i _ ↦ hIsq i)]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [norm_toLp_sq (partialU i u) (hpu i)]
-    exact integral_congr_ae (Eventually.of_forall fun x => (sq _).symm)
+    exact integral_congr_ae (Eventually.of_forall fun x ↦ (sq _).symm)
   have hL_int : L = ∫ x, (u : (Fin d → ℝ) → ℝ) x * (u : (Fin d → ℝ) → ℝ) x ∂(μU d U) :=
     norm_toLp_sq _ huf
   -- drift part: `−(θs T + c₀s L) ≤ ∫ Σ bᵢ ∂ᵢu u`
   have hdrift : -(θ * s * T + c₀ * s * L)
       ≤ ∫ x, (∑ i, P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x) ∂(μU d U) := by
-    have hI1 : Integrable (fun x => θ * s * ∑ i, partialU i u x ^ 2) (μU d U) :=
-      (integrable_finsetSum _ fun i _ => hIsq i).const_mul _
-    have hI2 : Integrable (fun x => c₀ * s * ((u : (Fin d → ℝ) → ℝ) x *
+    have hI1 : Integrable (fun x ↦ θ * s * ∑ i, partialU i u x ^ 2) (μU d U) :=
+      (integrable_finsetSum _ fun i _ ↦ hIsq i).const_mul _
+    have hI2 : Integrable (fun x ↦ c₀ * s * ((u : (Fin d → ℝ) → ℝ) x *
         (u : (Fin d → ℝ) → ℝ) x)) (μU d U) :=
       (huf.integrable_mul huf).const_mul _
     rw [hT_int, hL_int, ← integral_const_mul, ← integral_const_mul, ← integral_add hI1 hI2,
       ← integral_neg]
     refine integral_mono_ae (hI1.add hI2).neg hIB ?_
     filter_upwards [hb] with x hx
-    have h := neg_le_drift_term (b := fun i => P.b i x) (p := fun i => partialU i u x)
+    have h := neg_le_drift_term (b := fun i ↦ P.b i x) (p := fun i ↦ partialU i u x)
       (w := (u : (Fin d → ℝ) → ℝ) x) (by positivity : (0 : ℝ) ≤ θ * s)
       (by positivity : (0 : ℝ) ≤ c₀ * s) hx hMb2
     rw [Finset.sum_mul] at h
@@ -174,7 +174,7 @@ theorem bilinCLM_isCoercive_of_drift_potential (P : ParabolicCoeffs d) {M θ Mb 
           mul_le_mul_of_nonneg_right hx hsq
       _ = P.c x * (u : (Fin d → ℝ) → ℝ) x * (u : (Fin d → ℝ) → ℝ) x := by ring
   -- combine
-  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hL0 : 0 ≤ L := sq_nonneg _
   have hmθ : min θ c₀ * T ≤ θ * T := mul_le_mul_of_nonneg_right (min_le_left _ _) hT0
   have hmc : min θ c₀ * L ≤ c₀ * L := mul_le_mul_of_nonneg_right (min_le_right _ _) hL0

@@ -289,10 +289,10 @@ theorem one_div_sqrt_two_lt_inner_div_norm_iff {w : Vel d} :
 
 /-- The map `u ↦ (u + |u|σ)/2` sends `{⟪u, σ⟫ > 0}` onto `{⟪ŵ, σ⟫ > 1/√2}` (ADVW p. 337). -/
 theorem image_postVel_zero (hσ : ‖σ‖ = 1) :
-    (fun u => postVel u 0 σ) '' {u : Vel d | 0 < ⟪u, σ⟫} =
+    (fun u ↦ postVel u 0 σ) '' {u : Vel d | 0 < ⟪u, σ⟫} =
       {w : Vel d | 1 / √2 < ⟪w, σ⟫ / ‖w‖} := by
   ext w
-  simp only [mem_image, mem_setOf_eq, one_div_sqrt_two_lt_inner_div_norm_iff]
+  simp only [mem_image, mem_ofPred_eq, one_div_sqrt_two_lt_inner_div_norm_iff]
   constructor
   · rintro ⟨u, hu, rfl⟩
     have hn : ⟪u, σ⟫ ≤ ‖u‖ := real_inner_le_norm u σ |>.trans_eq (by rw [hσ, mul_one])
@@ -319,7 +319,7 @@ theorem image_postVel_zero (hσ : ‖σ‖ = 1) :
 
 /-- `u ↦ (u + |u|σ)/2` is injective on `{|u| + ⟪u, σ⟫ ≠ 0}` (the complement of the ray `−ℝ₊σ`). -/
 theorem injOn_postVel_zero (hσ : ‖σ‖ = 1) :
-    InjOn (fun u => postVel u 0 σ) {u : Vel d | ‖u‖ + ⟪u, σ⟫ ≠ 0} := by
+    InjOn (fun u ↦ postVel u 0 σ) {u : Vel d | ‖u‖ + ⟪u, σ⟫ ≠ 0} := by
   intro u hu u' hu' h
   rw [← two_smul_sub_postVel_zero hσ hu, ← two_smul_sub_postVel_zero hσ hu']
   simp only at h
@@ -329,26 +329,26 @@ theorem injOn_postVel_zero (hσ : ‖σ‖ = 1) :
 
 /-- The derivative of `u ↦ (u + |u|σ)/2` at `u ≠ 0` is `h ↦ (h + ⟪û, h⟫σ)/2`. -/
 theorem hasFDerivAt_postVel_zero {u : Vel d} (σ : Vel d) (hu : u ≠ 0) :
-    HasFDerivAt (fun x => postVel x 0 σ)
+    HasFDerivAt (fun x ↦ postVel x 0 σ)
       ((1 / 2 : ℝ) • (ContinuousLinearMap.id ℝ (Vel d) +
         (‖u‖⁻¹ • innerSL ℝ u).smulRight σ)) u := by
   have hu' : 0 < ‖u‖ := norm_pos_iff.2 hu
-  have hnorm : HasFDerivAt (fun x : Vel d => ‖x‖) (‖u‖⁻¹ • innerSL ℝ u) u := by
+  have hnorm : HasFDerivAt (fun x : Vel d ↦ ‖x‖) (‖u‖⁻¹ • innerSL ℝ u) u := by
     have h := (hasStrictFDerivAt_norm_sq u).hasFDerivAt.sqrt (by positivity)
     simp only [sqrt_sq (norm_nonneg _)] at h
     refine h.congr_fderiv ?_
     ext x
     simp
     field_simp
-  have hf : (fun x => postVel x 0 σ) = fun x => (1 / 2 : ℝ) • (id x + ‖x‖ • σ) :=
-    funext fun x => postVel_zero x σ
+  have hf : (fun x ↦ postVel x 0 σ) = fun x ↦ (1 / 2 : ℝ) • (id x + ‖x‖ • σ) :=
+    funext fun x ↦ postVel_zero x σ
   rw [hf]
   exact ((hasFDerivAt_id u).add (hnorm.smul_const σ)).const_smul (1 / 2 : ℝ)
 
 /-- The Jacobian determinant of `u ↦ (u + |u|σ)/2` is `2^{−d}(1 + ⟪û, σ⟫)`
 (ADVW p. 337: `|dv'/dv| = |I/2 + k ⊗ σ/2| = 2^{−N}(1 + k · σ)`). -/
 theorem det_fderiv_postVel_zero {u : Vel d} (σ : Vel d) (hu : u ≠ 0) :
-    (fderiv ℝ (fun x => postVel x 0 σ) u).det = (1 / 2) ^ d * (1 + ⟪u, σ⟫ / ‖u‖) := by
+    (fderiv ℝ (fun x ↦ postVel x 0 σ) u).det = (1 / 2) ^ d * (1 + ⟪u, σ⟫ / ‖u‖) := by
   rw [(hasFDerivAt_postVel_zero σ hu).fderiv]
   have h : ((ContinuousLinearMap.id ℝ (Vel d) + (‖u‖⁻¹ • innerSL ℝ u).smulRight σ :
       Vel d →L[ℝ] Vel d) : Vel d →ₗ[ℝ] Vel d) =
@@ -382,14 +382,14 @@ theorem setLIntegral_comp_postVel_zero (hσ : ‖σ‖ = 1) (F : Vel d → ℝ�
     simp at hu
   rw [← image_postVel_zero hσ, lintegral_image_eq_lintegral_abs_det_fderiv_mul volume
     (measurableSet_inner_pos σ)
-    (fun u hu => (hasFDerivAt_postVel_zero σ (hne u hu)).differentiableAt.hasFDerivAt
+    (fun u hu ↦ (hasFDerivAt_postVel_zero σ (hne u hu)).differentiableAt.hasFDerivAt
       |>.hasFDerivWithinAt)
-    ((injOn_postVel_zero hσ).mono fun u (hu : 0 < ⟪u, σ⟫) => by
+    ((injOn_postVel_zero hσ).mono fun u (hu : 0 < ⟪u, σ⟫) ↦ by
       have := real_inner_le_norm u σ
       rw [hσ, mul_one] at this
       show ‖u‖ + ⟪u, σ⟫ ≠ 0
       linarith)]
-  refine setLIntegral_congr_fun (measurableSet_inner_pos σ) fun u hu => ?_
+  refine setLIntegral_congr_fun (measurableSet_inner_pos σ) fun u hu ↦ ?_
   have hu0 := hne u hu
   have hc : 0 < ⟪u, σ⟫ / ‖u‖ := div_pos hu (norm_pos_iff.2 hu0)
   rw [← mul_assoc, ← ENNReal.ofReal_mul (abs_nonneg _), det_fderiv_postVel_zero σ hu0,
@@ -413,8 +413,8 @@ theorem setLIntegral_kernel_mul_comp_postVel_zero (hσ : ‖σ‖ = 1) (B : ℝ 
         ENNReal.ofReal (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) *
           (B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) * F w) := by
   refine Eq.trans ?_ (setLIntegral_comp_postVel_zero hσ
-    fun w => B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) * F w)
-  refine setLIntegral_congr_fun (measurableSet_inner_pos σ) fun u (hu : 0 < ⟪u, σ⟫) => ?_
+    fun w ↦ B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) * F w)
+  refine setLIntegral_congr_fun (measurableSet_inner_pos σ) fun u (hu : 0 < ⟪u, σ⟫) ↦ ?_
   have hu0 : u ≠ 0 := by rintro rfl; simp at hu
   have hn : ‖u‖ + ⟪u, σ⟫ ≠ 0 := by
     have := norm_nonneg u
@@ -438,14 +438,14 @@ theorem setLIntegral_kernel_mul_comp_postVel (hσ : ‖σ‖ = 1) (vs : Vel d) (
   have hmp := measurePreserving_sub_right (volume : Measure (Vel d)) vs
   have he := measurableEmbedding_subRight vs
   have h1 := hmp.setLIntegral_comp_preimage_emb he
-    (fun u => B ‖u‖ (⟪u, σ⟫ / ‖u‖) * F (vs + postVel u 0 σ)) {u | 0 < ⟪u, σ⟫}
+    (fun u ↦ B ‖u‖ (⟪u, σ⟫ / ‖u‖) * F (vs + postVel u 0 σ)) {u | 0 < ⟪u, σ⟫}
   have h2 := hmp.setLIntegral_comp_preimage_emb he
-    (fun w => ENNReal.ofReal (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) *
+    (fun w ↦ ENNReal.ofReal (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) *
       (B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) * F (vs + w)))
     {w | 1 / √2 < ⟪w, σ⟫ / ‖w‖}
-  simp only [preimage_setOf_eq, add_sub_cancel] at h1 h2
-  rw [h2, ← setLIntegral_kernel_mul_comp_postVel_zero hσ B (fun w => F (vs + w)), ← h1]
-  refine lintegral_congr fun v => ?_
+  simp only [preimage_ofPred_eq, add_sub_cancel] at h1 h2
+  rw [h2, ← setLIntegral_kernel_mul_comp_postVel_zero hσ B (fun w ↦ F (vs + w)), ← h1]
+  refine lintegral_congr fun v ↦ ?_
   rw [← postVel_sub, add_sub_cancel]
 
 /-- **The mirror change of variables `v⋆ ↦ v⋆'`** at fixed `v, σ`, on `cos θ > 0`:
@@ -463,14 +463,14 @@ theorem setLIntegral_kernel_mul_comp_postVelStar (hσ : ‖σ‖ = 1) (v : Vel d
   have hmp := Measure.measurePreserving_sub_left (volume : Measure (Vel d)) v
   have he := measurableEmbedding_subLeft v
   have h1 := hmp.setLIntegral_comp_preimage_emb he
-    (fun u => B ‖u‖ (⟪u, σ⟫ / ‖u‖) * F (v - postVel u 0 σ)) {u | 0 < ⟪u, σ⟫}
+    (fun u ↦ B ‖u‖ (⟪u, σ⟫ / ‖u‖) * F (v - postVel u 0 σ)) {u | 0 < ⟪u, σ⟫}
   have h2 := hmp.setLIntegral_comp_preimage_emb he
-    (fun w => ENNReal.ofReal (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) *
+    (fun w ↦ ENNReal.ofReal (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) *
       (B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) * F (v - w)))
     {w | 1 / √2 < ⟪w, σ⟫ / ‖w‖}
-  simp only [preimage_setOf_eq, sub_sub_cancel] at h1 h2
-  rw [h2, ← setLIntegral_kernel_mul_comp_postVel_zero hσ B (fun w => F (v - w)), ← h1]
-  refine lintegral_congr fun vs => ?_
+  simp only [preimage_ofPred_eq, sub_sub_cancel] at h1 h2
+  rw [h2, ← setLIntegral_kernel_mul_comp_postVel_zero hσ B (fun w ↦ F (v - w)), ← h1]
+  refine lintegral_congr fun vs ↦ ?_
   rw [← sub_postVelStar, sub_sub_cancel]
 
 /-! ### Bochner forms of the change of variables -/
@@ -493,14 +493,14 @@ theorem setIntegral_comp_postVel_zero (hσ : ‖σ‖ = 1) (F : Vel d → G) :
     simp at hu
   rw [← image_postVel_zero hσ, integral_image_eq_integral_abs_det_fderiv_smul volume
     (measurableSet_inner_pos σ)
-    (fun u hu => (hasFDerivAt_postVel_zero σ (hne u hu)).differentiableAt.hasFDerivAt
+    (fun u hu ↦ (hasFDerivAt_postVel_zero σ (hne u hu)).differentiableAt.hasFDerivAt
       |>.hasFDerivWithinAt)
-    ((injOn_postVel_zero hσ).mono fun u (hu : 0 < ⟪u, σ⟫) => by
+    ((injOn_postVel_zero hσ).mono fun u (hu : 0 < ⟪u, σ⟫) ↦ by
       have := real_inner_le_norm u σ
       rw [hσ, mul_one] at this
       show ‖u‖ + ⟪u, σ⟫ ≠ 0
       linarith)]
-  refine setIntegral_congr_fun (measurableSet_inner_pos σ) fun u hu => ?_
+  refine setIntegral_congr_fun (measurableSet_inner_pos σ) fun u hu ↦ ?_
   have hu0 := hne u hu
   have hc : 0 < ⟪u, σ⟫ / ‖u‖ := div_pos hu (norm_pos_iff.2 hu0)
   rw [smul_smul, det_fderiv_postVel_zero σ hu0, inner_div_norm_postVel_zero_sq hσ hu0,
@@ -524,8 +524,8 @@ theorem setIntegral_kernel_smul_comp_postVel_zero (hσ : ‖σ‖ = 1) (B : ℝ 
         (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) •
           (B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) • F w) := by
   refine Eq.trans ?_ (setIntegral_comp_postVel_zero hσ
-    fun w => B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) • F w)
-  refine setIntegral_congr_fun (measurableSet_inner_pos σ) fun u (hu : 0 < ⟪u, σ⟫) => ?_
+    fun w ↦ B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) • F w)
+  refine setIntegral_congr_fun (measurableSet_inner_pos σ) fun u (hu : 0 < ⟪u, σ⟫) ↦ ?_
   have hu0 : u ≠ 0 := by rintro rfl; simp at hu
   have hn : ‖u‖ + ⟪u, σ⟫ ≠ 0 := by
     have := norm_nonneg u
@@ -546,14 +546,14 @@ theorem setIntegral_kernel_smul_comp_postVel (hσ : ‖σ‖ = 1) (vs : Vel d) (
   have hmp := measurePreserving_sub_right (volume : Measure (Vel d)) vs
   have he := measurableEmbedding_subRight vs
   have h1 := hmp.setIntegral_preimage_emb he
-    (fun u => B ‖u‖ (⟪u, σ⟫ / ‖u‖) • F (vs + postVel u 0 σ)) {u | 0 < ⟪u, σ⟫}
+    (fun u ↦ B ‖u‖ (⟪u, σ⟫ / ‖u‖) • F (vs + postVel u 0 σ)) {u | 0 < ⟪u, σ⟫}
   have h2 := hmp.setIntegral_preimage_emb he
-    (fun w => (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) •
+    (fun w ↦ (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) •
       (B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) • F (vs + w)))
     {w | 1 / √2 < ⟪w, σ⟫ / ‖w‖}
-  simp only [preimage_setOf_eq, add_sub_cancel] at h1 h2
-  rw [h2, ← setIntegral_kernel_smul_comp_postVel_zero hσ B (fun w => F (vs + w)), ← h1]
-  refine integral_congr_ae (ae_of_all _ fun v => ?_)
+  simp only [preimage_ofPred_eq, add_sub_cancel] at h1 h2
+  rw [h2, ← setIntegral_kernel_smul_comp_postVel_zero hσ B (fun w ↦ F (vs + w)), ← h1]
+  refine integral_congr_ae (ae_of_all _ fun v ↦ ?_)
   simp only
   rw [← postVel_sub, add_sub_cancel]
 

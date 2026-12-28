@@ -42,10 +42,10 @@ theorem fourier_smulLeft_fourierInv_apply (σ g : 𝓢(V, ℂ)) (y : V) :
       ∫ x, g x * (𝓕⁻ σ : 𝓢(V, ℂ)) (x - y) := by
   set K : 𝓢(V, ℂ) := 𝓕⁻ σ with hK
   -- the integrand on `V × V` and its integrability
-  set G : V × V → ℂ := fun z => Complex.exp (↑(2 * π * ⟪z.1, z.2 - y⟫) * Complex.I) * σ z.1 * g z.2
+  set G : V × V → ℂ := fun z ↦ Complex.exp (↑(2 * π * ⟪z.1, z.2 - y⟫) * Complex.I) * σ z.1 * g z.2
     with hG
   have hGint : Integrable G (volume.prod volume) := by
-    refine (σ.integrable.mul_prod g.integrable).mono ?_ (Filter.Eventually.of_forall fun z => ?_)
+    refine (σ.integrable.mul_prod g.integrable).mono ?_ (Filter.Eventually.of_forall fun z ↦ ?_)
     · refine Continuous.aestronglyMeasurable ?_
       simp only [hG]
       fun_prop
@@ -63,7 +63,7 @@ theorem fourier_smulLeft_fourierInv_apply (σ g : 𝓢(V, ℂ)) (y : V) :
       (σ ξ * ∫ x, Complex.exp (↑(2 * π * ⟪x, ξ⟫) * Complex.I) * g x) = ∫ x, G (ξ, x) := by
     intro ξ
     rw [← integral_const_mul, ← integral_const_mul]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
     simp only [hG]
     have : Complex.exp (↑(-2 * π * ⟪ξ, y⟫) * Complex.I) *
         Complex.exp (↑(2 * π * ⟪x, ξ⟫) * Complex.I) =
@@ -75,11 +75,11 @@ theorem fourier_smulLeft_fourierInv_apply (σ g : 𝓢(V, ℂ)) (y : V) :
     rw [← this]
     ring
   simp_rw [hstep]
-  rw [integral_integral_swap (f := fun ξ x => G (ξ, x)) hGint]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  rw [integral_integral_swap (f := fun ξ x ↦ G (ξ, x)) hGint]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   simp only [hG]
   rw [hK, SchwartzMap.fourierInv_coe, Real.fourierInv_eq', ← integral_const_mul]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
   simp only [smul_eq_mul]
   ring
 
@@ -93,14 +93,14 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
       ∫ x, g x • (((𝓕⁻ σ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume]
         (f : V → ℂ)) x := by
   set K : 𝓢(V, ℂ) := 𝓕⁻ σ with hK
-  haveI hpq : ENNReal.HolderConjugate p (1 - p⁻¹)⁻¹ :=
+  have hpq : ENNReal.HolderConjugate p (1 - p⁻¹)⁻¹ :=
     ENNReal.HolderConjugate.inv_one_sub_inv' hp.out
   set p' : ℝ≥0∞ := (1 - p⁻¹)⁻¹ with hp'
   -- the integrand on `V × V`
-  set F : V × V → ℂ := fun z => g z.2 * K (z.2 - z.1) * f z.1 with hF
-  have hfm : AEStronglyMeasurable (f : V → ℂ) volume := (Lp.memLp f).1
+  set F : V × V → ℂ := fun z ↦ g z.2 * K (z.2 - z.1) * f z.1 with hF
+  have hfm : AEStronglyMeasurable (f : V → ℂ) volume := (Lp.memLp f).aestronglyMeasurable
   have hFm : AEStronglyMeasurable F (volume.prod volume) := by
-    have h1 : AEStronglyMeasurable (fun z : V × V => g z.2 * K (z.2 - z.1))
+    have h1 : AEStronglyMeasurable (fun z : V × V ↦ g z.2 * K (z.2 - z.1))
         (volume.prod volume) := by
       refine Continuous.aestronglyMeasurable ?_
       fun_prop
@@ -108,27 +108,27 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
   -- Hölder bound for the inner integral
   set C : ℝ≥0∞ := eLpNorm (K : V → ℂ) p' volume * eLpNorm (f : V → ℂ) p volume with hC
   have hCfin : C < ∞ :=
-    ENNReal.mul_lt_top (K.memLp p' volume).2 (Lp.memLp f).2
+    ENNReal.mul_lt_top (K.eLpNorm_lt_top p' volume) (Lp.memLp f).eLpNorm_lt_top
   have hinner : ∀ x, ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ ≤ C := by
     intro x
-    have htrans : eLpNorm (fun y => K (x - y)) p' volume = eLpNorm (K : V → ℂ) p' volume :=
-      eLpNorm_comp_measurePreserving (g := (K : V → ℂ)) (f := fun y => x - y)
+    have htrans : eLpNorm (fun y ↦ K (x - y)) p' volume = eLpNorm (K : V → ℂ) p' volume :=
+      eLpNorm_comp_measurePreserving (g := (K : V → ℂ)) (f := fun y ↦ x - y)
         K.continuous.aestronglyMeasurable (volume.measurePreserving_sub_left x)
-    haveI : ENNReal.HolderTriple p' p 1 := ENNReal.HolderTriple.symm
-    have hHolder := eLpNorm_smul_le_mul_eLpNorm (μ := volume) (p := p') (q := p) (r := 1)
-      (φ := fun y => K (x - y)) hfm
-      ((K.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable)
-    rw [eLpNorm_one_eq_lintegral_enorm, htrans] at hHolder
-    simpa [enorm_mul] using hHolder
+    have : ENNReal.HolderTriple p' p 1 := ENNReal.HolderTriple.symm
+    have hKm : AEStronglyMeasurable (fun y ↦ K (x - y)) volume :=
+      (K.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
+    have hHolder := eLpNorm_smul_le_mul_eLpNorm (μ := volume) (p := p') (q := p) (r := 1) hKm hfm
+    rw [eLpNorm_one_eq_lintegral_eNorm (hKm.smul hfm), htrans] at hHolder
+    simpa [eNorm_mul] using hHolder
   have hFint : Integrable F (volume.prod volume) := by
     refine ⟨hFm, ?_⟩
-    rw [HasFiniteIntegral, lintegral_prod_symm _ hFm.enorm]
+    rw [HasFiniteIntegral, lintegral_prod_symm _ hFm.eNorm]
     calc ∫⁻ x, ∫⁻ y, ‖F (y, x)‖ₑ ≤ ∫⁻ x, ‖g x‖ₑ * C := by
-          refine lintegral_mono fun x => ?_
-          simp only [hF, enorm_mul]
+          refine lintegral_mono fun x ↦ ?_
+          simp only [hF, eNorm_mul]
           calc ∫⁻ y, ‖g x‖ₑ * ‖K (x - y)‖ₑ * ‖f y‖ₑ
               = ‖g x‖ₑ * ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ := by
-                rw [← lintegral_const_mul' _ _ enorm_ne_top]
+                rw [← lintegral_const_mul' _ _ eNorm_ne_top]
                 simp only [mul_assoc]
             _ ≤ ‖g x‖ₑ * C := mul_le_mul_right (hinner x) _
       _ = (∫⁻ x, ‖g x‖ₑ) * C := lintegral_mul_const' _ _ hCfin.ne
@@ -137,11 +137,11 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
   rw [TemperedDistribution.fourierMultiplierCLM_apply_apply,
     MeasureTheory.Lp.toTemperedDistribution_apply]
   simp_rw [fourier_smulLeft_fourierInv_apply σ g, smul_eq_mul, ← integral_mul_const]
-  rw [integral_integral_swap (f := fun y x => F (y, x)) hFint]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  rw [integral_integral_swap (f := fun y x ↦ F (y, x)) hFint]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   dsimp only
   rw [YoungConvolution.convolution_mulC_apply, ← integral_const_mul]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
   simp only [hF]
   ring
 
@@ -171,8 +171,7 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
   by_cases hK0 : eLpNorm ((𝓕⁻ σ : 𝓢(V, ℂ)) : V → ℂ) (1 + q⁻¹ - p⁻¹)⁻¹ volume = 0
   · -- a kernel of zero norm vanishes, hence so do the symbol and the multiplier
     have hK : (𝓕⁻ σ : 𝓢(V, ℂ)) = 0 := by
-      have hae := (eLpNorm_eq_zero_iff (𝓕⁻ σ : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
-        hs0).mp hK0
+      have hae := (eLpNorm_eq_zero_iff hs0).mp hK0
       ext x
       exact congrFun ((Continuous.ae_eq_iff_eq (μ := volume) (𝓕⁻ σ : 𝓢(V, ℂ)).continuous
         continuous_zero).mp hae) x
@@ -210,13 +209,13 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
     have hle : p⁻¹ ≤ 1 + q⁻¹ := hpinv.trans le_self_add
     rw [add_comm, tsub_add_cancel_of_le hle]
   have hconv := YoungConvolution.eLpNorm_convolution_mulC_le (μ := volume)
-    K.continuous.aestronglyMeasurable (Lp.memLp f).1 hp1 hs1 hrel
+    K.continuous.aestronglyMeasurable (Lp.memLp f).aestronglyMeasurable hp1 hs1 hrel
   have hmem : MemLp ((K : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (f : V → ℂ)) q volume :=
     YoungConvolution.memLp_convolution_mulC (μ := volume) hs1 hp1
-      (by rw [add_comm, hrel, add_comm]) (K.memLp s volume) (Lp.memLp f)
+      (by rw [add_comm, hrel, add_comm]) (K.memLp s (zero_lt_one.trans_le hs1).ne' volume) (Lp.memLp f)
   have hconv := YoungConvolution.eLpNorm_convolution_mulC_le (μ := volume)
-    K.continuous.aestronglyMeasurable (Lp.memLp f).1 hp1 hs1 hrel
-  rw [fourierMultiplierCLM_coe_Lp σ f hmem, distLpNorm_coe, ← hf, Lp.enorm_def, Lp.enorm_def,
+    K.continuous.aestronglyMeasurable (Lp.memLp f).aestronglyMeasurable hp1 hs1 hrel
+  rw [fourierMultiplierCLM_coe_Lp σ f hmem, distLpNorm_coe, ← hf, Lp.eNorm_def, Lp.eNorm_def,
     eLpNorm_congr_ae hmem.coeFn_toLp]
   exact hconv
 

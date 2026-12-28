@@ -44,7 +44,7 @@ variable {n : ℕ}
 theorem IsLpMultiplier.mono {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] {p : ℝ≥0∞} {m : V → ℂ} {C C' : ℝ}
     (h : IsLpMultiplier p m C) (hCC' : C ≤ C') : IsLpMultiplier p m C' :=
-  ⟨h.integrable, fun F => (h.bound F).trans
+  ⟨h.integrable, fun F ↦ (h.bound F).trans
     (mul_le_mul_left (ENNReal.ofReal_le_ofReal hCC') _)⟩
 
 /-! ### Riesz transforms -/
@@ -62,10 +62,10 @@ theorem isLpMultiplier_riesz (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p) (hp2 : 
     intro j
     obtain ⟨A, hA⟩ := exists_isSymbolZero_rieszSymbol j (n + 2)
     obtain ⟨C, hC0, hC⟩ := exists_isLpMultiplier hn hp1 hp2 A
-    exact ⟨C, hC0, hC _ (fun ξ hξ => contDiffAt_rieszSymbol j hξ) hA⟩
+    exact ⟨C, hC0, hC _ (fun ξ hξ ↦ contDiffAt_rieszSymbol j hξ) hA⟩
   choose C hC0 hC using hj
-  refine ⟨∑ j, C j, Finset.sum_nonneg fun j _ => hC0 j, fun j => (hC j).mono ?_⟩
-  exact Finset.single_le_sum (fun i _ => hC0 i) (Finset.mem_univ j)
+  refine ⟨∑ j, C j, Finset.sum_nonneg fun j _ ↦ hC0 j, fun j ↦ (hC j).mono ?_⟩
+  exact Finset.single_le_sum (fun i _ ↦ hC0 i) (Finset.mem_univ j)
 
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
@@ -79,13 +79,13 @@ def riesz (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (j : Fin n) :
 theorem coeFn_riesz_toLp (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (j : Fin n)
     (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
     riesz hn hp1 hp2 j (F.toLp p) =ᵐ[volume]
-      𝓕⁻ (fun w => (rieszSymbol j).m w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) :=
+      𝓕⁻ (fun w ↦ (rieszSymbol j).m w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) :=
   ((isLpMultiplier_riesz hn hp1 hp2).choose_spec.2 j).coeFn_lpCLM_toLp hp2 F
 
 /-- The Riesz transforms are bounded on `L^p` with a common constant. -/
 theorem norm_riesz_le (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) :
     ∃ C : ℝ, ∀ j : Fin n, ‖riesz hn hp1 hp2 j‖ ≤ C :=
-  ⟨_, fun j => ((isLpMultiplier_riesz hn hp1 hp2).choose_spec.2 j).norm_lpCLM_le hp2⟩
+  ⟨_, fun j ↦ ((isLpMultiplier_riesz hn hp1 hp2).choose_spec.2 j).norm_lpCLM_le hp2⟩
 
 /-- **For `p = 2` the `L^p` Riesz transform is the `L²` Riesz transform**, as continuous linear
 maps: both are continuous on `L²` and agree with `𝓕⁻(−i ξ_j/|ξ| · 𝓕 F)` on the dense subspace of
@@ -94,7 +94,7 @@ theorem riesz_two_eq_rieszCLM (hn : 0 < n) (hp1 : 1 < (2 : ℝ≥0∞)) (hp2 : (
     (j : Fin n) : riesz hn hp1 hp2 j = rieszCLM j := by
   ext1 f
   refine (IsLpMultiplier.denseRange_toLp (V := EuclideanSpace ℝ (Fin n)) hp2).induction_on
-    (p := fun f => riesz hn hp1 hp2 j f = rieszCLM j f) f
+    (p := fun f ↦ riesz hn hp1 hp2 j f = rieszCLM j f) f
     (isClosed_eq (riesz hn hp1 hp2 j).continuous (rieszCLM j).continuous) ?_
   intro F
   simp only [ContinuousLinearMap.coe_coe, SchwartzMap.toLpCLM_apply, rieszCLM_apply]
@@ -119,7 +119,7 @@ theorem leraySymbol_eq (j k : Fin n) {ξ : EuclideanSpace ℝ (Fin n)} (hξ : ξ
       (if j = k then 1 else 0) + (rieszSymbol j).m ξ * (rieszSymbol k).m ξ := by
   have hn0 : (‖ξ‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hξ
   have hsq : ∑ i, ξ i ^ 2 = ‖ξ‖ ^ 2 := by
-    rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg _)]
+    rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun i _ ↦ sq_nonneg _)]
     simp [Real.norm_eq_abs, sq_abs]
   simp only [leraySymbol, CZLaplacianSchwartz.symbol, rieszSymbol, hsq]
   split_ifs <;> push_cast <;> field_simp <;> rw [Complex.I_sq] <;> ring
@@ -141,20 +141,20 @@ theorem isLpMultiplier_leray (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p) (hp2 : 
     have hsb : ∀ w, |s w| ≤ 1 := CZLaplacianSchwartz.abs_symbol_le_one j k
     set δ : ℝ := if j = k then 1 else 0 with hδ
     have hδb : |δ| ≤ 1 := by rw [hδ]; split_ifs <;> simp
-    have hlb : ∀ w, |δ - s w| ≤ 2 := fun w =>
+    have hlb : ∀ w, |δ - s w| ≤ 2 := fun w ↦
       (abs_sub _ _).trans (by linarith [hsb w])
-    have hlm : Measurable fun w => δ - s w := measurable_const.sub hsm
+    have hlm : Measurable fun w ↦ δ - s w := measurable_const.sub hsm
     refine ⟨1 + max C 0, by positivity,
-      ⟨fun F => integrable_mul_fourier hlm hlb F, fun F => ?_⟩⟩
+      ⟨fun F ↦ integrable_mul_fourier hlm hlb F, fun F ↦ ?_⟩⟩
     have hFi : Integrable (𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ)) := by
       rw [← SchwartzMap.fourier_coe]; exact (𝓕 F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)).integrable
     have hsi := integrable_mul_fourier hsm hsb F
-    have hsplit : 𝓕⁻ (fun w => leraySymbol j k w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) =
+    have hsplit : 𝓕⁻ (fun w ↦ leraySymbol j k w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) =
         (δ : ℂ) • (F : EuclideanSpace ℝ (Fin n) → ℂ) -
-          𝓕⁻ (fun w => ((s w : ℝ) : ℂ) * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) := by
-      have hfun : (fun w => leraySymbol j k w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) =
+          𝓕⁻ (fun w ↦ ((s w : ℝ) : ℂ) * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) := by
+      have hfun : (fun w ↦ leraySymbol j k w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) =
           (δ : ℂ) • 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) -
-            fun w => ((s w : ℝ) : ℂ) * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w := by
+            fun w ↦ ((s w : ℝ) : ℂ) * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w := by
         funext w
         simp only [leraySymbol, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hδ, hs]
         push_cast
@@ -169,12 +169,11 @@ theorem isLpMultiplier_leray (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p) (hp2 : 
       rw [← ofReal_norm, Complex.norm_real, Real.norm_eq_abs]
       exact ENNReal.ofReal_le_one.mpr hδb
     calc eLpNorm ((δ : ℂ) • (F : EuclideanSpace ℝ (Fin n) → ℂ) -
-          𝓕⁻ (fun w => ((s w : ℝ) : ℂ) * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w)) p volume
+          𝓕⁻ (fun w ↦ ((s w : ℝ) : ℂ) * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w)) p volume
         ≤ eLpNorm ((δ : ℂ) • (F : EuclideanSpace ℝ (Fin n) → ℂ)) p volume +
-            eLpNorm (𝓕⁻ (fun w => ((s w : ℝ) : ℂ) *
+            eLpNorm (𝓕⁻ (fun w ↦ ((s w : ℝ) : ℂ) *
               𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w)) p volume :=
-          eLpNorm_sub_le (F.continuous.aestronglyMeasurable.const_smul _)
-            (FourierCutoffApproxIdentity.continuous_fourierInv hsi).aestronglyMeasurable
+          eLpNorm_sub_le
             hp1.le
       _ ≤ eLpNorm (F : EuclideanSpace ℝ (Fin n) → ℂ) p volume +
             ENNReal.ofReal (max C 0) * eLpNorm (F : EuclideanSpace ℝ (Fin n) → ℂ) p volume :=
@@ -184,11 +183,11 @@ theorem isLpMultiplier_leray (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p) (hp2 : 
           rw [ENNReal.ofReal_add zero_le_one (le_max_right _ _), ENNReal.ofReal_one, add_mul,
             one_mul]
   choose C hC0 hC using hjk
-  refine ⟨∑ j, ∑ k, C j k, Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun k _ => hC0 j k,
-    fun j k => (hC j k).mono ?_⟩
-  calc C j k ≤ ∑ k', C j k' := Finset.single_le_sum (fun i _ => hC0 j i) (Finset.mem_univ k)
-    _ ≤ ∑ j', ∑ k', C j' k' := Finset.single_le_sum (f := fun j' => ∑ k', C j' k')
-        (fun i _ => Finset.sum_nonneg fun k' _ => hC0 i k') (Finset.mem_univ j)
+  refine ⟨∑ j, ∑ k, C j k, Finset.sum_nonneg fun j _ ↦ Finset.sum_nonneg fun k _ ↦ hC0 j k,
+    fun j k ↦ (hC j k).mono ?_⟩
+  calc C j k ≤ ∑ k', C j k' := Finset.single_le_sum (fun i _ ↦ hC0 j i) (Finset.mem_univ k)
+    _ ≤ ∑ j', ∑ k', C j' k' := Finset.single_le_sum (f := fun j' ↦ ∑ k', C j' k')
+        (fun i _ ↦ Finset.sum_nonneg fun k' _ ↦ hC0 i k') (Finset.mem_univ j)
 
 /-- The component `P_{jk}` of the Leray projection on `L^p`, `1 < p < ∞`. -/
 def leray (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (j k : Fin n) :
@@ -200,12 +199,12 @@ def leray (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (j k : Fin n) :
 theorem coeFn_leray_toLp (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (j k : Fin n)
     (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
     leray hn hp1 hp2 j k (F.toLp p) =ᵐ[volume]
-      𝓕⁻ (fun w => leraySymbol j k w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) :=
+      𝓕⁻ (fun w ↦ leraySymbol j k w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) :=
   ((isLpMultiplier_leray hn hp1 hp2).choose_spec.2 j k).coeFn_lpCLM_toLp hp2 F
 
 /-- The Leray components are bounded on `L^p` with a common constant. -/
 theorem norm_leray_le (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) :
     ∃ C : ℝ, ∀ j k : Fin n, ‖leray hn hp1 hp2 j k‖ ≤ C :=
-  ⟨_, fun j k => ((isLpMultiplier_leray hn hp1 hp2).choose_spec.2 j k).norm_lpCLM_le hp2⟩
+  ⟨_, fun j k ↦ ((isLpMultiplier_leray hn hp1 hp2).choose_spec.2 j k).norm_lpCLM_le hp2⟩
 
 end Mikhlin

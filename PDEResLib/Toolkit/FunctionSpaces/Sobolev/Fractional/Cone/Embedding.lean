@@ -126,23 +126,23 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate (c : E) {r h s 
   have hP : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   set K : ℝ≥0∞ := ENNReal.ofReal ((r / 2) ^ s) with hK_def
   refine ⟨8 * (‖c‖ + r) / r, C * (1 + K), ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
-    ⟨ENNReal.one_lt_top, ENNReal.ofReal_lt_top⟩), fun U A g M hA hAU hcone hg hT => ?_⟩
+    ⟨ENNReal.one_lt_top, ENNReal.ofReal_lt_top⟩), fun U A g M hA hAU hcone hg hT ↦ ?_⟩
   refine (hmain U A g (K * M) hA hAU
-    (fun x hx => (finiteCone_mono (by linarith) le_rfl).trans (hcone x hx)) hg ?_).trans ?_
+    (fun x hx ↦ (finiteCone_mono (by linarith) le_rfl).trans (hcone x hx)) hg ?_).trans ?_
   · intro ρ hρ S k hS hSk
     have hρ0 : 0 < ρ := hρ.1
     have hρh : 4 * ρ ≤ h := by linarith [hρ.2]
     -- the closed cones of height `2ρ` lie in `U`
-    have hmem : ∀ x ∈ A, insert x (finiteCone x c (2 * ρ) r) ⊆ U := fun x hx =>
+    have hmem : ∀ x ∈ A, insert x (finiteCone x c (2 * ρ) r) ⊆ U := fun x hx ↦
       insert_subset (hAU hx) ((finiteCone_mono (by linarith) le_rfl).trans (hcone x hx))
-    have hSU : S ⊆ U := fun z hz => by
+    have hSU : S ⊆ U := fun z hz ↦ by
       obtain ⟨x, hx, h₁, -⟩ := hSk z hz
       exact hmem x hx h₁
-    have hSkU : ∀ z ∈ S, z + k ∈ U := fun z hz => by
+    have hSkU : ∀ z ∈ S, z + k ∈ U := fun z hz ↦ by
       obtain ⟨x, hx, -, h₂⟩ := hSk z hz
       exact hmem x hx h₂
     have hball : ∀ z ∈ S, ∀ b ∈ closedBall ((2 * ρ) • c) (ρ * r / 2), z + b ∈ U :=
-      fun z hz b hb => by
+      fun z hz b hb ↦ by
         obtain ⟨x, hx, h₁, -⟩ := hSk z hz
         exact hcone x hx (finiteCone_mono hρh le_rfl
           (add_mem_finiteCone_of_mem_insert_finiteCone hr hρ0 h₁ hb))
@@ -163,7 +163,15 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate (c : E) {r h s 
       rw [hLr, norm_smul, Real.norm_of_nonneg (by linarith)]
       nlinarith [norm_nonneg c]
     have hest := hT S k ((2 * ρ) • c) (ρ * r / 2) hS (by positivity) hSU hSkU hball hc hk
-    rw [eLpNorm_le_iff_lintegral_rpow_le hp0 hp]
+    have hmp := (measurePreserving_add_right μ k).restrict_preimage_emb
+      (measurableEmbedding_addRight k) U
+    have hpre : S ⊆ (fun z ↦ z + k) ⁻¹' U := fun z hz ↦ hSkU z hz
+    have hgk : AEStronglyMeasurable (fun z ↦ g (z + k)) (μ.restrict S) :=
+      (hg.aestronglyMeasurable.comp_measurePreserving hmp).mono_measure
+        (Measure.restrict_mono hpre le_rfl)
+    have hm : AEStronglyMeasurable (fun z ↦ g (z + k) - g z) (μ.restrict S) :=
+      hgk.sub (hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hSU le_rfl))
+    rw [eLpNorm_le_iff_lintegral_rpow_le hm hp0 hp]
     refine hest.trans_eq ?_
     rw [ENNReal.mul_rpow_of_nonneg _ _ hP.le, ENNReal.mul_rpow_of_nonneg _ _ hP.le, hK_def,
       ← mul_assoc, ENNReal.ofReal_rpow_of_pos (by positivity),
@@ -199,33 +207,35 @@ theorem exists_eLpNorm_restrict_le_fracDiffENorm_of_coneConditionOn {h θ : ℝ}
   have hP : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
   have he : 0 ≤ (finrank ℝ E : ℝ) + s * p.toReal := by positivity
   obtain ⟨D, -, hD⟩ := exists_finset_forall_coneConditionOn (E := E) hθ
-  have hfix := fun d : E => exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate μ F d
+  have hfix := fun d : E ↦ exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate μ F d
     (half_pos hθ) hh hp1 hp hpq hpqs
   choose L Cd hCd hmain using hfix
   -- the constant of the translation estimate of the Gagliardo seminorm for the axis `d`
-  set K : E → ℝ≥0∞ := fun d => (2 ^ p.toReal * ENNReal.ofReal (2 * L d + 1) ^
+  set K : E → ℝ≥0∞ := fun d ↦ (2 ^ p.toReal * ENNReal.ofReal (2 * L d + 1) ^
     ((finrank ℝ E : ℝ) + s * p.toReal) * (μ (ball 0 1))⁻¹) ^ p.toReal⁻¹ with hK_def
-  have hK : ∀ d, K d < ⊤ := fun d => by
+  have hK : ∀ d, K d < ⊤ := fun d ↦ by
     have h0 : μ (ball (0 : E) 1) ≠ 0 := (measure_ball_pos μ _ one_pos).ne'
     refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (ENNReal.mul_ne_top
       (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hP.le (by simp))
         (ENNReal.rpow_ne_top_of_nonneg he ENNReal.ofReal_ne_top)) (ENNReal.inv_ne_top.2 h0))
-  refine ⟨∑ d ∈ D, Cd d * (1 + K d), ENNReal.sum_lt_top.2 fun d _ =>
+  refine ⟨∑ d ∈ D, Cd d * (1 + K d), ENNReal.sum_lt_top.2 fun d _ ↦
     ENNReal.mul_lt_top (hCd d) (ENNReal.add_lt_top.2 ⟨ENNReal.one_lt_top, hK d⟩),
-    fun U A g hA hAU hcone hg => ?_⟩
-  set B : E → Set E := fun d => A ∩ {x | finiteCone x d h (θ / 2) ⊆ U}
-  have hB : A ⊆ ⋃ d ∈ D, B d := fun x hx => by
+    fun U A g hA hAU hcone hg ↦ ?_⟩
+  set B : E → Set E := fun d ↦ A ∩ {x | finiteCone x d h (θ / 2) ⊆ U}
+  have hB : A ⊆ ⋃ d ∈ D, B d := fun x hx ↦ by
     obtain ⟨d, hd, hxd⟩ := mem_iUnion₂.1 (hD U A h hcone hx)
     exact mem_iUnion₂.2 ⟨d, hd, hx, hxd⟩
   set X := eLpNorm g p (μ.restrict U)
   set Y := fracDiffENorm μ U p s g
+  have hm : AEStronglyMeasurable g (μ.restrict A) :=
+    hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hAU le_rfl)
   refine (eLpNorm_restrict_le_sum D B hB g (hp1.trans hpq)).trans ?_
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun d _ => ?_
-  have hT := hasBallTranslationEstimate_fracDiffENorm (μ := μ) (L := L d) hp1 hp he hg.1
+  refine Finset.sum_le_sum fun d _ ↦ ?_
+  have hT := hasBallTranslationEstimate_fracDiffENorm (μ := μ) (L := L d) hp1 hp he hg.aestronglyMeasurable
   refine (hmain d U (B d) g _
     (hA.inter (isClosed_setOf_finiteCone_subset U d h (θ / 2)).measurableSet)
-    (inter_subset_left.trans hAU) (fun x hx => hx.2) hg hT).trans ?_
+    (inter_subset_left.trans hAU) (fun x hx ↦ hx.2) hg hT).trans ?_
   show Cd d * (X + K d * Y) ≤ Cd d * (1 + K d) * (X + Y)
   rw [mul_assoc]
   gcongr
@@ -247,7 +257,7 @@ theorem HasConeCondition.exists_eLpNorm_le_fracDiffENorm {Ω : Set E} (hΩ : Has
   obtain ⟨h, θ, hh, hθ, hc⟩ := hΩ
   obtain ⟨C, hC, hmain⟩ := exists_eLpNorm_restrict_le_fracDiffENorm_of_coneConditionOn μ F hh hθ
     hp1 hp hpq hpqs
-  exact ⟨C, hC, fun g hg => hmain Ω Ω g hΩm subset_rfl hc hg⟩
+  exact ⟨C, hC, fun g hg ↦ hmain Ω Ω g hΩm subset_rfl hc hg⟩
 
 end Cone
 

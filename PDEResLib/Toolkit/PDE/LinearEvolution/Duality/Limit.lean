@@ -51,6 +51,7 @@ private def aeMemSet (L : W →L[ℝ] H) (T : ℝ) (K : Set H) :
     Set (Lp W 2 (volume.restrict (Ioo 0 T))) :=
   {w | ∀ᵐ t ∂volume.restrict (Ioo 0 T), L (w t) ∈ K}
 
+/-- If `K` is convex over `ℝ`, then `aeMemSet L T K` is convex over `ℝ`. -/
 private theorem convex_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hKc : Convex ℝ K) :
     Convex ℝ (aeMemSet L T K) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
@@ -61,18 +62,18 @@ private theorem convex_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hKc : Convex �
   rw [h1, Pi.add_apply, h2, h3, Pi.smul_apply, Pi.smul_apply, map_add, map_smul, map_smul]
   exact hKc h4 h5 ha hb hab
 
+/-- If `K` is closed, then `aeMemSet L T K` is closed. -/
 private theorem isClosed_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hK : IsClosed K) :
     IsClosed (aeMemSet L T K) := by
   rw [← isSeqClosed_iff_isClosed]
   intro w wlim hw hlim
-  have hsn : Tendsto (fun n => eLpNorm (⇑(w n) - ⇑wlim) 2 (volume.restrict (Ioo 0 T))) atTop
+  have hsn : Tendsto (fun n ↦ eLpNorm (⇑(w n) - ⇑wlim) 2 (volume.restrict (Ioo 0 T))) atTop
       (𝓝 0) := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' w wlim).mp hlim
-  have hmeas : TendstoInMeasure (volume.restrict (Ioo 0 T)) (fun n => ⇑(w n)) atTop ⇑wlim :=
-    tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero (fun n => Lp.aestronglyMeasurable (w n))
-      (Lp.aestronglyMeasurable wlim) hsn
+  have hmeas : TendstoInMeasure (volume.restrict (Ioo 0 T)) (fun n ↦ ⇑(w n)) atTop ⇑wlim :=
+    tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero hsn
   obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
   have hall : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ i, L (w (ns i) t) ∈ K :=
-    ae_all_iff.mpr fun i => hw (ns i)
+    ae_all_iff.mpr fun i ↦ hw (ns i)
   show ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
   filter_upwards [hae, hall] with t ht hmem
   exact hK.mem_of_tendsto ((L.continuous.tendsto _).comp ht) (Eventually.of_forall hmem)
@@ -110,7 +111,7 @@ private theorem viscous_bounds (u₀ : H) {F : ℝ → StrongDual ℝ W} (hF : M
       ∀ᵐ t ∂P.μ, ‖P.ι (v t)‖ ^ 2 ≤ P.energyBound u₀ F := by
   have hκ : (0 : ℝ) < 1 / (n + 1) := by positivity
   have hr : ∀ v : V, ‖v‖ ^ 2 - 0 * ‖(P.truncate n).ι v‖ ^ 2 ≤ (innerSL ℝ : V →L[ℝ] V →L[ℝ] ℝ) v v :=
-    fun v => by
+    fun v ↦ by
       rw [zero_mul, sub_zero]; exact (real_inner_self_eq_norm_sq v).ge
   obtain ⟨v, hv⟩ : ∃ v : Lp V 2 P.μ,
       (P.truncate n).IsViscousWeakSolution (1 / (n + 1)) (innerSL ℝ) u₀ F v := by
@@ -119,23 +120,22 @@ private theorem viscous_bounds (u₀ : H) {F : ℝ → StrongDual ℝ W} (hF : M
   have hvm : MemLp v 2 (P.truncate n).μ := Lp.memLp v
   have hM : ∀ᵐ t ∂(P.truncate n).μ, ‖(P.truncate n).gardingForm t‖ ≤ n + ‖P.coerciveForm‖ :=
     Eventually.of_forall (P.norm_truncatedForm_le n)
-  have hE := fun t ht => (P.truncate n).energy_le_of_isViscousWeakSolution hκ.le le_rfl hr hF
+  have hE := fun t ht ↦ (P.truncate n).energy_le_of_isViscousWeakSolution hκ.le le_rfl hr hF
     hvm hM hv (t := t) ht
   have hrate : (P.truncate n).backwardRate (1 / (n + 1)) 0 = P.backwardRate 0 0 := by
     simp [backwardRate]
   simp only [truncate_gardingConst, truncate_incVW, hrate, truncate_T, truncate_gelfand] at hE
   have hT := P.T_pos
   have hint : ∀ {f : ℝ → ℝ}, (∀ t, 0 ≤ f t) → ∀ t ∈ Icc 0 P.T, 0 ≤ ∫ s in 0..t, f s :=
-    fun hf t ht => intervalIntegral.integral_nonneg ht.1 fun s _ => hf s
+    fun hf t ht ↦ intervalIntegral.integral_nonneg ht.1 fun s _ ↦ hf s
   have hT' := hE P.T ⟨hT.le, le_rfl⟩
   rw [intervalIntegral_eq_setIntegral_Ioo hT.le, intervalIntegral_eq_setIntegral_Ioo hT.le]
     at hT'
   have hX0 : 0 ≤ ∫ s in Ioo 0 P.T, ‖P.incVW (v s)‖ ^ 2 :=
-    setIntegral_nonneg measurableSet_Ioo fun _ _ => by positivity
+    setIntegral_nonneg measurableSet_Ioo fun _ _ ↦ by positivity
   have hN0 : 0 ≤ ∫ s in Ioo 0 P.T, ‖v s‖ ^ 2 :=
-    setIntegral_nonneg measurableSet_Ioo fun _ _ => by positivity
+    setIntegral_nonneg measurableSet_Ioo fun _ _ ↦ by positivity
   have hc0 := P.gardingConst_pos
-  try simp only [truncate_T, truncate_gelfand] at hT'
   refine ⟨v, hv, ?_, ?_, ?_⟩
   · unfold energyBound
     linarith [sq_nonneg ‖P.gelfand.continuousRep 0 P.T v P.T‖,
@@ -146,9 +146,9 @@ private theorem viscous_bounds (u₀ : H) {F : ℝ → StrongDual ℝ W} (hF : M
     have hW := (P.truncate n).memW_of_isViscousWeakSolution hF hvm hM hv
     filter_upwards [hW.continuousRep_ae_eq hT, ae_restrict_mem measurableSet_Ioo] with t ht htI
     have h1 := hE t (Ioo_subset_Icc_self htI)
-    have h2 := hint (fun s => by positivity : ∀ s, 0 ≤ ‖P.incVW (v s)‖ ^ 2) t
+    have h2 := hint (fun s ↦ by positivity : ∀ s, 0 ≤ ‖P.incVW (v s)‖ ^ 2) t
       (Ioo_subset_Icc_self htI)
-    have h3 := hint (fun s => by positivity : ∀ s, 0 ≤ ‖v s‖ ^ 2) t (Ioo_subset_Icc_self htI)
+    have h3 := hint (fun s ↦ by positivity : ∀ s, 0 ≤ ‖v s‖ ^ 2) t (Ioo_subset_Icc_self htI)
     simp only [truncate_gelfand] at ht
     rw [ht] at h1
     simp only [gelfand_ι] at h1
@@ -158,11 +158,11 @@ private theorem viscous_bounds (u₀ : H) {F : ℝ → StrongDual ℝ W} (hF : M
 `⟪uₙ, 𝒬 h⟫ + ⟪uₙ, (bₙ − b)(·, h)⟫ + κₙ ⟪vₙ, h⟫_{L²(V)} = ⟪u₀, h(0)⟫ + ∫ ⟨F, h⟩`. -/
 private theorem pairing_identity {κ : ℝ} {n : ℕ} {u₀ : H} {F : ℝ → StrongDual ℝ W}
     {v : Lp V 2 P.μ} (hv : (P.truncate n).IsViscousWeakSolution κ (innerSL ℝ) u₀ F v)
-    {h : ℝ → V} (hh : h ∈ backwardTests V P.T) (hg : MemLp (fun t =>
+    {h : ℝ → V} (hh : h ∈ backwardTests V P.T) (hg : MemLp (fun t ↦
       (P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)) 2 P.μ)
     (hH : MemLp h 2 P.μ) :
     ⟪P.incVW.compLpL 2 P.μ v, l2Rep P.μ (P.adjointDual h)⟫ +
-      ⟪P.incVW.compLpL 2 P.μ v, l2Rep P.μ (fun t =>
+      ⟪P.incVW.compLpL 2 P.μ v, l2Rep P.μ (fun t ↦
         (P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t))⟫ +
       κ * ⟪v, hH.toLp h⟫ = P.dataFunctional u₀ F h := by
   have hA := P.memLp_adjointDual hh
@@ -173,9 +173,9 @@ private theorem pairing_identity {κ : ℝ} {n : ℕ} {u₀ : H} {F : ℝ → St
   change _ = P.dataFunctional u₀ F h at e
   have i1 := integrable_apply_of_memLp hA U
   have i2 := integrable_apply_of_memLp hg U
-  have i12 : Integrable (fun t => P.adjointDual h t (U t) +
+  have i12 : Integrable (fun t ↦ P.adjointDual h t (U t) +
       ((P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)) (U t)) P.μ := i1.add i2
-  have i3 : Integrable (fun t => κ * ⟪(v : ℝ → V) t, (hH.toLp h : ℝ → V) t⟫) P.μ :=
+  have i3 : Integrable (fun t ↦ κ * ⟪(v : ℝ → V) t, (hH.toLp h : ℝ → V) t⟫) P.μ :=
     (MeasureTheory.L2.integrable_inner (𝕜 := ℝ) v (hH.toLp h)).const_mul κ
   rw [inner_l2Rep hA, inner_l2Rep hg, MeasureTheory.L2.inner_def, ← integral_const_mul,
     ← integral_add i1 i2, ← integral_add i12 i3, ← e]
@@ -204,51 +204,51 @@ theorem exists_weak_solution_ae_mem (u₀ : H) {F : ℝ → StrongDual ℝ W} (h
       P.gardingConst * (∫ t in Ioo 0 P.T, ‖u t‖ ^ 2) ≤ P.energyBound u₀ F ∧
       ∀ᵐ t ∂P.μ, P.incWH (u t) ∈ K := by
   choose v hv hX hN hH using P.viscous_bounds u₀ hF
-  have hK' : ∀ n, ∀ᵐ t ∂P.μ, P.ι (v n t) ∈ K := fun n =>
+  have hK' : ∀ n, ∀ᵐ t ∂P.μ, P.ι (v n t) ∈ K := fun n ↦
     hmem n _ (Lp.memLp (v n)) (hv n)
   set E := P.energyBound u₀ F
   have hc0 := P.gardingConst_pos
-  have hE0 : 0 ≤ E := (mul_nonneg hc0.le (setIntegral_nonneg measurableSet_Ioo fun _ _ =>
+  have hE0 : 0 ≤ E := (mul_nonneg hc0.le (setIntegral_nonneg measurableSet_Ioo fun _ _ ↦
     by positivity)).trans (hX 0)
-  set U : ℕ → Lp W 2 P.μ := fun n => P.incVW.compLpL 2 P.μ (v n)
-  have hU : ∀ n, ‖U n‖ ^ 2 = ∫ t in Ioo 0 P.T, ‖P.incVW (v n t)‖ ^ 2 := fun n => by
+  set U : ℕ → Lp W 2 P.μ := fun n ↦ P.incVW.compLpL 2 P.μ (v n)
+  have hU : ∀ n, ‖U n‖ ^ 2 = ∫ t in Ioo 0 P.T, ‖P.incVW (v n t)‖ ^ 2 := fun n ↦ by
     rw [norm_sq_eq_integral_norm_sq]
     refine integral_congr_ae ?_
     filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := 2) (μ := P.μ) P.incVW (v n)]
       with t ht
     rw [ht]
-  have hUn : ∀ n, ‖U n‖ ≤ √(E / P.gardingConst) := fun n => by
+  have hUn : ∀ n, ‖U n‖ ≤ √(E / P.gardingConst) := fun n ↦ by
     rw [← Real.sqrt_sq (norm_nonneg (U n))]
     exact Real.sqrt_le_sqrt (by rw [hU n, le_div_iff₀ hc0]; linarith [hX n])
   obtain ⟨s, u, hs, hconv⟩ := exists_weakTendsto_subseq_of_norm_le hUn
   have hs' : Tendsto s atTop atTop := hs.tendsto_atTop
-  have hUv : ∀ k, ∀ᵐ t ∂P.μ, P.incWH ((U (s k) : ℝ → W) t) = P.ι (v (s k) t) := fun k => by
+  have hUv : ∀ k, ∀ᵐ t ∂P.μ, P.incWH ((U (s k) : ℝ → W) t) = P.ι (v (s k) t) := fun k ↦ by
     filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := 2) (μ := P.μ) P.incVW (v (s k))]
       with t h2
     rw [show (U (s k) : ℝ → W) t = P.incVW (v (s k) t) from h2, ← ι_apply]
-  refine ⟨u, fun h hh => ?_, ?_, ?_, ?_⟩
+  refine ⟨u, fun h hh ↦ ?_, ?_, ?_, ?_⟩
   · -- the weak form
     have hc := (differentiable_of_mem_backwardTests hh).continuous
     have hA := P.memLp_adjointDual hh
     set A := l2Rep P.μ (P.adjointDual h)
-    have hg : ∀ n : ℕ, MemLp (fun t =>
-        (P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)) 2 P.μ := fun n =>
+    have hg : ∀ n : ℕ, MemLp (fun t ↦
+        (P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)) 2 P.μ := fun n ↦
       MemLp.sub (E := StrongDual ℝ W) ((P.truncate n).memLp_gardingForm_flip hc)
         (P.memLp_gardingForm_flip hc)
-    set D : ℕ → Lp W 2 P.μ := fun n => l2Rep P.μ (fun t =>
+    set D : ℕ → Lp W 2 P.μ := fun n ↦ l2Rep P.μ (fun t ↦
       (P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t))
     have hHh : MemLp h 2 P.μ := memLp_of_continuousOn_Icc hc.continuousOn
     set Hh := hHh.toLp h
     have hid : ∀ n : ℕ, ⟪U n, A⟫ + ⟪U n, D n⟫ + 1 / (n + 1) * ⟪v n, Hh⟫ =
-        P.dataFunctional u₀ F h := fun n => P.pairing_identity (hv n) hh (hg n) hHh
-    have hD : Tendsto (fun n => ‖D n‖) atTop (𝓝 0) := by
-      have h1 : Tendsto (fun n => ‖D n‖ ^ 2) atTop (𝓝 0) :=
-        (P.tendsto_integral_truncate_sub hc).congr fun n => (norm_l2Rep_sq (hg n)).symm
+        P.dataFunctional u₀ F h := fun n ↦ P.pairing_identity (hv n) hh (hg n) hHh
+    have hD : Tendsto (fun n ↦ ‖D n‖) atTop (𝓝 0) := by
+      have h1 : Tendsto (fun n ↦ ‖D n‖ ^ 2) atTop (𝓝 0) :=
+        (P.tendsto_integral_truncate_sub hc).congr fun n ↦ (norm_l2Rep_sq (hg n)).symm
       have h2 := ((Real.continuous_sqrt.tendsto 0).comp h1)
       simp only [Function.comp_def, Real.sqrt_zero] at h2
-      exact h2.congr fun n => Real.sqrt_sq (norm_nonneg _)
+      exact h2.congr fun n ↦ Real.sqrt_sq (norm_nonneg _)
     have hκv : ∀ n : ℕ, |1 / ((n : ℝ) + 1) * ⟪v n, Hh⟫| ≤
-        √(1 / ((n : ℝ) + 1) * (E / 2)) * ‖Hh‖ := fun n => by
+        √(1 / ((n : ℝ) + 1) * (E / 2)) * ‖Hh‖ := fun n ↦ by
       have hκ : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
       have h1 : (1 / ((n : ℝ) + 1) * ‖v n‖) ^ 2 ≤ 1 / ((n : ℝ) + 1) * (E / 2) := by
         have := hN n
@@ -261,29 +261,29 @@ theorem exists_weak_solution_ae_mem (u₀ : H) {F : ℝ → StrongDual ℝ W} (h
             mul_le_mul_of_nonneg_left (abs_real_inner_le_norm _ _) hκ.le
         _ = (1 / ((n : ℝ) + 1) * ‖v n‖) * ‖Hh‖ := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_right h2 (norm_nonneg _)
-    have hκ0 : Tendsto (fun n : ℕ => √(1 / ((n : ℝ) + 1) * (E / 2)) * ‖Hh‖) atTop (𝓝 0) := by
+    have hκ0 : Tendsto (fun n : ℕ ↦ √(1 / ((n : ℝ) + 1) * (E / 2)) * ‖Hh‖) atTop (𝓝 0) := by
       have h1 := ((tendsto_one_div_add_atTop_nhds_zero_nat).mul_const (E / 2))
       have h2 := ((Real.continuous_sqrt.tendsto _).comp h1).mul_const ‖Hh‖
       simpa using h2
-    have T1 : Tendsto (fun k => ⟪U (s k), A⟫) atTop (𝓝 ⟪u, A⟫) := hconv.tendsto_inner A
-    have T2 : Tendsto (fun k => ⟪U (s k), D (s k)⟫) atTop (𝓝 0) := by
-      refine squeeze_zero_norm (fun k => ?_)
+    have T1 : Tendsto (fun k ↦ ⟪U (s k), A⟫) atTop (𝓝 ⟪u, A⟫) := hconv.tendsto_inner A
+    have T2 : Tendsto (fun k ↦ ⟪U (s k), D (s k)⟫) atTop (𝓝 0) := by
+      refine squeeze_zero_norm (fun k ↦ ?_)
         (by simpa using (hD.comp hs').const_mul √(E / P.gardingConst))
       · rw [Real.norm_eq_abs]
         exact (abs_real_inner_le_norm _ _).trans
           (mul_le_mul_of_nonneg_right (hUn (s k)) (norm_nonneg _))
-    have T3 : Tendsto (fun k => 1 / ((s k : ℕ) + 1 : ℝ) * ⟪v (s k), Hh⟫) atTop (𝓝 0) :=
-      squeeze_zero_norm (fun k => by rw [Real.norm_eq_abs]; exact hκv (s k)) (hκ0.comp hs')
+    have T3 : Tendsto (fun k ↦ 1 / ((s k : ℕ) + 1 : ℝ) * ⟪v (s k), Hh⟫) atTop (𝓝 0) :=
+      squeeze_zero_norm (fun k ↦ by rw [Real.norm_eq_abs]; exact hκv (s k)) (hκ0.comp hs')
     have hlim := (T1.add T2).add T3
     rw [add_zero, add_zero] at hlim
     have heq : ⟪u, A⟫ = P.dataFunctional u₀ F h :=
-      tendsto_nhds_unique hlim (tendsto_const_nhds.congr fun k => (hid (s k)).symm)
+      tendsto_nhds_unique hlim (tendsto_const_nhds.congr fun k ↦ (hid (s k)).symm)
     rw [← heq, inner_l2Rep hA]
-    refine integral_congr_ae (Eventually.of_forall fun t => ?_)
+    refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
     simp only [adjointDual_apply]
   · -- the a.e. bound in `H`
     have hb := ae_mem_of_weakTendsto P.incWH (K := Metric.closedBall 0 √E)
-      Metric.isClosed_closedBall (convex_closedBall 0 √E) hconv fun k => by
+      Metric.isClosed_closedBall (convex_closedBall 0 √E) hconv fun k ↦ by
         filter_upwards [hUv k, hH (s k)] with t h1 h2
         rw [Metric.mem_closedBall, dist_zero_right, h1]
         exact Real.le_sqrt_of_sq_le h2
@@ -292,7 +292,7 @@ theorem exists_weak_solution_ae_mem (u₀ : H) {F : ℝ → StrongDual ℝ W} (h
     calc ‖P.incWH (u t)‖ ^ 2 ≤ √E ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
       _ = E := Real.sq_sqrt hE0
   · -- the `L²(W)` bound
-    have h1 := hconv.norm_le_of_frequently (Frequently.of_forall fun k => hUn (s k))
+    have h1 := hconv.norm_le_of_frequently (Frequently.of_forall fun k ↦ hUn (s k))
     rw [← norm_sq_eq_integral_norm_sq]
     have h2 : ‖u‖ ^ 2 ≤ E / P.gardingConst := by
       calc ‖u‖ ^ 2 ≤ √(E / P.gardingConst) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
@@ -300,7 +300,7 @@ theorem exists_weak_solution_ae_mem (u₀ : H) {F : ℝ → StrongDual ℝ W} (h
     rw [le_div_iff₀ hc0] at h2
     linarith
   · -- the constraint
-    exact ae_mem_of_weakTendsto P.incWH hK hKc hconv fun k => by
+    exact ae_mem_of_weakTendsto P.incWH hK hKc hconv fun k ↦ by
       filter_upwards [hUv k, hK' (s k)] with t h1 h2
       rw [h1]
       exact h2
@@ -316,7 +316,7 @@ theorem exists_weak_solution (u₀ : H) {F : ℝ → StrongDual ℝ W} (hF : Mem
       (∀ᵐ t ∂P.μ, ‖P.incWH (u t)‖ ^ 2 ≤ P.energyBound u₀ F) ∧
       P.gardingConst * (∫ t in Ioo 0 P.T, ‖u t‖ ^ 2) ≤ P.energyBound u₀ F := by
   obtain ⟨u, hu, hH, hW, -⟩ := P.exists_weak_solution_ae_mem u₀ hF isClosed_univ convex_univ
-    fun _ _ _ _ => Eventually.of_forall fun _ => mem_univ _
+    fun _ _ _ _ ↦ Eventually.of_forall fun _ ↦ mem_univ _
   exact ⟨u, hu, hH, hW⟩
 
 end LinearEvolutionData

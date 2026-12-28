@@ -76,6 +76,6 @@ theorem H2H10.toH1U0_injective : Function.Injective (H2H10.toH1U0 (d := d) (U :=
   exact Subtype.ext (Subtype.ext h')
 
 theorem H2H10.toH1U0_eq_zero_iff {w : H2H10 d U hU} : H2H10.toH1U0 w = 0 ↔ w = 0 :=
-  ⟨fun h => H2H10.toH1U0_injective (by rw [h]; rfl), fun h => by subst h; rfl⟩
+  ⟨fun h ↦ H2H10.toH1U0_injective (by rw [h]; rfl), fun h ↦ by subst h; rfl⟩
 
 end Sobolev

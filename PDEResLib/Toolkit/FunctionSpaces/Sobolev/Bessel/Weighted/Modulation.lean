@@ -72,12 +72,12 @@ section BracketSymbol
 
 /-- The derivatives of `y ↦ ⟪y, ·⟫` are bounded by `⟨y⟩`. -/
 theorem norm_iteratedFDeriv_innerSL_le (k : ℕ) (y : E) :
-    ‖iteratedFDeriv ℝ k (fun y : E => innerSL ℝ y) y‖ ≤ bracket y := by
+    ‖iteratedFDeriv ℝ k (fun y : E ↦ innerSL ℝ y) y‖ ≤ bracket y := by
   rcases k with _ | k
   · rw [norm_iteratedFDeriv_zero, innerSL_apply_norm]
     exact norm_le_bracket y
   · rw [← norm_iteratedFDeriv_fderiv]
-    have h : fderiv ℝ (fun y : E => innerSL ℝ y) = fun _ => innerSL ℝ := by
+    have h : fderiv ℝ (fun y : E ↦ innerSL ℝ y) = fun _ ↦ innerSL ℝ := by
       funext y
       exact (innerSL ℝ).fderiv
     rw [h]
@@ -87,19 +87,21 @@ theorem norm_iteratedFDeriv_innerSL_le (k : ℕ) (y : E) :
     · rw [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k), Pi.zero_apply, norm_zero]
       exact (bracket_pos y).le
 
+/-- The Fréchet derivative of `(fun y : E ↦ bracket y ^ ℓ)` is given pointwise by `fun y ↦ ℓ •
+(bracket y ^ (ℓ - 2) • innerSL ℝ y)`. -/
 theorem fderiv_bracket_rpow_eq (ℓ : ℝ) :
-    fderiv ℝ (fun y : E => bracket y ^ ℓ) =
-      fun y => ℓ • (bracket y ^ (ℓ - 2) • innerSL ℝ y) := by
+    fderiv ℝ (fun y : E ↦ bracket y ^ ℓ) =
+      fun y ↦ ℓ • (bracket y ^ (ℓ - 2) • innerSL ℝ y) := by
   funext y
   rw [(hasFDerivAt_bracket_rpow ℓ y).fderiv, smul_smul,
     Real.rpow_sub (bracket_pos y), Real.rpow_two, mul_div_assoc]
 
 /-- **`⟨y⟩^ℓ` is a symbol of order `ℓ`**: `‖D^i ⟨y⟩^ℓ‖ ≤ C ⟨y⟩^ℓ` for `i ≤ k`. -/
 theorem exists_norm_iteratedFDeriv_bracket_rpow_le (k : ℕ) (ℓ : ℝ) :
-    ∃ C, ∀ i ≤ k, ∀ y : E, ‖iteratedFDeriv ℝ i (fun y => bracket y ^ ℓ) y‖ ≤ C * bracket y ^ ℓ := by
+    ∃ C, ∀ i ≤ k, ∀ y : E, ‖iteratedFDeriv ℝ i (fun y ↦ bracket y ^ ℓ) y‖ ≤ C * bracket y ^ ℓ := by
   induction k generalizing ℓ with
   | zero =>
-    refine ⟨1, fun i hi y => ?_⟩
+    refine ⟨1, fun i hi y ↦ ?_⟩
     rw [Nat.le_zero.1 hi, norm_iteratedFDeriv_zero, Real.norm_eq_abs,
       abs_of_pos (bracket_rpow_pos y ℓ), one_mul]
   | succ k ih =>
@@ -109,12 +111,12 @@ theorem exists_norm_iteratedFDeriv_bracket_rpow_le (k : ℕ) (ℓ : ℝ) :
       have := hC₂ 0 (Nat.zero_le _) 0
       rw [norm_iteratedFDeriv_zero] at this
       exact nonneg_of_mul_nonneg_left ((norm_nonneg _).trans this) (bracket_rpow_pos 0 _)
-    refine ⟨max C₁ (|ℓ| * 2 ^ k * C₂), fun i hi y => ?_⟩
+    refine ⟨max C₁ (|ℓ| * 2 ^ k * C₂), fun i hi y ↦ ?_⟩
     rcases Nat.lt_or_ge i (k + 1) with hik | hik
     · exact (hC₁ i (Nat.lt_succ_iff.1 hik) y).trans
         (mul_le_mul_of_nonneg_right (le_max_left _ _) (bracket_rpow_pos y ℓ).le)
     obtain rfl : i = k + 1 := le_antisymm hi hik
-    have hG : ContDiffAt ℝ k (fun y : E => bracket y ^ (ℓ - 2) • innerSL ℝ y) y :=
+    have hG : ContDiffAt ℝ k (fun y : E ↦ bracket y ^ (ℓ - 2) • innerSL ℝ y) y :=
       ((contDiff_bracket_rpow (ℓ - 2)).smul (innerSL ℝ).contDiff).contDiffAt.of_le
         (by exact_mod_cast le_top)
     rw [← norm_iteratedFDeriv_fderiv, fderiv_bracket_rpow_eq,
@@ -122,12 +124,12 @@ theorem exists_norm_iteratedFDeriv_bracket_rpow_le (k : ℕ) (ℓ : ℝ) :
     have hb := norm_iteratedFDeriv_smul_le (contDiff_bracket_rpow (E := E) (ℓ - 2))
       ((innerSL ℝ).contDiff (E := E)) y (n := k) (by exact_mod_cast le_top)
     have hsum : ∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) *
-        ‖iteratedFDeriv ℝ i (fun y => bracket y ^ (ℓ - 2)) y‖ *
-        ‖iteratedFDeriv ℝ (k - i) (fun y : E => innerSL ℝ y) y‖ ≤
+        ‖iteratedFDeriv ℝ i (fun y ↦ bracket y ^ (ℓ - 2)) y‖ *
+        ‖iteratedFDeriv ℝ (k - i) (fun y : E ↦ innerSL ℝ y) y‖ ≤
           2 ^ k * C₂ * bracket y ^ (ℓ - 2) * bracket y := by
       calc _ ≤ ∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) * (C₂ * bracket y ^ (ℓ - 2)) *
             bracket y := by
-            refine Finset.sum_le_sum fun i hi => ?_
+            refine Finset.sum_le_sum fun i hi ↦ ?_
             have h1 := hC₂ i (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)) y
             have h2 := norm_iteratedFDeriv_innerSL_le (k - i) y
             have h3 : 0 ≤ C₂ * bracket y ^ (ℓ - 2) :=
@@ -144,7 +146,7 @@ theorem exists_norm_iteratedFDeriv_bracket_rpow_le (k : ℕ) (ℓ : ℝ) :
             rw [← Real.rpow_add_one (bracket_pos y).ne']
             ring_nf
         _ ≤ bracket y ^ ℓ := bracket_rpow_mono (by linarith)
-    calc |ℓ| * ‖iteratedFDeriv ℝ k (fun y => bracket y ^ (ℓ - 2) • innerSL ℝ y) y‖
+    calc |ℓ| * ‖iteratedFDeriv ℝ k (fun y ↦ bracket y ^ (ℓ - 2) • innerSL ℝ y) y‖
         ≤ |ℓ| * (2 ^ k * C₂ * (bracket y ^ (ℓ - 2) * bracket y)) := by
           gcongr
           exact hb.trans (hsum.trans_eq (by ring))
@@ -160,6 +162,7 @@ end BracketSymbol
 section Elementary
 
 omit [InnerProductSpace ℝ E] in
+/-- `bracket u ^ |c|` is bounded above by `(1 + ‖u‖) ^ ⌈|c|⌉₊`. -/
 theorem bracket_rpow_le_one_add_pow (u : E) (c : ℝ) :
     bracket u ^ |c| ≤ (1 + ‖u‖) ^ ⌈|c|⌉₊ := by
   calc bracket u ^ |c| ≤ (1 + ‖u‖) ^ |c| :=
@@ -193,8 +196,8 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Decay of the derivatives of a Schwartz function: `‖D^i w(u)‖ ≤ S (1 + ‖u‖)^{-M}`, `i ≤ n`. -/
 theorem exists_norm_iteratedFDeriv_le_inv_one_add_pow (w : 𝓢(E, ℂ)) (M n : ℕ) :
     ∃ S, 0 ≤ S ∧ ∀ i ≤ n, ∀ u : E, ‖iteratedFDeriv ℝ i w u‖ ≤ S * ((1 + ‖u‖) ^ M)⁻¹ := by
-  refine ⟨2 ^ M * (Finset.Iic (M, n)).sup (fun m => SchwartzMap.seminorm ℂ m.1 m.2) w,
-    by positivity, fun i hi u => ?_⟩
+  refine ⟨2 ^ M * (Finset.Iic (M, n)).sup (fun m ↦ SchwartzMap.seminorm ℂ m.1 m.2) w,
+    by positivity, fun i hi u ↦ ?_⟩
   have h := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℂ) (m := (M, n)) le_rfl hi w u
   rw [le_mul_inv_iff₀ (by positivity), mul_comm]
   exact h
@@ -215,33 +218,33 @@ theorem exists_norm_iteratedFDeriv_stftKernel_le (w : 𝓢(E, ℂ)) {φ : E → 
   have hA0 : 0 ≤ A := by
     have := hA 0 (Nat.zero_le _) 0
     exact nonneg_of_mul_nonneg_left ((norm_nonneg _).trans this) (bracket_rpow_pos 0 _)
-  refine ⟨4 ^ N * S₁ * A * S₂ * 2 ^ (|c| / 2), by positivity, fun j hj x x' y => ?_⟩
+  refine ⟨4 ^ N * S₁ * A * S₂ * 2 ^ (|c| / 2), by positivity, fun j hj x x' y ↦ ?_⟩
   have hw : ContDiff ℝ (⊤ : ℕ∞) (w : E → ℂ) := w.smooth ⊤
-  have hwx : ContDiff ℝ (⊤ : ℕ∞) (fun y => w (y - x)) := hw.comp (contDiff_id.sub contDiff_const)
-  have hwx' : ContDiff ℝ (⊤ : ℕ∞) (fun y => conj (w (y - x'))) :=
+  have hwx : ContDiff ℝ (⊤ : ℕ∞) (fun y ↦ w (y - x)) := hw.comp (contDiff_id.sub contDiff_const)
+  have hwx' : ContDiff ℝ (⊤ : ℕ∞) (fun y ↦ conj (w (y - x'))) :=
     Complex.conjLIE.contDiff.comp (hw.comp (contDiff_id.sub contDiff_const))
   -- bounds for the three factors at `y`, for orders `i ≤ j`
-  have b₁ : ∀ i ≤ j, ‖iteratedFDeriv ℝ i (fun y => w (y - x)) y‖ ≤
-      S₁ * ((1 + ‖y - x‖) ^ M)⁻¹ := fun i hi => by
+  have b₁ : ∀ i ≤ j, ‖iteratedFDeriv ℝ i (fun y ↦ w (y - x)) y‖ ≤
+      S₁ * ((1 + ‖y - x‖) ^ M)⁻¹ := fun i hi ↦ by
     rw [iteratedFDeriv_comp_sub]
     exact hS₁ i (hi.trans hj) _
-  have b₂ : ∀ i ≤ j, ‖iteratedFDeriv ℝ i φ y‖ ≤ A * bracket y ^ c := fun i hi =>
+  have b₂ : ∀ i ≤ j, ‖iteratedFDeriv ℝ i φ y‖ ≤ A * bracket y ^ c := fun i hi ↦
     hA i (hi.trans hj) y
-  have b₃ : ∀ i ≤ j, ‖iteratedFDeriv ℝ i (fun y => conj (w (y - x'))) y‖ ≤
-      S₂ * ((1 + ‖y - x'‖) ^ M')⁻¹ := fun i hi => by
-    have e := Complex.conjLIE.norm_iteratedFDeriv_comp_left (𝕜 := ℝ) (fun y => w (y - x')) y i
-    rw [show (fun y => conj (w (y - x'))) = Complex.conjLIE ∘ fun y => w (y - x') from rfl, e,
+  have b₃ : ∀ i ≤ j, ‖iteratedFDeriv ℝ i (fun y ↦ conj (w (y - x'))) y‖ ≤
+      S₂ * ((1 + ‖y - x'‖) ^ M')⁻¹ := fun i hi ↦ by
+    have e := Complex.conjLIE.norm_iteratedFDeriv_comp_left (𝕜 := ℝ) (fun y ↦ w (y - x')) y i
+    rw [show (fun y ↦ conj (w (y - x'))) = Complex.conjLIE ∘ fun y ↦ w (y - x') from rfl, e,
       iteratedFDeriv_comp_sub]
     exact hS₂ i (hi.trans hj) _
-  have b₁₂ : ∀ i ≤ j, ‖iteratedFDeriv ℝ i (fun y => w (y - x) * φ y) y‖ ≤
-      2 ^ j * (S₁ * ((1 + ‖y - x‖) ^ M)⁻¹) * (A * bracket y ^ c) := fun i hi => by
+  have b₁₂ : ∀ i ≤ j, ‖iteratedFDeriv ℝ i (fun y ↦ w (y - x) * φ y) y‖ ≤
+      2 ^ j * (S₁ * ((1 + ‖y - x‖) ^ M)⁻¹) * (A * bracket y ^ c) := fun i hi ↦ by
     refine (Mikhlin.norm_iteratedFDeriv_mul_le_of_bounds hwx hφ i y
-      (fun k hk => b₁ k (hk.trans hi)) (fun k hk => b₂ k (hk.trans hi))).trans ?_
+      (fun k hk ↦ b₁ k (hk.trans hi)) (fun k hk ↦ b₂ k (hk.trans hi))).trans ?_
     refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (pow_le_pow_right₀ one_le_two hi) (mul_nonneg hS₁0 (by positivity)))
       (mul_nonneg hA0 (bracket_rpow_pos y c).le)
   have hψ := Mikhlin.norm_iteratedFDeriv_mul_le_of_bounds (hwx.mul hφ) hwx' j y b₁₂ b₃
-  have hψ' : stftKernel w φ x x' = fun y => (w (y - x) * φ y) * conj (w (y - x')) := rfl
+  have hψ' : stftKernel w φ x x' = fun y ↦ (w (y - x) * φ y) * conj (w (y - x')) := rfl
   rw [hψ']
   refine hψ.trans ?_
   -- the weights
@@ -274,6 +277,8 @@ theorem exists_norm_iteratedFDeriv_stftKernel_le (w : 𝓢(E, ℂ)) {φ : E → 
     _ = _ := by rw [hP₃]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `φ` is of differentiability order `(⊤ : ℕ∞)`, then `stftKernel w φ x x'` is of
+differentiability order `(⊤ : ℕ∞)`. -/
 theorem contDiff_stftKernel (w : 𝓢(E, ℂ)) {φ : E → ℂ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (x x' : E) :
     ContDiff ℝ (⊤ : ℕ∞) (stftKernel w φ x x') := by
   have hw : ContDiff ℝ (⊤ : ℕ∞) (w : E → ℂ) := w.smooth ⊤
@@ -291,29 +296,29 @@ theorem exists_norm_fourierInv_stftKernel_le (w : 𝓢(E, ℂ)) {φ : E → ℂ}
   set d := Module.finrank ℝ E
   obtain ⟨K, hK0, hK⟩ := exists_norm_iteratedFDeriv_stftKernel_le w hφ hA M
   set I : ℝ := ∫ u : E, ((1 + ‖u‖) ^ (d + 1))⁻¹
-  have hIi : Integrable (fun u : E => ((1 + ‖u‖) ^ (d + 1))⁻¹) := by
+  have hIi : Integrable (fun u : E ↦ ((1 + ‖u‖) ^ (d + 1))⁻¹) := by
     have h := integrable_one_add_norm (E := E) (μ := volume) (r := (d + 1 : ℕ))
       (by push_cast; linarith)
-    refine h.congr (Filter.Eventually.of_forall fun u => ?_)
+    refine h.congr (Filter.Eventually.of_forall fun u ↦ ?_)
     simp only
     rw [Real.rpow_neg (by positivity), Real.rpow_natCast]
-  have hI0 : 0 ≤ I := integral_nonneg fun u => by positivity
-  refine ⟨2 ^ (N + 1) * I * K, by positivity, fun x x' η => ?_⟩
+  have hI0 : 0 ≤ I := integral_nonneg fun u ↦ by positivity
+  refine ⟨2 ^ (N + 1) * I * K, by positivity, fun x x' η ↦ ?_⟩
   set ψ := stftKernel w φ x x'
   set B : ℝ := K * bracket x' ^ c * ((1 + ‖x - x'‖) ^ M)⁻¹
   have hB0 : 0 ≤ B := mul_nonneg (mul_nonneg hK0 (bracket_rpow_pos x' c).le) (by positivity)
   have hψ := contDiff_stftKernel w hφ x x'
-  have hbi : Integrable (fun y : E => B * ((1 + ‖y - x'‖) ^ (d + 1))⁻¹) :=
+  have hbi : Integrable (fun y : E ↦ B * ((1 + ‖y - x'‖) ^ (d + 1))⁻¹) :=
     (hIi.comp_sub_right x').const_mul B
-  have hint : ∀ j ≤ N, Integrable (iteratedFDeriv ℝ j ψ) := fun j hj =>
+  have hint : ∀ j ≤ N, Integrable (iteratedFDeriv ℝ j ψ) := fun j hj ↦
     hbi.mono' ((hψ.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable)
-      (Filter.Eventually.of_forall fun y => hK j hj x x' y)
-  have hle : ∀ j ≤ N, ∫ y, ‖iteratedFDeriv ℝ j ψ y‖ ≤ B * I := fun j hj => by
+      (Filter.Eventually.of_forall fun y ↦ hK j hj x x' y)
+  have hle : ∀ j ≤ N, ∫ y, ‖iteratedFDeriv ℝ j ψ y‖ ≤ B * I := fun j hj ↦ by
     calc ∫ y, ‖iteratedFDeriv ℝ j ψ y‖ ≤ ∫ y, B * ((1 + ‖y - x'‖) ^ (d + 1))⁻¹ :=
-          integral_mono (hint j hj).norm hbi fun y => hK j hj x x' y
+          integral_mono (hint j hj).norm hbi fun y ↦ hK j hj x x' y
       _ = B * I := by
           rw [integral_const_mul, integral_sub_right_eq_self
-            (fun u : E => ((1 + ‖u‖) ^ (d + 1))⁻¹) x']
+            (fun u : E ↦ ((1 + ‖u‖) ^ (d + 1))⁻¹) x']
   have h0 : ‖𝓕⁻ ψ η‖ ≤ B * I := by
     have e : ∫ y, ‖iteratedFDeriv ℝ 0 ψ y‖ = ∫ y, ‖ψ y‖ := by
       simp only [norm_iteratedFDeriv_zero]
@@ -351,24 +356,26 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F
 /-- The weighted phase-space (modulation-space) norm
 `‖⟨x⟩^a ⟨ξ⟩^b V_w f(x, ξ)‖_{L²(E × E)}` of a Schwartz function `f`. -/
 def modulationNorm (w : 𝓢(E, ℂ)) (a b : ℝ) (f : 𝓢(E, F)) : ℝ≥0∞ :=
-  eLpNorm (fun z : E × E => (bracket z.1 ^ a * bracket z.2 ^ b) • shortTimeFourier w f z) 2
+  eLpNorm (fun z : E × E ↦ (bracket z.1 ^ a * bracket z.2 ^ b) • shortTimeFourier w f z) 2
     volume
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [CompleteSpace F] in
+/-- The extended norm of `(bracket z.1 ^ a * bracket z.2 ^ b) • v` equals `ENNReal.ofReal (bracket
+z.1 ^ a * bracket z.2 ^ b) * ‖v‖ₑ`. -/
 theorem enorm_bracket_smul (a b : ℝ) (z : E × E) (v : F) :
     ‖(bracket z.1 ^ a * bracket z.2 ^ b) • v‖ₑ =
       ENNReal.ofReal (bracket z.1 ^ a * bracket z.2 ^ b) * ‖v‖ₑ := by
-  rw [enorm_smul, Real.enorm_eq_ofReal (mul_pos (bracket_rpow_pos _ _)
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (mul_pos (bracket_rpow_pos _ _)
     (bracket_rpow_pos _ _)).le]
 
 /-- `‖w‖₂² > 0` for a nonzero Schwartz function. -/
 theorem integral_norm_sq_pos (w : 𝓢(E, ℂ)) (hw : w ≠ 0) : 0 < ∫ u, ‖w u‖ ^ 2 := by
-  have hi : Integrable (fun u => ‖w u‖ ^ 2) := (w.memLp 2 volume).integrable_norm_pow two_ne_zero
-  refine (integral_nonneg fun u => by positivity).lt_of_ne fun h => hw ?_
-  have h0 := (integral_eq_zero_iff_of_nonneg (fun u => by positivity) hi).1 h.symm
-  have hc : Continuous fun u => ‖w u‖ ^ 2 := by fun_prop
-  have h1 : (fun u => ‖w u‖ ^ 2) = 0 := (hc.ae_eq_iff_eq volume continuous_const).1 h0
+  have hi : Integrable (fun u ↦ ‖w u‖ ^ 2) := (w.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
+  refine (integral_nonneg fun u ↦ by positivity).lt_of_ne fun h ↦ hw ?_
+  have h0 := (integral_eq_zero_iff_of_nonneg (fun u ↦ by positivity) hi).1 h.symm
+  have hc : Continuous fun u ↦ ‖w u‖ ^ 2 := by fun_prop
+  have h1 : (fun u ↦ ‖w u‖ ^ 2) = 0 := (hc.ae_eq_iff_eq volume continuous_const).1 h0
   ext u
   simpa using congrFun h1 u
 
@@ -408,14 +415,14 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
   set C₁ : ℝ := c₀⁻¹ * K * 2 ^ (|a| / 2) * 2 ^ (|b| / 2) with hC₁
   have hC₁0 : 0 ≤ C₁ :=
     mul_nonneg (mul_nonneg (mul_nonneg (inv_nonneg.2 hc₀.le) hK0) (by positivity)) (by positivity)
-  set L : E × E → ℝ≥0∞ := fun u => ENNReal.ofReal
+  set L : E × E → ℝ≥0∞ := fun u ↦ ENNReal.ofReal
     (((1 + ‖u.1‖) ^ (d + 1))⁻¹ * ((1 + ‖u.2‖) ^ (d + 1))⁻¹)
   have hLm : Measurable L := by fun_prop
   have hL : ∫⁻ u, L u ≠ ⊤ := by
-    have hIi : Integrable (fun u : E => ((1 + ‖u‖) ^ (d + 1))⁻¹) := by
+    have hIi : Integrable (fun u : E ↦ ((1 + ‖u‖) ^ (d + 1))⁻¹) := by
       have h := integrable_one_add_norm (E := E) (μ := volume) (r := (d + 1 : ℕ))
         (by push_cast; linarith)
-      refine h.congr (Filter.Eventually.of_forall fun u => ?_)
+      refine h.congr (Filter.Eventually.of_forall fun u ↦ ?_)
       simp only
       rw [Real.rpow_neg (by positivity), Real.rpow_natCast]
     have e : ∫⁻ u, L u = (∫⁻ u : E, ENNReal.ofReal (((1 + ‖u‖) ^ (d + 1))⁻¹)) *
@@ -427,8 +434,8 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
     rw [e]
     exact ENNReal.mul_ne_top (hIi.lintegral_lt_top.ne) (hIi.lintegral_lt_top.ne)
   refine ⟨ENNReal.ofReal C₁ * ∫⁻ u, L u, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hL,
-    fun f => ?_⟩
-  set g : E × E → F := fun z => (bracket z.1 ^ (a + c) * bracket z.2 ^ b) • shortTimeFourier w f z
+    fun f ↦ ?_⟩
+  set g : E × E → F := fun z ↦ (bracket z.1 ^ (a + c) * bracket z.2 ^ b) • shortTimeFourier w f z
   have hgm : AEStronglyMeasurable g volume :=
     ((((continuous_bracket_rpow (a + c)).comp continuous_fst).mul
       ((continuous_bracket_rpow b).comp continuous_snd)).smul
@@ -437,9 +444,9 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
       shortTimeFourier w (SchwartzMap.smulLeftCLM F φ f) z‖ₑ ≤
         ∫⁻ z', (ENNReal.ofReal C₁ • L) (z - z') * ‖g z'‖ₑ := by
     rintro ⟨x, ξ⟩
-    set G : E → E → F := fun x' ξ' =>
+    set G : E → E → F := fun x' ξ' ↦
       𝓕⁻ (stftKernel w φ x x') (ξ' - ξ) • shortTimeFourier w f (x', ξ')
-    set Kb : E → E → ℝ := fun x' ξ' => K * bracket x' ^ c * ((1 + ‖x - x'‖) ^ M)⁻¹ *
+    set Kb : E → E → ℝ := fun x' ξ' ↦ K * bracket x' ^ c * ((1 + ‖x - x'‖) ^ M)⁻¹ *
       ((1 + ‖ξ' - ξ‖) ^ N)⁻¹
     have hV : shortTimeFourier w (SchwartzMap.smulLeftCLM F φ f) (x, ξ) =
         ((c₀⁻¹ : ℝ) : ℂ) • ∫ x', ∫ ξ', G x' ξ' := by
@@ -447,9 +454,9 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
         inv_mul_cancel₀ hc₀.ne', Complex.ofReal_one, one_smul]
     have h2 : ‖∫ x', ∫ ξ', G x' ξ'‖ₑ ≤
         ∫⁻ x', ∫⁻ ξ', ENNReal.ofReal (Kb x' ξ') * ‖shortTimeFourier w f (x', ξ')‖ₑ := by
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun x' => ?_)
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun ξ' => ?_)
-      simp only [G, Kb, enorm_smul]
+      refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun x' ↦ ?_)
+      refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun ξ' ↦ ?_)
+      simp only [G, Kb, eNorm_smul]
       gcongr
       rw [← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal (hK x x' (ξ' - ξ))
@@ -457,7 +464,7 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
       (mul_pos (bracket_rpow_pos _ _) (bracket_rpow_pos _ _)).le
     have hreal : ∀ x' ξ', bracket x ^ a * bracket ξ ^ b * (c₀⁻¹ * Kb x' ξ') ≤
         C₁ * (((1 + ‖(x - x')‖) ^ (d + 1))⁻¹ * ((1 + ‖(ξ - ξ')‖) ^ (d + 1))⁻¹) *
-          (bracket x' ^ (a + c) * bracket ξ' ^ b) := fun x' ξ' => by
+          (bracket x' ^ (a + c) * bracket ξ' ^ b) := fun x' ξ' ↦ by
       have ha := bracket_rpow_mul_inv_le a x x' (d + 1)
       have hb := bracket_rpow_mul_inv_le b ξ ξ' (d + 1)
       have hN : N = ⌈|b|⌉₊ + (d + 1) := by simp only [N]; omega
@@ -481,7 +488,7 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
                 (bracket_rpow_pos _ _).le) (by positivity)))
         _ = _ := by rw [hC₁]; ring
     -- assemble
-    rw [enorm_bracket_smul, hV, enorm_smul, ← ofReal_norm, Complex.norm_real,
+    rw [enorm_bracket_smul, hV, eNorm_smul, ← ofReal_norm, Complex.norm_real,
       Real.norm_of_nonneg (inv_nonneg.2 hc₀.le)]
     calc ENNReal.ofReal (bracket (x, ξ).1 ^ a * bracket (x, ξ).2 ^ b) *
           (ENNReal.ofReal c₀⁻¹ * ‖∫ x', ∫ ξ', G x' ξ'‖ₑ)
@@ -501,7 +508,7 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
           rw [ENNReal.ofReal_mul hwt, ENNReal.ofReal_mul (inv_nonneg.2 hc₀.le)]
           ring
       _ ≤ ∫⁻ x', ∫⁻ ξ', (ENNReal.ofReal C₁ • L) ((x, ξ) - (x', ξ')) * ‖g (x', ξ')‖ₑ := by
-          refine lintegral_mono fun x' => lintegral_mono fun ξ' => ?_
+          refine lintegral_mono fun x' ↦ lintegral_mono fun ξ' ↦ ?_
           have e1 : (ENNReal.ofReal C₁ • L) ((x, ξ) - (x', ξ')) = ENNReal.ofReal
               (C₁ * (((1 + ‖x - x'‖) ^ (d + 1))⁻¹ * ((1 + ‖ξ - ξ'‖) ^ (d + 1))⁻¹)) := by
             simp only [L, Pi.smul_apply, smul_eq_mul, Prod.mk_sub_mk]
@@ -515,12 +522,18 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
           rw [Measure.volume_eq_prod, lintegral_prod _ (by
             refine ((hLm.const_smul _).comp (measurable_const.sub measurable_id)).aemeasurable.mul
               ?_
-            exact hgm.enorm)]
-  haveI : (volume : Measure (E × E)).IsAddHaarMeasure := by
+            exact hgm.eNorm)]
+  have : (volume : Measure (E × E)).IsAddHaarMeasure := by
     rw [Measure.volume_eq_prod]
     infer_instance
+  have hm : AEStronglyMeasurable
+      (fun z : E × E ↦ (bracket z.1 ^ a * bracket z.2 ^ b) •
+        shortTimeFourier w (SchwartzMap.smulLeftCLM F φ f) z) volume :=
+    ((((continuous_bracket_rpow a).comp continuous_fst).mul
+      ((continuous_bracket_rpow b).comp continuous_snd)).smul
+        (continuous_shortTimeFourier w (SchwartzMap.smulLeftCLM F φ f))).aestronglyMeasurable
   have h := eLpNorm_le_lintegral_mul_of_enorm_le (μ := (volume : Measure (E × E))) (p := 2)
-    one_le_two (hLm.const_smul (ENNReal.ofReal C₁)).aemeasurable hgm
+    one_le_two hm (hLm.const_smul (ENNReal.ofReal C₁)).aemeasurable hgm
     (Filter.Eventually.of_forall hpt)
   refine h.trans_eq ?_
   simp only [Pi.smul_apply, smul_eq_mul]
@@ -535,12 +548,13 @@ section Symmetry
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
 
+/-- `(fun z : E × E ↦ (z.2, -z.1))` pushes `volume` forward to `volume`. -/
 theorem measurePreserving_swap_neg :
-    MeasurePreserving (fun z : E × E => (z.2, -z.1)) volume volume := by
+    MeasurePreserving (fun z : E × E ↦ (z.2, -z.1)) volume volume := by
   have h1 : MeasurePreserving (Prod.swap : E × E → E × E) volume volume := by
     rw [Measure.volume_eq_prod]
     exact Measure.measurePreserving_swap
-  have h2 : MeasurePreserving (Prod.map id (fun x : E => -x)) (volume : Measure (E × E))
+  have h2 : MeasurePreserving (Prod.map id (fun x : E ↦ -x)) (volume : Measure (E × E))
       volume := by
     rw [Measure.volume_eq_prod]
     exact (MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)
@@ -551,12 +565,18 @@ theorem modulationNorm_fourier (w : 𝓢(E, ℂ)) (a b : ℝ) (f : 𝓢(E, F)) :
     modulationNorm (𝓕⁻ w) b a (𝓕 f) = modulationNorm w a b f := by
   simp only [modulationNorm]
   have hT := measurePreserving_swap_neg (E := E)
-  have hm : AEStronglyMeasurable (fun z : E × E => (bracket z.1 ^ b * bracket z.2 ^ a) •
+  have hm : AEStronglyMeasurable (fun z : E × E ↦ (bracket z.1 ^ b * bracket z.2 ^ a) •
       shortTimeFourier (𝓕⁻ w) (𝓕 f) z) volume :=
     ((((continuous_bracket_rpow b).comp continuous_fst).mul ((continuous_bracket_rpow a).comp
       continuous_snd)).smul (continuous_shortTimeFourier _ _)).aestronglyMeasurable
   rw [← eLpNorm_comp_measurePreserving hm hT]
-  refine eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun z => ?_)
+  have hm' : AEStronglyMeasurable
+      (fun z : E × E ↦ (bracket z.1 ^ a * bracket z.2 ^ b) • shortTimeFourier w f z)
+      volume :=
+    ((((continuous_bracket_rpow a).comp continuous_fst).mul ((continuous_bracket_rpow b).comp
+      continuous_snd)).smul (continuous_shortTimeFourier w f)).aestronglyMeasurable
+  refine eLpNorm_congr_norm_ae (hm.comp_measurePreserving hT) hm'
+    (Filter.Eventually.of_forall fun z ↦ ?_)
   simp only [Function.comp_apply, norm_smul]
   rw [show z = (z.1, z.2) from rfl, shortTimeFourier_eq_fourier w f z.1 z.2, Circle.norm_smul]
   simp only [mul_comm (bracket z.2 ^ b), bracket_neg]
@@ -572,7 +592,7 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteS
 /-- `x ≤ K^{1/2} y` from `x² ≤ K y²` in `ℝ≥0∞`. -/
 theorem le_rpow_inv_two_mul_of_sq_le {x y K : ℝ≥0∞} (h : x ^ 2 ≤ K * y ^ 2) :
     x ≤ K ^ (2⁻¹ : ℝ) * y := by
-  have e : ∀ t : ℝ≥0∞, (t ^ 2) ^ (2⁻¹ : ℝ) = t := fun t => by
+  have e : ∀ t : ℝ≥0∞, (t ^ 2) ^ (2⁻¹ : ℝ) = t := fun t ↦ by
     simpa using ENNReal.pow_rpow_inv_natCast (n := 2) two_ne_zero t
   calc x = (x ^ 2) ^ (2⁻¹ : ℝ) := (e x).symm
     _ ≤ (K * y ^ 2) ^ (2⁻¹ : ℝ) := ENNReal.rpow_le_rpow h (by norm_num)
@@ -580,12 +600,15 @@ theorem le_rpow_inv_two_mul_of_sq_le {x y K : ℝ≥0∞} (h : x ^ 2 ≤ K * y ^
 
 omit [CompleteSpace F] in
 /-- The weighted `L²` norm `‖⟨y⟩^a f‖_{L²}`. -/
-theorem eLpNorm_bracket_smul_sq (a : ℝ) (g : E → F) :
-    eLpNorm (fun y => bracket y ^ a • g y) 2 volume ^ 2 =
+theorem eLpNorm_bracket_smul_sq (a : ℝ) {g : E → F}
+    (hg : AEStronglyMeasurable g volume) :
+    eLpNorm (fun y ↦ bracket y ^ a • g y) 2 volume ^ 2 =
       ∫⁻ y, ENNReal.ofReal (bracket y ^ (2 * a)) * ‖g y‖ₑ ^ 2 := by
-  rw [eLpNorm_two_sq]
+  have hm : AEStronglyMeasurable (fun y ↦ bracket y ^ a • g y) volume :=
+    (continuous_bracket_rpow a).aestronglyMeasurable.smul hg
+  rw [eLpNorm_two_sq hm]
   congr 1 with y
-  rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos y a).le, mul_pow,
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (bracket_rpow_pos y a).le, mul_pow,
     ← ENNReal.ofReal_pow (bracket_rpow_pos y a).le, ← Real.rpow_natCast,
     ← Real.rpow_mul (bracket_pos y).le]
   norm_num [mul_comm]
@@ -595,28 +618,31 @@ theorem eLpNorm_bracket_smul_sq (a : ℝ) (g : E → F) :
 theorem modulationNorm_sq_eq (w : 𝓢(E, ℂ)) (a : ℝ) (f : 𝓢(E, F)) :
     modulationNorm w a 0 f ^ 2 = ∫⁻ y, ‖f y‖ₑ ^ 2 *
       ∫⁻ x, ENNReal.ofReal (bracket x ^ (2 * a)) * ‖w (y - x)‖ₑ ^ 2 := by
-  rw [modulationNorm, eLpNorm_two_sq, Measure.volume_eq_prod, lintegral_prod _ (by
-    exact ((((continuous_bracket_rpow a).comp continuous_fst).mul
-      ((continuous_bracket_rpow 0).comp continuous_snd)).smul
-        (continuous_shortTimeFourier w f)).enorm.measurable.pow_const 2 |>.aemeasurable)]
+  have hc : Continuous (fun z : E × E ↦ (bracket z.1 ^ a * bracket z.2 ^ (0 : ℝ)) •
+      shortTimeFourier w f z) :=
+    ((((continuous_bracket_rpow a).comp continuous_fst).mul
+      ((continuous_bracket_rpow 0).comp continuous_snd)).smul (continuous_shortTimeFourier w f))
+  rw [modulationNorm,
+    eLpNorm_two_sq hc.aestronglyMeasurable, Measure.volume_eq_prod,
+    lintegral_prod _ (hc.eNorm.measurable.pow_const 2).aemeasurable]
   have h1 : ∀ x : E, ∫⁻ ξ, ‖(bracket (x, ξ).1 ^ a * bracket (x, ξ).2 ^ (0 : ℝ)) •
       shortTimeFourier w f (x, ξ)‖ₑ ^ 2 = ENNReal.ofReal (bracket x ^ (2 * a)) *
-        ∫⁻ y, ‖w (y - x)‖ₑ ^ 2 * ‖f y‖ₑ ^ 2 := fun x => by
+        ∫⁻ y, ‖w (y - x)‖ₑ ^ 2 * ‖f y‖ₑ ^ 2 := fun x ↦ by
     rw [← lintegral_enorm_sq_shortTimeFourier w f x,
       ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     congr 1 with ξ
-    rw [Real.rpow_zero, mul_one, enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos x a).le,
+    rw [Real.rpow_zero, mul_one, eNorm_smul, Real.eNorm_eq_ofReal (bracket_rpow_pos x a).le,
       mul_pow, ← ENNReal.ofReal_pow (bracket_rpow_pos x a).le, ← Real.rpow_natCast,
       ← Real.rpow_mul (bracket_pos x).le]
     norm_num [mul_comm]
   simp_rw [h1, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   rw [lintegral_lintegral_swap (by
     exact (((continuous_bracket_rpow (2 * a)).comp continuous_fst).measurable.ennreal_ofReal.mul
-      (((w.continuous.comp (continuous_snd.sub continuous_fst)).enorm.measurable.pow_const 2).mul
-        ((f.continuous.comp continuous_snd).enorm.measurable.pow_const 2))).aemeasurable)]
+      (((w.continuous.comp (continuous_snd.sub continuous_fst)).eNorm.measurable.pow_const 2).mul
+        ((f.continuous.comp continuous_snd).eNorm.measurable.pow_const 2))).aemeasurable)]
   congr 1 with y
   rw [← lintegral_const_mul' _ _ (by
-    exact ENNReal.pow_ne_top enorm_ne_top)]
+    exact ENNReal.pow_ne_top eNorm_ne_top)]
   congr 1 with x
   ring
 
@@ -626,14 +652,14 @@ theorem lintegral_bracket_rpow_mul_enorm_sq_ne_top (w : 𝓢(E, ℂ)) (s : ℝ) 
     ∫⁻ u, ENNReal.ofReal (bracket u ^ s) * ‖w u‖ₑ ^ 2 ≠ ⊤ := by
   set d := Module.finrank ℝ E
   obtain ⟨S, hS0, hS⟩ := exists_norm_iteratedFDeriv_le_inv_one_add_pow w (⌈|s|⌉₊ + (d + 1)) 0
-  have hIi : Integrable (fun u : E => ((1 + ‖u‖) ^ (d + 1))⁻¹) := by
+  have hIi : Integrable (fun u : E ↦ ((1 + ‖u‖) ^ (d + 1))⁻¹) := by
     have h := integrable_one_add_norm (E := E) (μ := volume) (r := (d + 1 : ℕ))
       (by push_cast; linarith)
-    refine h.congr (Filter.Eventually.of_forall fun u => ?_)
+    refine h.congr (Filter.Eventually.of_forall fun u ↦ ?_)
     simp only
     rw [Real.rpow_neg (by positivity), Real.rpow_natCast]
   refine ne_top_of_le_ne_top ((hIi.const_mul (S * S)).lintegral_lt_top.ne)
-    (lintegral_mono fun u => ?_)
+    (lintegral_mono fun u ↦ ?_)
   have hw := hS 0 le_rfl u
   rw [norm_iteratedFDeriv_zero] at hw
   have hb : bracket u ^ s ≤ (1 + ‖u‖) ^ ⌈|s|⌉₊ :=
@@ -660,15 +686,15 @@ theorem lintegral_bracket_rpow_mul_enorm_sq_pos (w : 𝓢(E, ℂ)) (hw : w ≠ 0
     0 < ∫⁻ u, ENNReal.ofReal (bracket u ^ s) * ‖w u‖ₑ ^ 2 := by
   obtain ⟨u₀, hu₀⟩ : ∃ u₀, w u₀ ≠ 0 := by
     by_contra h
-    exact hw (SchwartzMap.ext fun u => not_not.1 (not_exists.1 h u))
-  have hm : Measurable fun u : E => ENNReal.ofReal (bracket u ^ s) * ‖w u‖ₑ ^ 2 :=
+    exact hw (SchwartzMap.ext fun u ↦ not_not.1 (not_exists.1 h u))
+  have hm : Measurable fun u : E ↦ ENNReal.ofReal (bracket u ^ s) * ‖w u‖ₑ ^ 2 :=
     (continuous_bracket_rpow s).measurable.ennreal_ofReal.mul
-      (w.continuous.enorm.measurable.pow_const 2)
+      (w.continuous.eNorm.measurable.pow_const 2)
   rw [lintegral_pos_iff_support hm]
   have hopen : IsOpen {u : E | w u ≠ 0} := isOpen_ne_fun w.continuous continuous_const
-  refine (hopen.measure_pos volume ⟨u₀, hu₀⟩).trans_le (measure_mono fun u hu => ?_)
+  refine (hopen.measure_pos volume ⟨u₀, hu₀⟩).trans_le (measure_mono fun u hu ↦ ?_)
   simp only [Function.mem_support, ne_eq, mul_eq_zero, ENNReal.ofReal_eq_zero, not_or, not_le,
-    pow_eq_zero_iff two_ne_zero, enorm_eq_zero]
+    pow_eq_zero_iff two_ne_zero, eNorm_eq_zero]
   exact ⟨bracket_rpow_pos u s, hu⟩
 
 /-- **Position weights in phase space (upper bound)**:
@@ -676,18 +702,19 @@ theorem lintegral_bracket_rpow_mul_enorm_sq_pos (w : 𝓢(E, ℂ)) (hw : w ≠ 0
 theorem modulationNorm_le_eLpNorm (w : 𝓢(E, ℂ)) (a : ℝ) (f : 𝓢(E, F)) :
     modulationNorm w a 0 f ≤ (ENNReal.ofReal (2 ^ (|2 * a| / 2)) *
       ∫⁻ u, ENNReal.ofReal (bracket u ^ |2 * a|) * ‖w u‖ₑ ^ 2) ^ (2⁻¹ : ℝ) *
-        eLpNorm (fun y => bracket y ^ a • f y) 2 volume := by
+        eLpNorm (fun y ↦ bracket y ^ a • f y) 2 volume := by
   refine le_rpow_inv_two_mul_of_sq_le ?_
-  rw [modulationNorm_sq_eq, eLpNorm_bracket_smul_sq, ← lintegral_const_mul' _ _ (by
+  rw [modulationNorm_sq_eq,
+    eLpNorm_bracket_smul_sq a f.continuous.aestronglyMeasurable, ← lintegral_const_mul' _ _ (by
     exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (lintegral_bracket_rpow_mul_enorm_sq_ne_top w _))]
-  refine lintegral_mono fun y => ?_
+  refine lintegral_mono fun y ↦ ?_
   have h : ∫⁻ x, ENNReal.ofReal (bracket x ^ (2 * a)) * ‖w (y - x)‖ₑ ^ 2 ≤
       ENNReal.ofReal (2 ^ (|2 * a| / 2) * bracket y ^ (2 * a)) *
         ∫⁻ u, ENNReal.ofReal (bracket u ^ |2 * a|) * ‖w u‖ₑ ^ 2 := by
-    rw [← lintegral_sub_left_eq_self (μ := volume) (fun u => ENNReal.ofReal (bracket u ^ |2 * a|) *
+    rw [← lintegral_sub_left_eq_self (μ := volume) (fun u ↦ ENNReal.ofReal (bracket u ^ |2 * a|) *
       ‖w u‖ₑ ^ 2) y, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_mono fun x => ?_
+    refine lintegral_mono fun x ↦ ?_
     rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_pos (by positivity) (bracket_rpow_pos y _)).le]
     gcongr
     rw [bracket_sub_comm]
@@ -702,7 +729,7 @@ theorem modulationNorm_le_eLpNorm (w : 𝓢(E, ℂ)) (a : ℝ) (f : 𝓢(E, F)) 
 /-- **Position weights in phase space (lower bound)**:
 `‖⟨y⟩^a f‖_{L²} ≤ C ‖⟨x⟩^a V_w f‖_{L²}` for a window `w ≠ 0`. -/
 theorem eLpNorm_le_modulationNorm (w : 𝓢(E, ℂ)) (hw : w ≠ 0) (a : ℝ) (f : 𝓢(E, F)) :
-    eLpNorm (fun y => bracket y ^ a • f y) 2 volume ≤ ((ENNReal.ofReal (2 ^ (-(|2 * a| / 2))) *
+    eLpNorm (fun y ↦ bracket y ^ a • f y) 2 volume ≤ ((ENNReal.ofReal (2 ^ (-(|2 * a| / 2))) *
       ∫⁻ u, ENNReal.ofReal (bracket u ^ (-|2 * a|)) * ‖w u‖ₑ ^ 2)⁻¹) ^ (2⁻¹ : ℝ) *
         modulationNorm w a 0 f := by
   set c := ENNReal.ofReal (2 ^ (-(|2 * a| / 2))) *
@@ -711,22 +738,23 @@ theorem eLpNorm_le_modulationNorm (w : 𝓢(E, ℂ)) (hw : w ≠ 0) (a : ℝ) (f
     (lintegral_bracket_rpow_mul_enorm_sq_pos w hw _).ne'
   have hcw : ∫⁻ u, ENNReal.ofReal (bracket u ^ (-|2 * a|)) * ‖w u‖ₑ ^ 2 ≤
       ∫⁻ u, ENNReal.ofReal (bracket u ^ |2 * a|) * ‖w u‖ₑ ^ 2 :=
-    lintegral_mono fun u => mul_le_mul_left (ENNReal.ofReal_le_ofReal
+    lintegral_mono fun u ↦ mul_le_mul_left (ENNReal.ofReal_le_ofReal
       (bracket_rpow_mono (ξ := u) (by linarith [abs_nonneg (2 * a)]))) _
   have hcT : c ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (ne_top_of_le_ne_top (lintegral_bracket_rpow_mul_enorm_sq_ne_top w (|2 * a|)) hcw)
   refine le_rpow_inv_two_mul_of_sq_le ?_
-  have hcm : c * eLpNorm (fun y => bracket y ^ a • f y) 2 volume ^ 2 ≤
+  have hcm : c * eLpNorm (fun y ↦ bracket y ^ a • f y) 2 volume ^ 2 ≤
       modulationNorm w a 0 f ^ 2 := by
-    rw [modulationNorm_sq_eq, eLpNorm_bracket_smul_sq, ← lintegral_const_mul' _ _ hcT]
-    refine lintegral_mono fun y => ?_
+    rw [modulationNorm_sq_eq,
+    eLpNorm_bracket_smul_sq a f.continuous.aestronglyMeasurable, ← lintegral_const_mul' _ _ hcT]
+    refine lintegral_mono fun y ↦ ?_
     have h : ENNReal.ofReal (2 ^ (-(|2 * a| / 2)) * bracket y ^ (2 * a)) *
         ∫⁻ u, ENNReal.ofReal (bracket u ^ (-|2 * a|)) * ‖w u‖ₑ ^ 2 ≤
           ∫⁻ x, ENNReal.ofReal (bracket x ^ (2 * a)) * ‖w (y - x)‖ₑ ^ 2 := by
       rw [← lintegral_sub_left_eq_self (μ := volume)
-        (fun u => ENNReal.ofReal (bracket u ^ (-|2 * a|)) * ‖w u‖ₑ ^ 2) y,
+        (fun u ↦ ENNReal.ofReal (bracket u ^ (-|2 * a|)) * ‖w u‖ₑ ^ 2) y,
         ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-      refine lintegral_mono fun x => ?_
+      refine lintegral_mono fun x ↦ ?_
       rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_pos (by positivity) (bracket_rpow_pos y _)).le]
       gcongr
       have hp := rpow_bracket_le_mul y x (2 * a)
@@ -742,8 +770,8 @@ theorem eLpNorm_le_modulationNorm (w : 𝓢(E, ℂ)) (hw : w ≠ 0) (a : ℝ) (f
           rw [ENNReal.ofReal_mul (by positivity)]
           ring
       _ ≤ _ := by gcongr
-  calc eLpNorm (fun y => bracket y ^ a • f y) 2 volume ^ 2
-      = c⁻¹ * (c * eLpNorm (fun y => bracket y ^ a • f y) 2 volume ^ 2) := by
+  calc eLpNorm (fun y ↦ bracket y ^ a • f y) 2 volume ^ 2
+      = c⁻¹ * (c * eLpNorm (fun y ↦ bracket y ^ a • f y) 2 volume ^ 2) := by
         rw [← mul_assoc, ENNReal.inv_mul_cancel hc0 hcT, one_mul]
     _ ≤ c⁻¹ * modulationNorm w a 0 f ^ 2 := by gcongr
 
@@ -760,8 +788,8 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem exists_norm_iteratedFDeriv_bracketWeight_le (k : ℕ) (ℓ : ℝ) :
     ∃ C, ∀ i ≤ k, ∀ y : E, ‖iteratedFDeriv ℝ i (bracketWeight ℓ) y‖ ≤ C * bracket y ^ ℓ := by
   obtain ⟨C, hC⟩ := exists_norm_iteratedFDeriv_bracket_rpow_le (E := E) k ℓ
-  refine ⟨C, fun i hi y => ?_⟩
-  have e : (bracketWeight ℓ : E → ℂ) = Complex.ofRealLI ∘ fun y => bracket y ^ ℓ := by
+  refine ⟨C, fun i hi y ↦ ?_⟩
+  have e : (bracketWeight ℓ : E → ℂ) = Complex.ofRealLI ∘ fun y ↦ bracket y ^ ℓ := by
     funext y
     rw [Function.comp_apply, bracketWeight_eq]
     rfl
@@ -781,6 +809,8 @@ theorem exists_modulationNorm_smulLeftCLM_bracketWeight_le [NormedSpace ℂ F] (
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F]
   [CompleteSpace F] in
+/-- `SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) (SchwartzMap.smulLeftCLM F (bracketWeight ℓ)
+f)` equals `f`. -/
 theorem smulLeftCLM_bracketWeight_neg_smulLeftCLM_bracketWeight_schwartz [NormedSpace ℂ F]
     (ℓ : ℝ) (f : 𝓢(E, F)) :
     SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f)
@@ -797,7 +827,7 @@ theorem exists_modulationNorm_le_smulLeftCLM_bracketWeight [NormedSpace ℂ F] (
       C * modulationNorm w a b (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f) := by
   obtain ⟨C, hC, h⟩ := exists_modulationNorm_smulLeftCLM_bracketWeight_le (F := F) w hw (a + ℓ) b
     (-ℓ)
-  refine ⟨C, hC, fun f => ?_⟩
+  refine ⟨C, hC, fun f ↦ ?_⟩
   have := h (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f)
   rwa [smulLeftCLM_bracketWeight_neg_smulLeftCLM_bracketWeight_schwartz,
     show a + ℓ + -ℓ = a by ring] at this
@@ -806,30 +836,34 @@ theorem exists_modulationNorm_le_smulLeftCLM_bracketWeight [NormedSpace ℂ F] (
 def gaussianWindow : 𝓢(E, ℂ) := ComplexGaussianSchwartz.gaussianS 1 (by norm_num)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-theorem gaussianWindow_ne_zero : (gaussianWindow : 𝓢(E, ℂ)) ≠ 0 := fun h => by
-  have := congrArg (fun g : 𝓢(E, ℂ) => g 0) h
+/-- `(gaussianWindow : 𝓢(E, ℂ))` is nonzero. -/
+theorem gaussianWindow_ne_zero : (gaussianWindow : 𝓢(E, ℂ)) ≠ 0 := fun h ↦ by
+  have := congrArg (fun g : 𝓢(E, ℂ) ↦ g 0) h
   simp [gaussianWindow] at this
 
-theorem fourierInv_ne_zero {w : 𝓢(E, ℂ)} (hw : w ≠ 0) : 𝓕⁻ w ≠ 0 := fun h => hw <| by
+/-- If `w ≠ 0`, then the inverse Fourier transform of `w` is nonzero. -/
+theorem fourierInv_ne_zero {w : 𝓢(E, ℂ)} (hw : w ≠ 0) : 𝓕⁻ w ≠ 0 := fun h ↦ hw <| by
   rw [← (FourierTransform.fourier_fourierInv_eq w : 𝓕 (𝓕⁻ w) = w), h,
     FourierTransform.fourier_zero]
 
 /-- `‖⟨x⟩^a V_w f‖ ≤ C ‖⟨y⟩^a f‖` with a constant independent of `f`. -/
 theorem exists_modulationNorm_le_eLpNorm (w : 𝓢(E, ℂ)) (a : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : 𝓢(E, F),
-      modulationNorm w a 0 f ≤ C * eLpNorm (fun y => bracket y ^ a • f y) 2 volume :=
+      modulationNorm w a 0 f ≤ C * eLpNorm (fun y ↦ bracket y ^ a • f y) 2 volume :=
   ⟨_, ENNReal.rpow_ne_top_of_nonneg (by norm_num) (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (lintegral_bracket_rpow_mul_enorm_sq_ne_top w _)), modulationNorm_le_eLpNorm w a⟩
 
 /-- `‖⟨y⟩^a f‖ ≤ C ‖⟨x⟩^a V_w f‖` for a window `w ≠ 0`. -/
 theorem exists_eLpNorm_le_modulationNorm (w : 𝓢(E, ℂ)) (hw : w ≠ 0) (a : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : 𝓢(E, F),
-      eLpNorm (fun y => bracket y ^ a • f y) 2 volume ≤ C * modulationNorm w a 0 f := by
+      eLpNorm (fun y ↦ bracket y ^ a • f y) 2 volume ≤ C * modulationNorm w a 0 f := by
   refine ⟨_, ENNReal.rpow_ne_top_of_nonneg (by norm_num) (ENNReal.inv_ne_top.2 (mul_ne_zero
     (ENNReal.ofReal_pos.2 (by positivity)).ne'
       (lintegral_bracket_rpow_mul_enorm_sq_pos w hw _).ne')),
     eLpNorm_le_modulationNorm w hw a⟩
 
+/-- The Fourier transform of `SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f` equals
+`SchwartzMap.smulLeftCLM F (bracketWeight m) (𝓕 f)`. -/
 theorem fourier_fourierMultiplierCLM_bracketWeight_eq (m : ℝ) (f : 𝓢(E, F)) :
     𝓕 (SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f) =
       SchwartzMap.smulLeftCLM F (bracketWeight m) (𝓕 f) := by
@@ -841,14 +875,14 @@ theorem fourier_fourierMultiplierCLM_bracketWeight_eq (m : ℝ) (f : 𝓢(E, F))
 `‖⟨v⟩^ℓ ⟨D⟩^m f‖_{L²} ≈ ‖⟨x⟩^ℓ ⟨ξ⟩^m V_w f‖_{L²}`, upper bound. -/
 theorem exists_eLpNorm_bracket_smul_fourierMultiplierCLM_le_modulationNorm (m ℓ : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : 𝓢(E, F),
-      eLpNorm (fun x => bracket x ^ ℓ • SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f x)
+      eLpNorm (fun x ↦ bracket x ^ ℓ • SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f x)
         2 volume ≤ C * modulationNorm gaussianWindow ℓ m f := by
   set w : 𝓢(E, ℂ) := gaussianWindow
   have hw : w ≠ 0 := gaussianWindow_ne_zero
   obtain ⟨C₁, hC₁, h₁⟩ := exists_eLpNorm_le_modulationNorm (F := F) w hw ℓ
   obtain ⟨C₂, hC₂, h₂⟩ := exists_modulationNorm_smulLeftCLM_bracketWeight_le (F := F) (𝓕⁻ w)
     (fourierInv_ne_zero hw) 0 ℓ m
-  refine ⟨C₁ * C₂, ENNReal.mul_ne_top hC₁ hC₂, fun f => ?_⟩
+  refine ⟨C₁ * C₂, ENNReal.mul_ne_top hC₁ hC₂, fun f ↦ ?_⟩
   refine (h₁ _).trans ?_
   rw [← modulationNorm_fourier, fourier_fourierMultiplierCLM_bracketWeight_eq, mul_assoc]
   gcongr
@@ -858,7 +892,7 @@ theorem exists_eLpNorm_bracket_smul_fourierMultiplierCLM_le_modulationNorm (m �
 /-- **The modulation-space description of `‖⟨v⟩^ℓ ⟨D⟩^m f‖`**, lower bound. -/
 theorem exists_modulationNorm_le_eLpNorm_bracket_smul_fourierMultiplierCLM (m ℓ : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : 𝓢(E, F), modulationNorm gaussianWindow ℓ m f ≤
-      C * eLpNorm (fun x => bracket x ^ ℓ •
+      C * eLpNorm (fun x ↦ bracket x ^ ℓ •
         SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f x)
         2 volume := by
   set w : 𝓢(E, ℂ) := gaussianWindow
@@ -866,7 +900,7 @@ theorem exists_modulationNorm_le_eLpNorm_bracket_smul_fourierMultiplierCLM (m �
   obtain ⟨C₁, hC₁, h₁⟩ := exists_modulationNorm_le_eLpNorm (F := F) w ℓ
   obtain ⟨C₂, hC₂, h₂⟩ := exists_modulationNorm_le_smulLeftCLM_bracketWeight (F := F) (𝓕⁻ w)
     (fourierInv_ne_zero hw) 0 ℓ m
-  refine ⟨C₂ * C₁, ENNReal.mul_ne_top hC₂ hC₁, fun f => ?_⟩
+  refine ⟨C₂ * C₁, ENNReal.mul_ne_top hC₂ hC₁, fun f ↦ ?_⟩
   have h2 := h₂ (𝓕 f)
   rw [zero_add, modulationNorm_fourier] at h2
   refine h2.trans ?_
@@ -877,14 +911,14 @@ theorem exists_modulationNorm_le_eLpNorm_bracket_smul_fourierMultiplierCLM (m �
 /-- **The modulation-space description of `‖⟨D⟩^m (⟨v⟩^ℓ f)‖`**, upper bound. -/
 theorem exists_eLpNorm_bracket_smul_fourier_smulLeftCLM_le_modulationNorm (m ℓ : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : 𝓢(E, F),
-      eLpNorm (fun ξ => bracket ξ ^ m • 𝓕 (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f) ξ)
+      eLpNorm (fun ξ ↦ bracket ξ ^ m • 𝓕 (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f) ξ)
         2 volume ≤ C * modulationNorm gaussianWindow ℓ m f := by
   set w : 𝓢(E, ℂ) := gaussianWindow
   have hw : w ≠ 0 := gaussianWindow_ne_zero
   obtain ⟨C₁, hC₁, h₁⟩ := exists_eLpNorm_le_modulationNorm (F := F) (𝓕⁻ w)
     (fourierInv_ne_zero hw) m
   obtain ⟨C₂, hC₂, h₂⟩ := exists_modulationNorm_smulLeftCLM_bracketWeight_le (F := F) w hw 0 m ℓ
-  refine ⟨C₁ * C₂, ENNReal.mul_ne_top hC₁ hC₂, fun f => ?_⟩
+  refine ⟨C₁ * C₂, ENNReal.mul_ne_top hC₁ hC₂, fun f ↦ ?_⟩
   refine (h₁ _).trans ?_
   rw [modulationNorm_fourier, mul_assoc]
   gcongr
@@ -894,13 +928,13 @@ theorem exists_eLpNorm_bracket_smul_fourier_smulLeftCLM_le_modulationNorm (m ℓ
 /-- **The modulation-space description of `‖⟨D⟩^m (⟨v⟩^ℓ f)‖`**, lower bound. -/
 theorem exists_modulationNorm_le_eLpNorm_bracket_smul_fourier_smulLeftCLM (m ℓ : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : 𝓢(E, F), modulationNorm gaussianWindow ℓ m f ≤
-      C * eLpNorm (fun ξ => bracket ξ ^ m • 𝓕 (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f) ξ)
+      C * eLpNorm (fun ξ ↦ bracket ξ ^ m • 𝓕 (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f) ξ)
         2 volume := by
   set w : 𝓢(E, ℂ) := gaussianWindow
   have hw : w ≠ 0 := gaussianWindow_ne_zero
   obtain ⟨C₁, hC₁, h₁⟩ := exists_modulationNorm_le_eLpNorm (F := F) (𝓕⁻ w) m
   obtain ⟨C₂, hC₂, h₂⟩ := exists_modulationNorm_le_smulLeftCLM_bracketWeight (F := F) w hw 0 m ℓ
-  refine ⟨C₂ * C₁, ENNReal.mul_ne_top hC₂ hC₁, fun f => ?_⟩
+  refine ⟨C₂ * C₁, ENNReal.mul_ne_top hC₂ hC₁, fun f ↦ ?_⟩
   have h2 := h₂ f
   rw [zero_add] at h2
   refine h2.trans ?_
@@ -913,14 +947,14 @@ theorem exists_modulationNorm_le_eLpNorm_bracket_smul_fourier_smulLeftCLM (m ℓ
 `‖⟨D⟩^m g‖_{L²} = ‖⟨ξ⟩^m 𝓕g‖_{L²}`. -/
 theorem exists_eLpNorm_bracket_smul_fourierMultiplierCLM_le (m ℓ : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : 𝓢(E, F),
-      eLpNorm (fun x => bracket x ^ ℓ • SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f x)
-        2 volume ≤ C * eLpNorm (fun ξ => bracket ξ ^ m •
+      eLpNorm (fun x ↦ bracket x ^ ℓ • SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f x)
+        2 volume ≤ C * eLpNorm (fun ξ ↦ bracket ξ ^ m •
           𝓕 (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f) ξ) 2 volume := by
   obtain ⟨C₁, hC₁, h₁⟩ := exists_eLpNorm_bracket_smul_fourierMultiplierCLM_le_modulationNorm
     (E := E) (F := F) m ℓ
   obtain ⟨C₂, hC₂, h₂⟩ := exists_modulationNorm_le_eLpNorm_bracket_smul_fourier_smulLeftCLM
     (E := E) (F := F) m ℓ
-  refine ⟨C₁ * C₂, ENNReal.mul_ne_top hC₁ hC₂, fun f => (h₁ f).trans ?_⟩
+  refine ⟨C₁ * C₂, ENNReal.mul_ne_top hC₁ hC₂, fun f ↦ (h₁ f).trans ?_⟩
   rw [mul_assoc]
   gcongr
   exact h₂ f
@@ -929,14 +963,14 @@ theorem exists_eLpNorm_bracket_smul_fourierMultiplierCLM_le (m ℓ : ℝ) :
 `‖⟨D⟩^m (⟨v⟩^ℓ f)‖_{L²} ≤ C ‖⟨v⟩^ℓ ⟨D⟩^m f‖_{L²}` for all real `m, ℓ`. -/
 theorem exists_eLpNorm_bracket_smul_fourier_smulLeftCLM_le (m ℓ : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : 𝓢(E, F),
-      eLpNorm (fun ξ => bracket ξ ^ m • 𝓕 (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f) ξ)
-        2 volume ≤ C * eLpNorm (fun x => bracket x ^ ℓ •
+      eLpNorm (fun ξ ↦ bracket ξ ^ m • 𝓕 (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f) ξ)
+        2 volume ≤ C * eLpNorm (fun x ↦ bracket x ^ ℓ •
           SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f x) 2 volume := by
   obtain ⟨C₁, hC₁, h₁⟩ := exists_eLpNorm_bracket_smul_fourier_smulLeftCLM_le_modulationNorm
     (E := E) (F := F) m ℓ
   obtain ⟨C₂, hC₂, h₂⟩ := exists_modulationNorm_le_eLpNorm_bracket_smul_fourierMultiplierCLM
     (E := E) (F := F) m ℓ
-  refine ⟨C₁ * C₂, ENNReal.mul_ne_top hC₁ hC₂, fun f => (h₁ f).trans ?_⟩
+  refine ⟨C₁ * C₂, ENNReal.mul_ne_top hC₁ hC₂, fun f ↦ (h₁ f).trans ?_⟩
   rw [mul_assoc]
   gcongr
   exact h₂ f

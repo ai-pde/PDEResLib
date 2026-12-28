@@ -47,6 +47,7 @@ variable {T} {M ω lam : ℝ}
 /-! ### Auxiliary lemmas -/
 
 omit [CompleteSpace X] in
+/-- `((r : 𝕜)) • y` equals `r • y`. -/
 private theorem ofReal_smul_eq (r : ℝ) (y : X) : ((r : 𝕜)) • y = r • y := by
   rw [← RCLike.algebraMap_eq_ofReal, algebraMap_smul]
 
@@ -55,11 +56,11 @@ omit [CompleteSpace X] in
 theorem _root_.norm_setIntegral_Ioi_le_of_norm_le_exp {g : ℝ → X} {C b : ℝ} (hb : 0 < b)
     (hg : ∀ t, 0 < t → ‖g t‖ ≤ C * Real.exp (-(b * t))) :
     ‖∫ t in Ioi (0 : ℝ), g t‖ ≤ C / b := by
-  have hint : IntegrableOn (fun t : ℝ => C * Real.exp (-(b * t))) (Ioi 0) := by
+  have hint : IntegrableOn (fun t : ℝ ↦ C * Real.exp (-(b * t))) (Ioi 0) := by
     have := (exp_neg_integrableOn_Ioi 0 hb).const_mul C
     simpa only [neg_mul, IntegrableOn] using this
   refine (norm_integral_le_of_norm_le hint ?_).trans (le_of_eq ?_)
-  · exact (ae_restrict_mem measurableSet_Ioi).mono fun t ht => hg t ht
+  · exact (ae_restrict_mem measurableSet_Ioi).mono fun t ht ↦ hg t ht
   · rw [integral_const_mul]
     have h := integral_exp_mul_Ioi (a := -b) (by linarith) 0
     simp only [mul_zero, Real.exp_zero, neg_mul] at h
@@ -67,11 +68,14 @@ theorem _root_.norm_setIntegral_Ioi_le_of_norm_le_exp {g : ℝ → X} {C b : ℝ
     field_simp
 
 omit [CompleteSpace X] in
+/-- `Real.exp (-(lam * t)) * (C * Real.exp (ω * t))` equals `C * Real.exp (-((lam - ω) * t))`. -/
 private theorem exp_mul_bound {t : ℝ} (C : ℝ) :
     Real.exp (-(lam * t)) * (C * Real.exp (ω * t)) = C * Real.exp (-((lam - ω) * t)) := by
   rw [show -((lam - ω) * t) = -(lam * t) + ω * t by ring, Real.exp_add]; ring
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `0 ≤ t`, then the norm of `Real.exp (-(lam * t)) • T t x` is bounded
+above by `M * ‖x‖ * Real.exp (-((lam - ω) * t))`. -/
 private theorem norm_integrand_le (hT : T.IsBound M ω) (x : X) {t : ℝ}
     (ht : 0 ≤ t) :
     ‖Real.exp (-(lam * t)) • T t x‖ ≤ M * ‖x‖ * Real.exp (-((lam - ω) * t)) := by
@@ -84,24 +88,28 @@ private theorem norm_integrand_le (hT : T.IsBound M ω) (x : X) {t : ℝ}
     _ = M * ‖x‖ * Real.exp (-((lam - ω) * t)) := exp_mul_bound _
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `ω < lam`, then `fun t ↦ Real.exp (-(lam * t)) • T t x` is integrable
+on `Ioi 0`. -/
 theorem integrableOn_resolvent (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
-    IntegrableOn (fun t => Real.exp (-(lam * t)) • T t x) (Ioi 0) := by
+    IntegrableOn (fun t ↦ Real.exp (-(lam * t)) • T t x) (Ioi 0) := by
   have hb : 0 < lam - ω := sub_pos.2 hlam
-  have hint : IntegrableOn (fun t : ℝ => M * ‖x‖ * Real.exp (-((lam - ω) * t))) (Ioi 0) := by
+  have hint : IntegrableOn (fun t : ℝ ↦ M * ‖x‖ * Real.exp (-((lam - ω) * t))) (Ioi 0) := by
     have := (exp_neg_integrableOn_Ioi 0 hb).const_mul (M * ‖x‖)
     simpa only [neg_mul, IntegrableOn] using this
   refine hint.mono' ?_ ?_
   · refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
     exact (Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).continuousOn.smul
       ((T.continuousOn_apply x).mono Ioi_subset_Ici_self)
-  · exact (ae_restrict_mem measurableSet_Ioi).mono fun t ht =>
+  · exact (ae_restrict_mem measurableSet_Ioi).mono fun t ht ↦
       norm_integrand_le hT x (le_of_lt ht)
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `ω < lam`, then the norm of `T.resolvent lam x` is bounded above by `M
+/ (lam - ω) * ‖x‖`. -/
 theorem norm_resolvent_le (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
     ‖T.resolvent lam x‖ ≤ M / (lam - ω) * ‖x‖ := by
-  have h := norm_setIntegral_Ioi_le_of_norm_le_exp (g := fun t => Real.exp (-(lam * t)) • T t x)
-    (sub_pos.2 hlam) fun t ht => norm_integrand_le hT x ht.le
+  have h := norm_setIntegral_Ioi_le_of_norm_le_exp (g := fun t ↦ Real.exp (-(lam * t)) • T t x)
+    (sub_pos.2 hlam) fun t ht ↦ norm_integrand_le hT x ht.le
   calc ‖T.resolvent lam x‖ ≤ M * ‖x‖ / (lam - ω) := h
     _ = M / (lam - ω) * ‖x‖ := by ring
 
@@ -109,21 +117,23 @@ theorem norm_resolvent_le (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
 def resolventCLM (hT : T.IsBound M ω) (hlam : ω < lam) : X →L[𝕜] X :=
   LinearMap.mkContinuous
     { toFun := T.resolvent lam
-      map_add' := fun x y => by
+      map_add' := fun x y ↦ by
         rw [resolvent, resolvent, resolvent, ← integral_add (integrableOn_resolvent hT hlam x)
           (integrableOn_resolvent hT hlam y)]
         congr 1
         funext t
         rw [_root_.map_add, smul_add]
-      map_smul' := fun c x => by
+      map_smul' := fun c x ↦ by
         simp only [resolvent, _root_.map_smul, RingHom.id_apply]
         rw [← integral_smul]
         congr 1
         funext t
         exact smul_comm _ _ _ }
-    (M / (lam - ω)) fun x => norm_resolvent_le hT hlam x
+    (M / (lam - ω)) fun x ↦ norm_resolvent_le hT hlam x
 
 omit [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `ω < lam`, then `T.resolventCLM hT hlam x` equals `T.resolvent lam x`.
+-/
 @[simp] theorem resolventCLM_apply (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
     T.resolventCLM hT hlam x = T.resolvent lam x := rfl
 
@@ -138,7 +148,7 @@ theorem norm_resolventCLM_le (hT : T.IsBound M ω) (hlam : ω < lam) :
 theorem apply_resolvent_comm (hT : T.IsBound M ω) (hlam : ω < lam) {s : ℝ} (hs : 0 ≤ s)
     (x : X) : T s (T.resolvent lam x) = T.resolvent lam (T s x) := by
   rw [resolvent, resolvent, ← (T s).integral_comp_comm (integrableOn_resolvent hT hlam x)]
-  refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+  refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
   rw [ContinuousLinearMap.map_smul_of_tower, ← T.map_add_apply hs (le_of_lt ht),
     ← T.map_add_apply (le_of_lt ht) hs, add_comm]
 
@@ -149,22 +159,24 @@ omit [CompleteSpace X] in
 theorem HasGenAt.rescale {μ : ℝ} {y z : X} (hg : T.HasGenAt y z) :
     (T.rescale μ).HasGenAt y (z - μ • y) := by
   unfold HasGenAt at hg ⊢
-  have hcont : Continuous fun h : ℝ => Real.exp (-(μ * h)) :=
+  have hcont : Continuous fun h : ℝ ↦ Real.exp (-(μ * h)) :=
     Real.continuous_exp.comp (continuous_const.mul continuous_id).neg
-  have he : Tendsto (fun h : ℝ => Real.exp (-(μ * h))) (𝓝[>] 0) (𝓝 1) := by
+  have he : Tendsto (fun h : ℝ ↦ Real.exp (-(μ * h))) (𝓝[>] 0) (𝓝 1) := by
     simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
-  have hd : HasDerivAt (fun h : ℝ => Real.exp (-(μ * h))) (-μ) 0 := by
+  have hd : HasDerivAt (fun h : ℝ ↦ Real.exp (-(μ * h))) (-μ) 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).const_mul μ).neg.exp
-  have hc : Tendsto (fun h : ℝ => h⁻¹ * (Real.exp (-(μ * h)) - 1)) (𝓝[>] 0) (𝓝 (-μ)) := by
+  have hc : Tendsto (fun h : ℝ ↦ h⁻¹ * (Real.exp (-(μ * h)) - 1)) (𝓝[>] 0) (𝓝 (-μ)) := by
     simpa using hd.tendsto_slope_zero_right
   have hsum := (he.smul hg).add (hc.smul_const y)
   rw [one_smul, neg_smul, ← sub_eq_add_neg] at hsum
-  refine hsum.congr' (Eventually.of_forall fun h => ?_)
+  refine hsum.congr' (Eventually.of_forall fun h ↦ ?_)
   simp only
   rw [rescale_apply, ofReal_smul_eq]
   module
 
 omit [CompleteSpace X] in
+/-- If the infinitesimal generator takes `y` to `w`, then the infinitesimal generator takes `y` to
+`w + μ • y`. -/
 private theorem hasGenAt_of_rescale {μ : ℝ} {y w : X} (hw : (T.rescale μ).HasGenAt y w) :
     T.HasGenAt y (w + μ • y) := by
   have h2 := HasGenAt.rescale (T := T.rescale μ) (μ := -μ) hw
@@ -177,26 +189,31 @@ private theorem hasGenAt_of_rescale {μ : ℝ} {y w : X} (hw : (T.rescale μ).Ha
   exact h2
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- `T.rescale μ t y` equals `Real.exp (-(μ * t)) • T t y`. -/
 private theorem rescale_apply_real (μ t : ℝ) (y : X) :
     T.rescale μ t y = Real.exp (-(μ * t)) • T t y := by
   rw [rescale_apply, ofReal_smul_eq]
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `ω < lam`, then the map `fun r ↦ T.rescale lam r y` converges to `0`
+at infinity. -/
 private theorem tendsto_rescale_zero (hT : T.IsBound M ω) (hlam : ω < lam) (y : X) :
-    Tendsto (fun r => T.rescale lam r y) atTop (𝓝 0) := by
+    Tendsto (fun r ↦ T.rescale lam r y) atTop (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
-  have hexp : Tendsto (fun r : ℝ => Real.exp (-((lam - ω) * r))) atTop (𝓝 0) :=
+  have hexp : Tendsto (fun r : ℝ ↦ Real.exp (-((lam - ω) * r))) atTop (𝓝 0) :=
     Real.tendsto_exp_atBot.comp
       (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop (sub_pos.2 hlam)))
-  refine squeeze_zero' (Eventually.of_forall fun r => norm_nonneg _) ?_
+  refine squeeze_zero' (Eventually.of_forall fun r ↦ norm_nonneg _) ?_
     (by simpa using hexp.const_mul (M * ‖y‖))
   filter_upwards [eventually_ge_atTop 0] with r hr
   rw [rescale_apply_real]
   exact norm_integrand_le hT y hr
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `ω < lam`, then `(fun r ↦ ∫ s in (0 : ℝ)..r, T.rescale lam s y)`
+converges to `T.resolvent lam y` at infinity. -/
 private theorem tendsto_integral_rescale (hT : T.IsBound M ω) (hlam : ω < lam) (y : X) :
-    Tendsto (fun r => ∫ s in (0 : ℝ)..r, T.rescale lam s y) atTop (𝓝 (T.resolvent lam y)) := by
+    Tendsto (fun r ↦ ∫ s in (0 : ℝ)..r, T.rescale lam s y) atTop (𝓝 (T.resolvent lam y)) := by
   simp only [rescale_apply_real]
   exact intervalIntegral_tendsto_integral_Ioi 0 (integrableOn_resolvent hT hlam y) tendsto_id
 
@@ -227,6 +244,7 @@ private theorem resolvent_spec (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
   simp only [zero_sub]
   abel
 
+/-- If `T.IsBound M ω` and `ω < lam`, then `T.resolvent lam x` belongs to `T.generator.domain`. -/
 theorem resolvent_mem_domain (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
     T.resolvent lam x ∈ T.generator.domain :=
   (resolvent_spec hT hlam x).fst
@@ -239,6 +257,7 @@ theorem smul_sub_generator_resolvent (hT : T.IsBound M ω) (hlam : ω < lam) (x 
     sub_sub_cancel]
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- `T.resolvent` commutes with negation. -/
 private theorem resolvent_neg (y : X) : T.resolvent lam (-y) = -T.resolvent lam y := by
   simp only [resolvent, _root_.map_neg, smul_neg, integral_neg]
 
@@ -277,7 +296,7 @@ private theorem wnorm_term_le (hT : T.IsBound M ω) (y : X) {t : ℝ} (ht : 0 �
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 private theorem wnorm_bdd (hT : T.IsBound M ω) (y : X) :
-    BddAbove (range fun t : Ici (0 : ℝ) => Real.exp (-(ω * t)) * ‖T t y‖) := by
+    BddAbove (range fun t : Ici (0 : ℝ) ↦ Real.exp (-(ω * t)) * ‖T t y‖) := by
   refine ⟨M * ‖y‖, ?_⟩
   rintro _ ⟨t, rfl⟩
   exact wnorm_term_le hT y t.2
@@ -285,7 +304,7 @@ private theorem wnorm_bdd (hT : T.IsBound M ω) (y : X) :
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 private theorem le_wnorm (hT : T.IsBound M ω) (y : X) {t : ℝ} (ht : 0 ≤ t) :
     Real.exp (-(ω * t)) * ‖T t y‖ ≤ wnorm T ω y :=
-  le_ciSup (f := fun t : Ici (0 : ℝ) => Real.exp (-(ω * t)) * ‖T t y‖) (wnorm_bdd hT y) ⟨t, ht⟩
+  le_ciSup (f := fun t : Ici (0 : ℝ) ↦ Real.exp (-(ω * t)) * ‖T t y‖) (wnorm_bdd hT y) ⟨t, ht⟩
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 private theorem norm_le_wnorm (hT : T.IsBound M ω) (y : X) : ‖y‖ ≤ wnorm T ω y := by
@@ -294,7 +313,7 @@ private theorem norm_le_wnorm (hT : T.IsBound M ω) (y : X) : ‖y‖ ≤ wnorm 
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 private theorem wnorm_le (hT : T.IsBound M ω) (y : X) : wnorm T ω y ≤ M * ‖y‖ :=
-  ciSup_le fun t => wnorm_term_le hT y t.2
+  ciSup_le fun t ↦ wnorm_term_le hT y t.2
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 private theorem norm_apply_le_wnorm (hT : T.IsBound M ω) (y : X) {t : ℝ} (ht : 0 ≤ t) :
@@ -304,16 +323,16 @@ private theorem norm_apply_le_wnorm (hT : T.IsBound M ω) (y : X) {t : ℝ} (ht 
 
 private theorem wnorm_resolvent_le (hT : T.IsBound M ω) (hlam : ω < lam) (y : X) :
     wnorm T ω (T.resolvent lam y) ≤ wnorm T ω y / (lam - ω) := by
-  refine ciSup_le fun ⟨s, hs⟩ => ?_
+  refine ciSup_le fun ⟨s, hs⟩ ↦ ?_
   have hs' : 0 ≤ s := hs
   have hcomm : T s (T.resolvent lam y) =
       ∫ t in Ioi (0 : ℝ), Real.exp (-(lam * t)) • T (s + t) y := by
     rw [resolvent, ← (T s).integral_comp_comm (integrableOn_resolvent hT hlam y)]
-    refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+    refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
     rw [ContinuousLinearMap.map_smul_of_tower, T.map_add_apply hs' (le_of_lt ht)]
   have hb := norm_setIntegral_Ioi_le_of_norm_le_exp
-    (g := fun t => Real.exp (-(lam * t)) • T (s + t) y)
-    (C := Real.exp (ω * s) * wnorm T ω y) (sub_pos.2 hlam) fun t ht => by
+    (g := fun t ↦ Real.exp (-(lam * t)) • T (s + t) y)
+    (C := Real.exp (ω * s) * wnorm T ω y) (sub_pos.2 hlam) fun t ht ↦ by
       rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
       calc Real.exp (-(lam * t)) * ‖T (s + t) y‖
           ≤ Real.exp (-(lam * t)) * (Real.exp (ω * (s + t)) * wnorm T ω y) :=
@@ -346,7 +365,7 @@ theorem norm_resolventCLM_pow_le (hT : T.IsBound M ω) (hlam : ω < lam) (n : �
       exact (wnorm_resolvent_le hT hlam _).trans
         (div_le_div_of_nonneg_right (ih y) hd.le)
   refine ContinuousLinearMap.opNorm_le_bound _ (div_nonneg hT.nonneg (pow_nonneg hd.le n))
-    fun y => ?_
+    fun y ↦ ?_
   calc ‖((T.resolventCLM hT hlam) ^ n) y‖ ≤ wnorm T ω ((T.resolventCLM hT hlam ^ n) y) :=
         norm_le_wnorm hT _
     _ ≤ wnorm T ω y / (lam - ω) ^ n := hind n y
@@ -388,7 +407,7 @@ theorem norm_le_norm_smul_sub_generator (hT : T.IsBound M ω) (hlam : ω < lam)
 /-- The range of `R(λ)` is dense: it contains `D(A)`. -/
 theorem dense_range_resolvent (hT : T.IsBound M ω) (hlam : ω < lam) :
     Dense (range (T.resolvent lam)) := by
-  refine T.dense_domain.mono fun x hx => ⟨lam • x - T.generator ⟨x, hx⟩, ?_⟩
+  refine T.dense_domain.mono fun x hx ↦ ⟨lam • x - T.generator ⟨x, hx⟩, ?_⟩
   exact resolvent_smul_sub_generator hT hlam ⟨x, hx⟩
 
 /-! ### Uniqueness -/
@@ -400,20 +419,20 @@ enough that `s ↦ B s (u s₀)` is differentiable, that `B` is locally bounded 
 `HasDerivWithinAt.clm_apply`) is not needed. This is the situation of `C₀`-semigroups. -/
 theorem _root_.HasDerivWithinAt.clm_apply_of_bounded {Y : Type*} [NormedAddCommGroup Y]
     [NormedSpace 𝕜 Y] [NormedSpace ℝ Y] [IsScalarTower ℝ 𝕜 Y] {B : ℝ → X →L[𝕜] Y} {u : ℝ → X}
-    {s₀ C : ℝ} {I : Set ℝ} {b : Y} {u' : X} (hB : HasDerivWithinAt (fun s => B s (u s₀)) b I s₀)
+    {s₀ C : ℝ} {I : Set ℝ} {b : Y} {u' : X} (hB : HasDerivWithinAt (fun s ↦ B s (u s₀)) b I s₀)
     (hu : HasDerivWithinAt u u' I s₀) (hbd : ∀ᶠ s in 𝓝[I] s₀, ‖B s‖ ≤ C)
-    (hc : Tendsto (fun s => B s u') (𝓝[I] s₀) (𝓝 (B s₀ u'))) :
-    HasDerivWithinAt (fun s => B s (u s)) (b + B s₀ u') I s₀ := by
+    (hc : Tendsto (fun s ↦ B s u') (𝓝[I] s₀) (𝓝 (B s₀ u'))) :
+    HasDerivWithinAt (fun s ↦ B s (u s)) (b + B s₀ u') I s₀ := by
   rw [hasDerivWithinAt_iff_isLittleO] at hB hu ⊢
-  have h2 : (fun s => B s (u s - u s₀ - (s - s₀) • u')) =o[𝓝[I] s₀] fun s => s - s₀ :=
+  have h2 : (fun s ↦ B s (u s - u s₀ - (s - s₀) • u')) =o[𝓝[I] s₀] fun s ↦ s - s₀ :=
     (Asymptotics.IsBigO.of_bound C
-      (hbd.mono fun s hs => (B s).le_of_opNorm_le hs _)).trans_isLittleO hu
-  have hz : (fun s => B s u' - B s₀ u') =o[𝓝[I] s₀] (fun _ => (1 : ℝ)) := by
+      (hbd.mono fun s hs ↦ (B s).le_of_opNorm_le hs _)).trans_isLittleO hu
+  have hz : (fun s ↦ B s u' - B s₀ u') =o[𝓝[I] s₀] (fun _ ↦ (1 : ℝ)) := by
     rw [Asymptotics.isLittleO_one_iff]
     simpa using hc.sub_const (B s₀ u')
-  have h3 : (fun s => (s - s₀) • (B s u' - B s₀ u')) =o[𝓝[I] s₀] fun s => s - s₀ := by
-    simpa using (Asymptotics.isBigO_refl (fun s => s - s₀) _).smul_isLittleO hz
-  refine ((hB.add h2).add h3).congr_left fun s => ?_
+  have h3 : (fun s ↦ (s - s₀) • (B s u' - B s₀ u')) =o[𝓝[I] s₀] fun s ↦ s - s₀ := by
+    simpa using (Asymptotics.isBigO_refl (fun s ↦ s - s₀) _).smul_isLittleO hz
+  refine ((hB.add h2).add h3).congr_left fun s ↦ ?_
   simp only [_root_.map_sub, ContinuousLinearMap.map_smul_of_tower]
   module
 
@@ -430,11 +449,12 @@ theorem comp_eq_of_generator_intertwines
   have key : ∀ x ∈ T.generator.domain, S t (i x) = i (T t x) := by
     intro x hx
     let F (s : ℝ) := S (t - s) (i (T s x))
-    have hc : ContinuousOn F (Icc 0 t) :=
-      S.continuousOn_uncurry.comp
-        ((continuousOn_const.sub continuousOn_id).prodMk
-          (i.continuous.comp_continuousOn ((T.continuousOn_apply x).mono Icc_subset_Ici_self)))
-        (fun s hs => ⟨sub_nonneg.mpr hs.2, mem_univ _⟩)
+    have hprod : ContinuousOn (fun s : ℝ ↦ (t - s, i (T s x))) (Icc 0 t) :=
+      (continuousOn_const.sub continuousOn_id).prodMk
+        (i.continuous.comp_continuousOn ((T.continuousOn_apply x).mono Icc_subset_Ici_self))
+    have hmaps : MapsTo (fun s : ℝ ↦ (t - s, i (T s x))) (Icc 0 t) (Ici 0 ×ˢ (univ : Set Y)) :=
+      fun s hs ↦ ⟨sub_nonneg.mpr hs.2, mem_univ _⟩
+    have hc : ContinuousOn F (Icc 0 t) := S.continuousOn_uncurry.comp (f := fun s ↦ (t - s, i (T s x))) hprod hmaps
     have hd : ∀ s ∈ Ico 0 t, HasDerivWithinAt F 0 (Ici s) s := by
       intro s hs
       have hts := sub_pos.mpr hs.2
@@ -450,9 +470,9 @@ theorem comp_eq_of_generator_intertwines
         have hM : 0 ≤ M := hS.nonneg
         gcongr
         nlinarith [hr.1, hs.1]
-      have hcont : ContinuousAt (fun r => S r (i (T s (T.generator ⟨x, hx⟩)))) (t - s) :=
+      have hcont : ContinuousAt (fun r ↦ S r (i (T s (T.generator ⟨x, hx⟩)))) (t - s) :=
         (S.continuousOn_apply _).continuousAt (Ici_mem_nhds hts)
-      have hct := (hcont.comp (f := fun r : ℝ => t - r)
+      have hct := (hcont.comp (f := fun r : ℝ ↦ t - r)
         (continuous_const.sub continuous_id).continuousAt).tendsto.mono_left
           (nhdsWithin_le_nhds (s := Ici s))
       have hprod := hB.clm_apply_of_bounded hui hbd hct

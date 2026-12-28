@@ -74,11 +74,11 @@ private theorem HasAngularTailBound.enorm_integral_cutoff_firstOrder_le_lintegra
   calc
     _ ≤ ∫⁻ v, ∫⁻ vs, K₀ *
         (A (v - vs) * ‖v - vs‖ₑ ^ (-1 : ℝ) * ‖g vs‖ₑ * ‖H v‖ₑ * J v) := by
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun v => ?_)
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun vs => ?_)
+      refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun v ↦ ?_)
+      refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun vs ↦ ?_)
       have hclm : ‖fderiv ℝ T v (U (v - vs))‖ₑ ≤ J v * ‖U (v - vs)‖ₑ :=
         ContinuousLinearMap.le_opENorm _ _
-      simp only [enorm_mul]
+      simp only [eNorm_mul]
       calc
         _ ≤ ‖φ (v - vs)‖ₑ * ‖g vs‖ₑ * ‖H v‖ₑ * (J v * ‖U (v - vs)‖ₑ) :=
           mul_le_mul' le_rfl hclm
@@ -112,12 +112,14 @@ theorem HasAngularTailBound.enorm_integral_cutoff_firstOrder_le
           eLpNorm (fderiv ℝ T) 6 volume) := by
   intro U A
   let J (v : Vel 3) := ‖fderiv ℝ T v‖ₑ
-  have hJ : Measurable J := (SchwartzMap.fderivCLM ℝ (Vel 3) ℝ T).continuous.enorm.measurable
-  have hA : Measurable A := ((measurable_norm.pow_const (2 * s)).ennreal_ofReal).mul hφ.enorm
+  have hJ : Measurable J := (SchwartzMap.fderivCLM ℝ (Vel 3) ℝ T).continuous.eNorm.measurable
+  have hA : Measurable A := ((measurable_norm.pow_const (2 * s)).ennreal_ofReal).mul hφ.eNorm
   refine (enorm_integral_cutoff_firstOrder_le_lintegral h (by decide)
     hs hε hr hψ hR hbound hzero T).trans ?_
-  have hpair := lintegral_lintegral_firstOrder_velocity_pairing_le hA hg.enorm hH.enorm hJ
-  simpa only [J, eLpNorm_enorm] using mul_le_mul_right hpair _
+  have hpair := lintegral_lintegral_firstOrder_velocity_pairing_le hA hg.eNorm hH.eNorm hJ
+  simpa only [J, eLpNorm_eNorm _ hg.aestronglyMeasurable,
+    eLpNorm_eNorm _ hH.aestronglyMeasurable,
+    eLpNorm_eNorm _ ((T.smooth 1).continuous_fderiv one_ne_zero).aestronglyMeasurable] using mul_le_mul_right hpair _
 
 /-- The averaged first-order cutoff estimate with a bounded kinetic
 coefficient and an (L^1) partner input. The radius (a) is used to split
@@ -143,12 +145,14 @@ theorem HasAngularTailBound.enorm_integral_cutoff_firstOrder_le_one
               ENNReal.ofReal a⁻¹ * eLpNorm (fderiv ℝ T) 2 volume)) := by
   intro U
   let J (v : Vel 3) := ‖fderiv ℝ T v‖ₑ
-  have hJ : Measurable J := (SchwartzMap.fderivCLM ℝ (Vel 3) ℝ T).continuous.enorm.measurable
+  have hJ : Measurable J := (SchwartzMap.fderivCLM ℝ (Vel 3) ℝ T).continuous.eNorm.measurable
   refine (enorm_integral_cutoff_firstOrder_le_lintegral h (by decide)
     hs hε hr hψ hR hbound hzero T).trans ?_
   have hpair := lintegral_lintegral_firstOrder_velocity_pairing_le_one
-    hg.enorm hH.enorm hJ hQ ha
-  simpa only [J, eLpNorm_enorm] using mul_le_mul_right hpair
+    hg.eNorm hH.eNorm hJ hQ ha
+  simpa only [J, eLpNorm_eNorm _ hg.aestronglyMeasurable,
+    eLpNorm_eNorm _ hH.aestronglyMeasurable,
+    eLpNorm_eNorm _ ((T.smooth 1).continuous_fderiv one_ne_zero).aestronglyMeasurable] using mul_le_mul_right hpair
     (ENNReal.ofReal (M * C * angularMomentConst 3 s * R ^ (2 - 2 * s)) *
       ENNReal.ofReal (r ^ (2 * s - 2)))
 

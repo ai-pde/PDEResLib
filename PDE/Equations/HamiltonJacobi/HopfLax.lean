@@ -55,11 +55,11 @@ def Superlinear (L : E → ℝ) : Prop := ∀ C : ℝ, ∃ R : ℝ, ∀ v : E, R
 
 omit [InnerProductSpace ℝ E] in
 theorem Superlinear.add {L₁ L₂ : E → ℝ} (h₁ : Superlinear L₁) (h₂ : Superlinear L₂) :
-    Superlinear (fun v => L₁ v + L₂ v) := by
+    Superlinear (fun v ↦ L₁ v + L₂ v) := by
   intro C
   obtain ⟨R₁, hR₁⟩ := h₁ C
   obtain ⟨R₂, hR₂⟩ := h₂ 0
-  refine ⟨max R₁ R₂, fun v hv => ?_⟩
+  refine ⟨max R₁ R₂, fun v hv ↦ ?_⟩
   have := hR₁ v (le_trans (le_max_left _ _) hv)
   have := hR₂ v (le_trans (le_max_right _ _) hv)
   simp only at *; linarith
@@ -81,7 +81,7 @@ theorem Superlinear.exists_forall_le [FiniteDimensional ℝ E] {F : E → ℝ} (
   have hF0ρ : F 0 ≤ ρ := le_trans (le_max_right _ _) (le_max_left _ _)
   obtain ⟨v₀, hv₀mem, hv₀⟩ := (isCompact_closedBall (0 : E) ρ).exists_isMinOn
     ⟨0, Metric.mem_closedBall_self hρ0⟩ hF.continuousOn
-  refine ⟨v₀, fun v => ?_⟩
+  refine ⟨v₀, fun v ↦ ?_⟩
   by_cases hv : v ∈ Metric.closedBall (0 : E) ρ
   · exact hv₀ hv
   · have hv' : ρ < ‖v‖ := by
@@ -93,18 +93,18 @@ theorem Superlinear.exists_forall_le [FiniteDimensional ℝ E] {F : E → ℝ} (
 /-! ### The Legendre transform -/
 
 /-- The Legendre transform (convex conjugate) `L*(p) = sup_v (p·v − L v)`. -/
-noncomputable def legendre (L : E → ℝ) (p : E) : ℝ := sSup (range fun v => ⟪p, v⟫ - L v)
+noncomputable def legendre (L : E → ℝ) (p : E) : ℝ := sSup (range fun v ↦ ⟪p, v⟫ - L v)
 
 /-- For continuous superlinear `L` the function `v ↦ p·v − L v` attains its supremum. -/
 theorem Superlinear.exists_isGreatest [FiniteDimensional ℝ E] {L : E → ℝ} (hL : Continuous L)
     (hs : Superlinear L) (p : E) :
-    ∃ v₀ : E, IsGreatest (range fun v => ⟪p, v⟫ - L v) (⟪p, v₀⟫ - L v₀) := by
-  have hcont : Continuous fun v => L v - ⟪p, v⟫ :=
+    ∃ v₀ : E, IsGreatest (range fun v ↦ ⟪p, v⟫ - L v) (⟪p, v₀⟫ - L v₀) := by
+  have hcont : Continuous fun v ↦ L v - ⟪p, v⟫ :=
     hL.sub (continuous_const.inner continuous_id)
-  have hsup : Superlinear fun v => L v - ⟪p, v⟫ := by
+  have hsup : Superlinear fun v ↦ L v - ⟪p, v⟫ := by
     intro C
     obtain ⟨R, hR⟩ := hs (C + ‖p‖)
-    refine ⟨R, fun v hv => ?_⟩
+    refine ⟨R, fun v hv ↦ ?_⟩
     have h1 := hR v hv
     have h2 : ⟪p, v⟫ ≤ ‖p‖ * ‖v‖ := real_inner_le_norm p v
     simp only; nlinarith
@@ -115,20 +115,20 @@ theorem Superlinear.exists_isGreatest [FiniteDimensional ℝ E] {L : E → ℝ} 
   linarith
 
 theorem Superlinear.bddAbove_range [FiniteDimensional ℝ E] {L : E → ℝ} (hL : Continuous L)
-    (hs : Superlinear L) (p : E) : BddAbove (range fun v => ⟪p, v⟫ - L v) :=
+    (hs : Superlinear L) (p : E) : BddAbove (range fun v ↦ ⟪p, v⟫ - L v) :=
   let ⟨_, h⟩ := hs.exists_isGreatest hL p
   h.bddAbove
 
 /-- For continuous superlinear `L`, `L*(p)` is the (attained) maximum of `v ↦ p·v − L v`. -/
 theorem legendre_isGreatest [FiniteDimensional ℝ E] {L : E → ℝ} (hL : Continuous L)
     (hs : Superlinear L) (p : E) :
-    IsGreatest (range fun v => ⟪p, v⟫ - L v) (legendre L p) := by
+    IsGreatest (range fun v ↦ ⟪p, v⟫ - L v) (legendre L p) := by
   obtain ⟨v₀, hv₀⟩ := hs.exists_isGreatest hL p
   have : legendre L p = ⟪p, v₀⟫ - L v₀ := hv₀.csSup_eq
   rw [this]; exact hv₀
 
 /-- **Fenchel–Young inequality** (finite-supremum form): `p·v − L v ≤ L*(p)`. -/
-theorem sub_le_legendre {L : E → ℝ} {p : E} (hb : BddAbove (range fun v => ⟪p, v⟫ - L v))
+theorem sub_le_legendre {L : E → ℝ} {p : E} (hb : BddAbove (range fun v ↦ ⟪p, v⟫ - L v))
     (v : E) : ⟪p, v⟫ - L v ≤ legendre L p :=
   le_csSup hb ⟨v, rfl⟩
 
@@ -139,9 +139,9 @@ theorem inner_le_add_legendre [FiniteDimensional ℝ E] {L : E → ℝ} (hL : Co
   linarith
 
 /-- The Legendre transform is convex (as a pointwise supremum of affine functions). -/
-theorem legendre_convexOn {L : E → ℝ} (hb : ∀ p, BddAbove (range fun v => ⟪p, v⟫ - L v)) :
+theorem legendre_convexOn {L : E → ℝ} (hb : ∀ p, BddAbove (range fun v ↦ ⟪p, v⟫ - L v)) :
     ConvexOn ℝ univ (legendre L) := by
-  refine ⟨convex_univ, fun p _ q _ a b ha hb' hab => ?_⟩
+  refine ⟨convex_univ, fun p _ q _ a b ha hb' hab ↦ ?_⟩
   apply csSup_le (range_nonempty _)
   rintro _ ⟨v, rfl⟩
   have h1 := sub_le_legendre (hb p) v
@@ -163,7 +163,7 @@ theorem mem_subdifferential_iff {H : E → ℝ} {p v : E} :
 
 /-- `v ∈ ∂H(p)` iff `p` attains the supremum defining `H*(v) = sup_r (v·r − H r)`. -/
 theorem mem_subdifferential_iff_isGreatest {H : E → ℝ} {p v : E} :
-    v ∈ subdifferential H p ↔ IsGreatest (range fun r => ⟪v, r⟫ - H r) (⟪v, p⟫ - H p) := by
+    v ∈ subdifferential H p ↔ IsGreatest (range fun r ↦ ⟪v, r⟫ - H r) (⟪v, p⟫ - H p) := by
   constructor
   · intro h
     refine ⟨⟨p, rfl⟩, ?_⟩
@@ -178,7 +178,7 @@ theorem mem_subdifferential_iff_isGreatest {H : E → ℝ} {p v : E} :
 
 /-- `v ∈ ∂H(p)` iff `p·v = H p + H*(v)`, provided `H*(v) < ∞`. -/
 theorem mem_subdifferential_iff_inner_eq {H : E → ℝ} {p v : E}
-    (hb : BddAbove (range fun r => ⟪v, r⟫ - H r)) :
+    (hb : BddAbove (range fun r ↦ ⟪v, r⟫ - H r)) :
     v ∈ subdifferential H p ↔ ⟪p, v⟫ = H p + legendre H v := by
   rw [mem_subdifferential_iff_isGreatest, real_inner_comm v p]
   constructor
@@ -199,7 +199,7 @@ theorem legendre_eq_of_mem_subdifferential {L : E → ℝ} {v q : E} (h : q ∈ 
 /-- Easy half of the subdifferential duality: `q ∈ ∂L(v)` implies `v ∈ ∂L*(q)`, provided `L*` is
 finite everywhere. -/
 theorem mem_subdifferential_legendre_of_mem_subdifferential {L : E → ℝ}
-    (hb : ∀ p, BddAbove (range fun v => ⟪p, v⟫ - L v)) {v q : E}
+    (hb : ∀ p, BddAbove (range fun v ↦ ⟪p, v⟫ - L v)) {v q : E}
     (h : q ∈ subdifferential L v) : v ∈ subdifferential (legendre L) q := by
   intro r
   rw [legendre_eq_of_mem_subdifferential h]
@@ -220,13 +220,13 @@ theorem _root_.ConvexOn.exists_mem_subdifferential [FiniteDimensional ℝ E] {H 
   have hSconv : Convex ℝ S := by
     rw [convex_iff_forall_pos]
     rintro ⟨r₁, t₁⟩ h₁ ⟨r₂, t₂⟩ h₂ a b ha hb hab
-    simp only [hS, mem_setOf_eq, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at h₁ h₂ ⊢
+    simp only [hS, mem_ofPred_eq, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at h₁ h₂ ⊢
     have := hH.2 (mem_univ r₁) (mem_univ r₂) ha.le hb.le hab
     simp only [smul_eq_mul] at this
     calc H (a • r₁ + b • r₂) ≤ a * H r₁ + b * H r₂ := this
       _ < a * t₁ + b * t₂ := by nlinarith
   have hSopen : IsOpen S := by
-    have : S = (fun q : E × ℝ => q.2 - H q.1) ⁻¹' Ioi 0 := by
+    have : S = (fun q : E × ℝ ↦ q.2 - H q.1) ⁻¹' Ioi 0 := by
       ext q; simp [hS, sub_pos]
     rw [this]
     exact isOpen_Ioi.preimage (continuous_snd.sub (hcont.comp continuous_fst))
@@ -246,9 +246,9 @@ theorem _root_.ConvexOn.exists_mem_subdifferential [FiniteDimensional ℝ E] {H 
     rw [hfa, hfa] at this
     linarith
   have hnb : 0 < -b := by linarith
-  refine ⟨(-b)⁻¹ • a, fun r => ?_⟩
+  refine ⟨(-b)⁻¹ • a, fun r ↦ ?_⟩
   have key : ⟪a, r - p⟫ ≤ (-b) * (H r - H p) := by
-    refine le_of_forall_pos_lt_add fun ε hε => ?_
+    refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
     have := hf (r, H r + ε / (-b)) (by simp [hS]; positivity)
     rw [hfa, hfa] at this
     have hε' : ε / (-b) * b = -ε := by field_simp; rw [div_self hb_neg.ne]
@@ -264,7 +264,7 @@ theorem legendre_legendre [FiniteDimensional ℝ E] {H : E → ℝ} (hH : Convex
     (hs : Superlinear H) : legendre (legendre H) = H := by
   funext p
   have hcont := hH.continuous_of_univ
-  have hb : ∀ v, BddAbove (range fun r => ⟪v, r⟫ - H r) := hs.bddAbove_range hcont
+  have hb : ∀ v, BddAbove (range fun r ↦ ⟪v, r⟫ - H r) := hs.bddAbove_range hcont
   have hup : ∀ w, ⟪p, w⟫ - legendre H w ≤ H p := by
     intro w
     have := sub_le_legendre (hb w) p
@@ -276,7 +276,7 @@ theorem legendre_legendre [FiniteDimensional ℝ E] {H : E → ℝ} (hH : Convex
     rintro _ ⟨w, rfl⟩
     exact hup w
   · have h1 : legendre H v = ⟪v, p⟫ - H p := legendre_eq_of_mem_subdifferential hv
-    have hbb : BddAbove (range fun w => ⟪p, w⟫ - legendre H w) := by
+    have hbb : BddAbove (range fun w ↦ ⟪p, w⟫ - legendre H w) := by
       refine ⟨H p, ?_⟩; rintro _ ⟨w, rfl⟩; exact hup w
     have h2 : ⟪p, v⟫ - legendre H v ≤ legendre (legendre H) p := le_csSup hbb ⟨v, rfl⟩
     rw [h1, real_inner_comm p v] at h2
@@ -287,7 +287,7 @@ theorem mem_subdifferential_legendre_iff_inner_eq [FiniteDimensional ℝ E] {H :
     (hH : ConvexOn ℝ univ H) (hs : Superlinear H) (p v : E) :
     p ∈ subdifferential (legendre H) v ↔ ⟪p, v⟫ = H p + legendre H v := by
   have hcont := hH.continuous_of_univ
-  have hb : ∀ v, BddAbove (range fun r => ⟪v, r⟫ - H r) := hs.bddAbove_range hcont
+  have hb : ∀ v, BddAbove (range fun r ↦ ⟪v, r⟫ - H r) := hs.bddAbove_range hcont
   constructor
   · intro h
     have h1 := legendre_eq_of_mem_subdifferential h
@@ -315,16 +315,16 @@ theorem le_of_hasDerivAt_of_le_slope {ψ : ℝ → ℝ} {m c : ℝ} (h : HasDeri
     (hc : ∀ s, 0 < s → s ≤ 1 → c ≤ slope ψ 0 s) : c ≤ m := by
   have ht : Tendsto (slope ψ 0) (𝓝[>] 0) (𝓝 m) :=
     (hasDerivAt_iff_tendsto_slope.mp h).mono_left
-      (nhdsWithin_mono _ (fun s (hs : (0 : ℝ) < s) => hs.ne'))
+      (nhdsWithin_mono _ (fun s (hs : (0 : ℝ) < s) ↦ hs.ne'))
   exact ge_of_tendsto ht (Filter.eventually_of_mem (Ioc_mem_nhdsGT zero_lt_one)
-    fun s hs => hc s hs.1 hs.2)
+    fun s hs ↦ hc s hs.1 hs.2)
 
 /-- The inverse Riesz map `(toDual ℝ E).symm` as a genuinely `ℝ`-linear continuous map
 (over `ℝ` the conjugation in `toDual` is trivial). -/
 noncomputable def toDualSymmCLM [CompleteSpace E] : StrongDual ℝ E →L[ℝ] E where
   toFun := (InnerProductSpace.toDual ℝ E).symm
-  map_add' := fun a b => map_add _ a b
-  map_smul' := fun c ℓ => by
+  map_add' := fun a b ↦ map_add _ a b
+  map_smul' := fun c ℓ ↦ by
     rw [LinearIsometryEquiv.map_smulₛₗ]; rfl
   cont := (InnerProductSpace.toDual ℝ E).symm.continuous
 
@@ -341,8 +341,8 @@ theorem hasFDerivAt_gradient [CompleteSpace E] {u : E → ℝ} {y : E} {A : E �
 
 /-- The derivative of `s ↦ φ (y + s • d)` at `0` is `⟪q, d⟫` when `φ` has gradient `q` at `y`. -/
 theorem hasDerivAt_comp_line [CompleteSpace E] {φ : E → ℝ} {y q : E} (hφ : HasGradientAt φ q y) (d : E) :
-    HasDerivAt (fun s : ℝ => φ (y + s • d)) ⟪q, d⟫ 0 := by
-  have hγ : HasDerivAt (fun s : ℝ => y + s • d) d 0 := by
+    HasDerivAt (fun s : ℝ ↦ φ (y + s • d)) ⟪q, d⟫ 0 := by
+  have hγ : HasDerivAt (fun s : ℝ ↦ y + s • d) d 0 := by
     have := ((hasDerivAt_id (0 : ℝ)).smul_const d).const_add y
     simpa using this
   have hφ' : HasFDerivAt φ (InnerProductSpace.toDual ℝ E q) (y + (0 : ℝ) • d) := by
@@ -354,9 +354,9 @@ theorem hasDerivAt_comp_line [CompleteSpace E] {φ : E → ℝ} {y q : E} (hφ :
 theorem _root_.ConvexOn.hasGradientAt_mem_subdifferential [CompleteSpace E] {H : E → ℝ} (hH : ConvexOn ℝ univ H)
     {p q : E} (hq : HasGradientAt H q p) : q ∈ subdifferential H p := by
   intro r
-  set ψ : ℝ → ℝ := fun s => H (p + s • (r - p)) with hψ
+  set ψ : ℝ → ℝ := fun s ↦ H (p + s • (r - p)) with hψ
   have hψconv : ConvexOn ℝ univ ψ := by
-    refine ⟨convex_univ, fun s₁ _ s₂ _ a b ha hb hab => ?_⟩
+    refine ⟨convex_univ, fun s₁ _ s₂ _ a b ha hb hab ↦ ?_⟩
     have hpt : p + (a • s₁ + b • s₂) • (r - p)
         = a • (p + s₁ • (r - p)) + b • (p + s₂ • (r - p)) := by
       rw [show a • (p + s₁ • (r - p)) + b • (p + s₂ • (r - p))
@@ -375,8 +375,8 @@ theorem _root_.ConvexOn.hasGradientAt_mem_subdifferential [CompleteSpace E] {H :
 theorem eq_gradient_of_mem_subdifferential [CompleteSpace E] {H : E → ℝ} {p v q : E} (hv : v ∈ subdifferential H p)
     (hq : HasGradientAt H q p) : v = q := by
   set d := v - q with hd
-  have hderiv : HasDerivAt (fun s : ℝ => H (p + s • d)) ⟪q, d⟫ 0 := hasDerivAt_comp_line hq d
-  have hslope : ∀ s, 0 < s → s ≤ 1 → ⟪v, d⟫ ≤ slope (fun s : ℝ => H (p + s • d)) 0 s := by
+  have hderiv : HasDerivAt (fun s : ℝ ↦ H (p + s • d)) ⟪q, d⟫ 0 := hasDerivAt_comp_line hq d
+  have hslope : ∀ s, 0 < s → s ≤ 1 → ⟪v, d⟫ ≤ slope (fun s : ℝ ↦ H (p + s • d)) 0 s := by
     intro s hs _
     rw [slope_def_field, sub_zero, le_div_iff₀ hs]
     have := hv (p + s • d)
@@ -401,14 +401,14 @@ theorem _root_.ConvexOn.subdifferential_eq_singleton [CompleteSpace E] {H : E �
 
 /-- The Hopf–Lax functional `u(x,t) = inf_y { t L((x − y)/t) + g y }`. -/
 noncomputable def hopfLax (L g : E → ℝ) (x : E) (t : ℝ) : ℝ :=
-  sInf (range fun y => t * L (t⁻¹ • (x - y)) + g y)
+  sInf (range fun y ↦ t * L (t⁻¹ • (x - y)) + g y)
 
 /-- For convex superlinear `L`, Lipschitz `g` and `t > 0`, the Hopf–Lax functional has a
 minimiser. -/
 theorem exists_hopfLax_minimizer [FiniteDimensional ℝ E] {L g : E → ℝ} (hL : ConvexOn ℝ univ L)
     (hs : Superlinear L) {K : NNReal} (hg : LipschitzWith K g) {t : ℝ} (ht : 0 < t) (x : E) :
     ∃ y₀ : E, ∀ y, t * L (t⁻¹ • (x - y₀)) + g y₀ ≤ t * L (t⁻¹ • (x - y)) + g y := by
-  set F : E → ℝ := fun y => t * L (t⁻¹ • (x - y)) + g y with hF
+  set F : E → ℝ := fun y ↦ t * L (t⁻¹ • (x - y)) + g y with hF
   have hLc := hL.continuous_of_univ
   have hFc : Continuous F :=
     (continuous_const.mul (hLc.comp (continuous_const.smul
@@ -420,7 +420,7 @@ theorem exists_hopfLax_minimizer [FiniteDimensional ℝ E] {L g : E → ℝ} (hL
   have hFxρ : F x - g x ≤ ρ := le_trans (le_max_right _ _) (le_max_left _ _)
   obtain ⟨y₀, -, hy₀⟩ := (isCompact_closedBall x ρ).exists_isMinOn
     ⟨x, Metric.mem_closedBall_self hρ0⟩ hFc.continuousOn
-  refine ⟨y₀, fun y => ?_⟩
+  refine ⟨y₀, fun y ↦ ?_⟩
   by_cases hy : y ∈ Metric.closedBall x ρ
   · exact hy₀ hy
   · have hy' : ρ < ‖x - y‖ := by
@@ -449,9 +449,9 @@ theorem exists_hopfLax_minimizer [FiniteDimensional ℝ E] {L g : E → ℝ} (hL
 the infimum defining `u(x,t)` is a minimum. -/
 theorem hopfLax_isLeast [FiniteDimensional ℝ E] {L g : E → ℝ} (hL : ConvexOn ℝ univ L)
     (hs : Superlinear L) {K : NNReal} (hg : LipschitzWith K g) {t : ℝ} (ht : 0 < t) (x : E) :
-    IsLeast (range fun y => t * L (t⁻¹ • (x - y)) + g y) (hopfLax L g x t) := by
+    IsLeast (range fun y ↦ t * L (t⁻¹ • (x - y)) + g y) (hopfLax L g x t) := by
   obtain ⟨y₀, hy₀⟩ := exists_hopfLax_minimizer hL hs hg ht x
-  have hleast : IsLeast (range fun y => t * L (t⁻¹ • (x - y)) + g y)
+  have hleast : IsLeast (range fun y ↦ t * L (t⁻¹ • (x - y)) + g y)
       (t * L (t⁻¹ • (x - y₀)) + g y₀) := ⟨⟨y₀, rfl⟩, by rintro _ ⟨y, rfl⟩; exact hy₀ y⟩
   rw [hopfLax, hleast.csInf_eq]; exact hleast
 
@@ -463,10 +463,10 @@ theorem hopfLax_le [FiniteDimensional ℝ E] {L g : E → ℝ} (hL : ConvexOn �
 /-- **`L∞`-contraction** for the Hopf–Lax functional: if `|g¹ − g²| ≤ M` then
 `|u¹(x,t) − u²(x,t)| ≤ M` (assuming both infima are finite). -/
 theorem abs_hopfLax_sub_le {L g₁ g₂ : E → ℝ} {x : E} {t M : ℝ}
-    (h₁ : BddBelow (range fun y => t * L (t⁻¹ • (x - y)) + g₁ y))
-    (h₂ : BddBelow (range fun y => t * L (t⁻¹ • (x - y)) + g₂ y))
+    (h₁ : BddBelow (range fun y ↦ t * L (t⁻¹ • (x - y)) + g₁ y))
+    (h₂ : BddBelow (range fun y ↦ t * L (t⁻¹ • (x - y)) + g₂ y))
     (hM : ∀ y, |g₁ y - g₂ y| ≤ M) : |hopfLax L g₁ x t - hopfLax L g₂ x t| ≤ M := by
-  have key : ∀ (g₁ g₂ : E → ℝ), BddBelow (range fun y => t * L (t⁻¹ • (x - y)) + g₂ y) →
+  have key : ∀ (g₁ g₂ : E → ℝ), BddBelow (range fun y ↦ t * L (t⁻¹ • (x - y)) + g₂ y) →
       (∀ y, g₂ y - g₁ y ≤ M) → hopfLax L g₂ x t - M ≤ hopfLax L g₁ x t := by
     intro g₁ g₂ hb hle
     apply le_csInf (range_nonempty _)
@@ -477,9 +477,9 @@ theorem abs_hopfLax_sub_le {L g₁ g₂ : E → ℝ} {x : E} {t M : ℝ}
     unfold hopfLax; linarith
   rw [abs_sub_le_iff]
   constructor
-  · have := key g₂ g₁ h₁ fun y => (abs_le.mp (hM y)).2
+  · have := key g₂ g₁ h₁ fun y ↦ (abs_le.mp (hM y)).2
     linarith
-  · have := key g₁ g₂ h₂ fun y => by linarith [(abs_le.mp (hM y)).1]
+  · have := key g₁ g₂ h₂ fun y ↦ by linarith [(abs_le.mp (hM y)).1]
     linarith
 
 /-- **First-order condition at a Hopf–Lax minimiser**: if `y₀` minimises
@@ -491,10 +491,10 @@ theorem hopfLax_minimizer_mem_subdifferential [CompleteSpace E] {L g : E → ℝ
   set v₀ := t⁻¹ • (x - y₀) with hv₀
   intro w
   set d := w - v₀ with hd
-  have hψ : HasDerivAt (fun s : ℝ => g (y₀ + s • (-(t • d)))) ⟪q, -(t • d)⟫ 0 :=
+  have hψ : HasDerivAt (fun s : ℝ ↦ g (y₀ + s • (-(t • d)))) ⟪q, -(t • d)⟫ 0 :=
     hasDerivAt_comp_line hg (-(t • d))
   have hslope : ∀ s, 0 < s → s ≤ 1 →
-      -(t * (L w - L v₀)) ≤ slope (fun s : ℝ => g (y₀ + s • (-(t • d)))) 0 s := by
+      -(t * (L w - L v₀)) ≤ slope (fun s : ℝ ↦ g (y₀ + s • (-(t • d)))) 0 s := by
     intro s hs hs1
     rw [slope_def_field, sub_zero, le_div_iff₀ hs]
     simp only [zero_smul, add_zero]
@@ -533,16 +533,16 @@ theorem hopfLax_minimizer_mem_subdifferential_legendre [FiniteDimensional ℝ E]
 /-- The Legendre transform written with the inner product in Evans' order:
 `H*(v) = sup_p { p·v − H(p) }`. -/
 theorem legendre_eq_sSup_inner_left (H : E → ℝ) (v : E) :
-    legendre H v = sSup (range fun p => ⟪p, v⟫ - H p) := by
+    legendre H v = sSup (range fun p ↦ ⟪p, v⟫ - H p) := by
   unfold legendre
-  have h : (fun p => ⟪v, p⟫ - H p) = fun p => ⟪p, v⟫ - H p :=
-    funext fun p => by rw [real_inner_comm]
+  have h : (fun p ↦ ⟪v, p⟫ - H p) = fun p ↦ ⟪p, v⟫ - H p :=
+    funext fun p ↦ by rw [real_inner_comm]
   rw [h]
 
 /-- If the Hopf–Lax infimum is attained at the value `m` (`IsLeast`), then `m = hopfLax L g x t`.
 This identifies any function given by the Hopf–Lax formula "with `min`" with `hopfLax`. -/
 theorem eq_hopfLax_of_isLeast {L g : E → ℝ} {x : E} {t m : ℝ}
-    (hm : IsLeast (range fun y => t * L (t⁻¹ • (x - y)) + g y) m) : m = hopfLax L g x t :=
+    (hm : IsLeast (range fun y ↦ t * L (t⁻¹ • (x - y)) + g y) m) : m = hopfLax L g x t :=
   hm.csInf_eq.symm
 
 end HamiltonJacobi

@@ -73,27 +73,34 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- The weight `⟨v⟩^ℓ = (1 + ‖v‖²)^{ℓ/2}`, as a complex-valued function. -/
 def bracketWeight (ℓ : ℝ) (v : E) : ℂ := (((1 + ‖v‖ ^ 2) ^ (ℓ / 2) : ℝ) : ℂ)
 
+/-- `(bracketWeight ℓ : E → ℂ)` is given pointwise by `fun v ↦ (((1 + ‖v‖ ^ 2) ^ (ℓ / 2) : ℝ) :
+ℂ)`. -/
 theorem bracketWeight_def (ℓ : ℝ) :
-    (bracketWeight ℓ : E → ℂ) = fun v => (((1 + ‖v‖ ^ 2) ^ (ℓ / 2) : ℝ) : ℂ) :=
+    (bracketWeight ℓ : E → ℂ) = fun v ↦ (((1 + ‖v‖ ^ 2) ^ (ℓ / 2) : ℝ) : ℂ) :=
   rfl
 
+/-- `bracketWeight ℓ v` equals `((bracket v ^ ℓ : ℝ) : ℂ)`. -/
 theorem bracketWeight_eq (ℓ : ℝ) (v : E) : bracketWeight ℓ v = ((bracket v ^ ℓ : ℝ) : ℂ) := by
   rw [bracketWeight, bracket_rpow_eq]
 
+/-- The norm of `bracketWeight ℓ v` equals `bracket v ^ ℓ`. -/
 theorem norm_bracketWeight (ℓ : ℝ) (v : E) : ‖bracketWeight ℓ v‖ = bracket v ^ ℓ := by
   rw [bracketWeight_eq, Complex.norm_real, Real.norm_of_nonneg (bracket_rpow_pos v ℓ).le]
 
+/-- `(bracketWeight ℓ : E → ℂ) * bracketWeight ℓ'` equals `bracketWeight (ℓ + ℓ')`. -/
 theorem bracketWeight_mul_bracketWeight (ℓ ℓ' : ℝ) :
     (bracketWeight ℓ : E → ℂ) * bracketWeight ℓ' = bracketWeight (ℓ + ℓ') := by
   funext v
   simp only [Pi.mul_apply, bracketWeight_eq, ← Complex.ofReal_mul,
     ← Real.rpow_add (bracket_pos v)]
 
+/-- `(bracketWeight 0 : E → ℂ)` is given pointwise by `fun _ ↦ 1`. -/
 @[simp]
-theorem bracketWeight_zero : (bracketWeight 0 : E → ℂ) = fun _ => 1 := by
+theorem bracketWeight_zero : (bracketWeight 0 : E → ℂ) = fun _ ↦ 1 := by
   funext v
   simp [bracketWeight]
 
+/-- The complexified bracket weight has temperate growth. -/
 theorem hasTemperateGrowth_bracketWeight [InnerProductSpace ℝ E] (ℓ : ℝ) :
     (bracketWeight ℓ : E → ℂ).HasTemperateGrowth :=
   Function.HasTemperateGrowth.comp Complex.ofRealCLM.hasTemperateGrowth
@@ -114,6 +121,7 @@ theorem smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight (ℓ ℓ' : ℝ) (f 
   rw [smulLeftCLM_smulLeftCLM_apply (hasTemperateGrowth_bracketWeight ℓ)
     (hasTemperateGrowth_bracketWeight ℓ'), bracketWeight_mul_bracketWeight]
 
+/-- `smulLeftCLM F (bracketWeight 0) f` equals `f`. -/
 @[simp]
 theorem smulLeftCLM_bracketWeight_zero (f : 𝓢'(E, F)) :
     smulLeftCLM F (bracketWeight 0) f = f := by
@@ -158,6 +166,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 def MemWeightedSobolev (m ℓ : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : 𝓢'(E, F)) : Prop :=
   MemSobolev m p (smulLeftCLM F (bracketWeight ℓ) f)
 
+/-- `MemWeightedSobolev m ℓ p f` if and only if `MemSobolev m p (smulLeftCLM F (bracketWeight ℓ)
+f)`. -/
 theorem memWeightedSobolev_iff {f : 𝓢'(E, F)} :
     MemWeightedSobolev m ℓ p f ↔ MemSobolev m p (smulLeftCLM F (bracketWeight ℓ) f) :=
   Iff.rfl
@@ -175,6 +185,7 @@ theorem memWeightedSobolev_smulLeftCLM_bracketWeight_iff {a : ℝ} {f : 𝓢'(E,
   rw [memWeightedSobolev_iff, smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight, add_comm,
     memWeightedSobolev_iff]
 
+/-- Weighted Sobolev membership is closed under addition at fixed indices. -/
 theorem MemWeightedSobolev.add {f g : 𝓢'(E, F)} (hf : MemWeightedSobolev m ℓ p f)
     (hg : MemWeightedSobolev m ℓ p g) : MemWeightedSobolev m ℓ p (f + g) := by
   rw [memWeightedSobolev_iff, map_add]
@@ -190,12 +201,14 @@ theorem MemWeightedSobolev.sub {f g : 𝓢'(E, F)} (hf : MemWeightedSobolev m �
   rw [memWeightedSobolev_iff, map_sub]
   exact MemSobolev.sub hf hg
 
+/-- Weighted Sobolev membership is closed under scalar multiplication at fixed indices. -/
 theorem MemWeightedSobolev.smul (c : ℂ) {f : 𝓢'(E, F)} (hf : MemWeightedSobolev m ℓ p f) :
     MemWeightedSobolev m ℓ p (c • f) := by
   rw [memWeightedSobolev_iff, map_smul]
   exact MemSobolev.smul c hf
 
 variable (E F m ℓ p) in
+/-- The zero tempered distribution belongs to every weighted Sobolev space. -/
 @[simp]
 theorem memWeightedSobolev_zero : MemWeightedSobolev m ℓ p (0 : 𝓢'(E, F)) := by
   rw [memWeightedSobolev_iff, map_zero]
@@ -268,27 +281,35 @@ protected def equiv :
   left_inv _ := rfl
   right_inv _ := rfl
 
+/-- The additive commutative group structure on `WeightedBesselPotentialSpace E F m ℓ p`. -/
 instance instAddCommGroup : AddCommGroup (WeightedBesselPotentialSpace E F m ℓ p) :=
   (WeightedBesselPotentialSpace.equiv E F m ℓ p).addCommGroup
 
+/-- The module structure over `ℂ` on `WeightedBesselPotentialSpace E F m ℓ p`. -/
 instance instModule : Module ℂ (WeightedBesselPotentialSpace E F m ℓ p) :=
-  fast_instance% (WeightedBesselPotentialSpace.equiv E F m ℓ p).module ℂ
+  fast_instance%
+    ({ WeightedBesselPotentialSpace.equiv E F m ℓ p with
+      map_add' := fun _ _ ↦ rfl } : _ ≃+ _).module ℂ
 
 /-- The tempered distribution underlying an element of `H^{m,p}_ℓ`. -/
 def toDistribution (u : WeightedBesselPotentialSpace E F m ℓ p) : 𝓢'(E, F) :=
   u.ofWeightedBesselPotentialSpace
 
+/-- `(toDistribution : WeightedBesselPotentialSpace E F m ℓ p → 𝓢'(E, F))` is injective. -/
 theorem toDistribution_injective :
     Function.Injective
-      (toDistribution : WeightedBesselPotentialSpace E F m ℓ p → 𝓢'(E, F)) := fun u v h => by
+      (toDistribution : WeightedBesselPotentialSpace E F m ℓ p → 𝓢'(E, F)) := fun u v h ↦ by
   cases u; cases v
   exact congrArg toWeightedBesselPotentialSpace (Subtype.ext h)
 
+/-- If `u.toDistribution = v.toDistribution`, then `u` equals `v`. -/
 @[ext]
 theorem ext {u v : WeightedBesselPotentialSpace E F m ℓ p}
     (h : u.toDistribution = v.toDistribution) : u = v :=
   toDistribution_injective h
 
+/-- The underlying distribution of a weighted Sobolev vector satisfies the corresponding weighted
+Sobolev membership condition. -/
 theorem memWeightedSobolev (u : WeightedBesselPotentialSpace E F m ℓ p) :
     MemWeightedSobolev m ℓ p u.toDistribution :=
   u.ofWeightedBesselPotentialSpace.2
@@ -298,27 +319,33 @@ def ofMemWeightedSobolev {u : 𝓢'(E, F)} (h : MemWeightedSobolev m ℓ p u) :
     WeightedBesselPotentialSpace E F m ℓ p :=
   toWeightedBesselPotentialSpace ⟨u, h⟩
 
+/-- If `MemWeightedSobolev m ℓ p u`, then `(ofMemWeightedSobolev h).toDistribution` equals `u`. -/
 @[simp]
 theorem toDistribution_ofMemWeightedSobolev {u : 𝓢'(E, F)} (h : MemWeightedSobolev m ℓ p u) :
     (ofMemWeightedSobolev h).toDistribution = u :=
   rfl
 
+/-- `(0 : WeightedBesselPotentialSpace E F m ℓ p).toDistribution` vanishes. -/
 @[simp]
 theorem toDistribution_zero :
     (0 : WeightedBesselPotentialSpace E F m ℓ p).toDistribution = 0 := rfl
 
+/-- `(u + v).toDistribution` equals `u.toDistribution + v.toDistribution`. -/
 @[simp]
 theorem toDistribution_add (u v : WeightedBesselPotentialSpace E F m ℓ p) :
     (u + v).toDistribution = u.toDistribution + v.toDistribution := rfl
 
+/-- `(c • u).toDistribution` equals `c • u.toDistribution`. -/
 @[simp]
 theorem toDistribution_smul (c : ℂ) (u : WeightedBesselPotentialSpace E F m ℓ p) :
     (c • u).toDistribution = c • u.toDistribution := rfl
 
+/-- `(-u).toDistribution` equals `-u.toDistribution`. -/
 @[simp]
 theorem toDistribution_neg (u : WeightedBesselPotentialSpace E F m ℓ p) :
     (-u).toDistribution = -u.toDistribution := rfl
 
+/-- `(u - v).toDistribution` equals `u.toDistribution - v.toDistribution`. -/
 @[simp]
 theorem toDistribution_sub (u v : WeightedBesselPotentialSpace E F m ℓ p) :
     (u - v).toDistribution = u.toDistribution - v.toDistribution := rfl
@@ -327,6 +354,8 @@ theorem toDistribution_sub (u v : WeightedBesselPotentialSpace E F m ℓ p) :
 def ofSchwartz (f : 𝓢(E, F)) : WeightedBesselPotentialSpace E F m ℓ p :=
   ofMemWeightedSobolev (f.memWeightedSobolev (m := m) (ℓ := ℓ) (p := p))
 
+/-- `(ofSchwartz f : WeightedBesselPotentialSpace E F m ℓ p).toDistribution` equals `(f : 𝓢'(E,
+F))`. -/
 @[simp]
 theorem toDistribution_ofSchwartz (f : 𝓢(E, F)) :
     (ofSchwartz f : WeightedBesselPotentialSpace E F m ℓ p).toDistribution = (f : 𝓢'(E, F)) :=
@@ -342,6 +371,7 @@ section ToBessel
 def toBessel (u : WeightedBesselPotentialSpace E F m ℓ p) : BesselPotentialSpace E F m p :=
   BesselPotentialSpace.ofMemSobolev u.memWeightedSobolev
 
+/-- `(toBessel u).toDistribution` equals `smulLeftCLM F (bracketWeight ℓ) u.toDistribution`. -/
 @[simp]
 theorem toDistribution_toBessel (u : WeightedBesselPotentialSpace E F m ℓ p) :
     (toBessel u).toDistribution = smulLeftCLM F (bracketWeight ℓ) u.toDistribution :=
@@ -353,12 +383,15 @@ def ofBessel (g : BesselPotentialSpace E F m p) : WeightedBesselPotentialSpace E
     rw [memWeightedSobolev_iff, smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight_neg]
     exact g.memSobolev
 
+/-- `(ofBessel g : WeightedBesselPotentialSpace E F m ℓ p).toDistribution` equals `smulLeftCLM F
+(bracketWeight (-ℓ)) g.toDistribution`. -/
 @[simp]
 theorem toDistribution_ofBessel (g : BesselPotentialSpace E F m p) :
     (ofBessel g : WeightedBesselPotentialSpace E F m ℓ p).toDistribution =
       smulLeftCLM F (bracketWeight (-ℓ)) g.toDistribution :=
   rfl
 
+/-- `toBessel (ofBessel g : WeightedBesselPotentialSpace E F m ℓ p)` equals `g`. -/
 @[simp]
 theorem toBessel_ofBessel (g : BesselPotentialSpace E F m p) :
     toBessel (ofBessel g : WeightedBesselPotentialSpace E F m ℓ p) = g := by
@@ -366,6 +399,7 @@ theorem toBessel_ofBessel (g : BesselPotentialSpace E F m p) :
   rw [toDistribution_toBessel, toDistribution_ofBessel,
     smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight_neg]
 
+/-- `ofBessel (toBessel u)` equals `u`. -/
 @[simp]
 theorem ofBessel_toBessel (u : WeightedBesselPotentialSpace E F m ℓ p) :
     ofBessel (toBessel u) = u := by
@@ -383,6 +417,7 @@ def toBesselₗ : WeightedBesselPotentialSpace E F m ℓ p ≃ₗ[ℂ] BesselPot
   left_inv := ofBessel_toBessel
   right_inv := toBessel_ofBessel
 
+/-- `toBesselₗ E F m ℓ p u` equals `toBessel u`. -/
 @[simp]
 theorem toBesselₗ_apply (u : WeightedBesselPotentialSpace E F m ℓ p) :
     toBesselₗ E F m ℓ p u = toBessel u :=
@@ -399,11 +434,14 @@ instance instNormedAddCommGroup : NormedAddCommGroup (WeightedBesselPotentialSpa
   NormedAddCommGroup.induced _ _ (toBesselₗ E F m ℓ p).toLinearMap
     (toBesselₗ E F m ℓ p).injective
 
+/-- The normed vector space structure over `ℂ` on `WeightedBesselPotentialSpace E F m ℓ p`. -/
 instance instNormedSpace : NormedSpace ℂ (WeightedBesselPotentialSpace E F m ℓ p) :=
   NormedSpace.induced ℂ _ _ (toBesselₗ E F m ℓ p).toLinearMap
 
+/-- The norm of `u` equals the norm of `toBessel u`. -/
 theorem norm_def (u : WeightedBesselPotentialSpace E F m ℓ p) : ‖u‖ = ‖toBessel u‖ := rfl
 
+/-- The extended norm of `u` equals the extended norm of `toBessel u`. -/
 theorem enorm_def (u : WeightedBesselPotentialSpace E F m ℓ p) : ‖u‖ₑ = ‖toBessel u‖ₑ := rfl
 
 /-- `‖u‖_{H^{m,p}_ℓ} = ‖⟨D⟩^m (⟨v⟩^ℓ u)‖_{Lᵖ}`. -/
@@ -417,11 +455,13 @@ def toBesselₗᵢ : WeightedBesselPotentialSpace E F m ℓ p ≃ₗᵢ[ℂ] Bes
   toLinearEquiv := toBesselₗ E F m ℓ p
   norm_map' _ := rfl
 
+/-- `toBesselₗᵢ E F m ℓ p u` equals `toBessel u`. -/
 @[simp]
 theorem toBesselₗᵢ_apply (u : WeightedBesselPotentialSpace E F m ℓ p) :
     toBesselₗᵢ E F m ℓ p u = toBessel u :=
   rfl
 
+/-- `(toBesselₗᵢ E F m ℓ p).symm g` equals `ofBessel g`. -/
 @[simp]
 theorem toBesselₗᵢ_symm_apply (g : BesselPotentialSpace E F m p) :
     (toBesselₗᵢ E F m ℓ p).symm g = ofBessel g :=
@@ -459,6 +499,8 @@ theorem toBessel_ofSchwartz (f : 𝓢(E, F)) :
     smulLeftCLM_coe_schwartz (hasTemperateGrowth_bracketWeight _),
     BesselPotentialSpace.toDistribution_ofSchwartz]
 
+/-- `(ofBessel (BesselPotentialSpace.ofSchwartz g) : WeightedBesselPotentialSpace E F m ℓ p)`
+equals `ofSchwartz (SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) g)`. -/
 theorem ofBessel_ofSchwartz (g : 𝓢(E, F)) :
     (ofBessel (BesselPotentialSpace.ofSchwartz g) : WeightedBesselPotentialSpace E F m ℓ p) =
       ofSchwartz (SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) g) := by
@@ -516,6 +558,7 @@ instance instInnerProductSpace : InnerProductSpace ℂ (WeightedBesselPotentialS
   smul_left u v c := by
     simp only [← toBesselₗ_apply, map_smul, inner_smul_left]
 
+/-- `inner ℂ u v` equals `inner ℂ (toBessel u) (toBessel v)`. -/
 theorem inner_def (u v : WeightedBesselPotentialSpace E F' m ℓ 2) :
     inner ℂ u v = inner ℂ (toBessel u) (toBessel v) :=
   rfl
@@ -530,6 +573,7 @@ def inclusion {m' : ℝ} (h : m ≤ m') :
     BesselPotentialSpace.inclusion F' h ∘L
       (toBesselₗᵢ E F' m' ℓ 2).toLinearIsometry.toContinuousLinearMap
 
+/-- If `m ≤ m'`, then `(inclusion F' h u).toDistribution` equals `u.toDistribution`. -/
 @[simp]
 theorem toDistribution_inclusion {m' : ℝ} (h : m ≤ m')
     (u : WeightedBesselPotentialSpace E F' m' ℓ 2) :
@@ -546,7 +590,7 @@ theorem norm_inclusion_apply_le {m' : ℝ} (h : m ≤ m')
     ((toBesselₗᵢ E F' m' ℓ 2).norm_map u)
 
 theorem norm_inclusion_le {m' : ℝ} (h : m ≤ m') : ‖inclusion F' (E := E) (ℓ := ℓ) h‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u => by
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
     rw [one_mul]
     exact norm_inclusion_apply_le h u
 
@@ -591,6 +635,7 @@ theorem dualPairing_smul_right (c : ℂ) (u : WeightedBesselPotentialSpace E F' 
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [CompleteSpace F'] in
+/-- `inner ℂ (bracketWeight a v • A) (bracketWeight (-a) v • B)` equals `inner ℂ A B`. -/
 theorem _root_.PDEResLib.inner_bracketWeight_smul_bracketWeight_neg_smul (a : ℝ) (v : E)
     (A B : F') :
     inner ℂ (bracketWeight a v • A) (bracketWeight (-a) v • B) = inner ℂ A B := by
@@ -599,6 +644,8 @@ theorem _root_.PDEResLib.inner_bracketWeight_smul_bracketWeight_neg_smul (a : �
     Real.rpow_zero, Complex.ofReal_one, one_mul]
 
 omit [CompleteSpace F'] in
+/-- `𝓕 (SchwartzMap.fourierMultiplierCLM F' (bracketWeight a) f) ξ` equals `bracketWeight a ξ • 𝓕
+f ξ`. -/
 theorem _root_.PDEResLib.fourier_fourierMultiplierCLM_bracketWeight [CompleteSpace F'] (a : ℝ)
     (f : 𝓢(E, F')) (ξ : E) :
     𝓕 (SchwartzMap.fourierMultiplierCLM F' (bracketWeight a) f) ξ = bracketWeight a ξ • 𝓕 f ξ := by
@@ -617,11 +664,11 @@ theorem dualPairing_ofSchwartz (f g : 𝓢(E, F')) :
       (𝓕 (SchwartzMap.fourierMultiplierCLM F' (bracketWeight (-m))
         (SchwartzMap.smulLeftCLM F' (bracketWeight (-ℓ)) g)) ξ) =
       inner ℂ (𝓕 (SchwartzMap.smulLeftCLM F' (bracketWeight ℓ) f) ξ)
-        (𝓕 (SchwartzMap.smulLeftCLM F' (bracketWeight (-ℓ)) g) ξ) := fun ξ => by
+        (𝓕 (SchwartzMap.smulLeftCLM F' (bracketWeight (-ℓ)) g) ξ) := fun ξ ↦ by
     rw [fourier_fourierMultiplierCLM_bracketWeight, fourier_fourierMultiplierCLM_bracketWeight,
       inner_bracketWeight_smul_bracketWeight_neg_smul]
-  have e : ∀ s : ℝ, (fun ξ : E => (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ)) = bracketWeight s :=
-    fun s => rfl
+  have e : ∀ s : ℝ, (fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ)) = bracketWeight s :=
+    fun s ↦ rfl
   simp only [e]
   rw [integral_congr_ae (Filter.Eventually.of_forall h1),
     SchwartzMap.integral_inner_fourier_fourier]

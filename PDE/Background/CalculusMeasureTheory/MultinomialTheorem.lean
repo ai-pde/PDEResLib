@@ -1,7 +1,7 @@
 import PDE.Background.CalculusMeasureTheory.MultiIndexBasic
 import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Algebra.Order.Antidiag.Pi
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 /-!
 # Multi-indices and the multinomial theorem
@@ -43,7 +43,7 @@ theorem multinomialCoeff_mul_factorial (α : Fin n → ℕ) :
 
 /-- `α! > 0`. -/
 theorem multiFactorial_pos (α : Fin n → ℕ) : 0 < multiFactorial α :=
-  Finset.prod_pos fun _ _ => Nat.factorial_pos _
+  Finset.prod_pos fun _ _ ↦ Nat.factorial_pos _
 
 /-- `(|α| choose α) = |α|!/α!` (exact division in `ℕ`). -/
 theorem multinomialCoeff_eq_div (α : Fin n → ℕ) : multinomialCoeff α = (order α)! / multiFactorial α := by
@@ -69,7 +69,7 @@ theorem multinomial_theorem_div (x : Fin n → ℝ) (k : ℕ) :
     (∑ i, x i) ^ k =
       ∑ α ∈ ofOrder k, (((order α)! : ℝ) / (multiFactorial α : ℝ)) * monomial x α := by
   rw [multinomial_theorem]
-  exact Finset.sum_congr rfl fun α _ => by rw [multinomialCoeff_cast]
+  exact Finset.sum_congr rfl fun α _ ↦ by rw [multinomialCoeff_cast]
 
 /-! ### The counting formula for the multinomial coefficient
 
@@ -86,24 +86,24 @@ smaller indices), `multinomialCoeff_eq_prod_choose` the `Fin n` version with the
 /-- Counting formula for `Nat.multinomial`: with the indices processed in increasing order, the
 `i`-th factor chooses the `f i` slots of `i` among the `Σ_{j ∈ s, j ≥ i} f j` remaining slots. -/
 theorem nat_multinomial_eq_prod_choose {ι : Type*} [LinearOrder ι] (s : Finset ι) (f : ι → ℕ) :
-    Nat.multinomial s f = ∏ i ∈ s, (∑ j ∈ s.filter (fun j => i ≤ j), f j).choose (f i) := by
+    Nat.multinomial s f = ∏ i ∈ s, (∑ j ∈ s.filter (fun j ↦ i ≤ j), f j).choose (f i) := by
   classical
   induction s using Finset.induction_on_min with
   | empty => simp
   | insert a s ha ih =>
-    have has : a ∉ s := fun h => lt_irrefl a (ha a h)
+    have has : a ∉ s := fun h ↦ lt_irrefl a (ha a h)
     rw [Nat.multinomial_insert has, Finset.prod_insert has, ih]
-    have hfa : (insert a s).filter (fun j => a ≤ j) = insert a s := by
-      rw [Finset.filter_insert, if_pos le_rfl, Finset.filter_true_of_mem fun j hj => (ha j hj).le]
+    have hfa : (insert a s).filter (fun j ↦ a ≤ j) = insert a s := by
+      rw [Finset.filter_insert, ite_eq_left le_rfl, Finset.filter_true_of_mem fun j hj ↦ (ha j hj).le]
     rw [hfa, Finset.sum_insert has]
-    refine congrArg _ (Finset.prod_congr rfl fun i hi => ?_)
-    rw [Finset.filter_insert, if_neg (not_le.mpr (ha i hi))]
+    refine congrArg _ (Finset.prod_congr rfl fun i hi ↦ ?_)
+    rw [Finset.filter_insert, ite_eq_right (not_le.mpr (ha i hi))]
 
 /-- The partial sums of a multi-index: `|α| − (α₁ + ⋯ + α_{i−1}) = Σ_{j ≥ i} αⱼ`. -/
 theorem order_sub_sum_lt (α : Fin n → ℕ) (i : Fin n) :
-    order α - ∑ j ∈ Finset.univ.filter (fun j => j < i), α j =
-      ∑ j ∈ Finset.univ.filter (fun j => i ≤ j), α j := by
-  have h := Finset.sum_filter_add_sum_filter_not Finset.univ (fun j => i ≤ j) α
+    order α - ∑ j ∈ Finset.univ.filter (fun j ↦ j < i), α j =
+      ∑ j ∈ Finset.univ.filter (fun j ↦ i ≤ j), α j := by
+  have h := Finset.sum_filter_add_sum_filter_not Finset.univ (fun j ↦ i ≤ j) α
   simp only [not_le] at h
   unfold order
   omega
@@ -114,13 +114,13 @@ ways of choosing `xᵢ` from exactly `αᵢ` of the `|α|` factors,
 `k = |α|`. -/
 theorem multinomialCoeff_eq_prod_choose (α : Fin n → ℕ) :
     multinomialCoeff α =
-      ∏ i, (order α - ∑ j ∈ Finset.univ.filter (fun j => j < i), α j).choose (α i) := by
+      ∏ i, (order α - ∑ j ∈ Finset.univ.filter (fun j ↦ j < i), α j).choose (α i) := by
   rw [multinomialCoeff, nat_multinomial_eq_prod_choose]
-  exact Finset.prod_congr rfl fun i _ => by rw [order_sub_sum_lt]
+  exact Finset.prod_congr rfl fun i _ ↦ by rw [order_sub_sum_lt]
 
 /-- The counting product of binomial coefficients equals `|α|!/α!` as real numbers. -/
 theorem prod_choose_cast (α : Fin n → ℕ) :
-    ((∏ i, (order α - ∑ j ∈ Finset.univ.filter (fun j => j < i), α j).choose (α i) : ℕ) : ℝ) =
+    ((∏ i, (order α - ∑ j ∈ Finset.univ.filter (fun j ↦ j < i), α j).choose (α i) : ℕ) : ℝ) =
       ((order α)! : ℝ) / (multiFactorial α : ℝ) := by
   rw [← multinomialCoeff_eq_prod_choose, multinomialCoeff_cast]
 

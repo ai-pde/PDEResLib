@@ -44,7 +44,7 @@ theorem angularBand_lintegral_ge {K : CollisionKernel d} (hb : Measurable K.ang)
       PDEResLib.lintegral_toSphere_comp_inner hdim he hF]
   rw [mul_assoc]
   apply mul_le_mul_right
-  have hsub : Ioo a (2 * a) ⊆ Ioo 0 Real.pi := fun θ hθ =>
+  have hsub : Ioo a (2 * a) ⊆ Ioo 0 Real.pi := fun θ hθ ↦
     ⟨ha.trans hθ.1, hθ.2.trans_le (haθ.trans hθπ)⟩
   refine le_trans ?_ (lintegral_mono_set hsub)
   have hconst : (∫⁻ _ in Ioo a (2 * a), ENNReal.ofReal (c * (2 * a) ^ (-1 - 2 * s))) =
@@ -65,7 +65,7 @@ theorem angularBand_lintegral_ge {K : CollisionKernel d} (hb : Measurable K.ang)
   have hθ' := hsub hθ
   have hcθ : Real.arccos (Real.cos θ) ∈ Ioo a (2 * a) := by
     rwa [Real.arccos_cos hθ'.1.le hθ'.2.le]
-  simp only [F, if_pos hcθ]
+  simp only [F, ite_eq_left hcθ]
   rw [← ENNReal.ofReal_mul (pow_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi
     hθ'.1.le hθ'.2.le) _)]
   exact ENNReal.ofReal_le_ofReal ((mul_le_mul_of_nonneg_left
@@ -125,7 +125,7 @@ theorem exists_sqrt_stdMaxwellian_sub_sq_ge_of_norm_le_lt {a b : ℝ}
     apply mul_lt_mul_of_pos_left _ hM
     apply Real.exp_lt_exp.mpr
     nlinarith [sq_lt_sq₀ ha (ha.trans hab.le) |>.mpr hab]
-  refine ⟨(q a - q b) ^ 2, by positivity, fun v w hv hw => ?_⟩
+  refine ⟨(q a - q b) ^ 2, by positivity, fun v w hv hw ↦ ?_⟩
   have hv' : q a ≤ q ‖v‖ := mul_le_mul_of_nonneg_left
     (Real.exp_le_exp.mpr (by nlinarith [sq_le_sq₀ (norm_nonneg v) ha |>.mpr hv])) hM.le
   have hw' : q ‖w‖ ≤ q b := mul_le_mul_of_nonneg_left
@@ -160,7 +160,7 @@ private theorem maxwellianDifference_integral_ge_of_band_of_kinetic_le {K : Coll
     if Real.arccos ⟪e, (σ : Vel d)⟫ ∈ Ioo a (2 * a)
     then ENNReal.ofReal (K.ang ⟪e, (σ : Vel d)⟫) else 0
   have hW : Measurable W := by
-    have hi : Measurable fun σ : sphere (0 : Vel d) 1 => ⟪e, (σ : Vel d)⟫ := by fun_prop
+    have hi : Measurable fun σ : sphere (0 : Vel d) 1 ↦ ⟪e, (σ : Vel d)⟫ := by fun_prop
     exact Measurable.ite ((Real.continuous_arccos.measurable.comp hi) measurableSet_Ioo)
       (hb.comp hi).ennreal_ofReal measurable_const
   have hbnd := angularBand_lintegral_ge hb hd hs ha hc hband hθπ hlo he
@@ -240,7 +240,7 @@ theorem exists_lintegral_maxwellianDifference_ge_of_angleBand_of_kinetic_ge {K :
   let A : ℝ := D' * S * (c * 2 ^ (-1 - 2 * s)) * Real.pi ^ (-2 * s)
   have hA : 0 < A := by dsimp only [A]; positivity
   refine ⟨ENNReal.ofReal A, ENNReal.ofReal_pos.mpr hA, ENNReal.ofReal_ne_top,
-    fun v vs hv hr hband => ?_⟩
+    fun v vs hv hr hband ↦ ?_⟩
   let z := v - vs
   let r := ‖z‖
   let a := Real.pi / r
@@ -252,7 +252,7 @@ theorem exists_lintegral_maxwellianDifference_ge_of_angleBand_of_kinetic_ge {K :
     nlinarith [Real.pi_pos, mul_nonneg Real.pi_pos.le (show 0 ≤ r by positivity)]
   have hbnd := maxwellianDifference_integral_ge_of_band_of_kinetic_le
     hb hd hs ha hband hθπ hc.le hD.le hlo v vs hr
-    (mul_nonneg hδ.le (Real.rpow_nonneg hr.le _)) (hkin _ hr₁) (fun σ hθ => by
+    (mul_nonneg hδ.le (Real.rpow_nonneg hr.le _)) (hkin _ hr₁) (fun σ hθ ↦ by
       have hh := one_le_norm_postVel_sub_of_arccos_ge (norm_eq_of_mem_sphere σ) hr hθ.1.le
       have hp : (3 / 4 : ℝ) ≤ ‖postVel v vs σ‖ := by
         linarith [norm_sub_le (postVel v vs σ) v]
@@ -333,7 +333,7 @@ theorem exists_lintegral_maxwellianDifference_ge_at_large_velocity_of_kinetic_ge
   have hS : 0 < (volume : Measure (Vel d)) S := measure_ball_pos _ _ (by norm_num)
   refine ⟨B * L * volume S, ENNReal.mul_pos (ENNReal.mul_pos hB.ne' hL.ne').ne' hS.ne',
     ENNReal.mul_ne_top (ENNReal.mul_ne_top hBtop ENNReal.ofReal_ne_top)
-      measure_ball_lt_top.ne, fun vs hvs => ?_⟩
+      measure_ball_lt_top.ne, fun vs hvs ↦ ?_⟩
   let F (v : Vel d) := ∫⁻ σ : sphere (0 : Vel d) 1, ENNReal.ofReal (K.B (v - vs) σ *
     (Real.sqrt (stdMaxwellian d (postVel v vs σ)) - Real.sqrt (stdMaxwellian d v)) ^ 2)
       ∂sphereMeasure d
@@ -382,7 +382,6 @@ theorem exists_lintegral_maxwellianDifference_ge_at_large_velocity [NeZero d]
   · intro r hr
     rw [one_mul, hkin _ (zero_le_one.trans hr)]
 
-set_option maxHeartbeats 900000 in
 /-- On a bounded set of second velocities, a fixed incoming ball and
 angular band give a uniform positive contribution to the Maxwellian difference. -/
 theorem exists_lintegral_maxwellianDifference_ge_on_bounded_velocity_of_kinetic_ge [NeZero d]
@@ -533,7 +532,6 @@ theorem exists_lintegral_maxwellianDifference_ge_on_bounded_velocity [NeZero d]
   intro r hr
   rw [one_mul, hkin _ (zero_le_one.trans hr)]
 
-set_option maxHeartbeats 1000000 in
 /-- AMUXY JFA (2012), Lemma 2.8. The Maxwellian-difference component
 controls the weighted squared (L^2) norm under the lower angular bound.
 The proof uses angular bands in the original collision variables. -/
@@ -543,7 +541,7 @@ theorem exists_lintegral_maxwellianDifferenceEnergy_ge_of_kinetic_ge [NeZero d]
     (hlo : ∀ θ ∈ Ioc 0 θ₀, c * θ ^ (-1 - 2 * s) ≤
       Real.sin θ ^ (d - 2) * K.ang (Real.cos θ))
     (hδ : 0 < δ) (hkin : ∀ r ≥ 1, δ * r ^ γ ≤ K.kin r)
-    (hk : Measurable fun p : Vel d × Vel d => K.kin ‖p.1 - p.2‖) :
+    (hk : Measurable fun p : Vel d × Vel d ↦ K.kin ‖p.1 - p.2‖) :
     ∃ A : ℝ≥0∞, 0 < A ∧ A ≠ ⊤ ∧ ∀ g : Vel d → ℝ, Measurable g →
       A * (∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) ≤
         ∫⁻ x : (Vel d × Vel d) × sphere (0 : Vel d) 1,
@@ -559,9 +557,9 @@ theorem exists_lintegral_maxwellianDifferenceEnergy_ge_of_kinetic_ge [NeZero d]
     exists_lintegral_maxwellianDifference_ge_on_bounded_velocity_of_kinetic_ge
       hb hd hs hθ hθπ hc hlo hδ hkin R hR
   let A := min A₁ A₂
-  refine ⟨A, lt_min hA₁ hA₂, ne_top_of_le_ne_top hA₁top (min_le_left _ _), fun g hg => ?_⟩
+  refine ⟨A, lt_min hA₁ hA₂, ne_top_of_le_ne_top hA₁top (min_le_left _ _), fun g hg ↦ ?_⟩
   rw [lintegral_maxwellianDifferenceEnergy_eq_of_measurable hb hk hg]
-  have hm : Measurable fun v : Vel d => ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2) :=
+  have hm : Measurable fun v : Vel d ↦ ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2) :=
     ((continuous_bracket_rpow _).measurable.mul (hg.pow_const _)).ennreal_ofReal
   rw [← lintegral_const_mul _ hm]
   apply lintegral_mono
@@ -573,7 +571,6 @@ theorem exists_lintegral_maxwellianDifferenceEnergy_ge_of_kinetic_ge [NeZero d]
   · exact (mul_le_mul_left (min_le_left _ _) _).trans (hl vs hR')
   · exact (mul_le_mul_left (min_le_right _ _) _).trans (hbnd vs hR')
 
-set_option maxHeartbeats 1000000 in
 /-- The integrated Maxwellian difference energy controls the weighted velocity norm under the
 kinetic and angular lower bounds. -/
 theorem exists_lintegral_maxwellianDifferenceEnergy_ge [NeZero d]
@@ -608,7 +605,7 @@ theorem exists_lintegral_weighted_sq_le_nonIsotropicEnergy [NeZero d]
         B * nonIsotropicEnergy K g := by
   obtain ⟨A, hA, ht, hJ⟩ :=
     exists_lintegral_maxwellianDifferenceEnergy_ge hb hd hs hθ hθπ hc hlo hkin
-  refine ⟨A⁻¹, ENNReal.inv_ne_top.mpr hA.ne', fun g hg => ?_⟩
+  refine ⟨A⁻¹, ENNReal.inv_ne_top.mpr hA.ne', fun g hg ↦ ?_⟩
   have h := (hJ g hg).trans (show _ ≤ nonIsotropicEnergy K g from le_add_self)
   calc
     _ = A⁻¹ * (A * ∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) := by

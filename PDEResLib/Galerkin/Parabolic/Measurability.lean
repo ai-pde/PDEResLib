@@ -5,7 +5,7 @@ import PDEResLib.Galerkin.Tools
 import PDEResLib.Galerkin.Parabolic.Form
 
 /-!
-# Auxiliary lemmas for `Galerkin/Abstract/Parabolic.lean`
+# Auxiliary lemmas for `Galerkin/Parabolic.lean`
 
 * `Basis.stronglyMeasurable_of_inner`: a weakly measurable `V`-valued function is strongly
   measurable (Pettis, via the finite-dimensional projections onto `span (wₖ)ₖ<n`);
@@ -37,10 +37,10 @@ include B in
 pointwise limit of its projections onto `Kₙ = span (wₖ)ₖ<n`, which are finite sums
 `Σᵢ ⟪bᵢ, h t⟫ bᵢ` (`bᵢ` an orthonormal basis of `Kₙ`). -/
 theorem stronglyMeasurable_of_inner {α : Type*} [MeasurableSpace α] {h : α → V}
-    (hh : ∀ x, Measurable fun t => ⟪h t, x⟫) : StronglyMeasurable h := by
+    (hh : ∀ x, Measurable fun t ↦ ⟪h t, x⟫) : StronglyMeasurable h := by
   classical
-  let K : ℕ → Submodule ℝ V := fun n => Submodule.span ℝ (Set.range fun i : Fin n => B.w i)
-  haveI : ∀ n, FiniteDimensional ℝ (K n) := fun n =>
+  let K : ℕ → Submodule ℝ V := fun n ↦ Submodule.span ℝ (Set.range fun i : Fin n ↦ B.w i)
+  have : ∀ n, FiniteDimensional ℝ (K n) := fun n ↦
     FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
   have hmono : Monotone K := by
     intro n n' hnn'
@@ -54,18 +54,18 @@ theorem stronglyMeasurable_of_inner {α : Type*} [MeasurableSpace α] {h : α �
     rintro _ ⟨k, rfl⟩
     exact Submodule.mem_iSup_of_mem (k + 1)
       (Submodule.subset_span ⟨⟨k, Nat.lt_succ_self k⟩, rfl⟩)
-  have hlim : ∀ t, Tendsto (fun n => (K n).starProjection (h t)) atTop (𝓝 (h t)) :=
-    fun t => Submodule.starProjection_tendsto_self K hmono (h t) hdense
-  refine stronglyMeasurable_of_tendsto atTop (f := fun n t => (K n).starProjection (h t))
-    (fun n => ?_) (tendsto_pi_nhds.2 hlim)
+  have hlim : ∀ t, Tendsto (fun n ↦ (K n).starProjection (h t)) atTop (𝓝 (h t)) :=
+    fun t ↦ Submodule.starProjection_tendsto_self K hmono (h t) hdense
+  refine stronglyMeasurable_of_tendsto atTop (f := fun n t ↦ (K n).starProjection (h t))
+    (fun n ↦ ?_) (tendsto_pi_nhds.2 hlim)
   let b := stdOrthonormalBasis ℝ (K n)
-  have hfun : (fun t => (K n).starProjection (h t))
-      = fun t => ∑ i, ⟪h t, (b i : V)⟫ • (b i : V) := by
+  have hfun : (fun t ↦ (K n).starProjection (h t))
+      = fun t ↦ ∑ i, ⟪h t, (b i : V)⟫ • (b i : V) := by
     funext t
     rw [Submodule.starProjection_apply, b.orthogonalProjectionOnto_apply_eq_sum]
     simp [real_inner_comm]
   rw [hfun]
-  exact Finset.stronglyMeasurable_fun_sum _ fun i _ =>
+  exact Finset.stronglyMeasurable_fun_sum _ fun i _ ↦
     (hh (b i)).stronglyMeasurable.smul_const _
 
 end Basis
@@ -73,13 +73,13 @@ end Basis
 /-- `t ↦ a(t; ·, v)` is strongly measurable as a map into `V'` (Riesz + Pettis). -/
 theorem ParabolicForm.stronglyMeasurable_flip {G : GelfandTriple V H} (B : Basis G)
     {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M θ γ : ℝ} (ha : ParabolicForm G a M θ γ) (v : V) :
-    StronglyMeasurable fun t => (a t).flip v := by
-  let h : ℝ → V := fun t => (InnerProductSpace.toDual ℝ V).symm ((a t).flip v)
-  have hh : StronglyMeasurable h := B.stronglyMeasurable_of_inner fun x => by
-    have : (fun t => ⟪h t, x⟫) = fun t => a t x v := by
+    StronglyMeasurable fun t ↦ (a t).flip v := by
+  let h : ℝ → V := fun t ↦ (InnerProductSpace.toDual ℝ V).symm ((a t).flip v)
+  have hh : StronglyMeasurable h := B.stronglyMeasurable_of_inner fun x ↦ by
+    have : (fun t ↦ ⟪h t, x⟫) = fun t ↦ a t x v := by
       funext t; simp [h, InnerProductSpace.toDual_symm_apply]
     rw [this]; exact ha.meas x v
-  have : (fun t => (a t).flip v) = fun t => InnerProductSpace.toDual ℝ V (h t) := by
+  have : (fun t ↦ (a t).flip v) = fun t ↦ InnerProductSpace.toDual ℝ V (h t) := by
     funext t; simp [h]
   rw [this]
   exact (InnerProductSpace.toDual ℝ V).continuous.comp_stronglyMeasurable hh
@@ -95,8 +95,8 @@ lemma aestronglyMeasurable_of_inner {X : Type*} [NormedAddCommGroup X] [InnerPro
     [CompleteSpace X] {α : Type*} [MeasurableSpace α] {μ : Measure α} (K : ℕ → Submodule ℝ X)
     [∀ n, FiniteDimensional ℝ (K n)] (hmono : Monotone K)
     (hdense : ⊤ ≤ (⨆ n, K n).topologicalClosure) {g : α → X}
-    (hg : ∀ v, AEStronglyMeasurable (fun t => ⟪g t, v⟫) μ) : AEStronglyMeasurable g μ := by
-  have hP : ∀ n, AEStronglyMeasurable (fun t => (K n).starProjection (g t)) μ := by
+    (hg : ∀ v, AEStronglyMeasurable (fun t ↦ ⟪g t, v⟫) μ) : AEStronglyMeasurable g μ := by
+  have hP : ∀ n, AEStronglyMeasurable (fun t ↦ (K n).starProjection (g t)) μ := by
     intro n
     set b := stdOrthonormalBasis ℝ (K n)
     have heq : ∀ t, (K n).starProjection (g t) = ∑ i, ⟪g t, (b i : X)⟫ • (b i : X) := by
@@ -105,43 +105,43 @@ lemma aestronglyMeasurable_of_inner {X : Type*} [NormedAddCommGroup X] [InnerPro
       rw [Submodule.starProjection_apply]
       conv_lhs => rw [← h1]
       push_cast
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
       congr 1
       rw [Submodule.coe_inner]
       have h2 := Submodule.starProjection_inner_eq_zero (g t) (b i : X) (b i).2
       rw [inner_sub_left, Submodule.starProjection_apply, sub_eq_zero] at h2
       rw [real_inner_comm, ← h2]
     simp_rw [heq]
-    exact Finset.aestronglyMeasurable_fun_sum _ fun i _ => (hg _).smul_const _
+    exact Finset.aestronglyMeasurable_fun_sum _ fun i _ ↦ (hg _).smul_const _
   exact aestronglyMeasurable_of_tendsto_ae atTop hP
-    (Eventually.of_forall fun t => Submodule.starProjection_tendsto_self K hmono (g t) hdense)
+    (Eventually.of_forall fun t ↦ Submodule.starProjection_tendsto_self K hmono (g t) hdense)
 
 /-- **Carathéodory measurability**: if `t ↦ a(t)(x)(y)` is measurable for all fixed `x, y`, then
 `t ↦ a(t)(u t)(v t)` is a.e.-strongly measurable for a.e.-strongly measurable `u, v`. -/
 lemma aestronglyMeasurable_apply_apply {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {μ : Measure ℝ} (a : ℝ → V →L[ℝ] V →L[ℝ] ℝ) (ha : ∀ x y, Measurable fun t => a t x y)
+    {μ : Measure ℝ} (a : ℝ → V →L[ℝ] V →L[ℝ] ℝ) (ha : ∀ x y, Measurable fun t ↦ a t x y)
     {u v : ℝ → V} (hu : AEStronglyMeasurable u μ) (hv : AEStronglyMeasurable v μ) :
-    AEStronglyMeasurable (fun t => a t (u t) (v t)) μ := by
+    AEStronglyMeasurable (fun t ↦ a t (u t) (v t)) μ := by
   classical
-  have hsimple : ∀ (s r : SimpleFunc ℝ V), Measurable fun t => a t (s t) (r t) := by
+  have hsimple : ∀ (s r : SimpleFunc ℝ V), Measurable fun t ↦ a t (s t) (r t) := by
     intro s r
     set p := s.pair r with hp
-    have heq : (fun t => a t (s t) (r t))
-        = fun t => ∑ z ∈ p.range, ({x | p x = z}).indicator (fun t => a t z.1 z.2) t := by
+    have heq : (fun t ↦ a t (s t) (r t))
+        = fun t ↦ ∑ z ∈ p.range, ({x | p x = z}).indicator (fun t ↦ a t z.1 z.2) t := by
       funext t
       rw [Finset.sum_eq_single (p t)]
       · simp [Set.indicator, hp]
       · intro z _ hz
-        have : t ∉ {x | p x = z} := fun h => hz (Eq.symm h)
+        have : t ∉ {x | p x = z} := fun h ↦ hz (Eq.symm h)
         simp [Set.indicator_of_notMem this]
       · intro h; exact absurd (p.mem_range_self t) h
     rw [heq]
-    exact Finset.measurable_fun_sum _ fun z _ => (ha z.1 z.2).indicator (p.measurableSet_fiber z)
+    exact Finset.measurable_fun_sum _ fun z _ ↦ (ha z.1 z.2).indicator (p.measurableSet_fiber z)
   have hu' := hu.stronglyMeasurable_mk
   have hv' := hv.stronglyMeasurable_mk
-  have hm : Measurable fun t => a t (hu.mk u t) (hv.mk v t) := by
-    refine measurable_of_tendsto_metrizable (fun n => hsimple (hu'.approx n) (hv'.approx n)) ?_
-    refine tendsto_pi_nhds.2 fun t => ?_
+  have hm : Measurable fun t ↦ a t (hu.mk u t) (hv.mk v t) := by
+    refine measurable_of_tendsto_metrizable (fun n ↦ hsimple (hu'.approx n) (hv'.approx n)) ?_
+    refine tendsto_pi_nhds.2 fun t ↦ ?_
     exact ((a t).continuous₂.tendsto (hu.mk u t, hv.mk v t)).comp
       ((hu'.tendsto_approx t).prodMk_nhds (hv'.tendsto_approx t))
   refine hm.aestronglyMeasurable.congr ?_

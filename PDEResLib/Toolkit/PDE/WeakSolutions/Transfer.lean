@@ -63,9 +63,9 @@ variable {V₁ H₁ V₂ H₂ : Type*} [NormedAddCommGroup V₁] [NormedSpace �
 gives `(P ∘ u)' = P♯ ∘ w` in `V₂'`. -/
 theorem MemW.map (hW : G₁.MemW a b p q u w) (P : V₁ →L[ℝ] V₂)
     (Ps : StrongDual ℝ V₁ →L[ℝ] StrongDual ℝ V₂) (hP : ∀ x, Ps (G₁.jι x) = G₂.jι (P x)) :
-    G₂.MemW a b p q (fun t => P (u t)) (fun t => Ps (w t)) :=
+    G₂.MemW a b p q (fun t ↦ P (u t)) (fun t ↦ Ps (w t)) :=
   ⟨P.comp_memLp' hW.1, Ps.comp_memLp' hW.2.1,
-    (hW.2.2.continuousLinearMap_comp Ps).congr_ae (Eventually.of_forall fun t => hP (u t))
+    (hW.2.2.continuousLinearMap_comp Ps).congr_ae (Eventually.of_forall fun t ↦ hP (u t))
       EventuallyEq.rfl⟩
 
 /-- **Transfer through an adjoint pair**: let `Q : H₁ →L H₂` and `T : V₂ →L V₁` satisfy
@@ -74,8 +74,8 @@ theorem MemW.map (hW : G₁.MemW a b p q u w) (P : V₁ →L[ℝ] V₂)
 theorem MemW.map_of_inner_eq (hW : G₁.MemW a b p q u w) (P : V₁ →L[ℝ] V₂) (Q : H₁ →L[ℝ] H₂)
     (T : V₂ →L[ℝ] V₁) (hPQ : ∀ x, G₂.ι (P x) = Q (G₁.ι x))
     (hQT : ∀ h φ, ⟪Q h, G₂.ι φ⟫ = ⟪h, G₁.ι (T φ)⟫) :
-    G₂.MemW a b p q (fun t => P (u t)) (fun t => (w t).comp T) := by
-  refine hW.map P ((ContinuousLinearMap.compL ℝ V₂ V₁ ℝ).flip T) fun x => ?_
+    G₂.MemW a b p q (fun t ↦ P (u t)) (fun t ↦ (w t).comp T) := by
+  refine hW.map P ((ContinuousLinearMap.compL ℝ V₂ V₁ ℝ).flip T) fun x ↦ ?_
   ext φ
   simp [jι_apply, hPQ, hQT]
 
@@ -85,8 +85,8 @@ theorem MemW.map_of_isSelfAdjoint {V H : Type*} [NormedAddCommGroup V] [NormedSp
     [CompleteSpace V] [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     {G : GelfandTriple V H} {u : ℝ → V} {w : ℝ → StrongDual ℝ V} (hW : G.MemW a b p q u w)
     (M : H →L[ℝ] H) (hM : IsSelfAdjoint M) (P : V →L[ℝ] V) (hPM : ∀ x, G.ι (P x) = M (G.ι x)) :
-    G.MemW a b p q (fun t => P (u t)) (fun t => (w t).comp P) :=
-  hW.map_of_inner_eq P M P hPM fun h φ => by
+    G.MemW a b p q (fun t ↦ P (u t)) (fun t ↦ (w t).comp P) :=
+  hW.map_of_inner_eq P M P hPM fun h φ ↦ by
     rw [hPM, ← ContinuousLinearMap.adjoint_inner_right, hM.adjoint_eq]
 
 end GelfandTriple
@@ -172,9 +172,9 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {a b : ℝ} {p q : 
 theorem MemW.map_mulL2 {u : ℝ → Lp ℝ 2 μ} {w : ℝ → StrongDual ℝ (Lp ℝ 2 μ)}
     (hW : (refl (Lp ℝ 2 μ)).MemW a b p q u w) (g : α → ℝ) (hg : AEStronglyMeasurable g μ)
     (C : ℝ) (hC : ∀ x, ‖g x‖ ≤ C) :
-    (refl (Lp ℝ 2 μ)).MemW a b p q (fun t => C0Semigroup.mulL2 g hg C hC (u t))
-      (fun t => (w t).comp (C0Semigroup.mulL2 g hg C hC)) :=
-  hW.map_of_isSelfAdjoint _ (TimeDependent.isSelfAdjoint_mulL2 g hg C hC) _ fun x => by
+    (refl (Lp ℝ 2 μ)).MemW a b p q (fun t ↦ C0Semigroup.mulL2 g hg C hC (u t))
+      (fun t ↦ (w t).comp (C0Semigroup.mulL2 g hg C hC)) :=
+  hW.map_of_isSelfAdjoint _ (TimeDependent.isSelfAdjoint_mulL2 g hg C hC) _ fun x ↦ by
     simp [refl_ι]
 
 /-! ### Moments and orthogonal projections -/
@@ -194,8 +194,8 @@ tensor map (`ι₁ ∘ T = (· ⊗ ψ) ∘ ι₂`). Then `u' = w` gives `(P ∘ 
 theorem MemW.map_momentL2 (hW : G₁.MemW a b p q u w) (ψ : Lp ℝ 2 ν) (P : V₁ →L[ℝ] V₂)
     (T : V₂ →L[ℝ] V₁) (hP : ∀ x, G₂.ι (P x) = TimeDependent.momentL2 μ ψ (G₁.ι x))
     (hT : ∀ φ, G₁.ι (T φ) = TimeDependent.tensorL2 μ ψ (G₂.ι φ)) :
-    G₂.MemW a b p q (fun t => P (u t)) (fun t => (w t).comp T) :=
-  hW.map_of_inner_eq P (TimeDependent.momentL2 μ ψ) T hP fun h φ => by
+    G₂.MemW a b p q (fun t ↦ P (u t)) (fun t ↦ (w t).comp T) :=
+  hW.map_of_inner_eq P (TimeDependent.momentL2 μ ψ) T hP fun h φ ↦ by
     rw [TimeDependent.inner_momentL2_eq, hT]
 
 /-- **Orthogonal projections of a weak solution** (e.g. the projection onto a finite-dimensional
@@ -206,7 +206,7 @@ theorem MemW.map_starProjection {V H : Type*} [NormedAddCommGroup V] [NormedSpac
     {G : GelfandTriple V H} {u : ℝ → V} {w : ℝ → StrongDual ℝ V} (hW : G.MemW a b p q u w)
     (K : Submodule ℝ H) [K.HasOrthogonalProjection] (P : V →L[ℝ] V)
     (hP : ∀ x, G.ι (P x) = K.starProjection (G.ι x)) :
-    G.MemW a b p q (fun t => P (u t)) (fun t => (w t).comp P) :=
+    G.MemW a b p q (fun t ↦ P (u t)) (fun t ↦ (w t).comp P) :=
   hW.map_of_isSelfAdjoint _ (isSelfAdjoint_starProjection K) P hP
 
 end Instances

@@ -49,25 +49,25 @@ theorem trace_fderiv_gradient_eq_laplacian {u : E → ℝ} {x : E} (hu : ContDif
   set b := stdOrthonormalBasis ℝ E
   have hd : DifferentiableAt ℝ (fderiv ℝ u) x :=
     (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
-  have hgrad : gradient u = fun y => ∑ i, fderiv ℝ u y (b i) • b i := funext fun y => by
+  have hgrad : gradient u = fun y ↦ ∑ i, fderiv ℝ u y (b i) • b i := funext fun y ↦ by
     conv_lhs => rw [← b.sum_repr' (gradient u y)]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [gradient, real_inner_comm, InnerProductSpace.toDual_symm_apply]
   have hg : HasFDerivAt (gradient u)
       (∑ i, ((fderiv ℝ (fderiv ℝ u) x).flip (b i)).smulRight (b i)) x := by
     rw [hgrad]
-    exact HasFDerivAt.fun_sum fun i _ =>
+    exact HasFDerivAt.fun_sum fun i _ ↦
       ((hd.hasFDerivAt.clm_apply (hasFDerivAt_const (b i) x)).smul_const (b i)).congr_fderiv
         (by ext; simp)
   rw [LinearMap.trace_eq_sum_inner _ b,
     InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis u b, hg.fderiv]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   simp only [FunLike.coe_sum, ContinuousLinearMap.coe_coe, Finset.sum_apply,
     ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.flip_apply, inner_sum,
     inner_smul_right, iteratedFDeriv_two_apply]
-  rw [Finset.sum_eq_single j (fun i _ hij => by
-    rw [orthonormal_iff_ite.1 b.orthonormal j i, if_neg (Ne.symm hij), mul_zero])
-    (fun h => absurd (Finset.mem_univ j) h), orthonormal_iff_ite.1 b.orthonormal j j, if_pos rfl,
+  rw [Finset.sum_eq_single j (fun i _ hij ↦ by
+    rw [orthonormal_iff_ite.1 b.orthonormal j i, ite_eq_right (Ne.symm hij), mul_zero])
+    (fun h ↦ absurd (Finset.mem_univ j) h), orthonormal_iff_ite.1 b.orthonormal j j, ite_eq_left rfl,
     mul_one]
   simp
 
@@ -90,19 +90,19 @@ theorem HasCkBoundary.setIntegral_fderiv_apply_add_smul_eq (h : HasCkBoundary 1 
       ∫ x, ⟪V x, outwardNormal Ω x⟫ • φ x ∂boundaryMeasure Ω := by
   set b := stdOrthonormalBasis ℝ E
   have key := h.setIntegral_sum_fderiv_apply_eq hb hO hΩO
-    (φ := fun i x => ⟪b i, V x⟫ • φ x) (fun i => (contDiffOn_const.inner ℝ hV).smul hφ)
-    fun i => b i
+    (φ := fun i x ↦ ⟪b i, V x⟫ • φ x) (fun i ↦ (contDiffOn_const.inner ℝ hV).smul hφ)
+    fun i ↦ b i
   rw [h.restrict_volume_eq_restrict_interior hb] at key ⊢
   convert key using 1
-  · refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx => ?_
+  · refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx ↦ ?_
     have hx' : O ∈ 𝓝 x := hO.mem_nhds (hΩO (subset_closure (interior_subset hx)))
     have hVd := ((hV.contDiffAt hx').differentiableAt one_ne_zero).hasFDerivAt
     have hφd := ((hφ.contDiffAt hx').differentiableAt one_ne_zero).hasFDerivAt
-    have hi : ∀ i, fderiv ℝ (fun y => ⟪b i, V y⟫ • φ y) x (b i) =
-        ⟪b i, fderiv ℝ V x (b i)⟫ • φ x + ⟪b i, V x⟫ • fderiv ℝ φ x (b i) := fun i => by
-      have hc : HasFDerivAt (fun y => ⟪b i, V y⟫) ((innerSL ℝ (b i)).comp (fderiv ℝ V x)) x :=
+    have hi : ∀ i, fderiv ℝ (fun y ↦ ⟪b i, V y⟫ • φ y) x (b i) =
+        ⟪b i, fderiv ℝ V x (b i)⟫ • φ x + ⟪b i, V x⟫ • fderiv ℝ φ x (b i) := fun i ↦ by
+      have hc : HasFDerivAt (fun y ↦ ⟪b i, V y⟫) ((innerSL ℝ (b i)).comp (fderiv ℝ V x)) x :=
         (innerSL ℝ (b i)).hasFDerivAt.comp x hVd
-      rw [show (fun y => ⟪b i, V y⟫ • φ y) = (fun y => ⟪b i, V y⟫) • φ from rfl,
+      rw [show (fun y ↦ ⟪b i, V y⟫ • φ y) = (fun y ↦ ⟪b i, V y⟫) • φ from rfl,
         (hc.smul hφd).fderiv]
       simp [add_comm]
     simp only [hi, Finset.sum_add_distrib, ← Finset.sum_smul]
@@ -111,12 +111,12 @@ theorem HasCkBoundary.setIntegral_fderiv_apply_add_smul_eq (h : HasCkBoundary 1 
     congr 1
     conv_lhs => rw [← b.sum_repr' (V x)]
     simp [_root_.map_sum, map_smul]
-  · refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  · refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
     dsimp only
     simp only [smul_smul, ← Finset.sum_smul]
     congr 1
     rw [← b.sum_inner_mul_inner (V x) (outwardNormal Ω x)]
-    exact Finset.sum_congr rfl fun i _ => by rw [real_inner_comm (V x), mul_comm]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [real_inner_comm (V x), mul_comm]
 
 /-- **Integration by parts along a vector field** on a bounded `C¹` domain, for a continuous
 bilinear map `B` and `f`, `g`, `V` of class `C¹` on an open set containing `closure Ω`:
@@ -131,15 +131,15 @@ theorem HasCkBoundary.setIntegral_bilinear_fderiv_field_eq (h : HasCkBoundary 1 
       ∫ x, ⟪V x, outwardNormal Ω x⟫ • B (f x) (g x) ∂boundaryMeasure Ω -
         ∫ x in Ω, (B (f x) (fderiv ℝ g x (V x)) +
           LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (f x) (g x)) := by
-  have hfg : ContDiffOn ℝ 1 (fun x => B (f x) (g x)) O :=
+  have hfg : ContDiffOn ℝ 1 (fun x ↦ B (f x) (g x)) O :=
     (B.contDiff.comp_contDiffOn hf).clm_apply hg
-  have htr : Continuous fun A : E →L[ℝ] E => LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) :=
+  have htr : Continuous fun A : E →L[ℝ] E ↦ LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) :=
     (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ).continuous_of_finiteDimensional
-  have hi1 : IntegrableOn (fun x => B (fderiv ℝ f x (V x)) (g x)) Ω :=
+  have hi1 : IntegrableOn (fun x ↦ B (fderiv ℝ f x (V x)) (g x)) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO ((B.continuous.comp_continuousOn
       ((hf.continuousOn_fderiv_of_isOpen hO le_rfl).clm_apply hV.continuousOn)).clm_apply
         hg.continuousOn)
-  have hi2 : IntegrableOn (fun x => B (f x) (fderiv ℝ g x (V x)) +
+  have hi2 : IntegrableOn (fun x ↦ B (f x) (fderiv ℝ g x (V x)) +
       LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (f x) (g x)) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO
       (((B.continuous.comp_continuousOn hf.continuousOn).clm_apply
@@ -149,7 +149,7 @@ theorem HasCkBoundary.setIntegral_bilinear_fderiv_field_eq (h : HasCkBoundary 1 
   rw [eq_sub_iff_add_eq, ← integral_add hi1 hi2,
     ← h.setIntegral_fderiv_apply_add_smul_eq hb hO hΩO hfg hV,
     h.restrict_volume_eq_restrict_interior hb]
-  refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx => ?_
+  refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx ↦ ?_
   have hx' : O ∈ 𝓝 x := hO.mem_nhds (hΩO (subset_closure (interior_subset hx)))
   rw [(B.hasFDerivAt_of_bilinear ((hf.contDiffAt hx').differentiableAt one_ne_zero).hasFDerivAt
     ((hg.contDiffAt hx').differentiableAt one_ne_zero).hasFDerivAt).fderiv]

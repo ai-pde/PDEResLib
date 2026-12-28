@@ -26,12 +26,14 @@ namespace MacroStability
 variable {H : MacroStability B Q Wt P} {δ : ℝ} {hR : 1 ≤ δ ^ (-ellR Q.γ B.r)}
   {W1in : MacroField} {Fmin : PhaseFn} {Cb : ℕ → ℕ → ℝ → ℝ} {θ : ℝ}
 
+/-- `P.etaLow` is bounded above by `etaBar B.r`. -/
 theorem etaLow_le_etaBar_fpm : P.etaLow ≤ etaBar B.r := by
   have h1 := P.etaLow_gt
   have hr : 0 < B.r := lt_trans one_pos B.P.one_lt_r
   have h2 : 0 ≤ 4 * omega Q.γ B.r * B.r := by have := P.omega_pos; positivity
   linarith
 
+/-- `it.W n s` is a regular macro field at weight exponent `P.etaLow`. -/
 theorem FPIter.isMacroRegular_low (it : H.FPIter δ hR W1in Fmin Cb θ) (n : ℕ) (s : ℝ) :
     IsMacroRegular P.etaLow (it.W n s) :=
   isMacroRegular_mono_bs etaLow_le_etaBar_fpm ((it.adm n).1.2.1 s).1
@@ -57,6 +59,8 @@ theorem FPIter.X_sub_le (it : H.FPIter δ hR W1in Fmin Cb θ) (n N : ℕ) {s : �
     rw [add_comm (_ * _)]
     exact add_le_add (it.contr (n + N) s hs) ih
 
+/-- If `0 < δ` and `0 ≤ s`, then `H.X (2 * P.k) P.etaLow (it.W (n + N) s - it.W n s)` is bounded
+above by `2 * (1 / 2 : ℝ) ^ n * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)`. -/
 theorem FPIter.X_sub_le' (it : H.FPIter δ hR W1in Fmin Cb θ) (hδ : 0 < δ) (n N : ℕ) {s : ℝ}
     (hs : 0 ≤ s) : H.X (2 * P.k) P.etaLow (it.W (n + N) s - it.W n s) ≤
       2 * (1 / 2 : ℝ) ^ n * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) := by
@@ -74,18 +78,18 @@ theorem FPIter.X_Winf_sub_le (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2
     (hδ : 0 < δ) (jb : it.JetBounds) (n : ℕ) {s : ℝ} (hs : 0 ≤ s) :
     H.X (2 * P.k) P.etaLow (it.Winf jb s - it.W n s) ≤
       2 * (1 / 2 : ℝ) ^ n * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) := by
-  have hsh : DirConv (fun N => it.W (N + n) s) (it.Winf jb s) := fun k v X =>
+  have hsh : DirConv (fun N ↦ it.W (N + n) s) (it.Winf jb s) := fun k v X ↦
     (it.dirConv_slice hk hδ jb hs k v X).comp (tendsto_add_atTop_nat n)
-  have hc : DirConv (fun _ : ℕ => it.W n s) (it.W n s) := fun _ _ _ =>
+  have hc : DirConv (fun _ : ℕ ↦ it.W n s) (it.W n s) := fun _ _ _ ↦
     tendsto_const_nhds
-  have hsub := hsh.sub (fun N => ((it.adm (N + n)).1.2.1 s).1.1)
-    (fun _ => ((it.adm n).1.2.1 s).1.1) (it.contDiff_Winf_slice hk hδ jb s)
+  have hsub := hsh.sub (fun N ↦ ((it.adm (N + n)).1.2.1 s).1.1)
+    (fun _ ↦ ((it.adm n).1.2.1 s).1.1) (it.contDiff_Winf_slice hk hδ jb s)
     ((it.adm n).1.2.1 s).1.1 hc
   refine (XnNorm_le_of_dirConv Wt (2 * P.k) P.etaLow (H.ϖ_pos _ _).le
-    (WN := fun N => it.W (N + n) s - it.W n s) (W := it.Winf jb s - it.W n s)
-    (fun N => isMacroRegular_sub_bs (it.isMacroRegular_low _ s) (it.isMacroRegular_low _ s))
+    (WN := fun N ↦ it.W (N + n) s - it.W n s) (W := it.Winf jb s - it.W n s)
+    (fun N ↦ isMacroRegular_sub_bs (it.isMacroRegular_low _ s) (it.isMacroRegular_low _ s))
     ((it.contDiff_Winf_slice hk hδ jb s).sub ((it.adm n).1.2.1 s).1.1) hsub
-    (fun N => ?_)).2
+    (fun N ↦ ?_)).2
   have h := it.X_sub_le' hδ n N hs
   rw [add_comm n N] at h
   exact h
@@ -108,7 +112,7 @@ theorem FPIter.output_eq_Winf (it : H.FPIter δ hR W1in Fmin Cb θ)
     intro n
     have h1 := ctx.contr (it.Winf jb) (it.W n) hadm.1 (it.adm n).1 hadm.2.1 (it.adm n).2.1 W' Fm'
       (it.W (n + 1)) (it.Fm (n + 1)) hsys (it.sys n).1 h0 hF0 (it.sys n).2.1 (it.sys n).2.2.1
-      (2 * (1 / 2) ^ n) (fun τ hτ => it.X_Winf_sub_le hk hδ jb n hτ) s hs
+      (2 * (1 / 2) ^ n) (fun τ hτ ↦ it.X_Winf_sub_le hk hδ jb n hτ) s hs
     have h2 := it.X_Winf_sub_le hk hδ jb (n + 1) hs
     have e : W' s - it.Winf jb s = (W' s - it.W (n + 1) s) - (it.Winf jb s - it.W (n + 1) s) := by
       abel
@@ -122,7 +126,7 @@ theorem FPIter.output_eq_Winf (it : H.FPIter δ hR W1in Fmin Cb θ)
       refine h2.trans (le_of_eq ?_); rw [pow_succ]; ring
     calc _ ≤ (1 / 2 : ℝ) ^ n * ε + (1 / 2 : ℝ) ^ n * ε := add_le_add h1' h2'
       _ = _ := by ring
-  have hlim : Tendsto (fun n : ℕ => 2 * (1 / 2 : ℝ) ^ n * ε) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun n : ℕ ↦ 2 * (1 / 2 : ℝ) ^ n * ε) atTop (𝓝 0) := by
     have := ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
       (by norm_num)).const_mul 2).mul_const ε
     simpa using this
@@ -141,7 +145,7 @@ theorem FPIter.fixed (it : H.FPIter δ hR W1in Fmin Cb θ) (ctx : H.FPContext δ
   have hδ := ctx.δ_pos
   have hadm := it.admissible_Winf ctx hk jb
   obtain ⟨W', Fm', hsys, h0, hF0, -⟩ := ctx.solve _ hadm
-  have heq : ∀ s, 0 ≤ s → W' s = it.Winf jb s := fun s hs =>
+  have heq : ∀ s, 0 ≤ s → W' s = it.Winf jb s := fun s hs ↦
     it.output_eq_Winf ctx hk jb hsys h0 hF0 hs
   have hball' : ∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W' s) <
       ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) := by
@@ -151,18 +155,18 @@ theorem FPIter.fixed (it : H.FPIter δ hR W1in Fmin Cb θ) (ctx : H.FPContext δ
     have h := ctx.ball _ hadm.1 hadm.2.1 W' Fm' hsys h0 hF0 s hs
     nlinarith [ctx.θ_lt]
   -- `A₂(W′) = A₂(W∞)` on `s ≥ 0`
-  have hfam : IsMacroFamily (etaBar B.r) (fun τ => W' τ - it.Winf jb τ) :=
+  have hfam : IsMacroFamily (etaBar B.r) (fun τ ↦ W' τ - it.Winf jb τ) :=
     IsMacroFamily.sub_df hsys.1 hadm.1
   have hA2 : ∀ s, 0 ≤ s → H.A2 W' s = H.A2 (it.Winf jb) s := by
     intro s hs
     have hsub := H.A2_sub W' (it.Winf jb) hsys.1 hadm.1
       ⟨_, H.decay_of_ball_df hδ hR hball'⟩ ⟨_, H.decay_of_ball_df hδ hR hadm.2.1⟩ s hs
     obtain ⟨CA, hCA⟩ := H.A2_bound
-    have hb := hCA _ hfam 0 (fun τ hτ => by
+    have hb := hCA _ hfam 0 (fun τ hτ ↦ by
       show Real.exp _ * XnNorm Wt _ _ _ (W' τ - it.Winf jb τ) ≤ 0
       rw [heq τ hτ, sub_self, XnNorm_zero_df, mul_zero]) s hs
     rw [mul_zero] at hb
-    have hreg : IsMacroRegular P.etaLow (H.A2 (fun τ => W' τ - it.Winf jb τ) s) :=
+    have hreg : IsMacroRegular P.etaLow (H.A2 (fun τ ↦ W' τ - it.Winf jb τ) s) :=
       isMacroRegular_mono_bs etaLow_le_etaBar_fpm (((H.A2_solves _ hfam).1.2.1 s).1)
     have e6 : 2 * P.k + 6 = 2 * (P.k + 3) := by ring
     rw [e6] at hb
@@ -170,7 +174,7 @@ theorem FPIter.fixed (it : H.FPIter δ hR W1in Fmin Cb θ) (ctx : H.FPContext δ
       (le_antisymm hb (Real.sqrt_nonneg _))
     rw [hsub] at hz
     exact sub_eq_zero.1 hz
-  refine ⟨W', Fm', ⟨hsys.1, hsys.2.1, hsys.2.2.1, fun s hs => ?_, hsys.2.2.2.2⟩, h0, hF0,
+  refine ⟨W', Fm', ⟨hsys.1, hsys.2.1, hsys.2.2.1, fun s hs ↦ ?_, hsys.2.2.2.2⟩, h0, hF0,
     hball'⟩
   rw [hA2 s hs.le]
   exact hsys.2.2.2.1 s hs
@@ -202,7 +206,7 @@ theorem exists_fixedPoint_main (hQ : TransportAdmissible Q B.r) (E : B.Collision
         ∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1 s) < (B'.eps Q δ s) ^ (2 / 3 : ℝ) := by
   obtain ⟨δ₀, hδ₀, hδ₀1, hctx⟩ :=
     H.exists_fpContext hQ E hEta hν hk22 hgain δ₁ hδ₁ hsolve
-  refine ⟨δ₀, hδ₀, hδ₀1, fun δ hδ hδ0 hR => ?_⟩
+  refine ⟨δ₀, hδ₀, hδ₀1, fun δ hδ hδ0 hR ↦ ?_⟩
   intro B' W1in Fmin hsmall hreg hrad hFreg hmic hrot
   obtain ⟨Cb, θ, ctx⟩ := hctx δ hδ hδ0 hR W1in Fmin hsmall hreg hrad hFreg hmic hrot
   obtain ⟨it⟩ := ctx.exists_iter

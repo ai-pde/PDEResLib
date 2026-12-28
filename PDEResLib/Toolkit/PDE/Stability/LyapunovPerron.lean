@@ -47,17 +47,17 @@ local notation "𝒴" => LinearMap.range (P : X →ₗ[ℂ] X)
 
 include hcomm in
 private theorem lp_T_P {t : ℝ} (ht : 0 ≤ t) (x : X) : T t (P x) = P (T t x) := by
-  have := congrArg (fun A : X →L[ℂ] X => A x) (hcomm t ht).eq
+  have := congrArg (fun A : X →L[ℂ] X ↦ A x) (hcomm t ht).eq
   simpa using this
 
 private theorem lp_P_of_mem (hP : P * P = P) {y : X} (hy : y ∈ 𝒴) : P y = y := by
   obtain ⟨z, rfl⟩ := hy
-  have := congrArg (fun A : X →L[ℂ] X => A z) hP
+  have := congrArg (fun A : X →L[ℂ] X ↦ A z) hP
   simpa using this
 
 /-- `T (max s 0)` restricted to the range of `P`. -/
 private def lpTY (s : ℝ) : 𝒴 →L[ℂ] 𝒴 :=
-  ((T (max s 0)).comp (𝒴).subtypeL).codRestrict 𝒴 fun y => by
+  ((T (max s 0)).comp (𝒴).subtypeL).codRestrict 𝒴 fun y ↦ by
     obtain ⟨z, hz⟩ := y.2
     have hz' : P z = y := hz
     refine ⟨T (max s 0) z, ?_⟩
@@ -69,9 +69,9 @@ private theorem lpTY_coe (s : ℝ) (y : 𝒴) : (lpTY T P hcomm s y : X) = T (ma
 private theorem lpTY_injective (hP : P * P = P) {M ν : ℝ}
     (hu : ∀ t : ℝ, 0 ≤ t → ∀ y : X, P y = y → ‖y‖ ≤ M * Real.exp (ν * t) * ‖T t y‖) (s : ℝ) :
     Function.Injective (lpTY T P hcomm s) := by
-  refine (injective_iff_map_eq_zero _).2 fun y hy => ?_
+  refine (injective_iff_map_eq_zero _).2 fun y hy ↦ ?_
   have h0 : T (max s 0) y = 0 := by
-    have := congrArg (fun z : 𝒴 => (z : X)) hy
+    have := congrArg (fun z : 𝒴 ↦ (z : X)) hy
     simpa [lpTY_coe] using this
   have := hu (max s 0) (le_max_right s 0) y (lp_P_of_mem P hP y.2)
   rw [h0, norm_zero, mul_zero] at this
@@ -83,12 +83,12 @@ private theorem lpTY_isUnit [FiniteDimensional ℂ (LinearMap.range (P : X →�
     IsUnit (lpTY T P hcomm s) := by
   let e := LinearEquiv.ofInjectiveEndo (lpTY T P hcomm s : 𝒴 →ₗ[ℂ] 𝒴)
     (lpTY_injective T P hcomm hP hu s)
-  exact ⟨e.toContinuousLinearEquiv.toUnit, ContinuousLinearMap.ext fun y => rfl⟩
+  exact ⟨e.toContinuousLinearEquiv.toUnit, ContinuousLinearMap.ext fun y ↦ rfl⟩
 
 /-- The inverse of `T s` on the range of `P`, composed with `P`. -/
 private def lpS (s : ℝ) : X →L[ℂ] X :=
   (𝒴).subtypeL ∘L (Ring.inverse (lpTY T P hcomm s) ∘L
-    P.codRestrict 𝒴 fun x => LinearMap.mem_range_self (P : X →ₗ[ℂ] X) x)
+    P.codRestrict 𝒴 fun x ↦ LinearMap.mem_range_self (P : X →ₗ[ℂ] X) x)
 
 private theorem lpS_mem (s : ℝ) (x : X) : lpS T P hcomm s x ∈ 𝒴 :=
   (Ring.inverse (lpTY T P hcomm s) _).2
@@ -100,7 +100,7 @@ include hP hu
 
 private theorem lp_T_lpS {s : ℝ} (hs : 0 ≤ s) (x : X) : T s (lpS T P hcomm s x) = P x := by
   have h1 := Ring.mul_inverse_cancel _ (lpTY_isUnit T P hcomm hP hu s)
-  have h2 := congrArg (fun A : 𝒴 →L[ℂ] 𝒴 => ((A ⟨P x, LinearMap.mem_range_self _ x⟩ : 𝒴) : X)) h1
+  have h2 := congrArg (fun A : 𝒴 →L[ℂ] 𝒴 ↦ ((A ⟨P x, LinearMap.mem_range_self _ x⟩ : 𝒴) : X)) h1
   simp only [mul_apply_eq_comp, one_apply_eq_self, lpTY_coe,
     max_eq_left hs] at h2
   exact h2
@@ -109,9 +109,9 @@ private theorem lp_lpS_T {s : ℝ} (hs : 0 ≤ s) {y : X} (hy : P y = y) :
     lpS T P hcomm s (T s y) = y := by
   have h1 := Ring.inverse_mul_cancel _ (lpTY_isUnit T P hcomm hP hu s)
   have hy' : y ∈ 𝒴 := ⟨y, hy⟩
-  have h2 := congrArg (fun A : 𝒴 →L[ℂ] 𝒴 => ((A ⟨y, hy'⟩ : 𝒴) : X)) h1
+  have h2 := congrArg (fun A : 𝒴 →L[ℂ] 𝒴 ↦ ((A ⟨y, hy'⟩ : 𝒴) : X)) h1
   simp only [mul_apply_eq_comp, one_apply_eq_self] at h2
-  have h3 : P.codRestrict 𝒴 (fun x => LinearMap.mem_range_self (P : X →ₗ[ℂ] X) x) (T s y) =
+  have h3 : P.codRestrict 𝒴 (fun x ↦ LinearMap.mem_range_self (P : X →ₗ[ℂ] X) x) (T s y) =
       lpTY T P hcomm s ⟨y, hy'⟩ := by
     apply Subtype.ext
     change P (T s y) = T (max s 0) y
@@ -157,15 +157,15 @@ private theorem lp_T_lpS_of_ge {s t : ℝ} (ht : 0 ≤ t) (hts : t ≤ s) (x : X
 
 omit hP hu in
 private theorem lp_continuous_lpTY : Continuous (lpTY T P hcomm) := by
-  refine continuous_clm_apply.2 fun y => ?_
+  refine continuous_clm_apply.2 fun y ↦ ?_
   refine continuous_induced_rng.2 ?_
   exact (T.continuousOn_apply (y : X)).comp_continuous (continuous_id.max continuous_const)
-    fun s => le_max_right s 0
+    fun s ↦ le_max_right s 0
 
 private theorem lp_continuous_lpS [CompleteSpace X] : Continuous (lpS T P hcomm) := by
-  haveI : CompleteSpace 𝒴 := FiniteDimensional.complete ℂ 𝒴
-  have hinv : Continuous fun s => Ring.inverse (lpTY T P hcomm s) := by
-    refine continuous_iff_continuousAt.2 fun s => ?_
+  have : CompleteSpace 𝒴 := FiniteDimensional.completeSpace ℂ 𝒴
+  have hinv : Continuous fun s ↦ Ring.inverse (lpTY T P hcomm s) := by
+    refine continuous_iff_continuousAt.2 fun s ↦ ?_
     have hU := lpTY_isUnit T P hcomm hP hu s
     have := NormedRing.inverse_continuousAt (R := 𝒴 →L[ℂ] 𝒴) hU.unit
     rw [hU.unit_spec] at this
@@ -181,10 +181,10 @@ private theorem lp_integral_exp {ω ω₁ : ℝ} (hω₁ : ω₁ < ω) (t : ℝ)
     ∫ s in (0 : ℝ)..t, Real.exp (-ω * (t - s) - ω₁ * s) =
       (Real.exp (-ω₁ * t) - Real.exp (-ω * t)) / (ω - ω₁) := by
   have hne : ω - ω₁ ≠ 0 := (sub_pos.2 hω₁).ne'
-  have hd : ∀ s ∈ uIcc 0 t, HasDerivAt (fun s => Real.exp (-ω * (t - s) - ω₁ * s) / (ω - ω₁))
+  have hd : ∀ s ∈ uIcc 0 t, HasDerivAt (fun s ↦ Real.exp (-ω * (t - s) - ω₁ * s) / (ω - ω₁))
       (Real.exp (-ω * (t - s) - ω₁ * s)) s := by
     intro s _
-    have h1 : HasDerivAt (fun s => -ω * (t - s) - ω₁ * s) (ω - ω₁) s := by
+    have h1 : HasDerivAt (fun s ↦ -ω * (t - s) - ω₁ * s) (ω - ω₁) s := by
       have := (((hasDerivAt_id s).const_sub t).const_mul (-ω)).sub ((hasDerivAt_id s).const_mul ω₁)
       exact this.congr_deriv (by ring)
     exact (h1.exp.div_const (ω - ω₁)).congr_deriv (mul_div_cancel_right₀ _ hne)
@@ -225,20 +225,20 @@ omit [NormedSpace ℝ X] in
 include hP hM hu hν in
 private theorem lp_integrableOn_lpS {h : ℝ → X} (hh : Continuous h) {D : ℝ}
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) {t : ℝ} (ht : 0 ≤ t) :
-    IntegrableOn (fun s => lpS T P hcomm (s - t) (h s)) (Ioi t) := by
+    IntegrableOn (fun s ↦ lpS T P hcomm (s - t) (h s)) (Ioi t) := by
   have hg := (integrableOn_exp_mul_Ioi (sub_neg.2 hν) t).const_mul
     (M * ‖P‖ * D * Real.exp (-ν * t))
   refine hg.mono' ?_ ?_
   · exact (((lp_continuous_lpS T P hcomm hP hu).comp (continuous_id.sub continuous_const)).clm_apply
       hh).aestronglyMeasurable
-  · exact ae_restrict_of_forall_mem measurableSet_Ioi fun s hs =>
+  · exact ae_restrict_of_forall_mem measurableSet_Ioi fun s hs ↦
       lp_norm_lpS_shift_le T P hcomm hP hM hu hD ht (le_of_lt hs)
 
 omit [NormedSpace ℝ X] in
 include hP hM hu hν in
 private theorem lp_integrableOn_lpS_zero {h : ℝ → X} (hh : Continuous h) {D : ℝ}
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) :
-    IntegrableOn (fun s => lpS T P hcomm s (h s)) (Ioi 0) := by
+    IntegrableOn (fun s ↦ lpS T P hcomm s (h s)) (Ioi 0) := by
   simpa only [sub_zero] using lp_integrableOn_lpS T P hcomm hP hM hν hu hh hD le_rfl
 
 omit [CompleteSpace X] in
@@ -250,7 +250,7 @@ private theorem lp_norm_integral_lpS_le {h : ℝ → X} {D : ℝ}
   have hg := (integrableOn_exp_mul_Ioi (sub_neg.2 hν) t).const_mul
     (M * ‖P‖ * D * Real.exp (-ν * t))
   refine (norm_integral_le_of_norm_le hg (ae_restrict_of_forall_mem measurableSet_Ioi
-    fun s hs => lp_norm_lpS_shift_le T P hcomm hP hM hu hD ht (le_of_lt hs))).trans (le_of_eq ?_)
+    fun s hs ↦ lp_norm_lpS_shift_le T P hcomm hP hM hu hD ht (le_of_lt hs))).trans (le_of_eq ?_)
   rw [integral_const_mul, integral_exp_mul_Ioi (sub_neg.2 hν)]
   have he : Real.exp (-ν * t) * Real.exp ((ν - ω₁) * t) = Real.exp (-ω₁ * t) := by
     rw [← Real.exp_add]; ring_nf
@@ -298,12 +298,12 @@ private theorem lp_norm_integral_Q_le {h : ℝ → X} {D : ℝ} (hD0 : 0 ≤ D)
 omit [NormedSpace ℝ X] [CompleteSpace X]
   [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] in
 private theorem lp_intervalIntegrable_T [CompleteSpace X] {g : ℝ → X} (hg : Continuous g) {t : ℝ}
-    (ht : 0 ≤ t) : IntervalIntegrable (fun s => T (t - s) (g s)) volume 0 t := by
+    (ht : 0 ≤ t) : IntervalIntegrable (fun s ↦ T (t - s) (g s)) volume 0 t := by
   refine ContinuousOn.intervalIntegrable ?_
   rw [uIcc_of_le ht]
-  exact T.continuousOn_uncurry.comp (f := fun s => (t - s, g s))
+  exact T.continuousOn_uncurry.comp (f := fun s ↦ (t - s, g s))
     ((continuousOn_const.sub continuousOn_id).prodMk hg.continuousOn)
-    fun s hs => ⟨sub_nonneg.2 hs.2, mem_univ _⟩
+    fun s hs ↦ ⟨sub_nonneg.2 hs.2, mem_univ _⟩
 
 include hP hM hu hν in
 /-- `T t ∫₀^∞ S(s) P h(s) ds = ∫₀ᵗ T(t - s) P h(s) ds + ∫ₜ^∞ S(s - t) P h(s) ds`. -/
@@ -318,9 +318,9 @@ private theorem lp_T_lpC {h : ℝ → X} (hh : Continuous h) {D : ℝ}
     ← (T t).integral_comp_comm (hint0.mono_set (Ioi_subset_Ioi ht)),
     intervalIntegral.integral_of_le ht]
   congr 1
-  · exact setIntegral_congr_fun measurableSet_Ioc fun s hs =>
+  · exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦
       lp_T_lpS_of_le T P hcomm hP hu hs.1.le hs.2 _
-  · exact setIntegral_congr_fun measurableSet_Ioi fun s hs =>
+  · exact setIntegral_congr_fun measurableSet_Ioi fun s hs ↦
       lp_T_lpS_of_ge T P hcomm hP hu ht (le_of_lt hs) _
 
 include hP hM hu hν in
@@ -330,11 +330,11 @@ private theorem lp_mild_eq {h : ℝ → X} (hh : Continuous h) {D : ℝ}
     T.mild (x₀ - lpC T P hcomm h) h t = T t x₀ + (∫ s in (0 : ℝ)..t, T (t - s) (h s - P (h s))) -
       ∫ s in Ioi t, lpS T P hcomm (s - t) (h s) := by
   have hi1 := lp_intervalIntegrable_T T hh ht
-  have hi2 := lp_intervalIntegrable_T T (g := fun s => P (h s)) (P.continuous.comp hh) ht
+  have hi2 := lp_intervalIntegrable_T T (g := fun s ↦ P (h s)) (P.continuous.comp hh) ht
   have hsub : (∫ s in (0 : ℝ)..t, T (t - s) (h s - P (h s))) =
       (∫ s in (0 : ℝ)..t, T (t - s) (h s)) - ∫ s in (0 : ℝ)..t, T (t - s) (P (h s)) := by
     rw [← intervalIntegral.integral_sub hi1 hi2]
-    exact intervalIntegral.integral_congr fun s _ => map_sub _ _ _
+    exact intervalIntegral.integral_congr fun s _ ↦ map_sub _ _ _
   rw [C0Semigroup.mild, map_sub, lp_T_lpC T P hcomm hP hM hν hu hh hD ht, hsub]
   abel
 
@@ -348,7 +348,7 @@ private theorem lp_norm_mild_le {h : ℝ → X} (hh : Continuous h) {D : ℝ} (h
     (ht : 0 ≤ t) :
     ‖T.mild (x₀ - lpC T P hcomm h) h t‖ ≤
       (M * ‖x₀‖ + lpκ P M ω ν ω₁ * D) * Real.exp (-ω₁ * t) := by
-  have hPP : ∀ x, P (P x) = P x := fun x => lp_P_of_mem P hP (LinearMap.mem_range_self _ x)
+  have hPP : ∀ x, P (P x) = P x := fun x ↦ lp_P_of_mem P hP (LinearMap.mem_range_self _ x)
   rw [lp_mild_eq T P hcomm hP hM hν hu hh hD x₀ ht]
   have h1 : ‖T t x₀‖ ≤ M * ‖x₀‖ * Real.exp (-ω₁ * t) := by
     calc ‖T t x₀‖ ≤ M * Real.exp (-ω * t) * ‖x₀‖ := hs t ht x₀ hx₀
@@ -367,8 +367,8 @@ private theorem lp_mild_sub {h₁ h₂ : ℝ → X} (hh₁ : Continuous h₁) (h
     {D₁ D₂ : ℝ} (hD₁ : ∀ s : ℝ, 0 ≤ s → ‖h₁ s‖ ≤ D₁ * Real.exp (-ω₁ * s))
     (hD₂ : ∀ s : ℝ, 0 ≤ s → ‖h₂ s‖ ≤ D₂ * Real.exp (-ω₁ * s)) (x₀ : X) {t : ℝ} (ht : 0 ≤ t) :
     T.mild (x₀ - lpC T P hcomm h₁) h₁ t - T.mild (x₀ - lpC T P hcomm h₂) h₂ t =
-      T.mild (0 - lpC T P hcomm (fun s => h₁ s - h₂ s)) (fun s => h₁ s - h₂ s) t := by
-  have hc : lpC T P hcomm (fun s => h₁ s - h₂ s) = lpC T P hcomm h₁ - lpC T P hcomm h₂ := by
+      T.mild (0 - lpC T P hcomm (fun s ↦ h₁ s - h₂ s)) (fun s ↦ h₁ s - h₂ s) t := by
+  have hc : lpC T P hcomm (fun s ↦ h₁ s - h₂ s) = lpC T P hcomm h₁ - lpC T P hcomm h₂ := by
     rw [lpC, lpC, lpC, ← integral_sub (lp_integrableOn_lpS_zero T P hcomm hP hM hν hu hh₁ hD₁)
       (lp_integrableOn_lpS_zero T P hcomm hP hM hν hu hh₂ hD₂)]
     simp only [map_sub]
@@ -386,7 +386,7 @@ private theorem lp_P_lpC {h : ℝ → X} (hh : Continuous h) {D : ℝ}
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) :
     P (lpC T P hcomm h) = lpC T P hcomm h := by
   rw [lpC, ← P.integral_comp_comm (lp_integrableOn_lpS_zero T P hcomm hP hM hν hu hh hD)]
-  exact integral_congr_ae (Eventually.of_forall fun s => lp_P_lpS T P hcomm hP s (h s))
+  exact integral_congr_ae (Eventually.of_forall fun s ↦ lp_P_lpS T P hcomm hP s (h s))
 
 omit [CompleteSpace X] in
 include hP hM hu hν in
@@ -418,10 +418,10 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ
 omit [CompleteSpace X] in
 /-- The real structure of `X` is the restriction of the complex one (both are continuous). -/
 private theorem lp_isScalarTower : IsScalarTower ℝ ℂ X := by
-  refine ⟨fun r c x => ?_⟩
+  refine ⟨fun r c x ↦ ?_⟩
   let φ : ℝ →+ X :=
-    { toFun := fun r => (r : ℂ) • (c • x), map_zero' := by rw [Complex.ofReal_zero, zero_smul],
-      map_add' := fun a b => by rw [Complex.ofReal_add, add_smul] }
+    { toFun := fun r ↦ (r : ℂ) • (c • x), map_zero' := by rw [Complex.ofReal_zero, zero_smul],
+      map_add' := fun a b ↦ by rw [Complex.ofReal_add, add_smul] }
   have hφ : Continuous φ := Complex.continuous_ofReal.smul continuous_const
   have h := map_real_smul φ hφ r 1
   change ((r • (1 : ℝ) : ℝ) : ℂ) • (c • x) = r • (((1 : ℝ) : ℂ) • (c • x)) at h
@@ -452,29 +452,29 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
   have hεpos : 0 < ε := by positivity
   have hκε : κ * ε = 1 / 2 := by rw [hε]; field_simp
   obtain ⟨r, hr, hFr⟩ := hFlip ε hεpos
-  have hFb : ∀ x : X, ‖x‖ ≤ r → ‖F x‖ ≤ ε * ‖x‖ := fun x hx => by
+  have hFb : ∀ x : X, ‖x‖ ≤ r → ‖F x‖ ≤ ε * ‖x‖ := fun x hx ↦ by
     simpa [hF0] using hFr x 0 hx (by simp [hr.le])
   have hFc : ContinuousOn F (Metric.closedBall 0 r) := by
     have : LipschitzOnWith (Real.toNNReal ε) F (Metric.closedBall 0 r) := by
-      refine LipschitzOnWith.of_dist_le_mul fun x hx y hy => ?_
+      refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
       rw [Real.coe_toNNReal _ hεpos.le, dist_eq_norm, dist_eq_norm]
       exact hFr x y (by simpa using hx) (by simpa using hy)
     exact this.continuousOn
   refine ⟨r / (2 * M), by positivity, 2 * M + 2 * M * M * ‖P‖ * ε / (ω₁ - ν),
-    by have := (sub_pos.2 hν).le; positivity, fun x₀ hx₀ hx₀δ => ?_⟩
+    by have := (sub_pos.2 hν).le; positivity, fun x₀ hx₀ hx₀δ ↦ ?_⟩
   set R := 2 * M * ‖x₀‖ with hR
   have hR0 : 0 ≤ R := by positivity
   have hRr : R ≤ r := by
     have := mul_le_mul_of_nonneg_left hx₀δ (by positivity : (0 : ℝ) ≤ 2 * M)
     rwa [mul_div_cancel₀ _ (by positivity)] at this
   -- weighted unknowns `u(s) = e^{-ω₁ s} v(s)` (frozen for `s ≤ 0`)
-  set uOf : (ℝ →ᵇ X) → ℝ → X := fun v s => Real.exp (-ω₁ * max s 0) • v (max s 0) with huOf
-  have hmax : Continuous fun s : ℝ => max s 0 := continuous_id.max continuous_const
-  have hexp1 : ∀ s : ℝ, Real.exp (-ω₁ * max s 0) ≤ 1 := fun s =>
+  set uOf : (ℝ →ᵇ X) → ℝ → X := fun v s ↦ Real.exp (-ω₁ * max s 0) • v (max s 0) with huOf
+  have hmax : Continuous fun s : ℝ ↦ max s 0 := continuous_id.max continuous_const
+  have hexp1 : ∀ s : ℝ, Real.exp (-ω₁ * max s 0) ≤ 1 := fun s ↦
     Real.exp_le_one_iff.2 (by nlinarith [le_max_right s 0])
-  have huc : ∀ v, Continuous (uOf v) := fun v =>
+  have huc : ∀ v, Continuous (uOf v) := fun v ↦
     (Real.continuous_exp.comp (continuous_const.mul hmax)).smul (v.continuous.comp hmax)
-  have hun : ∀ v s, ‖uOf v s‖ ≤ Real.exp (-ω₁ * max s 0) * ‖v‖ := fun v s => by
+  have hun : ∀ v s, ‖uOf v s‖ ≤ Real.exp (-ω₁ * max s 0) * ‖v‖ := fun v s ↦ by
     rw [huOf, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
     exact mul_le_mul_of_nonneg_left (v.norm_coe_le_norm _) (Real.exp_pos _).le
   have hud : ∀ v w s, ‖uOf v s - uOf w s‖ ≤ Real.exp (-ω₁ * max s 0) * dist v w := by
@@ -488,9 +488,9 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
       _ ≤ 1 * R := mul_le_mul (hexp1 s) hv' (norm_nonneg _) zero_le_one
       _ ≤ r := by linarith
   -- the nonlinearity along `u`
-  set hOf : (ℝ →ᵇ X) → ℝ → X := fun v s => F (uOf v s) with hhOf
-  have hhc : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, Continuous (hOf v) := fun v hv =>
-    hFc.comp_continuous (huc v) fun s => mem_closedBall_zero_iff.2 (hur v hv s)
+  set hOf : (ℝ →ᵇ X) → ℝ → X := fun v s ↦ F (uOf v s) with hhOf
+  have hhc : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, Continuous (hOf v) := fun v hv ↦
+    hFc.comp_continuous (huc v) fun s ↦ mem_closedBall_zero_iff.2 (hur v hv s)
   have hhb : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, ∀ s : ℝ, 0 ≤ s →
       ‖hOf v s‖ ≤ ε * R * Real.exp (-ω₁ * s) := by
     intro v hv s hs0
@@ -509,12 +509,12 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
       _ ≤ ε * (Real.exp (-ω₁ * s) * dist v w) := by gcongr
       _ = _ := by ring
   -- the Lyapunov–Perron map in weighted form
-  set ΦOf : (ℝ →ᵇ X) → ℝ → X := fun v t => Real.exp (ω₁ * max t 0) •
+  set ΦOf : (ℝ →ᵇ X) → ℝ → X := fun v t ↦ Real.exp (ω₁ * max t 0) •
     T.mild (x₀ - lpC T P hcomm (hOf v)) (hOf v) (max t 0) with hΦOf
-  have hΦc : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, Continuous (ΦOf v) := fun v hv =>
+  have hΦc : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, Continuous (ΦOf v) := fun v hv ↦
     (Real.continuous_exp.comp (continuous_const.mul hmax)).smul
-      ((lp_continuousOn_mild T (hhc v hv) _).comp_continuous hmax fun t => le_max_right t 0)
-  have hcancel : ∀ t : ℝ, Real.exp (ω₁ * t) * Real.exp (-ω₁ * t) = 1 := fun t => by
+      ((lp_continuousOn_mild T (hhc v hv) _).comp_continuous hmax fun t ↦ le_max_right t 0)
+  have hcancel : ∀ t : ℝ, Real.exp (ω₁ * t) * Real.exp (-ω₁ * t) = 1 := fun t ↦ by
     rw [← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero]
   have hΦb : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, ∀ t, ‖ΦOf v t‖ ≤ R := by
     intro v hv t
@@ -528,15 +528,15 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
           rw [mul_comm, mul_assoc, mul_comm (Real.exp _), hcancel]; ring
       _ = R := by rw [hκε, hR]; ring
   let B := Metric.closedBall (0 : ℝ →ᵇ X) R
-  let Ψ : B → B := fun v =>
+  let Ψ : B → B := fun v ↦
     ⟨BoundedContinuousFunction.ofNormedAddCommGroup (ΦOf v) (hΦc v v.2) R (hΦb v v.2),
       mem_closedBall_zero_iff.2 ((BoundedContinuousFunction.norm_le hR0).2 (hΦb v v.2))⟩
   have hΨ : ContractingWith (1 / 2) Ψ := by
     refine ⟨by norm_num, ?_⟩
-    refine LipschitzWith.of_dist_le_mul fun v w => ?_
+    refine LipschitzWith.of_dist_le_mul fun v w ↦ ?_
     rw [Subtype.dist_eq, Subtype.dist_eq]
     have hd0 : 0 ≤ dist (v : ℝ →ᵇ X) w := dist_nonneg
-    refine (BoundedContinuousFunction.dist_le (by positivity)).2 fun t => ?_
+    refine (BoundedContinuousFunction.dist_le (by positivity)).2 fun t ↦ ?_
     simp only [Ψ, BoundedContinuousFunction.coe_ofNormedAddCommGroup, hΦOf]
     rw [dist_eq_norm, ← smul_sub, lp_mild_sub T P hcomm hP hM0 hν hu (hhc v v.2) (hhc w w.2)
       (hhb v v.2) (hhb w w.2) x₀ (le_max_right t 0), norm_smul,
@@ -549,14 +549,14 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
       _ = κ * ε * dist (v : ℝ →ᵇ X) w := by
           rw [mul_comm, mul_assoc, mul_comm (Real.exp _), hcancel, norm_zero]; ring
       _ = _ := by rw [hκε]; norm_num
-  haveI : CompleteSpace B := Metric.isClosed_closedBall.completeSpace_coe
-  haveI : Nonempty B := ⟨⟨0, Metric.mem_closedBall_self hR0⟩⟩
+  have : CompleteSpace B := Metric.isClosed_closedBall.completeSpace_coe
+  have : Nonempty B := ⟨⟨0, Metric.mem_closedBall_self hR0⟩⟩
   set v := ContractingWith.fixedPoint Ψ hΨ
   have hfix : Ψ v = v := ContractingWith.fixedPoint_isFixedPt hΨ
   set h := hOf v
   have hkey : ∀ t : ℝ, 0 ≤ t → uOf v t = T.mild (x₀ - lpC T P hcomm h) h t := by
     intro t ht
-    have h1 := congrArg (fun z : B => (z : ℝ →ᵇ X) t) hfix
+    have h1 := congrArg (fun z : B ↦ (z : ℝ →ᵇ X) t) hfix
     simp only [Ψ, BoundedContinuousFunction.coe_ofNormedAddCommGroup, hΦOf,
       max_eq_left ht] at h1
     rw [huOf]
@@ -564,7 +564,7 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
     rw [← h1, smul_smul, mul_comm, hcancel, one_smul]
   have hD := hhb v v.2
   refine ⟨-lpC T P hcomm h, by rw [map_neg, lp_P_lpC T P hcomm hP hM0 hν hu (hhc v v.2) hD], ?_,
-    uOf v, fun τ _ => ⟨(huc v).continuousOn, fun t ht => ?_⟩, fun t ht => ?_⟩
+    uOf v, fun τ _ ↦ ⟨(huc v).continuousOn, fun t ht ↦ ?_⟩, fun t ht ↦ ?_⟩
   · rw [norm_neg]
     refine (lp_norm_lpC_le T P hcomm hP hM0 hν hu hD).trans ?_
     calc M * ‖P‖ * (ε * R) / (ω₁ - ν) = 2 * M * M * ‖P‖ * ε / (ω₁ - ν) * ‖x₀‖ := by
@@ -603,18 +603,18 @@ theorem exists_decaying_mildSolution (T : C0Semigroup ℂ X) (P : X →L[ℂ] X)
       ∃ a : X, P a = a ∧ ‖a‖ ≤ K * ‖x₀‖ ∧ ∃ u : ℝ → X,
         (∀ τ : ℝ, 0 ≤ τ → T.IsMildSolution F (x₀ + a) τ u) ∧
         ∀ t : ℝ, 0 ≤ t → ‖u t‖ ≤ K * Real.exp (-ω₁ * t) * ‖x₀‖ := by
-  haveI : IsScalarTower ℝ ℂ X := lp_isScalarTower
+  have : IsScalarTower ℝ ℂ X := lp_isScalarTower
   have hs' : ∀ t : ℝ, 0 ≤ t → ∀ x : X, P x = 0 →
       ‖T t x‖ ≤ max M 1 * Real.exp (-ω * t) * ‖x‖ :=
-    fun t ht x hx => (hs t ht x hx).trans (by gcongr; exact le_max_left M 1)
+    fun t ht x hx ↦ (hs t ht x hx).trans (by gcongr; exact le_max_left M 1)
   have hu' : ∀ t : ℝ, 0 ≤ t → ∀ y : X, P y = y →
       ‖y‖ ≤ max M 1 * Real.exp (ν * t) * ‖T t y‖ :=
-    fun t ht y hy => (hu t ht y hy).trans (by gcongr; exact le_max_left M 1)
+    fun t ht y hy ↦ (hu t ht y hy).trans (by gcongr; exact le_max_left M 1)
   obtain ⟨δ, hδ, K, hK0, hK⟩ := lp_core T P hP hcomm (le_max_right M 1)
     (hν.trans_le (le_max_left ω₁ 0)) (max_lt hω₁ hω) (le_max_right ω₁ 0) hs' hu' F hF0 hFlip
-  refine ⟨δ, hδ, K, fun x₀ hx₀ hx₀δ => ?_⟩
+  refine ⟨δ, hδ, K, fun x₀ hx₀ hx₀δ ↦ ?_⟩
   obtain ⟨a, ha, haK, u, hmild, hdec⟩ := hK x₀ hx₀ hx₀δ
-  refine ⟨a, ha, haK, u, hmild, fun t ht => (hdec t ht).trans ?_⟩
+  refine ⟨a, ha, haK, u, hmild, fun t ht ↦ (hdec t ht).trans ?_⟩
   gcongr
   nlinarith [le_max_left ω₁ 0]
 

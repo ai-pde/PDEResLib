@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Rellich
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.LipschitzDomain
 
 /-!
@@ -63,10 +63,10 @@ private theorem totallyBounded_setOf_memWkp_top_of_hasLipschitzBoundary
     ∀ y ∈ (Ω : Set E), dist x y < r₀ → dist (g x) (g y) ≤ Λ * M' * dist x y}
   refine (totallyBounded_setOf_ae_eq_of_lipschitzOn_of_dist_lt (μ := μ) (p := ∞)
     (hΩb.isCompact_closure.totallyBounded.subset subset_closure) Ω.isOpen.measurableSet
-    hΩb.measure_lt_top.ne hr₀ S (fun g hg => hg.1) (fun g hg => hg.2)).subset ?_
+    hΩb.measure_lt_top.ne hr₀ S (fun g hg ↦ hg.1) (fun g hg ↦ hg.2)).subset ?_
   rintro u ⟨f, hf, hfM, hDfM, hu⟩
   obtain ⟨g, -, hgf, hgB, hgL⟩ := hrep f hf
-  refine ⟨g, ⟨fun x hx => ?_, fun x hx y hy hxy => ?_⟩, hu.trans hgf.symm⟩
+  refine ⟨g, ⟨fun x hx ↦ ?_, fun x hx y hy hxy ↦ ?_⟩, hu.trans hgf.symm⟩
   · have h := (hgB x hx).trans (hfM.trans hM')
     rw [← ofReal_norm] at h
     exact (ENNReal.ofReal_le_ofReal_iff (le_max_right _ _)).1 h
@@ -103,10 +103,10 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_hasLipschitzBoundary
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
   exists_subseq_tendsto_eLpNorm_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasLipschitzBoundary (μ := μ) (F := F) hL hΩb M)
-    (fun n => (hf n).memLp) fun n => ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
+    (fun n ↦ (hf n).memLp) fun n ↦ ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
 
 end Unbundled
 
@@ -135,7 +135,7 @@ theorem WkpSpace.exists_subseq_tendsto_toLp_of_hasLipschitzBoundary
     (hL : HasLipschitzBoundary (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : Lp F p (μ.restrict Ω)), StrictMono φ ∧
-      Tendsto (fun n => (u (φ n)).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ (u (φ n)).toLp) atTop (𝓝 a) :=
   WkpSpace.exists_subseq_tendsto_toLp_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasLipschitzBoundary hL hΩb) u hC
 
@@ -147,8 +147,8 @@ theorem WkpSpace.tendsto_toLp_of_hasLipschitzBoundary_of_forall_dual
     (hL : HasLipschitzBoundary (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F p (μ.restrict Ω))
     (hweak : ∀ ℓ : StrongDual ℝ (Lp F p (μ.restrict Ω)),
-      Tendsto (fun n => ℓ (u n).toLp) atTop (𝓝 (ℓ a))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ ℓ (u n).toLp) atTop (𝓝 (ℓ a))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 a) :=
   WkpSpace.tendsto_toLp_of_forall_dual_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasLipschitzBoundary hL hΩb) u hC a hweak
 
@@ -159,8 +159,8 @@ theorem WkpSpace.tendsto_toLp_of_hasLipschitzBoundary_of_weak
     (hL : HasLipschitzBoundary (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpSpace μ Ω p 1 F) (v : WkpSpace μ Ω p 1 F)
     (hweak : ∀ ℓ : StrongDual ℝ (WkpSpace μ Ω p 1 F),
-      Tendsto (fun n => ℓ (u n)) atTop (𝓝 (ℓ v))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 v.toLp) :=
+      Tendsto (fun n ↦ ℓ (u n)) atTop (𝓝 (ℓ v))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 v.toLp) :=
   WkpSpace.tendsto_toLp_of_weak_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasLipschitzBoundary hL hΩb) u v hweak
 
@@ -180,8 +180,8 @@ theorem WkpSpace.tendsto_toLp_of_hasLipschitzBoundary_of_inner
     (hL : HasLipschitzBoundary (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpSpace μ Ω 2 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F 2 (μ.restrict Ω))
     (hweak : ∀ g : Lp F 2 (μ.restrict Ω),
-      Tendsto (fun n => inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 a) :=
   WkpSpace.tendsto_toLp_of_inner_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasLipschitzBoundary hL hΩb) u hC a hweak
 
