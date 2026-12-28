@@ -255,7 +255,7 @@ theorem integral_piecewiseAcross_mul_eq {s : ℝ → ℝ} (hs : Continuous s) {u
     refine ae_iff.mpr (measure_mono_null (t := ({s t} : Set ℝ) ∪ ({α} : Set ℝ)) ?_
       (measure_union_null Real.volume_singleton Real.volume_singleton))
     intro x hx
-    simp only [mem_compl_iff, mem_setOf_eq, not_forall, Classical.not_imp] at hx
+    simp only [mem_compl_iff, mem_ofPred_eq, not_forall, Classical.not_imp] at hx
     obtain ⟨hx_mem, hx_ne⟩ := hx
     simp only [hfdef] at hx_ne
     unfold piecewiseAcross at hx_ne

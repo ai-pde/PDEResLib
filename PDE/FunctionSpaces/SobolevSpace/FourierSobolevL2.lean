@@ -72,7 +72,7 @@ theorem measurable_weight [OpensMeasurableSpace V] (s : ℝ) :
 
 theorem aemeasurable_fourierFn (f : Lp ℂ 2 (volume : Measure V)) :
     AEMeasurable (fourierFn f) :=
-  (Lp.memLp _).1.aemeasurable
+  (Lp.memLp _).aestronglyMeasurable.aemeasurable
 
 theorem aemeasurable_integrand (s : ℝ) (f : Lp ℂ 2 (volume : Measure V)) :
     AEMeasurable (fun ξ ↦ SchwartzHs.weight s ξ * ‖fourierFn f ξ‖ₑ ^ (2 : ℝ)) :=
@@ -87,7 +87,7 @@ theorem hsENormSq_zero (f : Lp ℂ 2 (volume : Measure V)) : hsENormSq 0 f = ‖
     simp only [ENNReal.rpow_zero, one_mul]
   have h2 : ‖(𝓕 f : Lp ℂ 2 (volume : Measure V))‖ₑ =
       (∫⁻ ξ, ‖fourierFn f ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-    rw [Lp.enorm_def, eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+    rw [Lp.enorm_def, eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop)]
     simp only [ENNReal.toReal_ofNat, fourierFn]
   have h3 : ‖(𝓕 f : Lp ℂ 2 (volume : Measure V))‖ₑ = ‖f‖ₑ := by
     rw [← ofReal_norm, ← ofReal_norm, Lp.norm_fourier_eq]
@@ -248,7 +248,7 @@ theorem lintegral_enorm_fourierFn_le (s : ℝ) (f : Lp ℂ 2 (volume : Measure V
 /-- For `f ∈ Hˢ`, `s > n/2`, the Fourier transform `𝓕f` is integrable. -/
 theorem integrable_fourierFn {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) < 2 * s)
     {f : Lp ℂ 2 (volume : Measure V)} (hf : MemHs s f) : Integrable (fourierFn f) := by
-  refine ⟨(Lp.memLp _).1, ?_⟩
+  refine ⟨(Lp.memLp _).aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_enorm]
   exact (lintegral_enorm_fourierFn_le s f).trans_lt
     (ENNReal.mul_lt_top (embeddingConst_lt_top hs) (hsENorm_lt_top hf))
@@ -382,7 +382,7 @@ theorem eLpNorm_top_le {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) < 2 * s)
     {f : Lp ℂ 2 (volume : Measure V)} (hf : MemHs s f) :
     eLpNorm (f : V → ℂ) ∞ volume ≤ embeddingConst V s * hsENorm s f := by
   obtain ⟨g, -, -, hg, hfg⟩ := exists_continuous_rep hs hf
-  rw [eLpNorm_exponent_top]
+  rw [eLpNorm_exponent_top (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound ?_
   filter_upwards [hfg] with x hx
   rw [hx]

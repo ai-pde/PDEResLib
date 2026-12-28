@@ -109,18 +109,17 @@ theorem nonneg_of_supersolution_cylinder_zeroth_order (hn : 0 < n) {Ω : Set (E 
       (Real.exp (-(L * t₀)) * (d - L * v x₀ t₀)) t₀ := by
     have h_exp : HasDerivAt (fun t ↦ Real.exp (-(L * t))) (-L * Real.exp (-(L * t₀))) t₀ := by
       have h1 : HasDerivAt (fun t ↦ L * t) (L * 1) t₀ := (hasDerivAt_id t₀).const_mul L
-      have h2 := (Real.hasDerivAt_exp (-(L * t₀))).comp t₀ h1.neg
-      simp only [Function.comp_def, mul_one] at h2; rwa [mul_comm] at h2
-    exact (h_exp.mul hd_deriv).congr_deriv (by ring)
+      have h2 := h1.fun_neg.exp
+      simp only [mul_one] at h2; rwa [mul_comm] at h2
+    exact (h_exp.fun_mul hd_deriv).congr_deriv (by ring)
   -- Time derivative of w at the minimum point is ≤ 0
   have hw_dt_le : Real.exp (-(L * t₀)) * (d - L * v x₀ t₀) ≤ 0 := by
     rcases eq_or_lt_of_le ht₀_Ioc.2 with ht₀_eq | ht₀_lt_T
     · -- Case t₀ = T: one-sided derivative from below
       have h_min_on : IsLocalMinOn (fun t ↦ Real.exp (-(L * t)) * v x₀ t) (Iic t₀) t₀ :=
         eventually_of_mem (inter_mem_nhdsWithin _ (Ioi_mem_nhds ht₀_pos))
-          fun s ⟨hs_le, hs_pos⟩ ↦
-            hxt₀_min (show (x₀, s) ∈ closure Ω ×ˢ Icc 0 T from
-              ⟨hxt₀_mem.1, hs_pos.le, ht₀_eq ▸ hs_le⟩)
+          fun s ⟨hs_le, hs_pos⟩ ↦ isMinOn_iff.1 hxt₀_min (x₀, s)
+            ⟨hxt₀_mem.1, (mem_Ioi.1 hs_pos).le, (mem_Iic.1 hs_le).trans ht₀_eq.le⟩
       have h_max_neg : IsLocalMaxOn (fun t ↦ -(Real.exp (-(L * t)) * v x₀ t)) (Iic t₀) t₀ :=
         h_min_on.mono fun _ h ↦ neg_le_neg h
       have h_ge := derivWithin_Iic_nonneg_of_isLocalMaxOn
@@ -130,7 +129,7 @@ theorem nonneg_of_supersolution_cylinder_zeroth_order (hn : 0 < n) {Ω : Set (E 
     · -- Case t₀ ∈ Ioo 0 T: interior minimum, derivative = 0
       have h_local_min : IsLocalMin (fun t ↦ Real.exp (-(L * t)) * v x₀ t) t₀ :=
         eventually_of_mem (Icc_mem_nhds ht₀_pos ht₀_lt_T)
-          fun s hs ↦ hxt₀_min (show (x₀, s) ∈ closure Ω ×ˢ Icc 0 T from ⟨hxt₀_mem.1, hs⟩)
+          fun s hs ↦ isMinOn_iff.1 hxt₀_min (x₀, s) ⟨hxt₀_mem.1, hs⟩
       linarith [h_local_min.hasDerivAt_eq_zero hw_deriv]
   -- From hw_dt_le and exp > 0: d ≤ L * v(x₀,t₀) = (K+1) * v(x₀,t₀)
   have hd_le : d ≤ L * v x₀ t₀ := by

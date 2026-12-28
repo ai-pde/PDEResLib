@@ -108,7 +108,7 @@ lemma integral_radial_1D_equiv {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0
            _ = (s * s⁻¹) * y := by rw [hs_inv]
            _ = s * (s⁻¹ * y) := by ring
     nth_rewrite 1 [h_y]
-    dsimp only [Set.indicator, Set.mem_setOf_eq]
+    dsimp only [Set.indicator, Set.mem_ofPred_eq]
 
   rw [h_eq]
   rw [integral_comp_mul_Ioi_left (fun w ↦ (s * w) ^ (n - 1) * Set.indicator {u : ℝ | δ / s ≤ |u|} (fun u ↦ Real.exp (-u^2)) w)]

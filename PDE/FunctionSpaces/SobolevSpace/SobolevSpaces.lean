@@ -77,7 +77,7 @@ lemma WkpU.memLp (f : WkpU d k p U hU) : MemLp f.val.val p (μU d U) :=
 /-- The underlying function of an element of `WkpU d k p U hU` is a.e. strongly measurable. -/
 lemma WkpU.aestronglyMeasurable (f : WkpU d k p U hU) :
     AEStronglyMeasurable f.val.val (μU d U) :=
-  f.property.1.1
+  f.property.1.aestronglyMeasurable
 
 
 /-! ## Sobolev Space W^{k, p}(U) as a normed space -/
@@ -244,7 +244,7 @@ lemma WkpUNorm_eq_zero_iff (hp : 1 ≤ p) {f : WkpU d k p U hU} :
                 (Finset.sum_eq_zero_iff.mp hS ⟨0, k.succ_pos⟩ (Finset.mem_univ _))
                 Fin.elim0 (Finset.mem_univ _))
         · exact absurd h (not_lt.mpr (by positivity))
-    exact (eLpNorm_eq_zero_iff (WkpU.aestronglyMeasurable f) hp0).mp h0
+    exact (eLpNorm_eq_zero_iff hp0).mp h0
   · exact fun hf ↦ WkpU.eNorm_eq_zero_of_ae_zero hp0 f hf
 
 
@@ -262,9 +262,7 @@ lemma WkpU.derivELpNorm_add_le {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
         (f.val : (Fin d → ℝ) → ℝ) + (g.val : (Fin d → ℝ) → ℝ) :=
       AEEqFun.coeFn_add f.val.1 g.val.1
     rw [eLpNorm_congr_ae hcoe]
-    exact eLpNorm_add_le
-      (WkpU.aestronglyMeasurable f)
-      (WkpU.aestronglyMeasurable g) hp1
+    exact eLpNorm_add_le hp1
   | n + 1 =>
     simp only [WkpU.derivELpNorm]
     split_ifs with hn
@@ -278,9 +276,7 @@ lemma WkpU.derivELpNorm_add_le {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
             + (WkpU.weakDeriv g nm hn s : (Fin d → ℝ) → ℝ) :=
         eq_add.trans (AEEqFun.coeFn_add _ _)
       rw [eLpNorm_congr_ae heq]
-      exact eLpNorm_add_le
-        (WkpU.weakDeriv_memLp f nm hn s).aestronglyMeasurable
-        (WkpU.weakDeriv_memLp g nm hn s).aestronglyMeasurable hp1
+      exact eLpNorm_add_le hp1
     · exact le_self_add
 
 /-- Triangle inequality for `eLpNorm`. -/
@@ -610,7 +606,7 @@ lemma integral_tendsto_of_Lploc_tendsto
               have h_int := hInt_diff i
               calc ∫ x, ‖(f i x - g x) * ψ x‖ ∂μU d U
                   = (eLpNorm (fun x ↦ (f i x - g x) * ψ x) 1 (μU d U)).toReal := by
-                      rw [eLpNorm_one_eq_lintegral_enorm]
+                      rw [eLpNorm_one_eq_lintegral_enorm h_int.aestronglyMeasurable]
                       exact (integral_norm_eq_lintegral_enorm h_int.aestronglyMeasurable)
                 _ ≤ (eLpNorm (fun x ↦ f i x - g x) p (μU d U) * C).toReal := by
                       have hR_ne_top :
@@ -626,8 +622,8 @@ lemma integral_tendsto_of_Lploc_tendsto
                                 (μ := μU d U)
                                 (p := p) (q := q) (r := 1)
                                 (f := ψ)
-                                hψ_Lq.aestronglyMeasurable
-                                (hfg i).aestronglyMeasurable))
+                                (hfg i).aestronglyMeasurable
+                                hψ_Lq.aestronglyMeasurable))
         exact h1.trans h2
       exact squeeze_zero_norm hHolder (by
         simp_rw [ENNReal.toReal_mul]

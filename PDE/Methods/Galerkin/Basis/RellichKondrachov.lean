@@ -272,14 +272,14 @@ theorem eLpNorm_sub_mollify_of_mem_WkpU0 {U : Set (Fin d → ℝ)} {hU : IsOpen 
           + eLpNorm ((fun x ↦ ((w n).val.val : (Fin d → ℝ) → ℝ) x
               - mollify φb U (w n).val.val x)
             + fun x ↦ mollify φb U (w n).val.val x - mollify φb U v.val.val x)
-            2 (μU d U) := eLpNorm_add_le hA (hB.add hC) one_le_two
+            2 (μU d U) := eLpNorm_add_le one_le_two
       _ ≤ eLpNorm (fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x
             - ((w n).val.val : (Fin d → ℝ) → ℝ) x) 2 (μU d U)
           + (eLpNorm (fun x ↦ ((w n).val.val : (Fin d → ℝ) → ℝ) x
               - mollify φb U (w n).val.val x) 2 (μU d U)
             + eLpNorm (fun x ↦ mollify φb U (w n).val.val x
               - mollify φb U v.val.val x) 2 (μU d U)) :=
-          add_le_add le_rfl (eLpNorm_add_le hB hC one_le_two)
+          add_le_add le_rfl (eLpNorm_add_le one_le_two)
       _ ≤ ENNReal.ofReal ‖w n - v‖
           + ((ENNReal.ofReal φb.rOut * ((d : ℕ) : ℝ≥0∞) * WkpU.eNorm 1 2 v
               + ENNReal.ofReal φb.rOut * ((d : ℕ) : ℝ≥0∞) * ENNReal.ofReal ‖w n - v‖)
@@ -375,8 +375,8 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
       eLpNorm_mono_measure _ Measure.restrict_le_self
     have h3 : eLpNorm (fun t ↦ φb.normed volume (x - t)) 2 volume
         = eLpNorm (φb.normed volume) 2 volume := by
-      rw [eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num),
-        eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num)]
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop),
+        eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
       congr 1
       have hm : Measurable fun t : Fin d → ℝ ↦
           ‖φb.normed volume t‖ₑ ^ ((2:ℝ≥0∞)).toReal :=
@@ -452,7 +452,7 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
   rw [show ((0:ℝ≥0∞) ^ (1/(2:ℝ))) = 0 from ENNReal.zero_rpow_of_pos (by norm_num)] at h4
   refine h4.congr fun j ↦ ?_
   dsimp only [Function.comp]
-  rw [eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num)]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
   have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
   rw [htwo]
 
@@ -587,9 +587,7 @@ theorem rellich_kondrachov {U : Set (Fin d → ℝ)} {hU : IsOpen U}
           rw [hvclass, mollify_sub φb hU (Lp.memLp _) (Lp.memLp _) x]
           ring
         rw [heq]
-        refine le_trans (eLpNorm_add_le
-          (hMp.aestronglyMeasurable.sub hMa.aestronglyMeasurable)
-          (hMa.aestronglyMeasurable.sub hMq.aestronglyMeasurable) one_le_two) ?_
+        refine le_trans (eLpNorm_add_le one_le_two) ?_
         refine add_le_add (le_of_lt (hN p hp)) ?_
         have hflip : eLpNorm (fun x ↦ mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
             - mollify φb U ((WkpU.toLp (u (m q)).val : Lp ℝ 2 (μU d U)) :
@@ -621,9 +619,7 @@ theorem rellich_kondrachov {U : Set (Fin d → ℝ)} {hU : IsOpen U}
                 ((v.val.val : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) x
                   - mollify φb U v.val.val x) 2 (μU d U)
               + eLpNorm (fun x ↦ mollify φb U v.val.val x) 2 (μU d U) :=
-              eLpNorm_add_le
-                (v.val.val.aestronglyMeasurable.sub hmoll_cont.aestronglyMeasurable)
-                hmoll_cont.aestronglyMeasurable one_le_two
+              eLpNorm_add_le one_le_two
           _ ≤ ENNReal.ofReal (ε/3) + (ENNReal.ofReal (ε/6) + ENNReal.ofReal (ε/6)) :=
               add_le_add hpiece1 hpiece2
       rw [hdist]

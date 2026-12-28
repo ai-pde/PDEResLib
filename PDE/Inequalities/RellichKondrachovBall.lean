@@ -356,7 +356,7 @@ theorem eLpNorm_weakDeriv_le_eLpNorm_grad {U : Set (Fin d → ℝ)} {hU : IsOpen
     eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) 2 (μU d U)
       ≤ eLpNorm (fun x ↦ Real.sqrt (∑ j : Fin d,
           ((WkpU.weakDeriv u 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) x) ^ 2)) 2 (μU d U) := by
-  refine eLpNorm_mono_real fun x ↦ ?_
+  refine eLpNorm_mono_real (by fun_prop) fun x ↦ ?_
   rw [Real.norm_eq_abs]
   refine Real.abs_le_sqrt ?_
   exact Finset.single_le_sum
@@ -371,7 +371,7 @@ theorem eLpNorm_grad_ne_top {U : Set (Fin d → ℝ)} {hU : IsOpen U} (u : HkU d
         ((WkpU.weakDeriv u 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) x) ^ 2)) 2 (μU d U)
       ≤ eLpNorm (∑ j : Fin d, fun x ↦
           |(WkpU.weakDeriv u 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) x|) 2 (μU d U) := by
-    refine eLpNorm_mono_real fun x ↦ ?_
+    refine eLpNorm_mono_real (by fun_prop) fun x ↦ ?_
     rw [Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), Finset.sum_apply]
     refine Real.sqrt_le_iff.mpr ⟨Finset.sum_nonneg fun j _ ↦ abs_nonneg _, ?_⟩
     have := Finset.sum_sq_le_sq_sum_of_nonneg
@@ -382,8 +382,7 @@ theorem eLpNorm_grad_ne_top {U : Set (Fin d → ℝ)} {hU : IsOpen U} (u : HkU d
       |(WkpU.weakDeriv u 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) x|) 2 (μU d U)
       ≤ ∑ j : Fin d, eLpNorm (fun x ↦
         |(WkpU.weakDeriv u 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) x|) 2 (μU d U) :=
-    eLpNorm_sum_le (fun j _ ↦
-      (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ j)).aestronglyMeasurable.norm) one_le_two
+    eLpNorm_sum_le one_le_two
   refine ne_top_of_le_ne_top ?_ (h1.trans h2)
   refine (ENNReal.sum_lt_top.mpr fun j _ ↦ ?_).ne
   have := (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ j)).norm.eLpNorm_lt_top

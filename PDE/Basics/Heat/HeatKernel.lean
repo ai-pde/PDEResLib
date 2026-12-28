@@ -147,7 +147,7 @@ lemma deriv_exp_heatKernel {α t x : ℝ} (ht : 0 < t) (hα : 0 < α) :
       ext x'; ring
     have h_base := hpow.const_mul (-(1 / (4 * α * t)))
     rwa [h_fun] at h_base
-  have h_comp := (Real.hasDerivAt_exp (x := (-(x^2) / (4 * α * t)))).comp x hg
+  have h_comp := hg.exp
   have h_deriv : Real.exp (-(x^2) / (4 * α * t)) * (-(1 / (4 * α * t)) * (2 * x)) =
                  (-(1 / (4 * α * t)) * (2 * x)) * Real.exp (-(x^2) / (4 * α * t)) := mul_comm _ _
   rwa [h_deriv] at h_comp
@@ -197,7 +197,7 @@ lemma hasDerivAt_heatKernel_t (hα : 0 < α) {t x : ℝ} (ht : 0 < t) :
   have h_exp : HasDerivAt (fun τ ↦ Real.exp (-(x^2) / (4 * α * τ)))
                           (((1 / (4 * α)) * (1 / t^2) * x^2) *
                            Real.exp (-(x^2) / (4 * α * t))) t := by
-    have h_comp := (Real.hasDerivAt_exp (x := (-(x^2) / (4 * α * t)))).comp t h_inside
+    have h_comp := h_inside.exp
     have h_deriv : Real.exp (-(x^2) / (4 * α * t)) * ((1 / (4 * α)) * (1 / t^2) * x^2) =
                    ((1 / (4 * α)) * (1 / t^2) * x^2) * Real.exp (-(x^2) / (4 * α * t)) := mul_comm _ _
     rwa [h_deriv] at h_comp
@@ -911,7 +911,7 @@ theorem iteratedDeriv_t_heatKernel_eq {α : ℝ} (hα : 0 < α) {t : ℝ} (ht : 
         =ᶠ[nhds t] fun t' ↦ α ^ n *
             iteratedDeriv (2 * n) (fun x' ↦ heatKernel α x' t') x := by
       refine Filter.eventuallyEq_of_mem
-        ((isOpen_lt continuous_const continuous_id).mem_nhds ht) fun t' ht' ↦ ?_
+        (Ioi_mem_nhds ht) fun t' ht' ↦ ?_
       exact ih ht'
     rw [hev.deriv_eq]
     -- Move 2: pull the constant α^n out of the deriv; the slice is

@@ -43,7 +43,7 @@ theorem ae_abs_le_toReal_eLpNorm_top {μ : Measure (Fin d → ℝ)} {f : (Fin d 
     (hf : eLpNorm f ⊤ μ ≠ ⊤) :
     ∀ᵐ x ∂μ, |f x| ≤ (eLpNorm f ⊤ μ).toReal := by
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with x hx
-  rw [← eLpNorm_exponent_top, Real.enorm_eq_ofReal_abs] at hx
+  rw [← eLpNorm_exponent_top (by fun_prop), Real.enorm_eq_ofReal_abs] at hx
   have h2 : ENNReal.ofReal |f x| ≤ ENNReal.ofReal (eLpNorm f ⊤ μ).toReal := by
     rw [ENNReal.ofReal_toReal hf]
     exact hx

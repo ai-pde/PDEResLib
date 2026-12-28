@@ -30,7 +30,7 @@ variable {d : ℕ+}
 def euclidBall (d : ℕ+) (δ : ℝ) : Set (Fin d → ℝ) := {x | ∑ i, x i ^ 2 < δ ^ 2}
 
 theorem isOpen_euclidBall (δ : ℝ) : IsOpen (euclidBall d δ) :=
-  isOpen_lt (continuous_finset_sum _ fun i _ ↦ (continuous_apply i).pow 2) continuous_const
+  isOpen_lt (continuous_finsetSum _ fun i _ ↦ (continuous_apply i).pow 2) continuous_const
 
 theorem sq_apply_lt_of_mem_euclidBall {δ : ℝ} {x : Fin d → ℝ} (hx : x ∈ euclidBall d δ)
     (i : Fin d) : x i ^ 2 < δ ^ 2 :=

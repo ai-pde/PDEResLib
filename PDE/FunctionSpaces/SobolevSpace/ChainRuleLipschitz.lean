@@ -117,8 +117,7 @@ theorem memLp_mollify (hU : IsOpen U) {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p 
   haveI : Fact (1 ≤ p) := ⟨hp1⟩
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp1).ne'
   have h1 : MemLp (mollify φ U f) p volume :=
-    ⟨(mollify_contDiff φ hU hf (n := 0)).continuous.aestronglyMeasurable,
-      lt_of_le_of_lt (eLpNorm_mollify_le φ hU hp0 hpt hp1 f) hf.2⟩
+    ((memLp_iff_eLpNorm_of_ne_zero hp0).2 (lt_of_le_of_lt (eLpNorm_mollify_le φ hU hp0 hpt hp1 f) hf.eLpNorm_lt_top))
   exact h1.mono_measure (by unfold μU; exact Measure.restrict_le_self)
 
 /-- `Lᵖ`-control of a Lipschitz composition: `‖F ∘ a − F ∘ b‖_p ≤ M ‖a − b‖_p`. -/
@@ -126,7 +125,7 @@ theorem eLpNorm_comp_sub_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞} {F :
     (hLip : ∀ a b, |F a - F b| ≤ M * |a - b|) (a b : (Fin d → ℝ) → ℝ) :
     eLpNorm (fun x ↦ F (a x) - F (b x)) p μ ≤ ‖M‖ₑ * eLpNorm (fun x ↦ a x - b x) p μ := by
   rw [← eLpNorm_const_smul]
-  refine eLpNorm_mono_ae (ae_of_all _ fun x ↦ ?_)
+  refine eLpNorm_mono_ae (by fun_prop) (ae_of_all _ fun x ↦ ?_)
   simp only [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul]
   have hM0 : 0 ≤ M := by
     have h := hLip 1 0
@@ -140,7 +139,7 @@ theorem eLpNorm_mul_le_of_abs_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞}
     {M : ℝ} (hM0 : 0 ≤ M) (hc : ∀ x, |c x| ≤ M) :
     eLpNorm (fun x ↦ c x * v x) p μ ≤ ‖M‖ₑ * eLpNorm v p μ := by
   rw [← eLpNorm_const_smul]
-  refine eLpNorm_mono_ae (ae_of_all _ fun x ↦ ?_)
+  refine eLpNorm_mono_ae (by fun_prop) (ae_of_all _ fun x ↦ ?_)
   simp only [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_of_nonneg hM0]
   exact mul_le_mul_of_nonneg_right (hc x) (abs_nonneg _)
 
@@ -353,7 +352,7 @@ theorem integral_comp_mul_fderiv_eq {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 �
     have hFun_meas : ∀ n, AEStronglyMeasurable (fun x ↦ deriv F (un n x)) (μU d U) := fun n ↦
       hF'.comp_aestronglyMeasurable (hun_cont n).aestronglyMeasurable
     have hFu_meas : AEStronglyMeasurable (fun x ↦ deriv F (uf x)) (μU d U) :=
-      hF'.comp_aestronglyMeasurable hu_mem.1
+      hF'.comp_aestronglyMeasurable hu_mem.aestronglyMeasurable
     have hT1_loc : ∀ n, LocallyIntegrableOn (T1 n) U volume := fun n ↦
       locallyIntegrableOn_mul_of_bounded hU (hFun_meas n) (fun x ↦ hM _)
         ((hgn_loc n).sub hg_loc)
@@ -529,7 +528,7 @@ theorem isWeakMultiDerivU_compClass {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 �
 theorem memLp_comp_of_map_zero {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞} {F : ℝ → ℝ}
     (hF : Continuous F) {M : ℝ} (hLip : ∀ a b, |F a - F b| ≤ M * |a - b|) (hF0 : F 0 = 0)
     {u : (Fin d → ℝ) → ℝ} (hu : MemLp u p μ) : MemLp (fun x ↦ F (u x)) p μ := by
-  refine MemLp.mono' (hu.norm.const_mul M) (hF.comp_aestronglyMeasurable hu.1) ?_
+  refine MemLp.mono' (hu.norm.const_mul M) (hF.comp_aestronglyMeasurable hu.aestronglyMeasurable) ?_
   refine ae_of_all _ fun x ↦ ?_
   simp only [Real.norm_eq_abs]
   have := hLip (u x) 0
@@ -542,7 +541,7 @@ theorem memLp_comp_of_bounded (hb : Bornology.IsBounded U) {p : ℝ≥0∞} {F :
   haveI : IsFiniteMeasure (μU d U) :=
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact hb.measure_lt_top⟩
   refine MemLp.mono' ((memLp_const |F 0|).add (hu.norm.const_mul M))
-    (hF.comp_aestronglyMeasurable hu.1) ?_
+    (hF.comp_aestronglyMeasurable hu.aestronglyMeasurable) ?_
   refine ae_of_all _ fun x ↦ ?_
   simp only [Real.norm_eq_abs]
   calc |F (u x)| = |F 0 + (F (u x) - F 0)| := by ring_nf
@@ -559,7 +558,7 @@ theorem memLp_chainDerivClass {hU : IsOpen U} {p : ℝ≥0∞} {F' : ℝ → ℝ
   refine (memLp_congr_ae (chainDerivClass_coe hU hF' hM u g)).mpr ?_
   refine MemLp.mono' (hg.norm.const_mul M)
     ((hF'.comp_aestronglyMeasurable
-      (u : (Fin d → ℝ) →ₘ[μU d U] ℝ).aestronglyMeasurable).mul hg.1) ?_
+      (u : (Fin d → ℝ) →ₘ[μU d U] ℝ).aestronglyMeasurable).mul hg.aestronglyMeasurable) ?_
   exact ae_of_all _ fun x ↦ by
     simp only [Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right (hM _) (abs_nonneg _)
@@ -616,21 +615,21 @@ theorem eLpNorm_comp_le_of_lipschitz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p �
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp1).ne'
   calc eLpNorm (fun x ↦ F (u x)) p (μU d U)
       ≤ eLpNorm ((fun _ ↦ |F 0|) + fun x ↦ M * ‖u x‖) p (μU d U) := by
-        refine eLpNorm_mono_real fun x ↦ ?_
+        refine eLpNorm_mono_real (by fun_prop) fun x ↦ ?_
         simp only [Pi.add_apply, Real.norm_eq_abs]
         calc |F (u x)| = |F 0 + (F (u x) - F 0)| := by ring_nf
           _ ≤ |F 0| + |F (u x) - F 0| := abs_add_le _ _
           _ ≤ |F 0| + M * |u x - 0| := add_le_add le_rfl (hLip _ _)
           _ = |F 0| + M * |u x| := by rw [sub_zero]
     _ ≤ eLpNorm (fun _ ↦ |F 0|) p (μU d U) + eLpNorm (fun x ↦ M * ‖u x‖) p (μU d U) :=
-        eLpNorm_add_le aestronglyMeasurable_const (hu.norm.const_mul M) hp1
+        eLpNorm_add_le hp1
     _ = ENNReal.ofReal |F 0| * volume U ^ (1 / p.toReal)
           + ENNReal.ofReal M * eLpNorm u p (μU d U) := by
         rw [eLpNorm_const' _ hp0 hpt, μU, Measure.restrict_apply_univ]
         congr 1
         · rw [Real.enorm_eq_ofReal_abs, abs_abs]
         · rw [show (fun x ↦ M * ‖u x‖) = M • (fun x ↦ ‖u x‖) from rfl, eLpNorm_const_smul,
-            eLpNorm_norm, Real.enorm_eq_ofReal_abs, abs_of_nonneg hM0]
+            eLpNorm_norm _ (by fun_prop), Real.enorm_eq_ofReal_abs, abs_of_nonneg hM0]
 
 /-- `Lᵖ`-control through an a.e. identity `w = c · v` with `|c| ≤ M`:
 `‖w‖_p ≤ M ‖v‖_p`. -/

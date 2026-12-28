@@ -515,7 +515,7 @@ theorem eLpNorm_avgTranslate_le (hU : MeasurableSet U) (hinv : IsTranslationInva
   have hp1' : 1 ≤ p.toReal := by
     have := ENNReal.toReal_mono hpt hp1
     rwa [ENNReal.toReal_one] at this
-  rw [eLpNorm_eq_eLpNorm' hp0 hpt, eLpNorm_eq_eLpNorm' hp0 hpt, eLpNorm'_eq_lintegral_enorm,
+  rw [eLpNorm_eq_eLpNorm' hp0 hpt (by fun_prop), eLpNorm_eq_eLpNorm' hp0 hpt (by fun_prop), eLpNorm'_eq_lintegral_enorm,
     eLpNorm'_eq_lintegral_enorm]
   exact ENNReal.rpow_le_rpow (lintegral_rpow_avgTranslate_le hU hinv hv h hp1') (by positivity)
 
@@ -610,7 +610,7 @@ theorem tendsto_eLpNorm_avgTranslate_sub (hU : IsOpen U) (hinv : IsTranslationIn
         _ = |h| := one_mul _
         _ < δ := hh
     have h1 := hδ hth
-    rw [eLpNorm_eq_eLpNorm' hp0 hpt] at h1
+    rw [eLpNorm_eq_eLpNorm' hp0 hpt (by fun_prop)] at h1
     rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' hq0]
     exact ENNReal.rpow_le_rpow h1 hq0.le
   have hm : AEMeasurable
@@ -634,7 +634,7 @@ theorem tendsto_eLpNorm_avgTranslate_sub (hU : IsOpen U) (hinv : IsTranslationIn
       _ = ε ^ p.toReal := by rw [lintegral_const, measure_univ, mul_one]
   have hbound : ∫⁻ x, ‖avgTranslate h k v x - v x‖ₑ ^ p.toReal ∂(μU d U) ≤ ε ^ p.toReal :=
     hb1.trans (hb2 ▸ hb3)
-  rw [eLpNorm_eq_eLpNorm' hp0 hpt, eLpNorm'_eq_lintegral_enorm]
+  rw [eLpNorm_eq_eLpNorm' hp0 hpt (by fun_prop), eLpNorm'_eq_lintegral_enorm]
   calc (∫⁻ x, ‖avgTranslate h k v x - v x‖ₑ ^ p.toReal ∂(μU d U)) ^ (1 / p.toReal)
       ≤ (ε ^ p.toReal) ^ (1 / p.toReal) := ENNReal.rpow_le_rpow hbound (by positivity)
     _ = ε := by rw [← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
@@ -739,8 +739,7 @@ theorem exists_weakDeriv_of_diffQuot_seq_bounded (u : Lp_locU d 1 Set.univ)
   -- the sequence of difference quotients `h_n = 1/(n+1)` as elements of `L²`
   have hn : ∀ n : ℕ, (1 : ℝ) / ((n : ℝ) + 1) ≠ 0 := fun n ↦ by positivity
   have hmem : ∀ n : ℕ, MemLp (diffQuot (1 / ((n : ℝ) + 1)) k (u : (Fin d → ℝ) → ℝ)) 2 μ := fun n ↦
-    ⟨(stronglyMeasurable_diffQuot hu_sm _ k).aestronglyMeasurable,
-      lt_of_le_of_lt (hA' n) ENNReal.ofReal_lt_top⟩
+    ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hA' n) ENNReal.ofReal_lt_top))
   set g : ℕ → Lp ℝ 2 μ := fun n ↦ (hmem n).toLp _ with hgdef
   have hbdd : ∀ n, ‖g n‖ ≤ A' := by
     intro n

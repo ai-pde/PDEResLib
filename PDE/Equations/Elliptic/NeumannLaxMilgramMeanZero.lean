@@ -131,7 +131,7 @@ noncomputable def neumannRHS (f : Lp ℝ 2 (μU d U)) (T : HkU d 1 U hU →L[ℝ
 theorem neumannRHS_apply (f : Lp ℝ 2 (μU d U)) (T : HkU d 1 U hU →L[ℝ] Γ) (g : Γ)
     (v : HkU d 1 U hU) :
     neumannRHS f T g v = ⟪f, WkpU.toLp v⟫_ℝ + ⟪g, T v⟫_ℝ := by
-  rw [neumannRHS, ContinuousLinearMap.add_apply, l2RHS_apply, traceRHS_apply]
+  rw [neumannRHS, _root_.add_apply, l2RHS_apply, traceRHS_apply]
 
 /-- **Coercivity of the Dirichlet form on the mean-zero subspace** under the mean-zero Poincaré
 inequality: `E(v) ≥ ‖v‖²_{H¹}/(1 + C_P)` for `v ∈ V`. -/

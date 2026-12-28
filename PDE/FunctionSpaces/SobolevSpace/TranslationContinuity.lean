@@ -79,7 +79,7 @@ theorem tendsto_eLpNorm_translate_sub_of_continuous {p : ℝ≥0∞}
     _ = eLpNorm (fun x ↦ g (x + h) - g x) p (volume.restrict K) :=
         eLpNorm_indicator_eq_eLpNorm_restrict hKm
     _ ≤ (volume.restrict K) univ ^ p.toReal⁻¹ * ENNReal.ofReal δ :=
-        eLpNorm_le_of_ae_bound (ae_of_all _ hbound)
+        eLpNorm_le_of_ae_bound (by fun_prop) (ae_of_all _ hbound)
     _ = A * ENNReal.ofReal δ := by rw [Measure.restrict_apply_univ]
     _ ≤ ε := hδε
 
@@ -97,14 +97,14 @@ theorem tendsto_eLpNorm_translate_sub {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p 
   have hmp : MeasurePreserving (fun x : Fin d → ℝ ↦ x + h) volume volume :=
     measurePreserving_add_right volume h
   have hf_h : AEStronglyMeasurable (fun x ↦ f (x + h)) volume :=
-    hf.1.comp_measurePreserving hmp
+    hf.aestronglyMeasurable.comp_measurePreserving hmp
   have hg_h : AEStronglyMeasurable (fun x ↦ g (x + h)) volume :=
     (hg.comp (continuous_add_const h)).aestronglyMeasurable
   have hsplit : (fun x ↦ f (x + h) - f x) = fun x ↦
       ((f (x + h) - g (x + h)) + (g (x + h) - g x)) + (g x - f x) := by
     funext x; ring
   have h1 : eLpNorm (fun x ↦ f (x + h) - g (x + h)) p volume ≤ ε / 3 := by
-    have := eLpNorm_translate_eq (p := p) (hf.1.sub hg.aestronglyMeasurable) h
+    have := eLpNorm_translate_eq (p := p) (hf.aestronglyMeasurable.sub hg.aestronglyMeasurable) h
     simp only [Pi.sub_apply] at this
     rw [this]; exact hfg
   have h3 : eLpNorm (fun x ↦ g x - f x) p volume ≤ ε / 3 := by
@@ -115,11 +115,10 @@ theorem tendsto_eLpNorm_translate_sub {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p 
         rw [hsplit]
     _ ≤ eLpNorm (fun x ↦ (f (x + h) - g (x + h)) + (g (x + h) - g x)) p volume
         + eLpNorm (fun x ↦ g x - f x) p volume :=
-        eLpNorm_add_le ((hf_h.sub hg_h).add (hg_h.sub hg.aestronglyMeasurable))
-          (hg.aestronglyMeasurable.sub hf.1) hp1
+        eLpNorm_add_le hp1
     _ ≤ (eLpNorm (fun x ↦ f (x + h) - g (x + h)) p volume
         + eLpNorm (fun x ↦ g (x + h) - g x) p volume) + eLpNorm (fun x ↦ g x - f x) p volume :=
-        add_le_add (eLpNorm_add_le (hf_h.sub hg_h) (hg_h.sub hg.aestronglyMeasurable) hp1) le_rfl
+        add_le_add (eLpNorm_add_le hp1) le_rfl
     _ ≤ (ε / 3 + ε / 3) + ε / 3 := add_le_add (add_le_add h1 hh) h3
     _ = ε := ENNReal.add_thirds ε
 

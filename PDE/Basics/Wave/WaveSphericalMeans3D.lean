@@ -298,7 +298,7 @@ lemma hasDerivAt_ball_integral_r (f : E → ℝ) (hf : Continuous f) (x₀ : E) 
   -- near `R`, the ball integral agrees with that primitive (polar decomposition)
   have h_ev : (fun ρ ↦ ∫ y in Metric.ball x₀ ρ, f y) =ᶠ[𝓝 R]
       (fun ρ ↦ ∫ s in (0:ℝ)..ρ, s ^ 2 * h s) := by
-    filter_upwards [isOpen_Ioi.mem_nhds hR] with ρ (hρ : 0 < ρ)
+    filter_upwards [Ioi_mem_nhds hR] with ρ (hρ : 0 < ρ)
     have h_int : IntegrableOn f (Metric.closedBall x₀ ρ) :=
       hf.continuousOn.integrableOn_compact (isCompact_closedBall x₀ ρ)
     have h_ball_closed : ∫ y in Metric.ball x₀ ρ, f y
@@ -369,7 +369,7 @@ lemma epd_equation (u : E → ℝ → ℝ) (c : ℝ) (hc : c ≠ 0) (x₀ : E) (
   -- near `r`, `Ū_r(s) = F s / s²` by the `r² Ū_r` form
   have h_ev : deriv (fun s ↦ timeSphericalMean u x₀ s t) =ᶠ[𝓝 r]
       fun s ↦ F s / s ^ 2 := by
-    filter_upwards [isOpen_Ioi.mem_nhds hr] with s (hs : 0 < s)
+    filter_upwards [Ioi_mem_nhds hr] with s (hs : 0 < s)
     have hFs : F s = s ^ 2 * deriv (fun σ ↦ timeSphericalMean u x₀ σ t) s := by
       simp only [hF_def]
       exact (epd_r2_form u c hc x₀ s t hu2 hwave ht hs).symm
@@ -423,7 +423,7 @@ lemma differentiableAt_timeSphericalMean_r (u : E → ℝ → ℝ) (x₀ : E) (s
     (differentiableOn_spherical_mean (fun x ↦ u x t) univ isOpen_univ x₀ (s + 1)
       (Set.subset_univ _) h_smooth s hs_mem).differentiableAt (isOpen_Ioo.mem_nhds hs_mem)
   refine hAt.congr_of_eventuallyEq ?_
-  filter_upwards [isOpen_Ioi.mem_nhds hs] with σ (hσ : 0 < σ)
+  filter_upwards [Ioi_mem_nhds hs] with σ (hσ : 0 < σ)
   exact timeSphericalMean_eq_sphere_integral u x₀ σ t hσ
 
 /-- Under the hypotheses of `epd_equation`, the radial derivative `Ū_r(·, t)`
@@ -463,7 +463,7 @@ lemma hasDerivAt_deriv_timeSphericalMean_r (u : E → ℝ → ℝ) (c : ℝ) (hc
     (hasDerivAt_ball_integral_r _ hf_cont x₀ r hr).const_mul (1 / (c ^ 2 * (4 * π)))
   have h_ev : deriv (fun s ↦ timeSphericalMean u x₀ s t) =ᶠ[𝓝 r]
       fun s ↦ F s / s ^ 2 := by
-    filter_upwards [isOpen_Ioi.mem_nhds hr] with s (hs : 0 < s)
+    filter_upwards [Ioi_mem_nhds hr] with s (hs : 0 < s)
     have hFs : F s = s ^ 2 * deriv (fun σ ↦ timeSphericalMean u x₀ σ t) s := by
       simp only [hF_def]
       exact (epd_r2_form u c hc x₀ s t hu2 hwave ht hs).symm
@@ -523,7 +523,7 @@ lemma epd_W_reduction (u : E → ℝ → ℝ) (c : ℝ) (hc : c ≠ 0) (x₀ : E
   have hx1 : (fun ξ ↦ xderiv (sphericalMeanW u x₀) ξ t) =ᶠ[𝓝 r]
       (fun ξ ↦ timeSphericalMean u x₀ ξ t
         + ξ * deriv (fun ρ ↦ timeSphericalMean u x₀ ρ t) ξ) := by
-    filter_upwards [isOpen_Ioi.mem_nhds hr] with ξ (hξ : 0 < ξ)
+    filter_upwards [Ioi_mem_nhds hr] with ξ (hξ : 0 < ξ)
     have hU : DifferentiableAt ℝ (fun ρ ↦ timeSphericalMean u x₀ ρ t) ξ :=
       differentiableAt_timeSphericalMean_r u x₀ ξ t hu2 hξ
     have hprod : HasDerivAt (fun ρ ↦ ρ * timeSphericalMean u x₀ ρ t)

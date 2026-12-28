@@ -144,7 +144,7 @@ theorem exists_cutoff_family {r R : ℝ} (hr : 0 < r) (hrR : r < R) :
       have h1 : ‖fderiv ℝ f (x - y) (EuclideanSpace.single i 1)‖ ≤
           ‖fderiv ℝ f (x - y)‖ * ‖(EuclideanSpace.single i (1 : ℝ) : E)‖ :=
         ContinuousLinearMap.le_opNorm _ _
-      rw [EuclideanSpace.norm_single, norm_one, mul_one, Real.norm_eq_abs] at h1
+      rw [PiLp.norm_single, norm_one, mul_one, Real.norm_eq_abs] at h1
       have h2 : |fderiv ℝ f (x - y) (EuclideanSpace.single i 1)| ≤ max C 0 :=
         h1.trans ((hC (x - y)).trans (le_max_left _ _))
       calc fderiv ℝ f (x - y) (EuclideanSpace.single i 1) ^ 2

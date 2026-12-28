@@ -165,7 +165,7 @@ lemma heatTail_changeOfVariables
             congr 1; ext z;
             simp only [Set.indicator]
             congr 1
-            · simp only [Set.mem_setOf_eq]
+            · simp only [Set.mem_ofPred_eq]
               rw [div_le_iff₀' s_pos, abs_mul, abs_inv, abs_of_pos s_pos]
               field_simp [s_pos.ne.symm]
             · congr 2
@@ -265,8 +265,7 @@ lemma integral_indicator_tail_even {f : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
       rw [m.integrableOn_map_iff]
       simp_rw [Function.comp_def, Set.neg_preimage, Set.neg_Iic, neg_neg]
       convert hint using 2
-      · aesop
-      · exact heven _
+      exact heven _
     rw [integrable_indicator_iff measurableSet_Iic]
     exact h_int_left
 
@@ -400,7 +399,7 @@ lemma heatKernel_tail_tendsto_zero
       intro z
       by_cases hz : R ≤ |z|
       · -- on the set: indicator = exp(-z^2)
-        have hzmem : z ∈ {z : ℝ | R ≤ |z|} := by simpa [Set.mem_setOf_eq] using hz
+        have hzmem : z ∈ {z : ℝ | R ≤ |z|} := by simpa [Set.mem_ofPred_eq] using hz
         -- square inequality: R^2 ≤ |z|^2
         have hz' : R ^ 2 ≤ |z| ^ 2 := by
           have habs : |R| ≤ |z| := by simpa [abs_of_nonneg hRpos.le] using hz
@@ -423,7 +422,7 @@ lemma heatKernel_tail_tendsto_zero
           using this
       · -- off the set: indicator = 0, RHS ≥ 0
         have hznot : z ∉ {z : ℝ | R ≤ |z|} := by
-          simpa [Set.mem_setOf_eq] using hz
+          simpa [Set.mem_ofPred_eq] using hz
         have R2pos : 0 < R ^ 2 := by
           have : 0 < R * R := mul_pos hRpos hRpos
           simpa [pow_two] using this

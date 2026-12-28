@@ -384,7 +384,7 @@ theorem ae_tendsto_mollify {u : X → ℝ} {U : Set X} (hU : IsOpen U)
   set S : Set X := {y | ball y (rm / 2) ⊆ U} with hS_def
   have hS_closed : IsClosed S := by
     have : S = ⋂ z ∈ Uᶜ, {y : X | rm / 2 ≤ dist z y} := by
-      ext y; simp only [S, mem_setOf_eq, mem_iInter, mem_compl_iff]
+      ext y; simp only [S, mem_ofPred_eq, mem_iInter, mem_compl_iff]
       constructor
       · intro h z hz; exact not_lt.mp (fun hlt ↦ hz (h (mem_ball.mpr hlt)))
       · intro h z hz; by_contra hzU; exact absurd (h z hzU) (not_le.mpr (mem_ball.mp hz))

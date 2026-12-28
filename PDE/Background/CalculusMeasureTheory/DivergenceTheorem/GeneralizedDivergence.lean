@@ -240,7 +240,7 @@ private lemma integrableOn_frontier_inner (hm : 0 < m) (hΩ : IsOpen Ω)
         isClosed_frontier.measurableSet
   have hsum : IntegrableOn (fun x ↦ ∑ k, ψ k x * f x * ⟪ν x, w⟫)
       (frontier Ω) μHE[m] :=
-    integrable_finset_sum (Finset.univ : Finset (Fin (N + 1))) fun k _ ↦ hpieces k
+    integrable_finsetSum (Finset.univ : Finset (Fin (N + 1))) fun k _ ↦ hpieces k
   refine IntegrableOn.congr_fun hsum (fun x hx ↦ ?_) isClosed_frontier.measurableSet
   have h1 : (∑ k, ψ k x) = 1 := hψsum (frontier_subset_closure hx)
   calc (∑ k, ψ k x * f x * ⟪ν x, w⟫)
@@ -432,7 +432,7 @@ theorem divergence_compact_support (hm : 0 < m) (hΩ : IsOpen Ω)
     rw [← Finset.sum_mul, h1, one_mul]
   -- LHS splits
   have hL : ∫ x in Ω, fderiv ℝ u x w = ∑ k, ∫ x in Ω, fderiv ℝ (v k) x w := by
-    rw [← integral_finset_sum]
+    rw [← integral_finsetSum]
     · refine setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ ?_
       have hloc : u =ᶠ[𝓝 x] fun y ↦ ∑ k, v k y := by
         filter_upwards [hΩ.mem_nhds hx] with y hy
@@ -440,7 +440,7 @@ theorem divergence_compact_support (hm : 0 < m) (hΩ : IsOpen Ω)
       have hdiff : ∀ k ∈ Finset.univ, DifferentiableAt ℝ (v k) x := fun k _ ↦
         ((hvC k).differentiable one_ne_zero) x
       rw [hloc.fderiv_eq, fderiv_fun_sum hdiff]
-      rw [ContinuousLinearMap.sum_apply]
+      rw [_root_.sum_apply]
     · intro k _
       have hcont : Continuous fun x ↦ fderiv ℝ (v k) x w :=
         ((hvC k).continuous_fderiv one_ne_zero).clm_apply continuous_const
@@ -449,7 +449,7 @@ theorem divergence_compact_support (hm : 0 < m) (hΩ : IsOpen Ω)
   -- RHS splits
   have hR : ∫ x in frontier Ω, u x * ⟪ν x, w⟫ ∂μHE[m]
       = ∑ k, ∫ x in frontier Ω, v k x * ⟪ν x, w⟫ ∂μHE[m] := by
-    rw [← integral_finset_sum]
+    rw [← integral_finsetSum]
     · refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ ?_
       rw [husum x (frontier_subset_closure hx), Finset.sum_mul]
     · intro k _
@@ -581,11 +581,11 @@ theorem divergence_theorem_vector_field (hm : 0 < m) (hΩ : IsOpen Ω)
         refine setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
         exact Finset.sum_congr rfl fun i _ ↦ (hDcomp i x).symm
     _ = ∑ i, ∫ x in Ω, fderiv ℝ (fun y ↦ ⟪G y, b i⟫) x (b i) :=
-        integral_finset_sum _ fun i _ ↦ hintΩ i
+        integral_finsetSum _ fun i _ ↦ hintΩ i
     _ = ∑ i, ∫ x in frontier Ω, ⟪G x, b i⟫ * ⟪ν x, b i⟫ ∂μHE[m] :=
         Finset.sum_congr rfl fun i _ ↦ hscalar i
     _ = ∫ x in frontier Ω, (∑ i, ⟪G x, b i⟫ * ⟪ν x, b i⟫) ∂μHE[m] :=
-        (integral_finset_sum _ fun i _ ↦ hintFr i).symm
+        (integral_finsetSum _ fun i _ ↦ hintFr i).symm
     _ = ∫ x in frontier Ω, ⟪F x, ν x⟫ ∂μHE[m] := by
         refine setIntegral_congr_fun isClosed_frontier.measurableSet
           fun x hx ↦ ?_
@@ -665,7 +665,7 @@ lemma continuousOn_div {O : Set (EN m)} (hO : IsOpen O) {F : EN m → EN m}
     (hF : ContDiffOn ℝ 1 F O) : ContinuousOn (div F) O := by
   have hDF : ContinuousOn (fderiv ℝ F) O :=
     hF.continuousOn_fderiv_of_isOpen hO le_rfl
-  refine continuousOn_finset_sum _ fun i _ ↦ ?_
+  refine continuousOn_finsetSum _ fun i _ ↦ ?_
   exact (hDF.clm_apply continuousOn_const).inner continuousOn_const
 
 /-- **Product rule for the divergence**: at a point where `u` and `F`
@@ -679,7 +679,7 @@ theorem div_smul_eq {u : EN m → ℝ} {F : EN m → EN m} {x : EN m}
       = fderiv ℝ u x w • F x + u x • fderiv ℝ F x w := by
     intro w
     rw [fderiv_fun_smul hu hF]
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+    simp only [_root_.add_apply, _root_.smul_apply,
       ContinuousLinearMap.smulRight_apply]
     rw [add_comm]
   calc div (fun y ↦ u y • F y) x
@@ -762,7 +762,7 @@ theorem integration_by_parts (hm : 0 < m) (hΩ : IsOpen Ω)
     intro x hx
     rw [fderiv_fun_mul (differentiableAt_of_contDiffOn hO hu (hΩsub hx))
       (differentiableAt_of_contDiffOn hO hv (hΩsub hx))]
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+    simp only [_root_.add_apply, _root_.smul_apply,
       smul_eq_mul]
     ring
   -- integrability of the two pieces

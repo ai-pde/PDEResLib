@@ -238,7 +238,7 @@ theorem integral_posPart_mul_fderiv_eq {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1
       atTop (𝓝 (∫ x, max (uf x) 0 * Dψ x ∂(μU d U))) := by
     refine tendsto_integral_of_dominated_convergence (fun x ↦ |uf x| * |Dψ x|) ?_ hbound1 ?_ ?_
     · intro n
-      exact ((contDiff_posApprox (hεne n)).continuous.comp_aestronglyMeasurable hu_mem.1).mul
+      exact ((contDiff_posApprox (hεne n)).continuous.comp_aestronglyMeasurable hu_mem.aestronglyMeasurable).mul
         hDψcont.aestronglyMeasurable
     · intro n
       refine ae_of_all _ fun x ↦ ?_
@@ -255,8 +255,8 @@ theorem integral_posPart_mul_fderiv_eq {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1
     refine tendsto_integral_of_dominated_convergence
       (fun x ↦ |(g : (Fin d → ℝ) → ℝ) x| * |ψ x|) ?_ hbound2 ?_ ?_
     · intro n
-      exact (((continuous_posApproxDeriv (hεne n)).comp_aestronglyMeasurable hu_mem.1).mul
-        hg_mem.1).mul hψcont.aestronglyMeasurable
+      exact (((continuous_posApproxDeriv (hεne n)).comp_aestronglyMeasurable hu_mem.aestronglyMeasurable).mul
+        hg_mem.aestronglyMeasurable).mul hψcont.aestronglyMeasurable
     · intro n
       refine ae_of_all _ fun x ↦ ?_
       rw [Real.norm_eq_abs, abs_mul, abs_mul]
@@ -294,7 +294,7 @@ theorem memLp_posPartClass (hU : IsOpen U) {p : ℝ≥0∞} (u : Lp_locU d 1 U)
     (hu : MemLp (u : (Fin d → ℝ) → ℝ) p (μU d U)) :
     MemLp ((posPartClass hU u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) p (μU d U) := by
   refine (memLp_congr_ae (posPartClass_coe hU u)).mpr ?_
-  refine MemLp.mono' hu.norm ((continuous_id.max continuous_const).comp_aestronglyMeasurable hu.1)
+  refine MemLp.mono' hu.norm ((continuous_id.max continuous_const).comp_aestronglyMeasurable hu.aestronglyMeasurable)
     (ae_of_all _ fun x ↦ ?_)
   simp only [Real.norm_eq_abs]
   rw [abs_of_nonneg (le_max_right _ _)]
@@ -307,7 +307,7 @@ theorem memLp_indicatorPosMulClass (hU : IsOpen U) {p : ℝ≥0∞} (u g : Lp_lo
   refine (memLp_congr_ae (indicatorPosMulClass_coe hU u g)).mpr ?_
   refine MemLp.mono' hg.norm
     ((aestronglyMeasurable_indicator_pos
-      (u : (Fin d → ℝ) →ₘ[μU d U] ℝ).aestronglyMeasurable).mul hg.1) (ae_of_all _ fun x ↦ ?_)
+      (u : (Fin d → ℝ) →ₘ[μU d U] ℝ).aestronglyMeasurable).mul hg.aestronglyMeasurable) (ae_of_all _ fun x ↦ ?_)
   simp only [Real.norm_eq_abs, abs_mul]
   calc |if 0 < (u : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0| * |(g : (Fin d → ℝ) → ℝ) x|
       ≤ 1 * |(g : (Fin d → ℝ) → ℝ) x| :=

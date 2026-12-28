@@ -702,7 +702,7 @@ lemma volume_closedCube (z₀ : EM m) {s : ℝ} (hs : 0 ≤ s) :
       = WithLp.ofLp ⁻¹' (Set.univ.pi fun i : Fin m ↦
           Set.Icc (z₀ i - s / 2) (z₀ i + s / 2)) := by
     ext z
-    simp only [closedCube, Set.mem_setOf_eq, Set.mem_preimage, Set.mem_pi,
+    simp only [closedCube, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_pi,
       Set.mem_univ, true_implies, Set.mem_Icc]
     refine forall_congr' fun i ↦ ?_
     rw [abs_le]
@@ -744,7 +744,7 @@ lemma volume_openCube (z₀ : EM m) {s : ℝ} (hs : 0 ≤ s) :
       = WithLp.ofLp ⁻¹' (Set.univ.pi fun i : Fin m ↦
           Set.Ioo (z₀ i - s / 2) (z₀ i + s / 2)) := by
     ext z
-    simp only [openCube, Set.mem_setOf_eq, Set.mem_preimage, Set.mem_pi,
+    simp only [openCube, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_pi,
       Set.mem_univ, true_implies, Set.mem_Ioo]
     refine forall_congr' fun i ↦ ?_
     rw [abs_lt]
@@ -864,7 +864,7 @@ private lemma mem_dsq {k : ℕ} {idx : Fin m → ℤ} {x : EM m} :
     x ∈ dsq σ k idx ↔
       ∀ l, (idx l : ℝ) * dside σ k ≤ x l ∧ x l ≤ ((idx l : ℝ) + 1) * dside σ k := by
   unfold dsq closedCube
-  rw [Set.mem_setOf_eq]
+  rw [Set.mem_ofPred_eq]
   refine forall_congr' fun l ↦ ?_
   rw [dctr_apply, abs_le]
   constructor
@@ -876,7 +876,7 @@ private lemma mem_dsq_open {k : ℕ} {idx : Fin m → ℤ} {x : EM m} :
     x ∈ openCube (dctr σ k idx) (dside σ k) ↔
       ∀ l, (idx l : ℝ) * dside σ k < x l ∧ x l < ((idx l : ℝ) + 1) * dside σ k := by
   unfold openCube
-  rw [Set.mem_setOf_eq]
+  rw [Set.mem_ofPred_eq]
   refine forall_congr' fun l ↦ ?_
   rw [dctr_apply, abs_lt]
   constructor

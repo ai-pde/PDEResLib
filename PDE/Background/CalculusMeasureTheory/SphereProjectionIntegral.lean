@@ -208,13 +208,15 @@ theorem contDiff_integral_sphere_inner (m : ℕ) {f : ℝ → ℝ} (hf : ContDif
 theorem contDiff_integral_sphere_inner_left (m : ℕ) {f : ℝ → ℝ} (hf : ContDiff ℝ m f) (t : ℝ) :
     ContDiff ℝ m (fun x : E ↦
       ∫ ω in sphere (0 : E) 1, f (t + ⟪ω, x⟫) ∂surfaceArea) :=
-  (contDiff_integral_sphere_inner m hf).comp (contDiff_id.prodMk contDiff_const)
+  (contDiff_integral_sphere_inner m hf).comp (f := fun x : E ↦ (x, t))
+    (contDiff_id.prodMk contDiff_const)
 
 /-- Curried version of `contDiff_integral_sphere_inner` in the time variable `t`. -/
 theorem contDiff_integral_sphere_inner_right (m : ℕ) {f : ℝ → ℝ} (hf : ContDiff ℝ m f) (x : E) :
     ContDiff ℝ m (fun t : ℝ ↦
       ∫ ω in sphere (0 : E) 1, f (t + ⟪ω, x⟫) ∂surfaceArea) :=
-  (contDiff_integral_sphere_inner m hf).comp (contDiff_const.prodMk contDiff_id)
+  (contDiff_integral_sphere_inner m hf).comp (f := fun t : ℝ ↦ (x, t))
+    (contDiff_const.prodMk contDiff_id)
 
 /-! ### Target B: the projection (Archimedes/Funk–Hecke) formula
 
@@ -323,7 +325,7 @@ lemma integral_ball_coord_transfer (g : ℝ → ℝ) {R : ℝ} (hR : 0 < R) :
       GeneralizedDivergenceStandalone.EN 2 → GeneralizedDivergenceStandalone.EM 2 × ℝ)
         ⁻¹' sliceRegion R = Metric.ball (0 : GeneralizedDivergenceStandalone.EN 2) R := by
     ext y
-    simp only [Set.mem_preimage, sliceRegion, Set.mem_setOf_eq, Metric.mem_ball,
+    simp only [Set.mem_preimage, sliceRegion, Set.mem_ofPred_eq, Metric.mem_ball,
       dist_zero_right]
     have h_norm : ‖y‖ ^ 2 = ‖(WithLp.ofLp y).1‖ ^ 2 + ((WithLp.ofLp y).2) ^ 2 := by
       rw [WithLp.prod_norm_sq_eq_of_L2 y]

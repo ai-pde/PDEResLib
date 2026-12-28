@@ -517,19 +517,19 @@ theorem eLpNorm_norm_fderiv_comp_eucl_le {φ : (Fin d → ℝ) → ℝ} (hφ : C
   calc eLpNorm (fun z : EuclideanSpace ℝ (Fin d) ↦ ‖fderiv ℝ (φ ∘ eucl d) z‖) p volume
       ≤ eLpNorm (∑ i, fun z : EuclideanSpace ℝ (Fin d) ↦ |fderiv ℝ φ (eucl d z) (Pi.single i 1)|)
           p volume := by
-        refine eLpNorm_mono fun z ↦ ?_
+        refine eLpNorm_mono (by fun_prop) fun z ↦ ?_
         rw [Finset.sum_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_norm,
           abs_of_nonneg (Finset.sum_nonneg fun i _ ↦ abs_nonneg _)]
         exact norm_fderiv_comp_eucl_le φ z
     _ ≤ ∑ i, eLpNorm (fun z : EuclideanSpace ℝ (Fin d) ↦ |fderiv ℝ φ (eucl d z) (Pi.single i 1)|)
           p volume :=
-        eLpNorm_sum_le (fun i _ ↦ ((hcont i).comp (eucl d).continuous).abs.aestronglyMeasurable) hp1
+        eLpNorm_sum_le hp1
     _ = ∑ i, eLpNorm (fun y ↦ fderiv ℝ φ y (Pi.single i 1)) p volume := by
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         have habs : (fun z : EuclideanSpace ℝ (Fin d) ↦ |fderiv ℝ φ (eucl d z) (Pi.single i 1)|)
             = fun z ↦ ‖((fun y ↦ fderiv ℝ φ y (Pi.single i 1)) ∘ eucl d) z‖ := by
           funext z; simp [Real.norm_eq_abs]
-        rw [habs, eLpNorm_norm]
+        rw [habs, eLpNorm_norm _ (by fun_prop)]
         exact eLpNorm_comp_measurePreserving (hcont i).aestronglyMeasurable hmp
 
 /-- **Morrey's Hölder estimate for test functions on `ℝᵈ`** (`p > d`): there is `C = C(d,p) > 0`
@@ -625,7 +625,7 @@ theorem exists_holder_bound_Wkp {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : (d : ℝ
   have hmeas : ∀ j, AEStronglyMeasurable (φ j) (μU d Set.univ) :=
     fun j ↦ (hφ j).2.2.continuous.aestronglyMeasurable
   have hTIM : TendstoInMeasure (μU d Set.univ) φ atTop (u : (Fin d → ℝ) → ℝ) :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 hmeas (WkpU.aestronglyMeasurable u) hLp
+    tendstoInMeasure_of_tendsto_eLpNorm hp0 hLp
   obtain ⟨ns, hns, hae⟩ := hTIM.exists_seq_tendsto_ae
   -- convergence of the gradient norms
   have hgrad : ∀ i : Fin d, Tendsto
@@ -647,7 +647,7 @@ theorem exists_holder_bound_Wkp {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : (d : ℝ
       (fun j ↦ (((hφ j).2.2.of_le (WithTop.coe_le_coe.mpr le_top) :
         ContDiff ℝ 1 (φ j)).continuous_fderiv one_ne_zero).clm_apply
           continuous_const |>.aestronglyMeasurable)
-      (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).1 hne h1
+      (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).aestronglyMeasurable hne h1
     exact (ENNReal.tendsto_toReal hne).comp h3
   have hS := tendsto_finsetSum (Finset.univ : Finset (Fin d)) fun i _ ↦ hgrad i
   -- pass to the limit for a.e. `x` and a.e. `y`

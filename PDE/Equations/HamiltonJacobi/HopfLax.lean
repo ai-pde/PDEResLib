@@ -220,7 +220,7 @@ theorem _root_.ConvexOn.exists_mem_subdifferential [FiniteDimensional ℝ E] {H 
   have hSconv : Convex ℝ S := by
     rw [convex_iff_forall_pos]
     rintro ⟨r₁, t₁⟩ h₁ ⟨r₂, t₂⟩ h₂ a b ha hb hab
-    simp only [hS, mem_setOf_eq, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at h₁ h₂ ⊢
+    simp only [hS, mem_ofPred_eq, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at h₁ h₂ ⊢
     have := hH.2 (mem_univ r₁) (mem_univ r₂) ha.le hb.le hab
     simp only [smul_eq_mul] at this
     calc H (a • r₁ + b • r₂) ≤ a * H r₁ + b * H r₂ := this

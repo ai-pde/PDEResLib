@@ -138,8 +138,7 @@ lemma norm_sq_mul_exp_neg_mul_norm_sq_le {b : ℝ} (hb : 0 < b) (x : ℝ) :
     x^2 * Real.exp (-(b * x^2)) ≤ Real.exp (-1) / b := by
   rw [le_div_iff₀ hb]
   convert bound_norm_exp_neg_norm (x := b * x^2) using 1
-  · aesop
-  · ring
+  ring
 
 lemma pointwise_bound_HKtND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     |HKtND α x t| ≤ ((n + 2) / (2 * t)) * cND n α t := by
@@ -380,7 +379,7 @@ lemma integrable_heatKernelND_mul_of_Linfty
     (hg_meas : AEStronglyMeasurable g)
     (hBound : ∀ y, |g y| ≤ B) :
     Integrable (fun y : E n ↦ heatKernelND α (x - y) t * |g y|) := by
-  have h := Integrable.smul_of_top_right (integrable_heatKernelND_slice hα ht x)
+  have h := Integrable.mul_of_top_right (integrable_heatKernelND_slice hα ht x)
     (memLp_top_of_bound hg_meas.norm B (by filter_upwards with y; simpa [Real.norm_eq_abs] using hBound y))
   change Integrable (fun y ↦ |g y| * heatKernelND α (x - y) t) at h
   simpa [mul_comm] using h
@@ -390,7 +389,7 @@ lemma integrable_heatKernelND_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : E n ↦ heatKernelND α (x - y) t * g y) := by
-  exact Integrable.smul_of_top_right hg (Linfty_heatKernelND hα ht)
+  exact Integrable.mul_of_top_right hg (Linfty_heatKernelND hα ht)
 
 lemma aestronglyMeasurable_heatKernelND_mul
     {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) (g : E n → ℝ) (hg : Integrable g volume) :
@@ -415,7 +414,7 @@ lemma integ_HKtND_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : E n ↦ HKtND α (x - y) t * g y) := by
-  exact Integrable.smul_of_top_right hg (HKtND_Linfinity_bound ht hα)
+  exact Integrable.mul_of_top_right hg (HKtND_Linfinity_bound ht hα)
 
 lemma aestronglyMeasurable_HKgradND_mul
     {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ)
@@ -450,7 +449,7 @@ lemma integ_HKlaplacianND_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : E n ↦ HKlaplacianND α (x - y) t * g y) := by
-  exact Integrable.smul_of_top_right hg (HKlaplacianND_Linfinity_bound ht hα)
+  exact Integrable.mul_of_top_right hg (HKlaplacianND_Linfinity_bound ht hα)
 
 lemma diff_HKtND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α) :
     ∀ᵐ y ∂volume, ∀ τ ∈ Metric.ball t (t / 2),
@@ -566,6 +565,8 @@ lemma swap_grad_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
   have h_deriv_full : HasFDerivAt (fun x' ↦ ∫ y, heatKernelND α (x' - y) t * g y ∂volume)
     (∫ y, (g y) • (toDual ℝ (E n)) (HKgradND α (x - y) t) ∂volume) x :=
     hasFDerivAt_integral_of_dominated_of_fderiv_le
+      (F := fun x' y ↦ heatKernelND α (x' - y) t * g y)
+      (F' := fun x' y ↦ g y • toDual ℝ (E n) (HKgradND α (x' - y) t))
       (Metric.ball_mem_nhds x zero_lt_one)
       (Eventually.of_forall fun _ ↦ aestronglyMeasurable_heatKernelND_mul hα ht g hg)
       (integrable_heatKernelND_mul_of_L1 g hα ht hg)
@@ -733,6 +734,8 @@ lemma swap_laplacian_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → 
   have h_deriv_full : HasFDerivAt (fun x' ↦ ∫ y, g y • HKgradND α (x' - y) t ∂volume)
     (∫ y, g y • HKhessianND α (x - y) t ∂volume) x := by
     exact hasFDerivAt_integral_of_dominated_of_fderiv_le
+      (F := fun x' y ↦ g y • HKgradND α (x' - y) t)
+      (F' := fun x' y ↦ g y • HKhessianND α (x' - y) t)
       (Metric.ball_mem_nhds x zero_lt_one)
       (Eventually.of_forall fun _ ↦ aestronglyMeasurable_HKgradND_mul g hg hα ht)
       (integ_HKgradND_mul_of_L1 g hα ht hg)

@@ -58,7 +58,7 @@ theorem integral_mul_fderiv_eq_neg_of_contDiffOn (hU : IsOpen U) {u : (Fin d →
   have h1 : ∫ x in U, u x * fderiv ℝ φ x v = ∫ x, u x * fderiv ℝ φ x v := by
     refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ ?_
     have : x ∉ tsupport φ := fun h ↦ hx (hφ.2.1 h)
-    rw [fderiv_of_notMem_tsupport ℝ this, ContinuousLinearMap.zero_apply, mul_zero]
+    rw [fderiv_of_notMem_tsupport ℝ this, _root_.zero_apply, mul_zero]
   have h2 : ∫ x in U, fderiv ℝ u x v * φ x = ∫ x, fderiv ℝ u x v * φ x := by
     refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ ?_
     have : x ∉ tsupport φ := fun h ↦ hx (hφ.2.1 h)

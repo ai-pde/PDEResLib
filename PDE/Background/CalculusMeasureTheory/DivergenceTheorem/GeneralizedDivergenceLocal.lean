@@ -311,11 +311,12 @@ private lemma fderiv_slice {f : (EN m) → ℝ} (hf : ContDiff ℝ 1 f) (s : ℝ
   have hf' : HasFDerivAt (fun z' ↦ f (ι z'))
       (fderiv ℝ (fun z' ↦ f (ι z')) z) (z + (0 : ℝ) • w') := by
     simpa using ((hsliceC.differentiable one_ne_zero) z).hasFDerivAt
-  have hL := hf'.comp_hasDerivAt 0 (hasDerivAt_line z w' 0)
+  have hL := hf'.comp_hasDerivAt (f := fun t : ℝ ↦ z + t • w') 0 (hasDerivAt_line z w' 0)
   -- right side as the line derivative of `f` along the moved line
   have hg' : HasFDerivAt f (fderiv ℝ f (ι z)) (ι z + (0 : ℝ) • WithLp.toLp 2 (w', 0)) := by
     simpa using ((hf.differentiable one_ne_zero) (ι z)).hasFDerivAt
-  have hR := hg'.comp_hasDerivAt 0 (hasDerivAt_line (ι z) (WithLp.toLp 2 (w', 0)) 0)
+  have hR := hg'.comp_hasDerivAt (f := fun t : ℝ ↦ ι z + t • (WithLp.toLp 2 (w', 0) : EN m)) 0
+    (hasDerivAt_line (ι z) (WithLp.toLp 2 (w', 0)) 0)
   have hR' : HasDerivAt (fun t : ℝ ↦ f (ι (z + t • w')))
       (fderiv ℝ f (ι z) (WithLp.toLp 2 (w', 0))) 0 := by
     refine HasDerivAt.congr_of_eventuallyEq hR (Eventually.of_forall fun t ↦ ?_)
@@ -416,7 +417,7 @@ theorem fderiv_shear_horizontal {g : (EM m) → ℝ} (hg : ContDiff ℝ 1 g)
       (fderiv ℝ (shear g u) p v) 0 := by
     have hf' : HasFDerivAt (shear g u) (fderiv ℝ (shear g u) p) (p + (0 : ℝ) • v) := by
       simpa using (((contDiff_shear hg hu).differentiable one_ne_zero) p).hasFDerivAt
-    have h := hf'.comp_hasDerivAt 0 (hasDerivAt_line p v 0)
+    have h := hf'.comp_hasDerivAt (f := fun t : ℝ ↦ p + t • v) 0 (hasDerivAt_line p v 0)
     exact h
   -- the same curve written through the graph coordinates
   have hcurve : ∀ t : ℝ, shear g u (p + t • v)
@@ -431,7 +432,8 @@ theorem fderiv_shear_horizontal {g : (EM m) → ℝ} (hg : ContDiff ℝ 1 g)
       (fderiv ℝ g (horiz p) w') 0 := by
     have hgd : HasFDerivAt g (fderiv ℝ g (horiz p)) (horiz p + (0 : ℝ) • w') := by
       simpa using ((hg.differentiable one_ne_zero) (horiz p)).hasFDerivAt
-    simpa using (hgd.comp_hasDerivAt 0 (hasDerivAt_line (horiz p) w' 0)).add_const (vert p)
+    simpa using (hgd.comp_hasDerivAt (f := fun t : ℝ ↦ horiz p + t • w') 0
+      (hasDerivAt_line (horiz p) w' 0)).add_const (vert p)
   have hγ1 : HasDerivAt (fun t : ℝ ↦ horiz p + t • w') w' 0 := hasDerivAt_line _ _ 0
   have hpair := hγ1.prodMk hγ2
   have htoLp : HasDerivAt
@@ -441,13 +443,15 @@ theorem fderiv_shear_horizontal {g : (EM m) → ℝ} (hg : ContDiff ℝ 1 g)
         ((WithLp.prodContinuousLinearEquiv 2 ℝ (EM m) ℝ).symm : ((EM m) × ℝ) →L[ℝ] (EN m))
         ((horiz p + (0 : ℝ) • w', g (horiz p + (0 : ℝ) • w') + vert p) : (EM m) × ℝ) :=
       (WithLp.prodContinuousLinearEquiv 2 ℝ (EM m) ℝ).symm.hasFDerivAt
-    exact hP.comp_hasDerivAt 0 hpair
+    exact hP.comp_hasDerivAt
+      (f := fun t : ℝ ↦ (horiz p + t • w', g (horiz p + t • w') + vert p)) 0 hpair
   have hu' : HasFDerivAt u
       (fderiv ℝ u (WithLp.toLp 2 (horiz p, g (horiz p) + vert p)))
       (WithLp.toLp 2 (horiz p + (0 : ℝ) • w', g (horiz p + (0 : ℝ) • w') + vert p) : (EN m)) := by
     simpa using ((hu.differentiable one_ne_zero)
       (WithLp.toLp 2 (horiz p, g (horiz p) + vert p))).hasFDerivAt
-  have hR := hu'.comp_hasDerivAt 0 htoLp
+  have hR := hu'.comp_hasDerivAt (f := fun t : ℝ ↦
+    (WithLp.toLp 2 (horiz p + t • w', g (horiz p + t • w') + vert p) : EN m)) 0 htoLp
   have hL' : HasDerivAt
       (fun t : ℝ ↦ u (WithLp.toLp 2 (horiz p + t • w', g (horiz p + t • w') + vert p)))
       (fderiv ℝ (shear g u) p v) 0 := by
@@ -493,7 +497,7 @@ theorem flat_vertical {g : (EM m) → ℝ} (hg : ContDiff ℝ 1 g) {u : (EN m) �
     show (∫ s : ℝ, R.indicator F (z, s)) = ∫ s in Iio (g z), F (z, s)
     rw [← integral_indicator measurableSet_Iio]
     refine integral_congr_ae (ae_of_all _ fun s ↦ ?_)
-    simp [Set.indicator_apply, hRdef, Set.mem_Iio, Set.mem_setOf_eq]
+    simp [Set.indicator_apply, hRdef, Set.mem_Iio, Set.mem_ofPred_eq]
   -- Step C: the inner FTC
   have hstepC : ∀ z : (EM m), ∫ s in Iio (g z), F (z, s) = u (graphMap g z) := by
     intro z
@@ -556,7 +560,7 @@ theorem flat_horizontal {g : (EM m) → ℝ} (hg : ContDiff ℝ 1 g) {u : (EN m)
     rwa [hcoe] at h
   have hSpre : Sh ⁻¹' R = R₀ := by
     ext q
-    simp only [hSh, hRdef, hR₀def, Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [hSh, hRdef, hR₀def, Set.mem_preimage, Set.mem_ofPred_eq]
     constructor <;> intro h <;> linarith
   have hstepB : ∫ q in R, F q ∂(volume.prod volume)
       = ∫ q in R₀, F (Sh q) ∂(volume.prod volume) := by

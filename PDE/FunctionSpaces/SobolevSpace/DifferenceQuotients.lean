@@ -91,7 +91,7 @@ theorem isOpen_halfSpace (d : ℕ+) (n : Fin d) : IsOpen (halfSpace d n) :=
 /-- Translation in a tangential direction `k ≠ n` preserves the half-space. -/
 theorem add_single_mem_halfSpace_iff {n k : Fin d} (hk : k ≠ n) (h : ℝ) (x : Fin d → ℝ) :
     x + Pi.single k h ∈ halfSpace d n ↔ x ∈ halfSpace d n := by
-  simp only [halfSpace, mem_setOf_eq, Pi.add_apply, Pi.single_eq_of_ne hk.symm, add_zero]
+  simp only [halfSpace, mem_ofPred_eq, Pi.add_apply, Pi.single_eq_of_ne hk.symm, add_zero]
 
 theorem translate_mem_Cc_inftyU {n k : Fin d} (hk : k ≠ n) (h : ℝ) {φ : (Fin d → ℝ) → ℝ}
     (hφ : φ ∈ Cc_inftyU d (halfSpace d n)) : translate h k φ ∈ Cc_inftyU d (halfSpace d n) := by

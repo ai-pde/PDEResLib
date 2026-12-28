@@ -212,7 +212,7 @@ theorem eq_zero_of_tendsto_of_zeroSet {μ₀ : ℝ} (hμ₀ : 0 < μ₀) (w : �
     have hZm : MeasurableSet Z := measurableSet_zeroSet (w j)
     have hind : eLpNorm (Z.indicator fun _ ↦ c) 2 (μU d U)
         ≤ eLpNorm ((w j - v : WkpU d 1 2 U hU) : (Fin d → ℝ) → ℝ) 2 (μU d U) := by
-      refine eLpNorm_mono_ae ?_
+      refine eLpNorm_mono_ae (by fun_prop) ?_
       filter_upwards [WkpU.coeFn_sub' (w j) v, hc] with x hx1 hx2
       rw [hx1, hx2]
       by_cases hxZ : x ∈ Z

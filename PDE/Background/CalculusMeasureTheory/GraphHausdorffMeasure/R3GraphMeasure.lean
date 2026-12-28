@@ -157,7 +157,7 @@ lemma hasFDerivAt_capFun {z : E2} (hz : z ∈ unitDisk) :
   have heq : (1 / (2 * Real.sqrt (1 - ‖z‖ ^ 2))) • (-((2 : ℕ) • innerSL ℝ z))
       = (-(1 / Real.sqrt (1 - ‖z‖ ^ 2))) • innerSL ℝ z := by
     ext w
-    simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.neg_apply,
+    simp only [_root_.smul_apply, _root_.neg_apply,
       smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat]
     field_simp
   rw [heq] at h2
@@ -251,7 +251,7 @@ lemma lintegral_jac_capFun :
   have hpre : Fm ⁻¹' unitDisk = {p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 < 1} := by
     ext p
     simp only [Set.mem_preimage, unitDisk, Metric.mem_ball, dist_zero_right,
-      Set.mem_setOf_eq]
+      Set.mem_ofPred_eq]
     constructor
     · intro h
       have h2 : ‖(Fm p : E2)‖ ^ 2 < 1 := by nlinarith [norm_nonneg (Fm p : E2)]
@@ -302,7 +302,7 @@ lemma lintegral_jac_capFun :
     · have hm1 : ((p.1 * Real.cos p.2, p.1 * Real.sin p.2) : ℝ × ℝ)
           ∉ {p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 < 1} := by
         intro hmem
-        rw [Set.mem_setOf_eq, hsq] at hmem
+        rw [Set.mem_ofPred_eq, hsq] at hmem
         exact hlt (by nlinarith)
       have hm2 : p ∉ Set.Ioo (0:ℝ) 1 ×ˢ Set.Ioo (-Real.pi) Real.pi := by
         intro hmem
@@ -350,7 +350,7 @@ lemma sphere_eq_union :
     Metric.sphere (0 : E3') 1 = upperCap ∪ lowerCap ∪ equator := by
   ext ω
   simp only [mem_sphere_zero_iff_norm, upperCap, lowerCap, equator,
-    Set.mem_union, Set.mem_setOf_eq]
+    Set.mem_union, Set.mem_ofPred_eq]
   constructor
   · intro h
     rcases lt_trichotomy (ω 2) 0 with h2 | h2 | h2

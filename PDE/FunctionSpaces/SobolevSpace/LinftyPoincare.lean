@@ -64,7 +64,7 @@ theorem abs_le_of_tsupport_subset_slab {φ : (Fin d → ℝ) → ℝ} (hφ : Con
     have : Function.update x 0 t ∉ tsupport φ := by
       intro hmem
       have := hsupp hmem
-      simp only [Set.mem_setOf_eq, Function.update_self] at this
+      simp only [Set.mem_ofPred_eq, Function.update_self] at this
       exact not_le.mpr ht this
     have : φ (Function.update x 0 t) = 0 :=
       image_eq_zero_of_notMem_tsupport this
@@ -166,7 +166,7 @@ theorem norm_toLp_le_of_baseSet {R : ℝ} (hR : 0 ≤ R) (hUR : U ⊆ {x | |x 0|
       filter_upwards [enorm_ae_le_eLpNormEssSup (↑↑Df) (μU d U)] with y hy
       have h1 : ‖(↑↑Df : (Fin d → ℝ) → ℝ) y‖₊ ≤ (eLpNorm (↑↑Df) ⊤ (μU d U)).toNNReal := by
         rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hne_top]
-        rwa [eLpNorm_exponent_top]
+        rwa [eLpNorm_exponent_top (by fun_prop)]
       exact_mod_cast h1
     -- Step 2: |fderiv ℝ φ y (Pi.single 0 1)| ≤ M a.e. on U
     have hae_fderiv : ∀ᵐ y ∂(μU d U),
@@ -209,7 +209,7 @@ theorem norm_toLp_le_of_baseSet {R : ℝ} (hR : 0 ≤ R) (hUR : U ⊆ {x | |x 0|
   simp only [WkpU.toLp]
   rw [eLpNorm_congr_ae (WkpU.memLp f).coeFn_toLp]
   -- eLpNorm f ⊤ = eLpNorm φ ⊤ (they agree a.e.)
-  rw [eLpNorm_congr_ae hrepr, eLpNorm_exponent_top]
+  rw [eLpNorm_congr_ae hrepr, eLpNorm_exponent_top (by fun_prop)]
   -- eLpNormEssSup φ ≤ 2RM
   have hbound : eLpNormEssSup φ (μU d U) ≤ ENNReal.ofReal (2 * R * M) :=
     eLpNormEssSup_le_of_ae_bound (ae_of_all _ (fun y ↦ hφ_bound y))

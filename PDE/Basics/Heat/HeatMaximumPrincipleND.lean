@@ -7,7 +7,7 @@ import Mathlib.Analysis.Calculus.TangentCone.Pi
 
 
 open MeasureTheory Filter InnerProductSpace Measure Set
-open scoped Topology ENNReal Interval
+open scoped Topology ENNReal Interval Pointwise
 
 namespace Heat
 
@@ -328,7 +328,8 @@ lemma continuousOn_second_spatial_fderiv {n : ℕ} {l T : ℝ} {u : E n → ℝ 
     h_smooth.fderivWithin h_unique_T (by norm_num)
   have h_u1_C1 : ContDiffOn ℝ 1 u_1 (Ω_T n l T) :=
     (CompL1.contDiff.contDiffOn.comp h_fderiv_u_C1 (Set.mapsTo_univ _ _)).congr h_u1_eq
-  let CompL1_u1 := (ContinuousLinearMap.compL ℝ (E n) (E n × ℝ) (E n →L[ℝ] ℝ)).flip (ContinuousLinearMap.inl ℝ (E n) ℝ)
+  let CompL1_u1 : ((E n × ℝ) →L[ℝ] (E n →L[ℝ] ℝ)) →L[ℝ] (E n →L[ℝ] (E n →L[ℝ] ℝ)) :=
+    (ContinuousLinearMap.compL ℝ (E n) (E n × ℝ) (E n →L[ℝ] ℝ)).flip (ContinuousLinearMap.inl ℝ (E n) ℝ)
   have h_partial_u1_eq : Set.EqOn (fun p ↦ fderivWithin ℝ (fun x' ↦ u_1 (x', p.2)) (Ω_spatial n l) p.1)
       (fun p ↦ CompL1_u1 (fderivWithin ℝ u_1 (Ω_T n l T) p)) (Ω_T n l T) := by
     intro p hp
@@ -595,13 +596,15 @@ lemma heat_equation_no_top_edge_max
   have h_nhds : Ω_spatial_int n l ∈ 𝓝 x₀ := h_open_int.mem_nhds hx0_int
   have h_vxx_le : laplacian (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ ≤ 0 := by
     have h_map : Set.MapsTo (fun x' ↦ (x', T)) (Ω_spatial_int n l) (Ω_T n l T) := fun x' hx' ↦ Set.mk_mem_prod (mem_Omega_spatial_of_int n hx') (Set.right_mem_Icc.mpr hT.le)
-    have hc_u : ContDiffAt ℝ 2 (fun x' ↦ u x' T) x₀ := (h_smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn h_map).contDiffAt h_nhds
+    have hc_u : ContDiffAt ℝ 2 (fun x' ↦ u x' T) x₀ := (h_smooth.comp (f := fun x' ↦ (x', T))
+      (contDiff_id.prodMk contDiff_const).contDiffOn h_map).contDiffAt h_nhds
     have hc_v : ContDiffAt ℝ 2 (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ := hc_u.add (contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id))
     have h_max_x : IsLocalMax (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ :=
-      (show IsMaxOn (fun x ↦ u x T + ε * ‖x‖ ^ 2) (Ω_spatial_int n l) x₀ from fun x hx ↦ hmax (Set.mk_mem_prod (mem_Omega_spatial_of_int n hx) (Set.right_mem_Icc.mpr hT.le))).isLocalMax h_nhds
+      (isMaxOn_iff.2 fun x hx ↦ isMaxOn_iff.1 hmax (x, T) (Set.mk_mem_prod
+        (mem_Omega_spatial_of_int n hx) (Set.right_mem_Icc.mpr hT.le))).isLocalMax h_nhds
     exact local_max_implies_laplacian_nonpos n hc_v h_max_x
   have h_vt_ge : 0 ≤ derivWithin (fun t ↦ u x₀ t + ε * ‖x₀‖ ^ 2) (Iic T) T := by
-    erw [derivWithin_congr_set' T (eventually_of_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT)) fun y hy ↦ propext (Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h) (fun (h : y ∈ Icc 0 T) ↦ h.2)))]
+    erw [derivWithin_congr_set' T (eventually_of_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT)) fun y hy ↦ (Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h) (fun (h : y ∈ Icc 0 T) ↦ h.2)))]
     apply deriv_nonneg_of_isLocalMaxOn_Icc_right_S hT
     · have h_map_t : Set.MapsTo (fun t ↦ (x₀, t)) (Icc 0 T) (Ω_T n l T) := fun t ht ↦ Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht
       exact ((h_smooth.comp (contDiff_const.prodMk contDiff_id).contDiffOn h_map_t).of_le (by norm_num)).add contDiffOn_const
@@ -1000,7 +1003,7 @@ lemma parabolic_no_top_edge_max
   -- time slice: one-sided derivative from below is nonnegative at the max
   have h_vt_ge : 0 ≤ derivWithin (fun t ↦ v x₀ t) (Set.Iic T) T := by
     erw [derivWithin_congr_set' T (eventually_of_mem
-      (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT2)) fun y hy ↦ propext
+      (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT2)) fun y hy ↦
       (Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h)
         (fun (h : y ∈ Icc (T / 2) T) ↦ h.2)))]
     apply deriv_nonneg_of_isLocalMaxOn_Icc_right_general hT2

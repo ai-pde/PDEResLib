@@ -344,7 +344,8 @@ theorem le_coeffForm_self (hlam : 0 ≤ lam) (u : WkpU d 1 2 U hU) :
     exact MemLp.integrable_mul (Lp.memLp (gradComp u i)) (Lp.memLp (gradComp u i))
   rw [← integral_finsetSum _ fun i _ ↦ hsq_int i, ← integral_const_mul]
   apply integral_mono_ae
-  · exact Integrable.const_mul (integrable_finsetSum _ fun i _ ↦ hsq_int i) _
+  · exact Integrable.const_mul (integrable_finsetSum (f := fun i x ↦ ((gradComp u i : _) x) ^ 2)
+      _ fun i _ ↦ hsq_int i) _
   · exact integrable_finsetSum _ fun i _ ↦
       integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j
   · exact ae_of_all _ fun x ↦ by
@@ -381,7 +382,8 @@ theorem coeffForm_self_le (hlam : 0 ≤ lam) (u : WkpU d 1 2 U hU) :
   apply integral_mono_ae
   · exact integrable_finsetSum _ fun i _ ↦
       integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j
-  · exact Integrable.const_mul (integrable_finsetSum _ fun i _ ↦ hsq_int i) _
+  · exact Integrable.const_mul (integrable_finsetSum (f := fun i x ↦ ((gradComp u i : _) x) ^ 2)
+      _ fun i _ ↦ hsq_int i) _
   · exact ae_of_all _ fun x ↦ by
       dsimp only
       have h := A.upper x (fun i ↦ (gradComp u i : _) x)

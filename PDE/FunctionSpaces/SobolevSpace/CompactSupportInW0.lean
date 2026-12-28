@@ -93,7 +93,7 @@ theorem weakDeriv_ae_zero_outside {hU : IsOpen U} (v : WkpU d 1 p U hU) {K : Set
       filter_upwards [hv] with x hx
       by_cases hxK : x ∈ K
       · have hns : x ∉ tsupport ψ := fun h ↦ (hψs h).2 hxK
-        rw [fderiv_of_notMem_tsupport ℝ hns, ContinuousLinearMap.zero_apply, mul_zero]; rfl
+        rw [fderiv_of_notMem_tsupport ℝ hns, _root_.zero_apply, mul_zero]; rfl
       · rw [hx hxK, zero_mul]; rfl
     rw [h2] at h1
     have h3 : ∫ x in U, (WeakmultiderivU U v.val (fun _ : Fin 1 ↦ i)
@@ -126,7 +126,7 @@ theorem fderiv_mollify_eq_mollify_weakDeriv_of_compact [Fact (1 ≤ p)] {hU : Is
       filter_upwards [hopen.mem_nhds hx] with y hy
       exact mollify_eq_zero_of_ae_zero_outside_compact hU φ hv
         (fun h ↦ hy (thickening_subset_cthickening _ _ h))
-    rw [hev.fderiv_eq, fderiv_const_apply, ContinuousLinearMap.zero_apply]
+    rw [hev.fderiv_eq, fderiv_const_apply, _root_.zero_apply]
     rw [mollify_eq_zero_of_ae_zero_outside_compact hU φ (weakDeriv_ae_zero_outside v hK.isClosed hv i)
       (fun h ↦ hx (thickening_subset_cthickening _ _ h))]
 

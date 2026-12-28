@@ -349,8 +349,7 @@ lemma u_t_continuous {l T x₀ : ℝ} {u : ℝ → ℝ → ℝ}
         change derivWithin g (Iic T) t = derivWithin g (Icc 0 T) t
         symm
         apply derivWithin_congr_set' t
-        refine eventually_of_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds ht_pos)) (fun y hy ↦ ?_)
-        apply propext
+        refine eventually_of_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds (mem_Ioi.1 ht_pos))) (fun y hy ↦ ?_)
         change y ∈ Icc 0 T ↔ y ∈ Iic T
         rw [Set.mem_Icc, Set.mem_Iic]
         constructor
@@ -362,7 +361,6 @@ lemma u_t_continuous {l T x₀ : ℝ} {u : ℝ → ℝ → ℝ}
         apply derivWithin_congr_set' T
         refine eventually_of_mem
           (mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds hT (lt_add_one T))) (fun y hy ↦ ?_)
-        apply propext
         change y ∈ Icc 0 T ↔ y ∈ Iic T
         rw [Set.mem_Icc, Set.mem_Iic]
         constructor
@@ -423,12 +421,8 @@ lemma pde_boundary_val {l T α ε x₀ : ℝ} {u : ℝ → ℝ → ℝ}
         exact u_t_continuous hT hx_pos hx_lt hv_smooth
 
       -- 2. Spatial derivative: v_xx is continuous (from C2)
-      rw [show
-        (fun t ↦ α * deriv (fun x' ↦ deriv (fun x'' ↦ v x'' t) x') x₀) =
-        (fun _ ↦ α) * (fun t ↦ deriv (fun x' ↦ deriv (fun x'' ↦ v x'' t) x') x₀) by
-          ext t
-          simp [Pi.mul_apply]]
-      refine ContinuousWithinAt.mul continuousWithinAt_const ?_
+      refine ContinuousWithinAt.fun_mul
+        (g := fun t ↦ deriv (fun x' ↦ deriv (fun x'' ↦ v x'' t) x') x₀) continuousWithinAt_const ?_
       refine u_xx_continuous hT hl hx_pos hx_lt ?_
       dsimp [v]
       exact ContDiffOn.add h_smooth <|
@@ -559,7 +553,9 @@ lemma heat_equation_no_top_edge_max
     have h_vxx_le : deriv (deriv v_space) x₀ ≤ 0 :=
       (local_max_implies_second_deriv_nonpos (by
         subst hv_def
-        exact ((h_smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn fun x hx ↦ ⟨⟨hx.1.le, hx.2.le⟩, ⟨hT.le, le_rfl⟩⟩).contDiffAt
+        exact ((h_smooth.comp (f := fun x ↦ (x, T)) (s := Ioo 0 l)
+              (contDiff_id.prodMk contDiff_const).contDiffOn
+              fun x hx ↦ ⟨⟨hx.1.le, hx.2.le⟩, ⟨hT.le, le_rfl⟩⟩).contDiffAt
               (Ioo_mem_nhds hx0_pos hx0_lt)).add (contDiff_const.mul (contDiff_id.pow 2)).contDiffAt)
         ((show IsMaxOn v_space (Ioo 0 l) x₀ from fun x hx ↦ hmax (⟨⟨hx.1.le, hx.2.le⟩, ⟨hT.le, le_rfl⟩⟩ :
         (x, T) ∈ Ω_T l T)).isLocalMax (Ioo_mem_nhds hx0_pos hx0_lt))).2
@@ -568,7 +564,7 @@ lemma heat_equation_no_top_edge_max
       have h_vt_eq : derivWithin v_time (Iic T) T = derivWithin v_time (Icc 0 T) T :=
        derivWithin_congr_set' l (eventually_of_mem
         (mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds hT (lt_add_one T)))
-         fun y hy ↦ propext ⟨fun h ↦ ⟨hy.1.le, h⟩, fun h ↦ h.2⟩)
+         fun y hy ↦ ⟨fun h ↦ ⟨hy.1.le, h⟩, fun h ↦ h.2⟩)
       rw [h_vt_eq]
       exact deriv_nonneg_of_isLocalMaxOn_Icc_right hT (by
         subst hv_def

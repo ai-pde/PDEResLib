@@ -522,7 +522,7 @@ theorem norm_pullback_le [Fact (1 ≤ p)] (hr : ∀ i, 0 < r i) (hU : IsOpen U) 
   by_cases hnk : n ≤ k
   · have h1 : ∏ j, r (s j) ≤ (max 1 ‖r‖) ^ k := by
       calc ∏ j, r (s j) ≤ ∏ _j : Fin n, max 1 ‖r‖ :=
-            Finset.prod_le_prod (fun j _ ↦ (hr (s j)).le) (fun j _ ↦
+            Finset.prod_le_prod₀ (fun j _ ↦ (hr (s j)).le) (fun j _ ↦
               (le_abs_self _).trans ((norm_le_pi_norm r (s j)).trans (le_max_right _ _)))
         _ = (max 1 ‖r‖) ^ n := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
         _ ≤ (max 1 ‖r‖) ^ k := pow_le_pow_right₀ (le_max_left _ _) hnk

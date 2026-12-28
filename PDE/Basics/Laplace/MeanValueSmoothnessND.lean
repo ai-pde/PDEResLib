@@ -226,7 +226,7 @@ theorem integral_radialKernel_pos {ε : ℝ} (hε : 0 < ε) (x : EN m) :
       ≤ ∫ t in Metric.ball x ε, radialKernel ε hε (x - t) :=
     setIntegral_mono_set (HarmonicND.integrableOn_ball_of_continuousOn hηc.continuousOn)
       (ae_of_all _ fun t ↦ radialKernel_nonneg ε hε _)
-      (Metric.ball_subset_ball (by linarith)).eventuallyLE
+      (Eventually.of_forall (Metric.ball_subset_ball (by linarith)))
   rw [h1] at h2
   exact lt_of_lt_of_le (HarmonicND.volume_ball_pos x hδ) h2
 

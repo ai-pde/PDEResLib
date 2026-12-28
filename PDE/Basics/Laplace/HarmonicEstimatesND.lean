@@ -377,7 +377,7 @@ theorem norm_gradient_le_integral (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen O) 
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     calc |∫ y in Metric.ball x (r / 2), u y| ≤ ∫ y in Metric.ball x (r / 2), |u y| :=
           abs_integral_le_integral_abs
-      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y ↦ abs_nonneg _) hsub.eventuallyLE
+      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y ↦ abs_nonneg _) (Eventually.of_forall hsub)
   have hgrad := norm_gradient_le_sup hm hO hr2 hO2 hu hharm hM
   refine hgrad.trans (le_of_eq ?_)
   have hr0 : r ≠ 0 := hr.ne'
@@ -514,7 +514,7 @@ theorem le_of_mean_value_of_ball_subset {u : EN m → ℝ} {x₀ x : EN m} {R ρ
   have hα : 0 < α := volume_unitBall_pos
   have hmono : ∫ y in Metric.ball x ρ, u y ≤ ∫ y in Metric.ball x₀ R, u y :=
     setIntegral_mono_set hint
-      (ae_restrict_of_forall_mem Metric.isOpen_ball.measurableSet hu0) hsub.eventuallyLE
+      (ae_restrict_of_forall_mem Metric.isOpen_ball.measurableSet hu0) (Eventually.of_forall hsub)
   rw [hx, hx₀, volume_ball_toReal x hρ, volume_ball_toReal x₀ hR]
   have hρm : 0 < ρ ^ (m + 1) := pow_pos hρ _
   have hRm : 0 < R ^ (m + 1) := pow_pos hR _

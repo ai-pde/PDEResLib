@@ -181,8 +181,7 @@ theorem eLpNorm_diffQuot_le_const_mul (hU : IsOpen U) (hinv : IsTranslationInvar
   have hmp := hinv.measurePreserving hU.measurableSet h
   have hτ : AEStronglyMeasurable (fun x ↦ v (x + Pi.single k h)) (μU d U) :=
     hv.comp_measurePreserving hmp
-  have h1 := eLpNorm_sub_le (f := fun x ↦ v (x + Pi.single k h)) (g := v) (μ := μU d U) (p := p)
-    hτ hv hp1
+  have h1 := eLpNorm_sub_le (f := fun x ↦ v (x + Pi.single k h)) (g := v) (μ := μU d U) (p := p) hp1
   have h2 := eLpNorm_comp_measurePreserving (p := p) (g := v) hv hmp
   have h3 : eLpNorm (fun x ↦ v (x + Pi.single k h)) p (μU d U) = eLpNorm v p (μU d U) := h2
   rw [h3, ← two_mul] at h1

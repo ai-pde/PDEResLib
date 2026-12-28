@@ -74,7 +74,7 @@ theorem tendsto_eLpNorm_indicator_exhaustK_sub (hU : IsOpen U) {p : ℝ≥0∞} 
     · intro m
       have hm : AEMeasurable (fun x ↦ ‖g x - (exhaustK U m).indicator g x‖ₑ ^ p.toReal)
           (μU d U) :=
-        (hg.1.sub (hg.1.indicator (isCompact_exhaustK (U := U) m).measurableSet)).aemeasurable.enorm.pow_const _
+        (hg.aestronglyMeasurable.sub (hg.aestronglyMeasurable.indicator (isCompact_exhaustK (U := U) m).measurableSet)).aemeasurable.enorm.pow_const _
       exact hm
     · intro m
       refine ae_of_all _ fun x ↦ ?_
@@ -83,7 +83,7 @@ theorem tendsto_eLpNorm_indicator_exhaustK_sub (hU : IsOpen U) {p : ℝ≥0∞} 
       · simp [Set.indicator_of_mem hx]
       · simp [Set.indicator_of_notMem hx]
     · have := hg.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt] at this
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · have hmem : ∀ᵐ x ∂(μU d U), x ∈ U := by unfold μU; exact ae_restrict_mem hU.measurableSet
       filter_upwards [hmem] with x hx
@@ -92,7 +92,7 @@ theorem tendsto_eLpNorm_indicator_exhaustK_sub (hU : IsOpen U) {p : ℝ≥0∞} 
       simp [Set.indicator_of_mem hm, ENNReal.zero_rpow_of_pos hpR]
   have heq : ∀ m, eLpNorm (fun x ↦ g x - (exhaustK U m).indicator g x) p (μU d U)
       = (∫⁻ x, ‖g x - (exhaustK U m).indicator g x‖ₑ ^ p.toReal ∂(μU d U)) ^ (1 / p.toReal) :=
-    fun m ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+    fun m ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
     rw [ENNReal.zero_rpow_of_pos (by positivity)]
@@ -155,13 +155,13 @@ theorem exists_test_eLpNorm_sub_le (hU : IsOpen U) {p : ℝ≥0∞} (hp1 : 1 ≤
   have hsplit : (fun x ↦ g x - ψ x) = fun x ↦ (g x - h x) + (h x - ψ x) := by
     funext x; ring
   have hm1 : AEStronglyMeasurable (fun x ↦ g x - h x) (μU d U) :=
-    hg.1.sub (hg.1.indicator hK.measurableSet)
+    hg.aestronglyMeasurable.sub (hg.aestronglyMeasurable.indicator hK.measurableSet)
   have hm2 : AEStronglyMeasurable (fun x ↦ h x - ψ x) (μU d U) :=
-    ((hg.1.indicator hK.measurableSet).sub hψ_cont.aestronglyMeasurable)
+    ((hg.aestronglyMeasurable.indicator hK.measurableSet).sub hψ_cont.aestronglyMeasurable)
   calc eLpNorm (fun x ↦ g x - ψ x) p (μU d U)
       = eLpNorm (fun x ↦ (g x - h x) + (h x - ψ x)) p (μU d U) := by rw [hsplit]
     _ ≤ eLpNorm (fun x ↦ g x - h x) p (μU d U) + eLpNorm (fun x ↦ h x - ψ x) p (μU d U) :=
-        eLpNorm_add_le hm1 hm2 hp1
+        eLpNorm_add_le hp1
     _ ≤ η / 2 + η / 2 := by
         refine add_le_add (hm m le_rfl) ?_
         calc eLpNorm (fun x ↦ h x - ψ x) p (μU d U)

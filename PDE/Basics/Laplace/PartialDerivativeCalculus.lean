@@ -44,14 +44,14 @@ theorem pd_mul (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     pd k (fun y ↦ f y * g y) x = pd k f x * g x + f x * pd k g x := by
   unfold pd
   rw [fderiv_fun_mul hf hg]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   ring
 
 theorem pd_const_mul (c : ℝ) (hf : DifferentiableAt ℝ f x) :
     pd k (fun y ↦ c * f y) x = c * pd k f x := by
   unfold pd
   rw [fderiv_const_mul hf]
-  simp only [ContinuousLinearMap.smul_apply, smul_eq_mul]
+  simp only [_root_.smul_apply, smul_eq_mul]
 
 theorem pd_const (c : ℝ) : pd k (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) x = 0 := by
   unfold pd

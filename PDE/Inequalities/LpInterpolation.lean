@@ -117,7 +117,7 @@ theorem eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow {f : α → E} (hf : AEStrongly
     funext x
     rw [← Real.rpow_add_of_nonneg (norm_nonneg _) hApos.le hBpos.le]
     congr 1; rw [hAdef, hBdef]; ring
-  rw [hprod, eLpNorm_norm_rpow f hRpos, eLpNorm_norm_rpow f hApos, eLpNorm_norm_rpow f hBpos,
+  rw [hprod, eLpNorm_norm_rpow f (by fun_prop) hRpos, eLpNorm_norm_rpow f (by fun_prop) hApos, eLpNorm_norm_rpow f (by fun_prop) hBpos,
     one_mul, hoR, ENNReal.div_mul_cancel hoA0 ENNReal.ofReal_ne_top,
     ENNReal.div_mul_cancel hoB0 ENNReal.ofReal_ne_top, ENNReal.coe_one, one_mul] at hH
   -- take `R`-th roots
@@ -133,10 +133,10 @@ theorem MemLp.interpolate {f : α → E} {p q r : ℝ≥0∞} (hp : p ≠ 0) (hq
     (hfp : MemLp f p μ) (hfq : MemLp f q μ) {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1)
     (hr : r⁻¹ = ENNReal.ofReal a * p⁻¹ + ENNReal.ofReal (1 - a) * q⁻¹) :
     MemLp f r μ ∧ eLpNorm f r μ ≤ eLpNorm f p μ ^ a * eLpNorm f q μ ^ (1 - a) := by
-  have h := eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hfp.1 hp hq ha0 ha1 hr
-  refine ⟨⟨hfp.1, lt_of_le_of_lt h ?_⟩, h⟩
-  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ha0 hfp.2.ne)
-    (ENNReal.rpow_lt_top_of_nonneg (by linarith) hfq.2.ne)
+  have h := eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hfp.aestronglyMeasurable hp hq ha0 ha1 hr
+  refine ⟨⟨hfp.aestronglyMeasurable, lt_of_le_of_lt h ?_⟩, h⟩
+  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ha0 hfp.eLpNorm_ne_top)
+    (ENNReal.rpow_lt_top_of_nonneg (by linarith) hfq.eLpNorm_ne_top)
 
 /-- Real-valued form of the interpolation bound. -/
 theorem toReal_eLpNorm_le_of_interpolate {f : α → E} {p q r : ℝ≥0∞} (hp : p ≠ 0) (hq : q ≠ 0)
@@ -145,7 +145,7 @@ theorem toReal_eLpNorm_le_of_interpolate {f : α → E} {p q r : ℝ≥0∞} (hp
     (eLpNorm f r μ).toReal ≤ (eLpNorm f p μ).toReal ^ a * (eLpNorm f q μ).toReal ^ (1 - a) := by
   have h := (MemLp.interpolate hp hq hfp hfq ha0 ha1 hr).2
   rw [ENNReal.toReal_rpow, ENNReal.toReal_rpow, ← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ha0 hfp.2.ne)
-    (ENNReal.rpow_lt_top_of_nonneg (by linarith) hfq.2.ne)).ne h
+  exact ENNReal.toReal_mono (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ha0 hfp.eLpNorm_ne_top)
+    (ENNReal.rpow_lt_top_of_nonneg (by linarith) hfq.eLpNorm_ne_top)).ne h
 
 end Inequalities

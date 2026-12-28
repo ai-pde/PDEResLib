@@ -125,7 +125,7 @@ private lemma isCompact_dependenceTriangle (c x t : ℝ) (hc : 0 < c)
           ∩ ({p : ℝ × ℝ | x - c * (t - p.2) ≤ p.1}
             ∩ {p : ℝ × ℝ | p.1 ≤ x + c * (t - p.2)}) := by
       ext p
-      simp [dependenceTriangle, Set.mem_setOf_eq, and_assoc]
+      simp [dependenceTriangle, Set.mem_ofPred_eq, and_assoc]
     rw [this]
     exact ((h1.inter h2).inter (h3.inter h4))
   have hsub : dependenceTriangle c x t
@@ -142,7 +142,7 @@ private lemma dependenceTriangle_slice (c x t s : ℝ) (h0 : 0 ≤ s)
     (hst : s ≤ t) : {y : ℝ | (y, s) ∈ dependenceTriangle c x t}
       = Set.Icc (x - c * (t - s)) (x + c * (t - s)) := by
   ext y
-  simp [dependenceTriangle, Set.mem_setOf_eq, Set.mem_Icc, h0, hst, and_comm]
+  simp [dependenceTriangle, Set.mem_ofPred_eq, Set.mem_Icc, h0, hst, and_comm]
 
 /-- The double integral of a continuous function over the domain of
 dependence equals the iterated interval integral appearing in
@@ -299,15 +299,15 @@ lemma duhamel_aux_hasDerivAt_diagonal (v v' : ℝ → ℝ → ℝ)
   have cf₁ : ContinuousAt (↿F₁) (t, t) := by
     have h : Continuous fun w : ℝ × ℝ ↦ v w.2 w.1 :=
       hv.comp (continuous_snd.prodMk continuous_fst)
-    exact ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
+    exact ((StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
       h).continuousAt
   -- joint continuity of the parameter partial (continuity of the parametric primitive)
   have cf₂ : ContinuousAt (↿F₂) (t, t) := by
     have hprim : Continuous fun p : ℝ × ℝ ↦ ∫ s in (0:ℝ)..p.2, v' p.1 s :=
       intervalIntegral.continuous_parametric_primitive_of_continuous hv'
     have h : Continuous fun w : ℝ × ℝ ↦ ∫ s in (0:ℝ)..w.1, v' w.2 s :=
-      hprim.comp (continuous_snd.prodMk continuous_fst)
-    exact ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
+      hprim.comp (f := fun w : ℝ × ℝ ↦ (w.2, w.1)) (continuous_snd.prodMk continuous_fst)
+    exact ((StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
       h).continuousAt
   -- joint strict derivative of the two-variable primitive at `(t, t)`
   have hjoint := hasStrictFDerivAt_uncurry_coprod df₁ df₂ cf₁ cf₂
@@ -397,7 +397,7 @@ private lemma hasDerivAt_slice_x2 {G : ℝ × ℝ → ℝ} {x τ : ℝ}
   `duhamel_aux_hasDerivAt_diagonal`'s F₁/F₂ pattern.
 - v4.33 traps (carried): `⊤` means ω — `contDiffAt_infty.mp h k`, never
   `.of_le`; `.smulRightL` dot-notation dies on StrongDual coercion — write
-  `ContinuousLinearMap.smulRightL ℝ ℝ ℝ` explicitly; filter is `nhds`,
+  `StrongDual.smulRightL ℝ ℝ ℝ` explicitly; filter is `nhds`,
   not `𝓝`; coprod-CLM value goals need
   `show (F₁ t t) 1 + (F₂ t t) 1 = _` before `simp`. -/
 /-- **Joint `C²` regularity of the shifted Duhamel primitive.** For
@@ -433,9 +433,9 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
     fun _ ↦ by fun_prop
   -- === Slice C² facts ===
   have hgC2_t : ∀ x s : ℝ, ContDiff ℝ 2 (fun σ ↦ U x σ s) := fun x s ↦
-    (hUslice s).comp (contDiff_const.prodMk contDiff_id)
+    (hUslice s).comp (f := fun σ ↦ (x, σ)) (contDiff_const.prodMk contDiff_id)
   have hgC2_x : ∀ τ s : ℝ, ContDiff ℝ 2 (fun y ↦ U y τ s) := fun τ s ↦
-    (hUslice s).comp (contDiff_id.prodMk contDiff_const)
+    (hUslice s).comp (f := fun y ↦ (y, τ)) (contDiff_id.prodMk contDiff_const)
   -- === Continuity of shifted integrand families ===
   -- For t-diagonal: v(τ,s) = U x (τ-s) s, v'(τ,s) = ∂_τU x (τ-s) s, etc.
   have hv_t : ∀ x, Continuous (Function.uncurry fun τ s : ℝ ↦ U x (τ - s) s) :=
@@ -657,7 +657,7 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
         by fun_prop
       exact hUt_cont.comp hemb
     exact (intervalIntegral.continuous_parametric_primitive_of_continuous hUt_shift).comp
-      (continuous_id.prodMk continuous_snd)
+      (f := fun p : ℝ × ℝ ↦ (p, p.2)) (continuous_id.prodMk continuous_snd)
   have hFx_cont : Continuous Fx := by
     show Continuous fun p : ℝ × ℝ ↦ ∫ s in (0:ℝ)..p.2, deriv (fun y ↦ U y (p.2 - s) s) p.1
     have hUx_shift : Continuous (Function.uncurry fun (xt : ℝ × ℝ) (s : ℝ) ↦
@@ -666,7 +666,7 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
         by fun_prop
       exact hUx_cont.comp hemb
     exact (intervalIntegral.continuous_parametric_primitive_of_continuous hUx_shift).comp
-      (continuous_id.prodMk continuous_snd)
+      (f := fun p : ℝ × ℝ ↦ (p, p.2)) (continuous_id.prodMk continuous_snd)
   -- === HasFDerivAt for F at every point ===
   -- F' p = coprod of smulRight (Fx p) and smulRight (Ft p)
   set F' : ℝ × ℝ → (ℝ × ℝ →L[ℝ] ℝ) :=
@@ -692,10 +692,10 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
       exact (hDt x' t').hasFDerivAt
     -- continuity of the partial CLMs
     have cf_x : ContinuousAt (↿f₁) (x, t) :=
-      ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
+      ((StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
         hFx_cont).continuousAt
     have cf_t : ContinuousAt (↿f₂) (x, t) :=
-      ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
+      ((StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
         hFt_cont).continuousAt
     exact (hasStrictFDerivAt_uncurry_coprod df_x df_t cf_x cf_t).hasFDerivAt
   -- === SECOND DERIVATIVES: show Ft is C¹ and Fx is C¹ ===
@@ -814,9 +814,9 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
       Continuous (fun p ↦ ((1 : ℝ →L[ℝ] ℝ).smulRight (f₁ p)).coprod
         ((1 : ℝ →L[ℝ] ℝ).smulRight (f₂ p))) := by
     have h1 : Continuous (fun p ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (f₁ p)) :=
-      (ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp hf₁
+      (StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp hf₁
     have h2 : Continuous (fun p ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (f₂ p)) :=
-      (ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp hf₂
+      (StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp hf₂
     exact (ContinuousLinearMap.coprodEquivL (𝕜 := ℝ) (S := ℝ)
       (E := ℝ) (F := ℝ) (G := ℝ)).continuous.comp (h1.prodMk h2)
   -- Show Fx is C¹
@@ -842,10 +842,10 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
         (Filter.Eventually.of_forall fun w ↦ (hDx_Fx w.1 w.2).hasFDerivAt)
         (Filter.Eventually.of_forall fun w ↦ (hDt_Fx w.1 w.2).hasFDerivAt)
         (show ContinuousAt ↿g₁ (x, t) from
-          ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
+          ((StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
             hcont_DxFx).continuousAt)
         (show ContinuousAt ↿g₂ (x, t) from
-          ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
+          ((StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
             hcont_DtFx).continuousAt)).hasFDerivAt
   -- Show Ft is C¹
   have hFt_C1 : ContDiff ℝ 1 Ft := by
@@ -869,10 +869,10 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
         (Filter.Eventually.of_forall fun w ↦ (hDx_Ft w.1 w.2).hasFDerivAt)
         (Filter.Eventually.of_forall fun w ↦ (hDt_Ft w.1 w.2).hasFDerivAt)
         (show ContinuousAt ↿g₃ (x, t) from
-          ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
+          ((StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
             hcont_DxFt).continuousAt)
         (show ContinuousAt ↿g₄ (x, t) from
-          ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
+          ((StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp
             hcont_DtFt).continuousAt)).hasFDerivAt
   -- F' = L ∘ (Fx, Ft) where L is a CLM, hence F' is C¹
   have hF'_C1 : ContDiff ℝ 1 F' := by
@@ -882,8 +882,8 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
     set LL : ℝ × ℝ →L[ℝ] (ℝ × ℝ →L[ℝ] ℝ) :=
       (ContinuousLinearMap.coprodEquivL (𝕜 := ℝ) (S := ℝ) (E := ℝ) (F := ℝ) (G := ℝ)
         : ((ℝ →L[ℝ] ℝ) × (ℝ →L[ℝ] ℝ)) →L[ℝ] (ℝ × ℝ →L[ℝ] ℝ)) ∘L
-      (((ContinuousLinearMap.smulRightL ℝ ℝ ℝ) (1 : ℝ →L[ℝ] ℝ)).prodMap
-       ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ) (1 : ℝ →L[ℝ] ℝ)))
+      (((StrongDual.smulRightL ℝ ℝ ℝ) (1 : ℝ →L[ℝ] ℝ)).prodMap
+       ((StrongDual.smulRightL ℝ ℝ ℝ) (1 : ℝ →L[ℝ] ℝ)))
     have hF'_eq : F' = LL ∘ (fun p ↦ (Fx p, Ft p)) := by
       funext p
       simp only [F', LL, Function.comp_def]
@@ -937,7 +937,7 @@ theorem duhamel_principle_of_slice_contDiff (c : ℝ) (_hc : 0 < c)
     -- one-variable time slices are C²
     have hgC2 : ∀ s : ℝ, ContDiff ℝ 2 (fun σ ↦ U x σ s) := by
       intro s
-      exact (hUslice s).comp (contDiff_const.prodMk contDiff_id)
+      exact (hUslice s).comp (f := fun σ ↦ (x, σ)) (contDiff_const.prodMk contDiff_id)
     have hslice_v : ∀ s τ : ℝ, HasDerivAt (fun σ ↦ U x (σ - s) s)
         (deriv (fun σ ↦ U x σ s) (τ - s)) τ := by
       intro s τ
@@ -982,7 +982,7 @@ theorem duhamel_principle_of_slice_contDiff (c : ℝ) (_hc : 0 < c)
     -- one-variable space slices are C²
     have hgxC2 : ∀ τ s : ℝ, ContDiff ℝ 2 (fun y ↦ U y τ s) := by
       intro τ s
-      exact (hUslice s).comp (contDiff_id.prodMk contDiff_const)
+      exact (hUslice s).comp (f := fun y ↦ (y, τ)) (contDiff_id.prodMk contDiff_const)
     have hsliceX : ∀ s z : ℝ, HasDerivAt (fun σ ↦ U σ (t - s) s)
         (deriv (fun y ↦ U y (t - s) s) z) z := fun s z ↦
       (((hgxC2 (t - s) s).differentiable (by norm_num)) z).hasDerivAt
@@ -1329,8 +1329,8 @@ theorem isSolution_eq_dAlembertSource (c : ℝ) (hc : 0 < c)
       simpa using ((hasDerivAt_id τ).const_mul c).const_add x'
     have hminus : HasDerivAt (fun σ ↦ x' - c * σ) (-c) τ := by
       simpa using ((hasDerivAt_id τ).const_mul c).const_sub x'
-    have hd_plus := (hf₁_deriv (x' + c * τ) s).comp τ hplus
-    have hd_minus := (hf₁_deriv (x' - c * τ) s).comp τ hminus
+    have hd_plus := (hf₁_deriv (x' + c * τ) s).comp (h := fun σ ↦ x' + c * σ) τ hplus
+    have hd_minus := (hf₁_deriv (x' - c * τ) s).comp (h := fun σ ↦ x' - c * σ) τ hminus
     have hd := (hd_plus.add hd_minus).const_mul (1 / 2)
     exact hd.deriv.trans (by field_simp; ring)
   -- Joint continuity of ∂_ττ U

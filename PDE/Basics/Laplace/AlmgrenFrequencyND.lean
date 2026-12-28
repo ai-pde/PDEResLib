@@ -182,7 +182,7 @@ theorem hasDerivAt_sphereL2 (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u : E
     have hdu : DifferentiableAt ℝ u (0 + r • ω) := differentiableAt_of_contDiffOn hU hu1 hmem
     have h1 : (fun x ↦ u x ^ 2) = fun x ↦ u x * u x := funext fun x ↦ sq (u x)
     rw [h1, fderiv_fun_mul hdu hdu, inner_gradient_apply]
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul,
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul,
       zero_add, smul_smul, one_div_mul_cancel hr.ne', one_smul]
     ring
   have hψ' : ∫ ω in Metric.sphere (0 : EN m) 1, fderiv ℝ (fun x ↦ u x ^ 2) (0 + r • ω) ω ∂μHE[m]

@@ -326,8 +326,8 @@ theorem eLpNorm_mollify_le (φ : ContDiffBump (0 : Fin d → ℝ)) (hU : IsOpen 
   -- assemble
   have hext : eLpNorm (extZ U f) p volume = eLpNorm (f : (Fin d → ℝ) → ℝ) p (μU d U) :=
     eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet
-  rw [← hext, hmoll, eLpNorm_eq_lintegral_rpow_enorm hp0 hpt,
-    eLpNorm_eq_lintegral_rpow_enorm hp0 hpt]
+  rw [← hext, hmoll, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   calc (∫⁻ x, ‖(∫ t, f₀ t • φ.normed volume (x - t))‖ₑ ^ p.toReal)
       ≤ ∫⁻ x, (∫⁻ t, ‖f₀ t‖ₑ * ‖φ.normed volume (x - t)‖ₑ) ^ p.toReal := by
@@ -470,8 +470,8 @@ theorem eLpNorm_translate_sub_le {φ : (Fin d → ℝ) → ℝ}
       _ = ‖y‖ₑ ^ (2:ℝ) * ∫⁻ x, ‖fderiv ℝ φ x‖ₑ ^ (2:ℝ) := by
           rw [lintegral_const, hprob, mul_one]
   -- assemble the eLpNorms
-  rw [eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num),
-    eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num)]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
   have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
   rw [htwo]
   have hchain : (∫⁻ x, ‖φ (x + y) - φ x‖ₑ ^ (2:ℝ))
@@ -700,8 +700,8 @@ theorem eLpNorm_mollify_sub_le (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : Is
       rw [← sub_eq_add_neg]
     have hnegE : ‖(-s : Fin d → ℝ)‖ₑ = ‖s‖ₑ := by
       rw [← enorm_norm, norm_neg, enorm_norm]
-    rw [hcongr, hnegE, eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num),
-      eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num)] at hG3a
+    rw [hcongr, hnegE, eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop),
+      eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)] at hG3a
     have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
     rw [htwo] at hG3a
     have hpow := ENNReal.rpow_le_rpow hG3a (by norm_num : (0:ℝ) ≤ 2)
@@ -737,8 +737,8 @@ theorem eLpNorm_mollify_sub_le (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : Is
       _ = ENNReal.ofReal φb.rOut ^ (2:ℝ) * ∫⁻ x, ‖‖fderiv ℝ φ x‖‖ₑ ^ (2:ℝ) := by
           rw [lintegral_enorm_normed φb, mul_one]
   -- assemble the eLpNorms
-  rw [eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num),
-    eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num)]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
   have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
   rw [htwo]
   have hchain : (∫⁻ x, ‖mollify φb U f x - φ x‖ₑ ^ (2:ℝ))
@@ -894,7 +894,7 @@ theorem eLpNorm_fderiv_le_sum {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ
     exact h
   calc eLpNorm (fun x ↦ ‖fderiv ℝ φ x‖) 2 volume
       ≤ eLpNorm (fun x ↦ ∑ i, |fderiv ℝ φ x (Pi.single i 1)|) 2 volume := by
-        refine eLpNorm_mono fun x ↦ ?_
+        refine eLpNorm_mono (by fun_prop) fun x ↦ ?_
         rw [norm_norm, Real.norm_eq_abs]
         exact (opNorm_le_sum_single (fderiv ℝ φ x)).trans (le_abs_self _)
     _ = eLpNorm (∑ i, fun x ↦ |fderiv ℝ φ x (Pi.single i 1)|) 2 volume := by
@@ -902,7 +902,7 @@ theorem eLpNorm_fderiv_le_sum {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ
         funext x
         rw [Finset.sum_apply]
     _ ≤ ∑ i, eLpNorm (fun x ↦ |fderiv ℝ φ x (Pi.single i 1)|) 2 volume := by
-        refine eLpNorm_sum_le (fun i _ ↦ ?_) (by norm_num)
+        refine eLpNorm_sum_le (by norm_num)
         exact ((hicont i).abs).aestronglyMeasurable
     _ = ∑ i, eLpNorm (fun x ↦ fderiv ℝ φ x (Pi.single i 1)) 2 volume := by
         refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -911,7 +911,7 @@ theorem eLpNorm_fderiv_le_sum {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ
           refine eLpNorm_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
           dsimp only
           rw [Real.norm_eq_abs]
-        exact h1.trans (eLpNorm_norm _)
+        exact h1.trans (eLpNorm_norm _ (by fun_prop))
 
 /-! ## Mollification as a `μU`-integral, and linearity in the class -/
 

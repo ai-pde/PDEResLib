@@ -217,7 +217,8 @@ theorem hasDerivAt_comp_const_add_smul {Ψ : F → E} {y₀ : F} (hΨ : Differen
     (w : F) : HasDerivAt (fun t : ℝ ↦ Ψ (y₀ + t • w)) (fderiv ℝ Ψ y₀ w) 0 := by
   have h0 : HasFDerivAt Ψ (fderiv ℝ Ψ y₀) ((fun t : ℝ ↦ y₀ + t • w) 0) := by
     simpa using hΨ.hasFDerivAt
-  exact h0.comp_hasDerivAt 0 (DirectionalDerivative.hasDerivAt_line y₀ w 0)
+  exact h0.comp_hasDerivAt (f := fun t : ℝ ↦ y₀ + t • w) 0
+    (DirectionalDerivative.hasDerivAt_line y₀ w 0)
 
 end General
 

@@ -101,7 +101,7 @@ lemma eq_zero_of_nonneg_of_setIntegral_eq_zero (hΩ : IsOpen Ω)
     (ae_restrict_iff' hΩ.measurableSet).mp h_ae_zero
   refine absurd (measure_mono_null (fun y hy ↦ ?_) h_null) h_vol_pos.ne'
   rcases hy with ⟨hyΩ, hyf⟩
-  simp only [Set.mem_setOf_eq, Classical.not_imp]
+  simp only [Set.mem_ofPred_eq, Classical.not_imp]
   exact ⟨hyΩ, (Set.mem_preimage.mp hyf).ne'⟩
 
 set_option maxHeartbeats 1000000 in

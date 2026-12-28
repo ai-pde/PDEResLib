@@ -184,7 +184,7 @@ private lemma continuousAt_heatConvolutionHKND (hα : 0 < α)
   suffices h : ContinuousAt (fun p : E n × ℝ ↦ ∫ z : E n, heatKernelND α z p.2 * g (p.1 - z))
       (x₀, t₀) by
     exact h.congr (by
-      filter_upwards [(isOpen_univ.prod isOpen_Ioi).mem_nhds ⟨trivial, ht₀⟩]
+      filter_upwards [prod_mem_nhds univ_mem (Ioi_mem_nhds ht₀)]
         with ⟨x, t⟩ ⟨_, ht⟩; exact (h_conv_eq x t ht).symm)
   -- Dominated convergence
   let bound : E n → ℝ := fun z ↦
@@ -267,7 +267,7 @@ theorem continuousOn_heatExtND (hn : 0 < n) (hα : 0 < α) (hg : Continuous g) (
   rcases lt_or_eq_of_le hmem with ht₀_pos | ht₀_zero
   · -- Case t₀ > 0: use continuity of convolution
     exact (continuousAt_heatConvolutionHKND hα hg hB x₀ ht₀_pos |>.congr (by
-      filter_upwards [(isOpen_univ.prod isOpen_Ioi).mem_nhds ⟨trivial, ht₀_pos⟩]
+      filter_upwards [prod_mem_nhds univ_mem (Ioi_mem_nhds ht₀_pos)]
         with ⟨x, t⟩ ⟨_, ht⟩; exact (heatExtND_of_pos ht x).symm)).continuousWithinAt
   · -- Case t₀ = 0: combine trace limit and initial data continuity
     subst ht₀_zero; rw [ContinuousWithinAt]

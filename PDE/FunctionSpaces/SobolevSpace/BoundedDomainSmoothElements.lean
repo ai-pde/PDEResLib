@@ -175,10 +175,10 @@ theorem partialDeriv_affine (a : ℝ) (b : Fin d → ℝ) (i : Fin d) (x : Fin d
   simp only [partialDeriv]
   set L : (Fin d → ℝ) →L[ℝ] ℝ := ∑ j, b j • ContinuousLinearMap.proj j
   have hfL : (fun x : Fin d → ℝ ↦ a + ∑ j, b j * x j) = fun y ↦ a + L y := by
-    ext y; simp [L, ContinuousLinearMap.sum_apply, smul_apply,
+    ext y; simp [L, _root_.sum_apply, smul_apply,
       ContinuousLinearMap.proj_apply]
   rw [hfL, fderiv_const_add, ContinuousLinearMap.fderiv]
-  simp [L, ContinuousLinearMap.sum_apply, smul_apply,
+  simp [L, _root_.sum_apply, smul_apply,
     ContinuousLinearMap.proj_apply, Pi.single_apply, Finset.sum_ite_eq', smul_eq_mul]
 
 theorem constClass_weakDeriv (hU : IsOpen U) (hb : Bornology.IsBounded U) (c : ℝ) (i : Fin d) :

@@ -105,7 +105,7 @@ lemma hasFDerivAt_parametric_sphere_integral {Φ : EuclideanSpace ℝ (Fin 3) ×
         (ContinuousLinearMap.snd ℝ ℝ ℝ)
       have hfst : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
           (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω :=
-        (ContinuousLinearMap.smulRightL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3))
+        (StrongDual.smulRightL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3))
           (ContinuousLinearMap.fst ℝ ℝ ℝ)).continuous
       exact (ContinuousLinearMap.prodₗ (R := ℝ) (S := ℝ)
         (M := ℝ × ℝ) (M₂ := EuclideanSpace ℝ (Fin 3)) (M₃ := ℝ)).toContinuousLinearMap.continuous.comp
@@ -244,7 +244,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
     exact (ContinuousLinearMap.prodₗ (R := ℝ) (S := ℝ)
       (M := ℝ × ℝ) (M₂ := EuclideanSpace ℝ (Fin 3))
       (M₃ := ℝ)).toContinuousLinearMap.continuous.comp
-      ((ContinuousLinearMap.smulRightL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3))
+      ((StrongDual.smulRightL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3))
         (ContinuousLinearMap.fst ℝ ℝ ℝ)).continuous.prodMk continuous_const)
 
   -- Operator norm of sphereSlope ω ≤ 1 for ω on unit sphere
@@ -289,8 +289,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
         ((continuous_const.add (continuous_snd.fst.smul continuous_fst)).prodMk continuous_snd.snd)
     have h_sl : Continuous fun (wq : EuclideanSpace ℝ (Fin 3) × (ℝ × ℝ)) ↦
         sphereSlope wq.1 := h_slope_cont.comp continuous_fst
-    have h_inner := (ContinuousLinearMap.compL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3) × ℝ)
-      ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂ h_fΨ h_sl
+    have h_inner := h_fΨ.clm_comp h_sl
     have hR_wq := ((ContinuousLinearMap.compL ℝ (ℝ × ℝ)
       (EuclideanSpace ℝ (Fin 3) × ℝ) ℝ).flip.continuous).comp h_sl
     exact (ContinuousLinearMap.compL ℝ (ℝ × ℝ)
@@ -326,8 +325,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
     exact (ContinuousLinearMap.compL ℝ (ℝ × ℝ)
       ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ)
       ((ℝ × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂ hR_cont
-      ((ContinuousLinearMap.compL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3) × ℝ)
-        ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂ h_fΨ' h_slope_cont)
+      (h_fΨ'.clm_comp h_slope_cont)
 
   -- Slice continuity for F'' integrand (q-slice for fixed ω)
   have hslice_F''_q : ∀ ω : EuclideanSpace ℝ (Fin 3), Continuous fun q' : ℝ × ℝ ↦
@@ -340,9 +338,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
     exact (ContinuousLinearMap.compL ℝ (ℝ × ℝ)
       ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ)
       ((ℝ × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂ continuous_const
-      ((ContinuousLinearMap.compL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3) × ℝ)
-        ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂
-        h_fΨ_ω continuous_const)
+      (h_fΨ_ω.clm_comp continuous_const)
 
   -- Show ContDiff ℝ ↑1 F'. First cast ↑1 to the literal 1 in ℕ∞ω
   rw [show (↑(1 : ℕ) : WithTop ℕ∞) = 1 from Nat.cast_one, contDiff_one_iff_hasFDerivAt]
@@ -513,7 +509,7 @@ theorem hasDerivAt_sphericalMeanW_zero {c : ℝ}
     have hslice : ContDiff ℝ 2 (fun r : ℝ ↦
         ∫ ω in Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
           u (x₀ + r • ω) t ∂surfaceArea) :=
-      hI.comp (contDiff_id.prodMk contDiff_const)
+      hI.comp (f := fun r : ℝ ↦ (r, t)) (contDiff_id.prodMk contDiff_const)
     exact (hslice.differentiable (by norm_num) _).const_mul (1 / (4 * π))
   have hprod : HasDerivAt (fun r ↦ r * timeSphericalMean u x₀ r t)
       (1 * timeSphericalMean u x₀ 0 t + 0 * deriv (fun r ↦ timeSphericalMean u x₀ r t) 0) 0 :=
@@ -555,7 +551,7 @@ theorem contDiff_meanData {φ : EuclideanSpace ℝ (Fin 3) → ℝ}
         φ (x₀ + s • ω) ∂surfaceArea) := by
     have hembed : ContDiff ℝ 2 (fun s : ℝ ↦ (s, (0 : ℝ))) :=
       contDiff_id.prodMk contDiff_const
-    exact hI.comp hembed
+    exact hI.comp (f := fun s : ℝ ↦ (s, (0 : ℝ))) hembed
   -- meanData φ x₀ s = (1/(4π)) * (that C² function s)
   -- Show the goal function equals constant * hslice
   suffices h : ContDiff ℝ 2 (fun s ↦ 1 / (4 * π) *
@@ -591,7 +587,7 @@ theorem deriv_meanData {φ : EuclideanSpace ℝ (Fin 3) → ℝ}
     exact (ContinuousLinearMap.prodₗ (R := ℝ) (S := ℝ)
       (M := ℝ × ℝ) (M₂ := EuclideanSpace ℝ (Fin 3))
       (M₃ := ℝ)).toContinuousLinearMap.continuous.comp
-      ((ContinuousLinearMap.smulRightL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3))
+      ((StrongDual.smulRightL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3))
         (ContinuousLinearMap.fst ℝ ℝ ℝ)).continuous.prodMk continuous_const)
   have hcont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
       (fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ ↦ φ p.1) (x₀ + r • ω, (0 : ℝ))).comp

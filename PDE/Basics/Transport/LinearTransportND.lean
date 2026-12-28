@@ -138,6 +138,9 @@ private lemma hasFDerivAt_charPrimND_param
     fun ξ ↦ (continuous_shiftedPartialND hf).comp
       (continuous_const.prodMk continuous_id)
   exact intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (F := fun ξ s ↦ f (ξ + s • b) s)
+    (F' := fun ξ s ↦ fderiv ℝ (Function.uncurry f) (ξ + s • b, s) ∘L
+      ContinuousLinearMap.inl ℝ E ℝ)
     (Metric.ball_mem_nhds ξ₀ one_pos)
     (Eventually.of_forall fun ξ ↦
       (hcont_slice ξ).aestronglyMeasurable.restrict)
@@ -176,7 +179,7 @@ private lemma hasFDerivAt_charPrimND
     (intervalIntegral.continuous_parametric_primitive_of_continuous
       (continuous_shiftedPartialND hf)).continuousAt
   have cf₂ : ContinuousAt ↿W₂ q :=
-    ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ
+    ((StrongDual.smulRightL ℝ ℝ ℝ
         (1 : ℝ →L[ℝ] ℝ)).continuous.comp
       (continuous_shiftedND hf)).continuousAt
   exact (hasStrictFDerivAt_uncurry_coprod
@@ -196,10 +199,12 @@ private lemma continuous_charPrimNDDeriv
         fderiv ℝ (Function.uncurry f) (q.1 + s • b, s) ∘L
           ContinuousLinearMap.inl ℝ E ℝ) :=
     intervalIntegral.continuous_parametric_primitive_of_continuous
+      (f := fun (ξ : E) (s : ℝ) ↦ fderiv ℝ (Function.uncurry f) (ξ + s • b, s) ∘L
+        ContinuousLinearMap.inl ℝ E ℝ)
       (continuous_shiftedPartialND hf)
   have h2 : Continuous (fun q : E × ℝ ↦
       (1 : ℝ →L[ℝ] ℝ).smulRight (f (q.1 + q.2 • b) q.2)) :=
-    (ContinuousLinearMap.smulRightL ℝ ℝ ℝ
+    (StrongDual.smulRightL ℝ ℝ ℝ
       (1 : ℝ →L[ℝ] ℝ)).continuous.comp (continuous_shiftedND hf)
   exact (ContinuousLinearMap.coprodEquivL (S := ℝ) (G := ℝ)
     (F := ℝ)).continuous.comp (h1.prodMk h2)

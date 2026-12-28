@@ -131,7 +131,7 @@ theorem measure_zeroSet_mul_sq_average_le (u : HkU d 1 B Metric.isOpen_ball) :
         rw [setIntegral_const, smul_eq_mul, measureReal_def, hμ, μU, Measure.restrict_eq_self _ hEB]
     _ = ∫ x in E, ((u : (Fin d → ℝ) → ℝ) x - c) ^ 2 ∂μ := by
         refine setIntegral_congr_fun hEm fun x hx ↦ ?_
-        simp only [hE, mem_setOf_eq] at hx
+        simp only [hE, mem_ofPred_eq] at hx
         rw [hx.2, zero_sub, neg_sq]
     _ ≤ ∫ x, ((u : (Fin d → ℝ) → ℝ) x - c) ^ 2 ∂μ :=
         setIntegral_le_integral hsq (Eventually.of_forall fun x ↦ sq_nonneg _)

@@ -101,8 +101,7 @@ theorem isClosed_aeBoundedSet [Fact (1 ≤ p)] (C : ℝ) :
   have hsn : Tendsto (fun n ↦ eLpNorm (⇑(w n) - ⇑wlim) p μ) atTop (𝓝 0) :=
     (Lp.tendsto_Lp_iff_tendsto_eLpNorm' w wlim).mp hlim
   have hmeas : TendstoInMeasure μ (fun n ↦ ⇑(w n)) atTop ⇑wlim :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 (fun n ↦ Lp.aestronglyMeasurable (w n))
-      (Lp.aestronglyMeasurable wlim) hsn
+    tendstoInMeasure_of_tendsto_eLpNorm hp0 hsn
   obtain ⟨ns, -, hae⟩ := hmeas.exists_seq_tendsto_ae
   have hall : ∀ᵐ t ∂μ, ∀ i, ‖w (ns i) t‖ ≤ C := ae_all_iff.mpr fun i ↦ hw (ns i)
   show ∀ᵐ t ∂μ, ‖wlim t‖ ≤ C

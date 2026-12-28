@@ -218,7 +218,9 @@ theorem hasFDerivAt_x_heatConvolutionHKND_of_bounded (hα : 0 < α) (ht : 0 < t)
   have h_diff : ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1,
       HasFDerivAt (fun x'' ↦ heatKernelND α (x'' - y) t * g y) (g y • F (x' - y)) x' :=
     diff_HKgradND_mul g ht hα
-  exact hasFDerivAt_integral_of_dominated_of_fderiv_le (Metric.ball_mem_nhds x zero_lt_one)
+  exact hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (F := fun x' y ↦ heatKernelND α (x' - y) t * g y) (F' := fun x' y ↦ g y • F (x' - y))
+    (Metric.ball_mem_nhds x zero_lt_one)
     hF_meas hF_int hF'_meas h_bound h_int h_diff
 
 /-- **Gradient under the integral**: `∇u(x,t) = ∫ g(y) ∇K(x−y,t) dy` for bounded measurable `g`. -/
@@ -402,7 +404,9 @@ theorem hasDerivAt_t_heatConvolutionHKND_of_bounded (hα : 0 < α) (ht : 0 < t)
   have h_diff : ∀ᵐ y ∂volume, ∀ τ ∈ Metric.ball t (t / 2),
       HasDerivAt (fun τ' ↦ heatKernelND α (x - y) τ' * g y) (HKtND α (x - y) τ * g y) τ :=
     diff_HKtND_mul g ht hα
-  exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le mem_nhds hF_meas hF_int hF'_meas
+  exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (F := fun τ y ↦ heatKernelND α (x - y) τ * g y) (F' := fun τ y ↦ HKtND α (x - y) τ * g y)
+    mem_nhds hF_meas hF_int hF'_meas
     h_bound h_int h_diff).2
 
 /-! ### Second derivatives and the heat equation -/
@@ -492,7 +496,9 @@ theorem hasFDerivAt_gradient_heatConvolutionHKND_of_bounded (hα : 0 < α) (ht :
     filter_upwards [diff_HKlaplacianND_mul (x := x) g ht hα] with y hy
     intro x' hx'
     exact hy x' hx'
-  exact hasFDerivAt_integral_of_dominated_of_fderiv_le (Metric.ball_mem_nhds x zero_lt_one)
+  exact hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (F := fun x' y ↦ g y • HKgradND α (x' - y) t) (F' := fun x' y ↦ g y • HKhessianND α (x' - y) t)
+    (Metric.ball_mem_nhds x zero_lt_one)
     hF_meas hF_int hF'_meas h_bound h_int h_diff
 
 /-- The trace commutes with the integral of `g(y) • ∇²K(x−y,t)`. -/

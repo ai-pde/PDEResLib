@@ -173,7 +173,7 @@ instance instHasTemperateGrowth (s : ℝ) : (hsMeasure V s).HasTemperateGrowth :
 theorem eLpNorm_two_hsMeasure (s : ℝ) (F : V → ℂ) :
     eLpNorm F 2 (hsMeasure V s) =
       (∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop)]
   simp only [ENNReal.toReal_ofNat]
   rw [lintegral_hsMeasure]
 
@@ -350,7 +350,7 @@ theorem toL2_injective (hs : 0 ≤ s) : Function.Injective (toL2 V hs) := by
 
 theorem memLp_fourierFn {f : Lp ℂ 2 (volume : Measure V)} (hf : FourierSobolevL2.MemHs s f) :
     MemLp (FourierSobolevL2.fourierFn f) 2 (hsMeasure V s) := by
-  refine ⟨(Lp.memLp _).1.mono_ac (hsMeasure_absolutelyContinuous s), ?_⟩
+  refine ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_)
   rw [eLpNorm_two_hsMeasure]
   exact FourierSobolevL2.hsENorm_lt_top hf
 
@@ -404,7 +404,7 @@ variable {s : ℝ}
 
 theorem memLp_fourier_of_integrable {g : V → ℂ} (hg : Integrable g)
     (h : HsMultiplication.hsENormSqFn s g < ⊤) : MemLp (𝓕 g) 2 (hsMeasure V s) := by
-  refine ⟨(FourierL2.continuous_fourier_of_integrable hg).aestronglyMeasurable, ?_⟩
+  refine ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_)
   rw [eLpNorm_two_hsMeasure]
   exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h.ne
 

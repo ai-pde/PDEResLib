@@ -119,7 +119,7 @@ private lemma mem_closedCube_iff {c : EM m} {t : ℝ} {x : EM m} :
     x ∈ closedCube c t ↔
       ∀ l, (c l - t / 2 ≤ x l ∧ x l ≤ c l + t / 2) := by
   unfold closedCube
-  rw [Set.mem_setOf_eq]
+  rw [Set.mem_ofPred_eq]
   refine forall_congr' fun l ↦ ?_
   rw [abs_le]
   constructor
@@ -131,7 +131,7 @@ private lemma mem_openCube_iff {c : EM m} {t : ℝ} {x : EM m} :
     x ∈ openCube c t ↔
       ∀ l, (c l - t / 2 < x l ∧ x l < c l + t / 2) := by
   unfold openCube
-  rw [Set.mem_setOf_eq]
+  rw [Set.mem_ofPred_eq]
   refine forall_congr' fun l ↦ ?_
   rw [abs_lt]
   constructor

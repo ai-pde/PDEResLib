@@ -70,7 +70,7 @@ theorem eLpNorm_convolution_normed_le (φ : ContDiffBump (0 : Fin d → ℝ))
   have hpR : 1 ≤ p.toReal := by
     rw [← ENNReal.toReal_one]
     exact ENNReal.toReal_mono hpt hp1
-  rw [hconv, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt]
+  rw [hconv, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop), eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   calc (∫⁻ x, ‖(∫ t, g₀ t • φ.normed volume (x - t))‖ₑ ^ p.toReal)
       ≤ ∫⁻ x, (∫⁻ t, ‖g₀ t‖ₑ * ‖φ.normed volume (x - t)‖ₑ) ^ p.toReal := by
@@ -203,7 +203,7 @@ theorem tendsto_eLpNorm_convolution_sub_of_continuous
   -- pass to the `eLpNorm`
   have heq : ∀ n, eLpNorm (fun x ↦ conv n x - h x) p volume
       = (∫⁻ x, ‖conv n x - h x‖ₑ ^ p.toReal) ^ (1 / p.toReal) := fun n ↦
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)
   show Tendsto (fun n ↦ eLpNorm (fun x ↦ conv n x - h x) p volume) atTop (𝓝 0)
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
@@ -281,12 +281,12 @@ theorem tendsto_eLpNorm_convolution_normed_sub
           ((g - h) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x
           + ((h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x)) p volume
         + eLpNorm (fun x ↦ h x - g x) p volume :=
-        eLpNorm_add_le (hm1.add hm2) hm3 hp1
+        eLpNorm_add_le hp1
     _ ≤ (eLpNorm ((g - h) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) p volume
           + eLpNorm (fun x ↦
             (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x) p volume)
         + eLpNorm (fun x ↦ h x - g x) p volume :=
-        add_le_add (eLpNorm_add_le hm1 hm2 hp1) le_rfl
+        add_le_add (eLpNorm_add_le hp1) le_rfl
     _ ≤ (ε / 3 + ε / 3) + ε / 3 := add_le_add (add_le_add h1 hn) h3
     _ = ε := ENNReal.add_thirds ε
 
@@ -435,7 +435,7 @@ theorem tendsto_setIntegral_abs_mollify_sub (hU : IsOpen U) {f : (Fin d → ℝ)
           setIntegral_le_integral hint.norm (ae_of_all _ fun x ↦ abs_nonneg _)
       _ = (eLpNorm (fun x ↦
             (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x) 1 volume).toReal := by
-          rw [eLpNorm_one_eq_lintegral_enorm, ← integral_norm_eq_lintegral_enorm hint.1]
+          rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), ← integral_norm_eq_lintegral_enorm hint.1]
           simp [Real.norm_eq_abs]
   have hlim : Tendsto (fun n ↦ (eLpNorm (fun x ↦
       (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (Mollifier.stdBumpSeq (d := d) n).normed volume) x

@@ -172,7 +172,7 @@ theorem integral_primitive_mul_deriv {a b : ℝ} {g : ℝ → ℝ} (hg : Integra
     refine setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ ?_
     have hFx : (fun t ↦ F (x, t)) = (Ioc a x).indicator fun t ↦ deriv φ x * g t := by
       funext t
-      simp only [hFdef, hSdef, Set.indicator, Set.mem_setOf_eq, Set.mem_Ioc]
+      simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, Set.mem_Ioc]
     rw [hFx, integral_indicator measurableSet_Ioc, integral_const_mul,
       ← intervalIntegral.integral_of_le hx.1.le, mul_comm]
   -- Step 2: Fubini
@@ -184,7 +184,7 @@ theorem integral_primitive_mul_deriv {a b : ℝ} {g : ℝ → ℝ} (hg : Integra
     by_cases hat : a < t
     · have hFt : (fun x ↦ F (x, t)) = (Ici t).indicator fun x ↦ deriv φ x * g t := by
         funext x
-        simp only [hFdef, hSdef, Set.indicator, Set.mem_setOf_eq, Set.mem_Ici, hat, true_and]
+        simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, Set.mem_Ici, hat, true_and]
       rw [hFt, integral_indicator measurableSet_Ici, Measure.restrict_restrict measurableSet_Ici]
       by_cases htb : t < b
       · have hset : Ici t ∩ Ioo a b = Ico t b := by
@@ -209,7 +209,7 @@ theorem integral_primitive_mul_deriv {a b : ℝ} {g : ℝ → ℝ} (hg : Integra
           hφ0 t (fun h ↦ htb h.2), mul_zero, neg_zero]
     · have hFt : (fun x ↦ F (x, t)) = fun _ ↦ (0 : ℝ) := by
         funext x
-        simp only [hFdef, hSdef, Set.indicator, Set.mem_setOf_eq, hat, false_and, if_false]
+        simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, hat, false_and, if_false]
       rw [hFt, integral_zero, hg0 t (fun h ↦ hat h.1), zero_mul, neg_zero]
   -- Step 4: assemble
   rw [h1, h2]

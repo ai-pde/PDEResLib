@@ -452,7 +452,7 @@ lemma integrable_heatKernel_mul_of_Linfty
         = (fun y ↦ |g y| * heatKernel α (x - y) t) := by
       ext y; exact mul_comm _ _
     rw [h_fun]
-    exact Integrable.smul_of_top_right
+    exact Integrable.mul_of_top_right
          (integrable_heatKernel_slice hα ht x) (Linfty_g)
 
 
@@ -461,7 +461,7 @@ lemma integrable_heatKernel_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : ℝ ↦ heatKernel α (x - y) t * g y) := by
-   exact Integrable.smul_of_top_right hg (Linfty_heatKernel hα ht)
+   exact Integrable.mul_of_top_right hg (Linfty_heatKernel hα ht)
 
 
 lemma aestronglyMeasurable_heatKernel_mul
@@ -490,7 +490,7 @@ lemma integ_HKt_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : ℝ ↦ HKt α (x - y) t * g y) := by
-   exact Integrable.smul_of_top_right hg (HKt_Linfinity_bound ht hα)
+   exact Integrable.mul_of_top_right hg (HKt_Linfinity_bound ht hα)
 
 
 lemma aestronglyMeasurable_HKx_mul
@@ -505,7 +505,7 @@ lemma integ_HKx_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : ℝ ↦ HKx α (x - y) t * g y) := by
-   exact Integrable.smul_of_top_right hg (HKx_Linfinity_bound ht hα)
+   exact Integrable.mul_of_top_right hg (HKx_Linfinity_bound ht hα)
 
 
 lemma aestronglyMeasurable_HKxx_mul
@@ -520,7 +520,7 @@ lemma integ_HKxx_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : ℝ ↦ HKxx α (x - y) t * g y) := by
-   exact Integrable.smul_of_top_right hg (HKxx_Linfinity_bound ht hα)
+   exact Integrable.mul_of_top_right hg (HKxx_Linfinity_bound ht hα)
 
 end Integrability
 
@@ -660,6 +660,7 @@ lemma swap_t_heatKernel
       simpa using (hg.abs).const_mul ((3 / t) * (c α (t/2)))
 
     have result := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+      (F := fun τ y ↦ heatKernel α (x - y) τ * g y) (F' := fun τ y ↦ HKt α (x - y) τ * g y)
       mem_nhds meas_HK_mul integ_HK_mul meas_HKt_mul dominate_fun Integ_dominate_fun diff_HK_mul'
 
     exact result.2
@@ -719,6 +720,7 @@ lemma swap_x_heatKernel
 
     have result :=
       hasDerivAt_integral_of_dominated_loc_of_deriv_le
+        (F := fun x' y ↦ heatKernel α (x' - y) t * g y) (F' := fun x' y ↦ HKx α (x' - y) t * g y)
         mem_nhds
         meas_HK_mul
         integ_HK_mul
@@ -780,6 +782,7 @@ lemma swap_xx_heatKernel
 
     have result :=
       hasDerivAt_integral_of_dominated_loc_of_deriv_le
+        (F := fun x' y ↦ HKx α (x' - y) t * g y) (F' := fun x' y ↦ HKxx α (x' - y) t * g y)
         mem_nhds
         meas_HKx_mul
         integ_HKx_mul

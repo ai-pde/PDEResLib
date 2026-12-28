@@ -56,7 +56,7 @@ theorem integral_integral_swap_triangle {W : ℝ → ℝ → ℝ} {t : ℝ} (ht 
     · rw [indicator_of_mem hs, intervalIntegral.integral_of_le hs.2, integral_Ioc_eq_integral_Ioo,
         ← integral_indicator measurableSet_Ioo]
       congr 1; ext σ
-      simp only [G, T, indicator, mem_setOf_eq, mem_Ioo]
+      simp only [G, T, indicator, mem_ofPred_eq, mem_Ioo]
       simp [hs.1]
     · rw [indicator_of_notMem hs]
       have h0 : ∀ σ, G (σ, s) = 0 := by
@@ -82,7 +82,7 @@ theorem integral_integral_swap_triangle {W : ℝ → ℝ → ℝ} {t : ℝ} (ht 
       rw [indicator_of_mem hσ', intervalIntegral.integral_of_le hσ'.1.le,
         integral_Ioc_eq_integral_Ioo, ← integral_indicator measurableSet_Ioo]
       congr 1; ext s
-      simp only [G, T, indicator, mem_setOf_eq, mem_Ioo]
+      simp only [G, T, indicator, mem_ofPred_eq, mem_Ioo]
       simp [hσt]
     · rw [indicator_of_notMem hσ']
       have h0 : ∀ s, G (σ, s) = 0 := by
@@ -110,7 +110,7 @@ theorem integrableOn_triangle_of_bound {W : ℝ → ℝ → ℝ} {t C : ℝ} (_h
   rw [← integrable_indicator_iff hT, integrable_prod_iff hGmeas]
   have hslice_eq : ∀ σ ∈ Ioo 0 t, (fun s ↦ G (σ, s)) = (Ioo 0 σ).indicator (fun s ↦ W σ s) := by
     intro σ hσ; ext s
-    simp only [G, T, indicator, mem_setOf_eq, mem_Ioo]
+    simp only [G, T, indicator, mem_ofPred_eq, mem_Ioo]
     simp [hσ.2]
   have hslice_zero : ∀ σ, σ ∉ Ioo 0 t → ∀ s, G (σ, s) = 0 := by
     intro σ hσ s

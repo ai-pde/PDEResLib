@@ -34,13 +34,12 @@ private lemma hasFDerivAt_φ (y : EuclideanSpace ℝ (Fin n)) (lam : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     HasFDerivAt (φ y lam)
       ((-2 * lam * φ y lam x) • (innerSL ℝ (x - y) : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)) x := by
-  have h1 := (hasStrictFDerivAt_norm_sq (x - y)).hasFDerivAt.comp x
-    ((hasFDerivAt_id x).sub (hasFDerivAt_const y x))
-  have h2 := (hasDerivAt_exp (-lam * ‖x - y‖ ^ 2)).comp_hasFDerivAt x
-    (((hasFDerivAt_id (‖x - y‖ ^ 2)).const_mul (-lam)).comp x h1)
+  have h1 := (hasStrictFDerivAt_norm_sq (x - y)).hasFDerivAt.comp (f := fun z ↦ z - y) x
+    ((hasFDerivAt_id x).fun_sub (hasFDerivAt_const y x))
+  have h2 := (h1.const_mul (-lam)).exp
   refine h2.congr_fderiv ?_
   ext v
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
+  simp only [_root_.smul_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.id_apply, smul_eq_mul, sub_zero, φ]
   ring
 
@@ -238,7 +237,7 @@ private lemma fderiv_hopfBarrier_dir (y : EuclideanSpace ℝ (Fin n)) (r lam : �
   rw [hopfBarrier_eq_φ_add,
     fderiv_add ((contDiff_φ y lam (m := 1)).contDiffAt.differentiableAt (by norm_num))
       (differentiableAt_const _)]
-  simp only [ContinuousLinearMap.add_apply]
+  simp only [_root_.add_apply]
   rw [hconst, add_zero]
   rw [(hasFDerivAt_φ y lam x₀).fderiv, smul_apply, smul_eq_mul]
   have : (innerSL ℝ (x₀ - y) : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) (y - x₀) =
@@ -577,7 +576,7 @@ theorem strong_max_principle
     rw [show x' = x' + (0 : ℝ) • (z - x') from by simp] at hfda
     have hfd := hfda.comp_hasDerivAt 0 hg'
     simp only [show x' + (0 : ℝ) • (z - x') = x' from by simp] at hfd
-    rw [hfderiv_zero, ContinuousLinearMap.zero_apply] at hfd
+    rw [hfderiv_zero, _root_.zero_apply] at hfd
     exact hfd
   -- isLittleO from HasDerivAt gives |u(x'+s(z-x')) - u(x')| = o(s).
   have hiso := hder_u.isLittleO

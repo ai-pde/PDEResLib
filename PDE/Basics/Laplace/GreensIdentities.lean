@@ -400,7 +400,9 @@ lemma gradient_integral_of_dominated (F : E → E → ℝ) (x : E) (bound : E �
               (fderiv ℝ (fun x'' ↦ F x'' y) x') x') :
   gradient (fun x' ↦ ∫ y, F x' y) x = ∫ y, gradient (fun x' ↦ F x' y) x := by
   unfold gradient
-  rw [(hasFDerivAt_integral_of_dominated_of_fderiv_le (Metric.ball_mem_nhds x hε.choose_spec.1) hF_meas hF_int
+  rw [(hasFDerivAt_integral_of_dominated_of_fderiv_le (F := F)
+    (F' := fun x' y ↦ fderiv ℝ (fun x'' ↦ F x'' y) x')
+    (Metric.ball_mem_nhds x hε.choose_spec.1) hF_meas hF_int
     hF'_meas hε.choose_spec.2 h_bound_int h_diff).fderiv]
   exact riesz_integral_swap (fun y ↦ fderiv ℝ (fun x' ↦ F x' y) x)
     (h_bound_int.mono' hF'_meas (hε.choose_spec.2.mono (fun y hy ↦ hy x (Metric.mem_ball_self hε.choose_spec.1))))

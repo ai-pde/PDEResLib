@@ -26,7 +26,7 @@ Main results:
 -/
 
 open InnerProductSpace Filter Set
-open scoped Topology RealInnerProductSpace Laplacian
+open scoped Topology RealInnerProductSpace Laplacian Pointwise
 
 namespace Laplace
 
@@ -113,7 +113,7 @@ theorem laplacian_norm_sq (x : E) :
   have hterm : ∀ i, ((2 • innerSL ℝ : E →L[ℝ] E →L[ℝ] ℝ) (stdOrthonormalBasis ℝ E i))
       (stdOrthonormalBasis ℝ E i) = 2 := by
     intro i
-    rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply, innerSL_apply_apply,
+    rw [_root_.smul_apply, _root_.smul_apply, innerSL_apply_apply,
       real_inner_self_eq_norm_sq, (stdOrthonormalBasis ℝ E).orthonormal.1 i]
     norm_num
   simp only [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -319,7 +319,7 @@ theorem laplacian_inner_left (e x : E) : Δ (fun y : E ↦ ⟪y, e⟫) x = 0 := 
     rw [hfderiv]
     simp
   rw [hfun, laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
-  simp only [iteratedFDeriv_two_apply, hfd2, ContinuousLinearMap.zero_apply,
+  simp only [iteratedFDeriv_two_apply, hfd2, _root_.zero_apply,
     Finset.sum_const_zero]
 
 /-- The Laplacian of the quadratic form `x ↦ ⟪x, e⟫²` is `2‖e‖²`. -/
@@ -335,7 +335,7 @@ theorem laplacian_inner_left_sq (e x : E) : Δ (fun y : E ↦ ⟪y, e⟫ ^ 2) x 
       refine (h2.congr_of_eventuallyEq (Filter.Eventually.of_forall fun z ↦ ?_))
       simp only [hLapp, sq, Pi.mul_apply]
     refine h3.congr_fderiv ?_
-    ext w; simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+    ext w; simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
     ring
   have hfderiv : fderiv ℝ (fun y : E ↦ ⟪y, e⟫ ^ 2) = fun y ↦ (2 * L y) • L :=
     funext fun y ↦ (hfd y).fderiv
@@ -354,7 +354,7 @@ theorem laplacian_inner_left_sq (e x : E) : Δ (fun y : E ↦ ⟪y, e⟫ ^ 2) x 
     intro i
     rw [iteratedFDeriv_two_apply, hfd2]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, ContinuousLinearMap.smulRight_apply,
-      ContinuousLinearMap.smul_apply, smul_eq_mul, hLapp]
+      _root_.smul_apply, smul_eq_mul, hLapp]
     rw [real_inner_comm (stdOrthonormalBasis ℝ E i) e]
     ring
   simp only [hterm, ← Finset.mul_sum, (stdOrthonormalBasis ℝ E).sum_inner_mul_inner,

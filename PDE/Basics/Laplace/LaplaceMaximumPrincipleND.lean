@@ -15,7 +15,7 @@ toolkit (`local_max_implies_laplacian_nonpos`, `laplacian_add`,
 -/
 
 open MeasureTheory Filter InnerProductSpace Measure Set
-open scoped Topology ENNReal
+open scoped Topology ENNReal Pointwise
 
 open Heat
 

@@ -124,7 +124,10 @@ lemma fderiv_integral_swap_conv (Φ f : E → ℝ) (hΦ : Φ = fundamental_sol_3
     show ‖fderiv ℝ (fun x'' ↦ Φ y * f (x'' - y)) x'‖ ≤ bound y by
       rw [fderiv_norm_eq_gradient_norm]
       exact hx' y)) with ⟨ε, hε_pos, h_bound_ball⟩
-  exact (hasFDerivAt_integral_of_dominated_of_fderiv_le (Metric.ball_mem_nhds x hε_pos)
+  exact (hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (F := fun x' y ↦ Φ y * f (x' - y))
+    (F' := fun x₁ y ↦ fderiv ℝ (fun x' ↦ Φ y * f (x' - y)) x₁)
+    (Metric.ball_mem_nhds x hε_pos)
     (ae_measurable_conv Φ f hΦ hf_smooth x)
     (integrable_conv Φ f hΦ hf_smooth hf_supp x)
     (ae_measurable_fderiv_conv Φ f hΦ hf_smooth x)
@@ -178,7 +181,10 @@ lemma fderiv_gradient_integral_swap_conv (Φ f : E → ℝ) (hΦ : Φ = fundamen
     Eventually.of_forall fun y x' _ ↦ by
       simp_rw [gradient_const_mul Φ f hf_smooth y]
       exact ((diff_gradient_shifted f hf_smooth y x').const_smul (Φ y)).hasFDerivAt
-  exact (hasFDerivAt_integral_of_dominated_of_fderiv_le (Metric.ball_mem_nhds x hε_pos)
+  exact (hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (F := fun x' y ↦ gradient (fun x'' ↦ Φ y * f (x'' - y)) x')
+    (F' := fun x₁ y ↦ fderiv ℝ (fun x' ↦ gradient (fun x'' ↦ Φ y * f (x'' - y)) x') x₁)
+    (Metric.ball_mem_nhds x hε_pos)
     (ae_measurable_gradient_conv Φ f hΦ hf_smooth x)
     (integrable_gradient_conv Φ f hΦ hf_smooth hf_supp x)
     (ae_measurable_fderiv_gradient_conv Φ f hΦ hf_smooth x)

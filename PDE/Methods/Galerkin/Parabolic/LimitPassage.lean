@@ -652,7 +652,7 @@ lemma weaksol_of_basis
       Λ x = (u' t) x + parabilinform (P t) (u t) x - inner ℝ (f t) (WkpU.toLp x.val) := by
     intro x
     rw [hΛ]
-    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.add_apply,
+    simp only [_root_.sub_apply, _root_.add_apply,
       parabilinform_clm_apply, L2ToHinvCLM_apply]
   -- `Λ` vanishes on every basis vector, hence on `span (range w) ≤ ker Λ`.
   have hker : Submodule.span ℝ (Set.range G.w)

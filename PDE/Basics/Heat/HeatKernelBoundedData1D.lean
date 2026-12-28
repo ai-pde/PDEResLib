@@ -174,7 +174,7 @@ theorem hasDerivAt_x_heatConvolutionHK_of_bounded (hα : 0 < α) (ht : 0 < t)
     filter_upwards [diff_HKx_mul (α := α) (t := t) (x := x) g ht hα] with y hy x' hx'
     exact hy x' hx'
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    mem_nhds hF_meas hF_int hF'_meas h_bound hbound_int h_diff).2
+    (F := fun x' y ↦ heatKernel α (x' - y) t * g y) (F' := fun x' y ↦ HKx α (x' - y) t * g y) mem_nhds hF_meas hF_int hF'_meas h_bound hbound_int h_diff).2
 
 /-- `∂ₜ (K ∗ g) = (∂ₜK) ∗ g` for bounded measurable `g`, `t > 0`. -/
 theorem hasDerivAt_t_heatConvolutionHK_of_bounded (hα : 0 < α) (ht : 0 < t)
@@ -225,7 +225,7 @@ theorem hasDerivAt_t_heatConvolutionHK_of_bounded (hα : 0 < α) (ht : 0 < t)
     filter_upwards [diff_HKt_mul (α := α) (x := x) (t := t) g ht hα] with y hy τ hτ
     exact hy τ hτ
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    mem_nhds hF_meas hF_int hF'_meas h_bound hbound_int h_diff).2
+    (F := fun x' y ↦ heatKernel α (x - y) x' * g y) (F' := fun x' y ↦ HKt α (x - y) x' * g y) mem_nhds hF_meas hF_int hF'_meas h_bound hbound_int h_diff).2
 
 /-- `∂ₓ ((∂ₓK) ∗ g) = (∂ₓₓK) ∗ g` for bounded measurable `g`, `t > 0`. -/
 theorem hasDerivAt_xx_heatConvolutionHK_of_bounded (hα : 0 < α) (ht : 0 < t)
@@ -273,7 +273,7 @@ theorem hasDerivAt_xx_heatConvolutionHK_of_bounded (hα : 0 < α) (ht : 0 < t)
     filter_upwards [diff_HKxx_mul (α := α) (t := t) (x := x) g ht hα] with y hy x' hx'
     exact hy x' hx'
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    mem_nhds hF_meas hF_int hF'_meas h_bound hbound_int h_diff).2
+    (F := fun x' y ↦ HKx α (x' - y) t * g y) (F' := fun x' y ↦ HKxx α (x' - y) t * g y) mem_nhds hF_meas hF_int hF'_meas h_bound hbound_int h_diff).2
 
 /-- **Heat equation** `u_t = α u_xx` for `u = K ∗ g`, bounded measurable `g`, `t > 0`. -/
 theorem heat_eq_heatConvolutionHK_of_bounded (hα : 0 < α) (ht : 0 < t)
@@ -429,6 +429,7 @@ theorem continuousOn_heatConvolutionHK_of_bounded (hα : 0 < α)
     have : ContinuousAt (fun p : ℝ × ℝ ↦ heatKernel α (p.1 - y) p.2) (x₀, t₀) :=
       ((contDiffOn_heatKernel hα).continuousOn.continuousAt
         (isOpen_lt continuous_const continuous_snd |>.mem_nhds ht₀)).comp
+        (f := fun p : ℝ × ℝ ↦ (p.1 - y, p.2))
         ((continuous_fst.sub continuous_const).prodMk continuous_snd |>.continuousAt)
     exact this.mul continuousAt_const
 
@@ -593,7 +594,7 @@ theorem heatConvolutionHK_lt_one (hα : 0 < α) (ht : 0 < t) {f : ℝ → ℝ} (
     isOpen_lt continuous_const
       ((cont_heatKernel (α := α) (x := x) (t := t)).mul (continuous_const.sub hf))
   have hy₀_mem : y₀ ∈ {y | 0 < heatKernel α (x - y) t * (1 - f y)} :=
-    mul_pos (heatKernel_pos α t hα ht) (by linarith)
+    mul_pos (heatKernel_pos α t hα ht) (sub_pos.2 hy₀)
   exact lt_of_lt_of_le (hopen.measure_pos volume ⟨y₀, hy₀_mem⟩)
     (measure_mono fun y hy ↦ hy.ne')
 

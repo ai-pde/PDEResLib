@@ -146,7 +146,7 @@ theorem convex_comp_flux_nonpos_bounded (hb : Bornology.IsBounded U)
   set Dv : Fin d → (Fin d → ℝ) → ℝ :=
     fun i ↦ (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) with hDv
   have hDv_memLp : ∀ i, MemLp (Dv i) 2 (μU d U) := fun i ↦ WkpU.weakDeriv_memLp v 1 le_rfl _
-  have hv_meas : AEStronglyMeasurable (v : (Fin d → ℝ) → ℝ) (μU d U) := (WkpU.memLp v).1
+  have hv_meas : AEStronglyMeasurable (v : (Fin d → ℝ) → ℝ) (μU d U) := (WkpU.memLp v).aestronglyMeasurable
   -- the truncation `ψ̃` and its derivative `F = ψ̃'`
   obtain ⟨hF1, ⟨M₁, hM₁⟩, ⟨M₂, hM₂⟩⟩ := truncate_deriv_bounds (R := M) hψ
   set ψt := truncate M ψ with hψt_def
@@ -197,7 +197,7 @@ theorem convex_comp_flux_nonpos_bounded (hb : Bornology.IsBounded U)
       ((haΛ i j).mono fun x hx ↦ by rw [Real.norm_eq_abs]; exact hx)
     exact h.congr (ae_of_all _ fun x ↦ by simp only [Pi.mul_apply]; ring)
   have hQ_int' : Integrable Q (μU d U) :=
-    integrable_finset_sum _ fun i _ ↦ integrable_finset_sum _ fun j _ ↦ hQ_int i j
+    integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hQ_int i j
   have hcurv_int : Integrable curv (μU d U) := by
     refine hQ_int'.bdd_mul (hζ.2.2.continuous.aestronglyMeasurable.mul hF'_meas)
       (c := Cζ * M₂) (ae_of_all _ fun x ↦ ?_)
@@ -205,7 +205,7 @@ theorem convex_comp_flux_nonpos_bounded (hb : Bornology.IsBounded U)
     exact mul_le_mul (hCζ x) (by rw [Real.norm_eq_abs]; exact hM₂ _) (norm_nonneg _)
       ((norm_nonneg _).trans (hCζ x))
   have hflux_int : Integrable flux (μU d U) := by
-    refine integrable_finset_sum _ fun i _ ↦ integrable_finset_sum _ fun j _ ↦ ?_
+    refine integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ ?_
     obtain ⟨C, hC⟩ := hDζ j
     have h1 : Integrable (Dv i) (μU d U) := (hDv_memLp i).integrable one_le_two
     have h2 := h1.bdd_mul (ha i j) ((haΛ i j).mono fun x hx ↦ by rw [Real.norm_eq_abs]; exact hx)
@@ -271,7 +271,7 @@ theorem memLp_coeff_mul_weakDeriv (a : Fin d → Fin d → (Fin d → ℝ) → �
     MemLp (fun x ↦ a i j x * (WkpU.weakDeriv w 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x) 2
       (μU d U) := by
   refine MemLp.of_le_mul (c := Λ) (WkpU.weakDeriv_memLp w 1 le_rfl (fun _ ↦ i))
-    ((ha i j).mul (WkpU.weakDeriv_memLp w 1 le_rfl (fun _ ↦ i)).1) ?_
+    ((ha i j).mul (WkpU.weakDeriv_memLp w 1 le_rfl (fun _ ↦ i)).aestronglyMeasurable) ?_
   filter_upwards [haΛ i j] with x hx
   rw [norm_mul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right hx (norm_nonneg _)
@@ -291,7 +291,7 @@ theorem fluxForm_eq_sum_inner (a : Fin d → Fin d → (Fin d → ℝ) → ℝ)
     fluxForm a w φ = ∑ i, ∑ j,
       ⟪(memLp_coeff_mul_weakDeriv a ha haΛ w i j).toLp _, gradComp φ j⟫_ℝ := by
   unfold fluxForm
-  rw [integral_finsetSum _ fun i _ ↦ integrable_finset_sum _ fun j _ ↦
+  rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
     integrable_fluxForm_term a ha haΛ w φ i j]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [integral_finsetSum _ fun j _ ↦ integrable_fluxForm_term a ha haΛ w φ i j]
@@ -312,7 +312,7 @@ theorem continuous_fluxForm_right (a : Fin d → Fin d → (Fin d → ℝ) → �
       ⟪(memLp_coeff_mul_weakDeriv a ha haΛ w i j).toLp _, gradComp φ j⟫_ℝ :=
     funext fun φ ↦ fluxForm_eq_sum_inner a ha haΛ w φ
   rw [h]
-  refine continuous_finset_sum _ fun i _ ↦ continuous_finset_sum _ fun j _ ↦ ?_
+  refine continuous_finsetSum _ fun i _ ↦ continuous_finsetSum _ fun j _ ↦ ?_
   have hLip : LipschitzWith 1 (fun φ : WkpU d 1 2 U hU ↦ gradComp φ j) := by
     rw [lipschitzWith_iff_dist_le_mul]
     intro w₁ w₂

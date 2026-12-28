@@ -273,7 +273,7 @@ lemma integral_upperHalfBall_fubini_1 (m : ℕ) (R : ℝ) (hR : 0 < R)
   have h_decomp : (Metric.ball (0 : GeneralizedGraphFull.EN m) R) ∩ {x | 0 < (WithLp.ofLp x).2} =
     {x | (WithLp.ofLp x).1 ∈ baseBall m R ∧ (WithLp.ofLp x).2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖(WithLp.ofLp x).1‖^2))} := by
     ext x
-    simp only [Set.mem_inter_iff, Metric.mem_ball, dist_zero_right, Set.mem_setOf_eq, Set.mem_Ioo, baseBall]
+    simp only [Set.mem_inter_iff, Metric.mem_ball, dist_zero_right, Set.mem_ofPred_eq, Set.mem_Ioo, baseBall]
     have h_norm' : ‖x‖^2 = ‖(WithLp.ofLp x).1‖^2 + ((WithLp.ofLp x).2)^2 := by
       rw [WithLp.prod_norm_sq_eq_of_L2 x]
       have eq1 : ‖x.fst‖ = ‖(WithLp.ofLp x).1‖ := rfl
@@ -330,7 +330,7 @@ lemma integral_upperHalfBall_fubini_1 (m : ℕ) (R : ℝ) (hR : 0 < R)
       have h3 : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | p.2 < Real.sqrt (R^2 - ‖p.1‖^2)} :=
         isOpen_lt continuous_snd (Real.continuous_sqrt.comp h_sub) |>.measurableSet
       have h_eq_set : {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))} = {p | p.1 ∈ baseBall m R} ∩ ({p | 0 < p.2} ∩ {p | p.2 < Real.sqrt (R^2 - ‖p.1‖^2)}) := by
-        ext p; simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_Ioo]
+        ext p; simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_Ioo]
       rw [h_eq_set]
       exact h1.inter (h2.inter h3)
 
@@ -354,7 +354,7 @@ lemma integral_upperHalfBall_fubini_1 (m : ℕ) (R : ℝ) (hR : 0 < R)
     have h3 : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | p.2 < Real.sqrt (R^2 - ‖p.1‖^2)} :=
       isOpen_lt continuous_snd (Real.continuous_sqrt.comp h_sub) |>.measurableSet
     have h_eq_set : {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))} = {p | p.1 ∈ baseBall m R} ∩ ({p | 0 < p.2} ∩ {p | p.2 < Real.sqrt (R^2 - ‖p.1‖^2)}) := by
-      ext p; simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_Ioo]
+      ext p; simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_Ioo]
     rw [h_eq_set]
     exact h1.inter (h2.inter h3)
 
@@ -423,7 +423,7 @@ lemma integral_upperHalfBall_fubini_swap_aemeas (m : ℕ) (R : ℝ)
     have h3 : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | p.2 < R} :=
       isOpen_lt continuous_snd continuous_const |>.measurableSet
     have h_Ioo : {p : GeneralizedGraphFull.EM m × ℝ | p.2 ∈ Set.Ioo ‖p.1‖ R} = {p | ‖p.1‖ < p.2} ∩ {p | p.2 < R} := by
-      ext p; simp only [Set.mem_setOf_eq, Set.mem_Ioo]; exact Iff.rfl
+      ext p; simp only [Set.mem_ofPred_eq, Set.mem_Ioo]; exact Iff.rfl
     have h_snd_cond : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | p.2 ∈ Set.Ioo ‖p.1‖ R} := by
       rw [h_Ioo]
       exact h2.inter h3
@@ -672,7 +672,7 @@ lemma integral_lowerHalfBall_fubini (m : ℕ) (R : ℝ) (hR : 0 < R)
     let s' := Metric.ball (0 : GeneralizedGraphFull.EN m) R ∩ {y | 0 < (WithLp.ofLp y).2}
     have h_s_eq : s = e ⁻¹' s' := by
       ext x
-      simp only [s, s', Set.mem_preimage, Set.mem_inter_iff, Metric.mem_ball, dist_zero_right, Set.mem_setOf_eq]
+      simp only [s, s', Set.mem_preimage, Set.mem_inter_iff, Metric.mem_ball, dist_zero_right, Set.mem_ofPred_eq]
       constructor
       · rintro ⟨hx1, hx2⟩
         constructor
@@ -790,7 +790,7 @@ lemma hausdorffMeasure_sphere_equator_zero (m : ℕ) (r : ℝ) (hr : 0 < r) :
   have h_eq : (Metric.sphere (0 : GeneralizedGraphFull.EN m) r) ∩ {x | (WithLp.ofLp x).2 = 0} =
       GeneralizedGraphFull.affGraphMap (0 : GeneralizedGraphFull.EM m) 0 '' Metric.sphere 0 r := by
     ext x
-    simp only [Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_setOf_eq, Set.mem_image]
+    simp only [Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_ofPred_eq, Set.mem_image]
     constructor
     · intro hx
       refine ⟨(WithLp.ofLp x).1, ?_, ?_⟩
@@ -839,7 +839,7 @@ lemma upperHemisphereGraph_eq_inter (m : ℕ) (r : ℝ) (hr : 0 < r) :
     GeneralizedGraphFull.graph (upperHemisphereGraph m r) (baseBall m r) =
     Metric.sphere (0 : GeneralizedGraphFull.EN m) r ∩ {x | 0 < (WithLp.ofLp x).2} := by
   ext x
-  simp only [GeneralizedGraphFull.graph, Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_setOf_eq, Set.mem_image]
+  simp only [GeneralizedGraphFull.graph, Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_ofPred_eq, Set.mem_image]
   have h_norm' : ‖x‖^2 = ‖(WithLp.ofLp x).1‖^2 + ((WithLp.ofLp x).2)^2 := by
     have eq1 : ‖x.fst‖ = ‖(WithLp.ofLp x).1‖ := rfl
     have eq2 : ‖x.snd‖^2 = ((WithLp.ofLp x).2)^2 := by
@@ -900,7 +900,7 @@ lemma lowerHemisphereGraph_eq_inter (m : ℕ) (r : ℝ) (hr : 0 < r) :
     GeneralizedGraphFull.graph (lowerHemisphereGraph m r) (baseBall m r) =
     Metric.sphere (0 : GeneralizedGraphFull.EN m) r ∩ {x | (WithLp.ofLp x).2 < 0} := by
   ext x
-  simp only [GeneralizedGraphFull.graph, Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_setOf_eq, Set.mem_image]
+  simp only [GeneralizedGraphFull.graph, Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_ofPred_eq, Set.mem_image]
   have h_norm' : ‖x‖^2 = ‖(WithLp.ofLp x).1‖^2 + ((WithLp.ofLp x).2)^2 := by
     have eq1 : ‖x.fst‖ = ‖(WithLp.ofLp x).1‖ := rfl
     have eq2 : ‖x.snd‖^2 = ((WithLp.ofLp x).2)^2 := by
@@ -965,7 +965,7 @@ lemma sphere_eq_union_graphs (m : ℕ) (r : ℝ) (hr : 0 < r) :
       (Metric.sphere (0 : GeneralizedGraphFull.EN m) r ∩ {x | (WithLp.ofLp x).2 = 0}) := by
   rw [upperHemisphereGraph_eq_inter m r hr, lowerHemisphereGraph_eq_inter m r hr]
   ext x
-  simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_setOf_eq]
+  simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_ofPred_eq]
   constructor
   · intro hx
     rcases lt_trichotomy ((WithLp.ofLp x).2) 0 with h | h | h
@@ -988,7 +988,7 @@ lemma measurable_surface_integral_upperHemisphere (m : ℕ) (hm : 0 < m)
       have h2 : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | 0 < p.2} :=
         isOpen_lt continuous_const continuous_snd |>.measurableSet
       have h_eq_set : {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2} = {p | ‖p.1‖ < p.2} ∩ {p | 0 < p.2} := by
-        ext p; simp only [Set.mem_setOf_eq, baseBall, Metric.mem_ball, dist_zero_right]; rfl
+        ext p; simp only [Set.mem_ofPred_eq, baseBall, Metric.mem_ball, dist_zero_right]; rfl
       rw [h_eq_set]
       exact h1.inter h2
     apply Measurable.indicator _ h_set
@@ -1072,7 +1072,7 @@ lemma measurable_surface_integral_lowerHemisphere (m : ℕ) (hm : 0 < m)
       have h2 : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | 0 < p.2} :=
         isOpen_lt continuous_const continuous_snd |>.measurableSet
       have h_eq_set : {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2} = {p | ‖p.1‖ < p.2} ∩ {p | 0 < p.2} := by
-        ext p; simp only [Set.mem_setOf_eq, baseBall, Metric.mem_ball, dist_zero_right]; rfl
+        ext p; simp only [Set.mem_ofPred_eq, baseBall, Metric.mem_ball, dist_zero_right]; rfl
       rw [h_eq_set]
       exact h1.inter h2
     apply Measurable.indicator _ h_set
@@ -1150,7 +1150,7 @@ lemma lintegral_ball_polar_EN (m : ℕ) (R : ℝ) (hR : 0 < R) (hm : 0 < m)
       ((Metric.ball 0 R) ∩ {x | (WithLp.ofLp x).2 < 0}) ∪
       ((Metric.ball 0 R) ∩ {x | (WithLp.ofLp x).2 = 0}) := by
     ext x
-    simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_setOf_eq]
+    simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_ofPred_eq]
     constructor
     · intro hx
       rcases lt_trichotomy ((WithLp.ofLp x).2) 0 with h | h | h
@@ -1218,7 +1218,7 @@ lemma lintegral_ball_polar_EN (m : ℕ) (R : ℝ) (hR : 0 < R) (hm : 0 < m)
       ((Metric.sphere (0 : GeneralizedGraphFull.EN m) r) ∩ {x | 0 < (WithLp.ofLp x).2}) := by
     intro r hr
     ext x
-    simp only [Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_setOf_eq]
+    simp only [Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_ofPred_eq]
     constructor
     · intro hx
       have h_sub : 0 < (WithLp.ofLp x).2 := h_upper_sub r hr hx
@@ -1242,7 +1242,7 @@ lemma lintegral_ball_polar_EN (m : ℕ) (R : ℝ) (hR : 0 < R) (hm : 0 < m)
       ((Metric.sphere (0 : GeneralizedGraphFull.EN m) r) ∩ {x | (WithLp.ofLp x).2 < 0}) := by
     intro r hr
     ext x
-    simp only [Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_setOf_eq]
+    simp only [Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_ofPred_eq]
     constructor
     · intro hx
       have h_sub : (WithLp.ofLp x).2 < 0 := h_lower_sub r hr hx
@@ -1291,7 +1291,7 @@ lemma lintegral_ball_polar_EN (m : ℕ) (R : ℝ) (hR : 0 < R) (hm : 0 < m)
         ((Metric.sphere 0 r) ∩ {x | (WithLp.ofLp x).2 < 0}) ∪
         ((Metric.sphere 0 r) ∩ {x | (WithLp.ofLp x).2 = 0}) := by
       ext x
-      simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_setOf_eq]
+      simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_ofPred_eq]
       constructor
       · intro hx
         rcases lt_trichotomy ((WithLp.ofLp x).2) 0 with h | h | h
@@ -1330,7 +1330,7 @@ lemma disjoint_upper_lower_hemisphere_graphs (m : ℕ) (r : ℝ) (hr : 0 < r) :
   rw [upperHemisphereGraph_eq_inter m r hr, lowerHemisphereGraph_eq_inter m r hr]
   rw [Set.disjoint_left]
   rintro x ⟨-, h1⟩ ⟨-, h2⟩
-  simp only [Set.mem_setOf_eq] at h1 h2
+  simp only [Set.mem_ofPred_eq] at h1 h2
   linarith
 
 lemma disjoint_hemispheres_equator (m : ℕ) (r : ℝ) (hr : 0 < r) :
@@ -1340,9 +1340,9 @@ lemma disjoint_hemispheres_equator (m : ℕ) (r : ℝ) (hr : 0 < r) :
   rw [upperHemisphereGraph_eq_inter m r hr, lowerHemisphereGraph_eq_inter m r hr]
   rw [Set.disjoint_left]
   rintro x (⟨-, h1⟩ | ⟨-, h1⟩) ⟨-, h2⟩
-  · simp only [Set.mem_setOf_eq] at h1 h2
+  · simp only [Set.mem_ofPred_eq] at h1 h2
     linarith
-  · simp only [Set.mem_setOf_eq] at h1 h2
+  · simp only [Set.mem_ofPred_eq] at h1 h2
     linarith
 
 lemma measurableSet_upperHemisphereGraph (m : ℕ) (r : ℝ) (hr : 0 < r) :
@@ -1512,7 +1512,7 @@ lemma measurable_lintegral_sphere (m : ℕ) (hm : 0 < m) {φ : GeneralizedGraphF
             ext z
             have hz : (r, z) ∉ {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1} := by
               intro h_contra
-              simp only [Set.mem_setOf_eq] at h_contra
+              simp only [Set.mem_ofPred_eq] at h_contra
               have h_norm : 0 ≤ ‖z‖ := norm_nonneg z
               linarith
             change {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator _ (r, z) = 0
@@ -1523,7 +1523,7 @@ lemma measurable_lintegral_sphere (m : ℕ) (hm : 0 < m) {φ : GeneralizedGraphF
             ext z
             have hz : (r, z) ∉ {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1} := by
               intro h_contra
-              simp only [Set.mem_setOf_eq] at h_contra
+              simp only [Set.mem_ofPred_eq] at h_contra
               have h_norm : 0 ≤ ‖z‖ := norm_nonneg z
               linarith
             change {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator _ (r, z) = 0

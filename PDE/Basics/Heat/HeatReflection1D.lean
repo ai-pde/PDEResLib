@@ -466,7 +466,7 @@ theorem oddExt_congr {g₁ g₂ : ℝ → ℝ} (h : EqOn g₁ g₂ (Ioi 0)) : od
   rcases lt_trichotomy 0 y with hy | hy | hy
   · rw [oddExt_of_pos hy, oddExt_of_pos hy, h hy]
   · subst hy; simp
-  · rw [oddExt_of_neg hy, oddExt_of_neg hy, h (show (0:ℝ) < -y from neg_pos.mpr hy)]
+  · rw [oddExt_of_neg hy, oddExt_of_neg hy, h (mem_Ioi.2 (neg_pos.mpr hy))]
 
 theorem oddExt_evenExt (g : ℝ → ℝ) : oddExt (evenExt g) = oddExt g :=
   oddExt_congr fun y hy ↦ evenExt_of_nonneg (le_of_lt hy)

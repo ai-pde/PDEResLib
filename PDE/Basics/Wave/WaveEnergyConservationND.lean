@@ -208,7 +208,7 @@ theorem hasDerivAt_gradient_slice (hu : IsSmoothWaveSolutionND a u) (x : Euclide
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply]
   -- LHS = fderiv² U (x,t) (0,1) (inl v). By symmetry:
   -- fderiv² U (x,t) (0,1) (inl v) = fderiv² U (x,t) (inl v) (0,1)
-  have hsymm := (hu.smooth.contDiffAt (x := (x, t))).isSymmSndFDerivAt (by simp; exact WithTop.coe_le_coe.mpr le_top)
+  have hsymm := (hu.smooth.contDiffAt (x := (x, t))).isSymmSndFDerivAt (by simp)
   rw [hsymm.eq ((0 : EuclideanSpace ℝ (Fin n)), (1 : ℝ)) (inl v)]
   -- Now need: fderiv² U (x,t) (inl v) (0,1) = fderiv (fun y ↦ deriv (u y) t) x v
   -- RHS = fderiv (fun y ↦ fderiv U (y,t) (0,1)) x v
@@ -424,8 +424,8 @@ theorem hasDerivAt_energy (hu : IsSmoothWaveSolutionND a u) {t : ℝ} (ht : 0 < 
   have h_grad_slice_cont : ∀ s, Continuous (fun x ↦ gradient (fun y ↦ u y s) x) :=
     fun s ↦ (continuous_grad_joint hu).comp (continuous_id.prodMk continuous_const)
   have hFcont : ∀ s, Continuous (F s) := fun s ↦
-    ((hu.slice_deriv_contDiff s).continuous.pow 2).add
-      (continuous_const.mul ((h_grad_slice_cont s).norm.pow 2))
+    ((hu.slice_deriv_contDiff s).continuous.fun_pow 2).fun_add
+      (continuous_const.fun_mul ((h_grad_slice_cont s).norm.fun_pow 2))
   -- === POINTWISE HAS_DERIV_AT ===
   have hptw : ∀ᵐ x : E' n ∂volume, ∀ s ∈ s₀, HasDerivAt (F · x) (F' s x) s := by
     refine Filter.Eventually.of_forall fun x s _ ↦ ?_
@@ -433,21 +433,21 @@ theorem hasDerivAt_energy (hu : IsSmoothWaveSolutionND a u) {t : ℝ} (ht : 0 < 
       have : ContDiff ℝ ∞ (fun τ : ℝ ↦
           fderiv ℝ (Function.uncurry u) (x, τ) ((0 : E' n), (1 : ℝ))) :=
         ((hu.smooth.fderiv_right le_rfl).clm_apply contDiff_const).comp
-          (contDiff_const.prodMk contDiff_id)
+          (f := fun τ : ℝ ↦ (x, τ)) (contDiff_const.prodMk contDiff_id)
       rw [show (fun τ ↦ deriv (u x) τ) =
           fun τ ↦ fderiv ℝ (Function.uncurry u) (x, τ) ((0 : E' n), (1 : ℝ)) from
         funext fun τ ↦ deriv_eq_fderiv_apply hu x τ]
       exact (this.differentiable (by simp)).differentiableAt
     have h1 : HasDerivAt (fun τ ↦ (deriv (u x) τ) ^ 2)
         (2 * deriv (u x) s * deriv (fun τ ↦ deriv (u x) τ) s) s := by
-      exact (hut_diff.hasDerivAt.pow 2).congr_deriv (by push_cast; ring)
+      exact (hut_diff.hasDerivAt.fun_pow 2).congr_deriv (by push_cast; ring)
     have h_grad := hasDerivAt_gradient_slice hu x s
     have h2 : HasDerivAt (fun τ ↦ ‖gradient (fun y ↦ u y τ) x‖ ^ 2)
         (⟪gradient (fun y ↦ u y s) x, gradient (fun y ↦ deriv (u y) s) x⟫_ℝ +
          ⟪gradient (fun y ↦ deriv (u y) s) x, gradient (fun y ↦ u y s) x⟫_ℝ) s := by
       have := HasDerivAt.inner (𝕜 := ℝ) h_grad h_grad
       simp_rw [real_inner_self_eq_norm_sq] at this; exact this
-    exact h1.add (h2.const_mul _)
+    exact h1.fun_add (h2.const_mul _)
   -- === JOINT CONTINUITY OF F' ===
   have hF'_joint : Continuous (fun p : E' n × ℝ ↦ F' p.2 p.1) := by
     show Continuous (fun p : E' n × ℝ ↦
@@ -484,7 +484,7 @@ theorem hasDerivAt_energy (hu : IsSmoothWaveSolutionND a u) {t : ℝ} (ht : 0 < 
   have hF_meas : ∀ᶠ s in 𝓝 t, AEStronglyMeasurable (F s) volume :=
     Filter.Eventually.of_forall fun s ↦ (hFcont s).aestronglyMeasurable
   have hF'_meas : AEStronglyMeasurable (F' t) volume :=
-    (hF'_joint.comp (continuous_id.prodMk continuous_const)).aestronglyMeasurable
+    (hF'_joint.comp (f := fun x ↦ (x, t)) (continuous_id.prodMk continuous_const)).aestronglyMeasurable
   -- === INTEGRABILITY AT t ===
   have hFint : Integrable (F t) := by
     apply (hFcont t).integrable_of_hasCompactSupport
@@ -496,7 +496,7 @@ theorem hasDerivAt_energy (hu : IsSmoothWaveSolutionND a u) {t : ℝ} (ht : 0 < 
     simp [hvan_deriv t (Metric.mem_ball_self hδ) x hxM,
           hvan_grad t (Metric.mem_ball_self hδ) x hxM]
   -- === APPLY DOMINATED CONVERGENCE ===
-  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le hs₀ hF_meas hFint hF'_meas
+  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := F) (F' := F') hs₀ hF_meas hFint hF'_meas
     h_bound hbound_int hptw
   have hE_eq : energyND a u = fun s ↦ ∫ x, F s x := rfl
   rw [hE_eq]
@@ -520,7 +520,7 @@ theorem hasDerivAt_energy (hu : IsSmoothWaveSolutionND a u) {t : ℝ} (ht : 0 < 
   -- Laplacian continuity via ONB sum formula
   have h_lap_cont : Continuous (Δ (fun y ↦ u y t)) := by
     rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro i _
     exact (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E' n) ℝ
       ![(stdOrthonormalBasis ℝ (E' n)) i, (stdOrthonormalBasis ℝ (E' n)) i]).continuous.comp

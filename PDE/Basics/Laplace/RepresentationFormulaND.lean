@@ -96,7 +96,7 @@ lemma hasFDerivAt_norm_of_ne_zero {x : EN m} (hx : x ≠ 0) :
   rw [Real.sqrt_sq (norm_nonneg x)]
   ext v
   have : ‖x‖ ≠ 0 := norm_ne_zero_iff.mpr hx
-  simp only [ContinuousLinearMap.smul_apply, nsmul_eq_mul, smul_eq_mul, Nat.cast_ofNat]
+  simp only [_root_.smul_apply, nsmul_eq_mul, smul_eq_mul, Nat.cast_ofNat]
   field_simp
 
 /-- Radial chain rule about `x₀` (gradient form): if `f : ℝ → ℝ` has derivative `f'` at
@@ -653,7 +653,7 @@ theorem green_representation (hm : 2 ≤ m) {Ω : Set (EN m)} (hΩ : IsOpen Ω)
     refine integrableOn_of_continuousOn hb hΩO ?_
     have hlw : ContinuousOn (laplacian w) O := continuousOn_laplacian hO hw.contDiffOn
     exact (hu.continuousOn.mul hlw).sub (hw.continuous.continuousOn.mul hlap_cont)
-  have hsplit := integral_diff measurableSet_ball hint (Metric.ball_subset_closedBall.trans hBΩ)
+  have hsplit := setIntegral_sdiff measurableSet_ball hint (Metric.ball_subset_closedBall.trans hBΩ)
   -- on `Ω ∖ B(x,δ)` the integrand is `−Φ(y−x) Δu`
   have hD : ∫ y in Ω \ Metric.ball x δ, (u y * laplacian w y - w y * laplacian u y)
       = -∫ y in Ω \ Metric.ball x δ, Phi m (y - x) * laplacian u y := by
@@ -709,7 +709,7 @@ theorem green_representation (hm : 2 ≤ m) {Ω : Set (EN m)} (hΩ : IsOpen Ω)
   have hPhi_int : IntegrableOn (fun y ↦ Phi m (y - x) * laplacian u y) Ω := by
     have := hPhi_int_D.union hPhi_int_B
     rwa [diff_union_of_subset (Metric.ball_subset_closedBall.trans hBΩ)] at this
-  have hsplit2 := integral_diff measurableSet_ball hPhi_int (Metric.ball_subset_closedBall.trans hBΩ)
+  have hsplit2 := setIntegral_sdiff measurableSet_ball hPhi_int (Metric.ball_subset_closedBall.trans hBΩ)
   -- assemble
   rw [hD] at hsplit
   linarith [hG, hGB, hrep, hsplit, hsplit2]
@@ -823,7 +823,7 @@ theorem gradient_integral_Phi_smul_sub (hm : 2 ≤ m) {f : EN m → ℝ} (hf : C
     ← integral_inner hint' v]
   refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
   beta_reduce
-  rw [ContinuousLinearMap.smul_apply, real_inner_smul_right, real_inner_comm (gradient f (x₀ - z)) v,
+  rw [_root_.smul_apply, real_inner_smul_right, real_inner_comm (gradient f (x₀ - z)) v,
     inner_gradient_apply, smul_eq_mul]
 
 /-- `∫ Φ(z) Δf(x − z) dz = −f(x)` for `f ∈ C²_c` (the representation formula in convolution
@@ -881,7 +881,7 @@ theorem laplacian_newtonianPotential (hm : 2 ≤ m) {f : EN m → ℝ} (hf : Con
       ← integral_inner (hint.apply_continuousLinearMap (b i)) (b i)]
     refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
     beta_reduce
-    rw [ContinuousLinearMap.smul_apply, real_inner_smul_right,
+    rw [_root_.smul_apply, real_inner_smul_right,
       real_inner_comm (fderiv ℝ (gradient f) (x - z) (b i)) (b i)]
   simp_rw [h3]
   have hint_i : ∀ i, Integrable (fun z ↦ Phi m z * ⟪fderiv ℝ (gradient f) (x - z) (b i), b i⟫)
@@ -890,8 +890,8 @@ theorem laplacian_newtonianPotential (hm : 2 ≤ m) {f : EN m → ℝ} (hf : Con
     have := (hint.apply_continuousLinearMap (b i)).inner_const (𝕜 := ℝ) (b i)
     refine this.congr (Filter.Eventually.of_forall fun z ↦ ?_)
     beta_reduce
-    rw [ContinuousLinearMap.smul_apply, real_inner_smul_left]
-  rw [← integral_finset_sum _ fun i _ ↦ hint_i i]
+    rw [_root_.smul_apply, real_inner_smul_left]
+  rw [← integral_finsetSum _ fun i _ ↦ hint_i i]
   have h4 : ∀ z, ∑ i, Phi m z * ⟪fderiv ℝ (gradient f) (x - z) (b i), b i⟫
       = Phi m z * laplacian f (x - z) := by
     intro z

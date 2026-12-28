@@ -320,7 +320,7 @@ theorem fderiv_sideCutoff_single (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d �
       = if j = i then deriv Real.smoothTransition (sideArg i c σ n x) * (-(σ * ((n : ℝ) + 1)))
         else 0 := by
   rw [(hasFDerivAt_sideCutoff i c σ n x).fderiv]
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.neg_apply,
+  simp only [_root_.smul_apply, _root_.neg_apply,
     ContinuousLinearMap.proj_apply, smul_eq_mul]
   split_ifs with h
   · subst h; simp only [Pi.single_eq_same, mul_one]; ring
@@ -372,7 +372,7 @@ theorem tsupport_sideCutoff_subset (i : Fin d) (c σ : ℝ) (n : ℕ) :
   refine closure_minimal ?_ (isClosed_le (by fun_prop) continuous_const)
   intro x hx
   by_contra hcon
-  rw [mem_setOf_eq, not_le] at hcon
+  rw [mem_ofPred_eq, not_le] at hcon
   exact hx (sideCutoff_eq_zero i c σ n hcon.le)
 
 theorem tendsto_two_div_add_atTop_nhds_zero_nat :
@@ -448,7 +448,7 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
       = fderiv ℝ Ψ x (Pi.single j 1) * ζ n x + Ψ x * fderiv ℝ (ζ n) x (Pi.single j 1) := by
     intro n x
     rw [fderiv_fun_mul (hΨd x) (hζd n x)]
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
     ring
   -- bounds
   have hΨ' : Ψ ∈ Cc_inftyU d univ := ⟨hΨc, subset_univ _, hΨs⟩
@@ -590,12 +590,12 @@ variable {V : Set (Fin d → ℝ)} {i : Fin d} {c σ : ℝ}
 
 theorem reflect_mem_pos_side_iff (x : Fin d → ℝ) :
     reflect i c x ∈ {x | 0 < σ * (x i - c)} ↔ x ∈ {x | σ * (x i - c) < 0} := by
-  simp only [mem_setOf_eq, reflect_apply_self_sub, mul_neg]
+  simp only [mem_ofPred_eq, reflect_apply_self_sub, mul_neg]
   exact neg_pos
 
 theorem reflect_mem_neg_side_iff (x : Fin d → ℝ) :
     reflect i c x ∈ {x | σ * (x i - c) < 0} ↔ x ∈ {x | 0 < σ * (x i - c)} := by
-  simp only [mem_setOf_eq, reflect_apply_self_sub, mul_neg]
+  simp only [mem_ofPred_eq, reflect_apply_self_sub, mul_neg]
   exact neg_neg_iff_pos
 
 /-- Under the geometric hypothesis, the reflection maps the positive part of `V` into `A`. -/
@@ -812,7 +812,7 @@ theorem integral_reflectExt_eq (hV : IsOpen V) (i : Fin d) (c σ : ℝ) (hσ : �
         (fderiv ℝ ψ y + refSign i j • fderiv ℝ (fun z ↦ ψ (reflect i c z)) y) y :=
       (hψd y).hasFDerivAt.add (hd2.hasFDerivAt.const_mul _)
     rw [h.fderiv]
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   have key := integral_mul_fderiv_eq_neg_of_side hV i c σ hσ hf hg j hw hΨs hΨc hΨA hodd
   -- assemble
   have hL : (∫ x in A, f x * fderiv ℝ ψ x (Pi.single j 1))
@@ -993,7 +993,7 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
           (μU d V)
         ≤ eLpNorm (H.indicator F) p (μU d V)
           + eLpNorm (H'.indicator (fun y ↦ a * F (reflect i c y))) p (μU d V) :=
-          eLpNorm_add_le h1.aestronglyMeasurable h2.aestronglyMeasurable hp1
+          eLpNorm_add_le hp1
       _ ≤ eLpNorm F p (μU d (V ∩ H)) + ENNReal.ofReal |a| * eLpNorm F p (μU d (V ∩ H)) :=
           add_le_add e1.le e2
       _ = (1 + ENNReal.ofReal |a|) * eLpNorm F p (μU d (V ∩ H)) := by ring
@@ -1101,7 +1101,7 @@ theorem isOpen_cubeK (k : ℕ) : IsOpen (cubeK d k) := by
 theorem isOpen_cubeHalf (k : ℕ) : IsOpen (cubeHalf d k) := by
   have : cubeHalf d k = ⋂ j : Fin d, {x : Fin d → ℝ | if (j : ℕ) < k then |x j| < 3
       else if (j : ℕ) = k then (-1 < x j ∧ x j < 3) else |x j| < 1} := by
-    ext x; simp only [cubeHalf, mem_setOf_eq, mem_iInter]
+    ext x; simp only [cubeHalf, mem_ofPred_eq, mem_iInter]
   rw [this]
   refine isOpen_iInter_of_finite fun j ↦ ?_
   split_ifs
@@ -1139,12 +1139,12 @@ theorem isBounded_cubeHalf (k : ℕ) : Bornology.IsBounded (cubeHalf d k) :=
 
 theorem cubeK_zero : cubeK d 0 = Metric.ball (0 : Fin d → ℝ) 1 := by
   ext x
-  simp only [cubeK, mem_setOf_eq, Nat.not_lt_zero, if_false, Metric.mem_ball, dist_zero_right,
+  simp only [cubeK, mem_ofPred_eq, Nat.not_lt_zero, if_false, Metric.mem_ball, dist_zero_right,
     pi_norm_lt_iff (zero_lt_one' ℝ), Real.norm_eq_abs]
 
 theorem cubeK_of_le (k : ℕ) (hk : (d : ℕ) ≤ k) : cubeK d k = Metric.ball (0 : Fin d → ℝ) 3 := by
   ext x
-  simp only [cubeK, mem_setOf_eq, Metric.mem_ball, dist_zero_right,
+  simp only [cubeK, mem_ofPred_eq, Metric.mem_ball, dist_zero_right,
     pi_norm_lt_iff (by norm_num : (0 : ℝ) < 3), Real.norm_eq_abs]
   refine forall_congr' fun j ↦ ?_
   rw [if_pos (lt_of_lt_of_le j.2 hk)]
@@ -1164,7 +1164,7 @@ hyperplane `{xₖ = 1}`. -/
 theorem cubeK_eq_cubeHalf_inter {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
     cubeK d k = cubeHalf d k ∩ {x | (1 : ℝ) * (x i - 1) < 0} := by
   ext x
-  simp only [cubeK, cubeHalf, mem_inter_iff, mem_setOf_eq, one_mul, sub_neg]
+  simp only [cubeK, cubeHalf, mem_inter_iff, mem_ofPred_eq, one_mul, sub_neg]
   constructor
   · intro h
     refine ⟨fun j ↦ ?_, ?_⟩
@@ -1194,7 +1194,7 @@ theorem cubeK_eq_cubeHalf_inter {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
 theorem cubeHalf_pos_subset_image {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
     cubeHalf d k ∩ {x | 0 < (1 : ℝ) * (x i - 1)} ⊆ reflect i 1 '' cubeK d k := by
   rintro x ⟨hx, hxi⟩
-  simp only [mem_setOf_eq, one_mul, sub_pos] at hxi
+  simp only [mem_ofPred_eq, one_mul, sub_pos] at hxi
   refine ⟨reflect i 1 x, ?_, reflect_reflect i 1 x⟩
   intro j
   by_cases hji : j = i
@@ -1215,7 +1215,7 @@ the hyperplane `{xₖ = −1}` (with `σ = −1`). -/
 theorem cubeHalf_eq_cubeK_succ_inter {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
     cubeHalf d k = cubeK d (k + 1) ∩ {x | (-1 : ℝ) * (x i - (-1)) < 0} := by
   ext x
-  simp only [cubeK, cubeHalf, mem_inter_iff, mem_setOf_eq]
+  simp only [cubeK, cubeHalf, mem_inter_iff, mem_ofPred_eq]
   have hlin : ∀ t : ℝ, (-1 : ℝ) * (t - (-1)) < 0 ↔ -1 < t := fun t ↦ by constructor <;> intro h <;> linarith
   rw [hlin]
   constructor
@@ -1252,7 +1252,7 @@ theorem cubeK_succ_neg_subset_image {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
     cubeK d (k + 1) ∩ {x | 0 < (-1 : ℝ) * (x i - (-1))} ⊆ reflect i (-1) '' cubeHalf d k := by
   rintro x ⟨hx, hxi⟩
   have hxi' : x i < -1 := by
-    simp only [mem_setOf_eq] at hxi; linarith
+    simp only [mem_ofPred_eq] at hxi; linarith
   refine ⟨reflect i (-1) x, ?_, reflect_reflect i (-1) x⟩
   intro j
   by_cases hji : j = i
@@ -1384,9 +1384,7 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
                 p (μU d U)
               + eLpNorm (fun x ↦ fderiv ℝ ζ x (Pi.single (s 0) 1) * (u : (Fin d → ℝ) → ℝ) x)
                 p (μU d U) :=
-              eLpNorm_add_le
-                (hζm.mul (WkpU.weakDeriv_memLp u 1 le_rfl _).aestronglyMeasurable)
-                (hDζm.mul (WkpU.aestronglyMeasurable u)) Fact.out
+              eLpNorm_add_le Fact.out
           _ ≤ ‖B‖ₑ * eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ s 0) : (Fin d → ℝ) → ℝ) p (μU d U)
               + ‖M‖ₑ * eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) :=
               add_le_add (eLpNorm_mul_le_of_abs_le hB0 hB)

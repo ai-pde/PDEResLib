@@ -158,7 +158,7 @@ theorem integral_update_sq_le_of_tsupport_subset_slab {φ : (Fin d → ℝ) → 
     continuous_iff_continuousAt.mpr fun t ↦ (hasDerivAt_update x t).continuousAt
   have hout : ∀ t, R < |t| → update x 0 t ∉ tsupport φ := fun t ht hmem ↦ by
     have := hsupp hmem
-    simp only [mem_setOf_eq, Function.update_self] at this
+    simp only [mem_ofPred_eq, Function.update_self] at this
     exact not_le.mpr ht this
   apply integral_sq_le_of_hasDerivAt_of_eq_zero_outside
     (g' := fun t ↦ fderiv ℝ φ (update x 0 t) (Pi.single 0 1)) _ _ hR
@@ -208,7 +208,7 @@ theorem integral_sq_le_of_tsupport_subset_slab {φ : (Fin d → ℝ) → ℝ} (h
   -- integrability of the line slices
   have hout : ∀ x t, R < |t| → update x 0 t ∉ tsupport φ := fun x t ht hmem ↦ by
     have := hsupp hmem
-    simp only [mem_setOf_eq, Function.update_self] at this
+    simp only [mem_ofPred_eq, Function.update_self] at this
     exact not_le.mpr ht this
   have hF : ∀ x : Fin d → ℝ, Continuous (fun t : ℝ ↦ update x 0 t) := fun x ↦
     continuous_iff_continuousAt.mpr fun t ↦ (hasDerivAt_update x t).continuousAt

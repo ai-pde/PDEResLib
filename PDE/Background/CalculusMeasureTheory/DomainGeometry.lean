@@ -1157,7 +1157,7 @@ lemma exists_path_avoiding_ball (Ω : Set E) [HasPDEDomain Ω] (x₀ : E) (ε : 
       obtain ⟨s, hs_eq⟩ := intermediate_value_univ (1 : unitInterval) (0 : unitInterval) h_f_cont h_ivt
       dsimp at hs_eq
       have hs_ball : g₁ s ∈ {t : unitInterval | p t ∈ Metric.closedBall x₀ ε₂} := by
-        rw [Set.mem_setOf_eq, Metric.mem_closedBall]
+        rw [Set.mem_ofPred_eq, Metric.mem_closedBall]
         exact le_of_eq hs_eq
       have ht1_le : (t₁ : ℝ) ≤ (g₁ s : ℝ) := Set.mem_Ici.mp (ht₁_min hs_ball)
       have hs_lt_one : (s : ℝ) < 1 := by
@@ -1191,7 +1191,7 @@ lemma exists_path_avoiding_ball (Ω : Set E) [HasPDEDomain Ω] (x₀ : E) (ε : 
       obtain ⟨s, hs_eq⟩ := intermediate_value_univ (0 : unitInterval) (1 : unitInterval) h_f_cont h_ivt
       dsimp at hs_eq
       have hs_ball : g₂ s ∈ {t : unitInterval | p t ∈ Metric.closedBall x₀ ε₂} := by
-        rw [Set.mem_setOf_eq, Metric.mem_closedBall]
+        rw [Set.mem_ofPred_eq, Metric.mem_closedBall]
         exact le_of_eq hs_eq
       have ht2_ge : (g₂ s : ℝ) ≤ (t₂ : ℝ) := Set.mem_Iic.mp (ht₂_max hs_ball)
       have hs_pos : 0 < (s : ℝ) := by

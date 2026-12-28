@@ -143,7 +143,7 @@ theorem sum_fderiv3_eq_fderiv_laplacian {u : Heat.E n → ℝ} {x : Heat.E n}
       (fun y ↦ fderiv ℝ (fderiv ℝ u) y (EuclideanSpace.single i 1) (EuclideanSpace.single i 1)) x :=
     fun i ↦ (h2.clm_apply (differentiableAt_const _)).clm_apply (differentiableAt_const _)
   have hsum := HasFDerivAt.fun_sum (u := Finset.univ) (fun i _ ↦ (hA i).hasFDerivAt)
-  rw [hlap, hsum.fderiv, ContinuousLinearMap.sum_apply]
+  rw [hlap, hsum.fderiv, _root_.sum_apply]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [fderiv_apply_const (h2.clm_apply (differentiableAt_const _)), fderiv_apply_const h2]
   exact fderiv3_cycle hu _ _ _
@@ -191,10 +191,10 @@ theorem laplacian_inner_gradient {u : Heat.E n → ℝ} {x : Heat.E n} (hu : Con
       (hf1.differentiableAt (by norm_num)).clm_apply (differentiableAt_const a)
     have hd2 : DifferentiableAt ℝ (fun y ↦ fderiv ℝ (fderiv ℝ u) y a y) x :=
       (h2.clm_apply (differentiableAt_const a)).clm_apply differentiableAt_id
-    rw [fderiv_fun_add hd1 hd2, ContinuousLinearMap.add_apply,
+    rw [fderiv_fun_add hd1 hd2, _root_.add_apply,
       fderiv_apply_const (hf1.differentiableAt (by norm_num)),
       fderiv_clm_apply (h2.clm_apply (differentiableAt_const a)) differentiableAt_fun_id]
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.comp_apply, fderiv_id',
+    simp only [_root_.add_apply, ContinuousLinearMap.comp_apply, fderiv_fun_id,
       ContinuousLinearMap.coe_id', id_eq, ContinuousLinearMap.flip_apply]
     rw [fderiv_apply_const h2]
     ring

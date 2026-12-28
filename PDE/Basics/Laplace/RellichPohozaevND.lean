@@ -60,7 +60,7 @@ theorem div_sub {F G : EN m → EN m} {x : EN m} (hF : DifferentiableAt ℝ F x)
     div (fun y ↦ F y - G y) x = div F x - div G x := by
   unfold div
   rw [fderiv_fun_sub hF hG]
-  simp only [ContinuousLinearMap.sub_apply, inner_sub_left, Finset.sum_sub_distrib]
+  simp only [_root_.sub_apply, inner_sub_left, Finset.sum_sub_distrib]
 
 /-- `div (y ↦ y) = n = m + 1`. -/
 theorem div_id (x : EN m) : div (fun y : EN m ↦ y) x = (m : ℝ) + 1 := by
@@ -116,15 +116,15 @@ theorem div_pohozaevField_eq_zero {O : Set (EN m)} (hO : IsOpen O) {u : EN m →
           + ⟪fderiv ℝ (fun y ↦ gradient u y) x (gradient u x), x⟫)
         + ((m : ℝ) + 1 - 2) * ⟪gradient u x, gradient u x⟫ := by
     rw [inner_gradient_apply, fderiv_fun_add (hI.const_mul 2) (hdu.const_mul _),
-      fderiv_const_mul hI, fderiv_const_mul hdu, ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply, smul_eq_mul, smul_eq_mul,
+      fderiv_const_mul hI, fderiv_const_mul hdu, _root_.add_apply,
+      _root_.smul_apply, _root_.smul_apply, smul_eq_mul, smul_eq_mul,
       fderiv_inner_apply ℝ hG hid, fderiv_fun_id, ContinuousLinearMap.id_apply,
       ← inner_gradient_apply]
   -- the derivative of `B = ‖∇u‖²` in the direction `x`
   have h3 : ⟪gradient (fun y ↦ ‖gradient u y‖ ^ 2) x, x⟫
       = 2 * ⟪gradient u x, fderiv ℝ (fun y ↦ gradient u y) x x⟫ := by
     rw [inner_gradient_apply, hG.hasFDerivAt.norm_sq.fderiv]
-    simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
+    simp only [_root_.smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
       nsmul_eq_mul, Nat.cast_ofNat]
   have hsymm : ⟪fderiv ℝ (fun y ↦ gradient u y) x (gradient u x), x⟫
       = ⟪gradient u x, fderiv ℝ (fun y ↦ gradient u y) x x⟫ := by

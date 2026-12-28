@@ -59,7 +59,7 @@ theorem integral_primitive_mul_eq {a b : ℝ} {g : ℝ → ℝ} (hg : Integrable
     refine setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
     have hFt : (fun s ↦ F (t, s)) = (Ioc a t).indicator fun s ↦ h t * g s := by
       funext s
-      simp only [hFdef, hSdef, Set.indicator, Set.mem_setOf_eq, Set.mem_Ioc]
+      simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, Set.mem_Ioc]
     rw [hFt, integral_indicator measurableSet_Ioc, integral_const_mul,
       ← intervalIntegral.integral_of_le ht.1.le, mul_comm]
   -- Step 2: Fubini
@@ -71,7 +71,7 @@ theorem integral_primitive_mul_eq {a b : ℝ} {g : ℝ → ℝ} (hg : Integrable
     by_cases has : a < s
     · have hFs : (fun t ↦ F (t, s)) = (Ici s).indicator fun t ↦ h t * g s := by
         funext t
-        simp only [hFdef, hSdef, Set.indicator, Set.mem_setOf_eq, Set.mem_Ici, has, true_and]
+        simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, Set.mem_Ici, has, true_and]
       rw [hFs, integral_indicator measurableSet_Ici, Measure.restrict_restrict measurableSet_Ici]
       by_cases hsb : s < b
       · have hset : Ici s ∩ Ioo a b = Ico s b := by
@@ -91,7 +91,7 @@ theorem integral_primitive_mul_eq {a b : ℝ} {g : ℝ → ℝ} (hg : Integrable
           indicator_of_notMem (fun h ↦ hsb h.2)]
     · have hFs : (fun t ↦ F (t, s)) = fun _ ↦ (0 : ℝ) := by
         funext t
-        simp only [hFdef, hSdef, Set.indicator, Set.mem_setOf_eq, has, false_and, if_false]
+        simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, has, false_and, if_false]
       rw [hFs, integral_zero, indicator_of_notMem (fun h ↦ has h.1)]
   -- Step 4: assemble
   rw [h1, h2]
@@ -103,12 +103,12 @@ theorem abs_integral_le_toReal_eLpNorm_two {α : Type*} [MeasurableSpace α] {μ
     (hμ : μ univ ≤ 1) {f : α → ℝ} (hf : MemLp f 2 μ) :
     |∫ x, f x ∂μ| ≤ (eLpNorm f 2 μ).toReal := by
   have h1 : ‖∫ x, f x ∂μ‖ ≤ (eLpNorm f 1 μ).toReal := by
-    rw [eLpNorm_one_eq_lintegral_enorm]
+    rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
     have := norm_integral_le_lintegral_norm (μ := μ) f
     simpa only [ofReal_norm] using this
   have h2 : eLpNorm f 1 μ ≤ eLpNorm f 2 μ := by
     have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := μ) (p := 1) (q := 2)
-      (by norm_num) hf.1
+      (by norm_num) hf.aestronglyMeasurable
     refine h.trans ?_
     calc eLpNorm f 2 μ * μ univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / (2 : ℝ≥0∞).toReal)
         ≤ eLpNorm f 2 μ * 1 := by
@@ -342,7 +342,7 @@ theorem integral_abs_wder_le (u : H1I) : ∫ x in Ioo1 0 1, |wder u x| ≤ ‖dL
   have h := abs_integral_le_toReal_eLpNorm_two μU_Ioo1_univ_le_one (memLp_wder u).norm
   simp only [Real.norm_eq_abs] at h
   rw [show (fun x ↦ |wder u x|) = fun x ↦ ‖wder u x‖ from funext fun x ↦ (Real.norm_eq_abs _).symm,
-    eLpNorm_norm] at h
+    eLpNorm_norm _ (by fun_prop)] at h
   exact (le_abs_self _).trans h
 
 /-- **The trace is bounded**: `|Tu| ≤ ‖u‖_{L²} + ‖u'‖_{L²}`. -/
@@ -719,7 +719,7 @@ theorem sq_pointValue_le (u : H1R) (a : ℝ) :
           have h := abs_integral_le_toReal_eLpNorm_two hμ (((memLp_GL u).restrict I).norm)
           simp only [Real.norm_eq_abs] at h
           rw [show (fun x ↦ |gLine u x|) = fun x ↦ ‖gLine u x‖ from
-            funext fun x ↦ (Real.norm_eq_abs _).symm, eLpNorm_norm] at h
+            funext fun x ↦ (Real.norm_eq_abs _).symm, eLpNorm_norm _ (by fun_prop)] at h
           exact (le_abs_self _).trans h
   have hA2 := toReal_eLpNorm_two_sq ((memLp_uR u).restrict I)
   have hB2 := toReal_eLpNorm_two_sq ((memLp_GL u).restrict I)

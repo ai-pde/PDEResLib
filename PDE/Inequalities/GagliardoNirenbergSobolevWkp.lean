@@ -66,20 +66,20 @@ theorem eLpNorm_fderiv_le_sum {d : ℕ} {φ : (Fin d → ℝ) → ℝ} (hφ : Co
   have hcont : ∀ i : Fin d, Continuous fun y ↦ fderiv ℝ φ y (Pi.single i 1) :=
     fun i ↦ (hφ.continuous_fderiv one_ne_zero).clm_apply continuous_const
   calc eLpNorm (fderiv ℝ φ) p μ
-      = eLpNorm (fun y ↦ ‖fderiv ℝ φ y‖) p μ := (eLpNorm_norm _).symm
+      = eLpNorm (fun y ↦ ‖fderiv ℝ φ y‖) p μ := (eLpNorm_norm _ (by fun_prop)).symm
     _ ≤ eLpNorm (∑ i, fun y ↦ |fderiv ℝ φ y (Pi.single i 1)|) p μ := by
-        refine eLpNorm_mono fun y ↦ ?_
+        refine eLpNorm_mono (by fun_prop) fun y ↦ ?_
         rw [Finset.sum_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_norm,
           abs_of_nonneg (Finset.sum_nonneg fun i _ ↦ abs_nonneg _)]
         exact opNorm_le_sum_abs _
     _ ≤ ∑ i, eLpNorm (fun y ↦ |fderiv ℝ φ y (Pi.single i 1)|) p μ :=
-        eLpNorm_sum_le (fun i _ ↦ (hcont i).abs.aestronglyMeasurable) hp
+        eLpNorm_sum_le hp
     _ = ∑ i, eLpNorm (fun y ↦ fderiv ℝ φ y (Pi.single i 1)) p μ := by
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         have : (fun y ↦ |fderiv ℝ φ y (Pi.single i 1)|)
             = fun y ↦ ‖fderiv ℝ φ y (Pi.single i 1)‖ := by
           funext y; simp [Real.norm_eq_abs]
-        rw [this, eLpNorm_norm]
+        rw [this, eLpNorm_norm _ (by fun_prop)]
 
 /-- `∑ᵢ ‖∂ᵢφ‖_{L^r} ≤ d ‖Dφ‖_{L^r}` on `ℝᵈ` (each `|∂ᵢφ(x)| ≤ ‖Dφ(x)‖`). -/
 theorem sum_eLpNorm_partial_le {d : ℕ} (φ : (Fin d → ℝ) → ℝ) (r : ℝ≥0∞)
@@ -88,7 +88,7 @@ theorem sum_eLpNorm_partial_le {d : ℕ} (φ : (Fin d → ℝ) → ℝ) (r : ℝ
   have h : ∀ i : Fin d, eLpNorm (fun y ↦ fderiv ℝ φ y (Pi.single i 1)) r μ
       ≤ eLpNorm (fderiv ℝ φ) r μ := by
     intro i
-    refine eLpNorm_mono fun y ↦ ?_
+    refine eLpNorm_mono (by fun_prop) fun y ↦ ?_
     calc ‖fderiv ℝ φ y (Pi.single i 1)‖
         ≤ ‖fderiv ℝ φ y‖ * ‖(Pi.single i 1 : Fin d → ℝ)‖ := (fderiv ℝ φ y).le_opNorm _
       _ = ‖fderiv ℝ φ y‖ := by rw [Pi.norm_single, norm_one, mul_one]
@@ -145,12 +145,12 @@ theorem tendsto_eLpNorm_of_tendsto_sub {α : Type*} [MeasurableSpace α] {μ : M
     Tendsto (fun j ↦ eLpNorm (f j) p μ) atTop (𝓝 (eLpNorm g p μ)) := by
   have hup : ∀ j, eLpNorm (f j) p μ ≤ eLpNorm (f j - g) p μ + eLpNorm g p μ := by
     intro j
-    have := eLpNorm_add_le ((hf j).sub hg) hg hp
+    have := eLpNorm_add_le hp
     rwa [sub_add_cancel] at this
   have hlow : ∀ j, eLpNorm g p μ - eLpNorm (f j - g) p μ ≤ eLpNorm (f j) p μ := by
     intro j
     rw [tsub_le_iff_right]
-    have := eLpNorm_add_le (hf j) (hg.sub (hf j)) hp
+    have := eLpNorm_add_le hp
     rwa [add_sub_cancel, eLpNorm_sub_comm] at this
   have h1 : Tendsto (fun j ↦ eLpNorm g p μ - eLpNorm (f j - g) p μ) atTop
       (𝓝 (eLpNorm g p μ)) := by
@@ -227,13 +227,13 @@ theorem eLpNorm_le_of_mem_closure_baseSet {U : Set (Fin d → ℝ)} {hU : IsOpen
         (𝓝 0) := by
       refine h.congr fun j ↦ ?_
       exact derivELpNorm_sub_eq (f j) u i
-    exact tendsto_eLpNorm_of_tendsto_sub hp1 (fun j ↦ (WkpU.weakDeriv_memLp (f j) 1 le_rfl _).1)
-      (WkpU.weakDeriv_memLp u 1 le_rfl _).1 (WkpU.weakDeriv_memLp u 1 le_rfl _).eLpNorm_ne_top h'
+    exact tendsto_eLpNorm_of_tendsto_sub hp1 (fun j ↦ (WkpU.weakDeriv_memLp (f j) 1 le_rfl _).aestronglyMeasurable)
+      (WkpU.weakDeriv_memLp u 1 le_rfl _).aestronglyMeasurable (WkpU.weakDeriv_memLp u 1 le_rfl _).eLpNorm_ne_top h'
   -- an a.e. convergent subsequence
   have hmeas : ∀ j, AEStronglyMeasurable (φ j) (μU d U) :=
     fun j ↦ (hφ j).2.2.continuous.aestronglyMeasurable
   have hTIM : TendstoInMeasure (μU d U) φ atTop (u : (Fin d → ℝ) → ℝ) :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 hmeas (WkpU.aestronglyMeasurable u) hLp
+    tendstoInMeasure_of_tendsto_eLpNorm hp0 hLp
   obtain ⟨ns, hns, hae⟩ := hTIM.exists_seq_tendsto_ae
   -- lower semicontinuity of the `L^q` norm
   have hlim := Lp.eLpNorm_lim_le_liminf_eLpNorm (p := q) (fun j ↦ hmeas (ns j))
@@ -322,7 +322,7 @@ theorem gns_Wkp {p : ℝ≥0∞} [Fact (1 ≤ p)] (hpt : p ≠ ⊤) (hpd : p.toR
 theorem eLpNorm_restrict_eq_of_tsupport_subset {U : Set (Fin d → ℝ)} {φ : (Fin d → ℝ) → ℝ}
     (hsupp : tsupport φ ⊆ U) (r : ℝ≥0∞) :
     eLpNorm φ r (μU d U) = eLpNorm φ r volume :=
-  eLpNorm_restrict_eq_of_support_subset ((subset_tsupport φ).trans hsupp)
+  eLpNorm_restrict_eq_of_support_subset (by fun_prop) ((subset_tsupport φ).trans hsupp)
 
 /-- For `φ` with `tsupport φ ⊆ U`, `L^r` norms of the partial derivatives over `U` and over `ℝᵈ`
 agree. -/
@@ -330,7 +330,7 @@ theorem eLpNorm_restrict_fderiv_eq_of_tsupport_subset {U : Set (Fin d → ℝ)}
     {φ : (Fin d → ℝ) → ℝ} (hsupp : tsupport φ ⊆ U) (r : ℝ≥0∞) (i : Fin d) :
     eLpNorm (fun y ↦ fderiv ℝ φ y (Pi.single i 1)) r (μU d U)
       = eLpNorm (fun y ↦ fderiv ℝ φ y (Pi.single i 1)) r volume := by
-  refine eLpNorm_restrict_eq_of_support_subset ?_
+  refine eLpNorm_restrict_eq_of_support_subset (by fun_prop) ?_
   intro y hy
   have hy' : y ∈ tsupport φ := by
     by_contra hnot

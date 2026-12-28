@@ -59,7 +59,7 @@ theorem tendsto_eLpNorm_zero_of_dominated {X : Type*} [MeasurableSpace X] {μ : 
       rw [← ofReal_norm, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal hx
     · have := hg.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt] at this
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · filter_upwards [hlim] with x hx
       have h1 : Tendsto (fun n ↦ ‖f n x‖ₑ) atTop (𝓝 ‖(0 : ℝ)‖ₑ) :=
@@ -69,7 +69,7 @@ theorem tendsto_eLpNorm_zero_of_dominated {X : Type*} [MeasurableSpace X] {μ : 
       exact h3
   have heq : ∀ n, eLpNorm (f n) p μ
       = (∫⁻ x, ‖f n x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
-    fun n ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+    fun n ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
     rw [ENNReal.zero_rpow_of_pos (by positivity)]
@@ -150,7 +150,7 @@ theorem exists_subseq_ae_tendsto [Fact (1 ≤ p)] {u : ℕ → WkpU d 1 p U hU}
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp1).ne'
   have hm : TendstoInMeasure (μU d U) (fun n ↦ ((u n : (Fin d → ℝ) → ℝ))) atTop
       (u₀ : (Fin d → ℝ) → ℝ) :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 (fun n ↦ (WkpU.memLp (u n)).1) (WkpU.memLp u₀).1
+    tendstoInMeasure_of_tendsto_eLpNorm hp0
       (tendsto_eLpNorm_sub_of_tendsto h)
   exact hm.exists_seq_tendsto_ae
 
@@ -175,7 +175,7 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
     have h0 := tendsto_eLpNorm_sub_of_tendsto h
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ bot_le)
       fun n ↦ ?_
-    refine eLpNorm_mono_ae ?_
+    refine eLpNorm_mono_ae (by fun_prop) ?_
     filter_upwards [WkpU.coeFn_sub' (posPartElem (u n)) (posPartElem u₀), posPartElem_coe (u n),
       posPartElem_coe u₀] with x h1 h2 h3
     rw [h1, h2, h3, Real.norm_eq_abs, Real.norm_eq_abs]
@@ -190,7 +190,7 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
     set a₀ : (Fin d → ℝ) → ℝ :=
       fun x ↦ if 0 < (u₀ : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0 with ha₀
     have hDn_meas : ∀ n, AEStronglyMeasurable (Dn n) (μU d U) :=
-      fun n ↦ (WkpU.weakDeriv_memLp (u n) 1 le_rfl (fun _ ↦ i)).1
+      fun n ↦ (WkpU.weakDeriv_memLp (u n) 1 le_rfl (fun _ ↦ i)).aestronglyMeasurable
     have hD₀_mem : MemLp D₀ p (μU d U) := WkpU.weakDeriv_memLp u₀ 1 le_rfl (fun _ ↦ i)
     have ha_meas : ∀ n, AEStronglyMeasurable (a n) (μU d U) :=
       fun n ↦ aestronglyMeasurable_indicator_pos (WkpU.aestronglyMeasurable (u n))
@@ -200,15 +200,15 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
     set A : ℕ → (Fin d → ℝ) → ℝ := fun n x ↦ a n x * (Dn n x - D₀ x) with hA
     set B : ℕ → (Fin d → ℝ) → ℝ := fun n x ↦ (a n x - a₀ x) * D₀ x with hB
     have hA_meas : ∀ n, AEStronglyMeasurable (A n) (μU d U) :=
-      fun n ↦ (ha_meas n).mul ((hDn_meas n).sub hD₀_mem.1)
+      fun n ↦ (ha_meas n).mul ((hDn_meas n).sub hD₀_mem.aestronglyMeasurable)
     have hB_meas : ∀ n, AEStronglyMeasurable (B n) (μU d U) :=
-      fun n ↦ ((ha_meas n).sub ha₀_meas).mul hD₀_mem.1
+      fun n ↦ ((ha_meas n).sub ha₀_meas).mul hD₀_mem.aestronglyMeasurable
     -- `A n → 0` in `Lᵖ`
     have hAlim : Tendsto (fun n ↦ eLpNorm (A n) p (μU d U)) atTop (𝓝 0) := by
       have h1 := tendsto_eLpNorm_weakDeriv_sub_of_tendsto h i
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ bot_le)
         fun n ↦ ?_
-      refine eLpNorm_mono_ae (ae_of_all _ fun x ↦ ?_)
+      refine eLpNorm_mono_ae (by fun_prop) (ae_of_all _ fun x ↦ ?_)
       simp only [hA, Real.norm_eq_abs, abs_mul]
       calc |a n x| * |Dn n x - D₀ x| ≤ 1 * |Dn n x - D₀ x| :=
             mul_le_mul_of_nonneg_right (abs_indicator_pos_le_one _) (abs_nonneg _)
@@ -252,7 +252,7 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
       simp only [Pi.add_apply, hA, hB, ha, ha₀, hDn, hD₀]
       ring
     rw [heq]
-    exact eLpNorm_add_le (hA_meas n) (hB_meas n) hp1
+    exact eLpNorm_add_le hp1
 
 /-- **`W^{1,p}`-continuity of the positive part** (`1 ≤ p < ∞`): `uₙ → u` in `W^{1,p}(U)` implies
 `uₙ⁺ → u⁺` in `W^{1,p}(U)`. -/

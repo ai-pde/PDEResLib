@@ -304,15 +304,15 @@ theorem hasDerivAt_modifiedEnergy {c k : ℝ} (hc : 0 < c)
     have hcont : Continuous fun x : ℝ ↦
         dt u x s ^ 2 + c ^ 2 * dx u x s ^ 2 + k * u x s ^ 2 := by
       have h5 : Continuous fun x ↦ u x s :=
-        hu.continuous.comp (continuous_id.prodMk continuous_const)
-      exact (((continuous_dt_slice hu s).pow 2).add
-        (continuous_const.mul ((continuous_dx_slice hu s).pow 2))).add
-        (continuous_const.mul (h5.pow 2))
+        hu.continuous.comp (f := fun x ↦ (x, s)) (continuous_id.prodMk continuous_const)
+      exact (((continuous_dt_slice hu s).fun_pow 2).fun_add
+        (continuous_const.fun_mul ((continuous_dx_slice hu s).fun_pow 2))).fun_add
+        (continuous_const.fun_mul (h5.fun_pow 2))
     exact hcont.aestronglyMeasurable
   have hu_cont_slice : Continuous fun x ↦ u x t :=
-    hu.continuous.comp (continuous_id.prodMk continuous_const)
+    hu.continuous.comp (f := fun x ↦ (x, t)) (continuous_id.prodMk continuous_const)
   have hint_u : Integrable fun x ↦ u x t ^ 2 := by
-    apply (hu_cont_slice.pow 2).integrable_of_hasCompactSupport
+    apply (hu_cont_slice.fun_pow 2).integrable_of_hasCompactSupport
     exact hasCompactSupport_of_coneVanish (c := c) (R := R) (t := t) fun x hx ↦ by
       simp only [Pi.pow_apply, hsupp x t hx.le]; norm_num
   have hF_int : Integrable
@@ -324,7 +324,7 @@ theorem hasDerivAt_modifiedEnergy {c k : ℝ} (hc : 0 < c)
   have hF'_meas : AEStronglyMeasurable
       (fun x : ℝ ↦ 2 * (dt u x t * dtt u x t + c ^ 2 * dx u x t * dtdx u x t
         + k * u x t * dt u x t)) volume :=
-    (hGcont.comp (continuous_id.prodMk continuous_const)).aestronglyMeasurable
+    (hGcont.comp (f := fun x ↦ (x, t)) (continuous_id.prodMk continuous_const)).aestronglyMeasurable
   -- Membership in the window `ball t 1` bounds `|s|` by `|t| + 1`.
   have hball : ∀ s ∈ Metric.ball t 1, t - 1 ≤ s ∧ s ≤ t + 1 ∧ |s| < |t| + 1 := by
     intro s hs'
@@ -395,6 +395,9 @@ theorem hasDerivAt_modifiedEnergy {c k : ℝ} (hc : 0 < c)
           + k * u x s * dt u x s) := by ring
     exact hval ▸ hsum
   have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (F := fun s x ↦ dt u x s ^ 2 + c ^ 2 * dx u x s ^ 2 + k * u x s ^ 2)
+    (F' := fun s x ↦ 2 * (dt u x s * dtt u x s + c ^ 2 * dx u x s * dtdx u x s
+      + k * u x s * dt u x s))
     hs hF_meas hF_int hF'_meas h_bound hbound_int h_diff
   have h := key.2.const_mul (1 / 2 : ℝ)
   have hval : (1 / 2 : ℝ) * ∫ x : ℝ, 2 * (dt u x t * dtt u x t

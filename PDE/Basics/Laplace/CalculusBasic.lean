@@ -851,16 +851,16 @@ lemma uniqueDiffWithinAt_outside_ball_shifted (x₀ : E) (ε : ℝ) (hε : 0 < �
     refine ⟨x + (x - x₀), mem_interior.mpr ⟨{y | ε^2 < ⟪x - x₀, y - x₀⟫_ℝ}, ?_,
       isOpen_lt continuous_const (continuous_const.inner (continuous_id.sub continuous_const)), ?_⟩⟩
     · intro y hy
-      simp only [Set.mem_setOf_eq] at hy ⊢
+      simp only [Set.mem_ofPred_eq] at hy ⊢
       exact le_of_lt hy
-    · simp only [Set.mem_setOf_eq]
+    · simp only [Set.mem_ofPred_eq]
       have h_sub_add : x + (x - x₀) - x₀ = (x - x₀) + (x - x₀) := by abel
       rw [h_sub_add, inner_add_right, real_inner_self_eq_norm_sq, hx_norm]
       have h_pos : 0 < ε^2 := sq_pos_of_ne_zero (ne_of_gt hε)
       linarith
 
   refine (UniqueDiffOn.uniqueDiffWithinAt (uniqueDiffOn_convex h_convex h_int) ?_).mono fun y hy ↦ ?_
-  · simp only [Set.mem_setOf_eq]
+  · simp only [Set.mem_ofPred_eq]
     rw [real_inner_self_eq_norm_sq, hx_norm]
   · exact (mul_le_mul_iff_of_pos_left hε).mp <| by
       have h_le : ε^2 ≤ ε * dist y x₀ := by
@@ -1091,7 +1091,8 @@ lemma inv_norm_contDiffOn_compl_zero :
 lemma inv_norm_smooth_on_annulus (Ω : Set E) (ε : ℝ) (hε : 0 < ε) :
   ContDiffOn ℝ 2 (fun y : E ↦ 1 / ‖y‖) (closure (Ω \ Metric.closedBall (0 : E) ε)) :=
   have h_bound : ∀ y ∈ closure (Ω \ Metric.closedBall 0 ε), ε ≤ ‖y‖ := fun y hy ↦
-    closure_minimal (fun x hx ↦ le_of_lt (not_le.mp fun h ↦ hx.2 (by rwa [Metric.mem_closedBall, dist_zero_right])))
+    closure_minimal (s := Ω \ Metric.closedBall (0 : E) ε) (t := {x | ε ≤ ‖x‖})
+      (fun x hx ↦ le_of_lt (not_le.mp fun h ↦ hx.2 (by rwa [Metric.mem_closedBall, dist_zero_right])))
       (isClosed_le continuous_const continuous_norm) hy
   contDiffOn_const.div
     (ContDiffOn.norm ℝ contDiffOn_id (fun y hy ↦ norm_pos_iff.mp (lt_of_lt_of_le hε (h_bound y hy))))
@@ -1206,9 +1207,8 @@ lemma gradientWithin_eq_gradient_sphere_inv_norm (Ω : Set E) [HasPDEDomain Ω] 
   gradientWithin (fun y : E ↦ 1 / ‖y‖) (closure (Ω \ Metric.closedBall (0 : E) ε)) x = gradient (fun y : E ↦ 1 / ‖y‖) x := by
   apply gradientWithin_eq_gradient_of_differentiableAt
   · simp_rw [one_div]
-    apply DifferentiableAt.inv
-    · exact DifferentiableAt.norm ℝ (by exact differentiableAt_id) (by exact norm_ne_zero_iff.mp (by linarith[mem_sphere_zero_iff_norm.mp hx]))
-    · exact by linarith[mem_sphere_zero_iff_norm.mp hx]
+    have hx0 : ‖x‖ ≠ 0 := by rw [mem_sphere_zero_iff_norm.mp hx]; exact hε.ne'
+    exact (DifferentiableAt.norm ℝ differentiableAt_fun_id (norm_ne_zero_iff.mp hx0)).fun_inv hx0
   · exact uniqueDiffWithinAt_closure_annulus Ω (x₀ := 0) ε hε x h_subset hx
 
 lemma gradientWithin_excised_eq (Ω : Set E) [HasPDEDomain Ω] (u : E → ℝ)

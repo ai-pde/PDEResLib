@@ -260,7 +260,7 @@ theorem tendsto_eLpNorm_cutoff_mul_sub {μ : Measure (Fin d → ℝ)} {p : ℝ�
     Tendsto (fun m : ℕ ↦ eLpNorm (fun x ↦ cutoff ((m : ℝ) + 1) x * f x - f x) p μ) atTop (𝓝 0) := by
   have hpR : 0 < p.toReal := ENNReal.toReal_pos hp0 hpt
   have hmeas : ∀ m : ℕ, AEStronglyMeasurable (fun x ↦ cutoff ((m : ℝ) + 1) x * f x - f x) μ :=
-    fun m ↦ ((continuous_cutoff _).aestronglyMeasurable.mul hf.1).sub hf.1
+    fun m ↦ ((continuous_cutoff _).aestronglyMeasurable.mul hf.aestronglyMeasurable).sub hf.aestronglyMeasurable
   have hlint : Tendsto (fun m : ℕ ↦ ∫⁻ x, ‖cutoff ((m : ℝ) + 1) x * f x - f x‖ₑ ^ p.toReal ∂μ)
       atTop (𝓝 0) := by
     have h0 : (∫⁻ (_x : Fin d → ℝ), ‖(0 : ℝ)‖ₑ ^ p.toReal ∂μ) = 0 := by
@@ -277,7 +277,7 @@ theorem tendsto_eLpNorm_cutoff_mul_sub {μ : Measure (Fin d → ℝ)} {p : ℝ�
       rw [abs_le]
       constructor <;> linarith [cutoff_nonneg ((m : ℝ) + 1) x, cutoff_le_one ((m : ℝ) + 1) x]
     · have := hf.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt] at this
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · refine ae_of_all _ fun x ↦ ?_
       refine tendsto_const_nhds.congr' ?_
@@ -291,7 +291,7 @@ theorem tendsto_eLpNorm_cutoff_mul_sub {μ : Measure (Fin d → ℝ)} {p : ℝ�
       simp [h1, ENNReal.zero_rpow_of_pos hpR]
   have heq : ∀ m : ℕ, eLpNorm (fun x ↦ cutoff ((m : ℝ) + 1) x * f x - f x) p μ
       = (∫⁻ x, ‖cutoff ((m : ℝ) + 1) x * f x - f x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
-    fun m ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+    fun m ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
     rw [ENNReal.zero_rpow_of_pos (by positivity)]
@@ -307,7 +307,7 @@ theorem eLpNorm_fderiv_cutoff_mul_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0
   have hCR : 0 ≤ C / R := le_trans (abs_nonneg _) (hC 0 i)
   calc eLpNorm (fun x ↦ fderiv ℝ (cutoff R) x (Pi.single i 1) * f x) p μ
       ≤ eLpNorm ((C / R) • f) p μ := by
-        refine eLpNorm_mono_ae (ae_of_all _ fun x ↦ ?_)
+        refine eLpNorm_mono_ae (by fun_prop) (ae_of_all _ fun x ↦ ?_)
         simp only [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul]
         rw [abs_of_nonneg hCR]
         exact mul_le_mul_of_nonneg_right (hC x i) (abs_nonneg _)
@@ -393,8 +393,8 @@ theorem tendsto_cutoffElem {p : ℝ≥0∞} [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
         weakDeriv_cutoffElem_ae m u i] with x hx1 hx2
       rw [hx1, hx2]; ring
     rw [eLpNorm_congr_ae hae]
-    refine eLpNorm_add_le ?_ ?_ hp1
-    · exact ((continuous_cutoff _).aestronglyMeasurable.mul hgi_mem.1).sub hgi_mem.1
+    refine eLpNorm_add_le hp1
+    · exact ((continuous_cutoff _).aestronglyMeasurable.mul hgi_mem.aestronglyMeasurable).sub hgi_mem.aestronglyMeasurable
     · exact (((contDiff_cutoff _).continuous_fderiv (by simp)).clm_apply
         continuous_const).aestronglyMeasurable.mul (WkpU.aestronglyMeasurable u)
 
@@ -522,7 +522,7 @@ theorem WkpU.norm_eq_of_ae_abs_eq {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 ≤ 
     cases n with
     | zero =>
       simp only [WkpU.derivELpNorm]
-      exact eLpNorm_congr_norm_ae (h0.mono fun x hx ↦ by simpa [Real.norm_eq_abs] using hx)
+      exact eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (h0.mono fun x hx ↦ by simpa [Real.norm_eq_abs] using hx)
     | succ m =>
       simp only [WkpU.derivELpNorm]
       split_ifs with hn
@@ -530,7 +530,7 @@ theorem WkpU.norm_eq_of_ae_abs_eq {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 ≤ 
         | zero =>
           have hs : s = fun _ ↦ s 0 := funext fun j ↦ by rw [Fin.fin_one_eq_zero j]
           rw [hs]
-          exact eLpNorm_congr_norm_ae ((h1 (s 0)).mono fun x hx ↦ by
+          exact eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) ((h1 (s 0)).mono fun x hx ↦ by
             simpa [Real.norm_eq_abs] using hx)
         | succ m' =>
           exfalso

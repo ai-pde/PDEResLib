@@ -115,7 +115,7 @@ private theorem hasDerivAt_waveEnergy_raw (hΩ : IsOpen Ω) (hb : IsBounded Ω)
           hΩ.measurableSet)
       (integrableOn_of_continuousOn hb hΩO -- (b) Integrable F t
         (((hu.time_slice t ht.le).continuousOn.pow 2).add (hgradC.norm.pow 2)))
-      (ContinuousOn.aestronglyMeasurable (hGcont.comp -- (c) AEStronglyMeasurable F' t
+      (ContinuousOn.aestronglyMeasurable (hGcont.comp (f := fun x : EN m ↦ (x, t)) -- (c) AEStronglyMeasurable F' t
         (continuous_id.prodMk continuous_const).continuousOn
         (fun x hx ↦ mk_mem_prod (subset_closure hx)
           ⟨by linarith, by linarith⟩)) hΩ.measurableSet)
@@ -151,7 +151,8 @@ private theorem wave_slice_scalar1
     (continuous_id.prodMk continuous_const).continuousOn
   have φ : MapsTo (fun x : EN m ↦ (x, t)) (closure Ω) (closure Ω ×ˢ Ici (0 : ℝ)) :=
     fun _ hx ↦ mk_mem_prod hx ht.le
-  exact ⟨hu.ut_cont.comp ψ φ, hu.utt_cont.comp ψ φ⟩
+  exact ⟨hu.ut_cont.comp (f := fun x : EN m ↦ (x, t)) ψ φ,
+    hu.utt_cont.comp (f := fun x : EN m ↦ (x, t)) ψ φ⟩
 
 set_option maxHeartbeats 800000 in
 set_option synthInstance.maxHeartbeats 400000 in
@@ -164,7 +165,7 @@ private theorem wave_slice_gradt
     (continuous_id.prodMk continuous_const).continuousOn
   have φ : MapsTo (fun x : EN m ↦ (x, t)) (closure Ω) (closure Ω ×ˢ Ici (0 : ℝ)) :=
     fun _ hx ↦ mk_mem_prod hx ht.le
-  exact hu.gradt_cont.comp ψ φ
+  exact hu.gradt_cont.comp (f := fun x : EN m ↦ (x, t)) ψ φ
 
 set_option maxHeartbeats 800000 in
 set_option synthInstance.maxHeartbeats 400000 in

@@ -116,18 +116,18 @@ theorem exists_abs_le_of_test {p : ℝ} (hp : (d : ℝ) < p) :
       exact ENNReal.ofReal_le_ofReal (le_trans (by exact_mod_cast d.pos) hp.le)
     calc eLpNorm (fun z ↦ ‖fderiv ℝ v z‖) (ENNReal.ofReal p) volume
         ≤ eLpNorm (∑ i, fun z ↦ |fderiv ℝ φ (eucl d z) (Pi.single i 1)|) (ENNReal.ofReal p) volume := by
-          refine eLpNorm_mono fun z ↦ ?_
+          refine eLpNorm_mono (by fun_prop) fun z ↦ ?_
           rw [Finset.sum_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_norm,
             abs_of_nonneg (Finset.sum_nonneg fun i _ ↦ abs_nonneg _)]
           exact norm_fderiv_comp_eucl_le φ z
       _ ≤ ∑ i, eLpNorm (fun z ↦ |fderiv ℝ φ (eucl d z) (Pi.single i 1)|) (ENNReal.ofReal p) volume :=
-          eLpNorm_sum_le (fun i _ ↦ ((hcont i).comp (eucl d).continuous).abs.aestronglyMeasurable) hp1
+          eLpNorm_sum_le hp1
       _ = ∑ i, eLpNorm (fun y ↦ fderiv ℝ φ y (Pi.single i 1)) (ENNReal.ofReal p) volume := by
           refine Finset.sum_congr rfl fun i _ ↦ ?_
           have habs : (fun z : EuclideanSpace ℝ (Fin d) ↦ |fderiv ℝ φ (eucl d z) (Pi.single i 1)|)
               = fun z ↦ ‖((fun y ↦ fderiv ℝ φ y (Pi.single i 1)) ∘ eucl d) z‖ := by
             funext z; simp [Real.norm_eq_abs]
-          rw [habs, eLpNorm_norm]
+          rw [habs, eLpNorm_norm _ (by fun_prop)]
           exact eLpNorm_comp_measurePreserving (hcont i).aestronglyMeasurable hmp
   rw [h1]
   refine add_le_add le_rfl ?_
@@ -234,7 +234,7 @@ theorem exists_eLpNorm_top_le_norm {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : (d : 
   have hmeas : ∀ j, AEStronglyMeasurable (φ j) (μU d Set.univ) :=
     fun j ↦ (hφ j).2.2.continuous.aestronglyMeasurable
   have hTIM : TendstoInMeasure (μU d Set.univ) φ atTop (u : (Fin d → ℝ) → ℝ) :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 hmeas (WkpU.aestronglyMeasurable u) hLp
+    tendstoInMeasure_of_tendsto_eLpNorm hp0 hLp
   obtain ⟨ns, hns, hae⟩ := hTIM.exists_seq_tendsto_ae
   -- convergence of the norms
   have hnorm : Tendsto (fun i ↦ C * ‖f (ns i)‖) atTop (𝓝 (C * ‖u‖)) :=
@@ -245,7 +245,7 @@ theorem exists_eLpNorm_top_le_norm {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : (d : 
     rw [Real.norm_eq_abs]
     exact le_of_tendsto_of_tendsto hx.abs hnorm
       (Eventually.of_forall fun i ↦ hC (f (ns i)) (φ (ns i)) (hφ (ns i)) (hfφ (ns i)) x)
-  have h := eLpNorm_le_of_ae_bound (p := ⊤) hbound
+  have h := eLpNorm_le_of_ae_bound (by fun_prop) (p := ⊤) hbound
   simpa using h
 
 end Morrey

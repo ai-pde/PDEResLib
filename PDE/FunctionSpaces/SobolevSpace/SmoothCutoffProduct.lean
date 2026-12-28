@@ -25,7 +25,7 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)}
 theorem memLp_contMul_of_bounded {p : ℝ≥0∞} {c f : (Fin d → ℝ) → ℝ}
     (hc : AEStronglyMeasurable c (μU d U)) {C : ℝ} (hC : ∀ x, |c x| ≤ C)
     (hf : MemLp f p (μU d U)) : MemLp (fun x ↦ c x * f x) p (μU d U) := by
-  refine MemLp.mono' (hf.norm.const_mul C) (hc.mul hf.1) ?_
+  refine MemLp.mono' (hf.norm.const_mul C) (hc.mul hf.aestronglyMeasurable) ?_
   exact ae_of_all _ fun x ↦ by
     simp only [Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right (hC x) (abs_nonneg _)

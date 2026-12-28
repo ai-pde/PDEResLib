@@ -111,7 +111,7 @@ theorem continuousOn_integral_kernelDeriv_mul (hα : 0 < α) (j : ℕ)
     obtain ⟨x, τ, s⟩ := p
     have hτ : 0 < τ := lt_trans (half_pos hτ₀) hp.2.1.1
     have hK : Continuous (fun y ↦ kernelDeriv α j (x - y) τ) :=
-      (continuousOn_kernelDeriv hα j).comp_continuous
+      (continuousOn_kernelDeriv hα j).comp_continuous (f := fun y ↦ (x - y, τ))
         ((continuous_const.sub continuous_id).prodMk continuous_const) (fun _ ↦ hτ)
     exact (hK.mul (hf.comp (continuous_id.prodMk continuous_const))).aestronglyMeasurable
   · filter_upwards [hU_nhds] with p hp
@@ -170,7 +170,7 @@ theorem continuousOn_inner_Iio (hα : 0 < α) (j : ℕ)
   have h := continuousOn_integral_kernelDeriv_mul hα j hf hfB
   exact h.comp (f := fun s ↦ (x, t - s, s))
     (continuous_const.prodMk ((continuous_const.sub continuous_id).prodMk continuous_id)).continuousOn
-    (fun s hs ↦ by simp only [mem_setOf_eq]; exact sub_pos.mpr hs)
+    (fun s hs ↦ by simp only [mem_ofPred_eq]; exact sub_pos.mpr hs)
 
 /-! ### Bounds for the inner integrals -/
 
@@ -481,7 +481,7 @@ theorem contDiff_x_duhamel (hα : 0 < α) (hf : Continuous (fun p : ℝ × ℝ �
       fun x ↦ duhamelXX α f x t :=
     funext fun x ↦ (hasDerivAt_xx_duhamel hα hf hfB hfx hfxB ht x).deriv
   rw [hd]
-  exact (continuousOn_duhamelXX hα hf hfB hfx hfxB).comp_continuous
+  exact (continuousOn_duhamelXX hα hf hfB hfx hfxB).comp_continuous (f := fun x ↦ (x, t))
     (continuous_id.prodMk continuous_const) (fun x ↦ ⟨mem_univ _, ht⟩)
 
 /-- `|V(x,σ)| ≤ (B'/√(πα)) · 2√σ`. -/
@@ -542,7 +542,7 @@ theorem heatConvolutionHK_sub_eq_add_integral (hα : 0 < α) (hg : Continuous g)
         (hg.comp continuous_fst) (fun y _ ↦ hB y)
       have h' := h.comp (f := fun σ : ℝ ↦ (x, σ - s, (0:ℝ)))
         (continuous_const.prodMk ((continuous_id.sub continuous_const).prodMk continuous_const)).continuousOn
-        (fun σ (hσ : σ ∈ Ioo s t) ↦ by simp only [mem_setOf_eq]; exact sub_pos.mpr hσ.1)
+        (fun σ (hσ : σ ∈ Ioo s t) ↦ by simp only [mem_ofPred_eq]; exact sub_pos.mpr hσ.1)
       have h'' : ContinuousOn (fun σ ↦ ∫ y, kernelDeriv α 2 (x - y) (σ - s) * g y) (Ioo s t) := h'
       simpa only [kernelDeriv_two] using h''
     refine intervalIntegrable_of_bound_Ioo hst.le (continuousOn_const.mul hc)
@@ -595,7 +595,7 @@ theorem duhamel_eq_integral_add (hα : 0 < α) (hf : Continuous (fun p : ℝ × 
     have h' := h.comp (f := fun p : ℝ × ℝ ↦ (x, p.1 - p.2, p.2))
       (continuous_const.prodMk ((continuous_fst.sub continuous_snd).prodMk continuous_snd)).continuousOn
       (fun p (hp : p ∈ {p : ℝ × ℝ | p.2 < p.1}) ↦ by
-        simp only [mem_setOf_eq]; exact sub_pos.mpr hp)
+        simp only [mem_ofPred_eq]; exact sub_pos.mpr hp)
     have h'' : ContinuousOn (fun p : ℝ × ℝ ↦ ∫ y, kernelDeriv α 2 (x - y) (p.1 - p.2) * f y p.2)
         {p | p.2 < p.1} := h'
     simp only [kernelDeriv_two] at h''
