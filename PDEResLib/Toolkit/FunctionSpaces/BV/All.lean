@@ -24,3 +24,7 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Coarea
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Convergence
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Decomposition
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Measure
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Interval
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Lipschitz
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Product
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Translation

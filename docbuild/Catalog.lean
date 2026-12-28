@@ -500,6 +500,10 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Space
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.TestField
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Variation
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Interval
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Lipschitz
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Product
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Translation
 import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.Formula
 import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.LevelSets
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Local
