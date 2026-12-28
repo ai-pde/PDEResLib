@@ -283,6 +283,22 @@ theorem enorm_inner_sub_le_lintegral_segment {w : E → E} {U : Set E} (hU : IsO
 
 variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {Ω : Opens E} {u : E → E}
 
+omit [FiniteDimensional ℝ E] in
+/-- Infinitesimal rigid motions are integrable on compact sets. -/
+theorem memLp_of_mem_rigidMotions [IsFiniteMeasureOnCompacts μ] {K : Set E} (hK : IsCompact K)
+    {R : E → E} (hR : R ∈ rigidMotions E) : MemLp R 1 (μ.restrict K) :=
+  memLp_one_iff_integrable.2 ((contDiff_of_mem_rigidMotions (n := 0)
+    hR).continuous.continuousOn.integrableOn_compact hK)
+
+/-- The restriction of infinitesimal rigid motions to a compact set `K`, as a linear map into
+`L¹(K)`. -/
+def rigidMotionsToLp (μ : Measure E) [IsFiniteMeasureOnCompacts μ] {K : Set E}
+    (hK : IsCompact K) : rigidMotions E →ₗ[ℝ] Lp E 1 (μ.restrict K) where
+  toFun f := (memLp_of_mem_rigidMotions hK f.2).toLp
+  map_add' f g := MemLp.toLp_add (memLp_of_mem_rigidMotions hK f.2)
+    (memLp_of_mem_rigidMotions hK g.2)
+  map_smul' a f := MemLp.toLp_const_smul a (memLp_of_mem_rigidMotions hK f.2)
+
 /-- A sequence of infinitesimal rigid motions which converges in `L¹(K)` on a compact set has an
 infinitesimal rigid motion as limit. -/
 theorem exists_mem_rigidMotions_ae_eq_of_tendsto [IsFiniteMeasureOnCompacts μ] {K : Set E}
@@ -290,19 +306,13 @@ theorem exists_mem_rigidMotions_ae_eq_of_tendsto [IsFiniteMeasureOnCompacts μ] 
     (hu : MemLp u 1 (μ.restrict K))
     (h : Tendsto (fun j ↦ eLpNorm (R j - u) 1 (μ.restrict K)) atTop (𝓝 0)) :
     ∃ R' ∈ rigidMotions E, u =ᵐ[μ.restrict K] R' := by
-  have hm : ∀ f : rigidMotions E, MemLp (f : E → E) 1 (μ.restrict K) := fun f ↦
-    memLp_one_iff_integrable.2 ((contDiff_of_mem_rigidMotions (n := 0)
-      f.2).continuous.continuousOn.integrableOn_compact hK)
-  let L : rigidMotions E →ₗ[ℝ] Lp E 1 (μ.restrict K) :=
-    { toFun := fun f ↦ (hm f).toLp
-      map_add' := fun f g ↦ MemLp.toLp_add (hm f) (hm g)
-      map_smul' := fun a f ↦ MemLp.toLp_const_smul a (hm f) }
+  set L := rigidMotionsToLp μ hK
   have hcl : IsClosed (LinearMap.range L : Set (Lp E 1 (μ.restrict K))) :=
     Submodule.isClosed_of_finiteDimensional _
   have hlim : Tendsto (fun j ↦ L ⟨R j, hR j⟩) atTop (𝓝 hu.toLp) :=
-    (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ (fun j ↦ hm ⟨R j, hR j⟩) _ hu).2 h
+    (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ (fun j ↦ memLp_of_mem_rigidMotions hK (hR j)) _ hu).2 h
   obtain ⟨f, hf⟩ := hcl.mem_of_tendsto hlim (.of_forall fun j ↦ ⟨⟨R j, hR j⟩, rfl⟩)
-  exact ⟨f, f.2, ((MemLp.toLp_eq_toLp_iff (hm f) hu).1 hf).symm⟩
+  exact ⟨f, f.2, ((MemLp.toLp_eq_toLp_iff (memLp_of_mem_rigidMotions hK f.2) hu).1 hf).symm⟩
 
 /-- If `|Eu|(Ω) = 0`, then `⟪u, v⟫` has weak derivative `0` along `v`, for every `v`. -/
 theorem hasWeakLineDeriv_inner_zero_of_strainVariation_eq_zero (hu : LocallyIntegrableOn u Ω μ)
