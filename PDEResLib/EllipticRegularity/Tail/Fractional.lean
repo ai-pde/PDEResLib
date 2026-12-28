@@ -50,14 +50,14 @@ theorem fractionalTail_mono {v w : EuclideanSpace ℝ (Fin d) → ℝ} (h : ∀ 
   by
   unfold fractionalTail
   gcongr with y
-  simpa only [Real.enorm_eq_ofReal_abs] using ENNReal.ofReal_le_ofReal (h y)
+  simpa only [Real.eNorm_eq_ofReal_abs] using ENNReal.ofReal_le_ofReal (h y)
 
 /-- Homogeneity: `Tail(a v) = |a| Tail(v)`. -/
 theorem fractionalTail_smul (a : ℝ) (v : EuclideanSpace ℝ (Fin d) → ℝ)
     (z : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     fractionalTail d s (fun y ↦ a * v y) z r = ‖a‖ₑ * fractionalTail d s v z r := by
-  simp only [fractionalTail, enorm_mul, mul_assoc]
-  rw [lintegral_const_mul' _ _ enorm_ne_top, mul_left_comm]
+  simp only [fractionalTail, eNorm_mul, mul_assoc]
+  rw [lintegral_const_mul' _ _ eNorm_ne_top, mul_left_comm]
 
 /-- Subadditivity in a measurable summand: `Tail(v + w) ≤ Tail(v) + Tail(w)`. -/
 theorem fractionalTail_add_le (v : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -68,8 +68,8 @@ theorem fractionalTail_add_le (v : EuclideanSpace ℝ (Fin d) → ℝ)
   refine mul_le_mul' le_rfl ?_
   calc _ ≤ ∫⁻ y in (ball z r)ᶜ, (‖v y‖ₑ * ENNReal.ofReal (‖y - z‖ ^ (-((d : ℝ) + 2 * s))) +
           ‖w y‖ₑ * ENNReal.ofReal (‖y - z‖ ^ (-((d : ℝ) + 2 * s)))) :=
-        lintegral_mono fun y ↦ by rw [← add_mul]; gcongr; exact enorm_add_le _ _
-    _ = _ := lintegral_add_right' _ (hw.enorm.mul (measurable_tailKernel z).aemeasurable).restrict
+        lintegral_mono fun y ↦ by rw [← add_mul]; gcongr; exact eNorm_add_le _ _
+    _ = _ := lintegral_add_right' _ (hw.eNorm.mul (measurable_tailKernel z).aemeasurable).restrict
 
 /-- Change of variables `y = z + r w`:
 `r^{−d} ∫_{ℝᵈ ∖ B_{rρ}(z)} |v(y)| |y − z|^{−d−2s} dy`
@@ -134,7 +134,7 @@ theorem fractionalTail_one_lt_top (hs : 0 < s) :
         ENNReal.ofReal (2 ^ q) * ENNReal.ofReal ((1 + ‖y‖) ^ (-q)) := by
     intro y hy
     have hy1 : 1 ≤ ‖y‖ := by simpa using hy
-    rw [enorm_one, one_mul, sub_zero, ← ENNReal.ofReal_mul (by positivity)]
+    rw [eNorm_one, one_mul, sub_zero, ← ENNReal.ofReal_mul (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
     calc ‖y‖ ^ (-q) = 2 ^ q * (2 * ‖y‖) ^ (-q) := by
           rw [Real.mul_rpow (by norm_num) (norm_nonneg _), ← mul_assoc,
@@ -191,7 +191,7 @@ theorem tailIntegral_le_annulus (hs : 0 ≤ s) (v : EuclideanSpace ℝ (Fin d) �
     filter_upwards [ae_restrict_of_ae_restrict_of_subset Set.sdiff_subset h,
       ae_restrict_mem (measurableSet_ball.diff measurableSet_ball)] with y hy hyA
     have hay : a ≤ ‖y - z‖ := by simpa [A, dist_eq_norm] using hyA.2
-    rw [ENNReal.ofReal_mul hM, Real.enorm_eq_ofReal_abs]
+    rw [ENNReal.ofReal_mul hM, Real.eNorm_eq_ofReal_abs]
     exact mul_le_mul' (ENNReal.ofReal_le_ofReal hy)
       (ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_nonpos ha hay hp))
   have hreal : M * a ^ p * ((2 * a) ^ d * (volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1)).toReal) =
@@ -321,7 +321,7 @@ theorem fractionalTail_recenter (hs : 0 ≤ s) {C : ℝ}
     filter_upwards [ae_restrict_of_ae_restrict_of_subset Set.inter_subset_left h,
       ae_restrict_mem (measurableSet_ball.inter measurableSet_ball.compl)] with y hy hyS
     have hyz : 1 / 2 ≤ ‖y - z‖ := by simpa [S, dist_eq_norm] using hyS.2
-    rw [ENNReal.ofReal_mul hM, Real.enorm_eq_ofReal_abs]
+    rw [ENNReal.ofReal_mul hM, Real.eNorm_eq_ofReal_abs]
     refine mul_le_mul' (ENNReal.ofReal_le_ofReal hy) (ENNReal.ofReal_le_ofReal ?_)
     calc ‖y - z‖ ^ (-q) ≤ (1 / 2) ^ (-q) :=
           Real.rpow_le_rpow_of_nonpos (by norm_num) hyz (by linarith)

@@ -227,7 +227,7 @@ private theorem locallyIntegrableOn_linearIsometryEquiv_comp {G G' : Type*}
 private theorem enorm_linearIsometryEquiv_sub {G G' : Type*} [SeminormedAddCommGroup G]
     [Module ℝ G] [SeminormedAddCommGroup G'] [Module ℝ G'] (L : G ≃ₗᵢ[ℝ] G') (a b : G) :
     ‖L a - L b‖ₑ = ‖a - b‖ₑ := by
-  rw [← map_sub, LinearIsometryEquiv.enorm_map]
+  rw [← map_sub, LinearIsometryEquiv.eNorm_map]
 
 omit [μ.IsAddHaarMeasure] in
 /-- Convergence of the derivatives of `(ρₙ ⋆ u) ∘ Φ` to the Taylor composition family in `L¹(K)`. -/
@@ -267,7 +267,7 @@ private theorem tendsto_lintegral_iteratedFDeriv_comp_sub {k : ℕ} {u : E' → 
       fun x hx ↦ hn (hK'δ (mem_image_of_mem Φ hx))
     exact ((h1.aestronglyMeasurable hK.measurableSet).sub
       (((hl.integrableOn_compact_subset hK'V hK').1).comp_of_map_le
-        (hcK.aemeasurable hK.measurableSet) hdK)).enorm
+        (hcK.aemeasurable hK.measurableSet) hdK)).eNorm
   rw [← lintegral_finsetSum' _ fun c _ ↦ hmeas c, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine setLIntegral_mono' hK.measurableSet fun x hx ↦ ?_
   have hxV : Φ x ∈ shrinkOpens V b.rOut := hn (hK'δ (mem_image_of_mem Φ hx))

@@ -231,7 +231,7 @@ theorem moment_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) :
   rw [moment, hfun, eLpNorm_const_smul, YoungConvolution.eLpNorm_dilate volume hN hmeas, moment,
     ← mul_assoc]
   congr 1
-  rw [div_one, ENNReal.toReal_one, ENNReal.rpow_one, Real.enorm_eq_ofReal (by positivity),
+  rw [div_one, ENNReal.toReal_one, ENNReal.rpow_one, Real.eNorm_eq_ofReal (by positivity),
     ← ENNReal.ofReal_mul (by positivity)]
   congr 1
   field_simp
@@ -276,7 +276,7 @@ theorem eLpNorm_fderiv_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (e
   rw [← eLpNorm_norm _ hscaled, hfun, eLpNorm_const_smul,
     YoungConvolution.eLpNorm_dilate volume hN hmeas, ← mul_assoc, eLpNorm_norm _ hbase]
   congr 1
-  rw [div_one, ENNReal.toReal_one, ENNReal.rpow_one, Real.enorm_eq_ofReal (by positivity),
+  rw [div_one, ENNReal.toReal_one, ENNReal.rpow_one, Real.eNorm_eq_ofReal (by positivity),
     ← ENNReal.ofReal_mul (by positivity)]
   congr 1
   field_simp
@@ -358,7 +358,7 @@ theorem eLpNorm_commutator_le (φ : 𝓢(V, ℂ)) {a h : V → ℂ} {L : ℝ} (h
     hconv₁.sub (ha'.aestronglyMeasurable.mul hconv₂)
   calc _ ≤ eLpNorm (L • MH) r volume := eLpNorm_mono_ae hm hpt
     _ = ENNReal.ofReal L * eLpNorm MH r volume := by
-        rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hL0]
+        rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hL0]
     _ ≤ ENNReal.ofReal L * (1 * (eLpNorm M 1 volume * eLpNorm H r volume)) := by
         gcongr
         exact (YoungConvolution.eLpNorm_convolution_le_bilin_one_left volume _ hMm.aestronglyMeasurable

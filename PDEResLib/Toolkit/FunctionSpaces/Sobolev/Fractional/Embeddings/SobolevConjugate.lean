@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Conjugate
-import Mathlib.Data.ENNReal.Basic
+import Mathlib.Basic.ENNReal.Basic
 
 /-!
 # The fractional Sobolev conjugate exponent

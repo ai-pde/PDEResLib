@@ -413,7 +413,7 @@ theorem memSobolev_two_iff_lintegral_lt_top {F : Type*} [NormedAddCommGroup F]
         ‖(𝓕 u : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 < ⊤ := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [← BesselPotentialSpace.enorm_sq_ofMemSobolev_lp h]
-    exact ENNReal.pow_lt_top enorm_lt_top
+    exact ENNReal.pow_lt_top eNorm_lt_top
   · refine memSobolev_of_fourier_apply_eq_integral
       ((memLp_hsMeasure_iff (Lp.aestronglyMeasurable _)).2 h) fun φ ↦ ?_
     rw [Lp.fourier_toTemperedDistribution_eq, Lp.toTemperedDistribution_apply]

@@ -119,8 +119,8 @@ theorem eLpNorm_two_lintegral_mul_sub_le {K L : E → ℝ≥0∞} (hK : AEMeasur
     eLpNorm (fun ξ ↦ ∫⁻ η, K η * L (ξ - η)) 2 volume ≤ (∫⁻ η, K η) * eLpNorm L 2 volume := by
   have h := eLpNorm_lintegral_mul_sub_le hK hL.aemeasurable (p := 2) (r := 1) (q := 2)
     one_le_two le_rfl two_pos (by norm_num)
-  rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat, eLpNorm_one_eq_lintegral_enorm hK.aestronglyMeasurable] at h
-  simpa only [enorm_eq_self] using h
+  rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat, eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable] at h
+  simpa only [eNorm_eq_self] using h
 
 /-- The norm of `L²((1 + ‖ξ‖²)^s dξ)` as a weighted `L²` norm:
 `‖H‖_{L²(⟨ξ⟩^{2s})} = ‖ξ ↦ ⟨ξ⟩ˢ ‖H(ξ)‖‖_{L²}`. -/
@@ -129,10 +129,10 @@ theorem eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul
     eLpNorm H 2 (hsMeasure E s) =
       eLpNorm (fun ξ ↦ ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) 2 volume := by
   have hm : AEStronglyMeasurable (fun ξ ↦ ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) volume :=
-    ((measurable_ofReal_bracket s).aemeasurable.mul hH.enorm).aestronglyMeasurable
+    ((measurable_ofReal_bracket s).aemeasurable.mul hH.eNorm).aestronglyMeasurable
   rw [eLpNorm_two_hsMeasure _ hH, eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero
     ENNReal.ofNat_ne_top hm]
-  simp only [enorm_eq_self, ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, one_div]
+  simp only [eNorm_eq_self, ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, one_div]
   congr 1
   refine lintegral_congr fun ξ ↦ ?_
   have h : ENNReal.ofReal (bracket ξ ^ s) ^ 2 = ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) := by
@@ -151,8 +151,8 @@ variable {F₁ F₂ F₃ : Type*} [NormedAddCommGroup F₁] [NormedSpace ℂ F�
 /-- `‖(G₁ ⋆[B] G₂)(ξ)‖ ≤ ‖B‖ ∫ ‖G₁(η)‖ ‖G₂(ξ − η)‖ dη`. -/
 theorem enorm_convolution_le (G₁ : E → F₁) (G₂ : E → F₂) (ξ : E) :
     ‖(G₁ ⋆[B] G₂) ξ‖ₑ ≤ ‖B‖ₑ * ∫⁻ η, ‖G₁ η‖ₑ * ‖G₂ (ξ - η)‖ₑ := by
-  rw [convolution_def, ← lintegral_const_mul' _ _ enorm_ne_top]
-  exact (enorm_integral_le_lintegral_enorm _).trans
+  rw [convolution_def, ← lintegral_const_mul' _ _ eNorm_ne_top]
+  exact (eNorm_integral_le_lintegral_eNorm _).trans
     (lintegral_mono fun η ↦ (B.le_opENorm₂ _ _).trans_eq (mul_assoc _ _ _))
 
 /-- Reduce statements about `G₁ ⋆[B] G₂` to strongly measurable representatives. -/
@@ -168,11 +168,11 @@ theorem eLpNorm_convolution_le {G₁ : E → F₁} {G₂ : E → F₂} (hG₁ : 
     eLpNorm (G₁ ⋆[B] G₂) 2 volume ≤ ‖B‖ₑ * (∫⁻ η, ‖G₁ η‖ₑ) * eLpNorm G₂ 2 volume := by
   set Bℝ : F₁ →L[ℝ] F₂ →L[ℝ] F₃ :=
     (ContinuousLinearMap.restrictScalarsL ℂ F₂ F₃ ℝ ℝ).comp (B.restrictScalars ℝ)
-  have hB : ‖Bℝ‖ₑ ≤ ‖B‖ₑ := enorm_le_iff_norm_le.2
+  have hB : ‖Bℝ‖ₑ ≤ ‖B‖ₑ := eNorm_le_iff_norm_le.2
     (Bℝ.opNorm_le_bound₂ (norm_nonneg B) fun x y ↦ B.le_opNorm₂ x y)
   have h := YoungConvolution.eLpNorm_convolution_le_bilin volume Bℝ hG₁ hG₂ (p := 2) (r := 1)
     (q := 2) one_le_two le_rfl (by rw [inv_one, add_comm])
-  rw [eLpNorm_one_eq_lintegral_enorm hG₁, ← mul_assoc] at h
+  rw [eLpNorm_one_eq_lintegral_eNorm hG₁, ← mul_assoc] at h
   exact h.trans (by gcongr)
 
 /-- Pointwise form of the tame estimate. -/
@@ -184,8 +184,8 @@ private theorem enorm_convolution_weight_le {s : ℝ} (hs : 0 ≤ s) {G₁ : E �
   set w₁ : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (bracket η ^ s) * ‖G₁ η‖ₑ
   set w₂ : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (bracket η ^ s) * ‖G₂ η‖ₑ
   have hm : Measurable fun η ↦ w₁ η * ‖G₂ (ξ - η)‖ₑ :=
-    ((measurable_ofReal_bracket s).mul hG₁.enorm).mul
-      (hG₂.enorm.comp (measurable_const.sub measurable_id))
+    ((measurable_ofReal_bracket s).mul hG₁.eNorm).mul
+      (hG₂.eNorm.comp (measurable_const.sub measurable_id))
   calc ENNReal.ofReal (bracket ξ ^ s) * ‖(G₁ ⋆[B] G₂) ξ‖ₑ
       ≤ ENNReal.ofReal (bracket ξ ^ s) * (‖B‖ₑ * ∫⁻ η, ‖G₁ η‖ₑ * ‖G₂ (ξ - η)‖ₑ) := by
         gcongr; exact enorm_convolution_le B G₁ G₂ ξ
@@ -239,15 +239,15 @@ theorem eLpNorm_convolution_hsMeasure_le {s : ℝ} (hs : 0 ≤ s) {G₁ : E → 
     eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul s s₂.aestronglyMeasurable]
   set w₁ : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (bracket η ^ s) * ‖g₁ η‖ₑ
   set w₂ : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (bracket η ^ s) * ‖g₂ η‖ₑ
-  have m₁ : Measurable w₁ := (measurable_ofReal_bracket s).mul s₁.enorm
-  have m₂ : Measurable w₂ := (measurable_ofReal_bracket s).mul s₂.enorm
+  have m₁ : Measurable w₁ := (measurable_ofReal_bracket s).mul s₁.eNorm
+  have m₂ : Measurable w₂ := (measurable_ofReal_bracket s).mul s₂.eNorm
   calc eLpNorm (fun ξ ↦ ENNReal.ofReal (bracket ξ ^ s) * ‖(g₁ ⋆[B] g₂) ξ‖ₑ) 2 volume
       ≤ ENNReal.ofReal (2 ^ s) * ‖B‖ₑ * eLpNorm (fun ξ ↦ (∫⁻ η, ‖g₂ η‖ₑ * w₁ (ξ - η)) +
           ∫⁻ η, ‖g₁ η‖ₑ * w₂ (ξ - η)) 2 volume :=
         eLpNorm_le_mul_eLpNorm_of_ae_le_mul'' _
-          ((measurable_ofReal_bracket s).aemeasurable.mul hc.enorm).aestronglyMeasurable
+          ((measurable_ofReal_bracket s).aemeasurable.mul hc.eNorm).aestronglyMeasurable
           (ae_of_all _ fun ξ ↦ by
-            simpa only [enorm_eq_self] using enorm_convolution_weight_le B hs s₁ s₂ ξ)
+            simpa only [eNorm_eq_self] using enorm_convolution_weight_le B hs s₁ s₂ ξ)
     _ ≤ ENNReal.ofReal (2 ^ s) * ‖B‖ₑ *
           (eLpNorm (fun ξ ↦ ∫⁻ η, ‖g₂ η‖ₑ * w₁ (ξ - η)) 2 volume +
             eLpNorm (fun ξ ↦ ∫⁻ η, ‖g₁ η‖ₑ * w₂ (ξ - η)) 2 volume) := by
@@ -256,8 +256,8 @@ theorem eLpNorm_convolution_hsMeasure_le {s : ℝ} (hs : 0 ≤ s) {G₁ : E → 
     _ ≤ ENNReal.ofReal (2 ^ s) * ‖B‖ₑ * ((∫⁻ η, ‖g₂ η‖ₑ) * eLpNorm w₁ 2 volume +
           (∫⁻ η, ‖g₁ η‖ₑ) * eLpNorm w₂ 2 volume) := by
         gcongr
-        · exact eLpNorm_two_lintegral_mul_sub_le s₂.enorm.aemeasurable m₁
-        · exact eLpNorm_two_lintegral_mul_sub_le s₁.enorm.aemeasurable m₂
+        · exact eLpNorm_two_lintegral_mul_sub_le s₂.eNorm.aemeasurable m₁
+        · exact eLpNorm_two_lintegral_mul_sub_le s₁.eNorm.aemeasurable m₂
     _ = _ := by rw [mul_comm (∫⁻ η, ‖g₂ η‖ₑ)]
 
 /-- The convolution of an integrable function with an `L²` function exists almost everywhere. -/
@@ -265,8 +265,8 @@ theorem ae_convolutionExistsAt_of_memLp {G₁ : E → F₁} {G₂ : E → F₂} 
     (hG₂ : MemLp G₂ 2 volume) : ∀ᵐ ξ, ConvolutionExistsAt G₁ G₂ ξ B volume := by
   set K : E → ℝ≥0∞ := fun η ↦ ‖hG₁.1.mk G₁ η‖ₑ
   set L : E → ℝ≥0∞ := fun η ↦ ‖hG₂.aestronglyMeasurable.mk G₂ η‖ₑ
-  have hK : Measurable K := hG₁.1.stronglyMeasurable_mk.enorm
-  have hL : Measurable L := hG₂.aestronglyMeasurable.stronglyMeasurable_mk.enorm
+  have hK : Measurable K := hG₁.1.stronglyMeasurable_mk.eNorm
+  have hL : Measurable L := hG₂.aestronglyMeasurable.stronglyMeasurable_mk.eNorm
   have hKi : ∫⁻ η, K η = ∫⁻ η, ‖G₁ η‖ₑ :=
     lintegral_congr_ae (hG₁.1.ae_eq_mk.mono fun η h ↦ by simp only [K, h])
   have hLi : ∫⁻ η, L η ^ 2 = eLpNorm G₂ 2 volume ^ 2 := by
@@ -279,15 +279,15 @@ theorem ae_convolutionExistsAt_of_memLp {G₁ : E → F₁} {G₂ : E → F₂} 
       (ENNReal.pow_ne_top hG₂.eLpNorm_ne_top)
   filter_upwards [ae_lt_top ((measurable_lintegral_mul_sub hK hL).pow_const 2) hfin] with ξ hξ
   refine ⟨hG₁.1.convolution_integrand_snd B hG₂.aestronglyMeasurable ξ, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
+  rw [hasFiniteIntegral_iff_eNorm]
   refine lt_of_le_of_lt (lintegral_mono fun η ↦
     (B.le_opENorm₂ _ _).trans_eq (mul_assoc _ _ _)) ?_
-  rw [lintegral_const_mul' _ _ enorm_ne_top]
-  refine ENNReal.mul_lt_top enorm_lt_top ?_
+  rw [lintegral_const_mul' _ _ eNorm_ne_top]
+  refine ENNReal.mul_lt_top eNorm_lt_top ?_
   have he : ∫⁻ η, ‖G₁ η‖ₑ * ‖G₂ (ξ - η)‖ₑ = ∫⁻ η, K η * L (ξ - η) := by
     refine lintegral_congr_ae ?_
     filter_upwards [hG₁.1.ae_eq_mk, (quasiMeasurePreserving_sub_left_of_right_invariant volume
-      ξ).ae_eq hG₂.aestronglyMeasurable.ae_eq_mk] with η h₁ h₂
+      ξ).ae_eq_comp hG₂.aestronglyMeasurable.ae_eq_mk] with η h₁ h₂
     simp only [Function.comp_apply] at h₂
     simp only [K, L, h₁, h₂]
   rw [he]
@@ -322,7 +322,7 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteS
 theorem ofReal_integral_norm_fourierRep {u : BesselPotentialSpace E F s 2}
     (hu : Integrable (fourierRep u : E → F)) :
     ENNReal.ofReal (∫ ξ, ‖fourierRep u ξ‖) = ∫⁻ ξ, ‖fourierRep u ξ‖ₑ :=
-  ofReal_integral_norm_eq_lintegral_enorm hu
+  ofReal_integral_norm_eq_lintegral_eNorm hu
 
 /-- **The Wiener norm**: `‖𝓕u‖_{L¹} ≤ C_{E,s} ‖u‖_{H^s}` for `s > d/2`. -/
 theorem integral_norm_fourierRep_le (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
@@ -359,7 +359,7 @@ theorem memLp_convolution_fourierRep (hs : 0 ≤ s) {u : BesselPotentialSpace E 
   refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
     ((eLpNorm_convolution_hsMeasure_le B hs hu.aestronglyMeasurable
       hv.aestronglyMeasurable).trans_lt ?_)
-  refine ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top enorm_lt_top)
+  refine ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top eNorm_lt_top)
     (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top (Lp.eLpNorm_lt_top _) ?_,
       ENNReal.mul_lt_top ?_ (Lp.eLpNorm_lt_top _)⟩)
   · exact hv.hasFiniteIntegral
@@ -416,10 +416,10 @@ theorem norm_bilinMul_le :
       (‖u‖ * (∫ ξ, ‖fourierRep v ξ‖) + (∫ ξ, ‖fourierRep u ξ‖) * ‖v‖) := by
   have key : ‖bilinMul B hs u v hu hv‖ₑ ≤ ENNReal.ofReal (2 ^ s) * ‖B‖ₑ *
       (‖u‖ₑ * (∫⁻ ξ, ‖fourierRep v ξ‖ₑ) + (∫⁻ ξ, ‖fourierRep u ξ‖ₑ) * ‖v‖ₑ) := by
-    rw [← (fourierRepₗᵢ E F₃ s).enorm_map, fourierRepₗᵢ_apply, bilinMul,
-      fourierRep_fourierRepₗᵢ_symm, Lp.enorm_toLp, ← (fourierRepₗᵢ E F₁ s).enorm_map u,
-      ← (fourierRepₗᵢ E F₂ s).enorm_map v, fourierRepₗᵢ_apply, fourierRepₗᵢ_apply,
-      Lp.enorm_def, Lp.enorm_def]
+    rw [← (fourierRepₗᵢ E F₃ s).eNorm_map, fourierRepₗᵢ_apply, bilinMul,
+      fourierRep_fourierRepₗᵢ_symm, Lp.eNorm_toLp, ← (fourierRepₗᵢ E F₁ s).eNorm_map u,
+      ← (fourierRepₗᵢ E F₂ s).eNorm_map v, fourierRepₗᵢ_apply, fourierRepₗᵢ_apply,
+      Lp.eNorm_def, Lp.eNorm_def]
     exact eLpNorm_convolution_hsMeasure_le B hs hu.aestronglyMeasurable hv.aestronglyMeasurable
   rw [← ofReal_integral_norm_fourierRep hu, ← ofReal_integral_norm_fourierRep hv] at key
   simp only [← ofReal_norm] at key
@@ -641,7 +641,7 @@ theorem memLp_convolution_fourierRep_zero (v : BesselPotentialSpace E F₂ 0 2) 
   have hv := memLp_fourierRep_zero v
   exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
     ((eLpNorm_convolution_le B hu.aestronglyMeasurable hv.aestronglyMeasurable).trans_lt
-      (ENNReal.mul_lt_top (ENNReal.mul_lt_top enorm_lt_top hu.hasFiniteIntegral)
+      (ENNReal.mul_lt_top (ENNReal.mul_lt_top eNorm_lt_top hu.hasFiniteIntegral)
         hv.eLpNorm_lt_top))
 
 omit [CompleteSpace F₃] in
@@ -658,7 +658,7 @@ private theorem eLpNorm_convolution_fourierRep_zero_le (v : BesselPotentialSpace
     (memLp_fourierRep_zero v).aestronglyMeasurable).trans_eq ?_
   have hv : eLpNorm (fourierRep v : E → F₂) 2 volume = ENNReal.ofReal ‖v‖ := by
     rw [← congrArg (fun μ : Measure E ↦ eLpNorm (fourierRep v : E → F₂) 2 μ) hsMeasure_zero,
-      ← Lp.enorm_def, ← fourierRepₗᵢ_apply, (fourierRepₗᵢ E F₂ 0).enorm_map v, ofReal_norm]
+      ← Lp.eNorm_def, ← fourierRepₗᵢ_apply, (fourierRepₗᵢ E F₂ 0).eNorm_map v, ofReal_norm]
   rw [hv, ← ofReal_integral_norm_fourierRep hu, ← ofReal_norm,
     ← ENNReal.ofReal_mul (norm_nonneg _), ← ENNReal.ofReal_mul (by positivity)]
 
@@ -796,7 +796,7 @@ theorem bilinMulL2_lsmul_eq_smulLeftFourierInv :
         f.integrable (lintegral_fourier_schwartz_lt_top 0 f))] with ξ h₁ h₂
   rw [h₁, h₂, fourier_fourierInv_smul_eq_integral hu f.integrable, convolution_lsmul]
   refine integral_congr_ae ?_
-  filter_upwards [(quasiMeasurePreserving_sub_left_of_right_invariant volume ξ).ae_eq
+  filter_upwards [(quasiMeasurePreserving_sub_left_of_right_invariant volume ξ).ae_eq_comp
     (coeFn_fourierRep_ofSchwartz (s := 0) f)] with ζ hζ
   simp only [Function.comp_apply] at hζ
   rw [hζ, SchwartzMap.fourier_coe]

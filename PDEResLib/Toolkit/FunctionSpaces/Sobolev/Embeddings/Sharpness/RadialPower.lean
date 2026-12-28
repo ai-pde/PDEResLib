@@ -87,7 +87,7 @@ theorem eLpNorm_norm_rpow_top_eq_top (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 
     rw [← eLpNorm_exponent_top ((measurable_norm.pow_const _).aestronglyMeasurable)] at h1
     filter_upwards [h1] with x hx
     have := ENNReal.toReal_mono h hx
-    rwa [toReal_enorm, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] at this
+    rwa [toReal_eNorm, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] at this
   set ρ := min r ((|C| + 1) ^ (1 / α))
   have hρ0 : 0 < ρ := lt_min hr (Real.rpow_pos_of_pos (by positivity) _)
   have hρ : |C| + 1 ≤ ρ ^ α := by
@@ -380,7 +380,7 @@ theorem eLpNorm_norm_rpow_ball (hn : 0 < finrank ℝ E) {R : ℝ} (hR : 0 < R) (
     refine lintegral_congr_ae (ae_restrict_of_ae ?_)
     filter_upwards [compl_mem_ae_iff.2 (measure_singleton (μ := μ) (0 : E))] with x hx
     have hx0 : 0 < ‖x‖ := norm_pos_iff.2 hx
-    rw [Real.enorm_of_nonneg (Real.rpow_nonneg hx0.le _), ← ofReal_norm,
+    rw [Real.eNorm_of_nonneg (Real.rpow_nonneg hx0.le _), ← ofReal_norm,
       ENNReal.ofReal_rpow_of_pos hx0, ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hx0.le _)
       hq.le, ← Real.rpow_mul hx0.le]
   rw [hcongr, lintegral_ball_norm_rpow μ h hR, ← ofReal_measureReal measure_ball_lt_top.ne,
@@ -457,9 +457,9 @@ theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : 
         ((hW2.memLp_weakFDeriv le_rfl).aestronglyMeasurable.congr hDu2) fun z ↦ (hDu z).trans_eq ?_
       simp only [Pi.smul_apply, smul_eq_mul]
     rw [eLpNorm_norm_rpow_ball (μ := μ) hn two_pos (α - 1) hp0 hpt hg] at hle
-    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top enorm_ne_top ENNReal.ofReal_ne_top)
+    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top eNorm_ne_top ENNReal.ofReal_ne_top)
       hle).trans_eq ?_
-    rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), toReal_enorm,
+    rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), toReal_eNorm,
       Real.norm_eq_abs, abs_abs]
   have hvy := memWkp_norm_sub_rpow (μ := μ) hn hp hpt hu hg hy
   refine (WkpSpace.norm_le_sum_eLpNorm _).trans ?_

@@ -192,7 +192,7 @@ private theorem unitSphereArea_pos (hd : 2 ≤ d) : 0 < UnitSphereArea.unitSpher
 /-- `fun σ : sphere (0 : Vel d) 1 ↦ ⟪e, (σ : Vel d)⟫` is measurable. -/
 private theorem measurable_inner_sphere (e : Vel d) :
     Measurable fun σ : sphere (0 : Vel d) 1 ↦ ⟪e, (σ : Vel d)⟫ :=
-  (continuous_const.inner continuous_subtype_val).measurable
+  (continuous_const.inner continuous_subtypeVal).measurable
 
 /-- Zonal formula on `Vel d`, over `(0, π)`. -/
 private theorem integral_sphere_comp_inner (hd : 2 ≤ d) {e : Vel d} (he : ‖e‖ = 1) {G : ℝ → ℝ}
@@ -211,14 +211,14 @@ private theorem integrable_sphere_comp_inner_iff (hd : 2 ≤ d) {e : Vel d} (he 
     Integrable (fun σ : sphere (0 : Vel d) 1 ↦ G ⟪e, (σ : Vel d)⟫) (sphereMeasure d) ↔
       IntegrableOn (fun θ ↦ sin θ ^ (d - 2) * G (cos θ)) (Ioo 0 π) := by
   have hl := PDEResLib.lintegral_toSphere_comp_inner (E := Vel d) (by simpa using hd) he
-    hG.enorm
+    hG.eNorm
   rw [finrank_euclideanSpace_fin] at hl
   have hc : ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1)) ≠ 0 :=
     (ENNReal.ofReal_pos.2 (unitSphereArea_pos hd)).ne'
   have heq : ∫⁻ θ in Ioo 0 π, ‖sin θ ^ (d - 2) * G (cos θ)‖ₑ =
       ∫⁻ θ in Ioo 0 π, ENNReal.ofReal (sin θ ^ (d - 2)) * ‖G (cos θ)‖ₑ := by
     refine setLIntegral_congr_fun measurableSet_Ioo fun θ hθ ↦ ?_
-    rw [enorm_mul, Real.enorm_of_nonneg (pow_nonneg (sin_nonneg_of_nonneg_of_le_pi hθ.1.le
+    rw [eNorm_mul, Real.eNorm_of_nonneg (pow_nonneg (sin_nonneg_of_nonneg_of_le_pi hθ.1.le
       hθ.2.le) _)]
   have hm1 : AEStronglyMeasurable (fun σ : sphere (0 : Vel d) 1 ↦ G ⟪e, (σ : Vel d)⟫)
       (sphereMeasure d) := (hG.comp (measurable_inner_sphere e)).aestronglyMeasurable
@@ -226,7 +226,7 @@ private theorem integrable_sphere_comp_inner_iff (hd : 2 ≤ d) {e : Vel d} (he 
       (volume.restrict (Ioo 0 π)) :=
     ((continuous_sin.measurable.pow_const _).mul (hG.comp continuous_cos.measurable))
       |>.aestronglyMeasurable
-  simp only [IntegrableOn, Integrable, hm1, hm2, true_and, hasFiniteIntegral_iff_enorm, heq]
+  simp only [IntegrableOn, Integrable, hm1, hm2, true_and, hasFiniteIntegral_iff_eNorm, heq]
   unfold sphereMeasure
   rw [hl]
   exact ⟨fun h ↦ ENNReal.lt_top_of_mul_ne_top_right h.ne hc,
@@ -296,7 +296,7 @@ private theorem sin_pow_mul_gainFun (hd : 2 ≤ d) (r : ℝ) {φ : ℝ} (hφ : �
     rw [indicator_of_mem (show cos φ ∈ Ioi (1 / √2) from hkey.2 h), h2, angularTruncation,
       arccos_cos (by linarith [hφ.1]) (by linarith [pi_pos])]
     by_cases h' : ε < 2 * φ
-    · rw [if_pos h', indicator_of_mem (show φ ∈ Ioo (ε / 2) (π / 4) from ⟨by linarith, h⟩),
+    · rw [ite_eq_left h', indicator_of_mem (show φ ∈ Ioo (ε / 2) (π / 4) from ⟨by linarith, h⟩),
         cancellationGain,
         mul_div_cancel_left₀ φ two_ne_zero, sin_two_mul]
       obtain ⟨n, rfl⟩ : ∃ n, d = n + 2 := ⟨d - 2, by omega⟩
@@ -304,7 +304,7 @@ private theorem sin_pow_mul_gainFun (hd : 2 ≤ d) (r : ℝ) {φ : ℝ} (hφ : �
       have hc' := hc.ne'
       simp only [inv_pow, mul_pow, pow_succ]
       field_simp
-    · rw [if_neg h', indicator_of_notMem (show φ ∉ Ioo (ε / 2) (π / 4) from
+    · rw [ite_eq_right h', indicator_of_notMem (show φ ∉ Ioo (ε / 2) (π / 4) from
         fun hm ↦ h' (by linarith [hm.1])), mul_zero, mul_zero]
   · rw [indicator_of_notMem (show cos φ ∉ Ioi (1 / √2) from fun hm ↦ h (hkey.1 hm)),
       indicator_of_notMem (show φ ∉ Ioo (ε / 2) (π / 4) from fun hm ↦ h hm.2), mul_zero]
@@ -458,7 +458,7 @@ private theorem integral_angularTruncation_mul_postVel (hfwd : ∀ r t, t < 0 �
   rw [h, ← integral_indicator (measurableSet_cosAngle_gt vs σ)]
   congr 1
   ext v
-  simp only [gainFun, indicator, mem_setOf_eq, mem_Ioi]
+  simp only [gainFun, indicator, mem_ofPred_eq, mem_Ioi]
   split_ifs <;> ring
 
 /-- If `∀ r t, t < 0 → B r t = 0` and `‖σ‖ = 1`, then `∫⁻ v, ‖angularTruncation B ε ‖v - vs‖ (⟪v -
@@ -472,18 +472,18 @@ private theorem lintegral_angularTruncation_mul_postVel (hfwd : ∀ r t, t < 0 �
   have hae := angularTruncation_mul_ae_eq_indicator (ε := ε) hfwd vs hσ0
     (fun v ↦ F (postVel v vs σ))
   refine (lintegral_congr_ae (hae.fun_comp (‖·‖ₑ))).trans ?_
-  simp only [comp_apply, enorm_indicator_eq_indicator_enorm]
+  simp only [comp_apply, eNorm_indicator_eq_indicator_eNorm]
   rw [lintegral_indicator (measurableSet_inner_sub_pos vs σ)]
   have h := setLIntegral_kernel_mul_comp_postVel hσ vs
     (fun r t ↦ ‖angularTruncation B ε r t‖ₑ) (fun v ↦ ‖F v‖ₑ)
-  simp only [← enorm_mul] at h
+  simp only [← eNorm_mul] at h
   rw [h, ← lintegral_indicator (measurableSet_cosAngle_gt vs σ)]
   congr 1
   ext v
-  simp only [gainFun, indicator, mem_setOf_eq, mem_Ioi]
+  simp only [gainFun, indicator, mem_ofPred_eq, mem_Ioi]
   split_ifs with h1
   · have hJ : (0 : ℝ) ≤ 2 ^ (d - 1) / (⟪v - vs, σ⟫ / ‖v - vs‖) ^ 2 := by positivity
-    simp only [enorm_mul, Real.enorm_of_nonneg hJ, mul_assoc]
+    simp only [eNorm_mul, Real.eNorm_of_nonneg hJ, mul_assoc]
   · simp
 
 /-- The gain term before and after the change of variables `v ↦ v'` is integrable at the same
@@ -508,11 +508,11 @@ private theorem integrable_gain_iff_gainFun (hB : Measurable (uncurry B))
       f (postVel p.1 vs p.2)‖ₑ ∂(volume.prod (sphereMeasure d)) =
       ∫⁻ p, ‖gainFun d B ε ‖p.1 - vs‖ (⟪p.1 - vs, (p.2 : Vel d)⟫ / ‖p.1 - vs‖) * f p.1‖ₑ
         ∂(volume.prod (sphereMeasure d)) := by
-    rw [lintegral_prod_symm _ hm1.enorm.aemeasurable, lintegral_prod_symm _ hm2.enorm.aemeasurable]
+    rw [lintegral_prod_symm _ hm1.eNorm.aemeasurable, lintegral_prod_symm _ hm2.eNorm.aemeasurable]
     exact lintegral_congr fun σ ↦
       lintegral_angularTruncation_mul_postVel hfwd vs (norm_eq_of_mem_sphere σ) f
   simp only [Integrable, hm1.aestronglyMeasurable, hm2.aestronglyMeasurable, true_and,
-    hasFiniteIntegral_iff_enorm, hl]
+    hasFiniteIntegral_iff_eNorm, hl]
 
 /-! ### Transfer of integrability between the `(v, σ)` and `(v, θ)` variables -/
 

@@ -84,7 +84,7 @@ theorem norm_sub_taylorPoly_le {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (k :
   have hcd : ContDiffOn ℝ k g (uIcc 0 1) := (hg.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffOn
   have hdiff : DifferentiableOn ℝ (iteratedDerivWithin k g (uIcc 0 1)) (uIoo 0 1) := by
     have h1 : Differentiable ℝ (iteratedDeriv k g) :=
-      hg.differentiable_iteratedDeriv k (WithTop.coe_lt_coe.mpr (ENat.coe_lt_top k))
+      hg.differentiable_iteratedDeriv k (WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top k))
     refine h1.differentiableOn.congr fun s hs ↦ hwithin k s ?_
     rw [uIoo_of_le zero_le_one] at hs
     rw [hI]

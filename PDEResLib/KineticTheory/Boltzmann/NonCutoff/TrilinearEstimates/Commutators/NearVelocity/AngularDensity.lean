@@ -26,8 +26,8 @@ theorem ofReal_localAngularDensity (J : CollisionKernel 3) (γ : ℝ)
     (u v : V) (σ : S) :
     ENNReal.ofReal (localAngularDensity J γ u (v, σ)) = localDensity J γ (u, v, σ) := by
   by_cases hr : ‖v - u‖ ∈ Ioc (0 : ℝ) 1
-  · simp only [localAngularDensity, localDensity, if_pos hr, mul_comm]
-  · simp only [localAngularDensity, localDensity, if_neg hr, zero_mul, ENNReal.ofReal_zero]
+  · simp only [localAngularDensity, localDensity, ite_eq_left hr, mul_comm]
+  · simp only [localAngularDensity, localDensity, ite_eq_right hr, zero_mul, ENNReal.ofReal_zero]
 
 /-- The local angular density is nonnegative. -/
 theorem localAngularDensity_nonneg (J : CollisionKernel 3) (γ : ℝ)

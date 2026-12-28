@@ -101,7 +101,7 @@ theorem exists_eLpNorm_le_of_forall_tendsto_const_of_compact (hΩ : IsPreconnect
   have hgS : ∀ n, g n ∈ S := fun n ↦ hscale _ (hfS n) _ (inv_pos.2 (hα n))
   have hg : ∀ n, MemWkp μ Ω p 1 (g n) := fun n ↦ (hf n).const_smul _
   have hgA : ∀ n, eLpNorm (g n) p (μ.restrict Ω) = 1 := fun n ↦ by
-    rw [eLpNorm_const_smul, Real.enorm_of_nonneg (inv_nonneg.2 (hα n).le),
+    rw [eLpNorm_const_smul, Real.eNorm_of_nonneg (inv_nonneg.2 (hα n).le),
       ENNReal.ofReal_inv_of_pos (hα n), ENNReal.ofReal_toReal (hAtop n)]
     exact ENNReal.inv_mul_cancel (hApos n).ne' (hAtop n)
   have hDg : ∀ n : ℕ, eLpNorm (weakIteratedFDeriv μ Ω 1 (g n)) p (μ.restrict Ω) ≤
@@ -330,7 +330,7 @@ theorem exists_eLpNorm_le_of_measure_le_of_compact (hΩ : IsPreconnected (Ω : S
           rw [Ne, Measure.restrict_eq_zero]
           exact (lt_of_lt_of_le (pos_iff_ne_zero.2 hm) hmZ).ne'
         calc ‖c‖ₑ * m ^ (1 / p.toReal) ≤ ‖-c‖ₑ * μ Z ^ (1 / p.toReal) := by
-              rw [enorm_neg]; gcongr
+              rw [eNorm_neg]; gcongr
           _ = eLpNorm (fun _ : E ↦ -c) p (μ.restrict Z) := by
               rw [eLpNorm_const _ hp0 hZ0', Measure.restrict_apply_univ]
           _ = eLpNorm (f n - fun _ ↦ c) p (μ.restrict Z) := by
@@ -338,7 +338,7 @@ theorem exists_eLpNorm_le_of_measure_le_of_compact (hΩ : IsPreconnected (Ω : S
               simp [hx]
           _ ≤ _ := eLpNorm_mono_measure _ (Measure.restrict_mono hZΩ le_rfl)
       have hpos : 0 < ‖c‖ₑ * m ^ (1 / p.toReal) :=
-        ENNReal.mul_pos (enorm_ne_zero.2 hc)
+        ENNReal.mul_pos (eNorm_ne_zero.2 hc)
           (ENNReal.rpow_pos_of_nonneg (pos_iff_ne_zero.2 hm) (by positivity)).ne'
       exact absurd (ge_of_tendsto' hfc hbound) (not_le.2 hpos))
   exact ⟨C, hC0, fun f hf Z hZΩ hmZ hZ0 ↦ hC f ⟨hf, Z, hZΩ, hmZ, hZ0⟩⟩

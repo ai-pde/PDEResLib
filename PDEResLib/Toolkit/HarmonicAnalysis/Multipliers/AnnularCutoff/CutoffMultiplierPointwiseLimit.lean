@@ -29,7 +29,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 theorem integrable_fourierChar_smul {F : V → ℂ} (hF : Integrable F) (x : V) :
     Integrable fun v : V ↦ (𝐞 ⟪v, x⟫ : Circle) • F v := by
   have hcont : Continuous fun w : V ↦ ((𝐞 ⟪w, x⟫ : Circle) : ℂ) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp (continuous_id.inner continuous_const))
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp (continuous_id.inner continuous_const))
   refine hF.norm.mono' (hcont.aestronglyMeasurable.smul hF.aestronglyMeasurable)
     (Eventually.of_forall fun v ↦ ?_)
   rw [Circle.smul_def, smul_eq_mul, norm_mul, Circle.norm_coe, one_mul]
@@ -56,7 +56,7 @@ theorem tendsto_fourierInv_cutoff_mul [Nontrivial V] (hη : IsProfile η) {g : V
   obtain ⟨Bc, hBc1, hBc⟩ := abs_cutoff_le (V := V) hη
   simp only [Real.fourierInv_eq]
   have hcont : Continuous fun w : V ↦ ((𝐞 ⟪w, x⟫ : Circle) : ℂ) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp (continuous_id.inner continuous_const))
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp (continuous_id.inner continuous_const))
   have hmeas_cut : ∀ ε : ℝ, Measurable fun w : V ↦ cutoff η ε w := by
     intro ε
     unfold cutoff

@@ -41,7 +41,7 @@ open PhaseCalc
 nonnegative extended-real value of `a * (b * |c|) ^ 2`. -/
 theorem ofReal_mul_enorm_sq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (c : ℝ) :
     ENNReal.ofReal a * (ENNReal.ofReal b * ‖c‖ₑ) ^ 2 = ENNReal.ofReal (a * (b * |c|) ^ 2) := by
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hb, ← ENNReal.ofReal_pow
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hb, ← ENNReal.ofReal_pow
     (mul_nonneg hb (abs_nonneg _)), ← ENNReal.ofReal_mul ha]
 
 /-! ### Velocity Sobolev bound -/
@@ -109,7 +109,7 @@ theorem velSob {h : Vel 3 → ℝ} (hh : ContDiff ℝ ∞ h) (m : ℕ) (V : Vel 
       ).ennreal_ofReal
   rw [← measurePreserving_psi.lintegral_comp hF]
   refine lintegral_congr fun y ↦ ?_
-  rw [hpdS, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (bracket_pow_nonneg _ _),
+  rw [hpdS, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (bracket_pow_nonneg _ _),
     ← ENNReal.ofReal_pow (mul_nonneg (bracket_pow_nonneg _ _) (abs_nonneg _))]
   congr 1
   rw [mul_pow, sq_abs, ← pow_mul, mul_comm m 2]
@@ -140,7 +140,7 @@ theorem velSob_sq {h : Vel 3 → ℝ} (hh : ContDiff ℝ ∞ h) (m : ℕ) (V : V
   have h1 := velSob hh m V
   have e : ENNReal.ofReal (bracket V ^ (2 * m) * h V ^ 2) =
       (ENNReal.ofReal (bracket V ^ m) * ‖h V‖ₑ) ^ 2 := by
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (bracket_pow_nonneg _ _),
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (bracket_pow_nonneg _ _),
       ← ENNReal.ofReal_pow (mul_nonneg (bracket_pow_nonneg _ _) (abs_nonneg _)), mul_pow, sq_abs,
       ← pow_mul, mul_comm m 2]
   rw [e]
@@ -401,7 +401,7 @@ theorem sup_of_regular {w : ℝ} {g : PhaseFn} (hg : IsPhaseRegular w g) (m : �
           ENNReal.rpow_le_rpow (hcube T) (by norm_num)) _
   have hu0 : u 0 = g X₀ V₀ := by simp [hu_def, hG]
   have hW0 : W 0 = ENNReal.ofReal (bracket V₀ ^ m) := by simp [hW_def]
-  rw [hu0, hW0, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (bracket_pow_nonneg _ _),
+  rw [hu0, hW0, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (bracket_pow_nonneg _ _),
     ← ENNReal.ofReal_mul (Real.rpow_nonneg hJ0.le _)] at key2
   have h3 := (ENNReal.ofReal_le_iff_le_toReal hCtot).1 key2
   have h0 : 0 ≤ bracket X₀ ^ ((w + 3) / 2) * (bracket V₀ ^ m * |g X₀ V₀|) :=

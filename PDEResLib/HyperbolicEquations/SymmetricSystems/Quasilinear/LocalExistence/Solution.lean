@@ -147,7 +147,7 @@ theorem IsSolutionOn.continuousOn_incl {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
   have hc := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := T)
     (f := fun τ ↦ drift a hs (w τ) (w τ)) (by
       rw [uIcc_of_le hT]
-      exact (integrableOn_Icc_iff_integrableOn_Ioc enorm_ne_top).2
+      exact (integrableOn_Icc_iff_integrableOn_Ioc eNorm_ne_top).2
         (integrableOn_drift_self a hs hm hR))
   rw [uIcc_of_le hT] at hc
   exact (continuousOn_const.sub hc).congr fun t ht ↦ hid t ht
@@ -304,8 +304,8 @@ theorem IsSolutionOn.glue {hs : (n : ℝ) / 2 + 1 < s} {T₁ T₂ : ℝ} (hT₁ 
   obtain ⟨⟨R₁, hR₁⟩, hm₁, hid₁⟩ := h₁
   obtain ⟨⟨R₂, hR₂⟩, hm₂, hid₂⟩ := h₂
   set W : ℝ → 𝐇ᵣ[n, m] s := fun t ↦ if t ≤ T₁ then w₁ t else w₂ (t - T₁) with hW
-  have hW1 : ∀ t ≤ T₁, W t = w₁ t := fun t ht ↦ if_pos ht
-  have hW2 : ∀ t, T₁ < t → W t = w₂ (t - T₁) := fun t ht ↦ if_neg (not_le.2 ht)
+  have hW1 : ∀ t ≤ T₁, W t = w₁ t := fun t ht ↦ ite_eq_left ht
+  have hW2 : ∀ t, T₁ < t → W t = w₂ (t - T₁) := fun t ht ↦ ite_eq_right (not_le.2 ht)
   have hR : ∀ t ∈ Icc 0 (T₁ + T₂), ‖W t‖ ≤ max R₁ R₂ := by
     intro t ht
     rcases le_or_gt t T₁ with h | h

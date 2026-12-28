@@ -75,7 +75,7 @@ theorem collisionDifferenceEnergy_eq_add (K : CollisionKernel d) (g : Vel d → 
   rw [Measure.restrict_univ, ← lintegral_add_compl _ hS]
   have hc : {x : Z | rel(x) < 1}ᶜ = {x | 1 ≤ rel(x)} := by
     ext x
-    simp only [mem_compl_iff, mem_setOf_eq, not_lt]
+    simp only [mem_compl_iff, mem_ofPred_eq, not_lt]
   rw [hc]
 
 /-- Pointwise radial domination on a set of positive relative speeds suffices to
@@ -249,7 +249,7 @@ private theorem collisionDifferenceEnergy_eq_lintegral_nested {K : CollisionKern
   have hrel : Measurable (fun x : Z ↦ x.1.1 - x.1.2) :=
     measurable_fst.fst.sub measurable_fst.snd
   have hW : Measurable W :=
-    (K.measurable_B_comp hk hb hrel (measurable_subtype_coe.comp measurable_snd)).ennreal_ofReal
+    (K.measurable_B_comp hk hb hrel (measurable_subtypeVal.comp measurable_snd)).ennreal_ofReal
   have hm : Measurable (stdMaxwellian d) :=
     (continuous_maxwellian (d := d) (ρ := 1) (u := 0) (θ := 1)).measurable
   have hpost : Measurable (fun x : Z ↦ postVel x.1.1 x.1.2 x.2) := by

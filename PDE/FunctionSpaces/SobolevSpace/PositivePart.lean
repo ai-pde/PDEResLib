@@ -2,7 +2,7 @@ import PDE.FunctionSpaces.SobolevSpace.ChainRuleLipschitz
 import PDE.FunctionSpaces.SobolevSpace.HkSpaces
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Data.Real.Sign
+import Mathlib.Basic.Real.Sign
 
 /-!
 # Positive and negative parts, and absolute values, of Sobolev functions
@@ -161,9 +161,9 @@ theorem tendsto_posApproxDeriv (t : ℝ) :
     Tendsto (fun n : ℕ ↦ posApproxDeriv (1 / ((n : ℝ) + 1)) t) atTop
       (𝓝 (if 0 < t then (1 : ℝ) else 0)) := by
   rcases le_or_gt t 0 with ht | ht
-  · rw [if_neg (not_lt.mpr ht)]
+  · rw [ite_eq_right (not_lt.mpr ht)]
     exact tendsto_const_nhds.congr fun n ↦ (posApproxDeriv_of_nonpos ht).symm
-  · rw [if_pos ht]
+  · rw [ite_eq_left ht]
     have hlim : Tendsto (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 0) :=
       tendsto_one_div_add_atTop_nhds_zero_nat
     have h1 : Tendsto (fun n : ℕ ↦ Real.sqrt (t ^ 2 + (1 / ((n : ℝ) + 1)) ^ 2)) atTop
@@ -500,8 +500,8 @@ theorem weakDeriv_posPartClass_cases {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 �
           WkpU d 1 p U hU) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x = 0) := by
   filter_upwards [weakDeriv_posPartClass_ae u i] with x hx
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · rw [hx, if_pos h, one_mul]
-  · rw [hx, if_neg (not_lt.mpr h), zero_mul]
+  · rw [hx, ite_eq_left h, one_mul]
+  · rw [hx, ite_eq_right (not_lt.mpr h), zero_mul]
 
 /-- `Du⁻ = −Du` a.e. on `{u < 0}` and `Du⁻ = 0` a.e. on `{u ≥ 0}`. -/
 theorem weakDeriv_negPartClass_cases {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -516,8 +516,8 @@ theorem weakDeriv_negPartClass_cases {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 �
           WkpU d 1 p U hU) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x = 0) := by
   filter_upwards [weakDeriv_negPartClass_ae u i] with x hx
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · rw [hx, if_pos h, neg_one_mul]
-  · rw [hx, if_neg (not_lt.mpr h), zero_mul]
+  · rw [hx, ite_eq_left h, neg_one_mul]
+  · rw [hx, ite_eq_right (not_lt.mpr h), zero_mul]
 
 /-- `Du⁻ = 0` a.e. on `{u > 0}` and `Du⁻ = −Du` a.e. on `{u ≤ 0}` (using `Du = 0` a.e. on
 `{u = 0}`). -/
@@ -534,10 +534,10 @@ theorem weakDeriv_negPartClass_cases' {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 
   filter_upwards [weakDeriv_negPartClass_ae u i, weakDeriv_eq_zero_of_eq_zero_ae u i]
     with x hx hx0
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · rw [hx, if_neg (not_lt.mpr h.le), zero_mul]
+  · rw [hx, ite_eq_right (not_lt.mpr h.le), zero_mul]
   · rcases lt_or_eq_of_le h with hlt | heq
-    · rw [hx, if_pos hlt, neg_one_mul]
-    · rw [hx, if_neg (not_lt.mpr heq.ge), zero_mul, hx0 heq, neg_zero]
+    · rw [hx, ite_eq_left hlt, neg_one_mul]
+    · rw [hx, ite_eq_right (not_lt.mpr heq.ge), zero_mul, hx0 heq, neg_zero]
 
 /-- `D|u| = Du` a.e. on `{u > 0}`, `D|u| = −Du` a.e. on `{u < 0}`, `D|u| = 0` a.e. on `{u = 0}`. -/
 theorem weakDeriv_absClass_cases {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 ≤ p)]

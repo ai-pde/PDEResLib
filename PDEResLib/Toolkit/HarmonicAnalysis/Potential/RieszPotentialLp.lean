@@ -97,7 +97,7 @@ theorem rieszPotentialConst_lt_top {α p : ℝ} (hα0 : 0 < α) (hp : 1 < p)
 theorem measurable_rieszPotential {α : ℝ} {f : E → ℝ≥0∞} (hf : Measurable f) :
     Measurable (rieszPotential μ α f) :=
   Measurable.lintegral_prod_right' (f := fun q : E × E ↦ ‖q.1 - q.2‖ₑ ^ (α - finrank ℝ E) * f q.2)
-    (((measurable_fst.sub measurable_snd).enorm.pow_const _).mul (hf.comp measurable_snd))
+    (((measurable_fst.sub measurable_snd).eNorm.pow_const _).mul (hf.comp measurable_snd))
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- The Riesz potential only depends on the a.e. class of `f`. -/
@@ -137,7 +137,7 @@ theorem ball_inter_setOf_lt_rpow {b R s : ℝ} (hb : b < 0) (hR : 0 < R) (hs : 0
     ball x R ∩ {y | ENNReal.ofReal s < ‖x - y‖ₑ ^ b} = ball x (min R (s ^ (1 / b))) := by
   have hsb : 0 < s ^ (1 / b) := Real.rpow_pos_of_pos hs _
   ext y
-  simp only [mem_inter_iff, mem_ball, mem_setOf_eq, lt_min_iff]
+  simp only [mem_inter_iff, mem_ball, mem_ofPred_eq, lt_min_iff]
   rcases eq_or_ne y x with rfl | hyx
   · simp [ENNReal.zero_rpow_of_neg hb, hR, Real.rpow_pos_of_pos hs]
   have hd : 0 < ‖x - y‖ := norm_pos_iff.2 (sub_ne_zero.2 hyx.symm)
@@ -158,7 +158,7 @@ theorem lintegral_ball_rpow_mul_eq {α : ℝ} (hα : α < finrank ℝ E) {R : �
   set b : ℝ := α - finrank ℝ E
   have hb : b < 0 := by simp only [b]; linarith
   set k : E → ℝ≥0∞ := fun y ↦ ‖x - y‖ₑ ^ b
-  have hk : Measurable k := (measurable_const.sub measurable_id).enorm.pow_const _
+  have hk : Measurable k := (measurable_const.sub measurable_id).eNorm.pow_const _
   have hk1 : ∀ y, ∫⁻ s in Ioi (0 : ℝ), {s : ℝ | ENNReal.ofReal s < k y}.indicator 1 s = k y :=
     fun y ↦ by
       have := lintegral_Ioi_indicator_rpow (k y) one_pos
@@ -200,7 +200,7 @@ theorem setLIntegral_ball_enorm_sub_rpow [Nontrivial E] {α : ℝ} (hα0 : 0 < �
     (hR : 0 < R) (x : E) :
     ∫⁻ y in ball x R, ‖x - y‖ₑ ^ (α - finrank ℝ E) ∂μ =
       ENNReal.ofReal (finrank ℝ E * R ^ α / α) * μ (ball (0 : E) 1) := by
-  simp_rw [enorm_sub_rev x]
+  simp_rw [eNorm_sub_rev x]
   rw [setLIntegral_ball_norm_sub μ (fun z ↦ ‖z‖ₑ ^ (α - finrank ℝ E)) x R,
     lintegral_ball_norm_rpow μ (by linarith) hR, add_sub_cancel]
 
@@ -228,7 +228,7 @@ theorem lintegral_ball_rpow_mul_le_maximalFunction {α : ℝ} (hα0 : 0 < α)
     _ = ∫⁻ y in ball x R, ‖x - y‖ₑ ^ (α - finrank ℝ E) * M ∂μ :=
         (lintegral_ball_rpow_mul_eq hα hR measurable_const x).symm
     _ = (∫⁻ y in ball x R, ‖x - y‖ₑ ^ (α - finrank ℝ E) ∂μ) * M :=
-        lintegral_mul_const _ ((measurable_const.sub measurable_id).enorm.pow_const _)
+        lintegral_mul_const _ ((measurable_const.sub measurable_id).eNorm.pow_const _)
     _ = _ := by rw [setLIntegral_ball_enorm_sub_rpow hα0 hR x]
 
 /-- **The far part of the kernel**: for `1 < p`, `α p < n`, `R > 0` and a.e.-measurable `f`,
@@ -254,13 +254,13 @@ theorem lintegral_compl_ball_rpow_mul_le {α p : ℝ} (hα0 : 0 < α) (hp : 1 < 
   have hbp : b * p' < -n := by
     rw [hp', ← mul_div_assoc, div_lt_iff₀ hp1]; simp only [b]; nlinarith
   have hk : AEMeasurable (fun y ↦ ‖x - y‖ₑ ^ b) (μ.restrict (ball x R)ᶜ) :=
-    ((measurable_const.sub measurable_id).enorm.pow_const _).aemeasurable
+    ((measurable_const.sub measurable_id).eNorm.pow_const _).aemeasurable
   have hH := ENNReal.lintegral_mul_le_Lp_mul_Lq (μ.restrict (ball x R)ᶜ) hconj hk hf.restrict
   simp only [Pi.mul_apply] at hH
   -- the kernel integral
   have hK : ∫⁻ y in (ball x R)ᶜ, (‖x - y‖ₑ ^ b) ^ p' ∂μ =
       ENNReal.ofReal (n * R ^ (n + b * p') / -(n + b * p')) * μ (ball (0 : E) 1) := by
-    simp_rw [← ENNReal.rpow_mul, enorm_sub_rev x]
+    simp_rw [← ENNReal.rpow_mul, eNorm_sub_rev x]
     rw [setLIntegral_compl_ball_comp_sub (fun z ↦ ‖z‖ₑ ^ (b * p')) x R,
       lintegral_compl_ball_norm_rpow μ hbp hR]
   have he : n + b * p' = -((n - α * p) / (p - 1)) := by
@@ -469,9 +469,9 @@ theorem eLpNorm_rieszPotential_le {α : ℝ} (hα0 : 0 < α) (hα : α < finrank
   have hq : 0 < (q : ℝ) := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hq0)
   have hp' : (1 : ℝ) < p := by exact_mod_cast hp
   have hp0 : (p : ℝ≥0∞) ≠ 0 := by simpa using (zero_lt_one.trans hp).ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq0) ENNReal.coe_ne_top hRm,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.coe_ne_top hf.aestronglyMeasurable]
-  simp only [enorm_eq_self, ENNReal.coe_toReal]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq0) ENNReal.coe_ne_top hRm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.coe_ne_top hf.aestronglyMeasurable]
+  simp only [eNorm_eq_self, ENNReal.coe_toReal]
   calc (∫⁻ x, rieszPotential μ α f x ^ (q : ℝ) ∂μ) ^ (1 / (q : ℝ))
       ≤ (rieszPotentialConst μ α p ^ (q : ℝ) * (∫⁻ y, f y ^ (p : ℝ) ∂μ) ^ ((q : ℝ) / p)) ^
           (1 / (q : ℝ)) :=
@@ -490,7 +490,7 @@ theorem eLpNorm_rieszPotential_enorm_le {F : Type*} [NormedAddCommGroup F] {α :
     (hpq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - α / finrank ℝ E) {f : E → F}
     (hf : AEStronglyMeasurable f μ) :
     eLpNorm (rieszPotential μ α fun y ↦ ‖f y‖ₑ) q μ ≤ rieszPotentialConst μ α p * eLpNorm f p μ :=
-  by simpa only [eLpNorm_enorm f hf] using eLpNorm_rieszPotential_le hα0 hα hp hpq hf.enorm
+  by simpa only [eLpNorm_eNorm f hf] using eLpNorm_rieszPotential_le hα0 hα hp hpq hf.eNorm
 
 /-! ### The bilinear form -/
 
@@ -539,7 +539,7 @@ theorem lintegral_lintegral_mul_rpow_mul_le {α p r : ℝ} (hα0 : 0 < α) (hα 
       g x * rieszPotential μ α f x := fun x ↦ by
     simp_rw [mul_assoc]
     exact lintegral_const_mul'' _
-      (((measurable_const.sub measurable_id).enorm.pow_const _).aemeasurable.mul hf)
+      (((measurable_const.sub measurable_id).eNorm.pow_const _).aemeasurable.mul hf)
   simp_rw [h]
   exact lintegral_mul_rieszPotential_le hα0 hα hp hr hpr hf hg
 

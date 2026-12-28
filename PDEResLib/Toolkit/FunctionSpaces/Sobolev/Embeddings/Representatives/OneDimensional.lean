@@ -1,7 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Poincare
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.OneDimensional
-import Mathlib.Data.Real.Sign
+import Mathlib.Basic.Real.Sign
 
 /-!
 # One-dimensional Sobolev functions: the absolutely continuous representative
@@ -78,7 +78,7 @@ theorem setIntegral_deriv_smul_primitive {a b : ℝ} {g : ℝ → F} (hg : Integ
     refine setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ ?_
     have hGx : (fun t ↦ G (x, t)) = (Ioc a x).indicator fun t ↦ deriv φ x • g t := by
       funext t
-      simp only [hGdef, hSdef, Set.indicator, Set.mem_setOf_eq, Set.mem_Ioc]
+      simp only [hGdef, hSdef, Set.indicator, Set.mem_ofPred_eq, Set.mem_Ioc]
     rw [hGx, integral_indicator measurableSet_Ioc, integral_smul,
       ← intervalIntegral.integral_of_le hx.1.le]
   have h2 : ∫ x in Ioo a b, ∫ t, G (x, t) = ∫ t, ∫ x in Ioo a b, G (x, t) :=
@@ -88,7 +88,7 @@ theorem setIntegral_deriv_smul_primitive {a b : ℝ} {g : ℝ → F} (hg : Integ
     by_cases hat : a < t
     · have hGt : (fun x ↦ G (x, t)) = (Ici t).indicator fun x ↦ deriv φ x • g t := by
         funext x
-        simp only [hGdef, hSdef, Set.indicator, Set.mem_setOf_eq, Set.mem_Ici, hat, true_and]
+        simp only [hGdef, hSdef, Set.indicator, Set.mem_ofPred_eq, Set.mem_Ici, hat, true_and]
       rw [hGt, integral_indicator measurableSet_Ici, Measure.restrict_restrict measurableSet_Ici]
       by_cases htb : t < b
       · have hset : Ici t ∩ Ioo a b = Ico t b := by
@@ -112,7 +112,7 @@ theorem setIntegral_deriv_smul_primitive {a b : ℝ} {g : ℝ → F} (hg : Integ
           hφ0 t (fun h ↦ htb h.2), zero_smul, neg_zero]
     · have hGt : (fun x ↦ G (x, t)) = fun _ ↦ (0 : F) := by
         funext x
-        simp only [hGdef, hSdef, Set.indicator, Set.mem_setOf_eq, hat, false_and, if_false]
+        simp only [hGdef, hSdef, Set.indicator, Set.mem_ofPred_eq, hat, false_and, ite_false]
       rw [hGt, integral_zero, hg0 t (fun h ↦ hat h.1), smul_zero, neg_zero]
   rw [h1, h2]
   simp_rw [h3]

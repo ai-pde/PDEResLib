@@ -173,7 +173,7 @@ theorem orthonormal_sinL2 :
     intro i j hij
     simp only [inner_smul_left, inner_smul_right, RCLike.conj_to_real]
     rw [inner_sinL2 (by omega : 0 < i + 1) (by omega : 0 < j + 1)]
-    rw [if_neg (show i + 1 ≠ j + 1 from by omega)]
+    rw [ite_eq_right (show i + 1 ≠ j + 1 from by omega)]
     simp
 
 /-- **`sin(nx) ⇀ 0` weakly in `L²(0,2π)`.** -/

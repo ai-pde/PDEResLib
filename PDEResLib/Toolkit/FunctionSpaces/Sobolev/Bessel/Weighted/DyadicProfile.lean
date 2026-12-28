@@ -92,7 +92,7 @@ variable [CompleteSpace F]
 theorem BesselPotentialSpace.enorm_ofSchwartz_eq_eLpNorm (s : ℝ) (f : 𝓢(E, F)) :
     ‖(BesselPotentialSpace.ofSchwartz f : BesselPotentialSpace E F s 2)‖ₑ =
       eLpNorm (SchwartzMap.fourierMultiplierCLM F (bracketWeight s) f : E → F) 2 volume := by
-  rw [BesselPotentialSpace.enorm_def, BesselPotentialSpace.besselLp_ofSchwartz, Lp.enorm_def]
+  rw [BesselPotentialSpace.enorm_def, BesselPotentialSpace.besselLp_ofSchwartz, Lp.eNorm_def]
   exact eLpNorm_congr_ae (SchwartzMap.coeFn_toLp _ two_ne_zero volume)
 
 /-- `‖f‖_{H^0} = ‖f‖_{L²}` for a Schwartz function `f`. -/
@@ -240,11 +240,11 @@ theorem exists_tsum_enorm_ofSchwartz_smulLeftCLM_blockSchwartz_sq_le (m : ℝ) :
           (SchwartzMap.smulLeftCLM F (χ.blockSchwartz j : E → ℂ) g) :
           BesselPotentialSpace E F m 2)‖ₑ ^ 2
       ≤ ∑' j, 2 * (a j ^ 2 + C₂ ^ 2 * N ^ 2 * (((2 : ℝ≥0∞) ^ j)⁻¹) ^ 2) := by
-        refine ENNReal.tsum_le_tsum fun j ↦ ?_
+        refine tsum_le_tsum fun j ↦ ?_
         refine (pow_le_pow_left₀ bot_le (hj j) 2).trans ((ENNReal.add_sq_le_two_mul _ _).trans ?_)
         rw [mul_pow, mul_pow, mul_right_comm]
     _ = 2 * (∑' j, a j ^ 2 + C₂ ^ 2 * N ^ 2 * ∑' j : ℕ, (((2 : ℝ≥0∞) ^ j)⁻¹) ^ 2) := by
-        rw [ENNReal.tsum_mul_left, ENNReal.tsum_add, ENNReal.tsum_mul_left]
+        rw [ENNReal.tsum_mul_left, tsum_add, ENNReal.tsum_mul_left]
     _ ≤ 2 * (C₁ * N ^ 2 + C₂ ^ 2 * N ^ 2 * 2) := by
         gcongr
         exact ENNReal.tsum_inv_two_pow_sq_le
@@ -322,7 +322,7 @@ theorem exists_tsum_weight_mul_enorm_ofSchwartz_smulLeftCLM_blockSchwartz_sq_le 
             BesselPotentialSpace E F m 2)‖ₑ
         ≤ weight ℓ j * ∑ i ∈ window j, ENNReal.ofReal K * weight (-ℓ) j * b i := by
           gcongr
-          refine (enorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+          refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
           have hi := ENNReal.ofReal_le_ofReal (hK j (SchwartzMap.smulLeftCLM F
             (χ.blockSchwartz i : E → ℂ) h))
           rwa [ofReal_norm, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
@@ -334,7 +334,7 @@ theorem exists_tsum_weight_mul_enorm_ofSchwartz_smulLeftCLM_blockSchwartz_sq_le 
           (SchwartzMap.smulLeftCLM F (χ.blockSchwartz j : E → ℂ) f) :
           BesselPotentialSpace E F m 2)‖ₑ) ^ 2
       ≤ ∑' j, (ENNReal.ofReal K * ∑ i ∈ window j, b i) ^ 2 :=
-        ENNReal.tsum_le_tsum fun j ↦ pow_le_pow_left₀ zero_le (hj j) 2
+        tsum_le_tsum fun j ↦ pow_le_pow_left₀ zero_le (hj j) 2
     _ = ENNReal.ofReal K ^ 2 * ∑' j, (∑ i ∈ window j, b i) ^ 2 := by
         simp_rw [mul_pow]
         exact ENNReal.tsum_mul_left
@@ -436,8 +436,8 @@ theorem enorm_integral_inner_le_tsum (m : ℝ) (f g : 𝓢(E, F)) :
     simp only [hG_def]
     rw [tsum_mul_right, ← Complex.ofReal_tsum, χ.tsum_block_eq_one, Complex.ofReal_one, one_mul]
   have hfin : ∑' j, ∫⁻ x, ‖G j x‖ₑ ≠ ⊤ := by
-    rw [← lintegral_tsum fun j ↦ (hmeas j).enorm]
-    simp only [hG_def, enorm_mul, ENNReal.tsum_mul_right]
+    rw [← lintegral_tsum fun j ↦ (hmeas j).eNorm]
+    simp only [hG_def, eNorm_mul, ENNReal.tsum_mul_right]
     refine ne_top_of_le_ne_top ?_
       (lintegral_mono fun x ↦ mul_le_mul_left (χ.tsum_enorm_block_le x) _)
     rw [lintegral_const_mul' _ _ (by finiteness)]
@@ -461,10 +461,10 @@ theorem enorm_integral_inner_le_tsum (m : ℝ) (f g : 𝓢(E, F)) :
   calc ‖∫ x, P x‖ₑ = ‖∑' j, ∫ x, G j x‖ₑ := by
         rw [← integral_tsum hmeas hfin]
         exact congrArg _ (integral_congr_ae (ae_of_all _ hpt))
-    _ ≤ ∑' j, ‖∫ x, G j x‖ₑ := enorm_tsum_le_tsum_enorm
-    _ ≤ _ := ENNReal.tsum_le_tsum fun j ↦ by
+    _ ≤ ∑' j, ‖∫ x, G j x‖ₑ := eNorm_tsum_le_tsum_eNorm
+    _ ≤ _ := tsum_le_tsum fun j ↦ by
         rw [hj, Finset.mul_sum]
-        exact (enorm_sum_le _ _).trans
+        exact (eNorm_sum_le _ _).trans
           (Finset.sum_le_sum fun i _ ↦ enorm_integral_inner_le m _ _)
 
 /-- **Dyadic profile of `H^m_ℓ`, lower bound, on Schwartz functions** (He 2018, Theorem 5.1):
@@ -500,7 +500,7 @@ theorem exists_enorm_ofSchwartz_sq_le_tsum_weight_mul_enorm_sq (m ℓ : ℝ) :
   have hB : ∑' j, (weight (-ℓ) j * ∑ i ∈ window j, b i) ^ 2 ≤ c ^ 2 * 9 * C₁ * x ^ 2 := by
     calc ∑' j, (weight (-ℓ) j * ∑ i ∈ window j, b i) ^ 2
         ≤ ∑' j, (c * ∑ i ∈ window j, weight (-ℓ) i * b i) ^ 2 := by
-          refine ENNReal.tsum_le_tsum fun j ↦ pow_le_pow_left₀ zero_le ?_ 2
+          refine tsum_le_tsum fun j ↦ pow_le_pow_left₀ zero_le ?_ 2
           rw [Finset.mul_sum, Finset.mul_sum]
           refine Finset.sum_le_sum fun i hi ↦ ?_
           rw [← mul_assoc]
@@ -531,7 +531,7 @@ theorem exists_enorm_ofSchwartz_sq_le_tsum_weight_mul_enorm_sq (m ℓ : ℝ) :
   rcases eq_or_ne x 0 with hx | hx
   · rw [hx]
     simp
-  exact (ENNReal.mul_le_mul_iff_left (pow_ne_zero 2 hx) (ENNReal.pow_ne_top enorm_ne_top)).1 h4
+  exact (ENNReal.mul_le_mul_iff_left (pow_ne_zero 2 hx) (ENNReal.pow_ne_top eNorm_ne_top)).1 h4
 
 end Lower
 
@@ -573,7 +573,7 @@ theorem exists_summable_and_tsum_sq_norm_dyadicBlock_le (m ℓ : ℝ) :
           BesselPotentialSpace E F m 2)‖ₑ) ^ 2
         ≤ ∑' j, (weight ℓ j * ‖(BesselPotentialSpace.ofSchwartz
           (SchwartzMap.smulLeftCLM F (χ.blockSchwartz j : E → ℂ) f) :
-          BesselPotentialSpace E F m 2)‖ₑ) ^ 2 := ENNReal.sum_le_tsum _
+          BesselPotentialSpace E F m 2)‖ₑ) ^ 2 := sum_le_tsum _
       _ ≤ C * ‖(ofSchwartz f : WeightedBesselPotentialSpace E F m ℓ 2)‖ₑ ^ 2 := hCb f
       _ = ENNReal.ofReal (C.toReal * ‖(ofSchwartz f : WeightedBesselPotentialSpace E F m ℓ 2)‖ ^ 2)
           := by
@@ -690,7 +690,7 @@ theorem exists_norm_sum_dyadicBlock_le (a w : ℝ) : ∃ C : ℝ, 0 ≤ C ∧
         ∑ j ∈ R, dyadicBlock χ F a 0 i (ofBessel (dyadicBlock χ F a w j u)) := by
       simp only [v₀, y, ← toBesselₗᵢ_symm_apply, map_sum]
     rw [hsum]
-    refine (enorm_sum_le _ _).trans ?_
+    refine (eNorm_sum_le _ _).trans ?_
     calc ∑ j ∈ R, ‖dyadicBlock χ F a 0 i (ofBessel (dyadicBlock χ F a w j u))‖ₑ
         ≤ ∑ j ∈ R, if j ∈ window i then
             ENNReal.ofReal K * ‖dyadicBlock χ F a w j u‖ₑ else 0 := by
@@ -701,7 +701,7 @@ theorem exists_norm_sum_dyadicBlock_le (a w : ℝ) : ∃ C : ℝ, 0 ≤ C ∧
               LinearIsometryEquiv.norm_map] at h
             rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul hK]
             exact ENNReal.ofReal_le_ofReal h
-          · rw [hzero i j hj, enorm_zero]
+          · rw [hzero i j hj, eNorm_zero]
       _ = ENNReal.ofReal K * ∑ j ∈ window i, c j := by
           rw [Finset.sum_ite_mem, Finset.mul_sum, Finset.inter_comm, ← Finset.sum_ite_mem]
           exact Finset.sum_congr rfl fun j _ ↦ by simp only [c]; split_ifs <;> simp
@@ -738,7 +738,7 @@ theorem exists_norm_sum_dyadicBlock_le (a w : ℝ) : ∃ C : ℝ, 0 ≤ C ∧
         = ENNReal.ofReal ‖y‖ ^ 2 := ENNReal.ofReal_pow (norm_nonneg _) 2
       _ ≤ ENNReal.ofReal CL * ∑' i, (weight 0 i * ‖dyadicBlock χ F a 0 i v₀‖ₑ) ^ 2 := hL
       _ ≤ ENNReal.ofReal CL * ∑' i, (ENNReal.ofReal K * ∑ j ∈ window i, c j) ^ 2 := by
-          refine mul_le_mul_right (ENNReal.tsum_le_tsum fun i ↦
+          refine mul_le_mul_right (tsum_le_tsum fun i ↦
             pow_le_pow_left₀ zero_le ?_ 2) _
           simp only [Besov.Cutoff.weight, zero_mul, Real.rpow_zero, ENNReal.ofReal_one, one_mul]
           exact hθ i
@@ -751,7 +751,7 @@ theorem exists_norm_sum_dyadicBlock_le (a w : ℝ) : ∃ C : ℝ, 0 ≤ C ∧
       _ ≤ ENNReal.ofReal CL * (ENNReal.ofReal K ^ 2 * (9 * (ENNReal.ofReal ((2 : ℝ) ^ (p * N)) ^ 2
             * ENNReal.ofReal (CU * ‖u‖ ^ 2)))) := by
           gcongr
-          refine (ENNReal.tsum_le_tsum fun j ↦ pow_le_pow_left₀ zero_le (hc j) 2).trans ?_
+          refine (tsum_le_tsum fun j ↦ pow_le_pow_left₀ zero_le (hc j) 2).trans ?_
           simp_rw [mul_pow (ENNReal.ofReal _)]
           rw [ENNReal.tsum_mul_left]
           gcongr

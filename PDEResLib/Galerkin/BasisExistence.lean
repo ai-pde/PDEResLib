@@ -36,7 +36,7 @@ theorem exists_basis (G : GelfandTriple V H) [TopologicalSpace.SeparableSpace V]
     intro hfin
     haveI : FiniteDimensional ℝ (Submodule.span ℝ b) := FiniteDimensional.span_of_finite ℝ hfin
     have htop : Submodule.span ℝ b = ⊤ := by
-      rw [← (Submodule.span ℝ b).closed_of_finiteDimensional.submodule_topologicalClosure_eq]
+      rw [← (Submodule.span ℝ b).isClosed_of_finiteDimensional.submodule_topologicalClosure_eq]
       exact hdense
     exact hV (Module.finite_def.2 (htop ▸ Submodule.fg_span hfin))
   haveI : Infinite b := hbinf.to_subtype

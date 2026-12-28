@@ -104,7 +104,7 @@ theorem continuous_iteratedFDeriv_rotF (hW : ContDiff ℝ ∞ W) (n : ℕ) (X : 
   simp only [h]
   exact (ContinuousMultilinearMap.compContinuousLinearMapL
     (fun _ : Fin n ↦ ContinuousLinearMap.inl ℝ R3 (R3 →L[ℝ] R3))).continuous.comp
-      (CompactParam.continuous_comp continuous_subtype_val
+      (CompactParam.continuous_comp continuous_subtypeVal
         (Ψ := iteratedFDeriv ℝ n fun p : R3 × (R3 →L[ℝ] R3) ↦ rotF p.2 W p.1)
         ((contDiff_rotF hW).continuous_iteratedFDeriv (by exact_mod_cast le_top)) X)
 
@@ -136,7 +136,7 @@ theorem sq_norm_iteratedFDeriv_avgR_apply_le (hW : ContDiff ℝ ∞ W) {j : ℕ}
   have hr : ∀ r : Fin j → Fin 3, Continuous fun g : Rot ↦
       ‖iteratedFDeriv ℝ j W (star (g : R3 →L[ℝ] R3) X) 𝐞[r]‖ ^ 2 := fun r ↦
     (((PDEResLib.contDiff_iteratedFDeriv_apply hW j 𝐞[r]).continuous.comp
-      ((continuous_star_R3.comp continuous_subtype_val).clm_apply continuous_const)).norm).pow 2
+      ((continuous_star_R3.comp continuous_subtypeVal).clm_apply continuous_const)).norm).pow 2
   have h1 : ‖iteratedFDeriv ℝ j (avgR W) X 𝐞[d]‖ ^ 2 ≤ (∫ g, f g ∂haarRot) ^ 2 := by
     rw [iteratedFDeriv_avgR_apply hW]
     exact pow_le_pow_left₀ (norm_nonneg _) (norm_integral_le_integral_norm _) 2
@@ -185,7 +185,7 @@ theorem star_rot_notMem {G : R3 → ℝ} {R : ℝ} (hR : tsupport G ⊆ Metric.c
 /-- `fun p : R3 × Rot ↦ star (p.2 : R3 →L[ℝ] R3) p.1` is continuous. -/
 theorem continuous_star_rot_apply :
     Continuous fun p : R3 × Rot ↦ star (p.2 : R3 →L[ℝ] R3) p.1 :=
-  (continuous_star_R3.comp (continuous_subtype_val.comp continuous_snd)).clm_apply continuous_fst
+  (continuous_star_R3.comp (continuous_subtypeVal.comp continuous_snd)).clm_apply continuous_fst
 
 /-- `∫ (∫ G(Q⁻¹X) dQ) dX = ∫ G` (Fubini and rotation invariance of `dX`). -/
 theorem integral_integral_rot {G : R3 → ℝ} (hG : Continuous G) (hGc : HasCompactSupport G) :
@@ -209,7 +209,7 @@ continuous. -/
 theorem continuous_integral_rot {G : R3 → ℝ} (hG : Continuous G) :
     Continuous fun X ↦ ∫ g : Rot, G (star (g : R3 →L[ℝ] R3) X) ∂haarRot :=
   CompactParam.continuous_integral (Φ := fun p : R3 × (R3 →L[ℝ] R3) ↦ G (star p.2 p.1))
-    continuous_subtype_val (hG.comp ((continuous_star_R3.comp continuous_snd).clm_apply
+    continuous_subtypeVal (hG.comp ((continuous_star_R3.comp continuous_snd).clm_apply
       continuous_fst))
 
 /-- If `G` has compact support, then `fun X ↦ ∫ g : Rot, G (star (g : R3 →L[ℝ] R3) X) ∂haarRot`

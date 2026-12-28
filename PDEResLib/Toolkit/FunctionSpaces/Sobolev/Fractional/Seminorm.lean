@@ -332,7 +332,7 @@ theorem fracDiffENorm_le_lintegral (hp0 : p ≠ 0) (hp : p ≠ ⊤)
     (hg : AEStronglyMeasurable (fracDiffQuot p s g) ((μ.restrict Ω).prod (μ.restrict Ω))) :
     fracDiffENorm μ Ω p s g ≤ (∫⁻ x in Ω, ∫⁻ y in Ω,
       ‖g x - g y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ) ^ (1 / p.toReal) := by
-  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hg]
+  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hg]
   gcongr
   exact (lintegral_prod_le _).trans_eq (by simp only [enorm_fracDiffQuot_rpow hp0 hp])
 
@@ -439,7 +439,7 @@ theorem fracDiffENorm_le_mul_sum_of_norm_sub_le {ι : Type*} (t : Finset ι) {f 
     rw [← Finset.sum_div, mul_div_assoc']
     exact div_le_div_of_nonneg_right (h z.1 z.2) (Real.rpow_nonneg (norm_nonneg _) _)
   refine h₁.trans ?_
-  rw [eLpNorm_const_smul, Real.enorm_of_nonneg C.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+  rw [eLpNorm_const_smul, Real.eNorm_of_nonneg C.coe_nonneg, ENNReal.ofReal_coe_nnreal]
   gcongr
   refine (eLpNorm_sum_le hp).trans_eq ?_
   exact Finset.sum_congr rfl fun i hi ↦ eLpNorm_norm _ ((hg i hi).fracDiffQuot p s)
@@ -505,7 +505,7 @@ theorem fracDiffENorm_rpow_eq_lintegral (hp0 : p ≠ 0) (hp : p ≠ ⊤)
       ∫⁻ x in Ω, ∫⁻ y in Ω, ‖g x - g y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ := by
   rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hg.fracDiffQuot p s), ← ENNReal.rpow_mul,
     one_div_mul_cancel (ENNReal.toReal_pos hp0 hp).ne', ENNReal.rpow_one,
-    lintegral_prod _ ((hg.fracDiffQuot p s).enorm.pow_const _)]
+    lintegral_prod _ ((hg.fracDiffQuot p s).eNorm.pow_const _)]
   simp only [enorm_fracDiffQuot_rpow hp0 hp]
 
 /-- **The double-integral formula**, `0 < p < ∞`, for a.e. strongly measurable `g`:
@@ -514,8 +514,8 @@ theorem fracDiffENorm_eq_lintegral (hp0 : p ≠ 0) (hp : p ≠ ⊤)
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
     fracDiffENorm μ Ω p s g = (∫⁻ x in Ω, ∫⁻ y in Ω,
       ‖g x - g y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ) ^ (1 / p.toReal) := by
-  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp (hg.fracDiffQuot p s),
-    lintegral_prod _ ((hg.fracDiffQuot p s).enorm.pow_const _)]
+  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hg.fracDiffQuot p s),
+    lintegral_prod _ ((hg.fracDiffQuot p s).eNorm.pow_const _)]
   simp only [enorm_fracDiffQuot_rpow hp0 hp]
 
 end Integral
@@ -552,25 +552,25 @@ theorem fracDiffENorm_rpow_eq_lintegral_translation [μ.IsAddLeftInvariant] (hp0
   rw [hc, fracDiffENorm_rpow_eq_lintegral hp0 hp hm.aestronglyMeasurable]
   simp only [Measure.restrict_univ]
   have hmeas : ∀ h : E, Measurable fun x ↦ ‖g₀ (x + h) - g₀ x‖ₑ ^ p.toReal := fun h ↦
-    (((hm.comp_measurable (measurable_add_const h)).sub hm).enorm).pow_const _
+    (((hm.comp_measurable (measurable_add_const h)).sub hm).eNorm).pow_const _
   calc ∫⁻ x, ∫⁻ y, ‖g₀ x - g₀ y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ
       = ∫⁻ x, ∫⁻ h, ‖g₀ (x + h) - g₀ x‖ₑ ^ p.toReal / ‖h‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ := by
         refine lintegral_congr fun x ↦ ?_
         rw [← lintegral_add_left_eq_self _ x]
         congr 1
         ext h
-        rw [enorm_sub_rev (g₀ x), show x - (x + h) = -h by abel, enorm_neg]
+        rw [eNorm_sub_rev (g₀ x), show x - (x + h) = -h by abel, eNorm_neg]
     _ = ∫⁻ h, ∫⁻ x, ‖g₀ (x + h) - g₀ x‖ₑ ^ p.toReal / ‖h‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ := by
         refine lintegral_lintegral_swap (Measurable.aemeasurable ?_)
-        refine Measurable.div ?_ ((measurable_snd.enorm).pow_const _)
+        refine Measurable.div ?_ ((measurable_snd.eNorm).pow_const _)
         exact (((hm.comp_measurable measurable_add).sub
-          (hm.comp_measurable measurable_fst)).enorm).pow_const _
+          (hm.comp_measurable measurable_fst)).eNorm).pow_const _
     _ = _ := by
         refine lintegral_congr fun h ↦ ?_
         simp only [div_eq_mul_inv]
         have hgh : AEStronglyMeasurable (fun x ↦ g₀ (x + h) - g₀ x) μ :=
           ((hm.comp_measurable (measurable_add_const h)).sub hm).aestronglyMeasurable
-        rw [lintegral_mul_const _ (hmeas h), eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hgh,
+        rw [lintegral_mul_const _ (hmeas h), eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hgh,
           ← ENNReal.rpow_mul, one_div_mul_cancel hq.ne', ENNReal.rpow_one]
 
 end Translation
@@ -630,7 +630,7 @@ theorem fracDiffENorm_two_toFrobenius_sq {μ : Measure E} {Ω : Set E} {σ : ℝ
   · refine lintegral_congr fun z ↦ ?_
     simp only [fracDiffQuot, ← toFrobenius_sub, ← toFrobenius_smul, enorm_toFrobenius_sq]
     rfl
-  · exact ((hDt t).fracDiffQuot 2 σ).enorm.pow_const 2
+  · exact ((hDt t).fracDiffQuot 2 σ).eNorm.pow_const 2
 
 end Frobenius
 

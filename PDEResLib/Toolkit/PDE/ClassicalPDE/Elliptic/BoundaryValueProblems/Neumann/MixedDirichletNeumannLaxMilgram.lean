@@ -112,11 +112,11 @@ theorem exists_norm_toLp_sq_le_mul_dirichletEnergy_of_isClosed
   -- `‖D¹v‖_{L²}` in the operator norm is at most the Frobenius norm `‖derivLp 1 v‖`
   have hD : (eLpNorm (weakIteratedFDeriv volume Ω 1 (v : EuclideanSpace ℝ (Fin d) → ℝ)) 2
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal ≤ ‖v.derivLp 1 le_rfl‖ := by
-    rw [← toReal_enorm, WkpSpace.enorm_derivLp]
+    rw [← toReal_eNorm, WkpSpace.enorm_derivLp]
     refine ENNReal.toReal_mono ?_ (eLpNorm_mono
       (v.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).aestronglyMeasurable fun x ↦ ?_)
     · rw [← WkpSpace.enorm_derivLp 1 le_rfl v]
-      exact enorm_ne_top
+      exact eNorm_ne_top
     · exact FrobeniusMultilinear.norm_le_norm_toFrobenius _
   have hfin := (v.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).eLpNorm_ne_top
   have h1 : ‖v.toLp‖ ≤ C * ‖v.derivLp 1 le_rfl‖ := by

@@ -186,9 +186,11 @@ private theorem clm_invertible_of_ne_zero (L : ℝ →L[ℝ] ℝ) (hL : L 1 ≠ 
     _ = L 1 * x := by rw [smul_eq_mul, mul_comm]
   have : L = L 1 • ContinuousLinearMap.id ℝ ℝ := by ext : 1; exact hL1 _
   rw [this]
-  exact ⟨ContinuousLinearEquiv.equivOfInverse (L 1 • .id ℝ ℝ) ((L 1)⁻¹ • .id ℝ ℝ)
-    (fun x ↦ by show (L 1)⁻¹ * (L 1 * x) = x; rw [← mul_assoc, inv_mul_cancel₀ hL, one_mul])
-    (fun x ↦ by show L 1 * ((L 1)⁻¹ * x) = x; rw [← mul_assoc, mul_inv_cancel₀ hL, one_mul]),
+  exact ⟨ContinuousLinearEquiv.ofContinuousLinearMap (L 1 • .id ℝ ℝ) ((L 1)⁻¹ • .id ℝ ℝ)
+    (ContinuousLinearMap.ext fun x ↦ by
+      show L 1 * ((L 1)⁻¹ * x) = x; rw [← mul_assoc, mul_inv_cancel₀ hL, one_mul])
+    (ContinuousLinearMap.ext fun x ↦ by
+      show (L 1)⁻¹ * (L 1 * x) = x; rw [← mul_assoc, inv_mul_cancel₀ hL, one_mul]),
     rfl⟩
 
 /-- `u` is `C^n` on `ℝ × [0, 1/M)` when `g ∈ C^n`. Proved directly via the IFT on the implicit

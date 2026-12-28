@@ -527,13 +527,13 @@ theorem ofReal_abs_integral_le_of_sq (η : ℝ) {F : Vel 3 → ℝ} {S A : Vel 3
   have hw : Measurable fun X : Vel 3 ↦ ENNReal.ofReal (bracket X ^ η) :=
       measurable_ofReal_bracket η
   rw [← Real.norm_eq_abs, ofReal_norm]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   have hpt : ∀ X : Vel 3, ‖bracket X ^ η * F X‖ₑ ≤ K ^ (1 / 2 : ℝ) *
       ((ENNReal.ofReal (bracket X ^ η) * S X) ^ (1 / 2 : ℝ) *
         (ENNReal.ofReal (bracket X ^ η) * A X) ^ (1 / 2 : ℝ)) := by
     intro X
     have hJ : 0 ≤ bracket X ^ η := Real.rpow_nonneg (bracket_pos X).le _
-    rw [enorm_mul, Real.enorm_eq_ofReal hJ, Real.enorm_eq_ofReal_abs]
+    rw [eNorm_mul, Real.eNorm_eq_ofReal hJ, Real.eNorm_eq_ofReal_abs]
     have h1 : ENNReal.ofReal |F X| = ENNReal.ofReal (F X ^ 2) ^ (1 / 2 : ℝ) := by
       rw [ENNReal.ofReal_rpow_of_nonneg (sq_nonneg _) (by norm_num), ← Real.sqrt_eq_rpow,
         Real.sqrt_sq_eq_abs]

@@ -64,7 +64,7 @@ private theorem abs_sub_comp_kerProjAlong_le (hv : ℓ v = 1)
     {g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ} {L : ℝ≥0} (hg : LipschitzWith L g) (x y : E) :
     |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)| ≤
       L * ‖kerProjAlong ℓ hv‖ * ‖x - y‖ := by
-  have := (hg.comp (kerProjAlong ℓ hv).lipschitz).dist_le_mul x y
+  have := (hg.comp (kerProjAlong ℓ hv).lipschitzWith).dist_le_mul x y
   simpa [Real.dist_eq, dist_eq_norm] using this
 
 /-! ### The shear -/
@@ -122,7 +122,7 @@ theorem image_shearAlong_setOf (P : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → 
       {z | P (kerProjAlong ℓ hv z) (ℓ z - c)} := by
   rw [Equiv.image_eq_preimage_symm]
   ext z
-  simp only [mem_preimage, mem_setOf_eq, kerProjAlong_shearAlong_symm, apply_shearAlong_symm]
+  simp only [mem_preimage, mem_ofPred_eq, kerProjAlong_shearAlong_symm, apply_shearAlong_symm]
   ring_nf
 
 /-- The shear maps the region above the graph onto the half-space `{c < ℓ}`. -/
@@ -316,7 +316,7 @@ theorem image_reflectAlong_setOf_lt :
       {x | ℓ x < g (kerProjAlong ℓ hv x)} := by
   rw [Equiv.image_eq_preimage_symm, reflectAlong_symm]
   ext x
-  simp only [mem_preimage, mem_setOf_eq]
+  simp only [mem_preimage, mem_ofPred_eq]
   exact lt_apply_reflectAlong_iff ℓ hv
 
 /-- The reflection maps the region below the graph onto the region above it. -/
@@ -325,7 +325,7 @@ theorem image_reflectAlong_setOf_gt :
       {x | g (kerProjAlong ℓ hv x) < ℓ x} := by
   rw [Equiv.image_eq_preimage_symm, reflectAlong_symm]
   ext x
-  simp only [mem_preimage, mem_setOf_eq]
+  simp only [mem_preimage, mem_ofPred_eq]
   exact apply_reflectAlong_lt_iff ℓ hv
 
 /-- The reflection is continuous for continuous `g`. -/

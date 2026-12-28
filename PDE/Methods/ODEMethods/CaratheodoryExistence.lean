@@ -713,7 +713,7 @@ theorem exists_solution (S : IsSetup t0 h b x0 f m) :
   let F : ℕ → (Icc (t0 - h) (t0 + h) →ᵇ E) := fun k ↦
     BoundedContinuousFunction.mkOfCompact
       ⟨fun τ ↦ tonelli t0 h x0 f k ↑τ,
-        ((S.goodFun_tonelli k).1).comp continuous_subtype_val⟩
+        ((S.goodFun_tonelli k).1).comp continuous_subtypeVal⟩
   have hFapp : ∀ (k : ℕ) (τ : Icc (t0 - h) (t0 + h)),
       F k τ = tonelli t0 h x0 f k ↑τ := fun k τ ↦ rfl
   -- equicontinuity of the family, from the uniform modulus `prim`

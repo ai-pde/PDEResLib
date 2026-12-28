@@ -26,12 +26,12 @@ private theorem lintegral_local_rpow_mul_le {p : ℝ}
       (∫⁻ z in ball (0 : V) 2, ‖z‖ₑ ^ (2 * p)) ^ (1 / 2 : ℝ) * eLpNorm F 2 volume := by
   let μ := (volume : Measure V).restrict (ball w 2)
   let q (u : V) := ‖w - u‖ₑ ^ p
-  have hq : Measurable q := ((measurable_const.sub measurable_id).enorm.pow_const _)
+  have hq : Measurable q := ((measurable_const.sub measurable_id).eNorm.pow_const _)
   have hsub : closedBall w 1 ⊆ ball w 2 := fun u hu ↦
     mem_ball.mpr ((mem_closedBall.mp hu).trans_lt (by norm_num))
   refine (lintegral_mono' (Measure.restrict_mono hsub le_rfl) le_rfl).trans ?_
   have hc := ENNReal.lintegral_mul_le_Lp_mul_Lq μ Real.HolderConjugate.two_two
-    (f := q) (g := fun u ↦ ‖F u‖ₑ) hq.aemeasurable hF.enorm.aemeasurable
+    (f := q) (g := fun u ↦ ‖F u‖ₑ) hq.aemeasurable hF.eNorm.aemeasurable
   refine hc.trans ?_
   have hq₂ : (∫⁻ u, q u ^ (2 : ℝ) ∂μ) = ∫⁻ z in ball (0 : V) 2, ‖z‖ₑ ^ (2 * p) := by
     unfold μ
@@ -44,7 +44,7 @@ private theorem lintegral_local_rpow_mul_le {p : ℝ}
     by_cases hu : u ∈ ball (0 : V) 2
     · rw [indicator_of_mem hu, indicator_of_mem (he.mpr hu)]
       dsimp only [q]
-      rw [show w - (u + w) = -u by abel, enorm_neg, ← ENNReal.rpow_mul, mul_comm p]
+      rw [show w - (u + w) = -u by abel, eNorm_neg, ← ENNReal.rpow_mul, mul_comm p]
     · rw [indicator_of_notMem hu, indicator_of_notMem (fun hu' ↦ hu (he.mp hu'))]
   rw [hq₂]
   apply mul_le_mul_right
@@ -62,12 +62,12 @@ def localRadial (p : ℝ) (w u : V) : ℝ≥0∞ :=
 /-- Measurability of the supported radial weight. -/
 theorem measurable_localRadial (p : ℝ) : Measurable (Function.uncurry (localRadial p)) :=
   Measurable.ite (measurableSet_le (measurable_fst.dist measurable_snd) measurable_const)
-    ((measurable_fst.sub measurable_snd).enorm.pow_const _) measurable_const
+    ((measurable_fst.sub measurable_snd).eNorm.pow_const _) measurable_const
 
 /-- With the first endpoint fixed, the local radial weight is measurable in the second. -/
 theorem measurable_localRadial_left (p : ℝ) (w : V) : Measurable (localRadial p w) :=
   Measurable.ite (measurableSet_le (measurable_const.dist measurable_id) measurable_const)
-    ((measurable_const.sub measurable_id).enorm.pow_const _) measurable_const
+    ((measurable_const.sub measurable_id).eNorm.pow_const _) measurable_const
 
 /-- This symmetric supported factor realizes the corresponding restricted integral. -/
 theorem lintegral_localRadial_mul_eq (p : ℝ) (u : V) (r : V → ℝ≥0∞) :
@@ -76,8 +76,8 @@ theorem lintegral_localRadial_mul_eq (p : ℝ) (u : V) (r : V → ℝ≥0∞) :
   apply lintegral_congr
   intro w
   by_cases hw : w ∈ closedBall u 1
-  · rw [indicator_of_mem hw, localRadial, if_pos (mem_closedBall.mp hw)]
-  · rw [indicator_of_notMem hw, localRadial, if_neg (fun h ↦ hw (mem_closedBall.mpr h)), zero_mul]
+  · rw [indicator_of_mem hw, localRadial, ite_eq_left (mem_closedBall.mp hw)]
+  · rw [indicator_of_notMem hw, localRadial, ite_eq_right (fun h ↦ hw (mem_closedBall.mpr h)), zero_mul]
 
 /-- Interchanging the two endpoints leaves the local radial weight unchanged. -/
 theorem localRadial_comm (p : ℝ) (u w : V) : localRadial p u w = localRadial p w u := by
@@ -99,14 +99,14 @@ theorem lintegral_localRadial_mul_partner_le (p : ℝ) {F : V → ℝ}
     _ = ∫⁻ u, ∫⁻ w, q w u * ‖F u‖ₑ * r w := by
       apply lintegral_congr
       intro u
-      exact (lintegral_const_mul' _ _ enorm_ne_top).symm.trans
+      exact (lintegral_const_mul' _ _ eNorm_ne_top).symm.trans
         (lintegral_congr fun w ↦ by ac_rfl)
     _ = ∫⁻ w, (∫⁻ u, q w u * ‖F u‖ₑ) * r w := by
       have hm : Measurable (fun x : V × V ↦ q x.2 x.1 * ‖F x.1‖ₑ * r x.2) :=
-        (((hq.comp measurable_swap).mul (hF.enorm.comp measurable_fst)).mul
+        (((hq.comp measurable_swap).mul (hF.eNorm.comp measurable_fst)).mul
           (hr.comp measurable_snd))
       exact (lintegral_lintegral_swap hm.aemeasurable).trans (lintegral_congr fun w ↦
-        lintegral_mul_const _ ((measurable_localRadial_left p w).mul hF.enorm))
+        lintegral_mul_const _ ((measurable_localRadial_left p w).mul hF.eNorm))
     _ ≤ ∫⁻ w, (D * eLpNorm F 2 volume) * r w := by
       apply lintegral_mono
       intro w

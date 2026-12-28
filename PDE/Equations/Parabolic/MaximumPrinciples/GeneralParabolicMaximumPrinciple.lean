@@ -479,6 +479,6 @@ theorem ellipticOp_one_eq {b : EuclideanSpace ℝ (Fin n) → Fin n → ℝ}
     ellipticOp (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) b (fun _ ↦ 0) (fun y ↦ v y t) x =
       -spatialLaplacian v x t + ∑ i, b x i * fderiv ℝ (fun y ↦ v y t) x (EuclideanSpace.single i 1) := by
   simp only [ellipticOp, spatialLaplacian, Matrix.one_apply, ite_mul, one_mul, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_univ, if_true, zero_mul, add_zero]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true, zero_mul, add_zero]
 
 end Parabolic

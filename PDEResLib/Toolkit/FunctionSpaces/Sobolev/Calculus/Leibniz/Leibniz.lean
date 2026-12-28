@@ -291,7 +291,7 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le (hp : 1 ≤ p)
     _ = _ := by
         simp only [eLpNorm_norm _ (hsm _)]
         rcases le_or_gt 0 M with hM0 | hM0
-        · rw [Real.enorm_of_nonneg hM0]
+        · rw [Real.eNorm_of_nonneg hM0]
         · have hΩ : (Ω : Set E) = ∅ := Set.eq_empty_of_forall_notMem fun x hx ↦
             absurd ((norm_nonneg _).trans (hM 0 (Nat.zero_le _) x hx)) (not_le.2 hM0)
           simp [hΩ]

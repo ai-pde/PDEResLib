@@ -223,7 +223,7 @@ private theorem eLpNorm_weakIteratedFDeriv_le (v : WeightedWkpSpace μ w p k F) 
     (hj : j ≤ k) : eLpNorm (weakIteratedFDeriv μ Ω j v) p (w.measure μ) ≤ ENNReal.ofReal ‖v‖ := by
   refine (eLpNorm_mono (v.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
     fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _).trans ?_
-  rw [← eLpNorm_congr_ae (coeFn_derivLp j hj v), ← Lp.enorm_def, ← ofReal_norm]
+  rw [← eLpNorm_congr_ae (coeFn_derivLp j hj v), ← Lp.eNorm_def, ← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (norm_derivLp_le j hj v)
 
 /-- **Rellich for weighted Sobolev spaces, functions with a fixed compact support**: for
@@ -248,7 +248,7 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
   have hVle : μ.restrict V ≤ c • w.measure μ := by
     refine (Measure.restrict_mono (thickening_subset_cthickening δ K) le_rfl).trans
       (hcle.trans (Measure.le_iff'.2 fun s ↦ ?_))
-    simp only [Measure.smul_apply, smul_eq_mul]
+    simp only [smul_apply, smul_eq_mul]
     exact mul_le_mul_of_nonneg_left (Measure.le_iff'.1 Measure.restrict_le_self s) (by simp)
   set Cp : ℝ≥0∞ := c ^ (1 / p).toReal
   set C'p : ℝ≥0∞ := c' ^ (1 / p).toReal
@@ -347,7 +347,7 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
       rw [hx]
     have hfrob : ‖derivLp j (Nat.lt_succ_iff.1 j.2) (inclusion ℝ μ w p F h.le (a - b))‖ₑ ≤
         ENNReal.ofReal √((n : ℝ) ^ (j : ℕ)) * eLpNorm G p (w.measure μ) := by
-      rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_derivLp _ _ _)]
+      rw [Lp.eNorm_def, eLpNorm_congr_ae (coeFn_derivLp _ _ _)]
       have hm := ((inclusion ℝ μ w p F h.le (a - b)).memWeightedWkp.memLp_weakIteratedFDeriv
         (Nat.lt_succ_iff.1 j.2)).aestronglyMeasurable
       exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (f := fun x ↦
@@ -360,7 +360,7 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
     have htot := hfrob.trans (mul_le_mul_of_nonneg_left he (by simp))
     have hfin : ENNReal.ofReal √((n : ℝ) ^ (j : ℕ)) * (C'p * edist (Φ j a) (Φ j b)) ≠ ∞ :=
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top hC'p (edist_ne_top _ _))
-    rw [← toReal_enorm, dist_edist]
+    rw [← toReal_eNorm, dist_edist]
     refine (ENNReal.toReal_mono hfin htot).trans_eq ?_
     rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.sqrt_nonneg _),
       mul_assoc]

@@ -422,10 +422,10 @@ theorem integral_sq_div_normSq_le (hd : 3 ≤ d) {u : (Fin d → ℝ) → ℝ} (
   have hnn : ∀ x, 0 ≤ u x ^ 2 / normSq x := fun x ↦ div_nonneg (sq_nonneg _) (normSq_nonneg x)
   have hint : Integrable (fun x ↦ u x ^ 2 / normSq x) volume := by
     refine ⟨hmeas.aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_enorm]
+    rw [hasFiniteIntegral_iff_eNorm]
     calc ∫⁻ x, ‖u x ^ 2 / normSq x‖ₑ = ∫⁻ x, ENNReal.ofReal (u x ^ 2 / normSq x) := by
           refine lintegral_congr fun x ↦ ?_
-          rw [Real.enorm_of_nonneg (hnn x)]
+          rw [Real.eNorm_of_nonneg (hnn x)]
       _ ≤ ENNReal.ofReal C := hFatou
       _ < ⊤ := ENNReal.ofReal_lt_top
   refine ⟨hint, ?_⟩

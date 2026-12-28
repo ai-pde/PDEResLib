@@ -444,7 +444,7 @@ theorem Lmic_estimate' (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
   refine ⟨C, fun B' hB ε₀ hε0 hε1 g hg hm s hs ↦ hC B' hB ε₀ hε0 g hg s hs (hm s hs.le) ?_⟩
   have hrr : B'.r = B.r := by simp only [Background.r, hB.1]
   have : Real.exp (-(omega Q.γ B'.r * s)) ≤ 1 := by rw [Real.exp_le_one_iff, hrr]; nlinarith
-  exact mul_le_one₀ hε1 (Real.exp_pos _).le this
+  exact (mul_le_of_le_one_left (Real.exp_pos _).le hε1).trans this
 
 /-! ### Helpers for (6.8c) -/
 

@@ -374,7 +374,7 @@ theorem rieszProj_eq_one (hr : 0 < r) (h : _root_.spectrum ℂ T ⊆ ball c r) :
   suffices hD : ‖D‖ = 0 by rwa [norm_eq_zero, sub_eq_zero] at hD
   have hbound : ∀ η > 0, ‖D‖ ≤ 2 * Real.pi * ‖B‖ * η := by
     intro η hη
-    have hev := (spectrum.resolvent_tendsto_cobounded (𝕜 := ℂ) T).eventually
+    have hev := (resolvent_tendsto_cobounded (𝕜 := ℂ) T).eventually
       (Metric.ball_mem_nhds (0 : X →L[ℂ] X) hη)
     obtain ⟨M, -, hM⟩ := atTop_basis_Ioi.cobounded_of_norm.eventually_iff.mp hev
     set ρ := max r (M + ‖c‖ + 1)
@@ -681,7 +681,7 @@ theorem range_rieszProj_eq_ker_pow (hT : IsCompactOperator T) {μ : ℂ} (hμ : 
     | zero => intro x; simp
     | succ k ih =>
       intro x
-      rw [pow_succ, Module.End.mul_apply, ih]
+      rw [pow_succ, mul_apply_eq_comp, ih]
       show _ = ((T - μ • 1) ^ k : X →L[ℂ] X) ((T - μ • 1 : X →L[ℂ] X) x)
       congr 1
   have hbot : ∀ ν : ℂ, ν ≠ μ → f.maxGenEigenspace ν = ⊥ := by
@@ -692,7 +692,7 @@ theorem range_rieszProj_eq_ker_pow (hT : IsCompactOperator T) {μ : ℂ} (hμ : 
       | zero => intro x hk; simpa using hk
       | succ k ih =>
         intro x hk
-        rw [pow_succ, Module.End.mul_apply] at hk
+        rw [pow_succ, mul_apply_eq_comp] at hk
         have h1 := ih _ hk
         have h2 : ν • (x : X) - T x = 0 := by
           have := congrArg Subtype.val h1

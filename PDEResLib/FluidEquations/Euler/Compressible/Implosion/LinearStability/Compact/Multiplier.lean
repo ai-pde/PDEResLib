@@ -370,7 +370,7 @@ theorem topInner_two_mul_eq (φ1 : R3 → ℝ) (η : ℝ) (k : ℕ) (V W : R3 �
     topInner φ1 η (2 * k) V W = ∫ X, ((φ1 X ^ (2 * (2 * k)) * bracket X ^ η : ℝ) : ℂ) *
       wInner (lapIter k V X) (lapIter k W X) := by
   unfold topInner
-  rw [if_pos (even_two_mul k), Nat.mul_div_cancel_left k two_pos]
+  rw [ite_eq_left (even_two_mul k), Nat.mul_div_cancel_left k two_pos]
 
 /-- `lapIter k (fun Y ↦ θ Y • V Y) X` equals `θ X • lapIter k V X + remLap k θ V X`. -/
 theorem lapIter_smul_eq (k : ℕ) (θ : R3 → ℝ) (V : R3 → St5) (X : R3) :

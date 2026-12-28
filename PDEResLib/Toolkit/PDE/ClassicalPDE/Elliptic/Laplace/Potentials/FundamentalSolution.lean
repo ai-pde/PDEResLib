@@ -74,7 +74,7 @@ omit [FiniteDimensional ℝ E] in
 theorem fundamentalSolutionRadial_of_finrank_eq_two (h : finrank ℝ E = 2) (r : ℝ) :
     fundamentalSolutionRadial E r =
       -Real.log r / (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) := by
-  rw [fundamentalSolutionRadial, if_pos h]
+  rw [fundamentalSolutionRadial, ite_eq_left h]
 
 omit [FiniteDimensional ℝ E] in
 /-- If `finrank ℝ E ≠ 2`, then `fundamentalSolutionRadial E r` equals `r ^ (2 - (finrank ℝ E : ℝ))
@@ -82,7 +82,7 @@ omit [FiniteDimensional ℝ E] in
 theorem fundamentalSolutionRadial_of_finrank_ne_two (h : finrank ℝ E ≠ 2) (r : ℝ) :
     fundamentalSolutionRadial E r = r ^ (2 - (finrank ℝ E : ℝ)) /
       (((finrank ℝ E : ℝ) - 2) * (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1)) := by
-  rw [fundamentalSolutionRadial, if_neg h]
+  rw [fundamentalSolutionRadial, ite_eq_right h]
 
 omit [FiniteDimensional ℝ E] in
 /-- `Φ` is constant on spheres: `Φ(x − x₀) = Φ̃(ρ)` for `x ∈ ∂B(x₀, ρ)`. -/

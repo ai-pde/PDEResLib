@@ -70,7 +70,7 @@ theorem exists_lipschitz_ae_eq_top_of_dist_lt (hL : HasLipschitzBoundary (Ω : S
   rw [eLpNorm_weakFDeriv] at hgL
   calc ‖g x - g y‖ₑ ≤ ‖g x - g x'‖ₑ + ‖g x' - g y'‖ₑ + ‖g y' - g y‖ₑ := by
         rw [show g x - g y = (g x - g x') + (g x' - g y') + (g y' - g y) by abel]
-        exact (enorm_add_le _ _).trans (add_le_add_left (enorm_add_le _ _) _)
+        exact (eNorm_add_le _ _).trans (add_le_add_left (eNorm_add_le _ _) _)
     _ ≤ D * ‖x - x'‖ₑ + D * ‖x' - y'‖ₑ + D * ‖y' - y‖ₑ := by
         gcongr
         exacts [hgL x x' h1, hgL x' y' h2, hgL y' y h3]
@@ -106,14 +106,14 @@ theorem exists_lipschitzOnWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E)
     rw [ENNReal.coe_mul, ENNReal.coe_toNNReal hAD]; rfl
   -- `g` is `K`-Lipschitz on `Ω`
   have hgK : LipschitzOnWith K g Ω := fun x hx y hy ↦ by
-    rw [edist_eq_enorm_sub, hK]
+    rw [eDist_eq_eNorm_sub, hK]
     rcases lt_or_ge (dist x y) r₀ with hxy | hxy
     · refine (hgL x hx y hy hxy).trans ?_
-      rw [edist_eq_enorm_sub]
+      rw [eDist_eq_eNorm_sub]
       gcongr
       · exact le_max_left _ _
       · exact le_add_self
-    · calc ‖g x - g y‖ₑ ≤ A + A := (enorm_sub_le).trans (add_le_add (hgB x hx) (hgB y hy))
+    · calc ‖g x - g y‖ₑ ≤ A + A := (eNorm_sub_le).trans (add_le_add (hgB x hx) (hgB y hy))
         _ = ENNReal.ofReal (2 / r₀) * A * ENNReal.ofReal r₀ := by
             rw [mul_comm _ A, mul_assoc, ← ENNReal.ofReal_mul (by positivity),
               div_mul_cancel₀ _ hr₀.ne', ENNReal.ofReal_ofNat, mul_two]
@@ -130,7 +130,7 @@ theorem exists_lipschitzOnWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E)
   · haveI := mem_closure_iff_nhdsWithin_neBot.1 hx
     have hlim : Tendsto g' (𝓝[(Ω : Set E)] x) (𝓝 (g' x)) :=
       ((hg'L.continuousOn x hx).mono subset_closure).tendsto
-    refine le_of_tendsto (continuous_enorm.continuousAt.tendsto.comp hlim)
+    refine le_of_tendsto (continuous_eNorm.continuousAt.tendsto.comp hlim)
       (eventually_nhdsWithin_of_forall fun y hy ↦ ?_)
     rw [Function.comp_apply, hg'g hy]
     exact hgB y hy

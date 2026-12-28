@@ -106,16 +106,16 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
   have hL : Tendsto (fun i ↦ ∫⁻ x, ‖F i x‖ₑ ^ q) l (𝓝 0) := by
     have := tendsto_lintegral_filter_of_dominated_convergence' (μ := volume)
       (F := fun i x ↦ ‖F i x‖ₑ ^ q) (f := fun _ ↦ 0) bound
-      (hmeas.mono fun i hi ↦ hi.enorm.pow_const q)
+      (hmeas.mono fun i hi ↦ hi.eNorm.pow_const q)
       (hdom.mono fun i hi ↦ ae_of_all _ fun x ↦ by
         rw [← hbound_eq x, ← ofReal_norm]
         exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (hi x)) hq0.le)
       hfin
       (ae_of_all _ fun x ↦ by
         have h := ((ENNReal.continuous_rpow_const (y := q)).comp
-          (continuous_enorm (E := ℂ))).tendsto (0 : ℂ)
+          (continuous_eNorm (E := ℂ))).tendsto (0 : ℂ)
         have h' := h.comp (hlim x)
-        simp only [Function.comp_apply, enorm_zero, ENNReal.zero_rpow_of_pos hq0] at h'
+        simp only [Function.comp_apply, eNorm_zero, ENNReal.zero_rpow_of_pos hq0] at h'
         exact h')
     simpa using this
   -- conclude: `eLpNorm = (∫⁻ ‖F‖ₑ^q)^(1/q)`
@@ -123,7 +123,7 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
   have := hcont.comp hL
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at this
   refine this.congr' (hmeas.mono fun i hi ↦ ?_)
-  exact (eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' hi).symm
+  exact (eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' hi).symm
 
 /-! ### Continuity of `𝓕⁻` of an integrable function -/
 

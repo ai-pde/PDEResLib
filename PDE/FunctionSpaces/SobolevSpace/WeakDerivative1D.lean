@@ -126,9 +126,9 @@ theorem isWeakDerivOn_of_contDiff {U : Set ℝ} {u : ℝ → ℝ} (hu : ContDiff
 /-- The Heaviside function `1_{(0,∞)}`. -/
 noncomputable def heaviside (x : ℝ) : ℝ := if 0 < x then 1 else 0
 
-theorem heaviside_of_pos {x : ℝ} (hx : 0 < x) : heaviside x = 1 := if_pos hx
+theorem heaviside_of_pos {x : ℝ} (hx : 0 < x) : heaviside x = 1 := ite_eq_left hx
 
-theorem heaviside_of_nonpos {x : ℝ} (hx : x ≤ 0) : heaviside x = 0 := if_neg (not_lt.mpr hx)
+theorem heaviside_of_nonpos {x : ℝ} (hx : x ≤ 0) : heaviside x = 0 := ite_eq_right (not_lt.mpr hx)
 
 /-- The Heaviside function is classically differentiable, with derivative `0`, at every `x ≠ 0`. -/
 theorem heaviside_hasDerivAt {x : ℝ} (hx : x ≠ 0) : HasDerivAt heaviside 0 x := by

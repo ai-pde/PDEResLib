@@ -364,13 +364,13 @@ theorem deltaW_inner_k (B : Background) (Wt : SpatialWeight) (ν : ℝ) (hν : 0
             Ck * (B'.YkNormSq Wt s ν k (etaBar B'.r) (diffWeight B' s h)).toReal) := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · refine ⟨0, fun B' _ s _ h hh hsupp ↦ ?_⟩
-    rw [deltaW_inner B' Wt s ν hν h hh hsupp, if_pos rfl, add_zero]
+    rw [deltaW_inner B' Wt s ν hν h hh hsupp, ite_eq_left rfl, add_zero]
     have := ENNReal.toReal_nonneg
       (a := B'.YkNormSq Wt s ν (0 + 1) (etaBar B'.r) (diffWeight B' s h))
     linarith
   · obtain ⟨Ck, hCk⟩ := deltaW_inner_k_pos B Wt ν hν hν1 k hk
     exact ⟨Ck, fun B' hB s hs h hh hsupp ↦ by
-      rw [if_neg hk.ne']; exact hCk B' hB s hs h hh hsupp⟩
+      rw [ite_eq_right hk.ne']; exact hCk B' hB s hs h hh hsupp⟩
 
 end Augmented
 

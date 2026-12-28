@@ -127,8 +127,8 @@ theorem eLpNorm_antidiv_nsmul_apply_le (hg : IsPeriodic g) (hgc : Continuous g) 
   have hd : Continuous (fun x ↦ antidiv g ((n : ℝ) • x) j) :=
     hc.comp (continuous_const_smul (n : ℝ))
   rw [antidiv_nsmul_apply hg hgc hn j, eLpNorm_const_smul,
-    eLpNorm_nsmul ((hg.antidiv hgc).apply j) hc.aestronglyMeasurable hn hp', enorm_inv (by exact_mod_cast hn),
-    Real.enorm_natCast]
+    eLpNorm_nsmul ((hg.antidiv hgc).apply j) hc.aestronglyMeasurable hn hp', eNorm_inv (by exact_mod_cast hn),
+    Real.eNorm_natCast]
   gcongr
   exact eLpNorm_antidiv_apply_le hg hgc hp hp' j
 

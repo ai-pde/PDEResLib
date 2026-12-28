@@ -81,7 +81,7 @@ private lemma norm_sq_primitive {T : ℝ} (hT : 0 < T) (W₀ : VectorField d 0)
     · exact Filter.Eventually.of_forall fun _ ↦ Finset.sum_nonneg fun _ _ ↦ dist_nonneg
     rw [eventually_inf_principal]
     filter_upwards with ⟨n, I⟩ hnI
-    simp only [AbsolutelyContinuousOnInterval.disjWithin, mem_setOf_eq] at hnI
+    simp only [AbsolutelyContinuousOnInterval.disjWithin, mem_ofPred_eq] at hnI
     rw [Finset.mul_sum]
     exact Finset.sum_le_sum fun i hi ↦ hpt _ (hnI.1 i hi).1 _ (hnI.1 i hi).2
   -- FTC on `[0,t]`

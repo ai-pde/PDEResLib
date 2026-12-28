@@ -1083,7 +1083,7 @@ theorem linColl_Yk_estimate (k : ℕ) (η : ℝ) : ∃ Ck : ℝ, 0 ≤ Ck ∧ �
     have hAsub : A ⊆ miPairs (k - 1) := fun q hq ↦
       PhaseCalc.mem_miPairs.2 (by have := hA q hq; omega)
     have hS' : S = ∑ q ∈ miPairs (k - 1), Background.yCoeff ν (k - 1) q.1 q.2 * x q := by
-      rw [hS, if_neg hk]
+      rw [hS, ite_eq_right hk]
       exact YkLamNormSq_toReal_mc B' L Wt s hν (k - 1) η fun q _ ↦ hfin (hPR q)
     rw [hS', Finset.mul_sum, Finset.mul_sum]
     calc ∑ q ∈ A, Background.yCoeff ν k p.1 p.2 * x q
@@ -1178,7 +1178,7 @@ theorem linColl_Yk_estimate (k : ℕ) (η : ℝ) : ∃ Ck : ℝ, 0 ≤ Ck ∧ �
       · exact hx0 q
     have hMlow : Background.yCoeff ν k p.1 p.2 * Ms ≤ (k.factorial : ℝ) * S := by
       by_cases hp0 : p.1.abs + p.2.abs = 0
-      · have : Ms = 0 := by rw [hMs]; exact Finset.sum_eq_zero fun q _ ↦ if_pos hp0
+      · have : Ms = 0 := by rw [hMs]; exact Finset.sum_eq_zero fun q _ ↦ ite_eq_left hp0
         rw [this, mul_zero]
         have : 0 ≤ S := by
           rw [hS]; split_ifs
@@ -1186,7 +1186,7 @@ theorem linColl_Yk_estimate (k : ℕ) (η : ℝ) : ∃ Ck : ℝ, 0 ≤ Ck ∧ �
           · exact ENNReal.toReal_nonneg
         positivity
       · have : Ms = ∑ q ∈ miPairs (p.1.abs + p.2.abs - 1), x q := by
-          rw [hMs]; exact Finset.sum_congr rfl fun q _ ↦ if_neg hp0
+          rw [hMs]; exact Finset.sum_congr rfl fun q _ ↦ ite_eq_right hp0
         rw [this]
         exact hlow p hp _ fun q hq ↦ by have := PhaseCalc.mem_miPairs.1 hq; omega
     have hLlow := hlow p hp ((miPairs k).filter fun q ↦

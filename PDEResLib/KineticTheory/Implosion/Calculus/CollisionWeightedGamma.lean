@@ -588,9 +588,9 @@ theorem gHat_term_fin {a b : ℝ} {A B : PhaseFn} (hA : SupReg a A) (hB : IsPhas
     have hψ0 : 0 ≤ sp s ψ := apply_nonneg _ _
     have hDb : bracket w ^ (m + 2) * D ≤ C * sp s φ * sp s ψ := by
       cases rev
-      · simp only [D, Bool.false_eq_true, if_false]
+      · simp only [D, Bool.false_eq_true, ite_false]
         rw [← hφ, ← hψ]; exact hC φ ψ w
-      · simp only [D, if_true]
+      · simp only [D, ite_true]
         rw [← hφ, ← hψ]
         exact (hC ψ φ w).trans (le_of_eq (by ring))
     have hA2 : sp s φ ^ 2 ≤ K ^ 2 * bracket X ^ (-a) := by
@@ -806,7 +806,7 @@ theorem isPhaseRegular_gHat' {a b η : ℝ} {A B : PhaseFn} (hA : IsPhaseRegular
   isPhaseRegular_gHat_of Q isCls_regular isCls_supReg
     (fun {a' b' A' B'} hA' hB' n m ↦ by
       have := gHat_term_fin Q hB' hA' n m true
-      simp only [if_true] at this
+      simp only [ite_true] at this
       rw [add_comm] at this
       exact this) hA hB hη
 

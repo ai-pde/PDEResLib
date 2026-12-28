@@ -103,7 +103,7 @@ lemma measurePreserving_dil (x₀ : EN m) {r : ℝ} (hr : r ≠ 0) :
     (measurableEmbedding_dil x₀ hr).measurable
   refine ⟨hmeas, ?_⟩
   ext s hs
-  rw [Measure.map_apply hmeas hs, Measure.smul_apply, smul_eq_mul, ← muHE_image_dil x₀ hr,
+  rw [Measure.map_apply hmeas hs, smul_apply, smul_eq_mul, ← muHE_image_dil x₀ hr,
     Set.image_preimage_eq _ (dil_surjective x₀ hr)]
 
 /-- **Change of variables on spheres**:
@@ -114,13 +114,13 @@ theorem integral_sphere_dil (x₀ : EN m) {r : ℝ} (hr : 0 < r) (f : EN m → �
   rw [← image_dil_sphere x₀ hr,
     (measurePreserving_dil x₀ hr.ne').setIntegral_image_emb (measurableEmbedding_dil x₀ hr.ne') f,
     Measure.restrict_smul, integral_smul_measure, smul_eq_mul, ENNReal.toReal_pow,
-    ENNReal.coe_toReal, coe_nnnorm, Real.norm_of_nonneg hr.le]
+    ENNReal.coe_toReal, coe_nnNorm, Real.norm_of_nonneg hr.le]
 
 /-- **Scaling law for the surface measure of spheres**. -/
 theorem muHE_sphere_eq (x₀ : EN m) {r : ℝ} (hr : 0 < r) :
     μHE[m] (Metric.sphere x₀ r) = ENNReal.ofReal (r ^ m) * μHE[m] (Metric.sphere (0 : EN m) 1) := by
   rw [← image_dil_sphere x₀ hr, muHE_image_dil x₀ hr.ne', ENNReal.ofReal_pow hr.le,
-    ENNReal.ofReal_eq_coe_nnreal hr.le, Real.nnnorm_of_nonneg hr.le]
+    ENNReal.ofReal_eq_coe_nnreal hr.le, Real.nnNorm_of_nonneg hr.le]
 
 /-- `sphereMeasure x₀ r = r ^ m * sphereMeasure 0 1`. -/
 theorem sphereMeasure_eq (x₀ : EN m) {r : ℝ} (hr : 0 < r) :

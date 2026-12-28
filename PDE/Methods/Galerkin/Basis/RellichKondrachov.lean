@@ -375,16 +375,16 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
       eLpNorm_mono_measure _ Measure.restrict_le_self
     have h3 : eLpNorm (fun t ↦ φb.normed volume (x - t)) 2 volume
         = eLpNorm (φb.normed volume) 2 volume := by
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
           (show Continuous fun t ↦ φb.normed volume (x - t) from
             φb.continuous_normed.comp (continuous_const.sub continuous_id)).aestronglyMeasurable,
-        eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+        eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
           φb.continuous_normed.aestronglyMeasurable]
       congr 1
       have hm : Measurable fun t : Fin d → ℝ ↦
           ‖φb.normed volume t‖ₑ ^ ((2:ℝ≥0∞)).toReal :=
         (ENNReal.continuous_rpow_const.measurable).comp
-          (φb.continuous_normed.measurable.enorm)
+          (φb.continuous_normed.measurable.eNorm)
       exact lintegral_comp_const_sub hm x
     exact ENNReal.toReal_mono hηmem.eLpNorm_lt_top.ne (h1.le.trans (h2.trans h3.le))
   -- pointwise convergence via the pairing
@@ -418,7 +418,7 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
           - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x :=
       ((mollify_contDiff φb hU (Lp.memLp (y j)) (n := 1)).continuous).sub
         ((mollify_contDiff φb hU (Lp.memLp a) (n := 1)).continuous)
-    exact (ENNReal.continuous_rpow_const.measurable).comp hcj.enorm.measurable
+    exact (ENNReal.continuous_rpow_const.measurable).comp hcj.eNorm.measurable
   -- lintegral-level dominated convergence
   have hlim := tendsto_lintegral_of_dominated_convergence (μ := μU d U)
     (F := fun j x ↦ ‖mollify φb U (y j : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
@@ -427,7 +427,7 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
     (fun _ ↦ ENNReal.ofReal D ^ (2:ℝ)) hFmeas
     (fun j ↦ Filter.Eventually.of_forall fun x ↦ by
       refine ENNReal.rpow_le_rpow ?_ (by norm_num)
-      rw [← enorm_norm, Real.norm_eq_abs, Real.enorm_of_nonneg (abs_nonneg _)]
+      rw [← eNorm_norm, Real.norm_eq_abs, Real.eNorm_of_nonneg (abs_nonneg _)]
       exact ENNReal.ofReal_le_ofReal (hDbd j x))
     (by
       rw [lintegral_const]
@@ -448,14 +448,14 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
       refine h3.congr fun j ↦ ?_
       dsimp only [Function.comp]
       congr 1
-      rw [← enorm_norm, Real.norm_eq_abs, Real.enorm_of_nonneg (abs_nonneg _)])
+      rw [← eNorm_norm, Real.norm_eq_abs, Real.eNorm_of_nonneg (abs_nonneg _)])
   rw [lintegral_zero] at hlim
   -- back to the eLpNorm
   have h4 := ((ENNReal.continuous_rpow_const (y := 1/(2:ℝ))).tendsto (0 : ℝ≥0∞)).comp hlim
   rw [show ((0:ℝ≥0∞) ^ (1/(2:ℝ))) = 0 from ENNReal.zero_rpow_of_pos (by norm_num)] at h4
   refine h4.congr fun j ↦ ?_
   dsimp only [Function.comp]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
     (((mollify_contDiff φb hU (Lp.memLp (y j)) (n := 1)).continuous).fun_sub
       ((mollify_contDiff φb hU (Lp.memLp a) (n := 1)).continuous)).aestronglyMeasurable]
   have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num

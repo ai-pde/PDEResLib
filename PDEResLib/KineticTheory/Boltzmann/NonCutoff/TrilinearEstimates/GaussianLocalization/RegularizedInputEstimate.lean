@@ -92,9 +92,9 @@ private theorem exists_regularizedInput_gaussian_remainder {K : CollisionKernel 
   intro β R L Extra Third
   cases hw : weighted
   · simpa only [Third, Extra, hw, Bool.false_eq_true, false_or, Bool.false_eq_true,
-      if_false] using hC.exists_lintegral_regularized_maxwellian_rpow_difference_le
+      ite_false] using hC.exists_lintegral_regularized_maxwellian_rpow_difference_le
         (by decide) hs hs' γ (ρ := τ / 2) (a := τ / 4) (by positivity) (by positivity)
-  · simpa only [Third, hw, true_or, if_true] using
+  · simpa only [Third, hw, true_or, ite_true] using
       hC.exists_lintegral_regularized_maxwellian_rpow_difference_le_weighted
         (by decide) hs hs' (hrange hw) (ρ := τ / 2) (a := τ / 4)
         (by positivity) (by positivity)
@@ -354,7 +354,7 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
         ∂(K.regularizedPower γ).collisionMeasure) ≤
         D * (L β f * nonIsotropicEnergy K g + L β g * nonIsotropicEnergy K f +
           min (L 0 f * L β g) (L β f * L 0 g)) := by
-  simpa only [Bool.false_eq_true, if_false] using
+  simpa only [Bool.false_eq_true, ite_false] using
     regularized_input_sq_bound K hs hs' hγ hb₀ hfwd hb hmass hkm hk hasymp hτ false (by simp)
 
 /-- The two weighted terms of the regularized input estimate
@@ -374,7 +374,7 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
         perturbationInputDifference f g (collisionPair x) ^ 2)
         ∂(K.regularizedPower γ).collisionMeasure) ≤
         D * (L β f * nonIsotropicEnergy K g + L β g * nonIsotropicEnergy K f) := by
-  simpa only [if_true, add_zero] using
+  simpa only [ite_true, add_zero] using
     regularized_input_sq_bound K hs hs' hγ hb₀ hfwd hb hmass hkm hk hasymp hτ true
       (fun _ ↦ hstrong)
 
@@ -465,7 +465,7 @@ theorem exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDiffer
       ‖perturbationInputDifference f g (collisionPair x) *
         (h (postVel x.1.1 x.1.2 x.2) - h x.1.1)‖ₑ ≤
       ENNReal.ofReal D * (w x * (F x * G x)) := by
-    rw [ENNReal.ofReal_mul (hm₀ _), enorm_mul, mul_assoc]
+    rw [ENNReal.ofReal_mul (hm₀ _), eNorm_mul, mul_assoc]
     exact mul_le_mul_left (ENNReal.ofReal_le_ofReal (hM _)) _
   refine (lintegral_mono H).trans ?_
   have hFG : Measurable (fun x : Z ↦ w x * (F x * G x)) := hw.mul (hF.mul hG)

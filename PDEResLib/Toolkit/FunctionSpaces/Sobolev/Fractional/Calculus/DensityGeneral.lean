@@ -73,11 +73,11 @@ theorem measurable_eLpNorm_comp_add_sub {u : E → G}
   have hmh : ∀ h : E, AEStronglyMeasurable (fun x ↦ u₀ (x + h) - u₀ x) μ := fun h ↦
     ((hu.stronglyMeasurable_mk.comp_measurable (measurable_add_const h)).sub
       hu.stronglyMeasurable_mk).aestronglyMeasurable
-  simp_rw [fun h ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' (hmh h)]
+  simp_rw [fun h ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hmh h)]
   refine Measurable.pow_const ?_ _
   have hm : Measurable fun z : E × E ↦ ‖u₀ (z.2 + z.1) - u₀ z.2‖ₑ ^ p.toReal :=
     ((hu.stronglyMeasurable_mk.comp_measurable (measurable_snd.add measurable_fst)).sub
-      (hu.stronglyMeasurable_mk.comp_measurable measurable_snd)).enorm.pow_const _
+      (hu.stronglyMeasurable_mk.comp_measurable measurable_snd)).eNorm.pow_const _
   exact hm.lintegral_prod_right' (ν := μ)
 
 variable [CompleteSpace G]
@@ -125,7 +125,7 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
   · -- measurability in `h`
     filter_upwards [hu] with i hi
     exact (((measurable_eLpNorm_comp_add_sub hi hp0 hp').pow_const _).div
-      (measurable_enorm.pow_const _)).aemeasurable
+      (measurable_eNorm.pow_const _)).aemeasurable
   · -- domination by `(C + 1)ᵖ ‖g_h‖ₚᵖ / ‖h‖^{n + sp}`
     filter_upwards [hKi, hKC, hinc] with i hi hiC hii
     refine ae_of_all _ fun h ↦ ?_
@@ -147,7 +147,7 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
     have h1 := ((ENNReal.continuous_rpow_const (y := p.toReal)).tendsto 0).comp
       (tendsto_eLpNorm_convolution_sub hKi hK1 hC hKC htail hp hp' (hgh h))
     rw [ENNReal.zero_rpow_of_pos hq] at h1
-    have hw : w h ≠ 0 := (ENNReal.rpow_pos (enorm_pos.2 hh) enorm_ne_top).ne'
+    have hw : w h ≠ 0 := (ENNReal.rpow_pos (eNorm_pos.2 hh) eNorm_ne_top).ne'
     refine (by simpa using ENNReal.Tendsto.div_const h1 (Or.inr hw) :
       Tendsto (fun i ↦ eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ ^ p.toReal / w h) l
         (𝓝 0)).congr' ?_

@@ -99,7 +99,7 @@ theorem convolutionExistsAt_bilin_of_conjugate {k : G → E} {f : G → F} {p r 
   haveI : ENNReal.HolderTriple r p 1 := ⟨by rw [add_comm, hpr, inv_one]⟩
   have hfx : MemLp (fun t ↦ ‖f (x - t)‖) p μ :=
     (hf.comp_measurePreserving (Measure.measurePreserving_sub_left μ x)).norm
-  exact memLp_one_iff_integrable.mp (MemLp.mul' (𝕜 := ℝ) hk.norm hfx)
+  exact memLp_one_iff_integrable.mp (MemLp.fun_mul (𝕜 := ℝ) hk.norm hfx)
 
 /-- For `k ∈ L^r`, `f ∈ L^p` with `p, r ∈ [1, ∞]`, `1/p + 1/r = 1 + 1/q`, the convolution integral
 `∫ L (k t) (f (x − t)) dt` converges for a.e. `x`. -/
@@ -147,12 +147,12 @@ theorem ae_convolutionExistsAt_bilin {k : G → E} {f : G → F} {p r q : ℝ≥
       ENNReal.toReal_one, ENNReal.toReal_inv, one_div]
   have hkr : ∫⁻ t, ‖k t‖ₑ ^ r.toReal ∂μ ≠ ∞ := by
     have := hk.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt hk.aestronglyMeasurable,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hrt hk.aestronglyMeasurable,
       ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at this
     exact this.ne
   have hfp : ∫⁻ t, ‖f t‖ₑ ^ p.toReal ∂μ ≠ ∞ := by
     have := hf.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hf.aestronglyMeasurable,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hf.aestronglyMeasurable,
       ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at this
     exact this.ne
   -- the real-valued statement for `‖k‖`, `‖f‖`
@@ -168,7 +168,7 @@ theorem memLp_convolution_bilin {k : G → E} {f : G → F} {p r q : ℝ≥0∞}
     MemLp (k ⋆[L, μ] f) q μ := by
   have hlt := lt_of_le_of_lt (eLpNorm_convolution_le_bilin μ L hk.aestronglyMeasurable
     hf.aestronglyMeasurable hp hr hpqr)
-      (ENNReal.mul_lt_top enorm_lt_top (ENNReal.mul_lt_top hk.eLpNorm_lt_top hf.eLpNorm_lt_top))
+      (ENNReal.mul_lt_top eNorm_lt_top (ENNReal.mul_lt_top hk.eLpNorm_lt_top hf.eLpNorm_lt_top))
   rcases eq_or_ne q 0 with rfl | hq
   · -- `q = 0` contradicts `1/p + 1/r ≤ 2`
     have h2 : p⁻¹ + r⁻¹ ≤ 1 + 1 :=
@@ -214,8 +214,8 @@ theorem eLpNorm_convolution_le_bilin_one_left {k : G → E} {f : G → F}
   calc ∫⁻ y, eLpNorm (fun x ↦ L (k y) (f (x - y))) q μ ∂μ
       ≤ ∫⁻ y, ‖L‖ₑ * ‖k y‖ₑ * eLpNorm f q μ ∂μ := lintegral_mono hslice
     _ = ‖L‖ₑ * (eLpNorm k 1 μ * eLpNorm f q μ) := by
-        rw [eLpNorm_one_eq_lintegral_enorm hk, lintegral_mul_const'' _ (hk.enorm.const_mul _),
-          lintegral_const_mul' _ _ enorm_ne_top, mul_assoc]
+        rw [eLpNorm_one_eq_lintegral_eNorm hk, lintegral_mul_const'' _ (hk.eNorm.const_mul _),
+          lintegral_const_mul' _ _ eNorm_ne_top, mul_assoc]
 
 /-- **Hölder endpoint**: for conjugate exponents `1/p + 1/r = 1` (in `ℝ≥0∞`),
 `‖k ⋆[L] f‖_{L^∞} ≤ ‖L‖ ‖k‖_{L^r} ‖f‖_{L^p}` (pointwise Hölder inequality and translation

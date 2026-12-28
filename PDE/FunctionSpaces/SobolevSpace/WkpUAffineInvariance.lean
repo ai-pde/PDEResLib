@@ -53,12 +53,12 @@ theorem affLin_toLinearMap (r : Fin d → ℝ) :
   apply LinearMap.ext
   intro x
   funext i
-  simp [Matrix.toLin'_apply, Matrix.mulVec_diagonal]
+  simp [Matrix.mulVecLin_apply, Matrix.mulVec_diagonal]
 
 theorem det_affLin (r : Fin d → ℝ) :
     LinearMap.det ((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ))
       = ∏ i, r i := by
-  rw [affLin_toLinearMap, LinearMap.det_toLin', Matrix.det_diagonal]
+  rw [affLin_toLinearMap, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.det_diagonal]
 
 /-- The diagonal affine map `A x = x₀ + (rᵢ xᵢ)ᵢ`. -/
 noncomputable def affMap (x₀ r : Fin d → ℝ) (x : Fin d → ℝ) : Fin d → ℝ := x₀ + affLin r x
@@ -234,7 +234,7 @@ theorem measure_univ_muU_eq (hr : ∀ i, 0 < r i) (hU : MeasurableSet U)
     μU d V univ = ENNReal.ofReal (∏ i, r i)⁻¹ * μU d U univ := by
   have h := congrArg (fun μ : Measure (Fin d → ℝ) ↦ μ univ) (map_affMap_muU x₀ hr hU hVeq)
   simp only [Measure.map_apply (measurable_affMap x₀ r) MeasurableSet.univ, preimage_univ,
-    Measure.smul_apply, smul_eq_mul] at h
+    smul_apply, smul_eq_mul] at h
   exact h
 
 /-- **Averages are affine invariant**: `⨍_V g ∘ A = ⨍_U g`. -/
@@ -494,7 +494,7 @@ theorem derivELpNorm_pullback (hr : ∀ i, 0 < r i) (hU : IsOpen U) (hV : IsOpen
         (ENNReal.ofReal (∏ i, r i)⁻¹ ^ (1 / p).toReal * WkpU.derivELpNorm u n s) := by
   cases n with
   | zero =>
-    simp only [WkpU.derivELpNorm, Finset.univ_eq_empty, Finset.prod_empty, enorm_one, one_mul]
+    simp only [WkpU.derivELpNorm, Finset.univ_eq_empty, Finset.prod_empty, eNorm_one, one_mul]
     rw [eLpNorm_congr_ae (pullback_coe hr hU hV hVeq u)]
     exact eLpNorm_comp_affMap hr hU.measurableSet hVeq (WkpU.aestronglyMeasurable u) p
   | succ m =>
@@ -508,7 +508,7 @@ theorem derivELpNorm_pullback (hr : ∀ i, 0 < r i) (hU : IsOpen U) (hV : IsOpen
 
 theorem enorm_prod_eq_ofReal (hr : ∀ i, 0 < r i) {n : ℕ} (s : Fin n → Fin d) :
     ‖∏ j, r (s j)‖ₑ = ENNReal.ofReal (∏ j, r (s j)) :=
-  Real.enorm_eq_ofReal (Finset.prod_nonneg fun j _ ↦ (hr (s j)).le)
+  Real.eNorm_eq_ofReal (Finset.prod_nonneg fun j _ ↦ (hr (s j)).le)
 
 /-- **Operator bound**: `‖u ∘ A‖_{W^{k,p}(V)} ≤ (max 1 ‖r‖)^k (∏ᵢ rᵢ)^{-1/p} ‖u‖_{W^{k,p}(U)}`. -/
 theorem norm_pullback_le [Fact (1 ≤ p)] (hr : ∀ i, 0 < r i) (hU : IsOpen U) (hV : IsOpen V)
@@ -534,7 +534,7 @@ theorem norm_pullback_le [Fact (1 ≤ p)] (hr : ∀ i, 0 < r i) (hU : IsOpen U) 
       | zero => omega
       | succ m =>
         simp only [WkpU.derivELpNorm]
-        rw [dif_neg]
+        rw [dite_eq_right]
         exact fun h ↦ hnk h
     simp [h0]
 

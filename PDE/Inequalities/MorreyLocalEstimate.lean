@@ -229,7 +229,7 @@ private lemma ball_integral_eq_polar (hn : 0 < n) {f : E → ℝ} (hf : Continuo
     ∫ ρ in (0:ℝ)..r, ρ ^ (n-1:ℕ) * f (ρ • ↑σ)
   simp only [Measure.volumeIoiPow, ENNReal.ofReal]
   rw [integral_withDensity_eq_integral_smul
-    (measurable_subtype_coe.pow_const _).real_toNNReal]
+    (measurable_subtypeVal.pow_const _).real_toNNReal]
   simp_rw [fun ρ : Ioi (0:ℝ) ↦ show
       (Real.toNNReal ((ρ:ℝ) ^ (n-1:ℕ))) • g ((ρ:ℝ) • ↑σ) =
         (ρ:ℝ) ^ (n-1:ℕ) * g ((ρ:ℝ) • ↑σ) from by
@@ -314,7 +314,7 @@ private lemma rhs_polar_eq (hn : 0 < n) {F : E → ℝ} (hF : Continuous F)
     ∫ ρ in (0:ℝ)..r, F (ρ • ↑σ)
   simp only [Measure.volumeIoiPow, ENNReal.ofReal]
   rw [integral_withDensity_eq_integral_smul
-    (measurable_subtype_coe.pow_const _).real_toNNReal]
+    (measurable_subtypeVal.pow_const _).real_toNNReal]
   simp_rw [fun ρ : Ioi (0:ℝ) ↦ show
       (Real.toNNReal ((ρ:ℝ) ^ (n-1:ℕ))) • g ((ρ:ℝ) • ↑σ) =
         (ρ:ℝ) ^ (n-1:ℕ) * g ((ρ:ℝ) • ↑σ) from by
@@ -362,7 +362,7 @@ private lemma core_inequality (hn : 0 < n) {F : E → ℝ} (hF : Continuous F) (
   -- Continuity of the per-angle function ∫₀ʳ F(ρ•σ) dρ
   set fRHS : sphere (0:E) 1 → ℝ → ℝ := fun σ ρ ↦ F (ρ • (σ:E))
   have hfRHS : Continuous (Function.uncurry fRHS) :=
-    hF.comp (continuous_snd.smul (continuous_subtype_val.comp continuous_fst))
+    hF.comp (continuous_snd.smul (continuous_subtypeVal.comp continuous_fst))
   have hg_cont : Continuous (fun σ : sphere (0:E) 1 ↦ ∫ ρ in (0:ℝ)..r, F (ρ • (σ:E))) :=
     continuous_parametric_intervalIntegral_of_continuous' hfRHS 0 r
   have hg_int : Integrable (fun σ : sphere (0:E) 1 ↦ ∫ ρ in (0:ℝ)..r, F (ρ • (σ:E))) μ.toSphere := by

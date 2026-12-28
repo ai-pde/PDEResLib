@@ -1,7 +1,7 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Basic
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.DuhamelMildSolutionTimeDependent
 import Mathlib.Topology.EMetricSpace.Lipschitz
-import Mathlib.Data.ENNReal.Real
+import Mathlib.Basic.ENNReal.Real
 
 /-!
 # Semilinear problems `u' = A u + F(u)` with locally Lipschitz `F`
@@ -52,7 +52,7 @@ variable {T}
 private def retr (ρ : ℝ) (v : X) : X := if ‖v‖ ≤ ρ then v else (ρ / ‖v‖) • v
 
 omit [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X] in
-private theorem retr_of_norm_le {ρ : ℝ} {v : X} (hv : ‖v‖ ≤ ρ) : retr ρ v = v := if_pos hv
+private theorem retr_of_norm_le {ρ : ℝ} {v : X} (hv : ‖v‖ ≤ ρ) : retr ρ v = v := ite_eq_left hv
 
 omit [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X] in
 private theorem norm_retr_le {ρ : ℝ} (hρ : 0 ≤ ρ) (v : X) : ‖retr ρ v‖ ≤ ρ := by
@@ -353,14 +353,14 @@ private theorem IsMildSolution.concat (hFc : Continuous F) {x : X} {t0 δ : ℝ}
   have hv0 : v 0 = u t0 := by
     have h := hv.2 0 ⟨le_rfl, hδ⟩
     simpa using h
-  have hw1 : EqOn w u (Icc 0 t0) := fun s hs ↦ if_pos hs.2
+  have hw1 : EqOn w u (Icc 0 t0) := fun s hs ↦ ite_eq_left hs.2
   have hw2 : EqOn w (fun s ↦ v (s - t0)) (Icc t0 (t0 + δ)) := by
     intro s hs
     by_cases h : s ≤ t0
     · have hst : s = t0 := le_antisymm h hs.1
       rw [hst]
       simp [hwdef, hv0]
-    · simp only [hwdef, if_neg h]
+    · simp only [hwdef, ite_eq_right h]
   have hwc : ContinuousOn w (Icc 0 (t0 + δ)) := by
     rw [← Icc_union_Icc_eq_Icc ht0 (le_add_of_nonneg_right hδ)]
     refine ContinuousOn.union_of_isClosed (hu.1.congr hw1) ?_ isClosed_Icc isClosed_Icc
@@ -378,7 +378,7 @@ private theorem IsMildSolution.concat (hFc : Continuous F) {x : X} {t0 δ : ℝ}
     simp only [hw1 ⟨hs.1, hs.2.trans htt⟩]
   · push Not at htt
     have hts : t - t0 ∈ Icc 0 δ := ⟨by linarith, by linarith [ht.2]⟩
-    have hwt : w t = v (t - t0) := if_neg (not_le.2 htt)
+    have hwt : w t = v (t - t0) := ite_eq_right (not_le.2 htt)
     have hI0 : IntervalIntegrable (fun s ↦ T (t0 - s) (F (u s))) volume 0 t0 :=
       (continuousOn_integrand T (hFc.comp_continuousOn hu.1)).intervalIntegrable_of_Icc ht0
     have h1 : T (t - t0) (u t0) = T t x + ∫ s in (0 : ℝ)..t0, T (t - s) (F (w s)) := by
@@ -428,7 +428,7 @@ theorem exists_maximal (hF : ∀ R : ℝ, ∃ L : ℝ≥0, LipschitzOnWith L F (
     have h : ∃ τ ∈ Sset, t ≤ τ := ⟨τ, hτ, ht.2⟩
     have hs := Classical.choose_spec h
     show (if h : ∃ τ ∈ Sset, t ≤ τ then sol (Classical.choose h) t else 0) = sol τ t
-    rw [dif_pos h]
+    rw [dite_eq_left h]
     exact hagree _ hs.1 τ hτ ⟨ht.1, le_min hs.2 ht.2⟩
   have hu_mild : ∀ τ ∈ Sset, T.IsMildSolution F x τ u := fun τ hτ ↦
     IsMildSolution.congr' T (hsol τ hτ) (hu_eq τ hτ)

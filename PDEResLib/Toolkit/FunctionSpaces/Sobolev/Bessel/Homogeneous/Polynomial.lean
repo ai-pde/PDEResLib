@@ -113,7 +113,7 @@ theorem eq_zero_of_homogeneousSobolevENorm_eq_zero [Nontrivial E] {s : ℝ} {u :
   have h2 := homogeneousSobolevENorm_sq_eq (s := s) hg (fun φ ↦ (Hg φ).1) (fun φ ↦ (Hg φ).2)
   rw [hu, zero_pow two_ne_zero, eq_comm] at h2
   have hm : AEMeasurable (fun ξ : E ↦ ‖ξ‖ₑ ^ (2 * s) * ‖g ξ‖ₑ ^ 2) volume :=
-    ((measurable_enorm_rpow s).aemeasurable).mul (hg.aestronglyMeasurable.enorm.pow_const 2)
+    ((measurable_enorm_rpow s).aemeasurable).mul (hg.aestronglyMeasurable.eNorm.pow_const 2)
   rw [lintegral_eq_zero_iff' hm] at h2
   refine eq_zero_of_fourier_rep_ae_eq_zero (fun φ ↦ (Hg φ).2) ?_
   filter_upwards [h2] with ξ hξ hξ0

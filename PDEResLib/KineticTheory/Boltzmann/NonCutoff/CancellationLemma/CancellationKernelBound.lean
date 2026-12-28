@@ -31,7 +31,7 @@ theorem HasAngularTailBound.enorm_fourier_cancellationKernel_le
   have hS : 0 ≤ S := UnitSphereArea.unitSphereArea_nonneg _
   rw [h.fourier_cancellationKernel_apply hε hεπ φ hφ hΦ ξ]
   change ‖(S : ℂ) * (∫ θ in Ioc ε (Real.pi / 2), B θ)‖ₑ ≤ _
-  rw [enorm_mul, ← ofReal_norm (S : ℂ), Complex.norm_real, Real.norm_of_nonneg hS]
+  rw [eNorm_mul, ← ofReal_norm (S : ℂ), Complex.norm_real, Real.norm_of_nonneg hS]
   have hθ (θ : ℝ) (ht : θ ∈ Ioc ε (Real.pi / 2)) :
       ‖B θ‖ₑ ≤ ENNReal.ofReal (A / 8) *
         (ENNReal.ofReal (θ ^ (2 : ℝ)) * ENNReal.ofReal (b θ)) := by
@@ -45,7 +45,7 @@ theorem HasAngularTailBound.enorm_fourier_cancellationKernel_le
         (by linarith [Real.pi_pos]) (by linarith [ht.2, Real.pi_pos])
     have hcos := Real.one_sub_sq_div_two_le_cos (x := θ / 2)
     dsimp only [B]
-    rw [enorm_smul, Real.enorm_eq_ofReal hb, ← ofReal_norm,
+    rw [eNorm_smul, Real.eNorm_eq_ofReal hb, ← ofReal_norm,
       ← ENNReal.ofReal_mul hb, ← ENNReal.ofReal_mul (Real.rpow_nonneg hθ₀.le _),
       ← ENNReal.ofReal_mul (by positivity), Real.rpow_two]
     apply ENNReal.ofReal_le_ofReal
@@ -56,7 +56,7 @@ theorem HasAngularTailBound.enorm_fourier_cancellationKernel_le
         gcongr
         nlinarith
       _ = _ := by ring
-  have hI := (enorm_integral_le_lintegral_enorm (μ := volume.restrict (Ioc ε (Real.pi / 2))) B
+  have hI := (eNorm_integral_le_lintegral_eNorm (μ := volume.restrict (Ioc ε (Real.pi / 2))) B
     ).trans (setLIntegral_mono' measurableSet_Ioc hθ)
   have hsub : Ioc ε (Real.pi / 2) ⊆ Ioc 0 (Real.pi / 2) := Ioc_subset_Ioc_left hε.le
   rw [lintegral_const_mul' (ENNReal.ofReal (A / 8)) _ ENNReal.ofReal_ne_top] at hI
@@ -102,7 +102,7 @@ theorem HasAngularTailBound.enorm_integral_cancellationKernel_convolution_mul_le
   rw [integral_cancellation_convolution_mul_eq hS hg f, ← SchwartzMap.fourierInv_coe]
   change ‖∫ ξ, (𝓕 S ξ * 𝓕 g ξ) * F ξ‖ₑ ≤ D * (eLpNorm M 2 volume * eLpNorm f 2 volume)
   calc
-    _ ≤ ∫⁻ ξ, ‖(𝓕 S ξ * 𝓕 g ξ) * F ξ‖ₑ := enorm_integral_le_lintegral_enorm _
+    _ ≤ ∫⁻ ξ, ‖(𝓕 S ξ * 𝓕 g ξ) * F ξ‖ₑ := eNorm_integral_le_lintegral_eNorm _
     _ ≤ ∫⁻ ξ, D * ‖M ξ * F ξ‖ₑ := by
       apply lintegral_mono
       intro ξ
@@ -112,8 +112,8 @@ theorem HasAngularTailBound.enorm_integral_cancellationKernel_convolution_mul_le
       · have hpoint := h.enorm_fourier_cancellationKernel_le hs hε hεπ φ hφ hΦ ξ
           (hA ξ) (hF ξ hzero)
         have hpoint' := mul_le_mul_left hpoint (‖𝓕 g ξ‖ₑ * ‖F ξ‖ₑ)
-        simp only [enorm_mul, M, enorm_smul,
-          Real.enorm_eq_ofReal (div_nonneg (hA ξ) (by norm_num : (0 : ℝ) ≤ 8))] at *
+        simp only [eNorm_mul, M, eNorm_smul,
+          Real.eNorm_eq_ofReal (div_nonneg (hA ξ) (by norm_num : (0 : ℝ) ≤ 8))] at *
         exact (le_of_eq (by ac_rfl)).trans (hpoint'.trans_eq (by unfold D; ac_rfl))
     _ = D * eLpNorm (M • (F : Vel d → ℂ)) 1 volume := by
       rw [lintegral_const_mul' D _ hD, eLpNorm_one_eq_lintegral_eNorm hMF]

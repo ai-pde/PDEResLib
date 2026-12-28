@@ -229,7 +229,7 @@ theorem MemFDGPlus.affine {s H : ℝ} {Ω : Set E} {u : E → ℝ} (h : MemFDGPl
   have hT : fractionalTail d s (fun y ↦ max (a * u y + b - k) 0) x₀ r =
       ENNReal.ofReal a * fractionalTail d s (fun y ↦ max (u y - (k - b) / a) 0) x₀ r := by
     simp_rw [max_affine_sub ha]
-    rw [fractionalTail_smul, Real.enorm_eq_ofReal ha.le]
+    rw [fractionalTail_smul, Real.eNorm_eq_ofReal ha.le]
   change gagliardoBall s (fun x ↦ max (a * u x + b - k) 0) x₀ ρ +
     fdgGoodTerm s (fun y ↦ a * u y + b) k x₀ ρ ≤ _
   rw [hgag, hgood, ← mul_add, hI2, hI1, hT]

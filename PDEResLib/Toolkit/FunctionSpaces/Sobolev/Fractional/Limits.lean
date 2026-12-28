@@ -49,7 +49,7 @@ theorem lowerSemicontinuous_homogeneousWspENorm :
       funext v
       rw [homogeneousWspENorm_of_fract_eq_zero hs, WkpSpace.homogeneousWkpENorm_eq_enorm_derivLp]
     rw [e]
-    exact (continuous_enorm.comp (WkpSpace.continuous_derivLp _ _)).lowerSemicontinuous
+    exact (continuous_eNorm.comp (WkpSpace.continuous_derivLp _ _)).lowerSemicontinuous
   · have e : (fun v : WkpSpace μ Ω p ⌊s⌋₊ F ↦ homogeneousWspENorm μ Ω p s v) =
         (fun g : Lp (FrobeniusMultilinear E F ⌊s⌋₊) p (μ.restrict Ω) ↦
           fracDiffENorm μ Ω p (Int.fract s) g) ∘ WkpSpace.derivLp ⌊s⌋₊ le_rfl := by
@@ -95,12 +95,12 @@ private theorem lowerSemicontinuous_topSeminorm :
     LowerSemicontinuous (topSeminorm (μ := μ) (Ω := Ω) (p := p) (F := F) s) := by
   by_cases hs : Int.fract s = 0
   · have e : topSeminorm (μ := μ) (Ω := Ω) (p := p) (F := F) s = fun _ ↦ 0 :=
-      funext fun _ ↦ if_pos hs
+      funext fun _ ↦ ite_eq_left hs
     rw [e]
     exact lowerSemicontinuous_const
   · have e : topSeminorm (μ := μ) (Ω := Ω) (p := p) (F := F) s =
         fun v : WkpSpace μ Ω p ⌊s⌋₊ F ↦ homogeneousWspENorm μ Ω p s v :=
-      funext fun _ ↦ if_neg hs
+      funext fun _ ↦ ite_eq_right hs
     rw [e]
     exact lowerSemicontinuous_homogeneousWspENorm
 
@@ -121,7 +121,7 @@ theorem norm_le_of_tendsto [l.NeBot] {u : ι → WspSpace μ Ω p s F} {w : WspS
         ofReal_norm, ofReal_norm]
     have hΦ : LowerSemicontinuous fun v : WkpSpace μ Ω ∞ ⌊s⌋₊ F ↦
         max ‖v‖ₑ (topSeminorm s v) :=
-      continuous_enorm.lowerSemicontinuous.sup lowerSemicontinuous_topSeminorm
+      continuous_eNorm.lowerSemicontinuous.sup lowerSemicontinuous_topSeminorm
     rw [key]
     exact (hΦ.isClosed_preimage _).mem_of_tendsto hu (hle.mono fun i hi ↦ by rwa [key] at hi)
   · have hp0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
@@ -137,7 +137,7 @@ theorem norm_le_of_tendsto [l.NeBot] {u : ι → WspSpace μ Ω p s F} {w : WspS
         (‖v‖ₑ ^ p.toReal + topSeminorm s v ^ p.toReal) ^ (1 / p.toReal) := by
       have h₁ : LowerSemicontinuous fun v : WkpSpace μ Ω p ⌊s⌋₊ F ↦
           ‖v‖ₑ ^ p.toReal + topSeminorm s v ^ p.toReal :=
-        (ENNReal.continuous_rpow_const.comp continuous_enorm).lowerSemicontinuous.add
+        (ENNReal.continuous_rpow_const.comp continuous_eNorm).lowerSemicontinuous.add
           (ENNReal.continuous_rpow_const.comp_lowerSemicontinuous lowerSemicontinuous_topSeminorm
             (ENNReal.monotone_rpow_of_nonneg hp0.le))
       exact ENNReal.continuous_rpow_const.comp_lowerSemicontinuous h₁
@@ -186,7 +186,7 @@ theorem tendsto_iff_homogeneousWspENorm (hs : Int.fract s ≠ 0) {u : ι → Wsp
       Tendsto (fun i ↦ homogeneousWspENorm μ Ω p s (⇑(u i) - ⇑w)) l (𝓝 0) := by
   rw [tendsto_iff, Lp.tendsto_Lp_iff_tendsto_eLpNorm']
   refine and_congr_right' (tendsto_congr fun i ↦ ?_)
-  rw [← eLpNorm_congr_ae (Lp.coeFn_sub _ _), ← Lp.enorm_def, ← fracDiffQuotLp_sub,
+  rw [← eLpNorm_congr_ae (Lp.coeFn_sub _ _), ← Lp.eNorm_def, ← fracDiffQuotLp_sub,
     enorm_fracDiffQuotLp hs]
   exact homogeneousWspENorm_congr_ae (Lp.coeFn_sub _ _)
 

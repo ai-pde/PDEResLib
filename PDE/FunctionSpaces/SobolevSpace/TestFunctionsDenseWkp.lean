@@ -267,7 +267,7 @@ theorem tendsto_eLpNorm_cutoff_mul_sub {μ : Measure (Fin d → ℝ)} {p : ℝ�
       simp [ENNReal.zero_rpow_of_pos hpR]
     rw [← h0]
     refine tendsto_lintegral_of_dominated_convergence' (fun x ↦ ‖f x‖ₑ ^ p.toReal)
-      (fun m ↦ (hmeas m).aemeasurable.enorm.pow_const _) (fun m ↦ ae_of_all _ fun x ↦ ?_) ?_ ?_
+      (fun m ↦ (hmeas m).aemeasurable.eNorm.pow_const _) (fun m ↦ ae_of_all _ fun x ↦ ?_) ?_ ?_
     · refine ENNReal.rpow_le_rpow ?_ hpR.le
       rw [← ofReal_norm, ← ofReal_norm]
       refine ENNReal.ofReal_le_ofReal ?_
@@ -277,7 +277,7 @@ theorem tendsto_eLpNorm_cutoff_mul_sub {μ : Measure (Fin d → ℝ)} {p : ℝ�
       rw [abs_le]
       constructor <;> linarith [cutoff_nonneg ((m : ℝ) + 1) x, cutoff_le_one ((m : ℝ) + 1) x]
     · have := hf.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hf.aestronglyMeasurable] at this
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hf.aestronglyMeasurable] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · refine ae_of_all _ fun x ↦ ?_
       refine tendsto_const_nhds.congr' ?_
@@ -291,7 +291,7 @@ theorem tendsto_eLpNorm_cutoff_mul_sub {μ : Measure (Fin d → ℝ)} {p : ℝ�
       simp [h1, ENNReal.zero_rpow_of_pos hpR]
   have heq : ∀ m : ℕ, eLpNorm (fun x ↦ cutoff ((m : ℝ) + 1) x * f x - f x) p μ
       = (∫⁻ x, ‖cutoff ((m : ℝ) + 1) x * f x - f x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
-    fun m ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)
+    fun m ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (by fun_prop)
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
     rw [ENNReal.zero_rpow_of_pos (by positivity)]
@@ -313,7 +313,7 @@ theorem eLpNorm_fderiv_cutoff_mul_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0
         rw [abs_of_nonneg hCR]
         exact mul_le_mul_of_nonneg_right (hC x i) (abs_nonneg _)
     _ = ENNReal.ofReal (C / R) * eLpNorm f p μ := by
-        rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hCR]
+        rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hCR]
 
 /-- `‖∂ᵢζ_m · f‖_p → 0` for `f ∈ L^p`, along `R = m + 1 → ∞`. -/
 theorem tendsto_eLpNorm_fderiv_cutoff_mul {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞} {C : ℝ}

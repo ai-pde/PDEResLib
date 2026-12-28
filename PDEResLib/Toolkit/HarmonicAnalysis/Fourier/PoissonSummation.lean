@@ -253,7 +253,7 @@ lemma proj_zero : proj (0 : ι → ℝ) = 0 := by
 /-- `mFourier (-k)` pulled back to `ℝ^ι` is the character `x ↦ 𝐞(-⟪x, k⟫)`. -/
 lemma mFourier_neg_proj (k : ι → ℤ) (x : ι → ℝ) :
     UnitAddTorus.mFourier (-k) (proj x) = 𝐞 (-⟪WithLp.toLp 2 x, latticePt k⟫) := by
-  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, proj, Pi.neg_apply, fourier_coe_apply,
+  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, proj, Pi.neg_apply, AddCircle.fourier_coe_apply,
     Real.fourierChar_apply, ← Complex.exp_sum]
   congr 1
   simp only [PiLp.inner_apply, latticePt_apply, RCLike.inner_apply, conj_trivial]

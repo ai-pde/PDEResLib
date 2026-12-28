@@ -59,7 +59,7 @@ theorem HasAngularTailBound.exists_enorm_sq_ofSchwartz_le_nonIsotropicEnergy
   let W (ξ : Vel d) := ENNReal.ofReal (‖ξ‖ ^ (2 * s))
   let E := nonIsotropicEnergy K g
   let L := ∫⁻ v : Vel d, ENNReal.ofReal (g v ^ 2)
-  have hU : Measurable U := (𝓕 G : 𝓢(Vel d, ℂ)).continuous.enorm.measurable.pow_const 2
+  have hU : Measurable U := (𝓕 G : 𝓢(Vel d, ℂ)).continuous.eNorm.measurable.pow_const 2
   have hsq : Integrable (fun v ↦ g v ^ 2) := by
     have hi := (g.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
     norm_num [Real.norm_eq_abs, sq_abs] at hi
@@ -129,7 +129,7 @@ theorem HasAngularTailBound.exists_nonIsotropicEnergy_mul_schwartz_le
   have hB : 0 ≤ B := apply_nonneg _ _
   let L : ℝ≥0 := ⟨SchwartzMap.seminorm ℝ 0 1 q, apply_nonneg _ _⟩
   have hL : LipschitzWith L q := by
-    refine lipschitzWith_of_nnnorm_fderiv_le q.differentiable fun x ↦ ?_
+    refine lipschitzWith_of_nnNorm_fderiv_le q.differentiable fun x ↦ ?_
     have hx := q.norm_iteratedFDeriv_le_seminorm ℝ 1 x
     rw [norm_iteratedFDeriv_one] at hx
     exact_mod_cast hx
@@ -320,7 +320,7 @@ theorem exists_enorm_sq_ofSchwartz_maxwellianPower_le_nonIsotropicEnergy
       simpa only [sub_zero] using (funext hu)
     rw [heq]
     exact hbr g
-  refine (pow_le_pow_left' hd 2).trans ?_
+  refine (pow_le_pow_left hd 2).trans ?_
   rw [mul_pow, mul_assoc, mul_assoc B P]
   exact mul_le_mul_right ((hSob u).trans (mul_le_mul_right hU B)) _
 

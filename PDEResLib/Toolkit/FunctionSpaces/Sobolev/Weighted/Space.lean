@@ -522,7 +522,7 @@ theorem norm_inclusionₗ_le (h : k ≤ k') (u : WeightedWkpSpace μ w p k' F) :
     calc ∑ j : Fin (k + 1),
           ‖derivLp j (Nat.lt_succ_iff.1 j.2) (inclusionₗ μ w p F h u)‖ ^ p.toReal
         = ∑ j : Fin (k + 1), a j := Finset.sum_congr rfl fun j _ ↦ by
-          simp only [a, dif_pos ((Nat.lt_succ_iff.1 j.2).trans h)]
+          simp only [a, dite_eq_left ((Nat.lt_succ_iff.1 j.2).trans h)]
           rfl
       _ = ∑ j ∈ Finset.range (k + 1), a j := Fin.sum_univ_eq_sum_range a (k + 1)
       _ ≤ ∑ j ∈ Finset.range (k' + 1), a j :=
@@ -530,7 +530,7 @@ theorem norm_inclusionₗ_le (h : k ≤ k') (u : WeightedWkpSpace μ w p k' F) :
             fun j _ _ ↦ by simp only [a]; split_ifs <;> positivity
       _ = ∑ j : Fin (k' + 1), a j := (Fin.sum_univ_eq_sum_range a (k' + 1)).symm
       _ = ∑ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u‖ ^ p.toReal :=
-          Finset.sum_congr rfl fun j _ ↦ by simp only [a, dif_pos (Nat.lt_succ_iff.1 j.2)]
+          Finset.sum_congr rfl fun j _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 j.2)]
 
 end Inclusion
 
@@ -575,7 +575,7 @@ theorem isClosed_range_toPiLp : IsClosed (Set.range (toPiLp μ w p k F)) := by
     if hj : j < k + 1 then A j (G ⟨j, hj⟩ x) else 0
   let f : E → F := fun x ↦ continuousMultilinearCurryFin0 ℝ E F (D 0 x)
   have hD_eq : ∀ j (hj : j < k + 1), D j = fun x ↦ A j (G ⟨j, hj⟩ x) :=
-    fun j hj ↦ funext fun x ↦ dif_pos hj
+    fun j hj ↦ funext fun x ↦ dite_eq_left hj
   have hDp : ∀ j ≤ k, MemLp (D j) p (w.measure μ) := fun j hj ↦ by
     rw [hD_eq j (Nat.lt_succ_of_le hj)]
     exact (A j).comp_memLp (G ⟨j, Nat.lt_succ_of_le hj⟩)

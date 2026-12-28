@@ -76,7 +76,7 @@ variable {X Y : Type*} [EMetricSpace X] [MeasurableSpace X] [BorelSpace X]
 theorem _root_.LipschitzWith.euclideanHausdorffMeasure_image_le {K : ℝ≥0} {f : X → Y}
     (hf : LipschitzWith K f) (d : ℕ) (s : Set X) :
     μHE[d] (f '' s) ≤ (K : ℝ≥0∞) ^ d * μHE[d] s := by
-  simp only [euclideanHausdorffMeasure_def, Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
+  simp only [euclideanHausdorffMeasure_def, smul_apply, ENNReal.smul_def, smul_eq_mul]
   have h := hf.hausdorffMeasure_image_le (d := (d : ℝ)) (Nat.cast_nonneg d) s
   rw [ENNReal.rpow_natCast] at h
   calc _ ≤ _ * ((K : ℝ≥0∞) ^ d * μH[(d : ℝ)] s) := mul_le_mul_right h _
@@ -86,7 +86,7 @@ theorem _root_.LipschitzWith.euclideanHausdorffMeasure_image_le {K : ℝ≥0} {f
 theorem _root_.AntilipschitzWith.le_euclideanHausdorffMeasure_image {K : ℝ≥0} {f : X → Y}
     (hf : AntilipschitzWith K f) (d : ℕ) (s : Set X) :
     μHE[d] s ≤ (K : ℝ≥0∞) ^ d * μHE[d] (f '' s) := by
-  simp only [euclideanHausdorffMeasure_def, Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
+  simp only [euclideanHausdorffMeasure_def, smul_apply, ENNReal.smul_def, smul_eq_mul]
   have h := hf.le_hausdorffMeasure_image (d := (d : ℝ)) (Nat.cast_nonneg d) s
   rw [ENNReal.rpow_natCast] at h
   calc _ ≤ _ * ((K : ℝ≥0∞) ^ d * μH[(d : ℝ)] (f '' s)) := mul_le_mul_right h _
@@ -159,7 +159,7 @@ theorem apply_graphAlong (hv : ℓ v = 1) (y : LinearMap.ker (ℓ : E →ₗ[ℝ
 
 /-- If `g` is continuous, then `graphAlong ℓ v g` is continuous. -/
 theorem continuous_graphAlong (hg : Continuous g) : Continuous (graphAlong ℓ v g) :=
-  continuous_subtype_val.add (hg.smul continuous_const)
+  continuous_subtypeVal.add (hg.smul continuous_const)
 
 /-- For an `L`-Lipschitz `g`, the graph map is `(1 + L ‖v‖)`-Lipschitz. -/
 theorem lipschitzWith_graphAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
@@ -189,7 +189,7 @@ theorem antilipschitzWith_graphAlong (hv : ℓ v = 1) :
   refine AntilipschitzWith.of_le_mul_dist fun y y' ↦ ?_
   calc dist y y' = dist (kerProjAlong ℓ hv (graphAlong ℓ v g y))
         (kerProjAlong ℓ hv (graphAlong ℓ v g y')) := by simp
-    _ ≤ _ := (kerProjAlong ℓ hv).lipschitz.dist_le_mul _ _
+    _ ≤ _ := (kerProjAlong ℓ hv).lipschitzWith.dist_le_mul _ _
 
 end Graph
 
@@ -339,7 +339,7 @@ theorem LipschitzChart.boundaryMeasure_restrict_cylinder_le (c : LipschitzChart 
         ((μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))).restrict
           (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).map (graphAlong c.ℓ c.v c.g) := by
   refine Measure.le_iff.2 fun A hA ↦ ?_
-  rw [restrict_cylinder_apply c.toGraphChart hA hρ hη0 hη, Measure.smul_apply, smul_eq_mul,
+  rw [restrict_cylinder_apply c.toGraphChart hA hρ hη0 hη, smul_apply, smul_eq_mul,
     map_restrict_ball_apply c.toGraphChart hA]
   exact c.boundaryMeasure_image_le _
 
@@ -354,7 +354,7 @@ theorem GraphChart.map_le_boundaryMeasure_restrict_cylinder (c : GraphChart R Ω
       (‖kerProjAlong c.ℓ c.hv‖₊ : ℝ≥0∞) ^ (finrank ℝ E - 1) •
         (boundaryMeasure Ω).restrict (c.cylinder ρ η) := by
   refine Measure.le_iff.2 fun A hA ↦ ?_
-  rw [map_restrict_ball_apply c hA, Measure.smul_apply, smul_eq_mul,
+  rw [map_restrict_ball_apply c hA, smul_apply, smul_eq_mul,
     restrict_cylinder_apply c hA hρ hη0 hη]
   exact c.le_boundaryMeasure_image ((image_mono inter_subset_right).trans
     (c.image_ball_subset_frontier hρ hη0 hη))

@@ -76,8 +76,8 @@ theorem collisionDifferenceEnergyWith_eq_add_angularRestrictLE_angularTruncation
       CollisionKernel.angularTruncation, angularTruncation]
     by_cases hθ : Real.arccos (inner ℝ (x.1.1 - x.1.2) (x.2 : Vel d) /
         ‖x.1.1 - x.1.2‖) ≤ ε
-    · simp only [if_pos hθ, if_neg (not_lt.mpr hθ), mul_zero, ENNReal.ofReal_zero, add_zero]
-    · simp only [if_neg hθ, if_pos (lt_of_not_ge hθ), mul_zero, ENNReal.ofReal_zero, zero_add]
+    · simp only [ite_eq_left hθ, ite_eq_right (not_lt.mpr hθ), mul_zero, ENNReal.ofReal_zero, add_zero]
+    · simp only [ite_eq_right hθ, ite_eq_left (lt_of_not_ge hθ), mul_zero, ENNReal.ofReal_zero, zero_add]
   unfold collisionDifferenceEnergyWith
   have hmeasure : K.collisionMeasure =
       (K.angularRestrictLE ε).collisionMeasure + (K.angularTruncation ε).collisionMeasure := by
@@ -129,11 +129,11 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_add_weighted_comparable_of
     intro θ hθ
     have hθπ : θ ≤ Real.pi := by linarith [hθ.2, hε.2, Real.pi_pos]
     simpa only [G, CollisionKernel.angularRestrictLE, Real.arccos_cos hθ.1.le hθπ,
-      if_pos hθ.2] using hang θ hθ
+      ite_eq_left hθ.2] using hang θ hθ
   have hG₀ : ∀ θ ∈ Ioc ε Real.pi, G.ang (Real.cos θ) = 0 := by
     intro θ hθ
     simp only [G, CollisionKernel.angularRestrictLE,
-      Real.arccos_cos (hε.1.trans hθ.1).le hθ.2, if_neg (not_le.mpr hθ.1)]
+      Real.arccos_cos (hε.1.trans hθ.1).le hθ.2, ite_eq_right (not_le.mpr hθ.1)]
   obtain ⟨L, hL, hlocal⟩ :=
     exists_collisionDifferenceEnergyWith_gaussian_add_weighted_comparable_localized
       G G' hρ hs hε hc hC ha ha' htotal heq hk hkR

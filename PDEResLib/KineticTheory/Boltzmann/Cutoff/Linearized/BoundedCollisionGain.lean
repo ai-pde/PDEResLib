@@ -43,7 +43,7 @@ theorem lintegral_comp_postVel_partner_le_of_inner_ratio_ge {η : ℝ} (hη : -1
   have hs : (fun vs : Vel d ↦ vs - v) ⁻¹' U =
       {vs : Vel d | vs ≠ v ∧ η ≤ ⟪vs - v, σ⟫ / ‖vs - v‖} := by
     ext vs
-    simp only [mem_preimage, U, mem_setOf_eq, sub_ne_zero]
+    simp only [mem_preimage, U, mem_ofPred_eq, sub_ne_zero]
   rw [hs]
   apply lintegral_congr
   intro vs
@@ -131,7 +131,7 @@ theorem map_gainPostVelocity_le_smul_restrict
       · rw [show I x = (V ⁻¹' A).indicator 1 x from rfl,
           indicator_of_notMem (show x ∉ V ⁻¹' A from hz)]
         simp only [F, indicator_of_notMem (show V x ∉ A ∩ S from fun h ↦ hz h.1)]
-  rw [hmap, Measure.smul_apply, Measure.restrict_apply hA]
+  rw [hmap, smul_apply, Measure.restrict_apply hA]
   have hWF : Measurable (fun x ↦ W x * F (V x)) := hW.mul (hF.comp hV)
   have heSwap : (∫⁻ x, W x * F (V x) ∂μ) =
       ∫⁻ y : (sphere (0 : Vel d) 1) × (Vel d × Vel d),
@@ -171,7 +171,7 @@ theorem map_gainPostVelocity_le_smul_restrict
         have hc := abs_le.mp hs.2.2.2
         have hre : P vs := by
           rcases second with _ | _
-          · simp only [P, Bool.false_eq_true, if_false]
+          · simp only [P, Bool.false_eq_true, ite_false]
             refine ⟨hs.2.2.1, ?_⟩
             rw [show vs - v = -(v - vs) by abel, inner_neg_left, norm_neg, neg_div]
             linarith [hc.2]

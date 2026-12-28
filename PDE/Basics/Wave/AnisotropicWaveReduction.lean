@@ -180,9 +180,9 @@ supported. -/
 theorem hasCompactSupport_comp_matCLM {f : E → ℝ} (hf : HasCompactSupport f)
     {M : Matrix (Fin n) (Fin n) ℝ} (hM : IsUnit M.det) :
     HasCompactSupport (f ∘ matCLM M) := by
-  let e : E ≃L[ℝ] E := ContinuousLinearEquiv.equivOfInverse (matCLM M) (matCLM M⁻¹)
-    (fun x ↦ by simp [matCLM_mul, nonsing_inv_mul M hM, matCLM_one])
-    (fun x ↦ by simp [matCLM_mul, mul_nonsing_inv M hM, matCLM_one])
+  let e : E ≃L[ℝ] E := ContinuousLinearEquiv.ofContinuousLinearMap (matCLM M) (matCLM M⁻¹)
+    (ContinuousLinearMap.ext fun x ↦ by simp [matCLM_mul, mul_nonsing_inv M hM, matCLM_one])
+    (ContinuousLinearMap.ext fun x ↦ by simp [matCLM_mul, nonsing_inv_mul M hM, matCLM_one])
   exact hf.comp_homeomorph e.toHomeomorph
 
 /-- Classical solution of the anisotropic wave equation `u_tt = Σ aᵢⱼ u_{xᵢxⱼ}` with data

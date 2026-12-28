@@ -207,7 +207,7 @@ theorem energy_thetaCyl {γ θ : ℝ} (hθ : 0 < θ) {z : ℝ × Y} {R : ℝ} {u
   obtain ⟨t₁, ht₁N, ht₁F⟩ := exists_notMem_null_le_laverage (by
     rw [Ne, Measure.restrict_eq_zero, hvolI, ENNReal.ofReal_eq_zero, not_le]; exact hpos)
     hF.aemeasurable hN
-  simp only [mem_union, mem_setOf_eq, mem_compl_iff, not_or, not_not] at ht₁N
+  simp only [mem_union, mem_ofPred_eq, mem_compl_iff, not_or, not_not] at ht₁N
   obtain ⟨ht₁good, ht₁I⟩ := ht₁N
   have ht₁I' : z.1 - θ * r ^ 2 < t₁ ∧ t₁ ≤ z.1 - θ * ρ ^ 2 := ht₁I
   have hFt₁ : F t₁ ≤ A * Yr := by

@@ -111,7 +111,7 @@ lemma weight_mul_le_tsum {s a : ℝ} (hs : 0 ≤ s) (ha : 0 < a) (F : E → ℝ�
     ENNReal.ofReal ((1 + ‖y‖ / a) ^ (-(2 * s))) * F y ≤
       ∑' k : ℕ, ENNReal.ofReal (coef s k) * (ball (0 : E) (2 ^ k * a)).indicator F y := by
   obtain ⟨k, hk, hle⟩ := exists_weight_le_coef hs ha y
-  refine le_trans ?_ (ENNReal.le_tsum k)
+  refine le_trans ?_ (le_tsum _ k)
   have hy : y ∈ ball (0 : E) (2 ^ k * a) := by rwa [mem_ball_zero_iff]
   rw [indicator_of_mem hy]
   exact mul_le_mul' (ENNReal.ofReal_le_ofReal hle) le_rfl
@@ -153,7 +153,7 @@ theorem lintegral_weight_mul_le {F : E → ℝ≥0∞} (hF : AEMeasurable F μ) 
         refine tsum_congr fun k ↦ ?_
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_indicator measurableSet_ball]
     _ ≤ ∑' k : ℕ, ENNReal.ofReal (coef s k) * (A * ENNReal.ofReal (2 ^ k * a)) := by
-        refine ENNReal.tsum_le_tsum fun k ↦ ?_
+        refine tsum_le_tsum fun k ↦ ?_
         exact mul_le_mul' le_rfl (hball _ (by positivity))
     _ = ∑' k : ℕ, A * ENNReal.ofReal (coef s k * (2 ^ k * a)) := by
         refine tsum_congr fun k ↦ ?_

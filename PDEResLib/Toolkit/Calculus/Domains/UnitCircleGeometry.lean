@@ -47,7 +47,7 @@ theorem EuclideanSpace.norm_fin_two_eq_sqrt (p : EuclideanSpace ℝ (Fin 2)) :
 theorem EuclideanSpace.unitCircle_fin_two_eq_sphere :
     {q : EuclideanSpace ℝ (Fin 2) | q 0 ^ 2 + q 1 ^ 2 = 1} = Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 := by
   ext q
-  simp only [mem_setOf_eq, mem_sphere_iff_norm, sub_zero, EuclideanSpace.norm_fin_two_eq_sqrt,
+  simp only [mem_ofPred_eq, mem_sphere_iff_norm, sub_zero, EuclideanSpace.norm_fin_two_eq_sqrt,
     Real.sqrt_eq_one]
 
 /-- **Distance to a sphere.** In a nontrivial real normed space, the distance from `p` to the

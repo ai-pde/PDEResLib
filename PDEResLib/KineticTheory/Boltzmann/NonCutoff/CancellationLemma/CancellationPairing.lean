@@ -82,7 +82,7 @@ theorem integral_cutoff_productDifference_eq_cancellationKernel
   have hB : Measurable (Function.uncurry B) :=
     Measurable.ite (measurableSet_lt measurable_snd measurable_const) measurable_const
       ((hφ.comp measurable_fst).mul (hb.comp measurable_snd))
-  have hforward (u t : ℝ) (ht : t < 0) : B u t = 0 := if_pos ht
+  have hforward (u t : ℝ) (ht : t < 0) : B u t = 0 := ite_eq_left ht
   have hW (v : Vel d) (σ : sphere (0 : Vel d) 1) :
       angularTruncation B ε ‖v - vs‖ (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖) = W (v, σ) := by
     let t := ⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖
@@ -92,7 +92,7 @@ theorem integral_cutoff_productDifference_eq_cancellationKernel
       · have hlo : -1 ≤ t :=
           (abs_le.mp (abs_inner_div_norm_le_one (v - vs) (norm_eq_of_mem_sphere σ))).1
         simp [B, ht, hK.ang_eq_zero ⟨hlo, ht⟩]
-      · exact if_neg ht
+      · exact ite_eq_right ht
     simp only [angularTruncation, CollisionKernel.angularTruncation, hguard]
     split_ifs <;> simp
   have he := integral_angularTruncation_postVel_sub_eq hd hB hforward hε hp vs

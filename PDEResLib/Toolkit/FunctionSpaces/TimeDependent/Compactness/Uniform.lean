@@ -132,7 +132,7 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
       rw [mul_div_assoc', div_lt_div_iff₀ (by positivity) two_pos]
       nlinarith
     linarith
-  refine ⟨⟨(Icc a b).restrict w, hwc.restrict⟩, ?_, fun t ↦ (hw t t.2).1, fun s t ↦ ?_⟩
+  refine ⟨⟨(Icc a b).domRestrict w, hwc.domRestrict⟩, ?_, fun t ↦ (hw t t.2).1, fun s t ↦ ?_⟩
   · filter_upwards [hgood, ae_restrict_mem measurableSet_Ioo] with t ht htI
     have htI' : t ∈ Icc a b := Ioo_subset_Icc_self htI
     rw [IccExtend_of_mem hab.le _ htI']

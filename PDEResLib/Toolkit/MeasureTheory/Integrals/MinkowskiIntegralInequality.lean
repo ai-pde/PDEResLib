@@ -270,7 +270,7 @@ theorem sInf_eq_iInf_ratVal {S : Set ℝ≥0∞} (hS : ∀ a ∈ S, ∀ b, a ≤
     obtain ⟨q, -, hq1, hq2⟩ := ENNReal.lt_iff_exists_rat_btwn.mp hab
     have hqS : ratVal q ∈ S := hS a ha _ hq1.le
     refine (iInf_le _ q).trans ?_
-    rw [if_pos hqS]
+    rw [ite_eq_left hqS]
     exact hq2.le
 
 omit [SFinite ν] in
@@ -328,27 +328,27 @@ theorem eLpNorm_integral_le_of_ne_top {f : α × β → E} (hf : StronglyMeasura
     rw [← ENNReal.toReal_one]
     exact ENNReal.toReal_mono hp_top hp
   have hpr : (0 : ℝ) ≤ 1 / p.toReal := by positivity
-  have hFm : Measurable fun z : α × β ↦ ‖f z‖ₑ := hf.enorm
+  have hFm : Measurable fun z : α × β ↦ ‖f z‖ₑ := hf.eNorm
   have hmain := lintegral_rpow_lintegral_le (μ := μ) (ν := ν) (F := fun z ↦ ‖f z‖ₑ) hFm hp1
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_top
     hf.integral_prod_right'.aestronglyMeasurable]
   calc (∫⁻ x, ‖∫ y, f (x, y) ∂ν‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)
       ≤ (∫⁻ x, (∫⁻ y, ‖f (x, y)‖ₑ ∂ν) ^ p.toReal ∂μ) ^ (1 / p.toReal) := by
         refine ENNReal.rpow_le_rpow (lintegral_mono fun x ↦ ?_) hpr
-        exact ENNReal.rpow_le_rpow (enorm_integral_le_lintegral_enorm _) (by linarith)
+        exact ENNReal.rpow_le_rpow (eNorm_integral_le_lintegral_eNorm _) (by linarith)
     _ ≤ ∫⁻ y, (∫⁻ x, ‖f (x, y)‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) ∂ν := hmain
     _ = ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) p μ ∂ν := by
         refine lintegral_congr fun y ↦ ?_
-        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (f := fun x ↦ f (x, y)) hp0 hp_top
+        rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (f := fun x ↦ f (x, y)) hp0 hp_top
           (hf.comp_measurable (by fun_prop)).aestronglyMeasurable]
 
 /-- **Minkowski's integral inequality** for vector-valued functions, `p = ∞`:
 `‖x ↦ ∫ f(x,y) dν‖_{L^∞(μ)} ≤ ∫⁻ ‖f(·,y)‖_{L^∞(μ)} dν`. -/
 theorem eLpNorm_integral_le_top {f : α × β → E} (hf : StronglyMeasurable f) :
     eLpNorm (fun x ↦ ∫ y, f (x, y) ∂ν) ∞ μ ≤ ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) ∞ μ ∂ν := by
-  have hFm : Measurable fun z : α × β ↦ ‖f z‖ₑ := hf.enorm
+  have hFm : Measurable fun z : α × β ↦ ‖f z‖ₑ := hf.eNorm
   have h1 : (fun x ↦ ‖∫ y, f (x, y) ∂ν‖ₑ) ≤ᵐ[μ] fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν :=
-    Filter.Eventually.of_forall fun x ↦ enorm_integral_le_lintegral_enorm _
+    Filter.Eventually.of_forall fun x ↦ eNorm_integral_le_lintegral_eNorm _
   have h2 : essSup (fun x ↦ ‖∫ y, f (x, y) ∂ν‖ₑ) μ ≤
       essSup (fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν) μ := essSup_mono_ae h1
   have h3 : essSup (fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν) μ ≤
@@ -388,7 +388,7 @@ finite, for `p = ∞` its essential supremum is.) -/
 theorem ae_lintegral_enorm_lt_top {f : α × β → E} (hf : StronglyMeasurable f) {p : ℝ≥0∞}
     (hp : 1 ≤ p) (hfin : ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) p μ ∂ν < ∞) :
     ∀ᵐ x ∂μ, ∫⁻ y, ‖f (x, y)‖ₑ ∂ν < ∞ := by
-  have hFm : Measurable fun z : α × β ↦ ‖f z‖ₑ := hf.enorm
+  have hFm : Measurable fun z : α × β ↦ ‖f z‖ₑ := hf.eNorm
   have hHm : Measurable fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν := hFm.lintegral_prod_right'
   by_cases hp_top : p = ∞
   · subst hp_top
@@ -410,7 +410,7 @@ theorem ae_lintegral_enorm_lt_top {f : α × β → E} (hf : StronglyMeasurable 
     have hmain := lintegral_rpow_lintegral_le (μ := μ) (ν := ν) (F := fun z ↦ ‖f z‖ₑ) hFm hp1
     have hR' : ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) p μ ∂ν =
         ∫⁻ y, (∫⁻ x, ‖f (x, y)‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) ∂ν :=
-      lintegral_congr fun y ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top
+      lintegral_congr fun y ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_top
         (hf.comp_measurable (by fun_prop)).aestronglyMeasurable
     rw [hR'] at hfin
     have h1 : (∫⁻ x, (∫⁻ y, ‖f (x, y)‖ₑ ∂ν) ^ p.toReal ∂μ) < ∞ := by

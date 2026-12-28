@@ -296,7 +296,7 @@ theorem eq_zero_of_integral_mul_eq_zero_of_continuousOn {U : Set E} (hU : IsOpen
     intro y hy
     simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_compl_iff,
       Set.mem_singleton_iff] at hy
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     exact fun h ↦ hy.2 (h hy.1)
   exact absurd hVzero hVpos.ne'
 

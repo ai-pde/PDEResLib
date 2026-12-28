@@ -88,14 +88,14 @@ theorem center_sum_eq_of_local_collision_identity (hd : 2 ≤ d) {θ₀ : ℝ} (
   change ∀ᶠ w in 𝓝 u, F w = F u
   have ha : Continuous (fun w : sphere (0 : Vel d) 1 ↦
       Real.arccos ⟪(u : Vel d), (w : Vel d)⟫) :=
-    Real.continuous_arccos.comp (continuous_const.inner continuous_subtype_val)
+    Real.continuous_arccos.comp (continuous_const.inner continuous_subtypeVal)
   have hθu : Real.arccos ⟪(u : Vel d), (u : Vel d)⟫ = 0 := by
     rw [real_inner_self_eq_norm_sq, norm_eq_of_mem_sphere u, one_pow, Real.arccos_one]
   have hangle : ∀ᶠ w : sphere (0 : Vel d) 1 in 𝓝 u,
       Real.arccos ⟪(u : Vel d), (w : Vel d)⟫ < θ₀ :=
     ha.continuousAt (isOpen_Iio.mem_nhds (hθu.symm ▸ hθ₀))
   have hsub : Continuous (fun w : sphere (0 : Vel d) 1 ↦ (w : Vel d) - (u : Vel d)) :=
-    continuous_subtype_val.sub continuous_const
+    continuous_subtypeVal.sub continuous_const
   have hstep : Continuous (fun w : sphere (0 : Vel d) 1 ↦ ‖r • ((w : Vel d) - u)‖) :=
     (hsub.const_smul r).norm
   have hmove : ∀ᶠ w : sphere (0 : Vel d) 1 in 𝓝 u, ‖r • ((w : Vel d) - u)‖ < 1 :=

@@ -130,7 +130,7 @@ theorem norm_sub_le_kerProjAlong_add_abs (c x : E) :
         rw [coe_kerProjAlong_add_smul]
     _ ≤ _ := by
       refine (norm_add_le _ _).trans ?_
-      rw [norm_smul, Real.norm_eq_abs, Submodule.coe_norm, ℓ.map_sub]
+      rw [norm_smul, Real.norm_eq_abs, ← Submodule.norm_coe, ℓ.map_sub]
 
 /-- A cylinder of radius `ρ` and height `η` around a graph point `c` of an `L`-Lipschitz graph
 lies in the ball of radius `ρ + (η + L ρ) ‖v‖` around `c`. -/

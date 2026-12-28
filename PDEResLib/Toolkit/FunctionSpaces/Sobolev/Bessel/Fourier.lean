@@ -212,9 +212,9 @@ theorem lintegral_weightInv_smul (s : ℝ) {f : E → F} (hf : AEStronglyMeasura
     ∫⁻ ξ, ‖weightInv s ξ • f ξ‖ₑ ^ 2 ∂hsMeasure E s = ∫⁻ ξ, ‖f ξ‖ₑ ^ 2 := by
   rw [hsMeasure, lintegral_withDensity_eq_lintegral_mul₀ (by fun_prop)
     (g := fun ξ ↦ ‖weightInv s ξ • f ξ‖ₑ ^ 2)
-    (((continuous_weightInv s).aestronglyMeasurable.smul hf).enorm.pow_const 2)]
+    (((continuous_weightInv s).aestronglyMeasurable.smul hf).eNorm.pow_const 2)]
   refine lintegral_congr fun ξ ↦ ?_
-  simp only [Pi.mul_apply, enorm_smul, mul_pow, ← mul_assoc, ofReal_mul_enorm_weightInv_sq, one_mul]
+  simp only [Pi.mul_apply, eNorm_smul, mul_pow, ← mul_assoc, ofReal_mul_enorm_weightInv_sq, one_mul]
 
 omit [CompleteSpace F] in
 /-- The `L²` norm of `⟨ξ⟩^{-s} f` for `hsMeasure s` is the `L²` norm of `f`. -/
@@ -429,7 +429,7 @@ theorem norm_fourierRep (u : BesselPotentialSpace E F s 2) : ‖fourierRep u‖ 
 /-- `‖u‖²_{H^s} = ∫ (1 + ‖ξ‖²)^s ‖𝓕u(ξ)‖² dξ` (as extended reals). -/
 theorem enorm_sq_eq_lintegral (u : BesselPotentialSpace E F s 2) :
     ‖u‖ₑ ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖fourierRep u ξ‖ₑ ^ 2 := by
-  rw [← lintegral_hsMeasure, lintegral_enorm_sq_eq_enorm_sq, ← (fourierRepₗᵢ E F s).enorm_map u,
+  rw [← lintegral_hsMeasure, lintegral_enorm_sq_eq_enorm_sq, ← (fourierRepₗᵢ E F s).eNorm_map u,
     fourierRepₗᵢ_apply]
 
 /-- `⟪u, v⟫_{H^s} = ⟪𝓕u, 𝓕v⟫_{L²((1 + ‖ξ‖²)^s dξ)}`. -/
@@ -455,7 +455,7 @@ theorem locallyIntegrable_fourierRep (u : BesselPotentialSpace E F s 2) :
 theorem lintegral_fourierRep_lt_top (u : BesselPotentialSpace E F s 2) :
     ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖fourierRep u ξ‖ₑ ^ 2 < ⊤ := by
   rw [← enorm_sq_eq_lintegral]
-  exact ENNReal.pow_lt_top enorm_lt_top
+  exact ENNReal.pow_lt_top eNorm_lt_top
 
 /-- `‖u‖²_{H^s} = ∫ (1 + ‖ξ‖²)^s ‖G(ξ)‖² dξ` for any representative `G` of the Fourier transform
 of `u`, e.g. the Fourier transform of the same distribution in another `H^{s'}`. -/

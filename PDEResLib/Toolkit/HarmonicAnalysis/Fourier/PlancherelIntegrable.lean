@@ -38,9 +38,9 @@ theorem lintegral_enorm_fourier_sq_eq_ofReal {H : V → ℂ} (hH : Integrable H)
 theorem integrable_norm_sq_fourier_of_integrable {H : V → ℂ} (hH : Integrable H)
     (hH2 : Integrable (fun x ↦ ‖H x‖ ^ 2)) : Integrable (fun ξ ↦ ‖𝓕 H ξ‖ ^ 2) := by
   refine ⟨((continuous_fourier_of_integrable hH).norm.pow 2).aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
+  rw [hasFiniteIntegral_iff_eNorm]
   have h : ∀ ξ, ‖‖𝓕 H ξ‖ ^ 2‖ₑ = ‖𝓕 H ξ‖ₑ ^ 2 := fun ξ ↦ by
-    rw [Real.enorm_eq_ofReal (sq_nonneg _), ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+    rw [Real.eNorm_eq_ofReal (sq_nonneg _), ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
   simp only [h]
   rw [lintegral_enorm_fourier_sq_eq_ofReal hH hH2]
   exact ENNReal.ofReal_lt_top

@@ -46,10 +46,10 @@ noncomputable def oddExt (g : ℝ → ℝ) (y : ℝ) : ℝ :=
 /-- Even extension to `ℝ` of a function given on `[0,∞)`. -/
 noncomputable def evenExt (g : ℝ → ℝ) (y : ℝ) : ℝ := g |y|
 
-theorem oddExt_of_pos {y : ℝ} (hy : 0 < y) : oddExt g y = g y := if_pos hy
+theorem oddExt_of_pos {y : ℝ} (hy : 0 < y) : oddExt g y = g y := ite_eq_left hy
 
 theorem oddExt_of_neg {y : ℝ} (hy : y < 0) : oddExt g y = -g (-y) := by
-  unfold oddExt; rw [if_neg (not_lt.mpr hy.le), if_pos hy]
+  unfold oddExt; rw [ite_eq_right (not_lt.mpr hy.le), ite_eq_left hy]
 
 @[simp] theorem oddExt_zero : oddExt g 0 = 0 := by
   unfold oddExt; simp

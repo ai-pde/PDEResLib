@@ -102,7 +102,7 @@ theorem admissible_invLap (f : (Fin (n + 1) → ℝ) → ℝ) : Admissible (invL
 
 /-- If `Admissible f`, then the Laplacian of `invLap f` equals `f`. -/
 theorem lap_invLap (hf : Admissible f) : lap (invLap f) = f := by
-  rw [invLap, dif_pos hf]
+  rw [invLap, dite_eq_left hf]
   exact (exists_unique_lap_eq hf).choose_spec.1.2
 
 /-- If `lap u = f` and `Admissible u`, then `invLap f` equals `u`. -/

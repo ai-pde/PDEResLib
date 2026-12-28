@@ -265,7 +265,7 @@ theorem MemWkp.lintegral_enorm_toFrobenius_sq (h : MemWkp volume ⊤ 2 k f) {j :
     refine lintegral_congr_ae ((hD.fourier_apply_ae_eq hDp h.memLp_top hj
       fun i ↦ b (s i)).mono fun ξ hξ ↦ ?_)
     dsimp only at hξ ⊢
-    rw [hξ, enorm_smul, mul_pow, enorm_prod_fourierSymbol_sq]
+    rw [hξ, eNorm_smul, mul_pow, enorm_prod_fourierSymbol_sq]
   simp_rw [enorm_toFrobenius_sq]
   rw [lintegral_finsetSum' _ fun s _ ↦ ((hm s).aestronglyMeasurable.eNorm.pow_const 2)]
   simp_rw [key]
@@ -321,7 +321,7 @@ theorem enorm_besselWeight_smul_sq (s : ℝ) (ξ : E) (y : F) :
     ‖(((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ) • y‖ₑ ^ 2 =
       ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖y‖ₑ ^ 2 := by
   have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
-  rw [enorm_smul, mul_pow, enorm_sq_eq_ofReal_norm_sq (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ),
+  rw [eNorm_smul, mul_pow, enorm_sq_eq_ofReal_norm_sq (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ),
     Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg hpos.le _),
     ← Real.rpow_mul_natCast hpos.le]
   norm_num
@@ -433,7 +433,7 @@ private theorem fourier_basisDeriv {j : ℕ} {s : Fin j → ι}
     (h : MemLp (fun ξ ↦ basisSymbol s ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ) 2) :
     ⇑(𝓕 (basisDeriv u s) : Lp F 2 (volume : Measure E)) =ᵐ[volume]
       fun ξ ↦ basisSymbol s ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ := by
-  rw [basisDeriv, dif_pos h, fourier_fourierInv_eq]
+  rw [basisDeriv, dite_eq_left h, fourier_fourierInv_eq]
   exact h.coeFn_toLp
 
 omit [MeasurableSpace E] [BorelSpace E] in
@@ -496,7 +496,7 @@ private theorem basisForm_apply_basis {j : ℕ} (s t : Fin j → ι) :
   split_ifs with hst
   · subst hst; simp
   · obtain ⟨i, hi⟩ := Function.ne_iff.1 hst
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi)
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
 
 section LinearIsometryEquiv
 
@@ -538,7 +538,7 @@ private theorem assembledDeriv_apply_basis {j : ℕ} (x : E) (t : Fin j → ι) 
   simp only [assembledDeriv, sum_apply,
     ContinuousMultilinearMap.smulRightL_apply, ContinuousMultilinearMap.smulRight_apply,
     basisForm_apply_basis, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
-    Finset.mem_univ, if_true]
+    Finset.mem_univ, ite_true]
 
 /-- `assembledDeriv u j` belongs to $L^2$. -/
 private theorem memLp_assembledDeriv (j : ℕ) : MemLp (assembledDeriv u j) 2 := by
@@ -600,7 +600,7 @@ theorem memWkp_of_memLp_fourier {k : ℕ}
   have h0 : MemLp (fun ξ ↦ basisSymbol s₀ ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ) 2 := by
     simpa [basisSymbol] using Lp.memLp (𝓕 u : Lp F 2 (volume : Measure E))
   have hu : basisDeriv u s₀ = u := by
-    rw [basisDeriv, dif_pos h0]
+    rw [basisDeriv, dite_eq_left h0]
     have : h0.toLp _ = 𝓕 u :=
       (MemLp.toLp_congr _ (Lp.memLp _) (ae_of_all _ fun ξ ↦ by simp [basisSymbol])).trans
         (Lp.toLp_coeFn _ _)
@@ -665,7 +665,7 @@ private theorem exists_hasWeakFDeriv_of_lintegral_lt_top {Ff : E → F} (hFf : M
       ∑ i, ∫⁻ x, ‖Df x (b i)‖ₑ ^ 2 =
         ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) * ‖Ff ξ‖ₑ ^ 2 := by
   have hm : AEMeasurable (fun ξ ↦ ‖Ff ξ‖ₑ ^ 2) volume :=
-    hFf.aestronglyMeasurable.enorm.pow_const 2
+    hFf.aestronglyMeasurable.eNorm.pow_const 2
   have h1 : MemWkp volume ⊤ 2 1 f := by
     rw [hiff]
     calc _ ≤ ∫⁻ ξ, ENNReal.ofReal 2 * (‖Ff ξ‖ₑ ^ 2 +

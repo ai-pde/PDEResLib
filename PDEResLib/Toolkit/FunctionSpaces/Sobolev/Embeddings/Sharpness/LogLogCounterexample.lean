@@ -190,13 +190,13 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
     have hK0 : 0 ≤ K := by positivity
     have hle : ∀ k, ‖∫ x, (φ x * fderiv ℝ (χ k) x v) • f x ∂μ‖ₑ ≤ ENNReal.ofReal (3 * K) *
         (ENNReal.ofReal (3 / a k)⁻¹ * ∫⁻ x in ball x₀ (3 / a k), ‖f x‖ₑ ∂μ) := fun k ↦ by
-      refine (enorm_integral_le_lintegral_enorm _).trans ?_
+      refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
       calc ∫⁻ x, ‖(φ x * fderiv ℝ (χ k) x v) • f x‖ₑ ∂μ
           ≤ ∫⁻ x, (ball x₀ (3 / a k)).indicator
             (fun x ↦ ENNReal.ofReal (K * a k) * ‖f x‖ₑ) x ∂μ := by
             refine lintegral_mono fun x ↦ ?_
             by_cases hx : x ∈ ball x₀ (3 / a k)
-            · rw [indicator_of_mem hx, enorm_smul, ← ofReal_norm]
+            · rw [indicator_of_mem hx, eNorm_smul, ← ofReal_norm]
               gcongr
               rw [norm_mul]
               calc ‖φ x‖ * ‖fderiv ℝ (χ k) x v‖ ≤ C * (a k * (M * ‖v‖)) :=
@@ -222,7 +222,7 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
         hle
     rw [tendsto_zero_iff_norm_tendsto_zero]
     have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hen
-    simpa [Function.comp_def, toReal_enorm] using this
+    simpa [Function.comp_def, toReal_eNorm] using this
   -- conclusion
   have hsum : ∀ k, ∫ x, (χ k x * fderiv ℝ φ x v) • f x ∂μ +
       ∫ x, (φ x * fderiv ℝ (χ k) x v) • f x ∂μ = -∫ x, ψ k x • fderiv ℝ f x v ∂μ := fun k ↦ by
@@ -529,7 +529,7 @@ theorem eLpNorm_log_neg_log_norm_top :
       (Real.measurable_log.comp (Real.measurable_log.comp measurable_norm).neg).aestronglyMeasurable
     rw [← eLpNorm_exponent_top hm] at hx
     have := ENNReal.toReal_mono h hx
-    rwa [toReal_enorm] at this
+    rwa [toReal_eNorm] at this
   -- the punctured ball where `u > C`
   set t := Real.exp (-Real.exp (C + 1))
   have ht : 0 < t := Real.exp_pos _

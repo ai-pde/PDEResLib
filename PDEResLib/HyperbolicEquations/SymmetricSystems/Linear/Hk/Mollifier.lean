@@ -257,7 +257,7 @@ theorem integral_sq_convolution_le (hκ : Continuous κ) (hκc : HasCompactSuppo
   have hB : 0 ≤ ∫ x, ‖g x‖ ^ 2 := integral_nonneg fun _ ↦ sq_nonneg _
   have hI : 0 ≤ ∫ z, |κ z| := integral_nonneg fun _ ↦ abs_nonneg _
   have h := PDEResLib.eLpNorm_convolution_lsmul_le hκ.aestronglyMeasurable hm.aestronglyMeasurable one_le_two
-  rw [← ofReal_integral_norm_eq_lintegral_enorm (hκ.integrable_of_hasCompactSupport hκc)] at h
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm (hκ.integrable_of_hasCompactSupport hκc)] at h
   simp only [Real.norm_eq_abs] at h
   have h2 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hm.eLpNorm_ne_top) h
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hI,
@@ -359,7 +359,7 @@ def moll (k : ℕ) (ε : ℝ) : Hk n m k →L[ℂ] Hk n m k :=
 /-- If `0 < ε`, then `(moll k ε : Hk n m k →L[ℂ] Hk n m k)` equals `testOp k k (mollT hε)`. -/
 theorem HkMollAux.moll_eq (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     (moll k ε : Hk n m k →L[ℂ] Hk n m k) = testOp k k (mollT hε) :=
-  dif_pos hε
+  dite_eq_left hε
 
 /-- If `0 < ε`, then there exists `V : 𝓓((⊤ : Opens (Sp n)), St m)` such that `(V : Sp n → St m)`
 equals `(bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)` and `moll k
@@ -672,7 +672,7 @@ def cutMul (k : ℕ) (R : ℝ) : Hk n m k →L[ℂ] Hk n m k :=
 theorem cutMul_ofTest (k : ℕ) {R : ℝ} (hR : 0 < R) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     cutMul k R (ofTestFunction U : Hk n m k) =
       ofTestFunction (smulTest (cutoffFn R) (contDiff_cutoffFn R) U) := by
-  rw [cutMul, dif_pos hR]
+  rw [cutMul, dite_eq_left hR]
   refine ext (Lp.ext ?_)
   filter_upwards [coeFn_smulCLM (𝕜 := ℂ) (contDiff_infty.1 (contDiff_cutoffFn R) k).contDiffOn
     (norm_iteratedFDeriv_cutoffFn_le_cutoffBound k hR) (ofTestFunction U : Hk n m k),
@@ -692,7 +692,7 @@ theorem exists_norm_cutMul_le (k : ℕ) :
   set M := ∑ a ∈ Finset.range (k + 1), (exists_iteratedFDeriv_cutoffFn_bound (n := n)).choose a
   refine ⟨K * max M 0, fun R hR ↦ ?_⟩
   have hR0 : 0 < R := zero_lt_one.trans_le hR
-  rw [cutMul, dif_pos hR0]
+  rw [cutMul, dite_eq_left hR0]
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
   refine (norm_smulCLM_apply_le _ _ u).trans ?_
   gcongr

@@ -1059,7 +1059,7 @@ lemma integral_ball_tendsto_zero (F : E → ℝ) (hF : Integrable F volume) :
         by_cases hx : x ∈ Metric.ball (0 : E) ε <;> simp [Set.indicator, hx]) hF.norm ?_
     have h_ae : ∀ᵐ x : E ∂volume, x ≠ 0 := by
       rw [ae_iff]; have : {a : E | ¬a ≠ 0} = {0} := by ext; simp
-      simp_all only [ne_eq, Decidable.not_not, setOf_eq_eq_singleton, measure_singleton]
+      simp_all only [ne_eq, Decidable.not_not, ofPred_eq_eq_singleton, measure_singleton]
     refine h_ae.mono fun x hx ↦ tendsto_const_nhds.congr' ?_
     filter_upwards [nhdsWithin_le_nhds (isOpen_Iio.mem_nhds (norm_pos_iff.mpr hx))] with ε hε
     exact (Set.indicator_of_notMem (fun h ↦ not_lt_of_gt hε (by rwa [Metric.mem_ball, dist_zero_right] at h)) F).symm

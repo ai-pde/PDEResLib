@@ -32,8 +32,8 @@ private theorem aemeasurable_velocityEnergy (s : ℝ) (F : L²ₜₓ) :
   have hq : ∀ᵐ p ∂volume, (fun η ↦ q (p, η)) =ᵐ[volume] Q p :=
     TimeDependent.lpUncurry_apply_ae ℂ (by simp) Q
   let W : TimeSpace d × Vel d → ℝ≥0∞ := fun z ↦ ‖z.2‖ₑ ^ (2 * s) * ‖q z‖ₑ ^ 2
-  have hW : Measurable W := ((measurable_enorm.comp measurable_snd).pow_const _).mul
-    ((Lp.stronglyMeasurable q).measurable.enorm.pow_const _)
+  have hW : Measurable W := ((measurable_eNorm.comp measurable_snd).pow_const _).mul
+    ((Lp.stronglyMeasurable q).measurable.eNorm.pow_const _)
   refine (hW.lintegral_prod_right' (ν := (volume : Measure (Vel d)))).aemeasurable.congr ?_
   filter_upwards [hq, T.coeFn_compLp F] with p hp hTp
   simp only [W, velocityFrequencyEnergy]

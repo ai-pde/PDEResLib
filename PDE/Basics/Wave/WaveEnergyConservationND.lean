@@ -490,7 +490,7 @@ theorem hasDerivAt_energy (hu : IsSmoothWaveSolutionND a u) {t : ℝ} (ht : 0 < 
     apply (hFcont t).integrable_of_hasCompactSupport
     apply HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall 0 (M + 1))
     intro x hx; rw [Metric.mem_closedBall, dist_zero_right]
-    by_contra h; push_neg at h
+    by_contra h; push Not at h
     simp only [Function.mem_support, F] at hx; apply hx
     have hxM : M < ‖x‖ := by linarith
     simp [hvan_deriv t (Metric.mem_ball_self hδ) x hxM,

@@ -51,7 +51,7 @@ theorem tsum_weight_mul_sum_window_sq_le (r : ℕ) (s : ℝ)
     (fun i ↦ (Finset.card_le_card (hS i)).trans (hcard i)) hcard hsym
   calc
     _ ≤ ∑' i, (C * ∑ j ∈ S i, b j) ^ 2 := by
-      refine ENNReal.tsum_le_tsum fun i ↦ ENNReal.pow_le_pow_left ?_
+      refine tsum_le_tsum fun i ↦ pow_le_pow_left ?_ 2
       rw [Finset.mul_sum, Finset.mul_sum]
       exact Finset.sum_le_sum fun j hj ↦ by
         dsimp only [b]

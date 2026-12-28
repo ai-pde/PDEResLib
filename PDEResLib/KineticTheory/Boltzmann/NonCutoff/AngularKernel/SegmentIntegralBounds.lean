@@ -306,7 +306,7 @@ theorem HasAngularTailBound.lintegral_lintegral_small_displacement_comp_postVel_
          B ‖u‖ (⟪u, (σ : Vel d)⟫ / ‖u‖)) ∂sphereMeasure d ≤
         C * ENNReal.ofReal (2 ^ (1 - s) * angularMomentConst d s * r ^ (2 - 2 * s)) := by
     have he := h.lintegral_sphere_smulAddNormSmulInv_le hforward hd hs hb hba hab w hψ
-      (fun x hx ↦ if_neg (not_le.mpr hx)) hr (r := 1) (by norm_num)
+      (fun x hx ↦ ite_eq_right (not_le.mpr hx)) hr (r := 1) (by norm_num)
     simp only [div_one, mul_one] at he
     refine (lintegral_mono fun σ ↦ ?_).trans he
     dsimp only [B, ψ]
@@ -409,14 +409,14 @@ theorem HasAngularTailBound.lintegral_lintegral_relative_min_comp_postVel_le
     have hB : 0 ≤ B v σ := K.ang_nonneg _
     by_cases hh : D v σ ≤ r
     · have hD : D v σ ^ 2 ≤ r ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hh _
-      simp only [N, L, if_pos hh, if_neg (not_lt_of_ge hh), zero_mul, mul_zero, add_zero,
+      simp only [N, L, ite_eq_left hh, ite_eq_right (not_lt_of_ge hh), zero_mul, mul_zero, add_zero,
         min_eq_left hD]
       rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg hB (sq_nonneg _))]
       congr 2
       ring
     · have hh' : r < D v σ := lt_of_not_ge hh
       have hD : r ^ 2 ≤ D v σ ^ 2 := pow_le_pow_left₀ hr.le hh'.le _
-      simp only [N, L, R, if_neg hh, if_pos hh', zero_mul, zero_add, min_eq_right hD]
+      simp only [N, L, R, ite_eq_right hh, ite_eq_left hh', zero_mul, zero_add, min_eq_right hD]
       rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg hB (sq_nonneg _)), ← mul_assoc,
         ← ENNReal.ofReal_mul (sq_nonneg _)]
       congr 2

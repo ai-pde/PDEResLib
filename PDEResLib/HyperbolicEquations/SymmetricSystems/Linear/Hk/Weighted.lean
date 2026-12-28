@@ -450,8 +450,9 @@ theorem sqrtH_invSqrtH : Function.RightInverse (invSqrtH m k hg) (sqrtH m k hg) 
 variable (m k) in
 /-- **The isomorphism** `Φ u = √w u : Hᵏ_w ≃ Hᵏ`. -/
 def wIsoHk : WeightedWkpSpace (volume : Measure (Sp n)) w 2 k (St m) ≃L[ℂ] Hk n m k :=
-  ContinuousLinearEquiv.equivOfInverse (sqrtH m k hg) (invSqrtH m k hg) (invSqrtH_sqrtH hg hwd)
-    (sqrtH_invSqrtH hg hwd)
+  ContinuousLinearEquiv.ofContinuousLinearMap (sqrtH m k hg) (invSqrtH m k hg)
+    (ContinuousLinearMap.ext (sqrtH_invSqrtH hg hwd))
+    (ContinuousLinearMap.ext (invSqrtH_sqrtH hg hwd))
 
 /-- `wIsoHk m k hg hwd (ofTestFunction U)` equals `ofTestFunction (smulTest _ (contDiff_sqrtW hg)
 U)`. -/

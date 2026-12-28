@@ -101,14 +101,14 @@ theorem tsum_int_le_of_le {g : ℤ → ℝ≥0∞} {A r s : ℝ≥0∞} (k₀ : 
     ∑' k : ℤ, g k ≤ A * ((1 - r)⁻¹ + (1 - s)⁻¹) := by
   have hshift : ∑' k : ℤ, g k = ∑' k : ℤ, g (k₀ + 1 + k) :=
     ((Equiv.addLeft (k₀ + 1)).tsum_eq g).symm
-  rw [hshift, ← tsum_nat_add_neg_add_one (f := fun k : ℤ ↦ g (k₀ + 1 + k)) ENNReal.summable]
+  rw [hshift, ← tsum_nat_add_neg_add_one (f := fun k : ℤ ↦ g (k₀ + 1 + k)) CompleteLattice.summable]
   calc ∑' n : ℕ, (g (k₀ + 1 + (n : ℤ)) + g (k₀ + 1 + (-((n : ℤ) + 1))))
       ≤ ∑' n : ℕ, (A * s ^ n + A * r ^ n) := by
-        refine ENNReal.tsum_le_tsum fun n ↦ add_le_add (hpos n) ?_
+        refine tsum_le_tsum fun n ↦ add_le_add (hpos n) ?_
         have : k₀ + 1 + (-((n : ℤ) + 1)) = k₀ - n := by ring
         rw [this]; exact hneg n
     _ = A * (1 - s)⁻¹ + A * (1 - r)⁻¹ := by
-        rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left, ENNReal.tsum_geometric,
+        rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left, ENNReal.tsum_geometric,
           ENNReal.tsum_geometric]
     _ = A * ((1 - r)⁻¹ + (1 - s)⁻¹) := by ring
 

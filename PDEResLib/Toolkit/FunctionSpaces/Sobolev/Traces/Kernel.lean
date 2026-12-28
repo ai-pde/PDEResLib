@@ -153,9 +153,9 @@ theorem setIntegral_fderiv_apply_smul_eq_neg_of_trace_eq_zero
     · exact (hψ.continuous.smul (((hφ1 n).continuous_fderiv one_ne_zero).clm_apply
         continuous_const)).integrable_of_hasCompactSupport (hψc.smul_right) |>.integrableOn
   have hT : Tendsto (fun n ↦ ‖trace μ Ω p F (w n)‖ₑ) atTop (𝓝 0) := by
-    have h := (continuous_enorm.tendsto _).comp
+    have h := (continuous_eNorm.tendsto _).comp
       (((trace μ Ω p F).continuous.tendsto u).comp hw)
-    rwa [Function.comp_def, hu, enorm_zero] at h
+    rwa [Function.comp_def, hu, eNorm_zero] at h
   have hp1 : (1 : ℝ≥0∞) ≤ p := Fact.out
   have hbound : ∀ n, ‖∫ x in Ω, fderiv ℝ (fun y ↦ ψ y • φ n y) x v ∂μ‖ₑ ≤
       C * ‖v‖ₑ * (‖M‖ₑ * (‖trace μ Ω p F (w n)‖ₑ * σ univ ^ (1 / (1 : ℝ≥0∞).toReal -
@@ -165,17 +165,17 @@ theorem setIntegral_fderiv_apply_smul_eq_neg_of_trace_eq_zero
     gcongr
     calc ∫⁻ x, ‖ψ x • φ n x‖ₑ ∂σ ≤ ∫⁻ x, ‖M‖ₑ * ‖φ n x‖ₑ ∂σ := by
           refine lintegral_mono fun x ↦ ?_
-          rw [enorm_smul]
+          rw [eNorm_smul]
           gcongr
-          rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+          rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal ((hM x).trans (le_abs_self M))
       _ = ‖M‖ₑ * eLpNorm (φ n) 1 σ := by
-          rw [lintegral_const_mul' _ _ enorm_ne_top, eLpNorm_one_eq_lintegral_eNorm (φ n).continuous.aestronglyMeasurable]
+          rw [lintegral_const_mul' _ _ eNorm_ne_top, eLpNorm_one_eq_lintegral_eNorm (φ n).continuous.aestronglyMeasurable]
       _ ≤ _ := by
           gcongr
           refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1
             (φ n).continuous.aestronglyMeasurable).trans_eq ?_
-          rw [Lp.enorm_def, eLpNorm_congr_ae ((isTrace_trace hΩ hb hp) (φ n) (w n) (hwφ n))]
+          rw [Lp.eNorm_def, eLpNorm_congr_ae ((isTrace_trace hΩ hb hp) (φ n) (w n) (hwφ n))]
   have h0 : Tendsto (fun n ↦ ∫ x in Ω, fderiv ℝ (fun y ↦ ψ y • φ n y) x v ∂μ) atTop (𝓝 0) := by
     have hlim : Tendsto (fun n ↦ C * ‖v‖ₑ * (‖M‖ₑ * (‖trace μ Ω p F (w n)‖ₑ *
         σ univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal)))) atTop (𝓝 0) := by
@@ -189,13 +189,13 @@ theorem setIntegral_fderiv_apply_smul_eq_neg_of_trace_eq_zero
             exact ENNReal.toReal_mono hp hp1
         simpa using this
       have h1 := ENNReal.Tendsto.mul_const hT (Or.inr hσ)
-      have h2 := ENNReal.Tendsto.const_mul h1 (Or.inr (enorm_ne_top : ‖M‖ₑ ≠ ⊤))
+      have h2 := ENNReal.Tendsto.const_mul h1 (Or.inr (eNorm_ne_top : ‖M‖ₑ ≠ ⊤))
       have h3 := ENNReal.Tendsto.const_mul h2 (Or.inr (by finiteness : (C : ℝ≥0∞) * ‖v‖ₑ ≠ ⊤))
       simpa using h3
     have h := tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
       (fun _ ↦ bot_le) hbound
     rw [tendsto_iff_norm_sub_tendsto_zero]
-    simpa [Function.comp_def, toReal_enorm] using
+    simpa [Function.comp_def, toReal_eNorm] using
       (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
   have hsum := hA.add hB
   rw [← funext hsplit] at hsum

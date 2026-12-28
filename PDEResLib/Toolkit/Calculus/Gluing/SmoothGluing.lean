@@ -34,7 +34,7 @@ theorem contDiff_indicator_of_flat {f : ℝ → E} (hf : ContDiffOn ℝ ∞ f (I
   have hD : ∀ j, ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt (D j) (D (j + 1) t) (Ici 0) t := by
     intro j t ht
     have hd := hf.differentiableOn_iteratedDerivWithin (m := j)
-      (by exact_mod_cast (ENat.coe_lt_top j)) hu t ht
+      (by exact_mod_cast (ENat.natCast_lt_top j)) hu t ht
     have e : D (j + 1) t = derivWithin (D j) (Ici 0) t := by
       simp only [D, iteratedDerivWithin_succ]
     rw [e]
@@ -111,8 +111,8 @@ theorem contDiff_piecewise_of_jets {f F : ℝ → E} (hf : ContDiffOn ℝ ∞ f 
       fun t ↦ F t + (Ici (0 : ℝ)).indicator (fun t ↦ f t - F t) t := by
     funext t
     by_cases ht : 0 ≤ t
-    · rw [if_pos ht, indicator_of_mem (mem_Ici.2 ht)]; abel
-    · rw [if_neg ht, indicator_of_notMem (by simpa using ht), add_zero]
+    · rw [ite_eq_left ht, indicator_of_mem (mem_Ici.2 ht)]; abel
+    · rw [ite_eq_right ht, indicator_of_notMem (by simpa using ht), add_zero]
   rw [e]
   exact hF.add hI
 

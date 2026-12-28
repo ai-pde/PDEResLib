@@ -77,8 +77,8 @@ theorem fracDiffENorm_rpow_eq_lintegral_translation_restrict {Ω : Set E} (hΩ :
     S.indicator fun z ↦ ‖g₀ (z.1 + z.2) - g₀ z.1‖ₑ ^ q / ‖z.2‖ₑ ^ e with hΦ_def
   have hΦm : Measurable Φ :=
     ((((hm.comp_measurable (measurable_fst.add measurable_snd)).sub
-      (hm.comp_measurable measurable_fst)).enorm.pow_const _).div
-      (measurable_snd.enorm.pow_const _)).indicator hSm
+      (hm.comp_measurable measurable_fst)).eNorm.pow_const _).div
+      (measurable_snd.eNorm.pow_const _)).indicator hSm
   calc ∫⁻ x in Ω, ∫⁻ y in Ω, ‖g₀ x - g₀ y‖ₑ ^ q / ‖x - y‖ₑ ^ e ∂μ ∂μ
       = ∫⁻ x, ∫⁻ h, Φ (x, h) ∂μ ∂μ := by
         rw [← lintegral_indicator hΩ]
@@ -89,7 +89,7 @@ theorem fracDiffENorm_rpow_eq_lintegral_translation_restrict {Ω : Set E} (hΩ :
           rw [hΦ_def]
           by_cases hxh : x + h ∈ Ω
           · rw [indicator_of_mem hxh, indicator_of_mem (show (x, h) ∈ S from ⟨hx, hxh⟩),
-              enorm_sub_rev (g₀ x), show x - (x + h) = -h by abel, enorm_neg]
+              eNorm_sub_rev (g₀ x), show x - (x + h) = -h by abel, eNorm_neg]
           · rw [indicator_of_notMem hxh,
               indicator_of_notMem (show (x, h) ∉ S from fun hS ↦ hxh hS.2)]
         · rw [indicator_of_notMem hx]
@@ -110,7 +110,7 @@ theorem fracDiffENorm_rpow_eq_lintegral_translation_restrict {Ω : Set E} (hΩ :
           · rw [indicator_of_notMem hx, indicator_of_notMem (show (x, h) ∉ S from hx)]
         rw [e₁, lintegral_indicator hP, lintegral_mul_const _
           (show Measurable fun x ↦ ‖g₀ (x + h) - g₀ x‖ₑ ^ q from
-            ((hm.comp_measurable (measurable_add_const h)).sub hm).enorm.pow_const _),
+            ((hm.comp_measurable (measurable_add_const h)).sub hm).eNorm.pow_const _),
           div_eq_mul_inv]
 
 /-- **Seminorm from translation differences on a set**: if

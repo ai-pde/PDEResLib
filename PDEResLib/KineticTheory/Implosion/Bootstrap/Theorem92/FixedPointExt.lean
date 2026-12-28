@@ -301,7 +301,7 @@ theorem FPIter.locSummable_ext (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ ↦ mul_nonneg (by positivity) (hA0 i)
   have hcolle : ∀ j, J₀ ≤ j → ∑' n, e n j ≤ S / ((j - k)! : ℝ) := by
     intro j hj
-    simp only [he, if_pos hj]
+    simp only [he, ite_eq_left hj]
     rw [Summable.tsum_finsetSum fun i _ ↦ by
       simp_rw [← mul_assoc]
       exact summable_const_mul_geom_fpe _ _ (jb.ρ_pos _ _).le (jb.ρ_lt _ _)]
@@ -328,7 +328,7 @@ theorem FPIter.locSummable_ext (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤
     have hm : Summable m := by
       rw [← summable_nat_add_iff J₀]
       have e1 : (fun j ↦ m (j + J₀)) = fun j ↦ S / ((j + J₀ - k)! : ℝ) := by
-        funext j; simp only [m, if_pos (by omega : J₀ ≤ j + J₀)]
+        funext j; simp only [m, ite_eq_left (by omega : J₀ ≤ j + J₀)]
       rw [e1]
       have hJ : k + 1 ≤ J₀ := le_max_left _ _
       have h := (summable_nat_add_iff (J₀ - (k + 1))).2 (summable_inv_factorial_sub S k)
@@ -514,7 +514,7 @@ theorem FPIter.iteratedFDeriv_slice_Winf_neg (it : H.FPIter δ hR W1in Fmin Cb �
   funext n
   have e : (fun Y ↦ it.ext jb n (s, Y)) = fun Y ↦ jointBorel psiFP (it.scale jb) (it.jet n)
       (s, Y) := by
-    funext Y; simp only [FPIter.ext, if_neg (not_le.2 hs)]; rfl
+    funext Y; simp only [FPIter.ext, ite_eq_right (not_le.2 hs)]; rfl
   rw [e, iteratedFDeriv_slice_jointBorel psiFP_contDiff psiFP_zero (it.contDiff_jet n)
     (it.scalesOK jb n) s m X]
 
@@ -603,14 +603,14 @@ theorem FPIter.iteratedFDeriv_slice_Winf_neg' (it : H.FPIter δ hR W1in Fmin Cb 
     have hm : Summable mj := by
       rw [← summable_nat_add_iff J₀]
       have e1 : (fun j ↦ mj (j + J₀)) = fun j ↦ A 0 * (1 ^ (j + J₀) / ((j + J₀)! : ℝ)) := by
-        funext j; simp only [mj, if_pos (by omega : J₀ ≤ j + J₀)]
+        funext j; simp only [mj, ite_eq_left (by omega : J₀ ≤ j + J₀)]
       rw [e1]
       exact ((summable_nat_add_iff J₀).2 (Real.summable_pow_div_factorial 1)).mul_left _
     refine Summable.of_nonneg_of_le (fun j ↦ tsum_nonneg fun n ↦ ?_) (fun j ↦ ?_) hm
     · exact (norm_nonneg _).trans (hfa n j)
     · simp only [mj]
       split_ifs with hj
-      · simp only [he, if_pos hj]
+      · simp only [he, ite_eq_left hj]
         simp_rw [← mul_assoc]
         rw [tsum_const_mul_geom_fpe _ _ (jb.ρ_pos _ _).le (jb.ρ_lt _ _)]
         have h1 := it.scale_mul_c_le jb (i := m) (j := j) (by omega)

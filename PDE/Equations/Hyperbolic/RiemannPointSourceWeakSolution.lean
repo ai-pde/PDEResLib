@@ -168,14 +168,14 @@ variable {F U : ℝ → ℝ} {n : ℕ} {c : ℕ → ℝ} {P P' : ℕ → ℝ →
 theorem source (h : RiemannProfileSource F U n c P P' uL uR s j) :
     F (P (j + 1) 0) - F (P j 0) = s := by
   have := h.jump j h.j_le
-  rw [h.c_j, if_pos rfl] at this
+  rw [h.c_j, ite_eq_left rfl] at this
   linarith
 
 /-- **Rankine–Hugoniot** at every breakpoint other than the source. -/
 theorem rh (h : RiemannProfileSource F U n c P P' uL uR s j) {k : ℕ} (hk : k ≤ n) (hkj : k ≠ j) :
     c k * (P k (c k) - P (k + 1) (c k)) = F (P k (c k)) - F (P (k + 1) (c k)) := by
   have := h.jump k hk
-  rwa [if_neg hkj, add_zero] at this
+  rwa [ite_eq_right hkj, add_zero] at this
 
 theorem c_zero_le (h : RiemannProfileSource F U n c P P' uL uR s j) : ∀ k ≤ n, c 0 ≤ c k := by
   intro k hk
@@ -198,9 +198,9 @@ theorem integral_similarity (hF : ContDiff ℝ 1 F) (h : RiemannProfileSource F 
   rw [key]
   congr 1
   rw [Finset.sum_eq_single j]
-  · rw [if_pos rfl, h.c_j]
+  · rw [ite_eq_left rfl, h.c_j]
   · intro b _ hb
-    rw [if_neg hb, zero_mul]
+    rw [ite_eq_right hb, zero_mul]
   · intro hj
     exact absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le h.j_le)) hj
 

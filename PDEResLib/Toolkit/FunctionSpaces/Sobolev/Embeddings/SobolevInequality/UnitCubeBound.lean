@@ -63,16 +63,16 @@ theorem enorm_le_setLIntegral_Icc_add_one [CompleteSpace F] {f f' : ℝ → F}
         (hf'.intervalIntegrable a t)
     have e : f a = f t - ∫ s in a..t, f' s := by rw [hFTC]; abel
     rw [e]
-    refine (enorm_sub_le).trans (add_le_add le_rfl ?_)
+    refine (eNorm_sub_le).trans (add_le_add le_rfl ?_)
     rw [intervalIntegral.integral_of_le ht.1]
-    exact (enorm_integral_le_lintegral_enorm _).trans
+    exact (eNorm_integral_le_lintegral_eNorm _).trans
       (lintegral_mono_set (Ioc_subset_Icc_self.trans (Icc_subset_Icc_right ht.2)))
   calc ‖f a‖ₑ = ∫⁻ _ in Icc a (a + 1), ‖f a‖ₑ := by simp [hvol]
     _ ≤ ∫⁻ t in Icc a (a + 1), (‖f t‖ₑ + ∫⁻ s in Icc a (a + 1), ‖f' s‖ₑ) :=
       setLIntegral_mono' measurableSet_Icc key
     _ = _ := by
       rw [lintegral_add_right _ measurable_const, setLIntegral_const, hvol, mul_one,
-        lintegral_add_left hfc.enorm.measurable]
+        lintegral_add_left hfc.eNorm.measurable]
 
 /-! ### The bound for a family of mixed derivatives -/
 
@@ -103,7 +103,7 @@ private theorem enorm_le_sum_lmarginal [CompleteSpace F] (D : Finset ι → (ι 
       ‖D R y‖ₑ ≤ ∑ T ∈ s.powerset,
         (∫⋯∫⁻_s, (fun z ↦ ‖D (R ∪ T) z‖ₑ)
           ∂(fun i ↦ (volume : Measure ℝ).restrict (Icc (x i) (x i + 1)))) y := by
-  have hm : ∀ T, Measurable fun z ↦ ‖D T z‖ₑ := fun T ↦ (hc T).enorm.measurable
+  have hm : ∀ T, Measurable fun z ↦ ‖D T z‖ₑ := fun T ↦ (hc T).eNorm.measurable
   induction s using Finset.induction_on with
   | empty => intro R _ y _; simp
   | @insert i s hi ih =>
@@ -285,7 +285,7 @@ theorem mul_enorm_le_sum_sqrt_setLIntegral_Icc_iteratedFDeriv [CompleteSpace F]
   set P : Finset ι → (ι → ℝ) → ℝ≥0∞ := fun T y ↦
     ‖iteratedFDeriv ℝ #T u y (fun k ↦ Pi.single (T.equivFin.symm k : ι) (1 : ℝ))‖ₑ
   have hm : ∀ T, Measurable (P T) := fun T ↦
-    (contDiff_iteratedFDeriv_apply hu _ _).continuous.enorm.measurable
+    (contDiff_iteratedFDeriv_apply hu _ _).continuous.eNorm.measurable
   have hvol : (volume.restrict (Icc x (x + 1))) univ ≤ 1 := by
     rw [Measure.restrict_apply_univ, volume_Icc_add_one]
   calc W x * ‖u x‖ₑ ≤ W x * ∑ T : Finset ι, ∫⁻ y in Icc x (x + 1), P T y := by

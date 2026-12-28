@@ -140,7 +140,7 @@ theorem ae_norm_sq_sub_le_ns (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ
       hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) :=
-    (continuous_subtype_val.comp (TorusSobolev.Solenoidal.inclusion (d := d) (t := s)
+    (continuous_subtypeVal.comp (TorusSobolev.Solenoidal.inclusion (d := d) (t := s)
         (by linarith)).continuous
       ).comp_aestronglyMeasurable (h₁.1.aestronglyMeasurable.sub h₂.1.aestronglyMeasurable)
   have hprim : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
@@ -244,7 +244,7 @@ theorem linNS_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (h
       hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) :=
-    (continuous_subtype_val.comp (TorusSobolev.Solenoidal.inclusion (d := d) (t := s)
+    (continuous_subtypeVal.comp (TorusSobolev.Solenoidal.inclusion (d := d) (t := s)
         (by linarith)).continuous
       ).comp_aestronglyMeasurable (h₁.1.aestronglyMeasurable.sub h₂.1.aestronglyMeasurable)
   have hprim : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),

@@ -73,7 +73,7 @@ theorem prod_norm_le_one_fpc (l : List E) (hl : ∀ e ∈ l, ‖e‖ ≤ 1) : (l
       intro h
       simp only [List.map_cons, List.prod_cons]
       obtain ⟨h0, h1⟩ := ih fun x hx ↦ h x (List.mem_cons_of_mem e hx)
-      exact ⟨mul_nonneg (norm_nonneg _) h0, mul_le_one₀ (h e List.mem_cons_self) h0 h1⟩
+      exact ⟨mul_nonneg (norm_nonneg _) h0, (mul_le_of_le_one_left h0 (h e List.mem_cons_self)).trans h1⟩
   exact (this l hl).2
 
 /-- The space slice: `D^m h(s, X)((0, y₁), …, (0, yₘ)) = D^m [h(s, ·)](X)(y₁, …, yₘ)`. -/

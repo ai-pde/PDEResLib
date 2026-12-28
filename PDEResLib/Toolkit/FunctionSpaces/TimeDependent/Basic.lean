@@ -135,7 +135,7 @@ theorem lintegral_enorm_le_eLpNorm (hp : 1 ≤ p)
     ∫⁻ t in Ioo a b, ‖f t‖ₑ ≤
       eLpNorm f p (volume.restrict (Ioo a b)) * ENNReal.ofReal (b - a) ^ (1 - p.toReal⁻¹) := by
   have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp hf
-  rwa [eLpNorm_one_eq_lintegral_enorm (by fun_prop), Measure.restrict_apply_univ, Real.volume_Ioo,
+  rwa [eLpNorm_one_eq_lintegral_eNorm (by fun_prop), Measure.restrict_apply_univ, Real.volume_Ioo,
     ENNReal.toReal_one, div_one, one_div] at h
 
 /-- **Hölder's inequality on a bounded interval**: for `1 ≤ p` and `f ∈ Lᵖ(a, b)`,
@@ -147,7 +147,7 @@ theorem setIntegral_norm_le_eLpNorm (hab : a ≤ b) (hp : 1 ≤ p)
   have hr : 0 ≤ 1 - p.toReal⁻¹ := by
     rw [sub_nonneg, ← ENNReal.toReal_inv]
     exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using ENNReal.inv_le_one.2 hp)
-  rw [integral_norm_eq_lintegral_enorm hf.aestronglyMeasurable, mul_comm]
+  rw [integral_norm_eq_lintegral_eNorm hf.aestronglyMeasurable, mul_comm]
   refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top
     (ENNReal.rpow_ne_top_of_nonneg hr ENNReal.ofReal_ne_top))
       (lintegral_enorm_le_eLpNorm hp hf.aestronglyMeasurable)).trans_eq ?_
@@ -187,10 +187,10 @@ theorem integral_norm_mul_norm_le {Y : Type*} [NormedAddCommGroup Y] {q : ℝ≥
     (Eventually.of_forall fun t ↦ by
       rw [← ofReal_norm, Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _)),
         ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm, one_mul])
-  rw [one_mul, eLpNorm_one_eq_lintegral_enorm hm] at h
+  rw [one_mul, eLpNorm_one_eq_lintegral_eNorm hm] at h
   calc ∫ t, ‖f t‖ * ‖g t‖ ∂μ = ∫ t, ‖‖f t‖ * ‖g t‖‖ ∂μ :=
         integral_congr_ae (Eventually.of_forall fun t ↦ (Real.norm_of_nonneg (by positivity)).symm)
-    _ = (∫⁻ t, ‖‖f t‖ * ‖g t‖‖ₑ ∂μ).toReal := integral_norm_eq_lintegral_enorm hm
+    _ = (∫⁻ t, ‖‖f t‖ * ‖g t‖‖ₑ ∂μ).toReal := integral_norm_eq_lintegral_eNorm hm
     _ ≤ _ := by
       rw [← ENNReal.toReal_mul]
       exact ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) h

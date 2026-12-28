@@ -70,7 +70,7 @@ theorem memSobolev_two_iff (s : ℝ) (u : 𝓢'(V, ℂ)) :
     obtain ⟨C, hC, h⟩ := χ.exists_besovNorm_le_sobolev s
     refine (h u).trans_lt (ENNReal.mul_lt_top hC.lt_top ?_)
     rw [hf, distLpNorm_coe]
-    exact enorm_lt_top
+    exact eNorm_lt_top
   · intro hu
     obtain ⟨C, hC, h⟩ := χ.exists_sobolev_le_besovNorm s
     have hfin : distLpNorm 2 (besselPotential V ℂ s u) ≠ ∞ :=

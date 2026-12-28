@@ -92,7 +92,7 @@ theorem phaseComponentRepresentative_apply {I : PhaseDerivativeSet dx dv}
     (u : PhaseComponents I) (a : PhaseDerivativeIndex I) :
     phaseComponentRepresentative weight u a.val = unweightPhase (weight a.val) (u a) := by
   rcases a with ⟨a, ha⟩
-  rw [phaseComponentRepresentative, dif_pos ha]
+  rw [phaseComponentRepresentative, dite_eq_left ha]
 
 /-- The residual equations are exactly the weak derivative equations of the
 unweighted component representatives. -/

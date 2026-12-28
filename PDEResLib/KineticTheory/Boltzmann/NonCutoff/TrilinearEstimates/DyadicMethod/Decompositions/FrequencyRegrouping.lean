@@ -160,13 +160,13 @@ theorem fourierInteractionPartialSum_eq_grouped {d : ℕ}
         refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
         simp only [D]
         rw [sum_localizedFourierCollisionDensity_separated_eq_low_test χ K ρ F G H T N
-          (Or.inl hgap), if_pos hgap, max_eq_left (by omega : l ≤ p),
+          (Or.inl hgap), ite_eq_left hgap, max_eq_left (by omega : l ≤ p),
           fourierCollisionDensity_mul_real_symbols, mul_assoc]
       · rw [Finset.sum_filter]
         apply Finset.sum_congr rfl
         intro l hl
         by_cases hl₅ : 5 ≤ l
-        · rw [if_pos hl₅]
+        · rw [ite_eq_left hl₅]
           have hidx : M.filter (fun p ↦ p + 5 ≤ l) = Finset.range (l - 5 + 1) := by
             ext j
             have hlN : l < N + 1 := Finset.mem_range.mp hl
@@ -188,7 +188,7 @@ theorem fourierInteractionPartialSum_eq_grouped {d : ℕ}
             apply Finset.filter_false_of_mem
             intro p _
             omega
-          rw [hz, Finset.sum_empty, if_neg hl₅]
+          rw [hz, Finset.sum_empty, ite_eq_right hl₅]
     · apply Finset.sum_congr rfl
       intro p _
       have hfilter (l : ℕ) (hl : l ∈ S p) :
@@ -248,7 +248,7 @@ theorem sum_filter_gap_le_tsum {r : ℕ} (S : Finset ℕ) (A : ℕ → ℕ → �
     exact Prod.ext (by omega) h₂
   have hB (x : ℕ × ℕ) (hx : x ∈ D) : B (e x) = A x.2 x.1 := by
     have h := (Finset.mem_filter.mp hx).2
-    simp only [B, e, if_pos (show r ≤ x.1 - x.2 by omega),
+    simp only [B, e, ite_eq_left (show r ≤ x.1 - x.2 by omega),
       show x.2 + (x.1 - x.2) = x.1 by omega]
   calc
     _ = ∑ x ∈ D, A x.2 x.1 := by
@@ -256,7 +256,7 @@ theorem sum_filter_gap_le_tsum {r : ℕ} (S : Finset ℕ) (A : ℕ → ℕ → �
     _ = ∑ y ∈ D.image e, B y := by
       rw [Finset.sum_image he]
       exact Finset.sum_congr rfl fun x hx ↦ (hB x hx).symm
-    _ ≤ ∑' y, B y := ENNReal.sum_le_tsum _
-    _ = _ := ENNReal.tsum_prod'
+    _ ≤ ∑' y, B y := sum_le_tsum _
+    _ = _ := tsum_prod'
 
 end KineticTheory.Boltzmann

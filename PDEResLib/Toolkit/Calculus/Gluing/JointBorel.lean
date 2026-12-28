@@ -155,7 +155,7 @@ theorem locSummableDerivs_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 
   · rw [← summable_nat_add_iff (j₀ + k + 1)]
     have e : (fun j ↦ u (j + (j₀ + k + 1))) = fun j ↦ S / ((j + (j₀ + k + 1) - k)! : ℝ) := by
       funext j
-      simp only [u, if_pos (by omega : j₀ + k + 1 ≤ j + (j₀ + k + 1))]
+      simp only [u, ite_eq_left (by omega : j₀ + k + 1 ≤ j + (j₀ + k + 1))]
     rw [e]
     have h := (summable_nat_add_iff j₀).2 (summable_inv_factorial_sub S k)
     convert h using 2 with j
@@ -255,7 +255,7 @@ theorem iteratedFDeriv_slice_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ 
     · rw [← summable_nat_add_iff (j₀ + 1)]
       have e : (fun j ↦ u (j + (j₀ + 1))) = fun j ↦ A 0 / ((j + (j₀ + 1) - 0)! : ℝ) := by
         funext j
-        simp only [u, if_pos (by omega : j₀ + 1 ≤ j + (j₀ + 1))]
+        simp only [u, ite_eq_left (by omega : j₀ + 1 ≤ j + (j₀ + 1))]
       rw [e]
       have h := (summable_nat_add_iff j₀).2 (summable_inv_factorial_sub (A 0) 0)
       convert h using 2 with j

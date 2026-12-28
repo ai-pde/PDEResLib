@@ -111,7 +111,7 @@ theorem _root_.Besov.Cutoff.tsum_weight_sq_mul_enorm_block_sq_le (χ : Besov.Cut
   set K := ENNReal.ofReal (max (4 ^ s) (5 ^ (-s)))
   calc ∑' j, Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2
       ≤ ∑' j, K * ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 := by
-        refine ENNReal.tsum_le_tsum fun j ↦ ?_
+        refine tsum_le_tsum fun j ↦ ?_
         by_cases hb : χ.block j ξ = 0
         · simp [hb]
         gcongr
@@ -142,7 +142,7 @@ theorem _root_.Besov.Cutoff.ofReal_le_tsum_weight_sq_mul_enorm_block_sq (χ : Be
         simp_rw [mul_comm (‖(_ : ℂ)‖ₑ ^ 2)]
     _ ≤ 3 * ∑' j, K * (Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2) := by
         gcongr 3 * ?_
-        refine ENNReal.tsum_le_tsum fun j ↦ ?_
+        refine tsum_le_tsum fun j ↦ ?_
         by_cases hb : χ.block j ξ = 0
         · simp [hb]
         rw [← mul_assoc]
@@ -192,7 +192,7 @@ theorem distLpNorm_blockOp_sq (u : BesselPotentialSpace E ℂ t 2) (j : ℕ) :
   rw [h1, toDistribution_eq_besselLp_of_zero, Besov.distLpNorm_coe, ← enorm_def,
     enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_mult _ hm u)]
   refine lintegral_congr fun ξ ↦ ?_
-  rw [Real.rpow_zero, ENNReal.ofReal_one, one_mul, enorm_smul, mul_pow]
+  rw [Real.rpow_zero, ENNReal.ofReal_one, one_mul, eNorm_smul, mul_pow]
 
 /-- **Tonelli**: for `u ∈ H^t` (any `t ∈ ℝ`) and every `s`,
 `‖u‖²_{B^s_{2,2}} = ∫ (∑_j 2^{2js} |θ_j(ξ)|²) ‖𝓕u(ξ)‖² dξ`. -/
@@ -208,8 +208,8 @@ theorem besovNorm_sq_eq_lintegral (s : ℝ) (u : BesselPotentialSpace E ℂ t 2)
   · refine tsum_congr fun j ↦ ?_
     rw [← lintegral_const_mul' _ _ (by simp [Besov.Cutoff.weight])]
     simp_rw [mul_assoc]
-  · exact (((hc j).measurable.enorm.pow_const 2).const_mul _).aemeasurable.mul
-      ((aestronglyMeasurable_fourierRep u).enorm.pow_const 2)
+  · exact (((hc j).measurable.eNorm.pow_const 2).const_mul _).aemeasurable.mul
+      ((aestronglyMeasurable_fourierRep u).eNorm.pow_const 2)
 
 /-- **Tonelli** for an `L²` function `h`, every `s`:
 `‖h‖²_{B^s_{2,2}} = ∫ (∑_j 2^{2js} |θ_j(ξ)|²) |𝓕h(ξ)|² dξ` with the `L²` Fourier transform. -/

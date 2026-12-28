@@ -120,7 +120,7 @@ private theorem comp_ofComps₂ {E F : Type*} [NormedAddCommGroup E] [NormedSpac
     (i : Fin m) : component i (ofComps₂ Φ x y) = Φ i x y := by
   simp only [ofComps₂, _root_.sum_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.compL_apply, map_sum, comp_single, Finset.sum_ite_eq, Finset.mem_univ,
-    if_true]
+    ite_true]
 
 /-- The norm of `u` is bounded above by `∑ i, ‖component i u‖`. -/
 private theorem norm_le_sum_comp {t : ℝ} (u : 𝐇[n, m] t) : ‖u‖ ≤ ∑ i, ‖component i u‖ := by

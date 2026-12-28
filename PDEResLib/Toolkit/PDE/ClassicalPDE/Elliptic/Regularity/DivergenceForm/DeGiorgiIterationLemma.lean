@@ -119,7 +119,7 @@ theorem sq_mul_measure_level_set_le_integral {α : Type*} [MeasurableSpace α] {
     ((h - k) ^ 2)
   have hsub : {x | h < u x} ⊆ {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} := by
     intro x hx
-    simp only [Set.mem_setOf_eq] at hx ⊢
+    simp only [Set.mem_ofPred_eq] at hx ⊢
     have h1 : h - k ≤ max (u x - k) 0 := le_max_of_le_left (by linarith)
     exact pow_le_pow_left₀ (by linarith) h1 2
   have hle : (μ.restrict B) {x | h < u x} ≤ (μ.restrict B) {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} :=

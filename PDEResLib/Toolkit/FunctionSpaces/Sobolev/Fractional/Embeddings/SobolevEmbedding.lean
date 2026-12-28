@@ -66,7 +66,7 @@ theorem eLpNorm_le_enorm (hs0 : 0 < s) (hs1 : s < 1) (hsp : s * p < Module.finra
   have hL : eLpNorm u p μ ≤ ‖u‖ₑ := by
     have h : ∀ f : E → F, eLpNorm f p (μ.restrict ((⊤ : Opens E) : Set E)) = eLpNorm f p μ := by
       intro f; rw [restrict_top_eq]
-    rw [coeFn_def, ← h, ← Lp.enorm_def, ← ofReal_norm, ← ofReal_norm]
+    rw [coeFn_def, ← h, ← Lp.eNorm_def, ← ofReal_norm, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (norm_toLp_le u)
   have hS : fracDiffENorm μ univ p s u ≤ ‖u‖ₑ := by
     have hfr : Int.fract s ≠ 0 := by rw [Int.fract_eq_self.2 ⟨hs0.le, hs1⟩]; exact hs0.ne'
@@ -87,7 +87,7 @@ theorem memLp_of_le (hs0 : 0 < s) (hs1 : s < 1) (hsp : s * p < Module.finrank �
   ((memLp_iff_eLpNorm_of_ne_zero 
     (zero_lt_one.trans_le ((Fact.out : (1 : ℝ≥0∞) ≤ p).trans hpq)).ne').2
     ((eLpNorm_le_enorm hs0 hs1 hsp hpq hq u).trans_lt
-      (ENNReal.mul_lt_top (by simp) enorm_lt_top)))
+      (ENNReal.mul_lt_top (by simp) eNorm_lt_top)))
 
 variable [Fact (1 ≤ q)]
 

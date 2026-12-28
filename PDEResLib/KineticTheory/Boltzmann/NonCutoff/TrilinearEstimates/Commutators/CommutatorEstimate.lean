@@ -136,8 +136,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_collisionWeightCommutator_le_
         _ = D * (L β f * L (a + β) g) * H := by unfold D; ac_rfl
         _ ≤ D * W * H := mul_le_mul_left (mul_le_mul_right le_self_add _) _
     rw [← integral_add_compl hN hX]
-    exact (enorm_add_le _ _).trans ((add_le_add hf hn).trans_eq (by simp only [add_mul]))
-  have ht := continuous_enorm.continuousAt.tendsto.comp (hK.tendsto_cutoff_weightCommutator ℓ f g h)
+    exact (eNorm_add_le _ _).trans ((add_le_add hf hn).trans_eq (by simp only [add_mul]))
+  have ht := continuous_eNorm.continuousAt.tendsto.comp (hK.tendsto_cutoff_weightCommutator ℓ f g h)
   have hε : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
   exact le_of_tendsto ht (hε.mono hcut)
 

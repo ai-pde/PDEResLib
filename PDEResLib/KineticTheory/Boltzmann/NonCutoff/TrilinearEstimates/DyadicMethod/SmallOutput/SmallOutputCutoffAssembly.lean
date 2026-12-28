@@ -140,7 +140,7 @@ theorem HasAngularTailBound.enorm_cutoff_signedWeakCollision_add_firstOrder_le
       have hw : postVel v vs σ - v = -d σ := postVel_sub_self_eq_neg v vs σ
       have hc : ‖d σ‖ ≤ L⁻¹ ↔ L * ‖d σ‖ ≤ 1 := by
         rw [← one_div, le_div_iff₀ hL, mul_comm]
-      simp only [F, A, E, c, B, J, rel, pre, w, a, K', Set.indicator_apply, Set.mem_setOf_eq,
+      simp only [F, A, E, c, B, J, rel, pre, w, a, K', Set.indicator_apply, Set.mem_ofPred_eq,
         hw, norm_neg, hc, map_neg, map_smul, smul_eq_mul, smallDisplacementIndicator]
       split_ifs <;> ring
     rw [integral_congr_ae (ae_of_all _ hform), integral_const_mul,
@@ -152,19 +152,19 @@ theorem HasAngularTailBound.enorm_cutoff_signedWeakCollision_add_firstOrder_le
         rw [hswap F hF]
         simp_rw [hFeq, integral_neg, neg_neg]]
   rw [← sub_eq_add_neg, ← integral_sub hi hF]
-  apply (enorm_integral_le_lintegral_enorm _).trans
-  rw [lintegral_prod _ hR.aestronglyMeasurable.enorm]
+  apply (eNorm_integral_le_lintegral_eNorm _).trans
+  rw [lintegral_prod _ hR.aestronglyMeasurable.eNorm]
   refine lintegral_mono_ae ?_
   filter_upwards [hR.prod_right_ae] with vs hvs
-  rw [lintegral_prod _ hvs.aestronglyMeasurable.enorm]
+  rw [lintegral_prod _ hvs.aestronglyMeasurable.eNorm]
   refine lintegral_mono fun v ↦ lintegral_mono fun σ ↦ ?_
   let x : X := (vs, v, σ)
   have heq : R x = c x * H (pre x) * cutoffTestRemainder T L⁻¹ (pre x) (w x) := by
     have hTd : Td (pre x) = fderiv ℝ T (pre x) := rfl
-    simp only [R, I, F, D, J, A, E, Set.indicator_apply, Set.mem_setOf_eq, cutoffTestRemainder]
+    simp only [R, I, F, D, J, A, E, Set.indicator_apply, Set.mem_ofPred_eq, cutoffTestRemainder]
     split_ifs <;> (try rw [hTd]) <;> ring
-  rw [heq, enorm_mul, enorm_mul]
-  simp only [c, enorm_mul, Real.enorm_eq_ofReal (K'.ang_nonneg _), B, rel, pre, w]
+  rw [heq, eNorm_mul, eNorm_mul]
+  simp only [c, eNorm_mul, Real.eNorm_eq_ofReal (K'.ang_nonneg _), B, rel, pre, w]
   exact le_of_eq (by ac_rfl)
 
 end KineticTheory.Boltzmann.NonCutoff

@@ -28,7 +28,7 @@ theorem eLpNorm_lineDerivOp_le_of_fourier_support_ball
   have hA : 0 ≤ A := by dsimp [A]; positivity
   rw [← LittlewoodPaleySquare.eLpNorm_fourier_eq_of_integrable (∂_{m} f : 𝓢(V, ℂ)).integrable,
     ← LittlewoodPaleySquare.eLpNorm_fourier_eq_of_integrable f.integrable,
-    ← Real.enorm_eq_ofReal hA, ← eLpNorm_const_smul]
+    ← Real.eNorm_eq_ofReal hA, ← eLpNorm_const_smul]
   refine eLpNorm_mono (𝓕 (∂_{m} f : 𝓢(V, ℂ))).continuous.aestronglyMeasurable ?_
   intro ξ
   rw [← SchwartzMap.fourier_coe, FourierSchwartz.fourier_lineDerivOp_apply,
@@ -300,7 +300,7 @@ theorem eLpNorm_fderiv_re_top_le_of_fourier_support_ball
         SchwartzMap.fourier_coe, hz, smul_zero]
     have hD : eLpNorm D ∞ volume ≤ A * eLpNorm D 2 volume := by
       rw [eLpNorm_exponent_top D.continuous.aestronglyMeasurable]
-      exact eLpNormEssSup_le_of_ae_enorm_bound
+      exact eLpNormEssSup_le_of_ae_eNorm_bound
         (ae_enorm_schwartz_le_of_fourier_support_ball D hR hs)
     have hl := eLpNorm_lineDerivOp_le_of_fourier_support_ball f (b i) hR.le
       (fun ξ hξ ↦ (hf ξ hξ).le)

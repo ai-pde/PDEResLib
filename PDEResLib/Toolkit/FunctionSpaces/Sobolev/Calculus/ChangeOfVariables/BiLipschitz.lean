@@ -221,7 +221,7 @@ theorem ae_inv_pow_le_abs_det_fderiv_of_leftInvOn (hU : IsOpen U) (hV : IsOpen V
   have hS' : ∀ᵐ x ∂μ, x ∈ U → DifferentiableAt ℝ S (T x) := by
     rw [ae_iff]
     refine measure_mono_null (fun x hx ↦ ?_) h0
-    simp only [mem_setOf_eq, Classical.not_imp] at hx
+    simp only [mem_ofPred_eq, Classical.not_imp] at hx
     exact ⟨T x, ⟨hmaps hx.1, hx.2⟩, hleft hx.1⟩
   filter_upwards [hT.ae_differentiableAt_of_isOpen (μ := μ) hU, hS'] with x hTx hSx hx
   exact inv_pow_le_abs_det_fderiv hU hx (hTx hx) (hSx hx) hleft
@@ -247,7 +247,7 @@ theorem map_restrict_le_of_leftInvOn_of_lipschitzOnWith (hU : IsOpen U) (hV : Is
   rw [Measure.le_iff]
   intro t ht
   rw [Measure.map_apply_of_aemeasurable (hTc.aemeasurable hU.measurableSet) ht,
-    Measure.restrict_apply' hU.measurableSet, Measure.smul_apply, smul_eq_mul,
+    Measure.restrict_apply' hU.measurableSet, smul_apply, smul_eq_mul,
     Measure.restrict_apply ht]
   calc μ (T ⁻¹' t ∩ U) ≤ μ (S '' (t ∩ V)) :=
         measure_mono fun x hx ↦ ⟨T x, ⟨hx.1, hmaps hx.2⟩, hleft hx.2⟩
@@ -262,7 +262,7 @@ theorem restrict_image_le_map_restrict_of_lipschitzOnWith (hU : IsOpen U)
     μ.restrict (T '' U) ≤ ENNReal.ofReal ((L : ℝ) ^ finrank ℝ E) • (μ.restrict U).map T := by
   rw [Measure.le_iff]
   intro t ht
-  rw [Measure.restrict_apply ht, Measure.smul_apply, smul_eq_mul,
+  rw [Measure.restrict_apply ht, smul_apply, smul_eq_mul,
     Measure.map_apply_of_aemeasurable (hT.continuousOn.aemeasurable hU.measurableSet) ht,
     Measure.restrict_apply' hU.measurableSet]
   calc μ (t ∩ T '' U) ≤ μ (T '' (T ⁻¹' t ∩ U)) := by

@@ -50,7 +50,7 @@ def expL (B : W →L[ℂ] W) (t : ℝ) : W →L[ℂ] W := exp (t • B)
 
 /-- `expL B (s + t)` equals `expL B s * expL B t`. -/
 theorem expL_add (B : W →L[ℂ] W) (s t : ℝ) : expL B (s + t) = expL B s * expL B t := by
-  haveI := FiniteDimensional.complete ℂ W
+  haveI := FiniteDimensional.completeSpace ℂ W
   letI : NormedAlgebra ℚ (W →L[ℂ] W) := NormedAlgebra.restrictScalars ℚ ℂ _
   rw [expL, expL, expL, add_smul,
     NormedSpace.exp_add_of_commute ((Commute.refl B).smul_left s |>.smul_right t)]
@@ -70,7 +70,7 @@ theorem expL_sub_apply (B : W →L[ℂ] W) (s t : ℝ) (v : W) :
 
 /-- The derivative of `expL B` at `t` is `expL B t * B`. -/
 theorem hasDerivAt_expL (B : W →L[ℂ] W) (t : ℝ) : HasDerivAt (expL B) (expL B t * B) t := by
-  haveI := FiniteDimensional.complete ℂ W
+  haveI := FiniteDimensional.completeSpace ℂ W
   exact hasDerivAt_exp_smul_const (𝕂 := ℝ) B t
 
 /-- The derivative of `(fun τ : ℝ ↦ expL B (-τ))` at `t` is `-(expL B (-t) * B)`. -/
@@ -185,7 +185,7 @@ theorem gen_mem_range (v : H) (hv : v ∈ LinearMap.range (Q : H →ₗ[ℂ] H))
     T.generator ⟨v, hd⟩ ∈ LinearMap.range (Q : H →ₗ[ℂ] H) := by
   haveI := hfin
   have hVc : IsClosed ((LinearMap.range (Q : H →ₗ[ℂ] H) : Submodule ℂ H) : Set H) :=
-    Submodule.closed_of_finiteDimensional _
+    Submodule.isClosed_of_finiteDimensional _
   refine hVc.mem_of_tendsto (T.hasGenAt_generator ⟨v, hd⟩) ?_
   filter_upwards [self_mem_nhdsWithin] with h' hh'
   exact Submodule.smul_mem _ _ (Submodule.sub_mem _ (T_mem_range T Q hQ hcomm

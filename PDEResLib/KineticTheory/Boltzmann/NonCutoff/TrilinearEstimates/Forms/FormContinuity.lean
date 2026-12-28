@@ -197,8 +197,8 @@ private theorem NonCutoff.IsPowerLawNonCutoff.tendsto_pairing_sub_zero
   change ‖smoothCollisionPairing K (F i) (G i) (H i) -
     smoothCollisionPairing K (F' i) (G' i) (H' i)‖ₑ ≤ _
   rw [hK.smoothCollisionPairing_sub_eq]
-  exact (enorm_add_le _ _).trans (add_le_add
-    ((enorm_add_le _ _).trans (add_le_add (hB _ _ _) (hB _ _ _))) (hB _ _ _))
+  exact (eNorm_add_le _ _).trans (add_le_add
+    ((eNorm_add_le _ _).trans (add_le_add (hB _ _ _) (hB _ _ _))) (hB _ _ _))
 
 /-- AMUXY JFA 2012, §3. Extend a three-energy bound for the Schwartz collision
 form to every measurable input of finite collision energy. -/
@@ -226,7 +226,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.isCollisionFormLimit_of_energy_bound
       (hF.energy_tendsto.comp fstLim) (hG.energy_tendsto.comp fstLim)
       (hH.energy_tendsto.comp fstLim) (hF.energy_tendsto.comp sndLim)
       (hG.energy_tendsto.comp sndLim) (hH.energy_tendsto.comp sndLim)
-    simpa only [Function.comp_def, Real.dist_eq, ← Real.norm_eq_abs, toReal_enorm, P,
+    simpa only [Function.comp_def, Real.dist_eq, ← Real.norm_eq_abs, toReal_eNorm, P,
       ENNReal.toReal_zero] using (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp he
   obtain ⟨p, hp⟩ := cauchySeq_tendsto_of_complete hc
   have hlim : IsCollisionFormLimit K f g h p := by
@@ -238,7 +238,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.isCollisionFormLimit_of_energy_bound
     have ht : Tendsto (fun i ↦ smoothCollisionPairing K (F' i) (G' i) (H' i) - P i)
         atTop (𝓝 0) := by
       rw [tendsto_iff_norm_sub_tendsto_zero]
-      simpa only [Function.comp_def, toReal_enorm, sub_zero, ENNReal.toReal_zero, P] using hr
+      simpa only [Function.comp_def, toReal_eNorm, sub_zero, ENNReal.toReal_zero, P] using hr
     simpa only [sub_add_cancel, zero_add] using ht.add hp
   rwa [hlim.collisionForm_eq]
 
@@ -295,7 +295,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionForm_le_two_weights
   have hSfin := ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top hNf hJg, ENNReal.mul_ne_top hNg hJf⟩
   have hR := ENNReal.Tendsto.mul (ENNReal.Tendsto.const_mul hS (a := C) (Or.inr hC))
     (Or.inr hJh) (hJ hh hhE hH) (Or.inr (ENNReal.mul_ne_top hC hSfin))
-  exact le_of_tendsto_of_tendsto (hlim.tendsto_approximation hF hG hH).enorm hR
+  exact le_of_tendsto_of_tendsto (hlim.tendsto_approximation hF hG hH).eNorm hR
     (Eventually.of_forall fun n ↦ hcore (F n) (G n) (H n))
 
 /-- Difference approximation on the intersection with ordinary velocity `L²`. -/
@@ -367,13 +367,13 @@ private theorem AMUXY.JFA.energyApproximation_smul {K : CollisionKernel 3} {f : 
   refine ⟨fun n ↦ collisionRoot_ne_top.mp ?_, ?_, fun _ ↦ ?_⟩
   · change J(K, c • (F n : V → ℝ)) ≠ ⊤
     rw [collisionRoot_smul]
-    exact ENNReal.mul_ne_top enorm_ne_top (collisionRoot_ne_top.mpr (hF.finite_energy n))
+    exact ENNReal.mul_ne_top eNorm_ne_top (collisionRoot_ne_top.mpr (hF.finite_energy n))
   · simp_rw [he, collisionRoot_smul]
     simpa only [mul_zero] using ENNReal.Tendsto.const_mul hF.energy_tendsto
-      (a := ‖c‖ₑ) (Or.inr enorm_ne_top)
+      (a := ‖c‖ₑ) (Or.inr eNorm_ne_top)
   · simp_rw [he, eLpNorm_const_smul]
     simpa only [mul_zero] using ENNReal.Tendsto.const_mul (hF.lp_tendsto hf₂)
-      (a := ‖c‖ₑ) (Or.inr enorm_ne_top)
+      (a := ‖c‖ₑ) (Or.inr eNorm_ne_top)
 
 /-- Every triple in the intersection used for whole-space energy estimates
 has a common form-core limit in the range of Theorem 1.2. -/
@@ -451,7 +451,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.collisionForm_smul
       nonIsotropicEnergy K (c • u) ≠ ⊤ := by
     apply collisionRoot_ne_top.mp
     rw [collisionRoot_smul]
-    exact ENNReal.mul_ne_top enorm_ne_top (collisionRoot_ne_top.mpr hu)
+    exact ENNReal.mul_ne_top eNorm_ne_top (collisionRoot_ne_top.mpr hu)
   have L := ((hK.formLimit_of_memLp hγ hf hg hh hf₂ hfE hgE hhE).tendsto_approximation
     hF hG hH).const_mul c
   have L₁ := (hK.formLimit_of_memLp hγ (hf.const_smul c) hg hh
@@ -485,11 +485,11 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_collisionForm_le_two_weights
   have h := (hb hf hg hh hfE hgE hhE).2
   have hp : (γ + 2 * s) / 2 = p := by dsimp only [p]; ring
   rw [hp, ← enorm_weightedVelocityL2 p f, ← enorm_weightedVelocityL2 p g] at h
-  have h₁ := ENNReal.mul_ne_top (show ‖f‖ₑ ≠ ⊤ from enorm_ne_top) (collisionRoot_ne_top.mpr hgE)
-  have h₂ := ENNReal.mul_ne_top (show ‖g‖ₑ ≠ ⊤ from enorm_ne_top) (collisionRoot_ne_top.mpr hfE)
+  have h₁ := ENNReal.mul_ne_top (show ‖f‖ₑ ≠ ⊤ from eNorm_ne_top) (collisionRoot_ne_top.mpr hgE)
+  have h₂ := ENNReal.mul_ne_top (show ‖g‖ₑ ≠ ⊤ from eNorm_ne_top) (collisionRoot_ne_top.mpr hfE)
   have hfin := ENNReal.mul_ne_top (ENNReal.mul_ne_top hC (ENNReal.add_ne_top.mpr ⟨h₁, h₂⟩))
     (collisionRoot_ne_top.mpr hhE)
-  simpa only [ENNReal.toReal_mul, ENNReal.toReal_add h₁ h₂, toReal_enorm]
+  simpa only [ENNReal.toReal_mul, ENNReal.toReal_add h₁ h₂, toReal_eNorm]
     using ENNReal.toReal_mono hfin h
 
 /-- A one-sided product form of Theorem 1.2, with the ordinary `L²`
@@ -590,9 +590,9 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_collisionForm_of_tendsto_sub
       (collisionEnergy_sub_ne_top hFm hf hFe hfE) hGe hHe
     have b₂ := hB hf (hGm.sub hg) hHm hf₂ hfE (collisionEnergy_sub_ne_top hGm hg hGe hgE) hHe
     have b₃ := hB hf hg (hHm.sub hh) hf₂ hfE hgE (collisionEnergy_sub_ne_top hHm hh hHe hhE)
-    exact (enorm_add_le _ _).trans (add_le_add
-      ((enorm_add_le _ _).trans (add_le_add b₁ b₂)) b₃)
-  simpa only [Function.comp_def, toReal_enorm, ENNReal.toReal_zero]
+    exact (eNorm_add_le _ _).trans (add_le_add
+      ((eNorm_add_le _ _).trans (add_le_add b₁ b₂)) b₃)
+  simpa only [Function.comp_def, toReal_eNorm, ENNReal.toReal_zero]
     using (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hbound
 
 end KineticTheory.Boltzmann

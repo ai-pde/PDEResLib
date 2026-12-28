@@ -127,7 +127,7 @@ variable [FiniteDimensional ℝ E]
 /-- **Construction of the local flow and of the variational solution** (Picard–Lindelöf). -/
 theorem exists_flowSetup {F : E → E} (hF : ContDiff ℝ 1 F) (x₀ : E) :
     ∃ (C M ε : ℝ) (α : E → ℝ → E) (Y : E → ℝ → E →L[ℝ] E), FlowSetup F x₀ C M ε α Y := by
-  haveI : CompleteSpace E := FiniteDimensional.complete ℝ E
+  haveI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   haveI : ProperSpace E := FiniteDimensional.proper ℝ E
   have hFc : Continuous F := hF.continuous
   have hDc : Continuous (fderiv ℝ F) := hF.continuous_fderiv one_ne_zero

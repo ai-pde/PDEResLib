@@ -68,13 +68,13 @@ theorem ae_tendsto_lintegral_enorm_sub_rpow_div {H : Type*} [NormedAddCommGroup 
     rw [ae_ball_iff htc]
     intro c _
     refine v.ae_tendsto_lintegral_div ?_ ?_
-    · exact (((hG'.sub stronglyMeasurable_const).enorm.pow_const q).indicator
+    · exact (((hG'.sub stronglyMeasurable_const).eNorm.pow_const q).indicator
         measurableSet_ball).aemeasurable
     · haveI : IsFiniteMeasure (μ.restrict (ball (0 : E) N)) :=
         isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
       have hm : MemLp (fun y ↦ G' y - c) (ENNReal.ofReal q) (μ.restrict (ball (0 : E) N)) :=
         ((hG.ae_eq hGG').restrict _).sub (memLp_const c)
-      have := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top (by simpa using hq0) (by simp)
+      have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by simpa using hq0) (by simp)
         hm.eLpNorm_lt_top
       rw [ENNReal.toReal_ofReal hq0.le] at this
       simp only [φ, lintegral_indicator measurableSet_ball]
@@ -111,7 +111,7 @@ theorem ae_tendsto_lintegral_enorm_sub_rpow_div {H : Type*} [NormedAddCommGroup 
     obtain ⟨c, hct, hc⟩ := EMetric.mem_closure_iff.1 hx' (η ^ q⁻¹)
       (ENNReal.rpow_pos_of_nonneg hη (by positivity))
     refine ⟨c, hct, ?_⟩
-    rw [← edist_eq_enorm_sub]
+    rw [← eDist_eq_eNorm_sub]
     calc edist (G' x) c ^ q < (η ^ q⁻¹) ^ q := ENNReal.rpow_lt_rpow hc hq0
       _ = η := ENNReal.rpow_inv_rpow hq0.ne' η
   filter_upwards [(tendsto_order.1 (M c hct)).2 η hc, self_mem_nhdsWithin] with r hr hr0
@@ -125,7 +125,7 @@ theorem ae_tendsto_lintegral_enorm_sub_rpow_div {H : Type*} [NormedAddCommGroup 
     _ ≤ ∫⁻ y in closedBall x r, 2 ^ (q - 1) * (‖G' y - c‖ₑ ^ q + ‖G' x - c‖ₑ ^ q) ∂μ := by
         refine lintegral_mono fun y ↦ ?_
         refine (ENNReal.rpow_le_rpow ?_ hq0.le).trans (ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq)
-        simp only [← edist_eq_enorm_sub]
+        simp only [← eDist_eq_eNorm_sub]
         exact edist_triangle_right _ _ _
     _ = 2 ^ (q - 1) * ((∫⁻ y in closedBall x r, ‖G' y - c‖ₑ ^ q ∂μ) +
           ‖G' x - c‖ₑ ^ q * μ (closedBall x r)) := by
@@ -246,7 +246,7 @@ private theorem MemWkp.ae_hasFDerivAt_of_isBounded {B : Opens E}
             exact eLpNorm_mono_measure _ (Measure.restrict_mono
               (by simpa only [add_sub_cancel_left] using hmx) le_rfl)
         _ = (∫⁻ y in closedBall x (2 * ‖h‖), ‖G y - G x‖ₑ ^ q.toReal ∂μ) ^ (1 / q.toReal) :=
-            eLpNorm_eq_lintegral_rpow_enorm_toReal (by positivity) hqt
+            eLpNorm_eq_lintegral_rpow_eNorm_toReal (by positivity) hqt
               (hG.aestronglyMeasurable.restrict.sub aestronglyMeasurable_const)
         _ = _ := by
             rw [← Measure.addHaar_closedBall μ x (by positivity)]

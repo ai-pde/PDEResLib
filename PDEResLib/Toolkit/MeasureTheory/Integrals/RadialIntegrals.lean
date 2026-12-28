@@ -86,13 +86,13 @@ theorem lintegral_fun_norm_addHaar [Nontrivial E] {f : ℝ → ℝ≥0∞} (hf :
     _ = μ.toSphere univ * ∫⁻ r, f r ∂(Measure.volumeIoiPow (finrank ℝ E - 1)) := by
         have h := lintegral_prod (μ := μ.toSphere)
           (ν := Measure.volumeIoiPow (finrank ℝ E - 1)) (fun x ↦ f x.2.1)
-          (hf.comp (measurable_subtype_coe.comp measurable_snd)).aemeasurable
+          (hf.comp (measurable_subtypeVal.comp measurable_snd)).aemeasurable
         simp only at h
         rw [h, lintegral_const, mul_comm]
     _ = _ := by
         have h := lintegral_withDensity_eq_lintegral_mul (Measure.comap Subtype.val volume)
           (f := fun r : Ioi (0 : ℝ) ↦ ENNReal.ofReal (r.1 ^ (finrank ℝ E - 1))) (by fun_prop)
-          (g := fun r ↦ f r.1) (hf.comp measurable_subtype_coe)
+          (g := fun r ↦ f r.1) (hf.comp measurable_subtypeVal)
         rw [Measure.toSphere_apply_univ, Measure.volumeIoiPow, h,
           ← lintegral_subtype_comap measurableSet_Ioi]
         rfl
@@ -164,13 +164,13 @@ theorem annulus_rpow_factor_le {N R q : ℝ} (hN : 0 < N) (hR : 0 < R) :
       else if q = 0 then Real.log R + Real.log N
       else N ^ (-q) / (-q) := by
   rcases lt_trichotomy q 0 with hq | hq | hq
-  · simp only [hq.ne, if_false, hq.not_gt]
+  · simp only [hq.ne, ite_false, hq.not_gt]
     rw [← neg_div_neg_eq, neg_sub, Real.inv_rpow hN.le, ← Real.rpow_neg hN.le]
     exact div_le_div_of_nonneg_right (sub_le_self _ (Real.rpow_nonneg hR.le _)) (by linarith)
   · subst q
-    simp only [if_true, lt_self_iff_false, if_false]
+    simp only [ite_true, lt_self_iff_false, ite_false]
     rw [div_inv_eq_mul, Real.log_mul hR.ne' hN.ne']
-  · simp only [hq, hq.ne', if_false, if_true]
+  · simp only [hq, hq.ne', ite_false, ite_true]
     exact div_le_div_of_nonneg_right (sub_le_self _ (Real.rpow_nonneg (inv_nonneg.mpr hN.le) _))
       hq.le
 
@@ -202,8 +202,8 @@ theorem rpow_mul_sqrt_annulus_rpow_factor_le {a q R : ℝ} (hR : 1 ≤ R) :
   · refine ⟨Real.sqrt ((-q)⁻¹), Real.sqrt_nonneg _, fun N hN ↦ ?_⟩
     have hN₀ : 0 < N := zero_lt_one.trans_le hN
     have h := annulus_rpow_factor_le (q := q) hN₀ hR₀
-    simp only [hq.not_gt, hq.ne, if_false] at h
-    simp only [hq.ne, if_false, hq, if_true]
+    simp only [hq.not_gt, hq.ne, ite_false] at h
+    simp only [hq.ne, ite_false, hq, ite_true]
     refine (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt h) (Real.rpow_nonneg hN₀.le _)).trans_eq ?_
     rw [div_eq_mul_inv, Real.sqrt_mul (Real.rpow_nonneg hN₀.le _),
       Real.sqrt_eq_rpow (N ^ (-q)), ← Real.rpow_mul hN₀.le]
@@ -214,7 +214,7 @@ theorem rpow_mul_sqrt_annulus_rpow_factor_le {a q R : ℝ} (hR : 1 ≤ R) :
     have hl := Real.log_nonneg hN
     have hlR := Real.log_nonneg hR
     have h := annulus_rpow_factor_le (q := 0) (zero_lt_one.trans_le hN) hR₀
-    simp only [lt_self_iff_false, if_false, if_true] at h ⊢
+    simp only [lt_self_iff_false, ite_false, ite_true] at h ⊢
     have h' : Real.log (R / N⁻¹) ≤ (1 + Real.log R) * (1 + Real.log N) := by
       exact h.trans (by nlinarith [mul_nonneg hl hlR])
     refine (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt h') (by positivity)).trans_eq ?_
@@ -222,7 +222,7 @@ theorem rpow_mul_sqrt_annulus_rpow_factor_le {a q R : ℝ} (hR : 1 ≤ R) :
     ring
   · refine ⟨Real.sqrt (R ^ q / q), Real.sqrt_nonneg _, fun N hN ↦ ?_⟩
     have h := annulus_rpow_factor_le (q := q) (zero_lt_one.trans_le hN) hR₀
-    simp only [hq, hq.ne', hq.not_gt, if_true, if_false] at h ⊢
+    simp only [hq, hq.ne', hq.not_gt, ite_true, ite_false] at h ⊢
     rw [mul_comm]
     exact mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt h) (by positivity)
 
@@ -256,20 +256,20 @@ theorem rpow_mul_sqrt_annulus_rpow_factor_le_of_one_le {a q R : ℝ}
   rw [mul_assoc]
   apply mul_le_mul_of_nonneg_left _ hC
   rcases lt_trichotomy q 0 with hq | rfl | hq
-  · simp only [hq, if_true]
+  · simp only [hq, ite_true]
     rcases lt_trichotomy (a + q / 2) 1 with hb | hb | hb
-    · simp only [hb, if_true]
+    · simp only [hb, ite_true]
       exact le_mul_of_one_le_left (by positivity) hD
-    · simp only [hb, lt_self_iff_false, if_false, if_true]
+    · simp only [hb, lt_self_iff_false, ite_false, ite_true]
       refine (ht (by linarith)).trans ?_
       exact (le_mul_of_one_le_right (by positivity) hlog).trans
         (le_mul_of_one_le_left (by positivity) hD)
-    · simp only [hb.not_gt, hb.ne', if_false]
+    · simp only [hb.not_gt, hb.ne', ite_false]
       exact (ht (by linarith)).trans (le_mul_of_one_le_left (by positivity) hD)
-  · simp only [lt_self_iff_false, if_false, if_true, zero_div, add_zero, ha.not_gt]
+  · simp only [lt_self_iff_false, ite_false, ite_true, zero_div, add_zero, ha.not_gt]
     obtain rfl | ha' := ha.eq_or_lt
     · simp [Real.rpow_neg_one, D]
-    · simp only [ha'.ne', if_false, D, ha', if_true]
+    · simp only [ha'.ne', ite_false, D, ha', ite_true]
       let ε : ℝ := 2 * (a - 1)
       have hε : 0 < ε := by dsimp [ε]; linarith
       have hpow : 1 ≤ N ^ ε := Real.one_le_rpow hN hε.le
@@ -286,7 +286,7 @@ theorem rpow_mul_sqrt_annulus_rpow_factor_le_of_one_le {a q R : ℝ}
           rw [← Real.rpow_add hN₀, show -a + ε * (1 / 2) = -1 by dsimp [ε]; ring,
             Real.rpow_neg_one]
   · have hb : 1 < a + q / 2 := by linarith
-    simp only [hq.not_gt, hq.ne', if_false, hb.not_gt, hb.ne']
+    simp only [hq.not_gt, hq.ne', ite_false, hb.not_gt, hb.ne']
     exact (ht (by linarith)).trans (le_mul_of_one_le_left (by positivity) hD)
 
 /-- A function supported in a closed ball splits into its open-ball and upper-annulus
@@ -301,7 +301,7 @@ theorem lintegral_eq_ball_add_annulus_of_support_subset_closedBall [Nontrivial E
   rw [← lintegral_indicator hb, ← lintegral_indicator ha, ← lintegral_add_left (hF.indicator hb)]
   apply lintegral_congr_ae
   have hnull : ∀ᵐ x ∂μ, x ∉ sphere (0 : E) r :=
-    ae_iff.mpr (by simpa only [not_not, setOf_mem_eq] using Measure.addHaar_sphere μ (0 : E) r)
+    ae_iff.mpr (by simpa only [not_not, ofPred_mem_eq] using Measure.addHaar_sphere μ (0 : E) r)
   filter_upwards [hnull] with x hx
   have hne : ‖x‖ ≠ r := by simpa using hx
   by_cases hl : ‖x‖ < r
@@ -378,9 +378,9 @@ theorem lintegral_near_far_profile [Nontrivial E] {σ q R : ℝ} (hσ₀ : 0 < �
       (c₁ * ENNReal.ofReal (finrank ℝ E * R ^ ((1 - σ) * q) / ((1 - σ) * q)) +
         c₂ * ENNReal.ofReal (finrank ℝ E * R ^ (-(σ * q)) / (σ * q))) * μ (ball 0 1) := by
   rw [← lintegral_add_compl _ measurableSet_ball,
-    setLIntegral_congr_fun measurableSet_ball fun h hh ↦ if_pos (mem_ball_zero_iff.1 hh),
+    setLIntegral_congr_fun measurableSet_ball fun h hh ↦ ite_eq_left (mem_ball_zero_iff.1 hh),
     setLIntegral_congr_fun measurableSet_ball.compl fun h hh ↦
-      if_neg (by simpa using hh), lintegral_const_mul' _ _ hc₁, lintegral_const_mul' _ _ hc₂,
+      ite_eq_right (by simpa using hh), lintegral_const_mul' _ _ hc₁, lintegral_const_mul' _ _ hc₂,
     lintegral_ball_norm_rpow_near μ hσ₁ hq hR, lintegral_compl_ball_norm_rpow_far μ hσ₀ hq hR]
   ring
 
@@ -404,7 +404,7 @@ theorem lintegral_min_rpow_div_eq {s q a b : ℝ} (hq : 0 ≤ q) (hsq : 0 ≤ s 
     have hmin : min (a * ‖c • k‖) b = b * min ‖k‖ 1 := by
       rw [norm_smul, Real.norm_of_nonneg hc.le, mul_min_of_nonneg _ _ hb.le, mul_one, hc_def,
         ← mul_assoc, mul_div_cancel₀ _ ha.ne']
-    rw [hmin, enorm_smul, Real.enorm_of_nonneg hc.le, ENNReal.ofReal_mul hb.le,
+    rw [hmin, eNorm_smul, Real.eNorm_of_nonneg hc.le, ENNReal.ofReal_mul hb.le,
       ENNReal.mul_rpow_of_nonneg _ _ hq, ENNReal.mul_rpow_of_nonneg _ _ he,
       ENNReal.mul_div_mul_comm
         (Or.inl (ENNReal.rpow_pos (ENNReal.ofReal_pos.2 hc) ENNReal.ofReal_ne_top).ne')
@@ -443,7 +443,7 @@ theorem lintegral_min_norm_rpow_div [Nontrivial E] {s q : ℝ} (hs₀ : 0 < s) (
       ∫⁻ h in ball 0 1, ‖h‖ₑ ^ (q - (finrank ℝ E + s * q)) ∂μ := by
     refine setLIntegral_congr_fun_ae measurableSet_ball (hne.mono fun h h0 hh ↦ ?_)
     rw [mem_ball_zero_iff] at hh
-    rw [min_eq_left hh.le, ofReal_norm, ENNReal.rpow_sub _ _ (enorm_ne_zero.2 h0) enorm_ne_top]
+    rw [min_eq_left hh.le, ofReal_norm, ENNReal.rpow_sub _ _ (eNorm_ne_zero.2 h0) eNorm_ne_top]
   have hfar :
       ∫⁻ h in (ball 0 1)ᶜ, ENNReal.ofReal (min ‖h‖ 1) ^ q / ‖h‖ₑ ^ (finrank ℝ E + s * q) ∂μ =
       ∫⁻ h in (ball 0 1)ᶜ, ‖h‖ₑ ^ (-(finrank ℝ E + s * q)) ∂μ := by
@@ -525,7 +525,7 @@ theorem enorm_fracLipKernel_rpow {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hp : p ≠ 
   rcases eq_or_ne h 0 with rfl | h0
   · simp [fracLipKernel, min_eq_left hB, ENNReal.zero_rpow_of_pos hq]
   have hr : 0 < ‖h‖ := norm_pos_iff.2 h0
-  rw [fracLipKernel, Real.enorm_eq_ofReal (mul_nonneg (Real.rpow_nonneg hr.le _) hm),
+  rw [fracLipKernel, Real.eNorm_eq_ofReal (mul_nonneg (Real.rpow_nonneg hr.le _) hm),
     ENNReal.ofReal_mul (Real.rpow_nonneg hr.le _), ← ENNReal.ofReal_rpow_of_pos hr, ofReal_norm,
     ENNReal.mul_rpow_of_nonneg _ _ hq.le, ← ENNReal.rpow_mul, mul_comm, div_eq_mul_inv,
     ← ENNReal.rpow_neg, ENNReal.toReal_inv]
@@ -610,7 +610,7 @@ theorem eLpNorm_prod_le_of_le_mul {G K H : Type*} [NormedAddCommGroup G] [Normed
     eLpNorm F p (μ'.prod ν) ≤ eLpNorm g p ν * eLpNorm k p ν₀ := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
   have hk' : Measurable fun z : E × E ↦ ‖k (z.1 - z.2)‖ₑ :=
-    hk.enorm.comp (measurable_fst.sub measurable_snd)
+    hk.eNorm.comp (measurable_fst.sub measurable_snd)
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hFm,
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hg,
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hk.aestronglyMeasurable,
@@ -624,11 +624,11 @@ theorem eLpNorm_prod_le_of_le_mul {G K H : Type*} [NormedAddCommGroup G] [Normed
     simpa only [eNorm_norm, ENNReal.mul_rpow_of_nonneg _ _ hq.le] using
       ENNReal.rpow_le_rpow hnorm hq.le
   rw [lintegral_prod_symm (fun z : E × E ↦ ‖g z.2‖ₑ ^ p.toReal * ‖k (z.1 - z.2)‖ₑ ^ p.toReal)
-      (((hg.enorm.pow_const _).comp_snd).mul (hk'.pow_const _).aemeasurable),
-    ← lintegral_mul_const'' _ (hg.enorm.pow_const _)]
+      (((hg.eNorm.pow_const _).comp_snd).mul (hk'.pow_const _).aemeasurable),
+    ← lintegral_mul_const'' _ (hg.eNorm.pow_const _)]
   refine lintegral_mono fun y ↦ ?_
   have hky : Measurable fun x ↦ ‖k (x - y)‖ₑ ^ p.toReal :=
-    (hk.enorm.comp (measurable_id.sub_const y)).pow_const _
+    (hk.eNorm.comp (measurable_id.sub_const y)).pow_const _
   dsimp only
   rw [lintegral_const_mul _ hky, ← lintegral_sub_right_eq_self (fun h ↦ ‖k h‖ₑ ^ p.toReal) y]
   gcongr
@@ -676,11 +676,11 @@ theorem lintegral_prod_norm_sub_rpow_lt_top {U V : Set E} (hU : Bornology.IsBoun
       calc ‖y - x‖ ≤ ‖y‖ + ‖x‖ := norm_sub_le _ _
         _ < 2 * R := by linarith
     calc ∫⁻ y, ‖x - y‖ₑ ^ (-a) ∂(μ.restrict V) ≤ ∫⁻ y in ball x (2 * R), ‖y - x‖ₑ ^ (-a) ∂μ := by
-          simp_rw [enorm_sub_rev x]
+          simp_rw [eNorm_sub_rev x]
           exact lintegral_mono_set hsub
       _ = C := setLIntegral_ball_norm_sub μ (fun h ↦ ‖h‖ₑ ^ (-a)) x _
   have hmeas : Measurable fun z : E × E ↦ ‖z.1 - z.2‖ₑ ^ (-a) :=
-    (measurable_fst.sub measurable_snd).enorm.pow_const _
+    (measurable_fst.sub measurable_snd).eNorm.pow_const _
   calc ∫⁻ z, ‖z.1 - z.2‖ₑ ^ (-a) ∂((μ.restrict U).prod (μ.restrict V))
       = ∫⁻ x in U, ∫⁻ y, ‖x - y‖ₑ ^ (-a) ∂(μ.restrict V) ∂μ := lintegral_prod _ hmeas.aemeasurable
     _ ≤ ∫⁻ x in ball 0 R, ∫⁻ y, ‖x - y‖ₑ ^ (-a) ∂(μ.restrict V) ∂μ :=

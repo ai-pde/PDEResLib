@@ -164,7 +164,7 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥
   simp_rw [e] at hH
   have hmain : X ≤ (K * A ^ (1 / r) * B ^ (1 / r)) * X ^ ((r - 2) / r) := by
     have hug : Integrable (fun x ↦ u x * g x) ν := by
-      have := MemLp.mul' (p := p) (q := q) (r := 1) huL hg
+      have := MemLp.fun_mul (p := p) (q := q) (r := 1) huL hg
       exact memLp_one_iff_integrable.1 this
     calc X = -∫ x in Ω, u x * g x ∂μ := hX
       _ ≤ ∫ x in Ω, |u x| * |g x| ∂μ := by

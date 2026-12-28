@@ -606,8 +606,8 @@ lemma integral_tendsto_of_Lploc_tendsto
               have h_int := hInt_diff i
               calc ∫ x, ‖(f i x - g x) * ψ x‖ ∂μU d U
                   = (eLpNorm (fun x ↦ (f i x - g x) * ψ x) 1 (μU d U)).toReal := by
-                      rw [eLpNorm_one_eq_lintegral_enorm h_int.aestronglyMeasurable]
-                      exact (integral_norm_eq_lintegral_enorm h_int.aestronglyMeasurable)
+                      rw [eLpNorm_one_eq_lintegral_eNorm h_int.aestronglyMeasurable]
+                      exact (integral_norm_eq_lintegral_eNorm h_int.aestronglyMeasurable)
                 _ ≤ (eLpNorm (fun x ↦ f i x - g x) p (μU d U) * C).toReal := by
                       have hR_ne_top :
                           eLpNorm (fun x ↦ f i x - g x) p (μU d U) * C ≠ ⊤ := by

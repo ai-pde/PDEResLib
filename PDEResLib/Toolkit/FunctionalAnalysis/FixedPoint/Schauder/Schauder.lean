@@ -67,19 +67,35 @@ theorem exists_approx_fixedPoint {K : Set X} (hconv : Convex ℝ K) (hne : K.Non
   set L : (T → ℝ) → X := fun w ↦ ∑ i, w i • (i : X) with hLdef
   have hLc : Continuous L := continuous_finsetSum _ fun i _ ↦
     (continuous_apply i).smul continuous_const
-  have hLK : ∀ w ∈ stdSimplex ℝ T, L w ∈ K := fun w hw ↦
+  -- the standard simplex of weights, as a subset of `ℝ^T`
+  set Δ : Set (T → ℝ) := {w | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} with hΔdef
+  have hΔconv : Convex ℝ Δ := by
+    intro v hv w hw a b ha hb hab
+    refine ⟨fun i ↦ add_nonneg (mul_nonneg ha (hv.1 i)) (mul_nonneg hb (hw.1 i)), ?_⟩
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
+      ← Finset.mul_sum, hv.2, hw.2, mul_one, hab]
+  have hΔcomp : IsCompact Δ := by
+    refine (isCompact_Icc (a := (0 : T → ℝ)) (b := 1)).of_isClosed_subset ?_ ?_
+    · have hnonneg : IsClosed {w : T → ℝ | ∀ i, 0 ≤ w i} := by
+        rw [ofPred_forall]
+        exact isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)
+      exact hnonneg.inter
+        (isClosed_eq (continuous_finsetSum _ fun i _ ↦ continuous_apply i) continuous_const)
+    · exact fun w hw ↦ ⟨hw.1, fun i ↦
+        (Finset.single_le_sum (fun j _ ↦ hw.1 j) (Finset.mem_univ i)).trans_eq hw.2⟩
+  have hLK : ∀ w ∈ Δ, L w ∈ K := fun w hw ↦
     hconv.sum_mem (fun i _ ↦ hw.1 i) hw.2 fun i _ ↦ hTK i
   set h : (T → ℝ) → (T → ℝ) := fun w i ↦ μ (A (L w)) i / S (A (L w)) with hhdef
-  have hhmaps : MapsTo h (stdSimplex ℝ T) (stdSimplex ℝ T) := by
+  have hhmaps : MapsTo h Δ Δ := by
     intro w hw
     have hpos := hSpos _ (mem_image_of_mem A (hLK w hw))
     refine ⟨fun i ↦ div_nonneg (hμ0 _ i) hpos.le, ?_⟩
     simp only [hhdef, ← Finset.sum_div]
     exact div_self hpos.ne'
-  have hhc : ContinuousOn h (stdSimplex ℝ T) := by
+  have hhc : ContinuousOn h Δ := by
     intro w hw
     have hpos := hSpos _ (mem_image_of_mem A (hLK w hw))
-    have hAL : ContinuousWithinAt (fun w ↦ A (L w)) (stdSimplex ℝ T) w :=
+    have hAL : ContinuousWithinAt (fun w ↦ A (L w)) Δ w :=
       (hA (L w) (hLK w hw)).comp hLc.continuousWithinAt (fun w hw ↦ hLK w hw)
     refine continuousWithinAt_pi.mpr fun i ↦ ?_
     exact ((hμc i).continuousAt.comp_continuousWithinAt hAL).div
@@ -90,8 +106,8 @@ theorem exists_approx_fixedPoint {K : Set X} (hconv : Convex ℝ K) (hne : K.Non
   have hi₀T : i₀ ∈ T := (Set.Finite.mem_toFinset htfin).mpr hi₀
   obtain ⟨w, hw, hfix⟩ :=
     FixedPoint.Brouwer.exists_fixedPoint_of_isCompact_of_convex_of_finiteDimensional
-      (isCompact_stdSimplex ℝ T)
-      (convex_stdSimplex ℝ T) ⟨_, single_mem_stdSimplex ℝ (⟨i₀, hi₀T⟩ : T)⟩ hhc hhmaps
+      hΔcomp hΔconv
+      ⟨Pi.single ⟨i₀, hi₀T⟩ 1, (Pi.single_nonneg.mpr zero_le_one : (0 : T → ℝ) ≤ _), by simp⟩ hhc hhmaps
   -- the fixed point `x = L w`
   · refine ⟨L w, hLK w hw, ?_⟩
     set v := A (L w) with hvdef

@@ -181,7 +181,7 @@ theorem coe_le_add_edist (a b : ℝ≥0) : (a : ℝ≥0∞) ≤ b + edist a b :=
     _ = b + ((a - b : ℝ≥0) : ℝ≥0∞) := ENNReal.coe_add _ _
     _ ≤ b + edist a b := by
         gcongr
-        rw [edist_nndist, ENNReal.coe_le_coe, NNReal.nndist_eq]
+        rw [eDist_nnDist, ENNReal.coe_le_coe, NNReal.nnDist_eq]
         exact le_max_left _ _
 
 /-- For an `L`-Lipschitz `f ≥ 0` and a coupling `π` of `μ, ν`:

@@ -53,7 +53,7 @@ theorem exists_finset_seminorm_bound (T : 𝓢(E, F) →L[ℝ] G) :
   refine ⟨s, C, C.coe_nonneg, fun φ ↦ ?_⟩
   have h1 : q φ ≤ (C : ℝ) * (s.sup (schwartzSeminormFamily ℝ E F)) φ := by
     have := hC φ
-    rwa [Seminorm.smul_apply, NNReal.smul_def, smul_eq_mul] at this
+    rwa [smul_apply, NNReal.smul_def, smul_eq_mul] at this
   have h2 : (s.sup (schwartzSeminormFamily ℝ E F)) φ ≤
       ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 φ :=
     Seminorm.finset_sup_apply_le (Finset.sum_nonneg fun i _ ↦ apply_nonneg _ _) fun i hi ↦
@@ -127,7 +127,7 @@ theorem HasSchwartzFDerivAt.comp_clm {Φ : P → 𝓢(E, F)} {Φ' : P →L[ℝ] 
     rw [e1, e2]
     have h1 : q ψ ≤ (C : ℝ) * (s.sup (schwartzSeminormFamily ℝ E F)) ψ := by
       have := hC ψ
-      rwa [Seminorm.smul_apply, NNReal.smul_def, smul_eq_mul] at this
+      rwa [smul_apply, NNReal.smul_def, smul_eq_mul] at this
     have h2 : (s.sup (schwartzSeminormFamily ℝ E F)) ψ ≤
         ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 ψ :=
       Seminorm.finset_sup_apply_le (Finset.sum_nonneg fun i _ ↦ apply_nonneg _ _) fun i hi ↦

@@ -174,7 +174,7 @@ theorem continuous_symbol_sphere (i j : Fin n) :
   rw [continuous_iff_continuousAt]
   intro θ
   exact (CZLaplacianSchwartz.contDiffAt_symbol i j
-    (ne_zero_of_mem_sphere one_ne_zero θ)).continuousAt.comp continuous_subtype_val.continuousAt
+    (ne_zero_of_mem_sphere one_ne_zero θ)).continuousAt.comp continuous_subtypeVal.continuousAt
 
 /-- `(fun θ : sphere (0 : Eu) 1 ↦ CZLaplacianSchwartz.symbol i j θ)` is integrable with respect
 to `(volume : Measure Eu)` with respect to `.toSphere`. -/
@@ -218,7 +218,7 @@ theorem integral_sphere_gsym (i j : Fin n) :
       rw [this, integral_const, smul_eq_mul, mul_one]
     simp only [hk, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
     unfold cst
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     rcases Nat.eq_zero_or_pos n with hn | hn
     · subst hn; exact i.elim0
     · have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
@@ -230,7 +230,7 @@ theorem integral_sphere_gsym (i j : Fin n) :
     simp only [symbol_coordReflection hij,
       integral_neg] at h
     unfold cst
-    rw [if_neg hij, mul_zero, sub_zero]
+    rw [ite_eq_right hij, mul_zero, sub_zero]
     linarith
 
 /-- The truncated kernel `K_ε = 𝓕⁻(Ψ_ε g_{ij})`. -/

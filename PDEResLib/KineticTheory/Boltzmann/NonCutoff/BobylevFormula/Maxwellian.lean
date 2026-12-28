@@ -284,7 +284,7 @@ theorem weakCollision_fourierChar_eq_of_kin_eq_one (hK : HasFiniteMomentumTransf
       (Eventually.of_forall fun ε ↦ ?_) (Eventually.of_forall fun ε ↦ ae_of_all _ fun σ ↦ ?_)
       hint.norm (ae_of_all _ fun σ ↦ ?_))
   · exact ((K.measurable_angularTruncation_ang hK.measurable_ang ε).comp
-      ((continuous_const.inner continuous_subtype_val).measurable.div_const _)).aestronglyMeasurable
+      ((continuous_const.inner continuous_subtypeVal).measurable.div_const _)).aestronglyMeasurable
       |>.smul hFc.aestronglyMeasurable
   · rw [norm_smul, norm_smul, Real.norm_of_nonneg ((K.angularTruncation ε).ang_nonneg _),
       Real.norm_of_nonneg (K.ang_nonneg _)]

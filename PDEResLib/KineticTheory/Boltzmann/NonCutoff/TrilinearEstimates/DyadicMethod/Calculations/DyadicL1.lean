@@ -35,7 +35,7 @@ theorem exists_tsum_weight_mul_eLpNorm_block_smul_one_le
   simp_rw [← lintegral_const_mul' _ _ (hfinite _)]
   have hm (j : ℕ) : AEMeasurable (fun x ↦ weight w j * ‖χ.block j x * f x‖ₑ)
       (volume : Measure E) :=
-    (measurable_const.mul (((χ.contDiff_block j).continuous.measurable.mul hf).enorm)).aemeasurable
+    (measurable_const.mul (((χ.contDiff_block j).continuous.measurable.mul hf).eNorm)).aemeasurable
   rw [← lintegral_tsum hm, ← lintegral_const_mul' _ _ (ENNReal.mul_ne_top (by norm_num) hB)]
   refine lintegral_mono fun x ↦ ?_
   obtain ⟨k, hk, -⟩ := χ.exists_window x
@@ -54,9 +54,9 @@ theorem exists_tsum_weight_mul_eLpNorm_block_smul_one_le
         rw [weight, ← ENNReal.ofReal_mul (by positivity)]
         exact ENNReal.ofReal_le_ofReal (two_rpow_le_of_block_ne_zero χ w hz)
       have hcut : ‖χ.block j x‖ₑ ≤ ENNReal.ofReal (2 * χ.supNorm) := by
-        rw [Real.enorm_eq_ofReal_abs]
+        rw [Real.eNorm_eq_ofReal_abs]
         exact ENNReal.ofReal_le_ofReal (χ.abs_block_le j x)
-      simp only [enorm_mul, Real.enorm_eq_ofReal (bracket_rpow_pos x w).le]
+      simp only [eNorm_mul, Real.eNorm_eq_ofReal (bracket_rpow_pos x w).le]
       refine (mul_le_mul' hweight (mul_le_mul' hcut le_rfl)).trans_eq ?_
       dsimp only [B]
       ac_rfl

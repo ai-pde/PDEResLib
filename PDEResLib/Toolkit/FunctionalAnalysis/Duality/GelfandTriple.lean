@@ -156,7 +156,7 @@ theorem not_finiteDimensional (hH : ¬FiniteDimensional ℝ H) : ¬FiniteDimensi
   intro hV
   apply hH
   have hcl : IsClosed (LinearMap.range (G.ι : V →ₗ[ℝ] H) : Set H) :=
-    Submodule.closed_of_finiteDimensional _
+    Submodule.isClosed_of_finiteDimensional _
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hcl
   have hrange : Set.range G.ι = Set.univ := by
     rw [← hcl.closure_eq, G.denseRange.closure_range]

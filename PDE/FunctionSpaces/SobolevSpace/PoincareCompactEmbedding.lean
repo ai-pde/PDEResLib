@@ -230,7 +230,7 @@ theorem eq_zero_of_tendsto_of_zeroSet {μ₀ : ℝ} (hμ₀ : 0 < μ₀) (w : �
       exact hw j
     have h4 := ENNReal.toReal_mono hfin (h2.trans hind)
     refine le_trans (le_of_eq ?_) h4
-    rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal hμ₀.le, toReal_enorm,
+    rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal hμ₀.le, toReal_eNorm,
       Real.norm_eq_abs, Real.sqrt_eq_rpow]
     norm_num
   have hle : |c| * Real.sqrt μ₀ ≤ 0 := le_of_tendsto_of_tendsto' tendsto_const_nhds hL2 hlow

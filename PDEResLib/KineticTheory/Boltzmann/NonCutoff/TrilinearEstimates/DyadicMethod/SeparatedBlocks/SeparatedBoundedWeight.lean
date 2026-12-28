@@ -95,11 +95,11 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_le_of_wei
     exact hb
   have hlim := h.tendsto_signedWeakCollision_angularTruncation_of_schwartz
     (by decide) hs₀ hs hφ P hP hg Hᵣ.integrable T
-  refine le_of_tendsto hlim.enorm ?_
+  refine le_of_tendsto hlim.eNorm ?_
   filter_upwards [Ioo_mem_nhdsGT (show 0 < Real.pi / 2 by positivity)] with ε hε
   rw [h.signedWeakCollision_angularTruncation_eq_partner_first
     (by decide) hε.1 hφ hφi hg Hᵣ T]
-  refine (enorm_add_le _ _).trans ?_
+  refine (eNorm_add_le _ _).trans ?_
   rw [add_mul]
   refine add_le_add ?_ ?_
   · -- The input difference `D₁`, with the bounded weight `|φ(u)| ≤ M u^{-2s}`.

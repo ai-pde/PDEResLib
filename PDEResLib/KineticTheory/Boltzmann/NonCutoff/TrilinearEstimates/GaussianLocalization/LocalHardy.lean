@@ -28,7 +28,7 @@ private theorem volume_ball_vel (r : ℝ) (hr : 0 < r) :
 
 /-- A single velocity point is negligible for Lebesgue measure. -/
 private theorem eventually_vel_ne (x : V) : ∀ᵐ y ∂volume, y ≠ x := by
-  exact ae_iff.mpr (by simpa only [ne_eq, not_not, setOf_eq_eq_singleton] using
+  exact ae_iff.mpr (by simpa only [ne_eq, not_not, ofPred_eq_eq_singleton] using
     (measure_singleton x : (volume : Measure V) {x} = 0))
 
 private def hardyBallKernel (q R : ℝ) (f : V → ℝ) (x y : V) : ℝ≥0∞ :=
@@ -68,7 +68,7 @@ private theorem hardyBall_average (q R : ℝ) (hR : 0 < R) (f : V → ℝ) {x : 
   have hωt : ω ≠ ⊤ := measure_ball_lt_top.ne
   change _ = c * (∫⁻ _ in ball (0 : V) (R * ‖x‖), k x * ‖f x‖ₑ ^ 2)
   have hx₀ : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  have hxt : ‖x‖ₑ ≠ ⊤ := enorm_ne_top
+  have hxt : ‖x‖ₑ ≠ ⊤ := eNorm_ne_top
   have hxE : ‖x‖ₑ ≠ 0 := by simpa using hx
   rw [lintegral_const, Measure.restrict_apply_univ, volume_ball_vel _ (mul_pos hR hx₀),
     Real.mul_rpow hR.le hx₀.le, ENNReal.ofReal_mul (Real.rpow_nonneg hR.le _),
@@ -302,11 +302,11 @@ private theorem lintegral_norm_rpow_mul_schwartz_ne_top {q : ℝ}
   let D := ENNReal.ofReal (SchwartzMap.seminorm ℝ 0 0 f) ^ (2 : ℕ)
   have hB : MeasurableSet B := measurableSet_ball
   have hnear : (∫⁻ x in B, F x) ≤ (∫⁻ x in B, ‖x‖ₑ ^ (-q)) * D := by
-    rw [← lintegral_mul_const _ (measurable_enorm.pow_const _)]
+    rw [← lintegral_mul_const _ (measurable_eNorm.pow_const _)]
     apply lintegral_mono
     intro x
     exact mul_le_mul_right
-      (pow_le_pow_left' (by simpa only [← ofReal_norm] using
+      (pow_le_pow_left (by simpa only [← ofReal_norm] using
         ENNReal.ofReal_le_ofReal (SchwartzMap.norm_le_seminorm ℝ f (x + u))) 2) _
   have hfar : (∫⁻ x in Bᶜ, F x) ≤ ∫⁻ x, ‖f x‖ₑ ^ 2 := by
     rw [← lintegral_add_right_eq_self (fun x : V ↦ ‖f x‖ₑ ^ 2) u]
@@ -379,7 +379,7 @@ theorem exists_lintegral_relative_rpow_schwartz_le_bessel {σ : ℝ}
   rw [Lp.toTemperedDistribution_toLp_eq, ← BesselPotentialSpace.toDistribution_ofSchwartz
     (s := σ) (p := 2)]
   apply mul_le_mul_right
-  exact pow_le_pow_left'
+  exact pow_le_pow_left
     (BesselPotentialSpace.homogeneousSobolevENorm_le_enorm hσ₀.le le_rfl _) 2
 
 /-- A coordinate derivative increases the Bessel order by at most one. -/
@@ -447,11 +447,11 @@ theorem exists_lintegral_relative_rpow_fderiv_le_bessel {σ : ℝ}
   simp only [hsq, Finset.mul_sum]
   have hm (i : Fin (Module.finrank ℝ V)) :
       Measurable (fun x ↦ ‖x - u‖ₑ ^ (-(2 * σ)) * ‖(F i) x‖ₑ ^ (2 : ℕ)) :=
-    ((measurable_enorm.comp (measurable_id.sub_const u)).pow_const _).mul
-      ((F i).continuous.measurable.enorm.pow_const _)
+    ((measurable_eNorm.comp (measurable_id.sub_const u)).pow_const _).mul
+      ((F i).continuous.measurable.eNorm.pow_const _)
   rw [lintegral_finsetSum _ (fun i _ ↦ hm i)]
   refine (Finset.sum_le_sum fun i _ ↦ (hH (F i) u).trans (mul_le_mul_right
-    (pow_le_pow_left' (enorm_ofSchwartz_lineDeriv_le σ (b i) f) 2) A)).trans_eq ?_
+    (pow_le_pow_left (enorm_ofSchwartz_lineDeriv_le σ (b i) f) 2) A)).trans_eq ?_
   simp only [b.norm_eq_one, mul_one, ← show ENNReal.ofReal (2 * Real.pi) = D from rfl,
     mul_pow, ← mul_assoc A, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     show Module.finrank ℝ V = 3 by simp [finrank_euclideanSpace]]

@@ -99,9 +99,9 @@ theorem exists_tendsto_atTop_cos_sin_eq {ω : ℝ} (hω : ω ≠ 0) (θ₀ φ : 
         = (θ₀ - φ) / ω + (2 * Real.pi / |ω|) * (j : ℝ) := by
       intro j
       rcases lt_or_gt_of_ne hω with hneg | hpos
-      · simp only [k, if_neg (not_lt.2 hneg.le), abs_of_neg hneg, Int.cast_neg, Int.cast_natCast]
+      · simp only [k, ite_eq_right (not_lt.2 hneg.le), abs_of_neg hneg, Int.cast_neg, Int.cast_natCast]
         field_simp
-      · simp only [k, if_pos hpos, abs_of_pos hpos, Int.cast_natCast]
+      · simp only [k, ite_eq_left hpos, abs_of_pos hpos, Int.cast_natCast]
         field_simp
     simp_rw [hτ]
     exact tendsto_atTop_add_const_left _ _
@@ -136,7 +136,7 @@ theorem omegaLimitSet_spiral {γ : ℝ → ℝ × ℝ} {lam : ℝ → ℝ} {ω x
     linear_combination (-(lam t ^ 2 * (x₀ ^ 2 + y₀ ^ 2))) * Real.cos_sq_add_sin_sq (ω * t)
   · -- uniform rotation: every point of the circle is a subsequential limit
     intro q hq
-    simp only [mem_setOf_eq] at hq
+    simp only [mem_ofPred_eq] at hq
     set r₀ := Real.sqrt (x₀ ^ 2 + y₀ ^ 2) with hr₀
     have hr₀pos : 0 < r₀ := Real.sqrt_pos.2 h0
     have hr₀sq : r₀ ^ 2 = x₀ ^ 2 + y₀ ^ 2 := Real.sq_sqrt h0.le

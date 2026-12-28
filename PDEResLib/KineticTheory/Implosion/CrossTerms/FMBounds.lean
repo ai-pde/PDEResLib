@@ -520,7 +520,7 @@ theorem topPair_odd_eq {W : MacroField} (hW : ContDiff ℝ ∞ W) (k : ℕ) (X :
     topPair (2 * k + 1) W W X = 3 / 5 * ∑ c : Fin 3, ∑ i,
       fderiv ℝ (lapIter k (FMAux.wc W i)) X (EuclideanSpace.single c 1) ^ 2 := by
   have hodd : ¬ Even (2 * k + 1) := Nat.not_even_two_mul_add_one k
-  simp only [topPair, if_neg hodd, show (2 * k + 1) / 2 = k by omega, macroPair]
+  simp only [topPair, ite_eq_right hodd, show (2 * k + 1) / 2 = k by omega, macroPair]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   have h1 := fderiv_lapIter_clm (ContinuousLinearMap.fst ℝ (Vel 3) (ℝ × ℝ)) hW k X

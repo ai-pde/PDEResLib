@@ -610,7 +610,7 @@ theorem YkInner_add (Wt : SpatialWeight) (B' : Background) (s ν : ℝ) (k : ℕ
     have hpt : ∀ X V, ‖D X V * Dg X V‖ₑ ≤
         ENNReal.ofReal (D X V ^ 2) + ENNReal.ofReal (Dg X V ^ 2) := by
       intro X V
-      rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_add (by positivity) (by positivity)]
+      rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_add (by positivity) (by positivity)]
       refine ENNReal.ofReal_le_ofReal ?_
       rw [abs_mul]
       nlinarith [sq_nonneg (|D X V| - |Dg X V|), sq_abs (D X V), sq_abs (Dg X V),
@@ -635,10 +635,10 @@ theorem YkInner_add (Wt : SpatialWeight) (B' : Background) (s ν : ℝ) (k : ℕ
           ≤ ∫⁻ X, (ENNReal.ofReal (bracket X ^ η) * (∫⁻ V, ENNReal.ofReal (D X V ^ 2)) +
               ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (Dg X V ^ 2)) := by
             refine lintegral_mono fun X ↦ ?_
-            rw [enorm_mul, Real.enorm_eq_ofReal_abs, abs_of_nonneg (Real.rpow_nonneg
+            rw [eNorm_mul, Real.eNorm_eq_ofReal_abs, abs_of_nonneg (Real.rpow_nonneg
               (bracket_pos X).le _), ← mul_add]
             gcongr
-            exact (enorm_integral_le_lintegral_enorm _).trans (hsplit X)
+            exact (eNorm_integral_le_lintegral_eNorm _).trans (hsplit X)
         _ = YNormSq η D + YNormSq η Dg := by
             unfold YNormSq
             exact lintegral_add_left (f := fun X ↦ ENNReal.ofReal (bracket X ^ η) *

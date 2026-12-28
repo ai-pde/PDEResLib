@@ -146,7 +146,7 @@ theorem memLp_particleTestDifference (K : CollisionKernel d)
   rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num]
   simp only [ENNReal.rpow_natCast]
   have he (r : ℝ) : ‖r‖ₑ ^ 2 = ENNReal.ofReal (r ^ 2) := by
-    rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
+    rw [← eNorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
   simp_rw [he]
   apply lt_top_iff_ne_top.mpr
   intro h

@@ -513,7 +513,7 @@ theorem exists_oscillation_decay_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ 
       · have hik' : i ≤ k := Nat.lt_succ_iff.1 hik
         simpa [hik'] using h i hik'
       · obtain rfl : i = k + 1 := le_antisymm hi hik
-        simp only [show ¬ k + 1 ≤ k from Nat.not_succ_le_self k, if_false]
+        simp only [show ¬ k + 1 ≤ k from Nat.not_succ_le_self k, ite_false]
         refine ⟨by ring, fun y hy ↦ ⟨?_, (hbdk y (hsub' hy)).2⟩⟩
         obtain ⟨hy', hry⟩ := hback y hy
         have := hθv _ hy'
@@ -533,7 +533,7 @@ theorem exists_oscillation_decay_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ 
       · have hik' : i ≤ k := Nat.lt_succ_iff.1 hik
         simpa [hik'] using h i hik'
       · obtain rfl : i = k + 1 := le_antisymm hi hik
-        simp only [show ¬ k + 1 ≤ k from Nat.not_succ_le_self k, if_false]
+        simp only [show ¬ k + 1 ≤ k from Nat.not_succ_le_self k, ite_false]
         refine ⟨by ring, fun y hy ↦ ⟨(hbdk y (hsub' hy)).1, ?_⟩⟩
         obtain ⟨hy', hry⟩ := hback y hy
         have := hθv _ hy'

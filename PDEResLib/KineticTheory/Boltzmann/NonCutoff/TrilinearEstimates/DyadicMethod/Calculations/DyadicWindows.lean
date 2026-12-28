@@ -37,11 +37,11 @@ theorem exists_tsum_weight_mul_enorm_ofSchwartz_sum_window_sq_le
   let n (k : ℕ) := ‖L (B k)‖ₑ
   have hn (j : ℕ) : ‖L (∑ k ∈ S j, B k)‖ₑ ≤ ∑ k ∈ S j, n k := by
     rw [map_sum]
-    exact enorm_sum_le _ _
+    exact eNorm_sum_le _ _
   simp_rw [← BesselPotentialSpace.ofSchwartzCLM_apply]
   change ∑' j, (weight w j * ‖L (∑ k ∈ S j, B k)‖ₑ) ^ 2 ≤ _
-  have h := (ENNReal.tsum_le_tsum fun j ↦
-    ENNReal.pow_le_pow_left (mul_le_mul_right (hn j) (weight w j))).trans
+  have h := (tsum_le_tsum fun j ↦
+    pow_le_pow_left (mul_le_mul_right (hn j) (weight w j)) 2).trans
       (tsum_weight_mul_sum_window_sq_le r w S hS n)
   refine h.trans ?_
   rw [mul_assoc]

@@ -106,7 +106,7 @@ theorem enorm_setAverage_sub_setAverage_rpow_le_of_translation {g : E → G}
     refine (enorm_setAverage_sub_rpow_le hA0 hAt hgA _ hP).trans ?_
     rw [← lintegral_const_mul' _ _ (ENNReal.inv_ne_top.2 hB0)]
     gcongr with a
-    rw [enorm_sub_rev]
+    rw [eNorm_sub_rev]
     exact enorm_setAverage_sub_rpow_le hB0 hBt hgB _ hP
   refine hJ.trans ?_
   gcongr
@@ -116,7 +116,7 @@ theorem enorm_setAverage_sub_setAverage_rpow_le_of_translation {g : E → G}
     have h1 : MeasurableSet {q : E × E | q.1 + q.2 ∈ B} := measurable_add hB
     refine Measurable.ite h1 ?_ measurable_const
     exact (((hg.comp_measurable measurable_add).sub
-      (hg.comp_measurable measurable_fst)).enorm).pow_const P
+      (hg.comp_measurable measurable_fst)).eNorm).pow_const P
   have hsub : ∀ a, ∫⁻ b in B, Φ a b ∂μ = ∫⁻ k, Ψ a k ∂μ := fun a ↦ by
     rw [← lintegral_indicator hB]
     exact (lintegral_add_left_eq_self (μ := μ) (B.indicator (Φ a)) a).symm
@@ -301,10 +301,10 @@ theorem exists_ae_edist_setAverage_finiteCone_le_of_hasBallTranslationEstimate (
   set f := T.indicator g with hf_def
   have hf : LocallyIntegrable f μ := by
     refine MemLp.locallyIntegrable ?_ hp
-    rw [memLp_indicator_iff_restrict hT'.nullMeasurableSet, Measure.restrict_toMeasurable_of_sFinite]
+    rw [memLp_indicator_iff_restrict hT'.nullMeasurableSet, Measure.restrict_toMeasurable_of_sfinite]
     exact hg
   set Λ : ℝ≥0∞ := ENNReal.ofReal ((2 * (1 + θ) / θ) ^ finrank ℝ E)
-  filter_upwards [(IsUnifLocDoublingMeasure.vitaliFamily μ 1).ae_tendsto_lintegral_enorm_sub_div
+  filter_upwards [(IsUnifLocDoublingMeasure.vitaliFamily μ 1).ae_tendsto_lintegral_eNorm_sub_div
     hf] with x hx hxU d ρ hd hρ hK
   have hxT : x ∈ T := subset_toMeasurable μ U hxU
   set ρs : ℕ → ℝ := fun N ↦ ρ * (1 / 2) ^ N with hρs_def
@@ -360,7 +360,7 @@ theorem exists_ae_edist_setAverage_finiteCone_le_of_hasBallTranslationEstimate (
             have := measure_closedBall_le_finiteCone (μ := μ) x d (hρs N) hθ
             rwa [← one_mul (ρs N * (1 + θ))] at this
         _ = μ K * (Λ * (μ B)⁻¹) := by ring
-    rw [edist_eq_enorm_sub]
+    rw [eDist_eq_eNorm_sub]
     calc ‖a N - g x‖ₑ ≤ (μ K)⁻¹ * ∫⁻ y in B, ‖f y - f x‖ₑ ∂μ := h1.trans (by gcongr)
       _ ≤ Λ * (μ B)⁻¹ * ∫⁻ y in B, ‖f y - f x‖ₑ ∂μ := by gcongr
       _ = _ := by rw [div_eq_mul_inv]; ring
@@ -373,7 +373,7 @@ theorem exists_ae_edist_setAverage_finiteCone_le_of_hasBallTranslationEstimate (
   -- telescoping
   have hstep : ∀ k : ℕ, edist (a (k + 1)) (a k) ≤ C₁ * ENNReal.ofReal (ρ ^ α) * M * r ^ k :=
     fun k ↦ by
-    rw [edist_eq_enorm_sub,
+    rw [eDist_eq_eNorm_sub,
       show a (k + 1) = ⨍ z in finiteCone x d (ρs k / 2) θ, g z ∂μ by rw [← hρsucc]]
     refine (hC₁b U g M hg hT x x d d (ρs k) (ρs k) hd hd (hρs k) (by linarith [hρs k]) le_rfl
       (by rw [sub_self, norm_zero]; exact (hρs k).le) (hKN k) (hKN k)).trans_eq ?_
@@ -396,7 +396,7 @@ theorem exists_ae_edist_setAverage_finiteCone_le_of_hasBallTranslationEstimate (
       rw [mul_right_comm C₁ (1 - r)⁻¹, mul_right_comm (C₁ * _) (1 - r)⁻¹,
         ← ENNReal.tsum_geometric]
       gcongr
-      exact ENNReal.sum_le_tsum _)
+      exact sum_le_tsum _)
   have ha0 : a 0 = ⨍ z in finiteCone x d ρ θ, g z ∂μ := by simp [ha, hρs_def]
   rw [← ha0]
   exact le_of_tendsto' (hlim.edist tendsto_const_nhds) hbound
@@ -449,8 +449,8 @@ theorem exists_null_enorm_sub_le_of_hasBallTranslationEstimate (hp : 1 ≤ p) (h
     ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity) (by linarith) hα.le)
   have hpow : ENNReal.ofReal (ρ ^ α) = ‖x - y‖ₑ ^ α := by
     rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hρ]
-  rw [← edist_eq_enorm_sub, ← hpow]
-  rw [← edist_eq_enorm_sub] at h₃
+  rw [← eDist_eq_eNorm_sub, ← hpow]
+  rw [← eDist_eq_eNorm_sub] at h₃
   calc edist (g x) (g y) ≤ edist (g x) (⨍ z in finiteCone x dx (ρ / 2) θ, g z ∂μ) +
         edist (⨍ z in finiteCone x dx (ρ / 2) θ, g z ∂μ)
           (⨍ z in finiteCone y dy (ρ / 2) θ, g z ∂μ) +

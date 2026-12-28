@@ -78,7 +78,7 @@ theorem quasilinear_maximal (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < 
     if h : ∃ w, w 0 = u₀ ∧ IsSolutionOn a hs T w then h.choose else fun _ ↦ u₀
   have hW : ∀ T ∈ S, W T 0 = u₀ ∧ IsSolutionOn a hs T (W T) := by
     rintro T ⟨-, h⟩
-    simp only [W, dif_pos h]
+    simp only [W, dite_eq_left h]
     exact h.choose_spec
   have hcons : ∀ T₁ ∈ S, ∀ T₂ ∈ S, ∀ t ∈ Icc 0 T₁, t ≤ T₂ → W T₁ t = W T₂ t := by
     intro T₁ h₁ T₂ h₂ t ht htT₂
@@ -91,7 +91,7 @@ theorem quasilinear_maximal (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < 
   have hwW : ∀ T ∈ S, ∀ t ∈ Icc 0 T, w t = W T t := by
     intro T hT t ht
     have h : ∃ T ∈ S, t ≤ T := ⟨T, hT, ht.2⟩
-    simp only [w, dif_pos h]
+    simp only [w, dite_eq_left h]
     exact hcons _ h.choose_spec.1 T hT t ⟨ht.1, h.choose_spec.2⟩ ht.2
   have hpos : 0 < c / (1 + ‖u₀‖) := div_pos hc (by positivity)
   have hS0 : c / (1 + ‖u₀‖) ∈ S := by

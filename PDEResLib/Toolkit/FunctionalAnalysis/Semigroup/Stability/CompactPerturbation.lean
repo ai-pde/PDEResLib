@@ -75,7 +75,7 @@ private theorem stab_pow_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     rw [spectralRadius_eq_of_unital]
     refine iSup₂_le fun μ hμ ↦ ?_
     refine ENNReal.coe_le_coe.2 ((Real.le_toNNReal_iff_coe_le hρ).2 ?_)
-    rw [coe_nnnorm]
+    rw [coe_nnNorm]
     exact hspec μ hμ
   have hlt : spectralRadius ℂ a < ENNReal.ofReal R :=
     hsr.trans_lt ((ENNReal.ofReal_lt_ofReal_iff hR).2 hρR)
@@ -236,7 +236,7 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
     haveI : FiniteDimensional ℂ ↥(S.generator.domain ⊓ W) :=
       Submodule.finiteDimensional_of_le inf_le_right
     have hcl : IsClosed ((S.generator.domain ⊓ W : Submodule ℂ X) : Set X) :=
-      Submodule.closed_of_finiteDimensional _
+      Submodule.isClosed_of_finiteDimensional _
     intro x
     have h1 : P x ∈ P '' closure (S.generator.domain : Set X) :=
       ⟨x, by rw [S.dense_domain.closure_eq]; trivial, rfl⟩
@@ -332,7 +332,7 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
       (hSb _ hs0).trans (mul_le_mul_of_nonneg_left
         (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hs1 hωS)) (by linarith))
     have hRn : R' ^ n ≤ Real.exp (|ω'| * t₀) * Real.exp (ω' * t) := by
-      rw [hR'def, ← Real.exp_nat_mul, ← Real.exp_add]
+      rw [hR'def, ← Real.exp_natCast_mul, ← Real.exp_add]
       apply Real.exp_le_exp.2
       have h1 : -ω' * (t - n * t₀) ≤ |ω'| * t₀ := by
         calc -ω' * (t - n * t₀) ≤ |ω'| * (t - n * t₀) :=

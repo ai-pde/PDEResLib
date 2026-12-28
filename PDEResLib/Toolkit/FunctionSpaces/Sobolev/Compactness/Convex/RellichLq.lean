@@ -515,7 +515,7 @@ theorem WkpSpace.exists_eLpNorm_le_enorm_of_le {k : ℕ} (hμΩ : μ Ω ≠ ∞)
   refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp (Lp.aestronglyMeasurable u.toLp)).trans ?_
   rw [mul_comm]
   gcongr
-  rw [WkpSpace.coeFn_def, ← Lp.enorm_def, ← ofReal_norm, ← ofReal_norm]
+  rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm, ← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (WkpSpace.norm_toLp_le u)
 
 /-- **A compact embedding `W^{1,p}(Ω) → L^q(Ω)` from total boundedness**: assume
@@ -533,7 +533,7 @@ theorem WkpSpace.exists_isCompactOperator_of_totallyBounded [FiniteDimensional �
       (∀ u, T u =ᵐ[μ.restrict Ω] u) ∧ IsCompactOperator T := by
   obtain ⟨C, hC, hCb⟩ := hC
   have hmem : ∀ u : WkpSpace μ Ω p 1 F, MemLp (u : E → F) q (μ.restrict Ω) := fun u ↦
-    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ q)).ne').2 ((hCb u).trans_lt (ENNReal.mul_lt_top hC enorm_lt_top)))
+    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ q)).ne').2 ((hCb u).trans_lt (ENNReal.mul_lt_top hC eNorm_lt_top)))
   let L : WkpSpace μ Ω p 1 F →ₗ[ℝ] Lp F q (μ.restrict Ω) :=
     { toFun := fun u ↦ (hmem u).toLp u
       map_add' := fun u v ↦ by
@@ -548,8 +548,8 @@ theorem WkpSpace.exists_isCompactOperator_of_totallyBounded [FiniteDimensional �
           exact Lp.coeFn_smul _ _) }
   set T := L.mkContinuous C.toReal fun u ↦ by
     change ‖(hmem u).toLp u‖ ≤ C.toReal * ‖u‖
-    rw [Lp.norm_toLp, ← toReal_enorm u, ← ENNReal.toReal_mul]
-    exact ENNReal.toReal_mono (ENNReal.mul_ne_top hC.ne enorm_ne_top) (hCb u)
+    rw [Lp.norm_toLp, ← toReal_eNorm u, ← ENNReal.toReal_mul]
+    exact ENNReal.toReal_mono (ENNReal.mul_ne_top hC.ne eNorm_ne_top) (hCb u)
   have hT' : ∀ u, T u =ᵐ[μ.restrict Ω] u := fun u ↦ (hmem u).coeFn_toLp
   refine ⟨T, hT', ?_⟩
   refine (isCompactOperator_iff_isCompact_closure_image_closedBall T.toLinearMap one_pos).2 ?_

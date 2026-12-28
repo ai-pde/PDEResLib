@@ -244,7 +244,7 @@ private theorem collisionDifferenceEnergyWith_le_liminf_angularTruncation
       change ε n < Real.arccos
         (⟪x.1.1 - x.1.2, (x.2 : Vel d)⟫ / ‖x.1.1 - x.1.2‖) at hn
       simp only [U, F, CollisionKernel.B, CollisionKernel.angularTruncation, angularTruncation,
-        if_pos hn]
+        ite_eq_left hn]
     · have ht₁ : 1 ≤ t := Real.arccos_eq_zero.mp
         ((Real.arccos_nonneg _).antisymm' (le_of_not_gt hpos))
       have ht₂ : t ≤ 1 := (abs_le.mp (abs_inner_div_norm_le_one z
@@ -301,7 +301,7 @@ theorem NonCutoff.HasAngularTailBound.exists_forward_representative
       ang_nonneg := fun t ↦ by split_ifs; exacts [le_rfl, K.ang_nonneg _] }
   have hRa : Measurable R.ang := Measurable.ite (measurableSet_lt measurable_id measurable_const)
     measurable_const h.measurable_ang
-  have hR0 (t : ℝ) (ht : t < 0) : R.ang t = 0 := if_pos ht
+  have hR0 (t : ℝ) (ht : t < 0) : R.ang t = 0 := ite_eq_left ht
   have hRL (t : ℝ) : R.ang t ≤ K.ang t := by
     change (if t < 0 then 0 else K.ang t) ≤ K.ang t
     split_ifs
@@ -325,9 +325,9 @@ theorem NonCutoff.HasAngularTailBound.exists_forward_representative
     change ENNReal.ofReal (K.kin _ * (if t < 0 then 0 else K.ang t)) =
       ENNReal.ofReal (K.kin _ * K.ang t)
     by_cases ht' : t < 0
-    · rw [if_pos ht', ht ht']
-    · rw [if_neg ht']
-  exact ⟨R, rfl, htail, hR0, fun t ht ↦ if_neg (not_lt.mpr ht), hM⟩
+    · rw [ite_eq_left ht', ht ht']
+    · rw [ite_eq_right ht']
+  exact ⟨R, rfl, htail, hR0, fun t ht ↦ ite_eq_right (not_lt.mpr ht), hM⟩
 
 /-- AMUXY JFA (2012), (2.20), for the first collision energy. The
 comparison holds directly for the energies, with no additive term. -/

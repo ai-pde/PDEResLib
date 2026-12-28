@@ -260,7 +260,7 @@ def coeffsCLM : Space n ℝ →L[ℝ] lp (fun _ : Atom n ↦ ℝ) ∞ :=
         rintro _ ⟨a, rfl⟩; exact (Real.norm_eq_abs _).trans_le (abs_coeffs_le b a)⟩⟩
       map_add' b b' := by
         ext a
-        simp only [lp.coeFn_add, Pi.add_apply]
+        simp only [FunLike.coe_add, Pi.add_apply]
         change coeffs (b + b') a = coeffs b a + coeffs b' a
         rw [coeffs, coeffs, coeffs, ← integral_add (integrable_atom_mul_toFun a b)
           (integrable_atom_mul_toFun a b')]
@@ -268,7 +268,7 @@ def coeffsCLM : Space n ℝ →L[ℝ] lp (fun _ : Atom n ↦ ℝ) ∞ :=
           simp only [hx, Pi.add_apply]; ring)
       map_smul' t b := by
         ext a
-        simp only [lp.coeFn_smul, Pi.smul_apply, RingHom.id_apply, smul_eq_mul]
+        simp only [FunLike.coe_smul, Pi.smul_apply, RingHom.id_apply, smul_eq_mul]
         change coeffs (t • b) a = t * coeffs b a
         rw [coeffs, coeffs, ← integral_const_mul]
         exact integral_congr_ae ((Space.toFun_smul t b).mono fun x hx ↦ by

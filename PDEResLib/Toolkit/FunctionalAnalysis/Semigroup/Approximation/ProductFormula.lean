@@ -348,7 +348,7 @@ theorem tendstoUniformlyOn_pow_of_hasCore {F : ℝ → X →L[𝕜] X} {M ω : �
   set G : ℝ → X →L[𝕜] X := fun h ↦ ((Real.exp (-(ω * h)) : ℝ) : 𝕜) • F h with hGdef
   have hGpow : ∀ h (n : ℕ), G h ^ n = ((Real.exp (-(ω * n * h)) : ℝ) : 𝕜) • F h ^ n := by
     intro h n
-    rw [hGdef, smul_pow, ← RCLike.ofReal_pow, ← Real.exp_nat_mul]
+    rw [hGdef, smul_pow, ← RCLike.ofReal_pow, ← Real.exp_natCast_mul]
     congr 3
     ring
   have hG0 : G 0 = 1 := by simp [hGdef, hF0]
@@ -474,7 +474,7 @@ theorem tendstoUniformlyOn_mul_pow_of_hasCore_of_isBound {S U T : C0Semigroup �
   · simpa [ContinuousLinearMap.one_def] using ContinuousLinearMap.norm_id_le
   · refine (norm_pow_le' _ n.succ_pos).trans ?_
     rw [one_mul, show (ω + ω') * ((n + 1 : ℕ) : ℝ) * h = ((n + 1 : ℕ) : ℝ) * ((ω + ω') * h) by ring,
-      Real.exp_nat_mul]
+      Real.exp_natCast_mul]
     exact pow_le_pow_left₀ (norm_nonneg _) hSU _
 
 end Trotter

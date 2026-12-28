@@ -1,7 +1,7 @@
 import PDE.Background.CalculusMeasureTheory.MultiIndexBasic
 import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Algebra.Order.Antidiag.Pi
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 /-!
 # Multi-indices and the multinomial theorem
@@ -94,10 +94,10 @@ theorem nat_multinomial_eq_prod_choose {ι : Type*} [LinearOrder ι] (s : Finset
     have has : a ∉ s := fun h ↦ lt_irrefl a (ha a h)
     rw [Nat.multinomial_insert has, Finset.prod_insert has, ih]
     have hfa : (insert a s).filter (fun j ↦ a ≤ j) = insert a s := by
-      rw [Finset.filter_insert, if_pos le_rfl, Finset.filter_true_of_mem fun j hj ↦ (ha j hj).le]
+      rw [Finset.filter_insert, ite_eq_left le_rfl, Finset.filter_true_of_mem fun j hj ↦ (ha j hj).le]
     rw [hfa, Finset.sum_insert has]
     refine congrArg _ (Finset.prod_congr rfl fun i hi ↦ ?_)
-    rw [Finset.filter_insert, if_neg (not_le.mpr (ha i hi))]
+    rw [Finset.filter_insert, ite_eq_right (not_le.mpr (ha i hi))]
 
 /-- The partial sums of a multi-index: `|α| − (α₁ + ⋯ + α_{i−1}) = Σ_{j ≥ i} αⱼ`. -/
 theorem order_sub_sum_lt (α : Fin n → ℕ) (i : Fin n) :

@@ -85,13 +85,13 @@ private theorem near_far_pointwise {q : ℝ} (hq : 1 ≤ q) (hσε : σ ≤ ε) 
   · refine le_add_left ?_
     rw [div_eq_mul_inv, ← ENNReal.rpow_neg]
     gcongr
-    calc ‖g x - g y‖ₑ ^ q ≤ (‖g x‖ₑ + ‖g y‖ₑ) ^ q := by gcongr; exact enorm_sub_le
+    calc ‖g x - g y‖ₑ ^ q ≤ (‖g x‖ₑ + ‖g y‖ₑ) ^ q := by gcongr; exact eNorm_sub_le
       _ ≤ _ := ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq
   · push Not at hδ
     refine le_add_right ?_
     have key : ‖x - y‖ₑ ^ (-(n + σ * q)) =
         ‖x - y‖ₑ ^ ((ε - σ) * q) * ‖x - y‖ₑ ^ (-(n + ε * q)) := by
-      rw [← ENNReal.rpow_add _ _ hr0 enorm_ne_top]
+      rw [← ENNReal.rpow_add _ _ hr0 eNorm_ne_top]
       ring_nf
     rw [div_eq_mul_inv, div_eq_mul_inv, ← ENNReal.rpow_neg, ← ENNReal.rpow_neg, key,
       mul_left_comm]
@@ -129,22 +129,22 @@ theorem fracDiffENorm_rpow_le_near_far (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hσε :
   have hn : Measurable fun z : E × E ↦ ‖z.1 - z.2‖ :=
     (continuous_fst.sub continuous_snd).norm.measurable
   have he : Measurable fun z : E × E ↦ ‖z.1 - z.2‖ₑ :=
-    (continuous_fst.sub continuous_snd).enorm.measurable
+    (continuous_fst.sub continuous_snd).eNorm.measurable
   have hK : Measurable K :=
     Measurable.ite (measurableSet_le measurable_const hn) (he.pow_const _) measurable_const
   have hKs : ∀ z : E × E, K z.swap = K z := fun z ↦ by
-    simp only [K, Prod.fst_swap, Prod.snd_swap, norm_sub_rev z.2, enorm_sub_rev z.2]
+    simp only [K, Prod.fst_swap, Prod.snd_swap, norm_sub_rev z.2, eNorm_sub_rev z.2]
   have hA : Measurable fun z : E × E ↦ ‖g₀ z.1 - g₀ z.2‖ₑ ^ q / ‖z.1 - z.2‖ₑ ^ (n + ε * q) :=
-    (((hm.comp_measurable measurable_fst).sub (hm.comp_measurable measurable_snd)).enorm.pow_const
+    (((hm.comp_measurable measurable_fst).sub (hm.comp_measurable measurable_snd)).eNorm.pow_const
       _).div (he.pow_const _)
   have hG₁ : Measurable fun z : E × E ↦ ‖g₀ z.1‖ₑ ^ q :=
-    (hm.comp_measurable measurable_fst).enorm.pow_const _
+    (hm.comp_measurable measurable_fst).eNorm.pow_const _
   have hG₂ : Measurable fun z : E × E ↦ ‖g₀ z.2‖ₑ ^ q :=
-    (hm.comp_measurable measurable_snd).enorm.pow_const _
+    (hm.comp_measurable measurable_snd).eNorm.pow_const _
   -- the far integral
   have hfar : ∫⁻ z, ‖g₀ z.1‖ₑ ^ q * K z ∂(ν.prod ν) ≤ W * ∫⁻ x, ‖g₀ x‖ₑ ^ q ∂ν := by
     rw [lintegral_prod (fun z ↦ ‖g₀ z.1‖ₑ ^ q * K z) (hG₁.mul hK).aemeasurable,
-      ← lintegral_const_mul _ (hm.enorm.pow_const _)]
+      ← lintegral_const_mul _ (hm.eNorm.pow_const _)]
     refine lintegral_mono fun x ↦ ?_
     change ∫⁻ y, ‖g₀ x‖ₑ ^ q * K (x, y) ∂ν ≤ _
     rw [lintegral_const_mul _ (f := fun y ↦ K (x, y)) (hK.comp measurable_prodMk_left),
@@ -327,7 +327,7 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace
     exact ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable.fun_smul hgε
   refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul hgσ (c := (R ^ (ε - σ)).toNNReal)
     (hae.mono fun z hz ↦ ?_) p).trans_eq (by rw [ENNReal.smul_def, smul_eq_mul]; rfl)
-  rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, Real.coe_toNNReal',
+  rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnNorm, coe_nnNorm, Real.coe_toNNReal',
     norm_fracDiffQuot, norm_fracDiffQuot]
   set c := n * p⁻¹.toReal
   rcases eq_or_ne z.1 z.2 with h | h
@@ -358,7 +358,7 @@ theorem enorm_fracDiffQuot_rpow_le_of_enorm_le {q : ℝ≥0∞} (hp0 : p ≠ 0) 
   have hpr : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   have hpq' : 0 ≤ q.toReal - p.toReal := sub_nonneg.2 (ENNReal.toReal_mono hq hpq)
   have hΔ : ‖g z.1 - g z.2‖ₑ ≤ 2 * M :=
-    enorm_sub_le.trans ((add_le_add h₁ h₂).trans_eq (two_mul M).symm)
+    eNorm_sub_le.trans ((add_le_add h₁ h₂).trans_eq (two_mul M).symm)
   rw [enorm_fracDiffQuot_rpow hq0 hq, enorm_fracDiffQuot_rpow hp0 hp, div_mul_cancel₀ _ hpr.ne',
     ← mul_div_assoc, ← sub_add_cancel q.toReal p.toReal,
     ENNReal.rpow_add_of_nonneg _ _ hpq' hpr.le, sub_add_cancel]
@@ -450,7 +450,7 @@ theorem fracDiffENorm_rpow_le_interp_addHaar (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (h
   set F : E → ℝ≥0∞ := fun h ↦ if δ ≤ ‖h‖ then ‖h‖ₑ ^ (-(n + σ * p.toReal)) else 0
   rw [← lintegral_compl_ball_norm_rpow_far μ hσ hq0 hδ]
   calc _ ≤ ∫⁻ y, F (y - x) ∂μ := (setLIntegral_le_lintegral _ _).trans_eq (by
-          simp only [F, norm_sub_rev x, enorm_sub_rev x])
+          simp only [F, norm_sub_rev x, eNorm_sub_rev x])
     _ = ∫⁻ h, F h ∂μ := lintegral_sub_right_eq_self F x
     _ = _ := by
         rw [← lintegral_indicator measurableSet_ball.compl]
@@ -499,7 +499,7 @@ theorem eLpNorm_norm_sub_rpow_lt_top (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0
   have hm : AEStronglyMeasurable (fun z : E × E ↦ ‖z.1 - z.2‖ ^ (-(n * t - (ε - σ))))
       ((μ.restrict Ω).prod (μ.restrict Ω)) :=
     ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt hm, hr]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hrt hm, hr]
   refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (ne_of_lt ?_)
   have ha : (n * t - (ε - σ)) * t⁻¹ < n := by
     rw [sub_mul, mul_assoc, mul_inv_cancel₀ htpos.ne', mul_one]
@@ -507,7 +507,7 @@ theorem eLpNorm_norm_sub_rpow_lt_top (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0
     linarith
   refine lt_of_eq_of_lt (lintegral_congr fun z ↦ ?_)
     (lintegral_prod_ofReal_norm_sub_rpow_lt_top μ hΩ hΩ ha)
-  rw [Real.enorm_eq_ofReal (Real.rpow_nonneg (norm_nonneg _) _),
+  rw [Real.eNorm_eq_ofReal (Real.rpow_nonneg (norm_nonneg _) _),
     ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (by positivity),
     ← Real.rpow_mul (norm_nonneg _), neg_mul]
 

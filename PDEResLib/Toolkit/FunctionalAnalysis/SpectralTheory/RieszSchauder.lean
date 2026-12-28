@@ -71,7 +71,7 @@ private theorem rs_riesz_step {F G : Submodule 𝕜 X} (hF : IsClosed (F : Set X
     ∃ x ∈ G, ‖x‖ ≤ ‖c‖ + 1 ∧ ∀ y ∈ F, 1 ≤ ‖x - y‖ := by
   have h₁ : IsClosed ((F.comap G.subtype : Submodule 𝕜 G) : Set G) := by
     rw [Submodule.comap_coe]
-    exact hF.preimage continuous_subtype_val
+    exact hF.preimage continuous_subtypeVal
   have h₂ : ∃ x : G, x ∉ F.comap G.subtype := by
     obtain ⟨x, hxG, hxF⟩ := hne
     exact ⟨⟨x, hxG⟩, by simpa using hxF⟩

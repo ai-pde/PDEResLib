@@ -102,12 +102,12 @@ theorem MemPhaseSobolev.congr_ae {dx dv : ℕ} {I : PhaseDerivativeSet dx dv}
   have he (a : PhaseMultiIndex dx dv) : D a =ᵐ[volume] E a := by
     by_cases ha : a = 0
     · subst a
-      simpa only [E, if_pos rfl, hD] using hfg
+      simpa only [E, ite_eq_left rfl, hD] using hfg
     · simp [E, ha]
   have he' (a : PhaseMultiIndex dx dv) :
       D a =ᵐ[volume.restrict (⊤ : Opens (PhaseSpace dx dv))] E a := by
     simpa only [Opens.coe_top, Measure.restrict_univ] using he a
-  refine ⟨E, if_pos rfl, fun a i ha ↦ (hWeak a i ha).congr_ae (he' a) (he' _), ?_⟩
+  refine ⟨E, ite_eq_left rfl, fun a i ha ↦ (hWeak a i ha).congr_ae (he' a) (he' _), ?_⟩
   intro a ha
   exact (hLp a ha).ae_eq ((he a).mono fun z hz ↦ congrArg (weight a z.2 * ·) hz)
 

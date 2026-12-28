@@ -64,18 +64,18 @@ theorem eLpNorm_count_tsum_le (u : ℕ → ℕ → ℝ≥0∞) (hq : 1 ≤ q) :
   · rw [hS]; exact le_top
   have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
   have hle : ∀ d j, u d j ≤ eLpNorm (u d) q Measure.count := fun d j ↦ by
-    simpa using enorm_le_eLpNorm_count (u d) j hq0
+    simpa using eNorm_le_eLpNorm_count (u d) j hq0
   have hfin : ∀ j, ∑' d, u d j ≠ ∞ := fun j ↦
-    ne_top_of_le_ne_top hS (ENNReal.tsum_le_tsum fun d ↦ hle d j)
+    ne_top_of_le_ne_top hS (tsum_le_tsum fun d ↦ hle d j)
   refine eLpNorm_count_le_of_le_add (b := fun n j ↦ ∑ d ∈ Finset.range n, u d j)
     (c := fun n j ↦ ∑' d, u (d + n) j) (N := 0) (fun n j ↦ ?_) (fun j ↦ ?_) (fun n _ ↦ ?_)
-  · exact (ENNReal.summable.hasSum.sum_range_add.tsum_eq).le
+  · exact (CompleteLattice.summable.hasSum.sum_range_add.tsum_eq).le
   · exact ENNReal.tendsto_sum_nat_add (fun d ↦ u d j) (hfin j)
   · have hfun : (fun j ↦ ∑ d ∈ Finset.range n, u d j) = ∑ d ∈ Finset.range n, u d := by
       funext j; simp
     rw [hfun]
     refine (eLpNorm_sum_le (μ := Measure.count) hq).trans ?_
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
 
 /-- Comparison of `ℓ^q` norms through a map that is injective where `b` lives. -/
 theorem eLpNorm_count_le_of_injOn (a b : ℕ → ℝ≥0∞) (σ : ℕ → ℕ) (P : ℕ → Prop) [DecidablePred P]
@@ -98,14 +98,14 @@ theorem eLpNorm_count_le_of_injOn (a b : ℕ → ℝ≥0∞) (σ : ℕ → ℕ) 
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   calc ∑' j, b j ^ q.toReal
       ≤ ∑' j, {j | P j}.indicator (fun j ↦ a (σ j) ^ q.toReal) j := by
-        refine ENNReal.tsum_le_tsum fun j ↦ ?_
+        refine tsum_le_tsum fun j ↦ ?_
         refine (ENNReal.rpow_le_rpow (h j) hr.le).trans ?_
         by_cases hj : P j
         · simp [hj]
         · simp [hj, ENNReal.zero_rpow_of_pos hr]
     _ = ∑' j : {j | P j}, a (σ j) ^ q.toReal := (tsum_subtype _ _).symm
     _ ≤ ∑' k, a k ^ q.toReal := by
-        refine ENNReal.tsum_comp_le_tsum_of_injective (f := fun j : {j | P j} ↦ σ j) ?_
+        refine tsum_comp_le_tsum_of_injective (f := fun j : {j | P j} ↦ σ j) ?_
           (fun k ↦ a k ^ q.toReal)
         intro i j hij
         exact Subtype.ext (hσ i j i.2 j.2 hij)
@@ -278,9 +278,9 @@ theorem memLp_mul_top {a h : V → ℂ} (ha : MemLp a ⊤ volume) (hh : MemLp h 
 theorem enorm_le_eLpNorm_top_of_continuous {E : Type*} [NormedAddCommGroup E] {F : V → E}
     (hF : Continuous F) (x : V) : ‖F x‖ₑ ≤ eLpNorm F ⊤ volume := by
   set M := eLpNorm F ⊤ volume
-  have hU : IsOpen {x | M < ‖F x‖ₑ} := isOpen_lt continuous_const hF.enorm
+  have hU : IsOpen {x | M < ‖F x‖ₑ} := isOpen_lt continuous_const hF.eNorm
   have h0 : volume {x | M < ‖F x‖ₑ} = 0 := by
-    have h := enorm_ae_le_eLpNormEssSup F volume
+    have h := eNorm_ae_le_eLpNormEssSup F volume
     rw [ae_iff] at h
     simpa only [M, eLpNorm_exponent_top hF.aestronglyMeasurable, not_le] using h
   have hempty := (hU.measure_eq_zero_iff volume).1 h0
@@ -636,11 +636,11 @@ theorem eLpNorm_sub_lowPart_le (hp : p ≠ ⊤) (j : ℕ) {f : V → ℂ} (hf : 
             Finset.sum_congr rfl fun i hi ↦ by
               rw [Finset.mem_Ico] at hi
               simp only [tailSeq]
-              rw [if_pos (by omega), show j + (i + 2 - j) - 2 = i by omega]
+              rw [ite_eq_left (by omega), show j + (i + 2 - j) - 2 = i by omega]
         _ = ∑ d ∈ (Finset.Ico (j - 2) (N + 1)).image (fun i ↦ i + 2 - j), tailSeq α j d :=
             (Finset.sum_image fun i hi k hk h ↦ by
               simp only [Finset.coe_Ico, Set.mem_Ico] at hi hk; omega).symm
-        _ ≤ ∑' d, tailSeq α j d := ENNReal.sum_le_tsum _
+        _ ≤ ∑' d, tailSeq α j d := sum_le_tsum _
   have ht := (χ.tendsto_lowFn hp hf).add (tendsto_const_nhds (x := ∑' d, tailSeq α j d))
   rw [zero_add] at ht
   exact ge_of_tendsto ht (eventually_atTop.2 ⟨j, hbound⟩)
@@ -755,12 +755,12 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
     have h := eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (μ := volume) (f := G)
       (g := fun x ↦ fderiv ℝ g x) (c := ‖e‖₊) hGi.aestronglyMeasurable (ae_of_all _ fun x ↦ by
         calc ‖G x‖ ≤ ‖fderiv ℝ g x‖ * ‖e‖ := (fderiv ℝ g x).le_opNorm e
-          _ = ‖e‖₊ * ‖fderiv ℝ g x‖ := by rw [coe_nnnorm, mul_comm]) ⊤
-    exact h.trans_eq (by rw [ENNReal.smul_def, smul_eq_mul, enorm_eq_nnnorm])
+          _ = ‖e‖₊ * ‖fderiv ℝ g x‖ := by rw [coe_nnNorm, mul_comm]) ⊤
+    exact h.trans_eq (by rw [ENNReal.smul_def, smul_eq_mul, eNorm_eq_nnNorm])
   have hpt : ∀ x, ‖fderiv ℝ f x‖ ≤ Lf.toReal := fun x ↦ by
     have h := Commutator.enorm_le_eLpNorm_top_of_continuous (hfC.continuous_fderiv one_ne_zero) x
     have h' := ENNReal.toReal_mono hdf.eLpNorm_ne_top h
-    rwa [toReal_enorm] at h'
+    rwa [toReal_eNorm] at h'
   have hfd : Differentiable ℝ f := hfC.differentiable one_ne_zero
   set α : ℕ → ℝ≥0∞ := fun k ↦ eLpNorm (χ.blockFn k f) p volume with hαdef
   set β : ℕ → ℝ≥0∞ := fun k ↦ eLpNorm (χ.blockFn k g) p volume with hβdef
@@ -843,7 +843,7 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
       _ = ∑' d, weight (-s) d * eLpNorm (fun j ↦ Commutator.tailSeq Af j d) q Measure.count :=
           tsum_congr fun d ↦ eLpNorm_count_const_mul _ _
       _ ≤ ∑' d, weight (-s) d * eLpNorm Af q Measure.count :=
-          ENNReal.tsum_le_tsum fun d ↦ by
+          tsum_le_tsum fun d ↦ by
             gcongr; exact Commutator.eLpNorm_count_tailSeq_le Af d
       _ = _ := by rw [ENNReal.tsum_mul_right, Commutator.tsum_weight_neg]
   calc _ ≤ eLpNorm ((fun j ↦ k₁ * ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Bg c) +

@@ -142,7 +142,7 @@ theorem iteratedFDeriv_comp_perm_of_contDiff {f : E → F} {j : ℕ} {x : E}
           iteratedFDeriv ℝ (j + 1) f x (v ∘ σ) = iteratedFDeriv ℝ (j + 1) f x v}
         one_mem' := fun v ↦ rfl
         mul_mem' := fun {σ τ} hσ hτ v ↦ by
-          simp only [Set.mem_setOf_eq, Equiv.Perm.coe_mul] at hσ hτ ⊢
+          simp only [Set.mem_ofPred_eq, Equiv.Perm.coe_mul] at hσ hτ ⊢
           exact (hτ (v ∘ σ)).trans (hσ v) }
     have hM : Submonoid.closure (Set.range fun i : Fin j ↦ Equiv.swap i.castSucc i.succ) ≤ M :=
       Submonoid.closure_le.2 (Set.range_subset_iff.2 fun i v ↦ hswap i v)
@@ -178,7 +178,7 @@ theorem iteratedFDeriv_iteratedFDeriv_apply {f : E → F} {k n : ℕ} {x : E}
         x (hf.iteratedFDeriv_right le_rfl)
     have hev : (fun y ↦ iteratedFDeriv ℝ n (fun z ↦ iteratedFDeriv ℝ k f z w) y (Fin.tail u))
         =ᶠ[𝓝 x] fun y ↦ iteratedFDeriv ℝ (n + k) f y (Fin.append (Fin.tail u) w) :=
-      (hf.eventually (by exact_mod_cast ENat.coe_ne_top (n + 1 + k))).mono fun y hy ↦
+      (hf.eventually (by exact_mod_cast ENat.natCast_ne_top (n + 1 + k))).mono fun y hy ↦
         ih (hy.of_le (by norm_cast; omega)) _
     rw [← Fin.cons_self_tail u,
       iteratedFDeriv_succ_apply_cons (hg.differentiableAt_iteratedFDeriv (m := n)

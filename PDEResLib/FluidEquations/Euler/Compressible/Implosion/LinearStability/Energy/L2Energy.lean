@@ -125,7 +125,7 @@ theorem matOf_aMat (k : Fin 3) (a c : ℝ) (v : St5) :
   rw [matOf_apply, PiLp.add_apply, PiLp.smul_apply, PiLp.smul_apply, Sm_apply]
   simp only [aMat, Complex.ofReal_add, add_mul, Finset.sum_add_distrib,
     apply_ite (fun x : ℝ ↦ (x : ℂ)), ite_mul, Complex.ofReal_zero, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_univ, if_true, smul_eq_mul]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true, smul_eq_mul]
   congr 1
   by_cases h1 : i = uIdx k
   · subst h1; simp [uIdx_ne_three k]
@@ -193,16 +193,16 @@ theorem contDiff_zEnt (i j : Fin 5) : ContDiff ℝ ∞ fun X ↦ zEnt bg s X i j
   unfold zEnt zMat
   by_cases hi : (i : ℕ) < 3 <;> by_cases hj : (j : ℕ) < 3 <;>
     simp only [hi, hj, dite_true, dite_false]
-  · by_cases hij : i = j <;> simp only [hij, if_true, if_false]
+  · by_cases hij : i = j <;> simp only [hij, ite_true, ite_false]
     · exact ((contDiff_const.sub (contDiff_const.mul hdiv)).sub hEC).sub (hgU _ _)
     · exact contDiff_const.sub (hgU _ _)
-  · by_cases hj3 : j = 3 <;> simp only [hj3, if_true, if_false]
+  · by_cases hj3 : j = 3 <;> simp only [hj3, ite_true, ite_false]
     · exact (contDiff_const.mul (hdCs _)).add ((contDiff_const.mul hrat).mul (hdC _))
     · exact (contDiff_const.mul hrat).mul (hdC _)
-  · by_cases hi3 : i = 3 <;> simp only [hi3, if_true, if_false]
+  · by_cases hi3 : i = 3 <;> simp only [hi3, ite_true, ite_false]
     · exact (hdCs _).neg.sub (contDiff_const.mul (hEU _))
     · exact contDiff_const.mul (hEU _)
-  · by_cases hi3 : i = 3 <;> by_cases hj3 : j = 3 <;> simp only [hi3, hj3, if_true, if_false]
+  · by_cases hi3 : i = 3 <;> by_cases hj3 : j = 3 <;> simp only [hi3, hj3, ite_true, ite_false]
     · exact (contDiff_const.sub hdiv).sub (contDiff_const.mul hEC)
     · exact contDiff_const
     · exact contDiff_const.mul hEC
@@ -646,7 +646,7 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
   unfold zSize zMat
   by_cases hi : (i : ℕ) < 3 <;> by_cases hj : (j : ℕ) < 3 <;>
     simp only [hi, hj, dite_true, dite_false]
-  · by_cases hij : i = j <;> simp only [hij, if_true, if_false]
+  · by_cases hij : i = j <;> simp only [hij, ite_true, ite_false]
     · have := hg ⟨j, hj⟩ ⟨j, hj⟩
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |divU|), abs_le.1 (le_refl |EC|),
@@ -655,8 +655,8 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |gU ⟨i, hi⟩ ⟨j, hj⟩|), n2 dCs, n2 EU]
   · have hij : i ≠ j := fun h ↦ hj (h ▸ hi)
-    simp only [hij, if_false, sub_zero]
-    by_cases hj3 : j = 3 <;> simp only [hj3, if_true, if_false]
+    simp only [hij, ite_false, sub_zero]
+    by_cases hj3 : j = 3 <;> simp only [hj3, ite_true, ite_false]
     · have := hs dCs ⟨i, hi⟩
       have := hr ⟨i, hi⟩
       rw [abs_le]
@@ -666,8 +666,8 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |ratio * dC ⟨i, hi⟩|), n2 EU, n2 dCs]
   · have hij : i ≠ j := fun h ↦ hi (h ▸ hj)
-    simp only [hij, if_false, sub_zero]
-    by_cases hi3 : i = 3 <;> simp only [hi3, if_true, if_false]
+    simp only [hij, ite_false, sub_zero]
+    by_cases hi3 : i = 3 <;> simp only [hi3, ite_true, ite_false]
     · have := hs dCs ⟨j, hj⟩
       have := hs EU ⟨j, hj⟩
       rw [abs_le]
@@ -678,15 +678,15 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
       constructor <;> nlinarith [abs_le.1 (le_refl |EU ⟨j, hj⟩|), n2 dCs]
   · by_cases hi3 : i = 3 <;> by_cases hj3 : j = 3
     · subst hi3; subst hj3
-      simp only [if_true]
+      simp only [ite_true]
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |divU|), abs_le.1 (le_refl |EC|), n2 dCs, n2 EU]
     · subst hi3
       have hne : (3 : Fin 5) = j ↔ False := ⟨fun h ↦ hj3 h.symm, False.elim⟩
-      simp only [hj3, hne, if_true, if_false, sub_zero, abs_zero]
+      simp only [hj3, hne, ite_true, ite_false, sub_zero, abs_zero]
       nlinarith [n2 dCs, n2 EU]
     · have hne : i ≠ j := by rw [hj3]; exact hi3
-      simp only [hi3, hj3, if_true, if_false, sub_zero]
+      simp only [hi3, hj3, ite_true, ite_false, sub_zero]
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |EC|), n2 dCs, n2 EU]
     · have heq : i = j := by
@@ -694,7 +694,7 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
         have h1 : (i : ℕ) ≠ 3 := fun h ↦ hi3 (Fin.ext h)
         have h2 : (j : ℕ) ≠ 3 := fun h ↦ hj3 (Fin.ext h)
         omega
-      simp only [hj3, heq, if_true, if_false]
+      simp only [hj3, heq, ite_true, ite_false]
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |divU|), n2 dCs, n2 EU]
 

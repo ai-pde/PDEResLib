@@ -58,7 +58,7 @@ theorem integral_volumeIoiPow (n : ℕ) (g : ℝ → F) :
     integral_subtype_comap measurableSet_Ioi fun a ↦ Real.toNNReal (a ^ n) • g a,
     setIntegral_congr_fun measurableSet_Ioi fun x hx ↦ ?_]
   · rw [NNReal.smul_def, Real.coe_toNNReal _ (pow_nonneg hx.out.le _)]
-  · exact (measurable_subtype_coe.pow_const _).real_toNNReal
+  · exact (measurable_subtypeVal.pow_const _).real_toNNReal
 
 /-- Lower integrals against `volumeIoiPow n` are lower integrals over `(0, ∞)` with the weight
 `rⁿ`. -/
@@ -189,7 +189,7 @@ theorem euclideanHausdorffMeasure_restrict_sphere (d : ℕ) (c : E) {r : ℝ} (h
         ((μHE[d] : Measure E).restrict (sphere 0 1)).map (fun ω ↦ c + r • ω) := by
   have hm : Measurable (fun ω : E ↦ c + r • ω) := by fun_prop
   ext t ht
-  rw [restrict_apply ht, Measure.smul_apply, map_apply hm ht, restrict_apply (hm ht)]
+  rw [restrict_apply ht, smul_apply, map_apply hm ht, restrict_apply (hm ht)]
   have himg : t ∩ sphere c r = c +ᵥ (r • ((fun ω : E ↦ c + r • ω) ⁻¹' t ∩ sphere 0 1)) := by
     ext x
     simp only [mem_inter_iff, mem_preimage, mem_sphere_iff_norm, sub_zero, Set.mem_vadd_set,
@@ -204,7 +204,7 @@ theorem euclideanHausdorffMeasure_restrict_sphere (d : ℕ) (c : E) {r : ℝ} (h
       refine ⟨hω, ?_⟩
       rw [add_sub_cancel_left, norm_smul, hωn, Real.norm_of_nonneg hr.le, mul_one]
   rw [himg, measure_vadd, euclideanHausdorffMeasure_smul₀ d hr.ne', ENNReal.smul_def, smul_eq_mul,
-    Real.nnnorm_of_nonneg hr.le, ENNReal.ofReal_pow hr.le, ENNReal.coe_pow, smul_eq_mul]
+    Real.nnNorm_of_nonneg hr.le, ENNReal.ofReal_pow hr.le, ENNReal.coe_pow, smul_eq_mul]
   congr 2
   exact (ENNReal.ofReal_eq_coe_nnreal hr.le).symm
 

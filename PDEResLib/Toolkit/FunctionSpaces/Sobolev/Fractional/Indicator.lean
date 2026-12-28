@@ -97,8 +97,8 @@ private def indKernel (s : ℝ) (p : ℝ≥0∞) (B : Set E) (x y : E) : ℝ≥0
 private theorem measurable_indKernel (hB : MeasurableSet B) :
     Measurable fun z : E × E ↦ indKernel s p B z.1 z.2 := by
   have hu : Measurable (B.indicator (1 : E → ℝ)) := measurable_const.indicator hB
-  exact ((hu.comp measurable_fst).sub (hu.comp measurable_snd)).enorm.div
-    ((measurable_fst.sub measurable_snd).enorm.pow_const _)
+  exact ((hu.comp measurable_fst).sub (hu.comp measurable_snd)).eNorm.div
+    ((measurable_fst.sub measurable_snd).eNorm.pow_const _)
 
 /-- `[1_B]_{W^{s,p}(Ω)}ᵖ = ∫_Ω ∫_Ω ‖1_B x - 1_B y‖ / ‖x - y‖^{n + sp}`. -/
 private theorem fracDiffENorm_indicator_rpow (hp0 : p ≠ 0) (hp : p ≠ ⊤) (hB : MeasurableSet B) :
@@ -114,8 +114,8 @@ private theorem measurable_indKernel_midpoint (hB : MeasurableSet B) (x : E) :
   have hu : Measurable (B.indicator (1 : E → ℝ)) := measurable_const.indicator hB
   have hm : Measurable fun y : E ↦ (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y :=
     (measurable_const_smul _).const_add _
-  exact (measurable_const.sub (hu.comp hm)).enorm.div
-    ((measurable_const.sub hm).enorm.pow_const _)
+  exact (measurable_const.sub (hu.comp hm)).eNorm.div
+    ((measurable_const.sub hm).eNorm.pow_const _)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The midpoint bound `K(x, y) ≤ 2^{-(n + sp)} (K(x, m) + K(y, m))`, `m = (x + y)/2`. -/
@@ -128,17 +128,17 @@ private theorem indKernel_le_midpoint (hsp : 0 ≤ s * p.toReal) (x y : E) :
   have hc : 0 ≤ c := by positivity
   set u := B.indicator (1 : E → ℝ)
   have hxm : ‖x - y‖ₑ = 2 * ‖x - m‖ₑ := by
-    rw [show x - y = (2 : ℝ) • (x - m) by simp only [m]; module, enorm_smul,
-      Real.enorm_eq_ofReal (by norm_num), ENNReal.ofReal_ofNat]
+    rw [show x - y = (2 : ℝ) • (x - m) by simp only [m]; module, eNorm_smul,
+      Real.eNorm_eq_ofReal (by norm_num), ENNReal.ofReal_ofNat]
   have hym : ‖y - m‖ₑ = ‖x - m‖ₑ := by
-    rw [show y - m = -(x - m) by simp only [m]; module, enorm_neg]
+    rw [show y - m = -(x - m) by simp only [m]; module, eNorm_neg]
   set A := (2 : ℝ≥0∞) ^ c
   have hA0 : A ≠ 0 := (ENNReal.rpow_pos (by norm_num) (by norm_num)).ne'
   have hAt : A ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hc (by norm_num)
   have hρ : ‖x - y‖ₑ ^ c = A * ‖x - m‖ₑ ^ c := by
     rw [hxm, ENNReal.mul_rpow_of_nonneg _ _ hc]
   have htri : ‖u x - u y‖ₑ ≤ ‖u x - u m‖ₑ + ‖u y - u m‖ₑ := by
-    rw [← edist_eq_enorm_sub, ← edist_eq_enorm_sub, ← edist_eq_enorm_sub, edist_comm (u y)]
+    rw [← eDist_eq_eNorm_sub, ← eDist_eq_eNorm_sub, ← eDist_eq_eNorm_sub, edist_comm (u y)]
     exact edist_triangle _ _ _
   calc indKernel s p B x y = ‖u x - u y‖ₑ / (A * ‖x - m‖ₑ ^ c) := by
         rw [indKernel, ← hρ]
@@ -328,8 +328,8 @@ theorem eLpNorm_sub_average_le (hΩ : MeasurableSet Ω) (hΩ0 : μ Ω ≠ 0) (h�
     rcases eq_or_ne x y with rfl | hne
     · simp [ENNReal.zero_rpow_of_pos hq]
     have hb0 : ‖x - y‖ₑ ^ (n + s * p.toReal) ≠ 0 :=
-      (ENNReal.rpow_pos (enorm_pos.2 (sub_ne_zero.2 hne)) enorm_ne_top).ne'
-    have hbt : ‖x - y‖ₑ ^ (n + s * p.toReal) ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hc enorm_ne_top
+      (ENNReal.rpow_pos (eNorm_pos.2 (sub_ne_zero.2 hne)) eNorm_ne_top).ne'
+    have hbt : ‖x - y‖ₑ ^ (n + s * p.toReal) ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hc eNorm_ne_top
     calc ‖u x - u y‖ₑ ^ p.toReal = ‖x - y‖ₑ ^ (n + s * p.toReal) *
           (‖u x - u y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal)) :=
           (ENNReal.mul_div_cancel hb0 hbt).symm
@@ -356,7 +356,7 @@ theorem eLpNorm_sub_average_le (hΩ : MeasurableSet Ω) (hΩ0 : μ Ω ≠ 0) (h�
   have hD0 : 0 ≤ D := (norm_nonneg _).trans ((sub_self x₀).symm ▸ hD x₀ hx₀ x₀ hx₀)
   have hm : AEStronglyMeasurable (fun x ↦ u x - ⨍ y in Ω, u y ∂μ) (μ.restrict Ω) :=
     hu.aestronglyMeasurable.sub aestronglyMeasurable_const
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hm]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm]
   calc (∫⁻ x in Ω, ‖u x - ⨍ y in Ω, u y ∂μ‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)
       ≤ ((μ Ω)⁻¹ * (C * fracDiffENorm μ Ω p s u ^ p.toReal)) ^ (1 / p.toReal) :=
         ENNReal.rpow_le_rpow key (by positivity)

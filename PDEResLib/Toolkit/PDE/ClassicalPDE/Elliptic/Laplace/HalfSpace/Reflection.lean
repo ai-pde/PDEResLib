@@ -227,12 +227,12 @@ def oddExtSnd (u : WithLp 2 (E × ℝ) → ℝ) (p : WithLp 2 (E × ℝ)) : ℝ 
 /-- If `0 ≤ p.snd`, then `oddExtSnd u p` equals `u p`. -/
 theorem oddExtSnd_of_nonneg (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)} (hp : 0 ≤ p.snd) :
     oddExtSnd u p = u p :=
-  if_pos hp
+  ite_eq_left hp
 
 /-- If `p.snd < 0`, then `oddExtSnd u p` equals `-u (reflectSnd p)`. -/
 theorem oddExtSnd_of_neg (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)} (hp : p.snd < 0) :
     oddExtSnd u p = -u (reflectSnd p) :=
-  if_neg (not_le.mpr hp)
+  ite_eq_right (not_le.mpr hp)
 
 /-- Oddness: `oddExtSnd u (reflectSnd p) = −oddExtSnd u p` (using `u = 0` on the hyperplane). -/
 theorem oddExtSnd_reflectSnd (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)}
@@ -338,7 +338,7 @@ theorem volume_setOf_snd_eq_zero : volume {p : WithLp 2 (E × ℝ) | p.snd = 0} 
       WithLp 2 (E × ℝ) →ₗ[ℝ] ℝ) with hK
   have hset : {p : WithLp 2 (E × ℝ) | p.snd = 0} = (K : Set (WithLp 2 (E × ℝ))) := by
     ext p
-    simp only [mem_setOf_eq, SetLike.mem_coe, hK, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
+    simp only [mem_ofPred_eq, SetLike.mem_coe, hK, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
       WithLp.sndL_apply]
   rw [hset]
   apply Measure.addHaar_submodule
@@ -521,7 +521,7 @@ private theorem exists_layer_bound {K : Set 𝔼} (hK : IsCompact K) {u : 𝔼 �
     refine ⟨z.snd / 2, by positivity, fun p hp hp0 hpδ ↦ ?_⟩
     by_contra hlt
     have := hzmin (show p ∈ C from ⟨⟨hp, hp0⟩, le_of_lt (not_le.mp hlt)⟩)
-    simp only [mem_setOf_eq] at this
+    simp only [mem_ofPred_eq] at this
     linarith
 
 /-- The "boundary layer" bound `∫_{B(x₀,r)} χ_δ'(y.snd) dy ≤ |∂B(x₀,r)|`, from the divergence
@@ -880,7 +880,7 @@ private theorem setIntegral_oddExtSnd_mul_eq {u : 𝔼 → ℝ} {x₀ : 𝔼} (h
   have himg : reflectSnd '' (B ∩ S) = B ∩ S' := by
     rw [reflectSnd_image_eq_preimage]
     ext t
-    simp only [mem_preimage, mem_inter_iff, hB_def, mem_ball, hS_def, hS'_def, mem_setOf_eq,
+    simp only [mem_preimage, mem_inter_iff, hB_def, mem_ball, hS_def, hS'_def, mem_ofPred_eq,
       mem_upperHalfSpace, reflectSnd_snd, dist_reflectSnd_of_snd_eq_zero t hx₀]
     constructor
     · rintro ⟨h1, h2⟩; exact ⟨h1, by linarith⟩

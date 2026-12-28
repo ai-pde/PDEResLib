@@ -268,7 +268,7 @@ private theorem lintegral_sphere_comp_inner (hd : 2 ≤ d) {e : Vel d} (he : ‖
 /-- `fun σ : sphere (0 : Vel d) 1 ↦ ⟪e, (σ : Vel d)⟫` is measurable. -/
 private theorem measurable_inner_sphere (e : Vel d) :
     Measurable fun σ : sphere (0 : Vel d) 1 ↦ ⟪e, (σ : Vel d)⟫ :=
-  (continuous_const.inner continuous_subtype_val).measurable
+  (continuous_const.inner continuous_subtypeVal).measurable
 
 /-- If `θ ∈ Ioo 0 π`, then `sin θ ^ (d - 2)` is nonnegative. -/
 private theorem sin_pow_nonneg_of_mem {θ : ℝ} (hθ : θ ∈ Ioo 0 π) : 0 ≤ sin θ ^ (d - 2) :=
@@ -421,7 +421,7 @@ theorem exists_lintegral_sphere_min_postVelStar_ge_of_local_lower
     have hθπ : θ < π := hθ.2.trans_lt htp
     have hR : R.ang (cos θ) = K.ang (cos θ) := by
       change (if η < arccos (cos θ) then K.ang (cos θ) else 0) = K.ang (cos θ)
-      rw [arccos_cos hθ₀.le hθπ.le, if_pos (hηt.trans hθ.1)]
+      rw [arccos_cos hθ₀.le hθπ.le, ite_eq_left (hηt.trans hθ.1)]
     have hsq : (4 * π ^ 2)⁻¹ ≤ ‖ξ‖ ^ 2 * ((1 - cos θ) / 2) := by
       have he₀ : ‖ξ‖ ^ 2 * ((t / 2) ^ 2 / π ^ 2) = (4 * π ^ 2)⁻¹ := by
         dsimp only [t]

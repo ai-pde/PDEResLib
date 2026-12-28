@@ -62,7 +62,7 @@ theorem lintegral_collisionPair_swap_labels (K : CollisionKernel d)
   have hb₀ : Measurable b := ENNReal.measurable_ofReal.comp
     (K.measurable_B_comp hk hb
       ((measurable_fst.comp measurable_fst).sub (measurable_snd.comp measurable_fst))
-      (measurable_subtype_coe.comp measurable_snd))
+      (measurable_subtypeVal.comp measurable_snd))
   have hbd (x : Z) : b (T x) = b x := by
     change ENNReal.ofReal (K.B (x.1.2 - x.1.1) (-(x.2 : Vel d))) =
       ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)
@@ -318,9 +318,9 @@ theorem lintegral_enorm_perturbationDifferences_le (K : CollisionKernel d)
   have hF : Measurable F := by unfold F perturbationInputDifference; fun_prop
   have hG : Measurable G := by unfold G perturbationTest; fun_prop
   have hFn : AEMeasurable (fun x ↦ ‖F x‖ₑ) K.collisionMeasure :=
-    (measurable_enorm.comp hF).aemeasurable
+    (measurable_eNorm.comp hF).aemeasurable
   have hGn : AEMeasurable (fun x ↦ ‖G x‖ₑ) K.collisionMeasure :=
-    (measurable_enorm.comp hG).aemeasurable
+    (measurable_eNorm.comp hG).aemeasurable
   have he (t : ℝ) : ‖t‖ₑ ^ (2 : ℝ) = ENNReal.ofReal (t ^ 2) := by
     rw [ENNReal.rpow_two, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
       Real.norm_eq_abs, sq_abs]
@@ -328,7 +328,7 @@ theorem lintegral_enorm_perturbationDifferences_le (K : CollisionKernel d)
     (w := fun _ : Z ↦ 1) aemeasurable_const hFn hGn
   simp only [one_mul, he] at hc
   change (∫⁻ x, ‖F x * G x‖ₑ ∂K.collisionMeasure) ≤ _
-  simp only [enorm_mul]
+  simp only [eNorm_mul]
   refine hc.trans (mul_le_mul_right (ENNReal.rpow_le_rpow ?_ (by norm_num)) _)
   exact lintegral_perturbationTest_sub_sq_le K hk hb hh
 
@@ -346,8 +346,8 @@ theorem enorm_symmetricPerturbationPairing_le (K : CollisionKernel d)
     rw [← ofReal_norm, Real.norm_of_nonneg (by norm_num), ENNReal.ofReal_div_of_pos (by norm_num)]
     norm_num
   unfold symmetricPerturbationPairing
-  rw [enorm_mul, hhalf, mul_assoc]
-  exact mul_le_mul_right ((enorm_integral_le_lintegral_enorm _).trans
+  rw [eNorm_mul, hhalf, mul_assoc]
+  exact mul_le_mul_right ((eNorm_integral_le_lintegral_eNorm _).trans
     (lintegral_enorm_perturbationDifferences_le K hk hb hf hg hh)) _
 
 /-- Finite input-product difference energy and finite test energy imply
@@ -364,7 +364,7 @@ theorem integrable_perturbationDifferences_of_energy (K : CollisionKernel d)
   have hμ : Continuous μ := continuous_maxwellian
   have hq : Continuous q := Real.continuous_sqrt.comp hμ
   have hp := (continuous_collisionPair (d := d)).measurable
-  refine ⟨Measurable.aestronglyMeasurable ?_, hasFiniteIntegral_iff_enorm.mpr ?_⟩
+  refine ⟨Measurable.aestronglyMeasurable ?_, hasFiniteIntegral_iff_eNorm.mpr ?_⟩
   · unfold perturbationInputDifference perturbationTest
     fun_prop
   · refine (lintegral_enorm_perturbationDifferences_le K hk hb hf hg hh).trans_lt ?_
@@ -400,7 +400,7 @@ theorem tendsto_integral_collisionPair_angularTruncation (K : CollisionKernel d)
     · have ha : 0 < Real.arccos (t x) := Real.arccos_pos.mpr hlt
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [nhdsWithin_le_nhds (eventually_lt_nhds ha)] with ε hε
-      exact (if_pos hε).symm
+      exact (ite_eq_left hε).symm
     · have hp0 : ‖postVelStar (x.1.1 - x.1.2) 0 x.2‖ ^ 2 = 0 := by
         rw [norm_postVelStar_zero_sq_eq _ hx, heq]
         ring

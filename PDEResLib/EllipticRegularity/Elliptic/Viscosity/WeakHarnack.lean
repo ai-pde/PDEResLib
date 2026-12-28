@@ -62,7 +62,7 @@ theorem exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_unit (hd : 0 < d) (hl
       (by rw [add_zero, inv_mul_le_one₀ hτ0]; exact huxτ)
       (by
         rw [show (fun y ↦ τ⁻¹ * f y) = τ⁻¹ • f from rfl, eLpNorm_const_smul,
-          Real.enorm_of_nonneg (by positivity)]
+          Real.eNorm_of_nonneg (by positivity)]
         calc ENNReal.ofReal τ⁻¹ * F ≤ ENNReal.ofReal τ⁻¹ * ENNReal.ofReal (ε₁ * τ) := by gcongr
           _ = ENNReal.ofReal ε₁ := by
             rw [← ENNReal.ofReal_mul (by positivity)]; congr 1; field_simp)
@@ -136,7 +136,7 @@ theorem exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_ball (hd : 0 < d) (hl
     setLAverage_comp_affine volume z hR (ball z (R * (1 / 4))) fun y ↦ ENNReal.ofReal (u y ^ ε),
     ← h1, show (fun y ↦ R ^ 2 * f (z + R • y)) = R ^ 2 • fun y ↦ f (z + R • y) from rfl,
     eLpNorm_const_smul, eLpNorm_comp_affine hd z hR _
-      (hfc.aestronglyMeasurable measurableSet_ball), Real.enorm_of_nonneg (by positivity),
+      (hfc.aestronglyMeasurable measurableSet_ball), Real.eNorm_of_nonneg (by positivity),
     ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), mul_one_div] at key
   convert key using 4
   field_simp

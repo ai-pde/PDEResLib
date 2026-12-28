@@ -65,7 +65,7 @@ theorem rf_mulX_pt (B : Background) (η : ℝ) {c : Vel 3 → ℝ} (hc : ContDif
       (pow_le_pow_left₀ (abs_nonneg _) h2 2) (sq_nonneg _) (sq_nonneg _)
   have hexp : Real.exp (-(bb (cnt q.2) * ‖V - B.Ubar X‖ ^ 2)) ^ 2 =
       Real.exp (-(2 * bb (cnt q.2) * ‖V - B.Ubar X‖ ^ 2)) := by
-    rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+    rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
   have hwt : bracket X ^ (η + 2 * (α.abs : ℝ)) * ((bracket X)⁻¹ ^ (cnt q.2).abs) ^ 2 =
       bracket X ^ (η + 2 * (q.1.length : ℝ)) := by
     have h0 := bracket_weight_split X η q.1.length (cnt q.2).abs

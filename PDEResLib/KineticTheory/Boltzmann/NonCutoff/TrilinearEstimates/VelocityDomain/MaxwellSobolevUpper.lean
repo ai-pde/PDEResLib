@@ -146,16 +146,16 @@ private theorem weightedSchwartz_toL2_le {s : ℝ} (hs : 0 ≤ s) (ℓ : ℝ) (g
   let U : H[s, ℓ] := WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM)
   let f := SchwartzMap.smulLeftCLM ℂ (bracketWeight ℓ) (g.postcompCLM Complex.ofRealCLM)
   have he : ‖WeightedBesselPotentialSpace.toBessel U‖ₑ = ‖U‖ₑ :=
-    (WeightedBesselPotentialSpace.toBesselₗᵢ V ℂ s ℓ 2).enorm_map U
+    (WeightedBesselPotentialSpace.toBesselₗᵢ V ℂ s ℓ 2).eNorm_map U
   have h := ENNReal.ofReal_le_ofReal (BesselPotentialSpace.norm_toL2_le hs
     (WeightedBesselPotentialSpace.toBessel U))
   rw [ofReal_norm, ofReal_norm, he] at h
-  refine le_trans ?_ (pow_le_pow_left' h 2)
+  refine le_trans ?_ (pow_le_pow_left h 2)
   rw [show WeightedBesselPotentialSpace.toBessel U = BesselPotentialSpace.ofSchwartz f
     from WeightedBesselPotentialSpace.toBessel_ofSchwartz _,
-    BesselPotentialSpace.toL2_ofSchwartz, Lp.enorm_def,
+    BesselPotentialSpace.toL2_ofSchwartz, Lp.eNorm_def,
     weightedVelocityEnergy_eq_eLpNorm_sq _ g.continuous.aestronglyMeasurable]
-  apply pow_le_pow_left'
+  apply pow_le_pow_left
   rw [← eLpNorm_norm (fun v ↦ bracket v ^ (2 * ℓ / 2) * g v)
       ((continuous_bracket_rpow _).mul g.continuous).aestronglyMeasurable,
     ← eLpNorm_norm (⇑(f.toLp 2 (volume : Measure V))) (Lp.aestronglyMeasurable _)]
@@ -287,7 +287,7 @@ private theorem exists_maxwellSchwartz_energy_le_forward
         funext v
         simp only [G, SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply],
         cutoff_weakCollision_real, ← ofReal_norm, Complex.norm_real, ofReal_norm]
-    simpa only [he, hq] using hlim.enorm
+    simpa only [he, hq] using hlim.eNorm
   have hW2 : weightedVelocityEnergy (2 * s) g ≤ N :=
     weightedSchwartz_toL2_le hK.s_pos.le s g
   have hW0 : weightedVelocityEnergy 0 g ≤ N :=

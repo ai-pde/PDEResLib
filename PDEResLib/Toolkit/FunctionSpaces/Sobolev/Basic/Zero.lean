@@ -707,7 +707,7 @@ def HkZero.toLpCLM : WkpZero μ Ω 2 k F →L[𝕜] Lp F 2 (μ.restrict Ω) :=
     ({ toFun := fun u ↦ (u : WkpSpace μ Ω 2 k F)
        map_add' := fun _ _ ↦ rfl
        map_smul' := fun _ _ ↦ rfl
-       cont := continuous_subtype_val } : WkpZero μ Ω 2 k F →L[𝕜] WkpSpace μ Ω 2 k F)
+       cont := continuous_subtypeVal } : WkpZero μ Ω 2 k F →L[𝕜] WkpSpace μ Ω 2 k F)
 
 /-- The inclusion `H^k₀ → L²` maps `u` to its class in `L²`. -/
 @[simp]

@@ -165,8 +165,8 @@ theorem lipschitzWith_fderiv_fourierChar_neg_inner (ξ : W) :
       (fderiv ℝ (fun v : W ↦ (𝐞 (-⟪v, ξ⟫) : ℂ))) := by
   have hC : 0 ≤ 2 * Real.pi * ‖ξ‖ := by positivity
   have hL : LipschitzWith (Real.toNNReal (2 * Real.pi * ‖ξ‖)) (fun v : W ↦ (𝐞 (-⟪v, ξ⟫) : ℂ)) :=
-    lipschitzWith_of_nnnorm_fderiv_le (differentiable_fourierChar_neg_inner ξ) fun v ↦ by
-      rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ hC]
+    lipschitzWith_of_nnNorm_fderiv_le (differentiable_fourierChar_neg_inner ξ) fun v ↦ by
+      rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hC]
       exact norm_fderiv_fourierChar_neg_inner_le ξ v
   refine LipschitzWith.of_dist_le_mul fun v w ↦ ?_
   rw [dist_eq_norm, dist_eq_norm, Real.coe_toNNReal _ (by positivity)]

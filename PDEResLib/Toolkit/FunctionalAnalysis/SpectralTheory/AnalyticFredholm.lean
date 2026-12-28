@@ -283,7 +283,7 @@ theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
   have memN : ∀ x, x ∈ N ↔ (S ^ m) x = 0 := mem_ker_powSub K m
   have memR : ∀ x, x ∈ Rg ↔ ∃ u, (S ^ m) u = x := mem_range_powSub K m
   haveI : FiniteDimensional ℂ N := RieszSchauder.finiteDimensional_ker_pow hK one_ne_zero m
-  have hNc : IsClosed (N : Set X) := Submodule.closed_of_finiteDimensional N
+  have hNc : IsClosed (N : Set X) := Submodule.isClosed_of_finiteDimensional N
   have hRc : IsClosed (Rg : Set X) := RieszSchauder.isClosed_range_pow hK one_ne_zero m
   have hcomm : ∀ x, S ((S ^ m) x) = (S ^ m) (S x) := fun x ↦
     DFunLike.congr_fun (Commute.self_pow S m).eq x
@@ -499,7 +499,7 @@ theorem global_dichotomy {Ω : Set ℂ} {F : ℂ → X →L[ℂ] X} (hΩ : IsOpe
       ∀ z ∈ Ω, ∀ᶠ w in 𝓝[≠] z, IsUnit (1 - F w) := by
   set U := {z | z ∈ Ω ∧ ∀ᶠ w in 𝓝 z, ¬ IsUnit (1 - F w)} with hU
   set V := {z | z ∈ Ω ∧ ∀ᶠ w in 𝓝[≠] z, IsUnit (1 - F w)} with hV
-  have hUo : IsOpen U := hΩ.inter isOpen_setOf_eventually_nhds
+  have hUo : IsOpen U := hΩ.inter isOpen_setOfPred_eventually_nhds
   have hVo : IsOpen V := by
     rw [isOpen_iff_mem_nhds]
     rintro z ⟨hzΩ, hz⟩
@@ -689,7 +689,7 @@ theorem finiteDimensional_range_circleIntegral_inverse (hΩ : IsOpen Ω)
       (((h.and D.ev).filter_mono nhdsWithin_le_nhds).and (hV z₀ hz₀)).exists
     exact (hwev.2.2.2.2.2.1.mp hwu) hw0
   obtain ⟨P, g, hg, hg0, hdeq⟩ :=
-    D.ev.self_of_nhds.1.exists_eventuallyEq_pow_smul_nonzero_iff.mpr hnz
+    D.ev.self_of_nhds.1.exists_eventuallyEq_pow_smul_ne_zero_iff.mpr hnz
   have hgne : ∀ᶠ z in 𝓝 z₀, g z ≠ 0 := hg.continuousAt.eventually_ne hg0
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.mp
     ((D.ev.and hdeq).and (hgne.and hg.eventually_analyticAt))

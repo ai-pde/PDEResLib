@@ -415,7 +415,7 @@ theorem eLpNorm_sub_translate_le (hK'c : Continuous K') {ρ : ℝ}
       (hK'c.comp (continuous_const.sub continuous_id))).aestronglyMeasurable
   refine (eLpNorm_mono hm hbound).trans (le_of_eq ?_)
   rw [eLpNorm_indicator_const Metric.isClosed_closedBall.measurableSet.nullMeasurableSet two_ne_zero
-    ENNReal.ofNat_ne_top, Real.enorm_of_nonneg hεpos, ENNReal.toReal_ofNat]
+    ENNReal.ofNat_ne_top, Real.eNorm_of_nonneg hεpos, ENNReal.toReal_ofNat]
 
 end Compactness
 
@@ -441,13 +441,13 @@ theorem extB_of_mem (R : ℝ)
     (u : BoundedContinuousFunction (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R) ℝ)
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R) :
     extB R u x = u ⟨x, hx⟩ := by
-  unfold extB; rw [dif_pos hx]
+  unfold extB; rw [dite_eq_left hx]
 
 theorem extB_of_notMem (R : ℝ)
     (u : BoundedContinuousFunction (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R) ℝ)
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R) :
     extB R u x = 0 := by
-  unfold extB; rw [dif_neg hx]
+  unfold extB; rw [dite_eq_right hx]
 
 theorem norm_extB_sub_le (R : ℝ)
     (u v : BoundedContinuousFunction (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R) ℝ)
@@ -482,7 +482,7 @@ theorem memLp_extB (R : ℝ)
   refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (eLpNorm_mono (measurable_extB R u).aestronglyMeasurable
     (norm_extB_le R u)) ?_)
   rw [eLpNorm_indicator_ball_const]
-  exact ENNReal.mul_lt_top enorm_lt_top
+  exact ENNReal.mul_lt_top eNorm_lt_top
     (ENNReal.rpow_lt_top_of_nonneg (by norm_num) (isCompact_closedBall _ _).measure_lt_top.ne)
 
 /-- The extension-by-zero map `(closedBall 0 R →ᵇ ℝ) → L²(ℝⁿ)`. -/
@@ -513,10 +513,10 @@ theorem lipschitzWith_PhiB (R : ℝ) :
     (fun x ↦ norm_extB_sub_le R u v x)
   rw [eLpNorm_indicator_ball_const] at h
   have hfin : ‖dist u v‖ₑ * volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R) ^ (1 / 2 : ℝ)
-      ≠ ∞ := ENNReal.mul_ne_top enorm_ne_top
+      ≠ ∞ := ENNReal.mul_ne_top eNorm_ne_top
     (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (isCompact_closedBall _ _).measure_lt_top.ne)
   have h2 := ENNReal.toReal_mono hfin h
-  rw [ENNReal.toReal_mul, Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _),
+  rw [ENNReal.toReal_mul, Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _),
     abs_of_nonneg dist_nonneg] at h2
   rw [Real.coe_toNNReal _ (volFactor_nonneg R)]
   simp only [volFactor]
@@ -550,7 +550,7 @@ theorem isCompactOperator_Top_of_continuous (hχc : Continuous χ) (hχs : HasCo
   -- the family of restrictions to the ball
   let U : Lp ℝ 2 (volume : Measure G) → BoundedContinuousFunction (Metric.closedBall (0 : G) R) ℝ :=
     fun g ↦ BoundedContinuousFunction.mkOfCompact
-      ⟨fun y ↦ Tfun χ K' g y, (hTcont g).comp continuous_subtype_val⟩
+      ⟨fun y ↦ Tfun χ K' g y, (hTcont g).comp continuous_subtypeVal⟩
   have hU : ∀ g (y : Metric.closedBall (0 : G) R), U g y = Tfun χ K' g y := fun g y ↦ rfl
   set A := U '' Metric.closedBall (0 : Lp ℝ 2 (volume : Measure G)) 1 with hA
   -- the uniform bound
@@ -699,7 +699,7 @@ theorem isCompactOperator_Top (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) (hK
       hK.exists_hasCompactSupport_integral_sub_le (by positivity : (0 : ℝ) < 1 / ((m : ℝ) + 1))
     refine ⟨Km, hKmc, hKmcont, ?_⟩
     have hsub := (hK.sub (hKmcont.integrable_of_hasCompactSupport hKmc)).aestronglyMeasurable
-    rw [eLpNorm_one_eq_lintegral_eNorm hsub, ← integral_norm_eq_lintegral_enorm hsub]
+    rw [eLpNorm_one_eq_lintegral_eNorm hsub, ← integral_norm_eq_lintegral_eNorm hsub]
     exact hKmint
   choose Km hKmc hKmcont hKmnorm using hKm
   have hKmi : ∀ m, Integrable (Km m) volume := fun m ↦

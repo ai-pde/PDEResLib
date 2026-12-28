@@ -175,7 +175,7 @@ theorem lintegral_sup_mulX_lt_top_rf (B : Background) {η : ℝ} {c : Vel 3 → 
         (pow_le_pow_left₀ (abs_nonneg _) h2 2) (sq_nonneg _) (sq_nonneg _)
     have hexp : Real.exp (-(bb (a k) * ‖V - B.Ubar X‖ ^ 2)) ^ 2 =
         Real.exp (-(2 * bb (a k) * ‖V - B.Ubar X‖ ^ 2)) := by
-      rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+      rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
     have hwt := bracket_weight_split X η (n k) (a k).abs
     rw [hna k] at hwt
     calc bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m * (N *

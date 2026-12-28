@@ -189,10 +189,10 @@ lemma sum_ite_le_of_subsingleton {P : ℕ → Prop} [DecidablePred P]
     ∑ n ∈ s, (if P n then x else 0) ≤ x := by
   by_cases hex : ∃ n ∈ s, P n
   · obtain ⟨n₀, hn₀s, hn₀⟩ := hex
-    rw [Finset.sum_eq_single_of_mem n₀ hn₀s fun n _ hne ↦ if_neg fun hn ↦ hne (hP n n₀ hn hn₀),
-      if_pos hn₀]
+    rw [Finset.sum_eq_single_of_mem n₀ hn₀s fun n _ hne ↦ ite_eq_right fun hn ↦ hne (hP n n₀ hn hn₀),
+      ite_eq_left hn₀]
   · simp only [not_exists, not_and] at hex
-    rw [Finset.sum_eq_zero fun n hn ↦ if_neg (hex n hn)]
+    rw [Finset.sum_eq_zero fun n hn ↦ ite_eq_right (hex n hn)]
     exact hx
 
 /-- At most one `q` satisfies `t ∈ J (q+1) \ J q`. -/
@@ -291,18 +291,18 @@ lemma norm_sub_le_bound (h : DyadicIncrements G D K c) (q : ℕ) (t : ℝ) :
   have h3 : 0 ≤ K * D t ^ c := mul_nonneg h.K_nonneg (Real.rpow_nonneg (h.D_nonneg t) _)
   unfold bound
   rcases em (t ∈ J q) with hq | hq
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     refine (h.on q t hq).trans ?_
     split_ifs <;> linarith
   rcases em (t ∈ J (q + 1)) with hq1 | hq1
-  · rw [if_neg hq, if_pos ⟨hq1, hq⟩]
+  · rw [ite_eq_right hq, ite_eq_left ⟨hq1, hq⟩]
     refine (h.mid q t hq1 hq).trans ?_
     split_ifs <;> linarith
   rcases em (t ∈ J (q + 2)) with hq2 | hq2
-  · rw [if_neg hq, if_neg fun h' ↦ hq1 h'.1, if_pos ⟨hq2, hq1⟩]
+  · rw [ite_eq_right hq, ite_eq_right fun h' ↦ hq1 h'.1, ite_eq_left ⟨hq2, hq1⟩]
     linarith [h.out q t hq2 hq1]
-  · rw [h.eq q t hq2, sub_self, norm_zero, if_neg hq, if_neg fun h' ↦ hq1 h'.1,
-      if_neg fun h' ↦ hq2 h'.1]
+  · rw [h.eq q t hq2, sub_self, norm_zero, ite_eq_right hq, ite_eq_right fun h' ↦ hq1 h'.1,
+      ite_eq_right fun h' ↦ hq2 h'.1]
     simp
 
 /-- If `DyadicIncrements G D K c`, then `bound D K c t q` is nonnegative. -/
@@ -378,8 +378,8 @@ lemma sum_bound_le_of_D_eq_zero (h : DyadicIncrements G D K c) {t : ℝ} (ht : t
         ≤ ∑ q ∈ Finset.range N, K * (if q₀ ≤ q then dyad (q + 1) ^ c else 0) := by
           refine Finset.sum_le_sum fun q _ ↦ ?_
           by_cases hq : t ∈ J q
-          · rw [if_pos hq, if_pos (key q hq)]
-          · rw [if_neg hq]
+          · rw [ite_eq_left hq, ite_eq_left (key q hq)]
+          · rw [ite_eq_right hq]
             split_ifs
             · exact mul_nonneg hK (Real.rpow_nonneg (dyad_pos _).le _)
             · simp

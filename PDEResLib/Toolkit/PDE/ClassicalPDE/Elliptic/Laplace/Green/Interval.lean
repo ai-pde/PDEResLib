@@ -57,7 +57,7 @@ theorem exists_eq_ball_of_finrank_eq_one (hE : finrank ℝ E = 1) {Ω : Set E} (
     (OrthonormalBasis.singleton (Fin 1) ℝ).repr.symm
   have hΩ'o : IsOpen (e '' Ω) := e.toHomeomorph.isOpenMap Ω hΩ
   have hΩ'c : IsPreconnected (e '' Ω) := (hconn.image e e.continuous.continuousOn).isPreconnected
-  have hΩ'b : IsBounded (e '' Ω) := e.isometry.lipschitz.isBounded_image hb
+  have hΩ'b : IsBounded (e '' Ω) := e.isometry.lipschitzWith.isBounded_image hb
   have hΩ'ne : (e '' Ω).Nonempty := hconn.nonempty.image e
   have hΩ'eq := IsOpen.eq_Ioo_sInf_sSup hΩ'o hΩ'c hΩ'b hΩ'ne
   set a := sInf (e '' Ω)

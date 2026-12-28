@@ -128,14 +128,14 @@ theorem w1pNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G
         = ENNReal.ofReal (Φ.normDinv * Φ.normD) * eLpNorm (fderiv ℝ G) p (vol ι) := by
       have : (fun x ↦ Φ.normDinv * Φ.normD * ‖fderiv ℝ G (Φ x)‖)
           = (Φ.normDinv * Φ.normD) • fun x ↦ ‖fderiv ℝ G (Φ x)‖ := rfl
-      rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity),
+      rw [this, eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity),
         eLpNorm_norm _ hm1,
         Φ.eLpNorm_comp hG.fderiv (hGc.continuous_fderiv one_ne_zero) hp]
     have e2 : eLpNorm (fun x ↦ Φ.normD2inv * Φ.normD * ‖G (Φ x)‖) p (vol ι)
         = ENNReal.ofReal (Φ.normD2inv * Φ.normD) * eLpNorm G p (vol ι) := by
       have : (fun x ↦ Φ.normD2inv * Φ.normD * ‖G (Φ x)‖)
           = (Φ.normD2inv * Φ.normD) • fun x ↦ ‖G (Φ x)‖ := rfl
-      rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity),
+      rw [this, eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity),
         eLpNorm_norm _ hm2,
         Φ.eLpNorm_comp hG hGc.continuous hp]
     have hle : eLpNorm (pd i (Φ.pullback G)) p (vol ι)

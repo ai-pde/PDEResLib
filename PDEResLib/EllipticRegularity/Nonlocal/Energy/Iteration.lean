@@ -94,7 +94,7 @@ theorem exists_lintegral_max_sub_sq_le_of_fractionalTail_le (hd : 0 < d) {s H : 
   have hA : MeasurableSet A := (measurableSet_lt measurable_const hu).inter measurableSet_ball
   have hFK' := hFK x₀ hρ' hρρ (fun x ↦ max (u x - ℓ') 0) A hA Set.inter_subset_right
     fun x _ hx ↦ by
-      simp only [A, Set.mem_inter_iff, Set.mem_setOf_eq, not_and_or, not_lt] at hx
+      simp only [A, Set.mem_inter_iff, Set.mem_ofPred_eq, not_and_or, not_lt] at hx
       rcases hx with hx | hx
       · exact max_eq_right (by linarith)
       · exact absurd ‹x ∈ ball x₀ ρ› hx

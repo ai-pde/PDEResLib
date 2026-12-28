@@ -164,7 +164,7 @@ theorem integrable_of_bd {η : ℝ} {F : Vel 3 → ℝ} (hF : AEStronglyMeasurab
       have := Real.sq_sqrt (hP0 X); have := Real.sq_sqrt hq
       nlinarith [sq_nonneg (√(P X) - √((Qe X).toReal)), Real.sqrt_nonneg (P X),
         Real.sqrt_nonneg ((Qe X).toReal)]
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     calc ENNReal.ofReal |F X| ≤ ENNReal.ofReal (C * (bracket X ^ η * P X + bracket X ^ η *
           (Qe X).toReal)) := by
           refine ENNReal.ofReal_le_ofReal ((h X).trans ?_)
@@ -288,12 +288,12 @@ theorem abs_int_le_Jl (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} (m :
     |∫ X, F X| ≤ C * (Jl Q Wt B' s η m W g).toReal := by
   have hfin := Jl_lt_top Q Wt B' hs m hW hg
   have h1 : ENNReal.ofReal |∫ X, F X| ≤ ENNReal.ofReal C * Jl Q Wt B' s η m W g := by
-    calc ENNReal.ofReal |∫ X, F X| = ‖∫ X, F X‖ₑ := (Real.enorm_eq_ofReal_abs _).symm
-      _ ≤ ∫⁻ X, ‖F X‖ₑ := enorm_integral_le_lintegral_enorm _
+    calc ENNReal.ofReal |∫ X, F X| = ‖∫ X, F X‖ₑ := (Real.eNorm_eq_ofReal_abs _).symm
+      _ ≤ ∫⁻ X, ‖F X‖ₑ := eNorm_integral_le_lintegral_eNorm _
       _ ≤ ∫⁻ X, ENNReal.ofReal C * ENNReal.ofReal (bracket X ^ η * (√(PW Wt m W X) *
           √(B'.DleLamSq Q Wt s m g X))) := by
           refine lintegral_mono fun X ↦ ?_
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hC]
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hC]
           exact ENNReal.ofReal_le_ofReal (h X)
       _ = _ := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
   rw [← ENNReal.ofReal_toReal hfin.ne, ← ENNReal.ofReal_mul hC,

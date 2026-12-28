@@ -250,9 +250,9 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_singular_low_kineti
     apply eLpNorm_congr_ae
     filter_upwards [Measure.ae_ne volume (0 : Vel 3)] with z hz
     dsimp only [A, U, β]
-    rw [hrad, enorm_mul, Real.enorm_eq_ofReal (Real.rpow_nonneg (norm_nonneg _) _),
-      Real.rpow_add (norm_pos_iff.mpr hz), enorm_mul,
-      Real.enorm_eq_ofReal (by positivity : 0 ≤ ‖z‖ ^ γ * ‖z‖ ^ (2 * s)),
+    rw [hrad, eNorm_mul, Real.eNorm_eq_ofReal (Real.rpow_nonneg (norm_nonneg _) _),
+      Real.rpow_add (norm_pos_iff.mpr hz), eNorm_mul,
+      Real.eNorm_eq_ofReal (by positivity : 0 ≤ ‖z‖ ^ γ * ‖z‖ ^ (2 * s)),
       ENNReal.ofReal_mul (by positivity)]
     ac_rfl
   have hA : eLpNorm A 2 volume ≠ ⊤ := by

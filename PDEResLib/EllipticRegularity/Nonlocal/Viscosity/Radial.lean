@@ -157,13 +157,13 @@ theorem lintegral_dyAnnulus {r₀ : ℝ} (hr₀ : 0 < r₀) (f : E → ℝ≥0�
   induction K with
   | zero =>
     have : dyAnnulus d r₀ 0 = ∅ := by
-      ext y; simp only [dyAnnulus, pow_zero, div_one, mem_setOf_eq, mem_empty_iff_false,
+      ext y; simp only [dyAnnulus, pow_zero, div_one, mem_ofPred_eq, mem_empty_iff_false,
         iff_false, not_and, not_lt]; exact fun h ↦ h
     simp [this]
   | succ K ih =>
     have hU : dyAnnulus d r₀ (K + 1) = dyAnnulus d r₀ K ∪ dyRing d r₀ K := by
       ext y
-      simp only [dyAnnulus, dyRing, mem_setOf_eq, mem_union]
+      simp only [dyAnnulus, dyRing, mem_ofPred_eq, mem_union]
       have h1 : r₀ / 2 ^ (K + 1) ≤ r₀ / 2 ^ K :=
         div_le_div_of_nonneg_left hr₀.le (by positivity) (pow_le_pow_right₀ (by norm_num)
           (Nat.le_succ K))
@@ -190,7 +190,7 @@ theorem volume_dyRing_ge (hd : 0 < d) {r₀ : ℝ} (hr₀ : 0 < r₀) (j : ℕ) 
   have hρ : 0 < ρ := by positivity
   have hring : dyRing d r₀ j = ball (0 : E) ρ \ ball 0 (ρ / 2) := by
     ext y
-    simp only [dyRing, mem_setOf_eq, mem_sdiff, mem_ball_zero_iff, not_lt, pow_succ, ρ]
+    simp only [dyRing, mem_ofPred_eq, mem_sdiff, mem_ball_zero_iff, not_lt, pow_succ, ρ]
     rw [div_mul_eq_div_div]; tauto
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
   rw [hring, measure_sdiff (ball_subset_ball (by linarith)) measurableSet_ball.nullMeasurableSet

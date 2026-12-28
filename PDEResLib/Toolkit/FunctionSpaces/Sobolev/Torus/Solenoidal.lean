@@ -290,8 +290,8 @@ theorem not_finiteDimensional (hd : 2 ≤ Fintype.card d) :
     refine ⟨fun i k ↦ ?_, fun k ↦ ?_⟩
     · simp only [hcoeff, Pi.single_apply, neg_eq_iff_eq_neg, neg_neg]
       split_ifs <;> simp [add_comm]
-    · rw [Finset.sum_eq_single a (fun j _ hj ↦ by rw [hcoeff, if_neg hj, mul_zero])
-        (fun h ↦ absurd (Finset.mem_univ a) h), hcoeff, if_pos rfl]
+    · rw [Finset.sum_eq_single a (fun j _ hj ↦ by rw [hcoeff, ite_eq_right hj, mul_zero])
+        (fun h ↦ absurd (Finset.mem_univ a) h), hcoeff, ite_eq_left rfl]
       simp only [Pi.single_apply]
       split_ifs with h1 h2 h2
       · subst h1; simp [hKa]
@@ -300,7 +300,7 @@ theorem not_finiteDimensional (hd : 2 ≤ Fintype.card d) :
       · simp
   have hval : ∀ m n, VectorField.coeff (v m) a (K n) = if n = m then 1 else 0 := by
     intro m n
-    rw [hcoeff, if_pos rfl, Pi.single_apply, Pi.single_apply, if_neg (hKneg m n)]
+    rw [hcoeff, ite_eq_left rfl, Pi.single_apply, Pi.single_apply, ite_eq_right (hKneg m n)]
     simp only [hKinj, add_zero]
   have hli : LinearIndependent ℝ (fun n ↦ (⟨v n, hv n⟩ : Solenoidal d s)) := by
     rw [linearIndependent_iff']
@@ -310,7 +310,7 @@ theorem not_finiteDimensional (hd : 2 ≤ Fintype.card d) :
     simp only [Submodule.coe_sum, Submodule.coe_smul, VectorField.coeff_sum,
       VectorField.coeff_smul_real, hval, Submodule.coe_zero, VectorField.coeff_zero, mul_ite,
       mul_one, mul_zero, Finset.sum_ite_eq, hn,
-      if_true] at this
+      ite_true] at this
     exact_mod_cast this
   intro hfin
   haveI := hli.finite

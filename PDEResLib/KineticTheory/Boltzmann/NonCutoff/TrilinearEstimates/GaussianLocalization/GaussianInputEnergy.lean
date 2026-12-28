@@ -445,14 +445,14 @@ private theorem exists_postMaxwellian_bracket_envelope (β : ℝ) {ρ : ℝ} (h�
   · refine ⟨2 ^ (|β| / 2) * L, by positivity, fun v vs σ ↦ ?_⟩
     have he := rpow_bracket_le_mul (v - vs) v β
     rw [sub_sub_cancel_left, bracket_neg, abs_of_nonneg hβ] at he
-    rw [if_pos hβ, abs_of_nonneg hβ]
+    rw [ite_eq_left hβ, abs_of_nonneg hβ]
     exact (mul_le_mul he (hRg _) (Real.rpow_nonneg (stdMaxwellian_pos _).le _)
       (mul_nonneg (mul_nonneg (by positivity) (bracket_rpow_nonneg _ _))
         (bracket_rpow_nonneg _ _))).trans_eq (by ring)
   · obtain ⟨M, hM, hneg⟩ := exists_bracket_rpow_mul_maxwellian_rpow_le_of_norm_sub_le
       d (le_of_not_ge hβ) hρ
     refine ⟨M, hM, fun v vs σ ↦ ?_⟩
-    rw [if_neg hβ, mul_min_of_nonneg _ _ hM]
+    rw [ite_eq_right hβ, mul_min_of_nonneg _ _ hM]
     have hσ := norm_eq_of_mem_sphere σ
     have hv : ‖v - postVelStar v vs σ‖ ≤ ‖v - vs‖ := by
       rw [sub_postVelStar]
@@ -589,14 +589,14 @@ private theorem lintegral_angular_inputProduct_le {β : ℝ} {D : ℝ≥0∞}
       (∫⁻ v, ∫⁻ vs, ∫⁻ σ : S, (U 0 v * V 0 vs) * B v vs σ ∂sphereMeasure d) ≤
         D * ((∫⁻ vs, V c vs) * ∫⁻ v, U b v) by
     by_cases hβ : weightAll
-    · rw [if_pos hβ]
+    · rw [ite_eq_left hβ]
       apply hmain β β
       intro v vs
       rw [lintegral_const_mul _ (hB v vs)]
       have hAng := hangular v vs
       change (∫⁻ σ : S, B v vs σ ∂sphereMeasure d) ≤ D * ENNReal.ofReal
         (if weightAll then bracket v ^ β * bracket vs ^ β else _) at hAng
-      rw [if_pos hβ] at hAng
+      rw [ite_eq_left hβ] at hAng
       refine (mul_le_mul_right hAng _).trans_eq ?_
       dsimp only [U, V]
       rw [Real.rpow_zero, Real.rpow_zero, one_mul, one_mul,
@@ -604,7 +604,7 @@ private theorem lintegral_angular_inputProduct_le {β : ℝ} {D : ℝ≥0∞}
         ENNReal.ofReal_mul (bracket_rpow_nonneg _ _),
         ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
       ac_rfl
-    · rw [if_neg hβ, mul_min]
+    · rw [ite_eq_right hβ, mul_min]
       apply le_min
       · apply hmain β 0
         intro v vs
@@ -612,7 +612,7 @@ private theorem lintegral_angular_inputProduct_le {β : ℝ} {D : ℝ≥0∞}
         have hAng := hangular v vs
         change (∫⁻ σ : S, B v vs σ ∂sphereMeasure d) ≤ D * ENNReal.ofReal
           (if weightAll then _ else min (bracket v ^ β) (bracket vs ^ β)) at hAng
-        rw [if_neg hβ] at hAng
+        rw [ite_eq_right hβ] at hAng
         refine (mul_le_mul_right (hAng.trans
           (mul_le_mul_right (ENNReal.ofReal_le_ofReal (min_le_left _ _)) D)) _).trans_eq ?_
         dsimp only [U, V]
@@ -625,7 +625,7 @@ private theorem lintegral_angular_inputProduct_le {β : ℝ} {D : ℝ≥0∞}
         have hAng := hangular v vs
         change (∫⁻ σ : S, B v vs σ ∂sphereMeasure d) ≤ D * ENNReal.ofReal
           (if weightAll then _ else min (bracket v ^ β) (bracket vs ^ β)) at hAng
-        rw [if_neg hβ] at hAng
+        rw [ite_eq_right hβ] at hAng
         refine (mul_le_mul_right (hAng.trans
           (mul_le_mul_right (ENNReal.ofReal_le_ofReal (min_le_right _ _)) D)) _).trans_eq ?_
         dsimp only [U, V]

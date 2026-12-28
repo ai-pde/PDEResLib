@@ -480,7 +480,7 @@ theorem memLp_reFn {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
   calc eLpNorm (reFn hF F) 2 volume ≤ eLpNorm (toZeroAtInfty ℂ hF F : Sp n → ℂ) 2 volume :=
         eLpNorm_mono (continuous_reFn hF F).aestronglyMeasurable hle
     _ = ‖toL2 ℂ (nonneg_of_finrank_lt hF) F‖ₑ := by
-        rw [← eLpNorm_congr_ae h, Lp.enorm_def]
+        rw [← eLpNorm_congr_ae h, Lp.eNorm_def]
     _ ≤ ENNReal.ofReal ‖F‖ := by
         rw [← ofReal_norm]
         exact ENNReal.ofReal_le_ofReal (norm_toL2_le _ F)
@@ -899,11 +899,11 @@ theorem core_le (j : ℕ) (hlip : lipNorm hs v ≠ ⊤) :
       exact l2Pair_ofReal_mul _ _ _
   -- `‖∇U‖ ≤ ‖∇U‖_∞` a.e.
   have hlipae : ∀ᵐ x ∂volume, ‖fderiv ℝ U x‖ ≤ lip := by
-    filter_upwards [enorm_ae_le_eLpNormEssSup (fun x ↦ fderiv ℝ U x) volume] with x hx
+    filter_upwards [eNorm_ae_le_eLpNormEssSup (fun x ↦ fderiv ℝ U x) volume] with x hx
     have hDm : AEStronglyMeasurable (fderiv ℝ U) volume :=
       ((contDiff_pointwise hs v).continuous_fderiv one_ne_zero).aestronglyMeasurable
     rw [← eLpNorm_exponent_top hDm] at hx
-    exact (toReal_enorm _).symm.trans_le (ENNReal.toReal_mono hlip hx)
+    exact (toReal_eNorm _).symm.trans_le (ENNReal.toReal_mono hlip hx)
   -- the symmetric part
   have hsym : ∀ k, -2 * ∑ i, ∑ l, ∫ x, a.eval k (U x) i l *
       (conj (χ.blockFn j (compFn hs v i) x) * fderiv ℝ (χ.blockFn j (compFn hs v l)) x (ek k)).re
@@ -1101,7 +1101,7 @@ theorem exists_blockEnergy_le (a : AffineCoeff n m) (χ : Besov.Cutoff (Sp n))
       fun τ hτ ↦ (hH i τ hτ).continuousWithinAt
     exact (RCLike.continuous_re (K := ℂ)).comp_continuousOn (hleft.inner (𝕜 := ℂ) hright)
   have hcw : ContinuousOn (fun τ ↦ (w τ : 𝐇[n, m] s)) (Icc 0 T) :=
-    continuous_subtype_val.comp_continuousOn hw.continuousOn
+    continuous_subtypeVal.comp_continuousOn hw.continuousOn
   have hcB : ContinuousOn (fun τ ↦ blockEnergy χ hs j (w τ : 𝐇[n, m] s)) (Icc 0 T) :=
     hcE.congr fun τ _ ↦ (hEq τ).symm
   have hcG : ContinuousOn G (Icc 0 T) :=

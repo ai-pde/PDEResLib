@@ -89,10 +89,10 @@ theorem eLpNorm_window_localizedPower_sub_le {d : ℕ} [NeZero d]
     (inv_pos.mpr (pow_pos two_pos j)) hR hφ hM hs hp hp2 hg hgp).trans ?_
   dsimp only
   by_cases hp₁ : p ≤ 1
-  · simp only [if_pos hp₁]
+  · simp only [ite_eq_left hp₁]
     exact add_le_add (eLpNorm_window_convolution_near_kineticPower_le χ j hγp hφ hM)
       (eLpNorm_window_convolution_annulus_kineticPower_le χ j hR hφ hM)
-  · simp only [if_neg hp₁]
+  · simp only [ite_eq_right hp₁]
     have h₁ := add_le_add
       (eLpNorm_window_convolution_near_kineticPower_le χ j (a := 1) hγp hφ hM)
       (eLpNorm_window_convolution_annulus_kineticPower_le χ j (γ := γ + p - 1) (a := 1) hR hφ hM)
@@ -402,7 +402,7 @@ theorem exists_norm_windowLowKineticCommutator_le_add {d : ℕ} [NeZero d]
     let B₁' (v : Vel d) := if ‖T v‖ ≤ ‖B₁ v‖ + ‖B₂ v‖ then B₁ v else ‖T v‖
     have hB₁ : B₁' =ᵐ[volume] B₁ := by
       filter_upwards [hB'] with v hv
-      exact if_pos hv
+      exact ite_eq_left hv
     refine ⟨B₁', B₂, ?_, h₂, fun v ↦ ?_⟩
     · rw [eLpNorm_congr_ae hB₁]
       exact h₁.trans (mul_le_mul' (le_max_left _ _) le_rfl)

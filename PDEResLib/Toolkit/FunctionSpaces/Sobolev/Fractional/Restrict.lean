@@ -113,7 +113,7 @@ theorem norm_restrictₗ_le (hΩ : Ω' ≤ Ω) (u : WspSpace μ Ω p s F) :
   · exact WkpSpace.norm_restrictₗ_le hΩ u.toWkpSpace
   by_cases hs : Int.fract s = 0
   · simp [fracDiffQuotLp_of_fract_eq_zero hs]
-  rw [toProdLp_snd, toProdLp_snd, ← enorm_le_iff_norm_le, enorm_fracDiffQuotLp hs,
+  rw [toProdLp_snd, toProdLp_snd, ← eNorm_le_iff_norm_le, enorm_fracDiffQuotLp hs,
     enorm_fracDiffQuotLp hs, homogeneousWspENorm_congr_ae (coeFn_restrictₗ hΩ u)]
   exact homogeneousWspENorm_mono_set hΩ _
 

@@ -38,7 +38,7 @@ theorem tendsto_setLIntegral_tail {H : E → ℝ≥0∞} (hH : ∫⁻ x, H x ∂
       exact ne_top_of_le_ne_top hH (setLIntegral_le_lintegral _ _)⟩
   have hI : (⋂ R : ℝ, {x : E | R ≤ ‖x‖}) = ∅ := by
     ext x
-    simp only [mem_iInter, mem_setOf_eq, mem_empty_iff_false, iff_false, not_forall, not_le]
+    simp only [mem_iInter, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_forall, not_le]
     exact ⟨‖x‖ + 1, by linarith⟩
   rw [hI, measure_empty] at h
   refine h.congr fun R ↦ ?_

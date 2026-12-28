@@ -153,7 +153,7 @@ def cutoffTestFunction {U : Opens E} {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ
       have hk : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
       by_contra h'
       have : ((k + 1 : ℕ) : ℝ) * ℓ x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hk.le (not_lt.1 h')
-      exact absurd (mem_setOf_eq ▸ h) (by linarith)⟩
+      exact absurd (mem_ofPred_eq ▸ h) (by linarith)⟩
 
 theorem cutoffTestFunction_apply {U : Opens E} {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ)
     (hψc : HasCompactSupport ψ) (hψU : tsupport ψ ⊆ U) (k : ℕ) (x : E) :
@@ -219,8 +219,9 @@ theorem kerProjAlong_flatScale (a : ℝ) (x : E) :
 
 /-- The scaled reflection as a continuous linear equivalence. -/
 def flatScaleEquiv {a : ℝ} (ha : a ≠ 0) : E ≃L[ℝ] E :=
-  ContinuousLinearEquiv.equivOfInverse (flatScale ℓ v a) (flatScale ℓ v a⁻¹)
-    (flatScale_inv_flatScale hv ha) (flatScale_flatScale_inv hv ha)
+  ContinuousLinearEquiv.ofContinuousLinearMap (flatScale ℓ v a) (flatScale ℓ v a⁻¹)
+    (ContinuousLinearMap.ext (flatScale_flatScale_inv hv ha))
+    (ContinuousLinearMap.ext (flatScale_inv_flatScale hv ha))
 
 /-- If `a ≠ 0`, then the underlying function of `flatScaleEquiv hv ha` equals `flatScale ℓ v a`.
 -/
@@ -289,11 +290,11 @@ theorem integral_eq_setIntegral_add_flatScale {F : Type*} [NormedAddCommGroup F]
       by_cases hx : 0 < ℓ x
       · rw [indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x}ᶜ from fun h ↦ h hx),
           indicator_of_notMem]
-        simp only [mem_setOf_eq, apply_flatScale hv, not_le, neg_neg_iff_pos]
+        simp only [mem_ofPred_eq, apply_flatScale hv, not_le, neg_neg_iff_pos]
         exact mul_pos ha hx
       · rw [indicator_of_mem (show x ∈ {x : E | 0 < ℓ x}ᶜ from hx), indicator_of_mem,
           flatScale_inv_flatScale hv ha.ne']
-        simp only [mem_setOf_eq, apply_flatScale hv, neg_nonneg]
+        simp only [mem_ofPred_eq, apply_flatScale hv, neg_nonneg]
         exact mul_nonpos_of_nonneg_of_nonpos ha.le (not_lt.1 hx)
     have hpre : {x : E | 0 ≤ ℓ x} =ᵐ[μ] {x : E | 0 < ℓ x} := by
       refine (ae_eq_set.2 ⟨?_, ?_⟩)
@@ -323,21 +324,21 @@ def scaledExtensionDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] 
 
 theorem scaledExtension_of_pos {F : Type*} (a : ℝ) (f : E → F) {x : E} (hx : 0 < ℓ x) :
     scaledExtension ℓ v a f x = f x := by
-  rw [scaledExtension, if_pos hx]
+  rw [scaledExtension, ite_eq_left hx]
 
 theorem scaledExtension_of_nonpos {F : Type*} (a : ℝ) (f : E → F) {x : E} (hx : ℓ x ≤ 0) :
     scaledExtension ℓ v a f x = f (flatScale ℓ v a x) := by
-  rw [scaledExtension, if_neg (not_lt.2 hx)]
+  rw [scaledExtension, ite_eq_right (not_lt.2 hx)]
 
 theorem scaledExtensionDeriv_of_pos {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (a : ℝ) (Df : E → E →L[ℝ] F) {x : E} (hx : 0 < ℓ x) :
     scaledExtensionDeriv ℓ v a Df x = Df x := by
-  rw [scaledExtensionDeriv, if_pos hx]
+  rw [scaledExtensionDeriv, ite_eq_left hx]
 
 theorem scaledExtensionDeriv_of_nonpos {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (a : ℝ) (Df : E → E →L[ℝ] F) {x : E} (hx : ℓ x ≤ 0) :
     scaledExtensionDeriv ℓ v a Df x = (Df (flatScale ℓ v a x)).comp (flatScale ℓ v a) := by
-  rw [scaledExtensionDeriv, if_neg (not_lt.2 hx)]
+  rw [scaledExtensionDeriv, ite_eq_right (not_lt.2 hx)]
 
 /-! ### The weak differential of the scaled extension -/
 
@@ -650,19 +651,19 @@ theorem map_scaledFold_le (hv : ℓ v = 1) (ha : 0 < a) (hU : MapsTo (flatScale 
   have hR := (flatScale ℓ v a).continuous.measurable
   refine Measure.le_iff.2 fun S hS ↦ ?_
   rw [Measure.map_apply measurable_scaledFold hS,
-    Measure.restrict_apply (measurable_scaledFold hS), Measure.smul_apply,
+    Measure.restrict_apply (measurable_scaledFold hS), smul_apply,
     Measure.restrict_apply hS, smul_eq_mul]
   have hpre : μ (flatScale ℓ v a ⁻¹' (S ∩ Up)) = ENNReal.ofReal a⁻¹ * μ (S ∩ Up) := by
-    rw [← Measure.map_apply hR (hS.inter hUp), map_flatScale hv μ ha, Measure.smul_apply,
+    rw [← Measure.map_apply hR (hS.inter hUp), map_flatScale hv μ ha, smul_apply,
       smul_eq_mul]
   calc μ (scaledFold ℓ v a ⁻¹' S ∩ U)
       ≤ μ ((S ∩ Up) ∪ flatScale ℓ v a ⁻¹' (S ∩ Up) ∪ {x | ℓ x = 0}) := by
         refine measure_mono fun x ⟨hxS, hxU⟩ ↦ ?_
         by_cases hx : 0 < ℓ x
-        · simp only [mem_preimage, scaledFold, if_pos hx] at hxS
+        · simp only [mem_preimage, scaledFold, ite_eq_left hx] at hxS
           exact Or.inl (Or.inl ⟨hxS, hxU, hx⟩)
         · rcases (not_lt.1 hx).lt_or_eq with hx' | hx'
-          · simp only [mem_preimage, scaledFold, if_neg hx] at hxS
+          · simp only [mem_preimage, scaledFold, ite_eq_right hx] at hxS
             refine Or.inl (Or.inr ⟨hxS, hU hxU, ?_⟩)
             change 0 < ℓ (flatScale ℓ v a x)
             rw [apply_flatScale hv]

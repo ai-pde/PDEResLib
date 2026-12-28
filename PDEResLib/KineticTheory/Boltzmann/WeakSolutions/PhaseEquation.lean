@@ -53,7 +53,7 @@ theorem locallyIntegrable_of_ae_velocityL2_bound {d : ℕ} {T : ℝ}
   rw [← Measure.prod_restrict, ← Measure.prod_restrict]
   change Integrable F (ν'.prod (μ'.prod μv))
   have hE : (∫⁻ y, ‖F y‖ₑ ^ 2 ∂ν'.prod (μ'.prod μv)) ≤ M ^ 2 * μ' univ * ν' univ := by
-    have hh : Measurable (fun y ↦ ‖F y‖ₑ ^ 2) := hF.enorm.pow_const 2
+    have hh : Measurable (fun y ↦ ‖F y‖ₑ ^ 2) := hF.eNorm.pow_const 2
     rw [lintegral_prod _ hh.aemeasurable]
     refine (lintegral_mono_ae (g := fun _ : ℝ ↦ M ^ 2 * μ' univ) ?_).trans ?_
     · filter_upwards [ae_restrict_of_ae hL] with t ht
@@ -66,7 +66,7 @@ theorem locallyIntegrable_of_ae_velocityL2_bound {d : ℕ} {T : ℝ}
       have hm : AEStronglyMeasurable (fun v ↦ F (t, x, v)) μv :=
         (hF.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))).aestronglyMeasurable
       rw [← eLpNorm_two_sq hm]
-      exact pow_le_pow_left'
+      exact pow_le_pow_left
         ((eLpNorm_mono_measure (fun v ↦ F (t, x, v)) Measure.restrict_le_self).trans hx) 2
     · rw [lintegral_const]
   have hLp : MemLp F 2 (ν'.prod (μ'.prod μv)) := by

@@ -82,7 +82,7 @@ def annulus (ε a : ℝ) : Set E := {x : E | ε < ‖x‖ ∧ ‖x‖ ≤ a}
 /-- `annulus (E := E) ε a` is measurable. -/
 theorem measurableSet_annulus (ε a : ℝ) : MeasurableSet (annulus (E := E) ε a) := by
   unfold annulus
-  rw [setOf_and]
+  rw [ofPred_and]
   exact (measurableSet_lt measurable_const measurable_norm).inter
     (measurableSet_le measurable_norm measurable_const)
 
@@ -123,7 +123,7 @@ theorem abs_hom {F : E → ℝ}
 /-- The restriction of `F` to the unit sphere is continuous. -/
 theorem continuous_sphereRestrict {F : E → ℝ} (hfc : ContinuousOn F {0}ᶜ) :
     Continuous (fun u : sphere (0 : E) 1 ↦ F u) :=
-  hfc.comp_continuous continuous_subtype_val fun u ↦ sphere_coe_ne_zero u
+  hfc.comp_continuous continuous_subtypeVal fun u ↦ sphere_coe_ne_zero u
 
 /-- The restriction of `F` to the unit sphere is integrable for the surface measure. -/
 theorem integrable_sphereRestrict {F : E → ℝ} (hfc : ContinuousOn F {0}ᶜ) :
@@ -373,7 +373,7 @@ theorem integrableOn_annulus {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ) {ε :
     (a : ℝ) : IntegrableOn f (annulus ε a) := by
   set K := {x : E | ε ≤ ‖x‖ ∧ ‖x‖ ≤ a} with hKdef
   have hKclosed : IsClosed K := by
-    have : K = {x : E | ε ≤ ‖x‖} ∩ {x : E | ‖x‖ ≤ a} := setOf_and
+    have : K = {x : E | ε ≤ ‖x‖} ∩ {x : E | ‖x‖ ≤ a} := ofPred_and
     rw [this]
     exact (isClosed_le continuous_const continuous_norm).inter
       (isClosed_le continuous_norm continuous_const)
@@ -448,7 +448,7 @@ theorem truncated_eq_split {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
       (∫ x in annulus ε a, f x * (φ x - φ 0)) + ∫ x in {x : E | a < ‖x‖}, f x * φ x := by
   have hunion : {x : E | ε < ‖x‖} = annulus ε a ∪ {x : E | a < ‖x‖} := by
     ext x
-    simp only [annulus, mem_setOf_eq, mem_union]
+    simp only [annulus, mem_ofPred_eq, mem_union]
     constructor
     · intro h
       by_cases hxa : ‖x‖ ≤ a
@@ -492,7 +492,7 @@ theorem truncated_sub_pvValueAt {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
   have hsplit := truncated_eq_split hfc hhom hmean hφ.continuous hφs hε hεa
   have hunion : closedBall (0 : E) a = closedBall 0 ε ∪ annulus ε a := by
     ext x
-    simp only [mem_closedBall_zero_iff, annulus, mem_union, mem_setOf_eq]
+    simp only [mem_closedBall_zero_iff, annulus, mem_union, mem_ofPred_eq]
     constructor
     · intro h
       by_cases hxε : ‖x‖ ≤ ε
@@ -817,7 +817,7 @@ theorem exists_abs_pvDist_le_of_isCompact {f : E → ℝ} (hfc : ContinuousOn f 
       |pvDist f hfc hhom hmean φ| ≤ C * (M₀ + M₁) := by
   rcases K.eq_empty_or_nonempty with hKe | ⟨x₀, hx₀⟩
   · refine ⟨0, fun φ hsupp M₀ M₁ _ _ ↦ ?_⟩
-    have hφ : φ = 0 := Subtype.ext (tsupport_eq_empty_iff.mp (subset_eq_empty hsupp hKe))
+    have hφ : φ = 0 := Subtype.ext (tsupport_eq_empty_iff.mp (eq_empty_of_subset hsupp hKe))
     rw [hφ, map_zero, abs_zero, zero_mul]
   · obtain ⟨R, hR⟩ := (isBounded_iff_subset_closedBall (0 : E)).mp hK.isBounded
     have hK1 : 1 ≤ max R 1 := le_max_right _ _

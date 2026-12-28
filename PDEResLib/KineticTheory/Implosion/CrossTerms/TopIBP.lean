@@ -73,7 +73,7 @@ theorem topPair_eq₂ {Wa Wb : MacroField} (ha : ContDiff ℝ ∞ Wa) (hb : Cont
   have hw : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ∀ i,
       lapIter n (FMAux.wc W i) X = fmCoef (lapIter n W X) i := fun hW i ↦
     congrFun (FMAux.lapIter_clm (FMAux.fmL i) hW n) X
-  simp only [topPair, if_pos (even_two_mul n), Nat.mul_div_cancel_left n two_pos, macroPair,
+  simp only [topPair, ite_eq_left (even_two_mul n), Nat.mul_div_cancel_left n two_pos, macroPair,
     h1 ha, h1 hb, h2 ha, h2 hb, h3 ha, h3 hb, hw ha, hw hb, sum_fmCoef_mul]
   ring
 

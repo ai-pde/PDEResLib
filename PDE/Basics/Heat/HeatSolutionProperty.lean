@@ -232,7 +232,7 @@ lemma integral_indicator_tail_even {f : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
   -- Split {z | R ≤ |z|} into two parts: (-∞, -R] ∪ [R, ∞)
   have h_split : {z : ℝ | R ≤ |z|} = Set.Iic (-R) ∪ Set.Ici R := by
     ext z
-    simp only [Set.mem_setOf, Set.mem_union, Set.mem_Iic, Set.mem_Ici]
+    simp only [Set.mem_ofPred, Set.mem_union, Set.mem_Iic, Set.mem_Ici]
     constructor
     · intro h
       by_cases hz : z < 0
@@ -240,7 +240,7 @@ lemma integral_indicator_tail_even {f : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
         simp [abs_of_neg hz] at h
         linarith
       · right
-        push_neg at hz
+        push Not at hz
         simp [abs_of_nonneg hz] at h
         exact h
     · intro h
@@ -607,7 +607,7 @@ theorem heatKernel_IVP_limit_textbook
   let far  : Set ℝ := {y | δ₁ ≤ |y - x|}
 
   have h_far_compl : far = nearᶜ := by
-   simp [near, far, Set.compl_setOf]
+   simp [near, far, Set.compl_ofPred]
 
   have h_meas_near : MeasurableSet near := by
     dsimp [near]

@@ -249,11 +249,11 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_symmetricPairing_regularized_l
   rw [← enorm_weightedVelocityL2 p f, ← enorm_weightedVelocityL2 p g] at hbound
   have hJ {u : V → ℝ} (hu : nonIsotropicEnergy K u ≠ ⊤) : J u ≠ ⊤ :=
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) hu
-  have h₁ := ENNReal.mul_ne_top (show ‖f‖ₑ ≠ ⊤ from enorm_ne_top) (hJ hgE)
-  have h₂ := ENNReal.mul_ne_top (show ‖g‖ₑ ≠ ⊤ from enorm_ne_top) (hJ hfE)
+  have h₁ := ENNReal.mul_ne_top (show ‖f‖ₑ ≠ ⊤ from eNorm_ne_top) (hJ hgE)
+  have h₂ := ENNReal.mul_ne_top (show ‖g‖ₑ ≠ ⊤ from eNorm_ne_top) (hJ hfE)
   have hfin := ENNReal.mul_ne_top (ENNReal.mul_ne_top hD (ENNReal.add_ne_top.mpr ⟨h₁, h₂⟩))
     (hJ hhE)
-  simpa only [ENNReal.toReal_mul, ENNReal.toReal_add h₁ h₂, toReal_enorm]
+  simpa only [ENNReal.toReal_mul, ENNReal.toReal_add h₁ h₂, toReal_eNorm]
     using ENNReal.toReal_mono hfin hbound
 
 end KineticTheory.Boltzmann

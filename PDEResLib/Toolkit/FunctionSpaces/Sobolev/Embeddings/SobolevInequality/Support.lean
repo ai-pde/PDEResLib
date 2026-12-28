@@ -120,9 +120,9 @@ theorem exists_eLpNorm_top_le_eLpNorm_fderiv_of_finrank_eq_one (μ : Measure E)
     gcongr
     calc ‖L 1‖ₑ = ‖(L : ℝ →L[ℝ] E) 1‖ₑ := rfl
       _ ≤ ‖(L : ℝ →L[ℝ] E)‖ₑ * ‖(1 : ℝ)‖ₑ := ContinuousLinearMap.le_opENorm _ _
-      _ = ‖(L : ℝ →L[ℝ] E)‖₊ := by simp [enorm_eq_nnnorm]
+      _ = ‖(L : ℝ →L[ℝ] E)‖₊ := by simp [eNorm_eq_nnNorm]
   have hmeas : Measurable fun y ↦ ‖fderiv ℝ φ y‖ₑ :=
-    (hφ.continuous_fderiv one_ne_zero).enorm.measurable
+    (hφ.continuous_fderiv one_ne_zero).eNorm.measurable
   have hbound : ∀ x, ‖φ x‖ₑ ≤ ‖(L : ℝ →L[ℝ] E)‖₊ * c * ∫⁻ y, ‖fderiv ℝ φ y‖ₑ ∂μ := by
     intro x
     have hx : φ x = ψ (L.symm x) := by simp [ψ]

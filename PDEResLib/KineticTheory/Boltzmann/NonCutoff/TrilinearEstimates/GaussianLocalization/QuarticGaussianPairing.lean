@@ -274,7 +274,7 @@ theorem exists_lintegral_enorm_quartic_collision_le
   have hkpos (r : ℝ) (hr : 0 ≤ r) : 0 ≤ k r :=
     div_nonneg (Real.rpow_nonneg hr _) (bracket_rpow_nonneg _ _)
   have hPT : Measurable (fun x : Z ↦ ‖P' (collisionPair x) * T (collisionPair x)‖ₑ) :=
-    ((hP'.mul hT).comp continuous_collisionPair.measurable).enorm
+    ((hP'.mul hT).comp continuous_collisionPair.measurable).eNorm
   rw [lintegral_collisionMeasure_eq_of_kinetic_mul hkm hkR hb rfl hk₀ hkin hPT]
   let w (p : P × P) := Real.sqrt (m p.1.2 + m p.2.2)
   have hw (p : P × P) : 0 < w p := Real.sqrt_pos_of_pos
@@ -287,15 +287,15 @@ theorem exists_lintegral_enorm_quartic_collision_le
   let F (x : Z) := ‖w (collisionPair x) * P' (collisionPair x)‖ₑ
   let G (x : Z) := ‖k ‖x.1.1 - x.1.2‖ * T (collisionPair x) / w (collisionPair x)‖ₑ
   have hcp : Measurable (collisionPair (d := 3)) := continuous_collisionPair.measurable
-  have hF : Measurable F := ((hwM.mul hP').comp hcp).enorm
+  have hF : Measurable F := ((hwM.mul hP').comp hcp).eNorm
   have hG : Measurable G :=
-    (((hk₀.comp (by fun_prop)).mul (hT.comp hcp)).div (hwM.comp hcp)).enorm
+    (((hk₀.comp (by fun_prop)).mul (hT.comp hcp)).div (hwM.comp hcp)).eNorm
   have hFGeq (x : Z) :
       ENNReal.ofReal (k ‖x.1.1 - x.1.2‖) * ‖P' (collisionPair x) * T (collisionPair x)‖ₑ =
         F x * G x := by
     rw [← Real.norm_of_nonneg (hkpos _ (norm_nonneg _)), ofReal_norm]
     unfold F G
-    rw [← enorm_mul, ← enorm_mul]
+    rw [← eNorm_mul, ← eNorm_mul]
     congr 1
     field_simp [(hw _).ne']
   simp_rw [hFGeq]

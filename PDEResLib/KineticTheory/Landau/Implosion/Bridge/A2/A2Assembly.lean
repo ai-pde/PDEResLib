@@ -129,7 +129,7 @@ theorem continuous_extC {T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))}
   obtain ⟨j₀, hj₀⟩ := hε.2 k
   have hext := contDiff_orbit_extension T (x := fun j ↦ ofRad ((LERad P ^ j) h))
     (chain_ofRad P hT h) hψ hψ1 hψ0 hε.1 hj₀
-  simp only [pow_zero, Module.End.one_apply] at hext
+  simp only [pow_zero, one_apply_eq_self] at hext
   exact hext.continuous
 
 /-- Assume `2 ≤ k`, `T.generator = (preOpX (w.par η ϖ hϖ) (2 * k) (LERad P)).closure`, `ψ` is
@@ -248,7 +248,7 @@ theorem Yc_eq_mild (_D : UData T ψ φ εφ h εh) (α : Fin L → ℂ) {c : Fin
     rw [map_sum]
     refine Finset.sum_congr rfl fun l _ ↦ ?_
     rw [map_smul]
-    simp only [extC, if_pos hs]
+    simp only [extC, ite_eq_left hs]
   · have hint : ∀ i ∈ (Finset.univ : Finset (Fin N)), IntervalIntegrable
         (fun s' ↦ T (s - s') (c i s' • (ofRad (h i) : XC (w.par η ϖ hϖ) (2 * k)))) volume 0 s := by
       intro i _
@@ -264,7 +264,7 @@ theorem Yc_eq_mild (_D : UData T ψ φ εφ h εh) (α : Fin L → ℂ) {c : Fin
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     refine intervalIntegral.integral_congr fun s' hs' ↦ ?_
     rw [uIcc_of_le hs] at hs'
-    simp only [extC, if_pos (show 0 ≤ s - s' by linarith [hs'.2])]
+    simp only [extC, ite_eq_left (show 0 ≤ s - s' by linarith [hs'.2])]
     exact (ContinuousLinearMap.map_smul_of_tower _ _ _).symm
 
 /-- **The equation `∂ₛU = L_E U + Σᵢ cᵢhᵢ`** for `s > 0`. -/

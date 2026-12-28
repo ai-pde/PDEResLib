@@ -456,7 +456,7 @@ theorem coeFn_derivLp (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
 theorem enorm_derivLp (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
     ‖derivLp j hj u‖ₑ = eLpNorm (fun x ↦ FrobeniusMultilinear.toFrobenius
       (weakIteratedFDeriv μ Ω j u x)) p (μ.restrict Ω) := by
-  rw [Lp.enorm_def]
+  rw [Lp.eNorm_def]
   exact eLpNorm_congr_ae (coeFn_derivLp j hj u)
 
 /-- `D^0 u` is `u`. -/
@@ -626,7 +626,7 @@ theorem norm_inclusionₗ_le (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
     let a : ℕ → ℝ := fun j ↦ if hj : j ≤ k' then ‖derivLp j hj u‖ ^ p.toReal else 0
     calc ∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) (inclusionₗ μ Ω p F h u)‖ ^ p.toReal
         = ∑ j : Fin (k + 1), a j := Finset.sum_congr rfl fun j _ ↦ by
-          simp only [a, dif_pos ((Nat.lt_succ_iff.1 j.2).trans h)]
+          simp only [a, dite_eq_left ((Nat.lt_succ_iff.1 j.2).trans h)]
           rfl
       _ = ∑ j ∈ Finset.range (k + 1), a j := Fin.sum_univ_eq_sum_range a (k + 1)
       _ ≤ ∑ j ∈ Finset.range (k' + 1), a j :=
@@ -634,7 +634,7 @@ theorem norm_inclusionₗ_le (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
             fun j _ _ ↦ by simp only [a]; split_ifs <;> positivity
       _ = ∑ j : Fin (k' + 1), a j := (Fin.sum_univ_eq_sum_range a (k' + 1)).symm
       _ = ∑ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u‖ ^ p.toReal :=
-          Finset.sum_congr rfl fun j _ ↦ by simp only [a, dif_pos (Nat.lt_succ_iff.1 j.2)]
+          Finset.sum_congr rfl fun j _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 j.2)]
 
 end Inclusion
 
@@ -663,7 +663,7 @@ theorem isClosed_range_toPiLp : IsClosed (Set.range (toPiLp μ Ω p k F)) := by
     if hj : j < k + 1 then A j (G ⟨j, hj⟩ x) else 0
   let f : E → F := fun x ↦ continuousMultilinearCurryFin0 ℝ E F (D 0 x)
   have hD_eq : ∀ j (hj : j < k + 1), D j = fun x ↦ A j (G ⟨j, hj⟩ x) :=
-    fun j hj ↦ funext fun x ↦ dif_pos hj
+    fun j hj ↦ funext fun x ↦ dite_eq_left hj
   have hDp : ∀ j ≤ k, MemLp (D j) p (μ.restrict Ω) := fun j hj ↦ by
     rw [hD_eq j (Nat.lt_succ_of_le hj)]
     exact (A j).comp_memLp (G ⟨j, Nat.lt_succ_of_le hj⟩)
@@ -815,11 +815,11 @@ theorem toLp_equivOfOrderEq (h : k = k') (u : WkpSpace μ Ω p k F) :
 theorem toReal_eLpNorm_le_norm (u : WkpSpace μ Ω p k F) {j : ℕ} (hj : j ≤ k) :
     (eLpNorm (weakIteratedFDeriv μ Ω j u) p (μ.restrict Ω)).toReal ≤ ‖u‖ := by
   refine le_trans ?_ (norm_derivLp_le j hj u)
-  rw [← toReal_enorm, enorm_derivLp]
+  rw [← toReal_eNorm, enorm_derivLp]
   refine ENNReal.toReal_mono ?_ (eLpNorm_mono
     (u.memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable fun x ↦ ?_)
   · rw [← enorm_derivLp j hj u]
-    exact enorm_ne_top
+    exact eNorm_ne_top
   · exact FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
 /-- The Sobolev norm is bounded by the `Lᵖ` norms of the operator norms of the weak differentials:
@@ -829,7 +829,7 @@ theorem norm_le_sum_eLpNorm (w : WkpSpace μ Ω p k F) :
       (eLpNorm (weakIteratedFDeriv μ Ω j w) p (μ.restrict Ω)).toReal := by
   rw [norm_def]
   refine (PiLp.norm_le_sum_norm _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
-  rw [toPiLp_apply, ← toReal_enorm, enorm_derivLp]
+  rw [toPiLp_apply, ← toReal_eNorm, enorm_derivLp]
   have hfin : eLpNorm (weakIteratedFDeriv μ Ω j w) p (μ.restrict Ω) ≠ ⊤ :=
     (w.memWkp.memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.2)).eLpNorm_ne_top
   refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin)
@@ -981,7 +981,7 @@ private theorem piLp_norm_le_of_forall_le {p : ℝ≥0∞} [Fact (1 ≤ p)] {ι 
 /-- Restriction does not increase the norm of the weak differentials. -/
 theorem norm_derivLp_restrictₗ_le (hΩ : Ω' ≤ Ω) (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
     ‖derivLp j hj (restrictₗ p k F hΩ u)‖ ≤ ‖derivLp j hj u‖ := by
-  rw [← enorm_le_iff_norm_le, enorm_derivLp, enorm_derivLp]
+  rw [← eNorm_le_iff_norm_le, enorm_derivLp, enorm_derivLp]
   refine le_of_eq_of_le (eLpNorm_congr_ae ?_)
     (eLpNorm_mono_measure _ (Measure.restrict_mono hΩ le_rfl))
   filter_upwards [weakIteratedFDeriv_congr_ae (j := j) (coeFn_restrictₗ hΩ u),

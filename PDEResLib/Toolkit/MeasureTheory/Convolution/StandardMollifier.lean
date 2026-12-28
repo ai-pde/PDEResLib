@@ -48,9 +48,9 @@ theorem bump_eq (x : E) :
   unfold bump expNegInvGlue
   by_cases h : ‖x‖ < 1
   · have h1 : 0 < 1 - ‖x‖ ^ 2 := by nlinarith [norm_nonneg x]
-    rw [if_neg (not_le.mpr h1), if_pos h, one_div, neg_inv, neg_sub]
+    rw [ite_eq_right (not_le.mpr h1), ite_eq_left h, one_div, neg_inv, neg_sub]
   · have h1 : 1 - ‖x‖ ^ 2 ≤ 0 := by nlinarith [norm_nonneg x, not_lt.mp h]
-    rw [if_pos h1, if_neg h]
+    rw [ite_eq_left h1, ite_eq_right h]
 
 /-- `bump x` is nonnegative. -/
 theorem bump_nonneg (x : E) : 0 ≤ bump x := expNegInvGlue.nonneg _
@@ -90,7 +90,7 @@ variable (μ : Measure E) [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ]
 
 /-- `∫ bump ∂μ > 0`. -/
 theorem integral_bump_pos : 0 < ∫ x, bump x ∂μ :=
-  contDiff_bump.continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero
+  contDiff_bump.continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
     hasCompactSupport_bump bump_nonneg bump_zero_pos.ne'
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ] in

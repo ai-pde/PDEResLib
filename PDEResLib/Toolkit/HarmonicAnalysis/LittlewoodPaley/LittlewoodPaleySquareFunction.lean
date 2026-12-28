@@ -115,12 +115,12 @@ theorem squareFunction_eq_zero_iff (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V) :
   constructor
   · rintro (⟨h, -⟩ | ⟨h, hlt⟩)
     · intro k
-      have := (ENNReal.tsum_eq_zero.mp h) k
+      have := (tsum_eq_zero_iff.mp h) k
       simpa using this
     · exact absurd hlt (by norm_num)
   · intro h
     left
-    exact ⟨ENNReal.tsum_eq_zero.mpr fun k ↦ by simp [h k], by norm_num⟩
+    exact ⟨tsum_eq_zero_iff.mpr fun k ↦ by simp [h k], by norm_num⟩
 
 /-! ### Smooth Littlewood–Paley decompositions -/
 

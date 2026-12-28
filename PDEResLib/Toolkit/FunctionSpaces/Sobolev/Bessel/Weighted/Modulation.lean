@@ -366,7 +366,7 @@ z.1 ^ a * bracket z.2 ^ b) * ‖v‖ₑ`. -/
 theorem enorm_bracket_smul (a b : ℝ) (z : E × E) (v : F) :
     ‖(bracket z.1 ^ a * bracket z.2 ^ b) • v‖ₑ =
       ENNReal.ofReal (bracket z.1 ^ a * bracket z.2 ^ b) * ‖v‖ₑ := by
-  rw [enorm_smul, Real.enorm_eq_ofReal (mul_pos (bracket_rpow_pos _ _)
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (mul_pos (bracket_rpow_pos _ _)
     (bracket_rpow_pos _ _)).le]
 
 /-- `‖w‖₂² > 0` for a nonzero Schwartz function. -/
@@ -454,9 +454,9 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
         inv_mul_cancel₀ hc₀.ne', Complex.ofReal_one, one_smul]
     have h2 : ‖∫ x', ∫ ξ', G x' ξ'‖ₑ ≤
         ∫⁻ x', ∫⁻ ξ', ENNReal.ofReal (Kb x' ξ') * ‖shortTimeFourier w f (x', ξ')‖ₑ := by
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun x' ↦ ?_)
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun ξ' ↦ ?_)
-      simp only [G, Kb, enorm_smul]
+      refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun x' ↦ ?_)
+      refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun ξ' ↦ ?_)
+      simp only [G, Kb, eNorm_smul]
       gcongr
       rw [← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal (hK x x' (ξ' - ξ))
@@ -488,7 +488,7 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
                 (bracket_rpow_pos _ _).le) (by positivity)))
         _ = _ := by rw [hC₁]; ring
     -- assemble
-    rw [enorm_bracket_smul, hV, enorm_smul, ← ofReal_norm, Complex.norm_real,
+    rw [enorm_bracket_smul, hV, eNorm_smul, ← ofReal_norm, Complex.norm_real,
       Real.norm_of_nonneg (inv_nonneg.2 hc₀.le)]
     calc ENNReal.ofReal (bracket (x, ξ).1 ^ a * bracket (x, ξ).2 ^ b) *
           (ENNReal.ofReal c₀⁻¹ * ‖∫ x', ∫ ξ', G x' ξ'‖ₑ)
@@ -522,7 +522,7 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
           rw [Measure.volume_eq_prod, lintegral_prod _ (by
             refine ((hLm.const_smul _).comp (measurable_const.sub measurable_id)).aemeasurable.mul
               ?_
-            exact hgm.enorm)]
+            exact hgm.eNorm)]
   haveI : (volume : Measure (E × E)).IsAddHaarMeasure := by
     rw [Measure.volume_eq_prod]
     infer_instance
@@ -608,7 +608,7 @@ theorem eLpNorm_bracket_smul_sq (a : ℝ) {g : E → F}
     (continuous_bracket_rpow a).aestronglyMeasurable.smul hg
   rw [eLpNorm_two_sq hm]
   congr 1 with y
-  rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos y a).le, mul_pow,
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (bracket_rpow_pos y a).le, mul_pow,
     ← ENNReal.ofReal_pow (bracket_rpow_pos y a).le, ← Real.rpow_natCast,
     ← Real.rpow_mul (bracket_pos y).le]
   norm_num [mul_comm]
@@ -624,25 +624,25 @@ theorem modulationNorm_sq_eq (w : 𝓢(E, ℂ)) (a : ℝ) (f : 𝓢(E, F)) :
       ((continuous_bracket_rpow 0).comp continuous_snd)).smul (continuous_shortTimeFourier w f))
   rw [modulationNorm,
     eLpNorm_two_sq hc.aestronglyMeasurable, Measure.volume_eq_prod,
-    lintegral_prod _ (hc.enorm.measurable.pow_const 2).aemeasurable]
+    lintegral_prod _ (hc.eNorm.measurable.pow_const 2).aemeasurable]
   have h1 : ∀ x : E, ∫⁻ ξ, ‖(bracket (x, ξ).1 ^ a * bracket (x, ξ).2 ^ (0 : ℝ)) •
       shortTimeFourier w f (x, ξ)‖ₑ ^ 2 = ENNReal.ofReal (bracket x ^ (2 * a)) *
         ∫⁻ y, ‖w (y - x)‖ₑ ^ 2 * ‖f y‖ₑ ^ 2 := fun x ↦ by
     rw [← lintegral_enorm_sq_shortTimeFourier w f x,
       ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     congr 1 with ξ
-    rw [Real.rpow_zero, mul_one, enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos x a).le,
+    rw [Real.rpow_zero, mul_one, eNorm_smul, Real.eNorm_eq_ofReal (bracket_rpow_pos x a).le,
       mul_pow, ← ENNReal.ofReal_pow (bracket_rpow_pos x a).le, ← Real.rpow_natCast,
       ← Real.rpow_mul (bracket_pos x).le]
     norm_num [mul_comm]
   simp_rw [h1, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   rw [lintegral_lintegral_swap (by
     exact (((continuous_bracket_rpow (2 * a)).comp continuous_fst).measurable.ennreal_ofReal.mul
-      (((w.continuous.comp (continuous_snd.sub continuous_fst)).enorm.measurable.pow_const 2).mul
-        ((f.continuous.comp continuous_snd).enorm.measurable.pow_const 2))).aemeasurable)]
+      (((w.continuous.comp (continuous_snd.sub continuous_fst)).eNorm.measurable.pow_const 2).mul
+        ((f.continuous.comp continuous_snd).eNorm.measurable.pow_const 2))).aemeasurable)]
   congr 1 with y
   rw [← lintegral_const_mul' _ _ (by
-    exact ENNReal.pow_ne_top enorm_ne_top)]
+    exact ENNReal.pow_ne_top eNorm_ne_top)]
   congr 1 with x
   ring
 
@@ -689,12 +689,12 @@ theorem lintegral_bracket_rpow_mul_enorm_sq_pos (w : 𝓢(E, ℂ)) (hw : w ≠ 0
     exact hw (SchwartzMap.ext fun u ↦ not_not.1 (not_exists.1 h u))
   have hm : Measurable fun u : E ↦ ENNReal.ofReal (bracket u ^ s) * ‖w u‖ₑ ^ 2 :=
     (continuous_bracket_rpow s).measurable.ennreal_ofReal.mul
-      (w.continuous.enorm.measurable.pow_const 2)
+      (w.continuous.eNorm.measurable.pow_const 2)
   rw [lintegral_pos_iff_support hm]
   have hopen : IsOpen {u : E | w u ≠ 0} := isOpen_ne_fun w.continuous continuous_const
   refine (hopen.measure_pos volume ⟨u₀, hu₀⟩).trans_le (measure_mono fun u hu ↦ ?_)
   simp only [Function.mem_support, ne_eq, mul_eq_zero, ENNReal.ofReal_eq_zero, not_or, not_le,
-    pow_eq_zero_iff two_ne_zero, enorm_eq_zero]
+    pow_eq_zero_iff two_ne_zero, eNorm_eq_zero]
   exact ⟨bracket_rpow_pos u s, hu⟩
 
 /-- **Position weights in phase space (upper bound)**:

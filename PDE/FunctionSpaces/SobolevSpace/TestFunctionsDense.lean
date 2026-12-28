@@ -74,7 +74,7 @@ theorem tendsto_eLpNorm_indicator_exhaustK_sub (hU : IsOpen U) {p : ℝ≥0∞} 
     · intro m
       have hm : AEMeasurable (fun x ↦ ‖g x - (exhaustK U m).indicator g x‖ₑ ^ p.toReal)
           (μU d U) :=
-        (hg.aestronglyMeasurable.sub (hg.aestronglyMeasurable.indicator (isCompact_exhaustK (U := U) m).measurableSet)).aemeasurable.enorm.pow_const _
+        (hg.aestronglyMeasurable.sub (hg.aestronglyMeasurable.indicator (isCompact_exhaustK (U := U) m).measurableSet)).aemeasurable.eNorm.pow_const _
       exact hm
     · intro m
       refine ae_of_all _ fun x ↦ ?_
@@ -83,7 +83,7 @@ theorem tendsto_eLpNorm_indicator_exhaustK_sub (hU : IsOpen U) {p : ℝ≥0∞} 
       · simp [Set.indicator_of_mem hx]
       · simp [Set.indicator_of_notMem hx]
     · have := hg.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg.aestronglyMeasurable] at this
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg.aestronglyMeasurable] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · have hmem : ∀ᵐ x ∂(μU d U), x ∈ U := by unfold μU; exact ae_restrict_mem hU.measurableSet
       filter_upwards [hmem] with x hx
@@ -92,7 +92,7 @@ theorem tendsto_eLpNorm_indicator_exhaustK_sub (hU : IsOpen U) {p : ℝ≥0∞} 
       simp [Set.indicator_of_mem hm, ENNReal.zero_rpow_of_pos hpR]
   have heq : ∀ m, eLpNorm (fun x ↦ g x - (exhaustK U m).indicator g x) p (μU d U)
       = (∫⁻ x, ‖g x - (exhaustK U m).indicator g x‖ₑ ^ p.toReal ∂(μU d U)) ^ (1 / p.toReal) :=
-    fun m ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (hg.aestronglyMeasurable.sub
+    fun m ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (hg.aestronglyMeasurable.sub
       (hg.aestronglyMeasurable.indicator (isCompact_exhaustK (U := U) m).measurableSet))
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by

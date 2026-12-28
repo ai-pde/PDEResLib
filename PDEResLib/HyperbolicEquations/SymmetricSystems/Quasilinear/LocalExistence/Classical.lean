@@ -178,7 +178,7 @@ theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
   have hG : ContinuousOn G (Icc 0 T) := by
     have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := T)
       (f := linRhs a hs u 0 u)
-      (by rw [uIcc_of_le hT.le]; exact (integrableOn_Icc_iff_integrableOn_Ioc enorm_ne_top).2 hFi)
+      (by rw [uIcc_of_le hT.le]; exact (integrableOn_Icc_iff_integrableOn_Ioc eNorm_ne_top).2 hFi)
     rw [uIcc_of_le hT.le] at h
     exact (continuousOn_const.sub h).congr fun t _ ↦ hGdef t
   -- `G(t)` lies in the image of the closed `Hˢ`-ball for every `t ∈ [0, T]`

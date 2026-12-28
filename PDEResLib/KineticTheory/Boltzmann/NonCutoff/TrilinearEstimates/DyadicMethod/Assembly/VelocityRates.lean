@@ -25,7 +25,7 @@ theorem tsum_velocity_weight_mul_sq_le
   let H (j : ℕ) := weight w₁ j * h j
   let F (j : ℕ) := weight w₂ j * f j
   have hterm (j : ℕ) : c j * g j * h j * f j ≤ (C * G) * (H j * F j) := by
-    have hg : weight w j * g j ≤ G := ENNReal.le_tsum (f := fun k ↦ weight w k * g k) j
+    have hg : weight w j * g j ≤ G := le_tsum (f := fun k ↦ weight w k * g k) j
     calc
       _ ≤ (C * weight (w₁ + w₂ + w) j) * g j * h j * f j :=
         mul_le_mul_left (mul_le_mul_left (mul_le_mul_left (hc j) _) _) _
@@ -35,7 +35,7 @@ theorem tsum_velocity_weight_mul_sq_le
       _ ≤ _ := mul_le_mul_left (mul_le_mul_right hg C) _
   calc
     _ ≤ (∑' j, (C * G) * (H j * F j)) ^ 2 :=
-      ENNReal.pow_le_pow_left (ENNReal.tsum_le_tsum hterm)
+      pow_le_pow_left (tsum_le_tsum hterm) 2
     _ = (C * G) ^ 2 * (∑' j, H j * F j) ^ 2 := by rw [ENNReal.tsum_mul_left, mul_pow]
     _ ≤ _ := mul_le_mul_right (ENNReal.tsum_mul_sq_le H F) _
 
@@ -94,7 +94,7 @@ theorem sum_velocity_kinetic_dominant_le_of_le (N : ℕ) {β w₁ w₂ : ℝ} (h
       weight β k * x j * H k * F k) ≤
     (∑' j, x j) * (∑' k, (weight w₁ k * H k) * (weight w₂ k * F k)) := by
   rw [← ENNReal.tsum_mul_left]
-  refine (Finset.sum_le_sum fun k _ ↦ ?_).trans (ENNReal.sum_le_tsum _)
+  refine (Finset.sum_le_sum fun k _ ↦ ?_).trans (sum_le_tsum _)
   calc
     _ ≤ (∑ j ∈ (Finset.range (N + 1)).filter (· + 5 ≤ k), x j) *
         ((weight w₁ k * H k) * (weight w₂ k * F k)) := by
@@ -106,7 +106,7 @@ theorem sum_velocity_kinetic_dominant_le_of_le (N : ℕ) {β w₁ w₂ : ℝ} (h
           gcongr
           exact weight_mono hw k
         _ = _ := by rw [weight_add]; ac_rfl
-    _ ≤ _ := mul_le_mul_left (ENNReal.sum_le_tsum _) _
+    _ ≤ _ := mul_le_mul_left (sum_le_tsum _) _
 
 /-- The separated velocity contribution with the kinetic scale larger than
 the first-input scale (the term (U_1) in §2.3). -/
@@ -149,14 +149,14 @@ theorem exists_sum_velocity_input_dominant_le_of_weight (β w₁ w₂ δ : ℝ) 
           mul_le_mul_left (mul_le_mul_right (weight_mono hu j) _) _
         _ = (A * (weight u j * x j)) * weight (w₁ + w₂) j := by rw [weight_add]; ac_rfl
         _ ≤ _ := by
-          have hxu : weight u j * x j ≤ X := ENNReal.le_tsum (f := fun k ↦ weight u k * x k) j
+          have hxu : weight u j * x j ≤ X := le_tsum (f := fun k ↦ weight u k * x k) j
           exact mul_le_mul_left (mul_le_mul_right hxu _) _
     have hy : y j ≤ Y * weight (w₁ + w₂) j := by
       have hroot : weight (max (-(w₁ + w₂)) 0) j * y j ≤ Y := by
         have hle : (weight (max (-(w₁ + w₂)) 0) j * y j) ^ 2 ≤
             (∑' k, (weight (max (-(w₁ + w₂)) 0) k * y k) ^ 2) * 1 ^ 2 := by
           rw [one_pow, mul_one]
-          exact ENNReal.le_tsum (f := fun k ↦ (weight (max (-(w₁ + w₂)) 0) k * y k) ^ 2) j
+          exact le_tsum (f := fun k ↦ (weight (max (-(w₁ + w₂)) 0) k * y k) ^ 2) j
         simpa only [Y, mul_one] using ENNReal.le_rpow_half_mul_of_sq_le hle
       calc
         _ = weight (-(w₁ + w₂)) j * weight (w₁ + w₂) j * y j := by
@@ -174,7 +174,7 @@ theorem exists_sum_velocity_input_dominant_le_of_weight (β w₁ w₂ δ : ℝ) 
     ac_rfl
   refine (Finset.sum_le_sum fun j _ ↦ hrow j).trans ?_
   rw [← Finset.mul_sum]
-  exact mul_le_mul_right (ENNReal.sum_le_tsum _) _
+  exact mul_le_mul_right (sum_le_tsum _) _
 
 /-- The separated velocity contribution with the first-input scale larger
 than the kinetic scale (the term (U_2) in §2.3). The (L^2) contribution
@@ -229,7 +229,7 @@ theorem exists_sum_velocity_comparable_le_of_nonneg (β w₁ w₂ u v : ℝ) (hv
     have hle : (weight (v) j * y j) ^ 2 ≤
         (∑' k, (weight (v) k * y k) ^ 2) * 1 ^ 2 := by
       rw [one_pow, mul_one]
-      exact ENNReal.le_tsum (f := fun k ↦ (weight v k * y k) ^ 2) j
+      exact le_tsum (f := fun k ↦ (weight v k * y k) ^ 2) j
     exact (le_mul_of_one_le_left zero_le hw).trans (by
       simpa only [Y, mul_one] using ENNReal.le_rpow_half_mul_of_sq_le hle)
   have hrow (j : ℕ) : (∑ k ∈ S j, (weight β k * x j + if k = 0 then y j else 0) *
@@ -272,7 +272,7 @@ theorem exists_sum_velocity_comparable_le_of_nonneg (β w₁ w₂ u v : ℝ) (hv
       (fun j hj ↦ Finset.mem_range.mpr (Finset.mem_filter.mp hj).2)
   calc
     _ ≤ (9 * A) * X + (5 * B) * Y := by
-      refine add_le_add (mul_le_mul_right (ENNReal.sum_le_tsum _) _) ?_
+      refine add_le_add (mul_le_mul_right (sum_le_tsum _) _) ?_
       rw [Finset.sum_const, nsmul_eq_mul, mul_assoc]
       have hcard' : ((T.filter (· < 5)).card : ℝ≥0∞) ≤ 5 := by exact_mod_cast hcard
       calc
@@ -323,7 +323,7 @@ theorem exists_sum_velocity_matrix_le_of_weights (β w₁ w₂ δ u : ℝ) (hδ 
   let D (k j : ℕ) := weight β k * x j + if k = 0 then y j else 0
   let E (k : ℕ) := weight (max (-w₁) 0) (k + 6) * weight (max (-w₂) 0) (k + 6)
   have hX : (∑' j, x j) ≤ X := by
-    refine ENNReal.tsum_le_tsum fun j ↦ le_mul_of_one_le_left zero_le ?_
+    refine tsum_le_tsum fun j ↦ le_mul_of_one_le_left zero_le ?_
     rw [← weight_zero j]
     exact weight_mono hu₀ j
   have h₁ :
@@ -333,7 +333,7 @@ theorem exists_sum_velocity_matrix_le_of_weights (β w₁ w₂ δ u : ℝ) (hδ 
           ∑ j ∈ T.filter (· + 5 ≤ k), weight β k * x j * H k * F k := by
       refine Finset.sum_congr rfl fun j hj ↦ ?_
       have hjk := (Finset.mem_filter.mp hj).2
-      simp only [D, if_neg (by omega : k ≠ 0), add_zero, mul_assoc]
+      simp only [D, ite_eq_right (by omega : k ≠ 0), add_zero, mul_assoc]
     refine (Finset.sum_congr rfl he).trans_le
       ((sum_velocity_kinetic_dominant_le_of_le N hw x H F).trans ?_)
     exact mul_le_mul' (hX.trans le_self_add) le_self_add

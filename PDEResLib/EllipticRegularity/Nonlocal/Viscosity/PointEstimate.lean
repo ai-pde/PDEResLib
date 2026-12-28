@@ -141,7 +141,7 @@ def dyadicCorner (k : ℕ) (m : Fin d → ℤ) : E := WithLp.toLp 2 fun i ↦ (m
 theorem preimage_dyadicCube (k : ℕ) (m : Fin d → ℤ) :
     (fun z : E ↦ dyadicCorner k m + (1 / 2 ^ k : ℝ) • z) ⁻¹' dyadicCube k m = dyadicCube 0 0 := by
   ext z
-  simp only [mem_preimage, dyadicCube, mem_setOf_eq, dyadicInterval, mem_Ico]
+  simp only [mem_preimage, dyadicCube, mem_ofPred_eq, dyadicInterval, mem_Ico]
   refine forall_congr' fun i ↦ ?_
   simp only [dyadicCorner, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, pow_zero, div_one,
     Pi.zero_apply, Int.cast_zero, zero_add]
@@ -247,7 +247,7 @@ theorem dyadicPointEstimate_of_super (hd : 0 < d) {σ lam Lam ε₁ μ M : ℝ} 
   have hpre : {z | z ∈ dyadicCube 0 0 ∧ ũ z ≤ M} =
       (fun z ↦ c + s • z) ⁻¹' {y | y ∈ dyadicCube (k + 1) m ∧ u y ≤ M * t} := by
     ext z
-    simp only [mem_setOf_eq, mem_preimage, ũ]
+    simp only [mem_ofPred_eq, mem_preimage, ũ]
     rw [← preimage_dyadicCube (k + 1) m]
     simp only [mem_preimage]
     rw [inv_mul_le_iff₀ (by linarith), mul_comm t M]

@@ -172,7 +172,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_mul_postGaussian_le
   have hF : Continuous F := by
     have hpow : Continuous fun v : Vel d ↦ ‖v - vs‖ₑ ^ β :=
       ENNReal.continuous_rpow_const.comp
-        (continuous_enorm.comp (continuous_id.sub continuous_const))
+        (continuous_eNorm.comp (continuous_id.sub continuous_const))
     exact hpow.ennreal_mul hG
       (fun _ ↦ Or.inr ENNReal.ofReal_ne_top)
       (fun _ ↦ Or.inl (ENNReal.ofReal_ne_zero_iff.mpr (Real.exp_pos _)))

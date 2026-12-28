@@ -168,11 +168,11 @@ theorem eLpNorm_rpow_eq_sum_cell (hab : a ≤ b) (hN : N ≠ 0) {p : ℝ≥0∞}
   have hq : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
   have hh' : AEStronglyMeasurable h (volume.restrict (Ioc a b)) := by
     rwa [← restrict_Ioo_eq_restrict_Ioc]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hh, ← ENNReal.rpow_mul, one_div,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hh, ← ENNReal.rpow_mul, one_div,
     inv_mul_cancel₀ hq, ENNReal.rpow_one, restrict_Ioo_eq_restrict_Ioc,
     lintegral_Ioc_eq_sum_cell hab hN _]
   refine Finset.sum_congr rfl fun k hk ↦ ?_
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp (hh'.mono_measure (Measure.restrict_mono
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hh'.mono_measure (Measure.restrict_mono
       (cell_subset_Ioc hab hN (Finset.mem_range.1 hk)) le_rfl)), ← ENNReal.rpow_mul, one_div,
     inv_mul_cancel₀ hq, ENNReal.rpow_one]
 
@@ -241,11 +241,11 @@ theorem eLpNorm_cellMean_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp1 :
   have hδt : ENNReal.ofReal δ ≠ ∞ := ENNReal.ofReal_ne_top
   set ν := volume.restrict (cell a b N k)
   have h1 : ‖cellMean a b N f k‖ₑ ≤ ENNReal.ofReal δ⁻¹ * eLpNorm f 1 ν := by
-    rw [cellMean, enorm_smul, Real.enorm_eq_ofReal (inv_nonneg.2 hδ.le),
-      eLpNorm_one_eq_lintegral_enorm (by fun_prop),
+    rw [cellMean, eNorm_smul, Real.eNorm_eq_ofReal (inv_nonneg.2 hδ.le),
+      eLpNorm_one_eq_lintegral_eNorm (by fun_prop),
       intervalIntegral.integral_of_le (cellPoint_mono hab.le (Nat.le_succ _))]
     gcongr
-    exact enorm_integral_le_lintegral_enorm _
+    exact eNorm_integral_le_lintegral_eNorm _
   have h2 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 hf
   rw [hν] at h2
   rw [eLpNorm_const' _ hp0 hp, hν]
@@ -340,7 +340,7 @@ theorem eLpNorm_sub_cellAverage_le [CompleteSpace E] (hab : a < b) (hN : N ≠ 0
       field_simp
     rw [← ofReal_norm, hG]
     simp only
-    rw [← ofReal_integral_norm_eq_lintegral_enorm hgk]
+    rw [← ofReal_integral_norm_eq_lintegral_eNorm hgk]
     exact ENNReal.ofReal_le_ofReal hnorm
   -- the cell means of `u` and `ũ` agree
   have hae' : ∀ᵐ t ∂volume, t ∈ Ioc a b → ũ t = u t := by
@@ -368,7 +368,7 @@ theorem eLpNorm_sub_cellAverage_le [CompleteSpace E] (hab : a < b) (hN : N ≠ 0
         eLpNorm (ũ - cellAverage a b N ũ) p (volume.restrict (cell a b N k)) ^ p.toReal
       ≤ ∑ k ∈ Finset.range N, (G k * ENNReal.ofReal δ ^ p.toReal⁻¹) ^ p.toReal := by
         gcongr with k hk
-        refine (eLpNorm_le_of_ae_enorm_bound (hdm'.mono_measure (Measure.restrict_mono
+        refine (eLpNorm_le_of_ae_eNorm_bound (hdm'.mono_measure (Measure.restrict_mono
           (cell_subset_Ioc hab.le hN (Finset.mem_range.1 hk)) le_rfl)) (C := G k) ?_).trans_eq ?_
         · filter_upwards [ae_restrict_mem measurableSet_cell] with t ht
           rw [Pi.sub_apply, cellAverage_eq_of_mem hab hN _ ht]

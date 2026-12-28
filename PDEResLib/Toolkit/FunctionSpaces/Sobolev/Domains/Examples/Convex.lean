@@ -44,7 +44,7 @@ private theorem convex_setOf_add_smul_mem (hΩ : Convex ℝ Ω) (y v : E) :
   intro s hs t ht a b ha hb hab
   have h := hΩ hs ht ha hb hab
   obtain rfl : b = 1 - a := by linarith
-  simp only [mem_setOf_eq, smul_eq_mul] at h ⊢
+  simp only [mem_ofPred_eq, smul_eq_mul] at h ⊢
   convert h using 1
   module
 
@@ -115,7 +115,7 @@ theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
       exists_lt_of_csInf_lt ⟨_, hmemA y₂ hy₂⟩ (lt_add_of_pos_right (g y₂) hε)
     have hmem : s * t₁ + t * t₂ ∈ S (s • y₁ + t • y₂) := by
       have h := hΩ ht₁ ht₂ hs ht hst
-      simp only [S, mem_setOf_eq, Submodule.coe_add, Submodule.coe_smul] at h ⊢
+      simp only [S, mem_ofPred_eq, Submodule.coe_add, Submodule.coe_smul] at h ⊢
       convert h using 1
       module
     have hle : g (s • y₁ + t • y₂) ≤ s * t₁ + t * t₂ := csInf_le (hbdd _) hmem
@@ -141,13 +141,13 @@ theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
     obtain ⟨s, hs, hsx⟩ := exists_lt_of_csInf_lt ⟨_, hmemA _ hxρ⟩ hx
     have hmem : ℓ x ∈ S (π x) := (convex_iff_ordConnected.1
       (convex_setOf_add_smul_mem hΩ _ v)).out hs (hmemA _ hxρ) ⟨hsx.le, hxa.le⟩
-    simpa only [S, mem_setOf_eq, hπ_def, coe_kerProjAlong_add_smul] using hmem
+    simpa only [S, mem_ofPred_eq, hπ_def, coe_kerProjAlong_add_smul] using hmem
   · -- `Ω` lies in the closed supergraph: `ℓ x` belongs to the slice over `π x`
     rintro x ⟨hxΩ, hxB, -⟩
-    simp only [mem_setOf_eq]
+    simp only [mem_ofPred_eq]
     rw [← hGg hxB]
     refine csInf_le (hbdd _) ?_
-    simpa only [S, mem_setOf_eq, hπ_def, coe_kerProjAlong_add_smul] using hxΩ
+    simpa only [S, mem_ofPred_eq, hπ_def, coe_kerProjAlong_add_smul] using hxΩ
 
 /-- **Convex sets have Lipschitz boundary.** Every convex set with nonempty interior in a real
 normed space has Lipschitz boundary; no boundedness, openness or finite dimension is needed. -/

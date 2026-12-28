@@ -266,8 +266,8 @@ theorem enorm_symmetricPerturbationPairing_le_gaussianWeighted (K : CollisionKer
       ((2 * gaussianWeightedInputEnergy K w f g) ^ (1 / 2 : ℝ) *
         (gaussianWeightedTestEnergy K w h) ^ (1 / 2 : ℝ)) := by
   unfold symmetricPerturbationPairing
-  rw [enorm_mul, ← ofReal_norm, Real.norm_of_nonneg (by norm_num : 0 ≤ (1 / 2 : ℝ))]
-  exact mul_le_mul_right ((enorm_integral_le_lintegral_enorm _).trans
+  rw [eNorm_mul, ← ofReal_norm, Real.norm_of_nonneg (by norm_num : 0 ≤ (1 / 2 : ℝ))]
+  exact mul_le_mul_right ((eNorm_integral_le_lintegral_eNorm _).trans
     (lintegral_enorm_perturbationDifferences_le_gaussianWeighted K hk hb hw hwpos hf hg hh)) _
 
 /-- Ratio of the regularized kinetic power to the original kinetic power.
@@ -296,7 +296,7 @@ theorem kineticPower_mul_regularizedKineticRatio (γ : ℝ) {r : ℝ} (hr : 0 < 
     r ^ γ * (regularizedKineticRatio γ r)⁻¹ = r ^ (2 * γ) / (1 + r ^ 2) ^ (γ / 2) := by
   have hn := (Real.rpow_pos_of_pos hr γ).ne'
   have hn' := (Real.rpow_pos_of_pos (by positivity : 0 < 1 + r ^ 2) (γ / 2)).ne'
-  simp only [regularizedKineticRatio, if_neg hr.ne', abs_of_pos hr]
+  simp only [regularizedKineticRatio, ite_eq_right hr.ne', abs_of_pos hr]
   constructor
   · field_simp [hn]
   · rw [show 2 * γ = γ + γ by ring, Real.rpow_add hr]
@@ -326,7 +326,7 @@ private theorem gaussianWeightedTestEnergy_transfer
     rcases (norm_nonneg (x.1.1 - x.1.2)).eq_or_lt with hr | hr
     · simp [show r = 0 from hr.symm]
     · have hr' : 0 < r := hr
-      rw [if_neg hr'.ne', abs_of_pos hr', hkin r hr']
+      rw [ite_eq_right hr'.ne', abs_of_pos hr', hkin r hr']
   have hmK : Measurable fun x : Z ↦ ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2) :=
     (hkRel.mul (hb.comp (by fun_prop))).ennreal_ofReal
   have hmR : Measurable fun x : Z ↦ ENNReal.ofReal (R.B (x.1.1 - x.1.2) x.2) :=

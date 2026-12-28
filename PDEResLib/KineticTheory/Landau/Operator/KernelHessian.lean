@@ -365,7 +365,7 @@ theorem hasFDerivAt_integral_smul_kernelDeriv (hγ : 0 ≤ γ) {f : Vel 3 → �
   have hdiff : ∀ᵐ w, HasFDerivAt (fun x ↦ f w • kernelDeriv γ (x - w) e)
       (f w • fderiv ℝ (fun y ↦ kernelDeriv γ y e) (x₀ - w)) x₀ := by
     have hne : ∀ᵐ w : Vel 3, w ≠ x₀ := by
-      rw [ae_iff]; simp only [ne_eq, not_not, Set.setOf_eq_eq_singleton]; exact measure_singleton _
+      rw [ae_iff]; simp only [ne_eq, not_not, Set.ofPred_eq_eq_singleton]; exact measure_singleton _
     filter_upwards [hne] with w hw
     have h := ((differentiableAt_kernelDeriv (γ := γ) (sub_ne_zero.2 hw.symm) e).hasFDerivAt.comp
       x₀ ((hasFDerivAt_id x₀).sub_const w)).const_smul (f w)
@@ -440,7 +440,7 @@ theorem norm_fderiv_fderiv_diffMatrix_le (hγ : 0 ≤ γ) : ∃ K : ℝ, 0 ≤ K
       abs_of_nonneg (by positivity : (0 : ℝ) ≤ (1 + ‖w‖) ^ (γ + 2))]
     exact rpow_le_rpow_of_exponent_le hW1 (by linarith)
   have hne : ∀ᵐ w : Vel 3, w ≠ x := by
-    rw [ae_iff]; simp only [ne_eq, not_not, Set.setOf_eq_eq_singleton]; exact measure_singleton _
+    rw [ae_iff]; simp only [ne_eq, not_not, Set.ofPred_eq_eq_singleton]; exact measure_singleton _
   refine norm_integral_le_of_norm_le ((hfi0.norm.const_mul
     (hessConst γ * (1 + ‖x‖) ^ γ * ‖e‖)).congr (Eventually.of_forall fun w ↦ ?_)) ?_
   · have : 0 ≤ (1 + ‖w‖) ^ γ := by positivity

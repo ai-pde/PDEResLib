@@ -271,3 +271,21 @@ Projects that import these modules need the new paths.
 - `Atlas/`: Chart, Basic (was Atlas), PartitionOfUnity, Reflection
 - `Cone/`: Basic (was Cone), LipschitzCone, LipschitzPaths, Segment
 - `Examples/`: Convex, Basic (was Examples)
+
+## Deprecated Mathlib names
+
+The 3,757 deprecation warnings (761 files) reported by the v4.37.1 build are gone. Most fixes are
+renames, for example `enorm` → `eNorm`, `if_pos` → `ite_eq_left` and
+`Set.mem_setOf_eq` → `Set.mem_ofPred_eq`. These needed more than a rename:
+
+- `pow_le_pow_left`, `le_tsum`, `WeakDual.continuous_eval`: the new lemmas take different arguments.
+- `ContinuousLinearEquiv.ofContinuousLinearMap` replaces `equivOfInverse`. It takes equalities of
+  composed maps, in the opposite order.
+- `push_neg` → `push Not`; `mul_le_one₀` → its two constituent lemmas;
+  `Submodule.coe_norm` → `← Submodule.norm_coe`.
+- `stdSimplex`: the proof of `exists_approx_fixedPoint` (Schauder) now uses an explicit set of
+  weights.
+- Seven deprecated Mathlib imports, in 11 files, were replaced.
+
+The API catalogue (2,736 names) is identical before and after. About 900 style suggestions from
+Lean's linters remain.

@@ -51,26 +51,26 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le
   have hE : MeasurableSet E :=
     measurableSet_le ((hw.sub continuous_snd.fst).norm.measurable) measurable_const
   have hP : Measurable P :=
-    (((hΦ.comp (measurable_snd.fst.sub measurable_fst)).enorm.mul
-      (hH.comp measurable_snd.fst).enorm).mul (hg.comp measurable_fst).enorm)
+    (((hΦ.comp (measurable_snd.fst.sub measurable_fst)).eNorm.mul
+      (hH.comp measurable_snd.fst).eNorm).mul (hg.comp measurable_fst).eNorm)
   have hJ : Measurable J := (h.measurable_ang.comp (by unfold z; fun_prop)).ennreal_ofReal
   have hΔ : Continuous Δ := (hT.continuous.comp hw).sub (hT.continuous.comp continuous_snd.fst)
   have hR : Continuous R :=
     hΔ.sub (((hT.continuous_fderiv (by norm_num)).comp continuous_snd.fst).clm_apply
       (hw.sub continuous_snd.fst))
   have hFm : Measurable F :=
-    (hJ.indicator hE).mul (hP.mul hR.enorm.measurable)
+    (hJ.indicator hE).mul (hP.mul hR.eNorm.measurable)
   have hsplit (x : X) :
       J x * (‖Φ (z x)‖ₑ * ‖H x.2.1‖ₑ *
         (‖g x.1‖ₑ * ‖cutoffTestRemainder T r x.2.1 (w x)‖ₑ)) = F x + G x := by
     by_cases hx : ‖w x - x.2.1‖ ≤ r
     · have hm : x ∈ E := hx
-      simp only [F, G, P, R, Δ, cutoffTestRemainder, if_pos hm, if_pos hx,
-        if_neg (not_lt_of_ge hx), zero_mul, add_zero]
+      simp only [F, G, P, R, Δ, cutoffTestRemainder, ite_eq_left hm, ite_eq_left hx,
+        ite_eq_right (not_lt_of_ge hx), zero_mul, add_zero]
       ac_rfl
     · have hm : x ∉ E := hx
-      simp only [F, G, P, Δ, cutoffTestRemainder, if_neg hm, if_neg hx,
-        if_pos (lt_of_not_ge hx), zero_mul, zero_add, sub_zero]
+      simp only [F, G, P, Δ, cutoffTestRemainder, ite_eq_right hm, ite_eq_right hx,
+        ite_eq_left (lt_of_not_ge hx), zero_mul, zero_add, sub_zero]
       ac_rfl
   have hFn (vs v : Vel d) :
       Measurable (fun σ : S ↦ F (vs, v, σ)) :=
@@ -108,7 +108,7 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le
               eLpNorm (fderiv ℝ (fderiv ℝ T)) 2 volume) := by
         refine le_trans ?_ hnear
         refine lintegral_mono fun vs ↦ lintegral_mono fun v ↦ lintegral_mono fun σ ↦ ?_
-        simp only [F, E, Set.mem_setOf_eq, J, z, P, R, Δ, w, ← ofReal_norm,
+        simp only [F, E, Set.mem_ofPred_eq, J, z, P, R, Δ, w, ← ofReal_norm,
           Function.comp_apply, Complex.norm_real, mul_assoc, le_refl]
       have hfar' : (∫⁻ vs : Vel d, ∫⁻ v : Vel d, ∫⁻ σ : S, G (vs,v,σ) ∂sphereMeasure d) ≤
           2 * (D₁ ^ (1 / 2 : ℝ) * D₂ ^ (1 / 2 : ℝ)) * ENNReal.ofReal (r ^ (-2 * s)) *

@@ -505,9 +505,9 @@ theorem step_I (η : ℝ) (j : ℕ) : ∃ K0 : ℝ, 0 ≤ K0 ∧ ∀ R : ℝ, 0 
     rw [hid]
     calc ENNReal.ofReal (-∫ X, F X) ≤ ENNReal.ofReal |∫ X, F X| :=
           ENNReal.ofReal_le_ofReal (neg_le_abs _)
-      _ = ‖∫ X, F X‖ₑ := (Real.enorm_eq_ofReal_abs _).symm
-      _ ≤ ∫⁻ X, ‖F X‖ₑ := enorm_integral_le_lintegral_enorm _
-      _ = _ := lintegral_congr fun X ↦ Real.enorm_eq_ofReal_abs _
+      _ = ‖∫ X, F X‖ₑ := (Real.eNorm_eq_ofReal_abs _).symm
+      _ ≤ ∫⁻ X, ‖F X‖ₑ := eNorm_integral_le_lintegral_eNorm _
+      _ = _ := lintegral_congr fun X ↦ Real.eNorm_eq_ofReal_abs _
   have hB := (lintegral_mono fun X ↦ ENNReal.ofReal_le_ofReal (hpt X)).trans (le_of_eq
     (lint3 (by positivity) (by positivity) (by positivity)
       ((contDiff_wgt Wt η R _).continuous.mul (hcG _))
@@ -859,9 +859,9 @@ theorem step_III (η : ℝ) (N : ℕ) : ∃ Cw : ℝ, 0 ≤ Cw ∧ ∀ R : ℝ, 
           exact ENNReal.ofReal_le_ofReal (by linarith [le_abs_self (∫ X, E X)])
       _ ≤ _ := by
           gcongr
-          rw [← Real.enorm_eq_ofReal_abs]
-          refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
-          exact lintegral_congr fun X ↦ Real.enorm_eq_ofReal_abs _
+          rw [← Real.eNorm_eq_ofReal_abs]
+          refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
+          exact lintegral_congr fun X ↦ Real.eNorm_eq_ofReal_abs _
   refine hF.trans ?_
   rw [add_assoc]
   gcongr

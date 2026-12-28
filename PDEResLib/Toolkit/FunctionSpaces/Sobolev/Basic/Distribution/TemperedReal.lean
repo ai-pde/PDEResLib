@@ -165,7 +165,7 @@ theorem _root_.TemperedDistribution.isReal_sum {ι : Type*} (S : Finset ι) {u :
 /-- Real tempered distributions form a closed set (for the topology of pointwise convergence). -/
 theorem _root_.TemperedDistribution.isClosed_setOf_isReal :
     IsClosed {u : 𝓢'(D, ℂ) | u.IsReal} := by
-  simp only [TemperedDistribution.IsReal, Set.setOf_forall]
+  simp only [TemperedDistribution.IsReal, Set.ofPred_forall]
   exact isClosed_iInter fun φ ↦ isClosed_eq (continuous_eval_const _)
     (Complex.continuous_conj.comp (continuous_eval_const _))
 

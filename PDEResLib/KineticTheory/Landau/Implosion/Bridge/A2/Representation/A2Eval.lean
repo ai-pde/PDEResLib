@@ -66,7 +66,7 @@ variable {w η hϖ k}
 St5) X 𝐞[i]`. -/
 theorem evalC_ofRad {j : ℕ} (hj : j + 4 ≤ 2 * k) (i : Fin j → Fin 3) (X : R3)
     (W : radialTest) : evalC w η hϖ k i X (ofRad W) = iteratedFDeriv ℝ j (W : R3 → St5) X 𝐞[i] := by
-  rw [evalC, dif_pos hj]
+  rw [evalC, dite_eq_left hj]
   exact ContinuousLinearMap.extend_eq _ UniformSpace.Completion.denseRange_coe
     (UniformSpace.Completion.isUniformInducing_coe _) _
 

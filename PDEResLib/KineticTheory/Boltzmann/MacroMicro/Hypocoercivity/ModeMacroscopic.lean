@@ -17,7 +17,7 @@ instance instFiniteDimensionalModeMacroVelocity : FiniteDimensional ℝ modeMacr
   FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
 
 instance instCompleteSpaceModeMacroVelocity : CompleteSpace modeMacroVelocity :=
-  FiniteDimensional.complete ℝ _
+  FiniteDimensional.completeSpace ℝ _
 
 /-- The orthogonal projection agrees with the velocity moment formula. -/
 theorem modeMacroVelocity_starProjection (f : ModeVelocity) :
@@ -42,8 +42,8 @@ def modeMacroSpace : Submodule ℝ VelocityMode :=
 
 instance instCompleteSpaceModeMacroSpace : CompleteSpace modeMacroSpace := by
   have h : IsClosed (modeMacroSpace : Set VelocityMode) :=
-    (modeMacroVelocity.closed_of_finiteDimensional.prod
-      modeMacroVelocity.closed_of_finiteDimensional).preimage
+    (modeMacroVelocity.isClosed_of_finiteDimensional.prod
+      modeMacroVelocity.isClosed_of_finiteDimensional).preimage
         (WithLp.prodContinuousLinearEquiv 2 ℝ ModeVelocity ModeVelocity).continuous
   exact completeSpace_coe_iff_isComplete.mpr h.isComplete
 

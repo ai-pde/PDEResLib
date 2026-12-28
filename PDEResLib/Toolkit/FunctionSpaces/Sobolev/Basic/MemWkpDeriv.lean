@@ -466,7 +466,7 @@ private theorem WkpSpace.norm_le_of_homogeneousWkpENorm_le {G : Type*} [NormedAd
     ‖v‖ ≤ ‖u‖ := by
   have hd : ∀ i (hi : i ≤ k), ‖WkpSpace.derivLp i hi v‖ ≤
       ‖WkpSpace.derivLp (j + i) (by omega) u‖ := fun i hi ↦ by
-    rw [← enorm_le_iff_norm_le, ← WkpSpace.homogeneousWkpENorm_eq_enorm_derivLp,
+    rw [← eNorm_le_iff_norm_le, ← WkpSpace.homogeneousWkpENorm_eq_enorm_derivLp,
       ← WkpSpace.homogeneousWkpENorm_eq_enorm_derivLp, Nat.add_comm j i]
     exact h i hi
   rcases eq_or_ne p ∞ with rfl | hp
@@ -478,7 +478,7 @@ private theorem WkpSpace.norm_le_of_homogeneousWkpENorm_le {G : Type*} [NormedAd
     have ha : ∀ m, 0 ≤ a m := fun m ↦ by simp only [a]; split_ifs <;> positivity
     calc ∑ i : Fin (k + 1), ‖WkpSpace.derivLp i (Nat.lt_succ_iff.1 i.2) v‖ ^ p.toReal
         ≤ ∑ i : Fin (k + 1), a (j + i) := Finset.sum_le_sum fun i _ ↦ by
-          simp only [a, dif_pos (show j + (i : ℕ) ≤ n by omega)]
+          simp only [a, dite_eq_left (show j + (i : ℕ) ≤ n by omega)]
           exact Real.rpow_le_rpow (norm_nonneg _) (hd i _) (by positivity)
       _ = ∑ m ∈ Finset.Ico j (j + k + 1), a m := by
           rw [Finset.sum_Ico_eq_sum_range, show j + k + 1 - j = k + 1 by omega]
@@ -489,7 +489,7 @@ private theorem WkpSpace.norm_le_of_homogeneousWkpENorm_le {G : Type*} [NormedAd
             fun m _ _ ↦ ha m
       _ = ∑ m : Fin (n + 1), ‖WkpSpace.derivLp m (Nat.lt_succ_iff.1 m.2) u‖ ^ p.toReal := by
           rw [← Fin.sum_univ_eq_sum_range a (n + 1)]
-          exact Finset.sum_congr rfl fun m _ ↦ by simp only [a, dif_pos (Nat.lt_succ_iff.1 m.2)]
+          exact Finset.sum_congr rfl fun m _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 m.2)]
 
 /-- **The weak differential in the bundled spaces**: for `u ∈ W^{k+1,p}(Ω; F)`, the weak
 differential `Du ∈ W^{k,p}(Ω; E →L[ℝ] F)` satisfies `‖Du‖_{W^{k,p}} ≤ ‖u‖_{W^{k+1,p}}`. -/
@@ -582,15 +582,15 @@ theorem WkpSpace.norm_exponentInclusionₗ_le (hqp : q ≤ p) (hΩ : μ Ω ≠ �
     ENNReal.rpow_ne_top_of_nonneg (one_div_toReal_sub_one_div_toReal_nonneg Fact.out hqp) hΩ
   rw [mul_assoc]
   refine WkpSpace.norm_le_of_norm_derivLp_le _ (by positivity) fun i hi ↦ ?_
-  rw [← toReal_enorm (WkpSpace.derivLp i hi (WkpSpace.exponentInclusionₗ μ Ω k hqp hΩ u)),
+  rw [← toReal_eNorm (WkpSpace.derivLp i hi (WkpSpace.exponentInclusionₗ μ Ω k hqp hΩ u)),
     ← WkpSpace.homogeneousWkpENorm_eq_enorm_derivLp,
     homogeneousWkpENorm_congr_ae (WkpSpace.coeFn_exponentInclusionₗ hqp hΩ u)]
   refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ?_ hM)
     (u.memWkp.homogeneousWkpENorm_le_mul hi hqp)).trans ?_
-  · exact ((WkpSpace.homogeneousWkpENorm_le_enorm u hi).trans_lt enorm_lt_top).ne
+  · exact ((WkpSpace.homogeneousWkpENorm_le_enorm u hi).trans_lt eNorm_lt_top).ne
   · rw [ENNReal.toReal_mul, mul_comm]
-    exact mul_le_mul_of_nonneg_left ((ENNReal.toReal_mono enorm_ne_top
-      (WkpSpace.homogeneousWkpENorm_le_enorm u hi)).trans_eq (toReal_enorm u))
+    exact mul_le_mul_of_nonneg_left ((ENNReal.toReal_mono eNorm_ne_top
+      (WkpSpace.homogeneousWkpENorm_le_enorm u hi)).trans_eq (toReal_eNorm u))
       ENNReal.toReal_nonneg
 
 variable (μ Ω k) in

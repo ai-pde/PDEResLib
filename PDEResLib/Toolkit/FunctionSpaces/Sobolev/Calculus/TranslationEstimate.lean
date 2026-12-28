@@ -101,7 +101,7 @@ theorem lintegral_sub_comp_add_rpow_le_of_contDiffOn {ψ : E → F} {V : Set E} 
   have hq0 : 0 < q := zero_lt_one.trans_le hq
   have hVm : MeasurableSet V := hV.measurableSet
   set G : E → ℝ≥0∞ := V.indicator fun y ↦ ‖fderiv ℝ ψ y‖ₑ with hG_def
-  have hG : Measurable G := (measurable_fderiv ℝ ψ).enorm.indicator hVm
+  have hG : Measurable G := (measurable_fderiv ℝ ψ).eNorm.indicator hVm
   set I : Set ℝ := Icc 0 1
   have hI1 : ∫⁻ _s in I, (1 : ℝ≥0∞) = 1 := by simp [I]
   have hpath : ∀ (x : E) (s : ℝ), x + h - s • h = x + (1 - s) • h := fun x s ↦ by module
@@ -114,7 +114,7 @@ theorem lintegral_sub_comp_add_rpow_le_of_contDiffOn {ψ : E → F} {V : Set E} 
       rw [hpath]
       exact hx _ ⟨by linarith [hs.2], by linarith [hs.1]⟩
     have h₁ := enorm_sub_le_lintegral_enorm_fderiv hV hψ hseg
-    rw [add_sub_cancel_right, enorm_sub_rev] at h₁
+    rw [add_sub_cancel_right, eNorm_sub_rev] at h₁
     refine h₁.trans (le_of_eq ?_)
     congr 1
     refine setLIntegral_congr_fun measurableSet_Icc fun s hs ↦ ?_
@@ -140,7 +140,7 @@ theorem lintegral_sub_comp_add_rpow_le_of_contDiffOn {ψ : E → F} {V : Set E} 
     _ ≤ ∫⁻ x in U, ‖h‖ₑ ^ q * (∫⁻ s in I, G (x + h - s • h) ^ q) ∂μ := setLIntegral_mono' hUm hpt'
     _ ≤ ∫⁻ x, ‖h‖ₑ ^ q * (∫⁻ s in I, G (x + h - s • h) ^ q) ∂μ := setLIntegral_le_lintegral _ _
     _ = ‖h‖ₑ ^ q * ∫⁻ s in I, ∫⁻ x, G (x + h - s • h) ^ q ∂μ := by
-        rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le enorm_ne_top),
+        rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le eNorm_ne_top),
           lintegral_lintegral_swap hGm.aemeasurable]
     _ = ‖h‖ₑ ^ q * ∫⁻ _s in I, ∫⁻ y, G y ^ q ∂μ := by
         congr 1
@@ -275,7 +275,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_of_subset (hf : MemWkp μ Ω p 1 f) (hp1 
       ‖h‖ₑ * (eLpNorm (fun x ↦ iteratedFDeriv ℝ 1 (ψ j) x - weakIteratedFDeriv μ Ω 1 f x) p
         (μ.restrict K) + D) + eLpNorm (ψ j - f) p (μ.restrict K)) atTop
       (𝓝 (0 + ‖h‖ₑ * (0 + D) + 0)) :=
-    (hα.add (ENNReal.Tendsto.const_mul (hβ.add tendsto_const_nhds) (Or.inr enorm_ne_top))).add hα
+    (hα.add (ENNReal.Tendsto.const_mul (hβ.add tendsto_const_nhds) (Or.inr eNorm_ne_top))).add hα
   rw [zero_add, zero_add, add_zero] at hlim
   rw [eLpNorm_weakFDeriv]
   exact ge_of_tendsto hlim hbound
@@ -444,7 +444,7 @@ theorem ae_eq_comp_add_right_restrict [SFinite μ] [μ.IsAddRightInvariant] {f�
     {Ω A : Set E} {h : E}
     (hf : f₁ =ᵐ[μ.restrict Ω] f₂) (hA : ∀ x ∈ A, x + h ∈ Ω) :
     (fun x ↦ f₁ (x + h)) =ᵐ[μ.restrict A] fun x ↦ f₂ (x + h) := by
-  rw [← Measure.restrict_toMeasurable_of_sFinite] at hf
+  rw [← Measure.restrict_toMeasurable_of_sfinite] at hf
   have hmp := (measurePreserving_add_right μ h).restrict_preimage (measurableSet_toMeasurable μ Ω)
   exact ae_restrict_of_ae_restrict_of_subset
     (fun x hx ↦ mem_preimage.2 (subset_toMeasurable μ Ω (hA x hx)))
@@ -455,7 +455,7 @@ theorem eLpNorm_comp_add_right_restrict_le [SFinite μ] [μ.IsAddRightInvariant]
     {Ω A : Set E} {h : E}
     (hA : ∀ x ∈ A, x + h ∈ Ω) (q : ℝ≥0∞) :
     eLpNorm (fun x ↦ g (x + h)) q (μ.restrict A) ≤ eLpNorm g q (μ.restrict Ω) := by
-  rw [← Measure.restrict_toMeasurable_of_sFinite Ω]
+  rw [← Measure.restrict_toMeasurable_of_sfinite Ω]
   have hmp := (measurePreserving_add_right μ h).restrict_preimage (measurableSet_toMeasurable μ Ω)
   calc eLpNorm (fun x ↦ g (x + h)) q (μ.restrict A)
       ≤ eLpNorm (fun x ↦ g (x + h)) q (μ.restrict ((· + h) ⁻¹' toMeasurable μ Ω)) :=

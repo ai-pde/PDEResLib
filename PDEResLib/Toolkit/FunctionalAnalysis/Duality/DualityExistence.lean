@@ -57,7 +57,7 @@ theorem exists_dual_comp_eq_of_norm_le_seminorm (A : V →ₗ[𝕜] E) (ℓ : V 
     have : A.quotKerEquivRange.symm ⟨A φ, LinearMap.mem_range_self A φ⟩ =
         Submodule.Quotient.mk φ := by
       rw [LinearEquiv.symm_apply_eq]; rfl
-    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_coe, this, Submodule.liftQ_apply]
+    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, this, Submodule.liftQ_apply]
   have hfp : ∀ x : LinearMap.range A, ‖f x‖ ≤ p x := by
     rintro ⟨_, φ, rfl⟩
     rw [hf]; exact h φ

@@ -220,7 +220,7 @@ theorem spectrum_relativePerturbation_discrete
   letI : LocallyCompactSpace Ω := ho.locallyCompactSpace
   let K (n : ℕ) := (Subtype.val : Ω → ℂ) '' compactCovering Ω n
   have hKc (n : ℕ) : IsCompact (K n) :=
-    (isCompact_compactCovering Ω n).image continuous_subtype_val
+    (isCompact_compactCovering Ω n).image continuous_subtypeVal
   have hKO (n : ℕ) : K n ⊆ Ω := by rintro _ ⟨x, -, rfl⟩; exact x.property
   refine ⟨(?_ : (spectrum A ∩ Ω).Countable), ?_⟩
   · have hU := Set.countable_iUnion fun n ↦ (hregular.1 (K n) (hKc n) (hKO n)).countable

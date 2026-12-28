@@ -37,7 +37,7 @@ variable {q : ℝ≥0∞}
 k ^ q.toReal) ^ (1 / q.toReal)`. -/
 theorem eLpNorm_count_eq (a : ℕ → ℝ≥0∞) (hq0 : q ≠ 0) (hqt : q ≠ ∞) :
     eLpNorm a q Measure.count = (∑' k, a k ^ q.toReal) ^ (1 / q.toReal) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqt
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt
     Measurable.of_discrete.aestronglyMeasurable, lintegral_count]
   rfl
 
@@ -71,7 +71,7 @@ theorem eLpNorm_count_succ_le (a : ℕ → ℝ≥0∞) :
   have hr : 0 < q.toReal := ENNReal.toReal_pos hq0 hqt
   rw [eLpNorm_count_eq _ hq0 hqt, eLpNorm_count_eq _ hq0 hqt]
   exact ENNReal.rpow_le_rpow
-    (ENNReal.tsum_comp_le_tsum_of_injective Nat.succ_injective fun k ↦ a k ^ q.toReal)
+    (tsum_comp_le_tsum_of_injective Nat.succ_injective fun k ↦ a k ^ q.toReal)
     (by positivity)
 
 /-- Shifting a sequence to the right (inserting a `0`) does not change its `ℓ^q` norm. -/
@@ -87,7 +87,7 @@ theorem eLpNorm_count_shift_le (a b : ℕ → ℝ≥0∞) (h0 : b 0 = 0) (hs : �
     · rw [hs]; exact le_iSup a k
   have hr : 0 < q.toReal := ENNReal.toReal_pos hq0 hqt
   rw [eLpNorm_count_eq _ hq0 hqt, eLpNorm_count_eq _ hq0 hqt,
-    tsum_eq_zero_add' ENNReal.summable, h0, ENNReal.zero_rpow_of_pos hr, zero_add]
+    tsum_eq_zero_add' CompleteLattice.summable, h0, ENNReal.zero_rpow_of_pos hr, zero_add]
   simp_rw [hs]
   exact le_rfl
 
@@ -155,7 +155,7 @@ variable {s p q}
 /-- If `q ≠ 0`, then `χ.besovSeq s p u j` is bounded above by `χ.besovNorm s p q u`. -/
 theorem besovSeq_le_besovNorm (hq : q ≠ 0) (u : 𝓢'(V, ℂ)) (j : ℕ) :
     χ.besovSeq s p u j ≤ χ.besovNorm s p q u :=
-  enorm_le_eLpNorm_count (χ.besovSeq s p u) j hq
+  eNorm_le_eLpNorm_count (χ.besovSeq s p u) j hq
 
 /-- If `q ≠ 0`, then `distLpNorm p (χ.blockOp j u)` is bounded above by `ENNReal.ofReal ((2 : ℝ) ^
 (-(s * j))) * χ.besovNorm s p q u`. -/
@@ -184,7 +184,7 @@ theorem besovNorm_add_le (hq : 1 ≤ q) (u v : 𝓢'(V, ℂ)) :
     χ.besovNorm s p q (u + v) ≤ χ.besovNorm s p q u + χ.besovNorm s p q v := by
   refine (eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun j ↦ ?_).trans
     (eLpNorm_add_le hq)
-  simp only [enorm_eq_self, besovSeq, map_add, Pi.add_apply]
+  simp only [eNorm_eq_self, besovSeq, map_add, Pi.add_apply]
   rw [← mul_add]
   exact mul_le_mul_right (distLpNorm_add_le _ _) _
 

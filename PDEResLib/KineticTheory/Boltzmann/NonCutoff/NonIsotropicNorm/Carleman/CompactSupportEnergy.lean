@@ -190,8 +190,8 @@ theorem exists_lintegral_polar_difference_sq_tail_le {s : ℝ} (hs : 0 < s) :
   have hTfin : (∫⁻ t, T t ∂ν) ≠ ⊤ := by
     have hI := integrableOn_Ioi_rpow_of_lt (c := (1 : ℝ))
       (by linarith : -1 - 2 * s < -1) zero_lt_one
-    refine ne_top_of_le_ne_top (hasFiniteIntegral_iff_enorm.mp hI.hasFiniteIntegral).ne ?_
-    exact lintegral_ofReal_le_lintegral_enorm _
+    refine ne_top_of_le_ne_top (hasFiniteIntegral_iff_eNorm.mp hI.hasFiniteIntegral).ne ?_
+    exact lintegral_ofReal_le_lintegral_eNorm _
   refine ⟨(sphereMeasure 3 Set.univ) * (4 * ∫⁻ t, T t ∂ν),
     ENNReal.mul_ne_top (measure_lt_top _ _).ne (ENNReal.mul_ne_top (by norm_num) hTfin),
     fun {g} hg ↦ ?_⟩
@@ -271,7 +271,7 @@ theorem fracDiffENorm_sq_eq_lintegral_polar_difference {s : ℝ}
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos ht', norm_eq_of_mem_sphere e, mul_one]
   have hne : 0 < t ^ (3 + s * 2) := Real.rpow_pos_of_pos ht' _
   dsimp only [G, F]
-  rw [show v - (v + t • (e : V)) = -(t • (e : V)) by abel, enorm_neg,
+  rw [show v - (v + t • (e : V)) = -(t • (e : V)) by abel, eNorm_neg,
     ← ofReal_norm (t • (e : V)), he, ENNReal.ofReal_rpow_of_pos ht',
     ENNReal.rpow_two, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
     Real.norm_eq_abs, sq_abs, ← ENNReal.ofReal_div_of_pos hne,
@@ -316,11 +316,11 @@ theorem exists_collisionDifferenceEnergy_comparable_fullPlane
     intro θ hθ
     have hθπ : θ ≤ Real.pi := by linarith [hθ.2, hε.2, Real.pi_pos]
     simpa only [G, CollisionKernel.angularRestrictLE, Real.arccos_cos hθ.1.le hθπ,
-      if_pos hθ.2] using hang θ hθ
+      ite_eq_left hθ.2] using hang θ hθ
   have hG₀ : ∀ θ ∈ Ioc ε Real.pi, G.ang (Real.cos θ) = 0 := by
     intro θ hθ
     simp only [G, CollisionKernel.angularRestrictLE,
-      Real.arccos_cos (hε.1.trans hθ.1).le hθ.2, if_neg (not_le.mpr hθ.1)]
+      Real.arccos_cos (hε.1.trans hθ.1).le hθ.2, ite_eq_right (not_le.mpr hθ.1)]
   obtain ⟨A, B, hA, hAt, hBt, hcone⟩ :=
     exists_collisionDifferenceEnergyWith_gaussian_comparable_cone G
       (ρ := 1 / 2) (α := γ) (β := 0) hs.le hε hc hC hk

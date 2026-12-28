@@ -48,7 +48,7 @@ theorem CylinderGeometry.measure_cyl {X : Type*} [MeasurableSpace X] {μ : Measu
   have h2 : μ.map (G.map z r) (G.cyl z r) = μ (G.cyl G.origin 1) := by
     rw [(G.measurableEmbedding_map z r hr).map_apply, ← h1,
       (G.measurableEmbedding_map z r hr).injective.preimage_image]
-  rw [G.map_measure z r hr, Measure.smul_apply, smul_eq_mul] at h2
+  rw [G.map_measure z r hr, smul_apply, smul_eq_mul] at h2
   rw [← h2, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add hr,
     add_neg_cancel, Real.rpow_zero, ENNReal.ofReal_one, one_mul]
 

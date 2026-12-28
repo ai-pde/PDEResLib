@@ -148,8 +148,8 @@ private theorem rpow_le_mul_div_of_norm_le {q e D : ℝ} (hq : 0 < q) (he : 0 �
   rcases eq_or_ne x z with rfl | hne
   · simp [hv rfl, ENNReal.zero_rpow_of_pos hq]
   have hd0 : ‖x - z‖ₑ ^ e ≠ 0 :=
-    (ENNReal.rpow_pos (enorm_pos.2 (sub_ne_zero.2 hne)) enorm_ne_top).ne'
-  have hdt : ‖x - z‖ₑ ^ e ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg he enorm_ne_top
+    (ENNReal.rpow_pos (eNorm_pos.2 (sub_ne_zero.2 hne)) eNorm_ne_top).ne'
+  have hdt : ‖x - z‖ₑ ^ e ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg he eNorm_ne_top
   calc ‖v‖ₑ ^ q = ‖v‖ₑ ^ q / ‖x - z‖ₑ ^ e * ‖x - z‖ₑ ^ e := (ENNReal.div_mul_cancel hd0 hdt).symm
     _ ≤ ‖v‖ₑ ^ q / ‖x - z‖ₑ ^ e * ENNReal.ofReal (D ^ e) := by
         gcongr
@@ -355,7 +355,7 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
         (ENNReal.ofReal M' * μ Ω ^ (1 / (1 : ℝ≥0∞).toReal - 1 / q)) ≠ ∞ :=
       ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 (measure_closedBall_pos μ 0 hρ).ne')
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.rpow_ne_top_of_nonneg hexp hΩt))
-    rw [← toReal_enorm]
+    rw [← toReal_eNorm]
     refine ENNReal.toReal_mono hne ((enorm_setAverage_le _ _).trans ?_)
     rw [Measure.addHaar_closedBall_center]
     refine mul_le_mul_of_nonneg_left ?_ zero_le

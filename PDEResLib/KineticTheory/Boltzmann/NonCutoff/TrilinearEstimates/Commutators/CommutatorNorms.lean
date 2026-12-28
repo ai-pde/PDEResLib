@@ -51,7 +51,7 @@ def AMUXY.JFA.WeightedVelocityL2.ofSchwartz (p : ℝ) (f : S) : WeightedVelocity
 /-- The weight in the squared integral is twice the weight in the Hilbert norm. -/
 theorem AMUXY.JFA.WeightedVelocityL2.enorm_ofSchwartz (b : ℝ) (f : S) :
     ‖WeightedVelocityL2.ofSchwartz (b / 2) f‖ₑ = weightedVelocityEnergy b f ^ (1 / 2 : ℝ) := by
-  rw [WeightedVelocityL2.ofSchwartz, Lp.enorm_def,
+  rw [WeightedVelocityL2.ofSchwartz, Lp.eNorm_def,
     eLpNorm_congr_ae (MemLp.coeFn_toLp (SchwartzMap.memWeightedVelocityL2 (b / 2) f)),
     eLpNorm_schwartz_weightedMeasure,
     eLpNorm_two_bracket_mul_eq _ f.continuous.aestronglyMeasurable]
@@ -84,7 +84,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.enorm_schwartzToVelocityDissipation_snd
   rw [nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K h.continuous.measurable,
     ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num only [Nat.cast_ofNat, show (2 : ℝ) * (1 / 2) = 1 by norm_num, ENNReal.rpow_one]
-  exact (Lp.enorm_def _).trans
+  exact (Lp.eNorm_def _).trans
     (eLpNorm_congr_ae (MemLp.coeFn_toLp (hK.memLp_schwartz_collisionVector h)))
 
 /-- Pass a finite extended norm bound for the commutator to real norms. -/
@@ -97,13 +97,13 @@ theorem AMUXY.JFA.commutatorRealBound_of_enorm_le {D H A B C X Y : ℝ≥0∞} {
   have h₁ := ENNReal.add_ne_top.mpr ⟨hA, hBC⟩
   have h₂ := ENNReal.add_ne_top.mpr ⟨h₁, hXY⟩
   have h := ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.mul_ne_top hD h₂) hH) hq
-  simpa only [toReal_enorm, ENNReal.toReal_mul, ENNReal.toReal_add h₁ hXY,
+  simpa only [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_add h₁ hXY,
     ENNReal.toReal_add hA hBC, ENNReal.toReal_min hB hC, ENNReal.toReal_min hX hY] using h
 
 /-- Products of extended norms in normed groups are finite. -/
 theorem AMUXY.JFA.product_enorm_ne_top {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
     (e : E) (f : F) : ‖e‖ₑ * ‖f‖ₑ ≠ ⊤ :=
-  ENNReal.mul_ne_top enorm_ne_top enorm_ne_top
+  ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top
 
 /-- Proposition 3.13 in the real Phase 1 velocity norms on the smooth core. -/
 theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_collisionWeightCommutator_le_sharp
@@ -126,12 +126,12 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_collisionWeightCommutator_le_s
     ← hK.enorm_schwartzToVelocityDissipation_snd] at hh
   let Lₑ (b : ℝ) (f : S) := WeightedVelocityL2.ofSchwartz (b / 2) f
   let hₑ := (hK.schwartzToVelocityDissipation h).1.snd
-  have hreal := commutatorRealBound_of_enorm_le hC (enorm_ne_top (x := hₑ))
+  have hreal := commutatorRealBound_of_enorm_le hC (eNorm_ne_top (x := hₑ))
     (product_enorm_ne_top (Lₑ β f) (Lₑ (a + β) g))
     (product_enorm_ne_top (Lₑ 0 f) (Lₑ (a + β) g))
     (product_enorm_ne_top (Lₑ β f) (Lₑ a g)) ENNReal.zero_ne_top ENNReal.zero_ne_top
     (by simpa only [min_self, add_zero, Lₑ, hₑ] using hh)
-  simpa only [ENNReal.toReal_mul, toReal_enorm, Lₑ, hₑ, ENNReal.toReal_zero, min_self, add_zero,
+  simpa only [ENNReal.toReal_mul, toReal_eNorm, Lₑ, hₑ, ENNReal.toReal_zero, min_self, add_zero,
     L] using hreal
 
 /-- The global-range weight commutator is bounded by weighted velocity norms

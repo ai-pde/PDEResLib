@@ -142,7 +142,7 @@ theorem nonneg_of_hasDerivAt_of_isMaxOn_Icc {f : ℝ → ℝ} {t₀ d : ℝ} (ht
     rintro _ ⟨c, e, hc, he, hsum, rfl⟩
     simp only [smul_eq_mul, add_neg_cancel, mul_zero, add_zero]
     exact ⟨by nlinarith, by nlinarith⟩
-  have h := hmax.localize.hasFDerivWithinAt_nonpos hf.hasFDerivAt.hasFDerivWithinAt hy
+  have h := hmax.isLocalMaxOn.hasFDerivWithinAt_nonpos hf.hasFDerivAt.hasFDerivWithinAt hy
   rw [ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] at h
   nlinarith
 

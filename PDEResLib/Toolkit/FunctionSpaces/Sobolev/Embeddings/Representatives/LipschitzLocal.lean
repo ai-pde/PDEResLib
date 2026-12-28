@@ -58,7 +58,7 @@ theorem enorm_le_eLpNorm_top_of_continuousOn {g : E → F}
   rw [not_le] at h
   set U := (Ω : Set E) ∩ g ⁻¹' {z | eLpNormEssSup g (μ.restrict Ω) < ‖z‖ₑ}
   have hU : IsOpen U := hgc.isOpen_inter_preimage Ω.isOpen
-    (isOpen_lt continuous_const continuous_enorm)
+    (isOpen_lt continuous_const continuous_eNorm)
   have hpos : 0 < μ U := hU.measure_pos μ ⟨x, hx, h⟩
   have hae := ae_le_eLpNormEssSup (f := g) (μ := μ.restrict Ω)
   have h0 : μ.restrict Ω U = 0 :=
@@ -82,7 +82,7 @@ theorem MemWkp.enorm_sub_le_of_segment_subset (hf : MemWkp μ Ω ⊤ 1 f) {g : E
       filter_upwards [ae_le_eLpNormEssSup (f := Df) (μ := μ.restrict Ω)] with z hz
       rw [← eLpNorm_exponent_top hDf.aestronglyMeasurable] at hz
       have := ENNReal.toReal_mono hDf.eLpNorm_ne_top hz
-      rwa [toReal_enorm] at this
+      rwa [toReal_eNorm] at this
     rw [ae_restrict_iff' hΩ] at h1
     filter_upwards [h1] with z hz
     by_cases hzΩ : z ∈ (Ω : Set E)

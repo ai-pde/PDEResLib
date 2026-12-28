@@ -36,7 +36,7 @@ theorem exists_subseq_uniformCauchyOn_compact {K : Set X} (hK : IsCompact K)
   -- the family as bounded continuous functions on `K`
   set Fb : ℕ → (K →ᵇ ℝ) := fun j ↦
     BoundedContinuousFunction.mkOfCompact
-      ⟨fun x : K ↦ F j x, (hF j).continuous.comp continuous_subtype_val⟩ with hFbdef
+      ⟨fun x : K ↦ F j x, (hF j).continuous.comp continuous_subtypeVal⟩ with hFbdef
   have hFb_apply : ∀ j (x : K), Fb j x = F j x := fun j x ↦ rfl
   set A : Set (K →ᵇ ℝ) := Set.range Fb with hAdef
   have hA_in : ∀ (f : K →ᵇ ℝ) (x : K), f ∈ A → f x ∈ Metric.closedBall (0 : ℝ) M := by
@@ -48,7 +48,7 @@ theorem exists_subseq_uniformCauchyOn_compact {K : Set X} (hK : IsCompact K)
     rintro ⟨f, j, hj⟩
     show LipschitzWith L (f : K → ℝ)
     rw [← hj]
-    have h := (hF j).comp (LipschitzWith.subtype_val K)
+    have h := (hF j).comp (LipschitzWith.subtypeVal K)
     rw [mul_one] at h
     exact h
   have hA_cpt : IsCompact (closure A) :=

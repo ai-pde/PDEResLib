@@ -149,7 +149,7 @@ private theorem boundedCollisionDensity_le (q a b E : ℝ) (x : Z) :
   · obtain ⟨hE, hr, ht⟩ := boundedCollisionDensity_ne_zero h0
     unfold boundedCollisionDensity
     rw [indicator_of_mem (show x ∈ Prod.fst ⁻¹' energyBall E from hE)]
-    simp only [boundedCollisionKernel, CollisionKernel.B, if_pos hr, if_pos ht, mul_one]
+    simp only [boundedCollisionKernel, CollisionKernel.B, ite_eq_left hr, ite_eq_left ht, mul_one]
     apply ENNReal.ofReal_le_ofReal
     exact (Real.rpow_le_rpow_of_exponent_le hr.1 (le_abs_self _)).trans
       (Real.rpow_le_rpow (zero_le_one.trans hr.1) hr.2 (abs_nonneg _))
@@ -323,7 +323,7 @@ private theorem boundedCollisionDensity_eq_angle {q α β E : ℝ} {v vs : Vel d
   have he := Real.cos_arccos (abs_le.mp h).1 (abs_le.mp h).2
   unfold boundedCollisionDensity deviationAngle
   rw [indicator_of_mem (show ((v, vs), σ) ∈ Prod.fst ⁻¹' energyBall E from hE)]
-  simp only [boundedCollisionKernel, CollisionKernel.B, if_pos hr, he]
+  simp only [boundedCollisionKernel, CollisionKernel.B, ite_eq_left hr, he]
   split <;> simp_all
 
 /-- Restricting relative speed, total energy, and scattering angle gives a positive lower bound
@@ -399,7 +399,7 @@ private theorem exists_boundedCollisionAngularMass_ge (hd : 2 ≤ d) (q : ℝ)
     ⟨Real.cos_le_cos_of_nonneg_of_le_pi (hα.trans hθ.1).le hβ.le hθ.2.le,
       Real.cos_le_cos_of_nonneg_of_le_pi hα.le (hθ.2.trans hβ).le hθ.1.le⟩
   unfold G
-  rw [if_pos hs]
+  rw [ite_eq_left hs]
   exact mul_le_mul_right (ENNReal.ofReal_le_ofReal hq) _
 
 
@@ -503,7 +503,7 @@ theorem smul_boundedCollisionMeasure_le {K : CollisionKernel d}
         ENNReal.ofReal (‖x.1.1 - x.1.2‖ ^ (γ + a)) := by
       unfold boundedCollisionDensity
       rw [indicator_of_mem (show x ∈ Prod.fst ⁻¹' energyBall E from hE)]
-      simp only [boundedCollisionKernel, CollisionKernel.B, if_pos hr, if_pos ht, mul_one]
+      simp only [boundedCollisionKernel, CollisionKernel.B, ite_eq_left hr, ite_eq_left ht, mul_one]
     rw [he, ← ENNReal.ofReal_mul (mul_nonneg hc (by positivity))]
     apply ENNReal.ofReal_le_ofReal
     change c * 2 ^ (-a) * r ^ (γ + a) ≤ K.B z x.2
@@ -598,7 +598,7 @@ theorem exists_boundedCollisionEnergy_split_compact (hd : 2 ≤ d) (q p : ℝ)
     apply integral_congr_ae
     exact Filter.Eventually.of_forall fun x ↦ by
       simp only [g, test, collisionPair, perturbationTest, removeVelocityWeight, gainPostVelocity,
-        Bool.false_eq_true, if_false]
+        Bool.false_eq_true, ite_false]
       ring
   have hh' : (∫ x : Z, perturbationTest (removeVelocityWeight p u) (collisionPair x).1 *
       perturbationTest (removeVelocityWeight p u) (collisionPair x).2.swap ∂μ) =
@@ -606,7 +606,7 @@ theorem exists_boundedCollisionEnergy_split_compact (hd : 2 ≤ d) (q p : ℝ)
     apply integral_congr_ae
     exact Filter.Eventually.of_forall fun x ↦ by
       simp only [h, test, collisionPair, Prod.fst_swap, Prod.snd_swap,
-        perturbationTest, removeVelocityWeight, gainPostVelocity, if_true]
+        perturbationTest, removeVelocityWeight, gainPostVelocity, ite_true]
       ring
   rw [hc', hg', hh']
   ring
@@ -668,7 +668,7 @@ theorem boundedCollision_diagonal_ne_top (q a b p : ℝ) {E : ℝ}
     hw.continuousOn
   have hf : (∫⁻ v, ENNReal.ofReal (u v ^ 2)) ≠ ⊤ := by
     have he (v : Vel d) : ENNReal.ofReal (u v ^ 2) = ‖u v‖ₑ ^ (2 : ℕ) := by
-      rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
+      rw [← eNorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
     simp_rw [he]
     rw [← eLpNorm_two_sq (by fun_prop)]
     exact ENNReal.pow_ne_top (Lp.eLpNorm_ne_top u)

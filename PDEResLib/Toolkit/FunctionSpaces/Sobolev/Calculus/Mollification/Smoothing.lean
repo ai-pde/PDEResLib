@@ -78,12 +78,12 @@ theorem enorm_sub_le_lintegral_enorm_fderiv {ψ : E → F} {U : Set E} (hU : IsO
   rw [← hftc, intervalIntegral.integral_of_le zero_le_one]
   calc ‖∫ s in Ioc (0 : ℝ) 1, fderiv ℝ ψ (x - s • t) (-t)‖ₑ
       ≤ ∫⁻ s in Ioc (0 : ℝ) 1, ‖fderiv ℝ ψ (x - s • t) (-t)‖ₑ :=
-        enorm_integral_le_lintegral_enorm _
+        eNorm_integral_le_lintegral_eNorm _
     _ ≤ ∫⁻ s in Icc (0 : ℝ) 1, ‖fderiv ℝ ψ (x - s • t)‖ₑ * ‖t‖ₑ :=
         (lintegral_mono fun s ↦ by
           simpa using ContinuousLinearMap.le_opENorm (fderiv ℝ ψ (x - s • t)) (-t)).trans
           (lintegral_mono_set Ioc_subset_Icc_self)
-    _ = _ := by rw [lintegral_mul_const' _ _ enorm_ne_top, mul_comm]
+    _ = _ := by rw [lintegral_mul_const' _ _ eNorm_ne_top, mul_comm]
 
 end FTC
 
@@ -111,7 +111,7 @@ attribute [local instance] Measure.IsAddHaarMeasure.isNegInvariant_of_innerRegul
 /-- The normalized bump function `φ.normed μ` has total mass `1` as a weight. -/
 theorem lintegral_enorm_normed_eq_one (φ : ContDiffBump (0 : E)) :
     ∫⁻ t, ‖φ.normed μ t‖ₑ ∂μ = 1 := by
-  rw [← ofReal_integral_norm_eq_lintegral_enorm φ.integrable_normed]
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm φ.integrable_normed]
   simp_rw [Real.norm_of_nonneg (φ.nonneg_normed _), φ.integral_normed, ENNReal.ofReal_one]
 
 private theorem lintegral_weighted_segment (P W : E → ℝ≥0∞) (hP : Measurable P) (hW : Measurable W) :
@@ -159,9 +159,9 @@ theorem eLpNorm_normed_convolution_indicator_sub_le (φ : ContDiffBump (0 : E)) 
   have hq0 : 0 < q := zero_lt_one.trans_le hq
   have hKm : MeasurableSet K := hK.isClosed.measurableSet
   set G : E → ℝ≥0∞ := K.indicator fun y ↦ ‖fderiv ℝ ψ y‖ₑ with hG_def
-  have hG : Measurable G := (measurable_fderiv ℝ ψ).enorm.indicator hKm
+  have hG : Measurable G := (measurable_fderiv ℝ ψ).eNorm.indicator hKm
   set w : E → ℝ≥0∞ := fun t ↦ ‖ρ t‖ₑ with hw_def
-  have hw : Measurable w := φ.continuous_normed.measurable.enorm
+  have hw : Measurable w := φ.continuous_normed.measurable.eNorm
   have hw1 : ∫⁻ t, w t ∂μ = 1 := lintegral_enorm_normed_eq_one φ
   set I : Set ℝ := Icc 0 1
   have hI1 : ∫⁻ _s in I, (1 : ℝ≥0∞) = 1 := by simp [I]
@@ -188,8 +188,8 @@ theorem eLpNorm_normed_convolution_indicator_sub_le (φ : ContDiffBump (0 : E)) 
       rw [integral_sub hint ((φ.integrable_normed).smul_const _), integral_smul_const,
         φ.integral_normed, one_smul]
     rw [hconv, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun t ↦ ?_)
-    rw [enorm_smul]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun t ↦ ?_)
+    rw [eNorm_smul]
     by_cases ht : w t = 0
     · rw [show ‖ρ t‖ₑ = 0 from ht, zero_mul]
       exact bot_le
@@ -255,9 +255,9 @@ theorem eLpNorm_normed_convolution_indicator_sub_le (φ : ContDiffBump (0 : E)) 
       (ContinuousLinearMap.lsmul ℝ ℝ) hgi.aestronglyMeasurable
   have hder : AEStronglyMeasurable (fderiv ℝ ψ) (μ.restrict K) :=
     ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hKU).aestronglyMeasurable hKm
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp'
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp'
       ((hconv.mono_measure Measure.restrict_le_self).sub hψΩ),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' hder]
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' hder]
   calc (∫⁻ x in Ω, ‖(ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - ψ) x‖ₑ ^ q ∂μ) ^ (1 / q)
       ≤ (ENNReal.ofReal r ^ q * ∫⁻ y in K, ‖fderiv ℝ ψ y‖ₑ ^ q ∂μ) ^ (1 / q) :=
         ENNReal.rpow_le_rpow hlin (by positivity)

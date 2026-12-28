@@ -184,7 +184,7 @@ theorem eLpNorm_indicator_slope {Ω : Opens E} (f : E → ℝ) {t : ℝ} (ht : t
   have hsub : {x | x ∈ Ω ∧ x + t • v ∈ Ω} ⊆ (Ω : Set E) := fun _ hx ↦ hx.1
   rw [eLpNorm_indicator_eq_eLpNorm_restrict hS.nullMeasurableSet, Measure.restrict_restrict hS,
     inter_eq_left.2 hsub, show (fun x ↦ t⁻¹ • (f (x + t • v) - f x)) =
-      t⁻¹ • fun x ↦ f (x + t • v) - f x from rfl, eLpNorm_const_smul, enorm_inv ht]
+      t⁻¹ • fun x ↦ f (x + t • v) - f x from rfl, eLpNorm_const_smul, eNorm_inv ht]
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- A bound `‖f (· + t • v) - f‖_{Lᵠ(S)} ≤ C |t|` bounds the cut-off difference quotient by `C`. -/
@@ -197,7 +197,7 @@ theorem eLpNorm_indicator_slope_le {Ω : Opens E} {f : E → ℝ} {t : ℝ} (ht 
   calc ‖t‖ₑ⁻¹ * eLpNorm (fun x ↦ f (x + t • v) - f x) q
         (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ ‖t‖ₑ⁻¹ * (C * ‖t‖ₑ) := by gcongr
     _ = C := by
-      rw [mul_comm C, ← mul_assoc, ENNReal.inv_mul_cancel (enorm_ne_zero.2 ht) enorm_ne_top,
+      rw [mul_comm C, ← mul_assoc, ENNReal.inv_mul_cancel (eNorm_ne_zero.2 ht) eNorm_ne_top,
         one_mul]
 
 /-- A sequence `tₙ → 0⁺` along which a property holds, from `∃ᶠ t in 𝓝[>] 0`. -/
@@ -353,10 +353,10 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_top_of_ne_top {Ω :
     have h₃ := h₂.trans (by
       simpa only [eLpNorm_exponent_top (hQi (φ k)).aestronglyMeasurable] using hQb (φ k))
     rw [h₁]
-    exact NNReal.coe_le_coe.2 (enorm_le_coe.1 h₃)
+    exact NNReal.coe_le_coe.2 (eNorm_le_coe.1 h₃)
   rw [eLpNorm_exponent_top (Lp.aestronglyMeasurable G)]
-  exact eLpNormEssSup_le_of_ae_enorm_bound (hbd.mono fun x hx ↦
-    enorm_le_coe.2 (NNReal.coe_le_coe.1 hx))
+  exact eLpNormEssSup_le_of_ae_eNorm_bound (hbd.mono fun x hx ↦
+    eNorm_le_coe.2 (NNReal.coe_le_coe.1 hx))
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- Local integrability on `Ω` follows from local integrability on the pieces `Ω ∩ B(0, n)`. -/
@@ -464,7 +464,7 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p :
   rw [hU] at hGm ⊢
   rcases eq_or_ne p ⊤ with rfl | hp
   · rw [eLpNorm_exponent_top hGm]
-    refine eLpNormEssSup_le_of_ae_enorm_bound ((ae_restrict_iUnion_iff _ _).2 fun n ↦ ?_)
+    refine eLpNormEssSup_le_of_ae_eNorm_bound ((ae_restrict_iUnion_iff _ _).2 fun n ↦ ?_)
     filter_upwards [hGn n, ae_le_eLpNormEssSup (μ := μ.restrict (Ωn n)) (f := g n)] with x h₁ h₂
     rw [h₁]
     exact h₂.trans ((eLpNorm_exponent_top (hg n).2.1.aestronglyMeasurable).symm.le.trans (hgC n))
@@ -521,13 +521,13 @@ theorem memWkp_one_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p : ℝ≥0∞} 
   have hC' : ∀ v : E, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • v) - f x) p
       (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ ((C * ‖v‖₊ : ℝ≥0) : ℝ≥0∞) * ‖t‖ₑ := fun v ↦
     (hC v).mono fun t ht ↦ ht.trans_eq (by
-      rw [enorm_smul, ENNReal.coe_mul, ← enorm_eq_nnnorm]
+      rw [eNorm_smul, ENNReal.coe_mul, ← eNorm_eq_nnNorm]
       ring)
   have hW := (memWkp_one_of_frequently_eLpNorm_sub_le_basis (Module.finBasis ℝ E) hp1 hf
     fun i ↦ hC' _).1
   refine ⟨hW, fun v ↦ ?_⟩
   obtain ⟨g, hg, hgC⟩ := exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le hp1 hf (hC' v)
   rw [eLpNorm_congr_ae (((hW.hasWeakFDeriv_weakFDeriv le_rfl).2 v).ae_eq hg)]
-  exact hgC.trans_eq (by rw [ENNReal.coe_mul, ← enorm_eq_nnnorm])
+  exact hgC.trans_eq (by rw [ENNReal.coe_mul, ← eNorm_eq_nnNorm])
 
 end PDEResLib

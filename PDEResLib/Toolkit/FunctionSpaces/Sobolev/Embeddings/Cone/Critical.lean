@@ -140,14 +140,14 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
   set G : E → ℝ≥0∞ := (U : Set E).indicator fun z ↦ ‖weakFDeriv μ U g z‖ₑ
   have hG : AEMeasurable G μ :=
     (aemeasurable_indicator_iff hUm).2 
-      (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable.enorm
+      (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable.eNorm
   have hpot := hgW.ae_enorm_sub_coneAverage_le_rieszPotential hp1 hpt hn2 hr hh hA hAU hcone
   have hrest : eLpNorm (g - T) q (μ.restrict A) ≤ K₂ * b := by
     calc eLpNorm (g - T) q (μ.restrict A)
         ≤ eLpNorm (fun x ↦ Λ * rieszPotential μ 1 G x) q (μ.restrict A) := by
-          refine eLpNorm_mono_enorm_ae (by fun_prop) ?_
+          refine eLpNorm_mono_eNorm_ae (by fun_prop) ?_
           filter_upwards [hpot] with x hx
-          simp only [Pi.sub_apply, enorm_eq_self]
+          simp only [Pi.sub_apply, eNorm_eq_self]
           exact hx
       _ ≤ eLpNorm (fun x ↦ Λ * rieszPotential μ 1 G x) q μ :=
           eLpNorm_mono_measure _ Measure.restrict_le_self
@@ -159,7 +159,7 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
           exact eLpNorm_rieszPotential_le one_pos (by exact_mod_cast hn2) hp hpq hG
       _ = K₂ * b := by
           rw [eLpNorm_indicator_eq_eLpNorm_restrict hUm.nullMeasurableSet,
-            eLpNorm_enorm _ (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable, mul_assoc]
+            eLpNorm_eNorm _ (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable, mul_assoc]
   -- conclusion
   have hgT : g = T + (g - T) := by abel
   calc eLpNorm g q (μ.restrict A) = eLpNorm (T + (g - T)) q (μ.restrict A) := by rw [← hgT]

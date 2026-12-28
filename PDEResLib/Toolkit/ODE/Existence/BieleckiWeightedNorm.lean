@@ -110,7 +110,7 @@ noncomputable def picardMap (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) :
       refine continuous_iff_continuousAt.mpr fun τ ↦ ?_
       exact ((hf.comp (continuous_unweight hT κ w)).integral_hasStrictDerivAt 0
         τ).hasDerivAt.continuousAt
-    exact hc.comp continuous_subtype_val⟩
+    exact hc.comp continuous_subtypeVal⟩
 
 theorem picardMap_apply (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) (t : Icc 0 T) :
     picardMap hT κ hf x₀ w t =
@@ -185,7 +185,7 @@ theorem contractingWith_picardMap {K : ℝ≥0} (hf : LipschitzWith K f) (hκ : 
     show ‖_‖ ≤ (K / κ) * ‖w₁ - w₂‖
     rw [ContinuousMap.norm_le _ (mul_nonneg (div_nonneg K.coe_nonneg hκ0.le) (norm_nonneg _))]
     intro t
-    rw [ContinuousMap.sub_apply]
+    rw [sub_apply]
     exact norm_picardMap_sub_apply_le hT κ hf hκ0 x₀ w₁ w₂ t
 
 /-- **Existence and uniqueness on `[0, T]` by the Bielecki weighted norm.**  For a globally
@@ -237,9 +237,9 @@ theorem exists_unique_solution_Icc {K : ℝ≥0} (hf : LipschitzWith K f) (x₀ 
     abel
   -- … hence its weighted version is a fixed point of `Ψ`, so it is `w`
   have hβc' : Continuous fun t : Icc 0 T ↦ β t :=
-    hβc.comp_continuous continuous_subtype_val fun t ↦ t.2
+    hβc.comp_continuous continuous_subtypeVal fun t ↦ t.2
   set wβ : C(Icc 0 T, E) := ⟨fun t ↦ Real.exp (-(κ * t)) • β t,
-    (Real.continuous_exp.comp (continuous_const.mul continuous_subtype_val).neg).smul hβc'⟩
+    (Real.continuous_exp.comp (continuous_const.mul continuous_subtypeVal).neg).smul hβc'⟩
     with hwβ
   have hunw : ∀ s ∈ Icc (0 : ℝ) T, unweight hT κ wβ s = β s := by
     intro s hs

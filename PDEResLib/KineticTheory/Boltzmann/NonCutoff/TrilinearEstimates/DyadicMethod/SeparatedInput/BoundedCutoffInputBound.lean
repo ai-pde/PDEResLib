@@ -78,12 +78,12 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le_of_weighted_bound
       by_cases hx : x ∈ E
       · rw [show J x = Hd (w vs x) (x.1 - w vs x) by
           dsimp only [J]
-          rw [if_pos hx]
+          rw [ite_eq_left hx]
           rfl, ← Real.norm_eq_abs]
         exact ((Hd (w vs x)).le_opNorm _).trans (mul_le_mul
           (SchwartzMap.norm_le_seminorm ℝ Hd (w vs x))
           (by rw [norm_sub_rev]; exact hx) (norm_nonneg _) (by positivity))
-      · simp only [J, if_neg hx, abs_zero]
+      · simp only [J, ite_eq_right hx, abs_zero]
         exact mul_nonneg (apply_nonneg _ _) hr.le
     have hnear := (h.angularTruncation ε).enorm_integral_small_inputDifference_le
       (hforward.angularTruncation ε) hd hs vs hr hφ hM hΦ (H.smooth 2) T.continuous
@@ -118,8 +118,8 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le_of_weighted_bound
       dsimp only [X, B, w, μ]
       simpa only [A₁, mul_assoc] using hb
     have hfar : ‖∫ x, F x ∂μ‖ₑ ≤ A₂ := by
-      refine (enorm_integral_le_lintegral_enorm _).trans ?_
-      rw [lintegral_prod _ (hi.indicator hE.compl).aestronglyMeasurable.enorm]
+      refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
+      rw [lintegral_prod _ (hi.indicator hE.compl).aestronglyMeasurable.eNorm]
       have hb := (h.angularTruncation ε).lintegral_large_inputDifference_le
         (hforward.angularTruncation ε) hd hs₀ hs vs hr hM hΦ
         (Complex.continuous_ofReal.comp H.continuous) T.continuous
@@ -132,10 +132,10 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le_of_weighted_bound
         dsimp only [F]
         by_cases hx : (v, σ) ∈ E
         · have he : ¬ r < ‖postVel v vs σ - v‖ := not_lt_of_ge hx
-          rw [Set.indicator_of_notMem (show (v, σ) ∉ Eᶜ from fun hn ↦ hn hx), if_neg he]
+          rw [Set.indicator_of_notMem (show (v, σ) ∉ Eᶜ from fun hn ↦ hn hx), ite_eq_right he]
           simp
         · have he : r < ‖postVel v vs σ - v‖ := lt_of_not_ge hx
-          rw [Set.indicator_of_mem (show (v, σ) ∈ Eᶜ from hx), if_pos he]
+          rw [Set.indicator_of_mem (show (v, σ) ∈ Eᶜ from hx), ite_eq_left he]
           simp only [I, B, w, Function.comp_apply, ← Complex.ofReal_sub, ← ofReal_norm,
             norm_smul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
           let c := (K.angularTruncation ε).ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖)
@@ -150,15 +150,15 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le_of_weighted_bound
     -- Split into the near part `D` and the far part `F`.
     rw [← Set.indicator_self_add_compl E (I vs), integral_add' (hi.indicator hE)
       (hi.indicator hE.compl)]
-    exact (enorm_add_le _ _).trans (add_le_add hnear' hfar)
+    exact (eNorm_add_le _ _).trans (add_le_add hnear' hfar)
   change ‖∫ vs, g vs • ∫ x, I vs x ∂μ‖ₑ ≤ _
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   calc
     _ ≤ ∫⁻ vs, ‖g vs‖ₑ * (A₁ + A₂) := lintegral_mono fun vs ↦ by
-      rw [enorm_smul]
+      rw [eNorm_smul]
       exact mul_le_mul_right (hpoint vs) _
     _ = _ := by
-      rw [lintegral_mul_const'' _ hg.enorm, eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable]
+      rw [lintegral_mul_const'' _ hg.eNorm, eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable]
       simp only [A₁, A₂, mul_add]
       congr 1 <;> ac_rfl
 

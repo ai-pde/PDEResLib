@@ -69,7 +69,7 @@ theorem HasAngularTailBound.exists_enorm_cancellationKernel_power_le
         _ ≤ (L : ℝ) * (θ ^ 2 / 8) :=
           mul_le_mul_of_nonneg_left (by nlinarith) L.2
         _ = _ := by ring
-    rw [cancellationIntegrand_power_eq γ K.ang hr ht', enorm_mul, enorm_mul,
+    rw [cancellationIntegrand_power_eq γ K.ang hr ht', eNorm_mul, eNorm_mul,
       ← ofReal_norm (r ^ γ), Real.norm_of_nonneg (Real.rpow_nonneg hr _),
       ← ofReal_norm (b θ), Real.norm_of_nonneg hb, ← ofReal_norm, Real.norm_eq_abs]
     have hh := ENNReal.ofReal_le_ofReal hf'
@@ -79,7 +79,7 @@ theorem HasAngularTailBound.exists_enorm_cancellationKernel_power_le
       ← ENNReal.ofReal_mul (by positivity)]
     congr 1
     ring
-  have hI := (enorm_integral_le_lintegral_enorm
+  have hI := (eNorm_integral_le_lintegral_eNorm
     (μ := volume.restrict (Ioc ε (Real.pi / 2)))
     (cancellationIntegrand d (fun u t ↦ u ^ γ * K.ang t) r)).trans
       (setLIntegral_mono' measurableSet_Ioc hbound)
@@ -91,7 +91,7 @@ theorem HasAngularTailBound.exists_enorm_cancellationKernel_power_le
         ⟨by positivity, by linarith [Real.pi_pos]⟩)
   unfold cancellationKernel
   change ‖A * _‖ₑ ≤ _
-  rw [enorm_mul, Real.enorm_eq_ofReal (UnitSphereArea.unitSphereArea_nonneg _)]
+  rw [eNorm_mul, Real.eNorm_eq_ofReal (UnitSphereArea.unitSphereArea_nonneg _)]
   refine (mul_le_mul_right ((hI.trans (mul_le_mul_right hM _))) _).trans_eq ?_
   unfold D
   rw [ENNReal.ofReal_mul (Real.rpow_nonneg hr _),

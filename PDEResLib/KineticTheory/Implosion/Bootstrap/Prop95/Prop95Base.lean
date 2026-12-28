@@ -119,7 +119,7 @@ theorem topPair_even_add_bs (m : ℕ) {a b : MacroField} (ha : ContDiff ℝ ∞ 
   have eU : (fun Y ↦ ((a + b) Y).1) = (fun Y ↦ (a Y).1) + fun Y ↦ (b Y).1 := rfl
   have eP : (fun Y ↦ ((a + b) Y).2.1) = (fun Y ↦ (a Y).2.1) + fun Y ↦ (b Y).2.1 := rfl
   have eB : (fun Y ↦ ((a + b) Y).2.2) = (fun Y ↦ (a Y).2.2) + fun Y ↦ (b Y).2.2 := rfl
-  simp only [topPair, show Even (2 * m) from even_two_mul m, if_true, macroPair]
+  simp only [topPair, show Even (2 * m) from even_two_mul m, ite_true, macroPair]
   rw [eU, eP, eB, lapIter_add_aux_bs (hU ha) (hU hb), lapIter_add_aux_bs (hP ha) (hP hb),
     lapIter_add_aux_bs (hB ha) (hB hb)]
   simp only [Pi.add_apply, inner_add_left, inner_add_right]

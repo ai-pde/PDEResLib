@@ -133,7 +133,7 @@ theorem tsum_enorm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) :
   calc ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k x‖ₑ
       ≤ ∑' k : ℤ, ENNReal.ofReal (C * ‖y‖) *
           ENNReal.ofReal ((2 : ℝ) ^ (k * (d + 1)) / (1 + 2 ^ k * (‖x‖ / 2)) ^ (d + 2)) := by
-        refine ENNReal.tsum_le_tsum fun k ↦ ?_
+        refine tsum_le_tsum fun k ↦ ?_
         rw [← ENNReal.ofReal_mul (by positivity), ← ofReal_norm]
         refine ENNReal.ofReal_le_ofReal ((hC k x y hxy).trans (le_of_eq ?_))
         ring
@@ -213,7 +213,7 @@ theorem lintegral_compl_ball_inv_norm_pow_le {R : ℝ} (hR : 0 < R) :
       ≤ ∫⁻ x in ⋃ m, S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := lintegral_mono_set hcover
     _ ≤ ∑' m, ∫⁻ x in S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := lintegral_iUnion_le _ _
     _ ≤ ∑' m, ENNReal.ofReal (2 ^ d / R * (1 / 2) ^ m) * volume (ball (0 : V) 1) :=
-        ENNReal.tsum_le_tsum hshell
+        tsum_le_tsum hshell
     _ = ENNReal.ofReal (2 ^ d / R) * (∑' m : ℕ, (2⁻¹ : ℝ≥0∞) ^ m) * volume (ball (0 : V) 1) := by
         rw [ENNReal.tsum_mul_right, ← ENNReal.tsum_mul_left]
         congr 1
@@ -286,7 +286,7 @@ theorem exists_hormander_bound (ψ : 𝓢(V, ℂ)) :
         (fun x ↦ ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ) x =
       F (x - c) := by
     intro x
-    simp only [F, Set.indicator, Set.mem_setOf_eq]
+    simp only [F, Set.indicator, Set.mem_ofPred_eq]
     have : x - c - (y - c) = x - y := by abel
     rw [this]
   calc ∫⁻ x in {x : V | 2 * r < ‖x - c‖},

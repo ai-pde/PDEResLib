@@ -237,12 +237,12 @@ respect to `haarRot`. -/
 theorem integrable_rotF (hW : Continuous W) (X : R3) :
     Integrable (fun g : Rot ↦ rotF (g : R3 →L[ℝ] R3) W X) haarRot :=
   CompactParam.integrable_of_continuous
-    (CompactParam.continuous_comp continuous_subtype_val (continuous_rotF hW) X)
+    (CompactParam.continuous_comp continuous_subtypeVal (continuous_rotF hW) X)
 
 /-- If `W` is smooth, then `avgR W` is smooth. -/
 theorem contDiff_avgR (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (avgR W) :=
   CompactParam.contDiff_integral (Φ := fun p : R3 × (R3 →L[ℝ] R3) ↦ rotF p.2 W p.1)
-    continuous_subtype_val (contDiff_rotF hW)
+    continuous_subtypeVal (contDiff_rotF hW)
 
 /-- If `W` is smooth, then `iteratedFDeriv ℝ n (avgR W) X` is the integral `∫ g : Rot,
 iteratedFDeriv ℝ n (rotF (g : R3 →L[ℝ] R3) W) X ∂haarRot`. -/
@@ -250,14 +250,14 @@ theorem iteratedFDeriv_avgR (hW : ContDiff ℝ ∞ W) (n : ℕ) (X : R3) :
     iteratedFDeriv ℝ n (avgR W) X =
       ∫ g : Rot, iteratedFDeriv ℝ n (rotF (g : R3 →L[ℝ] R3) W) X ∂haarRot :=
   congrFun (CompactParam.iteratedFDeriv_integral (Φ := fun p : R3 × (R3 →L[ℝ] R3) ↦ rotF p.2 W p.1)
-    continuous_subtype_val (contDiff_rotF hW) n) X
+    continuous_subtypeVal (contDiff_rotF hW) n) X
 
 /-- If `W` is smooth, then the Fréchet derivative of `avgR W` at `X` is the integral `∫ g : Rot,
 fderiv ℝ (rotF (g : R3 →L[ℝ] R3) W) X ∂haarRot`. -/
 theorem fderiv_avgR (hW : ContDiff ℝ ∞ W) (X : R3) :
     fderiv ℝ (avgR W) X = ∫ g : Rot, fderiv ℝ (rotF (g : R3 →L[ℝ] R3) W) X ∂haarRot :=
   CompactParam.fderiv_integral (Φ := fun p : R3 × (R3 →L[ℝ] R3) ↦ rotF p.2 W p.1)
-    continuous_subtype_val ((contDiff_rotF hW).of_le (by simp)) X
+    continuous_subtypeVal ((contDiff_rotF hW).of_le (by simp)) X
 
 /-- If `W` has compact support, then `avgR W` has compact support. -/
 theorem hasCompactSupport_avgR (hW : HasCompactSupport W) : HasCompactSupport (avgR W) := by

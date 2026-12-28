@@ -227,9 +227,9 @@ theorem sum_localizedFourierCollisionDensity_W2_eq_low (χ : Besov.Cutoff (Vel d
           fourierCollisionDensity K F G H T x) := by
       apply Finset.sum_congr rfl
       intro p hmem
-      simp only [localizedFourierCollisionDensity, if_neg (show ¬l + 5 ≤ p by
+      simp only [localizedFourierCollisionDensity, ite_eq_right (show ¬l + 5 ≤ p by
         have := hp p hmem
-        omega), if_pos (hp p hmem), smul_smul]
+        omega), ite_eq_left (hp p hmem), smul_smul]
       congr 1
       ring
     _ = _ := by
@@ -258,12 +258,12 @@ theorem sum_localizedFourierCollisionDensity_separated_eq_low_test
       apply Finset.sum_congr rfl
       intro m _
       rcases hgap with hp | hl
-      · simp only [localizedFourierCollisionDensity, if_pos hp, A,
+      · simp only [localizedFourierCollisionDensity, ite_eq_left hp, A,
           max_eq_left (show l ≤ p by omega), smul_smul]
         congr 1
         ring
       · have hp : ¬l + 5 ≤ p := by omega
-        simp only [localizedFourierCollisionDensity, if_neg hp, if_pos hl, A,
+        simp only [localizedFourierCollisionDensity, ite_eq_right hp, ite_eq_left hl, A,
           max_eq_right (show p ≤ l by omega), smul_smul]
         congr 1
         ring
@@ -331,13 +331,13 @@ theorem sum_localizedFourierCollisionDensity_comparable (χ : Besov.Cutoff (Vel 
       apply Finset.sum_congr rfl
       intro l hl
       obtain ⟨hlp, hpl⟩ := hs l hl
-      simp only [localizedFourierCollisionDensity, if_neg (not_le.mpr hpl),
-        if_neg (not_le.mpr hlp), if_pos hm, smul_smul]
+      simp only [localizedFourierCollisionDensity, ite_eq_right (not_le.mpr hpl),
+        ite_eq_right (not_le.mpr hlp), ite_eq_left hm, smul_smul]
       by_cases h : p ≤ m + 10
-      · simp only [Φ, if_pos h]
+      · simp only [Φ, ite_eq_left h]
         congr 1
         ring
-      · simp only [Φ, if_neg h]
+      · simp only [Φ, ite_eq_right h]
         congr 1
         ring
     _ = _ := by
@@ -359,7 +359,7 @@ theorem sum_localizedFourierCollisionDensity_W4_eq_low_wide
         separatedOutputCutoff χ p (x.1 - x.2.2)) •
           fourierCollisionDensity K (separatedKineticSymbol ρ p F) G H T x := by
   rw [sum_localizedFourierCollisionDensity_comparable χ K ρ F G H T p m (by omega) _
-    (fun l hl ↦ (Finset.mem_filter.mp hl).2), if_neg (by omega : ¬p ≤ m + 10)]
+    (fun l hl ↦ (Finset.mem_filter.mp hl).2), ite_eq_right (by omega : ¬p ≤ m + 10)]
   by_cases hη : χ.block p x.2.2 = 0
   · simp [hη]
   by_cases hξ : χ.block m x.1 = 0
@@ -413,7 +413,7 @@ theorem sum_sum_localizedFourierCollisionDensity_W3_eq_windows
       apply Finset.sum_congr rfl
       intro m hm
       rw [sum_localizedFourierCollisionDensity_comparable χ K ρ F G H T p m
-        (hU m hm).1 S hS, if_pos (hU m hm).2]
+        (hU m hm).1 S hS, ite_eq_left (hU m hm).2]
     _ = _ := by
       rw [← Finset.sum_smul, ← Finset.mul_sum]
       simp only [fourierCollisionDensity, Complex.real_smul, map_mul, Complex.conj_ofReal,
@@ -529,7 +529,7 @@ theorem integrable_fourierCollisionDensity {K : CollisionKernel d}
   let ang (ξ : Vel d) (σ : Ω) : ℝ := K.ang (⟪ξ, (σ : Vel d)⟫ / ‖ξ‖)
   let M (x : Vel d × (Ω × Vel d)) : ℝ := ‖T x.1‖ * (ang x.1 x.2.1 * ‖H (x.1 - x.2.2)‖)
   have hs : Measurable (fun x : Vel d × (Ω × Vel d) ↦ (x.2.1 : Vel d)) :=
-    measurable_subtype_coe.comp measurable_snd.fst
+    measurable_subtypeVal.comp measurable_snd.fst
   have hi : Measurable (fun x : Vel d × (Ω × Vel d) ↦ ⟪x.1, (x.2.1 : Vel d)⟫ / ‖x.1‖) :=
     ((continuous_inner (𝕜 := ℝ)).measurable.comp (measurable_fst.prodMk hs)).div
       measurable_fst.norm

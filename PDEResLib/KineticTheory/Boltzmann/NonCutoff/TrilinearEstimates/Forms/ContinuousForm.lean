@@ -82,14 +82,14 @@ private theorem AMUXY.JFA.collisionForm_graph_bound {K : CollisionKernel 3} {s �
   refine ⟨2 * A.toReal, by positivity, fun u v w ↦ ?_⟩
   have h := hbound u.measurable_toL2 v.measurable_toL2 w.measurable_toL2
     (Lp.memLp u.toL2) u.finite_dissipation v.finite_dissipation w.finite_dissipation
-  rw [u.collisionRoot_eq, v.collisionRoot_eq, w.collisionRoot_eq, ← Lp.enorm_def] at h
-  have huFin : ‖u.1.snd‖ₑ ≠ ⊤ := enorm_ne_top
-  have hu₂Fin : ‖u.toL2‖ₑ ≠ ⊤ := enorm_ne_top
+  rw [u.collisionRoot_eq, v.collisionRoot_eq, w.collisionRoot_eq, ← Lp.eNorm_def] at h
+  have huFin : ‖u.1.snd‖ₑ ≠ ⊤ := eNorm_ne_top
+  have hu₂Fin : ‖u.toL2‖ₑ ≠ ⊤ := eNorm_ne_top
   have hfin := ENNReal.mul_ne_top (ENNReal.mul_ne_top
     (ENNReal.mul_ne_top hA (ENNReal.add_ne_top.mpr ⟨huFin, hu₂Fin⟩))
-      (show ‖v.1.snd‖ₑ ≠ ⊤ from enorm_ne_top)) (show ‖w.1.snd‖ₑ ≠ ⊤ from enorm_ne_top)
+      (show ‖v.1.snd‖ₑ ≠ ⊤ from eNorm_ne_top)) (show ‖w.1.snd‖ₑ ≠ ⊤ from eNorm_ne_top)
   have hR := ENNReal.toReal_mono hfin h
-  simp only [ENNReal.toReal_mul, ENNReal.toReal_add huFin hu₂Fin, toReal_enorm] at hR
+  simp only [ENNReal.toReal_mul, ENNReal.toReal_add huFin hu₂Fin, toReal_eNorm] at hR
   refine hR.trans ?_
   have hu₁ : ‖u.toL2‖ ≤ ‖u‖ := WithLp.norm_fst_le _ u.1
   have hu₂ : ‖u.1.snd‖ ≤ ‖u‖ := WithLp.norm_snd_le _ u.1

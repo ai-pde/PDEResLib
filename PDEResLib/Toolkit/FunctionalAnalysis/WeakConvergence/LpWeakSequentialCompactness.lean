@@ -102,7 +102,7 @@ theorem exists_subseq_weakTendsto [MeasurableSpace.CountablyGenerated α] (hp1 :
   rw [weakTendsto_iff_forall_integral (q := q) hp1 hpt]
   intro h
   have h1 : Tendsto (fun j ↦ (T (u (φ j))) h) atTop (𝓝 (Λw h)) :=
-    ((WeakDual.eval_continuous h).tendsto Λw).comp hlim
+    ((WeakDual.continuous_eval continuous_id h).tendsto Λw).comp hlim
   have h2 : ∀ j, (T (u (φ j))) h = ∫ x, u (φ j) x * h x ∂μ := fun j ↦ by
     simp only [T, StrongDual.toWeakDual_apply, pairingCLM_apply]
     exact integral_congr_ae (Eventually.of_forall fun x ↦ mul_comm _ _)

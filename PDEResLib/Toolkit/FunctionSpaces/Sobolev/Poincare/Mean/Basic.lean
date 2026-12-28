@@ -102,7 +102,7 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
     have h1 : eLpNorm (fun x ↦ u x - uΩ) p ν ≤ c.toNNReal • eLpNorm V p ν :=
       eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul'
         (hu.aestronglyMeasurable.sub aestronglyMeasurable_const) (hpt.mono fun x hx ↦ by
-        rw [ENNReal.coe_toNNReal hc, enorm_eq_self]; exact hx) p
+        rw [ENNReal.coe_toNNReal hc, eNorm_eq_self]; exact hx) p
     have h2 := eLpNorm_lintegral_rieszKernel_le (μ := μ) (W := Ω) (fun x ↦ hK x Ω) hDu hp
     rw [hGDu] at h2
     calc eLpNorm (fun x ↦ u x - uΩ) p ν ≤ c * eLpNorm V p ν := by
@@ -147,7 +147,7 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
     calc ‖⨍ y in S, (uΩ - u y) ∂μ‖ₑ ≤ (μ S)⁻¹ * ∫⁻ y in S, ‖uΩ - u y‖ₑ ∂μ :=
           enorm_setAverage_le _ _
       _ ≤ (μ S)⁻¹ * ∫⁻ y in S, c * V y ∂μ :=
-          mul_le_mul_right (lintegral_mono_ae (hint.mono fun y hy ↦ by rwa [enorm_sub_rev])) _
+          mul_le_mul_right (lintegral_mono_ae (hint.mono fun y hy ↦ by rwa [eNorm_sub_rev])) _
       _ = (μ S)⁻¹ * (c * ∫⁻ y in S, V y ∂μ) := by rw [lintegral_const_mul' _ _ hc]
       _ ≤ _ := mul_le_mul_right (mul_le_mul_right (hVS.trans (mul_le_mul_right hL1 _)) _) _
   have hT2 : eLpNorm (fun _ : E ↦ uΩ - uS) p ν ≤

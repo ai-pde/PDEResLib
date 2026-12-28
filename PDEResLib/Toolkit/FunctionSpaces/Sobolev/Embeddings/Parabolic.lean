@@ -109,7 +109,7 @@ theorem exists_eLpNorm_le_parabolic_mul (μ : Measure E) [μ.IsAddHaarMeasure]
         exact mul_le_mul' (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hAt (by positivity))) le_rfl
   -- Tonelli
   have key : eLpNorm w (ENNReal.ofReal Q) (ν.prod μΩ) ^ Q ≤ ((C : ℝ≥0∞) * A ^ a * B ^ b) ^ Q := by
-    have hGm : AEMeasurable (fun z ↦ ‖G z‖ₑ ^ 2) (ν.prod μΩ) := hG.enorm.pow_const _
+    have hGm : AEMeasurable (fun z ↦ ‖G z‖ₑ ^ 2) (ν.prod μΩ) := hG.eNorm.pow_const _
     rw [eLpNorm_ofReal_rpow_eq_lintegral hw hQ, hpow, eLpNorm_two_sq (by fun_prop)]
     calc _ ≤ ∫⁻ t, ∫⁻ x, ‖w (t, x)‖ₑ ^ Q ∂μΩ ∂ν :=
         lintegral_prod_le (μ := ν) (ν := μΩ) (fun z : T × E ↦ ‖w z‖ₑ ^ Q)

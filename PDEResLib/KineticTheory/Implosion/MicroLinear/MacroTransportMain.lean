@@ -91,7 +91,7 @@ theorem macro_transport_term_le_mt (hQ : TransportAdmissible Q B.r) (k : ℕ) (�
     obtain ⟨K, hK0, hb⟩ := Dab_projMicro_ft_FM_le B Wt α β
     obtain ⟨C, hC0, hpair⟩ := pair_bound B Q Wt Hdd (α.abs + 1) (2 * (α.abs + β.abs) + 9)
     refine ⟨C * K, fun B' hB' s hs W hW g hg hm ↦ ?_⟩
-    rw [if_neg htop, sub_zero]
+    rw [ite_eq_right htop, sub_zero]
     obtain ⟨-, h⟩ := hpair B' hB' s hs W hW _ (B'.isPhaseRegular_Dab Wt hg hs α β) _ K hK0
       (SpAux.continuous_Dab B' Wt s α β (sm_projMicro_ft_FM B Wt hB' hs hW.1))
       (hb B' hB' s hs W hW.1)
@@ -116,7 +116,7 @@ theorem macro_transport_term_le_mt (hQ : TransportAdmissible Q B.r) (k : ℕ) (�
   choose KG hKG0 hKG using fun t : Fin 3 × Fin 5 ↦ Dab_projMacro_Gf_le B Wt (some t.1, t.2) 0 0
   choose KP hKP0 hKP using fun l : Fin 5 ↦ FMAux.Dab_basis_le B Wt l 0 0
   refine ⟨CR * KR + ∑ t, Cm t, fun B' hB' s hs W hW g hg hm ↦ ?_⟩
-  rw [if_pos ⟨hαk, rfl⟩]
+  rw [ite_eq_left ⟨hαk, rfl⟩]
   have hmin : min (α.abs + MI.abs 0 + 1) k = α.abs := by rw [hz]; omega
   rw [hmin, hz, add_zero]
   set Fm := B'.projMicro s (freeTransport (B'.FM s W)) with hFmd

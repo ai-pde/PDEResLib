@@ -139,7 +139,7 @@ theorem tMom_one_eq {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : PhaseFn} (hg : IsPh
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [(hL k).fderiv_apply]
     simp only [PiLp.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true, Iv]
+      Finset.mem_univ, ite_true, Iv]
     exact integral_congr_ae (Eventually.of_forall fun V ↦ (TrAux.dd_eX_eq (hL k).1 k X V).symm)
   -- the closed form of the fluxes
   have hIv : ∀ k, Iv (h k) = fun Y ↦ B.Ubar Y k * ((W Y).2.1 + (W Y).2.2) +

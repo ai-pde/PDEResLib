@@ -140,7 +140,7 @@ theorem integrable_norm_rpow_mul_of_support_subset_ball [Nontrivial E]
     have hfin := lintegral_ball_norm_rpow_lt_top
       (volume : Measure (E)) (R := R)
       hγ
-    rw [hasFiniteIntegral_iff_enorm]
+    rw [hasFiniteIntegral_iff_eNorm]
     refine lt_of_le_of_lt (lintegral_mono_ae ?_) hfin
     filter_upwards [ae_restrict_of_ae (Measure.ae_ne volume (0 : E))] with v hv
     rw [← ofReal_norm, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
@@ -197,7 +197,7 @@ theorem lintegral_annulus_enorm_norm_rpow_mul_sq_le [Nontrivial E]
     _ ≤ ∫⁻ v : E in norm ⁻¹' Ioc a R, ENNReal.ofReal M ^ (2 : ℝ) * ‖v‖ₑ ^ (γ * 2) := by
       refine lintegral_mono_ae (ae_restrict_of_forall_mem
         (measurable_norm measurableSet_Ioc) fun v hv ↦ ?_)
-      rw [enorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), hpow v (ha.trans hv.1), mul_comm]
+      rw [eNorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), hpow v (ha.trans hv.1), mul_comm]
       gcongr
       simpa only [ofReal_norm] using ENNReal.ofReal_le_ofReal (hM v)
     _ = _ := by
@@ -224,7 +224,7 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le [Nontrivial E]
   refine hYoung.trans ?_
   gcongr
   rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
-  simp only [f, enorm_indicator_eq_indicator_enorm, enorm_norm,
+  simp only [f, eNorm_indicator_eq_indicator_eNorm, eNorm_norm,
     lintegral_indicator measurableSet_ball]
   exact lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM
 
@@ -243,7 +243,7 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
   refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hk hf.aestronglyMeasurable).trans ?_
   gcongr
   rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
-  simp only [f, enorm_indicator_eq_indicator_enorm, enorm_norm,
+  simp only [f, eNorm_indicator_eq_indicator_eNorm, eNorm_norm,
     lintegral_indicator measurableSet_ball]
   exact lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM
 
@@ -301,7 +301,7 @@ theorem enorm_integral_mul_norm_rpow_sub_le [Nontrivial E]
       ∫⁻ y, ENNReal.ofReal (‖κ (v - y)‖ * ‖Φ y‖ *
         if p ≤ 1 then ‖v - y‖ * ‖y‖ ^ (p - 1)
         else p * (‖v - y‖ * ‖y‖ ^ (p - 1) + ‖v - y‖ ^ p)) := by
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono_ae ?_)
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono_ae ?_)
   filter_upwards [Measure.ae_ne volume (0 : E)] with y hy
   have hy' : 0 < ‖y‖ := norm_pos_iff.mpr hy
   rw [← ofReal_norm, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
@@ -396,9 +396,9 @@ theorem ae_ball_add_annulus_power_eq_convolution [Nontrivial E]
   have hb₁ : MemLp ((ball (0 : E) r).indicator f) 1 volume := by
     refine (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 ?_
     rw [eLpNorm_one_eq_lintegral_eNorm (hf.indicator measurableSet_ball).aestronglyMeasurable]
-    simp only [ enorm_indicator_eq_indicator_enorm,
+    simp only [ eNorm_indicator_eq_indicator_eNorm,
       lintegral_indicator measurableSet_ball]
-    simp only [f, enorm_norm]
+    simp only [f, eNorm_norm]
     exact (lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM).trans_lt (by
       exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         (ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top))
@@ -481,7 +481,7 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
     rw [hv]
     change ‖G (ball 0 r) a q v‖ₑ + ‖G A a q v‖ₑ =
       ‖‖G (ball 0 r) a q v‖ + ‖G A a q v‖‖ₑ
-    rw [Real.enorm_eq_ofReal (add_nonneg (norm_nonneg _) (norm_nonneg _)),
+    rw [Real.eNorm_eq_ofReal (add_nonneg (norm_nonneg _) (norm_nonneg _)),
       ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ofReal_norm, ofReal_norm]
   have hF (q : ℝ) (y : E) : f q y = ‖y‖ ^ q * ‖φ y‖ := by
     simp [f, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg y) q)]
@@ -502,19 +502,19 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
   dsimp only at hmain ⊢
   simp_rw [← hF, hk] at hmain
   split_ifs with hp₁
-  · refine (eLpNorm_mono_enorm_ae (g := U 1 (γ + p - 1)) hTm ?_).trans (hnorm 1 _)
+  · refine (eLpNorm_mono_eNorm_ae (g := U 1 (γ + p - 1)) hTm ?_).trans (hnorm 1 _)
     filter_upwards [hform 1 (γ + p - 1) zero_le_one hγp] with v hv
-    simpa only [T, A, if_pos hp₁, hv] using hmain v
+    simpa only [T, A, ite_eq_left hp₁, hv] using hmain v
   · have he : eLpNorm T 2 volume ≤
         eLpNorm (p • (U 1 (γ + p - 1) + U p γ)) 2 volume := by
-      refine eLpNorm_mono_enorm_ae hTm ?_
+      refine eLpNorm_mono_eNorm_ae hTm ?_
       filter_upwards [hform 1 (γ + p - 1) zero_le_one hγp, hform p γ hp.le hγ] with v h₁ h₂
       have hn (a q : ℝ) : 0 ≤ U a q v := add_nonneg (norm_nonneg _) (norm_nonneg _)
-      simpa only [T, A, if_neg hp₁, h₁, h₂, Pi.smul_apply, Pi.add_apply, enorm_smul,
-        Real.enorm_eq_ofReal hp.le, Real.enorm_eq_ofReal (add_nonneg (hn _ _) (hn _ _)),
-        ENNReal.ofReal_add (hn _ _) (hn _ _), Real.enorm_eq_ofReal (hn _ _)] using hmain v
+      simpa only [T, A, ite_eq_right hp₁, h₁, h₂, Pi.smul_apply, Pi.add_apply, eNorm_smul,
+        Real.eNorm_eq_ofReal hp.le, Real.eNorm_eq_ofReal (add_nonneg (hn _ _) (hn _ _)),
+        ENNReal.ofReal_add (hn _ _) (hn _ _), Real.eNorm_eq_ofReal (hn _ _)] using hmain v
     refine he.trans ?_
-    rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hp.le]
+    rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hp.le]
     gcongr
     exact (eLpNorm_add_le (by norm_num : (1 : ℝ≥0∞) ≤ 2)).trans
       (add_le_add (hnorm _ _) (hnorm _ _))
@@ -575,9 +575,9 @@ theorem eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le_top
   refine (YoungConvolution.eLpNorm_convolution_le_top_right volume hk hf).trans ?_
   gcongr
   rw [eLpNorm_exponent_top hf]
-  refine eLpNormEssSup_le_of_ae_enorm_bound (ae_of_all _ fun x ↦ ?_)
+  refine eLpNormEssSup_le_of_ae_eNorm_bound (ae_of_all _ fun x ↦ ?_)
   by_cases hx : x ∈ norm ⁻¹' Ioc r R
-  · rw [indicator_of_mem hx, enorm_norm, ← ofReal_norm, norm_mul, Complex.norm_real,
+  · rw [indicator_of_mem hx, eNorm_norm, ← ofReal_norm, norm_mul, Complex.norm_real,
       Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
     apply ENNReal.ofReal_le_ofReal
     have hpow : ‖x‖ ^ γ ≤ max (r ^ γ) (R ^ γ) := by
@@ -629,7 +629,7 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far_of_one_le [Nontr
     unfold B
     split_ifs with hp₁
     · exact (eLpNorm_norm _ (hmeas 1 (γ + p - 1))).le
-    · rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hp.le]
+    · rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hp.le]
       gcongr
       simpa only [eLpNorm_norm _ (hmeas 1 (γ + p - 1)), eLpNorm_norm _ (hmeas p γ)] using
         (eLpNorm_add_le (μ := volume) (f := fun v ↦ ‖C s 1 (γ + p - 1) v‖)
@@ -657,9 +657,9 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far_of_one_le [Nontr
     rw [ofReal_norm, ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _)]
     split_ifs at h with hp₁
     · rw [h₁] at h
-      simpa only [B, if_pos hp₁, Real.norm_of_nonneg (hn _ _ _), ofReal_norm] using h
+      simpa only [B, ite_eq_left hp₁, Real.norm_of_nonneg (hn _ _ _), ofReal_norm] using h
     · rw [h₁, h₂] at h
-      simp only [B, if_neg hp₁, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+      simp only [B, ite_eq_right hp₁, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
       have hpos (s : Set E) : 0 ≤ p * (‖C s 1 (γ + p - 1) v‖ + ‖C s p γ v‖) :=
         mul_nonneg hp.le (add_nonneg (hn _ _ _) (hn _ _ _))
       rw [Real.norm_of_nonneg (hpos (ball 0 r)), Real.norm_of_nonneg (hpos A)]
@@ -706,7 +706,7 @@ theorem enorm_fourier_norm_rpow_mul_le_of_support_subset_ball [Nontrivial E]
       ENNReal.ofReal M * (ENNReal.ofReal
         (finrank ℝ E * r ^ (finrank ℝ E + γ) / (finrank ℝ E + γ)) * volume (ball (0 : E) 1)) := by
   rw [Real.fourier_eq]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   calc
     _ = ∫⁻ v in ball 0 r, ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖ₑ ∂volume := by
       rw [← lintegral_indicator measurableSet_ball]

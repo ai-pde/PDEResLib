@@ -43,9 +43,9 @@ theorem integrable_mul_fourier {m : V → ℝ} (hm : Measurable m) {C : ℝ} (hb
 /-- `‖𝓕⁻G‖_{L²} = ‖G‖_{L²}` for integrable `G` (Plancherel in `eLpNorm` form). -/
 theorem eLpNorm_fourierInv_two_eq {G : V → ℂ} (hG : Integrable G) :
     eLpNorm (𝓕⁻ G) 2 volume = eLpNorm G 2 volume := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero (by norm_num)
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero (by norm_num)
       (FourierL2.continuous_fourierInv_of_integrable hG).aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero (by norm_num) hG.aestronglyMeasurable]
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero (by norm_num) hG.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
   rw [CZKernel.lintegral_enorm_fourierInv_sq hG]
 

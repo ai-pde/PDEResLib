@@ -96,7 +96,7 @@ theorem enorm_setAverage_sub_setAverage_rpow_le_fracDiffENorm {Ω A B : Set E}
   have hstep : ∀ w ∈ B, ‖(⨍ z in A, g z ∂μ) - g w‖ₑ ^ p.toReal ≤
       (μ A)⁻¹ * ENNReal.ofReal D ^ e *
         ∫⁻ z in Ω, ‖g w - g z‖ₑ ^ p.toReal / ‖w - z‖ₑ ^ e ∂μ := fun w hw ↦ by
-    rw [enorm_sub_rev]
+    rw [eNorm_sub_rev]
     refine (enorm_const_sub_setAverage_rpow_le hA0 hAt hgA hp hp' (g w)).trans ?_
     rw [mul_assoc]
     gcongr
@@ -278,11 +278,11 @@ theorem enorm_setAverage_le_eLpNorm {U B : Set E} (hBU : B ⊆ U) (hB0 : μ B �
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
   have h := enorm_const_sub_setAverage_rpow_le hB0 hBt hgB hp hp' (0 : G)
-  simp only [zero_sub, enorm_neg] at h
+  simp only [zero_sub, eNorm_neg] at h
   have h2 : ∫⁻ z in B, ‖g z‖ₑ ^ p.toReal ∂μ ≤ eLpNorm g p (μ.restrict U) ^ p.toReal := by
     refine le_trans (le_of_eq ?_) (ENNReal.rpow_le_rpow
       (eLpNorm_mono_measure g (Measure.restrict_mono hBU le_rfl)) hq.le)
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' hgB.aestronglyMeasurable,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' hgB.aestronglyMeasurable,
       ← ENNReal.rpow_mul, one_div_mul_cancel hq.ne', ENNReal.rpow_one]
   calc ‖⨍ z in B, g z ∂μ‖ₑ = (‖⨍ z in B, g z ∂μ‖ₑ ^ p.toReal) ^ p.toReal⁻¹ :=
         (ENNReal.rpow_rpow_inv hq.ne' _).symm
@@ -358,7 +358,7 @@ theorem exists_fracDiffENorm_top_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p �
   set T := toMeasurable μ U
   have hT : MeasurableSet T := measurableSet_toMeasurable μ U
   have hUT : U ⊆ T := subset_toMeasurable μ U
-  have hres : μ.restrict T = μ.restrict U := Measure.restrict_toMeasurable_of_sFinite U
+  have hres : μ.restrict T = μ.restrict U := Measure.restrict_toMeasurable_of_sfinite U
   have hgT : MemLp g p (μ.restrict T) := by rwa [hres]
   have hST : fracDiffENorm μ T p τ g = S := by
     simp only [S, fracDiffENorm, hres]
@@ -431,14 +431,14 @@ theorem exists_fracDiffENorm_top_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p �
   have hcX : c * X ≤ c * (L * R) * X := by
     calc c * X = c * 1 * X := by ring
       _ ≤ c * (L * R) * X := by gcongr
-  rw [← edist_eq_enorm_sub]
+  rw [← eDist_eq_eNorm_sub]
   calc edist (g x) (g y) ≤ edist (g x) ax + edist ax ay + edist ay (g y) :=
         edist_triangle4 _ _ _ _
     _ ≤ C₂ * ENNReal.ofReal (h ^ α) * S + (c * X + c * X) +
         C₂ * ENNReal.ofReal (h ^ α) * S := by
         gcongr
-        · rw [edist_eq_enorm_sub]
-          exact (enorm_sub_le).trans (add_le_add hax₂ hay₂)
+        · rw [eDist_eq_eNorm_sub]
+          exact (eNorm_sub_le).trans (add_le_add hax₂ hay₂)
         · rw [edist_comm]
           exact hay₁
     _ ≤ C₂ * R * S + (c * (L * R) * X + c * (L * R) * X) + C₂ * R * S := by

@@ -292,7 +292,7 @@ theorem image_postVel_zero (hσ : ‖σ‖ = 1) :
     (fun u ↦ postVel u 0 σ) '' {u : Vel d | 0 < ⟪u, σ⟫} =
       {w : Vel d | 1 / √2 < ⟪w, σ⟫ / ‖w‖} := by
   ext w
-  simp only [mem_image, mem_setOf_eq, one_div_sqrt_two_lt_inner_div_norm_iff]
+  simp only [mem_image, mem_ofPred_eq, one_div_sqrt_two_lt_inner_div_norm_iff]
   constructor
   · rintro ⟨u, hu, rfl⟩
     have hn : ⟪u, σ⟫ ≤ ‖u‖ := real_inner_le_norm u σ |>.trans_eq (by rw [hσ, mul_one])
@@ -443,7 +443,7 @@ theorem setLIntegral_kernel_mul_comp_postVel (hσ : ‖σ‖ = 1) (vs : Vel d) (
     (fun w ↦ ENNReal.ofReal (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) *
       (B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) * F (vs + w)))
     {w | 1 / √2 < ⟪w, σ⟫ / ‖w‖}
-  simp only [preimage_setOf_eq, add_sub_cancel] at h1 h2
+  simp only [preimage_ofPred_eq, add_sub_cancel] at h1 h2
   rw [h2, ← setLIntegral_kernel_mul_comp_postVel_zero hσ B (fun w ↦ F (vs + w)), ← h1]
   refine lintegral_congr fun v ↦ ?_
   rw [← postVel_sub, add_sub_cancel]
@@ -468,7 +468,7 @@ theorem setLIntegral_kernel_mul_comp_postVelStar (hσ : ‖σ‖ = 1) (v : Vel d
     (fun w ↦ ENNReal.ofReal (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) *
       (B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) * F (v - w)))
     {w | 1 / √2 < ⟪w, σ⟫ / ‖w‖}
-  simp only [preimage_setOf_eq, sub_sub_cancel] at h1 h2
+  simp only [preimage_ofPred_eq, sub_sub_cancel] at h1 h2
   rw [h2, ← setLIntegral_kernel_mul_comp_postVel_zero hσ B (fun w ↦ F (v - w)), ← h1]
   refine lintegral_congr fun vs ↦ ?_
   rw [← sub_postVelStar, sub_sub_cancel]
@@ -551,7 +551,7 @@ theorem setIntegral_kernel_smul_comp_postVel (hσ : ‖σ‖ = 1) (vs : Vel d) (
     (fun w ↦ (2 ^ (d - 1) / (⟪w, σ⟫ / ‖w‖) ^ 2) •
       (B (‖w‖ / (⟪w, σ⟫ / ‖w‖)) (2 * (⟪w, σ⟫ / ‖w‖) ^ 2 - 1) • F (vs + w)))
     {w | 1 / √2 < ⟪w, σ⟫ / ‖w‖}
-  simp only [preimage_setOf_eq, add_sub_cancel] at h1 h2
+  simp only [preimage_ofPred_eq, add_sub_cancel] at h1 h2
   rw [h2, ← setIntegral_kernel_smul_comp_postVel_zero hσ B (fun w ↦ F (vs + w)), ← h1]
   refine integral_congr_ae (ae_of_all _ fun v ↦ ?_)
   simp only

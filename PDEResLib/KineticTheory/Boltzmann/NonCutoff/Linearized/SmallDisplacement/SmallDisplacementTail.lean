@@ -63,11 +63,11 @@ theorem lintegral_displacementWindow_outgoing_sq_le (q θ₀ R hi : ℝ)
   · by_cases hvs : ‖postVelStar v vs σ‖ ≤ 1
     · have htail : R - 1 ≤ ‖vs‖ := by
         linarith [sub_norm_le_norm_postVelStar_of_displacement hR]
-      simp only [F, G, collisionPair, hvs, htail, if_true, le_refl]
+      simp only [F, G, collisionPair, hvs, htail, ite_true, le_refl]
     · simp [F, collisionPair, hvs]
   · have hz : W ((v, vs), σ) = 0 := by
       unfold W displacementWindowDensity
-      exact if_neg fun h ↦ hR h.2.2.1
+      exact ite_eq_right fun h ↦ hR h.2.2.1
     rw [hz, zero_mul, zero_mul]
 
 /-- The displacement-window frequency restricted to partners in the Maxwellian tail
@@ -109,7 +109,7 @@ theorem exists_displacementWindow_tail_frequency_le (hd : 2 ≤ d) {p : ℝ}
     intro vs
     dsimp only []
     by_cases ht : a ≤ ‖vs‖
-    · rw [if_pos ht]
+    · rw [ite_eq_left ht]
       by_cases hr : 0 < ‖v - vs‖
       · have hW := displacementWindowAngularMass_le hd (p + (d - 1 : ℕ)) θ₀ lo hhi hr
         have hexp : stdMaxwellian d vs ≤ m * E * Real.exp (-(1 / 4 * ‖vs‖ ^ 2)) := by
@@ -137,7 +137,7 @@ theorem exists_displacementWindow_tail_frequency_le (hd : 2 ≤ d) {p : ℝ}
             (le_antisymm (le_of_not_gt hr) (norm_nonneg _)))
         subst vs
         simp [displacementWindowDensity]
-    · simp only [if_neg ht, zero_le]
+    · simp only [ite_eq_right ht, zero_le]
   refine hmain.trans ((mul_le_mul_right hconv A).trans_eq ?_)
   unfold A E
   ac_rfl
@@ -209,7 +209,7 @@ theorem lintegral_displacementWindow_incoming_sq_partner (q θ₀ R hi : ℝ)
     (f := fun σ : sphere (0 : Vel d) 1 ↦ ((v, vs), σ)) hW hp
   change (∫⁻ σ, J σ * F ((v, vs), σ) ∂sphereMeasure d) = H vs * G v
   by_cases hvs : vs ∈ S
-  · simp only [F, H, hvs, if_true]
+  · simp only [F, H, hvs, ite_true]
     rw [lintegral_mul_const (M vs * G v) hJ, mul_assoc]
   · simp [F, H, hvs]
 

@@ -319,7 +319,7 @@ private theorem projSymbol_eq_zero [DecidableEq d] {N : ℕ} {k : d → ℤ}
       nlinarith
   have h3 := sq_le_normSq k a
   simp only [TorusSobolev.projSymbol]
-  rw [if_neg (by linarith)]
+  rw [ite_eq_right (by linarith)]
 
 /-- **Cancellation**: `Re ⟨(v·∇)F, F⟩_{L²} = 0` for real divergence-free `v ∈ Hˢ`, `s > d/2`. -/
 theorem re_inner_transportL2_self (hs : (Fintype.card d : ℝ) / 2 < s) {v : VectorField d s}

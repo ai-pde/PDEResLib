@@ -164,9 +164,9 @@ theorem WkpZero.exists_norm_toLp_le_of_isBounded [Nontrivial E]
   rw [Lp.norm_def]
   calc (eLpNorm w.toLp p (μ.restrict Ω)).toReal
       ≤ (ENNReal.ofReal C * ‖WkpSpace.derivLp 1 le_rfl w‖ₑ).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top enorm_ne_top) h3
+        ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top) h3
     _ = C * ‖WkpSpace.derivLp 1 le_rfl w‖ := by
-        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC.le, toReal_enorm]
+        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC.le, toReal_eNorm]
 
 end Bundled
 

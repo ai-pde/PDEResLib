@@ -85,7 +85,7 @@ theorem exists_enorm_cancellationKernel_power_le
   have hm : (∫⁻ θ in Ioc 0 (Real.pi / 2), G θ) ≤ A :=
     ht.lintegral_Ioc_rpow_mul_le (by norm_num) (by linarith)
       ⟨by positivity, by linarith [Real.pi_pos]⟩
-  rw [cancellationKernel, enorm_mul, ← ofReal_norm,
+  rw [cancellationKernel, eNorm_mul, ← ofReal_norm,
     Real.norm_of_nonneg (UnitSphereArea.unitSphereArea_nonneg _)]
   change S * _ ≤ _
   have hpt (θ : ℝ) (hθ : θ ∈ Ioc ε (Real.pi / 2)) :
@@ -111,7 +111,7 @@ theorem exists_enorm_cancellationKernel_power_le
   calc
     _ ≤ S * ∫⁻ θ in Ioc ε (Real.pi / 2),
           ‖cancellationIntegrand 3 (fun u t ↦ u ^ γ * J.ang t) r θ‖ₑ :=
-      mul_le_mul_right (enorm_integral_le_lintegral_enorm _) _
+      mul_le_mul_right (eNorm_integral_le_lintegral_eNorm _) _
     _ ≤ S * ∫⁻ θ in Ioc ε (Real.pi / 2), ENNReal.ofReal (r ^ γ) * G θ :=
       mul_le_mul_right (lintegral_mono_ae (ae_restrict_mem measurableSet_Ioc |>.mono hpt)) _
     _ ≤ _ := by

@@ -68,7 +68,7 @@ theorem enorm_sub_sub_fderiv_le_lintegral_fderiv_fderiv {f : E → F} (hf : Cont
     exact (hC.comp hseg).norm.measurable.ennreal_ofReal
   rw [sub_sub_fderiv_eq_integral_fderiv_fderiv hf x u,
     intervalIntegral.integral_of_le zero_le_one, ← lintegral_const_mul _ hm]
-  refine (enorm_integral_le_lintegral_enorm _).trans
+  refine (eNorm_integral_le_lintegral_eNorm _).trans
     ((setLIntegral_mono' measurableSet_Ioc fun t ht ↦ ?_).trans
       (lintegral_mono_set Ioc_subset_Icc_self))
   let D := fderiv ℝ (fderiv ℝ f) (x + t • u)

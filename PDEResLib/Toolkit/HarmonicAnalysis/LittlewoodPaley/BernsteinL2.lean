@@ -154,12 +154,12 @@ theorem eLpNorm_schwartz_mul_le_of_fourier_support_ball
     ENNReal.ofReal (R ^ ((Module.finrank ℝ V : ℝ) / 2)) * eLpNorm f 2 volume
   have he : ∀ᵐ x ∂volume, ‖f x * g x‖ₑ ≤ C * ‖g x‖ₑ := by
     filter_upwards [ae_enorm_schwartz_le_of_fourier_support_ball f hR hsupp] with x hx
-    rw [enorm_mul]
+    rw [eNorm_mul]
     exact mul_le_mul' hx le_rfl
   calc
     _ ≤ eLpNorm (C • fun x ↦ ‖g x‖ₑ) 2 volume := by
       refine eLpNorm_mono_eNorm_ae (f.continuous.mul g.continuous).aestronglyMeasurable ?_
-      simpa only [Pi.smul_apply, smul_eq_mul, enorm_eq_self] using he
+      simpa only [Pi.smul_apply, smul_eq_mul, eNorm_eq_self] using he
     _ = _ := by
       change eLpNorm (fun x ↦ C * ‖g x‖ₑ) 2 volume = _
       have hg := g.continuous.aestronglyMeasurable (μ := (volume : Measure V))
@@ -177,7 +177,7 @@ theorem eLpNorm_schwartz_six_le_of_fourier_support_ball
   let C := v ^ (1 / 2 : ℝ) * ENNReal.ofReal (R ^ ((Module.finrank ℝ V : ℝ) / 2))
   have htop : eLpNorm f ∞ volume ≤ C * eLpNorm f 2 volume := by
     rw [eLpNorm_exponent_top f.continuous.aestronglyMeasurable]
-    exact eLpNormEssSup_le_of_ae_enorm_bound
+    exact eLpNormEssSup_le_of_ae_eNorm_bound
       (ae_enorm_schwartz_le_of_fourier_support_ball f hR hsupp)
   have h := Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow
     (μ := (volume : Measure V)) f.continuous.aestronglyMeasurable

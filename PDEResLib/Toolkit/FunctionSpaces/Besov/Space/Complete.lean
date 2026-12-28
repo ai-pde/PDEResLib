@@ -50,7 +50,7 @@ theorem eLpNorm_count_le_of_le_add {q : ℝ≥0∞} {a : ℕ → ℝ≥0∞} {b 
     refine liminf_le_of_frequently_le' (Eventually.frequently ?_)
     filter_upwards [eventually_ge_atTop N] with n hn
     have h : b n j ≤ eLpNorm (b n) ∞ Measure.count := by
-      simpa using enorm_le_eLpNorm_count (b n) j ENNReal.top_ne_zero
+      simpa using eNorm_le_eLpNorm_count (b n) j ENNReal.top_ne_zero
     exact h.trans (hb n hn)
   set r := q.toReal
   have hr : 0 < r := ENNReal.toReal_pos hq0 hqt
@@ -64,7 +64,7 @@ theorem eLpNorm_count_le_of_le_add {q : ℝ≥0∞} {a : ℕ → ℝ≥0∞} {b 
   have hmono : Monotone fun x : ℝ≥0∞ ↦ x ^ r := ENNReal.monotone_rpow_of_nonneg hr.le
   have hsum : ∑' j, a j ^ r ≤ ε ^ r := by
     calc ∑' j, a j ^ r ≤ ∑' j, liminf (fun n ↦ b n j ^ r) atTop := by
-          refine ENNReal.tsum_le_tsum fun j ↦ ?_
+          refine tsum_le_tsum fun j ↦ ?_
           calc a j ^ r ≤ (liminf (fun n ↦ b n j) atTop) ^ r := hmono (hlim j)
             _ = liminf (fun n ↦ b n j ^ r) atTop :=
               hmono.map_liminf_of_continuousAt _ ENNReal.continuous_rpow_const.continuousAt
@@ -98,7 +98,7 @@ def besovSubmodule : Submodule ℂ 𝓢'(V, ℂ) where
   smul_mem' c u hu := by
     change χ.besovNorm s p q (c • u) < ∞
     rw [besovNorm_smul]
-    exact ENNReal.mul_lt_top enorm_lt_top hu
+    exact ENNReal.mul_lt_top eNorm_lt_top hu
 
 /-- The Besov space `B^s_{p,q}` (relative to the cutoff `χ`), with its own norm. -/
 def BesovSpace : Type _ := ↥(χ.besovSubmodule s p q)
@@ -184,7 +184,7 @@ theorem ofReal_norm (u : χ.BesovSpace s p q) :
 theorem normedSpaceCore : NormedSpace.Core ℂ (χ.BesovSpace s p q) where
   norm_nonneg u := ENNReal.toReal_nonneg
   norm_smul c u := by
-    rw [norm_def, norm_def, toDist_smul, besovNorm_smul, ENNReal.toReal_mul, toReal_enorm]
+    rw [norm_def, norm_def, toDist_smul, besovNorm_smul, ENNReal.toReal_mul, toReal_eNorm]
   norm_triangle u v := by
     rw [norm_def, norm_def, norm_def, toDist_add, ← ENNReal.toReal_add
       (besovNorm_toDist_ne_top u) (besovNorm_toDist_ne_top v)]
@@ -255,7 +255,7 @@ theorem completeSpace_of_embedding {C : ℝ≥0∞} (hC : C ≠ ∞)
   obtain ⟨f, hf⟩ := cauchySeq_tendsto_of_complete hvC
   have hfe : Tendsto (fun n ↦ ‖f - v n‖ₑ) atTop (𝓝 0) := by
     have := (tendsto_iff_edist_tendsto_0.mp hf)
-    simpa only [edist_eq_enorm_sub, enorm_sub_rev] using this
+    simpa only [eDist_eq_eNorm_sub, eNorm_sub_rev] using this
   set F : 𝓢'(V, ℂ) := (f : 𝓢'(V, ℂ)) with hF
   -- the key estimate: `‖F − U_m‖_B ≤ ε` once `‖U_n − U_m‖_B ≤ ε` for `n ≥ N`
   have hkey : ∀ (ε : ℝ) (N m : ℕ), (∀ n ≥ N, dist (u n) (u m) ≤ ε) →

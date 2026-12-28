@@ -100,7 +100,7 @@ theorem tendsto_heatConvolutionHKND_of_bounded_continuous (hn : 0 < n) (hα : 0 
           apply setIntegral_mono_on (hI.restrict).norm
             ((integrable_heatKernelND_slice hα ht_pos x).mul_const _).restrict hS.compl
           intro y hy
-          simp only [S, mem_compl_iff, mem_setOf, not_le] at hy
+          simp only [S, mem_compl_iff, mem_ofPred, not_le] at hy
           rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (hK_nn (z := x - y))]
           apply mul_le_mul_of_nonneg_left _ (hK_nn (z := x - y))
           rw [Real.norm_eq_abs]
@@ -162,9 +162,9 @@ noncomputable def heatExtND (α : ℝ) (g : E n → ℝ) (x : E n) (t : ℝ) : �
   if 0 < t then heatConvolutionHKND α g x t else g x
 
 theorem heatExtND_of_pos {t : ℝ} (ht : 0 < t) (x : E n) :
-    heatExtND α g x t = heatConvolutionHKND α g x t := if_pos ht
+    heatExtND α g x t = heatConvolutionHKND α g x t := ite_eq_left ht
 
-theorem heatExtND_zero (x : E n) : heatExtND α g x 0 = g x := if_neg (lt_irrefl 0)
+theorem heatExtND_zero (x : E n) : heatExtND α g x 0 = g x := ite_eq_right (lt_irrefl 0)
 
 /-! ### Joint continuity of the convolution for t > 0 -/
 

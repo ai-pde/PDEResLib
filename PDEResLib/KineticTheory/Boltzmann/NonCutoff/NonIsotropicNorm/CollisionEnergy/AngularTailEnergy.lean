@@ -109,7 +109,7 @@ theorem exists_lintegral_finiteAngularMass_gaussian_le [NeZero d] (hd : 2 ≤ d)
   have hG₀ (w : Vel d) : G w ≠ 0 := ENNReal.ofReal_ne_zero_iff.mpr
     (mul_pos (PDEResLib.bracket_rpow_pos _ _) (Real.exp_pos _))
   have hF : Continuous F :=
-    (ENNReal.continuous_rpow_const.comp (continuous_enorm.comp
+    (ENNReal.continuous_rpow_const.comp (continuous_eNorm.comp
       (continuous_id.sub continuous_const))).ennreal_mul hG
         (fun _ ↦ Or.inr ENNReal.ofReal_ne_top) (fun w ↦ Or.inl (hG₀ w))
   have hrad : (∫⁻ v, F v) ≤ M * ENNReal.ofReal (PDEResLib.bracket vs ^ (α + β)) := by

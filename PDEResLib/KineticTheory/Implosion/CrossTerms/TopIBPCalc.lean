@@ -71,7 +71,7 @@ theorem fact_eq_sub_single {α : MI} {c : Fin 3} (h : 1 ≤ α c) :
     intro i
     by_cases hi : i = c
     · subst hi
-      simp only [Pi.sub_apply, Pi.single_eq_same, if_true]
+      simp only [Pi.sub_apply, Pi.single_eq_same, ite_true]
       rw [← Nat.mul_factorial_pred (by omega : α i ≠ 0)]
       push_cast; ring
     · simp [hi]
@@ -94,9 +94,9 @@ theorem nTup_fact (k : ℕ) : ∀ α : MI, α.abs = k → nTup k α * α.fact = 
         (α.fact : ℝ) = k.factorial * α c := by
       intro c
       by_cases hc : 1 ≤ α c
-      · rw [if_pos hc, fact_eq_sub_single hc, ← mul_assoc,
+      · rw [ite_eq_left hc, fact_eq_sub_single hc, ← mul_assoc,
           ih _ (by have := abs_sub_single hc; omega)]
-      · rw [if_neg hc, zero_mul]
+      · rw [ite_eq_right hc, zero_mul]
         have : α c = 0 := by omega
         rw [this]; simp
     rw [Finset.sum_congr rfl fun c _ ↦ hterm c, ← Finset.mul_sum]
@@ -372,7 +372,7 @@ theorem integrable_of_lint {f : Vel 3 → ℝ} (hf : Continuous f) (h0 : ∀ X, 
     (h : ∫⁻ X, ENNReal.ofReal (f X) < ⊤) : Integrable f := by
   refine ⟨hf.aestronglyMeasurable, ?_⟩
   unfold HasFiniteIntegral
-  simp_rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (h0 _)]
+  simp_rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (h0 _)]
   exact h
 
 /-- If `WReg Wt η u`, then `fun X ↦ bracket X ^ η * (Wt.φ X ^ l.length * dXL l u X) ^ 2` is

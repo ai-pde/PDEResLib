@@ -52,7 +52,7 @@ private theorem exists_nonzero_compact_window :
   have hz : w 0 = 1 := by
     change (b (0 : E) : ℂ) = 1
     rw [hb₀, Complex.ofReal_one]
-  exact (w.continuous.norm.pow 2).integral_pos_of_hasCompactSupport_nonneg_nonzero
+  exact (w.continuous.norm.pow 2).integral_pos_of_hasCompactSupport_nonneg_ne_zero
     (x := 0) (show HasCompactSupport (fun x ↦ ‖w x‖ ^ 2) from by
       change HasCompactSupport (fun x ↦ ‖q x‖ ^ 2)
       simp only [pow_two]
@@ -204,7 +204,7 @@ theorem exists_memLp_leftQuantize_le (hd : Module.finrank ℝ E < 4) :
     have hPl : ‖schwartzToL2 (𝓕 g)‖ = ‖schwartzToL2 g‖ := norm_fourier_toL2_eq g
     rw [hPl] at hb
     have hR := ENNReal.toReal_mono (by finiteness) hb
-    simp only [toReal_enorm, ENNReal.toReal_mul, ENNReal.toReal_ofReal hM₀,
+    simp only [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_ofReal hM₀,
       ENNReal.toReal_ofReal (norm_nonneg _)] at hR
     change ‖∫ x, f x * leftQuantize a g x‖ ≤ _ at hR
     rw [mul_comm ‖schwartzToL2 f‖ ‖schwartzToL2 g‖, ← mul_assoc] at hR

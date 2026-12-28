@@ -224,7 +224,7 @@ theorem measure_estimate_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : la
       _ ≤ _ := by
           rw [eLpNorm_norm f hmeasK, eLpNorm_indicator_const measurableSet_ball.nullMeasurableSet
             (by exact_mod_cast hd.ne') (by simp),
-            Measure.restrict_apply measurableSet_ball, Real.enorm_of_nonneg (by positivity),
+            Measure.restrict_apply measurableSet_ball, Real.eNorm_of_nonneg (by positivity),
             ENNReal.toReal_natCast]
           gcongr
           exact (eLpNorm_mono_measure _ (Measure.restrict_mono_set _ hKsub)).trans hf
@@ -293,7 +293,7 @@ theorem measure_estimate_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤
     (by
       rw [show (fun x ↦ t⁻¹ * (ρ ^ 2 * f (T x))) = (t⁻¹ * ρ ^ 2) • fun x ↦ f (z + ρ • x) by
         funext x; simp [hT, mul_assoc],
-        eLpNorm_const_smul, eLpNorm_comp_affine hd z hρ (hg := hfm), Real.enorm_of_nonneg (by positivity),
+        eLpNorm_const_smul, eLpNorm_comp_affine hd z hρ (hg := hfm), Real.eNorm_of_nonneg (by positivity),
         ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
       calc ENNReal.ofReal (t⁻¹ * ρ ^ 2 * ρ⁻¹) * eLpNorm f d (volume.restrict Ω)
           = ENNReal.ofReal t⁻¹ * (ENNReal.ofReal ρ * eLpNorm f d (volume.restrict Ω)) := by
@@ -309,7 +309,7 @@ theorem measure_estimate_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤
   have hpre : {y | y ∈ ball (0 : E) r ∧ t⁻¹ * u (T y) + 0 ≤ M} =
       T ⁻¹' {y | y ∈ ball z (r * ρ) ∧ u y ≤ M * t} := by
     ext y
-    simp only [Set.mem_setOf_eq, Set.mem_preimage, mem_ball, dist_eq_norm, hnorm, sub_zero,
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, mem_ball, dist_eq_norm, hnorm, sub_zero,
       add_zero, inv_mul_le_iff₀ ht]
     rw [mul_comm r ρ, mul_lt_mul_iff_right₀ hρ, mul_comm t M]
   rw [hpre, volume_preimage_affine z hρ] at key

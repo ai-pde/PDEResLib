@@ -28,7 +28,7 @@ theorem add_sq_le_two_mul (a b : ℝ≥0∞) : (a + b) ^ 2 ≤ 2 * (a ^ 2 + b ^ 
 /-- `∑_j (2^{-j})² ≤ 2`. -/
 theorem tsum_inv_two_pow_sq_le : ∑' j : ℕ, (((2 : ℝ≥0∞) ^ j)⁻¹) ^ 2 ≤ 2 := by
   calc ∑' j : ℕ, (((2 : ℝ≥0∞) ^ j)⁻¹) ^ 2 ≤ ∑' j : ℕ, (2⁻¹ : ℝ≥0∞) ^ j := by
-        refine ENNReal.tsum_le_tsum fun j ↦ ?_
+        refine tsum_le_tsum fun j ↦ ?_
         rw [ENNReal.inv_pow, sq]
         exact mul_le_of_le_one_left' (pow_le_one₀ zero_le (ENNReal.inv_le_one.2 one_le_two))
     _ = 2 := ENNReal.tsum_geometric_two

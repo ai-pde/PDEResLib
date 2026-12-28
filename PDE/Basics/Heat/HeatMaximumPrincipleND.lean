@@ -526,11 +526,11 @@ lemma heat_equation_no_interior_max
     exact (h_smooth.contDiffAt (h_int_nhds _ h_int)).add (contDiffAt_const.mul <| ContDiffAt.norm_sq ℝ contDiffAt_fst)
   have h_v_t_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 :=
     IsLocalMax.hasDerivAt_eq_zero
-      (h_local_max.comp_tendsto (g := fun t' ↦ (x₀, t')) ((continuous_const.prodMk continuous_id).tendsto t₀))
+      (h_local_max.comp_of_tendsto (g := fun t' ↦ (x₀, t')) ((continuous_const.prodMk continuous_id).tendsto t₀))
       ((hc_v.comp t₀ (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt (by norm_num)).hasDerivAt
   have h_v_lapl_nonpos : laplacian (fun x' ↦ v x' t₀) x₀ ≤ 0 :=
     local_max_implies_laplacian_nonpos n (hc_v.comp x₀ (contDiffAt_id.prodMk contDiffAt_const))
-      (h_local_max.comp_tendsto (g := fun x' ↦ (x', t₀)) ((continuous_id.prodMk continuous_const).tendsto x₀))
+      (h_local_max.comp_of_tendsto (g := fun x' ↦ (x', t₀)) ((continuous_id.prodMk continuous_const).tendsto x₀))
   have h_ineq := h_v_pde_ineq x₀ t₀ h_int
   rw [h_v_t_zero] at h_ineq
   nlinarith
@@ -899,13 +899,13 @@ lemma parabolic_no_interior_max
     hv_smooth.contDiffAt h_cyl_nhds
   have h_v_t_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 :=
     IsLocalMax.hasDerivAt_eq_zero
-      (h_local_max.comp_tendsto (g := fun t' ↦ (x₀, t'))
+      (h_local_max.comp_of_tendsto (g := fun t' ↦ (x₀, t'))
         ((continuous_const.prodMk continuous_id).tendsto t₀))
       ((hc_v.comp t₀ (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt
         (by norm_num)).hasDerivAt
   have h_v_lapl_nonpos : laplacian (fun x' ↦ v x' t₀) x₀ ≤ 0 :=
     local_max_implies_laplacian_nonpos n (hc_v.comp x₀ (contDiffAt_id.prodMk contDiffAt_const))
-      (h_local_max.comp_tendsto (g := fun x' ↦ (x', t₀))
+      (h_local_max.comp_of_tendsto (g := fun x' ↦ (x', t₀))
         ((continuous_id.prodMk continuous_const).tendsto x₀))
   have h_ineq := h_v_pde_ineq x₀ t₀ ⟨h_int.1, Set.Ioo_subset_Ioc_self h_int.2⟩
   rw [derivWithin_of_mem_nhds (Iic_mem_nhds h_int.2.2), h_v_t_zero] at h_ineq
@@ -1412,13 +1412,13 @@ lemma parabolic_no_interior_max_of_slice_regularity
     (h_time x₀ t₀ h_cyl_mem).differentiableAt (Iic_mem_nhds h_int.2.2)
   have h_v_t_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 :=
     IsLocalMax.hasDerivAt_eq_zero
-      (h_local_max.comp_tendsto (g := fun t' ↦ (x₀, t'))
+      (h_local_max.comp_of_tendsto (g := fun t' ↦ (x₀, t'))
         ((continuous_const.prodMk continuous_id).tendsto t₀))
       h_t_diff.hasDerivAt
   -- space slice: the laplacian is nonpositive at the local max
   have h_v_lapl_nonpos : laplacian (fun x' ↦ v x' t₀) x₀ ≤ 0 :=
     local_max_implies_laplacian_nonpos n (h_space x₀ t₀ h_cyl_mem)
-      (h_local_max.comp_tendsto (g := fun x' ↦ (x', t₀))
+      (h_local_max.comp_of_tendsto (g := fun x' ↦ (x', t₀))
         ((continuous_id.prodMk continuous_const).tendsto x₀))
   have h_ineq := h_v_pde_ineq x₀ t₀ h_cyl_mem
   rw [derivWithin_of_mem_nhds (Iic_mem_nhds h_int.2.2), h_v_t_zero] at h_ineq

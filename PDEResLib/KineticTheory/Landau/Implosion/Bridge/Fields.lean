@@ -302,9 +302,9 @@ theorem topInner_macroToSt5 (φ : R3 → ℝ) (η : ℝ) {A B : MacroField} (hA 
   unfold topInner
   split_ifs with h
   · congr 1; funext X
-    rw [Complex.ofReal_mul (φ X ^ (2 * n) * bracket X ^ η), topPair_eq hA hB n X, if_pos h]
+    rw [Complex.ofReal_mul (φ X ^ (2 * n) * bracket X ^ η), topPair_eq hA hB n X, ite_eq_left h]
   · congr 1; funext X
-    rw [Complex.ofReal_mul (φ X ^ (2 * n) * bracket X ^ η), topPair_eq hA hB n X, if_neg h]
+    rw [Complex.ofReal_mul (φ X ^ (2 * n) * bracket X ^ η), topPair_eq hA hB n X, ite_eq_right h]
 
 /-- `l2Inner` of embedded fields is the real integral of `macroPair`. -/
 theorem l2Inner_macroToSt5 (η : ℝ) (A B : MacroField) :

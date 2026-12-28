@@ -85,7 +85,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_le_of
     have he : A = fun v ↦ ‖G v‖ₑ := by
       funext v
       dsimp only [G]
-      rw [← hφ.fourierInv_eq, enorm_mul]
+      rw [← hφ.fourierInv_eq, eNorm_mul]
       simp only [A, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs,
         abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
     rw [he, eLpNorm_eNorm G hm]
@@ -122,11 +122,11 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_le_of
   have hlim := h.tendsto_signedWeakCollision_of_separated_low_kineticPower (by decide)
     hs₀.le hs χ hρ (by simpa using hγ) j hφ.continuous.measurable hφ.fourierInv_eq hgi
     Hᵣ.integrable T
-  refine le_of_tendsto hlim.enorm ?_
+  refine le_of_tendsto hlim.eNorm ?_
   filter_upwards [Ioo_mem_nhdsGT (show 0 < Real.pi / 2 by positivity)] with ε hε
   rw [h.signedWeakCollision_angularTruncation_eq_partner_first (by decide)
     hε.1 hφ.continuous.measurable hφ.integrable hgi Hᵣ T]
-  refine (enorm_add_le _ _).trans ?_
+  refine (eNorm_add_le _ _).trans ?_
   rw [add_mul]
   refine add_le_add ?_ ?_
   · -- `D₁`: near Hessian and far endpoint terms.

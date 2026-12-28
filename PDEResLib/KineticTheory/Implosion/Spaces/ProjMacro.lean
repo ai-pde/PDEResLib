@@ -52,7 +52,7 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
   have hif : (∑ p ∈ miPairs (α.abs + β.abs - 1), if α.abs + β.abs = 0 then (0 : ℝ≥0∞) else
       ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2)) =
       ∑ p ∈ miPairs (n - 1), ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2) :=
-    Finset.sum_congr rfl fun _ _ ↦ if_neg hn
+    Finset.sum_congr rfl fun _ _ ↦ ite_eq_right hn
   rw [hif]
   set S := ∑ p ∈ miPairs (n - 1), ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2)
   have hS1 : ∀ a : MI, a.abs ≤ n - 1 →
@@ -836,7 +836,7 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
   have hif : (∑ p ∈ miPairs (α.abs + β.abs - 1), if α.abs + β.abs = 0 then (0 : ℝ≥0∞) else
       B'.sigmaNormSq Q s X (B'.Dab Wt s p.1 p.2 f X)) =
       ∑ p ∈ miPairs (n - 1), B'.sigmaNormSq Q s X (B'.Dab Wt s p.1 p.2 f X) :=
-    Finset.sum_congr rfl fun _ _ ↦ if_neg hn
+    Finset.sum_congr rfl fun _ _ ↦ ite_eq_right hn
   rw [hif]
   set Sσ := ∑ p ∈ miPairs (n - 1), B'.sigmaNormSq Q s X (B'.Dab Wt s p.1 p.2 f X)
   have hS1 : ∀ a : MI, a.abs ≤ n - 1 → B'.sigmaNormSq Q s X (B'.Dab Wt s a 0 f X) ≤ Sσ := by
@@ -943,7 +943,7 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
     by_cases hβ : β = 0
     · subst hβ
       simp [Dab_zero]
-    · simp only [if_neg hβ, neg_mul, Finset.sum_neg_distrib]
+    · simp only [ite_eq_right hβ, neg_mul, Finset.sum_neg_distrib]
       ring
   rw [hR]
   have hlα : (lX α).length ≤ n := by rw [length_lX]; omega
@@ -1018,18 +1018,18 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
               ← ENNReal.ofReal_mul (by norm_num)]
             congr 2; ring
     · by_cases hβ : β = 0
-      · simp only [cc, c3, Sum.elim_inr, if_pos hβ]
+      · simp only [cc, c3, Sum.elim_inr, ite_eq_left hβ]
         simp
       have hβ1 : 1 ≤ β.abs := by
         by_contra h
         exact hβ (MI_eq_zero (by omega))
       have hαn : α.abs ≤ n - 1 := by omega
       rcases t with i | i
-      · simp only [cc, c3, Sum.elim_inr, Sum.elim_inl, if_neg hβ]
+      · simp only [cc, c3, Sum.elim_inr, Sum.elim_inl, ite_eq_right hβ]
         have e1 := hfirst i α 0 hαn (mem_miPairs.2 (by simp [miabs_zero]))
         simp only [Dab_zero] at e1
         exact e1.trans (by gcongr)
-      · simp only [cc, c3, Sum.elim_inr, if_neg hβ]
+      · simp only [cc, c3, Sum.elim_inr, ite_eq_right hβ]
         rw [neg_sq, ibp_Dab B' Wt hs hf i α β X, mul_pow, ← pow_mul, mul_comm β.abs 2,
           pow_mul, neg_one_sq, one_pow, one_mul]
         have h0β : ((0 : MI), β) ∈ miPairs n := mem_miPairs.2 (by simp [miabs_zero, n])

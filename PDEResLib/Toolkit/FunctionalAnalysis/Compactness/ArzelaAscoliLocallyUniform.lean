@@ -68,14 +68,14 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
   haveI : LocallyCompactSpace Ω := hΩ.locallyCompactSpace
   -- the sequence viewed in `C(Ω, ℝ)`
   let F : ℕ → C(Ω, ℝ) := fun n ↦
-    ⟨fun x ↦ u n x, continuousOn_iff_continuous_restrict.mp (hcont n)⟩
+    ⟨fun x ↦ u n x, continuousOn_iff_continuous_domRestrict.mp (hcont n)⟩
   -- equicontinuity of the family (restricted to `Ω`)
   have hequi' : Equicontinuous fun i : range F ↦ ((i : C(Ω, ℝ)) : Ω → ℝ) := by
     intro x
     rw [Metric.equicontinuousAt_iff_right]
     intro ε hε
     have h := Metric.equicontinuousAt_iff_right.mp (hequi x x.2) ε hε
-    filter_upwards [(continuous_subtype_val.tendsto x).eventually h] with z hz
+    filter_upwards [(continuous_subtypeVal.tendsto x).eventually h] with z hz
     rintro ⟨f, n, rfl⟩
     exact hz n
   -- `C(Ω, ℝ)` is closedly embedded in the space of uniform convergence on compacts
@@ -84,7 +84,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
     refine ⟨ContinuousMap.isUniformEmbedding_toUniformOnFunIsCompact.isEmbedding, ?_⟩
     show IsClosed (range (ContinuousMap.toUniformOnFunIsCompact : C(Ω, ℝ) → _))
     rw [ContinuousMap.range_toUniformOnFunIsCompact]
-    exact UniformOnFun.isClosed_setOf_continuous CompactlyCoherentSpace.isCoherentWith
+    exact UniformOnFun.isClosed_setOfPred_continuous CompactlyCoherentSpace.isCoherentWith
   -- Arzelà–Ascoli: the closure of the range is compact
   have hcompact : IsCompact (closure (range F)) := by
     refine ArzelaAscoli.isCompact_closure_of_isClosedEmbedding
@@ -114,7 +114,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
     filter_upwards [h ε hε] with k hk
     intro x hx
     have := hk ⟨x, hKΩ hx⟩ hx
-    simp only [v, dif_pos (hKΩ hx)]
+    simp only [v, dite_eq_left (hKΩ hx)]
     exact this
   refine ⟨φ, hφ, v, hloc, ?_⟩
   exact hloc.continuousOn (Eventually.of_forall fun k ↦ hcont (φ k)).frequently

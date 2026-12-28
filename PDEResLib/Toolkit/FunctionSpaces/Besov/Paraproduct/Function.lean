@@ -159,7 +159,7 @@ theorem measurable_eLpNorm_translate_sub (hp : p ≠ ⊤) {h : V → ℂ}
   refine Measurable.lintegral_prod_right' (f := fun z : V × V ↦ ‖g (z.2 - z.1) - g z.2‖ₑ ^
     p.toReal) ?_
   exact (((hg.measurable.comp (measurable_snd.sub measurable_fst)).sub
-    (hg.measurable.comp measurable_snd)).enorm).pow_const _
+    (hg.measurable.comp measurable_snd)).eNorm).pow_const _
 
 /-- Change of variables `t = R⁻¹ y` in a lower integral. -/
 theorem lintegral_comp_smul_mul {φ : V → ℝ≥0∞} {R : ℝ} (hR : 0 < R) :
@@ -210,7 +210,7 @@ theorem eLpNorm_lowFn_sub_le {h : V → ℂ} (hh : MemLp h p volume) (N : ℕ) :
     (pow_pos (two_pos : (0 : ℝ) < 2) N)]
   congr 1
   funext t
-  rw [hL, fourierInv_lowSchwartz, FourierSchwartz.scaledKernel_apply, enorm_mul,
+  rw [hL, fourierInv_lowSchwartz, FourierSchwartz.scaledKernel_apply, eNorm_mul,
     inv_smul_smul₀ (pow_pos (two_pos : (0 : ℝ) < 2) N).ne', ← mul_assoc]
   congr 2
   rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
@@ -258,7 +258,7 @@ theorem blockOp_ofFun (j : ℕ) {h : V → ℂ} (hh : MemLp h p volume) :
 hh))` equals the $L^{p}$ seminorm of `χ.blockFn j h` for `volume`. -/
 theorem distLpNorm_blockOp_ofFun (j : ℕ) {h : V → ℂ} (hh : MemLp h p volume) :
     distLpNorm p (χ.blockOp j (ofFun p hh)) = eLpNorm (χ.blockFn j h) p volume := by
-  rw [blockOp_ofFun, ofFun, distLpNorm_coe, Lp.enorm_def,
+  rw [blockOp_ofFun, ofFun, distLpNorm_coe, Lp.eNorm_def,
     eLpNorm_congr_ae (χ.memLp_blockFn j hh).coeFn_toLp]
 
 /-- If `h` belongs to $L^{r}$ with respect to `volume`, then `∑ j` belongs to `Finset.range (N +
@@ -325,10 +325,10 @@ theorem tendsto_lowFn (hp : p ≠ ⊤) {h : V → ℂ} (hh : MemLp h p volume) :
     have := tendsto_lintegral_of_dominated_convergence
       (F := fun (N : ℕ) y ↦ ‖K₀ y‖ₑ * G (((2 : ℝ) ^ N)⁻¹ • y)) (f := fun _ ↦ 0)
       (fun y ↦ ‖K₀ y‖ₑ * (2 * eLpNorm h p volume))
-      (fun N ↦ K₀.continuous.measurable.enorm.mul (hGm.comp (measurable_const_smul _)))
+      (fun N ↦ K₀.continuous.measurable.eNorm.mul (hGm.comp (measurable_const_smul _)))
       (fun N ↦ Eventually.of_forall fun y ↦ mul_le_mul_right (hGle _) _) hfin
       (Eventually.of_forall fun y ↦ by
-        simpa using ENNReal.Tendsto.const_mul (hG0.comp (hc y)) (Or.inr enorm_ne_top))
+        simpa using ENNReal.Tendsto.const_mul (hG0.comp (hc y)) (Or.inr eNorm_ne_top))
     simpa using this
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
     fun N ↦ χ.eLpNorm_lowFn_sub_le hh N

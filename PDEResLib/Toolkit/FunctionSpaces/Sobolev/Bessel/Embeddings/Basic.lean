@@ -105,7 +105,7 @@ theorem lintegral_pow_mul_enorm_le (s : ℝ) (k : ℕ) {G : E → F}
       ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
   have haM : AEMeasurable a volume := by fun_prop
   have hbM : AEMeasurable b volume := (by fun_prop : Measurable fun ξ : E ↦
-    ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2))).aemeasurable.mul hG.enorm
+    ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2))).aemeasurable.mul hG.eNorm
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq volume Real.HolderConjugate.two_two haM hbM
   have ha2 : ∀ ξ, a ξ ^ (2 : ℝ) ≤ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s)) := fun ξ ↦ by
     simp only [ha, ENNReal.rpow_two]
@@ -144,9 +144,9 @@ theorem integrable_pow_mul_of_lintegral_lt_top {s : ℝ} {G : E → F}
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - k)) :
     Integrable (fun ξ ↦ ‖ξ‖ ^ k * ‖G ξ‖) := by
   refine ⟨((continuous_norm.pow k).aestronglyMeasurable).mul hG.norm, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
+  rw [hasFiniteIntegral_iff_eNorm]
   have he : ∀ ξ, ‖‖ξ‖ ^ k * ‖G ξ‖‖ₑ = ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ := fun ξ ↦ by
-    rw [enorm_mul, enorm_pow, enorm_norm, enorm_norm]
+    rw [eNorm_mul, eNorm_pow, eNorm_norm, eNorm_norm]
   simp_rw [he]
   refine (lintegral_pow_mul_enorm_le s k hG).trans_lt (ENNReal.mul_lt_top ?_ ?_)
   · refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) ?_
@@ -170,8 +170,8 @@ theorem tendsto_fourierInv_cocompact (G : E → F) :
 /-- `‖𝓕⁻ G (x)‖ ≤ ∫ ‖G‖`. -/
 theorem enorm_fourierInv_le (G : E → F) (x : E) : ‖𝓕⁻ G x‖ₑ ≤ ∫⁻ ξ, ‖G ξ‖ₑ := by
   rw [Real.fourierInv_eq]
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun ξ ↦ ?_)
-  rw [Circle.smul_def, enorm_smul, ← ofReal_norm, Circle.norm_coe, ENNReal.ofReal_one, one_mul]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun ξ ↦ ?_)
+  rw [Circle.smul_def, eNorm_smul, ← ofReal_norm, Circle.norm_coe, ENNReal.ofReal_one, one_mul]
 
 /-- The inverse Fourier transform of `G₁` equals the inverse Fourier transform of `G₂`. -/
 theorem fourierInv_congr_ae {G₁ G₂ : E → F} (h : G₁ =ᵐ[volume] G₂) : 𝓕⁻ G₁ = 𝓕⁻ G₂ := by
@@ -252,9 +252,9 @@ bounded above by `(sobolevEmbeddingConst E s).toReal * ‖u‖`. -/
 theorem norm_fourierInv_fourierRep_le (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     (u : BesselPotentialSpace E F s 2) (x : E) :
     ‖𝓕⁻ (fourierRep u : E → F) x‖ ≤ (sobolevEmbeddingConst E s).toReal * ‖u‖ := by
-  rw [← toReal_enorm, ← toReal_enorm u, ← ENNReal.toReal_mul]
+  rw [← toReal_eNorm, ← toReal_eNorm u, ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top (sobolevEmbeddingConst_lt_top hs).ne
-    enorm_ne_top) (enorm_fourierInv_fourierRep_le u x)
+    eNorm_ne_top) (enorm_fourierInv_fourierRep_le u x)
 
 /-- **Sobolev embedding `H^s ⊂ C₀ ∩ L^∞` for `s > d/2`**: `u ∈ H^s` is given by a continuous
 function `g` vanishing at infinity, with `‖g(x)‖ ≤ C_{E,s} ‖u‖_{H^s}` for all `x`; namely
@@ -285,7 +285,7 @@ theorem eLpNorm_top_le (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     {f : Lp F p (volume : Measure E)} (h : u.toDistribution = (f : 𝓢'(E, F))) :
     eLpNorm (f : E → F) ⊤ volume ≤ sobolevEmbeddingConst E s * ‖u‖ₑ := by
   rw [eLpNorm_exponent_top (f := (f : E → F)) (Lp.aestronglyMeasurable f)]
-  refine eLpNormEssSup_le_of_ae_enorm_bound ?_
+  refine eLpNormEssSup_le_of_ae_eNorm_bound ?_
   filter_upwards [ae_eq_fourierInv_fourierRep hs u h] with x hx
   rw [hx]
   exact enorm_fourierInv_fourierRep_le u x
@@ -305,10 +305,10 @@ theorem norm_apply_le_norm_ofSchwartz (hs : (Module.finrank ℝ E : ℝ) < 2 * s
     (x : E) :
     ‖f x‖ ≤ (sobolevEmbeddingConst E s).toReal *
       ‖(ofSchwartz f : BesselPotentialSpace E F s 2)‖ := by
-  rw [← toReal_enorm, ← toReal_enorm (ofSchwartz f : BesselPotentialSpace E F s 2),
+  rw [← toReal_eNorm, ← toReal_eNorm (ofSchwartz f : BesselPotentialSpace E F s 2),
     ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top (sobolevEmbeddingConst_lt_top hs).ne
-    enorm_ne_top) (enorm_apply_le_enorm_ofSchwartz f x)
+    eNorm_ne_top) (enorm_apply_le_enorm_ofSchwartz f x)
 
 variable (F) in
 /-- The Sobolev embedding `H^s ⊂ C₀`, `s > d/2`, as a linear map `u ↦ 𝓕⁻ (fourierRep u)`. -/
@@ -322,7 +322,7 @@ def toZeroAtInftyₗ (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
     have h : (fourierRep (u + v) : E → F) =ᵐ[volume] (fourierRep u : E → F) + fourierRep v := by
       rw [← fourierRepₗᵢ_apply, map_add]
       exact (absolutelyContinuous_hsMeasure s).ae_le (Lp.coeFn_add _ _)
-    simp only [ZeroAtInftyContinuousMap.coe_add, ZeroAtInftyContinuousMap.coe_mk,
+    simp only [FunLike.coe_add, ZeroAtInftyContinuousMap.coe_mk,
       Pi.add_apply]
     rw [fourierInv_congr_ae h, fourierInv_add_of_integrable (integrable_fourierRep hs u)
       (integrable_fourierRep hs v), Pi.add_apply]
@@ -331,7 +331,7 @@ def toZeroAtInftyₗ (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
     have h : (fourierRep (c • u) : E → F) =ᵐ[volume] c • (fourierRep u : E → F) := by
       rw [← fourierRepₗᵢ_apply, map_smul]
       exact (absolutelyContinuous_hsMeasure s).ae_le (Lp.coeFn_smul _ _)
-    simp only [ZeroAtInftyContinuousMap.coe_smul, ZeroAtInftyContinuousMap.coe_mk,
+    simp only [FunLike.coe_smul, ZeroAtInftyContinuousMap.coe_mk,
       Pi.smul_apply, RingHom.id_apply]
     rw [fourierInv_congr_ae h, fourierInv_const_smul, Pi.smul_apply]
 

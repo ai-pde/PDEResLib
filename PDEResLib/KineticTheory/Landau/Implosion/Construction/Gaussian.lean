@@ -70,7 +70,7 @@ theorem sqrt_mu_Vring_le (B : Background) : ∃ c κ : ℝ, 0 < κ ∧ ∀ B', B
     · nlinarith
   have hexp : Real.exp (-(5 / 6) * ‖B'.Vring s X V‖ ^ 2) =
       Real.exp (-(5 / 12) * ‖B'.Vring s X V‖ ^ 2) ^ 2 := by
-    rw [← Real.exp_nat_mul]; ring_nf
+    rw [← Real.exp_natCast_mul]; ring_nf
   calc √(mu (B'.Vring s X V)) ≤ √(Real.exp (-(5 / 6) * ‖B'.Vring s X V‖ ^ 2)) :=
         Real.sqrt_le_sqrt (mu_le_exp_gaussianDecay _)
     _ = Real.exp (-(5 / 12) * ‖B'.Vring s X V‖ ^ 2) := by

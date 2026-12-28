@@ -285,7 +285,7 @@ theorem integrable_counterexample {Q : Set V} (hQ : MeasurableSet Q) {b₀ : ℝ
 theorem eLpNorm_top_counterexample {Q : Set V} (hQm : MeasurableSet Q) (hQ : volume Q ≠ 0) (L : ℕ) :
     eLpNorm (counterexample Q L) ∞ volume = 1 := by
   rw [eLpNorm_exponent_top (measurable_counterexample hQm L).aestronglyMeasurable,
-    counterexample, eLpNormEssSup_indicator_const_eq _ _ ?_, enorm_one]
+    counterexample, eLpNormEssSup_indicator_const_eq _ _ ?_, eNorm_one]
   refine (measure_pos_of_superset (Set.subset_iUnion (dyadicCopy Q L) 0) ?_).ne'
   rwa [dyadicCopy_zero]
 
@@ -381,7 +381,7 @@ theorem norm_proj_counterexample_zero_sub_le {Q : Set V} (hQ : MeasurableSet Q) 
       have h0 : t i = 0 := by simp [ht]
       rw [h0, norm_zero]
       exact hb_nonneg _
-    · simp only [ht, hij, if_false, sub_zero]
+    · simp only [ht, hij, ite_false, sub_zero]
       refine (hK _).trans ?_
       rw [Int.natAbs_mul, Int.natAbs_natCast]
       have hn : 1 ≤ ((j : ℤ) - i).natAbs := by omega
@@ -539,18 +539,18 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
       _ ≤ ∑ j ∈ Finset.range N, ‖proj ψ ((L : ℤ) * j) (counterexample Q L) x‖ₑ ^ 2 := by
           refine Finset.sum_le_sum fun j hj ↦ ?_
           rw [← ofReal_norm]
-          exact ENNReal.pow_le_pow_left (ENNReal.ofReal_le_ofReal (hx' j hj).le)
+          exact pow_le_pow_left (ENNReal.ofReal_le_ofReal (hx' j hj).le) 2
       _ = ∑ k ∈ (Finset.range N).image (fun j : ℕ ↦ (L : ℤ) * j),
             ‖proj ψ k (counterexample Q L) x‖ₑ ^ 2 :=
           (Finset.sum_image (f := fun k ↦ ‖proj ψ k (counterexample Q L) x‖ₑ ^ 2) hinjL).symm
-      _ ≤ ∑' k : ℤ, ‖proj ψ k (counterexample Q L) x‖ₑ ^ 2 := ENNReal.sum_le_tsum _
+      _ ≤ ∑' k : ℤ, ‖proj ψ k (counterexample Q L) x‖ₑ ^ 2 := sum_le_tsum _
   have hlt : ENNReal.ofReal (max c 0) ^ 2 < squareFunction ψ (counterexample Q L) x ^ 2 := by
     refine lt_of_lt_of_le ?_ hsq
     rw [← ENNReal.ofReal_pow (le_max_right _ _)]
     exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hN'
   have hmax : ENNReal.ofReal (max c 0) < squareFunction ψ (counterexample Q L) x := by
     by_contra hcon
-    exact absurd hlt (not_lt.mpr (ENNReal.pow_le_pow_left (not_lt.mp hcon)))
+    exact absurd hlt (not_lt.mpr (pow_le_pow_left (not_lt.mp hcon) 2))
   exact lt_of_le_of_lt (ENNReal.ofReal_le_ofReal (le_max_left _ _)) hmax
 
 end LittlewoodPaleySquare

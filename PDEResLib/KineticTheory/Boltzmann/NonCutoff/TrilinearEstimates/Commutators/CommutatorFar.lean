@@ -259,15 +259,15 @@ private theorem AMUXY.JFA.farCommutator_input_square_le :
                       Measurable X → ∫⁻ (x : (V × V) × ↑(sphere 0 1)), ‖X x‖ₑ ∂m ≤ U * G * H := by
   intro K s γ hK ℓ m₀ ρ A₀ hA₀ hAmp β a L A hAest U ε f g h J m Δ q X G H hm hXmeas
   refine (lintegral_mono' hm le_rfl).trans
-    ((hK.lintegral_far_le_regularized hXmeas.enorm).trans ?_)
+    ((hK.lintegral_far_le_regularized hXmeas.eNorm).trans ?_)
   let J₀ := K.regularizedPower γ
   let P (x : Z) := M (postVelStar x.1.1 x.1.2 x.2) ^ ρ * Δ x *
     f x.1.2 * g x.1.1 * (h (postVel x.1.1 x.1.2 x.2) - h x.1.1)
   have hP (x : Z) : ‖X x‖ₑ ≤ ENNReal.ofReal A₀ * ‖P x‖ₑ := by
-    simp only [X, q, P, enorm_mul]
+    simp only [X, q, P, eNorm_mul]
     have ha := ENNReal.ofReal_le_ofReal (hAmp (postVelStar x.1.1 x.1.2 x.2))
     rw [← Real.norm_eq_abs, ofReal_norm, ENNReal.ofReal_mul hA₀] at ha
-    rw [Real.enorm_of_nonneg
+    rw [Real.eNorm_of_nonneg
       (Real.rpow_nonneg (stdMaxwellian_pos (postVelStar x.1.1 x.1.2 x.2)).le ρ)]
     exact (mul_le_mul_left (mul_le_mul_left (mul_le_mul_left (mul_le_mul_left ha _) _) _) _)
       |>.trans_eq (by ac_rfl)
@@ -354,9 +354,9 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_far_cutoff_background_commuta
   have hYest : (∫⁻ x, ‖Y x‖ₑ ∂m) ≤ B * G * L β h :=
     (lintegral_mono' hm le_rfl).trans (hBest f.continuous.measurable
       g.continuous.measurable h.continuous.measurable)
-  have hX : Integrable X m := ⟨hXmeas.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.2
+  have hX : Integrable X m := ⟨hXmeas.aestronglyMeasurable, hasFiniteIntegral_iff_eNorm.2
     (hXest.trans_lt (lt_top_iff_ne_top.2 (by unfold U; finiteness)))⟩
-  have hY : Integrable Y m := ⟨hYmeas.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.2
+  have hY : Integrable Y m := ⟨hYmeas.aestronglyMeasurable, hasFiniteIntegral_iff_eNorm.2
     (hYest.trans_lt (lt_top_iff_ne_top.2
       (ENNReal.mul_ne_top (ENNReal.mul_ne_top hB hG) (hL h β))))⟩
   obtain ⟨hZ, he⟩ := cutoff_far_commutator_components (J := J) ℓ m₀ f g h
@@ -378,9 +378,9 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_far_cutoff_background_commuta
   have hH : L β h ≤ F ^ (1 / 2 : ℝ) * H := by
     simpa only [L, H, β, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : 0 ≤ (1 / 2 : ℝ))]
       using ENNReal.rpow_le_rpow (htest h.continuous.measurable) (by norm_num : 0 ≤ (1 / 2 : ℝ))
-  have hbX := (enorm_integral_le_lintegral_enorm _).trans
+  have hbX := (eNorm_integral_le_lintegral_eNorm _).trans
     (hXest.trans (mul_le_mul' (mul_le_mul' le_rfl hGT) le_rfl))
-  have hbY := (enorm_integral_le_lintegral_enorm _).trans
+  have hbY := (eNorm_integral_le_lintegral_eNorm _).trans
     (hYest.trans (mul_le_mul' (mul_le_mul' le_rfl hGT) hH))
   have hbZ := hCbound.trans (mul_le_mul'
     (show (E * ENNReal.ofReal A₀) * L β f * L (a + β) g ≤ (E * ENNReal.ofReal A₀) * T from by
@@ -389,7 +389,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_far_cutoff_background_commuta
     ((root_weightedVelocityEnergy_mono h (by unfold β; linarith [hK.s_pos])).trans hH))
   change ‖∫ x, W x ∂m‖ₑ ≤ D * T * H
   rw [he]
-  refine ((enorm_add_le _ _).trans (add_le_add ((enorm_add_le _ _).trans
+  refine ((eNorm_add_le _ _).trans (add_le_add ((eNorm_add_le _ _).trans
     (add_le_add hbX hbY)) hbZ)).trans_eq ?_
   unfold D T
   simp only [add_mul]

@@ -235,7 +235,7 @@ theorem WkpZero.toLp_mem_setOf_memWkpZero {R : ℝ} {u : WkpZero μ Ω p 1 F} (h
   set w : WkpSpace μ Ω p 1 F := u.1
   have hw : ‖w‖ ≤ R := hu
   refine ⟨w, mem_WkpZero_iff.1 u.2, ?_, ?_, EventuallyEq.rfl⟩
-  · rw [WkpSpace.coeFn_def, ← Lp.enorm_def, ← ofReal_norm]
+  · rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_toLp_le w).trans hw)
   · calc eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω)
         ≤ ‖WkpSpace.derivLp 1 le_rfl w‖ₑ := by

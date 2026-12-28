@@ -214,12 +214,12 @@ theorem MemWkp.memLp_sobolevConjugate_one_of_hasConeCondition_of_finiteDimension
       (μ.restrict Ω) := fun i ↦ by
     set ℓ : V →L[ℝ] ℝ := (ContinuousLinearMap.proj i).comp (e : V →L[ℝ] (Fin _ → ℝ))
     have hℓ : MemWkp μ Ω 1 1 (fun x ↦ ℓ (g x)) := memWkp_one_iff.2
-      ⟨ℓ.lipschitz.comp_memLp (map_zero ℓ) hg1, _, hDg.continuousLinearMap_comp ℓ,
-        (ContinuousLinearMap.compL ℝ E V ℝ ℓ).lipschitz.comp_memLp (map_zero _) hDg1⟩
+      ⟨ℓ.lipschitzWith.comp_memLp (map_zero ℓ) hg1, _, hDg.continuousLinearMap_comp ℓ,
+        (ContinuousLinearMap.compL ℝ E V ℝ ℓ).lipschitzWith.comp_memLp (map_zero _) hDg1⟩
     exact MemWkp.memLp_sobolevConjugate_one_of_hasConeCondition μ hΩ hn hℓ
   have he : MemLp (fun x ↦ e (g x)) (sobolevConjugate (finrank ℝ E) 1) (μ.restrict Ω) :=
     memLp_pi_iff.2 hc
-  have := (e.symm : (Fin _ → ℝ) →L[ℝ] V).lipschitz.comp_memLp (map_zero _) he
+  have := (e.symm : (Fin _ → ℝ) →L[ℝ] V).lipschitzWith.comp_memLp (map_zero _) he
   convert this using 1
   funext x
   simp
@@ -287,7 +287,7 @@ private theorem exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp [Fact (1 �
       eLpNorm (weakIteratedFDeriv μ Ω j u) q (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
   haveI : Fact (1 ≤ q) := ⟨hq1⟩
   set T := WkpSpace.inclusionOfMemWkp μ Ω F h
-  refine ⟨‖T‖ₑ, enorm_lt_top, fun u ↦ ?_⟩
+  refine ⟨‖T‖ₑ, eNorm_lt_top, fun u ↦ ?_⟩
   calc eLpNorm (weakIteratedFDeriv μ Ω j u) q (μ.restrict Ω)
       = eLpNorm (weakIteratedFDeriv μ Ω j (T u)) q (μ.restrict Ω) :=
         eLpNorm_congr_ae (weakIteratedFDeriv_congr_ae (WkpSpace.coeFn_inclusionOfMemWkp h u)).symm

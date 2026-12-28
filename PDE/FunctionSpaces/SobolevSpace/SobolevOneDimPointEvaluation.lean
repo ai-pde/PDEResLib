@@ -91,7 +91,7 @@ theorem integral_primitive_mul_eq {a b : ℝ} {g : ℝ → ℝ} (hg : Integrable
           indicator_of_notMem (s := Ioo a b) (fun h ↦ hsb h.2)]
     · have hFs : (fun t ↦ F (t, s)) = fun _ ↦ (0 : ℝ) := by
         funext t
-        simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, has, false_and, if_false]
+        simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, has, false_and, ite_false]
       rw [hFs, integral_zero, indicator_of_notMem (s := Ioo a b) (fun h ↦ has h.1)]
   -- Step 4: assemble
   rw [h1, h2]
@@ -103,7 +103,7 @@ theorem abs_integral_le_toReal_eLpNorm_two {α : Type*} [MeasurableSpace α] {μ
     (hμ : μ univ ≤ 1) {f : α → ℝ} (hf : MemLp f 2 μ) :
     |∫ x, f x ∂μ| ≤ (eLpNorm f 2 μ).toReal := by
   have h1 : ‖∫ x, f x ∂μ‖ ≤ (eLpNorm f 1 μ).toReal := by
-    rw [eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable]
+    rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
     have := norm_integral_le_lintegral_norm (μ := μ) f
     simpa only [ofReal_norm] using this
   have h2 : eLpNorm f 1 μ ≤ eLpNorm f 2 μ := by

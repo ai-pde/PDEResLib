@@ -65,7 +65,7 @@ theorem angularBand_lintegral_ge {K : CollisionKernel d} (hb : Measurable K.ang)
   have hθ' := hsub hθ
   have hcθ : Real.arccos (Real.cos θ) ∈ Ioo a (2 * a) := by
     rwa [Real.arccos_cos hθ'.1.le hθ'.2.le]
-  simp only [F, if_pos hcθ]
+  simp only [F, ite_eq_left hcθ]
   rw [← ENNReal.ofReal_mul (pow_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi
     hθ'.1.le hθ'.2.le) _)]
   exact ENNReal.ofReal_le_ofReal ((mul_le_mul_of_nonneg_left

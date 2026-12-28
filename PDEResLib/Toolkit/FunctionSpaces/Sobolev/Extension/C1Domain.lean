@@ -73,7 +73,7 @@ theorem babichExtension_one {ℓ : E →L[ℝ] ℝ} {v : E} {F : Type*} [AddComm
   funext x
   by_cases hx : 0 < ℓ x
   · rw [babichExtension_of_pos 1 f hx, evenExtension_of_pos f hx]
-  · rw [evenExtension_of_nonpos f (not_lt.1 hx), babichExtension, if_neg hx]
+  · rw [evenExtension_of_nonpos f (not_lt.1 hx), babichExtension, ite_eq_right hx]
     simp [babichCoeff_one, babichScale_zero, flatScale_one]
 
 /-! ### The chart lemma -/

@@ -53,7 +53,7 @@ def smallDisplacementDensity (q θ₀ : ℝ) (x : Z) : ℝ≥0∞ :=
 theorem measurable_smallDisplacementDensity (q θ₀ : ℝ) :
     Measurable (smallDisplacementDensity (d := d) q θ₀) := by
   have hz : Continuous (fun x : Z ↦ x.1.1 - x.1.2) := by fun_prop
-  have hσ : Continuous (fun x : Z ↦ (x.2 : Vel d)) := continuous_subtype_val.comp continuous_snd
+  have hσ : Continuous (fun x : Z ↦ (x.2 : Vel d)) := continuous_subtypeVal.comp continuous_snd
   have ht : Measurable (fun x : Z ↦ deviationAngle (x.1.1 - x.1.2) x.2) :=
     Real.continuous_arccos.measurable.comp ((hz.inner hσ).measurable.div hz.norm.measurable)
   have hv : Continuous (fun x : Z ↦ ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖) := by fun_prop
@@ -302,7 +302,7 @@ theorem lintegral_smallDisplacementMeasure_eq_orthogonal (hd : 2 ≤ d) (q θ₀
         (v + t • (e : Vel d), v + (y : Vel d))) ∈ displacementSet := by
       show ‖v + t • (e : Vel d) - v‖ ≤ 1
       simpa only [add_sub_cancel_left, he] using h1
-    simp only [G, indicator_of_mem hy, K, angularPowerKernel, if_pos (hr y), he]
+    simp only [G, indicator_of_mem hy, K, angularPowerKernel, ite_eq_left (hr y), he]
     split_ifs <;> simp only [mul_one, mul_zero, zero_mul, ENNReal.ofReal_zero]
     rw [ENNReal.ofReal_mul (by positivity : 0 ≤
       (2 : ℝ) ^ (d - 1) * (t / ‖t • (e : Vel d) + (y : Vel d)‖) ^ (d - 2)), mul_assoc]
@@ -385,7 +385,7 @@ theorem smallDisplacementAngularMass_lower (hd : 2 ≤ d) (q : ℝ) {θ₀ : ℝ
       (mul_le_mul_of_nonneg_left ((Real.sin_le (half_pos ht).le).trans (by linarith [hθ.2]))
         hr'.le).trans hδr
     unfold F
-    rw [if_pos ⟨⟨ht, hθ.2.le.trans hδθ⟩, hprod⟩]
+    rw [ite_eq_left ⟨⟨ht, hθ.2.le.trans hδθ⟩, hprod⟩]
     exact mul_le_mul_left (ENNReal.ofReal_le_ofReal
       (pow_le_pow_left₀ (by positivity) hsin _)) _
   have hAvol : volume A = ENNReal.ofReal (δ / 2) := by
@@ -432,7 +432,7 @@ theorem measurable_displacementWindowDensity (q θ₀ lo hi : ℝ) :
   let z (x : Z) := x.1.1 - x.1.2
   have hz : Continuous z := by unfold z; fun_prop
   have hs : Continuous (fun x : Z ↦ (x.2 : Vel d)) :=
-    continuous_subtype_val.comp continuous_snd
+    continuous_subtypeVal.comp continuous_snd
   have ha : Measurable (fun x : Z ↦ deviationAngle (z x) x.2) :=
     Real.continuous_arccos.measurable.comp ((hz.inner hs).measurable.div hz.norm.measurable)
   have hd : Measurable (fun x : Z ↦ ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖) := by

@@ -183,7 +183,7 @@ theorem HasCkBoundary.memLp_outwardNormal {Ω : Set E} (h : HasCkBoundary 1 Ω) 
 /-- On a `C¹` domain, `outwardNormalLinfty Ω` is the outward normal field, σ-a.e. -/
 theorem HasCkBoundary.coeFn_outwardNormalLinfty {Ω : Set E} (h : HasCkBoundary 1 Ω) :
     (outwardNormalLinfty Ω : E → E) =ᵐ[boundaryMeasure Ω] outwardNormal Ω := by
-  rw [outwardNormalLinfty, dif_pos h.memLp_outwardNormal]
+  rw [outwardNormalLinfty, dite_eq_left h.memLp_outwardNormal]
   exact h.memLp_outwardNormal.coeFn_toLp
 
 end Normal

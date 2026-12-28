@@ -456,8 +456,8 @@ private theorem eventually_norm_transMoll_sub_le (hg : MemWkp μ Ω p k g)
     filter_upwards [(measurePreserving_add_right μ a).quasiMeasurePreserving.ae
       ((ae_restrict_iff' hΩm).1 hgv)] with z hz
     by_cases hza : z + a ∈ (Ω : Set E)
-    · simp only [h₃, if_pos hza, hz hza]
-    · simp only [h₃, if_neg hza]
+    · simp only [h₃, ite_eq_left hza, hz hza]
+    · simp only [h₃, ite_eq_right hza]
       by_contra hne
       exact hza (hgS _ hne).1
   have hh₃m : AEStronglyMeasurable h₃ μ :=
@@ -485,7 +485,7 @@ private theorem eventually_norm_transMoll_sub_le (hg : MemWkp μ Ω p k g)
     rw [mem_ball] at hz
     have hza : z + a ∈ (Ω : Set E) :=
       hη'K (mem_cthickening_of_dist_le z x η' K ⟨hx, hxK⟩ (hz.trans hr.2.1).le)
-    simp only [h₃, if_pos hza]
+    simp only [h₃, ite_eq_left hza]
     refine hvη _ (subset_closure hza) x hx ?_
     calc dist (z + a) x ≤ dist z x + ‖a‖ := by
           rw [dist_eq_norm, dist_eq_norm, add_sub_right_comm]

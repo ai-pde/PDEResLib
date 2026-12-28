@@ -71,11 +71,11 @@ theorem mikadoQuad_nsmul_add_smul_unitVec (l : ℕ) (j : Fin d) (y : Fin d → �
 theorem integral_mikadoQuad (hμ : 2 ≤ μ) (hab : a + b = d - 1) (hd : 1 ≤ d) (j : Fin d) :
     ∫ y, mikadoQuad P a b μ j y ∂(vol (Fin d)) = 1 := by
   have h := integral_density_mul_field P hμ hab hd j j
-  simp only [if_true] at h
+  simp only [ite_true] at h
   rw [← h]
   refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
   have h2 := congrFun (mikadoDensity_smul_mikadoField P (a := a) (b := b) (μ := μ) j y) j
-  simp only [Pi.smul_apply, smul_eq_mul, unitVec_apply, if_true, mul_one] at h2
+  simp only [Pi.smul_apply, smul_eq_mul, unitVec_apply, ite_true, mul_one] at h2
   exact h2.symm
 
 /-- Assume `2 ≤ μ`, `a + b = d - 1`, `1 ≤ d`, and `l ≠ 0`. Then `∫ y, mikadoQuad P a b μ j ((l :
@@ -247,7 +247,7 @@ theorem eLpNorm_pd_mikadoDensity {n : ℕ} (hn : 1 ≤ n) (hμ : 2 ≤ μ) {i j 
       = ENNReal.ofReal (μ ^ (a + 1 - (n : ℝ) / r) * pipeDerivConst P n r) := by
   have hμ0 : 0 < μ := by linarith
   rw [pd_mikadoDensity P hμ i j, eLpNorm_const_smul,
-    Real.enorm_eq_ofReal (Real.rpow_nonneg hμ0.le _), eLpNorm_pd_pipe P hn hμ hij hr,
+    Real.eNorm_eq_ofReal (Real.rpow_nonneg hμ0.le _), eLpNorm_pd_pipe P hn hμ hij hr,
     ← ENNReal.ofReal_mul (Real.rpow_nonneg hμ0.le _), ← mul_assoc, ← Real.rpow_add hμ0]
   congr 3
   ring

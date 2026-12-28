@@ -105,7 +105,7 @@ theorem HasAngularTailBound.exists_weakCollision_weighted_extension
       refine ENNReal.mul_ne_top (ENNReal.mul_ne_top hB (ENNReal.add_ne_top.mpr ?_)) ?_
       · exact ⟨eLpNorm_weighted_schwartz_ne_top u 1 g, eLpNorm_weighted_schwartz_ne_top v 2 g⟩
       · exact ENNReal.mul_ne_top (by simp) (by simp)) hh
-    simp only [ENNReal.toReal_mul, toReal_enorm] at hh'
+    simp only [ENNReal.toReal_mul, toReal_eNorm] at hh'
     rw [ENNReal.toReal_add (eLpNorm_weighted_schwartz_ne_top u 1 g)
       (eLpNorm_weighted_schwartz_ne_top v 2 g)] at hh'
     simpa only [mul_assoc, WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ] using hh'
@@ -147,7 +147,7 @@ theorem HasAngularTailBound.exists_weakCollision_maxwell_extension
     have hh' := ENNReal.toReal_mono
       (ENNReal.mul_ne_top (ENNReal.mul_ne_top hB (eLpNorm_weighted_schwartz_ne_top u 1 g))
         (ENNReal.mul_ne_top (by simp) (by simp))) hh
-    simpa only [ENNReal.toReal_mul, toReal_enorm, mul_assoc,
+    simpa only [ENNReal.toReal_mul, toReal_eNorm, mul_assoc,
       WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ] using hh'
   have hobt := exists_extend_trilinear_of_bound A
     (weightedSchwartzToLp u 1) (jH a w₁) (jH b w₂)
@@ -205,7 +205,7 @@ theorem HasAngularTailBound.exists_weakCollision_soft_unweighted_extension
     have hh' := ENNReal.toReal_mono (ENNReal.mul_ne_top
       (ENNReal.mul_ne_top hB (ENNReal.add_ne_top.mpr ⟨hp₁, hp₂⟩))
       (ENNReal.mul_ne_top (by simp) (by simp))) hh
-    simpa only [ENNReal.toReal_mul, toReal_enorm, ENNReal.toReal_add hp₁ hp₂, mul_assoc,
+    simpa only [ENNReal.toReal_mul, toReal_eNorm, ENNReal.toReal_add hp₁ hp₂, mul_assoc,
       WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ,
       WeightedBesselPotentialSpace.norm_ofSchwartz_of_eq_zero rfl] using hh'
   have hobt := exists_extend_trilinear_of_bound A
@@ -253,7 +253,7 @@ theorem HasAngularTailBound.exists_weakCollision_soft_weighted_extension
     have hh' := ENNReal.toReal_mono (ENNReal.mul_ne_top
       (ENNReal.mul_ne_top hB (ENNReal.add_ne_top.mpr ⟨hp₁, hp₂⟩))
       (ENNReal.mul_ne_top (by simp) (by simp))) hh
-    simpa only [ENNReal.toReal_mul, toReal_enorm, ENNReal.toReal_add hp₁ hp₂,
+    simpa only [ENNReal.toReal_mul, toReal_eNorm, ENNReal.toReal_add hp₁ hp₂,
       Real.rpow_zero, one_mul, mul_assoc, WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ]
       using hh'
   have hobt := exists_extend_trilinear_of_bound A

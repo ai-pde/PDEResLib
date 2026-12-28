@@ -28,7 +28,7 @@ private theorem modeDualMoment_of_expansion (f : ModeVelocity) (r : MacroMomentI
     exact Finset.sum_congr rfl fun j _ ↦ by rw [h₂ j, Pi.smul_apply, smul_eq_mul, h₃ j]
   rw [he, modeDualMoment, innerSL_apply_apply, real_inner_comm, sum_inner]
   simp only [φ, real_inner_smul_left, inner_macroMoment_macroMomentDual, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_eq', if_pos (Finset.mem_univ _)]
+  rw [Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)]
 
 /-- The velocity coefficients of a macroscopic input are the time-derivative part of
 the thirteen moment equations with the spatial derivative set to zero. -/

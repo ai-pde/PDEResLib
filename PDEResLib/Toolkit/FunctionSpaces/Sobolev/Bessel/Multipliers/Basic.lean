@@ -183,7 +183,7 @@ theorem eLpNorm_smul_le (h : IsMultiplier m s t C) {G : E → F}
       ≤ (∫⁻ ξ, ENNReal.ofReal C ^ 2 *
           (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2)) ^ (1 / 2 : ℝ) := by
         refine ENNReal.rpow_le_rpow (lintegral_mono fun ξ ↦ ?_) (by norm_num)
-        rw [enorm_smul]
+        rw [eNorm_smul]
         exact h.ofReal_mul_enorm_sq_le ξ _
     _ = _ := by
         rw [lintegral_const_mul' _ _ (by simp), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
@@ -443,7 +443,7 @@ theorem norm_bessel (r : ℝ) (u : BesselPotentialSpace E F s 2) : ‖bessel F r
   have h : ‖bessel F r u‖ₑ ^ 2 = ‖u‖ₑ ^ 2 := by
     rw [enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_bessel r u), enorm_sq_eq_lintegral]
     refine lintegral_congr fun ξ ↦ ?_
-    rw [enorm_smul, ← ofReal_norm, Complex.norm_real,
+    rw [eNorm_smul, ← ofReal_norm, Complex.norm_real,
       Real.norm_of_nonneg (bracket_rpow_nonneg ξ r), mul_pow, ← mul_assoc,
       ← ENNReal.ofReal_pow (bracket_rpow_nonneg ξ r), ← ENNReal.ofReal_mul (by positivity),
       ← rpow_bracket_two_mul, ← rpow_bracket_two_mul, ← Real.rpow_natCast,
@@ -454,7 +454,7 @@ theorem norm_bessel (r : ℝ) (u : BesselPotentialSpace E F s 2) : ‖bessel F r
   have h' : ‖bessel F r u‖ₑ = ‖u‖ₑ :=
     le_antisymm ((ENNReal.pow_le_pow_left_iff two_ne_zero).1 h.le)
       ((ENNReal.pow_le_pow_left_iff two_ne_zero).1 h.ge)
-  rw [← toReal_enorm, h', toReal_enorm]
+  rw [← toReal_eNorm, h', toReal_eNorm]
 
 variable (F) in
 /-- `J^r : H^s ≃ₗᵢ[ℂ] H^{s−r}` as a linear isometric equivalence; its inverse has symbol
@@ -630,7 +630,7 @@ theorem tendsto_proj (u : BesselPotentialSpace E F s 2) :
       ?_ ?_ ?_ ?_
     · simpa using h
     · exact Eventually.of_forall fun R ↦ (((hG.indicator
-        Metric.isClosed_closedBall.measurableSet).sub hG).enorm).pow_const _
+        Metric.isClosed_closedBall.measurableSet).sub hG).eNorm).pow_const _
     · refine Eventually.of_forall fun R ↦ ae_of_all _ fun ξ ↦ ?_
       gcongr
       by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [hξ]

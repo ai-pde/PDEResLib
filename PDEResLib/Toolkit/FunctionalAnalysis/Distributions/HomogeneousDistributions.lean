@@ -378,7 +378,7 @@ theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsuppo
       simpa [smul_eq_mul] using locallyIntegrable_indicator_log.integrable_smul_right_of_hasCompactSupport
         hψ.2.continuous hψ.1
     exact hint.integrableOn.congr (Eventually.mono (ae_restrict_mem measurableSet_Ioi)
-      fun x (hx : x ∈ Ioi ε) ↦ by simp [if_pos (lt_trans hε (mem_Ioi.mp hx))])
+      fun x (hx : x ∈ Ioi ε) ↦ by simp [ite_eq_left (lt_trans hε (mem_Ioi.mp hx))])
   have hgint := hgint1.add hgint2
   have htend : Tendsto gfun atTop (nhds 0) := by
     obtain ⟨R, hR⟩ := (φ.2.1 : IsCompact _).isBounded.subset_closedBall 0
@@ -398,7 +398,7 @@ theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsuppo
       simp only [indicator_apply, mem_Ioi]
       by_cases hxε : ε < x
       · simp [hxε, lt_trans hε hxε]
-      · push_neg at hxε
+      · push Not at hxε
         simp only [show ¬(ε < x) from not_lt.mpr hxε, ite_false]
         by_cases hx : (0 : ℝ) < x
         · simp [hx, hφ_le x hx hxε]
@@ -412,12 +412,12 @@ theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsuppo
     rw [← integral_indicator measurableSet_Ioi]
     refine integral_congr_ae (ae_iff.mpr (measure_mono_null (fun x hx ↦ ?_)
       (measure_singleton ε)))
-    simp only [Set.mem_setOf_eq, Set.mem_singleton_iff] at hx ⊢
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff] at hx ⊢
     by_contra hne; exact hx (by
       simp only [indicator_apply, mem_Ioi]
       by_cases hxε : ε < x
       · simp [hxε, lt_trans hε hxε]
-      · push_neg at hxε
+      · push Not at hxε
         have hlt : x < ε := lt_of_le_of_ne hxε hne
         simp only [show ¬(ε < x) from not_lt.mpr hxε, ite_false]
         by_cases hx0 : (0 : ℝ) < x

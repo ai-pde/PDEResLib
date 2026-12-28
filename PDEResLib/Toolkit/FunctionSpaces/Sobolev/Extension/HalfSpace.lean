@@ -126,10 +126,10 @@ def evenExtensionDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   scaledExtensionDeriv ℓ v 1 Df
 
 theorem flatFold_of_pos {x : E} (hx : 0 < ℓ x) : flatFold ℓ v x = x :=
-  if_pos hx
+  ite_eq_left hx
 
 theorem flatFold_of_nonpos {x : E} (hx : ℓ x ≤ 0) : flatFold ℓ v x = flatReflect ℓ v x :=
-  if_neg (not_lt.2 hx)
+  ite_eq_right (not_lt.2 hx)
 
 theorem evenExtension_eq_comp {F : Type*} (f : E → F) :
     evenExtension ℓ v f = f ∘ flatFold ℓ v :=

@@ -1,6 +1,6 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.MacroscopicTransport
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.Seminorm
+import Mathlib.Analysis.Normed.Module.Seminorm.Basic
 
 /-!
 # Hypocoercive compensators, the modified entropy and its dissipation

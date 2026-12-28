@@ -324,7 +324,7 @@ lemma greens_second_identity_annulus_gen (Ω : Set E) [HasPDEDomain Ω] (n_Omega
 
   have h_int_S : IntegrableOn f (Metric.sphere x₀ ε) surfaceArea := by
     have h_f : Set.EqOn f (fun x ↦ ⟪F x, -(1 / ε) • (x - x₀)⟫_ℝ) (Metric.sphere x₀ ε) :=
-      fun x hx ↦ by dsimp [f, F, n_total]; rw [if_neg (Set.disjoint_right.mp h_disj hx), inner_sub_left, real_inner_smul_left, real_inner_smul_left]
+      fun x hx ↦ by dsimp [f, F, n_total]; rw [ite_eq_right (Set.disjoint_right.mp h_disj hx), inner_sub_left, real_inner_smul_left, real_inner_smul_left]
     have h_cont : ContinuousOn (fun x ↦ ⟪F x, -(1 / ε) • (x - x₀)⟫_ℝ) (Metric.sphere x₀ ε) :=
       ContinuousOn.inner (h_smooth_F.continuousOn.mono fun x hx ↦ frontier_subset_closure (h_front ▸ Or.inr hx)) (((continuous_id.sub continuous_const).const_smul (-(1 / ε))).continuousOn)
     exact (integrableOn_of_continuousOn_compact_finite_measure (isCompact_sphere x₀ ε) isClosed_sphere.measurableSet h_meas_sphere h_cont).congr_fun h_f.symm isClosed_sphere.measurableSet
@@ -333,9 +333,9 @@ lemma greens_second_identity_annulus_gen (Ω : Set E) [HasPDEDomain Ω] (n_Omega
     integrableOn_greens_f_frontier_within_gen Ω n_total x₀ ε hε h_subset u v h_bound
       (ne_of_lt (PDEDomain.surfaceArea_frontier_lt_top HasPDEDomain.is_open h_bound h_c1))
       (hu.mono h_closure_subset) (hv.mono h_closure_subset)
-      (h_cont_nΩ.congr fun x hx ↦ by simp only [n_total, if_pos hx])
+      (h_cont_nΩ.congr fun x hx ↦ by simp only [n_total, ite_eq_left hx])
 
   rw [h_thm, h_front, setIntegral_union h_disj isClosed_sphere.measurableSet h_int_Ω h_int_S]
   congr 1
-  · exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ by dsimp [f, n_total]; rw [if_pos hx]
-  · exact setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ by dsimp [f, n_total]; rw [if_neg (fun h ↦ h_disj.le_bot ⟨h, hx⟩)]
+  · exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ by dsimp [f, n_total]; rw [ite_eq_left hx]
+  · exact setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ by dsimp [f, n_total]; rw [ite_eq_right (fun h ↦ h_disj.le_bot ⟨h, hx⟩)]

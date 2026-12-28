@@ -49,14 +49,14 @@ theorem eLpNorm_top_le_of_forall_eLpNorm_natCast_le {g : α → G} (hg : AEStron
   rcases eq_or_ne C ⊤ with rfl | hC
   · exact le_top
   rw [eLpNorm_exponent_top (by fun_prop)]
-  refine eLpNormEssSup_le_of_ae_enorm_bound ?_
+  refine eLpNormEssSup_le_of_ae_eNorm_bound ?_
   by_contra hne
   rw [ae_iff] at hne
   -- the set `{C < ‖g‖}` is the union of the sets `{C + 1/n ≤ ‖g‖}`
   set S : ℕ → Set α := fun n ↦ {x | C + (n : ℝ≥0∞)⁻¹ ≤ ‖g x‖ₑ}
   have hU : {x | ¬‖g x‖ₑ ≤ C} = ⋃ n, S n := by
     ext x
-    simp only [mem_setOf_eq, not_le, mem_iUnion, S]
+    simp only [mem_ofPred_eq, not_le, mem_iUnion, S]
     constructor
     · intro hx
       obtain ⟨n, hn⟩ := ENNReal.exists_inv_nat_lt (tsub_pos_of_lt hx).ne'
@@ -71,9 +71,9 @@ theorem eLpNorm_top_le_of_forall_eLpNorm_natCast_le {g : α → G} (hg : AEStron
     apply hn
     have : S n = ∅ := by
       ext x
-      simp only [S, mem_setOf_eq, mem_empty_iff_false, iff_false, not_le]
+      simp only [S, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_le]
       rw [show C + (n : ℝ≥0∞)⁻¹ = ⊤ from hc]
-      exact enorm_lt_top
+      exact eNorm_lt_top
     rw [this, measure_empty]
   have hCc : C < c := ENNReal.lt_add_right hC (ENNReal.inv_ne_zero.2 (ENNReal.natCast_ne_top n))
   have hc0 : c ≠ 0 := (pos_of_gt hCc).ne'
@@ -171,7 +171,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
       (eLpNorm_weakFDeriv f ⊤ _).symm
   -- the pieces cover `A`
   rw [eLpNorm_exponent_top hgA]
-  refine eLpNormEssSup_le_of_ae_enorm_bound ?_
+  refine eLpNormEssSup_le_of_ae_eNorm_bound ?_
   have hU : ∀ᵐ x ∂μ.restrict (⋃ R, AR R), ‖g x‖ₑ ≤ ‖h‖ₑ * D := by
     rw [ae_restrict_iUnion_iff]
     intro R

@@ -300,7 +300,7 @@ theorem abs_le_cube_mp {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) {η R c A :
       ENNReal.ofReal (√(c⁻¹ * A)) := by
     intro T
     refine (PDEResLib.lintegral_le_sqrt_lintegral_sq hvol
-      (PDEResLib.contDiff_iteratedFDeriv_apply hv _ _).continuous.enorm.measurable.aemeasurable
+      (PDEResLib.contDiff_iteratedFDeriv_apply hv _ _).continuous.eNorm.measurable.aemeasurable
       ).trans ?_
     set F : Vel 3 → ℝ≥0∞ := fun Y ↦ ENNReal.ofReal (c⁻¹ *
       (bracket Y ^ η * ‖iteratedFDeriv ℝ T.card u Y‖ ^ 2))

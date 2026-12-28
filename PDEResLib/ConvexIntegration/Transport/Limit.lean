@@ -126,7 +126,7 @@ private theorem abs_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Meas
     eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1)
       hf.aestronglyMeasurable hg.aestronglyMeasurable
   rw [eLpNorm_one_eq_lintegral_eNorm h1.aestronglyMeasurable] at h
-  simpa only [Real.enorm_eq_ofReal_abs] using h
+  simpa only [Real.eNorm_eq_ofReal_abs] using h
 
 omit [DecidableEq ι] in
 /-- The norm of `∫ x, f x ∂(vol ι)` is bounded above by `(eLpNorm f 1 (vol ι)).toReal`. -/

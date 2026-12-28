@@ -46,7 +46,7 @@ theorem HasAngularTailBound.lintegral_small_physical_remainder_lineMap_le
   let Q (v w : Vel d) := lineMap v w a
   let J (v : Vel d) := ‖fderiv ℝ (fderiv ℝ H) v‖ₑ
   have hJ : Continuous J :=
-    ((hH.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)).enorm
+    ((hH.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)).eNorm
   let κ (t : ℝ) := (1 - t) * b + t * a
   have hκ : Continuous κ := ((continuous_const.sub continuous_id).mul continuous_const).add
     (continuous_id.mul continuous_const)
@@ -59,7 +59,7 @@ theorem HasAngularTailBound.lintegral_small_physical_remainder_lineMap_le
           (mul_le_mul_of_nonneg_left ha.2 ht.1)
         _ = 1 := by ring⟩
   have hpair := h.lintegral_physical_relative_min_average_postVel_mul_le hforward hd hs₀ hs hr
-    (ι := ι) κ hκ hκI hΦ.enorm hT.enorm hg.enorm hJ
+    (ι := ι) κ hκ hκI hΦ.eNorm hT.eNorm hg.eNorm hJ
   have hm := ((hH.fderiv_right (m := 1) (by norm_num)).continuous_fderiv
     (by norm_num)).aestronglyMeasurable (μ := (volume : Measure (Vel d)))
   simp only [J, eLpNorm_eNorm _ hm, eLpNorm_eNorm _ hT.aestronglyMeasurable,
@@ -72,7 +72,7 @@ theorem HasAngularTailBound.lintegral_small_physical_remainder_lineMap_le
   have hY : Measurable Y := hJ.measurable.comp (lineMap_continuous.measurable.comp hκ.measurable)
   change (if ‖w - v‖ ≤ r then ENNReal.ofReal c else 0) * _ ≤ _
   by_cases hcut : ‖w - v‖ ≤ r
-  · rw [if_pos hcut]
+  · rw [ite_eq_left hcut]
     have hsq : ‖w - v‖ ^ 2 ≤ r ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hcut _
     have hsub : Q v w - q v w = (a - b) • (w - v) := by
       simp only [q, Q, lineMap_apply_module', sub_smul]
@@ -184,7 +184,7 @@ theorem HasAngularTailBound.integral_cutoff_near_inputDifference_eq_sub_fderiv
     exact ((D.continuous.comp hw).clm_apply (continuous_fst.sub hw)).measurable
   have hbound (x : X) : |ψ ‖w x - x.1‖ * Δ x| ≤ 2 * SchwartzMap.seminorm ℝ 0 0 H := by
     by_cases hx : ‖w x - x.1‖ ≤ r
-    · simp only [ψ, if_pos hx, one_mul, Δ, ← Real.norm_eq_abs]
+    · simp only [ψ, ite_eq_left hx, one_mul, Δ, ← Real.norm_eq_abs]
       exact (norm_sub_le _ _).trans (by
         have h₁ := SchwartzMap.norm_le_seminorm ℝ H x.1
         have h₂ := SchwartzMap.norm_le_seminorm ℝ H (w x)
@@ -192,12 +192,12 @@ theorem HasAngularTailBound.integral_cutoff_near_inputDifference_eq_sub_fderiv
     · simp [ψ, hx]
   have hboundL (x : X) : |ψ ‖w x - x.1‖ * L x| ≤ SchwartzMap.seminorm ℝ 0 0 D * r := by
     by_cases hx : ‖w x - x.1‖ ≤ r
-    · simp only [ψ, if_pos hx, one_mul, ← Real.norm_eq_abs]
+    · simp only [ψ, ite_eq_left hx, one_mul, ← Real.norm_eq_abs]
       change ‖D (w x) (x.1 - w x)‖ ≤ _
       exact (ContinuousLinearMap.le_opNorm _ _).trans
         (mul_le_mul (SchwartzMap.norm_le_seminorm ℝ D (w x))
           (by simpa only [norm_sub_rev x.1 (w x)] using hx) (norm_nonneg _) (apply_nonneg _ _))
-    · simp only [ψ, if_neg hx, zero_mul, abs_zero]
+    · simp only [ψ, ite_eq_right hx, zero_mul, abs_zero]
       exact mul_nonneg (apply_nonneg _ _) hr.le
   have hint (F : X → ℝ) (hF : Measurable F) {M : ℝ}
       (hM : ∀ x, |ψ ‖w x - x.1‖ * F x| ≤ M) :

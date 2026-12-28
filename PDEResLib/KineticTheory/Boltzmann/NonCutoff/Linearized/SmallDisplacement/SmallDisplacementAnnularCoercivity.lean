@@ -77,7 +77,7 @@ private theorem annular_sq_le_difference_add_outgoing (q θ₀ R : ℝ) (hR : 1 
         have h_in : g vs = 0 := hs _ (by linarith)
         have h_out : g (postVelStar v vs σ) = 0 := hs _ hvs'
         simp [linearizedDifference, test, perturbationTest, collisionPair, h_in, h_out]
-      simp only [A, C, P, hvs, if_true, he]
+      simp only [A, C, P, hvs, ite_true, he]
       let a := test (collisionPair ((v, vs), σ)).1
       let b := test (collisionPair ((v, vs), σ)).2
       change ENNReal.ofReal (a ^ 2) ≤
@@ -89,7 +89,7 @@ private theorem annular_sq_le_difference_add_outgoing (q θ₀ R : ℝ) (hR : 1 
     · simp [A, hvs]
   · have hW : W ((v, vs), σ) = 0 := by
       unfold W displacementWindowDensity
-      exact if_neg fun h ↦ hz h.2.2.2
+      exact ite_eq_right fun h ↦ hz h.2.2.2
     rw [hW, zero_mul, zero_mul]
 
 /-- A sufficiently large displacement window controls the full weighted norm of
@@ -229,14 +229,14 @@ theorem exists_annular_collisionDifference_le (hd : 2 ≤ d) {p : ℝ}
       C * ENNReal.ofReal (hi ^ (d - 1)) * ∫⁻ v, ENNReal.ofReal (u v ^ 2) := by
     have he := lintegral_displacementWindow_incoming_sq_partner (d := d)
       q θ₀ lo hi hg (S := univ) MeasurableSet.univ
-    simp only [mem_univ, if_true] at he
+    simp only [mem_univ, ite_true] at he
     change (∫⁻ x : Z, ENNReal.ofReal (perturbationTest g (collisionPair x).1 ^ 2)
       ∂displacementWindowMeasure q θ₀ lo hi) ≤ _
     rw [he, ← lintegral_const_mul _ ((hu.pow_const 2).ennreal_ofReal)]
     apply lintegral_mono
     intro v
     have hf := mul_le_mul_left (hfreq θ₀ lo hi 0 hhi le_rfl v) (ENNReal.ofReal (g v ^ 2))
-    simp only [norm_nonneg, if_true, zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, neg_zero,
+    simp only [norm_nonneg, ite_true, zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, neg_zero,
       Real.exp_zero, mul_one] at hf
     rw [mul_assoc, ofReal_sq_removeVelocityWeight] at hf
     exact hf

@@ -159,7 +159,7 @@ theorem eLpNorm_fderiv_mul_self_le {φ : E → ℝ} (hφ : ContDiff ℝ 1 φ) :
     (continuous_const.mul hφ.continuous).aestronglyMeasurable
     (hφ.continuous_fderiv one_ne_zero).aestronglyMeasurable).trans (le_of_eq ?_)
   have e2 : ((fun _ ↦ (2 : ℝ)) * φ) = (2 : ℝ) • φ := rfl
-  rw [e2, eLpNorm_const_smul, Real.enorm_of_nonneg zero_le_two, ENNReal.ofReal_ofNat, mul_assoc]
+  rw [e2, eLpNorm_const_smul, Real.eNorm_of_nonneg zero_le_two, ENNReal.ofReal_ofNat, mul_assoc]
 
 /-- **Ladyzhenskaya's inequality**, `n = 2`: `‖φ‖₄ ≤ C ‖φ‖₂^{1/2} ‖Dφ‖₂^{1/2}` on `C¹_c(E)`. -/
 theorem exists_eLpNorm_four_le_of_finrank_eq_two (μ : Measure E) [μ.IsAddHaarMeasure]

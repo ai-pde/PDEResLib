@@ -76,7 +76,7 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
   -- the normalised restrictions and their marginals
   set P : Fin (n + 1) → Measure (X × Y) := fun i ↦ (m i)⁻¹ • π.restrict (R i) with hP
   have hPapp : ∀ i t, MeasurableSet t → P i t = (m i)⁻¹ * π (t ∩ R i) := fun i t ht ↦ by
-    simp only [hP, Measure.smul_apply, Measure.restrict_apply ht, smul_eq_mul]
+    simp only [hP, smul_apply, Measure.restrict_apply ht, smul_eq_mul]
   have hPprob : ∀ i, IsProbabilityMeasure (P i) := fun i ↦ ⟨by
     rw [hPapp i univ MeasurableSet.univ, univ_inter]
     exact ENNReal.inv_mul_cancel (hm0 i) (hmT i)⟩
@@ -115,9 +115,9 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
   set Q : Fin (n + 1) → Measure (X × Y) := fun i ↦ (μh (i + 1)).prod (νh i) with hQ
   set B : Measure (X × Y) := s • ∑ i, Q i with hBdef
   have hAapp : ∀ t, A t = s * ∑ i, P i t := fun t ↦ by
-    simp only [hAdef, Measure.smul_apply, Measure.finsetSum_apply, smul_eq_mul]
+    simp only [hAdef, smul_apply, sum_apply, smul_eq_mul]
   have hBapp : ∀ t, B t = s * ∑ i, Q i t := fun t ↦ by
-    simp only [hBdef, Measure.smul_apply, Measure.finsetSum_apply, smul_eq_mul]
+    simp only [hBdef, smul_apply, sum_apply, smul_eq_mul]
   have hAle : A ≤ π := by
     refine Measure.le_iff.mpr fun t ht ↦ ?_
     rw [hAapp t]
@@ -144,8 +144,8 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
       exact (Fintype.sum_equiv (Equiv.addRight 1) _ _ fun i ↦ rfl).symm
     ext t ht
     rw [Measure.map_apply measurable_fst ht, Measure.map_apply measurable_fst ht,
-      Measure.add_apply]
-    conv_rhs => rw [← hsub, Measure.add_apply]
+      add_apply]
+    conv_rhs => rw [← hsub, add_apply]
     rw [hAB t ht]
   · have hAB : ∀ t, MeasurableSet t → A (Prod.snd ⁻¹' t) = B (Prod.snd ⁻¹' t) := fun t ht ↦ by
       rw [hAapp, hBapp]
@@ -156,8 +156,8 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
         Measure.map_apply measurable_snd ht, Set.univ_prod]
     ext t ht
     rw [Measure.map_apply measurable_snd ht, Measure.map_apply measurable_snd ht,
-      Measure.add_apply]
-    conv_rhs => rw [← hsub, Measure.add_apply]
+      add_apply]
+    conv_rhs => rw [← hsub, add_apply]
     rw [hAB t ht]
   -- the cost
   · have hsplit : transportCost C π = transportCost C (π - A) + ∫⁻ w, C w ∂A := by

@@ -43,7 +43,7 @@ theorem ae_abs_le_toReal_eLpNorm_top {μ : Measure (Fin d → ℝ)} {f : (Fin d 
     (hf : eLpNorm f ⊤ μ ≠ ⊤) :
     ∀ᵐ x ∂μ, |f x| ≤ (eLpNorm f ⊤ μ).toReal := by
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with x hx
-  rw [← eLpNorm_exponent_top (aestronglyMeasurable_of_eLpNorm_ne_top hf), Real.enorm_eq_ofReal_abs] at hx
+  rw [← eLpNorm_exponent_top (aestronglyMeasurable_of_eLpNorm_ne_top hf), Real.eNorm_eq_ofReal_abs] at hx
   have h2 : ENNReal.ofReal |f x| ≤ ENNReal.ofReal (eLpNorm f ⊤ μ).toReal := by
     rw [ENNReal.ofReal_toReal hf]
     exact hx
@@ -148,9 +148,9 @@ theorem lipschitzWith_mollify_of_weakDeriv_bounded (v : WkpU d 1 ⊤ univ isOpen
       |(WkpU.weakDeriv v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x| ≤ L)
     (φ : ContDiffBump (0 : Fin d → ℝ)) :
     LipschitzWith ((d : ℝ) * L).toNNReal (mollify φ univ v.val.val) := by
-  refine lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) ?_ fun x ↦ ?_
+  refine lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ) ?_ fun x ↦ ?_
   · exact (mollify_contDiff φ isOpen_univ (WkpU.memLp v) (n := 1)).differentiable (by simp)
-  · rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ (by positivity)]
+  · rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ (by positivity)]
     exact norm_fderiv_mollify_le_of_weakDeriv_bounded v hL hv φ x
 
 /-! ### The Lipschitz representative -/

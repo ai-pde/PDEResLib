@@ -162,7 +162,7 @@ theorem hasFDerivAt_coord_qpsi (s : ℝ) (X : Vel 3) (α : ℝ) (β : Vel 3) (γ
   simp only [add_apply, smul_apply, smul_eq_mul,
     ContinuousLinearMap.comp_apply, PiLp.proj_apply, ContinuousLinearMap.id_apply,
     fderiv_qpsi, inner_smul_right, EuclideanSpace.inner_single_right,
-    PiLp.single_apply, if_true]
+    PiLp.single_apply, ite_true]
   simp only [one_mul, mul_one, real_inner_comm, conj_trivial]
   ring
 

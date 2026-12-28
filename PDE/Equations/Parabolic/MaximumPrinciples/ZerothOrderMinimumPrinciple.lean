@@ -101,7 +101,7 @@ theorem nonneg_of_supersolution_zeroth_order {U : Set (EuclideanSpace ℝ (Fin n
       have ht₀_Ioc : p₀.2 ∈ Ioc 0 T :=
         ⟨lt_of_le_of_ne ht₀_Icc.1 fun h ↦ hp₀_pb (Or.inl ⟨hx₀_cl, h.symm⟩), ht₀_Icc.2⟩
       by_contra hw_neg
-      push_neg at hw_neg
+      push Not at hw_neg
       have hv_neg : v p₀.1 p₀.2 < 0 := by linarith [mul_nonneg hε.le ht₀_Icc.1]
       have hcv_np : c p₀.1 p₀.2 * v p₀.1 p₀.2 ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos (hc p₀.1 hx₀_U p₀.2 ht₀_Ioc) hv_neg.le

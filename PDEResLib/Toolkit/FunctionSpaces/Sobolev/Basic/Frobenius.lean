@@ -756,7 +756,7 @@ theorem norm_toFrobenius_continuousMultilinearCurryFin1_symm (ℓ : E₂ →L[�
     set g : E₂ := ∑ k, ℓ (b k) • b k
     have hk : ∀ k, ⟪b k, g⟫ = ℓ (b k) := fun k ↦ by
       simp_rw [g, inner_sum, real_inner_smul_right, orthonormal_iff_ite.mp b.orthonormal,
-        mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, if_pos (mem_univ _)]
+        mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, ite_eq_left (mem_univ _)]
     have hN : N ^ 2 = ℓ g := by
       simp [N, g, norm_toFrobenius_sq_of_fin_one b, map_sum, sq]
     have hg : ‖g‖ = N := by

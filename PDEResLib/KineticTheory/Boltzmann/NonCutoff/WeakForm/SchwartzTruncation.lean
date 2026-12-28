@@ -29,7 +29,7 @@ theorem HasAngularTailBound.tendsto_signedWeakCollision_angularTruncation_schwar
   let D₂ := SchwartzMap.fderivCLM ℝ (Vel d) (Vel d →L[ℝ] ℂ) D
   let L : ℝ≥0 := ⟨SchwartzMap.seminorm ℝ 0 0 D₂, apply_nonneg _ _⟩
   have hL : LipschitzWith L (fderiv ℝ T) := by
-    refine lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) ?_ ?_
+    refine lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ) ?_ ?_
     · exact D.differentiable
     · intro v
       change ‖D₂ v‖₊ ≤ L

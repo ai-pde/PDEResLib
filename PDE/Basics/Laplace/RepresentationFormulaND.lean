@@ -701,14 +701,14 @@ theorem green_representation (hm : 2 ≤ m) {Ω : Set (EN m)} (hΩ : IsOpen Ω)
   have hPhi_int_B : IntegrableOn (fun y ↦ Phi m (y - x) * laplacian u y) (Metric.ball x δ) :=
     integrableOn_Phi_sub_mul hm x δ (hlap_cont.mono hBO)
   have hPhi_int_D : IntegrableOn (fun y ↦ Phi m (y - x) * laplacian u y) (Ω \ Metric.ball x δ) := by
-    refine ((hint.mono_set diff_subset).neg).congr_fun ?_ (hΩ.measurableSet.diff measurableSet_ball)
+    refine ((hint.mono_set sdiff_subset).neg).congr_fun ?_ (hΩ.measurableSet.diff measurableSet_ball)
     intro y hy
     simp only [Pi.neg_apply]
     rw [hlapU y (hdiffU hy), hw_eq y (le_of_lt (hdiffU hy))]
     ring
   have hPhi_int : IntegrableOn (fun y ↦ Phi m (y - x) * laplacian u y) Ω := by
     have := hPhi_int_D.union hPhi_int_B
-    rwa [diff_union_of_subset (Metric.ball_subset_closedBall.trans hBΩ)] at this
+    rwa [sdiff_union_of_subset (Metric.ball_subset_closedBall.trans hBΩ)] at this
   have hsplit2 := setIntegral_sdiff measurableSet_ball hPhi_int (Metric.ball_subset_closedBall.trans hBΩ)
   -- assemble
   rw [hD] at hsplit

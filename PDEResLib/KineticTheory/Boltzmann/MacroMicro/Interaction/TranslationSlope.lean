@@ -77,8 +77,8 @@ theorem norm_momentSlope_le {f g : L} {v : E}
   have hh := h.eLpNorm_slope_le (A := univ) (t := t) (p := 2) (fun _ _ _ _ ↦ by simp)
     (by norm_num)
   simp only [Opens.coe_top, Measure.restrict_univ] at hh
-  rw [← eLpNorm_congr_ae (momentSlope_apply_ae v t f), ← Lp.enorm_def, ← Lp.enorm_def] at hh
-  simpa only [toReal_enorm] using ENNReal.toReal_mono enorm_ne_top hh
+  rw [← eLpNorm_congr_ae (momentSlope_apply_ae v t f), ← Lp.eNorm_def, ← Lp.eNorm_def] at hh
+  simpa only [toReal_eNorm] using ENNReal.toReal_mono eNorm_ne_top hh
 
 /-- Spatial slopes converge strongly to the weak directional derivative. -/
 theorem tendsto_momentSlope {f g : L} {v : E}
@@ -91,12 +91,12 @@ theorem tendsto_momentSlope {f g : L} {v : E}
   simp only [Measure.restrict_univ] at hh
   have he (t : ℝ) : ‖momentSlope v t f - g‖ₑ =
       eLpNorm (fun x ↦ t⁻¹ • (f (x + t • v) - f x) - g x) 2 μ := by
-    rw [Lp.enorm_def]
+    rw [Lp.eNorm_def]
     exact eLpNorm_congr_ae ((Lp.coeFn_sub (momentSlope v t f) g).trans
       ((momentSlope_apply_ae v t f).sub EventuallyEq.rfl))
   simp_rw [← he] at hh
   apply tendsto_iff_norm_sub_tendsto_zero.mpr
-  simpa only [Function.comp_def, toReal_enorm, ENNReal.toReal_zero]
+  simpa only [Function.comp_def, toReal_eNorm, ENNReal.toReal_zero]
     using (ENNReal.continuousAt_toReal ENNReal.zero_ne_top).tendsto.comp hh
 
 end KineticTheory.Boltzmann

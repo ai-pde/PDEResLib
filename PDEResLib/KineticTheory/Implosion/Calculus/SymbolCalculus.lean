@@ -385,7 +385,7 @@ theorem dsym_normSq : IsDSymbol (Background.SpAux.Adm B) (gX Wt) gV (fun _ _ _ �
   have e : (jv j X V)⁻¹ ^ 2 * jv j X V = (jv j X V)⁻¹ := by field_simp
   rw [e, mul_one]
   have : (jv j X V)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ h1
-  have : (jv j X V)⁻¹ * (jv j X V)⁻¹ ≤ 1 := mul_le_one₀ this (by positivity) this
+  have : (jv j X V)⁻¹ * (jv j X V)⁻¹ ≤ 1 := (mul_le_of_le_one_left (by positivity) this).trans this
   have : jv j X V * (jv j X V)⁻¹ = 1 := mul_inv_cancel₀ h0.ne'
   linarith
 

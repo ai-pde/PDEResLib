@@ -264,7 +264,7 @@ theorem exists_weakSolution_secondOrder_bound (G : GelfandTriple V H) (B : Basis
           (fun t ↦ ∫ s in (0 : ℝ)..t, ‖f s‖ ^ 2)) (Icc 0 T)
         have hi : IntegrableOn (fun t ↦ ‖f t‖ ^ 2) (uIcc 0 T) volume := by
           rw [uIcc_of_le hT.le]
-          exact (integrableOn_Icc_iff_integrableOn_Ioc enorm_ne_top).2 hf.norm.integrable_sq
+          exact (integrableOn_Icc_iff_integrableOn_Ioc eNorm_ne_top).2 hf.norm.integrable_sq
         have hi' := intervalIntegral.continuousOn_primitive_interval hi
         rw [uIcc_of_le hT.le] at hi'
         exact continuousOn_const.add hi'

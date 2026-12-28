@@ -116,9 +116,9 @@ theorem eLpNorm_conv_two_le {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm : Integ
     (hC₀ : ∀ w, ‖m w‖ ≤ C₀) {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : Integrable f) :
     eLpNorm (conv (𝓕⁻ m) f) 2 volume ≤ ENNReal.ofReal C₀ * eLpNorm f 2 volume := by
   have hC₀0 : 0 ≤ C₀ := nonneg_of_norm_le hC₀
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (aestronglyMeasurable_conv_fourierInv hm hf.aestronglyMeasurable),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hf.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
   have h := lintegral_enorm_conv_fourierInv_sq_le hm hC₀ hf
@@ -264,7 +264,7 @@ theorem lintegral_enorm_dualTest_rpow (h : EuclideanSpace ℝ (Fin n) → ℂ) {
       ← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _) hq0,
       ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by linarith),
       ← Real.rpow_mul (norm_nonneg _), hpq.sub_one_mul_conj]
-  · rw [indicator_of_notMem hx, indicator_of_notMem hx, enorm_zero,
+  · rw [indicator_of_notMem hx, indicator_of_notMem hx, eNorm_zero,
       ENNReal.zero_rpow_of_pos (by linarith)]
 
 /-- **Duality**: if `K̃ ∗ ·` is strong type `(q,q)` on integrable functions with constant `C'`,
@@ -280,7 +280,7 @@ theorem lintegral_rpow_conv_le_of_dual {K : EuclideanSpace ℝ (Fin n) → ℂ} 
   have hc : Continuous h := continuous_conv_of_continuous hKc hK hf
   have hM : ∀ x, ‖h x‖ ≤ M * ∫ y, ‖f y‖ := fun x ↦ norm_conv_le hK hf x
   have hp0 : 0 ≤ p := by linarith
-  rw [lintegral_eq_iSup_ball (hc.measurable.enorm.pow_const p)]
+  rw [lintegral_eq_iSup_ball (hc.measurable.eNorm.pow_const p)]
   refine iSup_le fun R ↦ ?_
   set S := ∫⁻ x in ball (0 : EuclideanSpace ℝ (Fin n)) R, ‖h x‖ₑ ^ p with hS
   have hSfin : S ≠ ∞ := by
@@ -298,15 +298,15 @@ theorem lintegral_rpow_conv_le_of_dual {K : EuclideanSpace ℝ (Fin n) → ℂ} 
         ∫ y, f y * (starRingEnd ℂ) (conv (adjKernel K) (dualTest h p R) y) :=
       integral_conv_mul_conj hKc hK hf hg
     rw [e]
-    refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
-    simp_rw [enorm_mul, RCLike.enorm_conj]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
+    simp_rw [eNorm_mul, RCLike.eNorm_conj]
   -- Hölder
   have h2 : ∫⁻ x, ‖f x‖ₑ * ‖conv (adjKernel K) (dualTest h p R) x‖ₑ ≤
       (∫⁻ x, ‖f x‖ₑ ^ p) ^ (1 / p) *
         (∫⁻ x, ‖conv (adjKernel K) (dualTest h p R) x‖ₑ ^ q) ^ (1 / q) :=
-    ENNReal.lintegral_mul_le_Lp_mul_Lq volume hpq hf.aestronglyMeasurable.enorm
+    ENNReal.lintegral_mul_le_Lp_mul_Lq volume hpq hf.aestronglyMeasurable.eNorm
       (continuous_conv_of_continuous (continuous_adjKernel hKc)
-        (fun z ↦ by rw [norm_adjKernel]; exact hK _) hg).measurable.enorm.aemeasurable
+        (fun z ↦ by rw [norm_adjKernel]; exact hK _) hg).measurable.eNorm.aemeasurable
   -- the strong `(q,q)` bound for `K̃` and `∫ |g_R|^q = S`
   have h3 : (∫⁻ x, ‖conv (adjKernel K) (dualTest h p R) x‖ₑ ^ q) ≤ ENNReal.ofReal C' * S := by
     rw [hS, ← lintegral_enorm_dualTest_rpow h hpq hp2 R]
@@ -401,8 +401,8 @@ theorem eLpNorm_le_of_lintegral_rpow_le {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp2 : 
     (hg : AEStronglyMeasurable g volume) (hf : AEStronglyMeasurable f volume)
     (h : ∫⁻ x, ‖g x‖ₑ ^ p.toReal ≤ ENNReal.ofReal C * ∫⁻ x, ‖f x‖ₑ ^ p.toReal) :
     eLpNorm g p volume ≤ ENNReal.ofReal (C ^ (1 / p.toReal)) * eLpNorm f p volume := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2 hg,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2 hf,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp2 hg,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp2 hf,
     ← ENNReal.ofReal_rpow_of_nonneg hC (by positivity),
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   exact ENNReal.rpow_le_rpow h (by positivity)

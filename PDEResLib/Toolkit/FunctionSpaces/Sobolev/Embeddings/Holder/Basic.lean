@@ -237,7 +237,7 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
       calc ‖ψ k y‖ = ‖f y + (ψ k y - f y)‖ := by congr 1; abel
         _ ≤ _ := norm_add_le _ _
     refine le_of_tendsto_of_tendsto' (b := (atTop : Filter ℕ)) ?_ ?_ hk
-    · exact ENNReal.Tendsto.const_mul ((continuous_enorm.tendsto _).comp (hg x))
+    · exact ENNReal.Tendsto.const_mul ((continuous_eNorm.tendsto _).comp (hg x))
         (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by positivity) measure_ball_lt_top.ne))
     · have := (tendsto_const_nhds (x := eLpNorm f p (μ.restrict (ball x r)))).add hψf
       have h2 := ENNReal.Tendsto.const_mul
@@ -259,7 +259,7 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
         eLpNorm (fun x ↦ fderiv ℝ (ψ k) x - Df x) p μ) := fun k ↦
       (enorm_sub_le_of_ball (μ := μ) isOpen_univ (hψc k).contDiffOn (subset_univ _) hp1
         hnp).trans (mul_le_mul_right (hDloc B k) _)
-    refine le_of_tendsto_of_tendsto' ((continuous_enorm.tendsto _).comp ((hg x).sub (hg y))) ?_ hk
+    refine le_of_tendsto_of_tendsto' ((continuous_eNorm.tendsto _).comp ((hg x).sub (hg y))) ?_ hk
     simpa using ENNReal.Tendsto.const_mul (tendsto_const_nhds.add hψD) (Or.inr hKt)
 
 omit [BorelSpace E] in
@@ -302,7 +302,7 @@ theorem MemWkp.exists_holderWith_ae_eq (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p
       (Eventually.of_forall fun x ↦ norm_weakFDeriv f x)
   have hDf := hD.eLpNorm_ne_top
   refine ⟨g, hgf, fun x y ↦ ?_, fun x ↦ le_rpow_neg_mul_of_mul_le ?_⟩
-  · rw [edist_eq_enorm_sub, ENNReal.coe_toNNReal (ENNReal.mul_ne_top (ENNReal.mul_ne_top
+  · rw [eDist_eq_eNorm_sub, ENNReal.coe_toNNReal (ENNReal.mul_ne_top (ENNReal.mul_ne_top
       (ENNReal.mul_ne_top (by simp) (ENNReal.rpow_ne_top_of_ne_zero hB1.ne'
         measure_ball_lt_top.ne)) ENNReal.ofReal_ne_top) hDf), Real.coe_toNNReal _ (by linarith),
       edist_dist, ENNReal.ofReal_rpow_of_nonneg dist_nonneg (by linarith), dist_eq_norm]
@@ -346,7 +346,7 @@ theorem MemWkp.eLpNorm_top_le (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hpt : 
   obtain ⟨g, hgf, -, hsup⟩ := hf.exists_holderWith_ae_eq hp1 hpt hnp
   rw [← eLpNorm_congr_ae hgf,
     eLpNorm_exponent_top (hf.memLp_top.aestronglyMeasurable.congr hgf.symm)]
-  exact eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall hsup)
+  exact eLpNormEssSup_le_of_ae_eNorm_bound (Eventually.of_forall hsup)
 
 /-! ### `W₀^{1,p}(Ω; F)` -/
 
@@ -436,7 +436,7 @@ theorem tendsto_eLpNorm_restrict_ball [Nontrivial E] {G : Type*} [NormedAddCommG
     (tendsto_setLIntegral_zero hlin hmeas)
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at h2
   refine h2.congr fun r ↦ ?_
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (hum.mono_measure Measure.restrict_le_self)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (hum.mono_measure Measure.restrict_le_self)]
   rfl
 
 /-- **The Hölder modulus is `o(‖h‖^α)`**, `α = 1 - n/p`: for `f ∈ W^{1,p}(E; F)`, `n < p < ∞`,
@@ -502,7 +502,7 @@ theorem MemWkp.tendsto_sub_div_rpow (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (
           exact eLpNorm_mono_measure _ (Measure.restrict_mono hsub le_rfl)
   have h3 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (ENNReal.mul_ne_top hKt (hLt _))) h2
-  rw [toReal_enorm, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)] at h3
+  rw [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)] at h3
   rw [div_le_iff₀ (by positivity)]
   linarith
 

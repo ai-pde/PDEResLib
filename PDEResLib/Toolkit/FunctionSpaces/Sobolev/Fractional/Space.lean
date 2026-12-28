@@ -363,14 +363,14 @@ def fracDiffQuotLp (u : WspSpace μ Ω p s F) :
 /-- For integer `s`, `fracDiffQuotLp u = 0`. -/
 theorem fracDiffQuotLp_of_fract_eq_zero (hs : Int.fract s = 0) (u : WspSpace μ Ω p s F) :
     u.fracDiffQuotLp = 0 :=
-  dif_pos hs
+  dite_eq_left hs
 
 /-- For noninteger `s`, `fracDiffQuotLp u` is a.e. the difference quotient of
 `D^k u ∈ Lᵖ(Ω; FrobeniusMultilinear E F k)`. -/
 theorem coeFn_fracDiffQuotLp (hs : Int.fract s ≠ 0) (u : WspSpace μ Ω p s F) :
     (u.fracDiffQuotLp : E × E → FrobeniusMultilinear E F ⌊s⌋₊) =ᵐ[(μ.restrict Ω).prod
       (μ.restrict Ω)] fracDiffQuot p (Int.fract s) (u.toWkpSpace.derivLp ⌊s⌋₊ le_rfl) := by
-  rw [fracDiffQuotLp, dif_neg hs]
+  rw [fracDiffQuotLp, dite_eq_right hs]
   exact MemLp.coeFn_toLp _
 
 /-- For noninteger `s`, `fracDiffQuotLp u` is a.e. the difference quotient of the weak
@@ -385,7 +385,7 @@ theorem coeFn_fracDiffQuotLp' (hs : Int.fract s ≠ 0) (u : WspSpace μ Ω p s F
 the Gagliardo seminorm `[D^k u]_{W^{σ,p}(Ω)}`. -/
 theorem enorm_fracDiffQuotLp (hs : Int.fract s ≠ 0) (u : WspSpace μ Ω p s F) :
     ‖u.fracDiffQuotLp‖ₑ = homogeneousWspENorm μ Ω p s u := by
-  rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_fracDiffQuotLp hs u)]
+  rw [Lp.eNorm_def, eLpNorm_congr_ae (coeFn_fracDiffQuotLp hs u)]
   exact (u.toWkpSpace.homogeneousWspENorm_eq_fracDiffENorm_derivLp hs).symm
 
 /-- `fracDiffQuotLp` is additive. -/
@@ -641,7 +641,7 @@ theorem toLp_toWkpSpaceOfLE {k : ℕ} (hk : (k : ℝ) ≤ s) (u : WspSpace μ Ω
 theorem norm_toWkpSpaceOfLE_le {k : ℕ} (hk : (k : ℝ) ≤ s) :
     ‖toWkpSpaceOfLE μ Ω p F hk‖ ≤ 1 :=
   (ContinuousLinearMap.opNorm_comp_le _ _).trans
-    (mul_le_one₀ (WkpSpace.norm_inclusion_le _) (norm_nonneg _) norm_toWkpSpaceCLM_le)
+    ((mul_le_of_le_one_left (norm_nonneg _) (WkpSpace.norm_inclusion_le _)).trans norm_toWkpSpaceCLM_le)
 
 variable (μ Ω p F) in
 /-- **Integer order**: for `Int.fract s = 0`, `W^{s,p}(Ω; F)` is isometric to

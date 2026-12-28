@@ -85,7 +85,7 @@ lemma measure_sphere_scaling (r : ℝ) (hr_pos : 0 < r) :
     exact ⟨fun hx ↦ ⟨r⁻¹ • x, by simp [norm_smul, abs_of_pos hr_pos, hx, inv_mul_cancel₀ hr_pos.ne'], by simp [smul_smul, mul_inv_cancel₀ hr_pos.ne']⟩, fun ⟨y, hy, hyx⟩ ↦ by simp [norm_smul, abs_of_pos hr_pos, hy,← hyx]⟩
   rw [h_scaling,
     MeasureTheory.euclideanHausdorffMeasure_homothety_image 2 (0 : E) hr_pos.ne',
-    ENNReal.smul_def, smul_eq_mul, nnnorm_of_nonneg hr_pos.le,
+    ENNReal.smul_def, smul_eq_mul, nnNorm_of_nonneg hr_pos.le,
     ENNReal.ofReal_pow hr_pos.le, ENNReal.ofReal_eq_coe_nnreal hr_pos.le]
   simp [ENNReal.coe_pow]
 
@@ -94,7 +94,7 @@ lemma surfaceArea_sphere_scaled (x₀ : E) {r : ℝ} (hr_pos : 0 < r) :
   unfold surfaceArea
   rw [sphere_eq_homothety_image_unit_sphere x₀ hr_pos,
     MeasureTheory.euclideanHausdorffMeasure_homothety_image 2 x₀ hr_pos.ne',
-    ENNReal.smul_def, smul_eq_mul, nnnorm_of_nonneg hr_pos.le, ENNReal.ofReal_pow hr_pos.le,
+    ENNReal.smul_def, smul_eq_mul, nnNorm_of_nonneg hr_pos.le, ENNReal.ofReal_pow hr_pos.le,
     ENNReal.ofReal_eq_coe_nnreal hr_pos.le]
   simp [ENNReal.coe_pow]
 
@@ -233,7 +233,7 @@ lemma h_fin_area_sphere_a (a : E) (ε : ℝ) :
       MeasureTheory.Measure.nullSingletonClass_hausdorff (X := E) (d := 2) (by norm_num)
     have h1 : surfaceArea {a} = 0 := by
       unfold surfaceArea
-      rw [Measure.euclideanHausdorffMeasure_def, Measure.smul_apply, ENNReal.smul_def,
+      rw [Measure.euclideanHausdorffMeasure_def, smul_apply, ENNReal.smul_def,
         smul_eq_mul, measure_singleton a, mul_zero]
     rw [h1]
     exact ENNReal.zero_ne_top
@@ -251,7 +251,7 @@ lemma h_fin_area_sphere_b (b : E) (ε : ℝ) :
       MeasureTheory.Measure.nullSingletonClass_hausdorff (X := E) (d := 2) (by norm_num)
     have h1 : surfaceArea {b} = 0 := by
       unfold surfaceArea
-      rw [Measure.euclideanHausdorffMeasure_def, Measure.smul_apply, ENNReal.smul_def,
+      rw [Measure.euclideanHausdorffMeasure_def, smul_apply, ENNReal.smul_def,
         smul_eq_mul, measure_singleton b, mul_zero]
     rw [h1]
     exact ENNReal.zero_ne_top
@@ -280,7 +280,7 @@ lemma sphere_integral_map_measure (x₀ : E) (r : ℝ) (hr : 0 < r) :
     rw [Set.range_eq_univ.mpr h_surj, MeasureTheory.Measure.restrict_univ] at h
     exact h
   ext s hs
-  rw [MeasureTheory.Measure.map_apply h_meas_smul hs, MeasureTheory.Measure.smul_apply]
+  rw [MeasureTheory.Measure.map_apply h_meas_smul hs, smul_apply]
   have h_pre : (fun x ↦ (1 / r) • x) ⁻¹' s = r • s := by
     ext x; simp only [Set.mem_preimage, Set.mem_smul_set]; constructor
     · intro hx; exact ⟨(1 / r) • x, hx, by rw [smul_smul, mul_one_div, div_self hr.ne', one_smul]⟩
@@ -487,7 +487,7 @@ lemma integral_ball_tendsto_zero_sphere (F : E → ℝ) (hF : Integrable F volum
         by_cases hx : x ∈ Metric.ball (0 : E) ε <;> simp [Set.indicator, hx]) hF.norm ?_
     have h_ae : ∀ᵐ x : E ∂volume, x ≠ 0 := by
       rw [ae_iff]; have : {a : E | ¬a ≠ 0} = {0} := by ext; simp
-      simp_all only [ne_eq, Decidable.not_not, setOf_eq_eq_singleton, measure_singleton]
+      simp_all only [ne_eq, Decidable.not_not, ofPred_eq_eq_singleton, measure_singleton]
     refine h_ae.mono fun x hx ↦ tendsto_const_nhds.congr' ?_
     filter_upwards [nhdsWithin_le_nhds (isOpen_Iio.mem_nhds (norm_pos_iff.mpr hx))] with ε hε
     exact (Set.indicator_of_notMem (fun h ↦ not_lt_of_gt hε (by rwa [Metric.mem_ball, dist_zero_right] at h)) F).symm

@@ -454,7 +454,7 @@ theorem lintegral_enorm_fourier_sq [InnerProductSpace ℝ E] [FiniteDimensional 
     [BorelSpace E] (u : Lp F 2 (volume : Measure E)) :
     ∫⁻ ξ, ‖(𝓕 u : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 = ∫⁻ x, ‖u x‖ₑ ^ 2 := by
   rw [lintegral_enorm_sq_eq_enorm_sq, lintegral_enorm_sq_eq_enorm_sq]
-  exact congrArg (· ^ 2) ((Lp.fourierTransformₗᵢ E F).enorm_map u)
+  exact congrArg (· ^ 2) ((Lp.fourierTransformₗᵢ E F).eNorm_map u)
 
 omit [InnerProductSpace ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- `‖2πi t‖² = (2πt)²`. -/
@@ -477,7 +477,7 @@ theorem HasWeakLineDeriv.lintegral_enorm_sq_eq {f g : E → F}
     lintegral_congr_ae (hg.coeFn_toLp.mono fun x hx ↦ by simp only [hx])
   rw [h1, ← lintegral_enorm_fourier_sq]
   refine lintegral_congr_ae (((hasWeakLineDeriv_iff_fourier hf hg).1 h).mono fun ξ hξ ↦ ?_)
-  simp only [hξ, enorm_smul, mul_pow, enorm_fourierSymbol_sq]
+  simp only [hξ, eNorm_smul, mul_pow, enorm_fourierSymbol_sq]
 
 end Fourier
 

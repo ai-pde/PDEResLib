@@ -35,7 +35,7 @@ theorem eLpNorm_ofReal_eq {h : (ι → ℝ) → ℝ} (hc : Continuous h) {p : �
   rw [ofReal_integral_eq_lintegral_ofReal (integrable_abs_rpow hc hp0.le)
     (Filter.Eventually.of_forall fun x ↦ Real.rpow_nonneg (abs_nonneg _) _)]
   refine lintegral_congr fun x ↦ ?_
-  rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le]
+  rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le]
 
 /-- `‖h‖_{L^p}^p = ∫ |h|^p` as extended reals. -/
 theorem eLpNorm_ofReal_rpow_eq {h : (ι → ℝ) → ℝ} (hc : Continuous h) {p : ℝ} (hp : 1 ≤ p) :

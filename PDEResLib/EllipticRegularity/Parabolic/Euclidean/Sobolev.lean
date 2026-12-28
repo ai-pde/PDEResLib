@@ -81,7 +81,7 @@ theorem eLpNorm_two_rpow_two {α : Type*} [MeasurableSpace α] {μ : Measure α}
     eLpNorm f 2 μ ^ (2 : ℝ) = ∫⁻ x, ENNReal.ofReal (f x ^ 2) ∂μ := by
   rw [ENNReal.rpow_two, eLpNorm_two_sq hf]
   refine lintegral_congr fun x ↦ ?_
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
 
 /-- **Hölder on the support**: `∫_A w² ≤ |A|^{2/(d+2)} ‖w‖²_{L^{2(d+2)/d}(A)}`. -/
 theorem setLIntegral_sq_le_measure_rpow_mul {α : Type*} [MeasurableSpace α] {μ : Measure α}

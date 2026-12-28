@@ -194,7 +194,7 @@ theorem integral_eq_inv_norm_smul_integral_integral (hv : ℓ v = 1) {F : Type*}
       ∂volume ∂μHE[finrank ℝ E - 1] := by
   haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker hv
   rw [integral_eq_integral_integral_of_map_eq hv (map_kerProdEquivAlong_volume hv) hf,
-    NNReal.smul_def, NNReal.coe_inv, coe_nnnorm]
+    NNReal.smul_def, NNReal.coe_inv, coe_nnNorm]
 
 end Volume
 
@@ -293,7 +293,7 @@ theorem setIntegral_fderiv_apply_setOf_lt (hv : ℓ v = 1)
   -- flatten the region with `Ψ`
   have hpre : Ψ ⁻¹' {x | g (π x) < ℓ x} = {z | 0 < ℓ z} := by
     ext z
-    simp only [mem_preimage, mem_setOf_eq, Ψ, π]
+    simp only [mem_preimage, mem_ofPred_eq, Ψ, π]
     rw [kerProjAlong_add_smul, map_add, map_smul, hv, smul_eq_mul, mul_one]
     constructor <;> intro h <;> linarith
   have hH : MeasurableSet {z : E | 0 < ℓ z} := measurableSet_lt measurable_const ℓ.measurable
@@ -375,7 +375,7 @@ theorem GraphChart.setIntegral_interior_fderiv_apply_eq (c : GraphChart R Ω)
     by_cases hx : x ∈ c.cylinder c.r c.h
     · have hiff : x ∈ interior Ω ↔ c.g (π x) < c.ℓ x := by
         have h := Set.ext_iff.1 (c.interior_inter_cylinder le_rfl le_rfl) x
-        simp only [mem_inter_iff, mem_setOf_eq, hx, and_true, true_and] at h
+        simp only [mem_inter_iff, mem_ofPred_eq, hx, and_true, true_and] at h
         exact h
       by_cases hxi : x ∈ interior Ω
       · simp [indicator_of_mem hxi, indicator_of_mem (show x ∈ {x | c.g (π x) < c.ℓ x} from

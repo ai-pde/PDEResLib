@@ -722,7 +722,7 @@ theorem topPair_eq {W : MacroField} (hW : ContDiff ℝ ∞ W) (k : ℕ) (X : Vel
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))) hW k
   have hw : ∀ i, lapIter k (wc W i) X = fmCoef (lapIter k W X) i := fun i ↦
     congrFun (lapIter_clm (fmL i) hW k) X
-  simp only [topPair, if_pos (even_two_mul k), Nat.mul_div_cancel_left k two_pos, macroPair,
+  simp only [topPair, ite_eq_left (even_two_mul k), Nat.mul_div_cancel_left k two_pos, macroPair,
     h1, h2, h3, real_inner_self_eq_norm_sq, hw, sum_fmCoef_sq]
   ring
 

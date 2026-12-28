@@ -386,7 +386,7 @@ theorem lintegral_enorm_fderiv_poissonExtension_eq_lintegral_fourier
         ‖fderiv ℝ (poissonExtension θ) (WithLp.toLp 2 (x, z)) (b i)‖ₑ ^ 2 := fun i ↦
       ((measurable_fderiv_apply_const ℝ (poissonExtension θ) (b i)).comp
         (by fun_prop : Continuous fun x : E ↦
-          (WithLp.toLp 2 (x, z) : WithLp 2 (E × ℝ))).measurable).enorm.pow_const 2
+          (WithLp.toLp 2 (x, z) : WithLp 2 (E × ℝ))).measurable).eNorm.pow_const 2
     rw [lintegral_finsetSum _ fun i _ ↦ hmeas i]
     have hi : ∀ i, ∫⁻ x, ‖fderiv ℝ (poissonExtension θ) (WithLp.toLp 2 (x, z)) (b i)‖ₑ ^ 2 =
         ∫⁻ ξ, ‖dirDerivSymbol ξ (b i) (dampedFourier Φ z ξ)
@@ -397,15 +397,15 @@ theorem lintegral_enorm_fderiv_poissonExtension_eq_lintegral_fourier
       rw [← fderiv_poissonExtension_apply hΦ hz, ← ofReal_norm, ← ofReal_norm, Complex.norm_real]
     simp only [hi]
     rw [← lintegral_finsetSum' _ fun i _ ↦
-      (integrable_dirDerivSymbol_dampedFourier Φ hz (b i)).aemeasurable.enorm.pow_const 2]
+      (integrable_dirDerivSymbol_dampedFourier Φ hz (b i)).aemeasurable.eNorm.pow_const 2]
     simp only [sum_enorm_dirDerivSymbol_sq, enorm_dampedFourier_sq]
   rw [upperHalfSpace, lintegral_upperHalfSpace
-      ((measurable_fderiv ℝ _).enorm.pow_const 2).aemeasurable,
+      ((measurable_fderiv ℝ _).eNorm.pow_const 2).aemeasurable,
     setLIntegral_congr_fun measurableSet_Ioi hslice, lintegral_lintegral_swap]
   · refine lintegral_congr fun ξ ↦ ?_
     rw [lintegral_mul_const _ (by fun_prop), lintegral_Ioi_mul_exp_eq]
   · exact (Measurable.aemeasurable (by fun_prop)).mul
-      ((Lp.memLp _).aestronglyMeasurable.aemeasurable.enorm.pow_const 2).comp_snd
+      ((Lp.memLp _).aestronglyMeasurable.aemeasurable.eNorm.pow_const 2).comp_snd
 
 /-! ### `Ḣ^{1/2}`: energy identity and trace inequality -/
 
@@ -488,7 +488,7 @@ theorem integrableOn_inner_gradient_poissonExtension
       (upperHalfSpace E) := by
   have hA : MemLp (gradient (poissonExtension θ)) 2 (volume.restrict (upperHalfSpace E)) := by
     rw [memLp_two_iff_lintegral_enorm_sq_lt_top (measurable_gradient' _).aestronglyMeasurable]
-    simp_rw [gradient, LinearIsometryEquiv.enorm_map]
+    simp_rw [gradient, LinearIsometryEquiv.eNorm_map]
     rw [lintegral_enorm_fderiv_poissonExtension_eq_lintegral_fourier hΦ,
       lintegral_mul_enorm_fourier_sq_eq]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.pow_lt_top hΦ')
@@ -585,7 +585,7 @@ theorem integrable_dirichletFormIntegrand
       ENNReal.ofReal (4 * Real.pi ^ 2 * ‖q.2‖ ^ 2) * ‖partialFourier φ q.2 q.1‖ₑ ^ 2 +
         ‖partialFourier (vertDeriv φ) q.2 q.1‖ₑ ^ 2).aemeasurable]
     simp_rw [← lintegral_enorm_fderiv_slice hφ hφc]
-    rw [← lintegral_upperHalfSpace ((measurable_fderiv ℝ φ).enorm.pow_const 2).aemeasurable]
+    rw [← lintegral_upperHalfSpace ((measurable_fderiv ℝ φ).eNorm.pow_const 2).aemeasurable]
     refine (setLIntegral_le_lintegral _ _).trans_lt ?_
     exact (memLp_two_iff_lintegral_enorm_sq_lt_top
       (hφ.continuous_fderiv one_ne_zero).aestronglyMeasurable).1
@@ -602,7 +602,7 @@ theorem integrable_dirichletFormIntegrand
           refine (lintegral_prod_symm _ ((by fun_prop : Measurable fun q : ℝ × E ↦
             ENNReal.ofReal (8 * Real.pi ^ 2 * ‖q.2‖ ^ 2 *
               Real.exp (-(4 * Real.pi * q.1 * ‖q.2‖)))).aemeasurable.mul
-            ((Lp.memLp (𝓕 Φ)).aestronglyMeasurable.aemeasurable.comp_snd.enorm.pow_const 2))).trans
+            ((Lp.memLp (𝓕 Φ)).aestronglyMeasurable.aemeasurable.comp_snd.eNorm.pow_const 2))).trans
             (lintegral_congr fun ξ ↦ ?_)
           simp only [Pi.mul_apply]
           rw [lintegral_mul_const _ (by fun_prop), lintegral_Ioi_mul_exp_eq]
@@ -621,7 +621,7 @@ theorem integrable_dirichletFormIntegrand
   have hB₂ : MemLp (fun q : ℝ × E ↦ ‖partialFourier (vertDeriv φ) q.2 q.1‖) 2 μ := by
     rw [memLp_two_iff_lintegral_enorm_sq_lt_top hPd.norm.aestronglyMeasurable]
     refine lt_of_le_of_lt (lintegral_mono fun q ↦ ?_) hQ
-    rw [enorm_norm]
+    rw [eNorm_norm]
     exact le_add_self
   refine (hA.norm.integrable_mul (hB₁.add hB₂)).mono' ?_ (ae_of_all _ fun q ↦ ?_)
   · have e : Function.uncurry (dirichletFormIntegrand Φ φ) = fun q ↦

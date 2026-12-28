@@ -423,7 +423,7 @@ theorem aug_solutionBounds_of {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ ζ
   show _ ≤ augRec Φ j n T
   rw [augRec_eq]
   refine hΦ n j T _ W1hat hW1hat hball (fun i' hi' σ hσ ↦ ?_) Ft hFt0 hglob G hG hGev s hs
-  rw [dif_pos hi']
+  rw [dite_eq_left hi']
   exact hin 0 i' (max T 0 + 1) σ hσ
 
 end Ball

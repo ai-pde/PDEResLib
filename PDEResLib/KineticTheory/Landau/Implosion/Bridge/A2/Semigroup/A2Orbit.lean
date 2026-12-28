@@ -139,7 +139,7 @@ theorem chain_ofRad {T : C0Semigroup ℂ (XC p n)}
     (hT : T.generator = (preOpX p n (LERad P)).closure) (W : radialTest) (j : ℕ) :
     ∃ h : (ofRad ((LERad P ^ j) W) : XC p n) ∈ T.generator.domain,
       T.generator ⟨ofRad ((LERad P ^ j) W), h⟩ = ofRad ((LERad P ^ (j + 1)) W) :=
-  ⟨ofRad_mem_domain P hT _, by rw [generator_ofRad P hT, pow_succ', Module.End.mul_apply]⟩
+  ⟨ofRad_mem_domain P hT _, by rw [generator_ofRad P hT, pow_succ', mul_apply_eq_comp]⟩
 
 /-- **Compatibility across levels**: part B's inclusions intertwine the orbits. -/
 theorem incl_orbit {q : XPar} {m : ℕ} (I : XC q m →L[ℂ] XC p n)

@@ -69,7 +69,7 @@ theorem eulerCoeff_eval (γ σc : ℝ) (uc : Fin n → ℝ) (U : Fin (n + 1) →
     (eulerCoeff γ σc uc).A0 k + ∑ j, U j • (eulerCoeff γ σc uc).A1 k j =
       eulerMatrix γ (σc + U 0) (uc + Fin.tail U) k := by
   simp only [eulerCoeff, eulerMatrix, smul_add, Finset.sum_add_distrib, smul_ite, smul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true, Pi.add_apply, Fin.tail, add_smul, smul_smul]
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, Pi.add_apply, Fin.tail, add_smul, smul_smul]
   module
 
 /-- `(eulerMatrix γ σ u k *ᵥ V) 0` equals `u k * V 0 + delta γ * σ * V k.succ`. -/

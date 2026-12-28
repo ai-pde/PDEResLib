@@ -231,7 +231,7 @@ theorem card_multiIndexOf_eq (α : Fin n → ℕ) (hα : ∑ i, α i = j) :
     simp only [show ∀ y : Fin j → Fin n, (Fin.consEquiv fun _ : Fin (j + 1) ↦ Fin n) (i, y) =
       Fin.cons i y from fun y ↦ rfl, multiIndexOf_cons]
     split_ifs with hi
-    · refine sum_eq_zero fun t _ ↦ if_neg fun h ↦ ?_
+    · refine sum_eq_zero fun t _ ↦ ite_eq_right fun h ↦ ?_
       have := congrFun h i
       simp [hi] at this
     · have := sum_sub_single_add_one hi

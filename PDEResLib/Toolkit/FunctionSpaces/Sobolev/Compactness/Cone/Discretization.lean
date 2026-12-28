@@ -275,7 +275,7 @@ theorem enorm_coneAverage_sub_le {g : E → F} (hg : StronglyMeasurable g) {c : 
   have hBt := measure_coneBall_ne_top μ c r ρ
   have hreal : μ.real B ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hB0, hBt⟩
   have hinv : ‖(μ.real B)⁻¹‖ₑ = (μ B)⁻¹ := by
-    rw [Real.enorm_of_nonneg (inv_nonneg.2 measureReal_nonneg),
+    rw [Real.eNorm_of_nonneg (inv_nonneg.2 measureReal_nonneg),
       ENNReal.ofReal_inv_of_pos (lt_of_le_of_ne measureReal_nonneg (Ne.symm hreal)),
       ofReal_measureReal hBt]
   -- the translated balls lie in `U`
@@ -317,7 +317,7 @@ theorem enorm_coneAverage_sub_le {g : E → F} (hg : StronglyMeasurable g) {c : 
     · have hSh : z ∈ Sh' := ⟨hX', fun h ↦ hX (by
         rw [mem_ball] at h ⊢
         linarith [dist_triangle z (x' + ρ • c) (x + ρ • c), dist_comm (x + ρ • c) (x' + ρ • c)])⟩
-      rw [indicator_of_notMem hX, indicator_of_mem hX', zero_sub, enorm_neg,
+      rw [indicator_of_notMem hX, indicator_of_mem hX', zero_sub, eNorm_neg,
         indicator_of_mem hSh]
       exact le_add_self
     · simp [indicator_of_notMem hX, indicator_of_notMem hX']
@@ -334,11 +334,11 @@ theorem enorm_coneAverage_sub_le {g : E → F} (hg : StronglyMeasurable g) {c : 
     refine h.trans (mul_le_mul' ?_ le_rfl)
     exact eLpNorm_mono_measure _ (Measure.restrict_mono (sdiff_subset.trans (hsub w hw)) le_rfl)
   have hmeas : Measurable (Sh.indicator fun z ↦ ‖g z‖ₑ) :=
-    hg.enorm.indicator (measurableSet_ball.diff measurableSet_ball)
-  rw [hdiff, enorm_smul, hinv]
+    hg.eNorm.indicator (measurableSet_ball.diff measurableSet_ball)
+  rw [hdiff, eNorm_smul, hinv]
   refine mul_le_mul' le_rfl ?_
   calc ‖∫ z, (X.indicator g z - X'.indicator g z) ∂μ‖ₑ
-      ≤ ∫⁻ z, ‖X.indicator g z - X'.indicator g z‖ₑ ∂μ := enorm_integral_le_lintegral_enorm _
+      ≤ ∫⁻ z, ‖X.indicator g z - X'.indicator g z‖ₑ ∂μ := eNorm_integral_le_lintegral_eNorm _
     _ ≤ ∫⁻ z, (Sh.indicator (fun z ↦ ‖g z‖ₑ) z + Sh'.indicator (fun z ↦ ‖g z‖ₑ) z) ∂μ :=
         lintegral_mono hptw
     _ = ∫⁻ z in Sh, ‖g z‖ₑ ∂μ + ∫⁻ z in Sh', ‖g z‖ₑ ∂μ := by

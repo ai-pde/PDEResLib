@@ -117,7 +117,7 @@ lemma HkU.innerFormula_norm_sq {d : ℕ+} {k : ℕ} {U : Set (Fin d → ℝ)} {h
   simp only [RCLike.re_to_real]
   change (WkpUNorm k 2 f)^2 = HkU.innerFormula f f
   simp only [HkU.innerFormula, WkpUNorm, WkpU.eNorm]
-  rw [if_neg (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)]
+  rw [ite_eq_right (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)]
 
   -- Block D — Fold `((X^(1/2)).toNNReal)²` to `X.toReal` (the algebraic identity
   -- (√X)² = X via `ENNReal.rpow_inv_rpow`), then distribute `.toReal` across the
@@ -636,7 +636,7 @@ lemma WkpU.norm_toPiLp_eq {d : ℕ+} {k : ℕ}
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) (WkpU.derivELpNorm_ne_top f n s)
   rw [show WkpUNorm k 2 f = (WkpU.eNorm k 2 f).toReal from rfl]
   simp only [WkpU.eNorm]
-  rw [if_neg (by norm_num : (2 : ℝ≥0∞) ≠ ⊤), ← ENNReal.toReal_rpow,
+  rw [ite_eq_right (by norm_num : (2 : ℝ≥0∞) ≠ ⊤), ← ENNReal.toReal_rpow,
       ENNReal.toReal_sum (fun n _ ↦ ENNReal.sum_ne_top.mpr fun s _ ↦ hne n s),
       Finset.sum_congr rfl (fun n _ ↦ ENNReal.toReal_sum fun s _ ↦ hne n s)]
   simp only [WkpU.norm_componentToLp f, ENNReal.toReal_rpow]

@@ -210,7 +210,7 @@ theorem poincare_wirtinger_ball_general :
         rw [hx i, Fin.prod_univ_one]
         ring
       rw [hsum, Real.sqrt_mul' _ (Finset.sum_nonneg fun i _ ↦ sq_nonneg _), Real.sqrt_sq hR.le]
-    rw [eLpNorm_congr_ae hae, eLpNorm_const_smul, Real.enorm_eq_ofReal hR.le,
+    rw [eLpNorm_congr_ae hae, eLpNorm_const_smul, Real.eNorm_eq_ofReal hR.le,
       eLpNorm_comp_affMap hr hUm hVeq (aestronglyMeasurable_grad u) 2]
   rw [hL, hG, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal hR.le] at h

@@ -90,7 +90,7 @@ theorem exists_eq_of_distLpNorm_ne_top {T : 𝓢'(V, ℂ)} (h : distLpNorm p T �
 @[simp]
 theorem distLpNorm_zero : distLpNorm p (0 : 𝓢'(V, ℂ)) = 0 := by
   have := distLpNorm_coe (p := p) (0 : Lp ℂ p (volume : Measure V))
-  rw [coe_Lp_zero, enorm_zero] at this
+  rw [coe_Lp_zero, eNorm_zero] at this
   exact this
 
 /-- `distLpNorm p (T + S)` is bounded above by `distLpNorm p T + distLpNorm p S`. -/
@@ -105,14 +105,14 @@ theorem distLpNorm_add_le (T S : 𝓢'(V, ℂ)) :
   calc distLpNorm p ((f : 𝓢'(V, ℂ)) + (g : 𝓢'(V, ℂ)))
         = distLpNorm p ((f + g : Lp ℂ p volume) : 𝓢'(V, ℂ)) := by rw [coe_Lp_add]
     _ = ‖f + g‖ₑ := distLpNorm_coe _
-    _ ≤ ‖f‖ₑ + ‖g‖ₑ := enorm_add_le _ _
+    _ ≤ ‖f‖ₑ + ‖g‖ₑ := eNorm_add_le _ _
     _ = _ := by rw [hf, hg]
 
 /-- `distLpNorm p (c • T)` equals `‖c‖ₑ * distLpNorm p T`. -/
 theorem distLpNorm_smul (c : ℂ) (T : 𝓢'(V, ℂ)) :
     distLpNorm p (c • T) = ‖c‖ₑ * distLpNorm p T := by
   by_cases hc : c = 0
-  · rw [hc, zero_smul ℂ T, distLpNorm_zero, enorm_zero, zero_mul]
+  · rw [hc, zero_smul ℂ T, distLpNorm_zero, eNorm_zero, zero_mul]
   apply le_antisymm
   · by_cases hT : distLpNorm p T = ∞
     · rw [hT, ENNReal.mul_top (by simpa using hc)]; exact le_top
@@ -120,7 +120,7 @@ theorem distLpNorm_smul (c : ℂ) (T : 𝓢'(V, ℂ)) :
     refine le_of_eq ?_
     calc distLpNorm p (c • (f : 𝓢'(V, ℂ)))
           = distLpNorm p ((c • f : Lp ℂ p volume) : 𝓢'(V, ℂ)) := by rw [coe_Lp_smul]
-      _ = ‖c‖ₑ * ‖f‖ₑ := by rw [distLpNorm_coe, enorm_smul]
+      _ = ‖c‖ₑ * ‖f‖ₑ := by rw [distLpNorm_coe, eNorm_smul]
       _ = ‖c‖ₑ * distLpNorm p (f : 𝓢'(V, ℂ)) := by rw [hf]
   · by_cases hcT : distLpNorm p (c • T) = ∞
     · rw [hcT]; exact le_top
@@ -129,9 +129,9 @@ theorem distLpNorm_smul (c : ℂ) (T : 𝓢'(V, ℂ)) :
       rw [coe_Lp_smul, hg, smul_smul, inv_mul_cancel₀ hc, one_smul]
     refine le_of_eq ?_
     calc ‖c‖ₑ * distLpNorm p T = ‖c‖ₑ * (‖c⁻¹‖ₑ * ‖g‖ₑ) := by
-          rw [hT, distLpNorm_coe, enorm_smul]
+          rw [hT, distLpNorm_coe, eNorm_smul]
       _ = ‖g‖ₑ := by
-          rw [← mul_assoc, ← enorm_mul, mul_inv_cancel₀ hc, enorm_one, one_mul]
+          rw [← mul_assoc, ← eNorm_mul, mul_inv_cancel₀ hc, eNorm_one, one_mul]
       _ = distLpNorm p (c • T) := hgn
 
 /-- The `L^p` norm of a tempered distribution is unchanged under negation. -/
@@ -148,7 +148,7 @@ theorem distLpNorm_sub_le (T S : 𝓢'(V, ℂ)) :
 /-- If `distLpNorm p T = 0`, then `T` vanishes. -/
 theorem eq_zero_of_distLpNorm_eq_zero {T : 𝓢'(V, ℂ)} (h : distLpNorm p T = 0) : T = 0 := by
   obtain ⟨f, rfl, hf⟩ := exists_eq_of_distLpNorm_ne_top (h ▸ ENNReal.zero_ne_top)
-  rw [h, enorm_eq_zero] at hf
+  rw [h, eNorm_eq_zero] at hf
   rw [hf, coe_Lp_zero]
 
 /-- `distLpNorm p (∑ i ∈ s, T i)` is bounded above by `∑ i ∈ s, distLpNorm p (T i)`. -/

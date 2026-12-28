@@ -289,7 +289,7 @@ theorem backward_energy_le {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ Cr) (r : V 
     have h0 : 0 ≤ w t := (expWeight_pos β t).le
     calc w t ^ 2 ≤ Real.exp (2 * ∫ s in 0..P.T, β s) ^ 2 := pow_le_pow_left₀ h0 h1 2
       _ = Real.exp (4 * P.backwardRate κ Cr) := by
-        rw [← Real.exp_nat_mul, hB]; congr 1; push_cast; ring
+        rw [← Real.exp_natCast_mul, hB]; congr 1; push_cast; ring
   have hdiff := differentiable_of_mem_backwardTests hh
   have hc : Continuous h := hdiff.continuous
   have hd := continuous_deriv_of_mem_backwardTests hh

@@ -116,7 +116,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 /-- `fun ξ : E ↦ ‖ξ‖ₑ ^ (2 * s)` is measurable. -/
 theorem measurable_enorm_rpow [MeasurableSpace E] [OpensMeasurableSpace E] (s : ℝ) :
     Measurable fun ξ : E ↦ ‖ξ‖ₑ ^ (2 * s) :=
-  measurable_enorm.pow_const _
+  measurable_eNorm.pow_const _
 
 variable [CompleteSpace F]
 
@@ -167,10 +167,10 @@ theorem homogeneousSobolevENorm_eq_eLpNorm (hg : LocallyIntegrable g volume)
     homogeneousSobolevENorm s u =
       eLpNorm g 2 ((volume : Measure E).withDensity fun ξ ↦ ‖ξ‖ₑ ^ (2 * s)) := by
   rw [homogeneousSobolevENorm_eq hg hi H,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (hg.aestronglyMeasurable.mono_ac (withDensity_absolutelyContinuous _ _)),
     lintegral_withDensity_eq_lintegral_mul₀ (measurable_enorm_rpow s).aemeasurable
-      (hg.aestronglyMeasurable.enorm.pow_const _)]
+      (hg.aestronglyMeasurable.eNorm.pow_const _)]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, Pi.mul_apply]
 
 /-! ### Seminorm properties -/
@@ -207,11 +207,11 @@ theorem homogeneousSobolevENorm_smul (c : ℂ) (u : 𝓢'(E, F)) :
     obtain ⟨hg', H'⟩ := fourier_rep_smul c hg (fun φ ↦ (H φ).1) (fun φ ↦ (H φ).2)
     rw [homogeneousSobolevENorm_eq hg' (fun φ ↦ (H' φ).1) (fun φ ↦ (H' φ).2),
       homogeneousSobolevENorm_eq hg (fun φ ↦ (H φ).1) (fun φ ↦ (H φ).2)]
-    simp only [Pi.smul_apply, enorm_smul, mul_pow, mul_left_comm _ (‖c‖ₑ ^ 2)]
+    simp only [Pi.smul_apply, eNorm_smul, mul_pow, mul_left_comm _ (‖c‖ₑ ^ 2)]
     rw [lintegral_const_mul' _ _ (by simp), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
       ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     norm_num
-  · rw [homogeneousSobolevENorm_of_not h, ENNReal.mul_top (enorm_ne_zero.2 hc)]
+  · rw [homogeneousSobolevENorm_of_not h, ENNReal.mul_top (eNorm_ne_zero.2 hc)]
     refine homogeneousSobolevENorm_of_not fun ⟨g, hg, H⟩ ↦ h ⟨c⁻¹ • g, ?_⟩
     have := fourier_rep_smul c⁻¹ hg (fun φ ↦ (H φ).1) (fun φ ↦ (H φ).2)
     rwa [smul_smul, inv_mul_cancel₀ hc, one_smul] at this
@@ -303,7 +303,7 @@ theorem homogeneousSobolevENorm_zero_lp (u : Lp F 2 (volume : Measure E)) :
   rw [homogeneousSobolevENorm_lp]
   simp only [mul_zero, ENNReal.rpow_zero, one_mul]
   rw [lintegral_enorm_sq_eq_enorm_sq, show ‖(𝓕 u : Lp F 2 (volume : Measure E))‖ₑ = ‖u‖ₑ from
-    (Lp.fourierTransformₗᵢ E F).enorm_map u,
+    (Lp.fourierTransformₗᵢ E F).eNorm_map u,
     ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num
 
@@ -335,7 +335,7 @@ theorem ofReal_one_add_sq_rpow_le_enorm_rpow (hs : s ≤ 0) (hs' : s' ≤ s) (ξ
     ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s') ≤ ‖ξ‖ₑ ^ (2 * s) := by
   rcases eq_or_ne ξ 0 with rfl | hξ
   · rcases hs.lt_or_eq with hs | rfl
-    · rw [enorm_zero, ENNReal.zero_rpow_of_neg (by linarith)]
+    · rw [eNorm_zero, ENNReal.zero_rpow_of_neg (by linarith)]
       exact le_top
     · simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero,
         Real.one_rpow, ENNReal.ofReal_one, mul_zero, ENNReal.rpow_zero, le_refl]
@@ -376,7 +376,7 @@ private theorem lintegral_one_add_sq_rpow_mul_le (hs : 0 ≤ s) {g : E → F}
       ENNReal.ofReal (2 ^ s) * ((∫⁻ ξ, ‖ξ‖ₑ ^ (2 * (0 : ℝ)) * ‖g ξ‖ₑ ^ 2) +
         ∫⁻ ξ, ‖ξ‖ₑ ^ (2 * s) * ‖g ξ‖ₑ ^ 2) := by
   rw [← lintegral_add_left' (f := fun ξ ↦ ‖ξ‖ₑ ^ (2 * (0 : ℝ)) * ‖g ξ‖ₑ ^ 2)
-      ((measurable_enorm_rpow 0).aemeasurable.mul (hg.enorm.pow_const 2)),
+      ((measurable_enorm_rpow 0).aemeasurable.mul (hg.eNorm.pow_const 2)),
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine lintegral_mono fun ξ ↦ ?_
   rw [← add_mul, ← mul_assoc]
@@ -440,8 +440,8 @@ theorem memSobolev_two_iff_homogeneousSobolevENorm (hs : 0 ≤ s) {u : 𝓢'(E, 
     MemSobolev s 2 u ↔ homogeneousSobolevENorm 0 u < ⊤ ∧ homogeneousSobolevENorm s u < ⊤ := by
   refine ⟨fun h ↦ ?_, fun ⟨h0, hs'⟩ ↦ ?_⟩
   · set v := BesselPotentialSpace.ofMemSobolev h
-    exact ⟨(v.homogeneousSobolevENorm_le_enorm le_rfl hs).trans_lt enorm_lt_top,
-      (v.homogeneousSobolevENorm_le_enorm hs le_rfl).trans_lt enorm_lt_top⟩
+    exact ⟨(v.homogeneousSobolevENorm_le_enorm le_rfl hs).trans_lt eNorm_lt_top,
+      (v.homogeneousSobolevENorm_le_enorm hs le_rfl).trans_lt eNorm_lt_top⟩
   · obtain ⟨g, hg, H⟩ := exists_fourier_rep_of_homogeneousSobolevENorm_ne_top h0.ne
     refine memSobolev_of_fourier_apply_eq_integral
       ((memLp_hsMeasure_iff hg.aestronglyMeasurable).2 ?_) fun φ ↦ (H φ).2
@@ -468,7 +468,7 @@ theorem homogeneousSobolevENorm_schwartz (s : ℝ) (φ : 𝓢(E, F)) :
 theorem homogeneousSobolevENorm_schwartz_lt_top (hs : 0 ≤ s) (φ : 𝓢(E, F)) :
     homogeneousSobolevENorm s (φ : 𝓢'(E, F)) < ⊤ :=
   (BesselPotentialSpace.homogeneousSobolevENorm_le_enorm hs le_rfl
-    (BesselPotentialSpace.ofSchwartz φ : BesselPotentialSpace E F s 2)).trans_lt enorm_lt_top
+    (BesselPotentialSpace.ofSchwartz φ : BesselPotentialSpace E F s 2)).trans_lt eNorm_lt_top
 
 end Bessel
 
@@ -485,7 +485,7 @@ private theorem enorm_rpow_mul_interpolate (s₀ s₁ : ℝ) {θ : ℝ} (hθ0 : 
     ‖ξ‖ₑ ^ (2 * ((1 - θ) * s₀ + θ * s₁)) * N ^ 2 =
       (‖ξ‖ₑ ^ (2 * s₁) * N ^ 2) ^ θ * (‖ξ‖ₑ ^ (2 * s₀) * N ^ 2) ^ (1 - θ) := by
   rw [show 2 * ((1 - θ) * s₀ + θ * s₁) = θ * (2 * s₁) + (1 - θ) * (2 * s₀) by ring]
-  exact rpow_mul_sq_interpolate (by rwa [Ne, enorm_eq_zero]) enorm_ne_top _ _ hθ0 hθ1 N
+  exact rpow_mul_sq_interpolate (by rwa [Ne, eNorm_eq_zero]) eNorm_ne_top _ _ hθ0 hθ1 N
 
 /-- **Interpolation of homogeneous seminorms** (`E` nontrivial, so that `{0}` is null): for
 `0 < θ < 1`, `‖u‖_{Ḣ^{(1-θ)s₀+θs₁}} ≤ ‖u‖_{Ḣ^{s₀}}^{1-θ} ‖u‖_{Ḣ^{s₁}}^θ`. -/
@@ -501,12 +501,12 @@ theorem homogeneousSobolevENorm_interpolate [Nontrivial E] (u : 𝓢'(E, F)) {θ
     rw [homogeneousSobolevENorm_eq hg hi H', homogeneousSobolevENorm_eq hg hi H',
       homogeneousSobolevENorm_eq hg hi H']
     have hm : ∀ t : ℝ, AEMeasurable (fun ξ : E ↦ ‖ξ‖ₑ ^ (2 * t) * ‖g ξ‖ₑ ^ 2) := fun t ↦
-      (measurable_enorm_rpow t).aemeasurable.mul (hg.aestronglyMeasurable.enorm.pow_const 2)
+      (measurable_enorm_rpow t).aemeasurable.mul (hg.aestronglyMeasurable.eNorm.pow_const 2)
     have hae : (fun ξ ↦ ‖ξ‖ₑ ^ (2 * ((1 - θ) * s₀ + θ * s₁)) * ‖g ξ‖ₑ ^ 2) =ᵐ[volume]
         fun ξ ↦ (‖ξ‖ₑ ^ (2 * s₁) * ‖g ξ‖ₑ ^ 2) ^ θ * (‖ξ‖ₑ ^ (2 * s₀) * ‖g ξ‖ₑ ^ 2) ^ (1 - θ) := by
       have h0 : ∀ᵐ ξ ∂(volume : Measure E), ξ ≠ 0 := by
         rw [ae_iff]
-        simp only [ne_eq, not_not, Set.setOf_eq_eq_singleton, measure_singleton]
+        simp only [ne_eq, not_not, Set.ofPred_eq_eq_singleton, measure_singleton]
       filter_upwards [h0] with ξ hξ
       exact enorm_rpow_mul_interpolate s₀ s₁ hθ0.le hθ1.le hξ _
     rw [lintegral_congr_ae hae]
@@ -552,7 +552,7 @@ theorem MemWkp.homogeneousWkpENorm_eq (h : MemWkp volume ⊤ 2 k f) :
     homogeneousWkpENorm volume ⊤ 2 k f =
       ENNReal.ofReal ((2 * π) ^ k) * homogeneousSobolevENorm k (h.memLp_top.toLp f : 𝓢'(E, F)) := by
   rw [h.hasWeakFTaylorSeriesUpTo.homogeneousWkpENorm_eq, homogeneousSobolevENorm_lp,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
         (h.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable), restrict_top_eq]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat]
@@ -642,13 +642,13 @@ private theorem lintegral_fourier_le_homogeneousWkpENorm_sq (hf : MemLp f 2 volu
         refine lintegral_congr_ae ?_
         filter_upwards [hns] with ξ hξ
         refine (Tendsto.liminf_eq ?_).symm
-        exact ENNReal.Tendsto.const_mul (ENNReal.Tendsto.pow ((continuous_enorm.tendsto _).comp hξ))
+        exact ENNReal.Tendsto.const_mul (ENNReal.Tendsto.pow ((continuous_eNorm.tendsto _).comp hξ))
           (Or.inr ENNReal.ofReal_ne_top)
     _ ≤ liminf (fun i ↦ ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ (2 * k)) *
         ‖(𝓕 ((hW (ns i)).toLp (fn (ns i))) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2) atTop :=
         lintegral_liminf_le' fun i ↦ (by fun_prop : Measurable fun ξ : E ↦
           ENNReal.ofReal ((2 * π * ‖ξ‖) ^ (2 * k))).aemeasurable.mul
-            ((Lp.aestronglyMeasurable _).enorm.pow_const 2)
+            ((Lp.aestronglyMeasurable _).eNorm.pow_const 2)
     _ ≤ _ := liminf_le_of_frequently_le' (Frequently.of_forall fun i ↦ hbound (ns i))
 
 /-- **`(2π)^k ‖f‖_{Ḣᵏ} ≤ ‖D^k f‖_{L²}`** for every `f ∈ L²(E; F)` (Frobenius norm pointwise). -/
@@ -665,7 +665,7 @@ theorem memWkp_two_iff_homogeneousSobolevENorm_lt_top (hf : MemLp f 2 volume) :
     MemWkp volume ⊤ 2 k f ↔ homogeneousSobolevENorm k (hf.toLp f : 𝓢'(E, F)) < ⊤ := by
   refine ⟨fun h ↦ ?_, fun h ↦ memWkp_of_memSobolev hf
     ((memSobolev_two_iff_homogeneousSobolevENorm (Nat.cast_nonneg k)).2
-      ⟨by rw [homogeneousSobolevENorm_zero_lp]; exact enorm_lt_top, h⟩)⟩
+      ⟨by rw [homogeneousSobolevENorm_zero_lp]; exact eNorm_lt_top, h⟩)⟩
   have h1 := two_pi_pow_mul_homogeneousSobolevENorm_le (k := k) hf
   have h2 : homogeneousWkpENorm volume ⊤ 2 k f < ⊤ := h.homogeneousWkpENorm_lt_top le_rfl
   have hpos : ENNReal.ofReal ((2 * π) ^ k) ≠ 0 := by
@@ -715,7 +715,7 @@ theorem homogeneousSobolevENorm_eq_zero_of_subsingleton [Subsingleton E] {s : �
   have h : homogeneousSobolevENorm s (u : 𝓢'(E, F)) ^ 2 = 0 := by
     rw [homogeneousSobolevENorm_lp_sq]
     refine (lintegral_congr fun ξ ↦ ?_).trans lintegral_zero
-    rw [Subsingleton.elim ξ 0, enorm_zero, ENNReal.zero_rpow_of_pos (by positivity), zero_mul]
+    rw [Subsingleton.elim ξ 0, eNorm_zero, ENNReal.zero_rpow_of_pos (by positivity), zero_mul]
   exact pow_eq_zero_iff two_ne_zero |>.1 h
 
 /-- On the zero space, `‖f‖_{Ḣˢ} < ∞` for every `f ∈ L²` and `s ≥ 0`. -/
@@ -726,8 +726,8 @@ theorem homogeneousSobolevENorm_lt_top_of_subsingleton [Subsingleton E] {s : ℝ
     (b := ∫⁻ ξ, ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2) ?_
     (lintegral_mono fun ξ ↦ ?_))
   · rw [lintegral_enorm_sq_eq_enorm_sq]
-    exact ENNReal.pow_ne_top enorm_ne_top
-  · rw [Subsingleton.elim ξ 0, enorm_zero]
+    exact ENNReal.pow_ne_top eNorm_ne_top
+  · rw [Subsingleton.elim ξ 0, eNorm_zero]
     refine mul_le_of_le_one_left zero_le ?_
     rcases (mul_nonneg two_pos.le hs).eq_or_lt with h0 | h0
     · rw [← h0, ENNReal.rpow_zero]
@@ -740,7 +740,7 @@ theorem memWkp_of_homogeneousSobolevENorm_lt_top {s : ℝ} {k : ℕ} (hks : (k :
     MemWkp volume ⊤ 2 k f := by
   have hs : MemSobolev s 2 (hf.toLp f : 𝓢'(E, F)) :=
     (memSobolev_two_iff_homogeneousSobolevENorm ((Nat.cast_nonneg k).trans hks)).2
-      ⟨by rw [homogeneousSobolevENorm_zero_lp]; exact enorm_lt_top, h⟩
+      ⟨by rw [homogeneousSobolevENorm_zero_lp]; exact eNorm_lt_top, h⟩
   exact memWkp_of_memSobolev hf (hs.mono hks)
 
 /-- **Lower semicontinuity of `‖·‖_{Ḣᵗ}` on `L²`**, `t ≥ 0`: if `u n → v` in `L²(E; F)` and
@@ -758,12 +758,12 @@ theorem homogeneousSobolevENorm_le_of_tendsto {t : ℝ} (ht : 0 ≤ t)
         ‖(𝓕 (u (ns i)) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2) atTop := by
         refine lintegral_congr_ae (hns.mono fun ξ hξ ↦ (Tendsto.liminf_eq ?_).symm)
         exact ENNReal.Tendsto.const_mul
-          (ENNReal.Tendsto.pow ((continuous_enorm.tendsto _).comp hξ))
-          (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by positivity) enorm_ne_top))
+          (ENNReal.Tendsto.pow ((continuous_eNorm.tendsto _).comp hξ))
+          (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by positivity) eNorm_ne_top))
     _ ≤ liminf (fun i ↦ ∫⁻ ξ, ‖ξ‖ₑ ^ (2 * t) *
         ‖(𝓕 (u (ns i)) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2) atTop :=
         lintegral_liminf_le' fun i ↦ (measurable_enorm_rpow _).aemeasurable.mul
-          ((Lp.aestronglyMeasurable _).enorm.pow_const 2)
+          ((Lp.aestronglyMeasurable _).eNorm.pow_const 2)
     _ ≤ C ^ 2 := liminf_le_of_frequently_le' (Frequently.of_forall fun i ↦ by
         rw [← homogeneousSobolevENorm_lp_sq]
         exact pow_le_pow_left₀ zero_le (hC _) 2)

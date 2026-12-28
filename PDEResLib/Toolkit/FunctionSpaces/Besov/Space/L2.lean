@@ -199,7 +199,7 @@ theorem distLpNorm_blockOp_sq (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
     distLpNorm 2 (χ.blockOp j (h : 𝓢'(V, ℂ))) ^ 2 =
       ∫⁻ ξ, ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 * ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2 := by
   rw [χ.blockOp_coe_Lp_two j h, distLpNorm_coe, ← ofReal_norm, norm_fourierInv_Lp_two,
-    ofReal_norm, Lp.enorm_def]
+    ofReal_norm, Lp.eNorm_def]
   have hae : (⇑(χ.blockLinfty j • 𝓕 h : Lp ℂ 2 (volume : Measure V))) =ᵐ[volume]
       fun ξ ↦ (χ.block j ξ : ℂ) * (𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ := by
     filter_upwards [Lp.coeFn_lpSMul (r := 2) (χ.blockLinfty j) (𝓕 h : Lp ℂ 2 (volume : Measure V)),
@@ -209,7 +209,7 @@ theorem distLpNorm_blockOp_sq (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
     rw [show (χ.blockLinfty j : V → ℂ) ξ = χ.blockSchwartz j ξ from h2]
     rfl
   rw [eLpNorm_congr_ae hae, eLpNorm_two_sq ((Lp.aestronglyMeasurable _).congr hae)]
-  simp_rw [enorm_mul, mul_pow]
+  simp_rw [eNorm_mul, mul_pow]
 
 /-! ### The `B^0_{2,2}` norm on the Fourier side -/
 
@@ -230,7 +230,7 @@ theorem besovNorm_sq (u : 𝓢'(V, ℂ)) :
 /-- `‖h‖ₑ ^ 2` is the integral `∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2`. -/
 theorem enorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :
     ‖h‖ₑ ^ 2 = ∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2 := by
-  rw [← ofReal_norm, ← MeasureTheory.Lp.norm_fourier_eq h, ofReal_norm, Lp.enorm_def,
+  rw [← ofReal_norm, ← MeasureTheory.Lp.norm_fourier_eq h, ofReal_norm, Lp.eNorm_def,
     eLpNorm_two_sq (Lp.aestronglyMeasurable _)]
 
 /-- **Tonelli**: `‖h‖²_{B^0_{2,2}} = ∫ (∑_j |θ_j(ξ)|²) |ĥ(ξ)|² dξ` for `h ∈ L²`. -/
@@ -242,8 +242,8 @@ theorem besovNorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :
   refine (lintegral_tsum fun j ↦ ?_).symm
   have hc : Continuous fun ξ ↦ (χ.block j ξ : ℂ) :=
     Complex.continuous_ofReal.comp (χ.contDiff_block j).continuous
-  exact (hc.measurable.enorm.pow_const 2).aemeasurable.mul
-    ((Lp.aestronglyMeasurable _).enorm.pow_const 2)
+  exact (hc.measurable.eNorm.pow_const 2).aemeasurable.mul
+    ((Lp.aestronglyMeasurable _).eNorm.pow_const 2)
 
 /-- `‖u‖_{B^0_{2,2}} ≤ 4 M_χ ‖u‖_{L²}` for every tempered distribution `u`. -/
 theorem besovNorm_le_distLpNorm (u : 𝓢'(V, ℂ)) :
@@ -348,7 +348,7 @@ theorem distLpNorm_two_le_besovNorm (u : 𝓢'(V, ℂ)) :
       rw [hcoe, map_sub, blockOp_lowOp, blockOp_lowOp]
       split_ifs with hj
       · rw [← mul_pow]
-        refine ENNReal.pow_le_pow_left ?_
+        refine pow_le_pow_left ?_ 2
         calc distLpNorm 2 (χ.lowOp N (χ.blockOp j u) - χ.lowOp M (χ.blockOp j u))
             ≤ distLpNorm 2 (χ.lowOp N (χ.blockOp j u)) +
                 distLpNorm 2 (χ.lowOp M (χ.blockOp j u)) := distLpNorm_sub_le _ _
@@ -360,12 +360,12 @@ theorem distLpNorm_two_le_besovNorm (u : 𝓢'(V, ℂ)) :
           distLpNorm_zero]
         simp
     have hsplit : ∑' j, (if M ≤ j then d j ^ 2 else 0) = tail M := by
-      rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := M)]
+      rw [← CompleteLattice.summable.sum_add_tsum_nat_add' (k := M)]
       rw [Finset.sum_eq_zero fun j hj ↦ by
-        rw [if_neg (by simpa using hj)], zero_add]
+        rw [ite_eq_right (by simpa using hj)], zero_add]
       simp [htail]
     calc ‖F N - F M‖ₑ ^ 2 ≤ (2 * χ.besovNorm 0 2 2 ((F N - F M : Lp ℂ 2 volume) : 𝓢'(V, ℂ))) ^ 2 :=
-          ENNReal.pow_le_pow_left (χ.enorm_le_two_mul_besovNorm _)
+          pow_le_pow_left (χ.enorm_le_two_mul_besovNorm _) 2
       _ = 4 * ∑' j, distLpNorm 2 (χ.blockOp j ((F N - F M : Lp ℂ 2 volume) : 𝓢'(V, ℂ))) ^ 2 := by
           rw [mul_pow, besovNorm_sq]; norm_num
       _ ≤ 4 * ∑' j, (2 * L) ^ 2 * (if M ≤ j then d j ^ 2 else 0) := by
@@ -385,7 +385,7 @@ theorem distLpNorm_two_le_besovNorm (u : 𝓢'(V, ℂ)) :
         (Or.inr (ENNReal.mul_ne_top (by norm_num) (ENNReal.pow_ne_top hLt)))
     obtain ⟨M, hM⟩ := (hlim.eventually (gt_mem_nhds hε2)).exists_forall_of_atTop
     refine ⟨M, fun n hn ↦ ?_⟩
-    rw [edist_eq_enorm_sub, ← ENNReal.pow_lt_pow_left_iff two_ne_zero]
+    rw [eDist_eq_eNorm_sub, ← ENNReal.pow_lt_pow_left_iff two_ne_zero]
     exact (hkey M n hn).trans_lt (hM M le_rfl)
   obtain ⟨G, hG⟩ := cauchySeq_tendsto_of_complete hcauchy
   -- the limit is `u`

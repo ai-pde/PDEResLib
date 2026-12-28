@@ -135,7 +135,7 @@ theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
       rw [e]; linarith
     have hpos : 0 < d₀ * (1 - θ / 2) := mul_pos hd₀ (by linarith)
     have hfy := hmax (mem_closedBall_zero_iff.2 hy1.le)
-    simp only [mem_setOf_eq] at hfy
+    simp only [mem_ofPred_eq] at hfy
     have h1 : (R₀ - ‖y‖) ^ (-γ) ≤ (d₀ * (1 - θ / 2)) ^ (-γ) :=
       Real.rpow_le_rpow_of_nonpos hpos hRy (by linarith)
     have h2 : u y = u y * (R₀ - ‖y‖) ^ γ * (R₀ - ‖y‖) ^ (-γ) := by

@@ -173,8 +173,8 @@ theorem exists_continuousOn_Icc (hab : a < b) (u : W^{1,p}(a, b; X)) :
 /-- The continuous representative as an element of `C([a, b]; X)` (auxiliary; see
 `continuousRep`). -/
 private def repAux (hab : a < b) (u : W^{1,p}(a, b; X)) : C(Icc a b, X) :=
-  ⟨(Icc a b).restrict (exists_continuousOn_Icc hab u).choose,
-    (exists_continuousOn_Icc hab u).choose_spec.1.restrict⟩
+  ⟨(Icc a b).domRestrict (exists_continuousOn_Icc hab u).choose,
+    (exists_continuousOn_Icc hab u).choose_spec.1.domRestrict⟩
 
 private theorem repAux_apply (hab : a < b) (u : W^{1,p}(a, b; X)) (t : Icc a b) :
     repAux hab u t = (exists_continuousOn_Icc hab u).choose t :=

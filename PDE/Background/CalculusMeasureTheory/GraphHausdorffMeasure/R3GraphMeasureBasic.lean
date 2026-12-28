@@ -151,7 +151,7 @@ lemma euclideanHausdorff_two_image_null {X : Type*} [EMetricSpace X]
       rw [hausdorffMeasure_real]
     have h2 : μHE[1] (γ '' s) < ⊤ := by
       rw [Measure.euclideanHausdorffMeasure_def]
-      simp only [Nat.cast_one, Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
+      simp only [Nat.cast_one, smul_apply, ENNReal.smul_def, smul_eq_mul]
       refine ENNReal.mul_lt_top ENNReal.coe_lt_top (lt_of_le_of_lt h1 ?_)
       rw [hs1, ENNReal.rpow_one]
       exact ENNReal.mul_lt_top ENNReal.coe_lt_top (lt_top_iff_ne_top.mpr hfin)

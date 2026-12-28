@@ -203,7 +203,7 @@ theorem iteratedFDeriv_bound_unif {ι : Type*} {S : Set ι} {G : ι → Vel 3 ×
           have h1 : 1 ≤ c⁻¹ * bracket (phi y).1 ^ p := by
             rw [le_inv_mul_iff₀ hc, mul_one]; exact hcY _ hY
           have ha := pow_nonneg (bracket_pos (phi y).2).le m
-          rw [hW_def, hpdS, hF_def, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul ha,
+          rw [hW_def, hpdS, hF_def, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul ha,
             ← ENNReal.ofReal_pow (mul_nonneg ha (abs_nonneg _)),
             ← ENNReal.ofReal_mul (inv_pos.2 hc).le]
           refine ENNReal.ofReal_le_ofReal ?_
@@ -248,7 +248,7 @@ theorem iteratedFDeriv_bound_unif {ι : Type*} {S : Set ι} {G : ι → Vel 3 ×
     exact (hB T).2 i hi z hz1
   rw [hW_def, hv_def] at key2
   simp only [hz] at key2
-  rw [Real.enorm_eq_ofReal_abs,
+  rw [Real.eNorm_eq_ofReal_abs,
     ← ENNReal.ofReal_mul (pow_nonneg (bracket_pos V).le m)] at key2
   exact (ENNReal.ofReal_le_iff_le_toReal hfin).1 key2
 
@@ -334,9 +334,9 @@ theorem IsRegularFamily.locUnif {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegular
       ENNReal.ofReal (bracket X ^ (η + 2 * a.abs) * bracket V ^ m *
         iteratedDeriv j (fun τ ↦ pdXV a b (g τ) X V) s ^ 2)) s hs)
     rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hj with rfl | rfl
-    · simp only [if_true]
+    · simp only [ite_true]
       rw [iteratedFDeriv_ed_eq_pdXV (hsl s), iteratedDeriv_zero]
-    · simp only [one_ne_zero, if_false]
+    · simp only [one_ne_zero, ite_false]
       rw [iteratedFDeriv_ed_eq_pdXV (hdl s), iteratedDeriv_one, pdXV_dt_apply hS]
   set l := PhaseEmbedding.idxList α β
   obtain ⟨C₀, hC₀⟩ := iteratedFDeriv_bound_unif (S := Icc (-T) T)
@@ -355,11 +355,11 @@ theorem IsRegularFamily.locUnif {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegular
     rfl
   refine ⟨max C₀ C₁, fun s hs X hX V ↦ ⟨?_, ?_⟩⟩
   · have h := hC₀ s hs X hX V
-    simp only [if_true] at h
+    simp only [ite_true] at h
     rw [hcnt _ (hsl s)] at h
     exact h.trans (le_max_left _ _)
   · have h := hC₁ s hs X hX V
-    simp only [one_ne_zero, if_false] at h
+    simp only [one_ne_zero, ite_false] at h
     rw [hcnt _ (hdl s)] at h
     exact h.trans (le_max_right _ _)
 

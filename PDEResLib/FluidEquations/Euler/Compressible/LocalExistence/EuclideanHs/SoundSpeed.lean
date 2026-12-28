@@ -278,7 +278,7 @@ theorem isSoundSystemAt_iff_matrix (σ : ℝ → Sp n → ℝ) (u : ℝ → Sp n
       dt (fun τ y ↦ u τ y i) t x + ∑ k, u t x k * dx (fun τ y ↦ u τ y i) t x k +
         delta γ * σ t x * dx σ t x i := fun i ↦ by
     simp only [eulerMatrix_mulVec_succ, state, Fin.cons_zero, Fin.cons_succ, mul_ite, mul_zero,
-      Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+      Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     rw [← add_assoc]
   unfold IsSoundSystemAt
   rw [Fin.forall_fin_succ, e0]

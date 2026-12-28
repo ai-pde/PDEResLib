@@ -316,7 +316,7 @@ theorem LE_finite_propagation {χ : R3 → ℝ} (w : Phi1Weight P χ) {η ϖ : �
     intro x
     obtain ⟨y, hy, hyx⟩ := exists_apply_eq_of_eq hT x
     have := hcl y
-    simp only [Set.mem_setOf_eq] at this
+    simp only [Set.mem_ofPred_eq] at this
     rwa [hy, hyx] at this
   -- the data vanish on the support of `θ`
   have hmem : (ofRad W0 : XC (w.par η ϖ hϖ) (2 * k)) ∈ T.generator.domain := by

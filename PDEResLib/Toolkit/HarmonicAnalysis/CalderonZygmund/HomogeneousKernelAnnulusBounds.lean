@@ -234,7 +234,7 @@ theorem integrableOn_rpow_norm_annulus_E {N : ℕ} (β : ℝ) {s t : ℝ} (hs : 
   · subst hN
     have : {y : E 0 | s < ‖y‖ ∧ ‖y‖ < t} = ∅ := by
       ext y
-      simp only [mem_setOf_eq, mem_empty_iff_false, iff_false, not_and]
+      simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
       intro h
       have : ‖y‖ = 0 := by
         rw [norm_eq_zero]

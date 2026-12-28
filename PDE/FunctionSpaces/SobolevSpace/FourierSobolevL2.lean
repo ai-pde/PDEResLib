@@ -76,7 +76,7 @@ theorem aemeasurable_fourierFn (f : Lp ℂ 2 (volume : Measure V)) :
 
 theorem aemeasurable_integrand (s : ℝ) (f : Lp ℂ 2 (volume : Measure V)) :
     AEMeasurable (fun ξ ↦ SchwartzHs.weight s ξ * ‖fourierFn f ξ‖ₑ ^ (2 : ℝ)) :=
-  (measurable_weight s).aemeasurable.mul ((aemeasurable_fourierFn f).enorm.pow_const _)
+  (measurable_weight s).aemeasurable.mul ((aemeasurable_fourierFn f).eNorm.pow_const _)
 
 /-! ### `H⁰ = L²` and the Schwartz case -/
 
@@ -87,7 +87,7 @@ theorem hsENormSq_zero (f : Lp ℂ 2 (volume : Measure V)) : hsENormSq 0 f = ‖
     simp only [ENNReal.rpow_zero, one_mul]
   have h2 : ‖(𝓕 f : Lp ℂ 2 (volume : Measure V))‖ₑ =
       (∫⁻ ξ, ‖fourierFn f ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-    rw [Lp.enorm_def, eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop)]
+    rw [Lp.eNorm_def, eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop)]
     simp only [ENNReal.toReal_ofNat, fourierFn]
   have h3 : ‖(𝓕 f : Lp ℂ 2 (volume : Measure V))‖ₑ = ‖f‖ₑ := by
     rw [← ofReal_norm, ← ofReal_norm, Lp.norm_fourier_eq]
@@ -102,7 +102,7 @@ theorem hsENorm_zero (f : Lp ℂ 2 (volume : Measure V)) : hsENorm 0 f = ‖f‖
 /-- Every `L²` function is in `H⁰`. -/
 theorem memHs_zero (f : Lp ℂ 2 (volume : Measure V)) : MemHs 0 f := by
   rw [MemHs, hsENormSq_zero]
-  exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) (enorm_ne_top)
+  exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) (eNorm_ne_top)
 
 /-- On Schwartz functions the `L²`-based `Hˢ` norm is the Schwartz `Hˢ` norm. -/
 theorem hsENormSq_toLp (s : ℝ) (u : 𝓢(V, ℂ)) :
@@ -215,7 +215,7 @@ theorem lintegral_enorm_le (s : ℝ) {F : V → ℂ} (hF : AEMeasurable F) :
       one_mul]
   have haM : AEMeasurable a := ((measurable_weight (-s)).pow_const _).aemeasurable
   have hbM : AEMeasurable b :=
-    ((measurable_weight s).pow_const _).aemeasurable.mul hF.enorm
+    ((measurable_weight s).pow_const _).aemeasurable.mul hF.eNorm
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq volume two_holderConjugate_two haM hbM
   have ha2 : ∀ ξ, a ξ ^ (2 : ℝ) = SchwartzHs.weight (-s) ξ := by
     intro ξ
@@ -237,7 +237,7 @@ theorem lintegral_enorm_le (s : ℝ) {F : V → ℂ} (hF : AEMeasurable F) :
 /-- `‖𝓕⁻ F x‖ₑ ≤ ∫ ‖F‖` for integrable `F`. -/
 theorem enorm_fourierInv_le {F : V → ℂ} (hF : Integrable F) (x : V) :
     ‖𝓕⁻ F x‖ₑ ≤ ∫⁻ ξ, ‖F ξ‖ₑ := by
-  rw [← ofReal_norm, ← ofReal_integral_norm_eq_lintegral_enorm hF]
+  rw [← ofReal_norm, ← ofReal_integral_norm_eq_lintegral_eNorm hF]
   exact ENNReal.ofReal_le_ofReal (FourierL2.norm_fourierInv_le F x)
 
 /-- `‖𝓕f‖_{L¹} ≤ C_{n,s} ‖f‖_{Hˢ}`. -/
@@ -249,7 +249,7 @@ theorem lintegral_enorm_fourierFn_le (s : ℝ) (f : Lp ℂ 2 (volume : Measure V
 theorem integrable_fourierFn {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) < 2 * s)
     {f : Lp ℂ 2 (volume : Measure V)} (hf : MemHs s f) : Integrable (fourierFn f) := by
   refine ⟨(Lp.memLp _).aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
+  rw [hasFiniteIntegral_iff_eNorm]
   exact (lintegral_enorm_fourierFn_le s f).trans_lt
     (ENNReal.mul_lt_top (embeddingConst_lt_top hs) (hsENorm_lt_top hf))
 
@@ -272,7 +272,7 @@ theorem norm_le_of_enorm_le {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) < 2 * s
     {f : Lp ℂ 2 (volume : Measure V)} (hf : MemHs s f) {z : ℂ}
     (hz : ‖z‖ₑ ≤ embeddingConst V s * hsENorm s f) :
     ‖z‖ ≤ (embeddingConst V s).toReal * (hsENorm s f).toReal := by
-  rw [← ENNReal.toReal_mul, ← toReal_enorm]
+  rw [← ENNReal.toReal_mul, ← toReal_eNorm]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top (embeddingConst_lt_top hs).ne
     (hsENorm_lt_top hf).ne) hz
 
@@ -318,10 +318,10 @@ theorem integrable_pow_mul_fourierFn {f : Lp ℂ 2 (volume : Measure V)} (hf : �
             SchwartzHs.weight s ξ ^ (1 / 2 : ℝ)) * ‖F ξ‖ₑ := by rw [this, mul_one]
       _ = _ := by ring
   have haM : AEMeasurable a :=
-    ((measurable_enorm.comp measurable_id).pow_const _).aemeasurable.mul
+    ((measurable_eNorm.comp measurable_id).pow_const _).aemeasurable.mul
       ((measurable_weight (-s)).pow_const _).aemeasurable
   have hbM : AEMeasurable b :=
-    ((measurable_weight s).pow_const _).aemeasurable.mul (aemeasurable_fourierFn f).enorm
+    ((measurable_weight s).pow_const _).aemeasurable.mul (aemeasurable_fourierFn f).eNorm
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq volume two_holderConjugate_two haM hbM
   have ha2 : ∀ ξ, a ξ ^ (2 : ℝ) ≤ SchwartzHs.weight ((k : ℝ) - s) ξ := by
     intro ξ
@@ -358,10 +358,10 @@ theorem integrable_pow_mul_fourierFn {f : Lp ℂ 2 (volume : Measure V)} (hf : �
       exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) (hf s).ne
   refine ⟨?_, ?_⟩
   · exact ((continuous_norm.pow k).aestronglyMeasurable).mul (aemeasurable_fourierFn f).norm.aestronglyMeasurable
-  · rw [hasFiniteIntegral_iff_enorm]
+  · rw [hasFiniteIntegral_iff_eNorm]
     refine lt_of_eq_of_lt ?_ hfin
     refine lintegral_congr fun ξ ↦ ?_
-    rw [enorm_mul, enorm_pow, enorm_norm, enorm_norm, ← ENNReal.rpow_natCast]
+    rw [eNorm_mul, eNorm_pow, eNorm_norm, eNorm_norm, ← ENNReal.rpow_natCast]
 
 /-- **`⋂ₛ Hˢ(V) ⊂ C^∞(V)`**: if `f ∈ Hˢ` for every `s ∈ ℝ`, then `f` has a `C^∞` representative
 (the Fourier integral `𝓕⁻(𝓕f)`). -/
@@ -383,7 +383,7 @@ theorem eLpNorm_top_le {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) < 2 * s)
     eLpNorm (f : V → ℂ) ∞ volume ≤ embeddingConst V s * hsENorm s f := by
   obtain ⟨g, -, -, hg, hfg⟩ := exists_continuous_rep hs hf
   rw [eLpNorm_exponent_top (by fun_prop)]
-  refine eLpNormEssSup_le_of_ae_enorm_bound ?_
+  refine eLpNormEssSup_le_of_ae_eNorm_bound ?_
   filter_upwards [hfg] with x hx
   rw [hx]
   exact hg x

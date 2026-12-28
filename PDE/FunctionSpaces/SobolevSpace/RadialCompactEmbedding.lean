@@ -47,7 +47,7 @@ theorem lintegral_tail_le_of_decay {α : Type*} [MeasurableSpace α] {μ : Measu
     have h2 : |u x| ≤ K * R ^ (-β) :=
       (hdecay x hx).trans (mul_le_mul_of_nonneg_left h1 hK)
     have h3 : ‖u x‖ₑ ≤ ENNReal.ofReal (K * R ^ (-β)) := by
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal h2
     calc ‖u x‖ₑ ^ q = ‖u x‖ₑ ^ ((q - 2) + 2) := by ring_nf
       _ = ‖u x‖ₑ ^ (q - 2) * ‖u x‖ₑ ^ (2 : ℝ) :=

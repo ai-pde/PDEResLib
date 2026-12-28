@@ -80,7 +80,7 @@ private theorem lipNorm_le_add (hs : (n : ℝ) / 2 + 1 < s) (v v' : 𝐇[n, m] s
   have h0 : (n : ℝ) / 2 < s := half_lt_of_half_add_one_lt hs
   have hsub : pointwise n m h0 v = pointwise n m h0 v' + pointwise n m h0 (v - v') := by
     funext x i
-    simp only [pointwise, Pi.add_apply, map_sub, ZeroAtInftyContinuousMap.coe_sub, Pi.sub_apply,
+    simp only [pointwise, Pi.add_apply, map_sub, FunLike.coe_sub, Pi.sub_apply,
       Complex.sub_re]
     ring
   have hD : fderiv ℝ (pointwise n m h0 v) =
@@ -121,7 +121,7 @@ theorem IsSolutionOn.continuousOn_lipNorm {a : AffineCoeff n m} {hs : (n : ℝ) 
     {T : ℝ} {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) :
     ContinuousOn (fun t ↦ (lipNorm hs (w t : 𝐇[n, m] s)).toReal) (Icc 0 T) :=
   (lipschitzWith_lipNorm hs).continuous.comp_continuousOn
-    (continuous_subtype_val.comp_continuousOn h.continuousOn)
+    (continuous_subtypeVal.comp_continuousOn h.continuousOn)
 
 end HyperbolicEquations.Quasilinear
 

@@ -663,7 +663,7 @@ theorem integral_projM_mul_hydroPoly (hρ : 0 < ρ) (hθ : 0 < θ) (hd : 0 < d) 
     ((((polyGrowth_hydroPoly i).mul (polyGrowth_hydroPoly j)).integrable_maxwellian_mul
       (ρ := ρ) hθ).const_mul _)]
   simp_rw [integral_const_mul, integral_maxwellian_mul_hydroPoly_mul_hydroPoly hθ hd]
-  simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   field_simp
 
 /-- `P_M² = P_M`. -/

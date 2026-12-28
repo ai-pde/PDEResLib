@@ -95,7 +95,7 @@ theorem lintegral_enorm_sq_fourier_helmholtz (f : 𝓢(P, ℂ)) :
   rw [← lintegral_enorm_sq_fourier_schwartz]
   apply lintegral_congr
   intro z
-  rw [fourier_helmholtzFst, fourier_helmholtzSnd, enorm_mul, enorm_mul, ← mul_assoc]
+  rw [fourier_helmholtzFst, fourier_helmholtzSnd, eNorm_mul, eNorm_mul, ← mul_assoc]
   have h (x : E) : ‖(helmholtzWeight x : ℂ)‖ₑ = ENNReal.ofReal (helmholtzWeight x) := by
     rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (helmholtzWeight_pos x).le]
   rw [h, h]

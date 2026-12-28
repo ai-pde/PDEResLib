@@ -53,16 +53,16 @@ theorem eLpNorm_lintegral_mul_sub_le {K G : E → ℝ≥0∞} (hK : AEMeasurable
   have hm : AEStronglyMeasurable (fun x ↦ ∫⁻ t, K t * G (x - t) ∂μ) μ :=
     hKG.lintegral_prod_right'.aestronglyMeasurable
   have hKA : eLpNorm K (ENNReal.ofReal r) μ = A ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
       hK.aestronglyMeasurable, ENNReal.toReal_ofReal hr0.le]
     rfl
   have hGB : eLpNorm G (ENNReal.ofReal p) μ = B ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
       hG.aestronglyMeasurable, ENNReal.toReal_ofReal hp0.le]
     rfl
-  rw [hKA, hGB, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top hm,
+  rw [hKA, hGB, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top hm,
     ENNReal.toReal_ofReal hq.le]
-  simp only [enorm_eq_self]
+  simp only [eNorm_eq_self]
   set C := A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q) with hC
   have hpt : ∀ x, (∫⁻ t, K t * G (x - t) ∂μ) ^ q ≤ (∫⁻ t, K t ^ r * G (x - t) ^ p ∂μ) * C := by
     intro x
@@ -151,7 +151,7 @@ private theorem eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable {G H : Type*}
   have hKy : ∀ y, ∫⁻ x, K (x - y) ∂μ = M := fun y ↦ lintegral_sub_right_eq_self K y
   have hkm : ∀ x, Measurable fun y : E ↦ K (x - y) := fun x ↦
     hK.comp (measurable_const.sub measurable_id)
-  have hgm : AEMeasurable (fun y ↦ ‖g y‖ₑ) μ := hg.enorm
+  have hgm : AEMeasurable (fun y ↦ ‖g y‖ₑ) μ := hg.eNorm
   rcases eq_or_ne p ∞ with rfl | hpt
   · rw [eLpNorm_exponent_top hFm, eLpNorm_exponent_top hg]
     have hae : ∀ᵐ y ∂μ, ‖g y‖ₑ ≤ eLpNormEssSup g μ := ae_le_eLpNormEssSup
@@ -174,10 +174,10 @@ private theorem eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable {G H : Type*}
     rw [lintegral_lintegral_swap hprod]
     calc ∫⁻ y, ∫⁻ x, K (x - y) * ‖g y‖ₑ ^ q ∂μ ∂μ = ∫⁻ y, M * ‖g y‖ₑ ^ q ∂μ :=
           lintegral_congr fun y ↦ by
-            rw [lintegral_mul_const' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le enorm_ne_top), hKy]
+            rw [lintegral_mul_const' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le eNorm_ne_top), hKy]
       _ = M * ∫⁻ y, ‖g y‖ₑ ^ q ∂μ := lintegral_const_mul'' _ (hgm.pow_const q)
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hFm,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg]
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg]
   calc (∫⁻ x, ‖F x‖ₑ ^ q ∂μ) ^ (1 / q)
       ≤ (M ^ (q - 1) * (M * ∫⁻ y, ‖g y‖ₑ ^ q ∂μ)) ^ (1 / q) := by
         refine ENNReal.rpow_le_rpow ?_ (by positivity)

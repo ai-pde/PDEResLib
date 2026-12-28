@@ -154,7 +154,7 @@ private theorem NonCutoff.HasAngularTailBound.exists_lintegral_mixedGaussianSqua
   have hF : Measurable (Function.uncurry F) := by
     have hK := K.measurable_B_comp hk h.measurable_ang
       (measurable_fst.sub_const vs : Measurable (fun p : Vel d × S ↦ p.1 - vs))
-      (measurable_subtype_coe.comp measurable_snd)
+      (measurable_subtypeVal.comp measurable_snd)
     exact (hK.mul (by fun_prop) |>.mul (by fun_prop)).ennreal_ofReal
   have he (v : Vel d) (σ : S) : U ((v, vs), σ) * G ((v, vs), σ) =
       F v σ * ENNReal.ofReal (g vs ^ 2) := by

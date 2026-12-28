@@ -45,7 +45,7 @@ private theorem integrable_angular_density {J : CollisionKernel 3} {s : ℝ} {C 
     IntegrableOn (fun θ ↦ Real.sin θ * J.ang (Real.cos θ)) (Ioc ε (Real.pi / 2)) := by
   have hm := Real.continuous_sin.measurable.mul (ht.measurable_ang.comp
     Real.continuous_cos.measurable)
-  refine ⟨hm.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.mpr ?_⟩
+  refine ⟨hm.aestronglyMeasurable, hasFiniteIntegral_iff_eNorm.mpr ?_⟩
   refine lt_of_le_of_lt (lintegral_mono_ae
     (g := fun θ ↦ ENNReal.ofReal (Real.sin θ * J.ang (Real.cos θ))) ?_) ?_
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with θ hθ
@@ -70,8 +70,8 @@ private theorem forward_power_angularTruncation_eq
     by_cases ht : t < 0
     · have hlo : -1 ≤ t :=
         (abs_le.mp (abs_inner_div_norm_le_one (v - u) (norm_eq_of_mem_sphere σ))).1
-      rw [if_pos ht, hfwd.ang_eq_zero ⟨hlo, ht⟩]
-    · exact if_neg ht
+      rw [ite_eq_left ht, hfwd.ang_eq_zero ⟨hlo, ht⟩]
+    · exact ite_eq_right ht
   simp only [angularTruncation, CollisionKernel.angularTruncation, he]
   split_ifs <;> simp
 
@@ -115,7 +115,7 @@ private theorem integrable_power_gain_loss_squares
   have hθ := integrable_angular_density ht hε
   let E := Ioc ε (Real.pi / 2)
   have hd (θ : ℝ) (hθ : θ ∈ E) : b (Real.cos θ) = J.ang (Real.cos θ) := by
-    exact if_neg (not_lt_of_ge (Real.cos_nonneg_of_mem_Icc
+    exact ite_eq_right (not_lt_of_ge (Real.cos_nonneg_of_mem_Icc
       ⟨by linarith [hε, hθ.1, Real.pi_pos], hθ.2⟩))
   have hprod := hv.mul_prod hθ
   constructor

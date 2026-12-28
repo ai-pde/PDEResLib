@@ -65,11 +65,11 @@ theorem zMat_sub (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC : Fin 3 
   unfold zMat
   by_cases hi : (i : ℕ) < 3 <;> by_cases hj : (j : ℕ) < 3 <;>
     simp only [hi, hj, dite_true, dite_false]
-  · by_cases hij : i = j <;> simp only [hij, if_true, if_false, Pi.zero_apply] <;> ring
-  · by_cases hj3 : j = 3 <;> simp only [hj3, if_true, if_false, Pi.sub_apply] <;> ring
-  · by_cases hi3 : i = 3 <;> simp only [hi3, if_true, if_false, Pi.sub_apply, Pi.zero_apply] <;>
+  · by_cases hij : i = j <;> simp only [hij, ite_true, ite_false, Pi.zero_apply] <;> ring
+  · by_cases hj3 : j = 3 <;> simp only [hj3, ite_true, ite_false, Pi.sub_apply] <;> ring
+  · by_cases hi3 : i = 3 <;> simp only [hi3, ite_true, ite_false, Pi.sub_apply, Pi.zero_apply] <;>
       ring
-  · by_cases hi3 : i = 3 <;> by_cases hj3 : j = 3 <;> simp only [hi3, hj3, if_true, if_false] <;>
+  · by_cases hi3 : i = 3 <;> by_cases hj3 : j = 3 <;> simp only [hi3, hj3, ite_true, ite_false] <;>
       ring
 
 /-- **(4.37)**, first part: `|∇ⁱ(C̄_s − C̄)| ≲ᵢ R_s^{−r+1}⟨X⟩^{−i}` on `{|X| ≥ R_s}`. -/
@@ -515,7 +515,7 @@ theorem sum_lap_pd_le_ladN {f : R3 → St5} (hf : IsTestField f) (η : ℝ) (k :
     (integrable_dens hf.1 hf.2 _ _) fun X ↦ ?_
   have hodd : ¬ Even (2 * k + 1) := by simp
   have hdiv : (2 * k + 1) / 2 = k := by omega
-  simp only [ladD, hodd, if_false, hdiv, ← Finset.mul_sum]
+  simp only [ladD, hodd, ite_false, hdiv, ← Finset.mul_sum]
   have e : (2 * ((2 * k : ℕ) : ℝ) * 1 + (η + 2)) = 2 * ((2 * k + 1 : ℕ) : ℝ) + η := by
     push_cast; ring
   rw [e]
@@ -746,7 +746,7 @@ theorem ladN_LEs_sub_LE_le (hχ : IsRadialCutoff χ) (l : ℕ) {ηl η : ℝ} (h
     ((integrable_finsetSum _ hint).const_mul _) fun X ↦ ?_
   have heven : Even (2 * l) := even_two_mul l
   have hdiv : 2 * l / 2 = l := by omega
-  simp only [ladD, heven, if_true, hdiv]
+  simp only [ladD, heven, ite_true, hdiv]
   set t := bracket X
   have ht : 0 < t := bracket_pos X
   have hg : ∀ j, 0 ≤ gradSq j W X := fun j ↦ gradSq_nonneg j W X

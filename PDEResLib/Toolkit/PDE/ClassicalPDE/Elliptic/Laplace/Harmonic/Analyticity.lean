@@ -144,7 +144,7 @@ theorem norm_iteratedFDeriv_le_factorial {O : Set E} (hO : IsOpen O) {u : E → 
   have hkk : (k : ℝ) ^ k ≤ Real.exp 1 ^ k * k ! := by
     have := Real.pow_div_factorial_le_exp (k : ℝ) hkpos.le k
     rw [div_le_iff₀ (by positivity : (0 : ℝ) < k !)] at this
-    rwa [← Real.exp_nat_mul, mul_one]
+    rwa [← Real.exp_natCast_mul, mul_one]
   have hδeq : (finrank ℝ E : ℝ) / (L / (2 * k)) = (2 * finrank ℝ E / L) * k := by field_simp
   calc ‖iteratedFDeriv ℝ k u a‖ ≤ (finrank ℝ E / (L / (2 * k))) ^ k * M := h1
     _ = (2 * finrank ℝ E / L) ^ k * (k : ℝ) ^ k * M := by rw [hδeq, mul_pow]

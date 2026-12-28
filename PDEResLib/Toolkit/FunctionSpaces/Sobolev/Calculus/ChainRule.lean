@@ -58,8 +58,8 @@ in
 /-- A differentiable map with derivative bounded by `C` is Lipschitz with constant `C⁺`. -/
 theorem lipschitzWith_of_norm_fderiv_le (hG : Differentiable ℝ G)
     (hC : ∀ y, ‖fderiv ℝ G y‖ ≤ C) : LipschitzWith C.toNNReal G :=
-  lipschitzWith_of_nnnorm_fderiv_le hG fun y ↦ by
-    rw [← NNReal.coe_le_coe, coe_nnnorm]
+  lipschitzWith_of_nnNorm_fderiv_le hG fun y ↦ by
+    rw [← NNReal.coe_le_coe, coe_nnNorm]
     exact (hC y).trans (Real.le_coe_toNNReal C)
 
 variable {u : E → F} {Du : E → E →L[ℝ] F}
@@ -191,10 +191,10 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
     rw [mul_zero] at hlim
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
       fun i ↦ ?_
-    rw [Function.comp_apply, eLpNorm_one_eq_lintegral_enorm ((hwK (ns i)).sub huK),
+    rw [Function.comp_apply, eLpNorm_one_eq_lintegral_eNorm ((hwK (ns i)).sub huK),
       ← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
     refine lintegral_mono fun x ↦ ?_
-    rw [← edist_eq_enorm_sub, Pi.sub_apply, ← edist_eq_enorm_sub]
+    rw [← eDist_eq_eNorm_sub, Pi.sub_apply, ← eDist_eq_eNorm_sub]
     exact hL _ _
   -- convergence of the right-hand sides
   have hrhs : Tendsto (fun i ↦ ∫ x, φ x • fderiv ℝ G (w (ns i) x) (Dw (ns i) x v) ∂μ) atTop
@@ -238,7 +238,7 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
       have h0 : (0 : ℝ≥0∞) = ∫⁻ _ in K, 0 ∂μ := by simp
       rw [h0]
       refine tendsto_lintegral_of_dominated_convergence'
-        (fun x ↦ ENNReal.ofReal (2 * C) * ‖Du x v‖ₑ) (fun i ↦ (hY (ns i)).enorm)
+        (fun x ↦ ENNReal.ofReal (2 * C) * ‖Du x v‖ₑ) (fun i ↦ (hY (ns i)).eNorm)
         (fun i ↦ ae_of_all _ fun x ↦ ?_) ?_ ?_
       · simp only
         rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (by positivity)]
@@ -253,8 +253,8 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
         rw [sub_self] at h
         have h' := ((ContinuousLinearMap.apply ℝ H (Du x v)).continuous.tendsto 0).comp h
         rw [map_zero] at h'
-        have h'' := (continuous_enorm.tendsto (0 : H)).comp h'
-        rw [enorm_zero] at h''
+        have h'' := (continuous_eNorm.tendsto (0 : H)).comp h'
+        rw [eNorm_zero] at h''
         exact h''
     have hlim := (ENNReal.Tendsto.const_mul (hconv_Du.comp hns')
       (Or.inr (ENNReal.ofReal_ne_top (r := C * ‖v‖)))).add hdom
@@ -262,7 +262,7 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
       fun i ↦ ?_
     refine (lintegral_mono fun x ↦ hpt (ns i) x).trans ?_
-    rw [lintegral_add_right' _ (hY (ns i)).enorm,
+    rw [lintegral_add_right' _ (hY (ns i)).eNorm,
       lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     change _ ≤ ENNReal.ofReal (C * ‖v‖) * eLpNorm (Dw (ns i) - Du) 1 (μ.restrict K) +
       ∫⁻ x in K, ‖Y (ns i) x‖ₑ ∂μ

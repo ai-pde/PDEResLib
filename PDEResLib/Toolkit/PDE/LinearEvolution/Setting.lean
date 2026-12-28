@@ -82,7 +82,7 @@ def l2Rep (g : α → StrongDual ℝ E) : Lp E 2 μ :=
 /-- `l2Rep μ g` is a.e. the pointwise Riesz representative of `g`. -/
 theorem l2Rep_ae_eq {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
     l2Rep μ g =ᵐ[μ] fun t ↦ (InnerProductSpace.toDual ℝ E).symm (g t) := by
-  rw [l2Rep, dif_pos hg]
+  rw [l2Rep, dite_eq_left hg]
   exact MemLp.coeFn_toLp _
 
 /-- `⟪u, l2Rep μ g⟫ = ∫ g t (u t) dμ`. -/

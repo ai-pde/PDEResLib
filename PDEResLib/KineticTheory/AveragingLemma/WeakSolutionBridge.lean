@@ -165,7 +165,7 @@ private theorem integral_transportAdjoint_eq
         exact div_le_self hC₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
       have ha : ‖ζ n q.2.1 * ζ n q.2.2 * transportAdjoint ψ q‖ ≤ ‖transportAdjoint ψ q‖ := by
         rw [norm_mul, norm_mul, Real.norm_of_nonneg hI1.1, Real.norm_of_nonneg hI2.1]
-        exact mul_le_of_le_one_left (norm_nonneg _) (mul_le_one₀ hI1.2 hI2.1 hI2.2)
+        exact mul_le_of_le_one_left (norm_nonneg _) ((mul_le_of_le_one_left hI2.1 hI1.2).trans hI2.2)
       have hb : ‖fderiv ℝ (ζ n) q.2.1 q.2.2 * ζ n q.2.2 * ψ q‖ ≤ C₀ * ‖q.2.2‖ * ‖ψ q‖ := by
         rw [norm_mul, norm_mul, Real.norm_of_nonneg hI2.1]
         exact mul_le_mul_of_nonneg_right
@@ -560,7 +560,7 @@ theorem isWeakWholeSpaceTransport_of_isWeakSolution
   have hw : MemLp (fun q : TimeSpace d × Vel d ↦
       W ((timeSpaceEquiv.symm q.1).1, ((timeSpaceEquiv.symm q.1).2, q.2))) 2 :=
     (memLp_of_restrict hWT hW0).comp_measurePreserving measurePreserving_timeSpaceVelEquiv
-  rw [toTimeSpaceLp, dif_pos hu, toTimeSpaceLp, dif_pos hw]
+  rw [toTimeSpaceLp, dite_eq_left hu, toTimeSpaceLp, dite_eq_left hw]
   refine isWeakWholeSpaceTransport_of_integral_eq hu hw fun χ φ ↦ ?_
   -- the weak formulation for the real and imaginary parts of `θ χ φ`
   have hΨ := memLp_tensorTest (χ := χ) (φ := φ) hθ hθT

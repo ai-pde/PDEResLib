@@ -52,7 +52,7 @@ theorem exists_lintegral_gaussian_clippedWeightMoment_le {K : CollisionKernel 3}
       have hm : M y ^ ρ ≤ A := by simpa using hb 0 y
       have h := rpow_bracket_le_mul (v - u) v β
       rw [sub_sub_cancel_left, bracket_neg, abs_of_nonneg hβ] at h
-      simp only [W, if_pos hβ]
+      simp only [W, ite_eq_left hβ]
       refine (mul_le_mul h hm (Real.rpow_nonneg (stdMaxwellian_pos _).le _)
         (mul_nonneg (mul_nonneg (by positivity) (bracket_rpow_nonneg _ _))
           (bracket_rpow_nonneg _ _))).trans_eq ?_
@@ -60,7 +60,7 @@ theorem exists_lintegral_gaussian_clippedWeightMoment_le {K : CollisionKernel 3}
     · obtain ⟨A, hA, hb⟩ := exists_bracket_rpow_mul_maxwellian_rpow_le_of_norm_sub_le
         3 (le_of_not_ge hβ) hρ
       refine ⟨A, hA, fun v u y hv hu ↦ ?_⟩
-      simp only [W, if_neg hβ, mul_min_of_nonneg _ _ hA]
+      simp only [W, ite_eq_right hβ, mul_min_of_nonneg _ _ hA]
       exact le_min (hb v y (v - u) hv) (hb u y (v - u) hu)
   obtain ⟨A, hA, hb⟩ := hpt
   let E := angularMomentConst 3 s
@@ -245,7 +245,7 @@ theorem exists_lintegral_gaussian_weightIncrement_sq_le {K : CollisionKernel 3}
     · exact (hOut v u σ hf).trans (hstep A₁ (le_max_right _ _))
   · have hdist (σ : S) : ‖v - y σ‖ ≤ ‖z‖ ∧ ‖u - y σ‖ ≤ ‖z‖ := by
       cases o
-      · exact ⟨le_rfl, by simp only [y, Bool.false_eq_true, if_false,
+      · exact ⟨le_rfl, by simp only [y, Bool.false_eq_true, ite_false,
         sub_self, norm_zero, norm_nonneg]⟩
       · change ‖v - postVelStar v u σ‖ ≤ ‖z‖ ∧ ‖u - postVelStar v u σ‖ ≤ ‖z‖
         refine ⟨?_, ?_⟩
@@ -325,7 +325,7 @@ private theorem lintegral_regularized_weightIncrement_density
   have hKt : Measurable (fun x : Z ↦ ENNReal.ofReal (R.B (x.1.1 - x.1.2) x.2)) :=
     (R.measurable_B_comp hR hb
     (show Measurable (fun x : Z ↦ x.1.1 - x.1.2) by fun_prop)
-    (continuous_subtype_val.measurable.comp measurable_snd)).ennreal_ofReal
+    (continuous_subtypeVal.measurable.comp measurable_snd)).ennreal_ofReal
   unfold CollisionKernel.collisionMeasure
   rw [lintegral_withDensity_eq_lintegral_mul _ hKt hT]
   apply lintegral_congr
@@ -400,15 +400,15 @@ theorem exists_lintegral_regularized_gaussian_weightIncrement_sq_mul_le
       ENNReal.ofReal_one, one_mul]
     ac_rfl
   by_cases hβ : 0 ≤ β
-  · rw [if_pos hβ]
+  · rw [ite_eq_left hβ]
     apply hbound β β
     intro v u
     have h := hAng v u o
-    simpa only [B, a, β, if_pos hβ, ← mul_assoc, ← Real.rpow_add (bracket_pos v)] using h
-  · rw [if_neg hβ, mul_min]
+    simpa only [B, a, β, ite_eq_left hβ, ← mul_assoc, ← Real.rpow_add (bracket_pos v)] using h
+  · rw [ite_eq_right hβ, mul_min]
     have h₁ (v u : V) : (∫⁻ σ : S, B ((v, u), σ) ∂sphereMeasure 3) ≤
         D * ENNReal.ofReal (bracket v ^ a * min (bracket v ^ β) (bracket u ^ β)) := by
-      simpa only [β, if_neg hβ] using hAng v u o
+      simpa only [β, ite_eq_right hβ] using hAng v u o
     apply le_min
     · apply hbound β 0
       intro v u

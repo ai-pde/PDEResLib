@@ -70,7 +70,7 @@ theorem exists_tsum_enorm_comparable_collision_sq_le
     ac_rfl
   calc
     _ ≤ (∑' j, M * (X j * Y j)) ^ 2 :=
-      ENNReal.pow_le_pow_left (ENNReal.tsum_le_tsum hterm)
+      pow_le_pow_left (tsum_le_tsum hterm) 2
     _ = M ^ 2 * (∑' j, X j * Y j) ^ 2 := by rw [ENNReal.tsum_mul_left, mul_pow]
     _ ≤ M ^ 2 * (A * ‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :
         PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ ^ 2 *
@@ -146,7 +146,7 @@ theorem exists_tsum_enorm_lowHigh_collision_sq_le
     simpa only [Y, hY] using hDb U hU f
   calc
     _ ≤ (∑' j, M * (X j * Y j)) ^ 2 :=
-      ENNReal.pow_le_pow_left (ENNReal.tsum_le_tsum hterm)
+      pow_le_pow_left (tsum_le_tsum hterm) 2
     _ = M ^ 2 * (∑' j, X j * Y j) ^ 2 := by rw [ENNReal.tsum_mul_left, mul_pow]
     _ ≤ M ^ 2 * ((A * ‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :
         PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ) ^ 2 *

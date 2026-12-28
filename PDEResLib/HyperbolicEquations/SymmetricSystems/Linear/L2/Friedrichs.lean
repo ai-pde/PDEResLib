@@ -375,8 +375,8 @@ theorem enorm_op_convolution_sub_le {U F : L2 n m}
     rw [← enorm_inner_self',
       S.inner_op_convolution_sub h (bumpOfRadius (Sp n) ε).hasCompactSupport_normed
         ((bumpOfRadius (Sp n) ε).contDiff_normed (n := ⊤)) x D,
-      ← lintegral_const_mul' _ _ enorm_ne_top]
-    refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun y ↦ ?_)
+      ← lintegral_const_mul' _ _ eNorm_ne_top]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun y ↦ ?_)
     refine (enorm_inner_le' _ _).trans ?_
     calc ‖S.commInt ρ x D y‖ₑ * ‖U y‖ₑ
         ≤ boxKernel (Sp n) (C * (n * M₁ + (n + 2) * M₀)) ε (x - y) * ‖D‖ₑ * ‖U y‖ₑ := by
@@ -384,7 +384,7 @@ theorem enorm_op_convolution_sub_le {U F : L2 n m}
       _ = _ := by ring
   by_cases h0 : ‖D‖ₑ = 0
   · rw [h0]; exact zero_le
-  · exact (ENNReal.mul_le_mul_iff_right h0 enorm_ne_top).mp key
+  · exact (ENNReal.mul_le_mul_iff_right h0 eNorm_ne_top).mp key
 
 end Commutator
 
@@ -608,7 +608,7 @@ theorem exists_test_approx {U F : L2 n m}
       ((hρc.continuous_convolution_left _ hρ hg.locallyIntegrable).sub hg).aestronglyMeasurable
       hUg
       hpt).trans ?_
-    rw [enorm_one, one_mul]
+    rw [eNorm_one, one_mul]
     calc _ ≤ ENNReal.ofReal δ + ENNReal.ofReal δ + ENNReal.ofReal δ :=
           add_le_add (add_le_add ((hYρ _ hUg).trans hgU) hgε) hgU
       _ = ENNReal.ofReal η := by
@@ -655,7 +655,7 @@ theorem exists_test_approx {U F : L2 n m}
     calc _ ≤ ENNReal.ofReal ‖F‖ + ENNReal.ofReal (B * ‖U‖) + ‖c‖ₑ * ENNReal.ofReal ‖U‖ :=
           add_le_add (add_le_add h1 h2) (by gcongr)
       _ = ENNReal.ofReal (‖F‖ + B * ‖U‖ + c * ‖U‖) := by
-          rw [Real.enorm_of_nonneg hc0, ← ENNReal.ofReal_mul hc0,
+          rw [Real.eNorm_of_nonneg hc0, ← ENNReal.ofReal_mul hc0,
             ← ENNReal.ofReal_add (norm_nonneg _) (by positivity),
             ← ENNReal.ofReal_add (by positivity) (by positivity)]
 

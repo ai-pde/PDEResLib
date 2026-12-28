@@ -52,13 +52,13 @@ theorem isClosable_of_re_inner_le (A : E →ₗ.[ℂ] E) (hdense : Dense (A.doma
           obtain ⟨y, hy1, hy2⟩ := (A.mem_graph_iff).1 hp
           have := hd (z + (t : ℂ) • y)
           rw [LinearPMap.map_add, LinearPMap.map_smul] at this
-          simp only [Set.mem_setOf_eq]
+          simp only [Set.mem_ofPred_eq]
           rw [← hy1, ← hy2]
           simpa using this
         have hq' : q ∈ _root_.closure (A.graph : Set (E × E)) := by
           rw [← Submodule.topologicalClosure_coe]; exact hq
         have h1 := closure_minimal hsub hS hq'
-        simp only [Set.mem_setOf_eq, hq1, smul_zero, add_zero] at h1
+        simp only [Set.mem_ofPred_eq, hq1, smul_zero, add_zero] at h1
         rw [inner_add_left, _root_.map_add, inner_smul_left, Complex.conj_ofReal] at h1
         simp only [RCLike.re_to_complex, Complex.re_ofReal_mul] at h1 ⊢
         linarith

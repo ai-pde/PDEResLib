@@ -555,7 +555,7 @@ theorem continuousRep_spec {ũ : ℝ → H} (hc : ContinuousOn ũ (Icc a b))
       G.continuousRep a b u =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u t)) := by
   have hex : ∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
       ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u t)) := ⟨ũ, hc, hae⟩
-  rw [continuousRep, dif_pos hex]
+  rw [continuousRep, dite_eq_left hex]
   exact hex.choose_spec
 
 /-- **Uniqueness of the continuous representative**: a function continuous on `[a, b]` that agrees
@@ -580,7 +580,7 @@ theorem continuousRep_congr_ae (hab : a < b) {u₁ u₂ : ℝ → V}
         ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₂ t)) := fun ⟨ũ, hc, hae⟩ ↦
       hex ⟨ũ, hc, hae.trans e.symm⟩
     intro t _
-    rw [continuousRep, dif_neg hex, continuousRep, dif_neg hex']
+    rw [continuousRep, dite_eq_right hex, continuousRep, dite_eq_right hex']
 
 namespace MemW
 

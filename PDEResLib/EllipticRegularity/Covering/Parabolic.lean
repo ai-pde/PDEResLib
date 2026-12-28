@@ -52,7 +52,7 @@ theorem measure_le_mul_measure_cthickening {P : Set (Set X)} (hcount : (P).Count
         exact Set.mem_biUnion ⟨hQ, x, hx, hxQ⟩ ⟨hx, hxQ⟩
     _ ≤ ∑' Q : S, μ (K ∩ Q) := measure_biUnion_le μ (hcount.mono hS) _
     _ ≤ ∑' Q : S, c * μ Q := by
-        refine ENNReal.tsum_le_tsum fun Q ↦ ?_
+        refine tsum_le_tsum fun Q ↦ ?_
         obtain ⟨hQ, x, hxK, hxQ⟩ := Q.2
         exact (measure_mono (Set.inter_subset_inter_left _ hKE)).trans (hK x hxK _ hQ hxQ)
     _ = c * μ (⋃ Q ∈ S, Q) := by
@@ -157,7 +157,7 @@ theorem mem_Ico_div_iff {c y : ℝ} (hc : 0 < c) (m : ℤ) :
 theorem mem_parabolicDyadicCube_iff {k : ℕ} {j : ℤ} {m : Fin d → ℤ}
     {p : ℝ × EuclideanSpace ℝ (Fin d)} :
     p ∈ parabolicDyadicCube k j m ↔ ⌊-p.1 * 4 ^ k⌋ = j ∧ ∀ i, ⌊p.2 i * 2 ^ k⌋ = m i := by
-  simp only [parabolicDyadicCube, Set.mem_prod, dyadicCube, dyadicInterval, Set.mem_setOf_eq,
+  simp only [parabolicDyadicCube, Set.mem_prod, dyadicCube, dyadicInterval, Set.mem_ofPred_eq,
     mem_Ioc_neg_div_iff (by positivity : (0 : ℝ) < 4 ^ k),
     mem_Ico_div_iff (by positivity : (0 : ℝ) < 2 ^ k)]
 
@@ -244,7 +244,7 @@ theorem parabolicParent_parabolicDyadicCube (k : ℕ) (j : ℤ) (m : Fin d → �
   have h : ∃ p : ℕ × ℤ × (Fin d → ℤ),
       parabolicDyadicCube (k + 1) j m = parabolicDyadicCube (p.1 + 1) p.2.1 p.2.2 :=
     ⟨(k, j, m), rfl⟩
-  rw [parabolicParent, dif_pos h]
+  rw [parabolicParent, dite_eq_left h]
   have hs := h.choose_spec
   generalize h.choose = p at hs ⊢
   obtain ⟨hk, rfl, rfl⟩ := parabolicDyadicCube_injective hs
@@ -358,7 +358,7 @@ def parabolicUnitCube (d : ℕ) : DyadicSystem (ℝ × EuclideanSpace ℝ (Fin d
   parent := parabolicParent d
   cubes_zero := by
     ext Q
-    simp only [pow_zero, Set.mem_setOf_eq, Set.mem_singleton_iff]
+    simp only [pow_zero, Set.mem_ofPred_eq, Set.mem_singleton_iff]
     constructor
     · rintro ⟨j, m, hj, hm, rfl⟩
       obtain rfl : j = 0 := by omega

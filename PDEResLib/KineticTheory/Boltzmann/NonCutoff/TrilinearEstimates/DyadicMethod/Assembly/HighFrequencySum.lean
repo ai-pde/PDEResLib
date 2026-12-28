@@ -61,7 +61,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_separated_high_collision_sq_le
     else 0
   have hsum' := hsum h f Z
     ((C₁ + C₂) * (χ.blockConst * (weight (γ + 2 * s) t * eLpNorm g 1 volume))) ?_
-  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), enorm_zero] at hsum'
+  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), eNorm_zero] at hsum'
     refine hsum'.trans_eq ?_
     simp only [mul_pow]
     ring
@@ -156,7 +156,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_small_output_high_collision_sq_le
     signedWeakCollision K (φ t j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T
     else 0
   have hsum' := hsum f h Z ((B) * (χ.blockConst * (weight (γ + 2 * s) t * eLpNorm g 1 volume))) ?_
-  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), enorm_zero] at hsum'
+  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), eNorm_zero] at hsum'
     refine hsum'.trans_eq ?_
     simp only [mul_pow]
     ring
@@ -242,7 +242,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_separated_maxwell_collision_sq_le
     signedWeakCollision K (φ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T
     else 0
   have hsum' := hsum h f Z ((C₁ + C₂) * (χ.blockConst * eLpNorm g 1 volume)) ?_
-  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), enorm_zero] at hsum'
+  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), eNorm_zero] at hsum'
     refine hsum'.trans_eq ?_
     simp only [mul_pow]
     ring
@@ -324,7 +324,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_small_output_maxwell_collision_sq_
     signedWeakCollision K (φ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T
     else 0
   have hsum' := hsum f h Z ((B) * (χ.blockConst * eLpNorm g 1 volume)) ?_
-  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), enorm_zero] at hsum'
+  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), eNorm_zero] at hsum'
     refine hsum'.trans_eq ?_
     simp only [mul_pow]
     ring

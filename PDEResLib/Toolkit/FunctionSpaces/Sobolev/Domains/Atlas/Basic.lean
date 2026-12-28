@@ -139,10 +139,10 @@ noncomputable def CkAtlas.toLipschitzAtlas {k : ℕ} {Ω : Set E} (A : CkAtlas k
   toGraphAtlas := A.toGraphAtlas.mono fun _ _ _ _ ↦ trivial
   L := A.M.toNNReal
   lipschitzWith i := by
-    refine lipschitzWith_of_nnnorm_fderiv_le
+    refine lipschitzWith_of_nnNorm_fderiv_le
       ((A.chart i).mem_class.differentiable (by exact_mod_cast (zero_lt_one.trans_le hk).ne'))
       fun y ↦ ?_
-    rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal', ← norm_iteratedFDeriv_one]
+    rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal', ← norm_iteratedFDeriv_one]
     exact le_max_of_le_left (A.norm_iteratedFDeriv_le i 1 hk y)
 
 @[simp]

@@ -155,10 +155,10 @@ private theorem exists_weighted_bound_of_localized_estimates_of_weights
       ac_rfl)
   have ht := h.tendsto_signedVelocityPartialSum_rpow χ hχ (by decide) hs₀ hs hγ
     hk hkin hfwd φ hφ hφspec g h' f
-  apply le_of_tendsto ht.enorm
+  apply le_of_tendsto ht.eNorm
   filter_upwards with N
   unfold signedVelocityPartialSum
-  refine (enorm_sum_le _ _).trans ((Finset.sum_le_sum fun k _ ↦ enorm_sum_le _ _).trans ?_)
+  refine (eNorm_sum_le _ _).trans ((Finset.sum_le_sum fun k _ ↦ eNorm_sum_le _ _).trans ?_)
   have hlocal (k j : ℕ) :
       ‖signedWeakCollision K (φ k)
         (fun v ↦ (mulVelocitySchwartz (χ.blockSchwartz j) g v).re)
@@ -281,7 +281,7 @@ theorem HasAngularTailBound.exists_weighted_bound_of_kinetic_estimates_of_weight
       one_mul]
     exact (hlow g h f hg hh hf).trans (mul_le_mul_left (mul_le_mul_left le_self_add _) _)
   | succ k =>
-    simp only [Nat.succ_ne_zero, if_false, add_zero]
+    simp only [Nat.succ_ne_zero, ite_false, add_zero]
     have hw : weight (γ + 2 * s) k ≤ L * weight (γ + 2 * s) (k + 1) :=
       by simpa only [Nat.cast_one, L] using
         weight_le_of_mem_Icc (s := γ + 2 * s) (i := k) (j := k + 1) (r := 1)
@@ -387,7 +387,7 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_maxwell_weighted_le
   obtain ⟨B, hB, hb⟩ := exists_weighted_bound_of_kinetic_estimates (γ := 0) h hfwd
     hs₀ hs (by linarith) hab hk (by simpa only [Real.rpow_zero] using hkin)
     χ hχ hρ w₁ w₂ 1 u one_pos (by simpa only [zero_add] using hw) hu
-    (by simpa only [if_pos hs'] using hu) (by simp only [zero_add, u, le_refl]) 0 D hD φ₀ hφ
+    (by simpa only [ite_eq_left hs'] using hu) (by simp only [zero_add, u, le_refl]) 0 D hD φ₀ hφ
     (by simpa only [Real.rpow_zero, one_mul] using hspec)
     (by simpa only [zero_mul, add_zero] using hlow)
   exact ⟨B, hB, by simpa only [zero_mul, add_zero] using hb⟩

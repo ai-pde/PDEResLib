@@ -473,7 +473,7 @@ theorem isClosed_solenoidal : IsClosed (solenoidal d s : Set (VectorField d s)) 
       (⋂ i, ⋂ k, {u | coeff u i (-k) = conj (coeff u i k)}) ∩
         ⋂ k, {u | ∑ j, (k j : ℂ) * coeff u j k = 0} := by
     ext u
-    simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_setOf_eq]
+    simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
     rfl
   rw [e]
   refine IsClosed.inter (isClosed_iInter fun i ↦ isClosed_iInter fun k ↦ isClosed_eq

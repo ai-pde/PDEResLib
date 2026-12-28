@@ -940,10 +940,10 @@ theorem fourier_indicator_Icc {a : ℝ} (ha : 0 ≤ a) (ξ : ℝ) :
   by_cases hξ : ξ = 0
   · subst hξ
     simp only [mul_zero, Complex.ofReal_zero, zero_mul, Complex.exp_zero,
-      intervalIntegral.integral_const, if_true, sub_neg_eq_add, Complex.real_smul, mul_one]
+      intervalIntegral.integral_const, ite_true, sub_neg_eq_add, Complex.real_smul, mul_one]
     push_cast
     ring
-  · rw [if_neg hξ]
+  · rw [ite_eq_right hξ]
     have hc : (((-2 * π * ξ : ℝ) : ℂ) * Complex.I) ≠ 0 := by
       refine mul_ne_zero ?_ Complex.I_ne_zero
       have : (-2 * π * ξ : ℝ) ≠ 0 := by

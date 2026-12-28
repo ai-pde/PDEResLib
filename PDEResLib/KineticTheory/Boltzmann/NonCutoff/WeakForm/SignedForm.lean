@@ -477,7 +477,7 @@ private theorem collisionTestSeminorms_controls (T : 𝓢(Vel d, ℂ)) :
     change ‖D v‖ ≤ SchwartzMap.seminorm ℝ 2 0 T + 2 * SchwartzMap.seminorm ℝ 0 0 T +
       SchwartzMap.seminorm ℝ 0 0 D + SchwartzMap.seminorm ℝ 0 0 D₂
     linarith
-  · apply lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) D.differentiable
+  · apply lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ) D.differentiable
     intro v
     change ‖D₂ v‖₊ ≤ ⟨S, _⟩
     have hb := SchwartzMap.norm_le_seminorm ℝ D₂ v
@@ -724,7 +724,7 @@ theorem tendsto_signedWeakCollision_of_schwartz
       funext u
       change (∫ v, ‖u v‖) = ‖u.toLp 1 (volume : Measure (Vel d))‖
       rw [Lp.norm_def, eLpNorm_congr_ae (u.coeFn_toLp one_ne_zero volume),
-        eLpNorm_one_eq_lintegral_eNorm u.continuous.aestronglyMeasurable, integral_norm_eq_lintegral_enorm
+        eLpNorm_one_eq_lintegral_eNorm u.continuous.aestronglyMeasurable, integral_norm_eq_lintegral_eNorm
           u.continuous.measurable.aestronglyMeasurable]
     rw [hb]
     exact (SchwartzMap.continuous_toLp (p := 1)).norm

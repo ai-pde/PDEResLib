@@ -832,7 +832,7 @@ theorem term_high {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (
       have : q.2.1.abs + q.2.2.abs = p.1.abs + p.2.abs := by rw [hmain]
       omega
     have hcase : q.1.1.abs + q.1.2.abs + 3 ≤ KL := by omega
-    rw [if_pos hcase]
+    rw [ite_eq_left hcase]
     have hNf1 : B'.YkNorm Wt s 1 (q.1.1.abs + q.1.2.abs + 3) η₁ f ≤ NfL :=
       YkNorm_mono Wt B' s hν hν1 hcase η₁ f hfinf'
     have hb : q.2 ∈ miPairs k := by rw [hmain]; exact hp

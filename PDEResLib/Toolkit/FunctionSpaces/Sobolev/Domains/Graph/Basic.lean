@@ -127,7 +127,7 @@ theorem interior_inter_eq_setOf_lt (hg : Continuous g) (hU : IsOpen U)
     exists_pos_add_smul_mem ((isOpen_interior.inter hU).mem_nhds ⟨hxi, hxU⟩) (-v)
   rw [smul_neg, ← sub_eq_add_neg] at ht
   have := hsup ⟨interior_subset ht.1, ht.2⟩
-  simp only [mem_setOf_eq, map_sub, map_smul, hv, smul_eq_mul,
+  simp only [mem_ofPred_eq, map_sub, map_smul, hv, smul_eq_mul,
     mul_one, kerProjAlong_self, smul_zero, sub_zero] at this
   linarith [not_lt.1 hlt]
 
@@ -268,7 +268,7 @@ theorem HasCkBoundary.hasLipschitzBoundary {k : ℕ∞} (hk : 1 ≤ k)
     hU.inter (Metric.isOpen_ball.preimage π.continuous), ⟨hx₀U, Metric.mem_ball_self hε⟩,
     fun x ⟨⟨hxU, hxB⟩, hx⟩ ↦ hsub ⟨hxU, (hgg' hxB).symm ▸ hx⟩, fun x ⟨hxΩ, hxU, hxB⟩ ↦ ?_⟩
   have := hsup ⟨hxΩ, hxU⟩
-  simp only [mem_setOf_eq] at this ⊢
+  simp only [mem_ofPred_eq] at this ⊢
   rwa [← hgg' hxB]
 
 end Mono
@@ -334,9 +334,9 @@ theorem IsLocalSupergraph.compl
   refine ⟨-ℓ, -v, hv', fun y ↦ -g (φ y), U, (hg.comp φ.continuous).neg, hR _ _ φ g hgR, hU, hx₀,
     fun x ⟨hxU, hx⟩ hxΩ ↦ ?_, fun x ⟨hxΩ, hxU⟩ ↦ ?_⟩
   · have := hsup ⟨hxΩ, hxU⟩
-    simp only [hφ, neg_apply, neg_lt_neg_iff, mem_setOf_eq] at hx this
+    simp only [hφ, neg_apply, neg_lt_neg_iff, mem_ofPred_eq] at hx this
     linarith
-  · simp only [hφ, neg_apply, neg_le_neg_iff, mem_setOf_eq]
+  · simp only [hφ, neg_apply, neg_le_neg_iff, mem_ofPred_eq]
     exact not_lt.1 fun hlt ↦ hxΩ (hsub ⟨hxU, hlt⟩)
 
 /-- The complement of a set with a graph boundary has a graph boundary of the same class, provided
@@ -348,7 +348,7 @@ theorem HasGraphBoundary.compl
 
 /-- The complement of a set with Lipschitz boundary has Lipschitz boundary. -/
 theorem HasLipschitzBoundary.compl (h : HasLipschitzBoundary Ω) : HasLipschitzBoundary Ωᶜ :=
-  HasGraphBoundary.compl (fun _ _ φ _ ⟨L, hL⟩ ↦ ⟨L * ‖φ‖₊, (hL.comp φ.lipschitz).neg⟩) h
+  HasGraphBoundary.compl (fun _ _ φ _ ⟨L, hL⟩ ↦ ⟨L * ‖φ‖₊, (hL.comp φ.lipschitzWith).neg⟩) h
 
 /-- The complement of a set with `C^k` boundary has `C^k` boundary. -/
 theorem HasCkBoundary.compl {k : ℕ∞} (h : HasCkBoundary k Ω) : HasCkBoundary k Ωᶜ :=
@@ -389,7 +389,7 @@ theorem IsLocalSupergraph.image_continuousLinearEquiv
     fun x ⟨hxΩ, hxU⟩ ↦ ?_⟩
   · simp only [hφ, hℓ'] at hx
     exact hsub ⟨hxU, hx⟩
-  · simp only [mem_setOf_eq, hφ, hℓ']
+  · simp only [mem_ofPred_eq, hφ, hℓ']
     exact hsup ⟨hxΩ, hxU⟩
 
 /-- A graph boundary is carried to a graph boundary by a continuous linear equivalence. -/
@@ -460,7 +460,7 @@ theorem HasGraphBoundary.image_continuousAffineEquiv
 private theorem lipschitz_comp {H : Type*} {H' : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     [NormedAddCommGroup H'] [NormedSpace ℝ H'] (φ : H' →L[ℝ] H) {g : H → ℝ}
     (hg : ∃ L, LipschitzWith L g) : ∃ L, LipschitzWith L fun y ↦ g (φ y) :=
-  let ⟨L, hL⟩ := hg; ⟨L * ‖φ‖₊, hL.comp φ.lipschitz⟩
+  let ⟨L, hL⟩ := hg; ⟨L * ‖φ‖₊, hL.comp φ.lipschitzWith⟩
 
 /-- The Lipschitz class is stable under translation and adding constants. -/
 private theorem lipschitz_translate {H : Type*} [NormedAddCommGroup H] (c : H) (d : ℝ)

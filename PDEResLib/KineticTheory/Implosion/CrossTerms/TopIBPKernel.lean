@@ -89,7 +89,7 @@ theorem integrable_mul_and_abs_integral_mul_le (B' : Background) (s : ℝ) (N : 
           (ENNReal.ofReal (F V ^ 2) ^ (1 / 2 : ℝ) *
             ENNReal.ofReal (wG B' s N X V ^ 2) ^ (1 / 2 : ℝ)) := by
           refine lintegral_mono fun V ↦ ?_
-          rw [Real.enorm_eq_ofReal_abs,
+          rw [Real.eNorm_eq_ofReal_abs,
             ENNReal.ofReal_rpow_of_nonneg (sq_nonneg _) (by norm_num),
             ENNReal.ofReal_rpow_of_nonneg (sq_nonneg _) (by norm_num),
             ← ENNReal.ofReal_mul (Real.rpow_nonneg (sq_nonneg _) _),
@@ -124,8 +124,8 @@ theorem integrable_mul_and_abs_integral_mul_le (B' : Background) (s : ℝ) (N : 
     ← ENNReal.ofReal_mul hA, ← Real.sqrt_eq_rpow, ← Real.sqrt_eq_rpow] at key
   have h2 : ENNReal.ofReal |∫ V, F V * K V| ≤ ENNReal.ofReal (A * (√L.toReal * √I.toReal)) :=
     calc ENNReal.ofReal |∫ V, F V * K V| = ‖∫ V, F V * K V‖ₑ :=
-          (Real.enorm_eq_ofReal_abs _).symm
-      _ ≤ ∫⁻ V, ‖F V * K V‖ₑ := enorm_integral_le_lintegral_enorm _
+          (Real.eNorm_eq_ofReal_abs _).symm
+      _ ≤ ∫⁻ V, ‖F V * K V‖ₑ := eNorm_integral_le_lintegral_eNorm _
       _ ≤ _ := key
   rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at h2
   refine h2.trans (le_of_eq ?_)

@@ -85,9 +85,9 @@ theorem integrable_ite_not_le_one (z : Vel d) :
   have hσ := norm_eq_of_mem_sphere σ
   have h0 := one_sub_inner_div_norm_nonneg z hσ
   by_cases h : ‖postVelStar z 0 σ‖ ≤ 1
-  · rw [if_neg (not_not.2 h), norm_zero]
+  · rw [ite_eq_right (not_not.2 h), norm_zero]
     positivity
-  · rw [if_pos h, norm_one]
+  · rw [ite_eq_left h, norm_one]
     have h1 : 1 < ‖postVelStar z 0 σ‖ ^ 2 := one_lt_pow₀ (not_le.1 h) two_ne_zero
     rw [norm_postVelStar_zero_sq_eq z hσ] at h1
     linarith

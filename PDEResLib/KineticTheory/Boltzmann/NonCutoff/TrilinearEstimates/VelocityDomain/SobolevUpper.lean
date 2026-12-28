@@ -34,9 +34,9 @@ private theorem AMUXY.JFA.weighted_schwartz_norm_shift (s ℓ w : ℝ) (g : 𝓢
     (g.postcompCLM Complex.ofRealCLM)
   change ‖U‖ₑ = ‖W‖ₑ
   have hU : ‖WeightedBesselPotentialSpace.toBessel U‖ₑ = ‖U‖ₑ :=
-    (WeightedBesselPotentialSpace.toBesselₗᵢ V ℂ s ℓ 2).enorm_map U
+    (WeightedBesselPotentialSpace.toBesselₗᵢ V ℂ s ℓ 2).eNorm_map U
   have hW : ‖WeightedBesselPotentialSpace.toBessel W‖ₑ = ‖W‖ₑ :=
-    (WeightedBesselPotentialSpace.toBesselₗᵢ V ℂ s (ℓ + w) 2).enorm_map W
+    (WeightedBesselPotentialSpace.toBesselₗᵢ V ℂ s (ℓ + w) 2).eNorm_map W
   rw [← hU, ← hW]
   dsimp only [U, W]
   rw [WeightedBesselPotentialSpace.toBessel_ofSchwartz,

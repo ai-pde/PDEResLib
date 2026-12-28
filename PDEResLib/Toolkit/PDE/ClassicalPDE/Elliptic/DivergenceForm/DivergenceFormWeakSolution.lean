@@ -125,7 +125,7 @@ private lemma sq_plus (i j : Fin d) (hij : i ≠ j) :
     (Pi.single j (1:ℝ) : Fin d → ℝ) k) =
     (Pi.single i (1:ℝ) : Fin d → ℝ) k * (2 * (Pi.single j (1:ℝ) : Fin d → ℝ) k) from
     fun k ↦ by ring]
-  rw [sum_single_mul, Pi.single_apply, if_neg hij, mul_zero]
+  rw [sum_single_mul, Pi.single_apply, ite_eq_right hij, mul_zero]
 
 /-- If `i ≠ j`, then `∑ k : Fin d, ((Pi.single i (1:ℝ) : Fin d → ℝ) k - (Pi.single j (1:ℝ) : Fin d
 → ℝ) k) ^ 2` equals `(2 : ℝ)`. -/
@@ -144,7 +144,7 @@ private lemma sq_minus (i j : Fin d) (hij : i ≠ j) :
     (Pi.single j (1:ℝ) : Fin d → ℝ) k) =
     (Pi.single i (1:ℝ) : Fin d → ℝ) k * (2 * (Pi.single j (1:ℝ) : Fin d → ℝ) k) from
     fun k ↦ by ring]
-  rw [sum_single_mul, Pi.single_apply, if_neg hij, mul_zero]
+  rw [sum_single_mul, Pi.single_apply, ite_eq_right hij, mul_zero]
 
 /-- Entries are bounded by `Λ` (from the two-sided quadratic bounds). -/
 theorem EllipticCoeffs.abs_le (hlam : 0 ≤ lam) (i j : Fin d) (x : EuclideanSpace ℝ (Fin d)) :

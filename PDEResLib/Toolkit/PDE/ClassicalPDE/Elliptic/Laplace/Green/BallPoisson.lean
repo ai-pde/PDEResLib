@@ -541,27 +541,27 @@ theorem continuousOn_poissonIntegral_extension (hn : 2 ≤ finrank ℝ E) {R : �
         (isOpen_ball.mem_nhds hxb)
     have hev : u =ᶠ[𝓝 x] poissonIntegral R φ := by
       filter_upwards [isOpen_ball.mem_nhds hxb] with y hy
-      simp only [hudef, if_pos hy]
+      simp only [hudef, ite_eq_left hy]
     exact (hc.congr hev.symm).continuousWithinAt
   · -- boundary points
     have hxs : x ∈ sphere (0 : E) R := by
       rw [mem_closedBall] at hx
       rw [mem_ball, not_lt] at hxb
       exact mem_sphere.mpr (le_antisymm hx hxb)
-    have hux : u x = φ x := by simp only [hudef, if_neg hxb]
+    have hux : u x = φ x := by simp only [hudef, ite_eq_right hxb]
     show Tendsto u (𝓝[closedBall (0 : E) R] x) (𝓝 (u x))
     rw [hux, ← ball_union_sphere, nhdsWithin_union]
     refine Tendsto.sup ?_ ?_
     · refine (tendsto_poissonIntegral hn hR hφ hxs).congr' ?_
       filter_upwards [self_mem_nhdsWithin] with y hy
-      simp only [hudef, if_pos hy]
+      simp only [hudef, ite_eq_left hy]
     · refine (hφ.continuousWithinAt hxs).congr' ?_
       filter_upwards [self_mem_nhdsWithin] with y hy
       have hy' : y ∉ ball (0 : E) R := fun h ↦ by
         rw [mem_ball, dist_zero_right] at h
         rw [mem_sphere_zero_iff_norm] at hy
         linarith
-      simp only [hudef, if_neg hy']
+      simp only [hudef, ite_eq_right hy']
 
 
 end PDEResLib.Laplace

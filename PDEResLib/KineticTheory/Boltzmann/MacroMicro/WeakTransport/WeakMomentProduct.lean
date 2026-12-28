@@ -56,11 +56,11 @@ private theorem tendsto_weakFDeriv_of_testApprox {f : E → F}
   have hm' : AEStronglyMeasurable
       (fun x ↦ fderiv ℝ (φ n) x d - weakFDeriv μ ⊤ f x d) μ := by
     simpa only [Function.comp_def, ContinuousMultilinearMap.apply_apply,
-      ContinuousMultilinearMap.sub_apply, iteratedFDeriv_one_apply, ← weakFDeriv_apply] using hm
+      sub_apply, iteratedFDeriv_one_apply, ← weakFDeriv_apply] using hm
   refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm' (ae_of_all _ fun x ↦ ?_) 2
   have h := (iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ ⊤ 1 f x).le_opNorm
     (fun _ ↦ d)
-  simpa only [ContinuousMultilinearMap.sub_apply, Fin.prod_univ_one, iteratedFDeriv_one_apply,
+  simpa only [sub_apply, Fin.prod_univ_one, iteratedFDeriv_one_apply,
     ← weakFDeriv_apply, mul_comm ‖d‖] using h
 
 /-- A continuous bilinear velocity pairing obeys the spatial product

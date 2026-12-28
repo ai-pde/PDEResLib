@@ -85,7 +85,7 @@ theorem stepSum_eq (N : ℕ) (a : ℝ≥0∞) (j : ℕ)
       refine lt_of_le_of_lt ?_ h
       gcongr
       exact_mod_cast Nat.le_succ j
-    rw [stepSum, Finset.sum_range_succ, ← stepSum, ih hj, stepTerm, if_pos h]
+    rw [stepSum, Finset.sum_range_succ, ← stepSum, ih hj, stepTerm, ite_eq_left h]
     push_cast; ring
 
 theorem stepSum_mono (N : ℕ) (a : ℝ≥0∞) {i j : ℕ} (hij : i ≤ j) :
@@ -193,7 +193,7 @@ theorem lintegral_stepApprox_eq {c : Ω → ℝ≥0∞} (hc : Measurable c) (π 
       {x | ((k + 1 : ℕ) : ℝ≥0∞) * ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ < c x}.indicator
         fun _ ↦ ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ := by
     funext x
-    simp only [stepTerm, Set.indicator_apply, Set.mem_setOf_eq]
+    simp only [stepTerm, Set.indicator_apply, Set.mem_ofPred_eq]
   rw [hfun, lintegral_indicator_const hset]
 
 variable [HasOuterApproxClosed Ω]
@@ -247,7 +247,7 @@ theorem isClosed_couplingSet (μ : Measure X) (ν : Measure Y) [IsProbabilityMea
         (fun π : ProbabilityMeasure (X × Y) ↦
           π.map Prod.snd) ⁻¹' {ν'} := by
     ext π
-    simp only [couplingSet, mem_setOf_eq, mem_inter_iff, mem_preimage, mem_singleton_iff]
+    simp only [couplingSet, mem_ofPred_eq, mem_inter_iff, mem_preimage, mem_singleton_iff]
     constructor
     · rintro ⟨h1, h2⟩
       refine ⟨Subtype.ext ?_, Subtype.ext ?_⟩

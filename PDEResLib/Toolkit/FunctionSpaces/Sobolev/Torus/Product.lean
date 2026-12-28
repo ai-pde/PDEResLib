@@ -498,7 +498,7 @@ theorem mulCLM_comm (hs : (Fintype.card d : ℝ) / 2 < s) (u v : TorusSobolev d 
 theorem toC_mulCLM (hs : (Fintype.card d : ℝ) / 2 < s) (u v : TorusSobolev d s) :
     toC hs (mulCLM hs u v) = toC hs u * toC hs v := by
   ext x
-  rw [ContinuousMap.mul_apply, toC_apply, toC_apply, toC_apply]
+  rw [mul_apply, toC_apply, toC_apply, toC_apply]
   simp only [coeff_mulCLM]
   have hF : ∀ (w : TorusSobolev d s), Summable fun m ↦ ‖coeff w m * mFourier m x‖ := fun w ↦
     Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
@@ -735,8 +735,8 @@ private theorem integral_mFourier_triple (n m k : Λ) [DecidableEq Λ] :
   have he :
       (if k = n + m then (1 : ℂ) else 0) = if n + m = k then 1 else 0 := by
     by_cases h : k = n + m
-    · simp only [if_pos h, if_pos h.symm]
-    · simp only [if_neg h, if_neg (Ne.symm h)]
+    · simp only [ite_eq_left h, ite_eq_left h.symm]
+    · simp only [ite_eq_right h, ite_eq_right (Ne.symm h)]
   refine (integral_congr_ae ?_).trans (h.trans he)
   filter_upwards [UnitAddTorus.coeFn_mFourierLp 2 k,
     UnitAddTorus.coeFn_mFourierLp 2 (n + m)] with x hx hy

@@ -159,7 +159,7 @@ theorem exists_enorm_bracket_increment_local (ℓ : ℝ) (hℓ : 0 ≤ ℓ) :
     exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hr (bracket_rpow_nonneg _ _))
   change ‖W w - W v‖ₑ ≤ _
   rw [← sub_add_cancel (W w - W v) (fderiv ℝ W v d)]
-  exact ((enorm_add_le _ _).trans (add_le_add hR' hder)).trans_eq (by rw [add_mul, add_mul])
+  exact ((eNorm_add_le _ _).trans (add_le_add hR' hder)).trans_eq (by rw [add_mul, add_mul])
 
 /-- AMUXY JFA 2012, Corollary 3.15, the two absolute local gain factors.
 Freezing the residual Gaussian at the incoming partner retains a second
@@ -194,7 +194,7 @@ theorem exists_enorm_localCommutator_gain_factors_of_bounds (ℓ : ℝ) (hℓ : 
     rw [postVel_sub_self_eq_neg, norm_neg]
     exact (norm_postVelStar_zero_le (v - u) hσ).trans hlocal
   have habs : ‖Δ‖ₑ ≤ A * ENNReal.ofReal (bracket w ^ ℓ) * ‖w - v‖ₑ := by
-    simpa only [Δ, norm_sub_rev v w, enorm_sub_rev] using hAbs w v (by rwa [norm_sub_rev])
+    simpa only [Δ, norm_sub_rev v w, eNorm_sub_rev] using hAbs w v (by rwa [norm_sub_rev])
   have h₁ : ENNReal.ofReal (bracket w ^ ℓ) * ‖R w y‖ₑ ≤ ENNReal.ofReal B := by
     rw [← ofReal_norm, ← ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
     exact ENNReal.ofReal_le_ofReal (hR₁ w y hwy)
@@ -205,7 +205,7 @@ theorem exists_enorm_localCommutator_gain_factors_of_bounds (ℓ : ℝ) (hℓ : 
       ← ENNReal.ofReal_mul hB]
     apply ENNReal.ofReal_le_ofReal
     simpa only [hy, norm_neg] using hR₂ w y u hwy hwu
-  constructor <;> rw [enorm_mul]
+  constructor <;> rw [eNorm_mul]
   · refine (mul_le_mul' le_rfl habs).trans ?_
     calc
       _ = A * (ENNReal.ofReal (bracket w ^ ℓ) * ‖R w y‖ₑ) * ‖w - v‖ₑ := by

@@ -96,7 +96,7 @@ private theorem measurable_collisionIntegrand (K : CollisionKernel d) (hk : Meas
       ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2) * H (a x) (b x) (c x) (e x) :=
   (ENNReal.measurable_ofReal.comp (K.measurable_B_comp hk hb
     ((measurable_fst.comp measurable_fst).sub (measurable_snd.comp measurable_fst))
-    (measurable_subtype_coe.comp measurable_snd))).mul
+    (measurable_subtypeVal.comp measurable_snd))).mul
     (hH.comp ((ha.prodMk hb').prodMk (hc.prodMk he)).measurable)
 
 /-- **The pre/post-collisional exchange** for lower integrals:
@@ -202,7 +202,7 @@ private theorem setLIntegral_preimage_eq (K : CollisionKernel d) (hk : Measurabl
       ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2) * A.indicator 1 (T x) :=
     (ENNReal.measurable_ofReal.comp (K.measurable_B_comp hk hb
       ((measurable_fst.comp measurable_fst).sub (measurable_snd.comp measurable_fst))
-      (measurable_subtype_coe.comp measurable_snd))).mul
+      (measurable_subtypeVal.comp measurable_snd))).mul
       ((measurable_one.indicator hA).comp hT.measurable)
   rw [CollisionKernel.collisionMeasure, withDensity_apply _ (hT.measurable hA),
     ← lintegral_indicator (hT.measurable hA)]
@@ -297,7 +297,7 @@ theorem integral_collisionMeasure (K : CollisionKernel d) (hk : Measurable K.kin
       (K.B (x.1.1 - x.1.2) x.2).toNNReal :=
     (K.measurable_B_comp hk hb ((measurable_fst.comp measurable_fst).sub
       (measurable_snd.comp measurable_fst))
-      (measurable_subtype_coe.comp measurable_snd)).real_toNNReal
+      (measurable_subtypeVal.comp measurable_snd)).real_toNNReal
   refine (integral_withDensity_eq_integral_smul hρ F).trans
     (integral_congr_ae (ae_of_all _ fun x ↦ ?_))
   simp only
@@ -330,7 +330,7 @@ theorem integrable_collisionMeasure_iff (K : CollisionKernel d) (hk : Measurable
       (K.B (x.1.1 - x.1.2) x.2).toNNReal :=
     (K.measurable_B_comp hk hb ((measurable_fst.comp measurable_fst).sub
       (measurable_snd.comp measurable_fst))
-      (measurable_subtype_coe.comp measurable_snd)).real_toNNReal
+      (measurable_subtypeVal.comp measurable_snd)).real_toNNReal
   refine (integrable_withDensity_iff_integrable_smul hρ).trans (integrable_congr
     (ae_of_all _ fun x ↦ ?_))
   simp only

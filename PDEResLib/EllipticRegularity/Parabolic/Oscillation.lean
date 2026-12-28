@@ -436,7 +436,7 @@ theorem measureToPointwise_pdgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 
   set J : ℕ := ⌈16 / (δ₁ * δ₂)⌉₊ + 1 with hJdef
   set ε := η₁ * η₂ ^ J with hεdef
   have hε : 0 < ε := by positivity
-  have hε1 : ε ≤ 1 := mul_le_one₀ hη₁1 (by positivity) (pow_le_one₀ hη₂.le hη₂1)
+  have hε1 : ε ≤ 1 := (mul_le_of_le_one_left (by positivity) hη₁1).trans (pow_le_one₀ hη₂.le hη₂1)
   obtain ⟨M, hM⟩ := pow_unbounded_of_one_lt (4 / lam₁) (by norm_num : (1 : ℝ) < 2)
   obtain ⟨N, hfinal⟩ := final_step P hγ M
   refine ⟨ε / 2 ^ (N + 1), by positivity, (div_le_self hε.le (one_le_pow₀ (by norm_num))).trans hε1,

@@ -324,9 +324,9 @@ def coeffCLM (k : d → ℤ) : TorusSobolev d s →L[ℂ] ℂ :=
   LinearMap.mkContinuous
     { toFun := fun u ↦ coeff u k
       map_add' := fun u v ↦ by
-        simp only [coeff, weightedSeq_add, lp.coeFn_add, Pi.add_apply, mul_add]
+        simp only [coeff, weightedSeq_add, FunLike.coe_add, Pi.add_apply, mul_add]
       map_smul' := fun c u ↦ by
-        simp only [coeff, weightedSeq_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
+        simp only [coeff, weightedSeq_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
           RingHom.id_apply]
         ring }
     (bracket k ^ (-s)) fun u ↦ norm_coeff_le u k

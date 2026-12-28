@@ -59,7 +59,7 @@ theorem testFunction_iteratedLineDerivOp_apply {n : ℕ} (s : Fin n → E) (φ :
       funext fun y ↦ ih (Fin.tail s) y
     have hd : DifferentiableAt ℝ (iteratedFDeriv ℝ n (φ : E → ℝ)) x :=
       (φ.contDiff.differentiable_iteratedFDeriv
-        (by exact_mod_cast ENat.coe_lt_top n)) x
+        (by exact_mod_cast ENat.natCast_lt_top n)) x
     rw [iteratedLineDerivOp_succ_left, testFunction_lineDerivOp_apply, e,
       fderiv_continuousMultilinear_apply_const_apply hd, iteratedFDeriv_succ_apply_left]
 

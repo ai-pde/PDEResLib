@@ -103,13 +103,13 @@ theorem exists_tail_point (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL
   set c := u x₁ + 16 * ‖x₁‖ ^ 2 with hc_def
   have hc1 : c ≤ 1 := by
     have := hmin (mem_closedBall_self (by norm_num : (0 : ℝ) ≤ 1 / 4))
-    simp only [mem_setOf_eq, norm_zero] at this
+    simp only [mem_ofPred_eq, norm_zero] at this
     linarith
   have hx₁' : ‖x₁‖ ≤ 1 / 4 := mem_closedBall_zero_iff.1 hx₁
   set P : E → ℝ := fun z ↦ c - 16 * ‖z‖ ^ 2
   have hPu : ∀ z, P z ≤ u z := fun z ↦ by
     by_cases hz : z ∈ closedBall (0 : E) (1 / 4)
-    · have := hmin hz; simp only [mem_setOf_eq] at this; simp only [P]; linarith
+    · have := hmin hz; simp only [mem_ofPred_eq] at this; simp only [P]; linarith
     · rw [mem_closedBall_zero_iff, not_le] at hz
       have : 1 < 16 * ‖z‖ ^ 2 := by nlinarith
       simp only [P]; linarith [hu0 z, hu0 x₁, sq_nonneg ‖x₁‖]

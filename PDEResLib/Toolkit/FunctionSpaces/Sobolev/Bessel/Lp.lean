@@ -66,7 +66,7 @@ theorem memSobolev_iff_distLpNorm_ne_top {u : 𝓢'(E, ℂ)} :
     MemSobolev s p u ↔ Besov.distLpNorm p (besselPotential E ℂ s u) ≠ ⊤ := by
   refine ⟨fun ⟨g, hg⟩ ↦ ?_, fun h ↦ ?_⟩
   · rw [hg, Besov.distLpNorm_coe]
-    exact enorm_ne_top
+    exact eNorm_ne_top
   · obtain ⟨g, hg, -⟩ := Besov.exists_eq_of_distLpNorm_ne_top h
     exact ⟨g, hg.symm⟩
 
@@ -97,8 +97,8 @@ theorem norm_ofMemSobolev_le {T : 𝓢'(E, ℂ) → 𝓢'(E, ℂ)} {C : ℝ≥0�
       BesselPotentialSpace E ℂ t p)‖ₑ ≤ C * ‖u‖ₑ := by
     rw [enorm_eq_distLpNorm, enorm_eq_distLpNorm, toDistribution_ofMemSobolev]
     exact hT _
-  rw [← toReal_enorm, ← toReal_enorm u, ← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_ne_top hC enorm_ne_top) h
+  rw [← toReal_eNorm, ← toReal_eNorm u, ← ENNReal.toReal_mul]
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top hC eNorm_ne_top) h
 
 variable (s t p) in
 /-- A linear map `T` of tempered distributions with `‖J^t T u‖_p ≤ C ‖J^s u‖_p`, `C < ∞`,
@@ -190,7 +190,7 @@ theorem exists_distLpNorm_besselPotential_lineDerivOp_le (hn : 0 < n) (hp1 : 1 <
         C * Besov.distLpNorm p (besselPotential _ ℂ s u) := by
   obtain ⟨A, hA⟩ := Mikhlin.isSymbolZero_inner_mul_bessel v (n + 2)
   obtain ⟨C, hC, h⟩ := exists_distLpNorm_besselPotential_fourierMultiplierCLM_le hn hp1 hp2 A
-  refine ⟨‖2 * π * Complex.I‖ₑ * C, ENNReal.mul_ne_top enorm_ne_top hC, fun s u ↦ ?_⟩
+  refine ⟨‖2 * π * Complex.I‖ₑ * C, ENNReal.mul_ne_top eNorm_ne_top hC, fun s u ↦ ?_⟩
   have heq : besselPotential _ ℂ (s - 1) (∂_{v} u) =
       (2 * π * Complex.I) • besselPotential _ ℂ s
         (fourierMultiplierCLM ℂ (fun x : EuclideanSpace ℝ (Fin n) ↦

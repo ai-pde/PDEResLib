@@ -175,7 +175,7 @@ theorem lwp_pointwise_cubeV {G : PhaseFn} (hG : PhaseCalc.Sm G) (X V₀ : Vel 3)
   have hD0 : D ∅ 0 = G X V₀ := by
     simp [hD, seInd_empty, pdXV]
   rw [hD0] at h0
-  have hm : ∀ T, Measurable fun y ↦ ‖D T y‖ₑ := fun T ↦ (hc T).measurable.enorm
+  have hm : ∀ T, Measurable fun y ↦ ‖D T y‖ₑ := fun T ↦ (hc T).measurable.eNorm
   calc ‖G X V₀‖ₑ ^ 2 ≤ (∑ T : Finset (Fin 3), ∫⁻ y in Set.Icc (0 : Fin 3 → ℝ) 1,
         ‖D T y‖ₑ) ^ 2 := by gcongr
     _ ≤ (Finset.univ : Finset (Finset (Fin 3))).card * ∑ T : Finset (Fin 3),
@@ -234,7 +234,7 @@ theorem phase_pointwise_le (B : Background) (Wt : SpatialWeight) (η : ℝ) {ν 
   have hj0 : 0 ≤ j := Real.rpow_nonneg hJ.le _
   set Y := B'.YkNormSq Wt s ν k η G with hY
   have h1 := lwp_pointwise_cubeV hG X V₀ c
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h1
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h1
   refine h1.trans ?_
   have hT : ∀ T : Finset (Fin 3), ∫⁻ y in Set.Icc (0 : Fin 3 → ℝ) 1,
       ‖c ^ T.card * pdXV 0 (seInd T) G X (V₀ + c • seE y)‖ₑ ^ 2 ≤
@@ -252,7 +252,7 @@ theorem phase_pointwise_le (B : Background) (Wt : SpatialWeight) (η : ℝ) {ν 
         ≤ ∫⁻ y, ENNReal.ofReal (B'.Dab Wt s 0 (seInd T) G X (V₀ + c • seE y) ^ 2) := by
           refine (setLIntegral_le_lintegral _ _).trans (le_of_eq ?_)
           refine lintegral_congr fun y ↦ ?_
-          rw [hD, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+          rw [hD, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
       _ = ENNReal.ofReal (c ^ 3)⁻¹ * ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s 0 (seInd T) G X V ^ 2) :=
           se_lintegral_affine (fun V ↦ ENNReal.ofReal (B'.Dab Wt s 0 (seInd T) G X V ^ 2)) V₀
             hc

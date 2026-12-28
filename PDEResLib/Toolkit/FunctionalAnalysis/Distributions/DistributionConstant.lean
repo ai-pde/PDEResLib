@@ -713,7 +713,7 @@ theorem _root_.LinearMap.eq_const_mul_integral_of_lineDerivCLM_eq_zero_euclidean
   set η : 𝓓((⊤ : Opens Ed), ℝ) := mkTest (prodBump d η₁) (contDiff_prodBump contDiff_η₁)
     (hasCompactSupport_prodBump hasCompactSupport_η₁) with hη
   have hηpos : 0 < ∫ x, η x :=
-    Continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero
+    Continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
       (contDiff_prodBump contDiff_η₁).continuous
       (hasCompactSupport_prodBump hasCompactSupport_η₁)
       (prodBump_nonneg η₁_nonneg) (prodBump_zero_pos η₁_zero_pos).ne'

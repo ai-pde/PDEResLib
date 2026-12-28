@@ -204,7 +204,7 @@ theorem diffQuotWkpU_mem_WkpU0 (hU : IsOpen U) (hinv : IsTranslationInvariant U 
   have hu' : u ∈ closure (WkpU0.baseSet d 1 p U hU) := hu
   obtain ⟨φ, hφb, hφlim⟩ := mem_closure_iff_seq_limit.mp hu'
   choose ψ hψ hφψ using hφb
-  have hC : (2 * ‖h⁻¹‖ₑ) ≠ ⊤ := ENNReal.mul_ne_top (by norm_num) enorm_ne_top
+  have hC : (2 * ‖h⁻¹‖ₑ) ≠ ⊤ := ENNReal.mul_ne_top (by norm_num) eNorm_ne_top
   show diffQuotWkpU hU hinv h u ∈ closure (WkpU0.baseSet d 1 p U hU)
   refine mem_closure_of_tendsto (b := atTop) (f := fun n ↦ diffQuotWkpU hU hinv h (φ n)) ?_
     (Eventually.of_forall fun n ↦ ?_)

@@ -19,7 +19,7 @@ theorem isCompactOperator_circleIntegral {f : ℂ → X →L[ℂ] X} {c : ℂ} {
     IsCompactOperator (∮ z in C(c, R), f z : X →L[ℂ] X) := by
   set Sm : Submodule ℝ (X →L[ℂ] X) :=
     (compactOperator (RingHom.id ℂ) X X).restrictScalars ℝ with hSm
-  have hSc : IsClosed (Sm : Set (X →L[ℂ] X)) := isClosed_setOf_isCompactOperator
+  have hSc : IsClosed (Sm : Set (X →L[ℂ] X)) := isClosed_setOfPred_isCompactOperator
   let g : ℝ → X →L[ℂ] X := fun θ ↦
     deriv (circleMap c R) θ • f (circleMap c R θ)
   have hgS : ∀ θ, g θ ∈ Sm := fun θ ↦

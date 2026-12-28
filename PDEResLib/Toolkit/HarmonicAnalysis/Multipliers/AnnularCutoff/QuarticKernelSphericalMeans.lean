@@ -54,11 +54,11 @@ theorem symbol_coordReflection (I : Fin n → ℕ) (i : Fin n) (w : EuclideanSpa
         (if j = i then (-1) ^ I i else 1) * w j ^ I j := by
       intro j
       by_cases h : j = i
-      · subst h; rw [PDEResLib.Laplace.coordReflection_apply_same, if_pos rfl, neg_pow]
-      · rw [PDEResLib.Laplace.coordReflection_apply_of_ne h, if_neg h, one_mul]
+      · subst h; rw [PDEResLib.Laplace.coordReflection_apply_same, ite_eq_left rfl, neg_pow]
+      · rw [PDEResLib.Laplace.coordReflection_apply_of_ne h, ite_eq_right h, one_mul]
     simp_rw [this]
     rw [Finset.prod_mul_distrib, Finset.prod_ite_eq' Finset.univ i (fun _ ↦ ((-1 : ℝ)) ^ I i),
-      if_pos (Finset.mem_univ i)]
+      ite_eq_left (Finset.mem_univ i)]
   have hden : ∑ j, (PDEResLib.Laplace.coordReflection i w) j ^ 4 = ∑ j, w j ^ 4 := by
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     by_cases h : j = i
@@ -77,7 +77,7 @@ theorem continuous_symbol_sphere (I : Fin n → ℕ) :
   rw [continuous_iff_continuousAt]
   intro θ
   exact (contDiffAt_symbol I (ne_zero_of_mem_sphere one_ne_zero θ)).continuousAt.comp
-    continuous_subtype_val.continuousAt
+    continuous_subtypeVal.continuousAt
 
 theorem integrable_symbol_sphere (I : Fin n → ℕ) :
     Integrable (fun θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 ↦ symbol I θ)

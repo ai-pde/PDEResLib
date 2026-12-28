@@ -43,10 +43,10 @@ theorem squareFunction_le_tsum_enorm (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V)
   rw [squareFunction]
   have h : ∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2 ≤ (∑' k : ℤ, ‖proj ψ k f x‖ₑ) ^ 2 := by
     rw [pow_two, ← ENNReal.tsum_mul_right]
-    refine ENNReal.tsum_le_tsum fun k ↦ ?_
+    refine tsum_le_tsum fun k ↦ ?_
     rw [pow_two]
     gcongr
-    exact ENNReal.le_tsum (f := fun k : ℤ ↦ ‖proj ψ k f x‖ₑ) k
+    exact le_tsum (f := fun k : ℤ ↦ ‖proj ψ k f x‖ₑ) k
   calc (∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2) ^ (1 / 2 : ℝ)
       ≤ ((∑' k : ℤ, ‖proj ψ k f x‖ₑ) ^ 2) ^ (1 / 2 : ℝ) := ENNReal.rpow_le_rpow h (by norm_num)
     _ = ∑' k : ℤ, ‖proj ψ k f x‖ₑ := by
@@ -61,7 +61,7 @@ theorem squareFunction_le_add (ψ : 𝓢(V, ℂ)) {f g b : V → ℂ} (hfgb : �
   set a : ℤ → ℝ≥0∞ := fun k ↦ ‖proj ψ k g x‖ₑ with ha
   set c : ℤ → ℝ≥0∞ := fun k ↦ ‖proj ψ k b x‖ₑ with hc
   have h1 : ∀ k, ‖proj ψ k (g + b) x‖ₑ ≤ a k + c k := fun k ↦ by
-    rw [proj_add ψ k hg hb]; exact enorm_add_le _ _
+    rw [proj_add ψ k hg hb]; exact eNorm_add_le _ _
   have key := ENNReal.lintegral_Lp_add_le (μ := (Measure.count : Measure ℤ)) (p := 2)
     (measurable_of_countable a).aemeasurable (measurable_of_countable c).aemeasurable one_le_two
   simp only [lintegral_count, Pi.add_apply] at key
@@ -81,7 +81,7 @@ theorem measurable_squareFunction (ψ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : Inte
     Measurable (squareFunction ψ f) := by
   unfold squareFunction
   exact (Measurable.tsum fun k ↦
-    (continuous_proj_of_integrable ψ k hf).measurable.enorm.pow_const 2).pow_const _
+    (continuous_proj_of_integrable ψ k hf).measurable.eNorm.pow_const 2).pow_const _
 
 /-- **Chebyshev**: `|{Sf > λ}| ≤ A ‖f‖₂² / λ²` for a smooth decomposition. -/
 theorem IsSmoothDecomposition.volume_lt_squareFunction_le {ψ : 𝓢(V, ℂ)}

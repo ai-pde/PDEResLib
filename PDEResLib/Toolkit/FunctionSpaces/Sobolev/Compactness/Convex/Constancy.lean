@@ -126,9 +126,9 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
       simp
   have hlim : Tendsto (fun j ↦ eLpNorm (ψ j - f) 1 (μ.restrict K') + ‖ψ j x₀ - C‖ₑ * μ K)
       atTop (𝓝 (0 + ‖C - C‖ₑ * μ K)) :=
-    hconv.add (ENNReal.Tendsto.mul_const ((continuous_enorm.tendsto _).comp
+    hconv.add (ENNReal.Tendsto.mul_const ((continuous_eNorm.tendsto _).comp
       (hc.sub tendsto_const_nhds)) (Or.inr hK.measure_lt_top.ne))
-  rw [sub_self, enorm_zero, zero_mul, add_zero] at hlim
+  rw [sub_self, eNorm_zero, zero_mul, add_zero] at hlim
   have h0 : eLpNorm (f - fun _ ↦ C) 1 (μ.restrict K) = 0 :=
     le_antisymm (ge_of_tendsto hlim hbound) bot_le
   rw [eLpNorm_eq_zero_iff one_ne_zero] at h0

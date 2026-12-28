@@ -230,7 +230,7 @@ theorem eLpNorm_lintegral_rieszKernel_le {W : Set E} {M : ℝ≥0∞}
     have hae : ∀ᵐ z ∂μ.restrict W, g z ≤ eLpNormEssSup g (μ.restrict W) := by
       simpa using ae_le_eLpNormEssSup (f := g) (μ := μ.restrict W)
     refine essSup_le_of_ae_le _ (ae_of_all _ fun x ↦ ?_)
-    simp only [enorm_eq_self]
+    simp only [eNorm_eq_self]
     calc ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ
         ≤ ∫⁻ z in W, rieszKernel (x - z) * eLpNormEssSup g (μ.restrict W) ∂μ :=
           lintegral_mono_ae (hae.mono fun z hz ↦ mul_le_mul_right hz _)
@@ -262,9 +262,9 @@ theorem eLpNorm_lintegral_rieszKernel_le {W : Set E} {M : ℝ≥0∞}
           exact lintegral_mul_const _ (hkm z)
       _ ≤ ∫⁻ z in W, M * g z ^ q ∂μ := lintegral_mono fun z ↦ mul_le_mul_left (hM z) _
       _ = M * ∫⁻ z in W, g z ^ q ∂μ := lintegral_const_mul'' _ (hg.pow_const q)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hmeas,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg.aestronglyMeasurable]
-  simp only [enorm_eq_self]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hmeas,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg.aestronglyMeasurable]
+  simp only [eNorm_eq_self]
   calc (∫⁻ x in W, (∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) ^ q ∂μ) ^ (1 / q)
       ≤ (M ^ (q - 1) * (M * ∫⁻ z in W, g z ^ q ∂μ)) ^ (1 / q) := by
         refine ENNReal.rpow_le_rpow ?_ (by positivity)

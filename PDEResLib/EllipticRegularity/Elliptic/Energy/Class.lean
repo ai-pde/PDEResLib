@@ -129,8 +129,8 @@ theorem CaccPlus.congr {u' g' : EuclideanSpace ℝ (Fin d) → ℝ} (h : CaccPlu
       (ball x₀ ρ ∩ {y | k < u y} : Set (EuclideanSpace ℝ (Fin d))) := by
     filter_upwards [hu'] with y hy
     refine ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, ?_⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, ?_⟩⟩
-    · rwa [Set.mem_setOf_eq, hy h1]
-    · rwa [Set.mem_setOf_eq, ← hy h1]
+    · rwa [Set.mem_ofPred_eq, hy h1]
+    · rwa [Set.mem_ofPred_eq, ← hy h1]
   calc ∫⁻ y in ball x₀ ρ ∩ {y | k < u' y}, ENNReal.ofReal (g' y ^ p)
       = ∫⁻ y in ball x₀ ρ ∩ {y | k < u y}, ENNReal.ofReal (g y ^ p) := by
         rw [Measure.restrict_congr_set hset]
@@ -164,7 +164,7 @@ theorem CaccPlus.affine (hp : p ≠ 0) (hg : ∀ y, 0 ≤ g y) (h : CaccPlus p �
   intro x₀ R hR ρ hρ hρR k
   have hset : {y | k < a * u y + b} = {y | (k - b) / a < u y} := by
     ext y
-    rw [Set.mem_setOf_eq, Set.mem_setOf_eq, div_lt_iff₀ ha]
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, div_lt_iff₀ ha]
     constructor <;> intro <;> linarith
   have hL : ∀ y, ENNReal.ofReal ((a * g y) ^ p) =
       ENNReal.ofReal (a ^ p) * ENNReal.ofReal (g y ^ p) := fun y ↦ by

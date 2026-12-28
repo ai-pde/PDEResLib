@@ -150,7 +150,7 @@ noncomputable def outwardNormal (Ω : Set E) (x : E) : E :=
 /-- If `IsOutwardNormal Ω x n`, then `outwardNormal Ω x` equals `n`. -/
 theorem IsOutwardNormal.outwardNormal_eq (h : IsOutwardNormal Ω x n) : outwardNormal Ω x = n := by
   have he : ∃ n, IsOutwardNormal Ω x n := ⟨n, h⟩
-  rw [outwardNormal, dif_pos he]
+  rw [outwardNormal, dite_eq_left he]
   exact he.choose_spec.unique h
 
 /-- `IsOutwardNormal Ω x (outwardNormal Ω x)` if and only if there exists `n` such that
@@ -162,7 +162,7 @@ theorem isOutwardNormal_outwardNormal_iff :
 /-- The outward normal field vanishes off the frontier. -/
 theorem outwardNormal_eq_zero_of_notMem_frontier (hx : x ∉ frontier Ω) :
     outwardNormal Ω x = 0 := by
-  rw [outwardNormal, dif_neg]
+  rw [outwardNormal, dite_eq_right]
   exact fun ⟨_, h⟩ ↦ hx h.mem_frontier
 
 end Field

@@ -145,7 +145,7 @@ theorem lintegral_enorm_conv_fourierInv_sq_le {m : V → ℂ} (hm : Integrable m
     LittlewoodPaleySquare.lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq hh,
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine lintegral_mono fun w ↦ ?_
-  rw [enorm_mul, mul_pow, ENNReal.ofReal_pow hC₀0]
+  rw [eNorm_mul, mul_pow, ENNReal.ofReal_pow hC₀0]
   gcongr
   rw [← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (hC₀ w)

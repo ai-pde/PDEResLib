@@ -125,7 +125,7 @@ theorem exists_eLpNorm_le_measure_rpow_mul_eLpNorm_fderiv (hn : 0 < finrank ℝ 
     (subset_tsupport _).trans ((tsupport_fderiv_subset ℝ).trans hU)
   set g : E → ℝ≥0∞ := fun z ↦ ‖fderiv ℝ φ z‖ₑ
   have hg : AEMeasurable g (μ.restrict U) :=
-    ((hφ.continuous_fderiv one_ne_zero).enorm).aemeasurable
+    ((hφ.continuous_fderiv one_ne_zero).eNorm).aemeasurable
   have hgU : ∀ x, ∫⁻ z, rieszKernel (x - z) * g z ∂μ = ∫⁻ z in U, rieszKernel (x - z) * g z ∂μ :=
     fun x ↦ (setLIntegral_eq_of_support_subset fun z hz ↦ by
       by_contra h
@@ -140,7 +140,7 @@ theorem exists_eLpNorm_le_measure_rpow_mul_eLpNorm_fderiv (hn : 0 < finrank ℝ 
   have h1 : eLpNorm φ p (μ.restrict U) ≤ (C₀.toNNReal : ℝ≥0∞) *
       eLpNorm (fun x ↦ ∫⁻ z in U, rieszKernel (x - z) * g z ∂μ) p (μ.restrict U) :=
     eLpNorm_le_mul_eLpNorm_of_ae_le_mul' hφ.continuous.aestronglyMeasurable (ae_of_all _ fun x ↦ by
-      rw [enorm_eq_self, ENNReal.coe_toNNReal hC₀, ← hgU]
+      rw [eNorm_eq_self, ENNReal.coe_toNNReal hC₀, ← hgU]
       exact hC φ hφ hφc x) p
   have h3 : eLpNorm g p (μ.restrict U) = eLpNorm (fderiv ℝ φ) p (μ.restrict U) :=
     eLpNorm_eNorm _ hDφ.aestronglyMeasurable

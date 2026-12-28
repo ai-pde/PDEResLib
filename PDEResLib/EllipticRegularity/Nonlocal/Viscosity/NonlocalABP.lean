@@ -168,7 +168,7 @@ theorem exists_good_rings {ε r₀ : ℝ} (hε : 0 < ε) (hr₀ : 0 < r₀) (hr�
         hcont.isOpen_inter_preimage isOpen_ball isOpen_Ioi
       convert (measurableSet_dyRing r₀ j).inter hopen.measurableSet using 1
       ext y
-      simp only [S, mem_setOf_eq, mem_inter_iff, mem_preimage, mem_Ioi]
+      simp only [S, mem_ofPred_eq, mem_inter_iff, mem_preimage, mem_Ioi]
       exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, hsub h1, h2⟩, fun ⟨h1, _, h2⟩ ↦ ⟨h1, h2⟩⟩
     have hlow : ∀ y ∈ S, Cr * F * rj ^ 2 * rj ^ (-((d : ℝ) + σ)) ≤ h y * nlKernel d σ y := by
       intro y hy
@@ -516,7 +516,7 @@ theorem pinched_radius (hd : 0 < d) {σ lam Lam ε₀ B Cr r₀ F : ℝ} (hσ0 :
         {y | y ∈ dyRing d r₀ k ∧ Cr * F * (r₀ / 2 ^ k) ^ 2 < hf y}) fun z hz ↦ ?_)
         (measure_preimage_add_right volume (-x) _).le
       obtain ⟨hz1, hz2, hz3⟩ := hz
-      simp only [mem_preimage, mem_setOf_eq]
+      simp only [mem_preimage, mem_ofPred_eq]
       have hzx : z + -x = z - x := by abel
       rw [hzx]
       rw [mem_ball, dist_eq_norm] at hz1
@@ -576,7 +576,7 @@ theorem pinched_radius (hd : 0 < d) {σ lam Lam ε₀ B Cr r₀ F : ℝ} (hσ0 :
       {z | z ∈ ball x ρ ∧ u z - Φ z ≤ Γ x + ⟪ξ, z - x⟫ + Cr * F * ρ ^ 2}) fun y hy ↦ ?_)
       (measure_preimage_add volume x _).le)
     obtain ⟨⟨hy1, hy2⟩, hy3⟩ := hy
-    simp only [mem_preimage, mem_setOf_eq]
+    simp only [mem_preimage, mem_ofPred_eq]
     refine ⟨by rw [mem_ball, dist_eq_norm, add_sub_cancel_left]; exact hy2, ?_⟩
     have := (le_max_left _ _).trans hy3
     rw [add_sub_cancel_left]
@@ -747,7 +747,7 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
     · -- away from it: `F = ε₀ / λ`
       refine le_add_right (le_of_eq ?_)
       congr 2
-      simp only [Fx, if_neg hx, add_zero, ha'_def]; ring_nf
+      simp only [Fx, ite_eq_right hx, add_zero, ha'_def]; ring_nf
   -- summing over the disjoint cores
   have hdisj' : Pairwise (Function.onFun Disjoint fun i : U ↦ ball (i : E) (ρ i)) :=
     fun i j hij ↦ (hdisj i.2 j.2 (Subtype.coe_injective.ne hij)).mono ball_subset_closedBall
@@ -766,10 +766,10 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
       ENNReal.ofReal a' * volume (ball (0 : E) 2) + ENNReal.ofReal b' * volume G := by
     calc ENNReal.ofReal ρs ^ d ≤ _ := hsum
       _ ≤ ∑' i : U, (ENNReal.ofReal a' * volume (ball (i : E) (ρ i)) +
-            ENNReal.ofReal b' * volume (ball (i : E) (ρ i) ∩ G)) := ENNReal.tsum_le_tsum hterm
+            ENNReal.ofReal b' * volume (ball (i : E) (ρ i) ∩ G)) := tsum_le_tsum hterm
       _ = ENNReal.ofReal a' * ∑' i : U, volume (ball (i : E) (ρ i)) +
             ENNReal.ofReal b' * ∑' i : U, volume (ball (i : E) (ρ i) ∩ G) := by
-          rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+          rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
       _ ≤ _ := by gcongr
   -- the first term is small by the choice of `ε₀`
   have hsmall : ENNReal.ofReal a' * volume (ball (0 : E) 2) ≤ ENNReal.ofReal ((1 / 7) ^ d / 2) := by

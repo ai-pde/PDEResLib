@@ -66,7 +66,7 @@ theorem _root_.Distribution.isReal_sum {ι : Type*} (S : Finset ι) {u : ι → 
 
 /-- Real distributions form a closed set. -/
 theorem _root_.Distribution.isClosed_setOf_isReal : IsClosed {u : 𝓓'^{n}(Ω, ℂ) | u.IsReal} := by
-  simp only [Distribution.IsReal, Set.setOf_forall]
+  simp only [Distribution.IsReal, Set.ofPred_forall]
   exact isClosed_iInter fun φ ↦ isClosed_eq (continuous_eval_const _)
     (Complex.continuous_conj.comp (continuous_eval_const _))
 

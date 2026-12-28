@@ -325,7 +325,7 @@ theorem pd_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : �
     · simp [hki]
   simp_rw [hfd, mul_ite, mul_zero]
   rw [Finset.sum_ite_eq' Finset.univ i]
-  simp only [Finset.mem_univ, if_true]
+  simp only [Finset.mem_univ, ite_true]
   rw [gbump_update]
   ring
 
@@ -488,7 +488,7 @@ theorem gbump_mul_gbump_eq_zero (hφ : ∀ i, IsBumpProfile (φs i))
   have e2 := f φs hφ _ hA j
   have e3 := f φs' hφ' _ hB i
   have e4 := f φs' hφ' _ hB j
-  simp only [mshift, if_neg hij, if_neg hij.symm, sub_zero] at e1 e2 e3 e4
+  simp only [mshift, ite_eq_right hij, ite_eq_right hij.symm, sub_zero] at e1 e2 e3 e4
   obtain ⟨n, hn⟩ := fract_four e1 e3 e2 e4
   rw [← sub_div] at hn
   exact near_int_contra hij hμ n hn

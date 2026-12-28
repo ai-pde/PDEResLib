@@ -69,16 +69,16 @@ noncomputable def oddExtension (f : ℝ → ℝ) : ℝ → ℝ :=
 /-- The odd extension agrees with the original function on `[0,∞)`. -/
 theorem oddExtension_apply_of_nonneg (f : ℝ → ℝ) {x : ℝ} (hx : 0 ≤ x) :
     oddExtension f x = f x :=
-  if_pos hx
+  ite_eq_left hx
 
 /-- The odd extension is an odd function (given the compatibility `f 0 = 0`). -/
 theorem oddExtension_neg {f : ℝ → ℝ} (hf0 : f 0 = 0) (x : ℝ) :
     oddExtension f (-x) = -oddExtension f x := by
   unfold oddExtension
   rcases lt_trichotomy x 0 with hx | rfl | hx
-  · rw [if_pos (by linarith), if_neg (by linarith), neg_neg]
+  · rw [ite_eq_left (by linarith), ite_eq_right (by linarith), neg_neg]
   · simp [hf0]
-  · rw [if_neg (by linarith), if_pos hx.le, neg_neg]
+  · rw [ite_eq_right (by linarith), ite_eq_left hx.le, neg_neg]
 
 /-!
 #### Scaffold: one-sided matching for the regularity of the odd extension
@@ -98,7 +98,7 @@ extension is in turn the odd extension of the one-sided second derivative
 private lemma oddExtension_apply_of_nonpos {f : ℝ → ℝ} (hf0 : f 0 = 0) {x : ℝ}
     (hx : x ≤ 0) : oddExtension f x = -f (-x) := by
   rcases hx.lt_or_eq with h | rfl
-  · exact if_neg (not_le.mpr h)
+  · exact ite_eq_right (not_le.mpr h)
   · simp [oddExtension, hf0]
 
 /-- The even extension `x ↦ g(|x|)` of a function continuous on `[0,∞)` is
@@ -149,7 +149,7 @@ private lemma hasDerivAt_oddExtension_of_neg {f : ℝ → ℝ}
     simpa [Function.comp_def, Pi.neg_def] using (hd.comp x (hasDerivAt_neg x)).neg
   have heq : oddExtension f =ᶠ[nhds x] fun y ↦ -f (-y) := by
     filter_upwards [Iio_mem_nhds hx] with y hy
-    exact if_neg (not_le.mpr hy)
+    exact ite_eq_right (not_le.mpr hy)
   exact hneg.congr_of_eventuallyEq heq
 
 /-- One-sided matching at the origin: with `f 0 = 0`, the difference quotients
@@ -495,7 +495,7 @@ noncomputable def oddReflection (v : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ 
 /-- The odd reflection agrees with `v` on the right half-plane `x ≥ 0`. -/
 theorem oddReflection_apply_of_nonneg (v : ℝ → ℝ → ℝ) {x : ℝ} (hx : 0 ≤ x)
     (t : ℝ) : oddReflection v x t = v x t :=
-  if_pos hx
+  ite_eq_left hx
 
 /-- The odd reflection agrees with `-v(-·,·)` on the left half-plane
 (`lem:wave-oddreflect-nonpos`): for `x < 0` this is the second branch of the
@@ -505,7 +505,7 @@ theorem IsSolutionWaveBVP1D.oddReflection_apply_of_nonpos {c : ℝ} {φ ψ : ℝ
     {v : ℝ → ℝ → ℝ} (hv : IsSolutionWaveBVP1D c φ ψ v) {x : ℝ} (hx : x ≤ 0)
     {t : ℝ} (ht : 0 ≤ t) : oddReflection v x t = -v (-x) t := by
   rcases hx.lt_or_eq with h | rfl
-  · exact if_neg (not_le.mpr h)
+  · exact ite_eq_right (not_le.mpr h)
   · simp [oddReflection, hv.boundary t ht]
 
 /-- Initial displacement of the odd reflection: the odd extension of `φ`. -/
@@ -515,8 +515,8 @@ theorem IsSolutionWaveBVP1D.oddReflection_initPos {c : ℝ} {φ ψ : ℝ → ℝ
   rcases le_or_gt 0 x with hx | hx
   · rw [oddReflection_apply_of_nonneg v hx, oddExtension_apply_of_nonneg φ hx,
       hv.initPos x hx]
-  · rw [show oddReflection v x 0 = -v (-x) 0 from if_neg (not_le.mpr hx),
-      show oddExtension φ x = -φ (-x) from if_neg (not_le.mpr hx),
+  · rw [show oddReflection v x 0 = -v (-x) 0 from ite_eq_right (not_le.mpr hx),
+      show oddExtension φ x = -φ (-x) from ite_eq_right (not_le.mpr hx),
       hv.initPos (-x) (by linarith)]
 
 /-- One-sided initial velocity of the odd reflection: the odd extension of
@@ -527,12 +527,12 @@ theorem IsSolutionWaveBVP1D.oddReflection_initVel {c : ℝ} {φ ψ : ℝ → ℝ
       (Set.Ici 0) 0 := by
   rcases le_or_gt 0 x with hx | hx
   · have h : (fun τ ↦ oddReflection v x τ) = fun τ ↦ v x τ :=
-      funext fun τ ↦ if_pos hx
+      funext fun τ ↦ ite_eq_left hx
     rw [h, oddExtension_apply_of_nonneg ψ hx]
     exact hv.initVel x hx
   · have h : (fun τ ↦ oddReflection v x τ) = fun τ ↦ -v (-x) τ :=
-      funext fun τ ↦ if_neg (not_le.mpr hx)
-    rw [h, show oddExtension ψ x = -ψ (-x) from if_neg (not_le.mpr hx)]
+      funext fun τ ↦ ite_eq_right (not_le.mpr hx)
+    rw [h, show oddExtension ψ x = -ψ (-x) from ite_eq_right (not_le.mpr hx)]
     exact (hv.initVel (-x) (by linarith)).neg
 
 /-- The negation-in-first-coordinate map as a continuous linear map on `ℝ × ℝ`. -/
@@ -565,7 +565,7 @@ private lemma uncurry_oddReflection_eq_left {v : ℝ → ℝ → ℝ}
   have hx' : p.1 ≤ 0 := Set.mem_Iic.mp hx
   have ht' : 0 ≤ p.2 := Set.mem_Ici.mp ht
   rcases hx'.lt_or_eq with h | h
-  · simp [oddReflection, if_neg (not_le.mpr h)]
+  · simp [oddReflection, ite_eq_right (not_le.mpr h)]
   · simp [oddReflection, h, hbdy p.2 ht']
 
 /-- `ContDiffOn` of the odd reflection on the right half (open). -/
@@ -1042,7 +1042,7 @@ theorem IsSolutionWaveBVP1D.oddReflection_waveEq {c : ℝ} (_hc : 0 < c)
       tderiv (oddReflection v) y τ = -tderiv v (-y) τ := by
     intro y hy τ
     have h : (fun σ ↦ oddReflection v y σ) = fun σ ↦ -v (-y) σ :=
-      funext fun σ ↦ if_neg (not_le.mpr hy)
+      funext fun σ ↦ ite_eq_right (not_le.mpr hy)
     show deriv (fun σ ↦ oddReflection v y σ) τ = -deriv (fun σ ↦ v (-y) σ) τ
     rw [h]
     exact deriv.fun_neg ..
@@ -1062,7 +1062,7 @@ theorem IsSolutionWaveBVP1D.oddReflection_waveEq {c : ℝ} (_hc : 0 < c)
     intro ξ hξ τ
     have heq : (fun η ↦ oddReflection v η τ) =ᶠ[nhds ξ] fun η ↦ -v (-η) τ := by
       filter_upwards [Iio_mem_nhds hξ] with η hη
-      exact if_neg (not_le.mpr hη)
+      exact ite_eq_right (not_le.mpr hη)
     show deriv (fun η ↦ oddReflection v η τ) ξ = deriv (fun η ↦ v η τ) (-ξ)
     rw [heq.deriv_eq]
     have h1 : deriv (fun η : ℝ ↦ -v (-η) τ) ξ

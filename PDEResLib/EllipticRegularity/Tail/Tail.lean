@@ -101,8 +101,8 @@ theorem TailFunctional.tail_le_of_abs_le (T : TailFunctional G) {f u : X → ℝ
         T.add_le _ _ _ _ aemeasurable_const
     _ = ENNReal.ofReal c₁ * T.tail (fun y ↦ |u y|) z r +
           ENNReal.ofReal c₂ * T.tail (fun _ ↦ 1) z r := by
-        rw [T.smul c₁ (fun y ↦ |u y|), T.smul c₂ (fun _ ↦ 1), Real.enorm_eq_ofReal hc₁,
-          Real.enorm_eq_ofReal hc₂]
+        rw [T.smul c₁ (fun y ↦ |u y|), T.smul c₂ (fun _ ↦ 1), Real.eNorm_eq_ofReal hc₁,
+          Real.eNorm_eq_ofReal hc₂]
     _ ≤ ENNReal.ofReal c₁ * T.tail u z r + ENNReal.ofReal c₂ * ENNReal.ofReal T.C := by
         gcongr
         · exact T.mono _ _ _ _ fun y ↦ (abs_abs _).le
@@ -352,7 +352,7 @@ theorem decay_iterate_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInva
     · rcases (Nat.le_succ_iff.mp hi) with hi | rfl
       · simpa [hi] using h i hi
       · refine ⟨by simp, ?_⟩
-        simp only [Nat.not_succ_le_self, if_false]
+        simp only [Nat.not_succ_le_self, ite_false]
         rwa [show (1 / 2 : ℝ) ^ (k + 1 + 1) = (1 / 2) ^ (k + 1) / 2 by rw [pow_succ]; ring]
 
 /-- `λ^{n+1} − 1 ≤ (λ − 1)(n + 1) λⁿ` for `λ ≥ 1`. -/

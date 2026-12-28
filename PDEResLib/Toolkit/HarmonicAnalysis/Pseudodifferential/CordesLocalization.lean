@@ -91,8 +91,8 @@ theorem continuous_inverseWindowTransform (w f : 𝓢(E, ℂ)) :
 theorem lintegral_enorm_sq_inverseWindowTransform (w f : 𝓢(E, ℂ)) :
     (∫⁻ z : E × E, ‖inverseWindowTransform w f z‖ₑ ^ 2 ∂volume.prod volume) =
       (∫⁻ x, ‖w x‖ₑ ^ 2) * ∫⁻ y, ‖f y‖ₑ ^ 2 := by
-  have hC := (continuous_inverseWindowTransform w f).enorm.measurable.pow_const 2
-  have hS := (continuous_shortTimeFourier w f).enorm.measurable.pow_const 2
+  have hC := (continuous_inverseWindowTransform w f).eNorm.measurable.pow_const 2
+  have hS := (continuous_shortTimeFourier w f).eNorm.measurable.pow_const 2
   rw [← lintegral_enorm_sq_shortTimeFourier_prod, lintegral_prod _ hC.aemeasurable,
     lintegral_prod _ hS.aemeasurable]
   apply lintegral_congr
@@ -121,7 +121,7 @@ private theorem enorm_fourierInv_localizedInput (w f : 𝓢(E, ℂ)) (p q x : E)
     ‖𝓕⁻ (localizedInput w f p q) x‖ₑ =
       ‖inverseWindowTransform w f (p, x + q)‖ₑ := by
   rw [localizedInput, fourierInv_modulate_apply, FourierSchwartz.fourierInv_translate_apply,
-    Circle.smul_def, enorm_smul, ← ofReal_norm (↑(𝐞 (⟪x + q, -p⟫)) : ℂ),
+    Circle.smul_def, eNorm_smul, ← ofReal_norm (↑(𝐞 (⟪x + q, -p⟫)) : ℂ),
     Circle.norm_coe, ENNReal.ofReal_one, one_mul]
   rfl
 
@@ -186,7 +186,7 @@ private theorem enorm_integral_localizedSymbol_mul_le
   rw [← SchwartzMap.fourierInv_coe, FourierTransform.fourierInv_fourier_eq,
     SchwartzMap.fourier_coe] at he
   rw [he]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   have h (F : P → ℝ≥0∞) : (∫⁻ y : E × E, F (WithLp.toLp 2 y) ∂volume.prod volume) =
       ∫⁻ y : P, F y := (WithLp.volume_preserving_toLp E E).lintegral_comp_emb
     (MeasurableEquiv.toLp 2 (E × E)).measurableEmbedding F
@@ -210,7 +210,7 @@ private theorem enorm_integral_localizedSymbol_mul_le
       𝓕⁻ f₁ (k.1 - q) * 𝓕⁻ g₁ (k.2 - p) := by
     simpa only [SchwartzMap.fourierInv_coe, B] using
       fourierInv_separated_mul f₁ g₁ (k.1 - q) (k.2 - p)
-  simp only [hsep, f₁, g₁, enorm_mul, enorm_fourierInv_localizedInput,
+  simp only [hsep, f₁, g₁, eNorm_mul, enorm_fourierInv_localizedInput,
     sub_add_cancel, weightedSymbolKernel, hfac]
   symm
   calc
@@ -257,7 +257,7 @@ private theorem enorm_integral_localizedPairIntegrand (w f g : 𝓢(E, ℂ))
       rw [← Complex.normSq_eq_norm_sq, mul_comm, Complex.mul_conj]
     rw [hsq, hsq, real_inner_comm p (sndL y)]
     ring
-  simp_rw [he, integral_const_mul, enorm_mul]
+  simp_rw [he, integral_const_mul, eNorm_mul]
   rw [← ofReal_norm (↑(𝐞 (⟪p, q⟫)) : ℂ), Circle.norm_coe, ENNReal.ofReal_one, one_mul]
 
 private theorem integrable_sq_schwartz (w : 𝓢(E, ℂ)) :
@@ -400,7 +400,7 @@ private theorem measurable_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasComp
       ENNReal.ofReal (helmholtzWeight (z.2.2 - z.1.1))) := by
     unfold helmholtzWeight
     fun_prop
-  exact (h1.mul h2).mul hC.enorm.measurable
+  exact (h1.mul h2).mul hC.eNorm.measurable
 
 /-- The localized Sobolev estimate implies the full bilinear pairing bound.
 The overlap of the windows is accounted for explicitly by their squared mass. -/
@@ -434,10 +434,10 @@ theorem enorm_leftSymbolPairing_mul_window_le (w f g : 𝓢(E, ℂ))
   beta_reduce at hnorm
   have hco : ‖(c : ℂ)‖ₑ = W := by
     rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg hc, hW]
-  rw [enorm_mul, enorm_pow, hco] at hnorm
+  rw [eNorm_mul, eNorm_pow, hco] at hnorm
   change W ^ 2 * ‖leftSymbolPairing a f g‖ₑ ≤ _
   rw [← hnorm]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   have hloc (z : E × E) := (le_of_eq
     (enorm_integral_localizedPairIntegrand w f g hw a ha z.1 z.2)).trans
     (enorm_integral_localizedSymbol_mul_le w f g hw a ha z.1 z.2)
@@ -446,8 +446,8 @@ theorem enorm_leftSymbolPairing_mul_window_le (w f g : 𝓢(E, ℂ))
       C ^ 2 :=
     (lintegral_sq_weightedSymbolKernel w hw a ha z).trans_le (hSob _)
   have h := lintegral_mixed_kernel_le (μ := volume) measurable_inverseHelmholtzWeightSq
-    (continuous_inverseWindowTransform w f).enorm.measurable
-    (continuous_inverseWindowTransform w g).enorm.measurable
+    (continuous_inverseWindowTransform w f).eNorm.measurable
+    (continuous_inverseWindowTransform w g).eNorm.measurable
     (measurable_weightedSymbolKernel w hw ha hM) hK
   refine h.trans_eq ?_
   rw [lintegral_enorm_sq_inverseWindowTransform, lintegral_enorm_sq_inverseWindowTransform,

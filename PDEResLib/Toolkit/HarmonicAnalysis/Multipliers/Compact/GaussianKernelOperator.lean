@@ -39,10 +39,10 @@ theorem norm_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     have := norm_integral_le_lintegral_norm (fun x ↦ F x * G x) (μ := μ)
     simpa only [ofReal_norm] using this
   have h2 : eLpNorm (fun x ↦ F x * G x) 1 μ ≤ 1 * eLpNorm F p μ * eLpNorm G q μ :=
-    eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (fun a b : ℝ ↦ a * b) 1 continuous_mul
-      hF.aestronglyMeasurable hG.aestronglyMeasurable (Filter.Eventually.of_forall fun x ↦ by simp [nnnorm_mul])
+    eLpNorm_le_eLpNorm_mul_eLpNorm (fun a b : ℝ ↦ a * b) 1 continuous_mul
+      hF.aestronglyMeasurable hG.aestronglyMeasurable (Filter.Eventually.of_forall fun x ↦ by simp [nnNorm_mul])
   rw [one_mul] at h2
-  rw [← eLpNorm_one_eq_lintegral_enorm
+  rw [← eLpNorm_one_eq_lintegral_eNorm
     (hF.aestronglyMeasurable.fun_mul hG.aestronglyMeasurable)] at h1
   refine h1.trans ?_
   rw [← ENNReal.toReal_mul]
@@ -210,7 +210,7 @@ theorem eLpNorm_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
     refine eLpNorm_mono_real (aestronglyMeasurable_Tfun hu.aestronglyMeasurable) fun x ↦ ?_
     rw [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, Real.norm_eq_abs]
     exact abs_Tfun_le hu x
-  rw [eLpNorm_const_smul, eLpNorm_norm _ continuous_m.aestronglyMeasurable, Real.enorm_eq_ofReal hC0] at h1
+  rw [eLpNorm_const_smul, eLpNorm_norm _ continuous_m.aestronglyMeasurable, Real.eNorm_eq_ofReal hC0] at h1
   exact h1
 
 /-- If `u` belongs to $L^2$ with respect to `volume`, then `Tfun u` belongs to $L^2$ with respect

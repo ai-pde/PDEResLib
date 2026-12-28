@@ -169,17 +169,17 @@ theorem enorm_iteratedFDeriv_apply_le_cube {W : R3 → St5} (hW : ContDiff ℝ �
     refine hcube.trans ?_
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun T _ ↦ ?_
-    rw [← lintegral_const_mul' _ _ enorm_ne_top]
+    rw [← lintegral_const_mul' _ _ eNorm_ne_top]
     exact lintegral_mono fun y ↦ hpd T y
   by_cases h0 : v₀ = 0
   · change ‖G X₀‖ₑ ≤ _
-    rw [show G X₀ = v₀ from rfl, h0, enorm_zero]; exact zero_le
+    rw [show G X₀ = v₀ from rfl, h0, eNorm_zero]; exact zero_le
   have hv : ‖(‖v₀‖ ^ 2 : ℝ)‖ₑ = ‖v₀‖ₑ * ‖v₀‖ₑ := by
     rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (norm_nonneg _),
       Real.norm_of_nonneg (by positivity), sq]
   rw [hv] at hsum
   have hne : ‖v₀‖ₑ ≠ 0 := by simpa using h0
-  exact (ENNReal.mul_le_mul_iff_right hne enorm_ne_top).1 hsum
+  exact (ENNReal.mul_le_mul_iff_right hne eNorm_ne_top).1 hsum
 
 /-- From the cube to the whole space with a weight `⟨X⟩^b`, for `‖X₀‖ ≤ R`. -/
 theorem lintegral_cube_le {g : R3 → ℝ} (hg : Continuous g) {X₀ : R3} {R : ℝ} (hX : ‖X₀‖ ≤ R)
@@ -187,7 +187,7 @@ theorem lintegral_cube_le {g : R3 → ℝ} (hg : Continuous g) {X₀ : R3} {R : 
     ∫⁻ y in Icc (0 : Fin 3 → ℝ) 1, ‖g (X₀ + seE y)‖ₑ ≤
       (ENNReal.ofReal c * ∫⁻ X, ENNReal.ofReal (bracket X ^ b * g X ^ 2)) ^ (1 / 2 : ℝ) := by
   have hm : Measurable fun y : Fin 3 → ℝ ↦ ‖g (X₀ + seE y)‖ₑ :=
-    (hg.comp (continuous_const.add seE.continuous)).measurable.enorm
+    (hg.comp (continuous_const.add seE.continuous)).measurable.eNorm
   have hvol : (volume.restrict (Icc (0 : Fin 3 → ℝ) 1)) univ ≤ 1 := by
     rw [Measure.restrict_apply_univ, ← zero_add (1 : Fin 3 → ℝ), PDEResLib.volume_Icc_add_one]
   refine (PDEResLib.lintegral_le_sqrt_lintegral_sq hvol hm.aemeasurable).trans ?_
@@ -274,7 +274,7 @@ theorem norm_iteratedFDeriv_apply_le_ofRad (w : Phi1Weight P χ) (η : ℝ) {ϖ 
     have hcont : Continuous fun X ↦ ‖iteratedFDeriv ℝ n (W : R3 → St5) X‖ :=
       (hW.1.continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm
     have h1 := lintegral_cube_le hcont hX (fun X hX' ↦ one_le_const_mul_bracket_rpow hR η n hX')
-    refine (le_of_eq_of_le (by simp only [enorm_norm]) h1).trans ?_
+    refine (le_of_eq_of_le (by simp only [eNorm_norm]) h1).trans ?_
     have h2 := lintegral_iteratedFDeriv_le_iw hW η n
     have h3 := hI W n (by omega)
     have h9 : (9 : ℝ) ^ n ≤ 9 ^ (j + 3) := pow_le_pow_right₀ (by norm_num) hn3

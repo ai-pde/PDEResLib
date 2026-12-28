@@ -107,7 +107,7 @@ def dyadicParent {d : ℕ} (Q : Set (EuclideanSpace ℝ (Fin d))) :
 /-- `dyadicParent` of a dyadic cube is its parent cube. -/
 theorem dyadicParent_set {d : ℕ} (D : DyadicCube d) : dyadicParent D.set = D.parent.set := by
   have h : ∃ D' : DyadicCube d, D'.set = D.set := ⟨D, rfl⟩
-  rw [dyadicParent, dif_pos h]
+  rw [dyadicParent, dite_eq_left h]
   exact DyadicCube.parent_set_congr (Classical.choose_spec h)
 
 /-- **Lebesgue differentiation along dyadic cubes**: for a.e. `x ∈ E`, the density of `E` in the
@@ -129,7 +129,7 @@ def euclideanUnitCube (d : ℕ) : DyadicSystem (EuclideanSpace ℝ (Fin d)) volu
   parent := dyadicParent
   cubes_zero := by
     ext Q
-    simp only [Set.mem_setOf_eq, Set.mem_singleton_iff, pow_zero]
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, pow_zero]
     constructor
     · rintro ⟨m, hm, rfl⟩
       obtain rfl : m = 0 := funext fun i ↦ by have := hm i; simp only [Pi.zero_apply]; omega

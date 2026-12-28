@@ -112,7 +112,7 @@ lemma integral_radial_1D_equiv {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0
     have hind : Set.indicator {w : ℝ | δ / s ≤ |s⁻¹ * w|} (fun w ↦
         Real.exp (-(s⁻¹ * w)^2)) y = Set.indicator {u : ℝ | δ / s ≤ |u|}
           (fun u ↦ Real.exp (-u^2)) (s⁻¹ * y) := by
-      simp only [Set.indicator_apply, Set.mem_setOf_eq]
+      simp only [Set.indicator_apply, Set.mem_ofPred_eq]
     beta_reduce
     rw [← h_y, hind]
 

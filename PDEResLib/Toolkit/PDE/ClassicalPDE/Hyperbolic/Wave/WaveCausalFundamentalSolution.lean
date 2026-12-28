@@ -303,7 +303,7 @@ theorem dsupport_spacetime_subset_nonneg {E : ℝ → 𝓢'(V, ℂ)} (hE : ∀ t
   intro p hp
   by_contra h
   have hp' : p ∈ {p : ℝ × V | p.1 < 0} := by
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     exact not_le.mp h
   exact Set.disjoint_left.mp hdisj hp' hp
 
@@ -357,7 +357,7 @@ theorem norm_extendZero (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) : ‖extendZe
 theorem hasTemperateGrowth_ofReal_norm_sq {W : Type*} [NormedAddCommGroup W]
     [InnerProductSpace ℝ W] :
     (fun x : W ↦ ((‖x‖ ^ 2 : ℝ) : ℂ)).HasTemperateGrowth :=
-  Function.HasTemperateGrowth.comp Function.Complex.hasTemperateGrowth_ofReal
+  Function.HasTemperateGrowth.comp Complex.hasTemperateGrowth_ofReal
     (Function.hasTemperateGrowth_norm_sq W)
 
 /-- The **dimension-shift test function**: for `φ ∈ 𝓢(ℝ^{d+2})`,
@@ -369,7 +369,7 @@ def dimShiftTest (d : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin (d + 2)), ℂ)) :
   ((2 * π / d : ℝ) : ℂ) •
     smulLeftCLM ℂ (fun x : EuclideanSpace ℝ (Fin d) ↦ ((‖x‖ ^ 2 : ℝ) : ℂ))
       (compCLMOfAntilipschitz ℂ (extendZero d).toContinuousLinearMap.hasTemperateGrowth
-        (extendZero d).antilipschitz φ)
+        (extendZero d).antilipschitzWith φ)
 
 theorem dimShiftTest_apply (d : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin (d + 2)), ℂ))
     (x : EuclideanSpace ℝ (Fin d)) :
@@ -377,7 +377,7 @@ theorem dimShiftTest_apply (d : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin (d + 2))
   have h1 : dimShiftTest d φ x = ((2 * π / d : ℝ) : ℂ) •
       (smulLeftCLM ℂ (fun x : EuclideanSpace ℝ (Fin d) ↦ ((‖x‖ ^ 2 : ℝ) : ℂ))
         (compCLMOfAntilipschitz ℂ (extendZero d).toContinuousLinearMap.hasTemperateGrowth
-          (extendZero d).antilipschitz φ)) x := rfl
+          (extendZero d).antilipschitzWith φ)) x := rfl
   rw [h1, smulLeftCLM_apply_apply hasTemperateGrowth_ofReal_norm_sq]
   change _ • (_ • φ (extendZero d x)) = _
   rw [smul_eq_mul, smul_eq_mul, mul_assoc]

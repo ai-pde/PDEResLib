@@ -54,7 +54,7 @@ theorem tsupport_slope_subset (φ : E → F) (t : ℝ) (v : E) :
   refine closure_minimal (fun x hx ↦ ?_) ((isClosed_tsupport φ).union
     ((isClosed_tsupport φ).preimage (continuous_id.add continuous_const)))
   by_contra hx'
-  simp only [mem_union, mem_setOf_eq, not_or] at hx'
+  simp only [mem_union, mem_ofPred_eq, not_or] at hx'
   apply hx
   simp [image_eq_zero_of_notMem_tsupport hx'.1, image_eq_zero_of_notMem_tsupport hx'.2]
 

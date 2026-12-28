@@ -1304,7 +1304,7 @@ theorem initial_data_properties (hadm : Admissible γ B.r) (hsupp : MacroInitial
         rw [abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg hδ0.le _), abs_of_nonneg hj0]
         have := hKG (B'.Vring 0 X V)
         have h3 : δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) ≤ 1 :=
-          mul_le_one₀ hδ1 hj0 hj
+          (mul_le_of_le_one_left hj0 hδ1).trans hj
         linarith [mul_le_mul h3 this (abs_nonneg _) zero_le_one]
       have h4 : |∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V)| ≤
           ∑ i, Kc i * Kb i := by

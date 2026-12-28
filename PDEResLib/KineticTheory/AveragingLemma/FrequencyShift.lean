@@ -39,7 +39,7 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_shiftError_of_lt
     (ENNReal.rpow_pos (by exact_mod_cast (pos_iff_ne_zero.mpr hR))
       ENNReal.coe_ne_top).ne'
   have hc : c ≠ ⊤ := ENNReal.inv_ne_top.mpr hpow₀
-  have hW : Measurable W := (measurable_enorm.pow_const _).mul (hF.enorm.pow_const _)
+  have hW : Measurable W := (measurable_eNorm.pow_const _).mul (hF.eNorm.pow_const _)
   have htail (η : Vel d) (hη : R ≤ ‖η‖₊) : ‖F η‖ₑ ^ 2 ≤ c * W η := by
     have hpow : (R : ℝ≥0∞) ^ (2 * s) ≤ ‖η‖ₑ ^ (2 * s) :=
       ENNReal.rpow_le_rpow (by exact_mod_cast hη) (by positivity)
@@ -55,7 +55,7 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_shiftError_of_lt
     by_cases hhigh : R ≤ ‖η‖₊
     · exact (htail η hhigh).trans le_self_add
     · have ha' : R ≤ ‖η + a‖₊ := by
-        have htriangle := nnnorm_sub_le (η + a) η
+        have htriangle := nnNorm_sub_le (η + a) η
         rw [add_sub_cancel_left] at htriangle
         exact le_of_lt (lt_of_add_lt_add_left
           (calc

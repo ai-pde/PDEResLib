@@ -40,8 +40,8 @@ theorem integral_cube_prod (g : Fin d → ℝ → ℝ) :
 /-- `∏ᵢ (if i = j then 1 else c) = c^{d−1}`. -/
 theorem prod_ite_one (c : ℝ) (j : Fin d) : (∏ i : Fin d, if i = j then 1 else c) = c ^ (d - 1) := by
   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j)]
-  simp only [if_true, one_mul]
-  rw [Finset.prod_congr rfl fun i hi ↦ if_neg (Finset.ne_of_mem_erase hi), Finset.prod_const,
+  simp only [ite_true, one_mul]
+  rw [Finset.prod_congr rfl fun i hi ↦ ite_eq_right (Finset.ne_of_mem_erase hi), Finset.prod_const,
     Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
 
 /-! ### One-dimensional factors -/
@@ -99,7 +99,7 @@ theorem integral_pipe (hd : 2 ≤ d) (hμ : 2 ≤ μ) (j : Fin d) :
     exact exists_ne j
   refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
   have := integral_Ico_pipeFactor P hμ j i (G := fun t ↦ t) continuous_id rfl
-  rw [this, if_neg hi]
+  rw [this, ite_eq_right hi]
   simp [P.integral_eq_zero]
 
 /-- `∫_𝕋 pipe² = μ^{−(d−1)}`. -/

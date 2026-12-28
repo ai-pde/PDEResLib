@@ -286,7 +286,7 @@ theorem hasWeakFTaylorSeriesUpTo_zero_order (f : E → F) :
 theorem weakIteratedFDeriv_zero :
     weakIteratedFDeriv μ Ω 0 f = fun x ↦ (continuousMultilinearCurryFin0 ℝ E F).symm (f x) := by
   have h : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω 0 f D := ⟨_, hasWeakFTaylorSeriesUpTo_zero_order f⟩
-  rw [weakIteratedFDeriv, dif_pos h]
+  rw [weakIteratedFDeriv, dite_eq_left h]
   exact h.choose_spec.zero_eq
 
 /-- `weakIteratedFDeriv μ Ω 0 f x` equals `(continuousMultilinearCurryFin0 ℝ E F).symm (f x)`. -/
@@ -297,7 +297,7 @@ theorem weakIteratedFDeriv_zero_apply (x : E) :
 /-- Without weak differentials up to order `j`, the chosen one is `0`. -/
 theorem weakIteratedFDeriv_of_not
     (h : ¬∃ D, HasWeakFTaylorSeriesUpTo μ Ω j f D) : weakIteratedFDeriv μ Ω j f = 0 :=
-  dif_neg h
+  dite_eq_right h
 
 variable (μ Ω) in
 /-- The **weak differential** `Df : E → E →L[ℝ] F` of `f` on `Ω` (the weak analogue of `fderiv`):
@@ -355,7 +355,7 @@ theorem HasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_ae_eq
     (h : HasWeakFTaylorSeriesUpTo μ Ω k f D) (hj : j ≤ k) :
     weakIteratedFDeriv μ Ω j f =ᵐ[μ.restrict Ω] D j := by
   have h' : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω j f D := ⟨D, h.of_le hj⟩
-  rw [weakIteratedFDeriv, dif_pos h']
+  rw [weakIteratedFDeriv, dite_eq_left h']
   exact h'.choose_spec.ae_eq (h.of_le hj) le_rfl
 
 /-- The chosen weak differentials up to order `k` form a family of weak differentials whenever
@@ -821,7 +821,7 @@ private theorem apply_basis_comp_perm_of_swap {ι : Type*} (b : Module.Basis ι 
     { carrier := {σ | ∀ s : Fin (j + 1) → ι, A (fun m ↦ b (s (σ m))) = A (fun m ↦ b (s m))}
       one_mem' := fun s ↦ rfl
       mul_mem' := fun {σ τ} hσ hτ s ↦ by
-        simp only [Set.mem_setOf_eq, Equiv.Perm.coe_mul, Function.comp_apply] at hσ hτ ⊢
+        simp only [Set.mem_ofPred_eq, Equiv.Perm.coe_mul, Function.comp_apply] at hσ hτ ⊢
         exact (hτ (fun m ↦ s (σ m))).trans (hσ s) }
   have hM : Submonoid.closure (Set.range fun i : Fin j ↦ Equiv.swap i.castSucc i.succ) ≤ M :=
     Submonoid.closure_le.2 (Set.range_subset_iff.2 h)

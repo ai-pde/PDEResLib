@@ -61,7 +61,7 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_low_maxwell_le
   refine ⟨φ, ψ₁, hφ, he, hrep₁, ?_⟩
   have hp : ¬(0 + 2 * s ≤ 0) := by linarith
   have hB' : HasLowHighAndComparableBlockBound K φ s C 1 χ := by
-    simpa only [true_and, if_true, if_neg hp, ENNReal.ofReal_one, mul_one] using hB
+    simpa only [true_and, ite_true, ite_eq_right hp, ENNReal.ofReal_one, mul_one] using hB
   intro N g h f hg hh hreal
   let low (u : 𝓢(Vel 3, ℂ)) := χ.schwartzLowOp N u
   have hlow (u : 𝓢(Vel 3, ℂ)) (hr : ∀ v, (u v).im = 0) : ∀ v, (low u v).im = 0 := by
@@ -195,6 +195,6 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_low_maxwell_le
     (hRep j).1.measurable (W j) (hW j)
   have hl := tendsto_groupedWeakCollisionSum χ hEven hK hf hρ φ φa hφ
     (fun j ↦ (hRep j).1.measurable) hpi hφa hpm hma hF g h f hg hh hreal
-  exact le_of_tendsto hl.enorm (Eventually.of_forall fun N ↦ hgrouped N g h f hg hh hreal)
+  exact le_of_tendsto hl.eNorm (Eventually.of_forall fun N ↦ hgrouped N g h f hg hh hreal)
 
 end KineticTheory.Boltzmann.NonCutoff

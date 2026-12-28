@@ -336,7 +336,7 @@ theorem exists_lintegral_sq_localSymbol_helmholtz_le (w : 𝓢(E, ℂ))
         S.indicator (fun _ ↦ ENNReal.ofReal (c * M) ^ 2) x
       by_cases hx : x ∈ S
       · rw [Set.indicator_of_mem hx, ← ofReal_norm]
-        exact pow_le_pow_left' (ENNReal.ofReal_le_ofReal (hpt x)) 2
+        exact pow_le_pow_left (ENNReal.ofReal_le_ofReal (hpt x)) 2
       · simp [Set.indicator_of_notMem hx, hzero x hx]
     _ = _ := by
       rw [lintegral_indicator hSc.isClosed.measurableSet, lintegral_const,

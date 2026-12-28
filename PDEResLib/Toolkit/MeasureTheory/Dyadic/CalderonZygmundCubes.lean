@@ -2,7 +2,7 @@ import PDEResLib.Toolkit.MeasureTheory.Dyadic.DyadicCubes
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Covering.Differentiation
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Data.Int.LeastGreatest
+import Mathlib.Order.Int.LeastGreatest
 import Mathlib.Data.Int.Log
 
 /-!
@@ -117,7 +117,7 @@ theorem tsum_volume_czCubes_le (hl : 0 < l) :
     ∑' Q : czCubes f l, volume (Q : DyadicCube n).set ≤ (∫⁻ x, ‖f x‖ₑ) / ENNReal.ofReal l := by
   calc ∑' Q : czCubes f l, volume (Q : DyadicCube n).set
       ≤ ∑' Q : czCubes f l, (∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l :=
-        ENNReal.tsum_le_tsum fun Q ↦ volume_le_of_mem_czCubes hl Q.2
+        tsum_le_tsum fun Q ↦ volume_le_of_mem_czCubes hl Q.2
     _ = (∑' Q : czCubes f l, ∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l := by
         simp only [div_eq_mul_inv]; exact ENNReal.tsum_mul_right
     _ = (∫⁻ x in czSet f l, ‖f x‖ₑ) / ENNReal.ofReal l := by rw [lintegral_czSet]
@@ -288,7 +288,7 @@ closed dyadic cubes of generation `-j` containing `x` converge to `‖f x‖`. -
 theorem ae_tendsto_closedSet_cubeAt (hf : Integrable f) :
     ∀ᵐ x, Tendsto (fun j : ℕ ↦ (∫⁻ y in (DyadicCube.cubeAt (-(j : ℤ)) x).closedSet, ‖f y‖ₑ) /
       volume (DyadicCube.cubeAt (-(j : ℤ)) x).closedSet) atTop (𝓝 ‖f x‖ₑ) := by
-  filter_upwards [(vitaliFamily n).ae_tendsto_lintegral_div hf.aestronglyMeasurable.enorm
+  filter_upwards [(vitaliFamily n).ae_tendsto_lintegral_div hf.aestronglyMeasurable.eNorm
     hf.hasFiniteIntegral.ne] with x hx
   exact hx.comp (closedCubes_tendsto_filterAt x)
 

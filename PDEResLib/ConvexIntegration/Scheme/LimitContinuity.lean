@@ -172,7 +172,7 @@ theorem eLpNorm_ρ_sub_ρ₀_le {Dbd : ℝ}
       Real.rpow_le_rpow (by positivity) (by linarith [hD t ht]) hc.le
     gcongr
   · rw [D.ρ_eq_of_notMem hmem]
-    simp only [sub_self, eLpNorm_zero']
+    simp only [sub_self, eLpNorm_fun_zero]
     exact bot_le
 
 end LpIterationData

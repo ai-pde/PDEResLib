@@ -149,7 +149,7 @@ def lift (ι : X → Y) {T : ℝ} (hT : 0 ≤ T) (g : C(Icc (0 : ℝ) T, Y)) (t 
 theorem lift_spec (ι : X → Y) {T : ℝ} (hT : 0 ≤ T) {g : C(Icc (0 : ℝ) T, Y)}
     (hg : ∀ t, g t ∈ range ι) (t : ℝ) :
     ι (lift ι hT g t) = g (projIcc 0 T hT t) := by
-  rw [lift, dif_pos (hg _)]
+  rw [lift, dite_eq_left (hg _)]
   exact (hg _).choose_spec
 
 /-- If the path stays in the image `ι '' B` and `ι` is injective, the lift stays in `B`. -/
@@ -159,7 +159,7 @@ theorem lift_mem (ι : X → Y) (hι : Function.Injective ι) {T : ℝ} (hT : 0 
     obtain ⟨b, -, hb⟩ := hg (projIcc 0 T hT t); exact ⟨b, hb⟩
   obtain ⟨b, hb, hbe⟩ := hg (projIcc 0 T hT t)
   have : ι (lift ι hT g t) = ι b := by
-    rw [hbe, lift, dif_pos hr]; exact hr.choose_spec
+    rw [hbe, lift, dite_eq_left hr]; exact hr.choose_spec
   rw [hι this]; exact hb
 
 /-- An `X`-valued function whose image under `ι` is represented by the path a.e. equals the lift. -/

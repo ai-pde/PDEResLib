@@ -345,7 +345,7 @@ theorem isClosed_realSubmodule :
   have e : (realSubmodule E s ι : Set (BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)) =
       ⋂ i, (component i) ⁻¹' {f : BesselPotentialSpace E ℂ s 2 | IsReal f} := by
     ext u
-    simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_ofPred_eq]
     rfl
   rw [e]
   exact isClosed_iInter fun i ↦ isClosed_setOf_isReal.preimage (component i).continuous
@@ -479,10 +479,10 @@ theorem not_finiteDimensional_realSubmodule [Nontrivial E] [Nonempty ι] :
     exacts [hXr n, isReal_zero]
   have hvo : ∀ n k, n ≠ k → ⟪v n, v k⟫_ℂ = 0 := fun n k hnk ↦ by
     rw [inner_eq_sum, Finset.sum_eq_single a]
-    · rw [hvc, hvc, if_pos rfl, if_pos rfl]
+    · rw [hvc, hvc, ite_eq_left rfl, ite_eq_left rfl]
       exact hXo n k hnk
     · intro i _ hi
-      rw [hvc, if_neg hi, inner_zero_left]
+      rw [hvc, ite_eq_right hi, inner_zero_left]
     · intro h
       exact absurd (Finset.mem_univ a) h
   let w : ℕ → realSubmodule E s ι := fun n ↦ ⟨v n, hv n⟩

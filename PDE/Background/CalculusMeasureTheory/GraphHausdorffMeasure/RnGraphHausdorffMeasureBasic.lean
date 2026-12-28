@@ -291,7 +291,7 @@ theorem affine_area (A : Set (EM m)) :
     rw [LinearIsometryEquiv.symm_apply_apply]
     rfl
   have hiso2 : Isometry (Subtype.val ∘ R.symm : EM m → EN m) :=
-    isometry_subtype_coe.comp R.symm.isometry
+    isometry_subtypeVal.comp R.symm.isometry
   -- Step 3 (Gram): `(det T)² = 1 + ‖p‖²` via `MᵀM = I + p pᵀ`.
   have hdet : |LinearMap.det T| = Real.sqrt (1 + ‖p‖ ^ 2) := by
     set b := (EuclideanSpace.basisFun (Fin m) ℝ).toBasis with hbdef
@@ -397,7 +397,7 @@ private lemma muHE_le_of_muH_le {m : ℕ} {X : Type*} [EMetricSpace X]
     (h : μH[(m : ℝ)] A ≤ k * μH[(m : ℝ)] B) :
     μHE[m] A ≤ k * μHE[m] B := by
   rw [Measure.euclideanHausdorffMeasure_def]
-  simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
+  simp only [smul_apply, ENNReal.smul_def, smul_eq_mul]
   exact le_trans (mul_le_mul_right h _) (le_of_eq (by ring))
 
 variable {m : ℕ} (f : EM m → ℝ)
@@ -809,12 +809,12 @@ lemma interior_closedCube_subset (z₀ : EM m) {s : ℝ} (hs : 0 < s) :
     have hyl := hy l
     rw [hcoord] at hyl
     rcases (sub_ne_zero.mpr hne).lt_or_gt with hneg | hpos
-    · have hcval : c = -(ε / 2) := by rw [hc, if_neg (by linarith)]
+    · have hcval : c = -(ε / 2) := by rw [hc, ite_eq_right (by linarith)]
       rw [hcval] at hyl
       rw [abs_le] at hyl
       rw [abs_lt]
       constructor <;> linarith
-    · have hcval : c = ε / 2 := by rw [hc, if_pos hpos]
+    · have hcval : c = ε / 2 := by rw [hc, ite_eq_left hpos]
       rw [hcval] at hyl
       rw [abs_le] at hyl
       rw [abs_lt]

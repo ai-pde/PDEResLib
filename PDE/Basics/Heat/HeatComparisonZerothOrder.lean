@@ -47,7 +47,7 @@ theorem nonneg_of_supersolution_cylinder_zeroth_order (hn : 0 < n) {Ω : Set (E 
   by_cases hΩ_ne : Ω.Nonempty; swap
   · simp only [not_nonempty_iff_eq_empty] at hΩ_ne; simp [hΩ_ne]
   -- By contradiction: suppose v is negative somewhere on the closed cylinder
-  by_contra h_neg; push_neg at h_neg
+  by_contra h_neg; push Not at h_neg
   obtain ⟨x₁, hx₁_cl, t₁, ht₁, hv_neg⟩ := h_neg
   -- The exponential transformation parameter
   set L := K + 1 with hL_def
@@ -66,7 +66,7 @@ theorem nonneg_of_supersolution_cylinder_zeroth_order (hn : 0 < n) {Ω : Set (E 
   have hw_min_neg : w (x₀, t₀) < 0 := lt_of_le_of_lt (hxt₀_min ⟨hx₁_cl, ht₁⟩) hw_neg
   -- Therefore v(x₀,t₀) < 0
   have hv₀_neg : v x₀ t₀ < 0 := by
-    by_contra hge; push_neg at hge
+    by_contra hge; push Not at hge
     exact absurd (mul_nonneg (Real.exp_pos _).le hge) (not_le.mpr hw_min_neg)
   -- The minimum is not at t₀ = 0 (since v(·,0) ≥ 0 by h0)
   have ht₀_pos : 0 < t₀ := by
@@ -100,7 +100,7 @@ theorem nonneg_of_supersolution_cylinder_zeroth_order (hn : 0 < n) {Ω : Set (E 
     rw [laplacian_neg n, laplacian_const_mul_of_contDiffAt hv_cd]
   -- So laplacian(v)(x₀,t₀) ≥ 0
   have hv_lapl_nonneg : 0 ≤ laplacian (fun y ↦ v y t₀) x₀ := by
-    by_contra hlt; push_neg at hlt
+    by_contra hlt; push Not at hlt
     linarith [h_lapl_eq ▸ h_lapl_neg_le, mul_neg_of_pos_of_neg (Real.exp_pos (-(L * t₀))) hlt]
   -- ---- Time analysis: d ≤ (K+1) · v(x₀,t₀) ----
   obtain ⟨d, hd_deriv, hpde⟩ := htime x₀ hx₀_Ω t₀ ht₀_Ioc
@@ -133,7 +133,7 @@ theorem nonneg_of_supersolution_cylinder_zeroth_order (hn : 0 < n) {Ω : Set (E 
       linarith [h_local_min.hasDerivAt_eq_zero hw_deriv]
   -- From hw_dt_le and exp > 0: d ≤ L * v(x₀,t₀) = (K+1) * v(x₀,t₀)
   have hd_le : d ≤ L * v x₀ t₀ := by
-    by_contra hgt; push_neg at hgt
+    by_contra hgt; push Not at hgt
     exact absurd (mul_pos (Real.exp_pos _) (by linarith)) (not_lt.mpr hw_dt_le)
   -- ---- Contradiction ----
   -- From PDE: laplacian v + c*v - d ≤ 0

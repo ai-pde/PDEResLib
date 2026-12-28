@@ -73,8 +73,8 @@ theorem enorm_sub_rpow_le_mul_div_of_norm_le (g : E → G) {q e R : ℝ} (hq : 0
   rcases eq_or_ne x y with rfl | hne
   · simp [ENNReal.zero_rpow_of_pos hq]
   have h0 : ‖x - y‖ₑ ^ e ≠ 0 :=
-    (ENNReal.rpow_pos (pos_iff_ne_zero.2 (by simpa [sub_eq_zero] using hne)) enorm_ne_top).ne'
-  have ht : ‖x - y‖ₑ ^ e ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg he enorm_ne_top
+    (ENNReal.rpow_pos (pos_iff_ne_zero.2 (by simpa [sub_eq_zero] using hne)) eNorm_ne_top).ne'
+  have ht : ‖x - y‖ₑ ^ e ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg he eNorm_ne_top
   calc ‖g x - g y‖ₑ ^ q = ‖x - y‖ₑ ^ e * (‖g x - g y‖ₑ ^ q / ‖x - y‖ₑ ^ e) :=
         (ENNReal.mul_div_cancel h0 ht).symm
     _ ≤ _ := by
@@ -133,14 +133,14 @@ private theorem lintegral_sub_comp_add_rpow_le_aux (hp1 : 1 ≤ p) (hp : p ≠ �
   set K : E → E → ℝ≥0∞ := fun x y ↦ ‖g x - g y‖ₑ ^ q / ‖x - y‖ₑ ^ e with hK_def
   have hKm : ∀ {φ ψ : E × E → E}, Measurable φ → Measurable ψ →
       Measurable fun z ↦ K (φ z) (ψ z) := fun hφ hψ ↦
-    (((hg.comp_measurable hφ).sub (hg.comp_measurable hψ)).enorm.pow_const _).div
-      ((hφ.sub hψ).enorm.pow_const _)
+    (((hg.comp_measurable hφ).sub (hg.comp_measurable hψ)).eNorm.pow_const _).div
+      ((hφ.sub hψ).eNorm.pow_const _)
   have hK₁ : ∀ {φ ψ : E → E}, Measurable φ → Measurable ψ →
       Measurable fun z ↦ K (φ z) (ψ z) := fun hφ hψ ↦
-    (((hg.comp_measurable hφ).sub (hg.comp_measurable hψ)).enorm.pow_const _).div
-      ((hφ.sub hψ).enorm.pow_const _)
+    (((hg.comp_measurable hφ).sub (hg.comp_measurable hψ)).eNorm.pow_const _).div
+      ((hφ.sub hψ).eNorm.pow_const _)
   have hKs : ∀ x y, K x y = K y x := fun x y ↦ by
-    simp only [hK_def, enorm_sub_rev (g x), enorm_sub_rev x]
+    simp only [hK_def, eNorm_sub_rev (g x), eNorm_sub_rev x]
   have hT : fracDiffENorm μ Ω p s g ^ q = ∫⁻ x in Ω, ∫⁻ y in Ω, K x y ∂μ ∂μ :=
     fracDiffENorm_rpow_eq_lintegral hp0 hp hg.aestronglyMeasurable
   set T := ∫⁻ x in Ω, ∫⁻ y in Ω, K x y ∂μ ∂μ
@@ -172,7 +172,7 @@ private theorem lintegral_sub_comp_add_rpow_le_aux (hp1 : 1 ≤ p) (hp : p ≠ �
               ≤ (‖g (x + h) - g (x + ζ)‖ₑ + ‖g (x + ζ) - g x‖ₑ) ^ q := by
                 gcongr
                 rw [← sub_add_sub_cancel (g (x + h)) (g (x + ζ)) (g x)]
-                exact enorm_add_le _ _
+                exact eNorm_add_le _ _
             _ ≤ 2 ^ (q - 1) * (‖g (x + h) - g (x + ζ)‖ₑ ^ q + ‖g (x + ζ) - g x‖ₑ ^ q) :=
                 ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq1
             _ ≤ 2 ^ (q - 1) * (ENNReal.ofReal R ^ e * K (x + h) (x + ζ) +

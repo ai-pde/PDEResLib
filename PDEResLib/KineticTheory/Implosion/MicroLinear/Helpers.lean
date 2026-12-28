@@ -52,11 +52,11 @@ theorem ofReal_abs_integral_integral_le {w : Vel 3 → ℝ} (hw : ∀ X, 0 ≤ w
     ENNReal.ofReal |∫ X, w X * ∫ V, F X V| ≤
       ∫⁻ X, ENNReal.ofReal (w X) * ∫⁻ V, ENNReal.ofReal |F X V| := by
   rw [← Real.norm_eq_abs, ofReal_norm]
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun X ↦ ?_)
-  rw [enorm_mul, Real.enorm_eq_ofReal (hw X)]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun X ↦ ?_)
+  rw [eNorm_mul, Real.eNorm_eq_ofReal (hw X)]
   gcongr
-  refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
-  congr 1; funext V; exact Real.enorm_eq_ofReal_abs _
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
+  congr 1; funext V; exact Real.eNorm_eq_ofReal_abs _
 
 /-- **Hölder interpolation** for iterated weighted lower integrals:
 `∫ w ∫ a^{1−θ} b^θ ≤ (∫ w ∫ a)^{1−θ} (∫ w ∫ b)^θ`. -/
@@ -617,8 +617,8 @@ theorem integrable_uncurry_of_lintegral {F : PhaseFn}
     (hfin : ∫⁻ X, ∫⁻ V, ENNReal.ofReal |F X V| < ⊤) :
     Integrable (fun p : Vel 3 × Vel 3 ↦ F p.1 p.2) (volume.prod volume) := by
   refine ⟨hF.aestronglyMeasurable, ?_⟩
-  rw [HasFiniteIntegral, lintegral_prod _ hF.enorm.aemeasurable]
-  simpa [Real.enorm_eq_ofReal_abs] using hfin
+  rw [HasFiniteIntegral, lintegral_prod _ hF.eNorm.aemeasurable]
+  simpa [Real.eNorm_eq_ofReal_abs] using hfin
 
 /-- Linearity of iterated integrals of integrable phase-space functions. -/
 theorem integral_integral_add {F G : PhaseFn}

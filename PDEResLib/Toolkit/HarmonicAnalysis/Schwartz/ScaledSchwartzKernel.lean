@@ -140,7 +140,7 @@ theorem eLpNorm_norm_rpow_mul_norm_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ}
       Real.rpow_sub hN, Real.rpow_natCast]
     field_simp [Real.rpow_pos_of_pos hN a |>.ne']
   rw [hfun, eLpNorm_const_smul, YoungConvolution.eLpNorm_dilate volume hN hg.aestronglyMeasurable,
-    ← mul_assoc, Real.enorm_eq_ofReal (Real.rpow_nonneg hN.le _)]
+    ← mul_assoc, Real.eNorm_eq_ofReal (Real.rpow_nonneg hN.le _)]
   congr 1
   rw [ENNReal.ofReal_rpow_of_nonneg (inv_nonneg.mpr (pow_nonneg hN.le _))
       ENNReal.toReal_nonneg, ← ENNReal.ofReal_mul (Real.rpow_nonneg hN.le _)]

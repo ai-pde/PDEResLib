@@ -177,7 +177,7 @@ theorem IsGalerkinSolution.eq_add_integral {hs : (Fintype.card d : ℝ) / 2 + 1 
   have key := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le
       (f := fun τ ↦ (uN τ : VectorField d
       s))
-    ht.1 ((continuous_subtype_val.comp_continuousOn hcont).mono (Icc_subset_Icc_right ht.2))
+    ht.1 ((continuous_subtypeVal.comp_continuousOn hcont).mono (Icc_subset_Icc_right ht.2))
     (fun x hx ↦ by
       have hd := (h.2 x ⟨hx.1.le, hx.2.le.trans ht.2⟩).hasDerivAt
         (Icc_mem_nhds hx.1 (hx.2.trans_le ht.2))
@@ -252,7 +252,7 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
     ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable hu.1.aestronglyMeasurable).sub
       ((GalSpace.toSol N).continuous.comp_aestronglyMeasurable huNm)
   have hwm : AEStronglyMeasurable e (volume.restrict (Ioc 0 T)) :=
-    continuous_subtype_val.comp_aestronglyMeasurable hEfm
+    continuous_subtypeVal.comp_aestronglyMeasurable hEfm
   -- `e` is the primitive of `−g` in `H^{s−1}`
   have hprim : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
       VectorField.inclusion (t := s - 1) (by linarith) (e t)

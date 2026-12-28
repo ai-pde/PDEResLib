@@ -370,10 +370,10 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
   set f := T.indicator g with hf_def
   have hf : LocallyIntegrable f μ := by
     refine MemLp.locallyIntegrable ?_ hp
-    rw [memLp_indicator_iff_restrict hT'.nullMeasurableSet, Measure.restrict_toMeasurable_of_sFinite]
+    rw [memLp_indicator_iff_restrict hT'.nullMeasurableSet, Measure.restrict_toMeasurable_of_sfinite]
     exact hg
   set R : ℝ≥0∞ := ENNReal.ofReal ((1 + Λ) ^ finrank ℝ E)
-  filter_upwards [(IsUnifLocDoublingMeasure.vitaliFamily μ 1).ae_tendsto_lintegral_enorm_sub_div
+  filter_upwards [(IsUnifLocDoublingMeasure.vitaliFamily μ 1).ae_tendsto_lintegral_eNorm_sub_div
     hf] with x hx hxA ρ hρ hρr
   have hxT : x ∈ T := subset_toMeasurable μ U (hAU hxA)
   set ρs : ℕ → ℝ := fun N ↦ ρ * (1 / 2) ^ N with hρs_def
@@ -433,7 +433,7 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
       calc (1 : ℝ≥0∞) = μ B * (μ B)⁻¹ := (ENNReal.mul_inv_cancel hB0 hBt).symm
         _ ≤ R * μ K * (μ B)⁻¹ := by gcongr
         _ = μ K * (R * (μ B)⁻¹) := by ring
-    rw [edist_eq_enorm_sub]
+    rw [eDist_eq_eNorm_sub]
     calc ‖a N - g x‖ₑ ≤ (μ K)⁻¹ * ∫⁻ y in B, ‖f y - f x‖ₑ ∂μ := h1.trans (by gcongr)
       _ ≤ R * (μ B)⁻¹ * ∫⁻ y in B, ‖f y - f x‖ₑ ∂μ := by gcongr
       _ = _ := by rw [div_eq_mul_inv]; ring
@@ -446,7 +446,7 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
   -- telescoping
   have hstep : ∀ k : ℕ, edist (a (k + 1)) (a k) ≤ C₁ * ENNReal.ofReal (ρ ^ α) * M * r ^ k :=
     fun k ↦ by
-    rw [edist_eq_enorm_sub,
+    rw [eDist_eq_eNorm_sub,
       show a (k + 1) = ⨍ z in ball (x - (ρs k / 2) • v) (ρs k / 2), g z ∂μ by rw [← hρsucc]]
     refine (hC₁b U A g M v r₀ hv hball hg hT x x (ρs k) (ρs k) hxA hxA (hρs k)
       (by linarith [hρs k]) le_rfl (by rw [sub_self, norm_zero]; exact (hρs k).le)
@@ -470,7 +470,7 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
       rw [mul_right_comm C₁ (1 - r)⁻¹, mul_right_comm (C₁ * _) (1 - r)⁻¹,
         ← ENNReal.tsum_geometric]
       gcongr
-      exact ENNReal.sum_le_tsum _)
+      exact sum_le_tsum _)
   have ha0 : a 0 = ⨍ z in ball (x - ρ • v) ρ, g z ∂μ := by simp [ha, hρs_def]
   rw [← ha0]
   exact le_of_tendsto' (hlim.edist tendsto_const_nhds) hbound
@@ -518,8 +518,8 @@ theorem exists_null_enorm_sub_le_of_hasBallTranslationEstimate_of_closedBall_sub
     ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity) (by linarith) hα.le)
   have hpow : ENNReal.ofReal (ρ ^ α) = ‖x - y‖ₑ ^ α := by
     rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hρ]
-  rw [← edist_eq_enorm_sub, ← hpow]
-  rw [← edist_eq_enorm_sub] at h₃
+  rw [← eDist_eq_eNorm_sub, ← hpow]
+  rw [← eDist_eq_eNorm_sub] at h₃
   calc edist (g x) (g y) ≤ edist (g x) (⨍ z in ball (x - (ρ / 2) • v) (ρ / 2), g z ∂μ) +
         edist (⨍ z in ball (x - (ρ / 2) • v) (ρ / 2), g z ∂μ)
           (⨍ z in ball (y - (ρ / 2) • v) (ρ / 2), g z ∂μ) +

@@ -112,14 +112,14 @@ theorem WspSpace.enorm_le_of_mem_Ioo (hs : s ∈ Ioo (0 : ℝ) 1) (u : WspSpace 
   rw [← ofReal_norm]
   refine (ENNReal.ofReal_le_ofReal h).trans_eq ?_
   rw [ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ofReal_norm, ofReal_norm,
-    enorm_fracDiffQuotLp hfr, homogeneousWspENorm_of_mem_Ioo hs, Lp.enorm_def]
+    enorm_fracDiffQuotLp hfr, homogeneousWspENorm_of_mem_Ioo hs, Lp.eNorm_def]
   rfl
 
 /-- `‖u‖_{Lᵖ(Ω)} ≤ ‖u‖_{W^{s,p}(Ω)}`. -/
 theorem WspSpace.eLpNorm_restrict_le_enorm (u : WspSpace μ Ω p s F) :
     eLpNorm u p (μ.restrict Ω) ≤ ‖u‖ₑ := by
-  rw [WspSpace.coeFn_def, ← Lp.enorm_def]
-  exact enorm_le_iff_norm_le.2 (WspSpace.norm_toLp_le u)
+  rw [WspSpace.coeFn_def, ← Lp.eNorm_def]
+  exact eNorm_le_iff_norm_le.2 (WspSpace.norm_toLp_le u)
 
 /-- For `0 < s < 1`: `[u]_{W^{s,p}(Ω)} ≤ ‖u‖_{W^{s,p}(Ω)}`. -/
 theorem WspSpace.fracDiffENorm_le_enorm_of_mem_Ioo (hs : s ∈ Ioo (0 : ℝ) 1)

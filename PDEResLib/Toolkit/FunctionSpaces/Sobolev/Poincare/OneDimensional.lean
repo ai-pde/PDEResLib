@@ -52,19 +52,19 @@ theorem eLpNorm_le_measure_mul_eLpNorm_deriv {g : ℝ → F} (hg : ContDiff ℝ 
     simp only [smul_eq_mul, mul_one]
     rw [lintegral_add_left_eq_self (fun t ↦ ‖fderiv ℝ g t 1‖ₑ) x]
     exact (setLIntegral_eq_of_support_subset fun t ht ↦
-      hU (support_deriv_subset (f := g) (enorm_ne_zero.1 ht))).symm
+      hU (support_deriv_subset (f := g) (eNorm_ne_zero.1 ht))).symm
   have hgU : eLpNorm g p volume = eLpNorm g p (volume.restrict U) :=
     (eLpNorm_restrict_eq_of_support_subset hg.continuous.aestronglyMeasurable ((subset_tsupport g).trans hU)).symm
   have h1 : eLpNorm g p volume ≤ M * volume U ^ p.toReal⁻¹ := by
     rw [hgU]
-    refine (eLpNorm_le_of_ae_enorm_bound hg.continuous.aestronglyMeasurable
+    refine (eLpNorm_le_of_ae_eNorm_bound hg.continuous.aestronglyMeasurable
       (Filter.Eventually.of_forall hpt)).trans_eq ?_
     rw [Measure.restrict_apply_univ, smul_eq_mul]
   -- Hölder's inequality on `U`
   have h2 : M ≤ eLpNorm (deriv g) p volume * volume U ^ (1 - p.toReal⁻¹) := by
     have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp
       ((hg.continuous_deriv le_rfl).aestronglyMeasurable (μ := volume.restrict U))
-    rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), Measure.restrict_apply_univ, ENNReal.toReal_one,
+    rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop), Measure.restrict_apply_univ, ENNReal.toReal_one,
       div_one, one_div] at h
     exact h.trans (by gcongr; exact Measure.restrict_le_self)
   have hp' : p.toReal⁻¹ ≤ 1 := by

@@ -204,7 +204,7 @@ theorem tendsto_of_tendsto_toWkpSpace (hp : p ≠ ⊤) (hΩ : μ Ω ≠ ⊤) (h�
   have h' := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
   rw [ENNReal.toReal_zero] at h'
   refine h'.congr fun i ↦ ?_
-  rw [Function.comp_apply, ← fracDiffQuotLp_sub, ← toReal_enorm, enorm_fracDiffQuotLp hσ,
+  rw [Function.comp_apply, ← fracDiffQuotLp_sub, ← toReal_eNorm, enorm_fracDiffQuotLp hσ,
     ← toWkpSpace_sub]
   exact congrArg ENNReal.toReal
     ((u i - w).toWkpSpace.homogeneousWspENorm_eq_fracDiffENorm_derivLp hσ).symm

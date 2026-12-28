@@ -52,24 +52,24 @@ theorem tendsto_eLpNorm_zero_of_dominated {X : Type*} [MeasurableSpace X] {μ : 
     rw [← h0]
     refine tendsto_lintegral_of_dominated_convergence' (fun x ↦ ‖g x‖ₑ ^ p.toReal) ?_ ?_ ?_ ?_
     · intro n
-      exact (hf n).aemeasurable.enorm.pow_const _
+      exact (hf n).aemeasurable.eNorm.pow_const _
     · intro n
       filter_upwards [hfg n] with x hx
       refine ENNReal.rpow_le_rpow ?_ hpR.le
       rw [← ofReal_norm, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal hx
     · have := hg.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg.aestronglyMeasurable] at this
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg.aestronglyMeasurable] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · filter_upwards [hlim] with x hx
       have h1 : Tendsto (fun n ↦ ‖f n x‖ₑ) atTop (𝓝 ‖(0 : ℝ)‖ₑ) :=
-        (continuous_enorm.tendsto _).comp hx
+        (continuous_eNorm.tendsto _).comp hx
       have h2 := (ENNReal.continuous_rpow_const (y := p.toReal)).continuousAt.tendsto.comp h1
       have h3 : Tendsto (fun n ↦ ‖f n x‖ₑ ^ p.toReal) atTop (𝓝 (‖(0 : ℝ)‖ₑ ^ p.toReal)) := h2
       exact h3
   have heq : ∀ n, eLpNorm (f n) p μ
       = (∫⁻ x, ‖f n x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
-    fun n ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)
+    fun n ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (by fun_prop)
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
     rw [ENNReal.zero_rpow_of_pos (by positivity)]
@@ -228,7 +228,7 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
             hx.eventually (eventually_lt_nhds hneg)
           refine tendsto_const_nhds.congr' ?_
           filter_upwards [hev] with n hn
-          simp only [hB, ha, ha₀, if_neg (not_lt.mpr hn.le), if_neg (not_lt.mpr hneg.le),
+          simp only [hB, ha, ha₀, ite_eq_right (not_lt.mpr hn.le), ite_eq_right (not_lt.mpr hneg.le),
             sub_self, zero_mul]
         · have hD : D₀ x = 0 := hx0 hzero
           refine tendsto_const_nhds.congr fun n ↦ ?_
@@ -237,7 +237,7 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
             hx.eventually (eventually_gt_nhds hpos)
           refine tendsto_const_nhds.congr' ?_
           filter_upwards [hev] with n hn
-          simp only [hB, ha, ha₀, if_pos hn, if_pos hpos, sub_self, zero_mul]
+          simp only [hB, ha, ha₀, ite_eq_left hn, ite_eq_left hpos, sub_self, zero_mul]
     have hsum := hAlim.add hBlim
     rw [add_zero] at hsum
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ ↦ bot_le)

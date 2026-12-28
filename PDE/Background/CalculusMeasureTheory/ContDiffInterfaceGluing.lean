@@ -81,16 +81,16 @@ private noncomputable def glue (gp gm : ℝ × ℝ → F) : ℝ × ℝ → F :=
 
 private lemma glue_eqOn_right (gp gm : ℝ × ℝ → F) :
     EqOn (glue gp gm) gp ((Ici (0:ℝ)) ×ˢ (Ici (0:ℝ))) :=
-  fun _ hz ↦ if_pos hz.1
+  fun _ hz ↦ ite_eq_left hz.1
 
 private lemma glue_eqOn_left {gp gm : ℝ × ℝ → F}
     (hmatch : ∀ t : ℝ, 0 ≤ t → gp (0, t) = gm (0, t)) :
     EqOn (glue gp gm) gm ((Iic (0:ℝ)) ×ˢ (Ici (0:ℝ))) := by
   intro z hz
   rcases lt_or_eq_of_le (mem_Iic.mp hz.1) with h | h
-  · exact if_neg (not_le.mpr h)
+  · exact ite_eq_right (not_le.mpr h)
   · have hz0 : z = (0, z.2) := Prod.ext h rfl
-    calc glue gp gm z = gp z := if_pos (le_of_eq h.symm)
+    calc glue gp gm z = gp z := ite_eq_left (le_of_eq h.symm)
       _ = gm z := by rw [hz0]; exact hmatch z.2 hz.2
 
 /-! ### Gluing continuity -/

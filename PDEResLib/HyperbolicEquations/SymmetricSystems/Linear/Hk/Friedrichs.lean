@@ -80,7 +80,7 @@ theorem exists_closure_eq_of_approx_inj (T : H →L[ℂ] K) (hT : Function.Injec
         simp only [Prod.smul_fst, Prod.smul_snd, map_smul, inner_smul_left, hp e] }
   have hGc : IsClosed (G : Set (H × H)) := by
     change IsClosed {p : H × H | ∀ e, ⟪T p.2, d e⟫_ℂ = ⟪T p.1, d' e⟫_ℂ}
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     exact isClosed_iInter fun e ↦ isClosed_eq
       ((T.continuous.comp continuous_snd).inner continuous_const)
       ((T.continuous.comp continuous_fst).inner continuous_const)
@@ -704,8 +704,7 @@ private theorem contDiff_chiM (R : ℝ) : ContDiff ℝ ∞ (chiM (n := n) (m := 
 private theorem norm_chiM_le (R : ℝ) (x : Sp n) : ‖chiM (m := m) R x‖ ≤ 1 := by
   rw [chiM, norm_smul, Complex.norm_real, cutoffFn, Real.norm_of_nonneg
     (EuclideanBallCutoff.cutoff_nonneg _ _ _)]
-  exact mul_le_one₀ (EuclideanBallCutoff.cutoff_le_one _ _ _) (norm_nonneg _)
-    ContinuousLinearMap.norm_id_le
+  exact (mul_le_of_le_one_left (norm_nonneg _) (EuclideanBallCutoff.cutoff_le_one _ _ _)).trans ContinuousLinearMap.norm_id_le
 
 /-- `chiM (m := m) R x` is self-adjoint. -/
 private theorem isSelfAdjoint_chiM (R : ℝ) (x : Sp n) : IsSelfAdjoint (chiM (m := m) R x) := by

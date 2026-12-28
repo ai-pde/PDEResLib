@@ -254,7 +254,7 @@ theorem chain_mem {z : ℂ} (hz : -lamS < z.re) (f : ℕ → T.generator.domain)
     intro hi
     refine ⟨hmem (i + 1) hi, ?_⟩
     obtain ⟨_, h2⟩ := ih (by omega)
-    rw [pow_succ, Module.End.mul_apply, hstep i (by omega), map_neg, h2, neg_zero]
+    rw [pow_succ, mul_apply_eq_comp, hstep i (by omega), map_neg, h2, neg_zero]
 
 end Splitting
 
@@ -451,9 +451,9 @@ theorem chain_mem_range {H F : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     | zero => intro v; rfl
     | succ k ih =>
       intro v
-      rw [pow_succ, Module.End.mul_apply, pow_succ, Module.End.mul_apply, ← ih]
+      rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp, ← ih]
       congr 1
-      simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hLB,
+      simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hLB,
         map_sub, map_smul]
   have hLgen : ∀ μ v, v ∈ SY.B.maxGenEigenspace μ → L v ∈ SX.B.maxGenEigenspace μ := by
     intro μ v hv
@@ -466,12 +466,12 @@ theorem chain_mem_range {H F : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     induction k with
     | zero =>
       intro v hv
-      rw [pow_zero, Module.End.one_apply] at hv
+      rw [pow_zero, one_apply_eq_self] at hv
       subst hv
       simp
     | succ k ih =>
       intro v hv
-      rw [pow_succ, Module.End.mul_apply] at hv
+      rw [pow_succ, mul_apply_eq_comp] at hv
       have hw := ih _ hv
       obtain ⟨hdv, e⟩ := hgenV v
       obtain ⟨hr, e2⟩ := SX.gen_sub_Q ⟨ι v, hdv⟩
@@ -530,7 +530,7 @@ theorem chain_mem_range {H F : Type*} [NormedAddCommGroup H] [InnerProductSpace 
   set W := Submodule.map (SX.piZ z : H →ₗ[ℂ] H) (LinearMap.range (ι : F →ₗ[ℂ] H))
   haveI : FiniteDimensional ℂ W := Submodule.finiteDimensional_of_le (S₂ := SX.V)
     (by rintro _ ⟨x, -, rfl⟩; exact SX.piZ_mem z x)
-  have hWc : IsClosed (W : Set H) := Submodule.closed_of_finiteDimensional W
+  have hWc : IsClosed (W : Set H) := Submodule.isClosed_of_finiteDimensional W
   have hmem : SX.piZ z (f i) ∈ W :=
     hι.induction_on (p := fun x ↦ SX.piZ z x ∈ W) (f i : H)
       (hWc.preimage (SX.piZ z).continuous) fun y ↦ ⟨ι y, ⟨y, rfl⟩, rfl⟩

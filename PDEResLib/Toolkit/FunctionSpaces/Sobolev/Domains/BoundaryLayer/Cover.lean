@@ -69,7 +69,7 @@ variable {ℓ hv g}
 theorem mem_graphBand {z x : E} {ρ a b : ℝ} :
     x ∈ graphBand ℓ hv g z ρ a b ↔ ‖kerProjAlong ℓ hv (x - z)‖ < ρ ∧
       a < ℓ x - g (kerProjAlong ℓ hv x) ∧ ℓ x - g (kerProjAlong ℓ hv x) < b := by
-  simp only [graphBand, mem_setOf_eq, mem_ball, dist_eq_norm, map_sub, mem_Ioo]
+  simp only [graphBand, mem_ofPred_eq, mem_ball, dist_eq_norm, map_sub, mem_Ioo]
 
 /-- A band of a continuous graph is open. -/
 theorem isOpen_graphBand (hg : Continuous g) (z : E) (ρ a b : ℝ) :
@@ -203,7 +203,7 @@ theorem inter_cylinder_eq_band (hΩ : IsOpen Ω) {ρ η : ℝ} (hρ : ρ ≤ c.r
     Ω ∩ c.cylinder ρ η = c.band ρ 0 η := by
   rw [c.inter_cylinder_eq_of_isOpen hΩ hρ hη]
   ext x
-  rw [mem_band, mem_setOf_eq, mem_cylinder, abs_lt]
+  rw [mem_band, mem_ofPred_eq, mem_cylinder, abs_lt]
   constructor
   · rintro ⟨⟨h1, -, h2⟩, h3⟩
     exact ⟨h1, by linarith, h2⟩

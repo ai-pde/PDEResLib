@@ -130,7 +130,7 @@ theorem lintegral_rpow_add_mul_enorm_sq_le_of_multiplier {μ : Measure X} {s m c
   have hmeas : AEMeasurable (fun ξ ↦ ENNReal.ofReal ((1 + R ^ 2) ^ m) *
       (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖g ξ‖ₑ ^ 2)) μ :=
     ((by fun_prop : Measurable fun ξ : X ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s)).aemeasurable.mul
-      (hg.enorm.pow_const 2)).const_mul _
+      (hg.eNorm.pow_const 2)).const_mul _
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_add_left' hmeas]
   refine lintegral_mono_ae ?_
@@ -199,8 +199,8 @@ theorem memSobolev_add_of_fourierRep_ae_eq (hm : 0 ≤ m) (hc : 0 < c) (hR : 1 �
     u.fourier_apply_eq_integral, ?_⟩
   refine (lintegral_fourierRep_le_of_fourierRep_ae_eq hm hc hR hQ hw).trans_lt ?_
   exact ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (ENNReal.pow_lt_top enorm_lt_top), ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (ENNReal.pow_lt_top enorm_lt_top)⟩
+    (ENNReal.pow_lt_top eNorm_lt_top), ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+    (ENNReal.pow_lt_top eNorm_lt_top)⟩
 
 /-- `‖v‖²_{H^t} = ∫ (1 + ‖ξ‖²)^t ‖𝓕u(ξ)‖² dξ` when `v ∈ H^t` and `u ∈ H^s` are the same
 distribution. -/

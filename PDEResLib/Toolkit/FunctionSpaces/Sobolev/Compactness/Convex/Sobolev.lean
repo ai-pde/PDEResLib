@@ -65,7 +65,7 @@ private theorem inv_mul_lintegral_le {F : Type*} [NormedAddCommGroup F] {ν : Me
       eLpNorm ψ (ENNReal.ofReal p) (ν.restrict Ω) * ν Ω ^ (1 - 1 / p) := by
     have := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
       (by simpa using hp) hψ
-    rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), Measure.restrict_apply_univ,
+    rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop), Measure.restrict_apply_univ,
       ENNReal.toReal_ofReal hp0.le] at this
     simpa using this
   calc (ν Ω)⁻¹ * ∫⁻ y in Ω, ‖ψ y‖ₑ ∂ν
@@ -170,9 +170,9 @@ theorem exists_rpow_mul_measure_le_lintegral_rpow_mul {p : ℝ} (hp : 1 < p)
   set kf : E → ℝ≥0∞ := (ball (0 : E) δ)ᶜ.indicator fun w ↦ ‖w‖ₑ ^ (1 - n) with hkf
   have hk : ∀ w, ‖w‖ₑ ^ (1 - n) = kn w + kf w := fun w ↦ by
     rw [hkn, hkf, ← Pi.add_apply, indicator_self_add_compl]
-  have hknm : Measurable kn := (measurable_id.enorm.pow_const _).indicator measurableSet_ball
+  have hknm : Measurable kn := (measurable_id.eNorm.pow_const _).indicator measurableSet_ball
   have hkfm : Measurable kf :=
-    (measurable_id.enorm.pow_const _).indicator measurableSet_ball.compl
+    (measurable_id.eNorm.pow_const _).indicator measurableSet_ball.compl
   set Yn : E → ℝ≥0∞ := fun x ↦ ∫⁻ w, kn w * G (x - w) ∂μ with hYn
   set Yf : E → ℝ≥0∞ := fun x ↦ ∫⁻ w, kf w * G (x - w) ∂μ with hYf
   have hsplit : ∀ x, Y x = Yn x + Yf x := fun x ↦ by
@@ -183,9 +183,9 @@ theorem exists_rpow_mul_measure_le_lintegral_rpow_mul {p : ℝ} (hp : 1 < p)
     exact lintegral_congr fun w ↦ by simp only [hk w, add_mul]
   have hGp : ∀ x, (∫⁻ w, G (x - w) ^ p ∂μ) ^ (1 / p) = N := fun x ↦ by
     rw [lintegral_sub_left_eq_self (fun w ↦ G w ^ p) x, hN,
-      eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
-    simp only [enorm_eq_self]
+    simp only [eNorm_eq_self]
   -- the far part is at most `t / 2`
   have hrel : p' * (p - 1) = p := by
     rw [hp', Real.conjExponent, div_mul_cancel₀ _ (by linarith : p - 1 ≠ 0)]
@@ -223,8 +223,8 @@ theorem exists_rpow_mul_measure_le_lintegral_rpow_mul {p : ℝ} (hp : 1 < p)
             ENNReal.ofReal_toReal ht]
   -- the near part, by Young's inequality and Chebyshev's inequality
   have hkn1 : eLpNorm kn 1 μ = ENNReal.ofReal (K₁ * δ) := by
-    rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
-    simp only [enorm_eq_self]
+    rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop)]
+    simp only [eNorm_eq_self]
     rw [hkn, lintegral_indicator measurableSet_ball,
       lintegral_ball_norm_rpow μ (by rw [← hn_def]; linarith) hδ0, ← hn_def,
       show n + (1 - n) = 1 by ring, Real.rpow_one, div_one, ← hB₁, hB₁e,
@@ -239,10 +239,10 @@ theorem exists_rpow_mul_measure_le_lintegral_rpow_mul {p : ℝ} (hp : 1 < p)
       (hG.comp (measurable_fst.sub measurable_snd))).lintegral_prod_right'
   have hcheb := mul_meas_ge_le_pow_eLpNorm' μ (p := ENNReal.ofReal p) (by simpa using hp0)
     ENNReal.ofReal_ne_top (f := Yn) (t / 2)
-  simp only [enorm_eq_self, ENNReal.toReal_ofReal hp0.le] at hcheb
+  simp only [eNorm_eq_self, ENNReal.toReal_ofReal hp0.le] at hcheb
   -- `{t ≤ Y} ⊆ {t/2 ≤ Yn}`
   have hsub : {x | t ≤ Y x} ⊆ {x | t / 2 ≤ Yn x} := fun x hx ↦ by
-    simp only [mem_setOf_eq] at hx ⊢
+    simp only [mem_ofPred_eq] at hx ⊢
     by_contra hlt
     push Not at hlt
     have : Y x < t := by
@@ -334,11 +334,11 @@ private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 < p
   have hc0 : c ≠ 0 := by rw [hc]; simp; positivity
   have hct : c ≠ ∞ := ENNReal.ofReal_ne_top
   set G : E → ℝ≥0∞ := Ω.indicator fun z ↦ ‖fderiv ℝ ψ z‖ₑ with hG
-  have hGm : Measurable G := (measurable_fderiv ℝ ψ).enorm.indicator hΩ.measurableSet
+  have hGm : Measurable G := (measurable_fderiv ℝ ψ).eNorm.indicator hΩ.measurableSet
   have hGN : eLpNorm G (ENNReal.ofReal p) μ = eLpNorm (fderiv ℝ ψ) (ENNReal.ofReal p)
       (μ.restrict Ω) := by
     rw [hG, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.measurableSet.nullMeasurableSet,
-      eLpNorm_enorm _
+      eLpNorm_eNorm _
         ((hψ.continuousOn_fderiv_of_isOpen hΩ le_rfl).aestronglyMeasurable hΩ.measurableSet)]
   set β := (m ^ (1 / p))⁻¹ * eLpNorm ψ (ENNReal.ofReal p) (μ.restrict Ω) with hβ
   have hψm : AEStronglyMeasurable ψ (μ.restrict Ω) :=
@@ -362,7 +362,7 @@ private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 < p
       rw [hβ', top_add] at hlt
       exact not_top_lt hlt
     have h2 := (ENNReal.add_lt_add_iff_left hβt).1 h1
-    simp only [mem_setOf_eq]
+    simp only [mem_ofPred_eq]
     calc t = l * m * c⁻¹ := rfl
       _ ≤ (m⁻¹ * c * ∫⁻ w, ‖w‖ₑ ^ (1 - (n : ℝ)) * G (x - w) ∂μ) * m * c⁻¹ := by gcongr
       _ = (m * m⁻¹) * (c * c⁻¹) * ∫⁻ w, ‖w‖ₑ ^ (1 - (n : ℝ)) * G (x - w) ∂μ := by ring
@@ -496,7 +496,7 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     have hlt' : a * eLpNorm f p ν + l / 2 < ‖f x‖ₑ :=
       (ENNReal.add_lt_add_left hβt (ENNReal.half_lt_self hl0 hl)).trans hlt
     have hev := Tendsto.eventually_lt ((hβ.comp hns.tendsto_atTop).add_const (l / 2))
-      ((continuous_enorm.tendsto (f x)).comp (hx hxΩ)) hlt'
+      ((continuous_eNorm.tendsto (f x)).comp (hx hxΩ)) hlt'
     obtain ⟨N, hN⟩ := eventually_atTop.1 hev
     exact mem_iUnion.2 ⟨N, mem_iInter₂.2 fun j hj ↦ ⟨hxΩ, hN j hj⟩⟩
   have hl2e : l ^ Q = 2 ^ Q * (l / 2) ^ Q := by
@@ -617,7 +617,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
       simp only [hv]
       rw [max_eq_left (by linarith [ha0 k]), min_eq_right (by linarith [ha0 k])]
       ring
-    rw [hvx, Real.enorm_of_nonneg (ha0 k).le]
+    rw [hvx, Real.eNorm_of_nonneg (ha0 k).le]
     calc _ ≤ ENNReal.ofReal (a k / 2) + ENNReal.ofReal (a k / 4) := add_le_add (hmean k) le_rfl
       _ = ENNReal.ofReal (3 * a k / 4) := by
           rw [← ENNReal.ofReal_add (by linarith [ha0 k]) (by linarith [ha0 k])]; congr 1; ring
@@ -649,16 +649,16 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
         (weakFDeriv μ Ω fun x ↦ |g x|) x := h1
     rw [h1']
     by_cases hx : x ∈ {x | a k < |g x| ∧ |g x| < 2 * a k}
-    · rw [indicator_of_mem hx, indicator_of_mem hx, h2, enorm_smul]
+    · rw [indicator_of_mem hx, indicator_of_mem hx, h2, eNorm_smul]
       refine mul_le_of_le_one_left zero_le ?_
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       refine ENNReal.ofReal_le_one.2 ?_
       rcases lt_trichotomy (g x) 0 with h | h | h
       · simp [Real.sign_of_neg h]
       · simp [h]
       · simp [Real.sign_of_pos h]
     · rw [indicator_of_notMem hx, indicator_of_notMem hx]
-      exact le_of_eq (enorm_zero (E := E →L[ℝ] ℝ))
+      exact le_of_eq (eNorm_zero (E := E →L[ℝ] ℝ))
   have hrpow : ∀ (w : E → E [×1]→L[ℝ] ℝ), AEStronglyMeasurable w ν →
       eLpNorm w p ν ^ P = ∫⁻ x, ‖w x‖ₑ ^ P ∂ν := fun w hw ↦ by
     have := eLpNorm_rpow_toReal_eq_lintegral (ν := ν) (f := w) hp0' ENNReal.coe_ne_top hw
@@ -669,10 +669,10 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     have e : ∀ (u : E → ℝ) x, ‖weakIteratedFDeriv μ Ω 1 u x‖ₑ = ‖weakFDeriv μ Ω u x‖ₑ :=
       fun u x ↦ by rw [← ofReal_norm, ← ofReal_norm, norm_weakFDeriv]
     simp_rw [e]
-    rw [← lintegral_tsum fun k ↦ ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable.enorm.pow_const P]
+    rw [← lintegral_tsum fun k ↦ ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable.eNorm.pow_const P]
     refine lintegral_mono_ae ?_
     filter_upwards [ae_all_iff.2 hDv] with x hx
-    refine (ENNReal.tsum_le_tsum fun k ↦ ?_).trans (tsum_indicator_dyadic_le hτ0 |g x|
+    refine (tsum_le_tsum fun k ↦ ?_).trans (tsum_indicator_dyadic_le hτ0 |g x|
       (‖weakFDeriv μ Ω g x‖ₑ ^ P))
     by_cases hk : a k < |g x| ∧ |g x| < 2 * a k
     · have h := hx k
@@ -693,7 +693,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
       (ENNReal.rpow_le_rpow hsumP (by positivity))
   -- the dyadic layer-cake estimate
   have hdy := lintegral_rpow_le_dyadic (ν := ν) hP0.le hPQ.le hgm hτ0
-  rw [tsum_eq_zero_add' ENNReal.summable] at hdy
+  rw [tsum_eq_zero_add' CompleteLattice.summable] at hdy
   have hXP : ∫⁻ x, ‖g x‖ₑ ^ P ∂ν = X ^ P := by
     have := eLpNorm_rpow_toReal_eq_lintegral (ν := ν) (f := g) hp0' ENNReal.coe_ne_top
       hgm.aestronglyMeasurable
@@ -704,8 +704,8 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     have hcheb := mul_meas_ge_le_pow_eLpNorm' ν hp0' ENNReal.coe_ne_top (f := g) (ENNReal.ofReal τ)
     rw [ENNReal.coe_toReal, ← hPdef] at hcheb
     have hsub : {x | τ * 2 ^ 0 < |g x|} ⊆ {x | ENNReal.ofReal τ ≤ ‖g x‖ₑ} := fun x hx ↦ by
-      simp only [mem_setOf_eq, pow_zero, mul_one] at hx ⊢
-      rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal hx.le
+      simp only [mem_ofPred_eq, pow_zero, mul_one] at hx ⊢
+      rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal hx.le
     have hτQ : ENNReal.ofReal (τ * 2 ^ (0 + 1)) ^ Q =
         2 ^ Q * (ENNReal.ofReal τ ^ (Q - P) * ENNReal.ofReal τ ^ P) := by
       rw [← ENNReal.rpow_add _ _ (by simpa using hτ0) ENNReal.ofReal_ne_top, sub_add_cancel,
@@ -716,7 +716,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
       hcheb))
   have hrest : ∑' k, ENNReal.ofReal (τ * 2 ^ (k + 1 + 1)) ^ Q *
       ν {x | τ * 2 ^ (k + 1) < |g x|} ≤ A₂ * Y ^ Q :=
-    (ENNReal.tsum_le_tsum hterm).trans (by rw [ENNReal.tsum_mul_left]; gcongr)
+    (tsum_le_tsum hterm).trans (by rw [ENNReal.tsum_mul_left]; gcongr)
   have hτX : ENNReal.ofReal τ ^ (Q - P) * X ^ P = (2 * b) ^ (Q - P) * X ^ Q := by
     rw [hτe, hβ, ← mul_assoc, ENNReal.mul_rpow_of_nonneg _ _ (by linarith), mul_assoc,
       ← ENNReal.rpow_add _ _ hX0 hXt, sub_add_cancel]
@@ -732,7 +732,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   -- taking `Q`-th roots
   have hs0 : (sobolevConjugate (finrank ℝ E) p : ℝ≥0∞) ≠ 0 := by
     simpa using (sobolevConjugate_pos (zero_lt_one.trans hp) hpn).ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hs0 ENNReal.coe_ne_top (by fun_prop), ENNReal.coe_toReal, ← hQ]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hs0 ENNReal.coe_ne_top (by fun_prop), ENNReal.coe_toReal, ← hQ]
   have hQi : 0 < 1 / Q := by positivity
   calc (∫⁻ x, ‖g x‖ₑ ^ Q ∂ν) ^ (1 / Q) ≤ (A₁ * X ^ Q + A₂ * Y ^ Q) ^ (1 / Q) :=
         ENNReal.rpow_le_rpow hint hQi.le

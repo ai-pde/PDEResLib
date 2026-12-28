@@ -35,7 +35,7 @@ theorem enorm_le_lintegral_enorm_deriv {φ : ℝ → F} (hφ : ContDiff ℝ 1 φ
     (fun y _ ↦ (hφ.differentiable one_ne_zero y).hasDerivAt) hint.integrableOn
     (hc.is_zero_at_infty.mono_left atBot_le_cocompact)
   rw [sub_zero] at h
-  rw [← ofReal_integral_norm_eq_lintegral_enorm hint, ← ofReal_norm, ← h]
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm hint, ← ofReal_norm, ← h]
   exact ENNReal.ofReal_le_ofReal ((norm_integral_le_integral_norm _).trans
     (setIntegral_le_integral hint.norm (ae_of_all _ fun _ ↦ norm_nonneg _)))
 

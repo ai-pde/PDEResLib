@@ -67,14 +67,14 @@ theorem flattenInv_flatten (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (x : E n) :
   funext i
   by_cases hi : i = Fin.last n
   · subst hi
-    simp only [flattenInv, if_true, flatten_last]
+    simp only [flattenInv, ite_true, flatten_last]
     have : (fun j ↦ flatten x0 γ x (Fin.castSucc j) + x0 (Fin.castSucc j)) = Fin.init x := by
       funext j
       rw [flatten_castSucc]
       simp [Fin.init]
     rw [this]
     ring
-  · simp only [flattenInv, flatten, hi, if_false]
+  · simp only [flattenInv, flatten, hi, ite_false]
     ring
 
 theorem flatten_flattenInv (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (y : E n) :
@@ -82,7 +82,7 @@ theorem flatten_flattenInv (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (y : E n) :
   funext i
   by_cases hi : i = Fin.last n
   · subst hi
-    simp only [flatten, if_true]
+    simp only [flatten, ite_true]
     have h1 : flattenInv x0 γ y (Fin.last n) =
         y (Fin.last n) + γ (fun j ↦ y (Fin.castSucc j) + x0 (Fin.castSucc j)) := by
       simp [flattenInv]
@@ -91,7 +91,7 @@ theorem flatten_flattenInv (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (y : E n) :
       simp [Fin.init, flattenInv, (Fin.castSucc_lt_last j).ne]
     rw [h1, h2]
     ring
-  · simp only [flatten, flattenInv, hi, if_false]
+  · simp only [flatten, flattenInv, hi, ite_false]
     ring
 
 theorem flatten_bijective (x0 : E n) (γ : (Fin n → ℝ) → ℝ) : Function.Bijective (flatten x0 γ) :=
@@ -137,7 +137,7 @@ theorem contDiff_flattenInv {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ
   · have : (fun y : E n ↦ flattenInv x0 γ y i) =
         fun y ↦ y (Fin.last n) + γ (initCLM n y + Fin.init x0) := by
       funext y
-      simp only [flattenInv, hi, if_true]
+      simp only [flattenInv, hi, ite_true]
       congr 2
     rw [this]
     exact (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last n)).add (hγ.comp ((initCLM n).contDiff.add contDiff_const))
@@ -173,7 +173,7 @@ theorem continuous_flattenInv (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : C
   · have : (fun y : E n ↦ flattenInv x0 γ y i) =
         fun y ↦ y (Fin.last n) + γ (initCLM n y + Fin.init x0) := by
       funext y
-      simp only [flattenInv, hi, if_true]
+      simp only [flattenInv, hi, ite_true]
       congr 2
     rw [this]
     exact (continuous_apply _).add (hγ.comp ((initCLM n).continuous.add continuous_const))
@@ -220,7 +220,7 @@ theorem hasFDerivAt_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Con
   rw [hproj]
   by_cases hi : i = Fin.last n
   · subst hi
-    simp only [if_true]
+    simp only [ite_true]
     have h1 : (fun x : E n ↦ flatten x0 γ x (Fin.last n)) =
         fun x ↦ x (Fin.last n) - γ (initCLM n x) := by
       funext x
@@ -229,7 +229,7 @@ theorem hasFDerivAt_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Con
     have hγ' : HasFDerivAt γ (fderiv ℝ γ (Fin.init x)) (initCLM n x) :=
       ((hγ.differentiable one_ne_zero) _).hasFDerivAt
     exact (hasFDerivAt_apply (Fin.last n) x).sub (hγ'.comp x (initCLM n).hasFDerivAt)
-  · simp only [hi, if_false]
+  · simp only [hi, ite_false]
     have h1 : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x i - x0 i := by
       funext x
       simp [flatten, hi]
@@ -248,9 +248,9 @@ theorem det_shearMatrix (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) : (shearMatrix ℓ
     have hi : i ≠ Fin.last n := (hij'.trans_le (Fin.le_last j)).ne
     have hij'' : i ≠ j := hij'.ne
     simp only [shearMatrix, LinearMap.toMatrix'_apply, ContinuousLinearMap.coe_coe, shearCLM_apply,
-      hi, if_false]
+      hi, ite_false]
     simp [hij'']
-  rw [Matrix.det_of_lowerTriangular _ hlt]
+  rw [Matrix.det_of_isLowerTriangular _ hlt]
   refine Finset.prod_eq_one fun i _ ↦ ?_
   simp only [shearMatrix, LinearMap.toMatrix'_apply, ContinuousLinearMap.coe_coe, shearCLM_apply]
   by_cases hi : i = Fin.last n
@@ -355,16 +355,16 @@ theorem vecMul_shearMatrix (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (ξ : E n) :
   simp only [vecMul, dotProduct, Fin.sum_univ_castSucc, shearMatrix_apply']
   have hne : ∀ k : Fin n, (Fin.castSucc k = Fin.last n) = False := fun k ↦ by
     simp [(Fin.castSucc_lt_last k).ne]
-  simp only [hne, if_false, if_true]
+  simp only [hne, ite_false, ite_true]
   refine Fin.lastCases ?_ (fun j' ↦ ?_) j
-  · rw [Fin.snoc_last, init_e_last, map_zero, sub_zero, e_apply, if_pos rfl, mul_one]
+  · rw [Fin.snoc_last, init_e_last, map_zero, sub_zero, e_apply, ite_eq_left rfl, mul_one]
     have : ∀ k : Fin n, ξ (Fin.castSucc k) * e (Fin.last n) (Fin.castSucc k) = 0 := by
       intro k
-      rw [e_apply, if_neg (Fin.castSucc_lt_last k).ne, mul_zero]
+      rw [e_apply, ite_eq_right (Fin.castSucc_lt_last k).ne, mul_zero]
     simp [this]
   · rw [Fin.snoc_castSucc, init_e_castSucc]
     have h1 : e (Fin.castSucc j') (Fin.last n) = 0 := by
-      rw [e_apply, if_neg (Fin.castSucc_lt_last j').ne']
+      rw [e_apply, ite_eq_right (Fin.castSucc_lt_last j').ne']
     have h2 : ∀ k : Fin n, ξ (Fin.castSucc k) * e (Fin.castSucc j') (Fin.castSucc k)
         = if k = j' then ξ (Fin.castSucc j') else 0 := by
       intro k
@@ -372,7 +372,7 @@ theorem vecMul_shearMatrix (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (ξ : E n) :
       by_cases hk : k = j'
       · subst hk; simp
       · simp [Fin.castSucc_inj, hk]
-    simp only [h1, h2, Finset.sum_ite_eq', Finset.mem_univ, if_true, zero_sub, mul_neg]
+    simp only [h1, h2, Finset.sum_ite_eq', Finset.mem_univ, ite_true, zero_sub, mul_neg]
     ring
 
 open Matrix in

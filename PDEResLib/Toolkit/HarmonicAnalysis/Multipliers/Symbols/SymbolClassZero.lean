@@ -283,9 +283,9 @@ theorem exists_isSymbolZero_dilation {f : V → F} (N : ℕ) (hf : ContDiffOn �
       exact smul_ne_zero ht.ne' (Set.mem_compl_singleton_iff.mp hv))
   · intro j hj w hw
     rcases Nat.eq_zero_or_pos j with rfl | hj0
-    · simp only [if_true, pow_zero, one_mul, norm_iteratedFDerivWithin_zero]
+    · simp only [ite_true, pow_zero, one_mul, norm_iteratedFDerivWithin_zero]
       exact hM _
-    · rw [if_neg hj0.ne']
+    · rw [ite_eq_right hj0.ne']
       have hgw : g w ∈ ({0}ᶜ : Set V) := by
         show g w ≠ 0
         rw [hgapp]

@@ -37,11 +37,11 @@ theorem lintegral_localDensity_displacement_sq_le
   by_cases hr : ‖z‖ ∈ Ioc 0 1
   · have hr' : 0 < ‖z‖ := hr.1
     unfold supportedRelativePower
-    rw [if_pos hr]
+    rw [ite_eq_left hr]
     have h (σ : Ω) : localDensity K γ (u, v, σ) * ‖postVel v u σ - v‖ₑ ^ 2 =
         ENNReal.ofReal (‖z‖ ^ γ) *
           ENNReal.ofReal (K.ang (⟪z, (σ : V)⟫ / ‖z‖) * ‖postVelStar z 0 σ‖ ^ 2) := by
-      rw [localDensity, if_pos hr, postVel_sub_self_eq_neg, enorm_neg, ← ofReal_norm,
+      rw [localDensity, ite_eq_left hr, postVel_sub_self_eq_neg, eNorm_neg, ← ofReal_norm,
         ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul
           (mul_nonneg (K.ang_nonneg _) (Real.rpow_nonneg hr'.le _)),
         ← ENNReal.ofReal_mul (Real.rpow_nonneg hr'.le _)]
@@ -76,9 +76,9 @@ theorem exists_lintegral_localIncoming_displacement_sq_le
   let F (x : Y) := localDensity K γ x * ‖postVel x.2.1 x.1 x.2.2 - x.2.1‖ₑ ^ 2
   have hF : Measurable F := (measurable_localDensity ht.measurable_ang γ).mul
     ((show Measurable (fun x : Y ↦ postVel x.2.1 x.1 x.2.2 - x.2.1) by
-      unfold postVel; fun_prop).enorm.pow_const 2)
-  have hf := f.continuous.measurable.enorm
-  have hg := g.continuous.measurable.enorm.pow_const 2
+      unfold postVel; fun_prop).eNorm.pow_const 2)
+  have hf := f.continuous.measurable.eNorm
+  have hg := g.continuous.measurable.eNorm.pow_const 2
   let B (p : V × V) := supportedRelativePower (γ + 2) p * ‖f p.2‖ₑ * ‖g p.1‖ₑ ^ 2
   have hBₘ : Measurable B := (((measurable_supportedRelativePower _).mul
     (hf.comp measurable_snd))).mul (hg.comp measurable_fst)
@@ -140,7 +140,7 @@ private theorem localDensity_testDifference_eq_restrict {J : CollisionKernel 3} 
         simp only [postVel, sub_self, norm_zero, zero_div, zero_smul, add_zero]
         module
       simp [T, localDensity, B, A, hv, hw]
-    · simp only [T, localDensity, if_pos (show ‖v - u‖ ∈ Ioc 0 1 from ⟨hz, hr⟩),
+    · simp only [T, localDensity, ite_eq_left (show ‖v - u‖ ∈ Ioc 0 1 from ⟨hz, hr⟩),
         Pi.mul_apply, A, B, CollisionKernel.B, hkin _ hz]
       rw [← ofReal_norm (f u), Real.norm_eq_abs, ← ofReal_norm (h _ - h v),
         ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul
@@ -152,7 +152,7 @@ private theorem localDensity_testDifference_eq_restrict {J : CollisionKernel 3} 
       congr 1
       ring
   · rw [indicator_of_notMem (show ((v, u), σ) ∉ N from hr)]
-    simp only [T, localDensity, if_neg (show ‖v - u‖ ∉ Ioc (0 : ℝ) 1 from fun ht ↦ hr ht.2),
+    simp only [T, localDensity, ite_eq_right (show ‖v - u‖ ∉ Ioc (0 : ℝ) 1 from fun ht ↦ hr ht.2),
       zero_mul]
 
 /-- Cauchy–Schwarz with a common nonnegative density. -/
@@ -208,12 +208,12 @@ theorem
   let G (x : Y) := ‖σ' x - x.2.1‖ₑ * ‖g x.2.1‖ₑ
   have hb : Measurable J.ang := K.measurable_angularTruncation_ang hK.measurable_angular ε
   have hw : Measurable w := (measurable_localDensity hb γ).mul
-    (f.continuous.measurable.enorm.comp measurable_fst)
+    (f.continuous.measurable.eNorm.comp measurable_fst)
   have hv : Measurable σ' := by unfold σ' postVel; fun_prop
   have hproj : Measurable (fun x : Y ↦ x.2.1) := measurable_fst.comp measurable_snd
   have hTm : Measurable T := ((h.continuous.measurable.comp hv).sub
-    (h.continuous.measurable.comp hproj)).enorm
-  have hGm : Measurable G := (hv.sub hproj).enorm.mul (g.continuous.measurable.comp hproj).enorm
+    (h.continuous.measurable.comp hproj)).eNorm
+  have hGm : Measurable G := (hv.sub hproj).eNorm.mul (g.continuous.measurable.comp hproj).eNorm
   let L := eLpNorm f 1 volume + eLpNorm f 2 volume
   have hT₂ : (∫⁻ x, w x * T x ^ (2 : ℕ) ∂μ) ≤ A * L * Hnorm(s, h) ^ 2 := by
     rw [show (∫⁻ x, w x * T x ^ (2 : ℕ) ∂μ) = _ from

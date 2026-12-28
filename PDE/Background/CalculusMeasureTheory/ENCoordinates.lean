@@ -178,7 +178,7 @@ theorem isOpen_image_toPi {s : Set (EN m)} (hs : IsOpen s) : IsOpen (toPi m '' s
 
 theorem isBounded_image_toPi {s : Set (EN m)} (hs : Bornology.IsBounded s) :
     Bornology.IsBounded (toPi m '' s) :=
-  ((toPi m : EN m →L[ℝ] RN m).lipschitz).isBounded_image hs
+  ((toPi m : EN m →L[ℝ] RN m).lipschitzWith).isBounded_image hs
 
 theorem image_toPi_eq_preimage (s : Set (EN m)) : toPi m '' s = (toPi m).symm ⁻¹' s :=
   (toPi m).toEquiv.image_eq_preimage_symm s
@@ -221,7 +221,7 @@ theorem orthonormal_enBasis : Orthonormal ℝ (enBasis m) := by
   rw [inner_enBasis, toPi_enBasis, Pi.single_apply]
   by_cases h : i = j
   · subst h; simp
-  · rw [if_neg h, if_neg (Ne.symm h)]
+  · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
 
 theorem norm_sq_eq_sum_toPi (x : EN m) : ‖x‖ ^ 2 = ∑ i, toPi m x i ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_eq_sum_toPi]

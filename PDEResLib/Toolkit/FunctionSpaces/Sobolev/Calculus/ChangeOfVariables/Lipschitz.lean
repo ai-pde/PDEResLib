@@ -108,7 +108,7 @@ theorem hasWeakFDeriv_of_locallyLipschitzOn {W : Opens E} {f : E → F} {Df : E 
   set K := tsupport (φ : E → ℝ)
   obtain ⟨K', C, hKK', -, hC⟩ :=
     exists_compact_nhds_lipschitzOnWith W.isOpen hf φ.hasCompactSupport φ.tsupport_subset
-  obtain ⟨h, hh, hEq⟩ := (ℓ.lipschitz.comp_lipschitzOnWith hC).extend_real
+  obtain ⟨h, hh, hEq⟩ := (ℓ.lipschitzWith.comp_lipschitzOnWith hC).extend_real
   obtain ⟨Cφ, hφ⟩ := ContDiff.lipschitzWith_of_hasCompactSupport φ.hasCompactSupport
     φ.contDiff (by simp)
   have hibp := hh.integral_lineDeriv_mul_eq hφ φ.hasCompactSupport v (μ := μ)

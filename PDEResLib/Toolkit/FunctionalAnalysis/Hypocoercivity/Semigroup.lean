@@ -100,7 +100,7 @@ private theorem lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H →L[𝕜] H
     have hval : S.generator.domRestrict C y = S.generator ⟨y, hy⟩ :=
       LinearPMap.domRestrict_apply rfl
     have := h ⟨y, hy⟩ y.2.1
-    simp only [K, mem_setOf_eq, ← h1, ← h2, hval]
+    simp only [K, mem_ofPred_eq, ← h1, ← h2, hval]
     exact this
   exact closure_minimal hsub hK (mem_closure_graph_domRestrict_of_hasCore hC x)
 
@@ -200,7 +200,7 @@ theorem norm_apply_le_of_lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H →
     linarith
   have hR : 0 ≤ √(M / m) * Real.exp (-(κ / (2 * M)) * t) * ‖f‖ := by positivity
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) hR two_ne_zero).1 (hsq.trans_eq ?_)
-  rw [mul_pow, mul_pow, Real.sq_sqrt (div_nonneg hM.le hm.le), ← Real.exp_nat_mul]
+  rw [mul_pow, mul_pow, Real.sq_sqrt (div_nonneg hM.le hm.le), ← Real.exp_natCast_mul]
   congr 3
   simp only [c]
   push_cast

@@ -25,7 +25,7 @@ private theorem tsum_shifted_enorm_sq_le (V : ℕ → ℕ → ℂ) (X Y : ℕ �
       (D * (1 - q)⁻¹) ^ 2 * ((∑' l, X l ^ 2) * ∑' j, Y j ^ 2) := by
   calc
     _ ≤ (∑' k, ∑' l, D * q ^ k * (X l * Y (l + k))) ^ 2 :=
-      ENNReal.pow_le_pow_left (ENNReal.tsum_le_tsum fun k ↦ ENNReal.tsum_le_tsum (hV k))
+      pow_le_pow_left (tsum_le_tsum fun k ↦ tsum_le_tsum (hV k)) 2
     _ = D ^ 2 * (∑' k, q ^ k * ∑' l, X l * Y (l + k)) ^ 2 := by
       simp_rw [ENNReal.tsum_mul_left, mul_assoc]
       rw [ENNReal.tsum_mul_left, mul_pow]
@@ -123,7 +123,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_separated_low_collision_sq_le_of_r
     signedWeakCollision K (φ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T
     else 0
   have hsum' := hsum h f Z ((C₁ + C₂) * (χ.blockConst * eLpNorm g 2 volume)) ?_
-  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), enorm_zero] at hsum'
+  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), eNorm_zero] at hsum'
     refine hsum'.trans_eq ?_
     simp only [mul_pow]
     ring
@@ -236,7 +236,7 @@ theorem HasAngularTailBound.exists_tsum_enorm_small_output_low_collision_sq_le_o
     signedWeakCollision K (φ j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T
     else 0
   have hsum' := hsum f h Z ((B) * (χ.blockConst * eLpNorm g 2 volume)) ?_
-  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), enorm_zero] at hsum'
+  · simp only [Z, apply_ite (fun z : ℂ ↦ ‖z‖ₑ), eNorm_zero] at hsum'
     refine hsum'.trans_eq ?_
     simp only [mul_pow]
     ring

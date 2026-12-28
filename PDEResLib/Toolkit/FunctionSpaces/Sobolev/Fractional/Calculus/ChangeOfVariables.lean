@@ -82,7 +82,7 @@ theorem fracDiffENorm_comp_measurableEquiv (T : E ≃ᵐ E) {c : ℝ≥0∞} (hc
       Measure.restrict_smul, Measure.prod_smul_left, Measure.prod_smul_right, smul_smul]
   rw [fracDiffENorm, hker, eLpNorm_const_smul, ← hemb.eLpNorm_map_measure, hmap,
     eLpNorm_smul_measure_of_ne_zero (mul_ne_zero hc hc),
-    Real.enorm_eq_ofReal (Real.rpow_nonneg hr.le _), smul_eq_mul, mul_assoc, fracDiffENorm]
+    Real.eNorm_eq_ofReal (Real.rpow_nonneg hr.le _), smul_eq_mul, mul_assoc, fracDiffENorm]
 
 /-- **Translation invariance** for a right-invariant measure, for every `g` and every set `Ω`:
 `[g(· + a)]_{W^{s,p}(Ω - a)} = [g]_{W^{s,p}(Ω)}`. -/
@@ -126,7 +126,7 @@ theorem fracDiffENorm_comp_le_of_map_le [OpensMeasurableSpace E] [SecondCountabl
     refine eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul
       ((hm.comp_measurable hΦ).aestronglyMeasurable.fracDiffQuot p s) ?_ p
     filter_upwards [hNN] with z hz
-    rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, NNReal.coe_rpow]
+    rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnNorm, coe_nnNorm, NNReal.coe_rpow]
     exact norm_fracDiffQuot_comp_le he g₀ z (hlip.norm_sub_le hz.1 hz.2)
   have hmap : ((μ.restrict N).prod (μ.restrict N)).map (Prod.map Φ Φ) ≤
       (C * C) • ((μ.restrict U).prod (μ.restrict U)) := by

@@ -240,11 +240,11 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv
       _ = ∫⁻ η in Ω, ‖(t • D) η‖ₑ ^ 2 := by
         rw [eLpNorm_two_sq (by fun_prop)]
       _ = _ := by
-        simp only [Pi.smul_apply, enorm_smul, mul_pow]
+        simp only [Pi.smul_apply, eNorm_smul, mul_pow]
         exact lintegral_const_mul' _ _ (by simp)
   let Dsh : Vel d → ℝ≥0∞ := A.indicator fun η ↦ ‖F (η + t • k) - F η‖ₑ ^ 2
   have hDsh : Measurable Dsh :=
-    (((hF.comp (measurable_id.add_const _)).sub hF).enorm.pow_const 2).indicator
+    (((hF.comp (measurable_id.add_const _)).sub hF).eNorm.pow_const 2).indicator
       measurableSet_ball
   have hshift : ∀ᵐ η ∂volume, ‖η‖₊ < R →
       ‖F η‖ₑ ^ 2 ≤ 2 * (‖F (η + t • k)‖ₑ ^ 2 + Dsh η) := by
@@ -314,7 +314,7 @@ theorem spatialFrequencyEnergy_le_velocityFrequencyEnergy_add_localDeriv
   set t : ℝ≥0 := 2 * R / K with htdef
   have hR : R ≠ 0 := mul_ne_zero hb (NNReal.rpow_pos (pos_iff_ne_zero.mpr hK0)).ne'
   have ht : ‖(t : ℝ) • k‖₊ = 2 * R := by
-    rw [nnnorm_smul, show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.2))]
+    rw [nnNorm_smul, show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.2))]
     exact div_mul_cancel₀ _ hK0
   have hmain := lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv hs hR ht hF hP₁ hFD hD
   obtain ⟨h2, h3⟩ := coefficients_of_scale (b := b) hs hk
@@ -424,7 +424,7 @@ theorem IsWeakDivSourceTransportMode.spatialFrequencyEnergy_le {τ : ℝ} {k : V
     exists_hasWeakLineDeriv_of_imaginary_transport hk0
       (Lp.stronglyMeasurable (𝓕 f : L²ᵥ)).measurable h.hasWeakLineDeriv_fourier
   have hm (u : L²ᵥ) : Measurable fun η ↦ ‖(𝓕 u : L²ᵥ) η‖ₑ ^ 2 :=
-    (Lp.stronglyMeasurable _).measurable.enorm.pow_const 2
+    (Lp.stronglyMeasurable _).measurable.eNorm.pow_const 2
   have hPl (u : L²ᵥ) : ∫⁻ η, ‖(𝓕 u : L²ᵥ) η‖ₑ ^ 2 = ‖u‖ₑ ^ 2 := by
     rw [lintegral_enorm_fourier_sq, lintegral_enorm_sq_eq_enorm_sq]
   let P₀ : Vel d → ℝ≥0∞ := fun η ↦ 2 * ‖(𝓕 g₀ : L²ᵥ) η‖ₑ ^ 2

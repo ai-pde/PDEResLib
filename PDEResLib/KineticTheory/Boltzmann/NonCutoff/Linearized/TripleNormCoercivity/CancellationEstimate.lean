@@ -63,7 +63,7 @@ theorem HasAngularTailBound.exists_enorm_mixedCancellation_le
         abs_of_nonneg (hq v)]
       rw [← ENNReal.ofReal_mul (by positivity)]
       exact ENNReal.ofReal_le_ofReal (le_of_eq (by ring) |>.trans hsq)
-    rw [enorm_mul (P w) (P v * S v w), enorm_mul (P v) (S v w), ← mul_assoc]
+    rw [eNorm_mul (P w) (P v * S v w), eNorm_mul (P v) (S v w), ← mul_assoc]
     refine (mul_le_mul' hprod (hker ε hε ‖v - w‖ (norm_nonneg _))).trans_eq ?_
     have hM (u : Vel d) : 0 ≤ stdMaxwellian d u :=
       maxwellian_nonneg zero_le_one zero_le_one u
@@ -95,8 +95,8 @@ theorem HasAngularTailBound.exists_enorm_mixedCancellation_le
   calc
     _ = ‖(∫ w, ∫ v, P w * (P v * S v w))‖ₑ := by simp_rw [integral_const_mul]; rfl
     _ ≤ ∫⁻ w, ∫⁻ v, ‖P w * (P v * S v w)‖ₑ := by
-      exact (enorm_integral_le_lintegral_enorm _).trans
-        (lintegral_mono fun _ ↦ enorm_integral_le_lintegral_enorm _)
+      exact (eNorm_integral_le_lintegral_eNorm _).trans
+        (lintegral_mono fun _ ↦ eNorm_integral_le_lintegral_eNorm _)
     _ ≤ ∫⁻ w, ∫⁻ v, A * (T v w + T w v) :=
       lintegral_mono fun w ↦ lintegral_mono fun v ↦ hPT v w
     _ ≤ _ := by

@@ -24,9 +24,9 @@ def realSubmodule (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (m w : ℝ) :
     Submodule ℝ (WeightedBesselPotentialSpace E ℂ m w 2) where
   carrier := {u | u.toDistribution.IsReal}
-  zero_mem' := by simp only [Set.mem_setOf_eq, toDistribution_zero]; exact isReal_zero
+  zero_mem' := by simp only [Set.mem_ofPred_eq, toDistribution_zero]; exact isReal_zero
   add_mem' hu hv := by
-    simp only [Set.mem_setOf_eq, toDistribution_add]
+    simp only [Set.mem_ofPred_eq, toDistribution_add]
     exact hu.add hv
   smul_mem' r u hu := by
     change (((r : ℂ) • u).toDistribution).IsReal

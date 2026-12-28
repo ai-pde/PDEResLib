@@ -108,14 +108,14 @@ theorem enorm_sub_le_lintegral_segment_apply {U : Set E} (hU : IsOpen U) {v : E 
     ((continuousOn_fderiv_segment_apply hU hv hseg).abs.integrableOn_Icc).mono_set
       Ioc_subset_Icc_self
   calc ‖v y - v x‖ₑ = ENNReal.ofReal |v y - v x| := by
-        rw [Real.enorm_eq_ofReal_abs]
+        rw [Real.eNorm_eq_ofReal_abs]
     _ ≤ ENNReal.ofReal (∫ t in (0 : ℝ)..1, |fderiv ℝ v (x + t • (y - x)) (y - x)|) :=
         ENNReal.ofReal_le_ofReal (abs_sub_le_integral_segment_apply hU hv hseg)
     _ = ∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal |fderiv ℝ v (x + t • (y - x)) (y - x)| := by
         rw [intervalIntegral.integral_of_le zero_le_one]
         exact ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun t ↦ abs_nonneg _)
     _ = ∫⁻ t in Ioc (0 : ℝ) 1, ‖fderiv ℝ v (x + t • (y - x)) (y - x)‖ₑ := by
-        simp_rw [Real.enorm_eq_ofReal_abs]
+        simp_rw [Real.eNorm_eq_ofReal_abs]
 
 /-! ### Convex sets: every segment is admissible -/
 

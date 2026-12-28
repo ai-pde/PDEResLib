@@ -104,7 +104,7 @@ theorem tendsto_heatConvolutionHK_of_bounded_continuous (hα : 0 < α) (hg : Con
           apply setIntegral_mono_on (hI.restrict).norm
             ((integrable_heatKernel_slice hα ht_pos x).mul_const _).restrict hS.compl
           intro y hy
-          simp only [S, mem_compl_iff, mem_setOf, not_le] at hy
+          simp only [S, mem_compl_iff, mem_ofPred, not_le] at hy
           rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg hK_nn]
           apply mul_le_mul_of_nonneg_left _ hK_nn
           rw [Real.norm_eq_abs]
@@ -168,9 +168,9 @@ noncomputable def heatExt (α : ℝ) (g : ℝ → ℝ) (x t : ℝ) : ℝ :=
   if 0 < t then heatConvolutionHK α g x t else g x
 
 theorem heatExt_of_pos {t : ℝ} (ht : 0 < t) (x : ℝ) : heatExt α g x t = heatConvolutionHK α g x t :=
-  if_pos ht
+  ite_eq_left ht
 
-theorem heatExt_zero (x : ℝ) : heatExt α g x 0 = g x := if_neg (lt_irrefl 0)
+theorem heatExt_zero (x : ℝ) : heatExt α g x 0 = g x := ite_eq_right (lt_irrefl 0)
 
 /-- `heatExt α g` is continuous on `ℝ × [0,∞)`. -/
 theorem continuousOn_heatExt (hα : 0 < α) (hg : Continuous g) (hB : ∀ y, |g y| ≤ B) :

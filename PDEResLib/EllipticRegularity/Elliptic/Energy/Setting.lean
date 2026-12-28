@@ -134,7 +134,7 @@ theorem MemDGPlus.affine {γ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} (h : Mem
   · simp [Real.zero_rpow hp.ne']
   have hset : {y | k < a * u y + b} = {y | (k - b) / a < u y} := by
     ext y
-    rw [Set.mem_setOf_eq, Set.mem_setOf_eq, div_lt_iff₀ ha]
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, div_lt_iff₀ ha]
     constructor <;> intro <;> linarith
   have hL : ∀ y, ENNReal.ofReal ((a * g y) ^ E.p) =
       ENNReal.ofReal (a ^ E.p) * ENNReal.ofReal (g y ^ E.p) := fun y ↦ by

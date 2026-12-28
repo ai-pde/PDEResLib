@@ -68,24 +68,24 @@ theorem tendsto_eLpNorm_indicator_le_norm {G : Type*} [NormedAddCommGroup G] {h 
   have key : Tendsto (fun m : ℕ ↦ ∫⁻ x, ‖{x : E | (m : ℝ) + 1 ≤ ‖x‖}.indicator h x‖ₑ ^ p.toReal
       ∂μ) atTop (𝓝 (∫⁻ _, 0 ∂μ)) := by
     refine tendsto_lintegral_of_dominated_convergence' (fun x ↦ ‖h x‖ₑ ^ p.toReal)
-      (fun m ↦ ((hm m).enorm.pow_const _))
+      (fun m ↦ ((hm m).eNorm.pow_const _))
       (fun m ↦ ae_of_all _ fun x ↦ ?_)
-      (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hp' hh.eLpNorm_lt_top).ne (ae_of_all _ fun x ↦ ?_)
-    · exact ENNReal.rpow_le_rpow (enorm_indicator_le_enorm_self _ _) (by positivity)
+      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp' hh.eLpNorm_lt_top).ne (ae_of_all _ fun x ↦ ?_)
+    · exact ENNReal.rpow_le_rpow (eNorm_indicator_le_eNorm_self _ _) (by positivity)
     · obtain ⟨N, hN⟩ := exists_nat_gt ‖x‖
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [eventually_ge_atTop N] with m hm
       have hx : x ∉ {x : E | (m : ℝ) + 1 ≤ ‖x‖} := by
-        simp only [mem_setOf_eq, not_le]
+        simp only [mem_ofPred_eq, not_le]
         have : (N : ℝ) ≤ m := by exact_mod_cast hm
         linarith
-      rw [indicator_of_notMem hx, enorm_zero,
+      rw [indicator_of_notMem hx, eNorm_zero,
         ENNReal.zero_rpow_of_pos (ENNReal.toReal_pos hp0 hp')]
   rw [lintegral_zero] at key
   have := (ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0 |>.comp key
   rw [ENNReal.zero_rpow_of_pos (by have := ENNReal.toReal_pos hp0 hp'; positivity)] at this
   refine this.congr fun m ↦ ?_
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' (hm m)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hm m)]
   rfl
 
 /-- **Cutting off at infinity**: let `χ` be smooth, compactly supported, `= 1` on the closed unit

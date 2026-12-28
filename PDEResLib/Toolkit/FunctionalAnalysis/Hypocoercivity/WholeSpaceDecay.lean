@@ -134,7 +134,7 @@ theorem exp_lowRate_le {W : Type*} [NormedAddCommGroup W] {c τ : ℝ} (hc : 0 �
       Real.exp_le_exp.2 (by nlinarith [mul_le_mul_of_nonneg_left hρ hct])
     linarith [Real.exp_pos (-(c * τ))]
   · have hmem : ξ ∉ closedBall (0 : W) 1 := fun h ↦ hr (mem_closedBall_zero_iff.1 h)
-    simp only [indicator, hmem, if_false, zero_add]
+    simp only [indicator, hmem, ite_false, zero_add]
     push Not at hr
     have hρ : 1 / 2 ≤ lowRate ξ := by
       unfold lowRate
@@ -165,7 +165,7 @@ theorem decayIntegral_le {m c τ : ℝ} (hc : 0 ≤ c) (hτ : 0 ≤ τ) {F : V �
       rw [← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity)]
       gcongr
       linarith
-    · simp only [indicator, hmem, if_false, zero_add] at h ⊢
+    · simp only [indicator, hmem, ite_false, zero_add] at h ⊢
       gcongr
   calc decayIntegral m c τ F ≤ ∫⁻ ξ, ((closedBall (0 : V) 1).indicator (fun ξ ↦ ENNReal.ofReal
         (‖ξ‖ ^ (2 * m) * rexp (-(c * τ) * ‖ξ‖ ^ 2)) * F ξ) ξ +

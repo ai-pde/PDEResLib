@@ -173,9 +173,9 @@ theorem IsSolutionOn.pointwise_eq_on_cone {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
   have hd₂ : ∀ t, Differentiable ℝ (U₂ t) := fun t ↦
     (contDiff_pointwise hs _).differentiable one_ne_zero
   have hg₁ : ContinuousOn (fun t ↦ (w₁ t : 𝐇[n, m] s)) (Icc 0 T) :=
-    continuous_subtype_val.comp_continuousOn h₁.continuousOn
+    continuous_subtypeVal.comp_continuousOn h₁.continuousOn
   have hg₂ : ContinuousOn (fun t ↦ (w₂ t : 𝐇[n, m] s)) (Icc 0 T) :=
-    continuous_subtype_val.comp_continuousOn h₂.continuousOn
+    continuous_subtypeVal.comp_continuousOn h₂.continuousOn
   have hcU₁ : ContinuousOn (fun p : ℝ × Sp n ↦ U₁ p.1 p.2) (Icc 0 T ×ˢ univ) :=
     continuousOn_pointwise hs0 (g := fun t ↦ (w₁ t : 𝐇[n, m] s)) hg₁
   have hcU₂ : ContinuousOn (fun p : ℝ × Sp n ↦ U₂ p.1 p.2) (Icc 0 T ×ˢ univ) :=

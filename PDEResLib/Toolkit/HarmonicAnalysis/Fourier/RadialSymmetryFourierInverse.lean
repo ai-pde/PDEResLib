@@ -81,8 +81,8 @@ theorem integral_sphere_fourierInv (g : V → ℂ) (hg : Integrable g) (r : ℝ)
   simp_rw [h1]
   have hcont : Continuous fun p : sphere (0 : V) 1 × V ↦
       ((𝐞 ⟪(p.1 : V), r • p.2⟫ : Circle) : ℂ) := by
-    refine continuous_subtype_val.comp (Real.continuous_fourierChar.comp ?_)
-    exact (continuous_subtype_val.comp continuous_fst).inner (continuous_const.smul continuous_snd)
+    refine continuous_subtypeVal.comp (Real.continuous_fourierChar.comp ?_)
+    exact (continuous_subtypeVal.comp continuous_fst).inner (continuous_const.smul continuous_snd)
   have hint : Integrable (Function.uncurry fun (θ : sphere (0 : V) 1) (ω : V) ↦
       ((𝐞 ⟪(θ : V), r • ω⟫ : Circle) : ℂ) * g ω)
       ((volume : Measure V).toSphere.prod volume) := by

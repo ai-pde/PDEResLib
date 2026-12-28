@@ -60,7 +60,7 @@ omit [CompleteSpace X] in
 theorem hasResolventAt_resolvent (hz : z ∈ resolventSet A) :
     HasResolventAt A z (resolvent A z) := by
   unfold resolvent
-  rw [dif_pos hz]
+  rw [dite_eq_left hz]
   exact hz.choose_spec
 
 omit [CompleteSpace X] in
@@ -121,7 +121,7 @@ theorem isClosed_of_mem_resolventSet (hz : z ∈ resolventSet A) : A.IsClosed :=
   obtain ⟨R, hR⟩ := hz
   have hset : (A.graph : Set (X × X)) = {p | p.1 = R (z • p.1 - p.2)} := by
     ext ⟨x, y⟩
-    simp only [SetLike.mem_coe, LinearPMap.mem_graph_iff, Set.mem_setOf_eq]
+    simp only [SetLike.mem_coe, LinearPMap.mem_graph_iff, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨u, rfl, rfl⟩
       exact (hR.2 u).symm

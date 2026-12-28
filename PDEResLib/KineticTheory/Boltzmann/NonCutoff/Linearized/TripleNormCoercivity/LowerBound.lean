@@ -75,7 +75,7 @@ private theorem HasAngularTailBound.exists_nonIsotropicEnergy_le_dirichletForm_a
       simp_rw [hRest]
       exact (lintegral_mono' hJK le_rfl).trans (hev hg)
     have hRI : Integrable R J.collisionMeasure :=
-      ⟨hR.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.mpr
+      ⟨hR.aestronglyMeasurable, hasFiniteIntegral_iff_eNorm.mpr
         (hRcut.trans_lt (ENNReal.mul_lt_top hE.lt_top (lt_top_iff_ne_top.mpr hW)))⟩
     have hd : 2 ≤ (3 : ℕ) := by decide
     obtain ⟨hLi, hGi, hFi⟩ := h.integrable_mixed_gain_loss_angularTruncation hd
@@ -93,8 +93,8 @@ private theorem HasAngularTailBound.exists_nonIsotropicEnergy_le_dirichletForm_a
       · rw [← ofReal_norm]
         exact ENNReal.ofReal_le_ofReal (le_abs_self _)
       rw [hsplit, add_mul]
-      exact (enorm_add_le _ _).trans (add_le_add
-        ((enorm_integral_le_lintegral_enorm _).trans hRcut) (hcancel ε hε.le hg))
+      exact (eNorm_add_le _ _).trans (add_le_add
+        ((eNorm_integral_le_lintegral_eNorm _).trans hRcut) (hcancel ε hε.le hg))
     refine (particleDirichletForm_le_linearizedDirichletForm_add_of_mixed_le J hkM hJb
       hg hFi hbnd).trans ?_
     apply add_le_add_left

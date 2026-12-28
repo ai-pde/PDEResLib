@@ -79,7 +79,7 @@ theorem map_restrict_le_smul_restrict_of_mapsTo (hK : MeasurableSet K) (hS : Mea
     ext x
     simp only [mem_inter_iff, mem_preimage]
     exact ⟨fun h ↦ ⟨⟨h.1, hKS h.2⟩, h.2⟩, fun h ↦ ⟨h.1.1, h.2⟩⟩
-  rw [e, Measure.smul_apply, Measure.restrict_apply ht]
+  rw [e, smul_apply, Measure.restrict_apply ht]
   simpa using hdom _ (ht.inter hS)
 
 /-- A domination of the pushforward of `μ.restrict U` gives one for `μ.restrict K`, `K ⊆ U`. -/
@@ -199,7 +199,7 @@ theorem map_restrict_le_of_le_abs_det (hs : MeasurableSet s)
   rw [lintegral_indicator_one ht] at h
   rw [← lintegral_indicator_one ht, lintegral_map' (f := t.indicator 1)
     ((measurable_one.indicator ht).aemeasurable)
-    (aemeasurable_of_hasFDerivWithinAt hs hΦ'), Measure.smul_apply, smul_eq_mul]
+    (aemeasurable_of_hasFDerivWithinAt hs hΦ'), smul_apply, smul_eq_mul]
   exact h
 
 /-- **`Lᵖ` change of variables with a lower Jacobian bound**: if `Φ` is injective and
@@ -237,8 +237,8 @@ theorem eLpNorm_image_le_of_abs_det_le (hs : MeasurableSet s)
       simp [Measure.restrict_eq_zero.2 h0]
     · rw [ENNReal.mul_top (ENNReal.rpow_pos (ENNReal.ofReal_pos.2 hC) ENNReal.ofReal_ne_top).ne']
       exact le_top
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hu,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp huΦ,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hu,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp huΦ,
     show (1 / p).toReal = p.toReal⁻¹ by rw [one_div, ENNReal.toReal_inv], one_div,
     ← ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.2 hpos.le)]
   gcongr
@@ -378,15 +378,15 @@ theorem map_ite_le_two_smul {X : Type*} [MeasurableSpace X] {μ : Measure X} {U 
   have hσ : Measurable fun x ↦ if x ∈ U then x else R x :=
     Measurable.ite hU measurable_id hR.measurable
   refine Measure.le_iff.2 fun S hS ↦ ?_
-  rw [Measure.map_apply hσ hS, Measure.restrict_apply (hσ hS), Measure.smul_apply,
+  rw [Measure.map_apply hσ hS, Measure.restrict_apply (hσ hS), smul_apply,
     Measure.restrict_apply hS, smul_eq_mul, two_mul]
   calc μ ((fun x ↦ if x ∈ U then x else R x) ⁻¹' S ∩ N)
       ≤ μ ((S ∩ U) ∪ R ⁻¹' (S ∩ U) ∪ {x | x ∈ N ∧ x ∉ U ∧ R x ∉ U}) := by
         refine measure_mono fun x ⟨hxS, hxN⟩ ↦ ?_
         by_cases hxU : x ∈ U
-        · simp only [mem_preimage, hxU, if_true] at hxS
+        · simp only [mem_preimage, hxU, ite_true] at hxS
           exact Or.inl (Or.inl ⟨hxS, hxU⟩)
-        · simp only [mem_preimage, hxU, if_false] at hxS
+        · simp only [mem_preimage, hxU, ite_false] at hxS
           by_cases hRx : R x ∈ U
           · exact Or.inl (Or.inr ⟨hxS, hRx⟩)
           · exact Or.inr ⟨hxN, hxU, hRx⟩

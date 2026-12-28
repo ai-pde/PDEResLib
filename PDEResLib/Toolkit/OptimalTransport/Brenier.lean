@@ -50,14 +50,14 @@ def quadCost (z : V × V) : ℝ≥0∞ := ((‖z.1 - z.2‖₊ ^ 2 : ℝ≥0) : 
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem continuous_quadCost : Continuous (quadCost : V × V → ℝ≥0∞) :=
-  ENNReal.continuous_coe.comp ((continuous_nnnorm.comp (continuous_fst.sub continuous_snd)).pow 2)
+  ENNReal.continuous_coe.comp ((continuous_nnNorm.comp (continuous_fst.sub continuous_snd)).pow 2)
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The `W₂` cost is the quadratic cost. -/
 theorem distCost_two_eq_quadCost : (distCost 2 : V × V → ℝ≥0∞) = quadCost := by
   funext z
-  rw [distCost, quadCost, edist_eq_enorm_sub, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
-    ENNReal.rpow_natCast, enorm_eq_nnnorm, ENNReal.coe_pow]
+  rw [distCost, quadCost, eDist_eq_eNorm_sub, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
+    ENNReal.rpow_natCast, eNorm_eq_nnNorm, ENNReal.coe_pow]
 
 omit [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [BorelSpace V] in
 /-- A measure with first marginal `μ`, concentrated on the graph of a measurable `T`, is
@@ -81,7 +81,7 @@ theorem exists_convex_of_isOptimal {ℓ : Measure V} [ℓ.IsAddHaarMeasure] {μ 
       (∀ᵐ x ∂μ, x ∈ U ∧ DifferentiableAt ℝ φ x) ∧ (∀ᵐ z ∂π, z.2 = gradient φ z.1) ∧
       π = μ.map fun x ↦ (x, gradient φ x) := by
   set c : V × V → ℝ≥0 := fun z ↦ ‖z.1 - z.2‖₊ ^ 2 with hc
-  have hcc : Continuous c := (continuous_nnnorm.comp (continuous_fst.sub continuous_snd)).pow 2
+  have hcc : Continuous c := (continuous_nnNorm.comp (continuous_fst.sub continuous_snd)).pow 2
   have hcost : transportCost (fun w ↦ (c w : ℝ≥0∞)) π ≠ ⊤ := by
     show transportCost quadCost π ≠ ⊤
     rw [hπ.cost_eq]; exact hfin

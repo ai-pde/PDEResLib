@@ -79,7 +79,7 @@ theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞}
   have hST := aestronglyMeasurable_union_iff.2 ⟨hS, hT⟩
   rcases eq_or_ne q ⊤ with rfl | hqt
   · rw [eLpNorm_exponent_top hST, eLpNorm_exponent_top hS, eLpNorm_exponent_top hT]
-    refine eLpNormEssSup_le_of_ae_enorm_bound ((ae_restrict_union_iff _ _ _).2 ⟨?_, ?_⟩)
+    refine eLpNormEssSup_le_of_ae_eNorm_bound ((ae_restrict_union_iff _ _ _).2 ⟨?_, ?_⟩)
     · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict S)] with x hx
       exact hx.trans le_self_add
     · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict T)] with x hx
@@ -314,11 +314,11 @@ theorem measure_finiteCone_mul_enorm_le [Nontrivial E] {ψ : E → F} {U : Set E
     (fun y hy ↦ norm_sub_le_of_mem_insert_finiteCone hh.le hθ.le hy)
   rw [Measure.restrict_congr_set (insert_ae_eq_self x K)] at hriesz
   have hm : AEMeasurable (fun y ↦ ‖ψ y‖ₑ) (μ.restrict K) :=
-    ((hψ.continuousOn.mono hK).aestronglyMeasurable hKm).enorm
+    ((hψ.continuousOn.mono hK).aestronglyMeasurable hKm).eNorm
   calc μ K * ‖ψ x‖ₑ = ∫⁻ _ in K, ‖ψ x‖ₑ ∂μ := by rw [setLIntegral_const, mul_comm]
     _ ≤ ∫⁻ y in K, (‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ) ∂μ := lintegral_mono fun y ↦ by
           calc ‖ψ x‖ₑ = ‖ψ y - (ψ y - ψ x)‖ₑ := by rw [sub_sub_cancel]
-            _ ≤ ‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ := enorm_sub_le
+            _ ≤ ‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ := eNorm_sub_le
     _ = ∫⁻ y in K, ‖ψ y‖ₑ ∂μ + ∫⁻ y in K, ‖ψ y - ψ x‖ₑ ∂μ := lintegral_add_left' hm _
     _ ≤ _ := add_le_add le_rfl hriesz
 

@@ -71,8 +71,8 @@ def sphereMeasurableEquiv (A : E ≃ₗᵢ[ℝ] F) : sphere (0 : E) 1 ≃ᵐ sph
   invFun σ := ⟨A.symm σ, linearIsometryEquiv_mem_sphere A.symm σ⟩
   left_inv σ := Subtype.ext (A.symm_apply_apply σ)
   right_inv σ := Subtype.ext (A.apply_symm_apply σ)
-  measurable_toFun := ((A.continuous.comp continuous_subtype_val).subtype_mk _).measurable
-  measurable_invFun := ((A.symm.continuous.comp continuous_subtype_val).subtype_mk _).measurable
+  measurable_toFun := ((A.continuous.comp continuous_subtypeVal).subtype_mk _).measurable
+  measurable_invFun := ((A.symm.continuous.comp continuous_subtypeVal).subtype_mk _).measurable
 
 /-- `((sphereMeasurableEquiv A σ : sphere (0 : F) 1) : F)` equals `A σ`. -/
 @[simp] theorem sphereMeasurableEquiv_apply_coe (A : E ≃ₗᵢ[ℝ] F) (σ : sphere (0 : E) 1) :
@@ -179,7 +179,7 @@ theorem integral_toSphere_smul_coe_eq {e : E} (he : ‖e‖ = 1) {F : ℝ → �
   set v := ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • (σ : E) ∂(volume : Measure E).toSphere
   have hint : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫ • (σ : E))
       (volume : Measure E).toSphere :=
-    hF.norm.mono' (hF.aestronglyMeasurable.smul continuous_subtype_val.aestronglyMeasurable)
+    hF.norm.mono' (hF.aestronglyMeasurable.smul continuous_subtypeVal.aestronglyMeasurable)
       (ae_of_all _ fun σ ↦ by rw [norm_smul, norm_eq_of_mem_sphere, mul_one])
   -- `v` is orthogonal to every `w ⊥ e`, by the reflection in `(ℝ ∙ w)ᗮ`.
   have hperp : ∀ w : E, ⟪w, e⟫ = 0 → ⟪w, v⟫ = 0 := by
@@ -284,7 +284,7 @@ theorem lintegral_lintegral_toSphere_swap [Nontrivial E] {F : E → E → ℝ≥
       ∫⁻ u, ∫⁻ σ : sphere (0 : E) 1, F (‖u‖ • (σ : E)) (‖u‖⁻¹ • u)
         ∂(volume : Measure E).toSphere := by
   have hc : Measurable fun p : E × sphere (0 : E) 1 ↦ (p.2 : E) :=
-    measurable_subtype_coe.comp measurable_snd
+    measurable_subtypeVal.comp measurable_snd
   have hm1 : Measurable fun u : E ↦
       ∫⁻ σ : sphere (0 : E) 1, F u σ ∂(volume : Measure E).toSphere :=
     (hF.comp (measurable_fst.prodMk hc)).lintegral_prod_right'
@@ -302,8 +302,8 @@ theorem lintegral_lintegral_toSphere_swap [Nontrivial E] {F : E → E → ℝ≥
       inv_mul_cancel₀ hr.ne', one_smul]
   simp only [key]
   exact lintegral_lintegral_swap (hF.comp ((measurable_const.smul
-    (measurable_subtype_coe.comp measurable_fst)).prodMk
-      (measurable_subtype_coe.comp measurable_snd))).aemeasurable
+    (measurable_subtypeVal.comp measurable_fst)).prodMk
+      (measurable_subtypeVal.comp measurable_snd))).aemeasurable
 
 /-- **Polar exchange**, measure form: the map `(u, σ) ↦ (|u|σ, û)` sends `du dσ` to the image
 of `du dσ` in `E × E`. -/
@@ -313,7 +313,7 @@ theorem map_prod_toSphere_swap [Nontrivial E] :
       ((volume : Measure E).prod (volume : Measure E).toSphere).map
         (fun p : E × sphere (0 : E) 1 ↦ (p.1, (p.2 : E))) := by
   have hc : Measurable fun p : E × sphere (0 : E) 1 ↦ (p.2 : E) :=
-    measurable_subtype_coe.comp measurable_snd
+    measurable_subtypeVal.comp measurable_snd
   have hT : Measurable fun p : E × sphere (0 : E) 1 ↦ (‖p.1‖ • (p.2 : E), ‖p.1‖⁻¹ • p.1) :=
     (measurable_fst.norm.smul hc).prodMk (measurable_fst.norm.inv.smul measurable_fst)
   have hι : Measurable fun p : E × sphere (0 : E) 1 ↦ (p.1, (p.2 : E)) :=
@@ -337,9 +337,9 @@ theorem integral_prod_toSphere_swap [Nontrivial E] [CompleteSpace G] {F : E → 
       ∫ p : E × sphere (0 : E) 1, F p.1 p.2
         ∂(volume : Measure E).prod (volume : Measure E).toSphere := by
   have hι : MeasurableEmbedding fun p : E × sphere (0 : E) 1 ↦ (p.1, (p.2 : E)) :=
-    MeasurableEmbedding.id.prodMap (MeasurableEmbedding.subtype_coe isClosed_sphere.measurableSet)
+    MeasurableEmbedding.id.prodMap (MeasurableEmbedding.subtypeVal isClosed_sphere.measurableSet)
   have hT : Measurable fun p : E × sphere (0 : E) 1 ↦ (‖p.1‖ • (p.2 : E), ‖p.1‖⁻¹ • p.1) :=
-    (measurable_fst.norm.smul (measurable_subtype_coe.comp measurable_snd)).prodMk
+    (measurable_fst.norm.smul (measurable_subtypeVal.comp measurable_snd)).prodMk
       (measurable_fst.norm.inv.smul measurable_fst)
   have hm : AEStronglyMeasurable (Function.uncurry F)
       (((volume : Measure E).prod (volume : Measure E).toSphere).map
@@ -457,7 +457,7 @@ private theorem lintegral_toSphere_comp_inner_basis {m : ℕ} (hm : 1 ≤ m)
     simp only [g, inner_smul_right, norm_smul, norm_eq_of_mem_sphere, mul_one,
       Real.norm_of_nonneg hr.le, mul_div_cancel_left₀ _ hr.ne']
     rw [lintegral_const_mul _ (f := fun σ : sphere (0 : E) 1 ↦ F ⟪b 0, σ⟫)
-      (hF.comp (continuous_const.inner continuous_subtype_val).measurable), mul_assoc]
+      (hF.comp (continuous_const.inner continuous_subtypeVal).measurable), mul_assoc]
   -- splitting `E ≅ ℝ × ℝᵐ` and planar polar coordinates
   have h2 : ∫⁻ x : E, g ⟪b 0, x⟫ ‖x‖ =
       (volume : Measure (EuclideanSpace ℝ (Fin m))).toSphere univ *
@@ -519,9 +519,9 @@ theorem map_toSphere_inner (hn : 2 ≤ finrank ℝ E) {e : E} (he : ‖e‖ = 1)
         ((volume.restrict (Ioo 0 π)).withDensity
           fun θ ↦ ENNReal.ofReal (sin θ ^ (finrank ℝ E - 2))).map cos := by
   have hmeas : Measurable fun σ : sphere (0 : E) 1 ↦ ⟪e, (σ : E)⟫ :=
-    (continuous_const.inner continuous_subtype_val).measurable
+    (continuous_const.inner continuous_subtypeVal).measurable
   ext s hs
-  rw [map_apply hmeas hs, Measure.smul_apply, map_apply measurable_cos hs,
+  rw [map_apply hmeas hs, smul_apply, map_apply measurable_cos hs,
     withDensity_apply _ (measurable_cos hs), smul_eq_mul, ← lintegral_indicator_one (hmeas hs),
     ← lintegral_indicator (measurable_cos hs)]
   convert lintegral_toSphere_comp_inner hn he
@@ -539,7 +539,7 @@ theorem integral_toSphere_comp_inner (hn : 2 ≤ finrank ℝ E) {e : E} (he : �
       UnitSphereArea.unitSphereArea (finrank ℝ E - 1) •
         ∫ θ in 0..π, sin θ ^ (finrank ℝ E - 2) • F (cos θ) := by
   have hmeas : Measurable fun σ : sphere (0 : E) 1 ↦ ⟪e, (σ : E)⟫ :=
-    (continuous_const.inner continuous_subtype_val).measurable
+    (continuous_const.inner continuous_subtypeVal).measurable
   rw [← integral_map hmeas.aemeasurable hF.aestronglyMeasurable, map_toSphere_inner hn he,
     integral_smul_measure, integral_map measurable_cos.aemeasurable hF.aestronglyMeasurable,
     ENNReal.toReal_ofReal (UnitSphereArea.unitSphereArea_nonneg _),

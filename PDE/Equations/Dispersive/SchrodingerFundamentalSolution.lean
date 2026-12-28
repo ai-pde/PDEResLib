@@ -80,7 +80,7 @@ theorem eLpNorm_top_schrodingerSolution_le {g : EuclideanSpace ℝ (Fin n) → �
       (4 * Real.pi * |t|) ^ (-(n : ℝ) / 2) * ∫ y, ‖g y‖ :=
     fun x ↦ norm_schrodingerSolution_le hg x ht
   refine (eLpNormEssSup_le_of_ae_bound (Filter.Eventually.of_forall hbound)).trans_eq ?_
-  rw [ENNReal.ofReal_mul (by positivity), ofReal_integral_norm_eq_lintegral_enorm hg,
-    eLpNorm_one_eq_lintegral_enorm hg.aestronglyMeasurable]
+  rw [ENNReal.ofReal_mul (by positivity), ofReal_integral_norm_eq_lintegral_eNorm hg,
+    eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable]
 
 end Schrodinger

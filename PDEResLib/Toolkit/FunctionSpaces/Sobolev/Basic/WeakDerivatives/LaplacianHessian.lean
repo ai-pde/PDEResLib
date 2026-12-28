@@ -74,7 +74,7 @@ theorem integrable_bilin_of_memLp {p q : ℝ≥0∞} [hpq : p.HolderConjugate q]
   calc |∫ x, B (a x) (c x) ∂ν| ≤ ∫ x, ‖B (a x) (c x)‖ ∂ν := by
         rw [← Real.norm_eq_abs]; exact norm_integral_le_integral_norm _
     _ = (eLpNorm (fun x ↦ B (a x) (c x)) 1 ν).toReal := by
-        rw [eLpNorm_one_eq_lintegral_eNorm hm, integral_norm_eq_lintegral_enorm hm]
+        rw [eLpNorm_one_eq_lintegral_eNorm hm, integral_norm_eq_lintegral_eNorm hm]
     _ ≤ (‖B‖₊ * eLpNorm a p ν * eLpNorm c q ν).toReal :=
         ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ha.eLpNorm_ne_top)
           hc.eLpNorm_ne_top) h1

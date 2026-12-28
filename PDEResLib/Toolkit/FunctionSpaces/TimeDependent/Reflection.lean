@@ -145,7 +145,7 @@ theorem map_reflect_le (a b : ℝ) :
   have hpre : ∀ c : ℝ, volume ((fun t ↦ c - t) ⁻¹' A) = volume A := fun c ↦
     (volume.measurePreserving_sub_left c).measure_preimage hA.nullMeasurableSet
   rw [Measure.map_apply (measurable_reflect a b) hs,
-    Measure.restrict_apply (measurable_reflect a b hs), Measure.smul_apply,
+    Measure.restrict_apply (measurable_reflect a b hs), smul_apply,
     Measure.restrict_apply hs, smul_eq_mul]
   calc volume (reflect a b ⁻¹' s ∩ Ioo (2 * a - b) (2 * b - a))
       ≤ volume (A ∪ (fun t ↦ 2 * a - t) ⁻¹' A ∪ (fun t ↦ 2 * b - t) ⁻¹' A) :=

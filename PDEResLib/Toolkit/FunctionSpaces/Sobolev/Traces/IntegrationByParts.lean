@@ -265,7 +265,7 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq
       ∫ x in Ω, (B (φ x) (fderiv ℝ g x (V x)) +
         LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (φ x) (g x)) :=
     integral_congr_ae (hφ.mono fun x hx ↦ by simp only [hx])
-  simp only [mem_setOf_eq, Pi.sub_apply]
+  simp only [mem_ofPred_eq, Pi.sub_apply]
   rw [e₁, e₂, e₃]
   exact key
 
@@ -388,7 +388,7 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq_trace [CompleteSp
       ∫ x in Ω, (B (u x) (fderiv ℝ ψ x (V x)) +
         LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (u x) (ψ x)) :=
     integral_congr_ae ((hψ.and hD).mono fun x hx ↦ by simp only [hx.1, hx.2])
-  simp only [mem_setOf_eq, Pi.sub_apply]
+  simp only [mem_ofPred_eq, Pi.sub_apply]
   rw [e₁, e₂, e₃]
   exact key
 

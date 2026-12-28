@@ -45,7 +45,7 @@ theorem eLpNorm_fourierInv_dilate_mul_le
       simpa only [Pi.smul_apply, smul_eq_mul, Real.norm_of_nonneg (mul_nonneg hA (hk ξ))]
         using hpt ξ
     _ = _ := by
-      rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hA, YoungConvolution.eLpNorm_dilate volume
+      rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hA, YoungConvolution.eLpNorm_dilate volume
         (inv_pos.mpr hN) m.continuous.norm.aestronglyMeasurable]
       rw [eLpNorm_norm _ m.continuous.aestronglyMeasurable, inv_pow, inv_inv]
       have hscale : ENNReal.ofReal (N ^ Module.finrank ℝ V) ^ (1 / (2 : ℝ≥0∞)).toReal =

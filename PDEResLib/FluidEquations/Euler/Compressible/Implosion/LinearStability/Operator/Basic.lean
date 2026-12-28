@@ -329,7 +329,7 @@ theorem div3_eqv {U : R3 → R3} (hU : Differentiable ℝ U) (hQ : ∀ X, U (Q X
   have h : (fderiv ℝ U (Q X) : R3 →ₗ[ℝ] R3) =
       Q.toLinearEquiv.conj (fderiv ℝ U X : R3 →ₗ[ℝ] R3) := by
     refine LinearMap.ext fun v ↦ ?_
-    simp only [LinearEquiv.conj_apply, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
       Function.comp_apply, ContinuousLinearMap.coe_coe]
     have := fderiv_vec_eqv Q hU hQ X (Q.symm v)
     simp only [LinearIsometryEquiv.apply_symm_apply] at this

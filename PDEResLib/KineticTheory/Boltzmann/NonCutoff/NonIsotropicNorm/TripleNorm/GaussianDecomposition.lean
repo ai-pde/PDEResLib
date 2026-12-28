@@ -70,9 +70,9 @@ theorem exists_lipschitzWith_stdMaxwellian_rpow {a : ℝ} (ha : 0 < a) :
       smul_smul, mul_assoc] using h
   refine ⟨(c * (a + 2)).toNNReal, ?_⟩
   simp_rw [hm]
-  apply lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) (fun v ↦ (hd v).differentiableAt)
+  apply lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ) (fun v ↦ (hd v).differentiableAt)
   intro v
-  rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ (by positivity), (hd v).fderiv]
+  rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ (by positivity), (hd v).fderiv]
   have hv : ‖v‖ ≤ 1 + ‖v‖ ^ 2 := by nlinarith [sq_nonneg (‖v‖ - 1)]
   have hE : 1 + (a / 2) * ‖v‖ ^ 2 ≤ Real.exp ((a / 2) * ‖v‖ ^ 2) :=
     by simpa only [add_comm] using Real.add_one_le_exp ((a / 2) * ‖v‖ ^ 2)

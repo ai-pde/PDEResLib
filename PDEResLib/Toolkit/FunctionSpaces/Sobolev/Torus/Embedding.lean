@@ -113,7 +113,7 @@ def toC (hs : (Fintype.card d : ℝ) / 2 < s) : TorusSobolev d s →L[ℂ] C(Uni
         rw [← (summable_coeff_smul_mFourier hs u).tsum_add (summable_coeff_smul_mFourier hs v)]
         refine tsum_congr fun k ↦ ?_
         ext x
-        simp only [coeff_add, ContinuousMap.add_apply, ContinuousMap.smul_apply, smul_eq_mul,
+        simp only [coeff_add, add_apply, smul_apply, smul_eq_mul,
           add_mul]
       map_smul' := fun c u ↦ by
         simp only [coeff_smul, mul_smul, RingHom.id_apply]
@@ -133,7 +133,7 @@ theorem toC_apply (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) (
     toC hs u x = ∑' k, coeff u k * mFourier k x := by
   have h := (ContinuousMap.evalCLM ℂ x).hasSum
     (summable_coeff_smul_mFourier hs u).hasSum
-  simp only [ContinuousMap.evalCLM_apply, ContinuousMap.smul_apply, smul_eq_mul] at h
+  simp only [ContinuousMap.evalCLM_apply, smul_apply, smul_eq_mul] at h
   exact h.tsum_eq.symm
 
 /-- The Fourier series of `u` converges uniformly to `toC u`. -/

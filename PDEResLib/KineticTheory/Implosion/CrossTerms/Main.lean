@@ -38,7 +38,7 @@ theorem continuous_xI (Wt : SpatialWeight) {n : ℕ} (hn : Even n) (η ϖ : ℝ)
       Continuous (lapIter m (fun Y ↦ (W Y).2.2)) := fun h m ↦
     (LapAux.contDiff_lapIter (contDiff_snd.comp (contDiff_snd.comp h)) m).continuous
   unfold xI topPair macroPair
-  simp only [if_pos hn, id]
+  simp only [ite_eq_left hn, id]
   have h0 := hU ha 0; have h0' := hU hb 0
   have p0 := hP ha 0; have p0' := hP hb 0
   have b0 := hB ha 0; have b0' := hB hb 0
@@ -400,7 +400,7 @@ theorem frozen_remainder_le (B : Background) (Wt : SpatialWeight) (α : MI) : �
       exact ENNReal.toReal_le_of_le_ofReal (by positivity) hfin
     · have e : B'.Dab Wt s p.1 p.2 (fun _ V ↦ h X V) X = 0 := by
         funext V
-        simp only [Dab, pdXV_frz, if_neg hp1, Pi.zero_apply, mul_zero]
+        simp only [Dab, pdXV_frz, ite_eq_right hp1, Pi.zero_apply, mul_zero]
       rw [e]
       simp only [l2NormSq, Pi.zero_apply]
       norm_num

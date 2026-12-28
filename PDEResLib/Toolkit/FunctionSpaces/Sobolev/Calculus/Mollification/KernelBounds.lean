@@ -177,6 +177,6 @@ theorem eLpNorm_le_mul_sum_eLpNorm_apply_basis {X : Type*} [MeasurableSpace X] {
               congr 1; funext x; rw [Finset.sum_apply]
           _ ≤ ∑ i, eLpNorm (fun x ↦ ‖g x (b i)‖) p ν :=
               eLpNorm_sum_le hp
-    _ = _ := by rw [hcdef, enorm_norm]; simp only [hn]
+    _ = _ := by rw [hcdef, eNorm_norm]; simp only [hn]
 
 end PDEResLib

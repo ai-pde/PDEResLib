@@ -62,8 +62,7 @@ theorem summable_borel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → 
     have e : ε j ^ j = ε j ^ (j - 1) * ε j := by
       rw [← pow_succ, Nat.sub_add_cancel (by omega)]
     rw [e, mul_assoc]
-    exact mul_le_one₀ (pow_le_one₀ (hε j).1.le (hε j).2)
-      (mul_nonneg (hε j).1.le (norm_nonneg _)) (hv j (by omega))
+    exact (mul_le_of_le_one_left (mul_nonneg (hε j).1.le (norm_nonneg _)) (pow_le_one₀ (hε j).1.le (hε j).2)).trans (hv j (by omega))
   rw [norm_smul, Real.norm_eq_abs, one_pow]
   calc |borelTerm ψ (ε j) j t| * ‖v j‖ ≤ M 0 * (ε j ^ j / (j ! : ℝ)) * ‖v j‖ :=
         mul_le_mul_of_nonneg_right h1 (norm_nonneg _)
@@ -97,7 +96,7 @@ theorem LERad_pow_eq_zero_far (P : ImplodingProfile) {W : radialTest} {ρ : ℝ}
   | zero => simpa using h
   | succ j ih =>
     intro X hX
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact LE_eq_zero_off P ih X hX
 
 /-! ### Compatibility across levels -/
@@ -203,7 +202,7 @@ theorem contDiff_orbitFn (hk : 2 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ h�
   obtain ⟨j₀, hj₀⟩ := hε.2 n
   have hext := contDiff_orbit_extension Tn (x := fun j ↦ ofRad ((LERad P ^ j) h))
     (chain_ofRad P hTn h) hψ hψ1 hψ0 hε.1 hj₀
-  simp only [pow_zero, Module.End.one_apply] at hext
+  simp only [pow_zero, one_apply_eq_self] at hext
   have hc := contDiff_repr_curve (w := w) (η := η) (hϖ := hϖ) (k := n) (m := m)
     (by omega) (hext.of_le (by exact_mod_cast le_top))
   have e : (fun q : ℝ × R3 ↦ orbitFn w η hϖ k T ψ ε h q.1 q.2) = fun q ↦ repr
@@ -228,9 +227,9 @@ theorem hasDerivWithinAt_orbitFn (hk : 4 ≤ k) {T : C0Semigroup ℂ (XC (w.par 
     exact repr_generator hk hT _ X
   rw [hval] at hL
   have e : ∀ τ ∈ Ici (0 : ℝ), orbitFn w η hϖ k T ψ ε h τ X = (L ∘ fun τ ↦ T τ x) τ :=
-    fun τ hτ ↦ by simp only [orbitFn, if_pos (show (0 : ℝ) ≤ τ from hτ)]; rfl
+    fun τ hτ ↦ by simp only [orbitFn, ite_eq_left (show (0 : ℝ) ≤ τ from hτ)]; rfl
   have e2 : orbitFn w η hϖ k T ψ ε h s = repr (T s (ofRad h)) := by
-    simp only [orbitFn, if_pos hs]
+    simp only [orbitFn, ite_eq_left hs]
   rw [e2]
   exact hL.congr e (e s hs)
 
@@ -241,7 +240,7 @@ theorem isRadialMacro_repr (hk : 2 ≤ k) (x : XC (w.par η ϖ hϖ) (2 * k)) :
     IsRadialMacro (st5ToMacro (repr x)) := by
   refine isClosed_property (p := fun x ↦ IsRadialMacro (st5ToMacro (repr x)))
     (denseRange_ofRad (w.par η ϖ hϖ) (2 * k)) ?_ (fun W ↦ ?_) x
-  · simp only [IsRadialMacro, setOf_forall]
+  · simp only [IsRadialMacro, ofPred_forall]
     refine isClosed_iInter fun R ↦ isClosed_iInter fun X ↦ isClosed_eq ?_ ?_
     · exact reSt5.continuous.comp (evalC w η hϖ k (Fin.elim0 : Fin 0 → Fin 3) (R X)).continuous
     · have hc := reSt5.continuous.comp (evalC w η hϖ k (Fin.elim0 : Fin 0 → Fin 3) X).continuous
@@ -256,7 +255,7 @@ theorem isRadialMacro_repr (hk : 2 ≤ k) (x : XC (w.par η ϖ hϖ) (2 * k)) :
 /-- If `2 ≤ k`, then `orbitFn w η hϖ k T ψ ε h 0` equals `h`. -/
 theorem orbitFn_zero (hk : 2 ≤ k) (T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))) (ψ : ℝ → ℝ)
     (ε : ℕ → ℝ) (h : radialTest) : orbitFn w η hϖ k T ψ ε h 0 = h := by
-  simp only [orbitFn, le_refl, if_true, C0Semigroup.map_zero_apply]
+  simp only [orbitFn, le_refl, ite_true, C0Semigroup.map_zero_apply]
   exact repr_ofRad hk h
 
 /-- **Uniform compact support** of the orbit function on `[−T₀, T₀]`. -/
@@ -278,7 +277,7 @@ theorem orbitFn_eq_zero_far (hk : 4 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ
   refine ⟨max R₁ ρ, fun s hs X hX ↦ ?_⟩
   rcases le_or_gt 0 s with h0 | h0
   · exact hR₁ s ⟨h0, hs.2⟩ X ((le_max_left _ _).trans_lt hX)
-  · simp only [orbitFn, if_neg (not_le.2 h0)]
+  · simp only [orbitFn, ite_eq_right (not_le.2 h0)]
     have hz : ∀ j, borelTerm ψ (ε j) j s • ((LERad P ^ j) h : R3 → St5) X = 0 := fun j ↦ by
       rw [LERad_pow_eq_zero_far P hρ' j X ((le_max_right _ _).trans_lt hX), smul_zero]
     simp [hz]

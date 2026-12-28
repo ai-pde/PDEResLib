@@ -38,22 +38,22 @@ theorem memLp_two_mul_of_ae_eLpNorm_slice_le {g : Vel d → ℝ} (hg : MemLp g 2
   rw [h2]
   have hsq (x : Vel d) (v : Vel d) :
       ‖g x * f (x, v)‖ₑ ^ (2 : ℝ) = ‖g x‖ₑ ^ (2 : ℝ) * ‖f (x, v)‖ₑ ^ (2 : ℝ) := by
-    rw [enorm_mul, ENNReal.mul_rpow_of_nonneg _ _ zero_le_two]
+    rw [eNorm_mul, ENNReal.mul_rpow_of_nonneg _ _ zero_le_two]
   have hslice' : ∀ᵐ x ∂volume, ∫⁻ v, ‖f (x, v)‖ₑ ^ (2 : ℝ) ≤ M ^ (2 : ℝ) := by
     filter_upwards [hslice, hf.prodMk_left] with x hx hfx
-    rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' zero_lt_two, ← h2,
+    rw [lintegral_rpow_eNorm_eq_rpow_eLpNorm' zero_lt_two, ← h2,
       ← eLpNorm_eq_eLpNorm' two_ne_zero ENNReal.ofNat_ne_top hfx]
     exact ENNReal.rpow_le_rpow hx (by norm_num)
   have hmeas : AEMeasurable (fun z : Vel d × Vel d ↦ ‖g z.1 * f z‖ₑ ^ (2 : ℝ))
       ((volume : Measure (Vel d)).prod volume) :=
-    ((hgm.mul hf).enorm).pow_const _
+    ((hgm.mul hf).eNorm).pow_const _
   change ∫⁻ z, ‖g z.1 * f z‖ₑ ^ (2 : ℝ) ∂(volume : Measure (Vel d)).prod volume < ∞
   rw [lintegral_prod _ hmeas]
   calc ∫⁻ x, ∫⁻ v, ‖g (x, v).1 * f (x, v)‖ₑ ^ (2 : ℝ)
         = ∫⁻ x, ‖g x‖ₑ ^ (2 : ℝ) * ∫⁻ v, ‖f (x, v)‖ₑ ^ (2 : ℝ) := by
           refine lintegral_congr fun x ↦ ?_
           simp only [hsq]
-          exact lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg zero_le_two enorm_ne_top)
+          exact lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg zero_le_two eNorm_ne_top)
     _ ≤ ∫⁻ x, ‖g x‖ₑ ^ (2 : ℝ) * M ^ (2 : ℝ) :=
           lintegral_mono_ae (hslice'.mono fun x hx ↦ by gcongr)
     _ = (∫⁻ x, ‖g x‖ₑ ^ (2 : ℝ)) * M ^ (2 : ℝ) :=

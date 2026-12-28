@@ -141,7 +141,7 @@ theorem tsum_weight_sq_mul_enorm_block_sq_le (ℓ : ℝ) (v : E) :
           ring_nf
   calc ∑' j, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2
       ≤ ∑' j, ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) * ‖(χ.block j v : ℂ)‖ₑ ^ 2 :=
-        ENNReal.tsum_le_tsum hpt
+        tsum_le_tsum hpt
     _ = ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) * ∑' j, ‖(χ.block j v : ℂ)‖ₑ ^ 2 :=
         ENNReal.tsum_mul_left
     _ ≤ _ := mul_le_mul_right (χ.tsum_enorm_block_sq_le v) _
@@ -178,7 +178,7 @@ theorem ofReal_bracket_rpow_le_tsum_weight_sq_mul_enorm_block_sq (ℓ : ℝ) (v 
         rw [ENNReal.tsum_mul_left]
         ring
     _ ≤ 3 * ∑' j, ENNReal.ofReal (16 ^ |ℓ|) * (weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2) :=
-        mul_le_mul_right (ENNReal.tsum_le_tsum hpt) _
+        mul_le_mul_right (tsum_le_tsum hpt) _
     _ = _ := by rw [ENNReal.tsum_mul_left, mul_assoc]
 
 /-! ### The weighted `L²` profile -/
@@ -198,14 +198,14 @@ theorem tsum_weight_mul_eLpNorm_block_smul_sq (ℓ : ℝ) {f : E → F}
       (χ.contDiff_block j).continuous.aestronglyMeasurable.smul hf
     rw [mul_pow, eLpNorm_two_sq (by fun_prop), ← lintegral_const_mul' _ _ (by simp [weight])]
     refine lintegral_congr fun v ↦ ?_
-    rw [enorm_smul, mul_pow, ← mul_assoc]
+    rw [eNorm_smul, mul_pow, ← mul_assoc]
     congr 2
     rw [← ofReal_norm, ← ofReal_norm, Complex.norm_real]
   simp_rw [hterm, ← ENNReal.tsum_mul_right]
   rw [lintegral_tsum fun j ↦ ?_]
   have hθ : Measurable fun v ↦ ‖(χ.block j v : ℂ)‖ₑ :=
-    (Complex.measurable_ofReal.comp (χ.contDiff_block j).continuous.measurable).enorm
-  exact (measurable_const.mul (hθ.pow_const 2)).aemeasurable.mul (hf.enorm.pow_const 2)
+    (Complex.measurable_ofReal.comp (χ.contDiff_block j).continuous.measurable).eNorm
+  exact (measurable_const.mul (hθ.pow_const 2)).aemeasurable.mul (hf.eNorm.pow_const 2)
 
 /-- **Weighted `L²` profile, upper bound** (He 2018, Theorem 5.1 with `m = 0`):
 `∑_j 2^{2jℓ} ‖θ_j f‖²_{L²} ≤ C ‖⟨v⟩^ℓ f‖²_{L²}` for every measurable `f`. -/
@@ -221,7 +221,7 @@ theorem exists_tsum_weight_mul_eLpNorm_block_smul_sq_le (ℓ : ℝ) :
     ← lintegral_const_mul' _ _ (by finiteness)]
   refine lintegral_mono fun v ↦ ?_
   refine (mul_le_mul_left (tsum_weight_sq_mul_enorm_block_sq_le χ ℓ v) _).trans_eq ?_
-  rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),
     ← ENNReal.ofReal_pow (bracket_rpow_pos v ℓ).le, sq_bracket_rpow,
     ENNReal.ofReal_mul (by positivity)]
   ring
@@ -237,7 +237,7 @@ theorem exists_eLpNorm_bracket_smul_sq_le_tsum_weight_mul_eLpNorm_block_smul (�
     eLpNorm_two_sq ((continuous_bracket_rpow ℓ).aestronglyMeasurable.fun_smul hf),
     ← lintegral_const_mul' _ _ (by finiteness)]
   refine lintegral_mono fun v ↦ ?_
-  rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),
     ← ENNReal.ofReal_pow (bracket_rpow_pos v ℓ).le, sq_bracket_rpow, ← mul_assoc]
   exact mul_le_mul_left (ofReal_bracket_rpow_le_tsum_weight_sq_mul_enorm_block_sq χ ℓ v) _
 
@@ -264,7 +264,7 @@ theorem exists_lintegral_bracket_rpow_mul_enorm_fourier_le_seminorm (a : ℝ) :
       eLpNorm (g : E → ℂ) 1 volume := by
     rw [eLpNorm_one_eq_lintegral_eNorm g.continuous.aestronglyMeasurable]
     refine lintegral_congr fun u ↦ ?_
-    rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight a), enorm_smul,
+    rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight a), eNorm_smul,
       ← ofReal_norm (bracketWeight a u), norm_bracketWeight, SchwartzMap.fourier_coe]
   rw [e, ← ENNReal.ofReal_toReal hfin]
   refine ENNReal.ofReal_le_ofReal ?_
@@ -306,7 +306,7 @@ theorem exists_lintegral_bracket_rpow_mul_enorm_fourier_besselBlockSchwartz_le (
   calc M (χ.besselBlockSchwartz σ (k + 1))
       = ENNReal.ofReal (N ^ σ) * ∫⁻ ζ, ENNReal.ofReal (bracket ζ ^ a) *
           ‖𝓕 (fun v ↦ (χ.blockRpow σ hε 1 : E → ℂ) (N⁻¹ • v)) ζ‖ₑ := by
-        simp only [M, hF, enorm_smul, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        simp only [M, hF, eNorm_smul, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         refine lintegral_congr fun ζ ↦ ?_
         rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
         ring

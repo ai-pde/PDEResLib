@@ -232,7 +232,7 @@ theorem eLpNorm_normed_convolution_le (hw : ∀ x y : E, ‖y‖ ≤ 1 → w (x 
   have hC : 0 ≤ C := zero_le_one.trans (w.one_le_of_comparable hw)
   rw [convolution_congr (ContinuousLinearMap.lsmul ℝ ℝ) (EventuallyEq.refl _ _) hf.ae_eq_mk,
     eLpNorm_congr_ae ((w.measure_absolutelyContinuous_of_top μ).ae_le hf.ae_eq_mk)]
-  have hf₀ : Measurable fun x ↦ ‖hf.mk f x‖ₑ := hf.stronglyMeasurable_mk.enorm
+  have hf₀ : Measurable fun x ↦ ‖hf.mk f x‖ₑ := hf.stronglyMeasurable_mk.eNorm
   set f₀ := hf.mk f
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp' hp
@@ -240,13 +240,13 @@ theorem eLpNorm_normed_convolution_le (hw : ∀ x y : E, ‖y‖ ≤ 1 → w (x 
   set W : E → ℝ≥0∞ := fun x ↦ ENNReal.ofReal (w x)
   have hW : Measurable W := (w.continuous_of_top).measurable.ennreal_ofReal
   set ρ : E → ℝ≥0∞ := fun t ↦ ‖φ.normed μ t‖ₑ
-  have hρ : Measurable ρ := φ.continuous_normed.measurable.enorm
+  have hρ : Measurable ρ := φ.continuous_normed.measurable.eNorm
   have hρ1 : ∫⁻ t, ρ t ∂μ = 1 := by
     have h1 := ofReal_integral_eq_lintegral_ofReal (φ.integrable_normed (μ := μ))
       (Eventually.of_forall φ.nonneg_normed)
     rw [φ.integral_normed, ENNReal.ofReal_one] at h1
     rw [h1]
-    exact lintegral_congr fun t ↦ Real.enorm_of_nonneg (φ.nonneg_normed t)
+    exact lintegral_congr fun t ↦ Real.eNorm_of_nonneg (φ.nonneg_normed t)
   have hint : ∀ g : E → G, ∫⁻ x, ‖g x‖ₑ ^ q ∂w.measure μ = ∫⁻ x, W x * ‖g x‖ₑ ^ q ∂μ := by
     intro g
     rw [w.measure_of_top, lintegral_withDensity_eq_lintegral_mul_non_measurable _ hW
@@ -260,8 +260,8 @@ theorem eLpNorm_normed_convolution_le (hw : ∀ x y : E, ‖y‖ ≤ 1 → w (x 
     refine (ENNReal.rpow_le_rpow ?_ (by positivity)).trans
       (lintegral_mul_rpow_le hρ (hf₀.comp (measurable_const.sub measurable_id)) hρ1 hq)
     rw [convolution_def]
-    refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
-    simp [enorm_smul, ρ]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
+    simp [eNorm_smul, ρ]
   have hshift : ∀ t, ρ t ≠ 0 → ∫⁻ x, W x * ‖f₀ (x - t)‖ₑ ^ q ∂μ ≤
       ENNReal.ofReal C * ∫⁻ x, W x * ‖f₀ x‖ₑ ^ q ∂μ := by
     intro t ht
@@ -302,9 +302,9 @@ theorem eLpNorm_normed_convolution_le (hw : ∀ x y : E, ‖y‖ ≤ 1 → w (x 
   have hfw : AEStronglyMeasurable (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f₀) μ :=
     YoungConvolution.aestronglyMeasurable_convolution μ _
       φ.continuous_normed.aestronglyMeasurable hf.stronglyMeasurable_mk.aestronglyMeasurable
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' (hfw.mono_ac
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hfw.mono_ac
       (w.measure_absolutelyContinuous_of_top μ)),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' hf.stronglyMeasurable_mk.aestronglyMeasurable,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' hf.stronglyMeasurable_mk.aestronglyMeasurable,
     hint, hint, ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   exact ENNReal.rpow_le_rpow key (by positivity)
 

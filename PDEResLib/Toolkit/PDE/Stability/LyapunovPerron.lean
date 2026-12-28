@@ -163,7 +163,7 @@ private theorem lp_continuous_lpTY : Continuous (lpTY T P hcomm) := by
     fun s ↦ le_max_right s 0
 
 private theorem lp_continuous_lpS [CompleteSpace X] : Continuous (lpS T P hcomm) := by
-  haveI : CompleteSpace 𝒴 := FiniteDimensional.complete ℂ 𝒴
+  haveI : CompleteSpace 𝒴 := FiniteDimensional.completeSpace ℂ 𝒴
   have hinv : Continuous fun s ↦ Ring.inverse (lpTY T P hcomm s) := by
     refine continuous_iff_continuousAt.2 fun s ↦ ?_
     have hU := lpTY_isUnit T P hcomm hP hu s

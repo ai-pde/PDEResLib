@@ -128,7 +128,7 @@ theorem pdXV_resc_zero {g : PhaseFun dx dv} (hg : Sm g) (α : Fin dx → ℕ) (�
     List.map_congr_left fun u hu ↦ Lr_mem_lst a b hu
   have hprod : ((lst α β).map κ).prod = a ^ mabs α * b ^ mabs β := by
     rw [map_lst_const α β (a := a) (b := b) (fun j ↦ by simp [hκ, eX])
-      (fun j ↦ if_neg (eV_snd_ne_zero j)), List.prod_append, List.prod_replicate,
+      (fun j ↦ ite_eq_right (eV_snd_ne_zero j)), List.prod_append, List.prod_replicate,
       List.prod_replicate]
   rw [pdXV_eq (hg.resc X V a b), ddL_resc hg, hmap, ddL_map_smul hg, hprod, pdXV_eq hg]
   simp [resc]
@@ -164,7 +164,7 @@ theorem sa_bracket_pow_mul_exp_le (v : Vel 3) :
     calc (1 + x) ^ 16 ≤ (192 / 5 * Real.exp (5 / 192 * x)) ^ 16 :=
           pow_le_pow_left₀ (by positivity) h1 16
       _ = (192 / 5) ^ 16 * Real.exp (5 / 12 * x) := by
-          rw [mul_pow, ← Real.exp_nat_mul]; congr 2; push_cast; ring
+          rw [mul_pow, ← Real.exp_natCast_mul]; congr 2; push_cast; ring
   rw [hj]
   calc (1 + x) ^ 16 * Real.exp (-(5 / 12) * x)
       ≤ (192 / 5) ^ 16 * Real.exp (5 / 12 * x) * Real.exp (-(5 / 12) * x) := by gcongr
@@ -295,7 +295,7 @@ theorem sa_M1_weight_le (B : Background) : ∃ c : ℝ, 0 < c ∧ ∀ B', B.Sibl
 
 /-- `√(Real.exp y)` equals the exponential of `y / 2`. -/
 theorem sa_sqrt_exp (y : ℝ) : √(Real.exp y) = Real.exp (y / 2) := by
-  rw [show Real.exp y = Real.exp (y / 2) ^ 2 by rw [← Real.exp_nat_mul]; congr 1; push_cast; ring,
+  rw [show Real.exp y = Real.exp (y / 2) ^ 2 by rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring,
     Real.sqrt_sq (Real.exp_pos _).le]
 
 section Construction

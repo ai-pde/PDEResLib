@@ -170,7 +170,7 @@ theorem enorm_sq_zero_le_two_mul_sqrt_mul_sqrt {g g' : ℝ → F}
   refine (enorm_sq_zero_le_two_lintegral_Ioi hg hg' hgc).trans ?_
   gcongr
   exact ENNReal.lintegral_mul_le_Lp_mul_Lq _ Real.HolderConjugate.two_two
-    hcont.enorm.aemeasurable hg'.enorm.aemeasurable
+    hcont.eNorm.aemeasurable hg'.eNorm.aemeasurable
 
 /-- `‖g(0)‖² ≤ ∫₀^∞ ‖g‖² + ∫₀^∞ ‖g'‖²` for `g ∈ C¹_c`, with `g' = deriv g`. -/
 theorem norm_sq_zero_le_integral_Ioi_add_of_contDiff {g : ℝ → F} (hg : ContDiff ℝ 1 g)
@@ -491,7 +491,7 @@ theorem lintegral_enorm_fderiv_slice (hu : ContDiff ℝ 1 u) (huc : HasCompactSu
       = ∫⁻ x, ∑ i, ‖(fderiv ℝ u (WithLp.toLp 2 (x, z)) (b i) : ℂ)‖ₑ ^ 2 := by
         simp_rw [enorm_sq_eq_sum_enorm_apply_sq b, enorm_ofReal_complex]
     _ = ∑ i, ∫⁻ x, ‖(fderiv ℝ u (WithLp.toLp 2 (x, z)) (b i) : ℂ)‖ₑ ^ 2 :=
-        lintegral_finsetSum' _ fun i _ ↦ ((hcont i).aemeasurable.enorm.pow_const 2)
+        lintegral_finsetSum' _ fun i _ ↦ ((hcont i).aemeasurable.eNorm.pow_const 2)
     _ = ∑ i, ∫⁻ ξ, ‖dirDerivSymbol ξ (b i) (partialFourier u ξ z)
           (partialFourier (vertDeriv u) ξ z)‖ₑ ^ 2 := by
         refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -500,7 +500,7 @@ theorem lintegral_enorm_fderiv_slice (hu : ContDiff ℝ 1 u) (huc : HasCompactSu
     _ = ∫⁻ ξ, ∑ i, ‖dirDerivSymbol ξ (b i) (partialFourier u ξ z)
           (partialFourier (vertDeriv u) ξ z)‖ₑ ^ 2 := by
         refine (lintegral_finsetSum' _ fun i _ ↦ ?_).symm
-        exact (Continuous.aemeasurable (by unfold dirDerivSymbol; fun_prop)).enorm.pow_const 2
+        exact (Continuous.aemeasurable (by unfold dirDerivSymbol; fun_prop)).eNorm.pow_const 2
     _ = _ := by simp_rw [sum_enorm_dirDerivSymbol_sq b]
 
 /-- **Trace inequality** on the Fourier side: for `u ∈ C¹_c(E ⊕ ℝ)`,
@@ -511,7 +511,7 @@ theorem lintegral_mul_enorm_partialFourier_zero_le (hu : ContDiff ℝ 1 u)
       ∫⁻ p in {p : WithLp 2 (E × ℝ) | 0 < (WithLp.ofLp p).2}, ‖fderiv ℝ u p‖ₑ ^ 2 := by
   have hpu := continuous_partialFourier hu.continuous huc
   have hpd := continuous_partialFourier (continuous_vertDeriv hu) (hasCompactSupport_vertDeriv huc)
-  rw [lintegral_upperHalfSpace ((measurable_fderiv ℝ u).enorm.pow_const 2).aemeasurable]
+  rw [lintegral_upperHalfSpace ((measurable_fderiv ℝ u).eNorm.pow_const 2).aemeasurable]
   simp_rw [lintegral_enorm_fderiv_slice hu huc]
   have h1 : Measurable fun q : ℝ × E ↦ partialFourier u q.2 q.1 :=
     (hpu.comp (f := Prod.swap) continuous_swap).measurable

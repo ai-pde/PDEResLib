@@ -34,17 +34,17 @@ theorem supENorm_mono_fun (h : ∀ x ∈ A, ‖u x‖ₑ ≤ ‖v x‖ₑ) : sup
   supENorm_le fun x hx ↦ (h x hx).trans (le_supENorm hx)
 
 theorem supENorm_add_le : supENorm (fun x ↦ u x + v x) A ≤ supENorm u A + supENorm v A :=
-  supENorm_le fun _ hx ↦ (enorm_add_le _ _).trans (add_le_add (le_supENorm hx) (le_supENorm hx))
+  supENorm_le fun _ hx ↦ (eNorm_add_le _ _).trans (add_le_add (le_supENorm hx) (le_supENorm hx))
 
 theorem supENorm_sub_le : supENorm (fun x ↦ u x - v x) A ≤ supENorm u A + supENorm v A :=
-  supENorm_le fun _ hx ↦ (enorm_sub_le).trans (add_le_add (le_supENorm hx) (le_supENorm hx))
+  supENorm_le fun _ hx ↦ (eNorm_sub_le).trans (add_le_add (le_supENorm hx) (le_supENorm hx))
 
 theorem supENorm_neg : supENorm (fun x ↦ -u x) A = supENorm u A := by
-  unfold supENorm; simp only [enorm_neg]
+  unfold supENorm; simp only [eNorm_neg]
 
 theorem supENorm_mul_le : supENorm (fun x ↦ u x * v x) A ≤ supENorm u A * supENorm v A :=
   supENorm_le fun x hx ↦ by
-    rw [enorm_mul]; exact mul_le_mul' (le_supENorm hx) (le_supENorm hx)
+    rw [eNorm_mul]; exact mul_le_mul' (le_supENorm hx) (le_supENorm hx)
 
 end SupNorm
 
@@ -104,9 +104,9 @@ theorem holderSeminorm_mul_le :
   refine holderSeminorm_le fun x hx y hy hxy ↦ ?_
   have hsplit : edist (u x * v x) (u y * v y)
       ≤ ‖u x‖ₑ * edist (v x) (v y) + ‖v y‖ₑ * edist (u x) (u y) := by
-    rw [edist_eq_enorm_sub, edist_eq_enorm_sub, edist_eq_enorm_sub, ← enorm_mul, ← enorm_mul]
+    rw [eDist_eq_eNorm_sub, eDist_eq_eNorm_sub, eDist_eq_eNorm_sub, ← eNorm_mul, ← eNorm_mul]
     calc ‖u x * v x - u y * v y‖ₑ = ‖u x * (v x - v y) + v y * (u x - u y)‖ₑ := by ring_nf
-      _ ≤ ‖u x * (v x - v y)‖ₑ + ‖v y * (u x - u y)‖ₑ := enorm_add_le _ _
+      _ ≤ ‖u x * (v x - v y)‖ₑ + ‖v y * (u x - u y)‖ₑ := eNorm_add_le _ _
   calc edist (u x * v x) (u y * v y) / edist x y ^ γ
       ≤ (‖u x‖ₑ * edist (v x) (v y) + ‖v y‖ₑ * edist (u x) (u y)) / edist x y ^ γ := by
         gcongr
@@ -142,7 +142,7 @@ theorem enorm_le_supENorm_of_continuousOn_closure (hu : ContinuousOn u (closure 
   have h1 : Tendsto u (𝓝[A] x) (𝓝 (u x)) :=
     ((hu x hx).tendsto).mono_left (nhdsWithin_mono x subset_closure)
   have h2 : Tendsto (fun y ↦ ‖u y‖ₑ) (𝓝[A] x) (𝓝 ‖u x‖ₑ) :=
-    (continuous_enorm.tendsto _).comp h1
+    (continuous_eNorm.tendsto _).comp h1
   exact le_of_tendsto h2 (eventually_nhdsWithin_of_forall fun y hy ↦ le_supENorm hy)
 
 end HolderSpace

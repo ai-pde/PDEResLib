@@ -239,7 +239,7 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
     filter_upwards [isOpen_ball.mem_nhds (show p ∈ ball z R by rwa [mem_ball, dist_eq_norm])]
       with y hy
     have := hpmin (ball_subset_closedBall hy)
-    rw [Set.mem_setOf_eq, hF] at this
+    rw [Set.mem_ofPred_eq, hF] at this
     dsimp only at this
     linarith
   have hv := hu.2 p hp1 _ hψ he hle
@@ -445,7 +445,7 @@ theorem abp (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤
     rcases le_total (-u y) 0 with h | h
     · rw [max_eq_right h] at hgy; linarith
     · rw [max_eq_left h, neg_neg]
-  rw [h1, h2, eLpNorm_const_smul, Real.enorm_of_nonneg hC₁.le] at key
+  rw [h1, h2, eLpNorm_const_smul, Real.eNorm_of_nonneg hC₁.le] at key
   calc ENNReal.ofReal (max (-u x) 0)
       ≤ ENNReal.ofReal C₀ * (ENNReal.ofReal C₁ *
           eLpNorm (fun y ↦ max (f y) 0) d (volume.restrict (abpContact g))) := key

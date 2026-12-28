@@ -260,7 +260,7 @@ theorem besovEnergy_eq (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsR
     besovEnergy χ hs v =
       ∑' j, Besov.Cutoff.weight s j ^ 2 * ENNReal.ofReal (blockEnergy χ hs j v) := by
   simp_rw [besovEnergy, besovComp_sq χ hs hv, ofReal_blockEnergy χ hs hv, Finset.mul_sum]
-  exact (Summable.tsum_finsetSum fun _ _ ↦ ENNReal.summable).symm
+  exact (Summable.tsum_finsetSum fun _ _ ↦ CompleteLattice.summable).symm
 
 /-- If `(n : ℝ) / 2 + 1 < s`, then `blockEnergy χ hs j v` is nonnegative. -/
 theorem blockEnergy_nonneg (hs : (n : ℝ) / 2 + 1 < s) (j : ℕ) (v : 𝐇[n, m] s) :
@@ -359,7 +359,7 @@ theorem continuousOn_besovEnergy {a : AffineCoeff n m} (hs : (n : ℝ) / 2 + 1 <
     refine LipschitzWith.of_dist_le_mul fun u u' ↦ ?_
     rw [Real.dist_eq, dist_eq_norm, Real.coe_toNNReal _ hC.le]
     exact hL u u' i
-  exact ((hl.continuous.comp continuous_subtype_val).comp_continuousOn h.continuousOn).pow 2
+  exact ((hl.continuous.comp continuous_subtypeVal).comp_continuousOn h.continuousOn).pow 2
 
 /-! ### The commutator sum -/
 
@@ -382,7 +382,7 @@ omit χ in
 /-- `∑' j, ∑ p` belongs to `t, f p j = ∑ p ∈ t, ∑' j, f p j`. -/
 theorem tsum_finsetSum' {ι : Type*} (t : Finset ι) (f : ι → ℕ → ℝ≥0∞) :
     ∑' j, ∑ p ∈ t, f p j = ∑ p ∈ t, ∑' j, f p j :=
-  Summable.tsum_finsetSum fun _ _ ↦ ENNReal.summable
+  Summable.tsum_finsetSum fun _ _ ↦ CompleteLattice.summable
 
 omit χ in
 /-- The nonnegative extended-real value of `(∑ p ∈ t, f p)` is bounded above by `∑ p ∈ t,
@@ -442,7 +442,7 @@ theorem exists_tsum_blockComm_le (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 <
     refine ENNReal.sum_ne_top.2 fun k _ ↦ ENNReal.sum_ne_top.2 fun j' _ ↦
       ENNReal.sum_ne_top.2 fun i _ ↦ ENNReal.sum_ne_top.2 fun l _ ↦ ?_
     exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (ENNReal.mul_ne_top (ENNReal.mul_ne_top hCc enorm_ne_top) (by norm_num))
+      (ENNReal.mul_ne_top (ENNReal.mul_ne_top hCc eNorm_ne_top) (by norm_num))
   refine ⟨Kₑ.toReal, ENNReal.toReal_nonneg, fun v hv ↦ ?_⟩
   rw [ENNReal.ofReal_toReal hKfin]
   set L := lipNorm hs v
@@ -487,7 +487,7 @@ theorem exists_tsum_blockComm_le (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 <
           ENNReal.ofReal (Real.sqrt (blockEnergy χ hs j v)))
       ≤ ∑' j, ∑ k, ∑ j', ∑ i, ∑ l, ENNReal.ofReal |a.A1 k j' i l| *
           ((Besov.Cutoff.weight s j * D k j' l j) * y j) := by
-        refine ENNReal.tsum_le_tsum fun j ↦ ?_
+        refine tsum_le_tsum fun j ↦ ?_
         calc Besov.Cutoff.weight s j ^ 2 * (ENNReal.ofReal (blockComm a χ hs j v) *
               ENNReal.ofReal (Real.sqrt (blockEnergy χ hs j v)))
             ≤ Besov.Cutoff.weight s j ^ 2 * ((∑ k, ∑ j', ∑ i, ∑ l,
@@ -544,7 +544,7 @@ theorem tsum_lintegral_le {α : Type*} [MeasurableSpace α] (μ : Measure α)
       simp only [Finset.sum_range_succ]
       exact (add_le_add ih le_rfl).trans (le_lintegral_add _ _)
   exact ENNReal.tsum_le_of_sum_range_le fun N ↦
-    (h N).trans (lintegral_mono fun x ↦ ENNReal.sum_le_tsum _)
+    (h N).trans (lintegral_mono fun x ↦ sum_le_tsum _)
 
 /-- `B(t) ≤ B(0) + K ∫₀ᵗ ‖∇U‖_∞ B`. -/
 theorem exists_besovEnergy_le (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s) :
@@ -601,7 +601,7 @@ theorem exists_besovEnergy_le (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s)
         ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
         ENNReal.ofReal_ofNat]
       ring
-    simp_rw [e, mul_add, ENNReal.tsum_add]
+    simp_rw [e, mul_add, tsum_add]
     calc ∑' j, W j * (ENNReal.ofReal Cb * lipNorm hs v * ENNReal.ofReal (blockEnergy χ hs j v)) +
           ∑' j, W j * (2 * (ENNReal.ofReal (blockComm a χ hs j v) *
             ENNReal.ofReal (Real.sqrt (blockEnergy χ hs j v))))
@@ -623,13 +623,13 @@ theorem exists_besovEnergy_le (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s)
         besovEnergy_eq χ hs (hreal t)
     _ ≤ ∑' j, (W j * ENNReal.ofReal (blockEnergy χ hs j (w 0 : 𝐇[n, m] s)) +
           ∫⁻ τ in Ioc 0 t, W j * ENNReal.ofReal (f j τ)) := by
-        refine ENNReal.tsum_le_tsum fun j ↦ ?_
+        refine tsum_le_tsum fun j ↦ ?_
         rw [lintegral_const_mul' _ _ (hWne j), ← mul_add]
         gcongr
         exact hj j
     _ ≤ besovEnergy χ hs (w 0 : 𝐇[n, m] s) +
           ∫⁻ τ in Ioc 0 t, ∑' j, W j * ENNReal.ofReal (f j τ) := by
-        rw [ENNReal.tsum_add, ← besovEnergy_eq χ hs (hreal 0)]
+        rw [tsum_add, ← besovEnergy_eq χ hs (hreal 0)]
         gcongr
         exact tsum_lintegral_le _ _
     _ ≤ _ := by
@@ -745,7 +745,7 @@ theorem exists_tame_energy (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s) :
   have hsq : c ^ 2 * ‖w t‖ ^ 2 ≤ c ^ 2 * (C / c * ‖w 0‖ * Real.exp (K / 2 * Λ)) ^ 2 := by
     have e : c ^ 2 * (C / c * ‖w 0‖ * Real.exp (K / 2 * Λ)) ^ 2 =
         C ^ 2 * ‖w 0‖ ^ 2 * Real.exp (K * Λ) := by
-      rw [mul_pow, mul_pow, div_pow, ← Real.exp_nat_mul]
+      rw [mul_pow, mul_pow, div_pow, ← Real.exp_natCast_mul]
       field_simp
       ring_nf
     rw [e]

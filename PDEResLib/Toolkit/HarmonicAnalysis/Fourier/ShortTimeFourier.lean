@@ -107,29 +107,29 @@ theorem lintegral_enorm_sq_shortTimeFourier (w : 𝓢(E, ℂ)) (f : 𝓢(E, H)) 
   simp only [shortTimeFourier]
   rw [lintegral_enorm_sq_fourier_schwartz]
   congr 1 with y
-  rw [windowMul_apply, enorm_smul, mul_pow]
+  rw [windowMul_apply, eNorm_smul, mul_pow]
 
 /-- Plancherel for the short-time Fourier transform on the whole phase space. -/
 theorem lintegral_enorm_sq_shortTimeFourier_prod (w : 𝓢(E, ℂ)) (f : 𝓢(E, H)) :
     (∫⁻ z : E × E, ‖shortTimeFourier w f z‖ₑ ^ 2 ∂volume.prod volume) =
       (∫⁻ x, ‖w x‖ₑ ^ 2) * ∫⁻ y, ‖f y‖ₑ ^ 2 := by
-  have hc := (continuous_shortTimeFourier w f).enorm.measurable.pow_const 2
+  have hc := (continuous_shortTimeFourier w f).eNorm.measurable.pow_const 2
   rw [lintegral_prod _ hc.aemeasurable]
   simp_rw [lintegral_enorm_sq_shortTimeFourier]
   have hm : Measurable (fun z : E × E ↦ ‖w (z.2 - z.1)‖ₑ ^ 2 * ‖f z.2‖ₑ ^ 2) :=
-    ((w.continuous.enorm.measurable.comp (measurable_snd.sub measurable_fst)).pow_const 2).mul
-      ((f.continuous.enorm.measurable.comp measurable_snd).pow_const 2)
+    ((w.continuous.eNorm.measurable.comp (measurable_snd.sub measurable_fst)).pow_const 2).mul
+      ((f.continuous.eNorm.measurable.comp measurable_snd).pow_const 2)
   rw [lintegral_lintegral_swap hm.aemeasurable]
   have he (y : E) : (∫⁻ x, ‖w (y - x)‖ₑ ^ 2 * ‖f y‖ₑ ^ 2) =
       (∫⁻ x, ‖w x‖ₑ ^ 2) * ‖f y‖ₑ ^ 2 := by
     have hw : Measurable (fun x ↦ ‖w (y - x)‖ₑ ^ 2) :=
-      (w.continuous.enorm.measurable.comp (measurable_const.sub measurable_id)).pow_const 2
+      (w.continuous.eNorm.measurable.comp (measurable_const.sub measurable_id)).pow_const 2
     rw [lintegral_mul_const _ hw]
     exact congrArg (fun a ↦ a * ‖f y‖ₑ ^ 2)
       (lintegral_sub_left_eq_self (μ := volume) (fun u ↦ ‖w u‖ₑ ^ 2) y)
   change (∫⁻ y, ∫⁻ x, ‖w (y - x)‖ₑ ^ 2 * ‖f y‖ₑ ^ 2) = _
   simp_rw [he]
-  rw [lintegral_const_mul _ (f.continuous.enorm.measurable.pow_const 2)]
+  rw [lintegral_const_mul _ (f.continuous.eNorm.measurable.pow_const 2)]
 
 end Plancherel
 

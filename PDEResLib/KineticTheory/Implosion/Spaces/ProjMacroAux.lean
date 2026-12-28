@@ -227,7 +227,7 @@ theorem pdV_pdV_sqrtM1 (B' : Background) (s : ℝ) (j : Fin 3) (X V : Vel 3) :
     (EuclideanSpace.single j 1) = _
   rw [hP.fderiv]
   simp only [add_apply, smul_apply, smul_eq_mul, hS1,
-    PiLp.proj_apply, PiLp.single_apply, if_true]
+    PiLp.proj_apply, PiLp.single_apply, ite_true]
   ring
 
 /-- The multi-indices `0, eⱼ, 2eⱼ` of the representation of the basis. -/
@@ -389,8 +389,8 @@ theorem lintegral_bracket_pow_mu_lt_top (N : ℕ) :
     intro W
     have hmu : mu W = φ W := by rw [hφ]
     have hm0 : 0 ≤ mu W := by unfold mu maxwellian; positivity
-    rw [Real.enorm_eq_ofReal (by rw [← hmu]; exact hm0),
-      Real.enorm_eq_ofReal (by positivity), ← ENNReal.ofReal_add (by rw [← hmu]; exact hm0)
+    rw [Real.eNorm_eq_ofReal (by rw [← hmu]; exact hm0),
+      Real.eNorm_eq_ofReal (by positivity), ← ENNReal.ofReal_add (by rw [← hmu]; exact hm0)
       (by positivity), ← ENNReal.ofReal_mul (by positivity), Real.norm_eq_abs,
       abs_of_nonneg (by rw [← hmu]; exact hm0), ← hmu]
     refine ENNReal.ofReal_le_ofReal ?_
@@ -416,7 +416,7 @@ theorem lintegral_bracket_pow_mu_lt_top (N : ℕ) :
         lintegral_mono hle
     _ = ENNReal.ofReal (2 ^ (2 * N)) * ((∫⁻ W, ‖φ W‖ₑ) + ∫⁻ W, ‖‖W‖ ^ (2 * N) * ‖φ W‖‖ₑ) := by
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-          lintegral_add_left φ.continuous.enorm.measurable]
+          lintegral_add_left φ.continuous.eNorm.measurable]
     _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.add_lt_top.2 ⟨h0, h1⟩)
 
 /-- **BCGJVY Lemma C.12, (C.20), (C.24)**: the weighted derivatives of the basis are uniformly
@@ -726,7 +726,7 @@ theorem LDX.dXL_Iv {h : PhaseFn} (hh : LDX h) (l : List (Fin 3)) :
     show fderiv ℝ (dXL l (Iv h)) X (EuclideanSpace.single i 1) = _
     rw [ih, (hh.ddLs l).fderiv_apply]
     simp only [PiLp.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true]
+      Finset.mem_univ, ite_true]
     rfl
 
 end FMAux
@@ -1015,19 +1015,19 @@ theorem ofReal_sq_integral_mul_le {g h : Vel 3 → ℝ} (hg : Continuous g) (hh 
       (∫⁻ W, ENNReal.ofReal (g W ^ 2)) * ∫⁻ W, ENNReal.ofReal (h W ^ 2) := by
   have hsq : ∀ x : ℝ, ENNReal.ofReal (x ^ 2) = ‖x‖ₑ ^ (2 : ℝ) := by
     intro x
-    rw [Real.enorm_eq_ofReal_abs, ← sq_abs, ENNReal.ofReal_pow (abs_nonneg _),
+    rw [Real.eNorm_eq_ofReal_abs, ← sq_abs, ENNReal.ofReal_pow (abs_nonneg _),
       ENNReal.rpow_two]
   have h1 : ‖∫ W, g W * h W‖ₑ ≤ (∫⁻ W, ‖g W‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) *
       (∫⁻ W, ‖h W‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-    refine (enorm_integral_le_lintegral_enorm _).trans ?_
+    refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
     have e : ∀ W, ‖g W * h W‖ₑ = (‖g W‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) *
         (‖h W‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
       intro W
-      rw [enorm_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
+      rw [eNorm_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
       norm_num
     simp_rw [e]
-    exact ENNReal.lintegral_mul_norm_pow_le (hg.enorm.measurable.pow_const _).aemeasurable
-      (hh.enorm.measurable.pow_const _).aemeasurable (by norm_num) (by norm_num) (by norm_num)
+    exact ENNReal.lintegral_mul_norm_pow_le (hg.eNorm.measurable.pow_const _).aemeasurable
+      (hh.eNorm.measurable.pow_const _).aemeasurable (by norm_num) (by norm_num) (by norm_num)
   rw [hsq]
   simp_rw [hsq]
   calc ‖∫ W, g W * h W‖ₑ ^ (2 : ℝ)
@@ -1046,7 +1046,7 @@ theorem ofReal_sq_integral_sum_le {ι : Type*} (s : Finset ι) (g h : ι → Vel
       ∑ t ∈ s, (∫⁻ W, ENNReal.ofReal (g t W ^ 2)) * ∫⁻ W, ENNReal.ofReal (h t W ^ 2) := by
   have hsq : ∀ x : ℝ, ENNReal.ofReal (x ^ 2) = ‖x‖ₑ ^ (2 : ℝ) := by
     intro x
-    rw [Real.enorm_eq_ofReal_abs, ← sq_abs, ENNReal.ofReal_pow (abs_nonneg _),
+    rw [Real.eNorm_eq_ofReal_abs, ← sq_abs, ENNReal.ofReal_pow (abs_nonneg _),
       ENNReal.rpow_two]
   set x : ι → ℝ≥0∞ := fun t ↦ (∫⁻ W, ‖g t W‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) *
       (∫⁻ W, ‖h t W‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)
@@ -1055,17 +1055,17 @@ theorem ofReal_sq_integral_sum_le {ι : Type*} (s : Finset ι) (g h : ι → Vel
     have e : ∀ W, ‖g t W * h t W‖ₑ = (‖g t W‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) *
         (‖h t W‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
       intro W
-      rw [enorm_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
+      rw [eNorm_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
       norm_num
     simp_rw [e]
-    exact ENNReal.lintegral_mul_norm_pow_le ((hg t).enorm.measurable.pow_const _).aemeasurable
-      ((hh t).enorm.measurable.pow_const _).aemeasurable (by norm_num) (by norm_num) (by norm_num)
+    exact ENNReal.lintegral_mul_norm_pow_le ((hg t).eNorm.measurable.pow_const _).aemeasurable
+      ((hh t).eNorm.measurable.pow_const _).aemeasurable (by norm_num) (by norm_num) (by norm_num)
   have h1 : ‖∫ W, ∑ t ∈ s, g t W * h t W‖ₑ ≤ ∑ t ∈ s, x t := by
-    refine (enorm_integral_le_lintegral_enorm _).trans ?_
+    refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
     calc ∫⁻ W, ‖∑ t ∈ s, g t W * h t W‖ₑ ≤ ∫⁻ W, ∑ t ∈ s, ‖g t W * h t W‖ₑ :=
-          lintegral_mono fun W ↦ enorm_sum_le _ _
+          lintegral_mono fun W ↦ eNorm_sum_le _ _
       _ = ∑ t ∈ s, ∫⁻ W, ‖g t W * h t W‖ₑ :=
-          lintegral_finsetSum _ fun t _ ↦ (((hg t).mul (hh t)).enorm).measurable
+          lintegral_finsetSum _ fun t _ ↦ (((hg t).mul (hh t)).eNorm).measurable
       _ ≤ _ := Finset.sum_le_sum fun t _ ↦ hx t
   have hxx : ∀ t, x t ^ (2 : ℝ) = (∫⁻ W, ENNReal.ofReal (g t W ^ 2)) *
       ∫⁻ W, ENNReal.ofReal (h t W ^ 2) := by

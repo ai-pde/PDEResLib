@@ -95,9 +95,9 @@ theorem continuous_commMat (hχ : IsRadialCutoff χ) (R0 s : ℝ) :
   change Continuous (fun X ↦ cplEnt
     (fun a ↦ fderiv ℝ (modSound P χ R0 s) X (e3 a)) i j)
   by_cases hi : (i : ℕ) < 3
-  · simp only [cplEnt, dif_pos hi]
+  · simp only [cplEnt, dite_eq_left hi]
     exact continuous_if_const _ (fun _ ↦ hg _) fun _ ↦ continuous_const
-  · simp only [cplEnt, dif_neg hi]
+  · simp only [cplEnt, dite_eq_right hi]
     refine continuous_if_const _ (fun _ ↦ ?_) fun _ ↦ continuous_const
     by_cases hj : (j : ℕ) < 3
     · simp only [hj, dite_true]; exact hg _
@@ -616,33 +616,33 @@ theorem sGood_zMat {gU : R3 → Fin 3 → Fin 3 → ℝ} {divU EC ratio : R3 →
   · by_cases hj : (j : ℕ) < 3
     · simp only [hi, hj, dite_true]
       by_cases hij : i = j
-      · simp only [hij, if_true]
+      · simp only [hij, ite_true]
         exact mono ((hd0.sub hEC).sub (hgU _ _)) (by norm_num [abs_of_pos])
-      · simp only [hij, if_false]
+      · simp only [hij, ite_false]
         exact mono (z.sub (hgU _ _)) (by norm_num)
     · simp only [hi, hj, dite_true, dite_false]
       by_cases hj3 : j = 3
-      · simp only [hj3, if_true]
+      · simp only [hj3, ite_true]
         exact mono (((hdCs _).const_mul (-2)).add (h3 _)) (by norm_num [abs_of_pos])
-      · simp only [hj3, if_false]
+      · simp only [hj3, ite_false]
         exact mono (h3 _) (by norm_num)
   · by_cases hi3 : i = 3
     · by_cases hj : (j : ℕ) < 3
-      · simp only [hj, hi3, dite_true, if_true]
+      · simp only [hj, hi3, dite_true, ite_true]
         exact mono ((hdCs _).neg.sub ((hEU _).const_mul _)) (by norm_num [abs_of_pos])
       · by_cases hj3 : j = 3
-        · simp only [hi3, hj3, if_true]
+        · simp only [hi3, hj3, ite_true]
           exact mono (((z.congr (funext fun Y ↦ by ring)).sub hdiv).sub (hEC.const_mul 2))
             (by norm_num)
-        · simp only [hj, hi3, hj3, dite_false, if_true, if_false]
+        · simp only [hj, hi3, hj3, dite_false, ite_true, ite_false]
           exact mono z (by norm_num)
     · by_cases hj : (j : ℕ) < 3
-      · simp only [hi, hj, hi3, dite_true, dite_false, if_false]
+      · simp only [hi, hj, hi3, dite_true, dite_false, ite_false]
         exact mono ((hEU _).const_mul _) (by norm_num [abs_of_pos])
       · by_cases hj3 : j = 3
-        · simp only [hi, hi3, hj3, dite_false, if_true, if_false]
+        · simp only [hi, hi3, hj3, dite_false, ite_true, ite_false]
           exact mono (hEC.const_mul 2) (by norm_num)
-        · simp only [hi, hj, hi3, hj3, dite_false, if_false]
+        · simp only [hi, hj, hi3, hj3, dite_false, ite_false]
           exact mono ((z.congr (funext fun Y ↦ by ring)).sub hdiv) (by norm_num)
 
 /-- `‖Dⁿ(Y ↦ Df(Y)v)‖ ≤ ‖v‖ ‖Dⁿ⁺¹f‖`. -/
@@ -727,7 +727,7 @@ theorem zMat_cv (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC : Fin 3 �
   unfold zMat
   by_cases hi : (i : ℕ) < 3 <;> by_cases hj : (j : ℕ) < 3 <;>
     simp only [hi, hj, dite_true, dite_false]
-  · by_cases hij : i = j <;> simp only [hij, if_true, if_false] <;> ring
+  · by_cases hij : i = j <;> simp only [hij, ite_true, ite_false] <;> ring
   · have : i ≠ j := fun h ↦ hj (h ▸ hi)
     have hi3 : i ≠ 3 := fun h ↦ by subst h; simp at hi
     by_cases hj3 : j = 3 <;> simp [hj3, this, hi3]
@@ -965,7 +965,7 @@ theorem norm_transport_err_le {V : R3 → St5} (hV : ContDiff ℝ ∞ V) (hS : R
           (if m = j then ((P.cx + lam : ℝ) : ℂ) * pd m (pd j V) X c else 0) +
             (mu : ℂ) * ((X m : ℂ) * X j * pd m (pd j V) X c) := fun j m ↦ by
       by_cases h : m = j <;> simp [h] <;> ring
-    simp only [e1, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+    simp only [e1, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
       ← Finset.mul_sum]
     rw [← lap_apply_eq]
     have hmu : mu * ‖X‖ ^ 2 = deriv P.U ‖X‖ - lam := by
@@ -1063,7 +1063,7 @@ theorem norm_cs_err_le {Cf : R3 → ℝ} {G : ℝ → ℝ} (hC : ∀ Y, Cf Y = G
   · obtain ⟨i, rfl⟩ : ∃ i : Fin 3, c = uIdx i := ⟨⟨c, hc⟩, by ext; simp [uIdx]⟩
     simp only [Sm_apply_u, mul_ite, mul_zero, cpl_apply_u]
     rw [Finset.sum_comm]
-    simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     -- angular identity `X_m g_i = X_i g_m`
     have hang : ∀ m i : Fin 3, X m * g i = X i * g m := fun m i ↦ by
       have := fderiv_radial_angular hC hd m i
@@ -1109,7 +1109,7 @@ theorem norm_cs_err_le {Cf : R3 → ℝ} {G : ℝ → ℝ} (hC : ∀ Y, Cf Y = G
     · subst hc3
       have h3 : ∀ x : Fin 3, ((3 : Fin 5) = uIdx x) = False := fun x ↦
         eq_false (uIdx_ne_three x).symm
-      simp only [Sm_apply, h3, if_false, if_true, cpl_apply_3]
+      simp only [Sm_apply, h3, ite_false, ite_true, cpl_apply_3]
       have : ∑ j : Fin 3, ∑ m : Fin 3, (g m : ℂ) * pd m (pd j V) X (uIdx j) -
           ∑ j : Fin 3, (g j : ℂ) * lap V X (uIdx j) = 0 := by
         rw [Finset.sum_comm]

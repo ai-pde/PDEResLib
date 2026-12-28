@@ -62,7 +62,7 @@ theorem integral_integral_swap_triangle {W : ℝ → ℝ → ℝ} {t : ℝ} (ht 
       have h0 : ∀ σ, G (σ, s) = 0 := by
         intro σ
         simp only [G, indicator]
-        rw [if_neg]
+        rw [ite_eq_right]
         intro h
         exact hs ⟨h.1, le_of_lt (h.2.1.trans h.2.2)⟩
       simp [h0]
@@ -88,7 +88,7 @@ theorem integral_integral_swap_triangle {W : ℝ → ℝ → ℝ} {t : ℝ} (ht 
       have h0 : ∀ s, G (σ, s) = 0 := by
         intro s
         simp only [G, indicator]
-        rw [if_neg]
+        rw [ite_eq_right]
         intro h
         exact hσ' ⟨h.1.trans h.2.1, h.2.2.le⟩
       simp [h0]
@@ -115,7 +115,7 @@ theorem integrableOn_triangle_of_bound {W : ℝ → ℝ → ℝ} {t C : ℝ} (_h
   have hslice_zero : ∀ σ, σ ∉ Ioo 0 t → ∀ s, G (σ, s) = 0 := by
     intro σ hσ s
     simp only [G, indicator]
-    rw [if_neg]
+    rw [ite_eq_right]
     intro h
     exact hσ ⟨h.1.trans h.2.1, h.2.2⟩
   have hbnd_int : ∀ σ ∈ Ioo 0 t,

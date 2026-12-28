@@ -116,7 +116,7 @@ theorem MemWeightedWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le (hp1 : 1 �
     _ = _ := by
         simp only [eLpNorm_norm _ (hsm _)]
         rcases le_or_gt 0 M with hM0 | hM0
-        · rw [Real.enorm_of_nonneg hM0]
+        · rw [Real.eNorm_of_nonneg hM0]
         · have hΩ : (Ω : Set E) = ∅ := Set.eq_empty_of_forall_notMem fun x hx ↦
             absurd ((norm_nonneg _).trans (hM 0 (Nat.zero_le _) x hx)) (not_le.2 hM0)
           have h0 : w.measure μ = 0 := by
@@ -299,11 +299,11 @@ private theorem norm_derivLp_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
       ENNReal.ofReal ‖u‖ := fun i hi ↦ by
     refine (eLpNorm_mono (u.memWeightedWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable
       (fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _)).trans ?_
-    rw [← eLpNorm_congr_ae (coeFn_derivLp i hi u), ← Lp.enorm_def, ← ofReal_norm]
+    rw [← eLpNorm_congr_ae (coeFn_derivLp i hi u), ← Lp.eNorm_def, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (norm_derivLp_le i hi u)
   have h1 : ‖derivLp j hj v‖ₑ ≤ ENNReal.ofReal (√((finrank ℝ E : ℝ) ^ j)) *
       (ENNReal.ofReal M * ∑ _s : Finset (Fin j), ENNReal.ofReal ‖u‖) := by
-    rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_derivLp j hj v)]
+    rw [Lp.eNorm_def, eLpNorm_congr_ae (coeFn_derivLp j hj v)]
     have hm := FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
       (v.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
     refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun x ↦

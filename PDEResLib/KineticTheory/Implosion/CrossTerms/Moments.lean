@@ -277,12 +277,12 @@ theorem exists_abs_integral_mul_le_of_abs_le_kerW (hQ : TransportAdmissible Q B.
       ((∫⁻ V, ENNReal.ofReal (Λ V * F V ^ 2)) ^ (1 / 2 : ℝ) *
         (∫⁻ V, ENNReal.ofReal (w V ^ 2)) ^ (1 / 2 : ℝ)) := by
     calc ENNReal.ofReal |∫ V, F V * K V| = ‖∫ V, F V * K V‖ₑ :=
-          (Real.enorm_eq_ofReal_abs _).symm
-      _ ≤ ∫⁻ V, ‖F V * K V‖ₑ := enorm_integral_le_lintegral_enorm _
+          (Real.eNorm_eq_ofReal_abs _).symm
+      _ ≤ ∫⁻ V, ‖F V * K V‖ₑ := eNorm_integral_le_lintegral_eNorm _
       _ ≤ ∫⁻ V, ENNReal.ofReal (A * C0) * (ENNReal.ofReal (Λ V * F V ^ 2) ^ (1 / 2 : ℝ) *
             ENNReal.ofReal (w V ^ 2) ^ (1 / 2 : ℝ)) := by
           refine lintegral_mono fun V ↦ ?_
-          rw [Real.enorm_eq_ofReal_abs,
+          rw [Real.eNorm_eq_ofReal_abs,
             ENNReal.ofReal_rpow_of_nonneg (by have := hΛ V; positivity) (by norm_num),
             ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num),
             ← ENNReal.ofReal_mul (Real.rpow_nonneg (by have := hΛ V; positivity) _),

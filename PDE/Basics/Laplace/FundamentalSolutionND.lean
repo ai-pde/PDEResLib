@@ -44,7 +44,7 @@ lemma fundamentalSolution_two (x : E 2) :
 lemma fundamentalSolution_of_three_le {N : ℕ} (hN : 3 ≤ N) (x : E N) :
     fundamentalSolution N x =
       -(1 / ((N : ℝ) * ((N : ℝ) - 2) * unitBallVolume N * ‖x‖ ^ (N - 2))) := by
-  rw [fundamentalSolution, if_neg (by omega)]
+  rw [fundamentalSolution, ite_eq_right (by omega)]
 
 /-- The unit-ball volume is positive (any dimension). -/
 lemma unitBallVolume_pos (N : ℕ) : 0 < unitBallVolume N :=

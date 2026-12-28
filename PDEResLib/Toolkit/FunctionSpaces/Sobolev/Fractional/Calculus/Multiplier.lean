@@ -191,9 +191,9 @@ private theorem fracDiffENorm_smul_le_aux (hp : 1 ≤ p) (hp' : p ≠ ⊤) {Ω V
   refine (eLpNorm_mono_eNorm_ae (g := ((M : ℝ) • fun z ↦ ‖fracDiffQuot p s g z‖) +
     fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖) ((hφm.smul hg).fracDiffQuot p s) (hpt.mono fun z hz ↦ ?_)).trans
     ((eLpNorm_add_le hp).trans (add_le_add ?_ ?_))
-  · rw [← ofReal_norm, Real.enorm_eq_ofReal_abs]
+  · rw [← ofReal_norm, Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
-  · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.enorm_eq_ofReal M.coe_nonneg,
+  · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.eNorm_eq_ofReal M.coe_nonneg,
       ENNReal.ofReal_coe_nnreal]
   · rw [mul_comm]
     exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self (by fun_prop) hg hk
@@ -319,7 +319,7 @@ theorem fracDiffENorm_univ_smul_le_of_thickening_subset (hp : 1 ≤ p) (hp' : p 
     · have hk' := eLpNorm_fracLipKernel_le (μ := μ) hp₀ hp' hs (inv_nonneg.2 hδ.le) zero_le_one
       rw [Real.one_rpow, mul_one, Real.inv_rpow hδ.le, ← Real.rpow_neg hδ.le] at hk'
       rw [eLpNorm_const_smul, eLpNorm_indicator_eq_eLpNorm_restrict hU.nullMeasurableSet,
-        Real.enorm_eq_ofReal M.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+        Real.eNorm_eq_ofReal M.coe_nonneg, ENNReal.ofReal_coe_nnreal]
       exact mul_le_mul_right hk' _
   -- the symmetry `‖Q(y, x)‖ = ‖Q(x, y)‖`
   have hswap : ∀ z : E × E, ‖Q z.swap‖ₑ ^ p.toReal = ‖Q z‖ₑ ^ p.toReal := fun z ↦ by
@@ -370,7 +370,7 @@ theorem fracDiffENorm_rpow_le_of_support_subset (hp₀ : p ≠ 0) (hp : p ≠ �
   set K' := toMeasurable μ K
   have hK' : MeasurableSet K' := measurableSet_toMeasurable μ K
   set k : E → ℝ≥0∞ := fun h ↦ ‖fracLipKernel p s L (2 * M) h‖ₑ ^ p.toReal
-  have hk : Measurable k := ((measurable_fracLipKernel _ _ _ _).enorm).pow_const _
+  have hk : Measurable k := ((measurable_fracLipKernel _ _ _ _).eNorm).pow_const _
   set χ := K'.indicator (1 : E → ℝ≥0∞)
   have hχ : Measurable χ := measurable_one.indicator hK'
   have hpt : ∀ z : E × E, ‖fracDiffQuot p s g z‖ₑ ^ p.toReal ≤ (χ z.1 + χ z.2) * k (z.1 - z.2) := by
@@ -381,7 +381,7 @@ theorem fracDiffENorm_rpow_le_of_support_subset (hp₀ : p ≠ 0) (hp : p ≠ �
         · exact (indicator_of_mem hz (1 : E → ℝ≥0∞)).symm.le.trans le_self_add
         · exact (indicator_of_mem hz (1 : E → ℝ≥0∞)).symm.le.trans le_add_self
       refine le_trans ?_ (le_mul_of_one_le_left (by positivity) h1)
-      refine ENNReal.rpow_le_rpow (enorm_le_iff_norm_le.2 ?_) hq.le
+      refine ENNReal.rpow_le_rpow (eNorm_le_iff_norm_le.2 ?_) hq.le
       refine (norm_fracDiffQuot_le_fracLipKernel (hgL.norm_sub_le _ _) ?_).trans
         (Real.le_norm_self _)
       calc ‖g z.1 - g z.2‖ ≤ ‖g z.1‖ + ‖g z.2‖ := norm_sub_le _ _
@@ -460,7 +460,7 @@ theorem enorm_fracLipKernel_rpow_le (hp₀ : p ≠ 0) (hp : p ≠ ⊤) (L B : �
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
   rcases eq_or_ne h 0 with rfl | h0
   · simp [fracLipKernel, ENNReal.zero_rpow_of_pos hq]
-  have hr0 : ‖h‖ₑ ≠ 0 := enorm_ne_zero.2 h0
+  have hr0 : ‖h‖ₑ ≠ 0 := eNorm_ne_zero.2 h0
   rw [enorm_fracLipKernel_rpow hp₀ hp L.coe_nonneg B.coe_nonneg, div_eq_mul_inv,
     ← ENNReal.rpow_neg]
   split_ifs
@@ -471,7 +471,7 @@ theorem enorm_fracLipKernel_rpow_le (hp₀ : p ≠ 0) (hp : p ≠ ⊤) (L B : �
       _ = _ := by
           rw [ENNReal.ofReal_mul L.coe_nonneg, ENNReal.ofReal_coe_nnreal, ofReal_norm,
             ENNReal.mul_rpow_of_nonneg _ _ hq.le, mul_assoc,
-            ← ENNReal.rpow_add _ _ hr0 enorm_ne_top]
+            ← ENNReal.rpow_add _ _ hr0 eNorm_ne_top]
           congr 2
           ring
   · gcongr

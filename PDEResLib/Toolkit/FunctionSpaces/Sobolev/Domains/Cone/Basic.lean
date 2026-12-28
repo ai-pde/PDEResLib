@@ -207,12 +207,12 @@ theorem isClosed_setOf_finiteCone_subset (U : Set E) (d : E) (h θ : ℝ) :
     IsClosed {x : E | finiteCone x d h θ ⊆ U} := by
   rw [← isOpen_compl_iff, Metric.isOpen_iff]
   intro x hx
-  simp only [mem_compl_iff, mem_setOf_eq, not_subset] at hx
+  simp only [mem_compl_iff, mem_ofPred_eq, not_subset] at hx
   obtain ⟨_, ⟨t, ht, w, hw, rfl⟩, hy⟩ := hx
   have hw' : ‖w - d‖ < θ := by rwa [mem_ball, dist_eq_norm] at hw
   refine ⟨t * (θ - ‖w - d‖), mul_pos ht.1 (by linarith), fun x' hx' ↦ ?_⟩
   rw [mem_ball, dist_eq_norm, ← norm_neg, neg_sub] at hx'
-  simp only [mem_compl_iff, mem_setOf_eq, not_subset]
+  simp only [mem_compl_iff, mem_ofPred_eq, not_subset]
   refine ⟨_, ⟨t, ht, _, add_inv_smul_mem_ball ht.1 hx', rfl⟩, ?_⟩
   rwa [smul_add_inv_smul ht.1, show x' + (t • w + (x - x')) = x + t • w by abel]
 

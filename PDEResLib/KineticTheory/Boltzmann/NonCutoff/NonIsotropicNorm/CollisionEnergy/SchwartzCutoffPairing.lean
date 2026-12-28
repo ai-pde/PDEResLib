@@ -66,19 +66,19 @@ theorem HasAngularTailBound.integrable_incoming_schwartz_angularTruncation
       (f.continuous.measurable.comp measurable_fst.snd).mul
         (g.continuous.measurable.comp measurable_fst.fst)
     exact (hB.smul hfg).aestronglyMeasurable, ?_⟩
-  apply hasFiniteIntegral_iff_enorm.mpr
+  apply hasFiniteIntegral_iff_eNorm.mpr
   have hpt (x : Z) : ‖J.B (x.1.1 - x.1.2) x.2 • (f x.1.2 * g x.1.1)‖ₑ ≤
       F x.1 * D x := by
     have hu : ‖U x.1‖ₑ = ENNReal.ofReal (U x.1) := by
       rw [← ofReal_norm, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
-    rw [enorm_smul, ← ofReal_norm, Real.norm_of_nonneg (J.B_nonneg _ _)]
+    rw [eNorm_smul, ← ofReal_norm, Real.norm_of_nonneg (J.B_nonneg _ _)]
     dsimp only [CollisionKernel.B, D, F]
     rw [ENNReal.ofReal_mul (J.kin_nonneg _)]
     have hh : ENNReal.ofReal (J.kin ‖x.1.1 - x.1.2‖) ≤
         ENNReal.ofReal A * ENNReal.ofReal (U x.1) := by
       rw [← ENNReal.ofReal_mul hA]
       exact ENNReal.ofReal_le_ofReal (hkin _ (norm_nonneg _))
-    rw [enorm_mul (f x.1.2 * g x.1.1), hu]
+    rw [eNorm_mul (f x.1.2 * g x.1.1), hu]
     exact (mul_le_mul_left (mul_le_mul_left hh _) _).trans_eq (by ac_rfl)
   refine (lintegral_mono hpt).trans_lt ?_
   have hFD : Measurable (fun x : Z ↦ F x.1 * D x) :=
@@ -94,6 +94,6 @@ theorem HasAngularTailBound.integrable_incoming_schwartz_angularTruncation
   unfold F
   rw [lintegral_const_mul _ hFm]
   exact ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (hasFiniteIntegral_iff_enorm.mp hInt.hasFiniteIntegral)) hT.lt_top
+    (hasFiniteIntegral_iff_eNorm.mp hInt.hasFiniteIntegral)) hT.lt_top
 
 end KineticTheory.Boltzmann.NonCutoff

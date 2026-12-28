@@ -55,7 +55,7 @@ equals the squared norm of `u`. -/
 private theorem lintegral_Lp_sq_toReal (u : H) :
     (∫⁻ v, ENNReal.ofReal (u v ^ 2)) ≠ ⊤ ∧ (∫⁻ v, ENNReal.ofReal (u v ^ 2)).toReal = ‖u‖ ^ 2 := by
   have he (v : Vel d) : ENNReal.ofReal (u v ^ 2) = ‖u v‖ₑ ^ (2 : ℕ) := by
-    rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
+    rw [← eNorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
   constructor
   · simp_rw [he]
     rw [← eLpNorm_two_sq (by fun_prop)]

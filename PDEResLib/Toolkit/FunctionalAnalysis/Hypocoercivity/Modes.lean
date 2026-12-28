@@ -187,11 +187,11 @@ noncomputable def lp.diagonal (A : ι → H →L[𝕜] H) {C : ℝ} (hC : 0 ≤ 
       map_add' := fun x y ↦ by
         ext i
         change A i ((x + y : lp (fun _ : ι ↦ H) 2) i) = A i (x i) + A i (y i)
-        rw [lp.coeFn_add, Pi.add_apply, map_add]
+        rw [FunLike.coe_add, Pi.add_apply, map_add]
       map_smul' := fun c x ↦ by
         ext i
         change A i ((c • x : lp (fun _ : ι ↦ H) 2) i) = c • A i (x i)
-        rw [lp.coeFn_smul, Pi.smul_apply, map_smul] }
+        rw [FunLike.coe_smul, Pi.smul_apply, map_smul] }
     C fun x ↦ norm_le_of_forall_norm_le hC fun i ↦
       ((A i).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hA i) (norm_nonneg _))
 
@@ -265,7 +265,7 @@ private theorem continuousOn_diagonalOp (x : lp (fun _ : ι ↦ H) 2) :
       ?_).symm
     congr 1
     ext1 i
-    rw [lp.coeFn_sub, Pi.sub_apply, diagonalOp_apply S hS ht, diagonalOp_apply S hS ht₀]
+    rw [FunLike.coe_sub, Pi.sub_apply, diagonalOp_apply S hS ht, diagonalOp_apply S hS ht₀]
   simpa [Real.sqrt_sq (norm_nonneg _)] using hsq.sqrt
 
 /-- **The diagonal semigroup** `(S t x)(i) = S i t (x i)` on `ℓ²(ι; H)` of a uniformly bounded
@@ -341,7 +341,7 @@ theorem lintegral_enorm_sq_le_of_le_exp {f : V → E} {g : V → F} {C c M t : �
     have hg2 : ‖g ξ‖ ^ 2 ≤ C ^ 2 * Real.exp (-(2 * (c * t * ρ))) * ‖f ξ‖ ^ 2 := by
       have h := pow_le_pow_left₀ (norm_nonneg _) (hg ξ) 2
       have he : Real.exp (-(c * t * ρ)) ^ 2 = Real.exp (-(2 * (c * t * ρ))) := by
-        rw [← Real.exp_nat_mul]; ring_nf
+        rw [← Real.exp_natCast_mul]; ring_nf
       calc ‖g ξ‖ ^ 2 ≤ (C * Real.exp (-(c * t * ρ)) * ‖f ξ‖) ^ 2 := h
         _ = C ^ 2 * Real.exp (-(2 * (c * t * ρ))) * ‖f ξ‖ ^ 2 := by rw [← he]; ring
     have hreal : ‖g ξ‖ ^ 2 ≤ C ^ 2 * M ^ 2 * Real.exp (-(c * t) * r ^ 2) +

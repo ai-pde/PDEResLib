@@ -184,14 +184,14 @@ private def pertSol (x : X) (τ : ℝ) : ℝ → X :=
 
 /-- The constructed perturbed trajectory satisfies the perturbed integral equation. -/
 private theorem pertSol_spec (x : X) {τ : ℝ} (h : 0 ≤ τ) : PertSol T B x τ (pertSol T B x τ) := by
-  rw [pertSol, dif_pos h]; exact Classical.choose_spec (pert_exists T B x h)
+  rw [pertSol, dite_eq_left h]; exact Classical.choose_spec (pert_exists T B x h)
 
 /-- `S t x`, the value at `t` of the solution on `[0, t]`. -/
 private def pertFun (t : ℝ) (x : X) : X := pertSol T B x t t
 
 /-- If `t < 0`, then `pertFun T B t x` vanishes. -/
 private theorem pertFun_neg {t : ℝ} (h : t < 0) (x : X) : pertFun T B t x = 0 := by
-  rw [pertFun, pertSol, dif_neg (not_le.2 h)]
+  rw [pertFun, pertSol, dite_eq_right (not_le.2 h)]
 
 /-- If `0 ≤ t` and `t ≤ τ`, then `pertFun T B t x` equals `pertSol T B x τ t`. -/
 private theorem pertFun_eq (x : X) {t τ : ℝ} (ht : 0 ≤ t) (htτ : t ≤ τ) :

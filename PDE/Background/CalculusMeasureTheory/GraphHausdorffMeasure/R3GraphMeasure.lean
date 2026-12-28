@@ -601,8 +601,8 @@ theorem sphere_area (x : E3') {r : ℝ} (hr : 0 < r) :
   rw [himg, MeasureTheory.euclideanHausdorffMeasure_homothety_image 2 x hr.ne',
     htrans, hiso.euclideanHausdorffMeasure_image, sphere_area_unit]
   -- `‖r‖₊² • 4π = 4πr²` in `ℝ≥0∞`.
-  rw [ENNReal.smul_def, smul_eq_mul, ENNReal.coe_pow, ← enorm_eq_nnnorm,
-    Real.enorm_eq_ofReal_abs, abs_of_pos hr,
+  rw [ENNReal.smul_def, smul_eq_mul, ENNReal.coe_pow, ← eNorm_eq_nnNorm,
+    Real.eNorm_eq_ofReal_abs, abs_of_pos hr,
     ← ENNReal.ofReal_pow hr.le, ← ENNReal.ofReal_mul (by positivity)]
   congr 1
   ring
@@ -614,7 +614,7 @@ depends on the normalization constant (`GraphArea.Normalization`). -/
 theorem sphere_hausdorffMeasure_unit :
     μH[2] (Metric.sphere (0 : E3') 1) = 16 := by
   have h := sphere_area_unit
-  rw [euclideanHausdorffMeasure_two_eq, Measure.smul_apply, smul_eq_mul] at h
+  rw [euclideanHausdorffMeasure_two_eq, smul_apply, smul_eq_mul] at h
   have hne : ENNReal.ofReal (Real.pi / 4) ≠ 0 := by
     rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]
     positivity

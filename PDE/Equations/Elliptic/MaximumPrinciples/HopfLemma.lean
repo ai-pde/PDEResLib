@@ -199,7 +199,7 @@ private lemma ellipticOp_hopfBarrier_neg
         - (if i = j then φ y lam x * (2 * lam) * A x i j else 0) := by
       intro j; rw [hentry i j]; split <;> ring
     simp_rw [this, Finset.sum_sub_distrib, ← Finset.mul_sum,
-      Finset.sum_ite_eq Finset.univ i, if_pos (Finset.mem_univ _)]
+      Finset.sum_ite_eq Finset.univ i, ite_eq_left (Finset.mem_univ _)]
   have h_trace : ∑ i, ∑ j, A x i j * hessianEntry (hopfBarrier y r lam) x i j =
       φ y lam x * (4 * lam ^ 2) * (∑ i, (x - y) i * ∑ j, A x i j * (x - y) j)
       - φ y lam x * (2 * lam) * ∑ i, A x i i := by
@@ -375,7 +375,7 @@ theorem hopf_boundary_point
       linarith [hu_le xmax hxmax_cb, show ε * hopfBarrier y r lam xmax = 0 from by rw [hw_zero]; ring]
     · have hxmax_sphere : xmax ∈ Metric.sphere y (r / 2) := by
         rw [Metric.mem_closedBall] at hinner; rw [Metric.mem_sphere]
-        by_contra h; push_neg at h
+        by_contra h; push Not at h
         have hlt : dist xmax y < r / 2 := lt_of_le_of_ne hinner h
         have hball_sub : Metric.ball xmax (r / 2 - dist xmax y) ⊆
             Metric.closedBall y (r / 2) := by
@@ -470,7 +470,7 @@ theorem strong_max_principle
     (hmax : ∀ x ∈ U, u x ≤ u xm) :
     ∀ x ∈ U, u x = u xm := by
   -- Proof by contradiction using the Hopf boundary-point lemma.
-  by_contra h; push_neg at h
+  by_contra h; push Not at h
   obtain ⟨x₁, hx₁U, hx₁ne⟩ := h
   have hx₁lt : u x₁ < u xm := lt_of_le_of_ne (hmax x₁ hx₁U) hx₁ne
   -- Degenerate case n = 0
@@ -495,7 +495,7 @@ theorem strong_max_principle
     exact absurd hyeq (ne_of_lt hylt)
   -- Step 2: Find x₀ ∈ W \ interior(W), and a nearby z with u(z) < u(xm).
   obtain ⟨x₀, hx₀W, hx₀_not_int⟩ : ∃ x₀ ∈ W, x₀ ∉ interior W := by
-    by_contra hall; push_neg at hall
+    by_contra hall; push Not at hall
     have : W ⊆ interior W := fun x hx ↦ hall x hx
     exact hW_not_open (interior_eq_iff_isOpen.mp (le_antisymm interior_subset this))
   have hx₀U : x₀ ∈ U := hx₀W.1

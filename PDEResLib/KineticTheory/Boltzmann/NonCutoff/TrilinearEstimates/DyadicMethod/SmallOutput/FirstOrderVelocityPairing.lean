@@ -43,7 +43,7 @@ theorem lintegral_lintegral_firstOrder_velocity_pairing_le
   have hw : Measurable w := (hG.comp measurable_snd).mul (hH.comp measurable_fst)
   have ha : Measurable a := hA.comp (measurable_fst.sub measurable_snd)
   have hj : Measurable j :=
-    ((measurable_fst.sub measurable_snd).enorm.pow_const _).mul (hJ.comp measurable_fst)
+    ((measurable_fst.sub measurable_snd).eNorm.pow_const _).mul (hJ.comp measurable_fst)
   have hcs := Inequalities.lintegral_mul_mul_le (μ := ν)
     hw.aemeasurable ha.aemeasurable hj.aemeasurable
   have hleft : (∫⁻ x, w x * a x ^ (2 : ℝ) ∂ν) ≤
@@ -214,7 +214,7 @@ theorem lintegral_lintegral_firstOrder_velocity_pairing_le_one
   let far := (ball (0 : Vel 3) r)ᶜ.indicator k
   let Q := (ENNReal.ofReal (3 * r) * μ (ball 0 1)) ^ (1 / 2 : ℝ)
   let R := ENNReal.ofReal r⁻¹
-  have hk : Measurable k := measurable_enorm.pow_const _
+  have hk : Measurable k := measurable_eNorm.pow_const _
   have hn : Measurable near := hk.indicator measurableSet_ball
   have hfar : ∀ z : Vel 3, far z ≤ R := by
     intro z
@@ -301,7 +301,7 @@ theorem lintegral_lintegral_firstOrder_velocity_pairing_le_one
       refine (lintegral_mono
         fun vs ↦ mul_le_mul_left (mul_le_mul_right (hpoint vs) _) _).trans_eq ?_
       rw [lintegral_const_mul _ hG, eLpNorm_one_eq_lintegral_eNorm hG.aestronglyMeasurable]
-      simp only [enorm_eq_self]
+      simp only [eNorm_eq_self]
       dsimp only [Q, R]
       ac_rfl
 

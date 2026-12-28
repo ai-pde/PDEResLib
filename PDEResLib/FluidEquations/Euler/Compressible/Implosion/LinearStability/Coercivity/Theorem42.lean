@@ -455,7 +455,7 @@ theorem coercivity_top {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weig
       ∫ X, ((om X : ℝ) : ℂ) * wInner (lapIter k U X) (V X) := by
     intro U
     unfold topInner
-    rw [if_pos (even_two_mul k), Nat.mul_div_cancel_left k two_pos]
+    rw [ite_eq_left (even_two_mul k), Nat.mul_div_cancel_left k two_pos]
   rw [htop, htop]
   -- continuity
   have hcL : ContDiff ℝ ∞ (LEs P χ R0 s W) := contDiff_opE hcs hW.1

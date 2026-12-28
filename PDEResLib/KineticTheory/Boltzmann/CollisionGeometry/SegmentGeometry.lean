@@ -316,7 +316,7 @@ theorem lintegral_comp_lineMap_postVel_le (hσ : ‖σ‖ = 1) (hκ : κ ∈ Icc
   rw [finrank_euclideanSpace_fin, lintegral_add_left_eq_self] at h
   have hmp := measurePreserving_sub_right (volume : Measure (Vel d)) vs
   rw [← hmp.setLIntegral_comp_preimage_emb (measurableEmbedding_subRight vs)] at h
-  simp only [preimage_setOf_eq] at h
+  simp only [preimage_ofPred_eq] at h
   refine le_trans (le_of_eq ?_) (h.trans (by gcongr; exact ofReal_inv_pow_le (by linarith [hκ.2])))
   refine lintegral_congr fun v ↦ ?_
   rw [← lineMap_postVel_sub, add_sub_cancel]
@@ -345,7 +345,7 @@ theorem lintegral_lineMap_postVel_le (hσ : ‖σ‖ = 1) (hκ : κ ∈ Ico (0 :
   rw [finrank_euclideanSpace_fin] at h
   have hmp := measurePreserving_sub_right (volume : Measure (Vel d)) vs
   rw [← hmp.setLIntegral_comp_preimage_emb (measurableEmbedding_subRight vs)] at h
-  simp only [preimage_setOf_eq, add_sub_cancel] at h
+  simp only [preimage_ofPred_eq, add_sub_cancel] at h
   rw [← lintegral_add_left_eq_self
     (fun w ↦ G (vs + smulAddNormSmulInv (1 - κ / 2) (κ / 2) σ (w - vs)) w) vs]
   simp only [add_sub_cancel_left]

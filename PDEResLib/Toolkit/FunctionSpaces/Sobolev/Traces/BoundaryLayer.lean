@@ -77,11 +77,11 @@ theorem enorm_le_enorm_add_lintegral_of_mem_Ioo (hf : ∀ t ∈ Ioo a b, HasDeri
       (hf'.mono hsub).intervalIntegrable
   have h1 : f s = f t + ∫ τ in t..s, f' τ := by rw [hftc, add_sub_cancel]
   rw [h1]
-  refine (enorm_add_le _ _).trans (add_le_add le_rfl ?_)
+  refine (eNorm_add_le _ _).trans (add_le_add le_rfl ?_)
   have h2 : ‖∫ τ in t..s, f' τ‖ₑ = ‖∫ τ in uIoc t s, f' τ‖ₑ := by
     simp only [← ofReal_norm, intervalIntegral.norm_integral_eq_norm_integral_uIoc]
   rw [h2]
-  exact (enorm_integral_le_lintegral_enorm _).trans
+  exact (eNorm_integral_le_lintegral_eNorm _).trans
     (lintegral_mono_set (uIoc_subset_uIcc.trans hsub))
 
 omit [NormedSpace ℝ F] [CompleteSpace F] in
@@ -94,7 +94,7 @@ theorem lintegral_enorm_rpow_le (hf' : ContinuousOn f' (Ioo a b)) {p : ℝ} (hp 
     hf'.aestronglyMeasurable measurableSet_Ioo
   have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
     (by simpa using hp) hm
-  rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), eLpNorm_eq_lintegral_rpow_enorm_toReal
+  rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal
     (by simpa using zero_lt_one.trans_le hp) ENNReal.ofReal_ne_top (by fun_prop),
     ENNReal.toReal_ofReal hp0, Measure.restrict_apply_univ, Real.volume_Ioo,
     ENNReal.toReal_one, div_one] at h1
@@ -125,7 +125,7 @@ theorem ofReal_mul_lintegral_Ioo_le (hf : ∀ t ∈ Ioo a b, HasDerivAt f (f' t)
   set X := ∫⁻ t in Ioo a b, (‖f t‖ₑ ^ p + H ^ p * ‖f' t‖ₑ ^ p) with hXdef
   have hfc : ContinuousOn f (Ioo a b) := fun t ht ↦ (hf t ht).continuousAt.continuousWithinAt
   have hfm : AEMeasurable (fun t ↦ ‖f t‖ₑ ^ p) (volume.restrict (Ioo a b)) :=
-    ((ENNReal.continuous_rpow_const.comp_continuousOn hfc.enorm).aemeasurable measurableSet_Ioo)
+    ((ENNReal.continuous_rpow_const.comp_continuousOn hfc.eNorm).aemeasurable measurableSet_Ioo)
   have hX : X = (∫⁻ t in Ioo a b, ‖f t‖ₑ ^ p) + H ^ p * J := by
     rw [hXdef, lintegral_add_left' hfm, lintegral_const_mul' _ _
       (ENNReal.rpow_ne_top_of_nonneg hp0 ENNReal.ofReal_ne_top)]
@@ -225,10 +225,10 @@ theorem lintegral_graphBand_le_of_contDiffOn (hv : ℓ v = 1)
   have hHp : H ^ p ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hp0 ENNReal.ofReal_ne_top
   have hDu : ContinuousOn (fderiv ℝ u) S := hu.continuousOn_fderiv_of_isOpen hSo le_rfl
   have hc1 : ContinuousOn (fun x ↦ ‖u x‖ₑ ^ p) S :=
-    ENNReal.continuous_rpow_const.comp_continuousOn hu.continuousOn.enorm
+    ENNReal.continuous_rpow_const.comp_continuousOn hu.continuousOn.eNorm
   have hc2 : ContinuousOn (fun x ↦ ‖u x‖ₑ ^ p + H ^ p * ‖fderiv ℝ u x v‖ₑ ^ p) S :=
     hc1.add ((ENNReal.continuous_const_mul hHp).comp_continuousOn
-      (ENNReal.continuous_rpow_const.comp_continuousOn (hDu.clm_apply continuousOn_const).enorm))
+      (ENNReal.continuous_rpow_const.comp_continuousOn (hDu.clm_apply continuousOn_const).eNorm))
   set G₁ : E → ℝ≥0∞ := S.indicator fun x ↦ ‖u x‖ₑ ^ p
   set G : E → ℝ≥0∞ := S.indicator fun x ↦ ‖u x‖ₑ ^ p + H ^ p * ‖fderiv ℝ u x v‖ₑ ^ p
   have hmem : ∀ y ∈ B, ∀ t ∈ Ioo a b, (y : E) + (g y + t) • v ∈ S := fun y hy t ht ↦
@@ -293,7 +293,7 @@ private theorem tendsto_lintegral_enorm_rpow {α G : Type*} [MeasurableSpace α]
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have key : ∀ h : α → G, AEStronglyMeasurable h ν →
       ∫⁻ x, ‖h x‖ₑ ^ p.toReal ∂ν = eLpNorm h p ν ^ p.toReal := fun h hh ↦ by
-    rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' (ENNReal.toReal_pos hp0 hp'),
+    rw [lintegral_rpow_eNorm_eq_rpow_eLpNorm' (ENNReal.toReal_pos hp0 hp'),
       eLpNorm_eq_eLpNorm' hp0 hp' hh]
   simp_rw [fun n ↦ key _ (hf n), key _ hf₀.aestronglyMeasurable]
   refine (ENNReal.continuous_rpow_const.tendsto _).comp ?_
@@ -367,7 +367,7 @@ theorem lintegral_graphBand_le (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →�
       H ^ q * ∫⁻ x in S, ‖fderiv ℝ (w n) x v‖ₑ ^ q ∂μ) := fun n ↦ by
     have h := lintegral_graphBand_le_of_contDiffOn hv hg μ hq z ha hb (hwS n)
     have hm : AEMeasurable (fun x ↦ ‖w n x‖ₑ ^ q) (μ.restrict S) :=
-      (ENNReal.continuous_rpow_const.comp_continuousOn (hwS n).continuousOn.enorm).aemeasurable
+      (ENNReal.continuous_rpow_const.comp_continuousOn (hwS n).continuousOn.eNorm).aemeasurable
         hSo.measurableSet
     rwa [lintegral_add_left' hm, lintegral_const_mul' _ _ hHq] at h
   -- convergence of the three integrals
@@ -399,7 +399,7 @@ theorem lintegral_graphBand_le (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →�
         (((hDw n).clm_apply continuousOn_const).aestronglyMeasurable hSo.measurableSet).sub
           (hm.aestronglyMeasurable.mono_measure hμS)) hu1 (hlim 1 le_rfl))
   have hum : AEMeasurable (fun x ↦ ‖u x‖ₑ ^ q) (μ.restrict S) :=
-    ((hu.memLp.aestronglyMeasurable.mono_measure hμS).enorm).pow_const q
+    ((hu.memLp.aestronglyMeasurable.mono_measure hμS).eNorm).pow_const q
   rw [lintegral_add_left' hum, lintegral_const_mul' _ _ hHq]
   exact le_of_tendsto_of_tendsto' (ENNReal.Tendsto.const_mul (hT hS'm hSS)
     (Or.inr ENNReal.ofReal_ne_top)) (ENNReal.Tendsto.const_mul ((hT hSo.measurableSet le_rfl).add
@@ -420,7 +420,7 @@ theorem lintegral_graphBand_le_lintegral_add (hv : ℓ v = 1)
   have hq0 : 0 ≤ p.toReal := ENNReal.toReal_nonneg
   set M := max 1 ((ENNReal.ofReal (b - a) * ‖v‖ₑ) ^ p.toReal)
   have hMt : M ≠ ⊤ := (max_lt ENNReal.one_lt_top (ENNReal.rpow_lt_top_of_nonneg hq0
-    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top enorm_ne_top))).ne
+    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top))).ne
   refine (lintegral_graphBand_le hv hg hp hp' z ha hb hS hu).trans ?_
   rw [mul_assoc _ M, ← lintegral_const_mul' _ _ hMt]
   gcongr with x
@@ -514,7 +514,7 @@ theorem layerConst_ne_top {Ω : Set E} (A : LipschitzAtlas Ω) {p : ℝ} (hp : 1
     (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top)) ?_)
     (ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 A.layerWidth_pos).ne')
   exact ENNReal.sum_ne_top.2 fun i _ ↦ (max_lt ENNReal.one_lt_top (ENNReal.rpow_lt_top_of_nonneg
-    hp0 (ENNReal.mul_ne_top ENNReal.ofReal_ne_top enorm_ne_top))).ne
+    hp0 (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top))).ne
 
 /-- **Boundary-layer estimate for all widths**: for a Lipschitz atlas of an open set `Ω`,
 `1 ≤ p < ∞`, `u ∈ W^{1,p}(Ω; F)` and every `δ`,
@@ -542,7 +542,7 @@ theorem lintegral_layer_le_all (A : LipschitzAtlas (Ω : Set E)) (hp : 1 ≤ p) 
           exact le_max_left _ _
   · have hw0 : ENNReal.ofReal A.layerWidth ≠ 0 := (ENNReal.ofReal_pos.2 A.layerWidth_pos).ne'
     have hum : AEMeasurable (fun x ↦ ‖u x‖ₑ ^ q) (μ.restrict Ω) :=
-      hu.memLp.aestronglyMeasurable.enorm.pow_const q
+      hu.memLp.aestronglyMeasurable.eNorm.pow_const q
     calc L ≤ ∫⁻ x in Ω, ‖u x‖ₑ ^ q ∂μ := lintegral_mono_set inter_subset_left
       _ ≤ X := by
           rw [hXdef, lintegral_add_left' hum]
@@ -591,19 +591,19 @@ theorem WkpSpace.lintegral_enorm_rpow_add_le (hp' : p ≠ ⊤) (u : WkpSpace μ 
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
   set q := p.toReal
   have h1 : ∫⁻ x in Ω, ‖u x‖ₑ ^ q ∂μ ≤ ‖u‖ₑ ^ q := by
-    rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp' (by fun_prop)]
+    rw [lintegral_rpow_eNorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp' (by fun_prop)]
     gcongr
-    rw [WkpSpace.coeFn_def, ← Lp.enorm_def, enorm_le_iff_norm_le]
+    rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, eNorm_le_iff_norm_le]
     exact WkpSpace.norm_toLp_le u
   have h2 : ∫⁻ x in Ω, ‖weakFDeriv μ Ω u x‖ₑ ^ q ∂μ ≤ ‖u‖ₑ ^ q := by
     have hfin := (u.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).eLpNorm_ne_top
-    rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp'
+    rw [lintegral_rpow_eNorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp'
         (u.memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
       eLpNorm_weakFDeriv]
     gcongr
     rw [← ofReal_norm, ← ENNReal.ofReal_toReal hfin]
     exact ENNReal.ofReal_le_ofReal (WkpSpace.toReal_eLpNorm_le_norm u le_rfl)
-  rw [lintegral_add_left' (u.memWkp.memLp.aestronglyMeasurable.enorm.pow_const q), two_mul]
+  rw [lintegral_add_left' (u.memWkp.memLp.aestronglyMeasurable.eNorm.pow_const q), two_mul]
   exact add_le_add h1 h2
 
 /-- **Strip estimate in a chart**, bundled form (the old `BandData.integral_inner_rpow_le`): for a
@@ -636,23 +636,23 @@ theorem HasLipschitzBoundary.exists_integral_layer_le (h : HasLipschitzBoundary 
   have hX := u.lintegral_enorm_rpow_add_le hp'
   have hS : AEMeasurable (fun x ↦ ‖u x‖ₑ ^ q) (μ.restrict S) :=
     ((u.memWkp.memLp.aestronglyMeasurable.mono_measure
-      (Measure.restrict_mono inter_subset_left le_rfl)).enorm).pow_const q
+      (Measure.restrict_mono inter_subset_left le_rfl)).eNorm).pow_const q
   have hI : ∫ x in S, ‖u x‖ ^ q ∂μ = (∫⁻ x in S, ‖u x‖ₑ ^ q ∂μ).toReal := by
     rw [← integral_toReal hS
-      (ae_of_all _ fun x ↦ ENNReal.rpow_lt_top_of_nonneg hq.le enorm_ne_top)]
+      (ae_of_all _ fun x ↦ ENNReal.rpow_lt_top_of_nonneg hq.le eNorm_ne_top)]
     congr 1
     ext x
-    rw [← ENNReal.toReal_rpow, toReal_enorm]
+    rw [← ENNReal.toReal_rpow, toReal_eNorm]
   have hfin : (C : ℝ≥0∞) * ENNReal.ofReal δ * (2 * ‖u‖ₑ ^ q) ≠ ⊤ :=
     ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top)
-      (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (ENNReal.rpow_ne_top_of_nonneg hq.le enorm_ne_top))
+      (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (ENNReal.rpow_ne_top_of_nonneg hq.le eNorm_ne_top))
   rw [hI]
   calc (∫⁻ x in S, ‖u x‖ₑ ^ q ∂μ).toReal
       ≤ ((C : ℝ≥0∞) * ENNReal.ofReal δ * (2 * ‖u‖ₑ ^ q)).toReal :=
         ENNReal.toReal_mono hfin ((hC u u.memWkp δ).trans (mul_le_mul_right hX _))
     _ = _ := by
         rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_mul, ← ENNReal.toReal_rpow,
-          toReal_enorm, ENNReal.toReal_ofReal hδ, ENNReal.coe_toReal, ENNReal.toReal_ofNat]
+          toReal_eNorm, ENNReal.toReal_ofReal hδ, ENNReal.coe_toReal, ENNReal.toReal_ofNat]
         push_cast
         ring
 

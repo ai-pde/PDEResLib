@@ -158,10 +158,10 @@ theorem lap_coord_smul (hF : ContDiff ℝ ∞ F) (m : Fin 3) :
     congr 1
     by_cases h : l = m
     · subst h; simp
-    · simp only [h, if_false]; simp [pd]
+    · simp only [h, ite_false]; simp [pd]
   funext Y
   rw [lap_eq]
-  simp only [h2, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+  simp only [h2, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
     ← Finset.smul_sum, lap_eq F]
   rw [two_smul]
   abel
@@ -340,7 +340,7 @@ theorem norm_iteratedFDeriv_taylorRem (ha : ContDiff ℝ ∞ a) (X : R3) (i : �
         (infty_ge _)) contDiff_const.contDiffAt,
       iteratedFDeriv_const_of_ne (by omega)]
     simp only [Pi.zero_apply, sub_zero]
-    rw [norm_iteratedFDeriv_fderiv, if_pos (by omega)]
+    rw [norm_iteratedFDeriv_fderiv, ite_eq_left (by omega)]
 
 /-- **Leibniz rule with the first-order commutator** (the Cartesian form of Lemma B.1):
 `Δᵏ⁺¹(aV) − aΔᵏ⁺¹V − 2(k+1) Σ_m ∂_m a ∂_mΔᵏV` only involves `∇ⁱa` with `i ≥ 2`. -/
@@ -460,7 +460,7 @@ theorem pd_pd_coord_smul (hF : ContDiff ℝ ∞ f) (m l n : Fin 3) (X : R3) :
   congr 1
   by_cases h : l = m
   · subst h; simp
-  · simp only [h, if_false]; simp [pd]
+  · simp only [h, ite_false]; simp [pd]
 
 /-- `(X m • v) c` equals `(X m : ℂ) * v c`. -/
 theorem coord_smul_apply (X : R3) (m : Fin 3) (v : St5) (c : Fin 5) :
@@ -628,7 +628,7 @@ theorem radStr_of_isRadialField {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hr :
         have e := Finset.sum_congr (s₁ := Finset.univ) rfl fun m (_ : m ∈ Finset.univ) ↦
           congrArg ((X m : ℂ) * ·) (hA j m i)
         simp only [mul_add, Finset.sum_add_distrib, mul_ite, mul_zero, Finset.sum_ite_eq,
-          Finset.mem_univ, if_true, hji, if_false, Finset.sum_const_zero] at e
+          Finset.mem_univ, ite_true, hji, ite_false, Finset.sum_const_zero] at e
         simp only [N, Fin.sum_univ_three] at e ⊢
         linear_combination e
       have hN : N ≠ 0 := by
@@ -675,11 +675,11 @@ theorem RadStr.scal_second (hf : ContDiff ℝ ∞ f) (h : RadStr f) {c : Fin 5} 
       (fun Y ↦ by rw [coord_smul_apply, coord_smul_apply]; exact h.scal c hc Y a i) a X
     rw [pd_coord_smul (hd (LinearStability.contDiff_pd hf i)), pd_coord_smul (hd
         (LinearStability.contDiff_pd hf a))] at e
-    simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, if_true,
+    simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, ite_true,
       apply_ite (fun v : St5 ↦ v c), PiLp.zero_apply] at e
     exact e
   have e2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun a (_ : a ∈ Finset.univ) ↦ e a
-  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
     ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin] at e2
   rw [lap_apply_eq]
   linear_combination e2
@@ -697,11 +697,11 @@ theorem RadStr.par_first (hf : ContDiff ℝ ∞ f) (h : RadStr f) (X : R3) (i : 
       (hd (contDiff_coord_smul hf i)) (c1 := uIdx i) (c2 := uIdx b)
       (fun Y ↦ by rw [coord_smul_apply, coord_smul_apply]; exact h.par Y b i) b X
     rw [pd_coord_smul (hd hf), pd_coord_smul (hd hf)] at e
-    simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, if_true,
+    simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, ite_true,
       apply_ite (fun v : St5 ↦ v (uIdx _)), PiLp.zero_apply] at e
     exact e
   have e2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun b (_ : b ∈ Finset.univ) ↦ e b
-  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
     ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin] at e2
   simp only [nsmul_eq_mul] at e2
   linear_combination e2
@@ -739,7 +739,7 @@ theorem RadStr.vel_second (hf : ContDiff ℝ ∞ f) (h : RadStr f) (hl : RadStr 
         b))
       (hd (LinearStability.contDiff_pd (contDiff_coord_smul hf i) b)) (fun Y ↦ e1 Y b) a X
     rw [pd_pd_coord_smul hf, pd_pd_coord_smul hf] at e
-    simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, if_true,
+    simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, ite_true,
       apply_ite (fun v : St5 ↦ v (uIdx _)), PiLp.zero_apply] at e
     exact e
   have hE : ∀ a : Fin 3, 4 * pd a f X (uIdx i) + ∑ b : Fin 3, (X b : ℂ) * pd a (pd b f) X (uIdx i)
@@ -748,16 +748,16 @@ theorem RadStr.vel_second (hf : ContDiff ℝ ∞ f) (h : RadStr f) (hl : RadStr 
     intro a
     have e2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun b (_ : b ∈ Finset.univ) ↦ hC a b
     simp only [Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ,
-      if_true, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      ite_true, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul] at e2
     rw [← h.div_grad hf X a]
     by_cases hai : a = i
-    · subst hai; simp only [if_true] at e2 ⊢; linear_combination e2
-    · simp only [hai, if_false, Finset.sum_const_zero] at e2 ⊢; linear_combination e2
+    · subst hai; simp only [ite_true] at e2 ⊢; linear_combination e2
+    · simp only [hai, ite_false, Finset.sum_const_zero] at e2 ⊢; linear_combination e2
   have hE2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun a (_ : a ∈ Finset.univ) ↦
     congrArg ((X a : ℂ) * ·) (hE a)
   simp only [mul_add, Finset.sum_add_distrib, mul_ite, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, if_true] at hE2
+    Finset.mem_univ, ite_true] at hE2
   have hP := h.par_first hf X i
   have hL : ∀ a : Fin 3, (X i : ℂ) * lap f X (uIdx a) = (X a : ℂ) * lap f X (uIdx i) :=
     fun a ↦ (hl.par X i a).trans rfl

@@ -58,7 +58,7 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_high_le_of_inte
   obtain ⟨φ, hφ, hrep, hB⟩ := hblock (t + 1)
   refine ⟨φ, ψ₁ t, hφ, hrep, hrep₁ t, ?_⟩
   have hB' : HasLowHighAndComparableBlockBound K φ s (C * weight (γ + 2 * s) t) 1 χ := by
-    simpa only [Nat.succ_ne_zero, if_false, false_and, Nat.add_sub_cancel, weight,
+    simpa only [Nat.succ_ne_zero, ite_false, false_and, Nat.add_sub_cancel, weight,
       Real.rpow_natCast_mul (by norm_num : (0 : ℝ) ≤ 2), mul_comm (γ + 2 * s)] using hB
   intro N g h f hg hh hreal
   let low (u : 𝓢(Vel 3, ℂ)) := χ.schwartzLowOp N u
@@ -227,7 +227,7 @@ theorem
     (hRep j).1.measurable (W j) (hW j)
   have hl := tendsto_groupedWeakCollisionSum χ hEven hK hf hρ φ φa hφ
     (fun j ↦ (hRep j).1.measurable) hpi hφa hpm hma hF g h f hg hh hreal
-  exact le_of_tendsto hl.enorm (Eventually.of_forall fun N ↦ hgrouped N g h f hg hh hreal)
+  exact le_of_tendsto hl.eNorm (Eventually.of_forall fun N ↦ hgrouped N g h f hg hh hreal)
 
 /-- The high kinetic-block bound (2.14) on the real Schwartz core,
 with the full signed weak form and the physical index shifted by one. -/

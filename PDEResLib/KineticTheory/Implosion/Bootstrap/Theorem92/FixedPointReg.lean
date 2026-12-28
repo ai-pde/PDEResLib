@@ -159,7 +159,7 @@ theorem FPIter.isMacroRegular_Winf_neg (it : H.FPIter δ hR W1in Fmin Cb θ)
     have hm : Summable mj := by
       rw [← summable_nat_add_iff J]
       have e1 : (fun j ↦ mj (j + J)) = fun j ↦ M 0 * C * (1 ^ (j + J) / ((j + J)! : ℝ)) := by
-        funext j; simp only [mj, if_pos (by omega : J ≤ j + J)]
+        funext j; simp only [mj, ite_eq_left (by omega : J ≤ j + J)]
       rw [e1]
       exact ((summable_nat_add_iff J).2 (Real.summable_pow_div_factorial 1)).mul_left _
     refine Summable.of_nonneg_of_le ht0 (fun j ↦ ?_) hm
@@ -195,8 +195,8 @@ theorem FPIter.isMacroRegular_Winf_neg (it : H.FPIter δ hR W1in Fmin Cb θ)
     have h1 : ‖iteratedFDeriv ℝ m (it.Winf jb s) X‖ₑ ≤ ∑' j,
         ENNReal.ofReal √|β j| * (ENNReal.ofReal √|β j| * ‖iteratedFDeriv ℝ m (u j) X‖ₑ) := by
       rw [hform]
-      refine enorm_tsum_le_tsum_enorm.trans (le_of_eq (tsum_congr fun j ↦ ?_))
-      rw [enorm_smul, Real.enorm_eq_ofReal_abs, ← mul_assoc, ← ENNReal.ofReal_mul
+      refine eNorm_tsum_le_tsum_eNorm.trans (le_of_eq (tsum_congr fun j ↦ ?_))
+      rw [eNorm_smul, Real.eNorm_eq_ofReal_abs, ← mul_assoc, ← ENNReal.ofReal_mul
         (Real.sqrt_nonneg _), Real.mul_self_sqrt (abs_nonneg _)]
     have h2 := (pow_le_pow_left₀ (by positivity) h1 2).trans (ENNReal.tsum_mul_sq_le _ _)
     have e1 : ∀ j, ENNReal.ofReal √|β j| ^ 2 = ENNReal.ofReal |β j| := fun j ↦ by
@@ -263,10 +263,10 @@ theorem FPIter.isRadialMacro_Winf (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 
   have hn : ∀ n, it.ext jb n (s, R X) = rotMap R (it.ext jb n (s, X)) := by
     intro n
     by_cases hs : 0 ≤ s
-    · simp only [FPIter.ext, if_pos hs]
+    · simp only [FPIter.ext, ite_eq_left hs]
       have h := isRadialMacro_sub_df ((it.adm (n + 1)).1.2.1 s).2 ((it.adm n).1.2.1 s).2
       exact (isRadialMacro_iff_fpr _).1 h R X
-    · simp only [FPIter.ext, if_neg hs]
+    · simp only [FPIter.ext, ite_eq_right hs]
       have hlocB := locSummableDerivs_jointBorel psiFP_contDiff psiFP_zero
         (it.contDiff_jet n) (it.scalesOK jb n)
       show jointBorel psiFP (it.scale jb) (it.jet n) (s, R X) =

@@ -163,7 +163,7 @@ private theorem enorm_cutoff_gaussian_pairing_regularized_le
     simp only [← Complex.ofReal_sub, Complex.real_smul, ← Complex.ofReal_mul,
       integral_complex_ofReal]
     rfl
-  rw [he', ← ofReal_norm, Complex.norm_real, ofReal_norm, he, enorm_mul]
+  rw [he', ← ofReal_norm, Complex.norm_real, ofReal_norm, he, eNorm_mul]
   refine (mul_le_of_le_one_left' (show ‖(1 / 2 : ℝ)‖ₑ ≤ 1 by
     rw [← ofReal_norm, Real.norm_of_nonneg (by norm_num)]; norm_num)).trans ?_
   let k (r : ℝ) := φ r / bracket r ^ γ
@@ -188,7 +188,7 @@ private theorem enorm_cutoff_gaussian_pairing_regularized_le
     · exact le_rfl
     · exact R.ang_nonneg _
   rw [integral_collisionMeasure_eq_of_kinetic_mul hφ hR hbang rfl hJR]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   let T (x : Z) := ENNReal.ofReal (M x.1.1 ^ τ * M x.1.2 ^ τ) *
     ‖perturbationInputDifference f g (collisionPair x) *
       (u (postVel x.1.1 x.1.2 x.2) - u x.1.1)‖ₑ
@@ -202,14 +202,14 @@ private theorem enorm_cutoff_gaussian_pairing_regularized_le
     exact hV.comp (continuous_collisionPair (d := 3)).measurable
   refine (lintegral_mono (g := fun x ↦ ENNReal.ofReal B * T x) fun x ↦ ?_).trans ?_
   · dsimp only
-    rw [enorm_smul, ← ofReal_norm, Real.norm_of_nonneg (hk₀ _)]
+    rw [eNorm_smul, ← ofReal_norm, Real.norm_of_nonneg (hk₀ _)]
     unfold T
     have hgauss : 0 ≤ M x.1.1 ^ τ * M x.1.2 ^ τ :=
       mul_nonneg (Real.rpow_nonneg (stdMaxwellian_pos _).le _)
         (Real.rpow_nonneg (stdMaxwellian_pos _).le _)
-    rw [enorm_mul, ← ofReal_norm, Real.norm_of_nonneg hgauss]
+    rw [eNorm_mul, ← ofReal_norm, Real.norm_of_nonneg hgauss]
     rw [show (u x.1.1 - u (postVel x.1.1 x.1.2 x.2)) =
-      -(u (postVel x.1.1 x.1.2 x.2) - u x.1.1) by ring, mul_neg, enorm_neg]
+      -(u (postVel x.1.1 x.1.2 x.2) - u x.1.1) by ring, mul_neg, eNorm_neg]
     exact mul_le_mul_left (ENNReal.ofReal_le_ofReal (hkB _ (norm_nonneg _))) _
   · rw [lintegral_const_mul _ hT]
     exact mul_le_mul_right (lintegral_mono' hmeas le_rfl) _
@@ -261,7 +261,7 @@ theorem exists_enorm_signedWeakCollision_regular_maxwellianPower_le
     (by decide) hs' hφ F.continuous.measurable.aemeasurable G.continuous.measurable.aemeasurable
     U hmoment
   rw [funext hF, funext hG] at hlim
-  apply le_of_tendsto hlim.enorm
+  apply le_of_tendsto hlim.eNorm
   filter_upwards [self_mem_nhdsWithin] with ε hε
   have hε' : 0 < ε := hε
   have hI := H.integrable_incoming_schwartz_angularTruncation (by decide) (by simpa using hγ)
@@ -293,7 +293,7 @@ private theorem signedWeakCollision_split_kinetic
                   · exact hfg φ₀ hm₀ hnon₀ hd₀
                   · exact hfg φ₁ hm₁ hnon₁ hd₁)
   have hone : (1 : Fin 2) ≠ 0 := by decide
-  simp only [Fin.sum_univ_two, P', if_true, if_neg hone] at hsum
+  simp only [Fin.sum_univ_two, P', ite_true, ite_eq_right hone] at hsum
   have hfirst : signedWeakCollision K K.kin F G T = signedWeakCollision K (φ₀ + φ₁) F G T := by
     unfold signedWeakCollision
     refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
@@ -437,7 +437,7 @@ theorem exists_enorm_signedWeakCollision_maxwellianPower_le
     congr 1
     apply lintegral_congr
     intro v
-    rw [← enorm_mul, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
+    rw [← eNorm_mul, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
       Real.norm_eq_abs, sq_abs, mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
     congr 2
     dsimp [β]
@@ -463,7 +463,7 @@ theorem exists_enorm_signedWeakCollision_maxwellianPower_le
     refine (mul_le_mul_right hr (D₁ * S ^ (1 / 2 : ℝ))).trans_eq ?_
     ac_rfl
   rw [← funext (hm τ hτ f), ← funext (hm τ hτ g), ← hT, hsum']
-  refine (enorm_add_le _ _).trans ((add_le_add hlow' hhigh').trans_eq ?_)
+  refine (eNorm_add_le _ _).trans ((add_le_add hlow' hhigh').trans_eq ?_)
   change _ = (D₀ + D₁ * E ^ (1 / 2 : ℝ)) * S ^ (1 / 2 : ℝ) *
     (nonIsotropicEnergy K u) ^ (1 / 2 : ℝ)
   rw [add_mul, add_mul]

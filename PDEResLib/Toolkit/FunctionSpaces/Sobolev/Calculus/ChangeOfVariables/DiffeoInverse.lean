@@ -111,12 +111,12 @@ def compContDiffOnEquiv (hΦ : ContDiffOn ℝ k Φ U) (hmaps : MapsTo Φ U V) (h
     (hMΨ : ∀ m, 1 ≤ m → m ≤ k → ∀ y ∈ V, ‖iteratedFDeriv ℝ m Ψ y‖ ≤ M')
     (hleft : ∀ x ∈ U, Ψ (Φ x) = x) (hright : ∀ y ∈ V, Φ (Ψ y) = y) :
     WkpSpace μ' V p k F ≃L[ℝ] WkpSpace μ U p k F :=
-  ContinuousLinearEquiv.equivOfInverse (compContDiffOn μ μ' F p k hΦ hmaps hC hdom hM)
+  ContinuousLinearEquiv.ofContinuousLinearMap (compContDiffOn μ μ' F p k hΦ hmaps hC hdom hM)
     (compContDiffOn μ' μ F p k hΨ hmapsΨ hC' hdomΨ hMΨ)
-    (compContDiffOn_compContDiffOn_of_rightInvOn hΦ hmaps hC hdom hM hΨ hmapsΨ hC' hdomΨ hMΨ
-      hright)
-    (compContDiffOn_compContDiffOn_of_rightInvOn hΨ hmapsΨ hC' hdomΨ hMΨ hΦ hmaps hC hdom hM
-      hleft)
+    (ContinuousLinearMap.ext <| compContDiffOn_compContDiffOn_of_rightInvOn
+      hΨ hmapsΨ hC' hdomΨ hMΨ hΦ hmaps hC hdom hM hleft)
+    (ContinuousLinearMap.ext <| compContDiffOn_compContDiffOn_of_rightInvOn
+      hΦ hmaps hC hdom hM hΨ hmapsΨ hC' hdomΨ hMΨ hright)
 
 section Equiv
 

@@ -171,7 +171,7 @@ theorem HasAngularTailBound.exists_low_high_and_comparable_kinetic_block_bounds_
     cases k with
     | zero =>
       refine ⟨φ₀, hφ₀, hRep, ?_⟩
-      simp only [if_true, true_and, ENNReal.ofReal_one, mul_one]
+      simp only [ite_true, true_and, ENNReal.ofReal_one, mul_one]
       apply signedWeakCollision_le_on_low_high_and_comparable_blocks hs₀.le χ heven
       intro g H T hT L hL hTs
       exact (hlow g H T hT L hL hTs).trans
@@ -179,7 +179,7 @@ theorem HasAngularTailBound.exists_low_high_and_comparable_kinetic_block_bounds_
     | succ k =>
       obtain ⟨φ, hφ, hRep, hkin⟩ := hhigh k
       refine ⟨φ, hφ, hRep, ?_⟩
-      simp only [Nat.succ_ne_zero, if_false, false_and, Nat.add_sub_cancel]
+      simp only [Nat.succ_ne_zero, ite_false, false_and, Nat.add_sub_cancel]
       rw [mul_right_comm B A]
       apply signedWeakCollision_le_on_low_high_and_comparable_blocks hs₀.le χ heven
       intro g H T hT L hL hTs
@@ -188,10 +188,10 @@ theorem HasAngularTailBound.exists_low_high_and_comparable_kinetic_block_bounds_
       exact (mul_le_mul' (mul_le_mul' hB₁B le_rfl) le_rfl).trans_eq
         (by ac_rfl)
   by_cases hneg : γ + 2 * s ≤ 0
-  · simpa only [if_pos hneg] using
+  · simpa only [ite_eq_left hneg] using
       h.exists_enorm_signedWeakCollision_singular_low_kinetic_block_le
         hf hs₀ hs hγ hβ χ hχ
-  · simpa only [if_neg hneg] using
+  · simpa only [ite_eq_right hneg] using
       h.exists_enorm_signedWeakCollision_nonnegative_low_kinetic_block_le
         hf hs₀ hs (le_of_lt (lt_of_not_ge hneg)) χ hχ
 

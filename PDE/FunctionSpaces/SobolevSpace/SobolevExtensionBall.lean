@@ -328,7 +328,7 @@ theorem fderiv_sideCutoff_single (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d �
 
 theorem fderiv_sideCutoff_single_of_ne (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) {j : Fin d}
     (hj : j ≠ i) : fderiv ℝ (sideCutoff i c σ n) x (Pi.single j 1) = 0 := by
-  rw [fderiv_sideCutoff_single, if_neg hj]
+  rw [fderiv_sideCutoff_single, ite_eq_right hj]
 
 /-- Far from the hyperplane (`|xᵢ − c| > 2/(n+1)`) the cutoff is locally constant. -/
 theorem fderiv_sideCutoff_eq_zero_of_far (i : Fin d) (c σ : ℝ) (hσ : σ = 1 ∨ σ = -1) (n : ℕ)
@@ -987,7 +987,7 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
         eLpNorm_comp_measurePreserving
           (hF.mono_measure (Measure.restrict_mono hpre le_rfl)).aestronglyMeasurable
           (measurePreserving_reflect_restrict i c (H' ∩ V))
-      rw [e3, e4, e5, Real.enorm_eq_ofReal_abs]
+      rw [e3, e4, e5, Real.eNorm_eq_ofReal_abs]
       exact mul_le_mul_right (eLpNorm_mono_measure F (Measure.restrict_mono hpre le_rfl)) _
     calc eLpNorm (fun x ↦ H.indicator F x + H'.indicator (fun y ↦ a * F (reflect i c y)) x) p
           (μU d V)
@@ -1140,7 +1140,7 @@ theorem isBounded_cubeHalf (k : ℕ) : Bornology.IsBounded (cubeHalf d k) :=
 
 theorem cubeK_zero : cubeK d 0 = Metric.ball (0 : Fin d → ℝ) 1 := by
   ext x
-  simp only [cubeK, mem_ofPred_eq, Nat.not_lt_zero, if_false, Metric.mem_ball, dist_zero_right,
+  simp only [cubeK, mem_ofPred_eq, Nat.not_lt_zero, ite_false, Metric.mem_ball, dist_zero_right,
     pi_norm_lt_iff (zero_lt_one' ℝ), Real.norm_eq_abs]
 
 theorem cubeK_of_le (k : ℕ) (hk : (d : ℕ) ≤ k) : cubeK d k = Metric.ball (0 : Fin d → ℝ) 3 := by
@@ -1148,7 +1148,7 @@ theorem cubeK_of_le (k : ℕ) (hk : (d : ℕ) ≤ k) : cubeK d k = Metric.ball (
   simp only [cubeK, mem_ofPred_eq, Metric.mem_ball, dist_zero_right,
     pi_norm_lt_iff (by norm_num : (0 : ℝ) < 3), Real.norm_eq_abs]
   refine forall_congr' fun j ↦ ?_
-  rw [if_pos (lt_of_lt_of_le j.2 hk)]
+  rw [ite_eq_left (lt_of_lt_of_le j.2 hk)]
 
 theorem ball_one_subset_cubeK (k : ℕ) : Metric.ball (0 : Fin d → ℝ) 1 ⊆ cubeK d k := by
   intro x hx
@@ -1171,26 +1171,26 @@ theorem cubeK_eq_cubeHalf_inter {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
     refine ⟨fun j ↦ ?_, ?_⟩
     · have hj := h j
       split_ifs with h1 h2
-      · rwa [if_pos h1] at hj
-      · rw [if_neg h1] at hj
+      · rwa [ite_eq_left h1] at hj
+      · rw [ite_eq_right h1] at hj
         rw [abs_lt] at hj
         constructor <;> linarith [hj.1, hj.2]
-      · rwa [if_neg h1] at hj
+      · rwa [ite_eq_right h1] at hj
     · have hj := h i
-      rw [hi, if_neg (lt_irrefl k), abs_lt] at hj
+      rw [hi, ite_eq_right (lt_irrefl k), abs_lt] at hj
       exact hj.2
   · rintro ⟨h, hxi⟩ j
     have hj := h j
     split_ifs with h1
-    · rwa [if_pos h1] at hj
-    · rw [if_neg h1] at hj
+    · rwa [ite_eq_left h1] at hj
+    · rw [ite_eq_right h1] at hj
       by_cases h2 : (j : ℕ) = k
-      · rw [if_pos h2] at hj
+      · rw [ite_eq_left h2] at hj
         have hji : j = i := Fin.ext (by rw [h2, hi])
         rw [hji] at hj ⊢
         rw [abs_lt]
         exact ⟨hj.1, hxi⟩
-      · rwa [if_neg h2] at hj
+      · rwa [ite_eq_right h2] at hj
 
 theorem cubeHalf_pos_subset_image {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
     cubeHalf d k ∩ {x | 0 < (1 : ℝ) * (x i - 1)} ⊆ reflect i 1 '' cubeK d k := by
@@ -1200,16 +1200,16 @@ theorem cubeHalf_pos_subset_image {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
   intro j
   by_cases hji : j = i
   · subst hji
-    rw [reflect_apply_self, hi, if_neg (lt_irrefl k)]
+    rw [reflect_apply_self, hi, ite_eq_right (lt_irrefl k)]
     have hj := hx j
-    rw [hi, if_neg (lt_irrefl k), if_pos rfl] at hj
+    rw [hi, ite_eq_right (lt_irrefl k), ite_eq_left rfl] at hj
     rw [abs_lt]; constructor <;> linarith [hj.2]
   · rw [reflect_apply_of_ne _ _ _ hji]
     have hj := hx j
     have hjk : (j : ℕ) ≠ k := fun h ↦ hji (Fin.ext (by rw [h, hi]))
     split_ifs with h1
-    · rwa [if_pos h1] at hj
-    · rwa [if_neg h1, if_neg hjk] at hj
+    · rwa [ite_eq_left h1] at hj
+    · rwa [ite_eq_right h1, ite_eq_right hjk] at hj
 
 /-- Step 2 of the `k`-th reflection: `cubeHalf k` is the negative side of `cubeK (k+1)` w.r.t.
 the hyperplane `{xₖ = −1}` (with `σ = −1`). -/
@@ -1224,30 +1224,30 @@ theorem cubeHalf_eq_cubeK_succ_inter {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) 
     refine ⟨fun j ↦ ?_, ?_⟩
     · have hj := h j
       by_cases h1 : (j : ℕ) < k
-      · rw [if_pos h1] at hj; rw [if_pos (by omega)]; exact hj
-      · rw [if_neg h1] at hj
+      · rw [ite_eq_left h1] at hj; rw [ite_eq_left (by omega)]; exact hj
+      · rw [ite_eq_right h1] at hj
         by_cases h2 : (j : ℕ) = k
-        · rw [if_pos h2] at hj
-          rw [if_pos (by omega), abs_lt]
+        · rw [ite_eq_left h2] at hj
+          rw [ite_eq_left (by omega), abs_lt]
           constructor <;> linarith [hj.1, hj.2]
-        · rw [if_neg h2] at hj
-          rw [if_neg (by omega)]
+        · rw [ite_eq_right h2] at hj
+          rw [ite_eq_right (by omega)]
           exact hj
     · have hj := h i
-      rw [hi, if_neg (lt_irrefl k), if_pos rfl] at hj
+      rw [hi, ite_eq_right (lt_irrefl k), ite_eq_left rfl] at hj
       exact hj.1
   · rintro ⟨h, hxi⟩ j
     have hj := h j
     by_cases h1 : (j : ℕ) < k
-    · rw [if_pos h1]; rwa [if_pos (by omega)] at hj
-    · rw [if_neg h1]
+    · rw [ite_eq_left h1]; rwa [ite_eq_left (by omega)] at hj
+    · rw [ite_eq_right h1]
       by_cases h2 : (j : ℕ) = k
-      · rw [if_pos h2]
+      · rw [ite_eq_left h2]
         have hji : j = i := Fin.ext (by rw [h2, hi])
-        rw [if_pos (by omega), abs_lt] at hj
+        rw [ite_eq_left (by omega), abs_lt] at hj
         rw [hji] at hj ⊢
         exact ⟨hxi, hj.2⟩
-      · rw [if_neg h2]; rwa [if_neg (by omega)] at hj
+      · rw [ite_eq_right h2]; rwa [ite_eq_right (by omega)] at hj
 
 theorem cubeK_succ_neg_subset_image {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
     cubeK d (k + 1) ∩ {x | 0 < (-1 : ℝ) * (x i - (-1))} ⊆ reflect i (-1) '' cubeHalf d k := by
@@ -1258,16 +1258,16 @@ theorem cubeK_succ_neg_subset_image {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
   intro j
   by_cases hji : j = i
   · subst hji
-    rw [reflect_apply_self, hi, if_neg (lt_irrefl k), if_pos rfl]
+    rw [reflect_apply_self, hi, ite_eq_right (lt_irrefl k), ite_eq_left rfl]
     have hj := hx j
-    rw [hi, if_pos (by omega), abs_lt] at hj
+    rw [hi, ite_eq_left (by omega), abs_lt] at hj
     constructor <;> linarith [hj.1]
   · rw [reflect_apply_of_ne _ _ _ hji]
     have hj := hx j
     have hjk : (j : ℕ) ≠ k := fun h ↦ hji (Fin.ext (by rw [h, hi]))
     by_cases h1 : (j : ℕ) < k
-    · rw [if_pos h1]; rwa [if_pos (by omega)] at hj
-    · rw [if_neg h1, if_neg hjk]; rwa [if_neg (by omega)] at hj
+    · rw [ite_eq_left h1]; rwa [ite_eq_left (by omega)] at hj
+    · rw [ite_eq_right h1, ite_eq_right hjk]; rwa [ite_eq_right (by omega)] at hj
 
 /-- **Extension from `(-1,1)ᵈ` to `(-3,3)ᵏ × (-1,1)^{d−k}`** by `2k` reflections. -/
 theorem exists_ext_cubeK {p : ℝ≥0∞} [Fact (1 ≤ p)] {Q : Set (Fin d → ℝ)} (hQ : Q = cubeK d 0)
@@ -1372,7 +1372,7 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
             ≤ ‖B‖ₑ * eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) :=
               eLpNorm_mul_le_of_abs_le hζ.2.2.continuous.aestronglyMeasurable hB0 hB
           _ ≤ ENNReal.ofReal (B + M) * WkpU.eNorm 1 p u := by
-              rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg hB0]
+              rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg hB0]
               exact mul_le_mul (ENNReal.ofReal_le_ofReal (by linarith)) hu0 bot_le bot_le
       | 1, _ =>
         rw [WkpU.derivELpNorm_one_eq, eLpNorm_congr_ae (weakDeriv_cutoffMulElem_ae hζ u s)]
@@ -1391,7 +1391,7 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
               add_le_add (eLpNorm_mul_le_of_abs_le hζm hB0 hB)
                 (eLpNorm_mul_le_of_abs_le hDζm hM0 (hM (s 0)))
           _ ≤ ENNReal.ofReal B * WkpU.eNorm 1 p u + ENNReal.ofReal M * WkpU.eNorm 1 p u := by
-              rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg hB0, Real.enorm_eq_ofReal_abs,
+              rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg hB0, Real.eNorm_eq_ofReal_abs,
                 abs_of_nonneg hM0]
               exact add_le_add (mul_le_mul_right (hu1 (s 0)) _) (mul_le_mul_right hu0 _)
           _ = ENNReal.ofReal (B + M) * WkpU.eNorm 1 p u := by

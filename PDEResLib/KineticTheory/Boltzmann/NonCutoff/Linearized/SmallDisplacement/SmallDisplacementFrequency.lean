@@ -275,7 +275,7 @@ theorem lintegral_sin_pow_displacementWindow_ge (d : ℕ) {r R θ₀ : ℝ}
         _ ≤ 2 / Real.pi * θ := mul_le_mul_of_nonneg_left hθ.1.le (by positivity)
         _ ≤ _ := Real.mul_le_sin hθpos.le (by linarith [Real.pi_gt_three])
     unfold F
-    rw [if_pos ⟨⟨hθpos, hθ.2.le.trans hbt⟩, ⟨hmin, hmax⟩⟩, mul_one]
+    rw [ite_eq_left ⟨⟨hθpos, hθ.2.le.trans hbt⟩, ⟨hmin, hmax⟩⟩, mul_one]
     exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (by positivity) hsine _)
   have hab : b - a = 2 * R / r := by dsimp [a, b]; ring
   rw [lintegral_const, Measure.restrict_apply_univ, Real.volume_Ioo, hab, mul_comm] at hIn

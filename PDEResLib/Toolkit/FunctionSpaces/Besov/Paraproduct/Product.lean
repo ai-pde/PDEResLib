@@ -57,9 +57,9 @@ theorem intExt_natCast (a : ℕ → ℝ≥0∞) (k : ℕ) : intExt a k = a k := 
 
 theorem tsum_intExt_rpow (a : ℕ → ℝ≥0∞) {r : ℝ} (hr : 0 < r) :
     ∑' n : ℤ, intExt a n ^ r = ∑' k, a k ^ r := by
-  rw [tsum_of_nat_of_neg_add_one ENNReal.summable ENNReal.summable]
+  rw [tsum_of_nat_of_neg_add_one CompleteLattice.summable CompleteLattice.summable]
   have h0 : ∀ n : ℕ, intExt a (-((n : ℤ) + 1)) ^ r = 0 := fun n ↦ by
-    rw [intExt, if_neg (by omega), ENNReal.zero_rpow_of_pos hr]
+    rw [intExt, ite_eq_right (by omega), ENNReal.zero_rpow_of_pos hr]
   simp only [h0, tsum_zero, add_zero, intExt_natCast]
 
 /-- Shifting a sequence (by an integer, extending by zero) does not increase its `ℓ^q` norm. -/
@@ -78,7 +78,7 @@ theorem eLpNorm_count_intExt_shift_le (a : ℕ → ℝ≥0∞) (m : ℤ) :
   rw [eLpNorm_count_eq _ hq0 hqt, eLpNorm_count_eq _ hq0 hqt]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   calc ∑' j : ℕ, intExt a (j + m) ^ q.toReal ≤ ∑' n : ℤ, intExt a n ^ q.toReal :=
-        ENNReal.tsum_comp_le_tsum_of_injective (f := fun j : ℕ ↦ (j : ℤ) + m)
+        tsum_comp_le_tsum_of_injective (f := fun j : ℕ ↦ (j : ℤ) + m)
           (fun x y h ↦ by simpa using h) (fun n ↦ intExt a n ^ q.toReal)
     _ = ∑' k, a k ^ q.toReal := tsum_intExt_rpow a hr
 
@@ -90,18 +90,18 @@ theorem eLpNorm_count_tsum_le (F : ℕ → ℕ → ℝ≥0∞) (hq : 1 ≤ q) :
   · rw [hS]; exact le_top
   have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
   have hle : ∀ d j, F d j ≤ eLpNorm (F d) q Measure.count := fun d j ↦ by
-    simpa using enorm_le_eLpNorm_count (F d) j hq0
+    simpa using eNorm_le_eLpNorm_count (F d) j hq0
   have hfin : ∀ j, ∑' d, F d j ≠ ∞ := fun j ↦
-    ne_top_of_le_ne_top hS (ENNReal.tsum_le_tsum fun d ↦ hle d j)
+    ne_top_of_le_ne_top hS (tsum_le_tsum fun d ↦ hle d j)
   refine eLpNorm_count_le_of_le_add (b := fun n j ↦ ∑ d ∈ Finset.range n, F d j)
     (c := fun n j ↦ ∑' d, F (d + n) j) (N := 0) (fun n j ↦ ?_) (fun j ↦ ?_) (fun n _ ↦ ?_)
-  · exact (ENNReal.summable.hasSum.sum_range_add.tsum_eq).le
+  · exact (CompleteLattice.summable.hasSum.sum_range_add.tsum_eq).le
   · exact ENNReal.tendsto_sum_nat_add (fun d ↦ F d j) (hfin j)
   · have hfun : (fun j ↦ ∑ d ∈ Finset.range n, F d j) = ∑ d ∈ Finset.range n, F d := by
       funext j; simp
     rw [hfun]
     refine (eLpNorm_sum_le (μ := Measure.count) hq).trans ?_
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
 
 /-- **Young's inequality `ℓ¹ ⋆ ℓ^q → ℓ^q`**: for `c ∈ ℓ¹(ℤ)` and `a ∈ ℓ^q(ℕ)`,
 `‖(∑_m c_m a_{j+m})_j‖_{ℓ^q} ≤ ‖c‖_{ℓ¹} ‖a‖_{ℓ^q}` (with `a` extended by zero). -/
@@ -119,7 +119,7 @@ theorem eLpNorm_count_conv_le (c : ℤ → ℝ≥0∞) (a : ℕ → ℝ≥0∞) 
     _ = ∑' n, c (e n) * eLpNorm (fun j : ℕ ↦ intExt a (j + e n)) q Measure.count := by
         congr 1; funext n; exact eLpNorm_count_const_mul _ _
     _ ≤ ∑' n, c (e n) * eLpNorm a q Measure.count :=
-        ENNReal.tsum_le_tsum fun n ↦ mul_le_mul_right (eLpNorm_count_intExt_shift_le a _) _
+        tsum_le_tsum fun n ↦ mul_le_mul_right (eLpNorm_count_intExt_shift_le a _) _
     _ = (∑' m, c m) * eLpNorm a q Measure.count := by
         rw [ENNReal.tsum_mul_right, e.tsum_eq c]
 
@@ -150,13 +150,13 @@ theorem tsum_convCoeff_ne_top (hs : 0 < s) : ∑' m : ℤ, convCoeff s m ≠ ∞
       lintegral_count] at this
   have hM : ENNReal.ofReal ((2 : ℝ) ^ (8 * s)) * ∑' n : ℕ, weight (-s) n ≠ ∞ :=
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top hg
-  rw [tsum_of_nat_of_neg_add_one ENNReal.summable ENNReal.summable]
+  rw [tsum_of_nat_of_neg_add_one CompleteLattice.summable CompleteLattice.summable]
   refine ENNReal.add_ne_top.mpr ⟨ne_top_of_le_ne_top hM ?_, ne_top_of_le_ne_top hM ?_⟩
   · rw [← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun n ↦ convCoeff_le hs _ _ ?_
+    refine tsum_le_tsum fun n ↦ convCoeff_le hs _ _ ?_
     simp
   · rw [← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun n ↦ convCoeff_le hs _ _ ?_
+    refine tsum_le_tsum fun n ↦ convCoeff_le hs _ _ ?_
     have : (((-((n : ℤ) + 1)) : ℤ) : ℝ) = -((n : ℝ) + 1) := by push_cast; ring
     rw [this, abs_neg, abs_of_nonneg (by positivity)]
     linarith
@@ -192,19 +192,19 @@ theorem sum_weight_le_tsum_conv (hs : 0 < s) (S : Finset ℕ) (j : ℕ) {Y Z : �
                 rw [show (j : ℤ) + ((k : ℤ) - j) = k by ring, intExt_natCast, mul_assoc]
         · rw [nonpos_iff_eq_zero.mp hY, mul_zero]
           exact zero_le
-    _ ≤ ∑' k : ℕ, h ((k : ℤ) - j) := ENNReal.sum_le_tsum _
+    _ ≤ ∑' k : ℕ, h ((k : ℤ) - j) := sum_le_tsum _
     _ ≤ ∑' m : ℤ, h m :=
-        ENNReal.tsum_comp_le_tsum_of_injective (fun x y hxy ↦ by simpa using hxy) h
+        tsum_comp_le_tsum_of_injective (fun x y hxy ↦ by simpa using hxy) h
 
 /-- `‖(2^{ks} ∑_{|i − k| ≤ 2} b_i)_k‖_{ℓ^q} ≤ ‖c‖_{ℓ¹} ‖(2^{ks} b_k)_k‖_{ℓ^q}`. -/
 theorem eLpNorm_count_nearSum_le (hs : 0 < s) (hq : 1 ≤ q) (b : ℕ → ℝ≥0∞) :
     eLpNorm (fun k ↦ weight s k * ∑ i ∈ Finset.Icc (k - 2) (k + 2), b i) q Measure.count ≤
       (∑' m, convCoeff s m) * eLpNorm (fun k ↦ weight s k * b k) q Measure.count := by
   refine (eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun k ↦ ?_).trans (eLpNorm_count_conv_le _ _ hq)
-  simp only [enorm_eq_self]
+  simp only [eNorm_eq_self]
   refine sum_weight_le_tsum_conv hs _ k fun i hi ↦ ?_
   rw [Finset.mem_Icc] at hi
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
 
 end Weights
 

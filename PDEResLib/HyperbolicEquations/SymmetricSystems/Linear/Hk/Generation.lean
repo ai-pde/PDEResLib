@@ -530,7 +530,7 @@ theorem exists_weak_clusterPt (u : ℕ → E) {r : ℝ} (hu : ∀ N, ‖u N‖ �
   refine ⟨(InnerProductSpace.toDual ℂ E).symm (WeakDual.toStrongDual g), fun w c hc ↦ ?_⟩
   rw [InnerProductSpace.toDual_symm_apply, WeakDual.toStrongDual_apply]
   have h1 : MapClusterPt (g w) atTop (fun N ↦ f N w) :=
-    hg.tendsto_comp ((WeakDual.eval_continuous w).tendsto g)
+    hg.tendsto_comp ((WeakDual.continuous_eval continuous_id w).tendsto g)
   have h2 : ClusterPt (g w) (𝓝 c) := h1.clusterPt.mono hc
   by_contra hne
   exact h2.neBot.ne (disjoint_nhds_nhds.2 hne).eq_bot
@@ -826,7 +826,7 @@ theorem closure_graph_preOpHk_subset (k : ℕ) :
     obtain ⟨U, hU1, hU2⟩ := S.exists_ofTest_of_domain x
     rw [← h1, ← h2, hU1, hU2, toL2one_ofTest_eq, toL2one_ofTest_eq]
     exact S.inner_testToLp_op (isTest_testFunction U) (isTest_testFunction φ)
-  · simp only [weakGraphHk, Set.setOf_forall]
+  · simp only [weakGraphHk, Set.ofPred_forall]
     exact isClosed_iInter fun φ ↦ isClosed_eq
       (((toL2one k).continuous.comp continuous_snd).inner continuous_const)
       (((toL2one k).continuous.comp continuous_fst).inner continuous_const)
@@ -888,7 +888,7 @@ theorem re_inner_closure_preOpHk_le {k : ℕ} {ω : ℝ}
     rw [(S.isClosable_preOpHk k).graph_closure_eq_closure_graph]
     exact (S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).closure.mem_graph x
   have h5 := hsub hmem
-  simp only [Set.mem_setOf_eq] at h5
+  simp only [Set.mem_ofPred_eq] at h5
   exact h5
 
 end Closure

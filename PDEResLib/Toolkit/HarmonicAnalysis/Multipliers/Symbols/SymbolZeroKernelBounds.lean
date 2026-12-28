@@ -172,7 +172,7 @@ theorem integral_norm_le_of_decay [Nontrivial V] {g : V → E} (hg : Integrable 
       calc ‖g w‖ * ‖w‖ ^ (Module.finrank ℝ V + 1)
           = ‖w‖ ^ (Module.finrank ℝ V + 1) * ‖g w‖ := mul_comm _ _
         _ ≤ K := hdecay w hw
-    · rw [Set.indicator_apply, if_neg (show w ∉ {w : V | s < ‖w‖} from hw),
+    · rw [Set.indicator_apply, ite_eq_right (show w ∉ {w : V | s < ‖w‖} from hw),
         hzero w (not_lt.mp hw), norm_zero]
   have hint_maj : Integrable ({w : V | s < ‖w‖}.indicator
       fun w ↦ K * ‖w‖ ^ (-((Module.finrank ℝ V + 1 : ℕ) : ℝ))) := by

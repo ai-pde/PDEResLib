@@ -173,7 +173,7 @@ theorem chordCondition_iff_linearStability {a b : ℝ} (hab : a ≠ b) :
     · intro h
       have h2 : 0 ≤ 2 * a + b := by
         by_contra hneg
-        push_neg at hneg
+        push Not at hneg
         -- take `y = a + δ` with `δ = min (b − a) (−(2a + b)) / 2`
         set δ := min (b - a) (-(2 * a + b)) / 2 with hδ
         have hδpos : 0 < δ := by
@@ -207,7 +207,7 @@ theorem chordCondition_iff_linearStability {a b : ℝ} (hab : a ≠ b) :
     · intro h
       have h2 : 2 * a + b ≤ 0 := by
         by_contra hpos
-        push_neg at hpos
+        push Not at hpos
         set δ := min (a - b) (2 * a + b) / 2 with hδ
         have hδpos : 0 < δ := by
           have : 0 < min (a - b) (2 * a + b) := lt_min (by linarith) hpos

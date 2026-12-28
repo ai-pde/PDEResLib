@@ -914,7 +914,7 @@ private lemma isBounded_cylinder {g : (EM m) → ℝ} (hg : Continuous g) (r ht 
 cylinders). -/
 private lemma isBounded_chart_U (c : CylinderChart Ω) :
     Bornology.IsBounded c.U :=
-  (c.T.isometry.lipschitz.isBounded_image
+  (c.T.isometry.lipschitzWith.isBounded_image
     (isBounded_cylinder c.hg.continuous c.r c.ht))
 
 /-- Finitely many cylinder charts cover the compact boundary

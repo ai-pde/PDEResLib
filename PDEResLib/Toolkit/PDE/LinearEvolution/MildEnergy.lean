@@ -110,7 +110,7 @@ private theorem integrated_energy (x : S.generator.domain) {F : ℝ → H} (hF :
       ((hP.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo t ht) hPcont
     have hh := hPd.sub hNd
     refine hh.congr_deriv ?_
-    rw [show d t = ‖D ⟨_, hD.domain_le hut⟩‖ ^ 2 from dif_pos hut]
+    rw [show d t = ‖D ⟨_, hD.domain_le hut⟩‖ ^ 2 from dite_eq_left hut]
     ring
   have hdn (t : ℝ) : 0 ≤ d t := by unfold d; split <;> positivity
   have hdi := intervalIntegral.integrableOn_deriv_of_nonneg hEc hEd (fun t _ ↦ hdn t)
@@ -119,7 +119,7 @@ private theorem integrated_energy (x : S.generator.domain) {F : ℝ → H} (hF :
     exact hdi
   refine ⟨d, hdi.mono_set Ioo_subset_Ioc_self, fun t ht ↦ ?_, ?_⟩
   · obtain ⟨hut, _⟩ := S.mild_classical x hF ht.1.le
-    exact ⟨hut, dif_pos hut⟩
+    exact ⟨hut, dite_eq_left hut⟩
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hT.le hEc hEd hInt
   have hu0 : u 0 = (x : H) := by simp [u, C0Semigroup.mild]
   change (∫ t in (0 : ℝ)..T, d t) = (∫ t in (0 : ℝ)..T, P t) - N T -
@@ -185,14 +185,14 @@ private theorem exists_memLp_smooth (x : S.generator.domain) {F : ℝ → H}
       ((aestronglyMeasurable_deriv u ν).sub hF.continuous.aestronglyMeasurable) |>.congr ?_
     exact (ae_restrict_mem measurableSet_Ioo).mono fun t ht ↦ by
       change y t = (z t : H × H)
-      rw [show z t = ⟨y t, hy t ht⟩ from dif_pos ht]
+      rw [show z t = ⟨y t, hy t ht⟩ from dite_eq_left ht]
   let L := hD.graphDissipation
   let g (t : ℝ) := L (z t)
   have hg : ∀ t ∈ I, ∃ hu : u t ∈ A.domain, g t = D ⟨_, hD.domain_le hu⟩ := by
     intro t ht
     refine ⟨LinearPMap.mem_domain_of_mem_graph (hy t ht), ?_⟩
     change L (z t) = _
-    rw [show z t = ⟨y t, hy t ht⟩ from dif_pos ht]
+    rw [show z t = ⟨y t, hy t ht⟩ from dite_eq_left ht]
     rfl
   obtain ⟨d, hd, hDd, hE⟩ := hD.integrated_energy x hF hT
   have hEq : d =ᵐ[ν] fun t ↦ ‖g t‖ ^ 2 := by
@@ -311,18 +311,18 @@ private theorem integral_norm_sub_eq {μ : Measure ℝ} {F G : ℝ → H}
     (∫ r, ‖F r - G r‖ ∂μ) = ‖hF.toL1 F - hG.toL1 G‖ := by
   have hsub : Integrable (fun r ↦ F r - G r) μ := hF.sub hG
   rw [Lp.norm_def, eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable _),
-    integral_norm_eq_lintegral_enorm hsub.aestronglyMeasurable]
+    integral_norm_eq_lintegral_eNorm hsub.aestronglyMeasurable]
   congr 1
   apply lintegral_congr_ae
   have h := (Lp.coeFn_sub (hF.toL1 F) (hG.toL1 G)).trans
     (hF.coeFn_toL1.sub hG.coeFn_toL1)
-  exact h.symm.mono fun _ he ↦ congrArg enorm he
+  exact h.symm.mono fun _ he ↦ congrArg eNorm he
 
 omit [InnerProductSpace ℂ H] [CompleteSpace H] in
 private theorem norm_toL1_eq {μ : Measure ℝ} {F : ℝ → H} (hF : Integrable F μ) :
     ‖hF.toL1 F‖ = ∫ r, ‖F r‖ ∂μ := by
   rw [Lp.norm_def, eLpNorm_congr_ae hF.coeFn_toL1, eLpNorm_one_eq_lintegral_eNorm hF.aestronglyMeasurable,
-    integral_norm_eq_lintegral_enorm hF.aestronglyMeasurable]
+    integral_norm_eq_lintegral_eNorm hF.aestronglyMeasurable]
 
 private theorem tendsto_integral_clm_of_uniform_diff {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] {μ : Measure ℝ} [IsFiniteMeasure μ]

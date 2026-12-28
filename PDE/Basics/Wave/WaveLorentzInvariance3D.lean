@@ -190,7 +190,7 @@ theorem lorentz_neg_lorentz {a : ℝ} (ha : |a| < 1) (p : E3 × ℝ) :
       linear_combination (p.1 0) * hsq
     · simp
   · simp only [lorentz_apply, hγ, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply,
-      smul_eq_mul, if_true]
+      smul_eq_mul, ite_true]
     linear_combination (p.2) * hsq
 
 /-- The boost is surjective (hence a change of coordinates). -/
@@ -303,8 +303,11 @@ theorem lorentz_bijective {a : ℝ} (ha : |a| < 1) : Function.Bijective (lorentz
 /-- **The Lorentz boost as a continuous linear automorphism of space-time** (the source's
 "invertible linear change of spacetime coordinates"), with inverse the boost of parameter `−a`. -/
 noncomputable def lorentzEquiv (a : ℝ) (ha : |a| < 1) : (E3 × ℝ) ≃L[ℝ] (E3 × ℝ) :=
-  ContinuousLinearEquiv.equivOfInverse (lorentz a) (lorentz (-a)) (lorentz_neg_lorentz ha)
-    (lorentz_lorentz_neg ha)
+  ContinuousLinearEquiv.ofContinuousLinearMap (lorentz a) (lorentz (-a))
+    (ContinuousLinearMap.ext fun p ↦
+      (ContinuousLinearMap.comp_apply _ _ p).trans (lorentz_lorentz_neg ha p))
+    (ContinuousLinearMap.ext fun p ↦
+      (ContinuousLinearMap.comp_apply _ _ p).trans (lorentz_neg_lorentz ha p))
 
 @[simp]
 theorem lorentzEquiv_apply (a : ℝ) (ha : |a| < 1) (p : E3 × ℝ) :

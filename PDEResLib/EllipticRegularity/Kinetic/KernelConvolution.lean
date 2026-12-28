@@ -66,7 +66,7 @@ def convMeasure (T : X → X → X) (f : X → ℝ) (m : Measure X) (x : X) : �
 /-- `‖(k ⋆ f)(x)‖ₑ ≤ ∫⁻ ‖k(t)‖ₑ ‖f(T x t)‖ₑ dt`. -/
 theorem enorm_conv_le (k f : X → ℝ) (x : X) :
     ‖conv μ T k f x‖ₑ ≤ ∫⁻ t, ‖k t‖ₑ * ‖f (T x t)‖ₑ ∂μ :=
-  (enorm_integral_le_lintegral_enorm _).trans (le_of_eq (lintegral_congr fun _ ↦ enorm_mul _ _))
+  (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq (lintegral_congr fun _ ↦ eNorm_mul _ _))
 
 /-- The convolution only depends on the a.e. classes of `k` and `f` (for every `x`). -/
 theorem conv_eq_mk (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyMeasurable k μ)
@@ -178,19 +178,19 @@ theorem eLpNorm_conv_le (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyM
   have hw3 : 0 ≤ 1 / p - 1 / q := by linarith
   set Φ : X → ℝ≥0∞ := fun t ↦ ‖k' t‖ₑ with hΦdef
   set Ψ : X → ℝ≥0∞ := fun t ↦ ‖f' t‖ₑ with hΨdef
-  have hΦ : Measurable Φ := hk.stronglyMeasurable_mk.measurable.enorm
-  have hΨ : Measurable Ψ := hf.stronglyMeasurable_mk.measurable.enorm
+  have hΦ : Measurable Φ := hk.stronglyMeasurable_mk.measurable.eNorm
+  have hΨ : Measurable Ψ := hf.stronglyMeasurable_mk.measurable.eNorm
   set A := ∫⁻ t, Φ t ^ r ∂μ with hA
   set B := ∫⁻ t, Ψ t ^ p ∂μ with hB
   have hkA : eLpNorm k' (ENNReal.ofReal r) μ = A ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
         hk'.aestronglyMeasurable,
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f' (ENNReal.ofReal p) μ = B ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
         hf'.aestronglyMeasurable,
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top hc,
+  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top hc,
     ENNReal.toReal_ofReal hq.le]
   set C := A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q) with hC
   have hpt : ∀ x, ‖conv μ T k' f' x‖ₑ ^ q ≤ (∫⁻ t, Φ t ^ r * Ψ (T x t) ^ p ∂μ) * C := by
@@ -257,18 +257,18 @@ theorem eLpNorm_conv_le_top [SFinite μ] (hT : IsKernel μ T) {k f : X → ℝ} 
   have hf' : StronglyMeasurable f' := hf.stronglyMeasurable_mk
   have hp0 : 0 < p := hpr.pos
   have hr0 : 0 < r := hpr.symm.pos
-  have hΦ : Measurable fun t ↦ ‖k' t‖ₑ := hk.stronglyMeasurable_mk.measurable.enorm
-  have hΨ : Measurable fun t ↦ ‖f' t‖ₑ := hf.stronglyMeasurable_mk.measurable.enorm
+  have hΦ : Measurable fun t ↦ ‖k' t‖ₑ := hk.stronglyMeasurable_mk.measurable.eNorm
+  have hΨ : Measurable fun t ↦ ‖f' t‖ₑ := hf.stronglyMeasurable_mk.measurable.eNorm
   have hkA : eLpNorm k' (ENNReal.ofReal r) μ = (∫⁻ t, ‖k' t‖ₑ ^ r ∂μ) ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
         hk'.aestronglyMeasurable,
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f' (ENNReal.ofReal p) μ = (∫⁻ t, ‖f' t‖ₑ ^ p ∂μ) ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
         hf'.aestronglyMeasurable,
       ENNReal.toReal_ofReal hp0.le]
   rw [hkA, hfB]
-  refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
+  refine eLpNormEssSup_le_of_ae_eNorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
   refine (enorm_conv_le k' f' x).trans ?_
   have hFx : Measurable (fun t ↦ ‖f' (T x t)‖ₑ) := hΨ.comp (hT.left x).measurable
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpr.symm (f := fun t ↦ ‖k' t‖ₑ)
@@ -289,10 +289,10 @@ theorem eLpNorm_conv_le_top_left [SFinite μ] (hT : IsKernel μ T) {k f : X → 
   set f' := hf.mk f
   have hk' : StronglyMeasurable k' := hk.stronglyMeasurable_mk
   have hf' : StronglyMeasurable f' := hf.stronglyMeasurable_mk
-  have hΨ : Measurable fun t ↦ ‖f' t‖ₑ := hf.stronglyMeasurable_mk.measurable.enorm
+  have hΨ : Measurable fun t ↦ ‖f' t‖ₑ := hf.stronglyMeasurable_mk.measurable.eNorm
   rw [eLpNorm_exponent_top hk'.aestronglyMeasurable,
-    eLpNorm_one_eq_lintegral_enorm hf'.aestronglyMeasurable]
-  refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
+    eLpNorm_one_eq_lintegral_eNorm hf'.aestronglyMeasurable]
+  refine eLpNormEssSup_le_of_ae_eNorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
   refine (enorm_conv_le k' f' x).trans ?_
   have hFx : Measurable (fun t ↦ ‖f' (T x t)‖ₑ) := hΨ.comp (hT.left x).measurable
   calc ∫⁻ t, ‖k' t‖ₑ * ‖f' (T x t)‖ₑ ∂μ ≤ ∫⁻ t, eLpNormEssSup k' μ * ‖f' (T x t)‖ₑ ∂μ := by
@@ -313,10 +313,10 @@ theorem eLpNorm_conv_le_top_right [SFinite μ] (hT : IsKernel μ T) {k f : X →
   set f' := hf.mk f
   have hk' : StronglyMeasurable k' := hk.stronglyMeasurable_mk
   have hf' : StronglyMeasurable f' := hf.stronglyMeasurable_mk
-  have hΦ : Measurable fun t ↦ ‖k' t‖ₑ := hk.stronglyMeasurable_mk.measurable.enorm
+  have hΦ : Measurable fun t ↦ ‖k' t‖ₑ := hk.stronglyMeasurable_mk.measurable.eNorm
   rw [eLpNorm_exponent_top hf'.aestronglyMeasurable,
-    eLpNorm_one_eq_lintegral_enorm hk'.aestronglyMeasurable]
-  refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
+    eLpNorm_one_eq_lintegral_eNorm hk'.aestronglyMeasurable]
+  refine eLpNormEssSup_le_of_ae_eNorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
   refine (enorm_conv_le k' f' x).trans ?_
   have hae : ∀ᵐ t ∂μ, ‖f' (T x t)‖ₑ ≤ eLpNormEssSup f' μ :=
     (hT.left x).quasiMeasurePreserving.ae (ae_le_eLpNormEssSup (f := f') (μ := μ))
@@ -653,10 +653,10 @@ theorem wnorm_convMeasure_le [SigmaFinite μ] {m : Measure X} [IsFiniteMeasure m
     hf'.comp_measurable hT.measurable
   have hmeas : Measurable (convMeasure T f' m) := hsm.integral_prod_right'.measurable
   refine wnorm_le_of_setLIntegral_le hmeas hp fun E _ hEfin ↦ ?_
-  have hprod : Measurable fun z : X × X ↦ ‖f' (T z.1 z.2)‖ₑ := hsm.measurable.enorm
+  have hprod : Measurable fun z : X × X ↦ ‖f' (T z.1 z.2)‖ₑ := hsm.measurable.eNorm
   calc ∫⁻ x in E, ‖convMeasure T f' m x‖ₑ ∂μ
       ≤ ∫⁻ x in E, ∫⁻ t, ‖f' (T x t)‖ₑ ∂m ∂μ :=
-        lintegral_mono fun x ↦ enorm_integral_le_lintegral_enorm _
+        lintegral_mono fun x ↦ eNorm_integral_le_lintegral_eNorm _
     _ = ∫⁻ t, ∫⁻ x in E, ‖f' (T x t)‖ₑ ∂μ ∂m := lintegral_lintegral_swap hprod.aemeasurable
     _ ≤ ∫⁻ t, ENNReal.ofReal (p / (p - 1)) * WeakLp.wnorm f' p μ * μ E ^ (1 - 1 / p) ∂m := by
         refine lintegral_mono fun t ↦ ?_

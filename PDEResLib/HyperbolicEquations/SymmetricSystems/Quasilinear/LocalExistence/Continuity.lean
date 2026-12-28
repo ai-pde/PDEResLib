@@ -97,7 +97,7 @@ theorem IsSolutionOn.norm_sq_le {hs : (n : ℝ) / 2 + 1 < s} {T R : ℝ}
     filter_upwards [hwm.ae_eq_mk, ae_restrict_mem measurableSet_Ioc] with τ h1 h2
     have : ‖g τ‖ ≤ R := by rw [hg_def, ← h1]; exact hR τ ⟨h2.1.le, h2.2.trans ht.2⟩
     show w τ = if ‖g τ‖ ≤ R then g τ else 0
-    rw [if_pos this, h1]
+    rw [ite_eq_left this, h1]
   have hvlin := isLinSolution_congr_self a hs hlin hwv
   obtain ⟨u, hu, hub⟩ := lin_existence a hn hm hs ht0 hv hvR (f := 0) MemLp.zero (w 0)
   have huv := lin_uniqueness a hs hvR hvlin hu

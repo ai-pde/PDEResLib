@@ -51,7 +51,7 @@ theorem semigroup_estimates_abstract (A : H →ₗ.[ℂ] H) (TL : C0Semigroup �
       rw [← hyx, C0Semigroup.addBounded_apply, hzy, ← hy, sub_eq_add_neg]
       rfl
     have h2 := hcl z
-    simp only [Set.mem_setOf_eq] at h2
+    simp only [Set.mem_ofPred_eq] at h2
     rw [h1]
     rwa [hz, hy] at h2
   refine ⟨TD, hgen, hTD, ?_, fun z hz ↦ C0Semigroup.mem_resolventSet_generator hTD hz⟩
@@ -221,7 +221,7 @@ theorem fd_pow_bound {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [Fin
     [Nontrivial V] (b : V →L[ℂ] V) {r : ℝ} (hr : 0 < r)
     (hev : ∀ μ : ℂ, ∀ w : V, w ≠ 0 → b w = μ • w → ‖μ‖ < r) :
     ∃ C : ℝ, ∀ n : ℕ, ‖b ^ n‖ ≤ C * r ^ n := by
-  haveI : CompleteSpace V := FiniteDimensional.complete ℂ V
+  haveI : CompleteSpace V := FiniteDimensional.completeSpace ℂ V
   set r' : NNReal := ⟨r, hr.le⟩
   have hσ : ∀ z ∈ spectrum ℂ b, ‖z‖₊ < r' := by
     intro z hz
@@ -245,10 +245,10 @@ theorem fd_pow_bound {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [Fin
       have := hev z _ (sub_ne_zero.2 hne) hbw
       exact_mod_cast this
   have hρ := spectrum.spectralRadius_lt_of_forall_lt b (r := r') fun z hz ↦ by
-    rw [enorm_eq_nnnorm]
+    rw [eNorm_eq_nnNorm]
     exact ENNReal.coe_lt_coe.2 (hσ z hz)
   have hev2 : ∀ᶠ n : ℕ in Filter.atTop, (‖b ^ n‖₊ : ENNReal) ^ (1 / n : ℝ) < (r' : ENNReal) :=
-    (spectrum.pow_nnnorm_pow_one_div_tendsto_nhds_spectralRadius b).eventually
+    (spectrum.pow_nnNorm_pow_one_div_tendsto_nhds_spectralRadius b).eventually
       (gt_mem_nhds hρ)
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 hev2
   have hbig : ∀ n, N + 1 ≤ n → ‖b ^ n‖ ≤ r ^ n := by
@@ -287,7 +287,7 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ∀ f : H, Q f = f → ‖f‖ ≤ C * Real.exp (lamU * t) * ‖TL t f‖ := by
   set V : Submodule ℂ H := LinearMap.range (Q : H →ₗ[ℂ] H)
   haveI := hfin
-  have hVc : IsClosed (V : Set H) := Submodule.closed_of_finiteDimensional V
+  have hVc : IsClosed (V : Set H) := Submodule.isClosed_of_finiteDimensional V
   have hQV : ∀ f, f ∈ V → Q f = f := by
     rintro _ ⟨y, rfl⟩
     change (Q * Q) y = Q y
@@ -440,7 +440,7 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
       (norm_nonneg _))
     exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith)) (by linarith)
   have hexpn : Real.exp lamU ^ n ≤ Real.exp |lamU| * Real.exp (lamU * t) := by
-    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    rw [← Real.exp_natCast_mul, ← Real.exp_add]
     refine Real.exp_le_exp.2 ?_
     rcases le_total 0 lamU with h | h
     · rw [abs_of_nonneg h]; nlinarith

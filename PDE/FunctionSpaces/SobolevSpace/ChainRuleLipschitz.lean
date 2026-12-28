@@ -166,7 +166,7 @@ theorem eLpNorm_mul_le_of_abs_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞}
 theorem tendsto_eLpNorm_zero_of_le {v w : ℕ → ℝ≥0∞} {M : ℝ}
     (hv : Tendsto v atTop (𝓝 0)) (hle : ∀ n, w n ≤ ‖M‖ₑ * v n) : Tendsto w atTop (𝓝 0) := by
   have h : Tendsto (fun n ↦ ‖M‖ₑ * v n) atTop (𝓝 (‖M‖ₑ * 0)) :=
-    ENNReal.Tendsto.const_mul hv (Or.inr enorm_ne_top)
+    ENNReal.Tendsto.const_mul hv (Or.inr eNorm_ne_top)
   rw [mul_zero] at h
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ bot_le) hle
 
@@ -647,16 +647,16 @@ theorem eLpNorm_comp_le_of_lipschitz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p �
           + ENNReal.ofReal M * eLpNorm u p (μU d U) := by
         rw [eLpNorm_const' _ hp0 hpt, μU, Measure.restrict_apply_univ]
         congr 1
-        · rw [Real.enorm_eq_ofReal_abs, abs_abs]
+        · rw [Real.eNorm_eq_ofReal_abs, abs_abs]
         · rw [show (fun x ↦ M * ‖u x‖) = M • (fun x ↦ ‖u x‖) from rfl, eLpNorm_const_smul,
-            eLpNorm_norm _ (by fun_prop), Real.enorm_eq_ofReal_abs, abs_of_nonneg hM0]
+            eLpNorm_norm _ (by fun_prop), Real.eNorm_eq_ofReal_abs, abs_of_nonneg hM0]
 
 /-- `Lᵖ`-control through an a.e. identity `w = c · v` with `|c| ≤ M`:
 `‖w‖_p ≤ M ‖v‖_p`. -/
 theorem eLpNorm_le_of_ae_eq_mul_of_abs_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞}
     {w c v : (Fin d → ℝ) → ℝ} (hcm : AEStronglyMeasurable c μ) (hw : w =ᵐ[μ] fun x ↦ c x * v x) {M : ℝ} (hM0 : 0 ≤ M)
     (hc : ∀ x, |c x| ≤ M) : eLpNorm w p μ ≤ ENNReal.ofReal M * eLpNorm v p μ := by
-  rw [eLpNorm_congr_ae hw, ← abs_of_nonneg hM0, ← Real.enorm_eq_ofReal_abs]
+  rw [eLpNorm_congr_ae hw, ← abs_of_nonneg hM0, ← Real.eNorm_eq_ofReal_abs]
   exact eLpNorm_mul_le_of_abs_le hcm hM0 hc
 
 /-- **Sobolev chain rule on a bounded domain** (Evans §5.10, Problem 17; UMD Aug 2006 #4):

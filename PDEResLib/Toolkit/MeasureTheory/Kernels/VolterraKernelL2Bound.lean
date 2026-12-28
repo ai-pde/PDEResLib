@@ -72,7 +72,7 @@ theorem lintegral_mul_sq_le {α : Type*} [MeasurableSpace α] (μ : Measure α) 
   simp only [e1, e2, e3] at h
   calc (∫⁻ x, k x * H x ∂μ) ^ 2
       ≤ ((∫⁻ x, k x ∂μ) ^ (1 / 2 : ℝ) * (∫⁻ x, k x * H x ^ 2 ∂μ) ^ (1 / 2 : ℝ)) ^ 2 :=
-        pow_le_pow_left' h 2
+        pow_le_pow_left h 2
     _ = (∫⁻ x, k x ∂μ) * ∫⁻ x, k x * H x ^ 2 ∂μ := by
         rw [mul_pow, rpow_half_pow_two, rpow_half_pow_two]
 
@@ -120,7 +120,7 @@ theorem lintegral_sq_volterra_le {T : ℝ} (k : ℝ → ℝ≥0∞) (hk : Measur
     have : Function.uncurry G =
         {p : ℝ × ℝ | p.2 ∈ Ioo 0 p.1}.indicator (fun p : ℝ × ℝ ↦ k (p.1 - p.2) * H p.2 ^ 2) := by
       funext p
-      simp only [Function.uncurry, hG, indicator, mem_setOf_eq]
+      simp only [Function.uncurry, hG, indicator, mem_ofPred_eq]
     rw [this]
     exact hf.indicator hset
   have step3 : ∫⁻ t in Ioo 0 T, ∫⁻ s in Ioo 0 T, G t s =

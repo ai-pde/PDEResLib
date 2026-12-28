@@ -96,7 +96,7 @@ theorem MemWsp.const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F]
   ⟨h.1.const_smul c, fun hs ↦ by
     rw [fracDiffENorm_congr_ae (h.1.weakIteratedFDeriv_const_smul c le_rfl),
       fracDiffENorm_const_smul]
-    exact ENNReal.mul_lt_top enorm_lt_top (h.2 hs)⟩
+    exact ENNReal.mul_lt_top eNorm_lt_top (h.2 hs)⟩
 
 /-- `W^{s,p}(Ω)` is closed under addition (every `p`). -/
 theorem MemWsp.add (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp μ Ω p s (f + g) :=
@@ -134,7 +134,7 @@ omit [BorelSpace E] in
 `⌊s⌋₊`. -/
 theorem homogeneousWspENorm_of_fract_eq_zero (hs : Int.fract s = 0) :
     homogeneousWspENorm μ Ω p s f = homogeneousWkpENorm μ Ω p ⌊s⌋₊ f := by
-  rw [homogeneousWspENorm, if_pos hs]
+  rw [homogeneousWspENorm, ite_eq_left hs]
 
 omit [BorelSpace E] in
 /-- **Integer order**: `homogeneousWspENorm μ Ω p k f = homogeneousWkpENorm μ Ω p k f`. -/
@@ -156,7 +156,7 @@ theorem homogeneousWspENorm_of_fract_ne_zero (hs : Int.fract s ≠ 0)
     (h : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D) :
     homogeneousWspENorm μ Ω p s f = fracDiffENorm μ Ω p (Int.fract s)
       (fun x ↦ toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ f x)) := by
-  rw [homogeneousWspENorm, if_neg hs, if_pos h]
+  rw [homogeneousWspENorm, ite_eq_right hs, ite_eq_left h]
 
 omit [BorelSpace E] in
 /-- Without weak differentials up to order `⌊s⌋₊`, the seminorm is `∞`. -/
@@ -164,7 +164,7 @@ theorem homogeneousWspENorm_of_not (h : ¬∃ D, HasWeakFTaylorSeriesUpTo μ Ω 
     homogeneousWspENorm μ Ω p s f = ⊤ := by
   by_cases hs : Int.fract s = 0
   · rw [homogeneousWspENorm_of_fract_eq_zero hs, homogeneousWkpENorm_of_not h]
-  · rw [homogeneousWspENorm, if_neg hs, if_neg h]
+  · rw [homogeneousWspENorm, ite_eq_right hs, ite_eq_right h]
 
 omit [BorelSpace E] in
 /-- A function with finite seminorm has weak differentials up to order `⌊s⌋₊`. -/
@@ -190,8 +190,8 @@ theorem homogeneousWspENorm_of_mem_Ioo (hs : s ∈ Ioo (0 : ℝ) 1) :
     homogeneousWspENorm μ Ω p s f = fracDiffENorm μ Ω p s f := by
   have h₀ : ⌊s⌋₊ = 0 := Nat.floor_eq_zero.2 hs.2
   have h₁ : Int.fract s = s := Int.fract_eq_self.2 ⟨hs.1.le, hs.2⟩
-  rw [homogeneousWspENorm, if_neg (h₁.symm ▸ hs.1.ne'), h₀,
-    if_pos ⟨_, hasWeakFTaylorSeriesUpTo_zero_order f⟩, h₁]
+  rw [homogeneousWspENorm, ite_eq_right (h₁.symm ▸ hs.1.ne'), h₀,
+    ite_eq_left ⟨_, hasWeakFTaylorSeriesUpTo_zero_order f⟩, h₁]
   rw [weakIteratedFDeriv_zero]
   let L : F →ₗᵢ[ℝ] FrobeniusMultilinear E F 0 :=
     { toFun := fun y ↦ toFrobenius ((continuousMultilinearCurryFin0 ℝ E F).symm y)
@@ -224,7 +224,7 @@ theorem homogeneousWspENorm_const_smul (c : ℝ) (f : E → F) :
     rfl
   · rw [homogeneousWspENorm_of_not h, homogeneousWspENorm_of_not
       ((exists_hasWeakFTaylorSeriesUpTo_const_smul_iff hc).not.2 h),
-      ENNReal.mul_top (enorm_ne_zero.2 hc)]
+      ENNReal.mul_top (eNorm_ne_zero.2 hc)]
 
 /-- `homogeneousWspENorm (-f) = homogeneousWspENorm f`. -/
 @[simp]

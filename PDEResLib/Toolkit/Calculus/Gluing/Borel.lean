@@ -204,7 +204,7 @@ theorem contDiff_borel (hψ : ContDiff ℝ ∞ ψ) (hψ1 : ∀ t, |t| ≤ 1 / 2 
     have e : (fun j ↦ u k (j + (j₀ + k + 1))) =
         fun j ↦ A k / ((j + (j₀ + k + 1) - k)! : ℝ) := by
       funext j
-      simp only [u, if_pos (by omega : j₀ + k + 1 ≤ j + (j₀ + k + 1))]
+      simp only [u, ite_eq_left (by omega : j₀ + k + 1 ≤ j + (j₀ + k + 1))]
     rw [e]
     have h := (summable_nat_add_iff j₀).2 (summable_inv_factorial_sub (A k) k)
     convert h using 2 with j
@@ -252,6 +252,6 @@ theorem contDiff_borel (hψ : ContDiff ℝ ∞ ψ) (hψ1 : ∀ t, |t| ≤ 1 / 2 
       (by exact_mod_cast le_top)), hjet]
     split_ifs <;> simp
   simp_rw [e]
-  rw [tsum_eq_single m (fun j hj ↦ if_neg (Ne.symm hj)), if_pos rfl]
+  rw [tsum_eq_single m (fun j hj ↦ ite_eq_right (Ne.symm hj)), ite_eq_left rfl]
 
 end Toolkit.Calculus

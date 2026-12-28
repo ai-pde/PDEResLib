@@ -185,11 +185,11 @@ theorem MemWkp.fracDiffENorm_two_sq_eq {k : ℕ} (h : MemWkp volume ⊤ 2 k f) {
   rw [← lintegral_finsetSum' _ fun t _ ↦ ?_, ← lintegral_const_mul' _ _ (by simp)]
   swap
   · exact (measurable_enorm_rpow _).aemeasurable.mul
-      ((Lp.aestronglyMeasurable _).enorm.pow_const 2)
+      ((Lp.aestronglyMeasurable _).eNorm.pow_const 2)
   have hF := Filter.eventually_all.2 fun t : Fin k → Fin (Module.finrank ℝ E) ↦
     h.hasWeakFTaylorSeriesUpTo.fourier_apply_ae_eq hDp h.memLp_top le_rfl fun i ↦ b (t i)
   refine lintegral_congr_ae (hF.mono fun ξ hξ ↦ ?_)
-  simp only [hξ, enorm_smul, mul_pow, ← Finset.mul_sum, ← Finset.sum_mul]
+  simp only [hξ, eNorm_smul, mul_pow, ← Finset.mul_sum, ← Finset.sum_mul]
   rw [sum_enorm_prod_fourierSymbol_sq, mul_comm (2 : ℝ) (k + σ), add_mul,
     ENNReal.rpow_add_of_nonneg _ _ (by positivity) (by positivity), ← mul_pow (2 : ℝ) π k,
     mul_comm (k : ℝ) 2, mul_comm σ 2]
@@ -330,7 +330,7 @@ theorem memWsp_two_iff_memSobolev {s : ℝ} (hs : 0 ≤ s) (hf : MemLp f 2) :
     rw [memWsp_iff_of_fract_eq_zero hσ, memWkp_two_iff_memSobolev hf, hk]
   rw [memWsp_iff_memWkp_and_homogeneousWspENorm_lt_top,
     memSobolev_two_iff_homogeneousSobolevENorm hs, homogeneousSobolevENorm_zero_lp]
-  refine ⟨fun ⟨hk, hfin⟩ ↦ ⟨enorm_lt_top, ?_⟩, fun ⟨_, hfin⟩ ↦ ?_⟩
+  refine ⟨fun ⟨hk, hfin⟩ ↦ ⟨eNorm_lt_top, ?_⟩, fun ⟨_, hfin⟩ ↦ ?_⟩
   · rcases subsingleton_or_nontrivial E with hE | hE
     · exact homogeneousSobolevENorm_lt_top_of_subsingleton hs hf
     rw [hk.homogeneousWspENorm_two_eq hs hσ] at hfin
@@ -351,7 +351,7 @@ theorem memWsp_two_iff_homogeneousWspENorm_lt_top {s : ℝ} (hs : 0 ≤ s) (hf :
     exact (memWsp_iff_of_fract_eq_zero hσ).2 ((memWkp_two_iff_homogeneousWkpENorm_lt_top hf).2 h)
   rw [memWsp_two_iff_memSobolev hs hf, memSobolev_two_iff_homogeneousSobolevENorm hs,
     homogeneousSobolevENorm_zero_lp]
-  refine ⟨enorm_lt_top, ?_⟩
+  refine ⟨eNorm_lt_top, ?_⟩
   rcases subsingleton_or_nontrivial E with hE | hE
   · exact homogeneousSobolevENorm_lt_top_of_subsingleton hs hf
   rw [homogeneousWspENorm_two_eq hs hσ hf] at h

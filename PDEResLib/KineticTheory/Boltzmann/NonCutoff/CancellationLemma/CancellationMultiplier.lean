@@ -94,7 +94,7 @@ theorem fourier_integral_cancellationDilate_apply {d : ℕ}
   let D (t : α) (z : Vel d) := ((c t) ^ d : ℝ)⁻¹ • Φ ((c t)⁻¹ • z) - Φ z
   let E (z : Vel d) : ℂ := (Real.fourierChar (-⟪z, ξ⟫) : ℂ)
   have hphase : Continuous (fun z : Vel d ↦ -⟪z, ξ⟫) := by fun_prop
-  have hE : Continuous E := continuous_subtype_val.comp
+  have hE : Continuous E := continuous_subtypeVal.comp
     (Real.continuous_fourierChar.comp hphase)
   have hEnorm (z : Vel d) : ‖E z‖ = 1 := Circle.norm_coe _
   let J (z : Vel d) (t : α) := E z * (b t • D t z)
@@ -411,7 +411,7 @@ theorem HasAngularTailBound.lintegral_fourier_cancellationDilate_mul_le
   change _ ≤ B * (eLpNorm M 2 volume * eLpNorm H 2 volume)
   have hprod (ξ : Vel d) : ‖M ξ * H ξ‖ₑ =
       ENNReal.ofReal (A ξ / 8) * (‖G ξ‖ₑ * ‖H ξ‖ₑ) := by
-    simp only [M, enorm_mul, Complex.real_smul, mul_assoc]
+    simp only [M, eNorm_mul, Complex.real_smul, mul_assoc]
     rw [← ofReal_norm (↑(A ξ / 8) : ℂ), Complex.norm_real,
       Real.norm_of_nonneg (div_nonneg (hA ξ) (by norm_num))]
   refine (lintegral_mono fun ξ ↦ ?_ : _ ≤ ∫⁻ ξ, B * ‖M ξ * H ξ‖ₑ).trans ?_

@@ -70,7 +70,7 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_low_le_of_rates
   have hq : 1 ≤ q := by dsimp only [q]; split_ifs <;> norm_num
   letI : Fact (1 ≤ q) := ⟨hq⟩
   have hB' : HasLowHighAndComparableBlockBound K φ s C q χ := by
-    simpa only [true_and, if_true, ENNReal.ofReal_one, mul_one, q] using hB
+    simpa only [true_and, ite_true, ENNReal.ofReal_one, mul_one, q] using hB
   intro N g h f hg hh hreal
   let low (u : 𝓢(Vel 3, ℂ)) := χ.schwartzLowOp N u
   have hlow (u : 𝓢(Vel 3, ℂ)) (hr : ∀ v, (u v).im = 0) : ∀ v, (low u v).im = 0 := by
@@ -263,7 +263,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_low_kineticPower_le
     (hRep j).1.measurable (W j) (hW j)
   have hl := tendsto_groupedWeakCollisionSum χ hEven hK hf hρ φ φa hφ
     (fun j ↦ (hRep j).1.measurable) hpi hφa hpm hma hF g h f hg hh hreal
-  exact le_of_tendsto hl.enorm (Eventually.of_forall fun N ↦ hgrouped N g h f hg hh hreal)
+  exact le_of_tendsto hl.eNorm (Eventually.of_forall fun N ↦ hgrouped N g h f hg hh hreal)
 
 /-- The low kinetic-block estimate (2.15) on real Schwartz inputs, with no angular cutoff. -/
 theorem HasAngularTailBound.exists_enorm_signedWeakCollision_low_kineticPower_le

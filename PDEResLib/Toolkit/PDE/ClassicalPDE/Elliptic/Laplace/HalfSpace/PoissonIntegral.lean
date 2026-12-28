@@ -267,7 +267,7 @@ def poissonExtension (θ : E → ℝ) (p : WithLp 2 (E × ℝ)) : ℝ :=
 /-- `u(x, z) = ∫ P_z(x − y) g(y) dy` for `z > 0`. -/
 theorem poissonExtension_toLp {z : ℝ} (hz : 0 < z) (θ : E → ℝ) (x : E) :
     poissonExtension θ (WithLp.toLp 2 (x, z)) = ∫ y, halfSpacePoissonKernel E z (x - y) * θ y := by
-  rw [poissonExtension, if_pos hz]
+  rw [poissonExtension, ite_eq_left hz]
 
 /-- `u(x, z) = ∫ P_z(y) g(x − y) dy` for `z > 0`. -/
 theorem poissonExtension_toLp' {z : ℝ} (hz : 0 < z) (θ : E → ℝ) (x : E) :
@@ -278,12 +278,12 @@ theorem poissonExtension_toLp' {z : ℝ} (hz : 0 < z) (θ : E → ℝ) (x : E) :
 /-- `u(p) = ∫ P_{p.snd}(p.fst − y) g(y) dy` in the open half-space. -/
 theorem poissonExtension_of_mem {θ : E → ℝ} {p : 𝔼} (hp : p ∈ upperHalfSpace E) :
     poissonExtension θ p = ∫ y, halfSpacePoissonKernel E p.snd (p.fst - y) * θ y :=
-  if_pos hp
+  ite_eq_left hp
 
 /-- `u = 0` off the open half-space. -/
 theorem poissonExtension_of_nonpos (θ : E → ℝ) {p : WithLp 2 (E × ℝ)}
     (hp : (WithLp.ofLp p).2 ≤ 0) : poissonExtension θ p = 0 := by
-  rw [poissonExtension, if_neg (not_lt.2 hp)]
+  rw [poissonExtension, ite_eq_right (not_lt.2 hp)]
 
 /-- The majorant `(1 + ‖y‖)^{−(n+1)}` is integrable on `E`. -/
 private theorem integrable_one_add_norm_rpow_neg :
@@ -409,7 +409,7 @@ theorem sphere_mean_value_poissonExtension {g : E → ℝ} (hg : AEStronglyMeasu
     rw [ae_iff]
     have hset : {w : 𝔼 × E | ¬ w.1 ∈ sphere p₀ r} = (sphere p₀ r)ᶜ ×ˢ univ := by
       ext w
-      simp only [mem_setOf_eq, mem_prod, mem_compl_iff, mem_univ, and_true]
+      simp only [mem_ofPred_eq, mem_prod, mem_compl_iff, mem_univ, and_true]
     rw [hset, Measure.prod_prod, hμS, Measure.restrict_apply hmS.compl, compl_inter_self,
       measure_empty, zero_mul]
   have hFint : Integrable F (μS.prod volume) := by
@@ -587,11 +587,11 @@ def poissonSolution (g : E → ℝ) (p : WithLp 2 (E × ℝ)) : ℝ :=
 
 /-- If `p ∈ upperHalfSpace E`, then `poissonSolution g p` equals `poissonExtension g p`. -/
 theorem poissonSolution_of_mem (g : E → ℝ) {p : 𝔼} (hp : p ∈ upperHalfSpace E) :
-    poissonSolution g p = poissonExtension g p := if_pos hp
+    poissonSolution g p = poissonExtension g p := ite_eq_left hp
 
 /-- If `p.snd ≤ 0`, then `poissonSolution g p` equals `g p.fst`. -/
 theorem poissonSolution_of_nonpos (g : E → ℝ) {p : 𝔼} (hp : p.snd ≤ 0) :
-    poissonSolution g p = g p.fst := if_neg (not_lt.mpr hp)
+    poissonSolution g p = g p.fst := ite_eq_right (not_lt.mpr hp)
 
 /-- The solution of the Dirichlet problem with bounded continuous data `g` is continuous on the
 closed half-space. -/
@@ -611,7 +611,7 @@ theorem continuousOn_poissonSolution {g : E → ℝ} (hg : Continuous g) {C : �
     have hval : poissonSolution g p = g p.fst := poissonSolution_of_nonpos g hp0.le
     have hset : {p : 𝔼 | 0 ≤ p.snd} = upperHalfSpace E ∪ {p | p.snd = 0} := by
       ext q
-      simp only [mem_setOf_eq, mem_union, mem_upperHalfSpace]
+      simp only [mem_ofPred_eq, mem_union, mem_upperHalfSpace]
       constructor
       · intro h
         rcases lt_or_eq_of_le h with h' | h'
@@ -835,7 +835,7 @@ theorem abs_poissonExtension_le (hθ : MemLp θ q volume) {z : ℝ} (hz : 0 < z)
   have hb : ‖poissonExtension θ (WithLp.toLp 2 (x, z))‖ₑ ≤
       eLpNorm (halfSpacePoissonKernel E z) q.conjExponent volume * eLpNorm θ q volume := by
     rw [poissonExtension_toLp hz]
-    refine (enorm_integral_le_lintegral_enorm _).trans ?_
+    refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
     have hm : AEStronglyMeasurable (fun y ↦ halfSpacePoissonKernel E z (x - y) * θ y) volume :=
       hPx.aestronglyMeasurable.mul hθ.aestronglyMeasurable
     rw [← eLpNorm_one_eq_lintegral_eNorm hm, ← eLpNorm_comp_measurePreserving hP.aestronglyMeasurable
@@ -943,7 +943,7 @@ theorem eLpNorm_poissonExtension_le (hθ : MemLp θ q volume) {z : ℝ} (hz : 0 
       halfSpacePoissonKernel E z y • (θ ∘ fun x ↦ x - y) from rfl, eLpNorm_const_smul,
       eLpNorm_comp_measurePreserving hθ.aestronglyMeasurable (measurePreserving_sub_right volume y)]
   simp_rw [hsec]
-  rw [lintegral_mul_const _ (continuous_halfSpacePoissonKernel hz).measurable.enorm,
+  rw [lintegral_mul_const _ (continuous_halfSpacePoissonKernel hz).measurable.eNorm,
     lintegral_enorm_halfSpacePoissonKernel hz, one_mul]
 
 /-- **Boundary values**: `Θ(·, z) → θ` in `L^q` as `z → 0⁺`, for `1 ≤ q < ∞`. -/
@@ -1007,7 +1007,7 @@ theorem tendsto_poissonExtension (hθ : MemLp θ q volume) (hq : q ≠ ⊤) :
               eLpNorm_comp_measurePreserving hθ.aestronglyMeasurable (measurePreserving_sub_right volume y), hC,
               two_mul]
       have hP : ‖halfSpacePoissonKernel E z y‖ₑ ≤ ENNReal.ofReal (z * B y) := by
-        rw [Real.enorm_of_nonneg (halfSpacePoissonKernel_pos hz y).le]
+        rw [Real.eNorm_of_nonneg (halfSpacePoissonKernel_pos hz y).le]
         exact ENNReal.ofReal_le_ofReal (hPB z hz y hy)
       calc ‖halfSpacePoissonKernel E z y‖ₑ * eLpNorm (fun x ↦ θ (x - y) - θ x) q volume
           ≤ ENNReal.ofReal (z * B y) * C := mul_le_mul' hP hφ
@@ -1017,8 +1017,8 @@ theorem tendsto_poissonExtension (hθ : MemLp θ q volume) (hq : q ≠ ⊤) :
         lintegral_mono hsec
     _ = ε / 2 + ENNReal.ofReal z * (C * K) := by
         rw [lintegral_add_left
-          ((continuous_halfSpacePoissonKernel hz).measurable.enorm.const_mul _),
-          lintegral_const_mul _ (continuous_halfSpacePoissonKernel hz).measurable.enorm,
+          ((continuous_halfSpacePoissonKernel hz).measurable.eNorm.const_mul _),
+          lintegral_const_mul _ (continuous_halfSpacePoissonKernel hz).measurable.eNorm,
           lintegral_enorm_halfSpacePoissonKernel hz, mul_one, lintegral_const_mul' _ _
           (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hθ.eLpNorm_ne_top)]
         simp_rw [ENNReal.ofReal_mul hz.le]
@@ -1032,7 +1032,7 @@ theorem poissonExtension_le_of_ae_le (hθ : MemLp θ q volume) {M : ℝ} (hM : �
     {p : WithLp 2 (E × ℝ)} (hp : p ∈ upperHalfSpace E) :
     poissonExtension θ p ≤ M := by
   have hz : 0 < (WithLp.ofLp p).2 := hp
-  rw [poissonExtension, if_pos hz]
+  rw [poissonExtension, ite_eq_left hz]
   set z := (WithLp.ofLp p).2
   set x := (WithLp.ofLp p).1
   have hK : Integrable (fun y ↦ halfSpacePoissonKernel E z (x - y) * M) :=
@@ -1083,10 +1083,10 @@ theorem poissonExtension_sub {ψ : E → ℝ} (hθ : MemLp θ q volume) (hψ : M
     (p : 𝔼) :
     poissonExtension (fun y ↦ θ y - ψ y) p = poissonExtension θ p - poissonExtension ψ p := by
   by_cases hz : 0 < (WithLp.ofLp p).2
-  · simp only [poissonExtension, if_pos hz, mul_sub]
+  · simp only [poissonExtension, ite_eq_left hz, mul_sub]
     exact integral_sub (integrable_halfSpacePoissonKernel_sub_mul hθ hz _)
       (integrable_halfSpacePoissonKernel_sub_mul hψ hz _)
-  · simp only [poissonExtension, if_neg hz, sub_zero]
+  · simp only [poissonExtension, ite_eq_right hz, sub_zero]
 
 omit [Fact (1 ≤ q)] in
 /-- `g ≥ 0` implies `u_g ≥ 0`. -/
@@ -1102,7 +1102,7 @@ theorem poissonExtension_mono {ψ : E → ℝ} (hθ : MemLp θ q volume) (hψ : 
     (h : θ ≤ᵐ[volume] ψ) {p : 𝔼} (hp : p ∈ upperHalfSpace E) :
     poissonExtension θ p ≤ poissonExtension ψ p := by
   have hz : 0 < (WithLp.ofLp p).2 := hp
-  simp only [poissonExtension, if_pos hz]
+  simp only [poissonExtension, ite_eq_left hz]
   exact integral_mono_ae (integrable_halfSpacePoissonKernel_sub_mul hθ hz _)
     (integrable_halfSpacePoissonKernel_sub_mul hψ hz _) (h.mono fun y hy ↦
       mul_le_mul_of_nonneg_left hy (halfSpacePoissonKernel_pos hz _).le)
@@ -1113,7 +1113,7 @@ theorem poissonExtension_affine (hθ : MemLp θ q volume) (a b : ℝ) {p : 𝔼}
     (hp : p ∈ upperHalfSpace E) :
     poissonExtension (fun x ↦ a * θ x + b) p = a * poissonExtension θ p + b := by
   have hz : 0 < (WithLp.ofLp p).2 := hp
-  simp only [poissonExtension, if_pos hz]
+  simp only [poissonExtension, ite_eq_left hz]
   set z := (WithLp.ofLp p).2
   set x := (WithLp.ofLp p).1
   have hK : Integrable (fun y ↦ halfSpacePoissonKernel E z (x - y)) :=
@@ -1139,7 +1139,7 @@ theorem poissonExtension_comp_add_right (θ : E → ℝ) (a x : E) (z : ℝ) :
           simp only [add_sub_add_right_eq_sub]
       _ = _ := integral_add_right_eq_self
         (fun y ↦ halfSpacePoissonKernel E z (x + a - y) * θ y) a
-  · simp only [poissonExtension, hz, if_false]
+  · simp only [poissonExtension, hz, ite_false]
 
 omit [Fact (1 ≤ q)] in
 /-- **Dilation**: `u_{g(r ·)}(x, z) = u_g(r x, r z)` for `r > 0`. -/
@@ -1159,7 +1159,7 @@ theorem poissonExtension_comp_smul (θ : E → ℝ) {r : ℝ} (hr : 0 < r) (x : 
     exact hscaled.symm.trans hchange
   · have hrz : ¬0 < r * z :=
       not_lt_of_ge (mul_nonpos_of_nonneg_of_nonpos hr.le (le_of_not_gt hz))
-    simp only [poissonExtension, hz, hrz, if_false]
+    simp only [poissonExtension, hz, hrz, ite_false]
 
 omit [Fact (1 ≤ q)] in
 /-- **Joint measurability**: for `θ : ℝ → E → ℝ` jointly measurable, `(t, p) ↦ u_{θ t}(p)` is

@@ -146,7 +146,7 @@ theorem memWkp_of_forall_setIntegral_eq [NeZero n]
       (EuclideanSpace.single i 1) (g (α + Pi.single i 1)) := by
     intro α hα i
     have hαi : ∑ m, (α + Pi.single i 1 : Fin n → ℕ) m ≤ k := by
-      simp only [Pi.add_apply, sum_add_distrib, Finset.sum_pi_single', mem_univ, if_true]
+      simp only [Pi.add_apply, sum_add_distrib, Finset.sum_pi_single', mem_univ, ite_true]
       omega
     refine hasWeakLineDeriv_of_forall_setIntegral_eq (u := u) (hloc α hα.le) (hloc _ hαi) ?_
     rintro β (rfl | rfl)

@@ -194,7 +194,7 @@ theorem eLpNorm_initialDensity_sub_le (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) (p : 
   simp_rw [initialDensity_sub]
   have hc : ∀ (c : ℝ) (g : (ι → ℝ) → ℝ), |c| ≤ 1 →
       eLpNorm (fun x ↦ c * g x) p (vol ι) ≤ eLpNorm g p (vol ι) := fun c g hc ↦ by
-    rw [show (fun x ↦ c * g x) = c • g from rfl, eLpNorm_const_smul, Real.enorm_eq_ofReal_abs]
+    rw [show (fun x ↦ c * g x) = c • g from rfl, eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs]
     calc ENNReal.ofReal |c| * eLpNorm g p (vol ι)
         ≤ 1 * eLpNorm g p (vol ι) := by
           gcongr; exact ENNReal.ofReal_le_one.2 hc

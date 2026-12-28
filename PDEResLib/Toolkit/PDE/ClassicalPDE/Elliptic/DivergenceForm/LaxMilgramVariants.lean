@@ -176,7 +176,7 @@ theorem sum_delta_mul (ξ η : Fin d → ℝ) :
   have h : ∀ j, (if i = j then (1 : ℝ) else 0) * ξ i * η j =
       if i = j then ξ i * η j else 0 := fun j ↦ by split_ifs <;> ring
   simp_rw [h]
-  exact (Finset.sum_ite_eq Finset.univ i fun j ↦ ξ i * η j).trans (if_pos (Finset.mem_univ i))
+  exact (Finset.sum_ite_eq Finset.univ i fun j ↦ ξ i * η j).trans (ite_eq_left (Finset.mem_univ i))
 
 /-- Adding a drift to the Laplacian preserves uniform parabolicity. -/
 theorem laplaceDriftCoeffs_isUniformlyParabolic (b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ)

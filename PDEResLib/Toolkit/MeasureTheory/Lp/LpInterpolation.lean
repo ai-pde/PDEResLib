@@ -129,9 +129,9 @@ theorem eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow {f : α → E} (hf : AEStrongly
   have hmB : AEStronglyMeasurable (fun x ↦ ‖f x‖ ^ B) μ :=
     (Real.continuous_rpow_const hBpos.le).comp_aestronglyMeasurable hf.norm
   -- Hölder for the product `|f|^A * |f|^B`
-  have hH := eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (μ := μ) (p := p / ENNReal.ofReal A)
+  have hH := eLpNorm_le_eLpNorm_mul_eLpNorm (μ := μ) (p := p / ENNReal.ofReal A)
     (q := q / ENNReal.ofReal B) (r := 1) (fun s t : ℝ ↦ s * t) 1 continuous_mul hmA hmB
-    (Filter.Eventually.of_forall fun x ↦ by simp [nnnorm_mul]) (hpqr := htriple)
+    (Filter.Eventually.of_forall fun x ↦ by simp [nnNorm_mul]) (hpqr := htriple)
   -- rewrite the three norms
   have hprod : (fun x ↦ ‖f x‖ ^ A * ‖f x‖ ^ B) = fun x ↦ ‖f x‖ ^ R := by
     funext x

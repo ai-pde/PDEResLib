@@ -40,21 +40,21 @@ def leraySymbol (i j : d) (k : d → ℤ) : ℂ :=
 /-- The norm of `leraySymbol i j k` is bounded above by `1`. -/
 private theorem norm_leraySymbol_le (i j : d) (k : d → ℤ) : ‖leraySymbol i j k‖ ≤ 1 := by
   by_cases hN : normSq k = 0
-  · unfold leraySymbol; rw [if_pos hN]; split_ifs <;> simp
+  · unfold leraySymbol; rw [ite_eq_left hN]; split_ifs <;> simp
   have hNpos : 0 < normSq k := lt_of_le_of_ne (normSq_nonneg k) (Ne.symm hN)
   have e : leraySymbol i j k =
       (((if i = j then 1 else 0) - (k i : ℝ) * k j / normSq k : ℝ) : ℂ) := by
-    unfold leraySymbol; rw [if_neg hN]; split_ifs <;> push_cast <;> ring
+    unfold leraySymbol; rw [ite_eq_right hN]; split_ifs <;> push_cast <;> ring
   rw [e, Complex.norm_real, Real.norm_eq_abs]
   by_cases hij : i = j
   · subst hij
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     have h1 : 0 ≤ (k i : ℝ) * k i / normSq k := by
       rw [← sq]; positivity
     have h2 : (k i : ℝ) * k i / normSq k ≤ 1 := by
       rw [div_le_one hNpos, ← sq]; exact sq_le_normSq k i
     rw [abs_le]; constructor <;> linarith
-  · rw [if_neg hij, zero_sub, abs_neg, abs_div, abs_of_pos hNpos, div_le_one hNpos]
+  · rw [ite_eq_right hij, zero_sub, abs_neg, abs_div, abs_of_pos hNpos, div_le_one hNpos]
     have h : |(k i : ℝ) * k j| ≤ |normSq k| := by
       rw [abs_le_iff_mul_self_le]
       have := mul_le_mul (sq_le_normSq k i) (sq_le_normSq k j) (sq_nonneg _) (normSq_nonneg k)
@@ -94,8 +94,8 @@ private theorem sum_leraySymbol_mul (k : d → ℤ) (x : d → ℂ) (i : d) :
       x i - if normSq k = 0 then 0 else (k i : ℂ) * (∑ j, (k j : ℂ) * x j) / (normSq k : ℂ) := by
   by_cases hN : normSq k = 0
   · simp [leraySymbol, hN]
-  · simp only [leraySymbol, hN, if_false, sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul,
-      zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  · simp only [leraySymbol, hN, ite_false, sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul,
+      zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     congr 1
     rw [Finset.mul_sum, Finset.sum_div]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -114,7 +114,7 @@ private theorem sum_mul_sum_leraySymbol (k : d → ℤ) (x : d → ℂ) :
       have h2 : (k i : ℝ) = 0 := pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h1 (sq_nonneg _))
       exact_mod_cast h2
     simp [hk]
-  · simp only [hN, if_false, mul_sub, Finset.sum_sub_distrib]
+  · simp only [hN, ite_false, mul_sub, Finset.sum_sub_distrib]
     have hN' : (normSq k : ℂ) ≠ 0 := by exact_mod_cast hN
     have hNs : (normSq k : ℂ) = ∑ i, (k i : ℂ) ^ 2 := by simp [normSq]
     rw [sub_eq_zero]

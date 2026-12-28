@@ -72,7 +72,7 @@ theorem eLpNorm_convolution_lsmul_le (hK : AEStronglyMeasurable K μ)
   have : ‖(lsm : ℝ →L[ℝ] G →L[ℝ] G)‖ₑ ≤ 1 := by
     rw [← ofReal_norm, ← ENNReal.ofReal_one]
     exact ENNReal.ofReal_le_ofReal ContinuousLinearMap.opNorm_lsmul_le
-  rw [eLpNorm_one_eq_lintegral_enorm hK]
+  rw [eLpNorm_one_eq_lintegral_eNorm hK]
   calc _ ≤ 1 * ((∫⁻ t, ‖K t‖ₑ ∂μ) * eLpNorm g p μ) := by gcongr
     _ = _ := one_mul _
 
@@ -159,9 +159,9 @@ theorem lintegral_enorm_comp_add_sub_le_of_lipschitzWith {L : ℝ≥0} (hK : Lip
       ((isClosed_tsupport K).preimage (continuous_add_const h)).measurableSet
   have hle : ∀ t, ‖K (t + h) - K t‖ₑ ≤ T.indicator (fun _ ↦ (L : ℝ≥0∞) * ‖h‖ₑ) t := fun t ↦ by
     by_cases ht : t ∈ T
-    · rw [indicator_of_mem ht, ← edist_eq_enorm_sub]
+    · rw [indicator_of_mem ht, ← eDist_eq_eNorm_sub]
       refine (hK.edist_le_mul _ _).trans_eq ?_
-      rw [edist_eq_enorm_sub, add_sub_cancel_left]
+      rw [eDist_eq_eNorm_sub, add_sub_cancel_left]
     · simp only [T, mem_union, mem_preimage, not_or] at ht
       rw [image_eq_zero_of_notMem_tsupport ht.1, image_eq_zero_of_notMem_tsupport ht.2]
       simp
@@ -347,7 +347,7 @@ theorem lintegral_enorm_eq_ofReal_integral (hK : Integrable K μ) (h0 : 0 ≤ᵐ
   rw [ofReal_integral_eq_lintegral_ofReal hK h0]
   refine lintegral_congr_ae ?_
   filter_upwards [h0] with t ht
-  exact Real.enorm_of_nonneg ht
+  exact Real.eNorm_of_nonneg ht
 
 /-- **Approximate identities in `Lᵖ`, nonnegative kernels**, `1 ≤ p < ∞`: if (eventually) `K i ≥ 0`
 is integrable with `∫ K i = 1`, and `∫_{‖t‖ ≥ δ} K i → 0` for each `δ > 0`, then
@@ -423,7 +423,7 @@ theorem setLIntegral_compl_ball_dilate (K : E → ℝ) {ε : ℝ} (hε : 0 < ε)
     · rw [indicator_of_notMem (notMem_compl_iff.2 ht),
         indicator_of_notMem (notMem_compl_iff.2 ((hmem t).2 ht)), mul_zero]
     · rw [indicator_of_mem (mem_compl ht), indicator_of_mem (mem_compl (mt (hmem t).1 ht)),
-        enorm_mul, Real.enorm_of_nonneg (by positivity)]
+        eNorm_mul, Real.eNorm_of_nonneg (by positivity)]
   rw [← lintegral_indicator measurableSet_ball.compl,
     ← lintegral_indicator measurableSet_ball.compl]
   simp_rw [hind]
@@ -437,7 +437,7 @@ theorem tendsto_setLIntegral_compl_ball_atTop (hK : Integrable K μ) :
   have h := tendsto_lintegral_filter_of_dominated_convergence' (μ := μ) (l := atTop)
     (F := fun R u ↦ ((ball (0 : E) R)ᶜ).indicator (fun u ↦ ‖K u‖ₑ) u) (f := fun _ ↦ 0)
     (fun u ↦ ‖K u‖ₑ)
-    (Eventually.of_forall fun R ↦ hK.1.enorm.indicator measurableSet_ball.compl)
+    (Eventually.of_forall fun R ↦ hK.1.eNorm.indicator measurableSet_ball.compl)
     (Eventually.of_forall fun R ↦ ae_of_all _ fun u ↦ indicator_le_self _ _ u) hK.2.ne
     (ae_of_all _ fun u ↦ tendsto_const_nhds.congr' ((eventually_gt_atTop ‖u‖).mono
       fun R hR ↦ (indicator_of_notMem (notMem_compl_iff.2 (mem_ball_zero_iff.2 hR)) _).symm))

@@ -62,12 +62,12 @@ theorem enorm_groupedWeakCollisionSum_le
     (χ.schwartzBlockOp m f)‖ₑ
   have h₁ : (∑ p ∈ M, ∑ l ∈ M.filter (fun l ↦ l + 5 ≤ p), A₁ l p) ≤
       ∑' k, ∑' l, if 5 ≤ k then A₁ l (l + k) else 0 := sum_filter_gap_le_tsum M A₁
-  have h₂ : (∑ l ∈ M.filter (fun l ↦ 5 ≤ l), A₂ l) ≤ ∑' l, A₂ l := ENNReal.sum_le_tsum _
-  have h₃ : (∑ p ∈ M, A₃ p) ≤ ∑' p, A₃ p := ENNReal.sum_le_tsum _
+  have h₂ : (∑ l ∈ M.filter (fun l ↦ 5 ≤ l), A₂ l) ≤ ∑' l, A₂ l := sum_le_tsum _
+  have h₃ : (∑ p ∈ M, A₃ p) ≤ ∑' p, A₃ p := sum_le_tsum _
   have h₄ : (∑ p ∈ M, ∑ m ∈ M.filter (fun m ↦ m + 10 < p), A₄ m p) ≤
       ∑' k, ∑' m, if 5 ≤ k then A₄ m (m + k) else 0 := by
     refine (sum_filter_gap_le_tsum (r := 11) M A₄).trans ?_
-    exact ENNReal.tsum_le_tsum fun k ↦ ENNReal.tsum_le_tsum fun m ↦ by
+    exact tsum_le_tsum fun k ↦ tsum_le_tsum fun m ↦ by
       by_cases hk : 11 ≤ k
       · simp [hk, show 5 ≤ k by omega]
       · simp [hk]
@@ -85,17 +85,17 @@ theorem enorm_groupedWeakCollisionSum_le
       Besov.Cutoff.schwartzBlockOp, separatedOutputOp]
     simp only [Besov.Cutoff.schwartzLowOp]
   rw [he]
-  refine (enorm_add_le _ _).trans (add_le_add ?_ ?_)
-  · refine (enorm_add_le _ _).trans (add_le_add ?_ ?_)
-    · refine (enorm_add_le _ _).trans (add_le_add ?_ ?_)
-      · refine ((enorm_sum_le _ _).trans (Finset.sum_le_sum fun p _ ↦
-          enorm_sum_le _ _)).trans h₁
-      · refine (enorm_sum_le _ _).trans ?_
+  refine (eNorm_add_le _ _).trans (add_le_add ?_ ?_)
+  · refine (eNorm_add_le _ _).trans (add_le_add ?_ ?_)
+    · refine (eNorm_add_le _ _).trans (add_le_add ?_ ?_)
+      · refine ((eNorm_sum_le _ _).trans (Finset.sum_le_sum fun p _ ↦
+          eNorm_sum_le _ _)).trans h₁
+      · refine (eNorm_sum_le _ _).trans ?_
         refine (Finset.sum_le_sum fun l hl ↦ ?_).trans h₂
         dsimp only [A₂]
-        rw [if_pos (Finset.mem_filter.mp hl).2]
-    · exact (enorm_sum_le _ _).trans h₃
-  · exact ((enorm_sum_le _ _).trans
-      (Finset.sum_le_sum fun p _ ↦ enorm_sum_le _ _)).trans h₄
+        rw [ite_eq_left (Finset.mem_filter.mp hl).2]
+    · exact (eNorm_sum_le _ _).trans h₃
+  · exact ((eNorm_sum_le _ _).trans
+      (Finset.sum_le_sum fun p _ ↦ eNorm_sum_le _ _)).trans h₄
 
 end KineticTheory.Boltzmann

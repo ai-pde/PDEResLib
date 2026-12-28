@@ -291,7 +291,7 @@ private theorem hasCkBoundary_ball_zero (r : ℝ) : HasCkBoundary ⊤ (ball (0 :
         mul_one]
     conv_lhs => rw [← hx]
     rw [norm_add_sq_real, real_inner_smul_right, h0, mul_zero, mul_zero, add_zero, hn,
-      Submodule.coe_norm]
+      ← Submodule.norm_coe]
   have hℓz : ℓ z = -r := by
     rw [hℓ, hν_def, inner_neg_left, real_inner_smul_left, real_inner_self_eq_norm_sq, hz]
     field_simp
@@ -304,7 +304,7 @@ private theorem hasCkBoundary_ball_zero (r : ℝ) : HasCkBoundary ⊤ (ball (0 :
     (hφ.continuous.comp (continuous_const.sub (continuous_norm.pow 2))).neg,
     (hφ.comp (contDiff_const.sub (contDiff_norm_sq ℝ))).neg,
     (isOpen_lt ℓ.continuous continuous_const).inter (isOpen_ball.preimage π.continuous),
-    ⟨by simp only [mem_setOf_eq, hℓz]; linarith, by
+    ⟨by simp only [mem_ofPred_eq, hℓz]; linarith, by
       rw [mem_preimage, hπz]; exact mem_ball_self (half_pos hr)⟩, ?_, ?_⟩
   all_goals
     have key : ∀ x ∈ {x | ℓ x < 0} ∩ π ⁻¹' ball 0 (r / 2),

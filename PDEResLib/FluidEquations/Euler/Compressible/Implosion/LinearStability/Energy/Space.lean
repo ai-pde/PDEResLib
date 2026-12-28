@@ -823,12 +823,12 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
   have hG : ContDiff ℝ ∞ G := contDiff_lapIter k hW
   have hGc : HasCompactSupport G := hasCompactSupport_lapIter k hWc
   have hd1 : ∀ X, ladD W (2 * k + 1) X = ∑ i : Fin 3, wNormSq (pd i G X) := fun X ↦ by
-    rw [ladD, if_neg (Nat.not_even_two_mul_add_one k), show (2 * k + 1) / 2 = k by omega]
+    rw [ladD, ite_eq_right (Nat.not_even_two_mul_add_one k), show (2 * k + 1) / 2 = k by omega]
   have hd2 : ∀ X, ladD W (2 * k + 2) X = wNormSq (lap G X) := fun X ↦ by
-    rw [ladD, if_pos (by exact ⟨k + 1, by ring⟩), show (2 * k + 2) / 2 = k + 1 by omega,
+    rw [ladD, ite_eq_left (by exact ⟨k + 1, by ring⟩), show (2 * k + 2) / 2 = k + 1 by omega,
       lapIter_succ']
   have hd0 : ∀ X, ladD W (2 * k) X = wNormSq (G X) := fun X ↦ by
-    rw [ladD, if_pos (even_two_mul k), show 2 * k / 2 = k by omega]
+    rw [ladD, ite_eq_left (even_two_mul k), show 2 * k / 2 = k by omega]
   have e1 : (2 * ((2 * k + 2 : ℕ) : ℝ) + η) = e + 2 := by rw [he]; push_cast; ring
   have e0 : (2 * ((2 * k : ℕ) : ℝ) + η) = e - 2 := by rw [he]; push_cast; ring
   have hw := contDiff_bracket_rpow (E := R3) e
@@ -933,13 +933,13 @@ theorem ladder_even (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
   have hF : ContDiff ℝ ∞ F := contDiff_lapIter (k + 1) hW
   have hFc : HasCompactSupport F := hasCompactSupport_lapIter (k + 1) hWc
   have hd2 : ∀ X, ladD W (2 * k + 2) X = wNormSq (F X) := fun X ↦ by
-    rw [ladD, if_pos (by exact ⟨k + 1, by ring⟩), show (2 * k + 2) / 2 = k + 1 by omega]
+    rw [ladD, ite_eq_left (by exact ⟨k + 1, by ring⟩), show (2 * k + 2) / 2 = k + 1 by omega]
   have hd3 : ∀ X, ladD W (2 * k + 3) X = ∑ i : Fin 3, wNormSq (pd i F X) := fun X ↦ by
     have hne : ¬ Even (2 * k + 3) := by
       rw [show 2 * k + 3 = 2 * (k + 1) + 1 by ring]; exact Nat.not_even_two_mul_add_one _
-    rw [ladD, if_neg hne, show (2 * k + 3) / 2 = k + 1 by omega]
+    rw [ladD, ite_eq_right hne, show (2 * k + 3) / 2 = k + 1 by omega]
   have hd1 : ∀ X, ladD W (2 * k + 1) X = ∑ i : Fin 3, wNormSq (pd i H X) := fun X ↦ by
-    rw [ladD, if_neg (Nat.not_even_two_mul_add_one k), show (2 * k + 1) / 2 = k by omega]
+    rw [ladD, ite_eq_right (Nat.not_even_two_mul_add_one k), show (2 * k + 1) / 2 = k by omega]
   have e3' : (2 * ((2 * k + 3 : ℕ) : ℝ) + η) = e + 2 := by rw [he]; push_cast; ring
   have e1 : (2 * ((2 * k + 1 : ℕ) : ℝ) + η) = e - 2 := by rw [he]; push_cast; ring
   have hw := contDiff_bracket_rpow (E := R3) e

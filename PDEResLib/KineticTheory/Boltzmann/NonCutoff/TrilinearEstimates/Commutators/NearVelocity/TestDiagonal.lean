@@ -100,8 +100,8 @@ private theorem cutoff_energy_le_weak_and_cancellation
   have hBInt : (∫ x, B x ∂K.collisionMeasure) = _ := hc
   rw [hBInt, hQ, ← ofReal_norm (↑(∫ x, T x ∂K.collisionMeasure) : ℂ),
     Complex.norm_real, ofReal_norm]
-  refine enorm_sub_le.trans_eq ?_
-  rw [enorm_mul, show ‖(2 : ℝ)‖ₑ = 2 by rw [← ofReal_norm]; norm_num, add_comm]
+  refine eNorm_sub_le.trans_eq ?_
+  rw [eNorm_mul, show ‖(2 : ℝ)‖ₑ = 2 by rw [← ofReal_norm]; norm_num, add_comm]
 
 private theorem enorm_cancellation_diagonal_le
     {J : CollisionKernel 3} {ε γ : ℝ} {D : ℝ≥0∞}
@@ -113,10 +113,10 @@ private theorem enorm_cancellation_diagonal_le
       D * (∫⁻ v : V₃, ‖h v‖ₑ ^ 2 * ∫⁻ u : V₃, ‖v - u‖ₑ ^ γ * ‖f u‖ₑ) := by
   let G (x : V₃ × V₃) := ‖h x.1‖ₑ ^ 2 * ‖x.1 - x.2‖ₑ ^ γ * ‖f x.2‖ₑ
   have hG : Measurable G :=
-    (((h.continuous.measurable.comp measurable_fst).enorm.pow_const 2).mul
-      ((measurable_fst.sub measurable_snd).enorm.pow_const γ)).mul
-      (f.continuous.measurable.comp measurable_snd).enorm
-  refine (enorm_integral_le_lintegral_enorm _).trans ((lintegral_mono (g := fun x ↦ D * G x)
+    (((h.continuous.measurable.comp measurable_fst).eNorm.pow_const 2).mul
+      ((measurable_fst.sub measurable_snd).eNorm.pow_const γ)).mul
+      (f.continuous.measurable.comp measurable_snd).eNorm
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ((lintegral_mono (g := fun x ↦ D * G x)
     fun x ↦ ?_).trans_eq ?_)
   · have hr : ENNReal.ofReal (‖x.1 - x.2‖ ^ γ) ≤ ‖x.1 - x.2‖ₑ ^ γ := by
       rcases (norm_nonneg (x.1 - x.2)).eq_or_lt with hz | hz
@@ -126,7 +126,7 @@ private theorem enorm_cancellation_diagonal_le
         · rw [Real.zero_rpow hγ, ENNReal.ofReal_zero]
           exact bot_le
       · rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hz]
-    rw [enorm_mul, enorm_mul, enorm_pow]
+    rw [eNorm_mul, eNorm_mul, eNorm_pow]
     exact (mul_le_mul_right (mul_le_mul_right
       ((hD _ (norm_nonneg _)).trans (mul_le_mul_right hr _)) _) _).trans_eq (by
       dsimp only [G]; ac_rfl)
@@ -147,7 +147,7 @@ private theorem tendsto_power_cutoff_diagonal
   let D₂ := SchwartzMap.fderivCLM ℝ V₃ (V₃ →L[ℝ] ℂ) D
   let L : ℝ≥0 := ⟨SchwartzMap.seminorm ℝ 0 0 D₂, apply_nonneg _ _⟩
   have hL : LipschitzWith L (fderiv ℝ H) := by
-    refine lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) D.differentiable fun v ↦ ?_
+    refine lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ) D.differentiable fun v ↦ ?_
     change ‖D₂ v‖₊ ≤ L
     exact_mod_cast SchwartzMap.norm_le_seminorm ℝ D₂ v
   apply Boltzmann.tendsto_weakCollision_angularTruncation
@@ -195,7 +195,7 @@ private theorem remove_cutoff_of_diagonal_bound
     (fun p ↦ by simp [Φ])
   intro η hη
   have hlim := ((ENNReal.continuous_const_mul (a := 2) (by finiteness)).continuousAt.tendsto.comp
-    (tendsto_power_cutoff_diagonal ht hs₀ hs hγ hkin hk f h).enorm).add_const A
+    (tendsto_power_cutoff_diagonal ht hs₀ hs hγ hkin hk f h).eNorm).add_const A
   apply ge_of_tendsto hlim
   filter_upwards [self_mem_nhdsWithin,
     (eventually_lt_nhds hη).filter_mono nhdsWithin_le_nhds] with ε hε hεη
@@ -243,7 +243,7 @@ theorem exists_collisionDifferenceEnergyWith_le_sobolev_of_nonneg
     refine (enorm_cancellation_diagonal_le (hcancel ε hε.le) f h).trans ?_
     refine (mul_le_mul_right (htest f.continuous.measurable h) _).trans ?_
     rw [← mul_assoc, ← mul_assoc]
-    exact mul_le_mul' (mul_le_mul_right (le_add_left le_rfl) _) (pow_le_pow_left' hHs _)
+    exact mul_le_mul' (mul_le_mul_right (le_add_left le_rfl) _) (pow_le_pow_left hHs _)
   refine (remove_cutoff_of_diagonal_bound ht hfwd hs₀ hs hγ (by linarith)
     hkin hk f h hf hcancel₁).trans ?_
   calc

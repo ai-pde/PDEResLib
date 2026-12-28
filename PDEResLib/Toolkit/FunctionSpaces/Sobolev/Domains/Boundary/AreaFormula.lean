@@ -101,7 +101,7 @@ theorem euclideanHausdorffMeasure_image_le_of_dist_le {f : X → Y} {g : X → Z
     exact image_congr fun x hx ↦ hφ x hx
   have hH := hL.hausdorffMeasure_image_le (d := (d : ℝ)) (Nat.cast_nonneg d)
   rw [himg, ENNReal.rpow_natCast] at hH
-  simp only [euclideanHausdorffMeasure_def, Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
+  simp only [euclideanHausdorffMeasure_def, smul_apply, ENNReal.smul_def, smul_eq_mul]
   calc _ ≤ _ * ((K : ℝ≥0∞) ^ d * μH[(d : ℝ)] (g '' t)) := mul_le_mul_right hH _
     _ = _ := by ring
 
@@ -403,13 +403,13 @@ private theorem euclideanHausdorffMeasure_image_le_mul_lintegral (hs : Measurabl
     _ ≤ ∑' n, μHE[finrank ℝ U] (f '' (s ∩ t n)) := measure_iUnion_le _
     _ ≤ ∑' n, c * (ENNReal.ofReal (A n : U →ₗ[ℝ] V).normDet *
           μHE[finrank ℝ U] (s ∩ t n)) :=
-        ENNReal.tsum_le_tsum fun n ↦ (hδ (A n) (hAinj n)).2.1 _ _ (ht n)
+        tsum_le_tsum fun n ↦ (hδ (A n) (hAinj n)).2.1 _ _ (ht n)
     _ = ∑' n, ∫⁻ _ in s ∩ t n, c * ENNReal.ofReal (A n : U →ₗ[ℝ] V).normDet
           ∂μHE[finrank ℝ U] := by
         simp only [setLIntegral_const, mul_assoc]
     _ ≤ ∑' n, ∫⁻ x in s ∩ t n, c ^ 2 * ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet
           ∂μHE[finrank ℝ U] := by
-        refine ENNReal.tsum_le_tsum fun n ↦ lintegral_mono_ae ?_
+        refine tsum_le_tsum fun n ↦ lintegral_mono_ae ?_
         filter_upwards [(ht n).ae_norm_fderiv_sub_le _ (hs.inter (t_meas n)) f'
           fun x hx ↦ (hf' x hx.1).mono inter_subset_left] with x hx
         have hB := ((hδ (A n) (hAinj n)).1 (f' x) (by exact_mod_cast hx)).1
@@ -449,14 +449,14 @@ private theorem lintegral_le_mul_euclideanHausdorffMeasure_image (hs : Measurabl
           (pairwise_disjoint_mono t_disj fun n ↦ inter_subset_right) _
     _ ≤ ∑' n, ∫⁻ _ in s ∩ t n, c * ENNReal.ofReal (A n : U →ₗ[ℝ] V).normDet
           ∂μHE[finrank ℝ U] := by
-        refine ENNReal.tsum_le_tsum fun n ↦ lintegral_mono_ae ?_
+        refine tsum_le_tsum fun n ↦ lintegral_mono_ae ?_
         filter_upwards [(ht n).ae_norm_fderiv_sub_le _ (hs.inter (t_meas n)) f'
           fun x hx ↦ (hf' x hx.1).mono inter_subset_left] with x hx
         exact ((hδ (A n) (hAinj n)).1 (f' x) (by exact_mod_cast hx)).2
     _ = ∑' n, c * (ENNReal.ofReal (A n : U →ₗ[ℝ] V).normDet * μHE[finrank ℝ U] (s ∩ t n)) := by
         simp only [setLIntegral_const, mul_assoc]
     _ ≤ ∑' n, c * (c * μHE[finrank ℝ U] (f '' (s ∩ t n))) :=
-        ENNReal.tsum_le_tsum fun n ↦
+        tsum_le_tsum fun n ↦
           mul_le_mul_right ((hδ (A n) (hAinj n)).2.2 _ _ (ht n)) _
     _ = c ^ 2 * ∑' n, μHE[finrank ℝ U] (f '' (s ∩ t n)) := by
         rw [← ENNReal.tsum_mul_left]
@@ -612,7 +612,7 @@ private theorem sq_normDet_subtypeL_add_smulRight (hv : ℓ v = 1)
     fin_cases k <;> fin_cases l <;>
     simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.one_apply, X, Y, Matrix.of_apply,
       Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val',
-      Matrix.cons_val_fin_one, Fin.zero_eta, Fin.mk_one, Fin.isValue, if_true,
+      Matrix.cons_val_fin_one, Fin.zero_eta, Fin.mk_one, Fin.isValue, ite_true,
       add_mul, Finset.sum_add_distrib, mul_assoc,
       ← Finset.mul_sum, h1, h2, h3, h4] <;> norm_num [add_assoc]
   have hsq := ((((LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)).subtypeL + L.smulRight v :

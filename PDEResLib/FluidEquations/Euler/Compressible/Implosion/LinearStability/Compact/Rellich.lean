@@ -245,10 +245,10 @@ def testsIn (r : ℝ) : Submodule ℂ radialTest where
     change tsupport (0 : R3 → St5) ⊆ _
     simp
   add_mem' {V W} hV hW := by
-    simp only [Set.mem_setOf_eq, tsupport_subset_closedBall_iff] at hV hW ⊢
+    simp only [Set.mem_ofPred_eq, tsupport_subset_closedBall_iff] at hV hW ⊢
     exact (Function.support_add _ _).trans (union_subset hV hW)
   smul_mem' c W hW := by
-    simp only [Set.mem_setOf_eq, tsupport_subset_closedBall_iff] at hW ⊢
+    simp only [Set.mem_ofPred_eq, tsupport_subset_closedBall_iff] at hW ⊢
     exact (Function.support_const_smul_subset c _).trans hW
 
 /-- The fields of `X^n_{ℂ,η}` given by test fields supported in `B̄(0, r)`. -/
@@ -596,7 +596,7 @@ theorem re_topInner_even (φ1 : R3 → ℝ) (η : ℝ) (k : ℕ) (W : R3 → St5
     RCLike.re (topInner φ1 η (2 * k) W W) =
       ∫ X, φ1 X ^ (2 * (2 * k)) * bracket X ^ η * wNormSq (lapIter k W X) := by
   unfold topInner
-  rw [if_pos (even_two_mul k), Nat.mul_div_cancel_left k two_pos]
+  rw [ite_eq_left (even_two_mul k), Nat.mul_div_cancel_left k two_pos]
   simp only [wInner_self, ← Complex.ofReal_mul]
   rw [integral_complex_ofReal]
   simp

@@ -195,10 +195,10 @@ theorem inner_squareIntegrableKernelOperator {k : X × Y → ℝ} (hk : MemLp k 
     have hpow : eLpNorm F 2 (μ.prod ν) ^ 2 < ⊤ := by
       rw [eLpNorm_two_sq hm]
       have he (xy : X × Y) : ‖F xy‖ₑ ^ 2 = ‖v xy.1‖ₑ ^ 2 * ‖u xy.2‖ₑ ^ 2 := by
-        simp only [F, enorm_mul, mul_pow]
+        simp only [F, eNorm_mul, mul_pow]
       simp_rw [he]
-      rw [lintegral_prod_mul ((Lp.stronglyMeasurable v).aemeasurable.enorm.pow_const (2 : ℕ))
-        ((Lp.stronglyMeasurable u).aemeasurable.enorm.pow_const (2 : ℕ))]
+      rw [lintegral_prod_mul ((Lp.stronglyMeasurable v).aemeasurable.eNorm.pow_const (2 : ℕ))
+        ((Lp.stronglyMeasurable u).aemeasurable.eNorm.pow_const (2 : ℕ))]
       rw [← eLpNorm_two_sq (Lp.aestronglyMeasurable v),
         ← eLpNorm_two_sq (Lp.aestronglyMeasurable u)]
       exact ENNReal.mul_lt_top (ENNReal.pow_lt_top (Lp.eLpNorm_ne_top v).lt_top)
@@ -250,7 +250,7 @@ theorem memLp_rnDeriv_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite ν]
         gcongr
         exact ENNReal.ofReal_toReal_le.trans hxy
       · rw [indicator_of_notMem hx] at hxy ⊢
-        rw [le_zero_iff.mp hxy]
+        rw [nonpos_iff_eq_zero.mp hxy]
         simp
     · rw [lintegral_indicator hS, lintegral_const, Measure.restrict_apply_univ]
       exact ENNReal.mul_lt_top (ENNReal.pow_lt_top hCt.lt_top) hSt.lt_top
@@ -269,7 +269,7 @@ theorem exists_compact_pairing_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite
   let ζ := μ.prod ν
   letI : IsFiniteMeasure ξ := ⟨by
     have h := hξ univ
-    rw [Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul] at h
+    rw [smul_apply, Measure.restrict_apply_univ, smul_eq_mul] at h
     exact h.trans_lt (ENNReal.mul_lt_top hCt.lt_top hSt.lt_top)⟩
   have hk := memLp_rnDeriv_of_le_smul_restrict hS hSt hCt hξ
   refine ⟨squareIntegrableKernelOperator hk, isCompactOperator_squareIntegrableKernelOperator hk,

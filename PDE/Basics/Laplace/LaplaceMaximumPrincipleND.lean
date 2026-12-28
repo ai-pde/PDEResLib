@@ -555,7 +555,7 @@ theorem eq_zero_of_variable_drift_neg_coeff {n : ℕ} {Ω : Set (E n)} (hΩ : Is
           hmax.filter_mono (Filter.principal_mono.mpr subset_closure)
         exact absurd hmax_Ω
           (not_isMaxOn_of_variable_drift_neg_coeff hΩ hu heq hx₀_int (hc x₀ hx₀_int) hpos)
-      · push_neg at hpos
+      · push Not at hpos
         exact (hmax hx).trans hpos
     · rw [Set.not_nonempty_iff_eq_empty.mp hne] at hx; exact hx.elim
   -- Step 2: show 0 ≤ u x on closure Ω (same argument applied to -u)
@@ -584,7 +584,7 @@ theorem eq_zero_of_variable_drift_neg_coeff {n : ℕ} {Ω : Set (E n)} (hΩ : Is
         exact absurd hmax_Ω
           (not_isMaxOn_of_variable_drift_neg_coeff hΩ (fun x hx ↦ (hu x hx).neg)
             heq_neg hx₀_int (hc x₀ hx₀_int) hpos)
-      · push_neg at hpos
+      · push Not at hpos
         have h1 : (-u) x ≤ (-u) x₀ := hmax hx
         change -(u x₀) ≤ 0 at hpos
         change -(u x) ≤ -(u x₀) at h1

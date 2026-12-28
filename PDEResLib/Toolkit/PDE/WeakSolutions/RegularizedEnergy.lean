@@ -167,7 +167,7 @@ private theorem exists_lt_forall_eq_zero_of_tsupport_subset {η : ℝ → ℝ}
     have hxT := (hs hx).2
     refine ⟨(x + T) / 2, by linarith, fun t ht ↦ image_eq_zero_of_notMem_tsupport fun h ↦ ?_⟩
     have := hmax h
-    simp only [mem_setOf_eq, id] at this
+    simp only [mem_ofPred_eq, id] at this
     linarith
 
 /-- **Restriction of compact time tests.** Weak identities on `(a, T)` tested by smooth compactly

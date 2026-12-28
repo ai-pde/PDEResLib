@@ -118,16 +118,16 @@ theorem fracDiffENorm_bilin_le_of_lipschitzOnWith (Φ : G₁ →L[ℝ] G₂ →L
       ‖fracDiffQuot p s (fun x ↦ Φ (φ x) (g x)) z‖ₑ ≤
         ‖(‖Φ‖ • ((M : ℝ) • (fun z ↦ ‖fracDiffQuot p s g z‖) +
           fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖)) z‖ₑ := hpt.mono fun z hz ↦ by
-    rw [← ofReal_norm, Real.enorm_eq_ofReal_abs]
+    rw [← ofReal_norm, Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
   have hφm : AEStronglyMeasurable φ (μ.restrict Ω) :=
     hφL.continuousOn.aestronglyMeasurable_of_ae_mem hΩV
   refine (eLpNorm_mono_eNorm_ae
     ((Φ.aestronglyMeasurable_comp₂ hφm hg).fracDiffQuot p s) hm).trans ?_
-  rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (norm_nonneg Φ), ofReal_norm]
+  rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (norm_nonneg Φ), ofReal_norm]
   gcongr
   refine (eLpNorm_add_le hp).trans (add_le_add ?_ ?_)
-  · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.enorm_eq_ofReal M.coe_nonneg,
+  · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.eNorm_eq_ofReal M.coe_nonneg,
       ENNReal.ofReal_coe_nnreal]
   · rw [mul_comm]
     exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self (by fun_prop) hg hk
@@ -143,7 +143,7 @@ theorem fracDiffENorm_bilin_lt_top_of_lipschitzOnWith (Φ : G₁ →L[ℝ] G₂ 
     (hgs : fracDiffENorm μ Ω p s g < ⊤) (hg₂ : eLpNorm g p (μ.restrict Ω) < ⊤) :
     fracDiffENorm μ Ω p s (fun x ↦ Φ (φ x) (g x)) < ⊤ := by
   refine (fracDiffENorm_bilin_le_of_lipschitzOnWith Φ hp hp' hΩ hφL hφM hg).trans_lt ?_
-  refine ENNReal.mul_lt_top enorm_lt_top (ENNReal.add_lt_top.2
+  refine ENNReal.mul_lt_top eNorm_lt_top (ENNReal.add_lt_top.2
     ⟨ENNReal.mul_lt_top ENNReal.coe_lt_top hgs, ENNReal.mul_lt_top ?_ hg₂⟩)
   exact eLpNorm_fracLipKernel_lt_top μ (zero_lt_one.trans_le hp).ne' hp' hs₀ hs₁ L.coe_nonneg
     (2 * M).coe_nonneg
@@ -227,10 +227,10 @@ theorem MemWsp.contDiff_smul (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) (hp' : p 
   · obtain ⟨M, hM⟩ := hM i (hi.trans (Nat.le_succ _))
     exact ⟨M, fun x _ ↦ hM x⟩
   · obtain ⟨M, hM⟩ := hM (i + 1) (Nat.add_le_add_right hi 1)
-    refine ⟨M.toNNReal, (lipschitzWith_of_nnnorm_fderiv_le
+    refine ⟨M.toNNReal, (lipschitzWith_of_nnNorm_fderiv_le
       (hψ.differentiable_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_of_le hi))
       fun x ↦ ?_).lipschitzOnWith⟩
-    rw [← NNReal.coe_le_coe, coe_nnnorm, norm_fderiv_iteratedFDeriv]
+    rw [← NNReal.coe_le_coe, coe_nnNorm, norm_fderiv_iteratedFDeriv]
     exact (hM x).trans (Real.le_coe_toNNReal M)
   · have h := (hf.1.weakIteratedFDeriv_memWkp (show j + 1 ≤ ⌊s⌋₊ from hj)).fracDiffENorm_lt_top
       hp hp' hσ0 (Int.fract_lt_one s)

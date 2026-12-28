@@ -131,17 +131,17 @@ theorem setLIntegral_enorm_intervalIntegral_rpow_le {H : E → ℝ → F}
   have hpt : ∀ x, ‖∫ s in (0 : ℝ)..1, H x s‖ₑ ^ q ≤ ∫⁻ s in Ioc (0 : ℝ) 1, ‖H x s‖ₑ ^ q := by
     intro x
     have hm : Measurable fun s ↦ ‖H x s‖ₑ :=
-      (hH.comp_measurable (measurable_const.prodMk measurable_id)).enorm
+      (hH.comp_measurable (measurable_const.prodMk measurable_id)).eNorm
     calc ‖∫ s in (0 : ℝ)..1, H x s‖ₑ ^ q ≤ (∫⁻ s in Ioc (0 : ℝ) 1, ‖H x s‖ₑ) ^ q := by
           gcongr
           rw [intervalIntegral.integral_of_le zero_le_one]
-          exact enorm_integral_le_lintegral_enorm _
+          exact eNorm_integral_le_lintegral_eNorm _
       _ ≤ ∫⁻ s in Ioc (0 : ℝ) 1, ‖H x s‖ₑ ^ q := by
           have := lintegral_mul_rpow_le (μ := volume.restrict (Ioc (0 : ℝ) 1)) (w := fun _ ↦ 1)
             (h := fun s ↦ ‖H x s‖ₑ) measurable_const hm hI1 hq
           simpa only [one_mul] using this
   have hm2 : Measurable fun z : E × ℝ ↦ ‖H z.1 z.2‖ₑ ^ q :=
-    hH.enorm.pow_const q
+    hH.eNorm.pow_const q
   calc ∫⁻ x in A, ‖∫ s in (0 : ℝ)..1, H x s‖ₑ ^ q ∂μ
       ≤ ∫⁻ x in A, (∫⁻ s in Ioc (0 : ℝ) 1, ‖H x s‖ₑ ^ q) ∂μ := lintegral_mono fun x ↦ hpt x
     _ = ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ x in A, ‖H x s‖ₑ ^ q ∂μ :=
@@ -175,7 +175,7 @@ theorem ae_intervalIntegrable_comp_add_smul {G : E → F} (hG : StronglyMeasurab
     (hGi : Integrable G μ) (h : E) :
     ∀ᵐ x ∂μ, IntervalIntegrable (fun t ↦ G (x + t • h)) volume 0 1 := by
   have hm : Measurable fun z : E × ℝ ↦ ‖G (z.1 + z.2 • h)‖ₑ :=
-    (hG.comp_measurable (measurable_fst.add (measurable_snd.smul measurable_const))).enorm
+    (hG.comp_measurable (measurable_fst.add (measurable_snd.smul measurable_const))).eNorm
   have hfin : ∫⁻ x, (∫⁻ t in Ioc (0 : ℝ) 1, ‖G (x + t • h)‖ₑ) ∂μ < ⊤ := by
     rw [lintegral_lintegral_swap (f := fun x t ↦ ‖G (x + t • h)‖ₑ) hm.aemeasurable]
     have := lintegral_setLIntegral_comp_add_smul_le (μ := μ) (fun y ↦ ‖G y‖ₑ) (A := univ)
@@ -274,9 +274,9 @@ private theorem ae_sub_eq_of_stronglyMeasurable {f g : E → F} {h : E}
         rw [intervalIntegral.integral_sub hGi hx, ← hftc n x]
         abel
       rw [heq]
-      calc _ ≤ ‖∫ t in (0 : ℝ)..1, (Gn n - g) (x + t • h)‖ₑ + ‖a (x + h) - a x‖ₑ := enorm_sub_le
+      calc _ ≤ ‖∫ t in (0 : ℝ)..1, (Gn n - g) (x + t • h)‖ₑ + ‖a (x + h) - a x‖ₑ := eNorm_sub_le
         _ ≤ ‖∫ t in (0 : ℝ)..1, (Gn n - g) (x + t • h)‖ₑ + (‖a (x + h)‖ₑ + ‖a x‖ₑ) :=
-          add_le_add le_rfl enorm_sub_le
+          add_le_add le_rfl eNorm_sub_le
         _ = _ := add_comm _ _
     have h₁ : ∫⁻ x, ‖a (x + h)‖ₑ ∂μ = eLpNorm a 1 μ := by
       rw [eLpNorm_one_eq_lintegral_eNorm ham.aestronglyMeasurable]
@@ -291,9 +291,9 @@ private theorem ae_sub_eq_of_stronglyMeasurable {f g : E → F} {h : E}
       _ = ∫⁻ x, ‖a (x + h)‖ₑ ∂μ + ∫⁻ x, ‖a x‖ₑ ∂μ +
             ∫⁻ x, ‖∫ t in (0 : ℝ)..1, (Gn n - g) (x + t • h)‖ₑ ∂μ := by
           rw [lintegral_add_left (f := fun x ↦ ‖a (x + h)‖ₑ + ‖a x‖ₑ)
-            ((ham.comp_measurable (measurable_add_const h)).enorm.add ham.enorm),
+            ((ham.comp_measurable (measurable_add_const h)).eNorm.add ham.eNorm),
             lintegral_add_left (f := fun x ↦ ‖a (x + h)‖ₑ)
-            (ham.comp_measurable (measurable_add_const h)).enorm]
+            (ham.comp_measurable (measurable_add_const h)).eNorm]
       _ ≤ 2 * eLpNorm (Fn n - f) 1 μ + eLpNorm (Gn n - g) 1 μ := by
           rw [h₁, ← eLpNorm_one_eq_lintegral_eNorm ham.aestronglyMeasurable, two_mul]
           exact add_le_add le_rfl h₂
@@ -301,7 +301,7 @@ private theorem ae_sub_eq_of_stronglyMeasurable {f g : E → F} {h : E}
       (𝓝 0) := by
     simpa using (ENNReal.Tendsto.const_mul hFl (Or.inr ENNReal.ofNat_ne_top)).add hGl
   have h0 : ∫⁻ x, ‖D x‖ₑ ∂μ = 0 := le_antisymm (ge_of_tendsto' hlim hbound) zero_le
-  rw [lintegral_eq_zero_iff hDm.enorm] at h0
+  rw [lintegral_eq_zero_iff hDm.eNorm] at h0
   filter_upwards [h0] with x hx
   simpa [D, sub_eq_zero] using hx
 
@@ -453,7 +453,7 @@ omit [FiniteDimensional ℝ E] [CompleteSpace F] in
 theorem enorm_intervalIntegral_le_of_ae_le {G : ℝ → F} {M : ℝ≥0∞}
     (hG : ∀ᵐ t : ℝ, t ∈ Icc (0 : ℝ) 1 → ‖G t‖ₑ ≤ M) : ‖∫ t in (0 : ℝ)..1, G t‖ₑ ≤ M := by
   rw [intervalIntegral.integral_of_le zero_le_one]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   calc ∫⁻ t in Ioc (0 : ℝ) 1, ‖G t‖ₑ ≤ ∫⁻ _t in Ioc (0 : ℝ) 1, M :=
         lintegral_mono_ae ((ae_restrict_iff' measurableSet_Ioc).2
           (hG.mono fun t ht ht' ↦ ht (Ioc_subset_Icc_self ht')))
@@ -495,7 +495,7 @@ theorem HasWeakLineDeriv.eLpNorm_sub_comp_add_le {Ω : Opens E} {f g : E → F} 
       rw [← h₁]
       simpa only [M, eLpNorm_exponent_top hgm] using h₂
     rw [eLpNorm_exponent_top hm]
-    refine eLpNormEssSup_le_of_ae_enorm_bound (ae_restrict_of_ae_forall_add_smul_mem Ω.isOpen hA ?_)
+    refine eLpNormEssSup_le_of_ae_eNorm_bound (ae_restrict_of_ae_forall_add_smul_mem Ω.isOpen hA ?_)
     filter_upwards [ae_ae_add_smul_notMem (ae_iff.1 hM) h] with x hx hseg
     refine enorm_intervalIntegral_le_of_ae_le ?_
     filter_upwards [hx] with t ht htI
@@ -536,7 +536,7 @@ theorem HasWeakLineDeriv.eLpNorm_slope_le {Ω : Opens E} {f g : E → F} {v : E}
   calc ‖t⁻¹‖ₑ * eLpNorm (fun x ↦ f (x + t • v) - f x) p (μ.restrict A)
       ≤ ‖t⁻¹‖ₑ * eLpNorm (t • g) p (μ.restrict Ω) := by gcongr
     _ = eLpNorm g p (μ.restrict Ω) := by
-      rw [eLpNorm_const_smul, ← mul_assoc, ← enorm_mul, inv_mul_cancel₀ ht, enorm_one, one_mul]
+      rw [eLpNorm_const_smul, ← mul_assoc, ← eNorm_mul, inv_mul_cancel₀ ht, eNorm_one, one_mul]
 
 /-- **The difference-quotient estimate for `W^{1,p}`** (Evans §5.8.2, Theorem 3 (i), with
 constant `1`): for `f ∈ W^{k,p}(Ω; F)`, `k ≥ 1`, `1 ≤ p ≤ ∞`, and a set `A` of points whose

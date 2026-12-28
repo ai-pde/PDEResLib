@@ -333,7 +333,7 @@ private theorem eLpNorm_restrict_iteratedFDeriv_sub_le_sum (hf : MemWkp μ Ω p 
     have hΦe : Φ i = c i • fun y ↦ ∑ l ∈ Finset.range (k + 1),
         (‖iteratedFDeriv ℝ l (u i) y - weakIteratedFDeriv μ Ω l f y‖ +
           ‖iteratedFDeriv ℝ l (w n) y - weakIteratedFDeriv μ Ω l f y‖) := rfl
-    rw [hΦe, eLpNorm_const_smul, Real.enorm_eq_ofReal (hc i)]
+    rw [hΦe, eLpNorm_const_smul, Real.eNorm_eq_ofReal (hc i)]
     gcongr
     refine (eLpNorm_sum_le (f := fun l y ↦
       ‖iteratedFDeriv ℝ l (u i) y - weakIteratedFDeriv μ Ω l f y‖ +
@@ -469,7 +469,7 @@ theorem MemWkp.exists_contDiffOn_eLpNorm_sub_le (hf : MemWkp μ Ω p k f) (hp : 
       (fun y hy ↦ hgK (m + 1) y (interior_subset hy))
       (fun y hy ↦ hψsum (m + 1) y (interior_subset hy)) hj).trans ?_
     calc _ ≤ ∑ i ∈ Finset.range (m + 2), η i := Finset.sum_le_sum fun i _ ↦ hne i
-      _ ≤ ∑' i, η i := ENNReal.sum_le_tsum _
+      _ ≤ ∑' i, η i := sum_le_tsum _
       _ ≤ ε := hηε.le
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have hΩest : ∀ j ≤ k, eLpNorm (fun x ↦ iteratedFDeriv ℝ j g x -

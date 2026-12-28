@@ -73,8 +73,8 @@ theorem _root_.HolderWith.of_le_of_norm_le {X G : Type*} [PseudoEMetricSpace X]
       · rw [hs, NNReal.coe_zero, ENNReal.rpow_zero]
       · exact ENNReal.one_le_rpow h.le (by exact_mod_cast pos_iff_ne_zero.2 hs)
     calc edist (f x) (f y) ≤ ↑(2 * M) := by
-          rw [edist_eq_enorm_sub, two_mul, ENNReal.coe_add]
-          exact enorm_sub_le.trans (add_le_add (hM' x) (hM' y))
+          rw [eDist_eq_eNorm_sub, two_mul, ENNReal.coe_add]
+          exact eNorm_sub_le.trans (add_le_add (hM' x) (hM' y))
       _ ≤ max C (2 * M) * edist x y ^ (s : ℝ) := by
           rw [← mul_one (↑(2 * M) : ℝ≥0∞)]
           exact mul_le_mul' (by exact_mod_cast le_max_right C (2 * M)) h1
@@ -106,7 +106,7 @@ theorem HasLipschitzBoundary.exists_holderWith_ae_eq_enorm (hL : HasLipschitzBou
   set K : ℝ≥0∞ := (3 * B * c + B * (1 + c)) * ‖T‖ₑ
   have hK : K ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top
     (ENNReal.mul_ne_top (by simp) hB) ENNReal.ofReal_ne_top, ENNReal.mul_ne_top hB
-      (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, ENNReal.ofReal_ne_top⟩)⟩) enorm_ne_top
+      (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, ENNReal.ofReal_ne_top⟩)⟩) eNorm_ne_top
   refine ⟨K.toNNReal, fun u ↦ ?_⟩
   set v := T u
   obtain ⟨g, hgv, hgH, hgB⟩ := v.memWkp.exists_holderWith_ae_eq Fact.out hp hnp
@@ -256,7 +256,7 @@ theorem HasLipschitzBoundary.exists_holderWith_ae_eq_enorm_higherOrder [Nontrivi
   obtain ⟨g, hg, hH, hB⟩ := hC₁ (T u)
   have hTu : ‖T u‖₊ ≤ ‖T‖₊ * ‖u‖₊ := T.le_opNNNorm u
   have hB' : ∀ x, ‖g x‖ ≤ ((C₁ * ‖T u‖₊ : ℝ≥0) : ℝ) := fun x ↦ by
-    rw [NNReal.coe_mul, coe_nnnorm]; exact hB x
+    rw [NNReal.coe_mul, coe_nnNorm]; exact hB x
   have hαq' : α ≤ (1 - n / q.toReal).toNNReal := by
     have : (0 : ℝ) ≤ α := α.coe_nonneg
     rw [Real.le_toNNReal_iff_coe_le (by linarith)]
@@ -338,7 +338,7 @@ theorem MemWkp.exists_holderWith_ae_eq_of_hasLipschitzBoundary [Nontrivial E]
     hα1 hαk
   obtain ⟨g, hg, hH, hB⟩ := hC (WkpSpace.ofMemWkp hf)
   exact ⟨g, C * ‖WkpSpace.ofMemWkp hf‖₊, hg.trans (WkpSpace.coeFn_ofMemWkp hf), hH,
-    fun x ↦ by rw [NNReal.coe_mul, coe_nnnorm]; exact hB x⟩
+    fun x ↦ by rw [NNReal.coe_mul, coe_nnNorm]; exact hB x⟩
 
 /-- **Continuous representatives for `kp > n`** (`H^k(Ω) ⊂ C⁰` for `2k > n`): for `Ω` bounded and
 open with Lipschitz boundary and `1 ≤ p < ∞` with `kp > n`, every `f ∈ W^{k,p}(Ω; F)` agrees a.e.
@@ -432,7 +432,7 @@ theorem HasLipschitzBoundary.exists_contDiffOn_holder [Nontrivial E]
     exact (hG j hj).2.2 x
   · rw [hEq j hj x hx, hEq j hj y hy, ← dist_eq_norm, ← dist_eq_norm]
     refine ((hG j hj).2.1.dist_le x y).trans_eq ?_
-    rw [NNReal.coe_mul, coe_nnnorm]
+    rw [NNReal.coe_mul, coe_nnNorm]
 
 /-! ### Fractional orders -/
 

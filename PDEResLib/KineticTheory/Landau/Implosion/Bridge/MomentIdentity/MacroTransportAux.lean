@@ -257,7 +257,7 @@ theorem tMom_cons (B : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : Phas
     intro k
     rw [(hL k).fderiv_apply]
     simp only [PiLp.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true]
+      Finset.mem_univ, ite_true]
     simp only [Iv]
     exact integral_congr_ae (Filter.Eventually.of_forall fun V ↦ dd_eX_eq (hL k).1 k X V)
   have hint : ∀ k, Integrable fun V ↦ fderiv ℝ (fun Z ↦ h k Z V) X

@@ -137,7 +137,7 @@ theorem exists_hilbertBasis_eigenvectors [CompleteSpace E] [TopologicalSpace.Sep
     haveI : FiniteDimensional ℝ (Submodule.span ℝ (Set.range v)) :=
       FiniteDimensional.span_of_finite ℝ (Set.finite_range v)
     have hclosed :=
-      (Submodule.closed_of_finiteDimensional
+      (Submodule.isClosed_of_finiteDimensional
         (Submodule.span ℝ (Set.range v))).submodule_topologicalClosure_eq
     have htop : Submodule.span ℝ (Set.range v) = ⊤ := by
       rw [← hclosed]

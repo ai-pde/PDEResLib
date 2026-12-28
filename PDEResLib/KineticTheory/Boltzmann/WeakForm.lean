@@ -124,7 +124,7 @@ theorem CollisionKernel.angularTruncation_B (K : CollisionKernel d) (ε : ℝ) (
 theorem measurable_B_sphere (K : CollisionKernel d) (hb : Measurable K.ang) (z : Vel d) :
     Measurable fun σ : sphere (0 : Vel d) 1 ↦ K.B z σ :=
   measurable_const.mul
-    (hb.comp ((continuous_const.inner continuous_subtype_val).measurable.div_const _))
+    (hb.comp ((continuous_const.inner continuous_subtypeVal).measurable.div_const _))
 
 /-! ### Definitions -/
 
@@ -399,7 +399,7 @@ theorem eventually_angularTruncation_ang_eq {t : ℝ} (ht : t < 1) :
     ∀ᶠ ε in 𝓝[>] (0 : ℝ), (K.angularTruncation ε).ang t = K.ang t := by
   filter_upwards [eventually_nhdsWithin_of_eventually_nhds
     (eventually_lt_nhds (arccos_pos.2 ht))] with ε hε
-  simp only [angularTruncation, Boltzmann.angularTruncation, if_pos hε]
+  simp only [angularTruncation, Boltzmann.angularTruncation, ite_eq_left hε]
 
 /-- The angular truncation `b 1_{θ > ε}` of a kernel with finite momentum transfer satisfies Grad's
 cutoff for `ε > 0`: `b 1_{θ > ε} ≤ b(cos θ)(1 − cos θ)/(1 − cos ε)`. -/
@@ -411,7 +411,7 @@ theorem isGradCutoff_angularTruncation (hK : HasFiniteMomentumTransfer K) {ε : 
       linarith [cos_lt_cos_of_nonneg_of_le_pi le_rfl hεπ.le hε, cos_zero]
     refine Integrable.mono' ((hK.integrable e he).const_mul (1 - cos ε)⁻¹)
       ((K.measurable_angularTruncation_ang hK.measurable_ang ε).comp
-        (continuous_const.inner continuous_subtype_val).measurable).aestronglyMeasurable
+        (continuous_const.inner continuous_subtypeVal).measurable).aestronglyMeasurable
       (ae_of_all _ fun σ ↦ ?_)
     have hσ := norm_eq_of_mem_sphere σ
     have h1 : |⟪e, (σ : Vel d)⟫| ≤ 1 :=
@@ -429,7 +429,7 @@ theorem isGradCutoff_angularTruncation (hK : HasFiniteMomentumTransfer K) {ε : 
         (mul_nonneg (K.ang_nonneg _) (by linarith [(abs_le.1 h1).2]))
   · refine (integrable_zero _ _ (sphereMeasure d)).congr (ae_of_all _ fun σ ↦ ?_)
     simp only [angularTruncation, Boltzmann.angularTruncation]
-    rw [if_neg (not_lt.2 ((arccos_le_pi _).trans hεπ))]
+    rw [ite_eq_right (not_lt.2 ((arccos_le_pi _).trans hεπ))]
     rfl
 
 end CollisionKernel
@@ -441,7 +441,7 @@ theorem HasFiniteMomentumTransfer.angularTruncation {K : CollisionKernel d}
   measurable_ang := K.measurable_angularTruncation_ang hK.measurable_ang ε
   integrable e he := (hK.integrable e he).mono'
     (((K.measurable_angularTruncation_ang hK.measurable_ang ε).comp
-      (continuous_const.inner continuous_subtype_val).measurable).mul
+      (continuous_const.inner continuous_subtypeVal).measurable).mul
         (by fun_prop)).aestronglyMeasurable
     (ae_of_all _ fun σ ↦ by
       have h1 : |⟪e, (σ : Vel d)⟫| ≤ 1 :=
@@ -458,7 +458,7 @@ private theorem measurable_B_triple (K : CollisionKernel d) (hk : Measurable K.k
     (hb : Measurable K.ang) :
     Measurable fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 ↦ K.B (q.1.1 - q.1.2) q.2 :=
   K.measurable_B_comp hk hb ((measurable_fst.comp measurable_fst).sub
-    (measurable_snd.comp measurable_fst)) (measurable_subtype_coe.comp measurable_snd)
+    (measurable_snd.comp measurable_fst)) (measurable_subtypeVal.comp measurable_snd)
 
 
 /-- Assume `K.kin` is measurable, `K.ang` is measurable, `φ` is continuous, and the Fréchet
@@ -490,7 +490,7 @@ private theorem measurable_momentumTransfer_coeff (K : CollisionKernel d) (hk : 
   exact (Measurable.ite (measurableSet_le (by fun_prop : Continuous fun q : Vel d ×
       sphere (0 : Vel d) 1 ↦ ‖postVelStar q.1 0 q.2‖).measurable measurable_const)
     ((K.measurable_B_comp hk hb measurable_fst
-      (measurable_subtype_coe.comp measurable_snd)).mul (measurable_const.sub
+      (measurable_subtypeVal.comp measurable_snd)).mul (measurable_const.sub
       ((by fun_prop : Continuous fun q : Vel d × sphere (0 : Vel d) 1 ↦
         ⟪q.1, (q.2 : Vel d)⟫).measurable.div measurable_fst.norm)))
     measurable_const).stronglyMeasurable
@@ -507,7 +507,7 @@ theorem measurable_remainderWeight (K : CollisionKernel d) (hk : Measurable K.ki
   (StronglyMeasurable.integral_prod_right' (f := fun q : Vel d × sphere (0 : Vel d) 1 ↦
     K.B q.1 q.2 * min (‖postVelStar q.1 0 q.2‖ ^ 2) 1)
     (((K.measurable_B_comp hk hb measurable_fst
-      (measurable_subtype_coe.comp measurable_snd)).mul
+      (measurable_subtypeVal.comp measurable_snd)).mul
       (by fun_prop : Continuous fun q : Vel d × sphere (0 : Vel d) 1 ↦
         min (‖postVelStar q.1 0 q.2‖ ^ 2) 1).measurable).stronglyMeasurable)).measurable
 
@@ -532,7 +532,7 @@ theorem norm_angularRemainder_le (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, 
   rw [norm_smul, Real.norm_of_nonneg (K.B_nonneg _ _), mul_left_comm]
   refine mul_le_mul_of_nonneg_left ?_ (K.B_nonneg _ _)
   have h := norm_sub_sub_ite_fderiv_le hφ hφ₀ hφ₂ v (postVel v vs σ)
-  rwa [postVel_sub_self_eq_neg, norm_neg] at h ⊢
+  (rw [postVel_sub_self_eq_neg, norm_neg] at h ⊢ <;> assumption)
 
 /-- **Absolute convergence of the angular remainder** under finite momentum transfer, for `φ`
 bounded with Lipschitz derivative. -/

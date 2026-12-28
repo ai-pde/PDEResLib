@@ -167,10 +167,10 @@ theorem differentiableAt_partialP_traceLagrangian_jacobian (hu : ContDiffOn ℝ 
     DifferentiableAt ℝ (fun y ↦ partialP traceLagrangian k i (jacobian u y)) x := by
   simp only [partialP_traceLagrangian, jacobian, Matrix.of_apply, trace, diag]
   by_cases hki : k = i
-  · simp only [hki, if_true]
+  · simp only [hki, ite_true]
     exact ((differentiableAt_pd_component hU hu hx i i).const_mul 2).sub
       ((differentiableAt_div hU hu hx).const_mul 2)
-  · simp only [hki, if_false]
+  · simp only [hki, ite_false]
     exact ((differentiableAt_pd_component hU hu hx i k).const_mul 2).sub (differentiableAt_const 0)
 
 /-- The `k`-th Euler–Lagrange expression of `tr(P²) − (tr P)²` along `u ∈ C²(U; ℝⁿ)`, at points
@@ -191,12 +191,12 @@ theorem eulerLagrange_traceLagrangian_eq (hu : ContDiffOn ℝ 2 u U) {x : E} (hx
     intro i
     by_cases hki : k = i
     · subst hki
-      simp only [if_true]
+      simp only [ite_true]
       rw [Elliptic.pd_sub _ ((hdiff _ _).const_mul 2) (hdiv.const_mul 2),
         Elliptic.pd_const_mul _ _ (hdiff _ _), Elliptic.pd_const_mul _ _ hdiv]
-    · simp only [hki, if_false, sub_zero]
+    · simp only [hki, ite_false, sub_zero]
       rw [Elliptic.pd_const_mul _ _ (hdiff i k)]
-  simp only [hterm, Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [hterm, Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   rw [← Finset.mul_sum]
   ring
 

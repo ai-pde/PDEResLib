@@ -115,13 +115,13 @@ theorem ellipticOp_expWeight_mul {U : Set E} (hU : IsOpen U)
     have h2 : ∀ i, ∑ j, (if i0 = i then α * φ x * (A x i j * pd j w x) else 0)
         = if i0 = i then ∑ j, α * φ x * (A x i j * pd j w x) else 0 := by
       intro i; split_ifs <;> simp
-    simp only [h2, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    simp only [h2, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   have hs2 : ∑ i, ∑ j, A x i j * (α * φ x * (if i0 = j then 1 else 0) * pd i w x)
       = α * φ x * ∑ i, A x i0 i * pd i w x := by
     have : ∀ i j, A x i j * (α * φ x * (if i0 = j then 1 else 0) * pd i w x)
         = if i0 = j then α * φ x * (A x i j * pd i w x) else 0 := by
       intro i j; split_ifs <;> ring
-    simp only [this, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    simp only [this, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [hAsymm.apply i0 i]
@@ -131,17 +131,17 @@ theorem ellipticOp_expWeight_mul {U : Set E} (hU : IsOpen U)
         * (if i0 = j then 1 else 0)))
         = if i0 = i then (if i0 = j then w x * (α ^ 2 * φ x * A x i j) else 0) else 0 := by
       intro i j; split_ifs <;> ring
-    simp only [this, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    simp only [this, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     have h2 : ∀ i, ∑ j, (if i0 = i then (if i0 = j then w x * (α ^ 2 * φ x * A x i j) else 0)
         else 0) = if i0 = i then w x * (α ^ 2 * φ x * A x i i0) else 0 := by
       intro i; split_ifs <;> simp
-    simp only [h2, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    simp only [h2, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   have hs4 : ∑ i, b x i * (α * φ x * (if i0 = i then 1 else 0) * w x)
       = α * φ x * b x i0 * w x := by
     have : ∀ i, b x i * (α * φ x * (if i0 = i then 1 else 0) * w x)
         = if i0 = i then α * φ x * b x i * w x else 0 := by
       intro i; split_ifs <;> ring
-    simp only [this, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    simp only [this, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   -- assemble
   simp only [ellipticOp, hH, hD, hDw, mul_add, Finset.sum_add_distrib, hs1, hs2, hs3, hs4]
   have hA1 : ∑ i, ∑ j, A x i j * (φ x * hessianEntry w x i j)

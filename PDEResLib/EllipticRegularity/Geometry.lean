@@ -246,7 +246,7 @@ def kinetic (d : ℕ) :
   dim := 4 * d + 2
   dim_nonneg := by positivity
   measurableSet_cyl _ _ := by
-    simp only [Set.setOf_and]
+    simp only [Set.ofPred_and]
     exact (measurableSet_lt (by fun_prop) (by fun_prop)).inter <|
       (measurableSet_le (by fun_prop) (by fun_prop)).inter <|
         (measurableSet_lt (by fun_prop) (by fun_prop)).inter
@@ -268,7 +268,7 @@ def kinetic (d : ℕ) :
       ((surjective_affine _ (pow_pos hr 3).ne').prodMap (surjective_affine _ hr.ne')))
   map_cyl z r ρ hr _ := by
     ext q
-    simp only [Set.mem_image, Set.mem_setOf_eq, Prod.fst_zero, Prod.snd_zero, sub_zero, smul_zero,
+    simp only [Set.mem_image, Set.mem_ofPred_eq, Prod.fst_zero, Prod.snd_zero, sub_zero, smul_zero,
       mul_pow]
     constructor
     · rintro ⟨p, ⟨h1, h2, h3, h4⟩, rfl⟩
@@ -319,7 +319,7 @@ def kinetic (d : ℕ) :
       exact ENNReal.mul_lt_top (by simp)
         (ENNReal.mul_lt_top measure_ball_lt_top measure_ball_lt_top)
   cyl_subset z hz r hr0 hr q hq := by
-    simp only [Set.mem_setOf_eq, Prod.fst_zero, Prod.snd_zero, sub_zero, smul_zero] at hz hq ⊢
+    simp only [Set.mem_ofPred_eq, Prod.fst_zero, Prod.snd_zero, sub_zero, smul_zero] at hz hq ⊢
     obtain ⟨hz1, hz2, hz3, hz4⟩ := hz
     obtain ⟨h1, h2, h3, h4⟩ := hq
     have hr2 : r ^ 2 ≤ 1 / 4 := by nlinarith

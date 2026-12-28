@@ -477,7 +477,7 @@ lemma heat_equation_no_interior_max
     have h_vt_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 := by
         exact (local_max_implies_second_deriv_nonpos h_smooth_time <| by
           exact
-            (hmax.isLocalMax h_nhds).comp_tendsto (g := fun t ↦ (x₀, t))
+            (hmax.isLocalMax h_nhds).comp_of_tendsto (g := fun t ↦ (x₀, t))
               (continuous_const.prodMk continuous_id).continuousAt).1
 
     have h_vxx_le :
@@ -485,7 +485,7 @@ lemma heat_equation_no_interior_max
       simpa using
         (local_max_implies_second_deriv_nonpos h_smooth_space <| by
           exact
-            (hmax.isLocalMax h_nhds).comp_tendsto (g := fun x ↦ (x, t₀))
+            (hmax.isLocalMax h_nhds).comp_of_tendsto (g := fun x ↦ (x, t₀))
               (continuous_id.prodMk continuous_const).continuousAt).2
 
     have hpde_nonneg :

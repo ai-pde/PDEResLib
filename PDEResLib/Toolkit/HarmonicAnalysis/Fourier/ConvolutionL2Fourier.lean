@@ -78,7 +78,7 @@ theorem integrable_conv_integrand {f g : V → ℂ} (hf : MemLp f 2) (hg : MemLp
 /-- The $L^2$ seminorm of `f` for `volume` equals `(∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)`. -/
 theorem eLpNorm_two_eq {f : V → ℂ} (hf : AEStronglyMeasurable f volume) :
     eLpNorm f 2 volume = (∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf]
   simp
 
 /-- **Cauchy–Schwarz**: `|(f ⋆ g)(x)| ≤ ‖f‖₂ ‖g‖₂` (in `ℝ≥0∞`, for any measurable `f, g`). -/
@@ -87,11 +87,11 @@ theorem enorm_conv_le {f g : V → ℂ} (hf : AEStronglyMeasurable f volume)
     ‖conv f g x‖ₑ ≤ eLpNorm f 2 volume * eLpNorm g 2 volume := by
   have hfx : AEStronglyMeasurable (fun y ↦ f (x - y)) volume :=
     hf.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
-  calc ‖conv f g x‖ₑ ≤ ∫⁻ y, ‖f (x - y) * g y‖ₑ := enorm_integral_le_lintegral_enorm _
-    _ = ∫⁻ y, ‖f (x - y)‖ₑ * ‖g y‖ₑ := by simp_rw [enorm_mul]
+  calc ‖conv f g x‖ₑ ≤ ∫⁻ y, ‖f (x - y) * g y‖ₑ := eNorm_integral_le_lintegral_eNorm _
+    _ = ∫⁻ y, ‖f (x - y)‖ₑ * ‖g y‖ₑ := by simp_rw [eNorm_mul]
     _ ≤ (∫⁻ y, ‖f (x - y)‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) * (∫⁻ y, ‖g y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
         have h := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume : Measure V)
-          Real.HolderConjugate.two_two hfx.aemeasurable.enorm hg.aemeasurable.enorm
+          Real.HolderConjugate.two_two hfx.aemeasurable.eNorm hg.aemeasurable.eNorm
         simpa using h
     _ = eLpNorm f 2 volume * eLpNorm g 2 volume := by
         rw [← eLpNorm_two_eq hfx, ← eLpNorm_two_eq hg]
@@ -105,7 +105,7 @@ theorem norm_conv_le {f g : V → ℂ} (hf : MemLp f 2) (hg : MemLp g 2) (x : V)
   have hT : eLpNorm f 2 volume * eLpNorm g 2 volume ≠ ⊤ :=
     ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top
   have h2 := ENNReal.toReal_mono hT h
-  rw [toReal_enorm, ENNReal.toReal_mul] at h2
+  rw [toReal_eNorm, ENNReal.toReal_mul] at h2
   exact h2
 
 /-! ### Bilinearity and a.e.-invariance -/
@@ -180,15 +180,15 @@ theorem conv_schwartz_eq (φ ψ : 𝓢(V, ℂ)) (x : V) :
 /-! ### Norm bookkeeping between `Lp` elements and functions -/
 
 theorem eLpNorm_coe (f : Lp ℂ 2 (volume : Measure V)) :
-    eLpNorm (f : V → ℂ) 2 volume = ‖f‖ₑ := (Lp.enorm_def f).symm
+    eLpNorm (f : V → ℂ) 2 volume = ‖f‖ₑ := (Lp.eNorm_def f).symm
 
 theorem eLpNorm_schwartz (φ : 𝓢(V, ℂ)) : eLpNorm (φ : V → ℂ) 2 volume = ‖φ.toLp 2 volume‖ₑ := by
-  rw [Lp.enorm_def]
+  rw [Lp.eNorm_def]
   exact (eLpNorm_congr_ae (φ.coeFn_toLp two_ne_zero volume)).symm
 
 theorem eLpNorm_coe_sub_schwartz (f : Lp ℂ 2 (volume : Measure V)) (φ : 𝓢(V, ℂ)) :
     eLpNorm ((f : V → ℂ) - (φ : V → ℂ)) 2 volume = ‖f - φ.toLp 2 volume‖ₑ := by
-  rw [Lp.enorm_def]
+  rw [Lp.eNorm_def]
   refine eLpNorm_congr_ae ?_
   filter_upwards [Lp.coeFn_sub f (φ.toLp 2 volume), φ.coeFn_toLp two_ne_zero volume] with x h1 h2
   rw [h1, Pi.sub_apply, Pi.sub_apply, h2]
@@ -220,11 +220,11 @@ theorem enorm_fourierInv_Lp (a : Lp ℂ 2 (volume : Measure V)) :
   rw [enorm_fourier_Lp]
 
 theorem eLpNorm_ftL2 (f : Lp ℂ 2 (volume : Measure V)) : eLpNorm (ftL2 f) 2 volume = ‖f‖ₑ := by
-  rw [← enorm_fourier_Lp, Lp.enorm_def]
+  rw [← enorm_fourier_Lp, Lp.eNorm_def]
 
 theorem eLpNorm_ftL2_sub (a b : Lp ℂ 2 (volume : Measure V)) :
     eLpNorm (ftL2 a - ftL2 b) 2 volume = ‖a - b‖ₑ := by
-  rw [← enorm_fourier_Lp, Lp.enorm_def, fourier_sub_Lp]
+  rw [← enorm_fourier_Lp, Lp.eNorm_def, fourier_sub_Lp]
   refine eLpNorm_congr_ae ?_
   filter_upwards [Lp.coeFn_sub (𝓕 a : Lp ℂ 2 (volume : Measure V)) (𝓕 b)] with x hx
   rw [hx]
@@ -238,7 +238,7 @@ theorem eLpNorm_fourier_schwartz_sub (φ : 𝓢(V, ℂ)) (f : Lp ℂ 2 (volume :
 
 theorem eLpNorm_fourier_schwartz (φ : 𝓢(V, ℂ)) :
     eLpNorm (𝓕 (φ : V → ℂ)) 2 volume = ‖φ.toLp 2 volume‖ₑ := by
-  rw [← enorm_fourier_Lp, Lp.enorm_def]
+  rw [← enorm_fourier_Lp, Lp.eNorm_def]
   exact (eLpNorm_congr_ae (coeFn_fourier_toLp φ)).symm
 
 /-! ### The inverse Fourier integral: `L¹` bound and linearity -/
@@ -247,8 +247,8 @@ theorem enorm_fourierInv_le (H : V → ℂ) (x : V) : ‖𝓕⁻ H x‖ₑ ≤ e
   by_cases hH : AEStronglyMeasurable H volume
   swap
   · simp [eLpNorm_of_not_aestronglyMeasurable hH]
-  rw [Real.fourierInv_eq, eLpNorm_one_eq_lintegral_enorm hH]
-  refine (enorm_integral_le_lintegral_enorm _).trans_eq ?_
+  rw [Real.fourierInv_eq, eLpNorm_one_eq_lintegral_eNorm hH]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans_eq ?_
   congr 1
   funext v
   rw [← ofReal_norm, Circle.norm_smul, ofReal_norm]
@@ -314,10 +314,10 @@ theorem norm_conv_sub_fourierInv_le (f g : Lp ℂ 2 (volume : Measure V)) (x : V
     ring
   have hb1 : ‖conv ((f : V → ℂ) - (φ : V → ℂ)) g x‖ ≤ ‖f - φ.toLp 2 volume‖ * ‖g‖ := by
     have h := norm_conv_le (hf2.sub hφ2) hg2 x
-    rwa [eLpNorm_coe_sub_schwartz, eLpNorm_coe, toReal_enorm, toReal_enorm] at h
+    rwa [eLpNorm_coe_sub_schwartz, eLpNorm_coe, toReal_eNorm, toReal_eNorm] at h
   have hb2 : ‖conv φ ((g : V → ℂ) - (ψ : V → ℂ)) x‖ ≤ ‖φ.toLp 2 volume‖ * ‖g - ψ.toLp 2 volume‖ := by
     have h := norm_conv_le hφ2 (hg2.sub hψ2) x
-    rwa [eLpNorm_coe_sub_schwartz, eLpNorm_schwartz, toReal_enorm, toReal_enorm] at h
+    rwa [eLpNorm_coe_sub_schwartz, eLpNorm_schwartz, toReal_eNorm, toReal_eNorm] at h
   -- the Fourier side
   have hint1 := integrable_fourier_schwartz_mul φ ψ
   have hint2 := integrable_ftL2_mul f g
@@ -351,12 +351,12 @@ theorem norm_conv_sub_fourierInv_le (f g : Lp ℂ 2 (volume : Measure V)) (x : V
       fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x‖ ≤
       ‖φ.toLp 2 volume - f‖ * ‖ψ.toLp 2 volume‖ + ‖f‖ * ‖ψ.toLp 2 volume - g‖ := by
     have hT : ‖φ.toLp 2 volume - f‖ₑ * ‖ψ.toLp 2 volume‖ₑ + ‖f‖ₑ * ‖ψ.toLp 2 volume - g‖ₑ ≠ ⊤ :=
-      ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top enorm_ne_top enorm_ne_top,
-        ENNReal.mul_ne_top enorm_ne_top enorm_ne_top⟩
+      ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top,
+        ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top⟩
     have h := ENNReal.toReal_mono hT hb3
-    rwa [toReal_enorm, ENNReal.toReal_add (ENNReal.mul_ne_top enorm_ne_top enorm_ne_top)
-      (ENNReal.mul_ne_top enorm_ne_top enorm_ne_top), ENNReal.toReal_mul, ENNReal.toReal_mul,
-      toReal_enorm, toReal_enorm, toReal_enorm, toReal_enorm] at h
+    rwa [toReal_eNorm, ENNReal.toReal_add (ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top)
+      (ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top), ENNReal.toReal_mul, ENNReal.toReal_mul,
+      toReal_eNorm, toReal_eNorm, toReal_eNorm, toReal_eNorm] at h
   -- combine
   have hφ' : ‖φ.toLp 2 volume - f‖ < ε := by rwa [norm_sub_rev]
   have hψ' : ‖ψ.toLp 2 volume - g‖ < ε := by rwa [norm_sub_rev]
@@ -449,7 +449,7 @@ theorem eLpNorm_fourierInv_eq_of_integrable {H : V → ℂ} (hH : Integrable H) 
       filter_upwards [hH2.coeFn_toLp] with v hv
       rw [hv]
     rw [h2] at h1
-    rw [← eLpNorm_congr_ae h1, ← Lp.enorm_def, enorm_fourierInv_Lp, Lp.enorm_def,
+    rw [← eLpNorm_congr_ae h1, ← Lp.eNorm_def, enorm_fourierInv_Lp, Lp.eNorm_def,
       eLpNorm_congr_ae hH2.coeFn_toLp]
   · have hHT : eLpNorm H 2 volume = ⊤ := by
       by_contra h
@@ -497,7 +497,7 @@ theorem eLpNorm_mul_sq_le {F G : V → ℂ} (hF : AEStronglyMeasurable F volume)
     rw [e] at h
     exact h
   rw [eLpNorm_mul_self_two hF, eLpNorm_mul_self_two hG, ← mul_pow]
-  exact pow_le_pow_left' h1 2
+  exact pow_le_pow_left h1 2
 
 /-- **`‖f ⋆ g‖₂² ≤ ‖f ⋆ f‖₂ ‖g ⋆ g‖₂` for `f, g ∈ L²(V)`**, in the extended sense (`ℝ≥0∞`). -/
 theorem eLpNorm_conv_sq_le (f g : Lp ℂ 2 (volume : Measure V)) :

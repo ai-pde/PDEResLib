@@ -24,7 +24,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 private theorem distLpNorm_toTemperedDistribution_schwartz {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (f : 𝓢(V, ℂ)) :
     distLpNorm p (f.toTemperedDistributionCLM V ℂ volume) = eLpNorm f p volume := by
-  rw [← Lp.toTemperedDistribution_toLp_eq (p := p), distLpNorm_coe, Lp.enorm_def]
+  rw [← Lp.toTemperedDistribution_toLp_eq (p := p), distLpNorm_coe, Lp.eNorm_def]
   exact eLpNorm_congr_ae (f.coeFn_toLp (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' volume)
 
 /-- If `m.HasTemperateGrowth`, then `distLpNorm p (TemperedDistribution.fourierMultiplierCLM ℂ m
@@ -66,7 +66,7 @@ theorem exists_tsum_weight_mul_eLpNorm_fourierBlock_sq_le (a : ℝ) :
     exact distLpNorm_fourierMultiplier_schwartz (by fun_prop) f
   simp_rw [← hblock, ← hsq]
   rw [← hJ]
-  exact ENNReal.pow_le_pow_left (hbound u)
+  exact pow_le_pow_left (hbound u) 2
 
 /-- Uniform \(L^p\) bound for the Fourier block of a Schwartz function. -/
 theorem eLpNorm_schwartz_fourierBlock_le {p : ℝ≥0∞} [Fact (1 ≤ p)] (j : ℕ)
@@ -161,8 +161,8 @@ theorem exists_tsum_weight_mul_eLpNorm_sum_fourierBlock_sq_le (a : ℝ) (r : ℕ
     rw [show (⇑(∑ k ∈ S j, B k) : V → ℂ) =
       (∑ k ∈ S j, (B k : V → ℂ)) from funext fun x ↦ by simp only [sum_apply, Finset.sum_apply]]
     exact eLpNorm_sum_le one_le_two
-  have h := (ENNReal.tsum_le_tsum fun j ↦
-    ENNReal.pow_le_pow_left (mul_le_mul_right (hn j) (weight a j))).trans
+  have h := (tsum_le_tsum fun j ↦
+    pow_le_pow_left (mul_le_mul_right (hn j) (weight a j)) 2).trans
       (tsum_weight_mul_sum_window_sq_le r a S hS n)
   refine h.trans ?_
   rw [mul_assoc]

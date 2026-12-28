@@ -25,7 +25,7 @@ private theorem norm_rpow_le_bracket_mul_local (α : ℝ) (z : E) :
       (if ‖z‖ < 1 then ‖z‖ ^ α else 1) := by
   have htwo : 1 ≤ (2 : ℝ) ^ |α| := Real.one_le_rpow (by norm_num) (abs_nonneg _)
   by_cases hz : ‖z‖ < 1
-  · rw [if_pos hz]
+  · rw [ite_eq_left hz]
     apply le_mul_of_one_le_left (Real.rpow_nonneg (norm_nonneg _) _)
     rcases le_or_gt 0 α with ha | ha
     · exact one_le_mul_of_one_le_of_one_le htwo (Real.one_le_rpow (one_le_bracket z) ha)
@@ -35,7 +35,7 @@ private theorem norm_rpow_le_bracket_mul_local (α : ℝ) (z : E) :
         1 = 2 ^ |α| * 2 ^ α := by
           rw [← Real.rpow_add (by norm_num), abs_of_neg ha, neg_add_cancel, Real.rpow_zero]
         _ ≤ _ := mul_le_mul_of_nonneg_left hle (by positivity)
-  · rw [if_neg hz, mul_one]
+  · rw [ite_eq_right hz, mul_one]
     rcases le_or_gt 0 α with ha | ha
     · exact (Real.rpow_le_rpow (norm_nonneg _) (norm_le_bracket z) ha).trans
         (le_mul_of_one_le_left (Real.rpow_nonneg (bracket_pos z).le α) htwo)
@@ -100,7 +100,7 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le
     have hi : Integrable W := by
       have h := (FourierPositiveBounded.integrable_gaussianFn (V := E) hρ').norm
       simpa only [FourierPositiveBounded.norm_gaussianFn, W, neg_mul] using h
-    have h := (hasFiniteIntegral_iff_enorm.mp hi.2).ne
+    have h := (hasFiniteIntegral_iff_eNorm.mp hi.2).ne
     simpa only [← ofReal_norm, Real.norm_of_nonneg (Real.exp_nonneg _), W, B] using h
   obtain ⟨D, hD, hdecay⟩ := bracket_pow_mul_exp_le (E := E) (2 * ⌈|(|p| + δ)|⌉₊) hρ
   have hW (v : E) : 0 ≤ W v := Real.exp_nonneg _
@@ -153,13 +153,13 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le
       ENNReal.ofReal_mul (mul_nonneg hM hD)]
     apply mul_le_mul_right
     by_cases hz : ‖z‖ < 1
-    · rw [if_pos hz]
+    · rw [ite_eq_left hz]
       have hkz : k z = ENNReal.ofReal (‖z‖ ^ α) := by
         simp [k, hz]
       exact (ENNReal.ofReal_le_ofReal
         (mul_le_of_le_one_right (Real.rpow_nonneg (norm_nonneg _) _) (hW₁ _))).trans
         (hkz ▸ le_self_add)
-    · simp only [if_neg hz, one_mul]
+    · simp only [ite_eq_right hz, one_mul]
       exact le_add_self
   have hWm : Measurable fun z : E ↦ ENNReal.ofReal (W (z + u)) := by unfold W; fun_prop
   have htrans : (∫⁻ z : E, ENNReal.ofReal (W (z + u))) = B := by

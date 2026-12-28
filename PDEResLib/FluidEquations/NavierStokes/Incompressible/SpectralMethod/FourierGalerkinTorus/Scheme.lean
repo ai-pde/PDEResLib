@@ -356,7 +356,7 @@ theorem exists_lipschitzOnWith_galFieldG (hs : (Fintype.card d : ℝ) / 2 + 1 < 
   have hAB : ‖A - B‖ = ‖a - b‖ := by rw [← map_sub]; rfl
   have hA : ‖A‖ = ‖a‖ := rfl
   have hB : ‖B‖ = ‖b‖ := rfl
-  rw [Submodule.coe_norm, Submodule.coe_sub, hsub]
+  rw [← Submodule.norm_coe, Submodule.coe_sub, hsub]
   refine (hP _).trans ?_
   rw [hK, mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ hP0
@@ -403,7 +403,7 @@ theorem norm_le_of_isGalerkinSolution (hs : (Fintype.card d : ℝ) / 2 + 1 < s) 
   have hu0 := norm_nonneg u₀
   have hcont : ContinuousOn x (Icc 0 T) := fun t ht ↦ (hx.2 t ht).continuousWithinAt
   have h0 : ‖x 0‖ ≤ ‖u₀‖ := by
-    rw [hx.1, Submodule.coe_norm]
+    rw [hx.1, ← Submodule.norm_coe]
     exact norm_proj_le N _
   have hb := Bootstrap.forall_dist_le_of_continuousOn (c := 0) (r := 2 * ‖u₀‖) (R := R)
     (by rw [hR]; linarith) hcont (by rw [dist_zero_right]; linarith) ?_
@@ -420,14 +420,14 @@ theorem norm_le_of_isGalerkinSolution (hs : (Fintype.card d : ℝ) / 2 + 1 < s) 
     have h1 := real_inner_galField_le hs hν N (x τ)
     have h2 : ‖x τ‖ ≤ R := hRt τ ⟨hτ.1.le, hτ.2.le⟩
     rw [Submodule.coe_inner, coe_galFieldG]
-    rw [Submodule.coe_norm] at h2
+    rw [← Submodule.norm_coe] at h2
     have h3 : CE * ‖(x τ : VectorField d s)‖ ^ 3 ≤ CE * R * ‖(x τ : VectorField d s)‖ ^ 2 := by
       have := norm_nonneg (x τ : VectorField d s)
       have : ‖(x τ : VectorField d s)‖ ^ 3 = ‖(x τ : VectorField d s)‖ * ‖(x τ : VectorField d s)‖ ^
           2 := by ring
       rw [this, mul_assoc]
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 (by positivity)) hCE0
-    rw [Submodule.coe_norm]
+    rw [← Submodule.norm_coe]
     nlinarith
   have hg := Gronwall.le_mul_exp_of_hasDerivAt_le_Icc ((hcont.mono (Icc_subset_Icc_right
       ht.2)).norm.pow 2)

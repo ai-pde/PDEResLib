@@ -174,11 +174,11 @@ private theorem scalarModeEquations {f g : L²ₜₓ} (hfg : IsWeakWholeSpaceTra
     velocityPairing (q.val i) ((𝓕 f : L²ₜₓ) p)
   have hlhs : Continuous lhs :=
     (velocityPairing.flip ((𝓕 g : L²ₜₓ) p)).continuous.comp
-      ((continuous_apply none).comp continuous_subtype_val)
+      ((continuous_apply none).comp continuous_subtypeVal)
   have hrhs : Continuous rhs := by
     refine continuous_finsetSum _ fun i _ ↦ continuous_const.mul ?_
     exact (velocityPairing.flip ((𝓕 f : L²ₜₓ) p)).continuous.comp
-      ((continuous_apply i).comp continuous_subtype_val)
+      ((continuous_apply i).comp continuous_subtypeVal)
   have heq (q : R) : lhs q = rhs q :=
     (TopologicalSpace.denseRange_denseSeq R).induction_on q (isClosed_eq hlhs hrhs) fun n ↦ by
       have hn := hp n

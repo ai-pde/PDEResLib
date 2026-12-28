@@ -46,7 +46,7 @@ theorem MemWkp.ae_weakFDeriv_max (hu : MemWkp μ Ω p 1 u) (hv : MemWkp μ Ω p 
   filter_upwards [hu.weakFDeriv_max hv, (hu.hasWeakFDeriv_weakFDeriv le_rfl).ae_eq_of_eq
     (hv.hasWeakFDeriv_weakFDeriv le_rfl)] with x hx he
   rw [hx]
-  refine ⟨fun h ↦ if_pos h, fun h ↦ ?_⟩
+  refine ⟨fun h ↦ ite_eq_left h, fun h ↦ ?_⟩
   split_ifs with h'
   · exact he (le_antisymm h h')
   · rfl
@@ -60,7 +60,7 @@ theorem MemWkp.ae_weakFDeriv_min (hu : MemWkp μ Ω p 1 u) (hv : MemWkp μ Ω p 
   filter_upwards [hu.weakFDeriv_min hv, (hu.hasWeakFDeriv_weakFDeriv le_rfl).ae_eq_of_eq
     (hv.hasWeakFDeriv_weakFDeriv le_rfl)] with x hx he
   rw [hx]
-  refine ⟨fun h ↦ if_pos h, fun h ↦ ?_⟩
+  refine ⟨fun h ↦ ite_eq_left h, fun h ↦ ?_⟩
   split_ifs with h'
   · exact he (le_antisymm h' h)
   · rfl

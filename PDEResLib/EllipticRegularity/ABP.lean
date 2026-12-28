@@ -112,7 +112,7 @@ theorem isClosed_abpContact_le {g : E → ℝ} (hg : ContinuousOn g (closedBall 
   convert hc.preimage_isClosed_of_isClosed isClosed_closedBall
     ((isClosed_singleton (x := (0 : ℝ))).prod (isClosed_Iic (a := m))) using 1
   ext x
-  simp only [abpContact, Set.mem_setOf_eq, Set.mem_inter_iff, Set.mem_preimage, Set.mem_prod,
+  simp only [abpContact, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage, Set.mem_prod,
     Set.mem_singleton_iff, Set.mem_Iic, sub_eq_zero]
   constructor
   · rintro ⟨⟨hx, hΓ, -⟩, hle⟩
@@ -156,7 +156,7 @@ theorem ofReal_pow_le_tsum_of_cover {s S : Set E} {Γ : E → ℝ} {ρ : ℝ} (h
           ENNReal.ofReal_pow hρ]
     _ ≤ volume (⋃ i, subdiff s Γ (ball (x i) (r i))) := measure_mono (hS.trans hsub)
     _ ≤ ∑' i, volume (subdiff s Γ (ball (x i) (r i))) := measure_iUnion_le _
-    _ ≤ ∑' i, ENNReal.ofReal (A i * r i) ^ d * ω := ENNReal.tsum_le_tsum hterm
+    _ ≤ ∑' i, ENNReal.ofReal (A i * r i) ^ d * ω := tsum_le_tsum hterm
     _ = (∑' i, ENNReal.ofReal (A i * r i) ^ d) * ω := ENNReal.tsum_mul_right
 
 variable (d) in
@@ -348,7 +348,7 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
         ENNReal.tsum_mul_right.symm
     _ ≤ ∑' i : u, ENNReal.ofReal 6 ^ d * ∫⁻ y in ball (i : E) (ρ i),
           (closedBall (0 : E) 1).indicator (fun y ↦ ENNReal.ofReal (max (a y) 0 + ε) ^ d) y :=
-        ENNReal.tsum_le_tsum hterm
+        tsum_le_tsum hterm
     _ = ENNReal.ofReal 6 ^ d * ∫⁻ y in ⋃ i : u, ball (i : E) (ρ i),
           (closedBall (0 : E) 1).indicator (fun y ↦ ENNReal.ofReal (max (a y) 0 + ε) ^ d) y := by
         rw [ENNReal.tsum_mul_left, lintegral_iUnion (fun _ ↦ measurableSet_ball) hdisj']
@@ -434,7 +434,7 @@ theorem abp_integral (hd : 0 < d) :
       (hmax.comp_aestronglyMeasurable hm)
     simp only [ENNReal.coe_natCast, NNReal.coe_natCast, ENNReal.rpow_natCast] at this
     rw [this]
-    simp_rw [Real.enorm_of_nonneg (le_max_right _ _)]
+    simp_rw [Real.eNorm_of_nonneg (le_max_right _ _)]
   have hcd : c ^ d = 42 ^ d * ω⁻¹ := by
     have hω1 : (ω ^ ((d : ℝ)⁻¹)) ^ d = ω := by
       rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul, inv_mul_cancel₀ (by exact_mod_cast hd.ne'),

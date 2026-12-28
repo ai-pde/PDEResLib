@@ -109,7 +109,7 @@ private lemma sq_plus (i j : Fin d) (hij : i ≠ j) :
     (Pi.single j (1:ℝ) : Fin d → ℝ) k) =
     (Pi.single i (1:ℝ) : Fin d → ℝ) k * (2 * (Pi.single j (1:ℝ) : Fin d → ℝ) k) from
     fun k ↦ by ring]
-  rw [sum_single_mul, Pi.single_apply, if_neg hij, mul_zero]
+  rw [sum_single_mul, Pi.single_apply, ite_eq_right hij, mul_zero]
 
 private lemma sq_minus (i j : Fin d) (hij : i ≠ j) :
     ∑ k : Fin d, ((Pi.single i (1:ℝ) : Fin d → ℝ) k - (Pi.single j (1:ℝ) : Fin d → ℝ) k) ^ 2 =
@@ -126,7 +126,7 @@ private lemma sq_minus (i j : Fin d) (hij : i ≠ j) :
     (Pi.single j (1:ℝ) : Fin d → ℝ) k) =
     (Pi.single i (1:ℝ) : Fin d → ℝ) k * (2 * (Pi.single j (1:ℝ) : Fin d → ℝ) k) from
     fun k ↦ by ring]
-  rw [sum_single_mul, Pi.single_apply, if_neg hij, mul_zero]
+  rw [sum_single_mul, Pi.single_apply, ite_eq_right hij, mul_zero]
 
 /-- Entries are bounded by `Λ` (from the two-sided quadratic bounds). -/
 theorem EllipticCoeffs.abs_le (hlam : 0 ≤ lam) (i j : Fin d) (x : Fin d → ℝ) :
@@ -229,7 +229,7 @@ theorem EllipticCoeffs.abs_bilin_le (hlam : 0 ≤ lam) (x : Fin d → ℝ) (ξ �
     linarith [mul_nonneg hlam hS_nn]
   -- Discriminant: B² ≤ Qξ * Qη
   have discrim : B ^ 2 ≤ Qξ * Qη := by
-    by_contra h; push_neg at h
+    by_contra h; push Not at h
     by_cases hQη_pos : 0 < Qη
     · have ht := hquad (-B / Qη)
       have calc1 : Qξ + 2 * (-B / Qη) * B + (-B / Qη) ^ 2 * Qη = Qξ - B ^ 2 / Qη := by
@@ -419,7 +419,7 @@ theorem abs_coeffForm_le (hlam : 0 ≤ lam) (u v : WkpU d 1 2 U hU) :
       mul_nonneg hlam (dirichletEnergy_nonneg (u + t • v))]
   -- Discriminant: auv² ≤ au · av
   have discrim : auv ^ 2 ≤ au * av := by
-    by_contra h; push_neg at h
+    by_contra h; push Not at h
     by_cases hav_pos : 0 < av
     · have ht := hquad (-auv / av)
       have : au + 2 * (-auv / av) * auv + (-auv / av) ^ 2 * av = au - auv ^ 2 / av := by
@@ -506,7 +506,7 @@ theorem IsCoeffWeakSolution.dirichletEnergy_le (hlam : 0 < lam) {g v : WkpU d 1 
         _ = Lam * Real.sqrt (dirichletEnergy g) * Real.sqrt (dirichletEnergy v) := by ring
     -- Cancel √E(v) > 0
     have key2 : lam * Real.sqrt (dirichletEnergy v) ≤ Lam * Real.sqrt (dirichletEnergy g) := by
-      by_contra h; push_neg at h
+      by_contra h; push Not at h
       have : Lam * Real.sqrt (dirichletEnergy g) * Real.sqrt (dirichletEnergy v) <
           lam * Real.sqrt (dirichletEnergy v) * Real.sqrt (dirichletEnergy v) :=
         mul_lt_mul_of_pos_right h hsqrt_pos
@@ -534,7 +534,7 @@ private lemma linear_coeff_eq_zero' {K M : ℝ} (h : ∀ t : ℝ, 0 ≤ 2 * t * 
   by_contra hK
   have h1 := h 1; have hm1 := h (-1)
   have hM : 0 < M := by
-    by_contra hM_le; push_neg at hM_le; exact hK (by nlinarith)
+    by_contra hM_le; push Not at hM_le; exact hK (by nlinarith)
   have h2 := h (-K / M)
   have hsimp : 2 * (-K / M) * K + (-K / M) ^ 2 * M = -(K ^ 2 / M) := by field_simp; ring
   have hpos : 0 < K ^ 2 / M := div_pos (by positivity) hM

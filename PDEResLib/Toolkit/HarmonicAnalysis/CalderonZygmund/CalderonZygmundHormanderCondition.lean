@@ -103,7 +103,7 @@ theorem lintegral_enorm_sub_le (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → 
       {x : EuclideanSpace ℝ (Fin n) | 2 * r < ‖x - c‖}.indicator
         (fun x ↦ ‖K (x - y) - K (x - c)‖ₑ) x = F (x - c) := by
     intro x
-    simp only [hF, Set.indicator, Set.mem_setOf_eq]
+    simp only [hF, Set.indicator, Set.mem_ofPred_eq]
     have : x - c - (y - c) = x - y := by abel
     rw [this]
   have hint : IntegrableOn (fun z : EuclideanSpace ℝ (Fin n) ↦ C * ‖z‖ ^ ((0 : ℝ) - n - 1))

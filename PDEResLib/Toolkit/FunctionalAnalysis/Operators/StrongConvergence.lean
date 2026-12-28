@@ -42,7 +42,7 @@ theorem tendsto_apply_of_dense {T : ι → E →L[𝕜] F} {T' : E →L[𝕜] F}
     (hT : ∀ i, ‖T i‖ ≤ C) {D : Set E} (hD : Dense D)
     (h : ∀ y ∈ D, Tendsto (fun i ↦ T i y) l (𝓝 (T' y))) (y : E) :
     Tendsto (fun i ↦ T i y) l (𝓝 (T' y)) := by
-  have hcl := (equicontinuous_of_norm_le hT).isClosed_setOf_tendsto (l := l) T'.continuous
+  have hcl := (equicontinuous_of_norm_le hT).isClosed_setOfPred_tendsto (l := l) T'.continuous
   exact hcl.closure_subset_iff.2 h (hD y)
 
 /-- Strong convergence of a uniformly bounded family is uniform on compact sets. -/
@@ -51,7 +51,7 @@ theorem tendstoUniformlyOn_apply_of_isCompact {T : ι → E →L[𝕜] F} {T' : 
     (hK : IsCompact K) : TendstoUniformlyOn (fun i y ↦ T i y) T' l K := by
   have hiff := EquicontinuousOn.tendsto_uniformOnFun_iff_pi' (𝔖 := {K})
     (by simpa using hK) (fun _ _ ↦ (equicontinuous_of_norm_le hT).equicontinuousOn _) l T'
-  have hpi : Tendsto ((⋃₀ {K}).restrict ∘ fun i ↦ ⇑(T i)) l (𝓝 ((⋃₀ {K}).restrict T')) :=
+  have hpi : Tendsto ((⋃₀ {K}).domRestrict ∘ fun i ↦ ⇑(T i)) l (𝓝 ((⋃₀ {K}).domRestrict T')) :=
     tendsto_pi_nhds.2 fun y ↦ h y
   exact (UniformOnFun.tendsto_iff_tendstoUniformlyOn.1 (hiff.2 hpi)) K rfl
 

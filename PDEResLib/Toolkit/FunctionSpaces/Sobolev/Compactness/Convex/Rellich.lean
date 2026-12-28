@@ -341,7 +341,7 @@ theorem WkpSpace.toLp_mem_setOf_memWkp {R : ℝ} {u : WkpSpace μ Ω p 1 F} (hu 
       eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) ≤ ENNReal.ofReal R ∧
       v =ᵐ[μ.restrict Ω] f} := by
   refine ⟨u, u.memWkp, ?_, ?_, EventuallyEq.rfl⟩
-  · rw [WkpSpace.coeFn_def, ← Lp.enorm_def, ← ofReal_norm]
+  · rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_toLp_le u).trans hu)
   · calc eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω)
         ≤ ‖WkpSpace.derivLp 1 le_rfl u‖ₑ := by

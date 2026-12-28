@@ -251,7 +251,7 @@ theorem iteratedFDeriv_bound (hG : ContDiff ℝ ∞ G)
           have h1 : 1 ≤ c⁻¹ * bracket (phi y).1 ^ p := by
             rw [le_inv_mul_iff₀ hc, mul_one]; exact hcY _ hY
           have ha := pow_nonneg (bracket_pos (phi y).2).le m
-          rw [hW_def, hpdS, hF_def, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul ha,
+          rw [hW_def, hpdS, hF_def, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul ha,
             ← ENNReal.ofReal_pow (mul_nonneg ha (abs_nonneg _)),
             ← ENNReal.ofReal_mul (inv_pos.2 hc).le]
           refine ENNReal.ofReal_le_ofReal ?_
@@ -290,7 +290,7 @@ theorem iteratedFDeriv_bound (hG : ContDiff ℝ ∞ G)
     exact (hB T).2 z hz1
   rw [hW_def, hv_def] at key2
   simp only [hz] at key2
-  rw [Real.enorm_eq_ofReal_abs,
+  rw [Real.eNorm_eq_ofReal_abs,
     ← ENNReal.ofReal_mul (pow_nonneg (bracket_pos V).le m)] at key2
   exact (ENNReal.ofReal_le_iff_le_toReal hfin).1 key2
 

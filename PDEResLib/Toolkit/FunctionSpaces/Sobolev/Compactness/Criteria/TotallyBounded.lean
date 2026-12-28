@@ -222,7 +222,7 @@ theorem totallyBounded_setOf_contDiffOn (hp : p ≠ ∞) {Ω U : Set E}
     have hint : Integrable (K.indicator ψ) μ :=
       (integrable_indicator_iff hKm).2 (hψc.integrableOn_compact hK)
     refine ⟨hint, ?_⟩
-    rw [integral_norm_eq_lintegral_enorm hint.aestronglyMeasurable,
+    rw [integral_norm_eq_lintegral_eNorm hint.aestronglyMeasurable,
       ← eLpNorm_one_eq_lintegral_eNorm hint.aestronglyMeasurable,
       eLpNorm_indicator_eq_eLpNorm_restrict hKm.nullMeasurableSet]
     refine ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top

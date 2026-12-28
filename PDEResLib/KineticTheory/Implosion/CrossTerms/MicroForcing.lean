@@ -101,7 +101,7 @@ theorem abs_xI_le (Wt : SpatialWeight) {n : ℕ} (hn : Even n) (η : ℝ) {ϖ : 
   have e : ∀ Wc Wd : MacroField, xI Wt n η ϖ Wc Wd X =
       (bracket X ^ η * Wt.φ X ^ (2 * n)) * topPair n Wc Wd X +
         (bracket X ^ η * ϖ) * macroPair id id Wc Wd X := fun Wc Wd ↦ by unfold xI; ring
-  simp only [e, topPair, if_pos hn, macroPair, id]
+  simp only [e, topPair, ite_eq_left hn, macroPair, id]
   exact abs_add_le_sqrt_mul_sqrt (mul_nonneg hJ hφ) (mul_nonneg hJ hϖ) _ _ _ _ _ _ _ _ _ _ _ _
 
 /-- If `0 ≤ ϖ`, then `xI Wt n η ϖ W W X` is nonnegative. -/
@@ -134,12 +134,12 @@ theorem abs_XnInner_le (Wt : SpatialWeight) {n : ℕ} (hn : Even n) (η : ℝ) {
   have key : ENNReal.ofReal |XnInner Wt n η ϖ Wa Wb| ≤
       ENNReal.ofReal (XnNorm Wt n η ϖ Wa * XnNorm Wt n η ϖ Wb) := by
     calc ENNReal.ofReal |XnInner Wt n η ϖ Wa Wb|
-        = ‖∫ X, xI Wt n η ϖ Wa Wb X‖ₑ := (Real.enorm_eq_ofReal_abs _).symm
-      _ ≤ ∫⁻ X, ‖xI Wt n η ϖ Wa Wb X‖ₑ := enorm_integral_le_lintegral_enorm _
+        = ‖∫ X, xI Wt n η ϖ Wa Wb X‖ₑ := (Real.eNorm_eq_ofReal_abs _).symm
+      _ ≤ ∫⁻ X, ‖xI Wt n η ϖ Wa Wb X‖ₑ := eNorm_integral_le_lintegral_eNorm _
       _ ≤ ∫⁻ X, ENNReal.ofReal (xI Wt n η ϖ Wa Wa X) ^ (1 / 2 : ℝ) *
           ENNReal.ofReal (xI Wt n η ϖ Wb Wb X) ^ (1 / 2 : ℝ) := by
           refine lintegral_mono fun X ↦ ?_
-          rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (h0 _ X) (by norm_num),
+          rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (h0 _ X) (by norm_num),
             ENNReal.ofReal_rpow_of_nonneg (h0 _ X) (by norm_num), ← ENNReal.ofReal_mul
               (Real.rpow_nonneg (h0 _ X) _), ← Real.sqrt_eq_rpow, ← Real.sqrt_eq_rpow]
           exact ENNReal.ofReal_le_ofReal (abs_xI_le Wt hn η hϖ Wa Wb X)
@@ -544,7 +544,7 @@ theorem XnSq_microForcing_le (B : Background) (Q : CollisionOperator) (Wt : Spat
   have hint : Integrable (xI Wt (2 * n) η ϖ mf mf) := by
     refine ⟨hcont.aestronglyMeasurable, ?_⟩
     unfold HasFiniteIntegral
-    simp_rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (hnn _)]
+    simp_rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (hnn _)]
     exact hlt
   refine ⟨hint, ?_⟩
   have hX : XnInner Wt (2 * n) η ϖ mf mf = ∫ X, xI Wt (2 * n) η ϖ mf mf X := rfl

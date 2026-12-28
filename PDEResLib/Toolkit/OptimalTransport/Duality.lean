@@ -196,12 +196,12 @@ section KR
 variable {X : Type*} [MetricSpace X] [PolishSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- The distance as a cost. -/
-def nndistCost (z : X × X) : ℝ≥0 := nndist z.1 z.2
+def nndistCost (z : X × X) : ℝ≥0 := nnDist z.1 z.2
 
 omit [PolishSpace X] [MeasurableSpace X] [BorelSpace X] in
 theorem distCost_one_eq : (distCost 1 : X × X → ℝ≥0∞) = fun z ↦ (nndistCost z : ℝ≥0∞) := by
   funext z
-  rw [distCost, ENNReal.rpow_one, edist_nndist]
+  rw [distCost, ENNReal.rpow_one, eDist_nnDist]
   rfl
 
 /-- **Kantorovich–Rubinstein duality**: `W₁(μ, ν) = sup {∫ f dμ − ∫ f dν : f 1-Lipschitz}`. -/
@@ -211,7 +211,7 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
       (_ : Integrable f ν), ENNReal.ofReal (∫ x, f x ∂μ - ∫ x, f x ∂ν) := by
   have hW : wasserstein 1 μ ν = optimalCost (fun w ↦ (nndistCost w : ℝ≥0∞)) μ ν := by
     rw [wasserstein, div_one, ENNReal.rpow_one, distCost_one_eq]
-  have hcont : Continuous (nndistCost : X × X → ℝ≥0) := continuous_nndist
+  have hcont : Continuous (nndistCost : X × X → ℝ≥0) := continuous_nnDist
   rw [hW]
   apply le_antisymm
   · -- `≤`: dual pairs of the truncated distances yield `1`-Lipschitz functions
@@ -224,7 +224,7 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
     have hd : ∀ x y y' : X, (truncCost nndistCost k (x, y) : ℝ) ≤
         (truncCost nndistCost k (x, y') : ℝ) + dist y y' := by
       intro x y y'
-      simp only [truncCost, nndistCost, NNReal.coe_min, coe_nndist, NNReal.coe_natCast]
+      simp only [truncCost, nndistCost, NNReal.coe_min, coe_nnDist, NNReal.coe_natCast]
       have := dist_triangle x y' y
       rw [dist_comm y' y] at this
       change min (dist x y) (k : ℝ) ≤ min (dist x y') (k : ℝ) + dist y y'
@@ -252,7 +252,7 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
     have hφψ : ∀ x, φ x ≤ -ψ x := fun x ↦ by
       have := hle x x
       have h0 : (truncCost nndistCost k (x, x) : ℝ) = 0 :=
-        NNReal.coe_eq_zero.2 (le_antisymm ((min_le_left _ _).trans (nndist_self x).le) zero_le)
+        NNReal.coe_eq_zero.2 (le_antisymm ((min_le_left _ _).trans (nnDist_self x).le) zero_le)
       rw [h0] at this
       linarith
     refine le_iSup_of_le (fun x ↦ -ψ x) <| le_iSup_of_le hfl <| le_iSup_of_le hψμ.neg <|
@@ -268,7 +268,7 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
       hfμ hfν.neg fun x y ↦ by
         rw [← ENNReal.ofReal_coe_nnreal]
         refine ENNReal.ofReal_le_ofReal ?_
-        simp only [Pi.neg_apply, nndistCost, coe_nndist, ← sub_eq_add_neg]
+        simp only [Pi.neg_apply, nndistCost, coe_nnDist, ← sub_eq_add_neg]
         exact (le_abs_self _).trans
           (by simpa only [Real.dist_eq, NNReal.coe_one, one_mul] using! hf.dist_le_mul x y)
     simpa [integral_neg, sub_eq_add_neg] using h

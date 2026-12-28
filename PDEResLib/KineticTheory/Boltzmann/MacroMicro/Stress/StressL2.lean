@@ -47,19 +47,19 @@ theorem enorm_macroMomentumStressL2_le (r : MacroMomentIdx → L) (i j : Fin 3)
   unfold macroMomentumStressL2
   split_ifs with h h'
   · have hd : ‖(3 : ℝ) • r (macroDiagonalIdx i)‖ₑ ≤ 3 * B := by
-      refine enorm_smul_le.trans ?_
+      refine eNorm_smul_le.trans ?_
       rw [show ‖(3 : ℝ)‖ₑ = 3 by
         rw [← ofReal_norm, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 3)]
         norm_num]
       exact mul_le_mul' le_rfl (hB _)
     have hs : ‖∑ k, r (macroDiagonalIdx k)‖ₑ ≤ 3 * B := by
-      refine (enorm_sum_le _ _).trans ?_
+      refine (eNorm_sum_le _ _).trans ?_
       simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
         Nat.cast_ofNat] using
         (Finset.sum_le_sum (s := Finset.univ) fun k _ ↦ hB (macroDiagonalIdx k))
-    have hs' : ‖-(∑ k, r (macroDiagonalIdx k))‖ₑ ≤ 3 * B := by rw [enorm_neg]; exact hs
+    have hs' : ‖-(∑ k, r (macroDiagonalIdx k))‖ₑ ≤ 3 * B := by rw [eNorm_neg]; exact hs
     rw [sub_eq_add_neg]
-    exact (enorm_add_le_of_le hd hs').trans_eq (by ring)
+    exact (eNorm_add_le_of_le hd hs').trans_eq (by ring)
   · refine (hB _).trans ?_
     simpa only [one_mul] using mul_le_mul' (by norm_num : (1 : ℝ≥0∞) ≤ 6) (le_rfl (a := B))
   · refine (hB _).trans ?_
@@ -98,14 +98,14 @@ theorem memLp_macroMomentumStressL2 {ν : Measure ℝ} {r : MacroMomentIdx → �
     MemLp (fun t ↦ macroMomentumStressL2 (fun k ↦ r k t) i j) 2 ν := by
   unfold macroMomentumStressL2
   by_cases h : j = i
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     exact ((hr (macroDiagonalIdx i)).const_smul (3 : ℝ)).sub
       (memLp_finsetSum _ fun k _ ↦ hr (macroDiagonalIdx k))
-  · simp only [h, if_false]
+  · simp only [h, ite_false]
     by_cases h' : j = i + 1
-    · simp only [h', if_true]
+    · simp only [h', ite_true]
       exact hr (macroCyclicIdx i)
-    · simp only [h', if_false]
+    · simp only [h', ite_false]
       exact hr (macroCyclicIdx j)
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
@@ -124,7 +124,7 @@ theorem ae_macroMomentumStressL2_primitive {a b : ℝ} {r p : MacroMomentIdx →
     with t ht htI
   unfold macroMomentumStressL2
   by_cases h : j = i
-  · simp only [h, if_true, ht, smul_add, Finset.sum_add_distrib]
+  · simp only [h, ite_true, ht, smul_add, Finset.sum_add_distrib]
     have hI₀ (k : Fin 3) : IntegrableOn (p (macroDiagonalIdx k)) (Ioo a t) := by
       have h : IntegrableOn (p (macroDiagonalIdx k)) (Ioo a b) := (hp _).integrable one_le_two
       exact h.mono_set (Ioo_subset_Ioo_right htI.2.le)
@@ -143,10 +143,10 @@ theorem ae_macroMomentumStressL2_primitive {a b : ℝ} {r p : MacroMomentIdx →
       rw [h, intervalIntegral.integral_smul, intervalIntegral.integral_finsetSum (fun k _ ↦ hI k)]
     rw [hSub]
     abel
-  · simp only [h, if_false]
+  · simp only [h, ite_false]
     by_cases h' : j = i + 1
-    · simp only [h', if_true, ht]
-    · simp only [h', if_false, ht]
+    · simp only [h', ite_true, ht]
+    · simp only [h', ite_false, ht]
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Taking the momentum stress preserves the weak spatial derivative. -/
@@ -159,13 +159,13 @@ theorem hasWeakLineDeriv_macroMomentumStressL2 {r s : MacroMomentIdx → L} {d :
   refine HasWeakLineDeriv.congr_ae ?_ (ae_restrict_of_ae hR.symm) (ae_restrict_of_ae hS.symm)
   unfold macroMomentumStress
   by_cases hij : j = i
-  · simp only [hij, if_true]
+  · simp only [hij, ite_true]
     exact ((h (macroDiagonalIdx i)).const_smul (3 : ℝ)).sub
       (hasWeakLineDeriv_finset_sum _ (fun k (_ : k ∈ Finset.univ) ↦ h (macroDiagonalIdx k)))
-  · simp only [hij, if_false]
+  · simp only [hij, ite_false]
     by_cases h' : j = i + 1
-    · simpa only [h', if_true] using h (macroCyclicIdx i)
-    · simpa only [h', if_false] using h (macroCyclicIdx j)
+    · simpa only [h', ite_true] using h (macroCyclicIdx i)
+    · simpa only [h', ite_false] using h (macroCyclicIdx j)
 
 /-- Weak first derivatives in spatial L² suffice for the coercive
 momentum stress identity. -/

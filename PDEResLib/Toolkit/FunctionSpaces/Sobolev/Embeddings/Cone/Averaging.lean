@@ -216,12 +216,12 @@ theorem lintegral_sub_coneAverage_rpow_le {g : E → F} (hg : StronglyMeasurable
   have hB0 := measure_coneBall_ne_zero μ c hr hρ
   have hBt := measure_coneBall_ne_top μ c r ρ
   have hΦ : Measurable (Function.uncurry fun x y ↦ ‖g (x + y) - g x‖ₑ ^ P) :=
-    (((hg.comp_measurable measurable_add).sub (hg.comp_measurable measurable_fst)).enorm).pow_const
+    (((hg.comp_measurable measurable_add).sub (hg.comp_measurable measurable_fst)).eNorm).pow_const
       P
   calc ∫⁻ x in A, ‖g x - coneAverage μ g c r ρ x‖ₑ ^ P ∂μ
       ≤ ∫⁻ x in A, (μ B)⁻¹ * ∫⁻ y in B, ‖g (x + y) - g x‖ₑ ^ P ∂μ ∂μ := by
         refine setLIntegral_mono' hA fun x hx ↦ ?_
-        rw [enorm_sub_rev]
+        rw [eNorm_sub_rev]
         exact enorm_setAverage_sub_rpow_le hB0 hBt (hi x hx) (g x) hP
     _ = (μ B)⁻¹ * ∫⁻ y in B, ∫⁻ x in A, ‖g (x + y) - g x‖ₑ ^ P ∂μ ∂μ := by
         rw [lintegral_const_mul' _ _ (ENNReal.inv_ne_top.2 hB0),
@@ -263,7 +263,7 @@ theorem enorm_coneAverage_half_sub_rpow_le {g : E → F} (hg : StronglyMeasurabl
     refine (enorm_setAverage_sub_rpow_le hB'0 hB't hi₁ _ hP).trans ?_
     rw [← lintegral_const_mul' _ _ (ENNReal.inv_ne_top.2 hB0)]
     gcongr with y'
-    rw [enorm_sub_rev]
+    rw [eNorm_sub_rev]
     exact enorm_setAverage_sub_rpow_le hB0 hBt hi₂ _ hP
   refine hJ.trans ?_
   gcongr
@@ -273,7 +273,7 @@ theorem enorm_coneAverage_half_sub_rpow_le {g : E → F} (hg : StronglyMeasurabl
     have h1 : MeasurableSet {q : E × E | q.1 + q.2 ∈ B} := measurable_add hBm
     refine Measurable.ite h1 ?_ measurable_const
     exact (((hg.comp_measurable ((measurable_const_add x).comp measurable_add)).sub
-      (hg.comp_measurable ((measurable_const_add x).comp measurable_fst))).enorm).pow_const P
+      (hg.comp_measurable ((measurable_const_add x).comp measurable_fst))).eNorm).pow_const P
   have hsub : ∀ y', ∫⁻ y in B, Φ y' y ∂μ = ∫⁻ k, Ψ y' k ∂μ := fun y' ↦ by
     rw [← lintegral_indicator hBm]
     exact (lintegral_add_left_eq_self (μ := μ) (B.indicator (Φ y')) y').symm
@@ -336,7 +336,7 @@ theorem eLpNorm_restrict_le_of_forall_enorm_le {A : Set α} (hA : MeasurableSet 
   · simp only [ENNReal.toReal_top, div_zero, sub_zero, ENNReal.rpow_one, ENNReal.rpow_zero,
       mul_one]
     rw [eLpNorm_exponent_top hT]
-    exact eLpNormEssSup_le_of_ae_enorm_bound (ae_restrict_of_forall_mem hA hm)
+    exact eLpNormEssSup_le_of_ae_eNorm_bound (ae_restrict_of_forall_mem hA hm)
   have hP0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   have hPQ : p.toReal ≤ q.toReal := ENNReal.toReal_mono hq hpq
   have hQ0 : 0 < q.toReal := hP0.trans_le hPQ
@@ -346,7 +346,7 @@ theorem eLpNorm_restrict_le_of_forall_enorm_le {A : Set α} (hA : MeasurableSet 
   calc (∫⁻ x in A, ‖T x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal)
       ≤ (m ^ (q.toReal - p.toReal) * ∫⁻ x in A, ‖T x‖ₑ ^ p.toReal ∂ν) ^ (1 / q.toReal) := by
         gcongr
-        rw [← lintegral_const_mul'' _ (hT.enorm.pow_const _)]
+        rw [← lintegral_const_mul'' _ (hT.eNorm.pow_const _)]
         refine setLIntegral_mono' hA fun x hx ↦ ?_
         calc ‖T x‖ₑ ^ q.toReal = ‖T x‖ₑ ^ (q.toReal - p.toReal) * ‖T x‖ₑ ^ p.toReal := by
               rw [← ENNReal.rpow_add_of_nonneg _ _ (by linarith) hP0.le, sub_add_cancel]
@@ -407,7 +407,7 @@ theorem eLpNorm_le_of_tendstoInMeasure_of_dyadic {Fs : ℕ → α → F} {g : α
     refine (key J).trans ?_
     gcongr
     rw [← ENNReal.tsum_geometric]
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
   obtain ⟨ns, _, hae⟩ := hlim.exists_seq_tendsto_ae
   have hg := aestronglyMeasurable_of_tendsto_ae atTop (fun i ↦ hF (ns i)) hae
   exact (Lp.eLpNorm_lim_le_liminf_eLpNorm (fun i ↦ hF (ns i)) g hg hae).trans

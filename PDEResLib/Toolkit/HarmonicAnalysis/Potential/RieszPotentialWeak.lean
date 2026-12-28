@@ -37,7 +37,7 @@ theorem lintegral_setLIntegral_ball_rpow_mul [Nontrivial E] {α : ℝ} (hα0 : 0
     (isOpen_lt (continuous_snd.dist continuous_fst) continuous_const).measurableSet
   set G : E × E → ℝ≥0∞ := S.indicator fun q ↦ ‖q.1 - q.2‖ₑ ^ (α - finrank ℝ E) * f q.2
   have hG : Measurable G :=
-    (((measurable_fst.sub measurable_snd).enorm.pow_const _).mul (hf.comp measurable_snd)).indicator
+    (((measurable_fst.sub measurable_snd).eNorm.pow_const _).mul (hf.comp measurable_snd)).indicator
       hS
   have h1 : ∀ x, ∫⁻ y in ball x R, ‖x - y‖ₑ ^ (α - finrank ℝ E) * f y ∂μ = ∫⁻ y, G (x, y) ∂μ :=
     fun x ↦ by
@@ -128,12 +128,12 @@ theorem rpow_mul_measure_lt_rieszPotential_le {α : ℝ} (hα0 : 0 < α) (hα : 
       rw [← lintegral_indicator measurableSet_ball]
       rfl
     rw [h]
-    exact Measurable.lintegral_prod_right' ((((measurable_fst.sub measurable_snd).enorm.pow_const
+    exact Measurable.lintegral_prod_right' ((((measurable_fst.sub measurable_snd).eNorm.pow_const
       _).mul (hg.comp measurable_snd)).indicator (isOpen_lt (continuous_snd.dist continuous_fst)
         continuous_const).measurableSet)
   have hsub : {x | t < rieszPotential μ α g x} ⊆ {x | t / 2 ≤ near x} := by
     intro x hx
-    simp only [mem_setOf_eq] at hx ⊢
+    simp only [mem_ofPred_eq] at hx ⊢
     by_contra hlt
     push Not at hlt
     have hsplit := (lintegral_add_compl (μ := μ) (fun y ↦ ‖x - y‖ₑ ^ (α - n) * g y)

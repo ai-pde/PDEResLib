@@ -54,7 +54,7 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
   let DD : Vel d → (Vel d →L[ℝ] (Vel d →L[ℝ] ℝ)) := fderiv ℝ (fderiv ℝ T)
   have hD : Continuous DD :=
     (hT.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)
-  have hJ : Continuous J := continuous_enorm.comp hD
+  have hJ : Continuous J := continuous_eNorm.comp hD
   have hP : Continuous (fun x : ℝ × Vel d × S ↦ P x.1 x.2) := by
     simp only [P, lineMap_apply_module']
     fun_prop
@@ -78,9 +78,9 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
     have hp : (2 : ℝ≥0∞) ≠ ⊤ := by simp
     rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hH.aestronglyMeasurable,
       eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hG.aestronglyMeasurable]
-    simpa only [lineMap_apply_zero, ENNReal.toReal_ofNat, enorm_eq_self] using
+    simpa only [lineMap_apply_zero, ENNReal.toReal_ofNat, eNorm_eq_self] using
       lintegral_lintegral_comp_lineMap_postVel_mul_le vs (fun v σ ↦ W (v, σ)) hW
-        hA hH.enorm hG (k := 0) (by simp) hk
+        hA hH.eNorm hG (k := 0) (by simp) hk
   let N (x : Vel d × S) := ∫⁻ t in Icc (0 : ℝ) 1, W x * (‖H x.1‖ₑ * J (P t x))
   let F (k : ℝ) (x : Vel d × S) := W x * (‖H x.1‖ₑ * ‖T (P k x)‖ₑ)
   have hF (k : ℝ) : Measurable (F k) := by
@@ -89,13 +89,13 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
       have hk : Measurable (fun _ : Vel d × S ↦ k) := measurable_const
       exact (hk.smul (hw.measurable.sub measurable_fst)).add measurable_fst
     have hh : Measurable (fun x : Vel d × S ↦ ‖H x.1‖ₑ) :=
-      hH.enorm.measurable.comp measurable_fst
-    exact hW.mul (hh.mul (hT.continuous.enorm.measurable.comp hp))
+      hH.eNorm.measurable.comp measurable_fst
+    exact hW.mul (hh.mul (hT.continuous.eNorm.measurable.comp hp))
   have hnear : (∫⁻ v, ∫⁻ σ : S, N (v, σ) ∂τ) ≤
       A * (eLpNorm H 2 volume * eLpNorm (fderiv ℝ (fderiv ℝ T)) 2 volume) := by
     apply lintegral_lintegral_segmentParameter_le
     · exact (hW.comp measurable_snd).mul
-        ((hH.enorm.measurable.comp measurable_snd.fst).mul
+        ((hH.eNorm.measurable.comp measurable_snd.fst).mul
           (hJ.measurable.comp hP.measurable))
     · intro t ht
       have he : eLpNorm J 2 volume = eLpNorm DD 2 volume :=
@@ -105,7 +105,7 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
       (∫⁻ v, ∫⁻ σ : S, F k (v, σ) ∂τ) ≤
         A * (eLpNorm H 2 volume * eLpNorm T 2 volume) := by
     simpa only [F, eLpNorm_eNorm _ hT.continuous.aestronglyMeasurable] using
-      hpair hT.continuous.enorm hk
+      hpair hT.continuous.eNorm hk
   have hpoint (x : Vel d × S) :
       ENNReal.ofReal (b x) *
         (‖φ ‖x.1 - vs‖‖ₑ * ‖H x.1‖ₑ * ‖cutoffTestRemainder T r x.1 (w x)‖ₑ) ≤
@@ -113,7 +113,7 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
     by_cases hz : x.1 = vs
     · have he : w x = x.1 := by simp [w, hz, postVel, ← two_smul ℝ]
       simp only [he, cutoffTestRemainder, sub_self, norm_zero, map_zero, ite_self,
-        enorm_zero, mul_zero, zero_le]
+        eNorm_zero, mul_zero, zero_le]
     have hφ' : ‖φ ‖x.1 - vs‖‖ₑ ≤
         ENNReal.ofReal M * ENNReal.ofReal (‖x.1 - vs‖ ^ (-2 * s)) := by
       rw [← ofReal_norm, Real.norm_eq_abs, ← ENNReal.ofReal_mul hM]
@@ -126,7 +126,7 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
         simp only [P, lineMap_apply_module']
         exact add_comm _ _
       simp_rw [he] at ht
-      simp only [cutoffTestRemainder, if_pos hcut]
+      simp only [cutoffTestRemainder, ite_eq_left hcut]
       refine le_trans (mul_le_mul_right (mul_le_mul_right ht _) _) ?_
       refine le_trans ?_ (mul_le_mul_right le_self_add _)
       have hY : Measurable (fun t : ℝ ↦ J (P t x)) :=
@@ -141,8 +141,8 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
         ENNReal.ofReal_mul (show 0 ≤ b x from K.ang_nonneg _)]
       dsimp only [J]
       exact le_of_eq (by ac_rfl)
-    · simp only [cutoffTestRemainder, if_neg hcut, sub_zero]
-      refine le_trans (mul_le_mul_right (mul_le_mul_right enorm_sub_le _) _) ?_
+    · simp only [cutoffTestRemainder, ite_eq_right hcut, sub_zero]
+      refine le_trans (mul_le_mul_right (mul_le_mul_right eNorm_sub_le _) _) ?_
       refine le_trans ?_ (mul_le_mul_right le_add_self _)
       have he : R * ENNReal.ofReal (b x * r ^ 2) = ENNReal.ofReal (b x) := by
         dsimp only [R]
@@ -232,11 +232,11 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le_of_weighte
         ‖g vs‖ₑ * (ENNReal.ofReal (K.ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖)) *
           (‖φ ‖v - vs‖‖ₑ * ‖H v‖ₑ * ‖cutoffTestRemainder T r v (postVel v vs σ)‖ₑ)) := by
       ac_rfl
-    simp_rw [he, lintegral_const_mul' ‖g vs‖ₑ _ (enorm_ne_top : ‖g vs‖ₑ ≠ ⊤)]
+    simp_rw [he, lintegral_const_mul' ‖g vs‖ₑ _ (eNorm_ne_top : ‖g vs‖ₑ ≠ ⊤)]
     exact mul_le_mul_right
       (h.lintegral_lintegral_cutoffTestRemainder_le_of_weighted_bound
         hf hd hs₀ hs vs hr hM hφ hH hT) _
-  · rw [lintegral_mul_const'' _ hg.enorm.aemeasurable, ← eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable]
+  · rw [lintegral_mul_const'' _ hg.eNorm.aemeasurable, ← eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable]
     let u := eLpNorm g 1 volume
     let v := eLpNorm H 2 volume
     let W := ENNReal.ofReal (r ^ (2 - 2 * s)) * eLpNorm (fderiv ℝ (fderiv ℝ T)) 2 volume +

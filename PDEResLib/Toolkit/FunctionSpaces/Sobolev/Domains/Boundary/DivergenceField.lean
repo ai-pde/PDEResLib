@@ -66,8 +66,8 @@ theorem trace_fderiv_gradient_eq_laplacian {u : E → ℝ} {x : E} (hu : ContDif
     ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.flip_apply, inner_sum,
     inner_smul_right, iteratedFDeriv_two_apply]
   rw [Finset.sum_eq_single j (fun i _ hij ↦ by
-    rw [orthonormal_iff_ite.1 b.orthonormal j i, if_neg (Ne.symm hij), mul_zero])
-    (fun h ↦ absurd (Finset.mem_univ j) h), orthonormal_iff_ite.1 b.orthonormal j j, if_pos rfl,
+    rw [orthonormal_iff_ite.1 b.orthonormal j i, ite_eq_right (Ne.symm hij), mul_zero])
+    (fun h ↦ absurd (Finset.mem_univ j) h), orthonormal_iff_ite.1 b.orthonormal j j, ite_eq_left rfl,
     mul_one]
   simp
 

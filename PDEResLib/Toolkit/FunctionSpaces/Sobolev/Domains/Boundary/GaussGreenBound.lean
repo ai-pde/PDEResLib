@@ -73,7 +73,7 @@ theorem exists_mem_frontier_dist_le {s : Set E} {y w : E} {t : ℝ} (ht : 0 ≤ 
     (h : (y - t • w ∈ s) ≠ (y ∈ s)) : ∃ z ∈ frontier s, ‖y - z‖ ≤ t * ‖w‖ := by
   haveI : Fact (0 ≤ t) := ⟨ht⟩
   let γ : Icc (0 : ℝ) t → E := fun r ↦ y - (r : ℝ) • w
-  have hγ : Continuous γ := continuous_const.sub (continuous_subtype_val.smul continuous_const)
+  have hγ : Continuous γ := continuous_const.sub (continuous_subtypeVal.smul continuous_const)
   have hfr : (frontier (γ ⁻¹' s)).Nonempty := by
     rw [nonempty_frontier_iff]
     have h0 : γ ⟨0, left_mem_Icc.2 ht⟩ = y := by simp [γ]
@@ -162,7 +162,7 @@ theorem GraphChart.lintegral_band_le_boundaryMeasure (c : GraphChart R Ω) {μ :
   set B := ball (kerProjAlong c.ℓ c.hv c.center) c.r
   set Φ := graphAlong c.ℓ c.v c.g
   set Q : ℝ≥0∞ := K * ENNReal.ofReal η * ‖c.v‖ₑ
-  have hψm : Measurable fun x ↦ ‖ψ x‖ₑ := hψ.continuous.enorm.measurable
+  have hψm : Measurable fun x ↦ ‖ψ x‖ₑ := hψ.continuous.eNorm.measurable
   rw [setLIntegral_graphRegion_eq c.hv c.continuous_g.measurable hμ measurableSet_ball
     measurableSet_Icc hψm]
   -- the inner integral along the transversal segment
@@ -175,16 +175,16 @@ theorem GraphChart.lintegral_band_le_boundaryMeasure (c : GraphChart R Ω) {μ :
         rw [show Φ y = (y : E) + c.g y • c.v from rfl, add_smul, add_assoc]
       rw [he]
       calc ‖ψ (Φ y + s • c.v)‖ₑ ≤ ‖ψ (Φ y)‖ₑ + ‖ψ (Φ y + s • c.v) - ψ (Φ y)‖ₑ := by
-            simpa using enorm_add_le (ψ (Φ y)) (ψ (Φ y + s • c.v) - ψ (Φ y))
+            simpa using eNorm_add_le (ψ (Φ y)) (ψ (Φ y + s • c.v) - ψ (Φ y))
         _ ≤ ‖ψ (Φ y)‖ₑ + K * ‖s • c.v‖ₑ := by
             gcongr
-            simpa [edist_eq_enorm_sub] using hψ.edist_le_mul (Φ y + s • c.v) (Φ y)
+            simpa [eDist_eq_eNorm_sub] using hψ.edist_le_mul (Φ y + s • c.v) (Φ y)
         _ ≤ ‖ψ (Φ y)‖ₑ + Q := by
             gcongr
-            rw [enorm_smul, ← mul_assoc]
+            rw [eNorm_smul, ← mul_assoc]
             change _ ≤ (K : ℝ≥0∞) * ENNReal.ofReal η * ‖c.v‖ₑ
             gcongr
-            rw [Real.enorm_eq_ofReal_abs]
+            rw [Real.eNorm_eq_ofReal_abs]
             exact ENNReal.ofReal_le_ofReal (abs_le.2 hs)
     calc ∫⁻ s in Icc (-η) η, ‖ψ ((y : E) + (c.g y + s) • c.v)‖ₑ
         ≤ ∫⁻ _ in Icc (-η) η, (‖ψ (Φ y)‖ₑ + Q) := setLIntegral_mono' measurableSet_Icc hpt
@@ -274,7 +274,7 @@ private theorem enorm_setIntegral_add_sub_le {μ : Measure E} [μ.IsAddHaarMeasu
     by_cases hx : x ∈ U <;> simp [indicator, hx]
   rw [h1, ← integral_indicator hU, ← integral_sub (hψ.indicator hUa) (hψ.indicator hU),
     ← lintegral_indicator (hUa.symmDiff hU)]
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun y ↦ ?_)
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun y ↦ ?_)
   by_cases h1 : y - a ∈ U <;> by_cases h2 : y ∈ U <;>
     simp [indicator, h1, h2, mem_symmDiff]
 
@@ -368,9 +368,9 @@ theorem HasLipschitzBoundary.exists_limsup_enorm_setIntegral_sub_le
             exact le_rfl
         _ = _ := by simp only [Rr]; ring
     have hinv : ‖t⁻¹‖ₑ = (ENNReal.ofReal t)⁻¹ := by
-      rw [Real.enorm_eq_ofReal (inv_nonneg.2 ht.le), ENNReal.ofReal_inv_of_pos ht]
+      rw [Real.eNorm_eq_ofReal (inv_nonneg.2 ht.le), ENNReal.ofReal_inv_of_pos ht]
     calc ‖Q t‖ₑ = (ENNReal.ofReal t)⁻¹ *
-          ‖∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ‖ₑ := by rw [enorm_smul, hinv]
+          ‖∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ‖ₑ := by rw [eNorm_smul, hinv]
       _ ≤ (ENNReal.ofReal t)⁻¹ * (ENNReal.ofReal t *
           ∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I + ENNReal.ofReal t * Rr i)) := by gcongr
       _ = _ := by
@@ -403,9 +403,9 @@ private theorem exists_enorm_setIntegral_fderiv_apply_le_aux
   obtain ⟨M, hM⟩ := (hψ.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
     (hψc.fderiv ℝ)
   set K : ℝ≥0 := ⟨max M 0, le_max_right _ _⟩
-  have hlip : LipschitzWith K ψ := lipschitzWith_of_nnnorm_fderiv_le
+  have hlip : LipschitzWith K ψ := lipschitzWith_of_nnNorm_fderiv_le
     (hψ.differentiable one_ne_zero) fun x ↦ by
-      rw [← NNReal.coe_le_coe, coe_nnnorm]
+      rw [← NNReal.coe_le_coe, coe_nnNorm]
       exact (hM x).trans (le_max_left _ _)
   have hψint : Integrable ψ μ := hψ.continuous.integrable_of_hasCompactSupport hψc
   haveI : IsFiniteMeasure (μ.restrict U) :=
@@ -439,7 +439,7 @@ private theorem exists_enorm_setIntegral_fderiv_apply_le_aux
           (0 : ℝ) h1
         simpa [Function.comp_def] using h2
       simpa using hd.tendsto_slope_zero_right
-  exact ((continuous_enorm.tendsto _ |>.comp hlim).limsup_eq).symm.le.trans hCψ
+  exact ((continuous_eNorm.tendsto _ |>.comp hlim).limsup_eq).symm.le.trans hCψ
 
 /-- **Gauss–Green inequality** on a bounded Lipschitz domain (lower-integral form): there is `C`
 with `‖∫_Ω Dψ(x) w dμ‖ ≤ C ‖w‖ ∫_{∂Ω} ‖ψ‖ dσ` for every `C¹` function `ψ : E → F` and every
@@ -481,7 +481,7 @@ theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_apply_le
   have hint : Integrable ψ (boundaryMeasure Ω) :=
     memLp_one_iff_integrable.1 (h.memLp_boundaryMeasure hb hψ.continuous.continuousOn 1)
   have h1 := hC ψ hψ w
-  rw [← ofReal_integral_norm_eq_lintegral_enorm hint, ← ofReal_norm, ← ofReal_norm,
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm hint, ← ofReal_norm, ← ofReal_norm,
     ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul C.coe_nonneg,
     ← ENNReal.ofReal_mul (by positivity)] at h1
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1

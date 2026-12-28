@@ -59,7 +59,7 @@ theorem lintegral_collisionPair_le_of_angularTruncation_le
       change ε n < Real.arccos
         (⟪x.1.1 - x.1.2, (x.2 : Vel d)⟫ / ‖x.1.1 - x.1.2‖) at hn
       simp only [U, A, CollisionKernel.B, CollisionKernel.angularTruncation, angularTruncation,
-        if_pos hn]
+        ite_eq_left hn]
     · have ht : t = 1 := (abs_le.mp (abs_inner_div_norm_le_one z
         (norm_eq_of_mem_sphere x.2))).2.antisymm
         (Real.arccos_eq_zero.mp ((Real.arccos_nonneg _).antisymm' (le_of_not_gt hpos)))

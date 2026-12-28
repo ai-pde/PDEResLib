@@ -58,8 +58,8 @@ private theorem inputSize_sub_le (K : CollisionKernel 3) (unweighted : Bool)
       inputSize K unweighted (f - r) + inputSize K unweighted (g - r) := by
   unfold inputSize
   cases unweighted
-  · simpa only [Bool.false_eq_true, if_false, add_zero] using energySize_sub_le K hf hg hr
-  · simp only [if_true]
+  · simpa only [Bool.false_eq_true, ite_false, add_zero] using energySize_sub_le K hf hg hr
+  · simp only [ite_true]
     rw [add_add_add_comm]
     refine add_le_add (energySize_sub_le K hf hg hr) ?_
     have he : f - g = (f - r) + -(g - r) := by
@@ -80,8 +80,8 @@ private theorem inputSize_tendsto_sub_zero
       Tendsto (fun n ↦ eLpNorm ((F n : V → ℝ) - f) 2 volume) l (𝓝 0)) :
     Tendsto (fun n ↦ inputSize K unweighted ((F n : V → ℝ) - f)) l (𝓝 0) := by
   cases unweighted
-  · simpa only [inputSize, Bool.false_eq_true, if_false, add_zero] using hJ
-  · simpa only [inputSize, if_true, add_zero] using hJ.add (hL rfl)
+  · simpa only [inputSize, Bool.false_eq_true, ite_false, add_zero] using hJ
+  · simpa only [inputSize, ite_true, add_zero] using hJ.add (hL rfl)
 
 /-- Approximation in the input seminorm implies convergence of the input sizes. -/
 private theorem inputSize_tendsto
@@ -96,7 +96,7 @@ private theorem inputSize_tendsto
   have hu := tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
     (fun n ↦ (F n).continuous.measurable) hf hF hE hJ
   cases unweighted
-  · simpa only [inputSize, Bool.false_eq_true, if_false, add_zero, energySize] using hu
+  · simpa only [inputSize, Bool.false_eq_true, ite_false, add_zero, energySize] using hu
   · letI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
     have hl := tendsto_eLpNorm_of_tendsto_eLpNorm_sub
       (fun n ↦ (F n).continuous.aestronglyMeasurable)
@@ -198,7 +198,7 @@ private theorem finite_energy_sub (K : CollisionKernel 3) {f g : 𝓢(V, ℝ)}
     (measurable_const (a := 0) : Measurable (0 : V → ℝ))
   change inputSize K false ((f : V → ℝ) - g) ≤
     inputSize K false ((f : V → ℝ) - 0) + inputSize K false ((g : V → ℝ) - 0) at h
-  simp only [inputSize, Bool.false_eq_true, if_false, add_zero, sub_zero] at h
+  simp only [inputSize, Bool.false_eq_true, ite_false, add_zero, sub_zero] at h
   exact ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr
     ⟨(energySize_ne_top_iff K _).2 hf, (energySize_ne_top_iff K _).2 hg⟩) h
 
@@ -255,8 +255,8 @@ private theorem pairing_sub_tendsto_zero
   have he := angularPerturbationPairing_sub_eq_sum h hγ hk hkin (hp i) (hp' i) ha hb hc
   dsimp only
   rw [he]
-  exact (enorm_add_le _ _).trans (add_le_add
-    ((enorm_add_le _ _).trans (add_le_add hAbnd hBbnd)) hCbnd)
+  exact (eNorm_add_le _ _).trans (add_le_add
+    ((eNorm_add_le _ _).trans (add_le_add hAbnd hBbnd)) hCbnd)
 
 /-- The product of an unweighted and a weighted velocity seminorm. The flag selects which input
 carries the weight. -/
@@ -291,7 +291,7 @@ private theorem exists_oneSidedTerm_eq_min (β : ℝ) {f g : V → ℝ}
         exact hG ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hv.lt_top)
       refine ⟨true, fun _ ↦ hF, (by intro h; cases h), ?_⟩
       unfold oneSidedTerm
-      simp only [if_true]
+      simp only [ite_true]
       by_cases h : weightedSize β f = 0
       · rw [eLpNorm_eq_zero_of_weightedSize_eq_zero hf h, zero_mul, h, zero_mul, min_self]
       · rw [ht, ENNReal.mul_top h, min_eq_left le_top]
@@ -301,7 +301,7 @@ private theorem exists_oneSidedTerm_eq_min (β : ℝ) {f g : V → ℝ}
       exact hF ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hv.lt_top)
     refine ⟨false, (by intro h; cases h), fun _ ↦ hG, ?_⟩
     unfold oneSidedTerm
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     by_cases h : weightedSize β g = 0
     · rw [eLpNorm_eq_zero_of_weightedSize_eq_zero hg h, mul_zero, h, mul_zero, min_self]
     · rw [ht, ENNReal.top_mul h, min_eq_right le_top]
@@ -341,7 +341,7 @@ private theorem inputSize_ne_top (K : CollisionKernel 3) {f : V → ℝ}
     inputSize K flag f ≠ ⊤ := by
   have hJ := (energySize_ne_top_iff K f).2 hE
   cases flag
-  · simpa only [inputSize, Bool.false_eq_true, if_false, add_zero] using hJ
+  · simpa only [inputSize, Bool.false_eq_true, ite_false, add_zero] using hJ
   · exact ENNReal.add_ne_top.mpr ⟨hJ, (hm rfl).eLpNorm_ne_top⟩
 
 /-- The angularly truncated pairings admit a limit controlled by the energy and weighted velocity
@@ -376,7 +376,7 @@ private theorem exists_angularPairingLimit_with_norm_bound
     unfold L
     simp only [Real.rpow_zero, one_mul]
     have hI := (v.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
-    apply ne_top_of_le_ne_top (hasFiniteIntegral_iff_enorm.mp hI.hasFiniteIntegral).ne
+    apply ne_top_of_le_ne_top (hasFiniteIntegral_iff_eNorm.mp hI.hasFiniteIntegral).ne
     refine (lintegral_congr fun w ↦ ?_).le
     rw [← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _), Real.norm_eq_abs, sq_abs]
   have hsum : L β f * nonIsotropicEnergy K g + L β g * nonIsotropicEnergy K f +
@@ -473,7 +473,7 @@ theorem exists_energyPerturbationPairing_and_enorm_le
     refine (mul_le_mul_left (mul_le_mul_right hsum D) _).trans_eq ?_
     change D * ((R + R + R) * (X * Y)) * energySize K U =
       (D * (R + R + R)) * X * Y * (energySize K U + if false then eLpNorm U 2 volume else 0)
-    simp only [Bool.false_eq_true, if_false, add_zero, mul_assoc]
+    simp only [Bool.false_eq_true, ite_false, add_zero, mul_assoc]
   have hmake (r : V → ℝ) (hr : Measurable r) (hE : nonIsotropicEnergy K r ≠ ⊤) :
       ∃ F : ℕ → 𝓢(V, ℝ), IsSchwartzEnergyApproximation K r F := by
     obtain ⟨F, h₁, h₂, h₃⟩ := exists_schwartz_approx_nonIsotropicEnergy K
@@ -503,7 +503,7 @@ theorem exists_energyPerturbationPairing_and_enorm_le
       (hFA.comp hsnd) (hGA.comp hsnd) (hUA.comp hsnd)
       (fun n : ℕ × ℕ ↦ hpSeq n.1) (fun n : ℕ × ℕ ↦ hpSeq n.2)
     have hh := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
-    simpa only [Real.dist_eq, ← Real.norm_eq_abs, Function.comp_def, toReal_enorm,
+    simpa only [Real.dist_eq, ← Real.norm_eq_abs, Function.comp_def, toReal_eNorm,
       ENNReal.toReal_zero] using hh
   obtain ⟨p, hp⟩ := cauchySeq_tendsto_of_complete hcauchy
   refine ⟨p, ⟨?_, ?_⟩, ?_⟩
@@ -546,7 +546,7 @@ theorem exists_energyPerturbationPairing_and_enorm_le
       ⟨ENNReal.mul_ne_top hwF hjG, ENNReal.mul_ne_top hwG hjF⟩, hfinMin⟩
     have hlim := ENNReal.Tendsto.mul (ENNReal.Tendsto.const_mul hSum (a := D) (Or.inr hD))
       (Or.inr hjU) hJU (Or.inr (ENNReal.mul_ne_top hD hSumFin))
-    have hle := le_of_tendsto_of_tendsto hp.enorm hlim (Eventually.of_forall fun n ↦ hpBnd n flag)
+    have hle := le_of_tendsto_of_tendsto hp.eNorm hlim (Eventually.of_forall fun n ↦ hpBnd n flag)
     have he : s + γ / 2 = β / 2 := by unfold β; ring
     simpa only [hmin, N, J, he, weightedSize, energySize] using hle
   · intro F' G' U' hF' hG' hU' seq hSeq
@@ -556,7 +556,7 @@ theorem exists_energyPerturbationPairing_and_enorm_le
     have hh := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
     have he : Tendsto (fun n ↦ seq n - pSeq n) atTop (𝓝 0) := by
       rw [tendsto_iff_norm_sub_tendsto_zero]
-      simpa only [Function.comp_def, toReal_enorm, ENNReal.toReal_zero, sub_zero] using hh
+      simpa only [Function.comp_def, toReal_eNorm, ENNReal.toReal_zero, sub_zero] using hh
     simpa only [zero_add, sub_add_cancel] using he.add hp
   · intro q hq
     exact tendsto_nhds_unique (hq.2 hF hG hU pSeq hpSeq) hp

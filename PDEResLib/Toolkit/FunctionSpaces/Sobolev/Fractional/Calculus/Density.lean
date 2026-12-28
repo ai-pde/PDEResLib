@@ -122,14 +122,14 @@ private theorem tendsto_fracDiffENorm_normed_convolution_sub_aux {ι : Type*}
     (Eventually.of_forall fun i ↦ ?_) (Eventually.of_forall fun i ↦ ae_of_all _ fun h ↦ ?_)
     ?_ (ae_of_all _ fun h ↦ ?_)
   · -- measurability in `h`
-    refine Measurable.aemeasurable (Measurable.div ?_ ((measurable_enorm).pow_const _))
+    refine Measurable.aemeasurable (Measurable.div ?_ ((measurable_eNorm).pow_const _))
     have hm (h : E) : AEStronglyMeasurable (fun x ↦ u i (x + h) - u i x) μ :=
       (((hum i).comp_measurable (measurable_add_const h)).sub (hum i)).aestronglyMeasurable
     simp_rw [fun h ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hm h)]
     refine Measurable.pow_const (Measurable.pow_const ?_ _) _
     have hm : Measurable fun z : E × E ↦ ‖u i (z.2 + z.1) - u i z.2‖ₑ ^ p.toReal :=
       (((hum i).comp_measurable (measurable_snd.add measurable_fst)).sub
-        ((hum i).comp_measurable measurable_snd)).enorm.pow_const _
+        ((hum i).comp_measurable measurable_snd)).eNorm.pow_const _
     exact hm.lintegral_prod_right' (ν := μ)
   · -- domination by `2ᵖ ‖g(· + h) - g‖ₚᵖ / ‖h‖^{n + sp}`
     rw [hinc, ← mul_div_assoc, ← ENNReal.mul_rpow_of_nonneg _ _ hq.le]
@@ -150,7 +150,7 @@ private theorem tendsto_fracDiffENorm_normed_convolution_sub_aux {ι : Type*}
     have h1 := ((ENNReal.continuous_rpow_const (y := p.toReal)).tendsto 0).comp
       (tendsto_eLpNorm_normed_convolution_sub hφ hp hp' (hgh h))
     rw [ENNReal.zero_rpow_of_pos hq] at h1
-    have hw : w h ≠ 0 := (ENNReal.rpow_pos (enorm_pos.2 hh) enorm_ne_top).ne'
+    have hw : w h ≠ 0 := (ENNReal.rpow_pos (eNorm_pos.2 hh) eNorm_ne_top).ne'
     simpa using ENNReal.Tendsto.div_const h1 (Or.inr hw)
 
 /-- **Mollification converges in the Gagliardo seminorm** on the whole space: for an additive Haar
@@ -209,7 +209,7 @@ theorem exists_fracDiffENorm_le_of_contDiff (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hs
     ‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p.toReal)
   have hkm : Measurable k :=
     (ENNReal.measurable_ofReal.comp ((measurable_const.mul measurable_norm).min
-      measurable_const)).pow_const _ |>.div (measurable_enorm.pow_const _)
+      measurable_const)).pow_const _ |>.div (measurable_eNorm.pow_const _)
   set K := ∫⁻ h, k h ∂μ
   have hK : K ≠ ⊤ := (lintegral_min_rpow_div_lt_top μ hs₀ hs₁ hq zero_le_one zero_le_two).ne
   refine ⟨K ^ (1 / p.toReal), ENNReal.rpow_ne_top_of_nonneg (by positivity) hK, fun g hg ↦ ?_⟩
@@ -663,7 +663,7 @@ theorem WspSpace.dense_setOf_testFunction (hp : p ≠ ⊤) :
     have hlim : Tendsto (fun n ↦ homogeneousWspENorm μ ⊤ p s
         ⇑(WspSpace.ofMemWsp (hφ n) - u)) atTop (𝓝 0) := by
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_ (fun _ ↦ zero_le) hb
-      simpa using ENNReal.Tendsto.const_mul (h2 hσ) (Or.inr enorm_ne_top)
+      simpa using ENNReal.Tendsto.const_mul (h2 hσ) (Or.inr eNorm_ne_top)
     have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hlim
     refine this.congr fun n ↦ ?_
     simp only [comp_apply, ← WspSpace.enorm_fracDiffQuotLp hσ]

@@ -329,7 +329,7 @@ theorem integrable_basis_sq (i : Fin 5) (s : ℝ) (X : Vel 3) :
     Integrable (fun V ↦ B.basis i s X V * B.basis i s X V) := by
   by_contra h
   have h1 := B.basis_orthonormal s X i i
-  rw [if_pos rfl, pairV, integral_undef h] at h1
+  rw [ite_eq_left rfl, pairV, integral_undef h] at h1
   exact zero_ne_one h1
 
 /-- `ΦᵢΦⱼ ∈ L¹`. -/

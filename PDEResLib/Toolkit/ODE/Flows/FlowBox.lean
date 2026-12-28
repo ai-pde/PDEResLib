@@ -137,7 +137,7 @@ theorem exists_isGlobalFlow_cutoff [FiniteDimensional ℝ E] {F : E → E} (hF :
     (R : ℝ) :
     ∃ (G : E → E) (φ : ℝ → E → E), ContDiff ℝ 1 G ∧ IsGlobalFlow G φ ∧
       ∀ x ∈ closedBall (0 : E) R, G x = F x := by
-  haveI : CompleteSpace E := FiniteDimensional.complete ℝ E
+  haveI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   obtain ⟨G, hG, ⟨K, hK⟩, hGF⟩ := exists_lipschitz_cutoff hF R
   obtain ⟨φ, hφ⟩ := exists_isGlobalFlow_of_lipschitzWith hK
   exact ⟨G, φ, hG, hφ, hGF⟩
@@ -222,8 +222,8 @@ theorem frame_frameInv {v w : ℝ × ℝ} (h : det v w ≠ 0) (q : ℝ × ℝ) :
 
 /-- The linear chart as a continuous linear equivalence (`det v w ≠ 0`). -/
 noncomputable def frameEquiv (v w : ℝ × ℝ) (h : det v w ≠ 0) : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) :=
-  ContinuousLinearEquiv.equivOfInverse (frame v w) (frameInv v w) (frameInv_frame h)
-    (frame_frameInv h)
+  ContinuousLinearEquiv.ofContinuousLinearMap (frame v w) (frameInv v w)
+    (ContinuousLinearMap.ext (frame_frameInv h)) (ContinuousLinearMap.ext (frameInv_frame h))
 
 theorem coe_frameEquiv (v w : ℝ × ℝ) (h : det v w ≠ 0) :
     ((frameEquiv v w h : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) = frame v w := rfl
@@ -267,7 +267,7 @@ theorem hasStrictFDerivAt_chart (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F
   rw [← h0] at hu hu'
   have hc : ContDiffAt ℝ 1 (chart φ p v) (0, 0) := hu.comp (0, 0) hg
   have hd := hu'.comp (0, 0) hg'
-  have hs := hc.hasStrictFDerivAt' hd one_ne_zero
+  have hs := hc.hasStrictFDerivAt hd one_ne_zero
   refine hs.congr_fderiv ?_
   rw [coe_frameEquiv]
   refine ContinuousLinearMap.ext fun q ↦ ?_

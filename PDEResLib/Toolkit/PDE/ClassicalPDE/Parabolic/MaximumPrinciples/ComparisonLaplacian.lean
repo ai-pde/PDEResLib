@@ -133,7 +133,7 @@ theorem weak_max_principle_laplacian {U : Set E}
     · rintro ⟨z, hz, rfl⟩; simpa using hz
     · intro h; exact ⟨e.symm y, h, by simp⟩
   have hVopen : IsOpen V := e.toHomeomorph.isOpen_image.mpr hUopen
-  have hVbdd : Bornology.IsBounded V := e.lipschitz.isBounded_image hUbdd
+  have hVbdd : Bornology.IsBounded V := e.lipschitzWith.isBounded_image hUbdd
   have hVne : V.Nonempty := hUne.image e
   have hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) × ℝ ↦
       w p.1 p.2) (closure V ×ˢ Icc 0 T) := by

@@ -429,7 +429,7 @@ theorem c0Semigroup_LE_real {p : XPar} {k : ℕ} (T : C0Semigroup ℂ (XC p (2 *
     rintro ⟨x, W, rfl⟩
     have hle := LinearPMap.le_closure A
     have hd : (ofRad (cjRad W) : XC p (2 * k)) ∈ A.domain := ⟨cjRad W, rfl⟩
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     rw [show A ⟨ofRadL p (2 * k) W, ⟨W, rfl⟩⟩ = ofRad (LERad P W) from
       preOpX_apply p (2 * k) (LERad P) W]
     refine (A.closure.mem_graph_iff).2 ⟨⟨_, hle.1 hd⟩, (cjX_ofRad W).symm, ?_⟩

@@ -63,7 +63,7 @@ theorem continuous_conv_of_continuous {K h : EuclideanSpace ℝ (Fin n) → ℂ}
 theorem measurable_enorm_conv {K h : EuclideanSpace ℝ (Fin n) → ℂ} {M : ℝ}
     (hKc : Continuous K) (hK : ∀ x, ‖K x‖ ≤ M) (hh : Integrable h) :
     Measurable fun x ↦ ‖conv K h x‖ₑ :=
-  (continuous_conv_of_continuous hKc hK hh).measurable.enorm
+  (continuous_conv_of_continuous hKc hK hh).measurable.eNorm
 
 /-- `K ∗ f = K ∗ g + K ∗ (f − g)`. -/
 theorem conv_eq_conv_add_conv_sub {K f g : EuclideanSpace ℝ (Fin n) → ℂ} {M : ℝ}
@@ -106,8 +106,8 @@ theorem enorm_conv_badPart_le {K : EuclideanSpace ℝ (Fin n) → ℂ} {M : ℝ}
     ‖conv K (badPart f l Q) x‖ₑ ≤
       ∫⁻ y in Q.set, ‖K (x - y) - K (x - Q.corner)‖ₑ * ‖badPart f l Q y‖ₑ := by
   rw [conv_badPart_eq hKc hK hf l Q x]
-  refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
-  simp_rw [enorm_mul]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
+  simp_rw [eNorm_mul]
 
 /-- **The bad part away from its cube**: `∫_{(Q*)ᶜ} ‖K ∗ b_Q‖ ≤ C_H ‖b_Q‖₁`. -/
 theorem lintegral_compl_enlargedCube_conv_le (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → ℂ}
@@ -128,10 +128,10 @@ theorem lintegral_compl_enlargedCube_conv_le (hn : 0 < n) {K : EuclideanSpace �
         K (p.1 - p.2) - K (p.1 - Q.corner) :=
       (hKc.comp (continuous_fst.sub continuous_snd)).sub
         (hKc.comp (continuous_fst.sub continuous_const))
-    exact hc.measurable.enorm
+    exact hc.measurable.eNorm
   have hprod : AEMeasurable (Function.uncurry fun x y ↦ F x y * ‖badPart f l Q y‖ₑ)
       ((volume.restrict (enlargedCube Q)ᶜ).prod (volume.restrict Q.set)) :=
-    hFmeas.aemeasurable.mul hb.aestronglyMeasurable.enorm.restrict.comp_snd
+    hFmeas.aemeasurable.mul hb.aestronglyMeasurable.eNorm.restrict.comp_snd
   calc ∫⁻ x in (enlargedCube Q)ᶜ, ‖conv K (badPart f l Q) x‖ₑ
       ≤ ∫⁻ x in (enlargedCube Q)ᶜ, ∫⁻ y in Q.set, F x y * ‖badPart f l Q y‖ₑ :=
         lintegral_mono fun x ↦ enorm_conv_badPart_le hKc hK hf l Q x
@@ -139,7 +139,7 @@ theorem lintegral_compl_enlargedCube_conv_le (hn : 0 < n) {K : EuclideanSpace �
         lintegral_lintegral_swap hprod
     _ = ∫⁻ y in Q.set, (∫⁻ x in (enlargedCube Q)ᶜ, F x y) * ‖badPart f l Q y‖ₑ := by
         refine lintegral_congr fun y ↦ ?_
-        exact lintegral_mul_const' _ _ enorm_ne_top
+        exact lintegral_mul_const' _ _ eNorm_ne_top
     _ ≤ ∫⁻ y in Q.set, CH * ‖badPart f l Q y‖ₑ := by
         refine setLIntegral_mono' Q.measurableSet_set fun y hy ↦ ?_
         gcongr
@@ -185,14 +185,14 @@ theorem lintegral_compl_enlargedSet_conv_le (hn : 0 < n) {K : EuclideanSpace ℝ
           ∑' Q : czCubes f l, ‖conv K (badPart f l (Q : DyadicCube n)) x‖ₑ := by
         refine lintegral_mono fun x ↦ ?_
         rw [conv_sub_goodPart_eq_tsum hKc hK hf l x]
-        exact enorm_tsum_le_tsum_enorm
+        exact eNorm_tsum_le_tsum_eNorm
     _ = ∑' Q : czCubes f l, ∫⁻ x in (enlargedSet f l)ᶜ,
           ‖conv K (badPart f l (Q : DyadicCube n)) x‖ₑ := lintegral_tsum hmeas
     _ ≤ ∑' Q : czCubes f l, ∫⁻ x in (enlargedCube (Q : DyadicCube n))ᶜ,
           ‖conv K (badPart f l (Q : DyadicCube n)) x‖ₑ :=
-        ENNReal.tsum_le_tsum fun Q ↦ lintegral_mono_set (compl_enlargedSet_subset Q.2)
+        tsum_le_tsum fun Q ↦ lintegral_mono_set (compl_enlargedSet_subset Q.2)
     _ ≤ ∑' Q : czCubes f l, CH * ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ :=
-        ENNReal.tsum_le_tsum fun Q ↦
+        tsum_le_tsum fun Q ↦
           lintegral_compl_enlargedCube_conv_le hn hKc hK hCH hH hf l Q
     _ = CH * ∑' Q : czCubes f l, ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ := ENNReal.tsum_mul_left
     _ ≤ CH * (2 * ∫⁻ x, ‖f x‖ₑ) := by gcongr; exact tsum_lintegral_enorm_badPart_le
@@ -214,8 +214,8 @@ theorem volume_lt_le_lintegral_sq_div {S : EuclideanSpace ℝ (Fin n) → ℝ≥
     {ε : ℝ≥0∞} (hε0 : ε ≠ 0) (hε : ε ≠ ∞) :
     volume {x | ε < S x} ≤ (∫⁻ x, S x ^ 2) / ε ^ 2 := by
   have h1 : {x | ε < S x} ⊆ {x | ε ^ 2 ≤ S x ^ 2} := fun x hx ↦ by
-    simp only [Set.mem_setOf_eq] at hx ⊢
-    exact pow_le_pow_left' hx.le 2
+    simp only [Set.mem_ofPred_eq] at hx ⊢
+    exact pow_le_pow_left hx.le 2
   refine (measure_mono h1).trans ?_
   exact meas_ge_le_lintegral_div (hS.pow_const 2).aemeasurable (pow_ne_zero 2 hε0)
     (ENNReal.pow_ne_top hε)
@@ -254,7 +254,7 @@ theorem weakType11 (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → ℂ} {M : �
     intro x hx
     have hle : ‖conv K f x‖ₑ ≤ ‖conv K g x‖ₑ + ‖conv K b x‖ₑ := by
       rw [conv_eq_conv_add_conv_sub hKc hK hf hgi x]
-      exact enorm_add_le _ _
+      exact eNorm_add_le _ _
     rcases lt_half_or_lt_half hl hle hx with h1 | h2
     · exact Or.inl h1
     · by_cases hΩ : x ∈ enlargedSet f l

@@ -64,7 +64,7 @@ theorem lintegral_Ioi_indicator_rpow (a : ℝ≥0∞) {p : ℝ} (hp : 0 < p) :
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_Ioo_rpow (by linarith) hg,
       ← ENNReal.ofReal_mul hp.le, sub_add_cancel, mul_div_cancel₀ _ hp.ne']
   rcases eq_or_ne a ⊤ with rfl | ha
-  · simp only [ENNReal.ofReal_lt_top, setOf_true, indicator_univ, ENNReal.top_rpow_of_pos hp]
+  · simp only [ENNReal.ofReal_lt_top, ofPred_true, indicator_univ, ENNReal.top_rpow_of_pos hp]
     refine ENNReal.eq_top_of_forall_nnreal_le fun N ↦ ?_
     set g : ℝ := ((N : ℝ) + 1) ^ (1 / p)
     have hg : 0 < g := Real.rpow_pos_of_pos (by positivity) _
@@ -309,7 +309,7 @@ private theorem measure_lt_maximalFunction_div_two_le (f : E → ℝ≥0∞) (s 
       3 ^ finrank ℝ E * ∫⁻ x, {y | s < f y}.indicator f x ∂μ := by
   refine le_trans (mul_le_mul' le_rfl (measure_mono ?_)) (mul_measure_lt_maximalFunction_le _ s)
   intro x hx
-  simp only [mem_setOf_eq] at hx ⊢
+  simp only [mem_ofPred_eq] at hx ⊢
   have h2 : s * 2 < maximalFunction μ f x := by
     rwa [ENNReal.lt_div_iff_mul_lt (Or.inl two_ne_zero) (Or.inl ENNReal.ofNat_ne_top)] at hx
   by_contra hle
@@ -343,7 +343,7 @@ private theorem lintegral_Ioi_lintegral_indicator_mul {g : E → ℝ≥0∞} (hg
             ENNReal.ofReal (p / (p - 1)) * {s : ℝ | ENNReal.ofReal s < g x}.indicator
               (fun s ↦ ENNReal.ofReal ((p - 1) * s ^ (p - 1 - 1))) s := fun s ↦ by
           by_cases h : ENNReal.ofReal s < g x
-          · simp only [indicator, mem_setOf_eq, h, if_true, c]
+          · simp only [indicator, mem_ofPred_eq, h, ite_true, c]
             rw [← ENNReal.ofReal_mul (div_nonneg (by linarith) hp1.le), ← mul_assoc,
               div_mul_cancel₀ _ hp1.ne', show p - 1 - 1 = p - 2 by ring]
           · simp [indicator, h]
@@ -410,10 +410,10 @@ theorem eLpNorm_maximalFunction_le {f : E → ℝ≥0∞} (hf : AEMeasurable f �
     rw [← ENNReal.toReal_one]; exact ENNReal.toReal_strict_mono hpt hp
   have hP0 : 0 < p.toReal := by linarith
   have hp0 : p ≠ 0 := (zero_lt_one.trans hp).ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt
       (measurable_maximalFunction f).aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hf.aestronglyMeasurable]
-  simp only [enorm_eq_self]
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hf.aestronglyMeasurable]
+  simp only [eNorm_eq_self]
   calc (∫⁻ x, maximalFunction μ f x ^ p.toReal ∂μ) ^ (1 / p.toReal)
       ≤ (2 ^ p.toReal * 3 ^ finrank ℝ E * ENNReal.ofReal (p.toReal / (p.toReal - 1)) *
           ∫⁻ x, f x ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
@@ -429,12 +429,12 @@ theorem eLpNorm_maximalFunction_top_le {f : E → ℝ≥0∞} (hf : AEMeasurable
     eLpNorm (maximalFunction μ f) ⊤ μ ≤ eLpNorm f ⊤ μ := by
   rw [eLpNorm_exponent_top (measurable_maximalFunction f).aestronglyMeasurable,
     eLpNorm_exponent_top hf.aestronglyMeasurable]
-  refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x ↦ ?_)
-  rw [enorm_eq_self]
+  refine eLpNormEssSup_le_of_ae_eNorm_bound (Eventually.of_forall fun x ↦ ?_)
+  rw [eNorm_eq_self]
   refine maximalFunction_le_of_forall fun r _ ↦ ?_
   rw [← setLIntegral_const]
   refine lintegral_mono_ae (ae_restrict_of_ae ?_)
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with y hy
-  rwa [enorm_eq_self] at hy
+  rwa [eNorm_eq_self] at hy
 
 end PDEResLib

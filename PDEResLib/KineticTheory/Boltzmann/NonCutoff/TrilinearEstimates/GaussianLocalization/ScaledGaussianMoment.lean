@@ -133,7 +133,7 @@ theorem HasAngularTailBound.exists_lintegral_postMaxwellian_rpow_diff_sq_le_weig
   let β := γ + 2 * s
   by_cases hβ : 0 ≤ β
   · obtain ⟨D, hD, hAng⟩ := h.exists_lintegral_postMaxwellian_rpow_diff_sq_le hd hs₀ hs γ hρ ha
-    exact ⟨D, hD, fun v u ↦ by simpa only [if_pos (show 0 ≤ γ + 2 * s from hβ)] using hAng v u⟩
+    exact ⟨D, hD, fun v u ↦ by simpa only [ite_eq_left (show 0 ≤ γ + 2 * s from hβ)] using hAng v u⟩
   obtain ⟨A, hA, hdiff⟩ := exists_stdMaxwellian_rpow_sub_sq_le_min (d := d) ha
   obtain ⟨B, hB, hgauss⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le d 0 ha
   obtain ⟨P, hP, hpoly⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le
@@ -206,8 +206,8 @@ theorem HasAngularTailBound.exists_lintegral_regularized_maxwellian_rpow_differe
             f (postVelStar x.1.1 x.1.2 x.2) * g (postVel x.1.1 x.1.2 x.2)) ^ 2)
           ∂(K.regularizedPower γ).collisionMeasure) ≤ D * (L β f * L β g) := by
   have hAng := h.exists_lintegral_postMaxwellian_rpow_diff_sq_le_weighted hd hs₀ hs hγ hρ ha
-  simpa only [if_true] using
+  simpa only [ite_true] using
     h.exists_lintegral_regularized_maxwellian_rpow_difference_le_of_angular γ True (by
-      simpa only [if_true] using hAng)
+      simpa only [ite_true] using hAng)
 
 end KineticTheory.Boltzmann.NonCutoff

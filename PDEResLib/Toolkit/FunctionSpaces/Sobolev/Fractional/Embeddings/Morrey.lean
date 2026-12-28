@@ -47,8 +47,8 @@ private theorem rpow_le_mul_div_of_norm_le' {q e D : ℝ} (hq : 0 < q) (he : 0 �
   rcases eq_or_ne x z with rfl | hne
   · simp [hv rfl, ENNReal.zero_rpow_of_pos hq]
   have hd0 : ‖x - z‖ₑ ^ e ≠ 0 :=
-    (ENNReal.rpow_pos (enorm_pos.2 (sub_ne_zero.2 hne)) enorm_ne_top).ne'
-  have hdt : ‖x - z‖ₑ ^ e ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg he enorm_ne_top
+    (ENNReal.rpow_pos (eNorm_pos.2 (sub_ne_zero.2 hne)) eNorm_ne_top).ne'
+  have hdt : ‖x - z‖ₑ ^ e ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg he eNorm_ne_top
   calc ‖v‖ₑ ^ q = ‖v‖ₑ ^ q / ‖x - z‖ₑ ^ e * ‖x - z‖ₑ ^ e := (ENNReal.div_mul_cancel hd0 hdt).symm
     _ ≤ ‖v‖ₑ ^ q / ‖x - z‖ₑ ^ e * ENNReal.ofReal (D ^ e) := by
         gcongr
@@ -80,7 +80,7 @@ theorem enorm_setAverage_sub_setAverage_rpow_le (hg : LocallyIntegrable g μ) (h
   have hstep : ∀ w ∈ B₂, ‖(⨍ z in B₁, g z ∂μ) - g w‖ₑ ^ p.toReal ≤
       (μ B₁)⁻¹ * ENNReal.ofReal ((2 * R) ^ e) *
         ∫⁻ z, ‖g w - g z‖ₑ ^ p.toReal / ‖w - z‖ₑ ^ e ∂μ := fun w hw ↦ by
-    rw [enorm_sub_rev]
+    rw [eNorm_sub_rev]
     refine (enorm_const_sub_setAverage_rpow_le hB₁0 hB₁t hi₁ hp hp' (g w)).trans ?_
     rw [mul_assoc]
     gcongr
@@ -232,7 +232,7 @@ theorem exists_fracDiffENorm_top_le_univ (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτn 
     have hstep : ∀ k : ℕ, edist (a (k + 1)) (a k) ≤ C₁ * ENNReal.ofReal (r ^ α) * S * ρ ^ k :=
       fun k ↦ by
       have hRk : 0 < r * (1 / 2 : ℝ) ^ k := by positivity
-      rw [edist_eq_enorm_sub]
+      rw [eDist_eq_eNorm_sub]
       refine (hC₁b g hg x x x _ _ _ hRk (by rw [pow_succ]; linarith) (by linarith)
         (closedBall_subset_closedBall (by rw [pow_succ]; linarith)) subset_rfl).trans_eq ?_
       rw [Real.mul_rpow hr.le (by positivity), ← Real.rpow_natCast, ← Real.rpow_mul
@@ -252,7 +252,7 @@ theorem exists_fracDiffENorm_top_le_univ (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτn 
         rw [mul_right_comm C₁ (1 - ρ)⁻¹, mul_right_comm (C₁ * _) (1 - ρ)⁻¹,
           ← ENNReal.tsum_geometric]
         gcongr
-        exact ENNReal.sum_le_tsum _)
+        exact sum_le_tsum _)
     have ha0 : a 0 = ⨍ z in closedBall x r, g z ∂μ := by simp [ha]
     rw [← ha0]
     exact le_of_tendsto' (hlim.edist tendsto_const_nhds) hbound
@@ -270,7 +270,7 @@ theorem exists_fracDiffENorm_top_le_univ (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτn 
   have hr : 0 < r := norm_pos_iff.2 (sub_ne_zero.2 hxy)
   have hmid : edist (⨍ z in closedBall x r, g z ∂μ) (⨍ z in closedBall y r, g z ∂μ) ≤
       C₁ * ENNReal.ofReal ((2 * r) ^ α) * S := by
-    rw [edist_eq_enorm_sub]
+    rw [eDist_eq_eNorm_sub]
     refine hC₁b g hg x y x r r (2 * r) (by positivity) (by linarith) (by linarith)
       (closedBall_subset_closedBall (by linarith)) fun w hw ↦ ?_
     rw [mem_closedBall] at hw ⊢
@@ -281,7 +281,7 @@ theorem exists_fracDiffENorm_top_le_univ (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτn 
       _ = 2 * r := by ring
   have hpow : ENNReal.ofReal (r ^ α) = ‖x - y‖ₑ ^ α := by
     rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hr]
-  rw [← edist_eq_enorm_sub, ← hpow]
+  rw [← eDist_eq_eNorm_sub, ← hpow]
   calc edist (g x) (g y) ≤ edist (g x) (⨍ z in closedBall x r, g z ∂μ) +
         edist (⨍ z in closedBall x r, g z ∂μ) (⨍ z in closedBall y r, g z ∂μ) +
         edist (⨍ z in closedBall y r, g z ∂μ) (g y) := edist_triangle4 _ _ _ _

@@ -136,8 +136,8 @@ theorem lintegral_mul_enorm_fourier_comp_smul (w : E → ℝ≥0∞) (ϕ : E →
   have htd : 0 < t ^ Module.finrank ℝ E := pow_pos ht _
   have hpt : ∀ ζ, w ζ * ‖𝓕 (fun v ↦ ϕ (t⁻¹ • v)) ζ‖ₑ =
       ENNReal.ofReal (t ^ Module.finrank ℝ E) * h (t • ζ) := fun ζ ↦ by
-    rw [FourierSchwartz.fourier_comp_smul_apply ϕ (inv_ne_zero ht.ne') ζ, inv_inv, enorm_smul,
-      Real.enorm_eq_ofReal_abs, inv_pow, inv_inv]
+    rw [FourierSchwartz.fourier_comp_smul_apply ϕ (inv_ne_zero ht.ne') ζ, inv_inv, eNorm_smul,
+      Real.eNorm_eq_ofReal_abs, inv_pow, inv_inv]
     simp only [h, smul_smul, inv_mul_cancel₀ ht.ne', one_smul]
     have e1 : ENNReal.ofReal |t ^ Module.finrank ℝ E| = ENNReal.ofReal (t ^ Module.finrank ℝ E) :=
       congrArg ENNReal.ofReal (abs_of_pos htd)
@@ -215,19 +215,19 @@ theorem lintegral_enorm_besselCommConv_sq_le (m s : ℝ) {G₁ : E → F₁} {G�
   set K : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (‖η‖ * bracket η ^ a) * ‖g₁ η‖ₑ
   set G : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (bracket η ^ (s + m - 1)) * ‖g₂ η‖ₑ
   have hK : AEMeasurable K := ((ENNReal.measurable_ofReal.comp ((continuous_norm.mul
-    (continuous_bracket_rpow a)).measurable)).mul hG₁.stronglyMeasurable_mk.enorm).aemeasurable
+    (continuous_bracket_rpow a)).measurable)).mul hG₁.stronglyMeasurable_mk.eNorm).aemeasurable
   have hG : Measurable G := (ENNReal.measurable_ofReal.comp
-    (continuous_bracket_rpow _).measurable).mul hG₂.stronglyMeasurable_mk.enorm
+    (continuous_bracket_rpow _).measurable).mul hG₂.stronglyMeasurable_mk.eNorm
   have hpt : ∀ ξ, ENNReal.ofReal (bracket ξ ^ s) * ‖besselCommConv B m g₁ g₂ ξ‖ₑ ≤
       ENNReal.ofReal C₀ * ‖B‖ₑ * ∫⁻ η, K η * G (ξ - η) := fun ξ ↦ by
     rw [← lintegral_const_mul' _ _ (by finiteness)]
-    refine (mul_le_mul_right (enorm_integral_le_lintegral_enorm _) _).trans ?_
+    refine (mul_le_mul_right (eNorm_integral_le_lintegral_eNorm _) _).trans ?_
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     refine lintegral_mono fun η ↦ ?_
     have h := bracket_rpow_mul_abs_bracket_rpow_sub_le m s ξ η
     have hC : 0 ≤ C₀ := by positivity
     have hz : 0 ≤ ‖η‖ * bracket η ^ a := mul_nonneg (norm_nonneg _) (bracket_rpow_pos _ _).le
-    rw [enorm_smul, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, ← mul_assoc,
+    rw [eNorm_smul, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, ← mul_assoc,
       ← ENNReal.ofReal_mul (bracket_rpow_pos _ _).le]
     calc ENNReal.ofReal (bracket ξ ^ s * |bracket ξ ^ m - bracket (ξ - η) ^ m|) *
           ‖B (g₁ η) (g₂ (ξ - η))‖ₑ
@@ -386,7 +386,7 @@ theorem lintegral_norm_mul_bracket_rpow_mul_enorm_fourier_lt_top [InnerProductSp
   have hi := (integrable_one_add_norm_sq_rpow_mul_norm (a + 1) (𝓕 ϕ)).2
   refine lt_of_le_of_lt (lintegral_mono fun u ↦ ?_) hi
   dsimp only
-  rw [← SchwartzMap.fourier_coe, Real.enorm_eq_ofReal (mul_nonneg (by positivity) (norm_nonneg _)),
+  rw [← SchwartzMap.fourier_coe, Real.eNorm_eq_ofReal (mul_nonneg (by positivity) (norm_nonneg _)),
     ← ofReal_norm, ← ENNReal.ofReal_mul (mul_nonneg (norm_nonneg _) (bracket_rpow_pos _ _).le),
     ← bracket_rpow_eq]
   refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))

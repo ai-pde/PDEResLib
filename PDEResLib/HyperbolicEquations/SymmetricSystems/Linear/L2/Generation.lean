@@ -74,7 +74,7 @@ def weakGraph : Set (L2 n m × L2 n m) :=
 
 /-- `S.weakGraph` is closed. -/
 theorem isClosed_weakGraph : IsClosed S.weakGraph := by
-  simp only [weakGraph, Set.setOf_forall]
+  simp only [weakGraph, Set.ofPred_forall]
   exact isClosed_iInter fun φ ↦ isClosed_iInter fun hφ ↦
     isClosed_eq (continuous_snd.inner continuous_const) (continuous_fst.inner continuous_const)
 
@@ -149,7 +149,7 @@ theorem isClosed_range_sub_of_le {E : Type*} [NormedAddCommGroup E] [NormedSpace
     obtain ⟨x, h1, h2⟩ := (LinearPMap.mem_graph_iff _).mp hp
     simp only at h1 h2
     subst h1 h2
-    rw [hΨ, Submodule.coe_norm, Prod.norm_def]
+    rw [hΨ, ← Submodule.norm_coe, Prod.norm_def]
     change max ‖(x : E)‖ ‖A x‖ ≤ K * _
     set y := c • (x : E) - A x
     have hx : ‖(x : E)‖ ≤ ‖y‖ / d := by

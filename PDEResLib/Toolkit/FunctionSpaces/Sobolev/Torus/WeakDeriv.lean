@@ -63,7 +63,7 @@ private theorem phase_single [DecidableEq d] (n : d → ℤ) (j : d) :
 /-- `mFourier n (toTorus x)` equals `Complex.exp (phase n x)`. -/
 private theorem mFourier_toTorus_eq (n : d → ℤ) (x : EuclideanSpace ℝ d) :
     mFourier n (toTorus x) = Complex.exp (phase n x) := by
-  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, toTorus_apply, fourier_coe_apply,
+  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, toTorus_apply, AddCircle.fourier_coe_apply,
     ← Complex.exp_sum, phase_apply]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -176,7 +176,7 @@ omit [Fintype d] in
 /-- `{x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc a b}` is closed. -/
 private theorem isClosed_box (a b : ℝ) :
     IsClosed {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc a b} := by
-  rw [setOf_forall]
+  rw [ofPred_forall]
   exact isClosed_iInter fun i ↦ isClosed_Icc.preimage (EuclideanSpace.proj i).continuous
 
 /-- If `0 < ε` and `cutoff ε x ≠ 0`, then `x i` belongs to `Ioo (-ε) (1 + ε)`. -/
@@ -234,7 +234,7 @@ private theorem sum_fderiv_cutoff_cellRep (hε : 0 < ε) (hε' : ε ≤ 1 / 2) (
     (v : EuclideanSpace ℝ d) :
     ∑ z ∈ cutoffCells, fderiv ℝ (cutoff ε) (cellRep θ + PoissonSummation.latticePt z) v = 0 := by
   have hU : IsOpen {y : EuclideanSpace ℝ d | ∀ i, y i ∈ Ioo (-1 / 2 : ℝ) (3 / 2)} := by
-    rw [setOf_forall]
+    rw [ofPred_forall]
     exact isOpen_iInter_of_finite fun i ↦ isOpen_Ioo.preimage (EuclideanSpace.proj i).continuous
   have hθ : cellRep θ ∈ {y : EuclideanSpace ℝ d | ∀ i, y i ∈ Ioo (-1 / 2 : ℝ) (3 / 2)} :=
     fun i ↦ by

@@ -147,7 +147,7 @@ theorem eLpNorm_one_le_of_norm_le_weight {g : V → ℂ} (hg : AEStronglyMeasura
     eLpNorm g 1 volume ≤
       ENNReal.ofReal (A * ∫ x : V, (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) + 1))) := by
   have hint := integrable_weight (V := V)
-  rw [eLpNorm_one_eq_lintegral_enorm hg, ← integral_const_mul,
+  rw [eLpNorm_one_eq_lintegral_eNorm hg, ← integral_const_mul,
     ofReal_integral_eq_lintegral_ofReal (hint.const_mul A)
       (Filter.Eventually.of_forall fun x ↦ mul_nonneg hA (by positivity))]
   refine lintegral_mono fun x ↦ ?_

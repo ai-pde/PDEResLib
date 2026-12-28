@@ -73,7 +73,7 @@ theorem xnDens_st5ToMacro_le {f : R3 → St5} (hf : ContDiff ℝ ∞ f) {ϖ₀ :
       densK w η ϖ₀ k₀ X (lapB k₀ f X) (f X) := by
   have hA : ContDiff ℝ ∞ (st5ToMacro f) := reSt5.contDiff.comp hf
   have ht := topPair_eq hA hA (2 * k₀) X
-  rw [if_pos (even_two_mul k₀), show 2 * k₀ / 2 = k₀ by omega,
+  rw [ite_eq_left (even_two_mul k₀), show 2 * k₀ / 2 = k₀ by omega,
     lapIter_embL_reSt5 hf, wInner_self] at ht
   have ht' : topPair (2 * k₀) (st5ToMacro f) (st5ToMacro f) X =
       wNormSq (embL (reSt5 (lapB k₀ f X))) := by exact_mod_cast ht

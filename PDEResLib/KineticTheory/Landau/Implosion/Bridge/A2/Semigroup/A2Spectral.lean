@@ -137,7 +137,7 @@ theorem forward_decay_of_spec (W : Submodule ℂ H) [FiniteDimensional ℂ W]
       · rw [abs_of_nonneg h]; nlinarith
       · rw [abs_of_nonpos h]; nlinarith)) (by linarith)
   have hexpn : Real.exp (-lamS) ^ n ≤ Real.exp |lamS| * Real.exp (-lamS * t) := by
-    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    rw [← Real.exp_natCast_mul, ← Real.exp_add]
     refine Real.exp_le_exp.2 ?_
     rcases le_total 0 lamS with h | h
     · rw [abs_of_nonneg h]; nlinarith
@@ -196,7 +196,7 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
         T.generator x = z • (x : H) → -lam' < z.re := by
   set V : Submodule ℂ H := LinearMap.range (Q : H →ₗ[ℂ] H)
   haveI := hfin
-  have hVc : IsClosed (V : Set H) := Submodule.closed_of_finiteDimensional V
+  have hVc : IsClosed (V : Set H) := Submodule.isClosed_of_finiteDimensional V
   have hQV : ∀ f, f ∈ V → Q f = f := by
     rintro _ ⟨y, rfl⟩
     change (Q * Q) y = Q y
@@ -229,7 +229,7 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   let Tt : ℝ → Module.End ℂ V := fun t ↦
     if ht : 0 ≤ t then (T t : H →ₗ[ℂ] H).restrict (hTV t ht) else 0
   have hTt : ∀ t (ht : 0 ≤ t) (v : V), (Tt t v : H) = T t v := fun t ht v ↦ by
-    simp only [Tt, dif_pos ht]; rfl
+    simp only [Tt, dite_eq_left ht]; rfl
   have hcommA : ∀ t, 0 ≤ t → Commute A (Tt t) := fun t ht ↦ by
     refine LinearMap.ext fun v ↦ Subtype.ext ?_
     change (A (Tt t v) : H) = (Tt t (A v) : H)

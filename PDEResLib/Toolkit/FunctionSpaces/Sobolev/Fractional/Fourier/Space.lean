@@ -125,7 +125,7 @@ private theorem toDistribution_equivₗ (hs : 0 ≤ s) (u : WspSpace (volume : M
 private theorem enorm_toL2ₗ_le (u : WspSpace (volume : Measure E) ⊤ 2 s F) :
     ‖toL2ₗ u‖ₑ ≤ ‖u.toWkpSpace‖ₑ := by
   have h : ‖toL2ₗ u‖ₑ = ‖u.toWkpSpace.toLp‖ₑ := by
-    rw [Lp.enorm_def, Lp.enorm_def, toL2ₗ_apply, eLpNorm_congr_ae (MemLp.coeFn_toLp _)]
+    rw [Lp.eNorm_def, Lp.eNorm_def, toL2ₗ_apply, eLpNorm_congr_ae (MemLp.coeFn_toLp _)]
     exact congrArg (fun ν ↦ eLpNorm (u : E → F) 2 ν) (restrict_top_eq _).symm
   rw [h, ← ofReal_norm, ← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (WkpSpace.norm_toLp_le _)
@@ -176,10 +176,10 @@ private theorem norm_le_norm_equivₗ (hs : 0 ≤ s) (u : WspSpace (volume : Mea
     have hfin : fracFourierConst (Module.finrank ℝ E) (Int.fract s) ^ (1 / 2 : ℝ) *
         ENNReal.ofReal ((2 * π) ^ ⌊s⌋₊) * ‖equivₗ hs u‖ₑ ≠ ⊤ :=
       ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by norm_num)
-        (fracFourierConst_ne_top _ hσ0 hσ1)) ENNReal.ofReal_ne_top) enorm_ne_top
+        (fracFourierConst_ne_top _ hσ0 hσ1)) ENNReal.ofReal_ne_top) eNorm_ne_top
     have h := ENNReal.toReal_mono hfin hle
-    rwa [toReal_enorm, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal
-      (by positivity), toReal_enorm, ← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow] at h
+    rwa [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal
+      (by positivity), toReal_eNorm, ← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow] at h
   have key : ‖u‖ ^ 2 ≤ ((2 * π) ^ ⌊s⌋₊ * √(1 + c) * ‖equivₗ hs u‖) ^ 2 := by
     rw [norm_sq_eq_add, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
     have h1 := pow_le_pow_left₀ (norm_nonneg _) ha 2
@@ -235,16 +235,16 @@ private theorem norm_equivₗ_le (hs : 0 ≤ s) (u : WspSpace (volume : Measure 
   have hHw : H ≤ ‖equivₗ hs u‖ₑ := by
     rw [hH, hT, ← toDistribution_equivₗ hs]
     exact BesselPotentialSpace.homogeneousSobolevENorm_le_enorm hs le_rfl _
-  have hHt : H ≠ ⊤ := ne_top_of_le_ne_top enorm_ne_top hHw
+  have hHt : H ≠ ⊤ := ne_top_of_le_ne_top eNorm_ne_top hHw
   -- `‖u‖²_{H^s} ≤ 2^s (‖u‖²_{L²} + ‖u‖²_{Ḣˢ})`
   have h1 : ‖equivₗ hs u‖ ^ 2 ≤ 2 ^ s * (‖toL2ₗ u‖ ^ 2 + H.toReal ^ 2) := by
     have h := BesselPotentialSpace.enorm_sq_le hs (equivₗ hs u)
     rw [toDistribution_equivₗ, homogeneousSobolevENorm_zero_lp] at h
     have h' := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (ENNReal.add_ne_top.2 ⟨ENNReal.pow_ne_top enorm_ne_top, ENNReal.pow_ne_top hHt⟩)) h
-    rwa [ENNReal.toReal_pow, toReal_enorm, ENNReal.toReal_mul, ENNReal.toReal_ofReal h2s.le,
-      ENNReal.toReal_add (ENNReal.pow_ne_top enorm_ne_top) (ENNReal.pow_ne_top hHt),
-      ENNReal.toReal_pow, ENNReal.toReal_pow, toReal_enorm] at h'
+      (ENNReal.add_ne_top.2 ⟨ENNReal.pow_ne_top eNorm_ne_top, ENNReal.pow_ne_top hHt⟩)) h
+    rwa [ENNReal.toReal_pow, toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_ofReal h2s.le,
+      ENNReal.toReal_add (ENNReal.pow_ne_top eNorm_ne_top) (ENNReal.pow_ne_top hHt),
+      ENNReal.toReal_pow, ENNReal.toReal_pow, toReal_eNorm] at h'
   -- `‖u‖_{L²} ≤ ‖u‖_{W^{k,2}}`
   have h2 : ‖toL2ₗ u‖ ≤ ‖u.toWkpSpace‖ := by
     rw [← ENNReal.ofReal_le_ofReal_iff (norm_nonneg _), ofReal_norm, ofReal_norm]
@@ -252,7 +252,7 @@ private theorem norm_equivₗ_le (hs : 0 ≤ s) (u : WspSpace (volume : Measure 
   -- `[D^k u]_{W^{σ,2}} = c^{1/2} (2π)^k ‖u‖_{Ḣˢ}`
   have h3 : ‖u.fracDiffQuotLp‖ ^ 2 = c * (2 * π) ^ (2 * ⌊s⌋₊) * H.toReal ^ 2 := by
     have h := congrArg ENNReal.toReal (enorm_fracDiffQuotLp_eq hs hσ u)
-    rw [toReal_enorm, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal
+    rw [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal
       (by positivity), ← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow] at h
     rw [h, mul_pow, mul_pow, Real.sq_sqrt ENNReal.toReal_nonneg, ← pow_mul, mul_comm ⌊s⌋₊ 2]
   -- `‖u‖²_{Ḣˢ} ≤ M [D^k u]²_{W^{σ,2}}`

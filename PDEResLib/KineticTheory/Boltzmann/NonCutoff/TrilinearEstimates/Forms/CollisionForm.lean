@@ -59,7 +59,7 @@ theorem AMUXY.JFA.IsCollisionFormLimit.collisionForm_eq {K : CollisionKernel 3} 
   classical
   unfold collisionForm
   let hh : ∃ q, IsCollisionFormLimit K f g h q := ⟨p, hp⟩
-  rw [dif_pos hh]
+  rw [dite_eq_left hh]
   exact IsCollisionFormLimit.unique hh.choose_spec hp
 
 /-- Agreement with the symmetric pairing follows from a single compatible
@@ -133,11 +133,11 @@ theorem NonCutoff.IsPowerLawNonCutoff.collisionForm_eq_smoothCollisionPairing
   classical
   unfold collisionForm
   by_cases hp : ∃ p, IsCollisionFormLimit K f g h p
-  · rw [dif_pos hp]
+  · rw [dite_eq_left hp]
     exact tendsto_nhds_unique (hp.choose_spec.tendsto_approximation
       (hK.const_energy_approximation f) (hK.const_energy_approximation g)
       (hK.const_energy_approximation h)) tendsto_const_nhds
-  · rw [dif_neg hp]
+  · rw [dite_eq_right hp]
     exact hweak.limUnder_eq.symm
 
 /-- On Schwartz functions, the angular cutoffs converge to the symmetric
@@ -154,8 +154,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_symmetricPairing_schwartz
   have hB : 0 ≤ B := apply_nonneg _ _
   have hfb (v : V) : |f v| ≤ A := SchwartzMap.norm_le_seminorm ℝ f v
   have hLip : LipschitzWith B.toNNReal (f : V → ℝ) := by
-    refine lipschitzWith_of_nnnorm_fderiv_le f.differentiable fun v ↦ ?_
-    rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ hB]
+    refine lipschitzWith_of_nnNorm_fderiv_le f.differentiable fun v ↦ ?_
+    rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hB]
     simpa only [norm_iteratedFDeriv_one] using SchwartzMap.norm_iteratedFDeriv_le_seminorm ℝ f 1 v
   obtain ⟨C, hC, hE⟩ := hK.exists_schwartz_energy_le_weightedSobolev
   have he (u : 𝓢(V, ℝ)) : nonIsotropicEnergy K u ≠ ⊤ :=
@@ -219,7 +219,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionForm_le_of_gamma_gt_neg_th
 /-- The velocity weight in Theorem 1.2 is the norm of the Phase 1 weighted space. -/
 theorem AMUXY.JFA.enorm_weightedVelocityL2 (p : ℝ) (f : WeightedVelocityL2 p) :
     ‖f‖ₑ = eLpNorm (fun v ↦ bracket v ^ p * f v) 2 volume := by
-  rw [Lp.enorm_def]
+  rw [Lp.eNorm_def]
   have hfm := Lp.aestronglyMeasurable f
   generalize (f : V → ℝ) = F at hfm ⊢
   let w := ContinuousWeight.bracketRpow V (2 * p)
@@ -268,12 +268,12 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_collisionForm_le
   rw [← hfW, ← hgW] at hb
   have hroot {X : ℝ≥0∞} (hX : X ≠ ⊤) : X ^ (1 / 2 : ℝ) ≠ ⊤ :=
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) hX
-  have h₁ := ENNReal.mul_ne_top (show ‖f‖ₑ ≠ ⊤ from enorm_ne_top) (hroot hgE)
-  have h₂ := ENNReal.mul_ne_top (show ‖g‖ₑ ≠ ⊤ from enorm_ne_top) (hroot hfE)
+  have h₁ := ENNReal.mul_ne_top (show ‖f‖ₑ ≠ ⊤ from eNorm_ne_top) (hroot hgE)
+  have h₂ := ENNReal.mul_ne_top (show ‖g‖ₑ ≠ ⊤ from eNorm_ne_top) (hroot hfE)
   have hbR := ENNReal.toReal_mono
     (ENNReal.mul_ne_top (ENNReal.mul_ne_top hD
       (ENNReal.add_ne_top.mpr ⟨ENNReal.add_ne_top.mpr ⟨h₁, h₂⟩, hm⟩)) (hroot hhE)) hb
   simpa only [ENNReal.toReal_mul, ENNReal.toReal_add (ENNReal.add_ne_top.mpr ⟨h₁, h₂⟩) hm,
-    ENNReal.toReal_add h₁ h₂, toReal_enorm, J] using hbR
+    ENNReal.toReal_add h₁ h₂, toReal_eNorm, J] using hbR
 
 end KineticTheory.Boltzmann

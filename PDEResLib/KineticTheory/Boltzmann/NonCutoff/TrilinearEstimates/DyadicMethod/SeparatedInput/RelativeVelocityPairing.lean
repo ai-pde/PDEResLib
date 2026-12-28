@@ -368,10 +368,10 @@ theorem HasAngularTailBound.lintegral_large_physical_difference_mul_comp_lineMap
   have hW : Measurable W := by
     exact (hb.mul (((hu.measurable.sub measurable_snd.fst).norm.pow_const (2 : ℕ)).min
       measurable_const)).ennreal_ofReal.mul
-      (((hΦ.comp hz).enorm.mul (hT.comp hw.measurable).enorm).mul
-        (hg.comp measurable_fst).enorm)
-  have hU : Measurable U := hW.mul (hH.measurable.comp measurable_snd.fst).enorm
-  have hV : Measurable V := hW.mul (hH.measurable.comp hu.measurable).enorm
+      (((hΦ.comp hz).eNorm.mul (hT.comp hw.measurable).eNorm).mul
+        (hg.comp measurable_fst).eNorm)
+  have hU : Measurable U := hW.mul (hH.measurable.comp measurable_snd.fst).eNorm
+  have hV : Measurable V := hW.mul (hH.measurable.comp hu.measurable).eNorm
   have hcollapse (P : X → ℝ≥0∞) (hP : Measurable P) :
       ∫⁻ x, P x ∂μ = ∫⁻ vs, ∫⁻ v, ∫⁻ σ, P (vs, v, σ) ∂sphereMeasure d := by
     refine (lintegral_prod P hP.aemeasurable).trans (lintegral_congr fun vs ↦ ?_)
@@ -383,7 +383,7 @@ theorem HasAngularTailBound.lintegral_large_physical_difference_mul_comp_lineMap
     rw [hcollapse U hU]
     have h := h.lintegral_physical_relative_min_comp_lineMap_postVel_mul_le
       hforward hd hs₀ hs hr (ι := ι) (κ := 0) (by simp)
-      hΦ.enorm hT.enorm hg.enorm hH.enorm
+      hΦ.eNorm hT.eNorm hg.eNorm hH.eNorm
     simpa only [U, W, w, u, z, b, B, lineMap_apply_zero, lineMap_apply_one,
       eLpNorm_eNorm T hT.aestronglyMeasurable, eLpNorm_eNorm g hg.aestronglyMeasurable,
       eLpNorm_eNorm H hH.aestronglyMeasurable, mul_assoc] using h
@@ -391,7 +391,7 @@ theorem HasAngularTailBound.lintegral_large_physical_difference_mul_comp_lineMap
     rw [hcollapse V hV]
     have h := h.lintegral_physical_relative_min_comp_lineMap_postVel_mul_le
       hforward hd hs₀ hs hr (ι := ι) (κ := 1) (by simp)
-      hΦ.enorm hT.enorm hg.enorm hH.enorm
+      hΦ.eNorm hT.eNorm hg.eNorm hH.eNorm
     simpa only [V, W, w, u, z, b, B, lineMap_apply_one,
       eLpNorm_eNorm T hT.aestronglyMeasurable, eLpNorm_eNorm g hg.aestronglyMeasurable,
       eLpNorm_eNorm H hH.aestronglyMeasurable, mul_assoc] using h
@@ -402,7 +402,7 @@ theorem HasAngularTailBound.lintegral_large_physical_difference_mul_comp_lineMap
       by_cases hfar : r < ‖u x - v‖
       · have hsq : r ^ 2 ≤ ‖u x - v‖ ^ 2 := pow_le_pow_left₀ hr.le hfar.le _
         change (if r < ‖u x - v‖ then ENNReal.ofReal (b x) else 0) * _ ≤ _
-        rw [if_pos hfar]
+        rw [ite_eq_left hfar]
         have hR : R * ENNReal.ofReal (b x * r ^ 2) = ENNReal.ofReal (b x) := by
           dsimp only [R]
           rw [← ENNReal.ofReal_mul (by positivity)]
@@ -412,7 +412,7 @@ theorem HasAngularTailBound.lintegral_large_physical_difference_mul_comp_lineMap
           _ ≤ ENNReal.ofReal (b x) *
               ((‖Φ (z x)‖ₑ * ‖T (w x)‖ₑ) * (‖g vs‖ₑ * (‖H v‖ₑ + ‖H (u x)‖ₑ))) := by
             gcongr
-            exact enorm_sub_le
+            exact eNorm_sub_le
           _ = R * (U x + V x) := by
             rw [← hR]
             dsimp only [U, V, W]

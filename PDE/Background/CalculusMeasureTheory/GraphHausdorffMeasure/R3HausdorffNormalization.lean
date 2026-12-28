@@ -160,7 +160,7 @@ private lemma symmSet_isCompact {K : Set E2} (hK : IsCompact K) :
     ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous).comp
       (continuous_snd.comp continuous_fst)
   have hAclosed : IsClosed A := by
-    rw [hA, Set.setOf_and, Set.setOf_and, Set.setOf_and]
+    rw [hA, Set.ofPred_and, Set.ofPred_and, Set.ofPred_and]
     refine IsClosed.inter ?_ (IsClosed.inter ?_ (IsClosed.inter ?_ ?_))
     · exact hK.isClosed.preimage (continuous_fst.comp continuous_fst)
     · exact hK.isClosed.preimage (continuous_snd.comp continuous_fst)
@@ -489,11 +489,11 @@ private lemma tsum_sum_type {α β : Type*} (f : α ⊕ β → ℝ≥0∞) :
   have h1 : HasSum (fun x : Set.range (Sum.inl : α → α ⊕ β) ↦ f x)
       (∑' a, f (Sum.inl a)) :=
     (Function.Injective.hasSum_range_iff Sum.inl_injective).mpr
-      ENNReal.summable.hasSum
+      CompleteLattice.summable.hasSum
   have h2 : HasSum (fun x : Set.range (Sum.inr : β → α ⊕ β) ↦ f x)
       (∑' b, f (Sum.inr b)) :=
     (Function.Injective.hasSum_range_iff Sum.inr_injective).mpr
-      ENNReal.summable.hasSum
+      CompleteLattice.summable.hasSum
   exact (h1.add_isCompl Set.isCompl_range_inl_range_inr h2).tsum_eq
 
 /-- Diameter bound for closed balls, in `ℝ≥0∞` form. -/
@@ -556,7 +556,7 @@ private lemma null_cover {Z : Set E2} (hZ : volume Z = 0) {δ η : ℝ}
       rw [volume_closedSquare _ (hprop m).1.le]
       calc Metric.ediam (closedSquare (z m) (t m)) ^ 2
           ≤ ENNReal.ofReal (t m * Real.sqrt 2) ^ 2 := by
-            exact pow_le_pow_left' (ediam_closedSquare_le _ (hprop m).1.le) 2
+            exact pow_le_pow_left (ediam_closedSquare_le _ (hprop m).1.le) 2
         _ = 2 * ENNReal.ofReal (t m ^ 2) := by
             rw [← ENNReal.ofReal_pow (mul_nonneg (hprop m).1.le (Real.sqrt_nonneg 2))]
             rw [show (t m * Real.sqrt 2) ^ 2 = 2 * t m ^ 2 by
@@ -592,7 +592,7 @@ private lemma null_cover {Z : Set E2} (hZ : volume Z = 0) {δ η : ℝ}
             rw [← hunion]
             exact Set.iUnion_mono fun m ↦ interior_subset
     calc ∑' m, Metric.ediam (closedSquare (z m) (t m)) ^ 2
-        ≤ ∑' m, 2 * volume (closedSquare (z m) (t m)) := ENNReal.tsum_le_tsum hstep
+        ≤ ∑' m, 2 * volume (closedSquare (z m) (t m)) := tsum_le_tsum hstep
       _ = 2 * ∑' m, volume (closedSquare (z m) (t m)) := ENNReal.tsum_mul_left
       _ ≤ 2 * ENNReal.ofReal (η / 4) := by
           exact mul_le_mul_right (hvolsum.trans hVvol.le) 2
@@ -662,7 +662,7 @@ private lemma tsum_ediam_sq_le_four {T : Set E2} {rad : E2 → ℝ}
     intro i
     calc Metric.ediam (Metric.closedBall (i : E2) (rad i)) ^ (2:ℕ)
         ≤ ENNReal.ofReal (2 * rad i) ^ 2 :=
-          pow_le_pow_left' (ediam_closedBall_le _ _) 2
+          pow_le_pow_left (ediam_closedBall_le _ _) 2
       _ = ENNReal.ofReal 4 * ENNReal.ofReal (rad i) ^ 2 := by
           rw [ENNReal.ofReal_mul (by norm_num), mul_pow]
           norm_num
@@ -696,7 +696,7 @@ private lemma tsum_ediam_sq_le_four {T : Set E2} {rad : E2 → ℝ}
     exact (ENNReal.mul_le_mul_iff_left hπ0 ENNReal.ofReal_ne_top).mp h1
   calc (∑' i : ↥T, Metric.ediam (Metric.closedBall (i : E2) (rad i)) ^ (2:ℕ))
       ≤ ∑' i : ↥T, ENNReal.ofReal 4 * ENNReal.ofReal (rad i) ^ 2 :=
-        ENNReal.tsum_le_tsum hb1
+        tsum_le_tsum hb1
     _ = ENNReal.ofReal 4 * ∑' i : ↥T, ENNReal.ofReal (rad i) ^ 2 :=
         ENNReal.tsum_mul_left
     _ ≤ ENNReal.ofReal 4 * 1 := mul_le_mul_right hsum1 _
@@ -803,7 +803,7 @@ theorem hausdorffMeasure_two_eq_smul_volume :
   have hlow : (ENNReal.ofReal (4 / Real.pi) • volume : Measure E2) ≤ μH[(2:ℝ)] := by
     apply le_hausdorffMeasure _ _ 1 one_pos
     intro u _
-    rw [Measure.smul_apply, smul_eq_mul]
+    rw [smul_apply, smul_eq_mul]
     calc ENNReal.ofReal (4 / Real.pi) * volume u
         ≤ ENNReal.ofReal (4 / Real.pi)
           * (ENNReal.ofReal Real.pi * (Metric.ediam u / 2) ^ 2) :=
@@ -819,7 +819,7 @@ theorem hausdorffMeasure_two_eq_smul_volume :
   -- `μH[2]` of the unit ball is exactly 4.
   have hball_ge : ENNReal.ofReal 4 ≤ μH[(2:ℝ)] (Metric.ball (0:E2) 1) := by
     have h1 := hlow (Metric.ball (0:E2) 1)
-    rw [Measure.smul_apply, smul_eq_mul, EuclideanSpace.volume_ball_fin_two] at h1
+    rw [smul_apply, smul_eq_mul, EuclideanSpace.volume_ball_fin_two] at h1
     calc ENNReal.ofReal 4
         = ENNReal.ofReal (4 / Real.pi) * (ENNReal.ofReal 1 ^ 2 * ENNReal.ofReal Real.pi) := by
           rw [ENNReal.ofReal_one, one_pow, one_mul,
@@ -837,7 +837,7 @@ theorem hausdorffMeasure_two_eq_smul_volume :
     μH[(((2:ℕ)):ℝ)] with hcdef
   simp only [Nat.cast_ofNat] at key
   have hkey_ball := congrArg (fun m : Measure E2 ↦ m (Metric.ball 0 1)) key
-  simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul] at hkey_ball
+  simp only [smul_apply, ENNReal.smul_def, smul_eq_mul] at hkey_ball
   rw [EuclideanSpace.volume_ball_fin_two, hball] at hkey_ball
   have hcval : (c : ℝ≥0∞) = ENNReal.ofReal (Real.pi / 4) := by
     have h4ne : (ENNReal.ofReal (4:ℝ)) ≠ 0 := by
@@ -855,9 +855,9 @@ theorem hausdorffMeasure_two_eq_smul_volume :
   apply Measure.ext
   intro A _
   have hAeq := congrArg (fun m : Measure E2 ↦ m A) key
-  simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul] at hAeq
+  simp only [smul_apply, ENNReal.smul_def, smul_eq_mul] at hAeq
   rw [hcval] at hAeq
-  rw [Measure.smul_apply, smul_eq_mul, hAeq, ← mul_assoc,
+  rw [smul_apply, smul_eq_mul, hAeq, ← mul_assoc,
     ← ENNReal.ofReal_mul (by positivity),
     show 4 / Real.pi * (Real.pi / 4) = 1 by field_simp, ENNReal.ofReal_one, one_mul]
 
@@ -887,7 +887,7 @@ theorem euclideanHausdorffMeasure_two_eq {X : Type*} [EMetricSpace X]
   rw [hflat] at key
   -- Pin the scalar by evaluating on a ball.
   have hball := congrArg (fun μ : Measure E2 ↦ μ (Metric.ball 0 1)) key
-  simp only [ENNReal.smul_def, Measure.smul_apply, smul_eq_mul] at hball
+  simp only [ENNReal.smul_def, smul_apply, smul_eq_mul] at hball
   have hvol_pos : 0 < (volume : Measure E2) (Metric.ball 0 1) :=
     Metric.measure_ball_pos _ _ one_pos
   have hvol_ne_top : (volume : Measure E2) (Metric.ball 0 1) ≠ ⊤ :=
@@ -916,7 +916,7 @@ theorem area_formula_hausdorffMeasure {U : Set E2} {f : E2 → ℝ}
     μH[2] (graph f U)
       = ENNReal.ofReal (4 / Real.pi) * ∫⁻ z in U, ENNReal.ofReal (jac f z) := by
   have h := area_formula hU hf
-  rw [euclideanHausdorffMeasure_two_eq, Measure.smul_apply, smul_eq_mul] at h
+  rw [euclideanHausdorffMeasure_two_eq, smul_apply, smul_eq_mul] at h
   rw [← h, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
     (show 4 / Real.pi * (Real.pi / 4) = 1 by field_simp),
     ENNReal.ofReal_one, one_mul]

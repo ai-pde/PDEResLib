@@ -124,9 +124,9 @@ theorem integral_norm_mul_norm_fourierRep_le (hs : (Module.finrank ℝ E : ℝ) 
   have he : ∀ ξ, ENNReal.ofReal (‖ξ‖ * ‖fourierRep u ξ‖) = ‖ξ‖ₑ * ‖fourierRep u ξ‖ₑ := fun ξ ↦ by
     rw [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm]
   simp_rw [he]
-  rw [← toReal_enorm u, ← ENNReal.toReal_mul]
+  rw [← toReal_eNorm u, ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top
-    (sobolevEmbeddingConst_lt_top (s := s - 1) (by linarith)).ne enorm_ne_top) h
+    (sobolevEmbeddingConst_lt_top (s := s - 1) (by linarith)).ne eNorm_ne_top) h
 
 open Real in
 /-- **Derivatives of the continuous representative**: for `s > 1 + d/2`,
@@ -202,7 +202,7 @@ theorem norm_inclusion_sq_le_interp (hrt : r ≤ t) (hts : t ≤ s) {R : ℝ} (h
     exact ENNReal.ofReal_le_ofReal (rpow_le_interp hrt hts hR (by positivity))
   have hm : Measurable fun ξ ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r) * ‖G ξ‖ₑ ^ 2 :=
     (by fun_prop : Measurable fun ξ : E ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r)).mul
-      ((Lp.stronglyMeasurable (fourierRep u)).enorm.pow_const 2)
+      ((Lp.stronglyMeasurable (fourierRep u)).eNorm.pow_const 2)
   have key : ‖inclusion F hts u‖ₑ ^ 2 ≤ ENNReal.ofReal (R ^ (2 * (t - r))) *
       ‖inclusion F (hrt.trans hts) u‖ₑ ^ 2 + ENNReal.ofReal (R ^ (2 * (s - t)))⁻¹ * ‖u‖ₑ ^ 2 := by
     rw [enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_inclusion hts u),
@@ -213,12 +213,12 @@ theorem norm_inclusion_sq_le_interp (hrt : r ≤ t) (hts : t ≤ s) {R : ℝ} (h
       lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   have hfin : ∀ (c : ℝ) {e : ℝ≥0∞}, e ≠ ⊤ → ENNReal.ofReal c * e ^ 2 ≠ ⊤ := fun c e he ↦
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.pow_ne_top he)
-  have h1 := hfin (R ^ (2 * (t - r))) (enorm_ne_top (x := inclusion F (hrt.trans hts) u))
-  have h2 := hfin (R ^ (2 * (s - t)))⁻¹ (enorm_ne_top (x := u))
+  have h1 := hfin (R ^ (2 * (t - r))) (eNorm_ne_top (x := inclusion F (hrt.trans hts) u))
+  have h2 := hfin (R ^ (2 * (s - t)))⁻¹ (eNorm_ne_top (x := u))
   have := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨h1, h2⟩) key
   rw [ENNReal.toReal_add h1 h2, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal ha,
     ENNReal.toReal_ofReal hb] at this
-  simpa only [ENNReal.toReal_pow, toReal_enorm] using this
+  simpa only [ENNReal.toReal_pow, toReal_eNorm] using this
 
 /-- A path bounded in `H^s` and continuous into `H^r` is continuous into `H^t`, `r ≤ t < s`. -/
 theorem continuousOn_inclusion_of_bounded (hrt : r ≤ t) (hts : t < s) {S : Set ℝ}

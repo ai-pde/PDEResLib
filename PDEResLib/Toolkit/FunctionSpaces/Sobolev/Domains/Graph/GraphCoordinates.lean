@@ -83,9 +83,9 @@ variable (ℓ) (hv : ℓ v = 1)
 /-- **Graph coordinates** `x ↦ (π x, ℓ x)`, `E ≃L[ℝ] ker ℓ × ℝ`, with inverse `(y, t) ↦ y + t • v`;
 here `π = kerProjAlong ℓ hv` is the projection onto `ker ℓ` along `v`. -/
 noncomputable def kerProdEquivAlong : E ≃L[ℝ] LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ :=
-  ContinuousLinearEquiv.equivOfInverse ((kerProjAlong ℓ hv).prod ℓ)
+  ContinuousLinearEquiv.ofContinuousLinearMap ((kerProjAlong ℓ hv).prod ℓ)
     ((LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)).subtypeL.coprod ((ContinuousLinearMap.id ℝ ℝ).smulRight v))
-    (fun x ↦ by simp) (fun p ↦ by ext <;> simp [hv])
+    (ContinuousLinearMap.ext fun p ↦ by ext <;> simp [hv]) (ContinuousLinearMap.ext fun x ↦ by simp)
 
 /-- The graph coordinates of `x` are `(π x, ℓ x)`. -/
 @[simp]
@@ -208,7 +208,7 @@ theorem addHaar_graph_eq_zero [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure]
     (Measure.measure_prod_null hS).2 (Filter.Eventually.of_forall fun y ↦ by
       simp [S, show Prod.mk y ⁻¹' S = {g y} from rfl])
   rw [hset, ← Measure.map_apply (kerProdEquivAlong ℓ hv).continuous.measurable hS, h,
-    Measure.smul_apply, hP, smul_zero]
+    smul_apply, hP, smul_zero]
 
 end Measure
 

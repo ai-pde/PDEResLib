@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChainRuleZero
-import Mathlib.Data.Real.Sign
+import Mathlib.Basic.Real.Sign
 
 /-!
 # Truncation of Sobolev functions
@@ -249,9 +249,9 @@ theorem tendsto_posApproxDeriv (t : ℝ) :
     Tendsto (fun n : ℕ ↦ posApproxDeriv (1 / ((n : ℝ) + 1)) t) atTop
       (𝓝 (if 0 < t then (1 : ℝ) else 0)) := by
   rcases le_or_gt t 0 with ht | ht
-  · rw [if_neg (not_lt.2 ht)]
+  · rw [ite_eq_right (not_lt.2 ht)]
     exact tendsto_const_nhds.congr fun n ↦ (posApproxDeriv_of_nonpos ht).symm
-  · rw [if_pos ht]
+  · rw [ite_eq_left ht]
     have h := (tendsto_const_nhds (x := t)).div (tendsto_absApprox t) (abs_pos.2 ht.ne').ne'
     rw [abs_of_pos ht, div_self ht.ne'] at h
     refine h.congr fun n ↦ ?_
@@ -370,10 +370,10 @@ theorem HasWeakFDeriv.posPart (hu : HasWeakFDeriv μ Ω u Du) :
   refine hu.posPart_aux.congr_ae (ae_of_all _ fun x ↦ rfl) ?_
   filter_upwards [hu.ae_eq_zero_of_eq 0] with x hx
   rcases lt_trichotomy (u x) 0 with h | h | h
-  · simp only [Set.indicator, Set.mem_setOf_eq, if_neg (not_lt.2 h.le), Real.sign_of_neg h]
+  · simp only [Set.indicator, Set.mem_ofPred_eq, ite_eq_right (not_lt.2 h.le), Real.sign_of_neg h]
     module
   · simp [Set.indicator, h, hx h]
-  · simp only [Set.indicator, Set.mem_setOf_eq, if_pos h, Real.sign_of_pos h, one_smul]
+  · simp only [Set.indicator, Set.mem_ofPred_eq, ite_eq_left h, Real.sign_of_pos h, one_smul]
     rw [← two_smul ℝ (Du x), smul_smul]
     norm_num
 
@@ -409,7 +409,7 @@ theorem HasWeakFDeriv.min_const (hu : HasWeakFDeriv μ Ω u Du) (c : ℝ) :
   refine (hu.neg.max_const (-c)).neg.congr_ae (ae_of_all _ fun x ↦ ?_)
     (ae_of_all _ fun x ↦ ?_)
   · simp only [Pi.neg_apply, max_neg_neg, neg_neg]
-  · simp only [Pi.neg_apply, Set.indicator, Set.mem_setOf_eq, neg_lt_neg_iff]
+  · simp only [Pi.neg_apply, Set.indicator, Set.mem_ofPred_eq, neg_lt_neg_iff]
     split_ifs <;> simp
 
 /-- **Double truncation**: if `Du` is a weak differential of `u : E → ℝ` on `Ω`, then
@@ -715,7 +715,7 @@ theorem tendsto_eLpNorm_weakFDeriv_posPart_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
       · have hev : ∀ᶠ m in atTop, t2 m x = 0 := by
           filter_upwards [hx.eventually (gt_mem_nhds h)] with m hm
           have hm : v m x < 0 := hm
-          simp only [t2, step, if_neg (not_lt.2 hm.le), if_neg (not_lt.2 h.le), sub_self,
+          simp only [t2, step, ite_eq_right (not_lt.2 hm.le), ite_eq_right (not_lt.2 h.le), sub_self,
             abs_zero, zero_mul]
         exact tendsto_const_nhds.congr' (hev.mono fun m hm ↦ hm.symm)
       · simp only [t2, hx0 h, norm_zero, mul_zero]
@@ -723,7 +723,7 @@ theorem tendsto_eLpNorm_weakFDeriv_posPart_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
       · have hev : ∀ᶠ m in atTop, t2 m x = 0 := by
           filter_upwards [hx.eventually (lt_mem_nhds h)] with m hm
           have hm : 0 < v m x := hm
-          simp only [t2, step, if_pos hm, if_pos h, sub_self, abs_zero, zero_mul]
+          simp only [t2, step, ite_eq_left hm, ite_eq_left h, sub_self, abs_zero, zero_mul]
         exact tendsto_const_nhds.congr' (hev.mono fun m hm ↦ hm.symm)
   have hlim := ((h1.comp hns).comp hms.tendsto_atTop).add ht2
   rw [add_zero] at hlim
@@ -741,7 +741,7 @@ theorem tendsto_eLpNorm_weakFDeriv_posPart_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
         refine eLpNorm_mono_ae_real hm ?_
         filter_upwards [hm1, hm0] with x hx1 hx0
         rw [hx1, hx0]
-        simp only [t2, step, Set.indicator, Set.mem_setOf_eq]
+        simp only [t2, step, Set.indicator, Set.mem_ofPred_eq]
         have hi := norm_le_insert' (weakFDeriv μ Ω (v m) x) (weakFDeriv μ Ω u₀ x)
         have hn := norm_nonneg (weakFDeriv μ Ω u₀ x)
         have hn' := norm_nonneg (weakFDeriv μ Ω (v m) x - weakFDeriv μ Ω u₀ x)
@@ -827,13 +827,13 @@ theorem MemWkpZero.posPart_sub_const (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemW
     rcases lt_trichotomy (u x) k with h | h | h
     · have hd : Tendsto (fun n ↦ posApproxDeriv (ε n) (u x - k)) atTop _ :=
         tendsto_posApproxDeriv (u x - k)
-      rw [if_neg (not_lt.2 (sub_nonpos.2 h.le))] at hd
+      rw [ite_eq_right (not_lt.2 (sub_nonpos.2 h.le))] at hd
       have := (hd.smul_const (weakFDeriv μ Ω u x)).sub_const (0 : E →L[ℝ] ℝ)
       simpa [Set.indicator, not_lt.2 h.le] using this
     · simp [hx3 h]
     · have hd : Tendsto (fun n ↦ posApproxDeriv (ε n) (u x - k)) atTop _ :=
         tendsto_posApproxDeriv (u x - k)
-      rw [if_pos (sub_pos.2 h)] at hd
+      rw [ite_eq_left (sub_pos.2 h)] at hd
       have := (hd.smul_const (weakFDeriv μ Ω u x)).sub_const (weakFDeriv μ Ω u x)
       simpa [Set.indicator, h] using this
 

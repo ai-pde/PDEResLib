@@ -69,7 +69,7 @@ theorem div3_pair {U U' : R3 → R3} (hU : Differentiable ℝ U) (hU' : Differen
   have h : (fderiv ℝ U' (Q X) : R3 →ₗ[ℝ] R3) =
       Q.toLinearEquiv.conj (fderiv ℝ U X : R3 →ₗ[ℝ] R3) := by
     refine LinearMap.ext fun v ↦ ?_
-    simp only [LinearEquiv.conj_apply, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
       Function.comp_apply, ContinuousLinearMap.coe_coe]
     have := fderiv_vec_pair Q hU hU' hQ X (Q.symm v)
     simp only [LinearIsometryEquiv.apply_symm_apply] at this
@@ -252,7 +252,7 @@ theorem fderiv_rotF (hW : ContDiff ℝ ∞ W) (g : Rot) (X : R3) :
 theorem continuous_fderiv_rotF (hW : ContDiff ℝ ∞ W) (X : R3) :
     Continuous fun g : Rot ↦ fderiv ℝ (rotF (g : R3 →L[ℝ] R3) W) X := by
   simp only [fderiv_rotF hW]
-  exact (CompactParam.continuous_comp continuous_subtype_val
+  exact (CompactParam.continuous_comp continuous_subtypeVal
     ((contDiff_rotF hW).continuous_fderiv (by simp)) X).clm_comp continuous_const
 
 /-- `∂ₖΠW = ∫ ∂ₖ(Q·W) dQ`. -/

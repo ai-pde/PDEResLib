@@ -63,7 +63,7 @@ theorem exists_smallDisplacement_collisionDifferenceCLM (hd : 2 ≤ d) (γ α : 
       (measurable_removeVelocityWeight p (Lp.stronglyMeasurable u).measurable)]
     exact (hBounds u (Lp.stronglyMeasurable u).measurable).2
   have hL (u : H) (v : Vel d) : ENNReal.ofReal (u v ^ 2) = ‖u v‖ₑ ^ (2 : ℕ) := by
-    rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
+    rw [← eNorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
   have hf (u : H) : MemLp (f u) 2 ν := by
     apply (memLp_two_iff_integrable_sq (hfm u).aestronglyMeasurable).2
     refine ⟨((hfm u).pow_const 2).aestronglyMeasurable, ?_⟩

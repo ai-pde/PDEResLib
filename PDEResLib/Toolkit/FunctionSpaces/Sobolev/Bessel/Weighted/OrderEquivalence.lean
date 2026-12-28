@@ -93,7 +93,7 @@ omit [CompleteSpace F] in
 theorem enorm_toLp_smulLeftCLM_bracketWeight (ℓ : ℝ) (g : 𝓢(E, F)) :
     ‖(SchwartzMap.smulLeftCLM F (bracketWeight ℓ) g).toLp 2 (volume : Measure E)‖ₑ =
       eLpNorm (fun x ↦ bracket x ^ ℓ • g x) 2 volume := by
-  rw [Lp.enorm_def]
+  rw [Lp.eNorm_def]
   refine eLpNorm_congr_ae ?_
   filter_upwards [SchwartzMap.coeFn_toLp (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) g)
     two_ne_zero volume]
@@ -106,8 +106,8 @@ omit [InnerProductSpace ℂ F] [CompleteSpace F] in
 theorem norm_le_toReal_mul_of_enorm_le {X Y : Type*} [SeminormedAddCommGroup X]
     [SeminormedAddCommGroup Y] {x : X} {y : Y} {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (h : ‖x‖ₑ ≤ C * ‖y‖ₑ) : ‖x‖ ≤ C.toReal * ‖y‖ := by
-  have := ENNReal.toReal_mono (ENNReal.mul_ne_top hC enorm_ne_top) h
-  rwa [ENNReal.toReal_mul, toReal_enorm, toReal_enorm] at this
+  have := ENNReal.toReal_mono (ENNReal.mul_ne_top hC eNorm_ne_top) h
+  rwa [ENNReal.toReal_mul, toReal_eNorm, toReal_eNorm] at this
 
 end Schwartz
 
@@ -356,13 +356,14 @@ variable (E F m ℓ) in
 /-- **`H^m_ℓ ≃ L²`** via `u ↦ ⟨v⟩^ℓ ⟨D⟩^m u`, a continuous linear equivalence (with inverse
 `k ↦ ⟨D⟩^{-m} ⟨v⟩^{-ℓ} k`): the two orders define the same space with equivalent norms. -/
 def bracketBesselLpₗ : WeightedBesselPotentialSpace E F m ℓ 2 ≃L[ℂ] Lp F 2 (volume : Measure E) :=
-  ContinuousLinearEquiv.equivOfInverse
+  ContinuousLinearEquiv.ofContinuousLinearMap
     { toFun := bracketBesselLp
       map_add' := bracketBesselLp_add
       map_smul' := bracketBesselLp_smul
       cont := (bracketBesselOfBessel m ℓ).continuous.comp (toBesselₗᵢ E F m ℓ 2).continuous }
-    (ofBracketBesselLp m ℓ) (fun u ↦ ofBracketBesselLp_bracketBesselLp u)
-    (fun k ↦ bracketBesselLp_ofBracketBesselLp k)
+    (ofBracketBesselLp m ℓ)
+    (ContinuousLinearMap.ext fun k ↦ bracketBesselLp_ofBracketBesselLp k)
+    (ContinuousLinearMap.ext fun u ↦ ofBracketBesselLp_bracketBesselLp u)
 
 /-- `bracketBesselLpₗ E F m ℓ u` equals `bracketBesselLp u`. -/
 @[simp]

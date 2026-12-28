@@ -171,7 +171,7 @@ theorem restrict_le_smul_measure_restrict {K : Set E} (hK : IsCompact K) (hKΩ :
   refine ⟨(ENNReal.ofReal m)⁻¹, ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hm).ne', ?_⟩
   rw [w.measure_restrict_of_subset μ hK.measurableSet hKΩ]
   refine Measure.le_iff.2 fun s hs ↦ ?_
-  rw [Measure.smul_apply, withDensity_apply _ hs, smul_eq_mul]
+  rw [smul_apply, withDensity_apply _ hs, smul_eq_mul]
   have h1 : ENNReal.ofReal m * (μ.restrict K) s ≤
       ∫⁻ x in s, ENNReal.ofReal (w x) ∂μ.restrict K := by
     rw [← setLIntegral_const]
@@ -190,7 +190,7 @@ theorem measure_restrict_le_smul_restrict {K : Set E} (hK : IsCompact K) (hKΩ :
   refine ⟨ENNReal.ofReal M, ENNReal.ofReal_ne_top, ?_⟩
   rw [w.measure_restrict_of_subset μ hK.measurableSet hKΩ]
   refine Measure.le_iff.2 fun s hs ↦ ?_
-  rw [Measure.smul_apply, withDensity_apply _ hs, smul_eq_mul, ← setLIntegral_const]
+  rw [smul_apply, withDensity_apply _ hs, smul_eq_mul, ← setLIntegral_const]
   refine lintegral_mono_ae ?_
   filter_upwards [ae_restrict_of_ae (s := s) (ae_restrict_mem hK.measurableSet)] with x hx
   exact ENNReal.ofReal_le_ofReal (hMK x hx)
@@ -211,7 +211,7 @@ theorem measure_lt_top_of_isCompact [IsFiniteMeasureOnCompacts μ] {K : Set E} (
     (hKΩ : K ⊆ Ω) : w.measure μ K < ∞ := by
   obtain ⟨c, hc, hle⟩ := w.measure_restrict_le_smul_restrict μ hK hKΩ
   have h := hle K
-  rw [Measure.restrict_apply_self, Measure.smul_apply, Measure.restrict_apply_self,
+  rw [Measure.restrict_apply_self, smul_apply, Measure.restrict_apply_self,
     smul_eq_mul] at h
   exact h.trans_lt (ENNReal.mul_lt_top hc.lt_top hK.measure_lt_top)
 

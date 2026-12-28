@@ -188,7 +188,7 @@ theorem measurableEmbedding_cellRep : MeasurableEmbedding (cellRep : UnitAddToru
   have hs : MeasurableSet {x : d → ℝ | ∀ i, x i ∈ Ioc ((0 : d → ℝ) i) ((0 : d → ℝ) i + 1)} :=
     MeasurableSet.univ_pi' fun i ↦ measurableSet_Ioc
   exact (MeasurableEquiv.toLp 2 (d → ℝ)).measurableEmbedding.comp
-    ((MeasurableEmbedding.subtype_coe hs).comp (measurableEquivPiIoc 0).measurableEmbedding)
+    ((MeasurableEmbedding.subtypeVal hs).comp (measurableEquivPiIoc 0).measurableEmbedding)
 
 /-- `cellRep` maps the measure of `𝕋ᵈ` to Lebesgue measure on `(0, 1]ᵈ`. -/
 theorem measurePreserving_cellRep :
@@ -199,7 +199,7 @@ theorem measurePreserving_cellRep :
   have h2 : MeasurePreserving
       (Subtype.val : {x : d → ℝ // ∀ i, x i ∈ Ioc ((0 : d → ℝ) i) ((0 : d → ℝ) i + 1)} → _)
       (Measure.comap Subtype.val volume) (volume.restrict _) :=
-    ⟨measurable_subtype_coe, map_comap_subtype_coe hs _⟩
+    ⟨measurable_subtypeVal, map_comap_subtypeVal hs _⟩
   have h3 := (PiLp.volume_preserving_toLp d).restrict_preimage_emb
     (MeasurableEquiv.toLp 2 (d → ℝ)).measurableEmbedding
     {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (0 : ℝ) 1}
@@ -227,7 +227,7 @@ theorem measurePreserving_cellRep_add (z : d → ℤ) :
       {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (z i : ℝ) (z i + 1)}) =
       {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (0 : ℝ) 1} := by
     ext x
-    simp only [mem_preimage, mem_setOf_eq, PiLp.add_apply, PoissonSummation.latticePt_apply,
+    simp only [mem_preimage, mem_ofPred_eq, PiLp.add_apply, PoissonSummation.latticePt_apply,
       mem_Ioc]
     refine forall_congr' fun i ↦ ?_
     constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
@@ -290,7 +290,7 @@ theorem quasiMeasurePreserving_toTorus :
 /-- Lifts of a.e. equal functions are a.e. equal. -/
 theorem comp_toTorus_ae_eq {α : Type*} {f g : UnitAddTorus d → α} (h : f =ᵐ[volume] g) :
     f ∘ toTorus =ᵐ[volume] g ∘ toTorus :=
-  quasiMeasurePreserving_toTorus.ae_eq h
+  quasiMeasurePreserving_toTorus.ae_eq_comp h
 
 /-- The finite set of cell indices of the points of norm `≤ R`. -/
 private def cellBox (R : ℝ) : Finset (d → ℤ) := by
@@ -324,7 +324,7 @@ theorem exists_map_toTorus_restrict_le {s : Set (EuclideanSpace ℝ d)}
   obtain ⟨R, hR⟩ := (Metric.isBounded_iff_subset_closedBall 0).1 hs
   refine ⟨(cellBox (d := d) R).card, ENNReal.natCast_ne_top _, Measure.le_iff.2 fun A hA ↦ ?_⟩
   rw [Measure.map_apply measurable_toTorus hA, Measure.restrict_apply (measurable_toTorus hA),
-    Measure.smul_apply, smul_eq_mul]
+    smul_apply, smul_eq_mul]
   have hsub : toTorus ⁻¹' A ∩ s ⊆ ⋃ z ∈ cellBox (d := d) R, toTorus ⁻¹' A ∩ cell z :=
     fun x hx ↦ mem_biUnion (cellIndex_mem_cellBox (by simpa using hR hx.2)) ⟨hx.1, rfl⟩
   calc volume (toTorus ⁻¹' A ∩ s)

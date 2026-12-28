@@ -96,7 +96,7 @@ theorem isLocalSupergraph_iff_orthogonal
       have := mul_nonneg hnv.le (sub_nonneg.2 (not_lt.1 hle))
       linarith [key x]
     · have := mul_nonpos_of_nonneg_of_nonpos hnv.le (sub_nonpos.2 (hsup hx))
-      simp only [mem_setOf_eq]
+      simp only [mem_ofPred_eq]
       linarith [key x]
   · rintro ⟨ν, hν, g, U, hg, hgR, hU, hx₀, hsub, hsup⟩
     have hv : innerSL ℝ ν ν = 1 := by
@@ -120,7 +120,7 @@ theorem isLocalSupergraph_iff_orthogonal
     · exact continuous_const.mul ((hg.comp φ.continuous).sub continuous_const)
     · simp only [key, hℓ] at hx
       exact hx
-    · simp only [mem_setOf_eq, key, hℓ]
+    · simp only [mem_ofPred_eq, key, hℓ]
       exact hsup hx
 
 /-- **Orthogonal form of a graph boundary**, for classes stable under `g ↦ c (g ∘ φ - f)`. -/
@@ -142,7 +142,7 @@ theorem hasLipschitzBoundary_iff_orthogonal :
       Ω ∩ U ⊆ {x | g ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) ≤ ⟪x, ν⟫} := by
   rw [HasLipschitzBoundary, hasGraphBoundary_iff_orthogonal fun _ _ φ f c _ g ⟨L, hL⟩ ↦
     ⟨‖c‖₊ * (L * ‖φ‖₊ + ‖f‖₊),
-      (lipschitzWith_smul c).comp ((hL.comp φ.lipschitz).sub f.lipschitz)⟩]
+      (lipschitzWith_smul c).comp ((hL.comp φ.lipschitzWith).sub f.lipschitzWith)⟩]
   refine forall₂_congr fun _ _ ↦ exists_congr fun ν ↦ and_congr_right fun _ ↦ ?_
   refine exists₂_congr fun g U ↦ ⟨fun ⟨_, hL, h⟩ ↦ ⟨hL, h⟩, fun ⟨hL, h⟩ ↦ ?_⟩
   obtain ⟨L, hL'⟩ := hL

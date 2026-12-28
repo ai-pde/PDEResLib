@@ -110,7 +110,7 @@ theorem isClosed_transport (k : ℝ) : (transport k).IsClosed := by
     (transportMap k).continuous_of_finiteDimensional
   have : ((transport k).graph : Set (E × E)) = {p | p.2 = vec (-(k * p.1 1)) (k * p.1 0)} := by
     ext p
-    simp only [SetLike.mem_coe, LinearPMap.mem_graph_iff, Set.mem_setOf_eq]
+    simp only [SetLike.mem_coe, LinearPMap.mem_graph_iff, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨y, h1, h2⟩
       rw [← h2, ← h1, transport_apply]

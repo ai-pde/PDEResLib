@@ -103,7 +103,7 @@ theorem abs_le_of_tsupport_subset_slab {φ : (Fin d → ℝ) → ℝ} (hφ : Con
       _ ≤ M * (2 * R) := by nlinarith [abs_le.mp hx]
       _ = 2 * R * M := by ring
   · -- x is outside the slab: φ(x) = 0
-    push_neg at hx
+    push Not at hx
     have : x ∉ tsupport φ := fun h ↦ not_le.mpr hx (hsupp h)
     rw [image_eq_zero_of_notMem_tsupport this, abs_zero]
     exact mul_nonneg (mul_nonneg (by norm_num) hR) hM0
@@ -163,7 +163,7 @@ theorem norm_toLp_le_of_baseSet {R : ℝ} (hR : 0 ≤ R) (hUR : U ⊆ {x | |x 0|
     -- Step 1: ‖Df(y)‖ ≤ M a.e., where M = ‖Df‖_{L^∞}
     have hne_top : eLpNorm (↑↑Df) ⊤ (μU d U) ≠ ⊤ := (Lp.memLp Df).eLpNorm_lt_top.ne
     have hae_norm : ∀ᵐ y ∂(μU d U), ‖(Df : (Fin d → ℝ) → ℝ) y‖ ≤ M := by
-      filter_upwards [enorm_ae_le_eLpNormEssSup (↑↑Df) (μU d U)] with y hy
+      filter_upwards [eNorm_ae_le_eLpNormEssSup (↑↑Df) (μU d U)] with y hy
       have h1 : ‖(↑↑Df : (Fin d → ℝ) → ℝ) y‖₊ ≤ (eLpNorm (↑↑Df) ⊤ (μU d U)).toNNReal := by
         rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hne_top]
         rwa [eLpNorm_exponent_top (by fun_prop)]
@@ -178,7 +178,7 @@ theorem norm_toLp_le_of_baseSet {R : ℝ} (hR : 0 ≤ R) (hUR : U ⊆ {x | |x 0|
     intro y
     by_cases hy : y ∈ U
     · -- For y ∈ U: by contradiction — open violation set has positive μU-measure
-      by_contra h_neg; push_neg at h_neg
+      by_contra h_neg; push Not at h_neg
       set S := {z | M < |fderiv ℝ φ z (Pi.single 0 1)|}
       have hS_open : IsOpen S := isOpen_lt continuous_const hfderiv_cont.abs
       have hpos : 0 < (μU d U) (S ∩ U) := by

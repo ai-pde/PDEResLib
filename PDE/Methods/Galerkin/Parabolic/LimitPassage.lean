@@ -108,9 +108,9 @@ lemma galerkin_H1U0_infinite (G : GalerkinBasis d U hU) :
     by_cases hij : i = j
     · subst hij
       have hi : ‖G.w i‖ ≠ 0 := (hne i).ne'
-      rw [if_pos rfl, real_inner_self_eq_norm_sq]
+      rw [ite_eq_left rfl, real_inner_self_eq_norm_sq]
       field_simp
-    · rw [if_neg hij, G.orthogonal_H1 hij, mul_zero, mul_zero]
+    · rw [ite_eq_right hij, G.orthogonal_H1 hij, mul_zero, mul_zero]
   intro hfd
   haveI := hfd
   exact Module.Finite.not_linearIndependent_of_infinite _ horth.linearIndependent
@@ -169,9 +169,9 @@ lemma galerkin_H1U0_dual_infinite (G : GalerkinBasis d U hU) :
     by_cases hij : i = j
     · subst hij
       have hi : ‖G.w i‖ ≠ 0 := (hne i).ne'
-      rw [if_pos rfl, real_inner_self_eq_norm_sq]
+      rw [ite_eq_left rfl, real_inner_self_eq_norm_sq]
       field_simp
-    · rw [if_neg hij, G.orthogonal_H1 hij, mul_zero, mul_zero]
+    · rw [ite_eq_right hij, G.orthogonal_H1 hij, mul_zero, mul_zero]
   intro hfd
   haveI := hfd
   exact Module.Finite.not_linearIndependent_of_infinite _ horth.linearIndependent
@@ -581,10 +581,10 @@ lemma galerkinProj_basis (G : GalerkinBasis d U hU) {m : ℕ} (k : Fin m) :
   rw [Finset.sum_eq_single k
     (fun j _ hjk ↦ by
       rw [hcoef j,
-        if_neg (show ¬((k : ℕ) = (j : ℕ)) from fun h ↦ hjk (Fin.val_injective h).symm),
+        ite_eq_right (show ¬((k : ℕ) = (j : ℕ)) from fun h ↦ hjk (Fin.val_injective h).symm),
         zero_smul])
     (fun hk ↦ absurd (Finset.mem_univ k) hk)]
-  rw [hcoef k, if_pos rfl, one_smul]
+  rw [hcoef k, ite_eq_left rfl, one_smul]
 
 /-- Galerkin identity for basis functions (pairing form).For a solution of the finite
 Galerkin ODE, the `L²`-pairing of `u'ₘ` against a basis vector `wₖ` (`k < m`) plus the bilinear

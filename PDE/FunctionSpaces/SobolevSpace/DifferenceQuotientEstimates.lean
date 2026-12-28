@@ -206,10 +206,10 @@ theorem integrable_shear (hU : MeasurableSet U) (hinv : IsTranslationInvariant U
     Integrable (fun p : (Fin d → ℝ) × ℝ ↦ w (p.1 + Pi.single k (p.2 * h)))
       ((μU d U).prod unitMeasure) := by
   refine ⟨(hw.comp_measurable (measurable_shear h)).aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
-  have := lintegral_shear hU hinv h (F := fun x ↦ ‖w x‖ₑ) hw.enorm
+  rw [hasFiniteIntegral_iff_eNorm]
+  have := lintegral_shear hU hinv h (F := fun x ↦ ‖w x‖ₑ) hw.eNorm
   rw [this]
-  exact hasFiniteIntegral_iff_enorm.mp hwi.2
+  exact hasFiniteIntegral_iff_eNorm.mp hwi.2
 
 theorem integrable_fst_prod_unit {w : (Fin d → ℝ) → ℝ} (hwi : Integrable w (μU d U)) :
     Integrable (fun p : (Fin d → ℝ) × ℝ ↦ w p.1) ((μU d U).prod unitMeasure) :=
@@ -291,8 +291,8 @@ theorem locallyIntegrableOn_avgTranslate (hU : IsOpen U) (hinv : IsTranslationIn
     have hm : AEMeasurable (fun p : (Fin d → ℝ) × ℝ ↦ ‖v (p.1 + Pi.single k (p.2 * h))‖ₑ)
         ((volume.restrict C).prod unitMeasure) := by
       have hs := measurable_shear (k := k) h
-      exact (hv.enorm.comp hs).aemeasurable
-    rw [hasFiniteIntegral_iff_enorm, lintegral_prod_symm _ hm]
+      exact (hv.eNorm.comp hs).aemeasurable
+    rw [hasFiniteIntegral_iff_eNorm, lintegral_prod_symm _ hm]
     calc ∫⁻ t, (∫⁻ x in C, ‖v (x + Pi.single k (t * h))‖ₑ) ∂unitMeasure
         ≤ ∫⁻ _t, (∫⁻ x in K, ‖v x‖ₑ) ∂unitMeasure := by
           refine lintegral_mono_ae ?_
@@ -300,7 +300,7 @@ theorem locallyIntegrableOn_avgTranslate (hU : IsOpen U) (hinv : IsTranslationIn
           exact lintegral_restrict_comp_add_le (F := fun x ↦ ‖v x‖ₑ) hKc.measurableSet (Pi.single k (t * h))
             (fun x hx ↦ ⟨(x, t), ⟨hx, Ioc_subset_Icc_self ht⟩, rfl⟩)
       _ = ∫⁻ x in K, ‖v x‖ₑ := by rw [lintegral_const, measure_univ, mul_one]
-      _ < ⊤ := hasFiniteIntegral_iff_enorm.mp hvK.2
+      _ < ⊤ := hasFiniteIntegral_iff_eNorm.mp hvK.2
   exact hint.integral_prod_left
 
 /-! ## Discrete integration by parts -/
@@ -493,8 +493,8 @@ theorem enorm_integral_rpow_le {α : Type*} [MeasurableSpace α] {μ : Measure �
     [IsProbabilityMeasure μ] {G : α → ℝ} (hG : AEStronglyMeasurable G μ) {p : ℝ} (hp : 1 ≤ p) :
     ‖∫ t, G t ∂μ‖ₑ ^ p ≤ ∫⁻ t, ‖G t‖ₑ ^ p ∂μ :=
   calc ‖∫ t, G t ∂μ‖ₑ ^ p ≤ (∫⁻ t, ‖G t‖ₑ ∂μ) ^ p :=
-        ENNReal.rpow_le_rpow (enorm_integral_le_lintegral_enorm _) (by linarith)
-    _ ≤ ∫⁻ t, ‖G t‖ₑ ^ p ∂μ := lintegral_pow_le_of_probability measure_univ hG.enorm hp
+        ENNReal.rpow_le_rpow (eNorm_integral_le_lintegral_eNorm _) (by linarith)
+    _ ≤ ∫⁻ t, ‖G t‖ₑ ^ p ∂μ := lintegral_pow_le_of_probability measure_univ hG.eNorm hp
 
 theorem lintegral_rpow_avgTranslate_le (hU : MeasurableSet U) (hinv : IsTranslationInvariant U k)
     {v : (Fin d → ℝ) → ℝ} (hv : StronglyMeasurable v) (h : ℝ) {p : ℝ} (hp : 1 ≤ p) :
@@ -509,13 +509,13 @@ theorem lintegral_rpow_avgTranslate_le (hU : MeasurableSet U) (hinv : IsTranslat
   have hm : AEMeasurable (fun q : (Fin d → ℝ) × ℝ ↦ ‖v (q.1 + Pi.single k (q.2 * h))‖ₑ ^ p)
       ((μU d U).prod unitMeasure) := by
     have hs := measurable_shear (k := k) h
-    exact ((hv.enorm.pow_const p).comp hs).aemeasurable
+    exact ((hv.eNorm.pow_const p).comp hs).aemeasurable
   have h2 : ∫⁻ q, ‖v (q.1 + Pi.single k (q.2 * h))‖ₑ ^ p ∂((μU d U).prod unitMeasure)
       = ∫⁻ x, ∫⁻ t, ‖v (x + Pi.single k (t * h))‖ₑ ^ p ∂unitMeasure ∂(μU d U) :=
     lintegral_prod _ hm
   have h3 : ∫⁻ q, ‖v (q.1 + Pi.single k (q.2 * h))‖ₑ ^ p ∂((μU d U).prod unitMeasure)
       = ∫⁻ x, ‖v x‖ₑ ^ p ∂(μU d U) :=
-    lintegral_shear hU hinv h (F := fun x ↦ ‖v x‖ₑ ^ p) (hv.enorm.pow_const p)
+    lintegral_shear hU hinv h (F := fun x ↦ ‖v x‖ₑ ^ p) (hv.eNorm.pow_const p)
   rw [← h3, h2]
   exact lintegral_mono h1
 
@@ -536,8 +536,8 @@ theorem eLpNorm_avgTranslate_le (hU : MeasurableSet U) (hinv : IsTranslationInva
     have := ENNReal.toReal_mono hpt hp1
     rwa [ENNReal.toReal_one] at this
   rw [eLpNorm_eq_eLpNorm' hp0 hpt (stronglyMeasurable_avgTranslate hv h).aestronglyMeasurable,
-    eLpNorm_eq_eLpNorm' hp0 hpt hv.aestronglyMeasurable, eLpNorm'_eq_lintegral_enorm,
-    eLpNorm'_eq_lintegral_enorm]
+    eLpNorm_eq_eLpNorm' hp0 hpt hv.aestronglyMeasurable, eLpNorm'_eq_lintegral_eNorm,
+    eLpNorm'_eq_lintegral_eNorm]
   exact ENNReal.rpow_le_rpow (lintegral_rpow_avgTranslate_le hU hinv hv h hp1') (by positivity)
 
 /-- Pointwise Jensen bound for `avgTranslate h k v x − v x` (with the convention that a
@@ -563,14 +563,14 @@ theorem enorm_avgTranslate_sub_rpow_le {v : (Fin d → ℝ) → ℝ} (hv : Stron
       have hlt : ∫⁻ t, ‖v (x + Pi.single k (t * h)) - v x‖ₑ ^ p ∂unitMeasure < ⊤ :=
         lt_top_iff_ne_top.mpr hne
       have h1 : (∫⁻ t, ‖v (x + Pi.single k (t * h)) - v x‖ₑ ∂unitMeasure) ^ p < ⊤ :=
-        lt_of_le_of_lt (lintegral_pow_le_of_probability measure_univ hmeas'.enorm hp) hlt
+        lt_of_le_of_lt (lintegral_pow_le_of_probability measure_univ hmeas'.eNorm hp) hlt
       have h2 : ∫⁻ t, ‖v (x + Pi.single k (t * h)) - v x‖ₑ ∂unitMeasure < ⊤ := by
         by_contra h2
         rw [not_lt, top_le_iff] at h2
         rw [h2, ENNReal.top_rpow_of_pos (by linarith)] at h1
         exact lt_irrefl _ h1
       have hint2 : Integrable (fun t ↦ v (x + Pi.single k (t * h)) - v x) unitMeasure :=
-        ⟨hmeas', hasFiniteIntegral_iff_enorm.mpr h2⟩
+        ⟨hmeas', hasFiniteIntegral_iff_eNorm.mpr h2⟩
       have := hint2.add (integrable_const (v x))
       exact hint (this.congr (Eventually.of_forall fun t ↦ by simp))
     rw [htop]; exact le_top
@@ -632,12 +632,12 @@ theorem tendsto_eLpNorm_avgTranslate_sub (hU : IsOpen U) (hinv : IsTranslationIn
         _ < δ := hh
     have h1 := hδ hth
     rw [eLpNorm_eq_eLpNorm' hp0 hpt (by fun_prop)] at h1
-    rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' hq0]
+    rw [lintegral_rpow_eNorm_eq_rpow_eLpNorm' hq0]
     exact ENNReal.rpow_le_rpow h1 hq0.le
   have hm : AEMeasurable
       (fun z : (Fin d → ℝ) × ℝ ↦ ‖v (z.1 + Pi.single k (z.2 * h)) - v z.1‖ₑ ^ p.toReal)
       ((μU d U).prod unitMeasure) :=
-    (((hv.comp_measurable (measurable_shear h)).sub (hv.comp_measurable measurable_fst)).enorm.pow_const
+    (((hv.comp_measurable (measurable_shear h)).sub (hv.comp_measurable measurable_fst)).eNorm.pow_const
       p.toReal).aemeasurable
   have hb1 : ∫⁻ x, ‖avgTranslate h k v x - v x‖ₑ ^ p.toReal ∂(μU d U)
       ≤ ∫⁻ x, ∫⁻ t, ‖v (x + Pi.single k (t * h)) - v x‖ₑ ^ p.toReal ∂unitMeasure ∂(μU d U) :=
@@ -657,7 +657,7 @@ theorem tendsto_eLpNorm_avgTranslate_sub (hU : IsOpen U) (hinv : IsTranslationIn
     hb1.trans (hb2 ▸ hb3)
   have hsm : AEStronglyMeasurable (fun x ↦ avgTranslate h k v x - v x) (μU d U) :=
     ((stronglyMeasurable_avgTranslate (k := k) hv h).sub hv).aestronglyMeasurable
-  rw [eLpNorm_eq_eLpNorm' hp0 hpt hsm, eLpNorm'_eq_lintegral_enorm]
+  rw [eLpNorm_eq_eLpNorm' hp0 hpt hsm, eLpNorm'_eq_lintegral_eNorm]
   calc (∫⁻ x, ‖avgTranslate h k v x - v x‖ₑ ^ p.toReal ∂(μU d U)) ^ (1 / p.toReal)
       ≤ (ε ^ p.toReal) ^ (1 / p.toReal) := ENNReal.rpow_le_rpow hbound (by positivity)
     _ = ε := by rw [← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne', ENNReal.rpow_one]

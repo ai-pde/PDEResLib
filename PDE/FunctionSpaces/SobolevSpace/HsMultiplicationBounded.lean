@@ -285,10 +285,10 @@ theorem weight_mul_enorm_fourier_mul_le {q : V → ℂ} (hq : Integrable q) (f :
   rw [fourier_mul_eq_convolution hq f ξ]
   calc SchwartzHs.weight (s / 2) ξ * ‖∫ ζ, q ζ * 𝓕 (f : V → ℂ) (ξ - ζ)‖ₑ
       ≤ SchwartzHs.weight (s / 2) ξ * ∫⁻ ζ, ‖q ζ * 𝓕 (f : V → ℂ) (ξ - ζ)‖ₑ :=
-        mul_le_mul_right (enorm_integral_le_lintegral_enorm _) _
+        mul_le_mul_right (eNorm_integral_le_lintegral_eNorm _) _
     _ = ∫⁻ ζ, SchwartzHs.weight (s / 2) ξ * (‖q ζ‖ₑ * ‖𝓕 (f : V → ℂ) (ξ - ζ)‖ₑ) := by
         rw [← lintegral_const_mul' _ _ (weight_ne_top _ _)]
-        simp only [enorm_mul]
+        simp only [eNorm_mul]
     _ ≤ ∫⁻ ζ, ENNReal.ofReal (2 ^ (|s| / 2)) *
           ((SchwartzHs.weight (|s| / 2) ζ * ‖q ζ‖ₑ) *
             (SchwartzHs.weight (s / 2) (ξ - ζ) * ‖𝓕 (f : V → ℂ) (ξ - ζ)‖ₑ)) := by
@@ -312,9 +312,9 @@ theorem hsENormSqFn_mul_le {a s : ℝ} (hs : |s| ≤ a) {q : V → ℂ} (hq : In
         SchwartzHs.hsENormSq s f := by
   set K : V → ℝ≥0∞ := fun ζ ↦ SchwartzHs.weight (|s| / 2) ζ * ‖q ζ‖ₑ with hK
   set F : V → ℝ≥0∞ := fun η ↦ SchwartzHs.weight (s / 2) η * ‖𝓕 (f : V → ℂ) η‖ₑ with hF
-  have hKm : AEMeasurable K := (measurable_weight _).aemeasurable.mul hq.aemeasurable.enorm
+  have hKm : AEMeasurable K := (measurable_weight _).aemeasurable.mul hq.aemeasurable.eNorm
   have hFm : Measurable F :=
-    (measurable_weight _).mul ((𝓕 f).continuous.measurable.enorm)
+    (measurable_weight _).mul ((𝓕 f).continuous.measurable.eNorm)
   -- the `L¹` norm of the kernel
   have hKint : ∫⁻ ζ, K ζ ≤ ENNReal.ofReal (∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) := by
     rw [ofReal_integral_eq_lintegral_ofReal hqa

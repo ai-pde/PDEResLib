@@ -32,7 +32,7 @@ theorem deriv_pipeFactor (hμ : 2 ≤ μ) (j i : Fin d) :
   · subst hij
     have : pipeFactor P μ i i = fun _ ↦ 1 := funext (pipeFactor_self P μ i)
     simp [this]
-  · simp only [if_neg hij]
+  · simp only [ite_eq_right hij]
     have hfun : pipeFactor P μ j i = pbump μ P.φ ∘ fun t ↦ t - (j : ℝ) / d := by
       funext s; exact pipeFactor_of_ne P μ hij s
     have hd : HasDerivAt (pbump μ P.φ) (deriv (pbump μ P.φ) (t - (j : ℝ) / d)) (t - (j : ℝ) / d) :=
@@ -85,11 +85,11 @@ theorem pd_pipe_apply_of_ne (hμ : 2 ≤ μ) {j l : Fin d} (hlj : l ≠ j) (x : 
 theorem prod_two_ite (A c : ℝ) {j l : Fin d} (hlj : l ≠ j) :
     (∏ i : Fin d, if i = l then A else if i = j then 1 else c) = A * c ^ (d - 2) := by
   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ l)]
-  simp only [if_true]
+  simp only [ite_true]
   congr 1
   have hj : j ∈ Finset.univ.erase l := Finset.mem_erase.2 ⟨hlj.symm, Finset.mem_univ j⟩
   rw [← Finset.mul_prod_erase _ _ hj]
-  simp only [if_neg hlj.symm, if_true, one_mul]
+  simp only [ite_eq_right hlj.symm, ite_true, one_mul]
   rw [Finset.prod_congr rfl fun i hi ↦ ?_, Finset.prod_const, Finset.card_erase_of_mem hj,
     Finset.card_erase_of_mem (Finset.mem_univ l), Finset.card_univ, Fintype.card_fin]
   · rfl
@@ -124,7 +124,7 @@ theorem integral_abs_pd_pipe_rpow (hμ : 2 ≤ μ) {j l : Fin d} (hlj : l ≠ j)
     intro i
     by_cases hil : i = l
     · subst hil
-      simp only [hgdef, if_true]
+      simp only [hgdef, ite_true]
       have : ∀ t, |μ * pbump μ (deriv P.φ) (t - (j : ℝ) / d)| ^ r
           = μ ^ r * |pbump μ (deriv P.φ) (t - (j : ℝ) / d)| ^ r := by
         intro t
@@ -133,7 +133,7 @@ theorem integral_abs_pd_pipe_rpow (hμ : 2 ≤ μ) {j l : Fin d} (hlj : l ≠ j)
       rw [integral_const_mul, integral_Ico_eq_integral_Icc,
         integral_Icc_comp_pbump_sub (deriv P.φ) ((j : ℝ) / d) (fun t ↦ |t| ^ r),
         pbump.integral_Icc_comp P.deriv_continuous P.deriv_support_subset (by linarith) hG hG0]
-    · simp only [hgdef, if_neg hil]
+    · simp only [hgdef, ite_eq_right hil]
       rw [integral_Ico_pipeFactor P hμ j i (G := fun t ↦ |t| ^ r) hG hG0]
       by_cases hij : i = j <;> simp [hij, Real.one_rpow]
   simp_rw [hval]

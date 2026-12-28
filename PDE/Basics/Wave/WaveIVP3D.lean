@@ -254,12 +254,12 @@ noncomputable def sphericalWave (F : ℝ → ℝ) : EuclideanSpace ℝ (Fin 3) �
 /-- Away from the origin the spherical wave is given by the two-profile
 radial formula `(F(t + ‖x‖) - F(t - ‖x‖)) / ‖x‖`. -/
 theorem sphericalWave_apply_of_ne_zero (F : ℝ → ℝ) {x : E3} (hx : x ≠ 0) (t : ℝ) :
-    sphericalWave F x t = (F (t + ‖x‖) - F (t - ‖x‖)) / ‖x‖ := if_neg hx
+    sphericalWave F x t = (F (t + ‖x‖) - F (t - ‖x‖)) / ‖x‖ := ite_eq_right hx
 
 /-- At the origin the spherical wave takes its limiting value `2 F'(t)`. -/
 @[simp]
 theorem sphericalWave_apply_zero (F : ℝ → ℝ) (t : ℝ) :
-    sphericalWave F 0 t = 2 * deriv F t := if_pos rfl
+    sphericalWave F 0 t = 2 * deriv F t := ite_eq_left rfl
 
 /-- **Integral representation of the spherical wave.** For a `C¹` profile `F`,
 the spherical wave equals the average `∫ θ in -1..1, F'(t + θ ‖x‖)` at every

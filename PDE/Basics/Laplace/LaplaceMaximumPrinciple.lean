@@ -68,7 +68,7 @@ theorem maximum_principle {u : E → ℝ} {Ω : Set E}
     ∀ x ∈ Ω, u x = u x₀ := by
   let S := {x ∈ Ω | u x = u x₀}
   have h_cont_subtype : Continuous (u ∘ ((↑) : Ω → E)) :=
-    continuousOn_iff_continuous_restrict.mp (h_cont.mono subset_closure)
+    continuousOn_iff_continuous_domRestrict.mp (h_cont.mono subset_closure)
   have h_closed_in : IsClosed (((↑) : Ω → E) ⁻¹' S) := by
     have h_eq : (((↑) : Ω → E) ⁻¹' S) = (u ∘ (↑)) ⁻¹' {u x₀} := by ext; simp [S]
     exact h_eq ▸ IsClosed.preimage h_cont_subtype isClosed_singleton
@@ -88,7 +88,7 @@ theorem maximum_principle {u : E → ℝ} {Ω : Set E}
     have h_const := strong_mp_on_ball u Ω x (ε / 2) h_open (by positivity) h_cball h_smooth h_harmonic h_max_local
     exact ⟨h_cball (Metric.ball_subset_closedBall hy), Eq.trans (h_const y (Metric.ball_subset_closedBall hy)) hx_eq⟩
   have h_clopen : IsClopen (((↑) : Ω → E) ⁻¹' S) :=
-    ⟨h_closed_in, h_open_S.preimage continuous_subtype_val⟩
+    ⟨h_closed_in, h_open_S.preimage continuous_subtypeVal⟩
   have h_univ : (((↑) : Ω → E) ⁻¹' S) = Set.univ := by
     haveI : PreconnectedSpace Ω := isPreconnected_iff_preconnectedSpace.mp h_connected.isPreconnected
     rcases isClopen_iff.mp h_clopen with h_empty | h_univ_eq

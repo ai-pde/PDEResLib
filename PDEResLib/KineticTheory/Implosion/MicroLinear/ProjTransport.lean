@@ -851,7 +851,7 @@ theorem integrable_of_sq_bound (η : ℝ) {F : Vel 3 → ℝ} (hF : AEStronglyMe
       (ENNReal.ofReal (bracket X ^ η) * S X + ENNReal.ofReal (bracket X ^ η) * A X) := by
     intro X
     have hJ : 0 ≤ bracket X ^ η := Real.rpow_nonneg (bracket_pos X).le _
-    rw [enorm_mul, Real.enorm_eq_ofReal hJ, Real.enorm_eq_ofReal_abs]
+    rw [eNorm_mul, Real.eNorm_eq_ofReal hJ, Real.eNorm_eq_ofReal_abs]
     have h1 : ENNReal.ofReal |F X| = ENNReal.ofReal (F X ^ 2) ^ (1 / 2 : ℝ) := by
       rw [ENNReal.ofReal_rpow_of_nonneg (sq_nonneg _) (by norm_num), ← Real.sqrt_eq_rpow,
         Real.sqrt_sq_eq_abs]

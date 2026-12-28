@@ -505,7 +505,7 @@ theorem ddL_one (l : List (Vel 3 × Vel 3)) : ddL l one = if l = [] then one els
   | cons u l ih =>
     have h0 : ∀ c : ℝ, dd u (fun _ _ ↦ c) = 0 := fun c ↦ by
       funext X V; show fderiv ℝ (fun _ ↦ c) (X, V) u = 0; simp
-    rw [if_neg (List.cons_ne_nil u l), ddL_cons, ih]
+    rw [ite_eq_right (List.cons_ne_nil u l), ddL_cons, ih]
     split_ifs
     · exact h0 1
     · exact h0 0
@@ -518,9 +518,9 @@ theorem UB_one (B : Background) (n : ℕ) :
   unfold Dt
   rw [ddL_one]
   by_cases ht : t.map ed = []
-  · rw [if_pos ht, List.map_eq_nil_iff.1 ht]
+  · rw [ite_eq_left ht, List.map_eq_nil_iff.1 ht]
     simp [wt, one, aX, aV, MI.abs]
-  · rw [if_neg ht]; simp
+  · rw [ite_eq_right ht]; simp
 
 omit s in
 /-- The normalized velocity coordinate satisfies the uniform derivative bounds with its indicated

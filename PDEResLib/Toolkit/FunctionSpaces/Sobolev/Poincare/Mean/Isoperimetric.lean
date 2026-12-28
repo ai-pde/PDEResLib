@@ -80,7 +80,7 @@ theorem exists_isoperimetric_of_measurable (μ : Measure E) [μ.IsAddHaarMeasure
         = ∫⁻ x in B, A'.indicator (fun _ ↦ ENNReal.ofReal (h - k)) x ∂μ := by
           rw [lintegral_indicator_const hA'm, Measure.restrict_apply hA'm]
           congr 2
-          ext y; simp only [mem_setOf_eq, mem_inter_iff, A']; exact and_comm
+          ext y; simp only [mem_ofPred_eq, mem_inter_iff, A']; exact and_comm
       _ ≤ ∫⁻ x in B, ‖w x‖ₑ ∂μ := lintegral_mono fun x ↦ by
           by_cases hx : x ∈ A'
           · rw [indicator_of_mem hx]
@@ -88,7 +88,7 @@ theorem exists_isoperimetric_of_measurable (μ : Measure E) [μ.IsAddHaarMeasure
             have : w x = h - k := by
               simp only [w, max_eq_left (by linarith : (0 : ℝ) ≤ u x - k)]
               exact min_eq_right (by linarith)
-            rw [this, Real.enorm_of_nonneg (by linarith)]
+            rw [this, Real.eNorm_of_nonneg (by linarith)]
           · rw [indicator_of_notMem hx]; exact bot_le
   -- the gradient of `w`
   have hDw : eLpNorm (weakFDeriv μ B w) 1 (μ.restrict B) =

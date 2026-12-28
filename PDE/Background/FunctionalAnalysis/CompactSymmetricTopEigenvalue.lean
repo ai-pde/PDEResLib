@@ -62,7 +62,7 @@ theorem exists_eigenvector_norm (T : E →L[ℝ] E) (hc : IsCompactOperator T)
     (hs : (T : E →ₗ[ℝ] E).IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪T x, x⟫_ℝ) (hT : T ≠ 0) :
     ∃ x : E, ‖x‖ = 1 ∧ T x = ‖T‖ • x := by
   have hsa : IsSelfAdjoint T := hs.isSelfAdjoint
-  have hrad : spectralRadius ℝ T = ‖T‖₊ := ContinuousLinearMap.spectralRadius_eq_nnnorm T hsa
+  have hrad : spectralRadius ℝ T = ‖T‖₊ := ContinuousLinearMap.spectralRadius_eq_eNorm T hsa
   -- the spectrum is nonempty since `‖T‖ ≠ 0`
   have hne : (spectrum ℝ T).Nonempty := by
     by_contra h
@@ -70,8 +70,8 @@ theorem exists_eigenvector_norm (T : E →L[ℝ] E) (hc : IsCompactOperator T)
     have h0 : spectralRadius ℝ T = 0 := by
       rw [spectralRadius_eq_of_unital, hempty]; simp
     rw [hrad] at h0
-    exact hT (nnnorm_eq_zero.mp (by exact_mod_cast h0))
-  obtain ⟨k, hk, hkrad⟩ := spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty hne
+    exact hT (nnNorm_eq_zero.mp (by exact_mod_cast h0))
+  obtain ⟨k, hk, hkrad⟩ := exists_eNorm_spectrum_eq_spectralRadius_of_nonempty hne
   rw [hrad] at hkrad
   have hknorm : ‖k‖ = ‖T‖ := by
     have : ‖k‖₊ = ‖T‖₊ := ENNReal.coe_injective hkrad

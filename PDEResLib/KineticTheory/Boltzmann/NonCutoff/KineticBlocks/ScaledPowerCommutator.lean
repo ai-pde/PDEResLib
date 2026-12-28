@@ -33,11 +33,11 @@ theorem rpow_neg_le_scaledPowerCommutatorRate {b N : ℝ} (hN : 1 ≤ N) :
   N ^ (-b) ≤ powerRate b N := by
   rcases lt_trichotomy b 1 with hb | hb | hb
   · simp [hb]
-  · rw [hb, if_neg (lt_irrefl _), if_pos rfl, Real.rpow_neg_one]
+  · rw [hb, ite_eq_right (lt_irrefl _), ite_eq_left rfl, Real.rpow_neg_one]
     refine le_mul_of_one_le_right (by positivity) ?_
     simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt (by linarith [Real.log_nonneg hN] :
       1 ≤ 1 + Real.log N)
-  · rw [if_neg hb.not_gt, if_neg hb.ne', ← Real.rpow_neg_one]
+  · rw [ite_eq_right hb.not_gt, ite_eq_right hb.ne', ← Real.rpow_neg_one]
     exact Real.rpow_le_rpow_of_exponent_le hN (by linarith)
 
 /-- One power majorant across the three regimes, with the critical
@@ -46,10 +46,10 @@ theorem scaledPowerCommutatorRate_le_rpow {b N : ℝ} (hN : 1 ≤ N) :
     powerRate b N ≤ 2 * N ^ (-min b (3 / 4)) := by
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
   rcases lt_trichotomy b 1 with hb | rfl | hb
-  · rw [if_pos hb]
+  · rw [ite_eq_left hb]
     exact (Real.rpow_le_rpow_of_exponent_le hN (neg_le_neg (min_le_left _ _))).trans
       (le_mul_of_one_le_left (by positivity) (by norm_num))
-  · rw [if_neg (lt_irrefl _), if_pos rfl, min_eq_right (by norm_num : (3 / 4 : ℝ) ≤ 1)]
+  · rw [ite_eq_right (lt_irrefl _), ite_eq_left rfl, min_eq_right (by norm_num : (3 / 4 : ℝ) ≤ 1)]
     have hNhalf : 1 ≤ N ^ (1 / 2 : ℝ) := Real.one_le_rpow hN (by norm_num)
     have hlog := Real.log_le_rpow_div hN₀.le (show 0 < (1 / 2 : ℝ) by norm_num)
     have hlog' : 1 + Real.log N ≤ 4 * N ^ (1 / 2 : ℝ) := by linarith
@@ -65,7 +65,7 @@ theorem scaledPowerCommutatorRate_le_rpow {b N : ℝ} (hN : 1 ≤ N) :
         have hh := Real.rpow_add hN₀ (-1) ((1 / 2 : ℝ) * (1 / 2))
         rw [← mul_left_comm, ← hh]
         norm_num
-  · rw [if_neg hb.not_gt, if_neg hb.ne', min_eq_right (by linarith : (3 / 4 : ℝ) ≤ b),
+  · rw [ite_eq_right hb.not_gt, ite_eq_right hb.ne', min_eq_right (by linarith : (3 / 4 : ℝ) ≤ b),
       ← Real.rpow_neg_one]
     exact (Real.rpow_le_rpow_of_exponent_le hN (by norm_num)).trans
       (le_mul_of_one_le_left (by positivity) (by norm_num))
@@ -83,10 +83,10 @@ theorem scaledPowerCommutatorRate_le_rpow_of_lt_one {b r : ℝ} (hrb : r ≤ b) 
   refine ⟨C, (zero_le_one : (0 : ℝ) ≤ 1).trans hC, fun {N} hN ↦ ?_⟩
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
   rcases lt_trichotomy b 1 with hb | rfl | hb
-  · rw [if_pos hb]
+  · rw [ite_eq_left hb]
     exact (Real.rpow_le_rpow_of_exponent_le hN (neg_le_neg hrb)).trans
       (le_mul_of_one_le_left (by positivity) hC)
-  · rw [if_neg (lt_irrefl _), if_pos rfl]
+  · rw [ite_eq_right (lt_irrefl _), ite_eq_left rfl]
     have hNδ : 1 ≤ N ^ δ := Real.one_le_rpow hN hδ.le
     have hl : 1 + Real.log N ≤ (1 + δ⁻¹) * N ^ δ := by
       have H := Real.log_le_rpow_div hN₀.le hδ
@@ -97,7 +97,7 @@ theorem scaledPowerCommutatorRate_le_rpow_of_lt_one {b r : ℝ} (hrb : r ≤ b) 
     rw [← Real.rpow_neg_one, mul_left_comm, ← Real.rpow_add hN₀]
     have hexp : -1 + δ * (1 / 2) = -r := by dsimp [δ]; ring
     rw [hexp]
-  · rw [if_neg hb.not_gt, if_neg hb.ne', ← Real.rpow_neg_one]
+  · rw [ite_eq_right hb.not_gt, ite_eq_right hb.ne', ← Real.rpow_neg_one]
     exact (Real.rpow_le_rpow_of_exponent_le hN (by linarith)).trans
       (le_mul_of_one_le_left (by positivity) hC)
 
@@ -226,12 +226,12 @@ theorem exists_eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le
   have hF : 0 ≤ F := by
     unfold F
     rcases lt_trichotomy q 0 with hq | hq | hq
-    · rw [if_neg hq.ne]
+    · rw [ite_eq_right hq.ne]
       exact div_nonneg_of_nonpos (sub_nonpos.mpr
         (Real.rpow_le_rpow_of_nonpos hr hrR hq.le)) hq.le
-    · rw [if_pos hq]
+    · rw [ite_eq_left hq]
       exact Real.log_nonneg ((le_div_iff₀ hr).2 (by simpa using hrR))
-    · rw [if_neg hq.ne']
+    · rw [ite_eq_right hq.ne']
       exact div_nonneg (sub_nonneg.mpr
         (Real.rpow_le_rpow hr.le hrR hq.le)) hq.le
   have h := eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le m hN₀ (a := a) (γ := γ) hrR hφ hM
@@ -306,13 +306,13 @@ theorem exists_eLpNorm_scaledKernel_localizedPower_sub_le
   by_cases hp₁ : p ≤ 1
   · refine ⟨C₁, hC₁, fun N hN ↦ ?_⟩
     have h := hcomm N hN
-    simp only [if_pos hp₁] at h
+    simp only [ite_eq_left hp₁] at h
     exact h.trans (h₁ N hN)
   · obtain ⟨C₂, hC₂, h₂⟩ := hB p γ (le_of_lt (lt_of_not_ge hp₁)) hγ (by dsimp [b]; ring)
     refine ⟨ENNReal.ofReal p * (C₁ + C₂), ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (ENNReal.add_ne_top.mpr ⟨hC₁, hC₂⟩), fun N hN ↦ ?_⟩
     refine (hcomm N hN).trans ?_
-    simp only [if_neg hp₁]
+    simp only [ite_eq_right hp₁]
     change ENNReal.ofReal p * (B 1 (γ + p - 1) N hN + B p γ N hN) ≤
       ENNReal.ofReal p * (C₁ + C₂) * F N
     rw [mul_assoc, add_mul]
@@ -430,7 +430,7 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
   by_cases hp₁ : p ≤ 1
   · refine ⟨C 1 q, D 1 q, hC 1 q zero_le_one, hD 1 q zero_le_one, fun N hN ↦ ?_⟩
     obtain ⟨B₁, B₂, h₁, h₂, hB⟩ := hsplit N hN
-    simp only [if_pos hp₁] at h₁ h₂
+    simp only [ite_eq_left hp₁] at h₁ h₂
     exact ⟨B₁, B₂, h₁.trans (hnear₁ N hN), h₂.trans (hfar₁ N hN), hB⟩
   · have ha : 1 ≤ p := (lt_of_not_ge hp₁).le
     let c := ENNReal.ofReal p
@@ -440,7 +440,7 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
     · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         (ENNReal.add_ne_top.mpr ⟨hD 1 q zero_le_one, hD p γ hp.le⟩)
     · obtain ⟨B₁, B₂, h₁, h₂, hB⟩ := hsplit N hN
-      simp only [if_neg hp₁] at h₁ h₂
+      simp only [ite_eq_right hp₁] at h₁ h₂
       refine ⟨B₁, B₂, h₁.trans ?_, h₂.trans ?_, hB⟩
       · change c * _ ≤ c * (C 1 q + C p γ) * P N
         rw [mul_assoc, add_mul]
@@ -538,7 +538,7 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far_top
   by_cases hp₁ : p ≤ 1
   · refine ⟨C 1 q, D 1 q, hC 1 q zero_le_one, hD 1 q zero_le_one, fun N hN ↦ ?_⟩
     obtain ⟨B₁, B₂, h₁, h₂, hB⟩ := hsplit N hN
-    simp only [if_pos hp₁] at h₁ h₂
+    simp only [ite_eq_left hp₁] at h₁ h₂
     exact ⟨B₁, B₂, h₁.trans (hnear₁ N hN), h₂.trans (hfar₁ N hN), hB⟩
   · have ha : 1 ≤ p := (lt_of_not_ge hp₁).le
     let c := ENNReal.ofReal p
@@ -548,7 +548,7 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far_top
     · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         (ENNReal.add_ne_top.mpr ⟨hD 1 q zero_le_one, hD p γ hp.le⟩)
     · obtain ⟨B₁, B₂, h₁, h₂, hB⟩ := hsplit N hN
-      simp only [if_neg hp₁] at h₁ h₂
+      simp only [ite_eq_right hp₁] at h₁ h₂
       refine ⟨B₁, B₂, h₁.trans ?_, h₂.trans ?_, hB⟩
       · change c * _ ≤ c * (C 1 q + C p γ) * P N
         rw [mul_assoc, add_mul]

@@ -202,13 +202,13 @@ lemma continuous_planeWave_sphere (lam : ℝ) (x : E) :
     Continuous (fun ω : Metric.sphere (0 : E) 1 ↦ planeWave lam (ω : E) x) := by
   unfold planeWave
   exact (continuous_const.mul (Complex.continuous_ofReal.comp
-    (continuous_subtype_val.inner continuous_const))).cexp
+    (continuous_subtypeVal.inner continuous_const))).cexp
 
 lemma continuous_smulRightL_innerSL_sphere :
     Continuous (fun ω : Metric.sphere (0 : E) 1 ↦
       StrongDual.smulRightL ℝ E ℂ (innerSL ℝ (ω : E))) :=
   (StrongDual.smulRightL ℝ E ℂ).continuous.comp
-    ((innerSL ℝ).continuous.comp continuous_subtype_val)
+    ((innerSL ℝ).continuous.comp continuous_subtypeVal)
 
 lemma continuous_planeWaveDeriv_sphere (lam : ℝ) (x : E) :
     Continuous (fun ω : Metric.sphere (0 : E) 1 ↦ planeWaveDeriv lam (ω : E) x) := by

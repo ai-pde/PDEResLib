@@ -97,7 +97,7 @@ theorem sliceDissipation_eq_eLpNorm_sq (K : CollisionKernel 3) {f : Phase â†’ â„
   have hm := measurable_phaseCollisionVector hf
   rw [eLpNorm_two_sq (by fun_prop),
     phaseCollisionMeasure,
-    lintegral_prod _ (hm.enorm.pow_const 2).aemeasurable]
+    lintegral_prod _ (hm.eNorm.pow_const 2).aemeasurable]
   exact lintegral_congr (sliceEnergy_eq_lintegral_collisionVector K hf)
 
 /-- Finite slice dissipation is exactly square integrability of the two increments. -/

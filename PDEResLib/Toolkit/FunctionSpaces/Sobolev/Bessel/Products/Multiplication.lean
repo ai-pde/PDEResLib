@@ -165,12 +165,12 @@ theorem lintegral_convolution_sq_le {K G : E → ℝ≥0∞} (hK : AEMeasurable 
     (hK.comp_snd.mul ((hG.comp measurable_sub).aemeasurable)).lintegral_prod_right'.aestronglyMeasurable
   have hsq (f : E → ℝ≥0∞) (hf : AEStronglyMeasurable f volume) :
       eLpNorm f 2 volume ^ 2 = ∫⁻ x, f x ^ 2 := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf]
-    simp only [enorm_eq_self, ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, one_div]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf]
+    simp only [eNorm_eq_self, ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, one_div]
     rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     norm_num
-  rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat, eLpNorm_one_eq_lintegral_enorm hK.aestronglyMeasurable] at h
-  simpa only [mul_pow, hsq _ hC, hsq _ hG.aestronglyMeasurable, enorm_eq_self] using pow_le_pow_left₀ bot_le h 2
+  rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat, eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable] at h
+  simpa only [mul_pow, hsq _ hC, hsq _ hG.aestronglyMeasurable, eNorm_eq_self] using pow_le_pow_left₀ bot_le h 2
 
 end Young
 
@@ -253,10 +253,10 @@ theorem ofReal_rpow_mul_enorm_fourier_fourierInv_smul_le {q : E → ℂ} (hq : I
   rw [fourier_fourierInv_smul_eq_integral hq hf ξ, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   calc _ ≤ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * ∫⁻ ζ, ‖q ζ • 𝓕 f (ξ - ζ)‖ₑ := by
         gcongr
-        exact enorm_integral_le_lintegral_enorm _
+        exact eNorm_integral_le_lintegral_eNorm _
     _ = ∫⁻ ζ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * (‖q ζ‖ₑ * ‖𝓕 f (ξ - ζ)‖ₑ) := by
         rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        simp only [enorm_smul]
+        simp only [eNorm_smul]
     _ ≤ _ := lintegral_mono fun ζ ↦ by
         have h := ofReal_one_add_norm_sq_rpow_half_le ξ (ξ - ζ) s
         rw [sub_sub_cancel] at h
@@ -285,10 +285,10 @@ theorem lintegral_rpow_mul_enorm_fourier_fourierInv_smul_le {a s : ℝ} (hs : |s
   set G : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ (s / 2)) * ‖𝓕 f η‖ₑ with hG_def
   have hK : AEMeasurable K :=
     (ENNReal.measurable_ofReal.comp (continuous_one_add_norm_sq_rpow _).measurable).aemeasurable.mul
-      hq.aemeasurable.enorm
+      hq.aemeasurable.eNorm
   have hG : Measurable G :=
     (ENNReal.measurable_ofReal.comp (continuous_one_add_norm_sq_rpow _).measurable).mul
-      (FourierL2.continuous_fourier_of_integrable hf).enorm.measurable
+      (FourierL2.continuous_fourier_of_integrable hf).eNorm.measurable
   have hKint : ∫⁻ ζ, K ζ ≤ ENNReal.ofReal (∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) := by
     rw [ofReal_integral_eq_lintegral_ofReal hqa (ae_of_all _ fun ζ ↦ by positivity)]
     refine lintegral_mono fun ζ ↦ ?_
@@ -400,7 +400,7 @@ theorem lintegral_fourier_schwartz_lt_top (s : ℝ) (f : 𝓢(E, F)) :
   have h := enorm_sq_ofSchwartz (s := s) f
   rw [SchwartzMap.fourier_coe] at h
   rw [← h]
-  exact ENNReal.pow_lt_top enorm_lt_top
+  exact ENNReal.pow_lt_top eNorm_lt_top
 
 /-- A Schwartz function, viewed as an integrable function in `H^s`, is `ofSchwartz f`. -/
 theorem ofMemSobolev_of_integrable_schwartz (f : 𝓢(E, F)) :

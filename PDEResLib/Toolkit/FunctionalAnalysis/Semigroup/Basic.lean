@@ -142,7 +142,7 @@ theorem exists_isBound [CompleteSpace X] : ∃ M ω : ℝ, 1 ≤ M ∧ 0 ≤ ω 
   have h1 := hind n (t - n) hr
   have e : (n : ℝ) + (t - n) = t := by ring
   rw [e] at h1
-  have hMn : M ^ n = Real.exp (n * Real.log M) := by rw [Real.exp_nat_mul, Real.exp_log hM0]
+  have hMn : M ^ n = Real.exp (n * Real.log M) := by rw [Real.exp_natCast_mul, Real.exp_log hM0]
   calc ‖T t‖ ≤ M ^ (n + 1) := h1
     _ = M * M ^ n := by ring
     _ ≤ M * Real.exp (Real.log M * t) := by

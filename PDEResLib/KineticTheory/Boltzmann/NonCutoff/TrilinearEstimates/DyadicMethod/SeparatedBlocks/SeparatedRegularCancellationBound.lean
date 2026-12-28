@@ -55,7 +55,7 @@ theorem HasAngularTailBound.exists_enorm_integral_separated_cancellationKernel_c
   refine hb.trans_eq ?_
   -- Plancherel for the incoming block.
   change D * (eLpNorm ((a / 8) • (𝓕 g)) 2 volume * eLpNorm f 2 volume) = _
-  rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity),
+  rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity),
     LittlewoodPaleySquare.eLpNorm_fourier_eq_of_integrable hg,
     show a / 8 = 1 / 8 * a by ring, ENNReal.ofReal_mul (by norm_num)]
   ac_rfl

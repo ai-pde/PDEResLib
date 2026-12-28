@@ -190,14 +190,14 @@ theorem HasAngularTailBound.exists_enorm_integral_maxwellian_gain_le
             ENNReal.ofReal (‖G ξ‖ ^ 2) := by
   obtain ⟨D, hD, hbound⟩ := h.exists_lintegral_maxwellian_gain_le hfwd hd hs₀ hs
   refine ⟨D, hD, fun R hR G m L hG hm ↦ ?_⟩
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   refine le_trans ?_ (hbound G m L hG hm)
   apply lintegral_mono
   intro ξ
   dsimp only
-  rw [enorm_mul]
-  refine (mul_le_mul_right (enorm_integral_le_lintegral_enorm _) _).trans ?_
-  rw [← lintegral_const_mul' _ _ (enorm_ne_top)]
+  rw [eNorm_mul]
+  refine (mul_le_mul_right (eNorm_integral_le_lintegral_eNorm _) _).trans ?_
+  rw [← lintegral_const_mul' _ _ (eNorm_ne_top)]
   apply lintegral_mono
   intro σ
   dsimp only

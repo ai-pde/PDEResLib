@@ -226,18 +226,18 @@ theorem sum_zeta_le_two (hN : 0 < N) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     by_cases h0 : zeta N k t = 0
     · simp [h0]
     · rcases zeta_ne_zero_cases h0 with h | h
-      · rw [if_pos h, if_neg (by omega), add_zero]
-      · rw [if_neg (by omega), if_pos h, zero_add]
+      · rw [ite_eq_left h, ite_eq_right (by omega), add_zero]
+      · rw [ite_eq_right (by omega), ite_eq_left h, zero_add]
   rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
   have hone : ∀ c : ℤ, ∑ k ∈ Finset.range N, (if (k : ℤ) = c then zeta N k t else 0) ≤ 1 := by
     intro c
     by_cases hc : ∃ k ∈ Finset.range N, (k : ℤ) = c
     · obtain ⟨k₀, hk₀, hk₀c⟩ := hc
-      rw [Finset.sum_eq_single_of_mem k₀ hk₀ fun k _ hne ↦ if_neg fun h ↦ hne (by omega),
-        if_pos hk₀c]
+      rw [Finset.sum_eq_single_of_mem k₀ hk₀ fun k _ hne ↦ ite_eq_right fun h ↦ hne (by omega),
+        ite_eq_left hk₀c]
       exact zeta_le_one hN ht hk₀
     · push Not at hc
-      rw [Finset.sum_eq_zero fun k hk ↦ if_neg (hc k hk)]
+      rw [Finset.sum_eq_zero fun k hk ↦ ite_eq_right (hc k hk)]
       norm_num
   linarith [hone (m + 1), hone (m + 2)]
 

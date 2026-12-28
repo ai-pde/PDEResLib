@@ -247,7 +247,7 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
     have hd : DenseRange (PV ∘ (ofRad : radialTest → XC p (2 * kb))) :=
       hPVs.denseRange.comp (denseRange_ofRad p (2 * kb)) PV.continuous
     have hcl : IsClosed ((LinearMap.range fV : Submodule ℂ V) : Set V) :=
-      Submodule.closed_of_finiteDimensional _
+      Submodule.isClosed_of_finiteDimensional _
     refine eq_top_iff.2 fun v _ ↦ ?_
     have hv := hd v
     have hrange : Set.range (PV ∘ (ofRad : radialTest → XC p (2 * kb))) =
@@ -550,7 +550,7 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
         ⟨_, hfdec Wb hb Mb hMb⟩
     have hαW_sub : αW (fun τ ↦ Wa τ - Wb τ) = fun l ↦ αW Wa l - αW Wb l := by
       funext l
-      simp only [αW, huV_sub, neg_sub', map_sub, Finsupp.sub_apply]
+      simp only [αW, huV_sub, neg_sub', map_sub, sub_apply]
     funext X
     change reSt5 (Ufn O Oh (αW _) (cW _) s X) =
       reSt5 (Ufn O Oh (αW Wa) (cW Wa) s X) - reSt5 (Ufn O Oh (αW Wb) (cW Wb) s X)

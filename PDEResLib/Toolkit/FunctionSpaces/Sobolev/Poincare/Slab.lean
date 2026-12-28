@@ -62,7 +62,7 @@ theorem eq_zero_of_support_subset_halfSpace {φ : E → F} (hφ : Continuous φ)
     refine closure_minimal (fun t (ht : t < 0) ↦ ?_) (isClosed_singleton.preimage hg)
     refine notMem_support.1 fun h ↦ ?_
     have := hsupp h
-    simp only [mem_setOf_eq, map_add, map_smul, hv, smul_eq_mul, mul_one] at this
+    simp only [mem_ofPred_eq, map_add, map_smul, hv, smul_eq_mul, mul_one] at this
     linarith
   simpa [g] using hsub (mem_Iic.2 le_rfl)
 
@@ -97,7 +97,7 @@ theorem enorm_le_setLIntegral_enorm_fderiv {φ : E → F} (hφ : ContDiff ℝ 1 
     simp [h0]
   have hs₀ : s₀ ≤ 0 := by rw [hs₀_def]; linarith [hxab.1]
   rw [← hftc, intervalIntegral.integral_of_le hs₀]
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono_set ?_)
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono_set ?_)
   exact Ioc_subset_Icc_self.trans (Icc_subset_Icc (by rw [hs₀_def]; linarith [hxab.2]) le_rfl)
 
 /-- **Sup bound in a slab**: if `φ` is `C¹` with support in `{a ≤ ℓ x ≤ b}`, `ℓ v = 1` and
@@ -158,7 +158,7 @@ theorem enorm_le_eLpNormEssSup_of_continuous {ψ : E → F} (hψ : Continuous ψ
     ‖ψ y‖ₑ ≤ eLpNormEssSup ψ μ := by
   by_contra h
   have hS : IsOpen {z | eLpNormEssSup ψ μ < ‖ψ z‖ₑ} :=
-    isOpen_lt continuous_const (continuous_enorm.comp hψ)
+    isOpen_lt continuous_const (continuous_eNorm.comp hψ)
   have hμ : μ {z | eLpNormEssSup ψ μ < ‖ψ z‖ₑ} = 0 := by
     have := ae_iff.1 (ae_le_eLpNormEssSup (μ := μ) (f := ψ))
     simpa only [not_le] using this
@@ -197,7 +197,7 @@ theorem lintegral_rpow_enorm_le_of_support_subset_slab {φ : E → F} (hφ : Con
           congr 2
           field_simp
   have hmeas : Measurable (uncurry fun (x : E) (s : ℝ) ↦ ‖ψ (x + s • v)‖ₑ ^ q) :=
-    ((ENNReal.continuous_rpow_const.comp (continuous_enorm.comp (hψ.comp
+    ((ENNReal.continuous_rpow_const.comp (continuous_eNorm.comp (hψ.comp
       (continuous_fst.add (continuous_snd.smul continuous_const)))))).measurable
   calc ∫⁻ x, ‖φ x‖ₑ ^ q ∂μ ≤ ∫⁻ x, L ^ (q - 1) * ∫⁻ s, ‖ψ (x + s • v)‖ₑ ^ q ∂ν ∂μ :=
         lintegral_mono hline
@@ -224,7 +224,7 @@ theorem eLpNorm_le_of_support_subset_slab {φ : E → F} (hφ : ContDiff ℝ 1 �
   rcases eq_or_ne p ∞ with rfl | hp_top
   · rw [eLpNorm_exponent_top hφ.continuous.aestronglyMeasurable,
       eLpNorm_exponent_top hψ.aestronglyMeasurable]
-    refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
+    refine eLpNormEssSup_le_of_ae_eNorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
     refine (enorm_le_setLIntegral_enorm_fderiv hφ ℓ hv hsupp x).trans ?_
     calc ∫⁻ s in Icc (a - b) 0, ‖fderiv ℝ φ (x + s • v) v‖ₑ
         ≤ ∫⁻ _s in Icc (a - b) 0, eLpNormEssSup (fun x ↦ fderiv ℝ φ x v) μ :=

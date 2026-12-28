@@ -309,9 +309,9 @@ theorem eLpNorm_mollify_le (φ : ContDiffBump (0 : Fin d → ℝ)) (hU : IsOpen 
   have hpt_bound : ∀ x : Fin d → ℝ, ‖(∫ t, f₀ t • φ.normed volume (x - t))‖ₑ
       ≤ ∫⁻ t, ‖f₀ t‖ₑ * ‖φ.normed volume (x - t)‖ₑ := by
     intro x
-    refine (enorm_integral_le_lintegral_enorm _).trans
+    refine (eNorm_integral_le_lintegral_eNorm _).trans
       (le_of_eq (lintegral_congr fun t ↦ ?_))
-    rw [smul_eq_mul, enorm_mul]
+    rw [smul_eq_mul, eNorm_mul]
   -- unit mass of the kernel in ℝ≥0∞
   have hmass : (∫⁻ y, ‖φ.normed volume y‖ₑ) = 1 := by
     have h1 := ofReal_integral_eq_lintegral_ofReal (φ.integrable_normed (μ := volume))
@@ -319,19 +319,19 @@ theorem eLpNorm_mollify_le (φ : ContDiffBump (0 : Fin d → ℝ)) (hU : IsOpen 
     rw [φ.integral_normed, ENNReal.ofReal_one] at h1
     calc (∫⁻ y, ‖φ.normed volume y‖ₑ)
         = ∫⁻ y, ENNReal.ofReal (φ.normed volume y) :=
-          lintegral_congr fun y ↦ Real.enorm_of_nonneg (φ.nonneg_normed y)
+          lintegral_congr fun y ↦ Real.eNorm_of_nonneg (φ.nonneg_normed y)
       _ = 1 := h1.symm
   have hw_meas : Measurable fun z : Fin d → ℝ ↦ ‖φ.normed volume z‖ₑ :=
-    φ.continuous_normed.measurable.enorm
-  have hF_meas : Measurable fun t ↦ ‖f₀ t‖ₑ := hf₀meas.measurable.enorm
+    φ.continuous_normed.measurable.eNorm
+  have hF_meas : Measurable fun t ↦ ‖f₀ t‖ₑ := hf₀meas.measurable.eNorm
   have hpR : 1 ≤ p.toReal := by
     rw [← ENNReal.toReal_one]
     exact ENNReal.toReal_mono hpt hp1
   -- assemble
   have hext : eLpNorm (extZ U f) p volume = eLpNorm (f : (Fin d → ℝ) → ℝ) p (μU d U) :=
     eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet.nullMeasurableSet
-  rw [← hext, hmoll, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hmoll_meas,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (extZ_aestronglyMeasurable hU.measurableSet f)]
+  rw [← hext, hmoll, eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hmoll_meas,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (extZ_aestronglyMeasurable hU.measurableSet f)]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   calc (∫⁻ x, ‖(∫ t, f₀ t • φ.normed volume (x - t))‖ₑ ^ p.toReal)
       ≤ ∫⁻ x, (∫⁻ t, ‖f₀ t‖ₑ * ‖φ.normed volume (x - t)‖ₑ) ^ p.toReal := by
@@ -417,10 +417,10 @@ theorem eLpNorm_translate_sub_le {φ : (Fin d → ℝ) → ℝ}
     have h1 : ‖φ (x + y) - φ x‖ₑ
         ≤ ∫⁻ t in Set.Ioc (0:ℝ) 1, ‖fderiv ℝ φ (x + t • y)‖ₑ * ‖y‖ₑ ∂volume := by
       rw [hftc x, intervalIntegral.integral_of_le zero_le_one]
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun t ↦ ?_)
+      refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun t ↦ ?_)
       calc ‖fderiv ℝ φ (x + t • y) y‖ₑ
           ≤ ‖‖fderiv ℝ φ (x + t • y)‖ * ‖y‖‖ₑ := by
-            rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+            rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
             refine ENNReal.ofReal_le_ofReal ?_
             calc |fderiv ℝ φ (x + t • y) y|
                 = ‖fderiv ℝ φ (x + t • y) y‖ := (Real.norm_eq_abs _).symm
@@ -428,17 +428,17 @@ theorem eLpNorm_translate_sub_le {φ : (Fin d → ℝ) → ℝ}
                   ContinuousLinearMap.le_opNorm _ y
               _ ≤ |‖fderiv ℝ φ (x + t • y)‖ * ‖y‖| := le_abs_self _
         _ = ‖fderiv ℝ φ (x + t • y)‖ₑ * ‖y‖ₑ := by
-            rw [enorm_mul, enorm_norm, enorm_norm]
+            rw [eNorm_mul, eNorm_norm, eNorm_norm]
     have hmeas : AEMeasurable (fun t ↦ ‖fderiv ℝ φ (x + t • y)‖ₑ * ‖y‖ₑ)
         (volume.restrict (Set.Ioc (0:ℝ) 1)) :=
       (((hDcont.comp (continuous_const.add
-        (continuous_id.smul continuous_const))).enorm.measurable).mul
+        (continuous_id.smul continuous_const))).eNorm.measurable).mul
         measurable_const).aemeasurable
     exact le_trans (ENNReal.rpow_le_rpow h1 (by norm_num))
       (lintegral_pow_le_of_probability hprob hmeas one_le_two)
   -- integrate over x: Tonelli + translation invariance
   have hDmeas : Measurable fun x : Fin d → ℝ ↦ ‖fderiv ℝ φ x‖ₑ ^ (2:ℝ) :=
-    (ENNReal.continuous_rpow_const.measurable).comp hDcont.enorm.measurable
+    (ENNReal.continuous_rpow_const.measurable).comp hDcont.eNorm.measurable
   have hswap : (∫⁻ x, ∫⁻ t in Set.Ioc (0:ℝ) 1,
         (‖fderiv ℝ φ (x + t • y)‖ₑ * ‖y‖ₑ) ^ (2:ℝ) ∂volume)
       = ‖y‖ₑ ^ (2:ℝ) * ∫⁻ x, ‖fderiv ℝ φ x‖ₑ ^ (2:ℝ) := by
@@ -448,7 +448,7 @@ theorem eLpNorm_translate_sub_le {φ : (Fin d → ℝ) → ℝ}
         (volume.prod (volume.restrict (Set.Ioc (0:ℝ) 1))) := by
       exact ((ENNReal.continuous_rpow_const.measurable).comp
         (((hDcont.comp (continuous_fst.add
-          (continuous_snd.smul continuous_const))).enorm.measurable).mul
+          (continuous_snd.smul continuous_const))).eNorm.measurable).mul
           measurable_const)).aemeasurable
     rw [lintegral_lintegral_swap hjoint]
     have hper : ∀ t : ℝ, (∫⁻ x, (‖fderiv ℝ φ (x + t • y)‖ₑ * ‖y‖ₑ) ^ (2:ℝ))
@@ -463,7 +463,7 @@ theorem eLpNorm_translate_sub_le {φ : (Fin d → ℝ) → ℝ}
         _ = (∫⁻ x, ‖fderiv ℝ φ (x + t • y)‖ₑ ^ (2:ℝ)) * ‖y‖ₑ ^ (2:ℝ) := by
             have hm : Measurable fun x : Fin d → ℝ ↦ ‖fderiv ℝ φ (x + t • y)‖ₑ ^ (2:ℝ) :=
               (ENNReal.continuous_rpow_const.measurable).comp
-                ((hDcont.comp (continuous_id.add continuous_const)).enorm.measurable)
+                ((hDcont.comp (continuous_id.add continuous_const)).eNorm.measurable)
             rw [lintegral_mul_const _ hm]
         _ = (∫⁻ x, ‖fderiv ℝ φ x‖ₑ ^ (2:ℝ)) * ‖y‖ₑ ^ (2:ℝ) := by
             rw [hmp.lintegral_comp hDmeas]
@@ -475,15 +475,15 @@ theorem eLpNorm_translate_sub_le {φ : (Fin d → ℝ) → ℝ}
       _ = ‖y‖ₑ ^ (2:ℝ) * ∫⁻ x, ‖fderiv ℝ φ x‖ₑ ^ (2:ℝ) := by
           rw [lintegral_const, hprob, mul_one]
   -- assemble the eLpNorms
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
   have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
   rw [htwo]
   have hchain : (∫⁻ x, ‖φ (x + y) - φ x‖ₑ ^ (2:ℝ))
       ≤ ‖y‖ₑ ^ (2:ℝ) * ∫⁻ x, ‖‖fderiv ℝ φ x‖‖ₑ ^ (2:ℝ) := by
     refine le_trans (lintegral_mono hpt) (le_of_eq (hswap.trans ?_))
     congr 1
-    exact lintegral_congr fun x ↦ by rw [enorm_norm]
+    exact lintegral_congr fun x ↦ by rw [eNorm_norm]
   calc (∫⁻ x, ‖φ (x + y) - φ x‖ₑ ^ (2:ℝ)) ^ (1/(2:ℝ))
       ≤ (‖y‖ₑ ^ (2:ℝ) * ∫⁻ x, ‖‖fderiv ℝ φ x‖‖ₑ ^ (2:ℝ)) ^ (1/(2:ℝ)) :=
         ENNReal.rpow_le_rpow hchain (by norm_num)
@@ -553,7 +553,7 @@ lemma lintegral_enorm_normed (φb : ContDiffBump (0 : Fin d → ℝ)) :
   rw [φb.integral_normed, ENNReal.ofReal_one] at h1
   calc (∫⁻ y, ‖φb.normed volume y‖ₑ)
       = ∫⁻ y, ENNReal.ofReal (φb.normed volume y) :=
-        lintegral_congr fun y ↦ Real.enorm_of_nonneg (φb.nonneg_normed y)
+        lintegral_congr fun y ↦ Real.eNorm_of_nonneg (φb.nonneg_normed y)
     _ = 1 := h1.symm
 
 /-- The shifted bump kernel is integrable. -/
@@ -642,12 +642,12 @@ theorem eLpNorm_mollify_sub_le (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : Is
       ≤ ∫⁻ t, ‖φ t - φ x‖ₑ * ‖φb.normed volume (x - t)‖ₑ := by
     intro x
     rw [hdiff x]
-    refine (enorm_integral_le_lintegral_enorm _).trans
+    refine (eNorm_integral_le_lintegral_eNorm _).trans
       (le_of_eq (lintegral_congr fun t ↦ ?_))
-    rw [smul_eq_mul, enorm_mul]
+    rw [smul_eq_mul, eNorm_mul]
   -- shifted kernel mass in ℝ≥0∞
   have hηe : Measurable fun s : Fin d → ℝ ↦ ‖φb.normed volume s‖ₑ :=
-    φb.continuous_normed.measurable.enorm
+    φb.continuous_normed.measurable.eNorm
   have hmassx : ∀ x : Fin d → ℝ, (∫⁻ t, ‖φb.normed volume (x - t)‖ₑ) = 1 := fun x ↦
     (lintegral_comp_const_sub hηe x).trans (lintegral_enorm_normed φb)
   -- Jensen against the kernel weight
@@ -657,8 +657,8 @@ theorem eLpNorm_mollify_sub_le (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : Is
     intro x
     refine lintegral_weight_pow_le (A := fun t ↦ ‖φ t - φ x‖ₑ)
       (w := fun t ↦ ‖φb.normed volume (x - t)‖ₑ) ?_ ?_ (hmassx x) one_le_two
-    · exact ((hφcont.sub continuous_const).enorm.measurable).aemeasurable
-    · exact ((hηcont x).enorm.measurable).aemeasurable
+    · exact ((hφcont.sub continuous_const).eNorm.measurable).aemeasurable
+    · exact ((hηcont x).eNorm.measurable).aemeasurable
   -- substitute t := x − s in the inner integral
   have hsub : ∀ x : Fin d → ℝ,
       (∫⁻ t, ‖φ t - φ x‖ₑ ^ (2:ℝ) * ‖φb.normed volume (x - t)‖ₑ)
@@ -667,7 +667,7 @@ theorem eLpNorm_mollify_sub_le (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : Is
     have hg : Measurable fun t : Fin d → ℝ ↦
         ‖φ t - φ x‖ₑ ^ (2:ℝ) * ‖φb.normed volume (x - t)‖ₑ :=
       ((ENNReal.continuous_rpow_const.measurable).comp
-        ((hφcont.sub continuous_const).enorm.measurable)).mul ((hηcont x).enorm.measurable)
+        ((hφcont.sub continuous_const).eNorm.measurable)).mul ((hηcont x).eNorm.measurable)
     calc (∫⁻ t, ‖φ t - φ x‖ₑ ^ (2:ℝ) * ‖φb.normed volume (x - t)‖ₑ)
         = ∫⁻ s, ‖φ (x - s) - φ x‖ₑ ^ (2:ℝ) * ‖φb.normed volume (x - (x - s))‖ₑ :=
           (lintegral_comp_const_sub hg x).symm
@@ -687,13 +687,13 @@ theorem eLpNorm_mollify_sub_le (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : Is
         (volume.prod volume) := by
       exact (((ENNReal.continuous_rpow_const.measurable).comp
         (((hφcont.measurable.comp (measurable_fst.sub measurable_snd)).sub
-          (hφcont.measurable.comp measurable_fst)).enorm)).mul
-        ((φb.continuous_normed.measurable.comp measurable_snd).enorm)).aemeasurable
+          (hφcont.measurable.comp measurable_fst)).eNorm)).mul
+        ((φb.continuous_normed.measurable.comp measurable_snd).eNorm)).aemeasurable
     rw [lintegral_lintegral_swap hjoint]
     refine lintegral_congr fun s ↦ ?_
     have hm : Measurable fun x : Fin d → ℝ ↦ ‖φ (x - s) - φ x‖ₑ ^ (2:ℝ) :=
       (ENNReal.continuous_rpow_const.measurable).comp
-        (((hφcont.comp (continuous_id.sub continuous_const)).sub hφcont).enorm.measurable)
+        (((hφcont.comp (continuous_id.sub continuous_const)).sub hφcont).eNorm.measurable)
     rw [lintegral_mul_const _ hm]
   -- translation bound via G3a
   have hT : ∀ s : Fin d → ℝ, (∫⁻ x, ‖φ (x - s) - φ x‖ₑ ^ (2:ℝ))
@@ -704,9 +704,9 @@ theorem eLpNorm_mollify_sub_le (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : Is
       funext x
       rw [← sub_eq_add_neg]
     have hnegE : ‖(-s : Fin d → ℝ)‖ₑ = ‖s‖ₑ := by
-      rw [← enorm_norm, norm_neg, enorm_norm]
-    rw [hcongr, hnegE, eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop),
-      eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)] at hG3a
+      rw [← eNorm_norm, norm_neg, eNorm_norm]
+    rw [hcongr, hnegE, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop),
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop)] at hG3a
     have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
     rw [htwo] at hG3a
     have hpow := ENNReal.rpow_le_rpow hG3a (by norm_num : (0:ℝ) ≤ 2)
@@ -729,7 +729,7 @@ theorem eLpNorm_mollify_sub_le (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : Is
         have hmem : s ∈ Function.support (φb.normed volume) := Function.mem_support.mpr hs
         rw [φb.support_normed_eq (μ := volume), Metric.mem_ball, dist_zero_right] at hmem
         have hsE : ‖s‖ₑ ≤ ENNReal.ofReal φb.rOut := by
-          rw [← enorm_norm, Real.enorm_of_nonneg (norm_nonneg s)]
+          rw [← eNorm_norm, Real.eNorm_of_nonneg (norm_nonneg s)]
           exact ENNReal.ofReal_le_ofReal (le_of_lt hmem)
         refine (hT s).trans (mul_le_mul_left ?_ _)
         exact ENNReal.rpow_le_rpow hsE (by norm_num)
@@ -745,8 +745,8 @@ theorem eLpNorm_mollify_sub_le (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : Is
   have hdiff_meas : AEStronglyMeasurable (fun x ↦ mollify φb U f x - φ x) volume :=
     ((extZ_aestronglyMeasurable hU.measurableSet f).convolution _
       φb.continuous_normed.aestronglyMeasurable).sub hφcont.aestronglyMeasurable
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) hdiff_meas,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hdiff_meas,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
   have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
   rw [htwo]
   have hchain : (∫⁻ x, ‖mollify φb U f x - φ x‖ₑ ^ (2:ℝ))

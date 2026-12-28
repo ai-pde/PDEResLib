@@ -136,7 +136,7 @@ theorem eLpNorm_pdIter_term_le_ep (hφ : IsBumpProfile φ) (hμ : 2 ≤ μ) {lam
     funext x
     simp only [Pi.smul_apply, smul_eq_mul]
     ring
-  rw [e, eLpNorm_const_smul, Real.enorm_eq_ofReal_abs]
+  rw [e, eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs]
   have hm' : ∀ l, Function.update m σ (m σ + i) l ≤ M := by
     intro l
     by_cases hl : l = σ

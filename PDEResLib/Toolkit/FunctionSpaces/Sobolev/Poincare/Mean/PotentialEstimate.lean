@@ -82,7 +82,7 @@ theorem enorm_sub_setAverage_le_of_contDiffOn (hn : 0 < finrank ℝ E) {U : Set 
   set n := finrank ℝ E
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
   set g : E → ℝ≥0∞ := fun z ↦ ‖fderiv ℝ φ z‖ₑ
-  have hg : Measurable g := (measurable_fderiv ℝ φ).enorm
+  have hg : Measurable g := (measurable_fderiv ℝ φ).eNorm
   set T : ℝ → E → E := fun s y ↦ x + s • (y - x)
   have hTm : Measurable fun p : E × ℝ ↦ T p.2 p.1 :=
     measurable_const.add (measurable_snd.smul (measurable_fst.sub_const x))
@@ -93,10 +93,10 @@ theorem enorm_sub_setAverage_le_of_contDiffOn (hn : 0 < finrank ℝ E) {U : Set 
     have e : φ x - ⨍ y in S, φ y ∂μ = (μ S).toReal⁻¹ • ∫ y in S, (φ x - φ y) ∂μ := by
       rw [setAverage_eq, integral_sub (integrable_const _) hint, setIntegral_const,
         measureReal_def, smul_sub, smul_smul, inv_mul_cancel₀ hμS, one_smul]
-    rw [e, enorm_smul, Real.enorm_of_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg),
+    rw [e, eNorm_smul, Real.eNorm_of_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg),
       ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos hS0 hSt), ENNReal.ofReal_toReal hSt]
-    refine mul_le_mul_right ((enorm_integral_le_lintegral_enorm _).trans
-      (le_of_eq (lintegral_congr fun y ↦ enorm_sub_rev _ _))) _
+    refine mul_le_mul_right ((eNorm_integral_le_lintegral_eNorm _).trans
+      (le_of_eq (lintegral_congr fun y ↦ eNorm_sub_rev _ _))) _
   -- Step 2: the fundamental theorem of calculus along segments
   have h2 : ∀ y ∈ S, ‖φ y - φ x‖ₑ ≤ ∫⁻ s in Icc (0 : ℝ) 1, ‖y - x‖ₑ * g (T s y) := by
     intro y hy
@@ -106,12 +106,12 @@ theorem enorm_sub_setAverage_le_of_contDiffOn (hn : 0 < finrank ℝ E) {U : Set 
       rw [e]; exact hconv.add_smul_sub_mem hx (hSU hy) ⟨hs.1, hs.2⟩
     rw [sub_sub_cancel] at h
     simp only [e] at h
-    rw [lintegral_const_mul' _ _ enorm_ne_top]
-    rw [enorm_sub_rev y x]; exact h
+    rw [lintegral_const_mul' _ _ eNorm_ne_top]
+    rw [eNorm_sub_rev y x]; exact h
   -- Step 3: Tonelli
   have hF3 : AEMeasurable (Function.uncurry fun y s ↦ ‖y - x‖ₑ * g (T s y))
       ((μ.restrict S).prod (volume.restrict (Icc (0 : ℝ) 1))) :=
-    ((measurable_fst.sub_const x).enorm.mul (hg.comp hTm)).aemeasurable
+    ((measurable_fst.sub_const x).eNorm.mul (hg.comp hTm)).aemeasurable
   have h3 : ∫⁻ y in S, ∫⁻ s in Icc (0 : ℝ) 1, ‖y - x‖ₑ * g (T s y) ∂volume ∂μ =
       ∫⁻ s in Icc (0 : ℝ) 1, ∫⁻ y in S, ‖y - x‖ₑ * g (T s y) ∂μ ∂volume :=
     lintegral_lintegral_swap hF3
@@ -121,14 +121,14 @@ theorem enorm_sub_setAverage_le_of_contDiffOn (hn : 0 < finrank ℝ E) {U : Set 
       ENNReal.ofReal (s ^ (-(n : ℝ) - 1)) * ∫⁻ z in U, B s z ∂μ := by
     intro s hs
     set H : E → ℝ≥0∞ := U.indicator (B s)
-    have hHm : Measurable H := ((((measurable_id.sub_const x).enorm.mul hg).indicator
+    have hHm : Measurable H := ((((measurable_id.sub_const x).eNorm.mul hg).indicator
       measurableSet_closedBall)).indicator hU.measurableSet
     have hpt : ∀ y ∈ S, ‖y - x‖ₑ * g (T s y) = ENNReal.ofReal s⁻¹ * H (T s y) := by
       intro y hy
       have hTU : T s y ∈ U := hconv.add_smul_sub_mem hx (hSU hy) ⟨hs.1.le, hs.2⟩
       have hTx : T s y - x = s • (y - x) := by simp [T]
       have hnorm : ‖T s y - x‖ₑ = ENNReal.ofReal s * ‖y - x‖ₑ := by
-        rw [hTx, enorm_smul, Real.enorm_of_nonneg hs.1.le]
+        rw [hTx, eNorm_smul, Real.eNorm_of_nonneg hs.1.le]
       have hTB : T s y ∈ closedBall x (s * D) := by
         rw [mem_closedBall, dist_eq_norm, hTx, norm_smul, Real.norm_of_nonneg hs.1.le]
         exact mul_le_mul_of_nonneg_left (hdiam y (hSU hy) x hx) hs.1.le
@@ -172,10 +172,10 @@ theorem enorm_sub_setAverage_le_of_contDiffOn (hn : 0 < finrank ℝ E) {U : Set 
       ∫⁻ z in U, J z * (‖z - x‖ₑ * g z) ∂μ := by
     simp_rw [hIci, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     rw [lintegral_lintegral_swap ((hpow.mul (hind.mul
-      ((measurable_snd.sub_const x).enorm.mul (hg.comp measurable_snd)))).aemeasurable)]
+      ((measurable_snd.sub_const x).eNorm.mul (hg.comp measurable_snd)))).aemeasurable)]
     refine lintegral_congr fun z ↦ ?_
     simp only [J]
-    rw [← lintegral_mul_const' _ _ (ENNReal.mul_ne_top enorm_ne_top enorm_ne_top)]
+    rw [← lintegral_mul_const' _ _ (ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top)]
     simp_rw [mul_assoc]
     rfl
   -- Step 6: `∫_{|z - x|/D}^1 s^{-n-1} ds ≤ Dⁿ / (n |z - x|ⁿ)`
@@ -266,7 +266,7 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
     rw [eLpNorm_one_eq_lintegral_eNorm (hm 0 m (Nat.zero_le 1))]
     refine lintegral_congr fun x ↦ ?_
     rw [weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp, Function.comp_apply,
-      ← map_sub, LinearIsometryEquiv.enorm_map]
+      ← map_sub, LinearIsometryEquiv.eNorm_map]
   have hδ : Tendsto (fun m ↦ ∫⁻ z in Ω, δ m z ∂μ) atTop (𝓝 0) := by
     refine (hφ 1 le_rfl).congr fun m ↦ ?_
     exact eLpNorm_one_eq_lintegral_eNorm (hm 1 m le_rfl)
@@ -274,7 +274,7 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
     measurable_rieszKernel.comp (measurable_const.sub measurable_id)
   have hδm : ∀ m, AEMeasurable (δ m) ν := fun m ↦
     (((φ m).contDiff.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable.sub
-      (hu.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).enorm
+      (hu.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).eNorm
   set V : ℕ → E → ℝ≥0∞ := fun m x ↦ ∫⁻ z in Ω, rieszKernel (x - z) * δ m z ∂μ
   set a : ℕ → ℝ≥0∞ := fun m ↦ (μ S)⁻¹ * ∫⁻ y in Ω, e m y ∂μ
   -- the pointwise bound
@@ -311,9 +311,9 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
           (⨍ y in S, φ m y ∂μ - ⨍ y in S, u y ∂μ)‖ₑ := by simp only [L]; congr 1; abel
       _ ≤ ‖u x - φ m x‖ₑ + ‖φ m x - ⨍ y in S, φ m y ∂μ‖ₑ +
           ‖⨍ y in S, φ m y ∂μ - ⨍ y in S, u y ∂μ‖ₑ :=
-        (enorm_add_le _ _).trans (add_le_add (enorm_add_le _ _) le_rfl)
+        (eNorm_add_le _ _).trans (add_le_add (eNorm_add_le _ _) le_rfl)
       _ ≤ e m x + c * (R x + V m x) + a m := by
-        refine add_le_add (add_le_add (by rw [enorm_sub_rev]) (hA.trans ?_)) havg
+        refine add_le_add (add_le_add (by rw [eNorm_sub_rev]) (hA.trans ?_)) havg
         exact mul_le_mul_right hRm _
       _ = e m x + a m + c * (R x + V m x) := add_right_comm _ _ _
   -- the integrated bound
@@ -338,7 +338,7 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
       c * (K * μ Ω ^ (1 / (n : ℝ)) * ∫⁻ z in Ω, δ m z ∂μ) := by
     intro m
     have hem : AEMeasurable (e m) ν :=
-      ((φ m).continuous.aestronglyMeasurable.sub hu.memLp.aestronglyMeasurable).enorm
+      ((φ m).continuous.aestronglyMeasurable.sub hu.memLp.aestronglyMeasurable).eNorm
     calc ∫⁻ x in Ω, (L x - c * R x) ∂μ ≤ ∫⁻ x in Ω, (e m x + a m + c * V m x) ∂μ := by
           refine setLIntegral_mono' Ω.isOpen.measurableSet fun x hx ↦ ?_
           rw [tsub_le_iff_right]
@@ -364,7 +364,7 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
   have h0 : ∫⁻ x in Ω, (L x - c * R x) ∂μ = 0 :=
     le_antisymm (ge_of_tendsto' hlim hbound) bot_le
   have hmeas : AEMeasurable (fun x ↦ L x - c * R x) ν :=
-    ((hu.memLp.aestronglyMeasurable.sub aestronglyMeasurable_const).enorm).sub
+    ((hu.memLp.aestronglyMeasurable.sub aestronglyMeasurable_const).eNorm).sub
       ((measurable_lintegral_rieszKernel_mul hDu).const_mul c).aemeasurable
   filter_upwards [(lintegral_eq_zero_iff' hmeas).1 h0] with x hx
   exact tsub_eq_zero_iff_le.1 hx

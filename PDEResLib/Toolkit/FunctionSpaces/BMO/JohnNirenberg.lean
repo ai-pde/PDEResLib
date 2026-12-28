@@ -385,7 +385,7 @@ theorem volume_lt_le (n : ℕ) :
   have hlt : l / A < k + 1 := Nat.lt_floor_add_one _
   have key : (2⁻¹ : ℝ) ^ k ≤ 2 * Real.exp (-(Real.log 2 / (4 * 2 ^ n) * l / M)) :=
     calc (2⁻¹ : ℝ) ^ k = 2 * Real.exp (((k + 1 : ℕ) : ℝ) * -Real.log 2) := by
-          rw [Real.exp_nat_mul, Real.exp_neg, Real.exp_log two_pos, pow_succ]; ring
+          rw [Real.exp_natCast_mul, Real.exp_neg, Real.exp_log two_pos, pow_succ]; ring
       _ ≤ 2 * Real.exp (-(Real.log 2 / (4 * 2 ^ n) * l / M)) := by
           gcongr
           rw [show Real.log 2 / (4 * 2 ^ n) * l / M = Real.log 2 * (l / A) by
@@ -433,7 +433,7 @@ theorem laverage_exp_le (n : ℕ) :
           refine Real.exp_le_exp.2 ?_
           push_cast
           nlinarith [Nat.lt_floor_add_one (s x / A)]
-      _ = (3 / 2) ^ (⌊s x / A⌋₊ + 1) := by rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
+      _ = (3 / 2) ^ (⌊s x / A⌋₊ + 1) := by rw [Real.exp_natCast_mul, Real.exp_log (by norm_num)]
   have hterm : ∀ k : ℕ, ∫⁻ x in Q, (Ici ((k : ℝ) * A)).indicator
       (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) (s x) ≤
         ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) * volume Q := by

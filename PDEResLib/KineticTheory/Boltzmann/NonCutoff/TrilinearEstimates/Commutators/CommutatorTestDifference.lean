@@ -36,9 +36,9 @@ private theorem AMUXY.JFA.lintegral_testDifference_outgoing_eq (R : CollisionKer
     continuous_maxwellian.rpow_const (fun v ↦ Or.inl (stdMaxwellian_pos v).ne')
   have hY : Continuous Y := (hq.comp continuous_snd.snd).mul
     ((h.continuous.comp continuous_snd.fst).sub (h.continuous.comp continuous_fst.fst))
-  rw [← lintegral_map (hY.measurable.enorm.pow_const _)
+  rw [← lintegral_map (hY.measurable.eNorm.pow_const _)
     (continuous_collisionPair (d := 3)).measurable, map_collisionPair_eq R hRm hb,
-    lintegral_map (hY.measurable.enorm.pow_const _)
+    lintegral_map (hY.measurable.eNorm.pow_const _)
       (continuous_swap.comp continuous_collisionPair).measurable]
   refine lintegral_congr fun x ↦ ?_
   rw [← ofReal_norm, show (2 : ℝ) = ((2 : ℕ) : ℝ) from rfl, ENNReal.rpow_natCast,
@@ -107,11 +107,11 @@ theorem
       f x.1.2 * g x.1.1 * (h (postVel x.1.1 x.1.2 x.2) - h x.1.1) := by
     simp only [X, Y, W, collisionPair, ← hq₂]
     ring
-  simp_rw [← hEq, enorm_mul]
+  simp_rw [← hEq, eNorm_mul]
   have hc := ENNReal.lintegral_mul_le_Lp_mul_Lq m Real.HolderConjugate.two_two
     (f := fun x : Z ↦ ‖X (collisionPair x)‖ₑ) (g := fun x ↦ ‖Y (collisionPair x)‖ₑ)
-    (hX.comp continuous_collisionPair).measurable.enorm.aemeasurable
-    (hY.comp continuous_collisionPair).measurable.enorm.aemeasurable
+    (hX.comp continuous_collisionPair).measurable.eNorm.aemeasurable
+    (hY.comp continuous_collisionPair).measurable.eNorm.aemeasurable
   refine hc.trans ?_
   let I := if 0 ≤ β then weightedVelocityEnergy β f * weightedVelocityEnergy (a + β) g
     else min (weightedVelocityEnergy 0 f * weightedVelocityEnergy (a + β) g)
@@ -121,7 +121,7 @@ theorem
       (hinput true f.continuous.measurable g.continuous.measurable)
     rw [← ofReal_norm, show (2 : ℝ) = ((2 : ℕ) : ℝ) from rfl, ENNReal.rpow_natCast,
       ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]
-    simp only [X, W, collisionPair, mul_pow, hq₂, if_true]
+    simp only [X, W, collisionPair, mul_pow, hq₂, ite_true]
     congr 1
     ring
   have hy : (∫⁻ x : Z, ‖Y (collisionPair x)‖ₑ ^ (2 : ℝ) ∂m) ≤ B * nonIsotropicEnergy K h := by

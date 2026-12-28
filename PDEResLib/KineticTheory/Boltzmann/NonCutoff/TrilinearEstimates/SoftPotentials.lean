@@ -68,7 +68,7 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_soft_unweighted_le
   obtain ⟨D, hD, hsum⟩ := exists_sum_range_weight_le (γ + 2 * s) 1 one_pos
   have hS (n : ℕ) : ∑ k ∈ Finset.range n, weight (γ + 2 * s) k ≤ D := by
     refine (Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.le_succ n))).trans ?_
-    simpa only [if_neg hβ.not_gt, if_neg hβ.ne, weight_zero, mul_one] using hsum n
+    simpa only [ite_eq_right hβ.not_gt, ite_eq_right hβ.ne, weight_zero, mul_one] using hsum n
   choose φ₁ hφ₁ hrep₁ hhigh using hhigh
   let φ : ℕ → ℝ → ℝ := Nat.rec φ₀ (fun k _ ↦ φ₁ k)
   have hφ : ∀ k, Measurable (φ k) := fun k ↦ by
@@ -88,14 +88,14 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_soft_unweighted_le
     ‖(BesselPotentialSpace.ofSchwartz T : PDEResLib.BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ
   have hlim := h.tendsto_sum_signedWeakCollision_kineticBlocks χ hχ
     (by decide) hs₀.le hs hγ hkin φ hφ hrep gᵣ Hᵣ T
-  apply le_of_tendsto hlim.enorm
+  apply le_of_tendsto hlim.eNorm
   filter_upwards with n
-  refine (enorm_sum_le _ _).trans ?_
+  refine (eNorm_sum_le _ _).trans ?_
   rw [Finset.sum_range_succ']
   have hb₀ : ‖signedWeakCollision K (φ 0) gᵣ Hᵣ T‖ₑ ≤ B₀ * eLpNorm g 2 volume * P := by
     change ‖signedWeakCollision K φ₀ (fun v ↦ (g v).re) (fun v ↦ (H v).re) T‖ₑ ≤
       B₀ * eLpNorm g 2 volume * P
-    simpa only [if_pos hβ.le] using hlow g H T hg hH hT
+    simpa only [ite_eq_left hβ.le] using hlow g H T hg hH hT
   have hb₁ (k : ℕ) : ‖signedWeakCollision K (φ (k + 1)) gᵣ Hᵣ T‖ₑ ≤
       (B₁ * eLpNorm g 1 volume * P) * weight (γ + 2 * s) k :=
     (hhigh k g H T hg hH hT).trans_eq (by dsimp only [P]; ac_rfl)
@@ -160,7 +160,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_soft_singular_weigh
     funext v
     rw [hval, Complex.real_smul, Complex.mul_re]
     simp
-  rw [hreal, if_pos hβ] at hh
+  rw [hreal, ite_eq_left hβ] at hh
   simpa only [← ofReal_norm, WeightedBesselPotentialSpace.norm_def,
     WeightedBesselPotentialSpace.toBessel_ofSchwartz] using hh
 
@@ -209,7 +209,7 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_soft_weighted_le
   have hrate : γ + 2 * s +
       (if 0 < γ + 2 * s then 0 else if γ + 2 * s = 0 then 1 else -(γ + 2 * s)) ≤
         w + (w + -ℓ) := by
-    simpa only [if_neg hβ.not_gt, if_neg hβ.ne, add_neg_cancel] using add_nonneg hw₀ hw
+    simpa only [ite_eq_right hβ.not_gt, ite_eq_right hβ.ne, add_neg_cancel] using add_nonneg hw₀ hw
   have hcomp : γ + 2 * s + max (-w) 0 + max (- -ℓ) 0 ≤ w := by
     rw [neg_neg, max_eq_right (neg_nonpos.mpr hw₀), add_zero]
     exact add_le_of_nonpos_left hβ.le
@@ -217,7 +217,7 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_soft_weighted_le
     hfwd hs₀ hs hγ hβ₀ hab hmeas hk' χ hχ hρ w (-ℓ) 1 w one_pos hsums hw₀ hrate hcomp
     1 D hD φ hφ hrep (fun g H T hg hH hT ↦ by
       have he := hlow g H T hg hH hT
-      rw [if_pos hβ.le] at he
+      rw [ite_eq_left hβ.le] at he
       simpa only [one_mul] using he.trans
         (mul_le_mul_left (mul_le_mul_right le_add_self _) _))
   refine ⟨B, hB, fun g H T hg hH hT ↦ ?_⟩

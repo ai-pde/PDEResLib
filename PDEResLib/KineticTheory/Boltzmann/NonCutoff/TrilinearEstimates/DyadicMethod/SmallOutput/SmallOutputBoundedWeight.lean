@@ -116,7 +116,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_bounded_kinet
     unfold smallDisplacementIndicator
     split_ifs <;> norm_num
   have hψ₀ (a : ℝ) (ha : 1 < a) : smallDisplacementIndicator a = 0 :=
-    if_neg (not_le_of_gt ha)
+    ite_eq_right (not_le_of_gt ha)
   have ha (z : Vel 3) : ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖φ ‖z‖‖ₑ ≤ ENNReal.ofReal M := by
     by_cases hz : z = 0
     · simp [hz, Real.zero_rpow (by positivity : 2 * s ≠ 0)]
@@ -158,7 +158,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_bounded_kinet
       ENNReal.ofReal (L ^ (2 * s)) := by
     rw [Real.inv_rpow hL.le, ← Real.rpow_neg hL.le, ← Real.rpow_natCast]
     exact hpow _ _ (by norm_num)
-  refine le_of_tendsto hlim.enorm ?_
+  refine le_of_tendsto hlim.eNorm ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   have hε' : 0 < ε := hε
   let U (z : Vel 3) := ∫ σ : sphere (0 : Vel 3) 1,
@@ -173,7 +173,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_bounded_kinet
   rw [hcast, ← ofReal_norm, Complex.norm_real, ofReal_norm, add_mul, add_mul]
   calc
     ‖W‖ₑ = ‖(W + I) - I‖ₑ := by rw [add_sub_cancel_right]
-    _ ≤ ‖I‖ₑ + ‖W + I‖ₑ := by rw [add_comm ‖I‖ₑ ‖W + I‖ₑ]; exact enorm_sub_le
+    _ ≤ ‖I‖ₑ + ‖W + I‖ₑ := by rw [add_comm ‖I‖ₑ ‖W + I‖ₑ]; exact eNorm_sub_le
     _ ≤ _ := by
       apply add_le_add
       · have hI := h.enorm_integral_cutoff_firstOrder_le_one hs hε' hL hψ

@@ -22,7 +22,7 @@ private theorem norm_weighted_ofSchwartz_eq (s ℓ : ℝ) (g : 𝓢(Vel 3, ℝ))
   let u : WeightedBesselPotentialSpace (Vel 3) ℂ s ℓ 2 :=
     WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM)
   rw [show ‖u‖ₑ = ‖WeightedBesselPotentialSpace.toBessel u‖ₑ from
-    ((WeightedBesselPotentialSpace.toBesselₗᵢ (Vel 3) ℂ s ℓ 2).enorm_map u).symm,
+    ((WeightedBesselPotentialSpace.toBesselₗᵢ (Vel 3) ℂ s ℓ 2).eNorm_map u).symm,
     WeightedBesselPotentialSpace.toBessel_ofSchwartz]
   congr 2
   have hw : (fun v : Vel 3 ↦ bracket v ^ ℓ).HasTemperateGrowth := by

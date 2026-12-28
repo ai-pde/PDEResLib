@@ -112,7 +112,7 @@ theorem ae_integral_momentInteraction_row_energy {I : Type*} [Fintype I]
   let DQ' (i : I) (t : ℝ) := if t = a then DQ₀ i else DQ i t
   have hDQae : ∀ᵐ t ∂volume.restrict (Ioo a b), ∀ i, DQ' i t = DQ i t := by
     filter_upwards [ae_restrict_mem (μ := (volume : Measure ℝ)) measurableSet_Ioo] with t ht i
-    exact if_neg ht.1.ne'
+    exact ite_eq_right ht.1.ne'
   have hPi {f : ℝ → L} (hf : IntegrableOn f (Ioo a b)) {t : ℝ} (ht : t ∈ Icc a b) :
       IntervalIntegrable f volume a t := by
     have hf' : IntegrableOn f (Icc a b) := by
@@ -143,7 +143,7 @@ theorem ae_integral_momentInteraction_row_energy {I : Type*} [Fintype I]
   have hDQ' (i : I) : MemLp (DQ' i) 2 (volume.restrict (Ioo a b)) :=
     (hDQ i).ae_eq (hDQae.mono fun t ht ↦ (ht i).symm)
   have hDa' (i : I) : HasWeakLineDeriv μ ⊤ (Q' i a : E → ℝ) (v i) (DQ' i a) := by
-    simpa only [Q', DQ', intervalIntegral.integral_same, add_zero, if_true] using hDa i
+    simpa only [Q', DQ', intervalIntegral.integral_same, add_zero, ite_true] using hDa i
   have hC' : ∀ᵐ x ∂volume.restrict (Ioo a b), (∑ i, ‖DQ' i x‖ ^ 2) ≤ ∑ i, ⟪S i x, DQ' i x⟫ := by
     filter_upwards [hDQae, hcoer] with t ht hc
     simp only [ht, hc]
@@ -161,7 +161,7 @@ theorem ae_integral_momentInteraction_row_energy {I : Type*} [Fintype I]
   have hT : (∑ i, ⟪P' i t, DQ' i t⟫) = ∑ i, ⟪P i t, DQ i t⟫ :=
     Finset.sum_congr rfl fun i _ ↦ congrArg₂ (fun f g : L ↦ ⟪f, g⟫) (hPt i).symm (hDt i)
   have h₀ : (∑ i, ⟪P' i a, DQ' i a⟫) = ∑ i, ⟪P₀ i, DQ₀ i⟫ := by
-    simp only [P', DQ', intervalIntegral.integral_same, add_zero, if_true]
+    simp only [P', DQ', intervalIntegral.integral_same, add_zero, ite_true]
   simpa only [hI, hT, h₀] using h
 
 end KineticTheory.Boltzmann

@@ -280,7 +280,7 @@ theorem XnInner_even_eq (Wt : SpatialWeight) (m : ℕ) (η ϖ : ℝ) {Wa Wb : Ma
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))) hW m
   simp only [ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_comp, Function.comp_apply,
     ContinuousLinearMap.coe_snd'] at hU hP hB
-  simp only [show Even (2 * m) from even_two_mul m, topPair, if_true,
+  simp only [show Even (2 * m) from even_two_mul m, topPair, ite_true,
     Nat.mul_div_cancel_left m two_pos, macroPair, hU ha, hU hb, hP ha, hP hb, hB ha, hB hb, qf,
     id]
 

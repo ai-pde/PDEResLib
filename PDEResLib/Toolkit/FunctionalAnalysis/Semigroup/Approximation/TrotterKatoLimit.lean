@@ -219,7 +219,7 @@ theorem exists_tendstoUniformlyOn_of_tendsto_resolvent {ι : Type*} {l : Filter 
   set R : ℝ → X →L[𝕜] X := fun lam ↦ if hlam : ω < lam then (hP lam hlam).choose else 0
   have hR : ∀ lam (hlam : ω < lam) x, Tendsto (fun i ↦ (S i).resolvent lam x) l
       (𝓝 (R lam x)) := fun lam hlam x ↦ by
-    simp only [R, dif_pos hlam]; exact (hP lam hlam).choose_spec x
+    simp only [R, dite_eq_left hlam]; exact (hP lam hlam).choose_spec x
   have hid : ∀ lam mu, ω < lam → ω < mu → ∀ x,
       R lam x - R mu x = (mu - lam) • R lam (R mu x) := by
     intro lam mu hlam hmu x

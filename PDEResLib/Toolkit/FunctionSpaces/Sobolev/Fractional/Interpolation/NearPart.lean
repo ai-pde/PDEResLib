@@ -144,9 +144,9 @@ theorem exists_fracDiffENorm_rpow_le_of_near_bound {Ω : Set E} (hΩ : μ Ω ≠
     simp [hF_def, h12, ENNReal.zero_rpow_of_pos hq0]
   -- the far part
   have hG₁ : AEMeasurable (fun z : E × E ↦ ‖g z.1‖ₑ ^ q) (ν.prod ν) :=
-    (hg.enorm.pow_const q).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
+    (hg.eNorm.pow_const q).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
   have hG₂ : AEMeasurable (fun z : E × E ↦ ‖g z.2‖ₑ ^ q) (ν.prod ν) :=
-    (hg.enorm.pow_const q).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
+    (hg.eNorm.pow_const q).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
   have hLp : eLpNorm g p ν ^ q = ∫⁻ x, ‖g x‖ₑ ^ q ∂ν := by
     rw [eLpNorm_rpow_toReal_eq_lintegral hp0 hp hg]
   have hνu : ν univ = μ Ω := Measure.restrict_apply_univ Ω
@@ -166,7 +166,7 @@ theorem exists_fracDiffENorm_rpow_le_of_near_bound {Ω : Set E} (hΩ : μ Ω ≠
           refine (div_enorm_sub_rpow_le _ he hδ hz).trans ?_
           gcongr
           calc ‖g z.1 - g z.2‖ₑ ^ q ≤ (‖g z.1‖ₑ + ‖g z.2‖ₑ) ^ q := by
-                gcongr; exact enorm_sub_le
+                gcongr; exact eNorm_sub_le
             _ ≤ _ := ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq1
       _ ≤ ∫⁻ z, ENNReal.ofReal (δ ^ (-e)) *
             (2 ^ (q - 1) * (‖g z.1‖ₑ ^ q + ‖g z.2‖ₑ ^ q)) ∂(ν.prod ν) :=
@@ -231,7 +231,7 @@ theorem exists_fracDiffENorm_rpow_le_of_near_bound {Ω : Set E} (hΩ : μ Ω ≠
         exact (lintegral_union_le _ _ _).trans (add_le_add le_rfl (lintegral_iUnion_le _ _))
     _ ≤ 2 ^ q * (μ Ω * ENNReal.ofReal (δ ^ (-e))) * eLpNorm g p ν ^ q +
           ∑' k, ENNReal.ofReal c₀ * ENNReal.ofReal θ ^ k * (C * B₁ * M) + 0 := by
-        exact add_le_add (add_le_add hFar (ENNReal.tsum_le_tsum hA)) le_rfl
+        exact add_le_add (add_le_add hFar (tsum_le_tsum hA)) le_rfl
     _ = _ := by rw [hsum, add_zero]
 
 /-! ### The shift cover -/
@@ -255,7 +255,7 @@ private theorem enorm_sub_rpow_le_three (a b c d : G) {q : ℝ} (hq : 1 ≤ q) :
       _ ≤ K := ENNReal.rpow_le_rpow_of_exponent_le one_le_two (by linarith)
   have h₁ : ‖a - b‖ₑ ≤ ‖a - c‖ₑ + (‖c - d‖ₑ + ‖d - b‖ₑ) := by
     calc ‖a - b‖ₑ = ‖(a - c) + ((c - d) + (d - b))‖ₑ := by congr 1; abel
-      _ ≤ _ := (enorm_add_le _ _).trans (add_le_add le_rfl (enorm_add_le _ _))
+      _ ≤ _ := (eNorm_add_le _ _).trans (add_le_add le_rfl (eNorm_add_le _ _))
   calc ‖a - b‖ₑ ^ q ≤ (‖a - c‖ₑ + (‖c - d‖ₑ + ‖d - b‖ₑ)) ^ q := by gcongr
     _ ≤ K * (‖a - c‖ₑ ^ q + (‖c - d‖ₑ + ‖d - b‖ₑ) ^ q) :=
         ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq
@@ -298,11 +298,11 @@ private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux {U : Set E} (hU :
   have hSm : MeasurableSet S :=
     (isClosed_le (continuous_fst.sub continuous_snd).norm continuous_const).measurableSet
   have hS : ∀ x y, (x, y) ∈ S ↔ y ∈ closedBall x ρ := fun x y ↦ by
-    simp only [S, mem_setOf_eq, mem_closedBall, dist_eq_norm, norm_sub_rev y x]
+    simp only [S, mem_ofPred_eq, mem_closedBall, dist_eq_norm, norm_sub_rev y x]
   set F : E × E → ℝ≥0∞ := fun z ↦ ‖g z.1 - g z.2‖ₑ ^ q
   have hgm : ∀ {X : Type _} [MeasurableSpace X] {φ ψ : X → E}, Measurable φ → Measurable ψ →
       Measurable fun z ↦ ‖g (φ z) - g (ψ z)‖ₑ ^ q := fun hφ hψ ↦
-    ((hg.comp_measurable hφ).sub (hg.comp_measurable hψ)).enorm.pow_const _
+    ((hg.comp_measurable hφ).sub (hg.comp_measurable hψ)).eNorm.pow_const _
   have hFm : Measurable F := hgm measurable_fst measurable_snd
   have hUR : ∀ i, MeasurableSet (U ∩ R i) := fun i ↦ hU.measurableSet.inter (hR i)
   -- Tonelli and the cover
@@ -350,7 +350,7 @@ private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux {U : Set E} (hU :
             have e : (fun y ↦ S.indicator a (x, y)) =
                 (closedBall x ρ).indicator fun _ ↦ ‖g (x + w) - g x‖ₑ ^ q := by
               ext y
-              simp only [indicator_apply, hS, a, enorm_sub_rev (g x)]
+              simp only [indicator_apply, hS, a, eNorm_sub_rev (g x)]
             rw [e, lintegral_indicator_const measurableSet_closedBall, mul_comm]
             gcongr
             exact (Measure.restrict_apply_le _ _).trans
@@ -413,7 +413,7 @@ private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux {U : Set E} (hU :
           ← lintegral_add_left_eq_self _ x]
         refine lintegral_congr fun h ↦ ?_
         have hn : ‖x - (x + h)‖ = ‖h‖ := by rw [sub_add_cancel_left, norm_neg]
-        simp only [indicator_apply, S, S₂, mem_setOf_eq, hn, b, F₂]
+        simp only [indicator_apply, S, S₂, mem_ofPred_eq, hn, b, F₂]
         by_cases h₁ : x + h ∈ U <;> by_cases h₂ : ‖h‖ ≤ ρ <;> simp [h₁, h₂]
       have hfix : ∀ h : E, ∫⁻ x in U ∩ R i, S₂.indicator F₂ (x, h) ∂μ ≤
           (closedBall (0 : E) ρ).indicator (fun _ ↦ ENNReal.ofReal ρ ^ (α * q) * M) h := by
@@ -426,7 +426,7 @@ private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux {U : Set E} (hU :
           have e₁ : (fun x ↦ S₂.indicator F₂ (x, h)) =
               P.indicator fun x ↦ ‖g (x + w) - g (x + h + w)‖ₑ ^ q := by
             ext x
-            simp only [indicator_apply, S₂, P, mem_setOf_eq, mem_preimage, hhρ, true_and, F₂]
+            simp only [indicator_apply, S₂, P, mem_ofPred_eq, mem_preimage, hhρ, true_and, F₂]
           rw [e₁, lintegral_indicator hPm, Measure.restrict_restrict hPm]
           set A' : Set E := (· + w) '' (P ∩ (U ∩ R i))
           have hA'm : MeasurableSet A' :=
@@ -436,7 +436,7 @@ private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux {U : Set E} (hU :
                 rw [← (measurePreserving_add_right μ w).setLIntegral_comp_emb
                   (measurableEmbedding_addRight w)]
                 refine lintegral_congr fun x ↦ ?_
-                rw [add_right_comm x h w, enorm_sub_rev]
+                rw [add_right_comm x h w, eNorm_sub_rev]
             _ ≤ ‖h‖ₑ ^ (α * q) * M := by
                 refine hseg _ hA'm h ?_
                 rintro _ ⟨x, ⟨hxP, hx⟩, rfl⟩ t ht

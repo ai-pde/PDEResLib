@@ -54,7 +54,7 @@ private theorem integrable_test_sq_angularTruncation
   have hP := (continuous_collisionPair (d := d)).measurable
   have hF : Measurable (fun x : Z ↦ perturbationTest g (collisionPair x).1 ^ 2) :=
     ((measurable_perturbationTest hg).comp (measurable_fst.comp hP)).pow_const _
-  refine ⟨hF.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.mpr ?_⟩
+  refine ⟨hF.aestronglyMeasurable, hasFiniteIntegral_iff_eNorm.mpr ?_⟩
   have hM (v : Vel d) : 0 ≤ stdMaxwellian d v := (stdMaxwellian_pos v).le
   have hMm : Measurable (stdMaxwellian d) := continuous_maxwellian.measurable
   let D (x : Z) := ENNReal.ofReal (J.ang (⟪x.1.1 - x.1.2, (x.2 : Vel d)⟫ / ‖x.1.1 - x.1.2‖))
@@ -76,7 +76,7 @@ private theorem integrable_test_sq_angularTruncation
     ring
   change (∫⁻ x, ‖perturbationTest g (collisionPair x).1 ^ 2‖ₑ
     ∂((volume.prod volume).prod (sphereMeasure d)).withDensity Bd) < ⊤
-  rw [lintegral_withDensity_eq_lintegral_mul _ hBd hF.enorm]
+  rw [lintegral_withDensity_eq_lintegral_mul _ hBd hF.eNorm]
   simp only [Pi.mul_apply, hpt]
   rw [lintegral_prod (fun x : Z ↦ U x.1 * D x) ((hU.comp measurable_fst).mul hD).aemeasurable]
   have he (p : Vel d × Vel d) : (∫⁻ σ, U p * D (p, σ) ∂sphereMeasure d) =
@@ -144,13 +144,13 @@ theorem HasAngularTailBound.integrable_mixed_gain_loss_angularTruncation
     let T (p : (Vel d × Vel d) × (Vel d × Vel d)) := G (p.1.swap, p.2.swap)
     have hT : Measurable T := hG.comp (by fun_prop)
     change Integrable (fun x : Z ↦ T (collisionPair x)) _
-    refine ⟨(hT.comp hP).aestronglyMeasurable, hasFiniteIntegral_iff_enorm.mpr ?_⟩
+    refine ⟨(hT.comp hP).aestronglyMeasurable, hasFiniteIntegral_iff_eNorm.mpr ?_⟩
     let E (p : (Vel d × Vel d) × (Vel d × Vel d)) := ‖G p‖ₑ
-    have hE : Measurable E := hG.enorm
+    have hE : Measurable E := hG.eNorm
     change (∫⁻ x : Z, E ((collisionPair x).1.swap, (collisionPair x).2.swap)
       ∂J.collisionMeasure) < ⊤
     have heq := lintegral_collisionPair_swap_labels J hk hJ hE
-    exact heq ▸ (hasFiniteIntegral_iff_enorm.mp hA.hasFiniteIntegral :
+    exact heq ▸ (hasFiniteIntegral_iff_eNorm.mp hA.hasFiniteIntegral :
       (∫⁻ x : Z, E (collisionPair x) ∂J.collisionMeasure) < ⊤)
   have hFs : Measurable (fun x : Z ↦ perturbationTest g (collisionPair x).1.swap) :=
     (measurable_perturbationTest hg).comp
@@ -174,7 +174,7 @@ theorem HasAngularTailBound.integrable_mixed_gain_loss_angularTruncation
         2 * (F (collisionPair x) ^ 2 + F (collisionPair x).swap ^ 2)
       rw [Real.norm_of_nonneg (sq_nonneg _)]
       nlinarith [sq_nonneg (F (collisionPair x) + F (collisionPair x).swap)]
-    have hfin := hasFiniteIntegral_iff_enorm.mp hI.hasFiniteIntegral
+    have hfin := hasFiniteIntegral_iff_eNorm.mp hI.hasFiniteIntegral
     simp only [← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)] at hfin
     exact ENNReal.mul_ne_top (ENNReal.div_ne_top (by norm_num) (by norm_num)) hfin.ne
   exact ⟨hL, hGG, hFin⟩
@@ -234,7 +234,7 @@ theorem integrable_referenceMixedGain_angularTruncation
     let V (x : Vel d × sphere (0 : Vel d) 1) :=
       ENNReal.ofReal (J.B (x.1 - w) x.2 * U (postVel x.1 w x.2))
     have hV : Measurable V := ((J.measurable_B_comp hk hJb
-      (measurable_fst.sub_const w) (measurable_subtype_coe.comp measurable_snd)).mul
+      (measurable_fst.sub_const w) (measurable_subtypeVal.comp measurable_snd)).mul
         (by unfold U; fun_prop)).ennreal_ofReal
     have hsplit (v : Vel d) (σ : sphere (0 : Vel d) 1) :
         D ((v, w), σ) * F ((v, w), σ) =
@@ -278,7 +278,7 @@ theorem integrable_referenceMixedGain_angularTruncation
     unfold postVel
     fun_prop
   refine ⟨((hm.comp hv₁).mul (hm.comp (measurable_snd.comp measurable_fst))).aestronglyMeasurable,
-    hasFiniteIntegral_iff_enorm.mpr ((lintegral_mono hpoint).trans_lt ?_)⟩
+    hasFiniteIntegral_iff_eNorm.mpr ((lintegral_mono hpoint).trans_lt ?_)⟩
   rw [lintegral_add_left (show Measurable (fun x : Z ↦ H (collisionPair x)) from hH.comp hP),
     lintegral_collisionPair_reverse_eq J hk hJb hH]
   exact ENNReal.add_lt_top.mpr ⟨hI.lt_top, hI.lt_top⟩

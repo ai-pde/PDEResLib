@@ -135,15 +135,15 @@ theorem integral_macroMomentumStress_gradient {b : Fin 3 → E → ℝ}
     by_cases hij : j = i
     · subst j
       have h₃ : Integrable (fun x ↦ divB x * D i i x) μ := hDiv.integrable_mul (hD i i)
-      simp only [if_true, add_mul, sub_mul]
+      simp only [ite_true, add_mul, sub_mul]
       change (∫ x, (D i i x * D i i x + D i i x * D i i x +
           (D i i x * D i i x - divB x * D i i x)) ∂μ) = _
       have h₄ : Integrable (fun x ↦ D i i x * D i i x + D i i x * D i i x) μ := h₁.add h₂
       have h₅ : Integrable (fun x ↦ D i i x * D i i x - divB x * D i i x) μ := h₁.sub h₃
       rw [integral_add h₄ h₅, integral_add h₁ h₂, integral_sub h₁ h₃]
       simp only [pow_two]
-    · simp only [if_neg hij, add_zero, add_mul, pow_two, integral_add h₁ h₂, hc]
-  simp_rw [hTerm, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+    · simp only [ite_eq_right hij, add_zero, add_mul, pow_two, integral_add h₁ h₂, hc]
+  simp_rw [hTerm, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
     Finset.sum_sub_distrib]
   have hSum (i : Fin 3) : (∑ j, ∫ x, D i i x * D j j x ∂μ) =
       ∫ x, divB x * D i i x ∂μ := by

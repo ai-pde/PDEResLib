@@ -292,7 +292,7 @@ lemma norm_cfac_le (k : Fin (n + 1) → ℤ) : ‖cfac k‖ ≤ 1 := by
 /-- If `k ≠ 0`, then `cfac k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ)` equals one. -/
 lemma cfac_mul {k : Fin (n + 1) → ℤ} (hk : k ≠ 0) :
     cfac k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ) = 1 := by
-  rw [cfac, if_neg hk, ← Complex.ofReal_mul, inv_mul_cancel₀, Complex.ofReal_one]
+  rw [cfac, ite_eq_right hk, ← Complex.ofReal_mul, inv_mul_cancel₀, Complex.ofReal_one]
   have := qn_pos hk
   have := Real.pi_pos
   have : 0 < 4 * Real.pi ^ 2 * qn k := by positivity

@@ -294,7 +294,7 @@ theorem domain_preOpW (w : Sp n → ℝ) : (S.preOpW w).domain = testDomainW (m 
 /-- If `Good w`, then `S.preOpW w` equals `preOpWAux S hw`. -/
 theorem preOpW_of_good {w : Sp n → ℝ} (hw : Good w) : S.preOpW w = preOpWAux S hw := by
   unfold preOpW
-  rw [dif_pos hw]
+  rw [dite_eq_left hw]
 
 /-- `preOpW` is `L` on test functions. -/
 theorem preOpW_apply {w : Sp n → ℝ} (hw : Good w) {U : Sp n → St m} (hU : IsTest U)

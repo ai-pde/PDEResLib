@@ -130,7 +130,7 @@ theorem lintegral_toSphere_withLp_prod [Nontrivial E]
     have hp (ω : S(L(E))) : H (r • (ω : L(E))) = W r * F ω := by
       simp only [H, norm_smul, Real.norm_of_nonneg hr.le, norm_eq_of_mem_sphere, mul_one,
         smul_smul, inv_mul_cancel₀ hr.ne', one_smul]
-    have hFs : Measurable fun ω : S(L(E)) ↦ F ω := hF.comp measurable_subtype_coe
+    have hFs : Measurable fun ω : S(L(E)) ↦ F ω := hF.comp measurable_subtypeVal
     rw [lintegral_congr hp, lintegral_const_mul _ hFs, mul_assoc]
   have h₂ : (∫⁻ x : L(E), H x) = C * ∫⁻ θ in Ioo 0 π,
       ENNReal.ofReal (sin θ ^ (m - 1)) * ∫⁻ ω : S(E),
@@ -254,7 +254,7 @@ theorem lintegral_toSphere_eq_reflect (hd : 2 ≤ Module.finrank ℝ E)
   change (∫⁻ σ : S(E), F σ ∂(volume : Measure E).toSphere) =
     ∫⁻ e : S(E) in {e | inner ℝ k (e : E) < 0}, G e ∂(volume : Measure E).toSphere
   have hHs : MeasurableSet {e : S(E) | inner ℝ k (e : E) < 0} :=
-    hH.preimage measurable_subtype_coe
+    hH.preimage measurable_subtypeVal
   rw [← lintegral_indicator hHs]
   have hInd : (fun e : S(E) ↦
         ({e | inner ℝ k (e : E) < 0} : Set S(E)).indicator (fun e ↦ G e) e) =
@@ -306,7 +306,7 @@ theorem lintegral_toSphere_eq_reflect (hd : 2 ≤ Module.finrank ℝ E)
       have hpt (ω : S(K)) :
           (H.indicator G) (P t ω) = ENNReal.ofReal (2 ^ (n + 1) * (-cos t) ^ n) *
             F (P (2 * t - π) ω) := by
-        have hm : P t ω ∈ H := by simpa only [H, mem_setOf_eq, hInner] using hcos
+        have hm : P t ω ∈ H := by simpa only [H, mem_ofPred_eq, hInner] using hcos
         rw [indicator_of_mem hm]
         simp only [G, hInner, hReflect]
       rw [lintegral_congr hpt]
@@ -330,7 +330,7 @@ theorem lintegral_toSphere_eq_reflect (hd : 2 ≤ Module.finrank ℝ E)
         exact ht' ⟨(hNeg t ht).mp h, ht.2⟩
       have hp (ω : S(K)) : H.indicator G (P t ω) = 0 := by
         apply indicator_of_notMem
-        simpa only [H, mem_setOf_eq, hInner] using hc
+        simpa only [H, mem_ofPred_eq, hInner] using hc
       simp only [hp, lintegral_zero, mul_zero]
   change (∫⁻ t in Ioo 0 π, T t) = _
   rw [hSlice]

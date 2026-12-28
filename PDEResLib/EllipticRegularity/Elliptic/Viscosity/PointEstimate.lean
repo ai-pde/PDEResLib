@@ -267,7 +267,7 @@ theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam
       rw [show (fun x ↦ σ ^ 2 * (1 / 2 * f (a + σ • x))) =
           (σ ^ 2 * (1 / 2)) • fun x ↦ f (a + σ • x)
           by funext x; simp [mul_assoc],
-        eLpNorm_const_smul, eLpNorm_comp_affine hd a hσ0, Real.enorm_of_nonneg (by positivity),
+        eLpNorm_const_smul, eLpNorm_comp_affine hd a hσ0, Real.eNorm_of_nonneg (by positivity),
         ← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
         ← ENNReal.ofReal_mul (by positivity)]
       swap
@@ -306,7 +306,7 @@ theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam
     have hpre : {y | y ∈ (euclideanUnitCube d).top ∧ t < U (T y)} =
         T ⁻¹' {y | y ∈ dyadicCube N m ∧ t < U y} := by
       ext y
-      simp only [Set.mem_setOf_eq, Set.mem_preimage, hTQ y]
+      simp only [Set.mem_ofPred_eq, Set.mem_preimage, hTQ y]
       rfl
     rw [hpre, volume_preimage_affine a hσ0,
       show (euclideanUnitCube d).top = dyadicCube 0 0 from rfl, volume_dyadicCube] at hmeas
@@ -353,7 +353,7 @@ theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam
         ≤ ∑' m : S, volume {y | y ∈ dyadicCube N m.1 ∧ t < U y} :=
           (measure_mono hcover).trans (measure_iUnion_le _)
       _ ≤ ∑' m : S, ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (dyadicCube N m.1) :=
-          ENNReal.tsum_le_tsum fun m ↦ hcube m m.2 t ht
+          tsum_le_tsum fun m ↦ hcube m m.2 t ht
       _ = ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (⋃ m : S, dyadicCube N m.1) := by
           rw [ENNReal.tsum_mul_left, measure_iUnion hdisj fun m ↦ by
             rw [dyadicCube_eq_set]; exact DyadicCube.measurableSet_set _]

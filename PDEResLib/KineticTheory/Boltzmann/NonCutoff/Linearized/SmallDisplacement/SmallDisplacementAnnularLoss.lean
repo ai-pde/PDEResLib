@@ -70,7 +70,7 @@ theorem exists_displacementWindow_incoming_frequency_ge (hd : 2 ≤ d) (p : ℝ)
   dsimp only []
   by_cases hvs : vs ∈ B
   · have hs : ‖vs‖ ≤ 1 := by simpa only [B, mem_closedBall, dist_zero_right] using hvs
-    rw [indicator_of_mem hvs, if_pos hs]
+    rw [indicator_of_mem hvs, ite_eq_left hs]
     have hv₂ := (le_max_left _ _).trans hv
     have hrel : 1 ≤ ‖v - vs‖ := by linarith [norm_le_insert' v vs]
     have hr : 0 < ‖v - vs‖ := zero_lt_one.trans_le hrel

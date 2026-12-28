@@ -41,7 +41,7 @@ theorem eLpNorm_ofReal_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} 
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top hfm,
     ENNReal.toReal_ofReal hp.le, ← ENNReal.rpow_mul, one_div_mul_cancel hp.ne', ENNReal.rpow_one]
   refine lintegral_congr fun x ↦ ?_
-  rw [Real.enorm_eq_ofReal (hf x), ENNReal.ofReal_rpow_of_nonneg (hf x) hp.le]
+  rw [Real.eNorm_eq_ofReal (hf x), ENNReal.ofReal_rpow_of_nonneg (hf x) hp.le]
 
 /-- `‖f‖_p = (∫ f^p)^{1/p}` for `f ≥ 0`, `0 < p < ∞`. -/
 theorem eLpNorm_eq_lintegral_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ}
@@ -238,7 +238,7 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
     rw [eLpNorm_indicator_eq_eLpNorm_restrict hA.nullMeasurableSet, hμA]
     have hcf : eLpNorm (fun y ↦ c * f y) (ENNReal.ofReal p) (volume.restrict A) =
         ENNReal.ofReal c * eLpNorm f (ENNReal.ofReal p) (volume.restrict A) := by
-      rw [← Real.enorm_eq_ofReal hc0, ← eLpNorm_const_smul]; rfl
+      rw [← Real.eNorm_eq_ofReal hc0, ← eLpNorm_const_smul]; rfl
     refine (eLpNorm_add_le (f := fun y ↦ ‖weakFDeriv volume Bo v y‖)
       (g := fun y ↦ c * f y) (μ := volume.restrict A) hp1).trans (add_le_add le_rfl ?_)
     rw [hcf]

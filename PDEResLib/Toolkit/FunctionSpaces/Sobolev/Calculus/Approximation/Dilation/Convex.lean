@@ -68,7 +68,7 @@ theorem eLpNorm_sub_comp_homothety_le_of_contDiffOn {A : Set E} (hA : IsOpen A) 
   have hq0 : 0 < q := zero_lt_one.trans_le hq
   have hAm : MeasurableSet A := hA.measurableSet
   set G : E → ℝ≥0∞ := A.indicator fun y ↦ ‖fderiv ℝ ψ y‖ₑ with hG_def
-  have hG : Measurable G := (measurable_fderiv ℝ ψ).enorm.indicator hAm
+  have hG : Measurable G := (measurable_fderiv ℝ ψ).eNorm.indicator hAm
   set I : Set ℝ := Icc 0 1
   have hI1 : ∫⁻ _s in I, (1 : ℝ≥0∞) = 1 := by simp [I]
   set σ : ℝ → ℝ := fun s ↦ 1 - s * (1 - a) with hσ_def
@@ -88,7 +88,7 @@ theorem eLpNorm_sub_comp_homothety_le_of_contDiffOn {A : Set E} (hA : IsOpen A) 
       exact hstar x hx _ (hσ s hs)
     have h := enorm_sub_le_lintegral_enorm_fderiv hA hψ hseg
     have hend : x - (1 - a) • (x - c) = c + a • (x - c) := by module
-    rw [hend, enorm_sub_rev] at h
+    rw [hend, eNorm_sub_rev] at h
     refine h.trans ?_
     gcongr ?_ * ?_
     · rw [← ofReal_norm, norm_smul, Real.norm_of_nonneg (by linarith)]

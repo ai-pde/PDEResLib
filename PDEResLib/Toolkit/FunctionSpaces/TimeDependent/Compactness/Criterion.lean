@@ -246,9 +246,9 @@ theorem totallyBounded_of_bounded_of_cellAverage [Fact (1 ≤ p)] (hab : a < b) 
       refine (eLpNorm_add_le hp1).trans ?_
       gcongr
       · refine (eLpNorm_const_smul_le (c := η) (f := fun t ↦ ‖x t‖)).trans ?_
-        rw [eLpNorm_norm _ (by fun_prop), Real.enorm_eq_ofReal hη0.le]
+        rw [eLpNorm_norm _ (by fun_prop), Real.eNorm_eq_ofReal hη0.le]
       · refine (eLpNorm_const_smul_le (c := Cη) (f := fun t ↦ ‖j (i (x t))‖)).trans ?_
-        rw [eLpNorm_norm _ (by fun_prop), Real.enorm_eq_ofReal hCη0]
+        rw [eLpNorm_norm _ (by fun_prop), Real.eNorm_eq_ofReal hCη0]
     refine (eLpNorm_mono_ae ((i.continuous.comp_aestronglyMeasurable
       (hf k).aestronglyMeasurable).sub
         (stronglyMeasurable_cellAverage _).aestronglyMeasurable) hpt).trans (hsplit.trans ?_)

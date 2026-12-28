@@ -37,7 +37,7 @@ theorem macroMomentumStress_divergence
     (∑ j, macroMomentumStress (macroTransportMomentCoefficients (dt j) (dxx j)) i j) =
       (∑ j, (dxx j j).momentum i) + (dxx i i).momentum i := by
   simp only [macroMomentumStress_transport, Finset.sum_add_distrib, Finset.sum_ite_eq',
-    Finset.mem_univ, if_true, hsym _ i]
+    Finset.mem_univ, ite_true, hsym _ i]
   abel
 
 end KineticTheory.Boltzmann

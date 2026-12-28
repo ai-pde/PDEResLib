@@ -125,18 +125,18 @@ private theorem tendsto_eLpNorm_two_of_dominated {ι : Type*} {l : Filter ι}
     refine tendsto_lintegral_filter_of_dominated_convergence'
       (fun x ↦ (2 * ‖b x‖ₑ) ^ (2 : ℝ≥0∞).toReal) ?_ ?_ ?_ ?_
     · filter_upwards [hF] with i hi
-      exact ((hi.sub hG).enorm.pow_const _)
+      exact ((hi.sub hG).eNorm.pow_const _)
     · filter_upwards [hbound] with i hi
       filter_upwards [hi, hGb] with x hx hgx
       refine ENNReal.rpow_le_rpow ?_ ENNReal.toReal_nonneg
       calc ‖(F i - G) x‖ₑ ≤ ‖F i x‖ₑ + ‖G x‖ₑ := by
-            simpa only [Pi.sub_apply] using enorm_sub_le
+            simpa only [Pi.sub_apply] using eNorm_sub_le
         _ ≤ ‖b x‖ₑ + ‖b x‖ₑ := by
             gcongr
-            · exact enorm_le_iff_norm_le.2 (hx.trans (le_abs_self _))
-            · exact enorm_le_iff_norm_le.2 (hgx.trans (le_abs_self _))
+            · exact eNorm_le_iff_norm_le.2 (hx.trans (le_abs_self _))
+            · exact eNorm_le_iff_norm_le.2 (hgx.trans (le_abs_self _))
         _ = 2 * ‖b x‖ₑ := (two_mul _).symm
-    · have hfin := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top h2 h2t hb.eLpNorm_lt_top
+    · have hfin := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top h2 h2t hb.eLpNorm_lt_top
       have : ∀ x, (2 * ‖b x‖ₑ) ^ (2 : ℝ≥0∞).toReal =
           2 ^ (2 : ℝ≥0∞).toReal * ‖b x‖ₑ ^ (2 : ℝ≥0∞).toReal := fun x ↦
         ENNReal.mul_rpow_of_nonneg _ _ ENNReal.toReal_nonneg
@@ -145,7 +145,7 @@ private theorem tendsto_eLpNorm_two_of_dominated {ι : Type*} {l : Filter ι}
       exact ENNReal.mul_ne_top (by simp) hfin.ne
     · filter_upwards [hlim] with x hx
       have h0 : Tendsto (fun i ↦ ‖(F i - G) x‖ₑ) l (𝓝 0) := by
-        have := (hx.sub_const (G x)).enorm
+        have := (hx.sub_const (G x)).eNorm
         simpa using this
       have hc := (ENNReal.continuous_rpow_const (y := (2 : ℝ≥0∞).toReal)).tendsto 0
       rw [ENNReal.zero_rpow_of_pos (by simp)] at hc

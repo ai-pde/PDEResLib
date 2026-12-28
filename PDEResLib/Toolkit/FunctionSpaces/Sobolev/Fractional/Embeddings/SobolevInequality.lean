@@ -97,7 +97,7 @@ theorem tsum_le_of_le_half {B x : ℕ → ℝ≥0∞} {K : ℝ≥0∞}
   refine ENNReal.tsum_le_of_sum_range_le fun n ↦ ?_
   calc ∑ k ∈ Finset.range n, B k ≤ ∑ k ∈ Finset.range n, B k + 2 * B n := le_self_add
     _ ≤ 2 * B 0 + 2 * K * ∑ k ∈ Finset.range n, x k := key n
-    _ ≤ 2 * B 0 + 2 * K * ∑' k, x k := by gcongr; exact ENNReal.sum_le_tsum _
+    _ ≤ 2 * B 0 + 2 * K * ∑' k, x k := by gcongr; exact sum_le_tsum _
 
 /-- The elementary inequality behind the dyadic lemma: for `b ≤ a < ∞`, `δ < ∞`, `0 < σ < 1`,
 `b^{1−σ} ≤ δ^{−σ} b / a^σ + δ^{1−σ} a^{1−σ}` (split according to `b ≤ δ a` or `b > δ a`). -/
@@ -157,7 +157,7 @@ theorem sum_abs_dyadicSlice_sub_le (τ t t' : ℝ) (hτ : 0 ≤ τ) (n : ℕ) :
 theorem tsum_enorm_dyadicSlice_sub_le (τ t t' : ℝ) (hτ : 0 ≤ τ) :
     ∑' k : ℕ, ‖dyadicSlice (τ * 2 ^ k) t - dyadicSlice (τ * 2 ^ k) t'‖ₑ ≤ ‖t - t'‖ₑ := by
   refine ENNReal.tsum_le_of_sum_range_le fun n ↦ ?_
-  simp only [Real.enorm_eq_ofReal_abs]
+  simp only [Real.eNorm_eq_ofReal_abs]
   rw [← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ abs_nonneg _]
   exact ENNReal.ofReal_le_ofReal (sum_abs_dyadicSlice_sub_le τ t t' hτ n)
 
@@ -175,12 +175,12 @@ private theorem rpow_mul_meas_lt_le {P : ℝ} (hP : 0 ≤ P) {u : α → ℝ} (h
   have hsub : {x | l < |u x|} ⊆ {x | ENNReal.ofReal l ^ P ≤ ‖u x‖ₑ ^ P} := by
     intro x (hx : l < |u x|)
     change _ ≤ ‖u x‖ₑ ^ P
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hx.le) hP
   calc ENNReal.ofReal l ^ P * ν {x | l < |u x|}
       ≤ ENNReal.ofReal l ^ P * ν {x | ENNReal.ofReal l ^ P ≤ ‖u x‖ₑ ^ P} := by
         gcongr
-    _ ≤ _ := mul_meas_ge_le_lintegral₀ (hu.enorm.pow_const P).aemeasurable (ENNReal.ofReal l ^ P)
+    _ ≤ _ := mul_meas_ge_le_lintegral₀ (hu.eNorm.pow_const P).aemeasurable (ENNReal.ofReal l ^ P)
 
 /-- **Layer cake** over the dyadic levels `τ 2ᵏ`, on any measure space:
 `∫ |u|^Q ≤ τ^{Q−P} ∫ |u|^P + ∑ₖ (τ 2^{k+1})^Q ν{|u| > τ 2ᵏ}`, `0 ≤ P ≤ Q`. -/
@@ -194,7 +194,7 @@ theorem lintegral_rpow_le_dyadic {P Q : ℝ} (hP : 0 ≤ P) (hPQ : P ≤ Q) {u :
       ∑' k : ℕ, {x | τ * 2 ^ k < |u x|}.indicator
         (fun _ ↦ ENNReal.ofReal (τ * 2 ^ (k + 1)) ^ Q) x := by
     intro x
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     by_cases hx : |u x| ≤ τ
     · refine le_add_right ?_
       rw [← sub_add_cancel Q P, ENNReal.rpow_add_of_nonneg _ _ (by linarith) hP,
@@ -208,15 +208,15 @@ theorem lintegral_rpow_le_dyadic {P Q : ℝ} (hP : 0 ≤ P) (hPQ : P ≤ Q) {u :
         Nat.exists_eq_succ_of_ne_zero fun h0 ↦ hx (by simpa [h0] using Nat.find_spec hex)
       have hup : |u x| ≤ τ * 2 ^ (k + 1) := hk ▸ Nat.find_spec hex
       have hlow : τ * 2 ^ k < |u x| := not_le.1 (Nat.find_min hex (by omega))
-      refine le_add_left (le_trans ?_ (ENNReal.le_tsum k))
+      refine le_add_left (le_trans ?_ (le_tsum _ k))
       rw [Set.indicator_of_mem (show x ∈ {x | τ * 2 ^ k < |u x|} from hlow)]
       exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hup) (by linarith)
   calc ∫⁻ x, ‖u x‖ₑ ^ Q ∂ν ≤ ∫⁻ x, (ENNReal.ofReal τ ^ (Q - P) * ‖u x‖ₑ ^ P +
       ∑' k : ℕ, {x | τ * 2 ^ k < |u x|}.indicator
         (fun _ ↦ ENNReal.ofReal (τ * 2 ^ (k + 1)) ^ Q) x) ∂ν := lintegral_mono hpt
     _ = _ := by
-      rw [lintegral_add_left ((hu.enorm.pow_const P).const_mul _),
-        lintegral_const_mul _ (hu.enorm.pow_const P),
+      rw [lintegral_add_left ((hu.eNorm.pow_const P).const_mul _),
+        lintegral_const_mul _ (hu.eNorm.pow_const P),
         lintegral_tsum fun k ↦ (measurable_const.indicator (hmeas k)).aemeasurable]
       simp_rw [lintegral_indicator_const (hmeas _)]
 
@@ -252,7 +252,7 @@ theorem tsum_fracDiffENorm_rpow_le (hp0 : p ≠ 0) (hp : p ≠ ⊤) {w : ℕ →
   have hm : ∀ k, AEMeasurable (fun z : E × E ↦ ‖w k z.1 - w k z.2‖ₑ ^ p.toReal /
       ‖z.1 - z.2‖ₑ ^ (n + s * p.toReal)) ((μ.restrict Ω).prod (μ.restrict Ω)) := fun k ↦ by
     simpa only [enorm_fracDiffQuot_rpow hp0 hp] using
-      ((hw k).fracDiffQuot p s).enorm.pow_const p.toReal
+      ((hw k).fracDiffQuot p s).eNorm.pow_const p.toReal
   rw [← lintegral_tsum hm]
   refine lintegral_mono fun z ↦ ?_
   simp only [div_eq_mul_inv]
@@ -513,11 +513,11 @@ private theorem lintegral_rpow_le_of_base [Nontrivial E] (hp : 1 ≤ p) (hs : 0 
         rw [max_eq_left (by nlinarith [pow_pos (two_pos (α := ℝ)) k]), min_eq_right (by linarith)]
         ring)
       (fun y hy ↦ by
-        simp only [Set.mem_setOf_eq, not_lt] at hy
+        simp only [Set.mem_ofPred_eq, not_lt] at hy
         simp only [hv, dyadicSlice]
         rw [max_eq_right hy, min_eq_left (by nlinarith [pow_pos (two_pos (α := ℝ)) k])]
         ring)
-    rw [ENNReal.coe_toReal, ← hPdef, ← hσ, Real.enorm_of_nonneg (by positivity)] at hlev
+    rw [ENNReal.coe_toReal, ← hPdef, ← hσ, Real.eNorm_of_nonneg (by positivity)] at hlev
     calc B (k + 1) = 2 ^ P * t k ^ P * a (k + 1) ^ (1 - σ) := by
           simp only [hB]
           rw [ht_succ, ENNReal.mul_rpow_of_nonneg _ _ hP0.le]
@@ -537,7 +537,7 @@ private theorem lintegral_rpow_le_of_base [Nontrivial E] (hp : 1 ≤ p) (hs : 0 
   have hslices : ∀ x y, ∑' k, ‖v k x - v k y‖ₑ ^ P ≤ ‖u x - u y‖ₑ ^ P := fun x y ↦
     (ENNRealSequence.tsum_rpow_le_rpow_tsum _ hP).trans (ENNReal.rpow_le_rpow
       ((tsum_enorm_dyadicSlice_sub_le τ |u x| |u y| hτ.le).trans (by
-        simp only [Real.enorm_eq_ofReal_abs]
+        simp only [Real.eNorm_eq_ofReal_abs]
         exact ENNReal.ofReal_le_ofReal (abs_abs_sub_abs_le_abs_sub _ _))) hP0.le)
   have hvm : ∀ k, Measurable (v k) := fun k ↦ by simp only [hv, dyadicSlice]; fun_prop
   have hsuper : ∑' k, fracDiffENorm μ univ p s (v k) ^ P ≤ fracDiffENorm μ univ p s u ^ P := by
@@ -641,7 +641,7 @@ theorem eLpNorm_le_fracSobolevConst_mul_fracDiffENorm (hp : 1 ≤ p) (hs : 0 < s
   have hA : ∫⁻ x, ‖v x‖ₑ ^ P ∂μ ≠ ⊤ := by
     have hvL : MemLp v p μ := (hu.ae_eq hu.aestronglyMeasurable.ae_eq_mk).norm
     simpa only [ENNReal.coe_toReal] using
-      (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 ENNReal.coe_ne_top hvL.eLpNorm_lt_top).ne
+      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 ENNReal.coe_ne_top hvL.eLpNorm_lt_top).ne
   have hmain := lintegral_rpow_le_fracDiffENorm hp hs hsp hvm hA hQdef
   rw [hnorm, eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 ENNReal.coe_ne_top
     hvm.aestronglyMeasurable, hQ,

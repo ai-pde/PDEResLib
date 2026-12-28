@@ -261,8 +261,8 @@ theorem integral_piecewiseAcross_mul_eq {s : ℝ → ℝ} (hs : Continuous s) {u
     unfold piecewiseAcross at hx_ne
     by_cases hlt : x < s t
     · simp [hlt] at hx_ne
-    · push_neg at hlt
-      rw [if_neg (not_lt.mpr hlt)] at hx_ne
+    · push Not at hlt
+      rw [ite_eq_right (not_lt.mpr hlt)] at hx_ne
       by_cases hw0 : w (x, t) = 0
       · simp [hw0] at hx_ne
       · rcases le_total α (s t) with hαs | hsα
@@ -283,8 +283,8 @@ theorem integral_piecewiseAcross_mul_eq {s : ℝ → ℝ} (hs : Continuous s) {u
         rcases le_total (s t) β with hab | hab
         · exact absurd hlt (not_lt.mpr (min_eq_left hab ▸ hx.1).le)
         · linarith [(min_eq_right hab ▸ hx.1 : β < x), (hsupp (x, t) hw).2]
-      rw [if_pos hlt, hw0, mul_zero, mul_zero]
-    · rw [if_neg hlt]
+      rw [ite_eq_left hlt, hw0, mul_zero, mul_zero]
+    · rw [ite_eq_right hlt]
   rw [hfull, hsplit, hL_ae, hR_pw]
 
 /-- The adjoint operator on a product test function `χ(x) ψ(t)`:

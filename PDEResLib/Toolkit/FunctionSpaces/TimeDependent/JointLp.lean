@@ -98,12 +98,12 @@ def sectionLp (f : T × Y → E) (t : T) : Lp E p ν :=
 t` equals `h.toLp _`. -/
 theorem sectionLp_of_memLp {f : T × Y → E} {t : T} (h : MemLp (fun y ↦ f (t, y)) p ν) :
     sectionLp p ν f t = h.toLp _ :=
-  dif_pos h
+  dite_eq_left h
 
 /-- If `¬MemLp (fun y ↦ f (t, y)) p ν`, then `sectionLp p ν f t` vanishes. -/
 theorem sectionLp_of_not_memLp {f : T × Y → E} {t : T} (h : ¬MemLp (fun y ↦ f (t, y)) p ν) :
     sectionLp p ν f t = 0 :=
-  dif_neg h
+  dite_eq_right h
 
 /-- `sectionLp p ν f t` equals `sectionLp p ν f' t`. -/
 theorem sectionLp_congr {f f' : T × Y → E} {t : T}
@@ -213,7 +213,7 @@ theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p
     exact (memLp_exponent_zero ht).2 ((measure_mono hsub).trans_lt hlt)
   have hint := (memLp_prod_iff_lintegral_lintegral hp0 hp hf.aestronglyMeasurable).1 hf
   filter_upwards [hf.aestronglyMeasurable.prodMk_left,
-    ae_lt_top' (hf.aestronglyMeasurable.enorm.pow_const _).lintegral_prod_right' hint.ne] with t ht hlt
+    ae_lt_top' (hf.aestronglyMeasurable.eNorm.pow_const _).lintegral_prod_right' hint.ne] with t ht hlt
   exact (memLp_iff_eLpNorm_of_ne_zero hp0).2
     ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp ht).2 hlt)
 
@@ -239,9 +239,9 @@ theorem stronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : S
   refine stronglyMeasurable_of_measurable_dist fun x ↦ ?_
   have hx := Lp.aestronglyMeasurable x
   have hm : Measurable fun t ↦ ∫⁻ y, ‖f (t, y)‖ₑ ^ p.toReal ∂ν :=
-    (hf.enorm.pow_const _).lintegral_prod_right'
+    (hf.eNorm.pow_const _).lintegral_prod_right'
   have hd : Measurable fun t ↦ ∫⁻ y, ‖f (t, y) - hx.mk x y‖ₑ ^ p.toReal ∂ν :=
-    ((hf.sub (hx.stronglyMeasurable_mk.comp_measurable measurable_snd)).enorm.pow_const
+    ((hf.sub (hx.stronglyMeasurable_mk.comp_measurable measurable_snd)).eNorm.pow_const
       _).lintegral_prod_right'
   classical
   set S := {t | ∫⁻ y, ‖f (t, y)‖ₑ ^ p.toReal ∂ν < ∞}
@@ -386,7 +386,7 @@ private theorem lpCurry_surjective (hp : p ≠ ∞) :
           s.indicator fun _ ↦ ∫⁻ y, ‖(c : Y → E) y‖ₑ ^ p.toReal ∂ν := by
         ext t; by_cases ht : t ∈ s <;> simp [f, ht, ENNReal.zero_rpow_of_pos hpr]
       rw [this, lintegral_indicator_const hs]
-      exact ENNReal.mul_lt_top (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hp
+      exact ENNReal.mul_lt_top (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp
         (Lp.memLp c).eLpNorm_lt_top) hμs
     refine ⟨hf.toLp f, ?_⟩
     rw [Lp.simpleFunc.coe_indicatorConst]

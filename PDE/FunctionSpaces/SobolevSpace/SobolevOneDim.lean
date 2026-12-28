@@ -209,7 +209,7 @@ theorem integral_primitive_mul_deriv {a b : ℝ} {g : ℝ → ℝ} (hg : Integra
           hφ0 t (fun h ↦ htb h.2), mul_zero, neg_zero]
     · have hFt : (fun x ↦ F (x, t)) = fun _ ↦ (0 : ℝ) := by
         funext x
-        simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, hat, false_and, if_false]
+        simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, hat, false_and, ite_false]
       rw [hFt, integral_zero, hg0 t (fun h ↦ hat h.1), zero_mul, neg_zero]
   -- Step 4: assemble
   rw [h1, h2]

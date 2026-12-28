@@ -99,7 +99,7 @@ theorem isClosed_offDiagonal (hT : T.IsClosed) (N : H →L[𝕜] H)
       (fun p : H × H ↦ (p.1, p.2 + N p.1)) ⁻¹' ((T.compStarProjection U).graph : Set (H × H)) ∩
         {p | U.starProjection p.2 = 0} := by
     ext ⟨f, h⟩
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_setOf_eq, SetLike.mem_coe,
+    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq, SetLike.mem_coe,
       mem_graph_iff]
     constructor
     · rintro ⟨y, rfl, rfl⟩

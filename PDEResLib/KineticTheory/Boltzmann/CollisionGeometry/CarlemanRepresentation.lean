@@ -148,7 +148,7 @@ theorem lintegral_collisionDisplacements_eq_lintegral_orthogonal (hd : 2 ≤ d)
       change ⟪k, (e : Vel d)⟫ < 0 ↔ _
       rw [← neg_pos, heq, div_pos_iff_of_pos_right hr]
     by_cases he : 0 < p u e
-    · rw [indicator_of_mem (hsign.mpr he), show A u e = G u e from if_pos he]
+    · rw [indicator_of_mem (hsign.mpr he), show A u e = G u e from ite_eq_left he]
       dsimp only [G]
       rw [heq]
       have h₀ : ‖u‖ • (k - (2 * ⟪k, (e : Vel d)⟫) • (e : Vel d)) =
@@ -162,7 +162,7 @@ theorem lintegral_collisionDisplacements_eq_lintegral_orthogonal (hd : 2 ≤ d)
       have htrans : -((1 / 2 : ℝ) • (u + (u + (2 * p u e) • (e : Vel d)))) =
           -u - p u e • (e : Vel d) := by module
       simp only [H, postVel_zero, postVelStar_zero, h₀, hinc, htrans]
-    · rw [indicator_of_notMem (fun h ↦ he (hsign.mp h)), show A u e = 0 from if_neg he]
+    · rw [indicator_of_notMem (fun h ↦ he (hsign.mp h)), show A u e = 0 from ite_eq_right he]
   rw [h₁, lintegral_lintegral_swap ?_]
   · apply lintegral_congr
     intro e
@@ -189,14 +189,14 @@ theorem lintegral_collisionDisplacements_eq_lintegral_orthogonal (hd : 2 ≤ d)
       apply lintegral_congr
       intro y
       unfold A G
-      rw [hp, if_pos ht, norm_neg, neg_neg, add_sub_cancel_left]
+      rw [hp, ite_eq_left ht, norm_neg, neg_neg, add_sub_cancel_left]
     · rw [indicator_of_notMem (s := Ioi (0 : ℝ)) ht]
       have hz (y : Y) : A (-(t • (e : Vel d) + ↑y)) e = 0 := by
         unfold A
-        rw [hp, if_neg ht]
+        rw [hp, ite_eq_right ht]
       simp only [hz, lintegral_zero]
   · exact (hA.comp
-      (measurable_fst.prodMk (measurable_subtype_coe.comp measurable_snd))).aemeasurable
+      (measurable_fst.prodMk (measurable_subtypeVal.comp measurable_snd))).aemeasurable
 
 private theorem incoming_collision_shift (v u : Vel d) (σ : sphere (0 : Vel d) 1) :
     ((v - u, postVel v (v - u) σ, postVelStar v (v - u) σ) : Vel d × Vel d × Vel d) =

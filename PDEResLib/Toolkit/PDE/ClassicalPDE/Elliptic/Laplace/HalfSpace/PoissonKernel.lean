@@ -239,7 +239,7 @@ theorem lintegral_enorm_halfSpacePoissonKernel {z : ℝ} (hz : 0 < z) :
     (Filter.Eventually.of_forall fun y ↦ (halfSpacePoissonKernel_pos hz y).le)
   rw [integral_halfSpacePoissonKernel hz, ENNReal.ofReal_one] at h
   rw [h]
-  exact lintegral_congr fun y ↦ Real.enorm_of_nonneg (halfSpacePoissonKernel_pos hz y).le
+  exact lintegral_congr fun y ↦ Real.eNorm_of_nonneg (halfSpacePoissonKernel_pos hz y).le
 
 end Kernel
 

@@ -820,7 +820,7 @@ theorem Lr_mem_lst {α : Fin dx → ℕ} {β : Fin dv → ℕ} (a b : ℝ) {u : 
   simp only [lst, List.mem_append, List.mem_map] at hu
   rcases hu with ⟨j, -, rfl⟩ | ⟨j, -, rfl⟩
   · simp [Lr, eX]
-  · rw [if_neg (eV_snd_ne_zero j)]
+  · rw [ite_eq_right (eV_snd_ne_zero j)]
     simp [Lr, eV]
 
 /-- **The rescaling identity**: `a^{|α|} b^{|β|} ∂^α_X ∂^β_V g(X₀, V₀)` is a value of the
@@ -834,7 +834,7 @@ theorem abs_scaled_pdXV_le {g : PhaseFun dx dv} (hg : Sm g) (α : Fin dx → ℕ
     List.map_congr_left fun u hu ↦ Lr_mem_lst a b hu
   have hprod : ((lst α β).map κ).prod = a ^ mabs α * b ^ mabs β := by
     rw [map_lst_const α β (a := a) (b := b) (fun j ↦ by simp [hκ, eX])
-      (fun j ↦ if_neg (eV_snd_ne_zero j)), List.prod_append, List.prod_replicate,
+      (fun j ↦ ite_eq_right (eV_snd_ne_zero j)), List.prod_append, List.prod_replicate,
       List.prod_replicate]
   have h1 := abs_ddL_le (hg.resc X₀ V₀ a b) (l := lst α β) (fun u hu ↦ norm_mem_lst hu) 0 0
   rw [length_lst, ddL_resc hg, hmap, ddL_map_smul hg, hprod] at h1
@@ -926,7 +926,7 @@ theorem pdXV_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (α : Fin dx → �
   have hmap : ∀ u ∈ lst α β, Lr a b u = κ u • u := fun u hu ↦ Lr_mem_lst a b hu
   have hsum : ((lst α β).map κ).sum = a * mabs α + b * mabs β := by
     rw [map_lst_const α β (a := a) (b := b) (fun j ↦ by simp [hκ, eX])
-      (fun j ↦ if_neg (eV_snd_ne_zero j)), List.sum_append, List.sum_replicate,
+      (fun j ↦ ite_eq_right (eV_snd_ne_zero j)), List.sum_append, List.sum_replicate,
       List.sum_replicate, nsmul_eq_mul, nsmul_eq_mul]
     ring
   rw [pdXV_eq (hg.sc a b), pdXV_eq hg, ddL_sc hg a b κ _ hmap, hsum]

@@ -118,17 +118,17 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
     have hKm : AEStronglyMeasurable (fun y ↦ K (x - y)) volume :=
       (K.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
     have hHolder := eLpNorm_smul_le_mul_eLpNorm (μ := volume) (p := p') (q := p) (r := 1) hKm hfm
-    rw [eLpNorm_one_eq_lintegral_enorm (hKm.smul hfm), htrans] at hHolder
-    simpa [enorm_mul] using hHolder
+    rw [eLpNorm_one_eq_lintegral_eNorm (hKm.smul hfm), htrans] at hHolder
+    simpa [eNorm_mul] using hHolder
   have hFint : Integrable F (volume.prod volume) := by
     refine ⟨hFm, ?_⟩
-    rw [HasFiniteIntegral, lintegral_prod_symm _ hFm.enorm]
+    rw [HasFiniteIntegral, lintegral_prod_symm _ hFm.eNorm]
     calc ∫⁻ x, ∫⁻ y, ‖F (y, x)‖ₑ ≤ ∫⁻ x, ‖g x‖ₑ * C := by
           refine lintegral_mono fun x ↦ ?_
-          simp only [hF, enorm_mul]
+          simp only [hF, eNorm_mul]
           calc ∫⁻ y, ‖g x‖ₑ * ‖K (x - y)‖ₑ * ‖f y‖ₑ
               = ‖g x‖ₑ * ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ := by
-                rw [← lintegral_const_mul' _ _ enorm_ne_top]
+                rw [← lintegral_const_mul' _ _ eNorm_ne_top]
                 simp only [mul_assoc]
             _ ≤ ‖g x‖ₑ * C := mul_le_mul_right (hinner x) _
       _ = (∫⁻ x, ‖g x‖ₑ) * C := lintegral_mul_const' _ _ hCfin.ne
@@ -215,7 +215,7 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
       (by rw [add_comm, hrel, add_comm]) (K.memLp s (zero_lt_one.trans_le hs1).ne' volume) (Lp.memLp f)
   have hconv := YoungConvolution.eLpNorm_convolution_mulC_le (μ := volume)
     K.continuous.aestronglyMeasurable (Lp.memLp f).aestronglyMeasurable hp1 hs1 hrel
-  rw [fourierMultiplierCLM_coe_Lp σ f hmem, distLpNorm_coe, ← hf, Lp.enorm_def, Lp.enorm_def,
+  rw [fourierMultiplierCLM_coe_Lp σ f hmem, distLpNorm_coe, ← hf, Lp.eNorm_def, Lp.eNorm_def,
     eLpNorm_congr_ae hmem.coeFn_toLp]
   exact hconv
 

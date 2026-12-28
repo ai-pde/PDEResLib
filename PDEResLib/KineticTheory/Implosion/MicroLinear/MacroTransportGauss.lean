@@ -149,12 +149,12 @@ theorem iv_coef_le (B' : Background) (s : ℝ) {h : PhaseFn} (hL : FMAux.LDX h)
   have key : ENNReal.ofReal |∫ V, B'.Dab Wt s (cnt t) 0 h X V| ≤ ENNReal.ofReal K *
       ∫⁻ w : Vel 3, ENNReal.ofReal (bracket w ^ (2 * N) * mu w) := by
     calc ENNReal.ofReal |∫ V, B'.Dab Wt s (cnt t) 0 h X V|
-        = ‖∫ V, B'.Dab Wt s (cnt t) 0 h X V‖ₑ := (Real.enorm_eq_ofReal_abs _).symm
-      _ ≤ ∫⁻ V, ‖B'.Dab Wt s (cnt t) 0 h X V‖ₑ := enorm_integral_le_lintegral_enorm _
+        = ‖∫ V, B'.Dab Wt s (cnt t) 0 h X V‖ₑ := (Real.eNorm_eq_ofReal_abs _).symm
+      _ ≤ ∫⁻ V, ‖B'.Dab Wt s (cnt t) 0 h X V‖ₑ := eNorm_integral_le_lintegral_eNorm _
       _ ≤ ∫⁻ V, ENNReal.ofReal K *
             ENNReal.ofReal ((bracket (B'.Vring s X V) ^ N * √(B'.M1 s X V)) ^ 2) := by
           refine lintegral_mono fun V ↦ ?_
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hK0]
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hK0]
           refine ENNReal.ofReal_le_ofReal ((hD V).trans (le_of_eq ?_))
           rw [mul_pow, Real.sq_sqrt (B'.M1_pos s X V).le, ← pow_mul, mul_comm N 2]
           ring

@@ -112,7 +112,7 @@ theorem HasAngularTailBound.lintegral_large_inputDifference_le
         have hbound := ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (hΦ _ hv) hK)
         rw [mul_left_comm _ M, ENNReal.ofReal_mul hM] at hbound
         rw [← mul_add, ← add_mul]
-        exact (mul_le_mul' hbound (mul_le_mul_left enorm_sub_le _)).trans_eq (by ac_rfl)
+        exact (mul_le_mul' hbound (mul_le_mul_left eNorm_sub_le _)).trans_eq (by ac_rfl)
       · simp
     _ = ENNReal.ofReal M *
         ((∫⁻ v, ∫⁻ σ, U 0 v σ ∂sphereMeasure d) +
@@ -180,7 +180,7 @@ theorem HasAngularTailBound.lintegral_small_inputDifference_le
       eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hG.aestronglyMeasurable,
       eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hf.aestronglyMeasurable, ENNReal.toReal_ofNat]
       using lintegral_lintegral_comp_lineMap_postVel_mul_le vs W hW hA
-        hG.enorm hf.enorm ht (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩)
+        hG.eNorm hf.eNorm ht (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩)
   let P (v : Vel d) (σ : S) :=
     if ‖postVel v vs σ - v‖ ≤ r then
       ENNReal.ofReal (K.ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖) *
@@ -243,7 +243,7 @@ theorem HasAngularTailBound.lintegral_small_inputDifference_segment_le
         exact ((h.measurable_ang.comp (by fun_prop)).mul
           ((hD.pow_const _).mul hΦabs)).ennreal_ofReal
       · exact measurable_const
-    · exact (hG.comp hline).enorm.measurable.mul (hf.comp hP).enorm.measurable
+    · exact (hG.comp hline).eNorm.measurable.mul (hf.comp hP).eNorm.measurable
   · intro t ht
     have ht' : 1 - t ∈ Icc (0 : ℝ) 1 := by constructor <;> linarith [ht.1, ht.2]
     simpa only [lineMap_apply_one_sub] using

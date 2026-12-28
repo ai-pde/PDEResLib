@@ -390,16 +390,16 @@ theorem db_Z (k : ℕ) (i m : Fin 5) : DB 0 k fun X ↦ zEnt (limBg P) 0 X i m :
   unfold zMat
   by_cases hi : (i : ℕ) < 3 <;> by_cases hj : (m : ℕ) < 3 <;>
     simp only [hi, hj, dite_true, dite_false]
-  · by_cases hij : i = m <;> simp only [hij, if_true, if_false]
+  · by_cases hij : i = m <;> simp only [hij, ite_true, ite_false]
     · exact (((DB.const _).sub (hd.const_mul _)).sub (DB.const 0)).sub (hg _ _)
     · exact (DB.const 0).sub (hg _ _)
-  · by_cases hj3 : m = 3 <;> simp only [hj3, if_true, if_false]
+  · by_cases hj3 : m = 3 <;> simp only [hj3, ite_true, ite_false]
     · exact (((hc _).const_mul (-2)).add (((hc _).const_mul (3 * 1))))
     · exact (hc _).const_mul (3 * 1)
-  · by_cases hi3 : i = 3 <;> simp only [hi3, if_true, if_false]
+  · by_cases hi3 : i = 3 <;> simp only [hi3, ite_true, ite_false]
     · exact (hc _).neg.sub ((DB.const 0).const_mul _)
     · exact (DB.const 0).const_mul _
-  · by_cases hi3 : i = 3 <;> by_cases hj3 : m = 3 <;> simp only [hi3, hj3, if_true, if_false]
+  · by_cases hi3 : i = 3 <;> by_cases hj3 : m = 3 <;> simp only [hi3, hj3, ite_true, ite_false]
     · exact ((DB.const _).sub hd).sub ((DB.const 0).const_mul 2)
     · exact DB.const 0
     · exact (DB.const 0).const_mul 2

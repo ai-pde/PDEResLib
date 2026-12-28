@@ -132,7 +132,7 @@ theorem collisionRoot_eq (u : VelocityDissipationSpace K) :
   rw [nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K u.measurable_toL2,
     ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num only [Nat.cast_ofNat, show (2 : ℝ) * (1 / 2) = 1 by norm_num, ENNReal.rpow_one]
-  rw [Lp.enorm_def, eLpNorm_congr_ae u.2]
+  rw [Lp.eNorm_def, eLpNorm_congr_ae u.2]
   rfl
 
 /-- `nonIsotropicEnergy K (u.toL2 : V → ℝ)` is finite. -/
@@ -141,7 +141,7 @@ theorem finite_dissipation (u : VelocityDissipationSpace K) :
   intro h
   have hu := u.collisionRoot_eq
   rw [h, ENNReal.top_rpow_of_pos (by norm_num)] at hu
-  exact enorm_ne_top hu.symm
+  exact eNorm_ne_top hu.symm
 
 end VelocityDissipationSpace
 

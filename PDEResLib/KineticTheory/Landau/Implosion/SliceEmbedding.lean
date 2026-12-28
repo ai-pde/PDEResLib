@@ -179,7 +179,7 @@ theorem se_pointwise_cube {G : PhaseFn} (hG : PhaseCalc.Sm G) (X₀ V : Vel 3) (
   have hD0 : D ∅ 0 = G X₀ V := by
     simp [hD, seInd_empty, pdXV]
   rw [hD0] at h0
-  have hm : ∀ T, Measurable fun y ↦ ‖D T y‖ₑ := fun T ↦ (hc T).measurable.enorm
+  have hm : ∀ T, Measurable fun y ↦ ‖D T y‖ₑ := fun T ↦ (hc T).measurable.eNorm
   calc ‖G X₀ V‖ₑ ^ 2 ≤ (∑ T : Finset (Fin 3), ∫⁻ y in Icc (0 : Fin 3 → ℝ) 1,
         ‖D T y‖ₑ) ^ 2 := by gcongr
     _ ≤ (Finset.univ : Finset (Finset (Fin 3))).card * ∑ T : Finset (Fin 3),
@@ -308,7 +308,7 @@ theorem se_slice_L2_le (Wt : SpatialWeight) (η : ℝ) {ν : ℝ} (hν : 0 < ν)
   have hDc : ∀ T, Continuous (Function.uncurry (D T)) := fun T ↦ by
     have h1 : Continuous fun p : Vel 3 × (Fin 3 → ℝ) ↦ (X₀ + L • seE p.2, p.1) := by fun_prop
     exact (ENNReal.continuous_pow 2).comp
-      ((continuous_const.mul ((hS (seInd T)).continuous.comp h1)).enorm)
+      ((continuous_const.mul ((hS (seInd T)).continuous.comp h1)).eNorm)
   have hDm : ∀ T, Measurable fun V ↦ ∫⁻ y in cube, D T V y := fun T ↦
     (hDc T).measurable.lintegral_prod_right'
   -- the weighted integrand of `Y_η`
@@ -321,7 +321,7 @@ theorem se_slice_L2_le (Wt : SpatialWeight) (η : ℝ) {ν : ℝ} (hν : 0 < ν)
         ≤ ∫⁻ V, 8 * ∑ T : Finset (Fin 3), ∫⁻ y in cube, D T V y := by
           refine lintegral_mono fun V ↦ ?_
           have h := se_pointwise_cube hG X₀ V L
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h
           exact h
       _ = 8 * ∑ T : Finset (Fin 3), ∫⁻ V, ∫⁻ y in cube, D T V y := by
           rw [lintegral_const_mul _ (Finset.measurable_sum _ fun T _ ↦ hDm T),
@@ -344,7 +344,7 @@ theorem se_slice_L2_le (Wt : SpatialWeight) (η : ℝ) {ν : ℝ} (hν : 0 < ν)
           refine lintegral_mono fun V ↦ ?_
           rw [hD]
           simp only []
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
             ← ENNReal.ofReal_mul (mul_nonneg (mul_nonneg hK0 (Real.rpow_nonneg hJ0.le _))
               (Real.rpow_nonneg (bracket_pos _).le _))]
           refine ENNReal.ofReal_le_ofReal ?_
@@ -438,7 +438,7 @@ theorem se_slice_weighted_le (Wt : SpatialWeight) (η : ℝ) : ∃ C : ℝ, 0 �
     have h1 : Continuous fun p : Vel 3 × (Fin 3 → ℝ) ↦ (X₀ + L • seE p.2, p.1) := by fun_prop
     exact (ENNReal.measurable_ofReal.comp (hψc.measurable.comp measurable_fst)).mul
       ((ENNReal.continuous_pow 2).comp
-        ((continuous_const.mul ((hS (seInd T)).continuous.comp h1)).enorm)).measurable
+        ((continuous_const.mul ((hS (seInd T)).continuous.comp h1)).eNorm)).measurable
   have hDm : ∀ T, Measurable fun V ↦ ∫⁻ y in cube, D T V y := fun T ↦
     (hDc T).lintegral_prod_right'
   set Fy : Finset (Fin 3) → Vel 3 → ℝ≥0∞ := fun T X ↦ ENNReal.ofReal (bracket X ^ η) *
@@ -450,7 +450,7 @@ theorem se_slice_weighted_le (Wt : SpatialWeight) (η : ℝ) : ∃ C : ℝ, 0 �
         ≤ ∫⁻ V, 8 * ∑ T : Finset (Fin 3), ∫⁻ y in cube, D T V y := by
           refine lintegral_mono fun V ↦ ?_
           have h := se_pointwise_cube hG X₀ V L
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs] at h
           rw [ENNReal.ofReal_mul (hψ0 X₀ V)]
           calc ENNReal.ofReal (ψ X₀ V) * ENNReal.ofReal (G X₀ V ^ 2)
               ≤ ENNReal.ofReal (ψ X₀ V) * (8 * ∑ T : Finset (Fin 3), ∫⁻ y in cube,
@@ -487,7 +487,7 @@ theorem se_slice_weighted_le (Wt : SpatialWeight) (η : ℝ) : ∃ C : ℝ, 0 �
           refine lintegral_mono fun V ↦ ?_
           rw [hD]
           simp only []
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
             ← ENNReal.ofReal_mul (hψ0 _ _), ← ENNReal.ofReal_mul (by
               have := hψ0 X V; have := bracket_pos X; positivity)]
           refine ENNReal.ofReal_le_ofReal ?_

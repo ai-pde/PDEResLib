@@ -76,8 +76,8 @@ theorem HasWeakFDeriv.exists_lipschitzWith_ae_eq {f : E → F} {Df : E → E →
     rw [shrinkOpens_top, TopologicalSpace.Opens.coe_top] at hcd
     have hdiff : Differentiable ℝ ((φ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) :=
       (contDiffOn_univ.1 hcd).differentiable (by simp)
-    refine lipschitzWith_of_nnnorm_fderiv_le hdiff fun x ↦ ?_
-    rw [h.fderiv_normed_convolution (φ n) (by simp), ← NNReal.coe_le_coe, coe_nnnorm]
+    refine lipschitzWith_of_nnNorm_fderiv_le hdiff fun x ↦ ?_
+    rw [h.fderiv_normed_convolution (φ n) (by simp), ← NNReal.coe_le_coe, coe_nnNorm]
     exact norm_normed_convolution_le_of_ae_le (φ n) hL x
   -- a.e. convergence
   have hae := ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable (μ := μ) (K := 2)
@@ -112,7 +112,7 @@ theorem MemWkp.exists_lipschitzWith_ae_eq_top {f : E → F} (hf : MemWkp μ ⊤ 
       rw [← eLpNorm_weakFDeriv]; exact hD.eLpNorm_ne_top
     rw [ENNReal.coe_toNNReal_eq_toReal]
     have := ENNReal.toReal_mono hfin hx
-    rwa [toReal_enorm] at this
+    rwa [toReal_eNorm] at this
   obtain ⟨g, hg, hgf⟩ := (hf.hasWeakFDeriv_weakFDeriv le_rfl).exists_lipschitzWith_ae_eq hbound
   refine ⟨g, hg, hgf, fun x ↦ ?_⟩
   have hae : ∀ᵐ y ∂μ, y ∈ {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} := by
@@ -120,7 +120,7 @@ theorem MemWkp.exists_lipschitzWith_ae_eq_top {f : E → F} (hf : MemWkp μ ⊤ 
     show ‖g y‖ₑ ≤ _
     rw [hy, eLpNorm_exponent_top hf.memLp_top.aestronglyMeasurable]; exact hy'
   have hcl : IsClosed {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} :=
-    isClosed_le (continuous_enorm.comp hg.continuous) continuous_const
+    isClosed_le (continuous_eNorm.comp hg.continuous) continuous_const
   have := (show Dense {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} from
     Measure.dense_of_ae (μ := μ) hae).closure_eq
   rw [hcl.closure_eq] at this

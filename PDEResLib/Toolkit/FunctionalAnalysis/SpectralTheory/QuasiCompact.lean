@@ -46,7 +46,7 @@ open MeasureTheory
 private theorem qc_mem_resolventSet {a : X →L[ℂ] X} {z : ℂ} (hz : ‖a‖ < ‖z‖) :
     z ∈ resolventSet ℂ a := by
   by_contra h
-  have h1 := spectrum.subset_closedBall_norm_mul a (show z ∈ spectrum ℂ a from h)
+  have h1 := spectrum.subset_closedBall_norm a (show z ∈ spectrum ℂ a from h)
   rw [mem_closedBall, dist_zero_right] at h1
   have h2 : ‖a‖ * ‖(1 : X →L[ℂ] X)‖ ≤ ‖a‖ :=
     mul_le_of_le_one_right (norm_nonneg _) ContinuousLinearMap.norm_id_le
@@ -84,7 +84,7 @@ private theorem qc_isPreconnected {r : ℝ} (hr : 0 ≤ r) : IsPreconnected {z :
     constructor
     · rintro ⟨⟨t, θ⟩, ⟨ht, -⟩, rfl⟩
       have ht' : r < t := ht
-      simp only [Set.mem_setOf_eq, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one,
+      simp only [Set.mem_ofPred_eq, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one,
         Complex.norm_real, Real.norm_eq_abs, abs_of_pos (lt_of_le_of_lt hr ht')]
       exact ht'
     · intro hz

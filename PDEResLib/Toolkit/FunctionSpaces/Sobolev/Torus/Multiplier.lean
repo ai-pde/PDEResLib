@@ -68,7 +68,7 @@ private theorem norm_diag_le (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀
   rw [← h]
   refine lp.norm_mono two_ne_zero fun i ↦ ?_
   change ‖w i * a i‖ ≤ _
-  rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, norm_mul, norm_mul, Complex.norm_real,
+  rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, norm_mul, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg hC]
   exact mul_le_mul_of_nonneg_right (hw i) (norm_nonneg _)
 
@@ -80,12 +80,12 @@ private def diagLp (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i
       map_add' := by
         intro a b
         ext i
-        simp only [lp.coeFn_add, Pi.add_apply]
+        simp only [FunLike.coe_add, Pi.add_apply]
         exact mul_add _ _ _
       map_smul' := by
         intro c a
         ext i
-        simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
         exact mul_left_comm _ _ _ }
     C fun a ↦ norm_diag_le w C hC hw a
 

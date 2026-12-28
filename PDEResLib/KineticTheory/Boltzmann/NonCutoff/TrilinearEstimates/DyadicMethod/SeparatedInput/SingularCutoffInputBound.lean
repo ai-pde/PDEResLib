@@ -139,10 +139,10 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
     (hB.mul ((H.continuous.measurable.comp measurable_snd.fst).sub
       (H.continuous.measurable.comp hw.measurable))).smul
       (T.continuous.measurable.comp hw.measurable)
-  have hN : Measurable (fun y : Y ↦ ‖N y.1 y.2‖ₑ) := (hJ.indicator hsep).enorm
-  have hF : Measurable (fun y : Y ↦ ‖F y.1 y.2‖ₑ) := (hI.indicator hsep.compl).enorm
+  have hN : Measurable (fun y : Y ↦ ‖N y.1 y.2‖ₑ) := (hJ.indicator hsep).eNorm
+  have hF : Measurable (fun y : Y ↦ ‖F y.1 y.2‖ₑ) := (hI.indicator hsep.compl).eNorm
   have hng : Measurable (fun vs ↦ ‖g vs‖ₑ * ∫⁻ x, ‖N vs x‖ₑ ∂μ) :=
-    hg.enorm.mul (hN.lintegral_prod_right' (ν := μ))
+    hg.eNorm.mul (hN.lintegral_prod_right' (ν := μ))
   let P := relativePairingConst d s C *
     (eLpNorm (fun z : Vel d ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖φ ‖z‖‖ₑ) 2 volume *
       eLpNorm T 2 volume * eLpNorm g 2 volume)
@@ -175,9 +175,9 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
       change ‖g vs‖ₑ * ‖(E vs).indicator (J vs) x‖ₑ = _
       by_cases hx : x ∈ E vs
       · have hc : ‖postVel v vs σ - v‖ ≤ r := hx
-        rw [Set.indicator_of_mem hx, if_pos hc]
-        simp only [J, B, w, enorm_smul, enorm_mul]
-        rw [Real.enorm_eq_ofReal ((K.angularTruncation ε).ang_nonneg _)]
+        rw [Set.indicator_of_mem hx, ite_eq_left hc]
+        simp only [J, B, w, eNorm_smul, eNorm_mul]
+        rw [Real.eNorm_eq_ofReal ((K.angularTruncation ε).ang_nonneg _)]
         let a := ‖φ ‖v - vs‖‖ₑ
         let c := ENNReal.ofReal ((K.angularTruncation ε).ang
           (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖))
@@ -187,8 +187,8 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
         change ‖g vs‖ₑ * (a * c * u * t) = c * ((a * t) * (‖g vs‖ₑ * u))
         ac_rfl
       · have hcut : ¬ ‖postVel v vs σ - v‖ ≤ r := hx
-        rw [Set.indicator_of_notMem hx, enorm_zero, mul_zero]
-        rw [if_neg hcut, zero_mul]
+        rw [Set.indicator_of_notMem hx, eNorm_zero, mul_zero]
+        rw [ite_eq_right hcut, zero_mul]
     have he : (∫⁻ vs, ∫⁻ v, ∫⁻ σ : sphere (0 : Vel d) 1,
         ‖g vs‖ₑ * ‖N vs (v, σ)‖ₑ ∂sphereMeasure d) =
         ∫⁻ vs, ∫⁻ v, ∫⁻ σ : sphere (0 : Vel d) 1, L vs v σ ∂sphereMeasure d :=
@@ -213,9 +213,9 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
       change ‖g vs‖ₑ * ‖(E vs)ᶜ.indicator (I vs) x‖ₑ = _
       by_cases hx : x ∈ (E vs)ᶜ
       · have hc : r < ‖postVel v vs σ - v‖ := lt_of_not_ge hx
-        rw [Set.indicator_of_mem hx, if_pos hc]
-        simp only [I, B, w, enorm_smul, enorm_mul]
-        rw [Real.enorm_eq_ofReal ((K.angularTruncation ε).ang_nonneg _)]
+        rw [Set.indicator_of_mem hx, ite_eq_left hc]
+        simp only [I, B, w, eNorm_smul, eNorm_mul]
+        rw [Real.eNorm_eq_ofReal ((K.angularTruncation ε).ang_nonneg _)]
         let a := ‖φ ‖v - vs‖‖ₑ
         let c := ENNReal.ofReal ((K.angularTruncation ε).ang
           (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖))
@@ -226,8 +226,8 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
       · have hmem : x ∈ E vs := by simpa only [Set.mem_compl_iff, not_not] using hx
         have hcut : ¬ r < ‖postVel v vs σ - v‖ :=
           not_lt_of_ge (show ‖w vs x - x.1‖ ≤ r from hmem)
-        rw [Set.indicator_of_notMem hx, enorm_zero, mul_zero]
-        rw [if_neg hcut, zero_mul]
+        rw [Set.indicator_of_notMem hx, eNorm_zero, mul_zero]
+        rw [ite_eq_right hcut, zero_mul]
     have he : (∫⁻ vs, ∫⁻ v, ∫⁻ σ : sphere (0 : Vel d) 1,
         ‖g vs‖ₑ * ‖F vs (v, σ)‖ₑ ∂sphereMeasure d) =
         ∫⁻ vs, ∫⁻ v, ∫⁻ σ : sphere (0 : Vel d) 1, L vs v σ ∂sphereMeasure d :=
@@ -237,10 +237,10 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
   change ‖∫ vs, g vs • ∫ x, I vs x ∂μ‖ₑ ≤ _
   calc
     _ ≤ ∫⁻ vs, ‖g vs‖ₑ * ((∫⁻ x, ‖N vs x‖ₑ ∂μ) + ∫⁻ x, ‖F vs x‖ₑ ∂μ) := by
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun vs ↦ ?_)
-      rw [hsplit, enorm_smul]
-      exact mul_le_mul' (le_refl _) ((enorm_add_le _ _).trans
-        (add_le_add (enorm_integral_le_lintegral_enorm _) (enorm_integral_le_lintegral_enorm _)))
+      refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun vs ↦ ?_)
+      rw [hsplit, eNorm_smul]
+      exact mul_le_mul' (le_refl _) ((eNorm_add_le _ _).trans
+        (add_le_add (eNorm_integral_le_lintegral_eNorm _) (eNorm_integral_le_lintegral_eNorm _)))
     _ = (∫⁻ vs, ‖g vs‖ₑ * ∫⁻ x, ‖N vs x‖ₑ ∂μ) +
         ∫⁻ vs, ‖g vs‖ₑ * ∫⁻ x, ‖F vs x‖ₑ ∂μ := by
       simp only [mul_add]

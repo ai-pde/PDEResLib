@@ -84,13 +84,13 @@ theorem prod_kap (a b : ℝ) (l : List PhaseEmbedding.Idx) :
   | cons k l ih =>
     rw [List.map_cons, List.prod_cons, ih]
     rcases k with i | i
-    · simp only [List.count_cons, beq_iff_eq, Sum.inl.injEq, reduceCtorEq, if_false,
+    · simp only [List.count_cons, beq_iff_eq, Sum.inl.injEq, reduceCtorEq, ite_false,
         add_zero, Finset.sum_add_distrib, kap, Sum.elim_inl]
-      rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ _), pow_succ]
+      rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _), pow_succ]
       ring
-    · simp only [List.count_cons, beq_iff_eq, Sum.inr.injEq, reduceCtorEq, if_false,
+    · simp only [List.count_cons, beq_iff_eq, Sum.inr.injEq, reduceCtorEq, ite_false,
         add_zero, Finset.sum_add_distrib, kap, Sum.elim_inr]
-      rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ _), pow_succ]
+      rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _), pow_succ]
       ring
 
 /-- **The values of `∇ⁿ(rs g)(0)` on coordinate directions** are weighted coordinate
@@ -122,7 +122,7 @@ theorem iteratedFDeriv_resc_ed {g : PhaseFn} (hg : Sm g) (X V : Vel 3) (a b : �
     rw [Lr_ed]
     rcases k with i | i
     · rw [ed_inl]; simp [PhaseEmbedding.eX, kap]
-    · rw [ed_inr, if_neg]
+    · rw [ed_inr, ite_eq_right]
       · simp [kap]
       · intro h
         have := congrArg (fun v : Vel 3 ↦ v i) h
@@ -134,7 +134,7 @@ theorem iteratedFDeriv_resc_ed {g : PhaseFn} (hg : Sm g) (X V : Vel 3) (a b : �
     rcases k with i | i
     · simp [ed_inl, PhaseEmbedding.eX, kap]
     · simp only [Function.comp_apply, ed_inr, PhaseEmbedding.eV, kap, Sum.elim_inr]
-      rw [if_neg]
+      rw [ite_eq_right]
       intro h
       have := congrArg (fun v : Vel 3 ↦ v i) h
       simp at this
@@ -174,8 +174,8 @@ theorem norm_iteratedFDeriv_resc_le (B' : Background) (s : ℝ) {g : PhaseFn} (h
         | cons k l ih =>
           rcases k with i | i <;>
           · simp only [List.count_cons, beq_iff_eq, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq,
-              if_false, add_zero, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ,
-              if_true, List.length_cons]
+              ite_false, add_zero, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ,
+              ite_true, List.length_cons]
             omega
       have := h (List.ofFn r)
       rw [List.length_ofFn] at this

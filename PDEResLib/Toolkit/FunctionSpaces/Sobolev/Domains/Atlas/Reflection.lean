@@ -90,11 +90,11 @@ variable {c}
 
 /-- The fold is the identity on `Ω`. -/
 theorem fold_of_mem {x : E} (hx : x ∈ Ω) : c.fold x = x := by
-  rw [fold, if_pos hx]
+  rw [fold, ite_eq_left hx]
 
 /-- Off `Ω`, the fold is the reflection across the graph. -/
 theorem fold_of_notMem {x : E} (hx : x ∉ Ω) : c.fold x = reflectAlong c.ℓ c.hv c.g x := by
-  rw [fold, if_neg hx]
+  rw [fold, ite_eq_right hx]
 
 /-- Chart cylinders are symmetric under the reflection across the graph. -/
 theorem reflectAlong_mem_cylinder {x : E} {ρ η : ℝ} (hx : x ∈ c.cylinder ρ η) :
@@ -174,8 +174,8 @@ theorem map_fold_le [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeas
   have e : c.fold = fun x ↦ if x ∈ Ω then x else reflectAlong c.ℓ c.hv c.g x := by
     funext x
     by_cases hx : x ∈ Ω
-    · rw [fold_of_mem hx, if_pos hx]
-    · rw [fold_of_notMem hx, if_neg hx]
+    · rw [fold_of_mem hx, ite_eq_left hx]
+    · rw [fold_of_notMem hx, ite_eq_right hx]
   rwa [e]
 
 end GraphChart
@@ -436,7 +436,7 @@ theorem map_foldMap_le (hΩ : MeasurableSet Ω) (o : Option A.ι) :
   | none =>
     refine (Measure.map_id.trans_le (Measure.restrict_mono interior_subset le_rfl)).trans ?_
     exact Measure.le_iff.2 fun t _ ↦ by
-      rw [Measure.smul_apply, smul_eq_mul]
+      rw [smul_apply, smul_eq_mul]
       exact le_mul_of_one_le_left zero_le one_le_two
   | some i =>
     change (μ.restrict ((A.chart i).cylinder A.r A.h)).map (A.chart i).fold ≤ _

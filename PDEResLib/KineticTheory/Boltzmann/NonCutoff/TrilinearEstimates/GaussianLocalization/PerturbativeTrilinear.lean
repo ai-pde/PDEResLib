@@ -374,7 +374,7 @@ private theorem exists_quarticGaussian_integrand_bound
     have hF : Measurable (fun p : P × P ↦ F (quarticGaussian i) p) :=
       hΔ.mul ((hT.comp measurable_fst).sub (hT.comp measurable_snd))
     refine ⟨(hF.comp continuous_collisionPair.measurable).aestronglyMeasurable, ?_⟩
-    apply hasFiniteIntegral_iff_enorm.mpr
+    apply hasFiniteIntegral_iff_eNorm.mpr
     have hE' : E i ^ (1 / 2 : ℝ) ≠ ⊤ :=
       (ENNReal.rpow_lt_top_of_nonneg (by norm_num) (hE i)).ne
     exact hbnd.trans_lt (lt_top_iff_ne_top.mpr
@@ -388,9 +388,9 @@ private theorem enorm_half_integral_coefficient_le (c : ℝ) {μ : Measure Z} {q
   have hhalf : ‖(1 / 2 : ℝ)‖ₑ ≤ 1 := by
     rw [← ofReal_norm, Real.norm_of_nonneg (by norm_num)]
     norm_num
-  rw [enorm_mul, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, ← ofReal_norm,
-    Complex.norm_real, ofReal_norm, enorm_mul]
-  have hb := (mul_le_of_le_one_left' hhalf).trans ((enorm_integral_le_lintegral_enorm _).trans h)
+  rw [eNorm_mul, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, ← ofReal_norm,
+    Complex.norm_real, ofReal_norm, eNorm_mul]
+  have hb := (mul_le_of_le_one_left' hhalf).trans ((eNorm_integral_le_lintegral_eNorm _).trans h)
   exact (mul_le_mul_right hb _).trans_eq (by ac_rfl)
 
 /-- AMUXY JFA (2012), Theorem 1.2, on the real Schwartz core with finite
@@ -490,16 +490,16 @@ theorem exists_tendsto_symmetricPerturbationPairing_and_enorm_le
   have hRe : ‖p.re‖ₑ ≤ ‖p‖ₑ := by
     simp only [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (Complex.abs_re_le_norm _)
-  refine hRe.trans ((enorm_add_le _ _).trans ?_)
+  refine hRe.trans ((eNorm_add_le _ _).trans ?_)
   have h₀ (i : Fin 6) : ‖(quarticCoefficient i : ℂ) * (pair K (quarticGaussian i) : ℂ)‖ₑ ≤
       A i * Sq * Uq :=
     enorm_half_integral_coefficient_le (quarticCoefficient i) (hbnd i)
   have h₁ (i : Fin 4) : ‖(remainderCoefficient i : ℂ) * Q i‖ₑ ≤ B i * Sq * Uq := by
-    rw [enorm_mul, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs]
+    rw [eNorm_mul, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs]
     exact (mul_le_mul_right (H₁ i f g u) _).trans_eq (by unfold B Sq Uq; rw [← mul_assoc,
       ← mul_assoc])
-  refine (add_le_add ((enorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ h₀ i))
-    ((enorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ h₁ i))).trans_eq ?_
+  refine (add_le_add ((eNorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ h₀ i))
+    ((eNorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ h₁ i))).trans_eq ?_
   simp only [← Finset.sum_mul, ← add_mul, Sq, Uq]
 
 /-- The $L^2$ seminorm of `fun v ↦ bracket v ^ a * f v` for `volume` equals `(∫⁻ v : V,
@@ -515,7 +515,7 @@ theorem eLpNorm_two_bracket_mul_eq (a : ℝ) {f : V → ℝ}
   congr 1
   apply lintegral_congr
   intro v
-  rw [← enorm_mul, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
+  rw [← eNorm_mul, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
     Real.norm_eq_abs, sq_abs, mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
   congr 2
   norm_num

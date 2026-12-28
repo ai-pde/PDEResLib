@@ -381,7 +381,7 @@ theorem exists_weighted_coercivity_sub_macroProj (hd : 2 ≤ d) {K : CollisionKe
     have hpow : (bracket v ^ (p / 2)) ^ (2 : ℕ) = bracket v ^ p := by
       rw [← Real.rpow_natCast, Nat.cast_ofNat, ← Real.rpow_mul (bracket_pos v).le,
         show p / 2 * 2 = p by ring]
-    rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _), hv]
+    rw [← eNorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _), hv]
     simp only [w, mul_pow, hpow]
   change ENNReal.ofReal δ * (∫⁻ v, ENNReal.ofReal (bracket v ^ p * f v ^ 2)) ≤ _
   rw [hsq, ← eLpNorm_two_sq (by fun_prop),

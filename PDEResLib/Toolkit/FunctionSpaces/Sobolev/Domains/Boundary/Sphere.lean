@@ -202,23 +202,23 @@ theorem integral_toSphere_eq_setIntegral_sphere (f : E → F) :
     ∫ y : sphere (0 : E) 1, f y ∂(volume : Measure E).toSphere =
       ∫ x in sphere (0 : E) 1, f x ∂μHE[finrank ℝ E - 1] := by
   rw [← map_toSphere_volume,
-    (MeasurableEmbedding.subtype_coe isClosed_sphere.measurableSet).integral_map]
+    (MeasurableEmbedding.subtypeVal isClosed_sphere.measurableSet).integral_map]
 
 /-- Lower integrals against `volume.toSphere` are surface integrals over the unit sphere. -/
 theorem lintegral_toSphere_eq_setLIntegral_sphere (f : E → ℝ≥0∞) :
     ∫⁻ y : sphere (0 : E) 1, f y ∂(volume : Measure E).toSphere =
       ∫⁻ x in sphere (0 : E) 1, f x ∂μHE[finrank ℝ E - 1] := by
   rw [← map_toSphere_volume,
-    (MeasurableEmbedding.subtype_coe isClosed_sphere.measurableSet).lintegral_map]
+    (MeasurableEmbedding.subtypeVal isClosed_sphere.measurableSet).lintegral_map]
 
 /-- **The area of a sphere**: `μHE[n - 1] (sphere c r) = rⁿ⁻¹ · n · vol (ball 0 1)` for `r > 0`. -/
 theorem euclideanHausdorffMeasure_sphere (c : E) {r : ℝ} (hr : 0 < r) :
     (μHE[finrank ℝ E - 1] : Measure E) (sphere c r) =
       ENNReal.ofReal (r ^ (finrank ℝ E - 1)) * (finrank ℝ E * volume (ball (0 : E) 1)) := by
   rw [← Measure.restrict_apply_univ, euclideanHausdorffMeasure_restrict_sphere _ c hr,
-    Measure.smul_apply, map_apply (by fun_prop) MeasurableSet.univ, preimage_univ,
+    smul_apply, map_apply (by fun_prop) MeasurableSet.univ, preimage_univ,
     Measure.restrict_apply_univ, ← Measure.restrict_apply_univ, ← map_toSphere_volume,
-    map_apply measurable_subtype_coe MeasurableSet.univ, preimage_univ, toSphere_apply_univ,
+    map_apply measurable_subtypeVal MeasurableSet.univ, preimage_univ, toSphere_apply_univ,
     smul_eq_mul]
 
 /-- Spheres have finite surface measure. -/

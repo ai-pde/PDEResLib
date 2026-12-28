@@ -48,13 +48,13 @@ theorem tendsto_integral_mul_of_tendsto {ι : Type*} [Fintype ι] {fq : ℕ → 
         norm_integral_le_eLpNorm_one
     _ ≤ (eLpNorm (fun x ↦ C * (fq q x - f x)) 1 (vol ι)).toReal := by
         refine ENNReal.toReal_mono ?_ (eLpNorm_mono hm fun x ↦ ?_)
-        · rw [e', eLpNorm_const_smul, Real.enorm_eq_ofReal hC]
+        · rw [e', eLpNorm_const_smul, Real.eNorm_eq_ofReal hC]
           exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
             (memLp_one_iff_integrable.2 hdiff).eLpNorm_ne_top
         · rw [norm_mul, norm_mul, Real.norm_of_nonneg hC, mul_comm C]
           exact mul_le_mul_of_nonneg_left (hg x) (norm_nonneg _)
     _ = C * (eLpNorm (fun x ↦ fq q x - f x) 1 (vol ι)).toReal := by
-        rw [e', eLpNorm_const_smul, ENNReal.toReal_mul, Real.enorm_eq_ofReal hC,
+        rw [e', eLpNorm_const_smul, ENNReal.toReal_mul, Real.eNorm_eq_ofReal hC,
           ENNReal.toReal_ofReal hC]
 
 /-! ### Limits of `W^{1,p̃}` observables of classical solutions -/

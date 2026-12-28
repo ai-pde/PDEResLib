@@ -290,7 +290,7 @@ theorem symInvDiv_symm (x : Fin (n + 1) → ℝ) (i j : Fin (n + 1)) :
   unfold symInvDiv
   by_cases h : i = j
   · subst h; rfl
-  · simp only [h, Ne.symm h, if_false]
+  · simp only [h, Ne.symm h, ite_false]
     ring
 
 /-- The coefficient `a = (d − 2)/(2(d − 1))`. -/
@@ -323,7 +323,7 @@ theorem trace_symInvDiv (hn : 1 ≤ n) (hv : ContDiff ℝ ∞ v) (hp : IsPeriodi
   have hl : ∑ i, pd i (pd i (invLap (div (invLapVec v)))) x = div (invLapVec v) x :=
     congrFun (lap_invLap (admissible_div_invLapVec v)) x
   have hd : ∑ i, pd i (fun y ↦ invLapVec v y i) x = div (invLapVec v) x := rfl
-  simp only [symInvDiv_eq hn, if_true]
+  simp only [symInvDiv_eq hn, ite_true]
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
     hl, hd, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, coefA]
   have hn' : ((n : ℝ) + 1 - 1) ≠ 0 := by
@@ -384,7 +384,7 @@ theorem div_symInvDiv (hn : 1 ≤ n) (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic 
       rw [pd_comm (smooth_contDiff_two hφ) i j]
   simp only [pd_symInvDiv hn]
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
-    ← Finset.mul_sum, Finset.sum_ite_eq, if_pos (Finset.mem_univ i), h1, h2, h3, coefA]
+    ← Finset.mul_sum, Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ i), h1, h2, h3, coefA]
   have hn' : ((n : ℝ) + 1 - 1) ≠ 0 := by
     have : (1 : ℝ) ≤ n := by exact_mod_cast hn
     intro h; linarith
@@ -434,8 +434,8 @@ theorem exists_holder_pd_symInvDiv (hn : 1 ≤ n) {α : ℝ≥0} (hα0 : 0 < α)
   have hite : eHolderNorm α (fun y ↦ if i = j then pd k (div (invLapVec v)) y else 0)
       ≤ C₀ * S := by
     by_cases h : i = j
-    · simp only [h, if_true]; exact hDb k
-    · simp only [h, if_false, eHolderNorm_fun_const]; exact zero_le
+    · simp only [h, ite_true]; exact hDb k
+    · simp only [h, ite_false, eHolderNorm_fun_const]; exact zero_le
   rw [pd_symInvDiv hn v i j k]
   have b1 : eHolderNorm α (fun y ↦
       pd k (pd j (fun y ↦ invLapVec v y i)) y + pd k (pd i (fun y ↦ invLapVec v y j)) y

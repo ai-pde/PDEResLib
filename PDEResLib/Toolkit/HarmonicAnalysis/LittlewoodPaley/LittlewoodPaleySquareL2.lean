@@ -170,7 +170,7 @@ theorem lintegral_enorm_proj_sq (ψ : 𝓢(V, ℂ)) (k : ℤ) {f : V → ℂ} (h
       ∫⁻ ξ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2 := by
   rw [lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq (integrable_proj ψ k hf)]
   refine lintegral_congr fun ξ ↦ ?_
-  rw [fourier_proj ψ k hf, enorm_mul, mul_pow]
+  rw [fourier_proj ψ k hf, eNorm_mul, mul_pow]
 
 /-! ### The `L²` bound -/
 
@@ -182,13 +182,13 @@ theorem IsSmoothDecomposition.lintegral_squareFunction_sq_le {ψ : 𝓢(V, ℂ)}
   obtain ⟨A, hA0, hA⟩ := h.exists_tsum_fourier_sq_le
   refine ⟨A, hA0, fun f hf ↦ ?_⟩
   have hmeas₁ : ∀ k : ℤ, AEMeasurable (fun x ↦ ‖proj ψ k f x‖ₑ ^ 2) volume := fun k ↦
-    ((continuous_proj_of_integrable ψ k hf).measurable.enorm.pow_const 2).aemeasurable
+    ((continuous_proj_of_integrable ψ k hf).measurable.eNorm.pow_const 2).aemeasurable
   have hmeas₂ : ∀ k : ℤ,
       AEMeasurable (fun ξ ↦ ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2) volume := fun k ↦ by
     have h1 : Continuous fun ξ : V ↦ 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ) :=
       (𝓕 ψ).continuous.comp (continuous_const_smul _)
     have h2 : Continuous (𝓕 f) := FourierL2.continuous_fourier_of_integrable hf
-    exact ((h1.measurable.enorm.pow_const 2).mul (h2.measurable.enorm.pow_const 2)).aemeasurable
+    exact ((h1.measurable.eNorm.pow_const 2).mul (h2.measurable.eNorm.pow_const 2)).aemeasurable
   calc ∫⁻ x, squareFunction ψ f x ^ 2
       = ∫⁻ x, ∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2 := by
         refine lintegral_congr fun x ↦ ?_

@@ -255,11 +255,11 @@ theorem lintegral_enorm_sub_comp_add_right_sq (hf : MemLp f 2 volume) (h : E) :
         exact lintegral_congr_ae (hg.coeFn_toLp.mono fun x hx ↦ by simp only [hx])
     _ = ‖(𝓕 (hg.toLp _) : Lp F 2 (volume : Measure E))‖ₑ ^ 2 := by
         rw [show ‖(𝓕 (hg.toLp _) : Lp F 2 (volume : Measure E))‖ₑ = ‖hg.toLp _‖ₑ from
-          (Lp.fourierTransformₗᵢ E F).enorm_map _]
+          (Lp.fourierTransformₗᵢ E F).eNorm_map _]
     _ = _ := by
         rw [← lintegral_enorm_sq_eq_enorm_sq]
         exact lintegral_congr_ae ((fourier_sub_comp_add_right_ae_eq hf h).mono fun ξ hξ ↦ by
-          simp only [hξ, enorm_smul, mul_pow])
+          simp only [hξ, eNorm_smul, mul_pow])
 
 end Translation
 
@@ -292,7 +292,7 @@ theorem measurable_enorm_translationDiffSymbol_sq_mul [MeasurableSpace E] [Borel
   have hc : Continuous fun z : E ↦ translationDiffSymbol z e := by
     unfold translationDiffSymbol
     fun_prop
-  exact (hc.measurable.enorm.pow_const 2).mul (measurable_enorm.pow_const p).inv
+  exact (hc.measurable.eNorm.pow_const 2).mul (measurable_eNorm.pow_const p).inv
 
 variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
 
@@ -306,7 +306,7 @@ theorem lintegral_translationDiffSymbol_linearIsometryEquiv {E' : Type*} [Normed
   rw [← L.measurePreserving.lintegral_comp_emb L.toHomeomorph.measurableEmbedding]
   refine lintegral_congr fun z ↦ ?_
   simp only [translationDiffSymbol, LinearIsometryEquiv.inner_map_map,
-    LinearIsometryEquiv.enorm_map]
+    LinearIsometryEquiv.eNorm_map]
 
 /-- **Rotation invariance** of the symbol integral: it only depends on `‖e‖`. -/
 theorem lintegral_translationDiffSymbol_eq_of_norm_eq {e e' : E} (he : ‖e‖ = ‖e'‖) (p : ℝ) :
@@ -345,8 +345,8 @@ theorem lintegral_translationDiffSymbol_eq {ξ : E} (hξ : ξ ≠ 0) (σ : ℝ) 
     rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hr0.ne']
   set G : E → ℝ≥0∞ := fun w ↦ ‖translationDiffSymbol w e‖ₑ ^ 2 * (‖w‖ₑ ^ p)⁻¹
   have hG : Measurable G := measurable_enorm_translationDiffSymbol_sq_mul e p
-  have hre0 : ‖ξ‖ₑ ≠ 0 := enorm_ne_zero.mpr hξ
-  have hpow0 : ‖ξ‖ₑ ^ p ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.mpr hre0) enorm_ne_top).ne'
+  have hre0 : ‖ξ‖ₑ ≠ 0 := eNorm_ne_zero.mpr hξ
+  have hpow0 : ‖ξ‖ₑ ^ p ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.mpr hre0) eNorm_ne_top).ne'
   have hpowT : ‖ξ‖ₑ ^ p ≠ ⊤ := by
     rw [Ne, ENNReal.rpow_eq_top_iff]
     simp [hre0]
@@ -358,7 +358,7 @@ theorem lintegral_translationDiffSymbol_eq {ξ : E} (hξ : ξ ≠ 0) (σ : ℝ) 
       rw [real_inner_smul_left, real_inner_smul_right, ← mul_assoc, mul_inv_cancel₀ hr0.ne',
         one_mul]
     simp only [G, translationDiffSymbol, hin]
-    rw [enorm_smul, hr, enorm_norm, ENNReal.mul_rpow_of_ne_top enorm_ne_top enorm_ne_top,
+    rw [eNorm_smul, hr, eNorm_norm, ENNReal.mul_rpow_of_ne_top eNorm_ne_top eNorm_ne_top,
       ENNReal.mul_inv (Or.inl hpow0) (Or.inl hpowT), ← mul_assoc, mul_comm (‖ξ‖ₑ ^ p),
       mul_assoc, ← mul_assoc (‖ξ‖ₑ ^ p), ENNReal.mul_inv_cancel hpow0 hpowT, one_mul]
   have hmap : ∫⁻ z, G (r • z) = ENNReal.ofReal |(r ^ Module.finrank ℝ E)⁻¹| * ∫⁻ w, G w := by
@@ -370,7 +370,7 @@ theorem lintegral_translationDiffSymbol_eq {ξ : E} (hξ : ξ ≠ 0) (σ : ℝ) 
   congr 1
   rw [abs_of_pos (by positivity), ENNReal.ofReal_inv_of_pos (by positivity),
     ENNReal.ofReal_pow hr0.le, hr, ofReal_norm, ← ENNReal.rpow_natCast, ← ENNReal.rpow_neg,
-    ← ENNReal.rpow_add _ _ hre0 enorm_ne_top]
+    ← ENNReal.rpow_add _ _ hre0 eNorm_ne_top]
   congr 1
   ring
 
@@ -400,7 +400,7 @@ theorem fracFourierConst_pos {n : ℕ} (hn : n ≠ 0) (σ : ℝ) : 0 < fracFouri
   have hz0 : z ≠ 0 := by
     rintro rfl
     exact hz (translationDiffSymbol_zero_left e)
-  refine mul_ne_zero (pow_ne_zero 2 (enorm_ne_zero.mpr hz)) (ENNReal.inv_ne_zero.mpr ?_)
+  refine mul_ne_zero (pow_ne_zero 2 (eNorm_ne_zero.mpr hz)) (ENNReal.inv_ne_zero.mpr ?_)
   rw [Ne, ENNReal.rpow_eq_top_iff]
   simp [hz0]
 
@@ -427,20 +427,20 @@ theorem fracFourierConst_le_lintegral_min (σ : ℝ) :
 private theorem lintegral_min_mul_rpow_lt_top [Nontrivial E] {σ : ℝ} (hσ0 : 0 < σ)
     (hσ1 : σ < 1) {C : ℝ≥0∞} (hC : C ≠ ⊤) :
     ∫⁻ z : E, min 4 (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ ((Module.finrank ℝ E : ℝ) + 2 * σ))⁻¹ < ⊤ := by
-  have hme : Measurable fun z : E ↦ ‖z‖ₑ := measurable_enorm
+  have hme : Measurable fun z : E ↦ ‖z‖ₑ := measurable_eNorm
   set d : ℝ := (Module.finrank ℝ E : ℝ) with hd
   have hd1 : (1 : ℝ) ≤ d := by
     rw [hd]
     exact_mod_cast (Module.finrank_pos : 0 < Module.finrank ℝ E)
   have hne : ∀ᵐ z ∂(volume : Measure E), z ≠ 0 := by
     rw [ae_iff]
-    simp only [ne_eq, not_not, Set.setOf_eq_eq_singleton, measure_singleton]
+    simp only [ne_eq, not_not, Set.ofPred_eq_eq_singleton, measure_singleton]
   -- pointwise bound by the two radial pieces
   have hbound : ∀ᵐ z ∂(volume : Measure E), min 4 (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ (d + 2 * σ))⁻¹ ≤
       (ball (0 : E) 1).indicator (fun z ↦ C * ‖z‖ₑ ^ (2 - (d + 2 * σ))) z +
       (ball (0 : E) 1)ᶜ.indicator (fun z ↦ 4 * ‖z‖ₑ ^ (-(d + 2 * σ))) z := by
     filter_upwards [hne] with z hz0
-    have hz0' : ‖z‖ₑ ≠ 0 := enorm_ne_zero.mpr hz0
+    have hz0' : ‖z‖ₑ ≠ 0 := eNorm_ne_zero.mpr hz0
     by_cases hz : z ∈ ball (0 : E) 1
     · rw [Set.indicator_of_mem hz, Set.indicator_of_notMem (Set.notMem_compl_iff.mpr hz),
         add_zero]
@@ -449,7 +449,7 @@ private theorem lintegral_min_mul_rpow_lt_top [Nontrivial E] {σ : ℝ} (hσ0 : 
             gcongr
             exact min_le_right _ _
         _ = C * ‖z‖ₑ ^ (2 - (d + 2 * σ)) := by
-            rw [sub_eq_add_neg, ENNReal.rpow_add (2 : ℝ) (-(d + 2 * σ)) hz0' enorm_ne_top,
+            rw [sub_eq_add_neg, ENNReal.rpow_add (2 : ℝ) (-(d + 2 * σ)) hz0' eNorm_ne_top,
               ENNReal.rpow_neg, ENNReal.rpow_two]
             ring
     · rw [Set.indicator_of_notMem hz, Set.indicator_of_mem (Set.mem_compl hz), zero_add]
@@ -573,13 +573,13 @@ theorem lintegral_lintegral_enorm_sub_comp_add_right_sq (hf : MemLp f 2 volume) 
     rw [lintegral_enorm_sub_comp_add_right_sq hf h, ← lintegral_mul_const'' _ ?_]
     · exact lintegral_congr fun ξ ↦ by simp only [hK]; ring
     · exact ((continuous_translationDiffSymbol.comp
-        (continuous_const.prodMk continuous_id)).measurable.enorm.pow_const 2).aemeasurable.mul
-        (hFf.enorm.pow_const 2)
+        (continuous_const.prodMk continuous_id)).measurable.eNorm.pow_const 2).aemeasurable.mul
+        (hFf.eNorm.pow_const 2)
   -- Tonelli
   have hKm : AEMeasurable (Function.uncurry K) ((volume : Measure E).prod volume) :=
-    ((measurable_translationDiffSymbol.enorm.pow_const 2).mul
-      ((measurable_enorm.pow_const p).inv.comp measurable_fst)).aemeasurable.mul
-      ((hFf.comp_snd).enorm.pow_const 2)
+    ((measurable_translationDiffSymbol.eNorm.pow_const 2).mul
+      ((measurable_eNorm.pow_const p).inv.comp measurable_fst)).aemeasurable.mul
+      ((hFf.comp_snd).eNorm.pow_const 2)
   -- the `h`-integral, for `ξ ≠ 0`
   have h3 : ∀ ξ : E, ξ ≠ 0 → ∫⁻ h, K h ξ =
       fracFourierConst (Module.finrank ℝ E) σ * (‖ξ‖ₑ ^ (2 * σ) * ‖Ff ξ‖ₑ ^ 2) := by
@@ -589,11 +589,11 @@ theorem lintegral_lintegral_enorm_sub_comp_add_right_sq (hf : MemLp f 2 volume) 
     ring
   have hne : ∀ᵐ ξ ∂(volume : Measure E), ξ ≠ 0 := by
     rw [ae_iff]
-    simp only [ne_eq, not_not, Set.setOf_eq_eq_singleton, measure_singleton]
+    simp only [ne_eq, not_not, Set.ofPred_eq_eq_singleton, measure_singleton]
   simp_rw [h1]
   rw [lintegral_lintegral_swap hKm, homogeneousSobolevENorm_lp_sq, ← lintegral_const_mul'' _ ?_]
   · exact lintegral_congr_ae (hne.mono fun ξ hξ ↦ h3 ξ hξ)
-  · exact (measurable_enorm.pow_const _).aemeasurable.mul (hFf.enorm.pow_const 2)
+  · exact (measurable_eNorm.pow_const _).aemeasurable.mul (hFf.eNorm.pow_const 2)
 
 /-- **Finiteness of the double integral** for `f ∈ L² ∩ Ḣ^σ`, `0 < σ < 1`. -/
 theorem lintegral_lintegral_enorm_sub_comp_add_right_sq_lt_top (hf : MemLp f 2 volume)

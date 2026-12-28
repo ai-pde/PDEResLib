@@ -207,7 +207,7 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
         = ‖g x‖ₑ ^ q.toReal := by
       intro x
       obtain ⟨N₀, hN₀⟩ := exists_nat_ge |g x|
-      rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hqr0.le]
+      rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hqr0.le]
       apply le_antisymm
       · refine iSup_le fun N ↦ ?_
         exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (trunc_nonneg g (Nat.cast_nonneg N) x)
@@ -224,7 +224,7 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
           rw [← ofReal_integral_eq_lintegral_ofReal (hint N)
             (Eventually.of_forall fun x ↦ hnn N x)]
           exact ENNReal.ofReal_le_ofReal (hIN N)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqt (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt (by fun_prop)]
   calc (∫⁻ x, ‖g x‖ₑ ^ q.toReal ∂μ) ^ (1 / q.toReal)
       ≤ (ENNReal.ofReal (C ^ q.toReal)) ^ (1 / q.toReal) :=
         ENNReal.rpow_le_rpow hlim (by positivity)
@@ -303,7 +303,7 @@ def functionalSetFun (s : Set α) : ℝ :=
 
 theorem functionalSetFun_apply {s : Set α} (hs : MeasurableSet s) :
     functionalSetFun Λ s = Λ (indLp μ p hs) := by
-  unfold functionalSetFun; rw [dif_pos hs]
+  unfold functionalSetFun; rw [dite_eq_left hs]
 
 /-- The tails `⋃_{i ≥ n} f i` of a disjoint sequence have measure tending to `0`. -/
 theorem tendsto_measure_tail (f : ℕ → Set α) (hf : ∀ i, MeasurableSet (f i))
@@ -421,7 +421,7 @@ include hpt Λ
 def functionalMeasure : SignedMeasure α where
   measureOf' := functionalSetFun Λ
   empty' := by rw [functionalSetFun_apply Λ MeasurableSet.empty, indLp_empty, map_zero]
-  not_measurable' := fun _ hi ↦ by unfold functionalSetFun; rw [dif_neg hi]
+  not_measurable' := fun _ hi ↦ by unfold functionalSetFun; rw [dite_eq_right hi]
   m_iUnion' := fun _ hf hd ↦ functionalSetFun_hasSum Λ hpt _ hf hd
 
 theorem functionalMeasure_apply {s : Set α} (hs : MeasurableSet s) :
@@ -522,11 +522,11 @@ theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : �
       have h0 : (∫⁻ x, (0 : ℝ≥0∞) ∂μ) = 0 := lintegral_zero
       rw [← h0]
       refine tendsto_lintegral_of_dominated_convergence (fun _ ↦ (ENNReal.ofReal (2 * B)) ^ p.toReal)
-        (fun n ↦ ((sf n).measurable.sub hf).enorm.pow_const _) (fun n ↦ Eventually.of_forall fun x ↦ ?_)
+        (fun n ↦ ((sf n).measurable.sub hf).eNorm.pow_const _) (fun n ↦ Eventually.of_forall fun x ↦ ?_)
         (by rw [lintegral_const]; exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hpr.le
           ENNReal.ofReal_ne_top) (measure_ne_top μ _)) (Eventually.of_forall fun x ↦ ?_)
       · refine ENNReal.rpow_le_rpow ?_ hpr.le
-        rw [Real.enorm_eq_ofReal_abs]
+        rw [Real.eNorm_eq_ofReal_abs]
         apply ENNReal.ofReal_le_ofReal
         calc |sf n x - f x| ≤ |sf n x| + |f x| := abs_sub _ _
           _ ≤ B + B := add_le_add (by simpa [Real.norm_eq_abs] using hbound n x) (hB x)
@@ -534,8 +534,8 @@ theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : �
       · have : Tendsto (fun n ↦ sf n x - f x) atTop (𝓝 0) := by
           simpa using (htend x).sub_const (f x)
         have h2 : Tendsto (fun n ↦ ‖sf n x - f x‖ₑ) atTop (𝓝 0) := by
-          have h := (continuous_enorm.tendsto (0 : ℝ)).comp this
-          simp only [Function.comp_def, enorm_zero] at h
+          have h := (continuous_eNorm.tendsto (0 : ℝ)).comp this
+          simp only [Function.comp_def, eNorm_zero] at h
           exact h
         have h3 := ((ENNReal.continuous_rpow_const (y := p.toReal)).tendsto 0).comp h2
         simp only [Function.comp_def, ENNReal.zero_rpow_of_pos hpr] at h3
@@ -543,7 +543,7 @@ theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : �
     have h3 := ((ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0).comp hlint
     simp only [Function.comp_def, ENNReal.zero_rpow_of_pos (by positivity : 0 < 1 / p.toReal)] at h3
     refine h3.congr fun n ↦ ?_
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt
       ((sf n).measurable.sub hf).aestronglyMeasurable]
     rfl
   -- `∫ sf n · g → ∫ f · g`

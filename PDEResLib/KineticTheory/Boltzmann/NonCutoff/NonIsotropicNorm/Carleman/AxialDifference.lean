@@ -58,12 +58,12 @@ theorem lintegral_axial_gaussian_difference_le
   have hW : Measurable fun x : E × S ↦ W x.1 x.2 := by unfold W transverseBracketSq; fun_prop
   have hUg : Measurable U := (hg.pow_const 2).ennreal_ofReal
   have hI (b : Bool) : Measurable fun x : (E × S) × ℝ ↦ I b x.1.1 x.1.2 x.2 := by
-    cases b <;> unfold I <;> simp only [Bool.false_eq_true, if_false, if_true]
+    cases b <;> unfold I <;> simp only [Bool.false_eq_true, ite_false, ite_true]
     all_goals
       apply Measurable.mul ((hW.comp measurable_fst).mul (by unfold N; fun_prop))
       exact hUg.comp (by fun_prop)
   have hJ (b : Bool) : Measurable fun x : (E × S) × ℝ ↦ J b x.1.1 x.1.2 x.2 := by
-    cases b <;> unfold J <;> simp only [Bool.false_eq_true, if_false, if_true]
+    cases b <;> unfold J <;> simp only [Bool.false_eq_true, ite_false, ite_true]
     all_goals
       exact ((hW.comp measurable_fst).mul (by unfold N; fun_prop)).mul
         (hUg.comp (measurable_fst.comp measurable_fst))
@@ -84,7 +84,7 @@ theorem lintegral_axial_gaussian_difference_le
     have he := norm_eq_of_mem_sphere e
     have hi : ⟪v - t • (e : E), (e : E)⟫ = ⟪v, (e : E)⟫ - t := by
       simp [inner_sub_left, real_inner_smul_left, he]
-    simp only [I, J, if_true, W, transverseBracketSq_sub_smul v e he, hi, sub_add_cancel]
+    simp only [I, J, ite_true, W, transverseBracketSq_sub_smul v e he, hi, sub_add_cancel]
   have hshift' : (∫⁻ v : E, ∫⁻ e : S, (∫⁻ t : ℝ, I true v e t ∂ν) ∂σ) =
       ∫⁻ v : E, ∫⁻ e : S, (∫⁻ t : ℝ, J true v e t ∂ν) ∂σ := by
     rw [hvSwap _ (hI true), hvSwap _ (hJ true)]
@@ -99,7 +99,7 @@ theorem lintegral_axial_gaussian_difference_le
       ENNReal.ofReal_mul (show 0 ≤ (2 : ℝ) by norm_num),
       ENNReal.ofReal_mul (show 0 ≤ (2 : ℝ) by norm_num), ENNReal.ofReal_ofNat] at he
     refine (mul_le_mul_right he _).trans_eq ?_
-    simp only [I, U, if_true, Bool.false_eq_true, if_false, mul_add]
+    simp only [I, U, ite_true, Bool.false_eq_true, ite_false, mul_add]
     ac_rfl
   let P : Measure ((E × S) × ℝ) := ((volume : Measure E).prod σ).prod ν
   have hIter (F : E → S → ℝ → ℝ≥0∞)
@@ -132,11 +132,11 @@ theorem lintegral_axial_gaussian_difference_le
     rw [hadd _ _ (hI true) (hI false), hshift']
     have hz (v : E) (e : S) (t : ℝ) :
         2 * J true v e t + 2 * J false v e t = 2 * L v e t := by
-      simp only [J, L, Bool.false_eq_true, if_false, if_true, sub_zero, mul_add]
+      simp only [J, L, Bool.false_eq_true, ite_false, ite_true, sub_zero, mul_add]
       ac_rfl
     have hz' : I false = J false := by
       funext v e t
-      simp only [I, J, Bool.false_eq_true, if_false, sub_zero]
+      simp only [I, J, Bool.false_eq_true, ite_false, sub_zero]
     rw [hz', ← hadd _ _ (hJ true) (hJ false)]
     simp_rw [hz]
     rw [hIter (fun v e t ↦ 2 * L v e t) (measurable_const.mul hL), hIter _ hL,

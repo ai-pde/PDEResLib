@@ -646,11 +646,11 @@ private def hyS (t : ℝ) : X →L[𝕜] X :=
 private theorem tendsto_hyS {t : ℝ} (ht : 0 ≤ t) (y : X) :
     Tendsto (fun n ↦ hyU hA n t y) atTop (𝓝 (hyS hA t y)) := by
   have h : hyS hA t y = limUnder atTop fun n ↦ hyU hA n t y := by
-    rw [hyS, dif_pos ht]; rfl
+    rw [hyS, dite_eq_left ht]; rfl
   rw [h]; exact (cauchySeq_hyU hA ht y).tendsto_limUnder
 
 private theorem hyS_of_neg {t : ℝ} (ht : t < 0) : hyS hA t = 1 := by
-  rw [hyS, dif_neg (not_le.2 ht)]
+  rw [hyS, dite_eq_right (not_le.2 ht)]
 
 /-- If `0 ≤ t`, then the norm of `hyS hA t y` is bounded above by `M * Real.exp (ω * t) * ‖y‖`. -/
 private theorem norm_hyS_apply_le {t : ℝ} (ht : 0 ≤ t) (y : X) :

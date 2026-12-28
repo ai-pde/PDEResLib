@@ -204,7 +204,7 @@ theorem memWkp_comp_toTorus_of_memHs [NeZero n] {u : L²(𝕋)} {k : ℕ} (hu : 
     intro α hα m
     by_cases h0 : α = 0
     · subst h0; simp [G, sym_zero]
-    · simp only [G, if_neg h0, dif_pos hα]
+    · simp only [G, ite_eq_right h0, dite_eq_left hα]
       exact (exists_mFourierCoeff_eq (summable_sym hu hα)).choose_spec m
   refine memWkp_iff_exists_multiIndex.2 ⟨fun α ↦ (G α : UnitAddTorus (Fin n) → ℂ) ∘ toTorus,
     by simp [G], fun α hα i ↦ hasWeakLineDeriv_comp_toTorus (fun m ↦ ?_) Ω,
@@ -347,7 +347,7 @@ theorem norm_sq_eq_sum_integral [NeZero n] {k : ℕ} (u : TorusSobolev (Fin n) k
   set f := toL2 (Nat.cast_nonneg k) u
   have hu : MemHs (k : ℝ) f := memHs_toL2 _ u
   have hcell : MeasurableSet {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Ioc (0 : ℝ) 1} := by
-    rw [setOf_forall]
+    rw [ofPred_forall]
     exact MeasurableSet.iInter fun i ↦
       measurableSet_Ioc.preimage (EuclideanSpace.proj i).continuous.measurable
   -- each weak derivative is the lift of an `L²` function with the expected coefficients

@@ -553,7 +553,7 @@ theorem eqOn_ball_of_eqOn_ball (hm : 0 < m) {U : Set (EN m)} (hU : IsOpen U) {u 
     (h0 : ∀ x ∈ Metric.ball (0 : EN m) r₀, u x = 0) :
     ∀ x ∈ Metric.ball (0 : EN m) R, u x = 0 := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   set ρ : ℝ := min r₀ R / 2 with hρ
   have hρpos : 0 < ρ := by rw [hρ]; exact half_pos (lt_min hr₀ hR)
   have hρR : ρ < R := by
@@ -594,7 +594,7 @@ theorem exists_ne_zero_on_ball_of_preconnected (hm : 0 < m) {U : Set (EN m)} (hU
     {ε : ℝ} (hε : 0 < ε) :
     ∃ x ∈ Metric.ball z ε, u x ≠ 0 := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   obtain ⟨x₁, hx₁U, hx₁⟩ := hne
   -- the open set of points near which `u` vanishes
   set W : Set (EN m) := {y | ∃ δ > 0, Metric.ball y δ ⊆ U ∧ ∀ x ∈ Metric.ball y δ, u x = 0}

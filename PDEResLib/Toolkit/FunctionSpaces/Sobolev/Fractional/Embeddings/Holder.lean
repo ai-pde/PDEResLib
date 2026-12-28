@@ -71,9 +71,9 @@ private theorem enorm_fracDiffQuot_top_le_iff {C : ℝ≥0∞} (z : E × E) :
   rcases eq_or_ne z.1 z.2 with h | h
   · simp [h]
   have h0 : ‖z.1 - z.2‖ₑ ^ s ≠ 0 :=
-    (ENNReal.rpow_pos (enorm_pos.2 (sub_ne_zero.2 h)) enorm_ne_top).ne'
+    (ENNReal.rpow_pos (eNorm_pos.2 (sub_ne_zero.2 h)) eNorm_ne_top).ne'
   have ht : ‖z.1 - z.2‖ₑ ^ s ≠ ⊤ :=
-    ENNReal.rpow_ne_top_of_ne_zero (enorm_ne_zero.2 (sub_ne_zero.2 h)) enorm_ne_top
+    ENNReal.rpow_ne_top_of_ne_zero (eNorm_ne_zero.2 (sub_ne_zero.2 h)) eNorm_ne_top
   exact ENNReal.div_le_iff h0 ht
 
 /-- `[g]_{W^{s,∞}(Ω)} ≤ C` iff `‖g x - g y‖ ≤ C ‖x - y‖ˢ` for a.e. `(x, y) ∈ Ω × Ω`, for every
@@ -117,7 +117,7 @@ theorem fracDiffENorm_top_le_of_holderWith [OpensMeasurableSpace E] [SecondCount
     {C r : ℝ≥0} (h : HolderWith C r g) (hr : 0 < r) :
     fracDiffENorm μ Ω ⊤ r g ≤ C :=
   (fracDiffENorm_top_le_iff ((h.continuous hr).aestronglyMeasurable.fracDiffQuot _ _)).2 (Eventually.of_forall fun z ↦ by
-    simpa only [edist_eq_enorm_sub] using h.edist_le z.1 z.2)
+    simpa only [eDist_eq_eNorm_sub] using h.edist_le z.1 z.2)
 
 /-- `[g]_{W^{r,∞}(Ω)} ≤ eHolderNorm r g` for `0 < r`. -/
 theorem fracDiffENorm_top_le_eHolderNorm [OpensMeasurableSpace E] [SecondCountableTopology E]
@@ -136,7 +136,7 @@ theorem fracDiffENorm_top_le_of_holderOnWith [OpensMeasurableSpace E] [SecondCou
     (((h.continuousOn hr).aestronglyMeasurable_of_ae_mem hm).fracDiffQuot _ _)).2 ?_
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae hm,
     Measure.quasiMeasurePreserving_snd.ae hm] with z h₁ h₂
-  simpa only [edist_eq_enorm_sub] using h.edist_le h₁ h₂
+  simpa only [eDist_eq_eNorm_sub] using h.edist_le h₁ h₂
 
 end Seminorm
 
@@ -231,13 +231,13 @@ theorem exists_holderOnWith_closure_eqOn [CompleteSpace Y] {f : X → Y} {S : Se
     exact CompleteSpace.complete hc
   set f' : X → Y := fun x ↦
     if x ∈ S then f x else if h : ∃ y, Tendsto f (𝓝[S] x) (𝓝 y) then h.choose else f x
-  have hf'S : EqOn f' f S := fun x hx ↦ if_pos hx
+  have hf'S : EqOn f' f S := fun x hx ↦ ite_eq_left hx
   have hlim : ∀ x ∈ closure S, Tendsto f (𝓝[S] x) (𝓝 (f' x)) := by
     intro x hx
     by_cases hxS : x ∈ S
     · rw [hf'S hxS]
       exact hf.continuousOn hr x hxS
-    · simp only [f', if_neg hxS, dif_pos (hT x hx)]
+    · simp only [f', ite_eq_right hxS, dite_eq_left (hT x hx)]
       exact (hT x hx).choose_spec
   refine ⟨f', hf'S, holderOnWith_iff_dist_le.2 fun x hx y hy ↦ ?_⟩
   haveI := mem_closure_iff_nhdsWithin_neBot.1 hx
@@ -321,7 +321,7 @@ omit [SecondCountableTopology E] [SFinite μ] in
 private theorem ae_edist_le_of_fracDiffENorm_top_le (h : fracDiffENorm μ Ω ⊤ r g ≤ C) :
     ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω),
       edist (g z.1) (g z.2) ≤ C * edist z.1 z.2 ^ (r : ℝ) := by
-  simpa only [edist_eq_enorm_sub] using ae_enorm_sub_le_of_fracDiffENorm_top_le h
+  simpa only [eDist_eq_eNorm_sub] using ae_enorm_sub_le_of_fracDiffENorm_top_le h
 
 /-- **A finite `p = ∞` seminorm gives a Hölder bound on a full-measure subset**: if
 `[g]_{W^{r,∞}(Ω)} ≤ C`, `0 < r`, and `Ω` is null-measurable, then `g` is `HolderOnWith C r` on a

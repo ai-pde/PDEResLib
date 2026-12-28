@@ -1032,8 +1032,8 @@ lemma sphere_zero_joinedIn_of_add_ne_zero (ε : ℝ) (hε : 0 < ε) (u v : E)
     JoinedIn (Metric.sphere (0 : E) ε) u v := by
   let g : unitInterval → E := fun t ↦ (1 - (t : ℝ)) • u + (t : ℝ) • v
   have hg_cont : Continuous g :=
-    ((continuous_const.sub continuous_subtype_val).smul continuous_const).add
-      (continuous_subtype_val.smul continuous_const)
+    ((continuous_const.sub continuous_subtypeVal).smul continuous_const).add
+      (continuous_subtypeVal.smul continuous_const)
   have hg_ne_zero : ∀ t : unitInterval, g t ≠ 0 := by
     intro t ht_zero
     have h_eq : (1 - (t : ℝ)) • u = - ((t : ℝ) • v) := by
@@ -1105,9 +1105,9 @@ lemma exists_path_avoiding_ball (Ω : Set E) [HasPDEDomain Ω] (x₀ : E) (ε : 
       h_closed.isCompact
     have h_nonempty : {t : unitInterval | p t ∈ Metric.closedBall x₀ ε₂}.Nonempty := h_avoid
     obtain ⟨t₁, ht₁_mem, ht₁_min⟩ :=
-      h_cpt.exists_isMinOn h_nonempty continuous_subtype_val.continuousOn
+      h_cpt.exists_isMinOn h_nonempty continuous_subtypeVal.continuousOn
     obtain ⟨t₂, ht₂_mem, ht₂_max⟩ :=
-      h_cpt.exists_isMaxOn h_nonempty continuous_subtype_val.continuousOn
+      h_cpt.exists_isMaxOn h_nonempty continuous_subtypeVal.continuousOn
     have ht₁_pos : 0 < (t₁ : ℝ) := by
       by_contra h_le
       have ht₁_zero : t₁ = 0 := Subtype.ext (le_antisymm (not_lt.mp h_le) t₁.2.1)
@@ -1127,14 +1127,14 @@ lemma exists_path_avoiding_ball (Ω : Set E) [HasPDEDomain Ω] (x₀ : E) (ε : 
     let g₁ : unitInterval → unitInterval := fun s ↦
       ⟨(s : ℝ) * (t₁ : ℝ), unitInterval.mul_mem s.2 t₁.2⟩
     have hg₁_cont : Continuous g₁ :=
-      continuous_subtype_val.mul continuous_const |>.subtype_mk _
+      continuous_subtypeVal.mul continuous_const |>.subtype_mk _
     have hg₁_0 : g₁ 0 = 0 := Subtype.ext (by simp [g₁])
     have hg₁_1 : g₁ 1 = t₁ := Subtype.ext (by simp [g₁])
     let g₂ : unitInterval → unitInterval := fun s ↦
       ⟨(t₂ : ℝ) + (s : ℝ) * (1 - (t₂ : ℝ)),
        ⟨by nlinarith [t₂.2.1, t₂.2.2, s.2.1, s.2.2], by nlinarith [t₂.2.1, t₂.2.2, s.2.1, s.2.2]⟩⟩
     have hg₂_cont : Continuous g₂ :=
-      (continuous_const.add (continuous_subtype_val.mul continuous_const)).subtype_mk _
+      (continuous_const.add (continuous_subtypeVal.mul continuous_const)).subtype_mk _
     have hg₂_0 : g₂ 0 = t₂ := Subtype.ext (by simp [g₂])
     have hg₂_1 : g₂ 1 = 1 := Subtype.ext (by simp [g₂])
     have ht₁_sphere : p t₁ ∈ Metric.sphere x₀ ε₂ := by
@@ -1348,7 +1348,7 @@ lemma hasNormal_diff_closedBall_outward (Ω : Set E) [HasPDEDomain Ω] (x₀ : E
   rcases hx with ⟨x_orig, hx_orig, rfl⟩
   rw [frontier_diff_closedBall_gen Ω x₀ ε hε h_subset] at hx_orig
   rcases hx_orig with hx_omega | hx_sphere
-  · have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else -(1 / ε) • (x_orig - x₀)) = n_Ω x_orig := if_pos hx_omega
+  · have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else -(1 / ε) • (x_orig - x₀)) = n_Ω x_orig := ite_eq_left hx_omega
     have h_symm : E_to_EN2.symm (E_to_EN2 x_orig) = x_orig := LinearIsometryEquiv.symm_apply_apply E_to_EN2 x_orig
     simp_rw [h_symm, h_eq]
     unfold IsOutwardUnitNormal at hn_out
@@ -1369,7 +1369,7 @@ lemma hasNormal_diff_closedBall_outward (Ω : Set E) [HasPDEDomain Ω] (x₀ : E
       exact ht (h_subset_closure h_in_closure)
     · exact ray_inside_diff_closedBall_omega x₀ ε h_subset hx_omega h_in
   · have h_not_omega : x_orig ∉ frontier Ω := Set.disjoint_right.mp (disjoint_frontier_sphere h_subset) hx_sphere
-    have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else -(1 / ε) • (x_orig - x₀)) = -(1 / ε) • (x_orig - x₀) := if_neg h_not_omega
+    have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else -(1 / ε) • (x_orig - x₀)) = -(1 / ε) • (x_orig - x₀) := ite_eq_right h_not_omega
     have h_symm : E_to_EN2.symm (E_to_EN2 x_orig) = x_orig := LinearIsometryEquiv.symm_apply_apply E_to_EN2 x_orig
     simp_rw [h_symm, h_eq]
     unfold IsOutwardNormalAt
@@ -1387,12 +1387,12 @@ lemma hasNormal_diff_closedBall_continuous (Ω : Set E) [HasPDEDomain Ω] (x₀ 
     ContinuousOn (fun x ↦ if x ∈ frontier Ω then n_Ω x else -(1 / ε) • (x - x₀)) (frontier Ω ∪ Metric.sphere x₀ ε) := by
   rw [continuousOn_union_iff_of_isClosed isClosed_frontier isClosed_sphere]
   constructor
-  · exact hn_cont.congr fun x hx ↦ (if_pos hx)
+  · exact hn_cont.congr fun x hx ↦ (ite_eq_left hx)
   · have h_cont : Continuous (fun x : E ↦ -(1 / ε) • (x - x₀)) :=
       (continuous_id.sub continuous_const).const_smul (-(1 / ε))
     refine h_cont.continuousOn.congr fun x hx ↦ ?_
     have h_not : x ∉ frontier Ω := Set.disjoint_right.mp (disjoint_frontier_sphere h_subset) hx
-    simp only [if_neg h_not]
+    simp only [ite_eq_right h_not]
 
 lemma hasNormal_diff_closedBall_of_normal (Ω : Set E) [hΩ : HasPDEDomain Ω]
     (hn_Omega : ∃ n : E → E, IsOutwardUnitNormal Ω n ∧ ContinuousOn n (frontier Ω))
@@ -1445,12 +1445,12 @@ lemma hasNormal_diff_ball_continuous (Ω : Set E) [HasPDEDomain Ω] (ε : ℝ) (
   rw [frontier_diff_ball_gen Ω ε hε h_subset]
   rw [continuousOn_union_iff_of_isClosed isClosed_frontier isClosed_sphere]
   constructor
-  · exact hn_cont.congr fun x hx ↦ (if_pos hx)
+  · exact hn_cont.congr fun x hx ↦ (ite_eq_left hx)
   · have h_cont : Continuous (fun x : E ↦ -(1 / ε) • x) :=
       continuous_id.const_smul (-(1 / ε))
     refine h_cont.continuousOn.congr fun x hx ↦ ?_
     have h_not : x ∉ frontier Ω := Set.disjoint_right.mp (disjoint_frontier_sphere h_subset) hx
-    exact (if_neg h_not)
+    exact (ite_eq_right h_not)
 
 lemma tangentCone_frontier_diff_ball_omega {Ω : Set E} [HasPDEDomain Ω] (ε : ℝ) (hε : 0 < ε) (h_subset : Metric.closedBall (0 : E) ε ⊆ Ω) {x : E} (hx : x ∈ frontier Ω) :
     tangentConeAt ℝ (frontier (E_to_EN2 '' (Ω \ Metric.ball (0 : E) ε))) (E_to_EN2 x) =
@@ -1634,7 +1634,7 @@ lemma normal_diff_ball (Ω : Set E) [HasPDEDomain Ω] (ε : ℝ) (hε : 0 < ε) 
   rcases hx with ⟨x_orig, hx_orig, rfl⟩
   rw [frontier_diff_ball_gen Ω ε hε h_subset] at hx_orig
   rcases hx_orig with hx_omega | hx_sphere
-  · have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else -(1 / ε) • x_orig) = n_Ω x_orig := if_pos hx_omega
+  · have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else -(1 / ε) • x_orig) = n_Ω x_orig := ite_eq_left hx_omega
     have h_symm : E_to_EN2.symm (E_to_EN2 x_orig) = x_orig := LinearIsometryEquiv.symm_apply_apply E_to_EN2 x_orig
     simp_rw [h_symm, h_eq]
     unfold IsOutwardUnitNormal at hn_out
@@ -1655,7 +1655,7 @@ lemma normal_diff_ball (Ω : Set E) [HasPDEDomain Ω] (ε : ℝ) (hε : 0 < ε) 
       exact ht (h_subset_closure h_in_closure)
     · exact ray_inside_diff_ball ε h_subset hx_omega h_in
   · have h_not_omega : x_orig ∉ frontier Ω := Set.disjoint_right.mp (disjoint_frontier_sphere h_subset) hx_sphere
-    have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else -(1 / ε) • x_orig) = -(1 / ε) • x_orig := if_neg h_not_omega
+    have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else -(1 / ε) • x_orig) = -(1 / ε) • x_orig := ite_eq_right h_not_omega
     have h_symm : E_to_EN2.symm (E_to_EN2 x_orig) = x_orig := LinearIsometryEquiv.symm_apply_apply E_to_EN2 x_orig
     simp_rw [h_symm, h_eq]
     unfold IsOutwardNormalAt
@@ -2064,7 +2064,7 @@ lemma hasNormal_diff_two_closedBalls_outward (Ω : Set E) [HasPDEDomain Ω] (a b
   rcases hx with ⟨x_orig, hx_orig, rfl⟩
   rw [frontier_punctured_eq_union Ω a b ε hε h_disjoint ha_subset hb_subset] at hx_orig
   rcases hx_orig with (hx_omega | hx_sphere_a) | hx_sphere_b
-  · have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else if x_orig ∈ Metric.sphere a ε then -(1 / ε) • (x_orig - a) else -(1 / ε) • (x_orig - b)) = n_Ω x_orig := if_pos hx_omega
+  · have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else if x_orig ∈ Metric.sphere a ε then -(1 / ε) • (x_orig - a) else -(1 / ε) • (x_orig - b)) = n_Ω x_orig := ite_eq_left hx_omega
     have h_symm : E_to_EN2.symm (E_to_EN2 x_orig) = x_orig := LinearIsometryEquiv.symm_apply_apply E_to_EN2 x_orig
     simp_rw [h_symm, h_eq]
     unfold IsOutwardUnitNormal at hn_out
@@ -2086,7 +2086,7 @@ lemma hasNormal_diff_two_closedBalls_outward (Ω : Set E) [HasPDEDomain Ω] (a b
     · exact ray_inside_diff_two_closedBalls_omega a b ε ha_subset hb_subset hx_omega h_in
   · have h_not_omega : x_orig ∉ frontier Ω := Set.disjoint_right.mp (disjoint_frontier_sphere ha_subset) hx_sphere_a
     have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else if x_orig ∈ Metric.sphere a ε then -(1 / ε) • (x_orig - a) else -(1 / ε) • (x_orig - b)) = -(1 / ε) • (x_orig - a) := by
-      rw [if_neg h_not_omega, if_pos hx_sphere_a]
+      rw [ite_eq_right h_not_omega, ite_eq_left hx_sphere_a]
     have h_symm : E_to_EN2.symm (E_to_EN2 x_orig) = x_orig := LinearIsometryEquiv.symm_apply_apply E_to_EN2 x_orig
     simp_rw [h_symm, h_eq]
     unfold IsOutwardNormalAt
@@ -2101,7 +2101,7 @@ lemma hasNormal_diff_two_closedBalls_outward (Ω : Set E) [HasPDEDomain Ω] (a b
   · have h_not_omega : x_orig ∉ frontier Ω := Set.disjoint_right.mp (disjoint_frontier_sphere hb_subset) hx_sphere_b
     have h_not_sphere_a : x_orig ∉ Metric.sphere a ε := Set.disjoint_right.mp (disjoint_spheres_of_disjoint_balls a b ε h_disjoint) hx_sphere_b
     have h_eq : (if x_orig ∈ frontier Ω then n_Ω x_orig else if x_orig ∈ Metric.sphere a ε then -(1 / ε) • (x_orig - a) else -(1 / ε) • (x_orig - b)) = -(1 / ε) • (x_orig - b) := by
-      rw [if_neg h_not_omega, if_neg h_not_sphere_a]
+      rw [ite_eq_right h_not_omega, ite_eq_right h_not_sphere_a]
     have h_symm : E_to_EN2.symm (E_to_EN2 x_orig) = x_orig := LinearIsometryEquiv.symm_apply_apply E_to_EN2 x_orig
     simp_rw [h_symm, h_eq]
     unfold IsOutwardNormalAt
@@ -2125,18 +2125,18 @@ lemma hasNormal_diff_two_closedBalls_continuous (Ω : Set E) [HasPDEDomain Ω] (
   constructor
   · rw [continuousOn_union_iff_of_isClosed isClosed_frontier isClosed_sphere]
     constructor
-    · exact hn_cont.congr fun x hx ↦ (if_pos hx)
+    · exact hn_cont.congr fun x hx ↦ (ite_eq_left hx)
     · have h_cont : Continuous (fun x : E ↦ -(1 / ε) • (x - a)) :=
         (continuous_id.sub continuous_const).const_smul (-(1 / ε))
       refine h_cont.continuousOn.congr fun x hx ↦ ?_
       have h_not : x ∉ frontier Ω := Set.disjoint_right.mp (disjoint_frontier_sphere ha_subset) hx
-      simp only [if_neg h_not, if_pos hx]
+      simp only [ite_eq_right h_not, ite_eq_left hx]
   · have h_cont : Continuous (fun x : E ↦ -(1 / ε) • (x - b)) :=
       (continuous_id.sub continuous_const).const_smul (-(1 / ε))
     refine h_cont.continuousOn.congr fun x hx ↦ ?_
     have h_not_om : x ∉ frontier Ω := Set.disjoint_right.mp (disjoint_frontier_sphere hb_subset) hx
     have h_not_sa : x ∉ Metric.sphere a ε := Set.disjoint_right.mp (disjoint_spheres_of_disjoint_balls a b ε h_disjoint) hx
-    simp only [if_neg h_not_om, if_neg h_not_sa]
+    simp only [ite_eq_right h_not_om, ite_eq_right h_not_sa]
 
 --(Homeomorph.isConnected_image ?_).mp ?_)
 -- refine IsPathConnected.isConnected ?_
@@ -2281,11 +2281,11 @@ lemma hasNormal_diff_two_closedBalls_with_sphere_values (Ω : Set E) [hΩ : HasP
           ?_, ?_⟩
   · intro x hx
     have h_not_front : x ∉ frontier Ω := Set.disjoint_right.mp (disjoint_frontier_sphere ha_subset) hx
-    simp_rw [if_neg h_not_front, if_pos hx]
+    simp_rw [ite_eq_right h_not_front, ite_eq_left hx]
   · intro x hx
     have h_not_front : x ∉ frontier Ω := Set.disjoint_right.mp (disjoint_frontier_sphere hb_subset) hx
     have h_not_a : x ∉ Metric.sphere a ε := Set.disjoint_right.mp (disjoint_spheres_of_disjoint_balls a b ε h_disjoint) hx
-    simp_rw [if_neg h_not_front, if_neg h_not_a]
+    simp_rw [ite_eq_right h_not_front, ite_eq_right h_not_a]
 
 theorem double_annulus_has_pde_domain (Ω : Set E) [hΩ : HasPDEDomain Ω]
   (a b : E) (ε : ℝ) (hε : 0 < ε)

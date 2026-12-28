@@ -283,22 +283,22 @@ theorem aug_glued_family {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ ζ₂ c
       (hglob _ hT).1 (hglob _ hT).2 hreg0 hrot0 (T' := (n : ℝ) + 1) (by linarith)
     exact ⟨G, hG, hGrot, hGF⟩
   choose Gs hGs hGsrot hGsF using hfam
-  refine ⟨fun s ↦ if s < 0 then Gs 0 s else Ft s, ?_, fun s ↦ ?_, fun s hs ↦ if_neg
+  refine ⟨fun s ↦ if s < 0 then Gs 0 s else Ft s, ?_, fun s ↦ ?_, fun s hs ↦ ite_eq_right
     (not_lt.2 hs), fun s hs ↦ ?_⟩
   · refine isRegularFamily_glue (hGs 0) hGs (fun τ hτ ↦ ?_) (fun n τ hτ ↦ ?_)
     · by_cases h : τ < 0
-      · exact if_pos h
-      · rw [if_neg h]
+      · exact ite_eq_left h
+      · rw [ite_eq_right h]
         exact (hGsF 0 τ ⟨not_lt.1 h, by simpa using hτ⟩).symm
-    · rw [if_neg (not_lt.2 hτ.1.le)]
+    · rw [ite_eq_right (not_lt.2 hτ.1.le)]
       exact (hGsF n τ ⟨hτ.1.le, hτ.2⟩).symm
   · by_cases h : s < 0
-    · simp only [if_pos h]; exact hGsrot 0 s
-    · simp only [if_neg h]
+    · simp only [ite_eq_left h]; exact hGsrot 0 s
+    · simp only [ite_eq_right h]
       rw [← hGsF ⌈s⌉₊ s ⟨not_lt.1 h, by linarith [Nat.le_ceil s]⟩]
       exact hGsrot _ s
   · filter_upwards [Ioi_mem_nhds hs] with τ hτ
-    exact if_neg (not_lt.2 (le_of_lt hτ))
+    exact ite_eq_right (not_lt.2 (le_of_lt hτ))
 
 /-- **(9.39) from a regular family agreeing with a global solution of (10.1)** (the steps of
 `isSystemOn_of_augmented`, on `[0, ∞)`): if the rotation-invariant regular family `G` agrees with

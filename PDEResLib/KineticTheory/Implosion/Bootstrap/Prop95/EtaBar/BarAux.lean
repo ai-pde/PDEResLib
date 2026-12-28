@@ -57,7 +57,7 @@ theorem XnInner_smul_bs (Wt : SpatialWeight) (m : ℕ) (η ϖ c : ℝ) {W : Macr
   unfold XnInner
   rw [← integral_const_mul]
   refine integral_congr_ae (Eventually.of_forall fun X ↦ ?_)
-  simp only [topPair, show Even (2 * m) from even_two_mul m, if_true, macroPair, id]
+  simp only [topPair, show Even (2 * m) from even_two_mul m, ite_true, macroPair, id]
   rw [eU, eP, eB, lapIter_smul_bs hU, lapIter_smul_bs hP, lapIter_smul_bs hB]
   simp only [Pi.smul_apply, smul_eq_mul, inner_smul_left, inner_smul_right, Prod.smul_fst,
     Prod.smul_snd, RCLike.conj_to_real]
@@ -92,7 +92,7 @@ theorem integral_sqW_le_bs (Wt : SpatialWeight) (m : ℕ) (η : ℝ) {ϖ : ℝ} 
     have hj : 0 ≤ bracket X ^ η := Real.rpow_nonneg (bracket_pos X).le _
     have hφ : 0 ≤ Wt.φ X ^ (2 * (2 * m)) := by rw [pow_mul]; exact pow_nonneg (sq_nonneg _) _
     have ht : 0 ≤ topPair (2 * m) W W X := by
-      simp only [topPair, show Even (2 * m) from even_two_mul m, if_true]
+      simp only [topPair, show Even (2 * m) from even_two_mul m, ite_true]
       exact macroPair_self_nonneg_bs _ _ _ _
     have hm := sqW_le_macroPair_bs W X
     simp only [Background.CrossAux.xI]
@@ -145,7 +145,7 @@ theorem XnNorm_zero_le_bs (Wt : SpatialWeight) (m : ℕ) (η : ℝ) {ϖ₀ ϖ : 
     have hj : 0 ≤ bracket X ^ η := Real.rpow_nonneg (bracket_pos X).le _
     have hφ : 0 ≤ Wt.φ X ^ (2 * (2 * m)) := by rw [pow_mul]; exact pow_nonneg (sq_nonneg _) _
     have ht : 0 ≤ topPair (2 * m) W W X := by
-      simp only [topPair, show Even (2 * m) from even_two_mul m, if_true]
+      simp only [topPair, show Even (2 * m) from even_two_mul m, ite_true]
       exact macroPair_self_nonneg_bs _ _ _ _
     simp only [Background.CrossAux.xI]
     rw [← mul_assoc, mul_comm ϖ⁻¹, mul_assoc]
@@ -483,7 +483,7 @@ theorem exists_le_mul_of_finiteDimensional_bs {E : Type*} [AddCommGroup E] [Modu
         have hu : ‖y‖⁻¹ • y ∈ sphere (0 : Fin n → ℝ) 1 := by
           rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hn.ne']
         have h1 := hmin hu
-        simp only [Set.mem_setOf_eq] at h1
+        simp only [Set.mem_ofPred_eq] at h1
         have e : q (φ y) = ‖y‖ * q (φ (‖y‖⁻¹ • y)) := by
           rw [hφsmul, hq_smul _ _ (hφV y), abs_inv, abs_norm, ← mul_assoc,
             mul_inv_cancel₀ hn.ne', one_mul]

@@ -64,7 +64,7 @@ theorem memLp_two_gaussianFn {b : ℝ} (hb : 0 < b) : MemLp (gaussianFn V b) 2 v
   rw [memLp_two_iff_integrable_sq_norm (continuous_gaussianFn b).aestronglyMeasurable]
   have h : (fun ξ : V ↦ ‖gaussianFn V b ξ‖ ^ 2) = fun ξ : V ↦ ‖gaussianFn V (2 * b) ξ‖ := by
     funext ξ
-    rw [norm_gaussianFn, norm_gaussianFn, ← Real.exp_nat_mul]
+    rw [norm_gaussianFn, norm_gaussianFn, ← Real.exp_natCast_mul]
     congr 1
     push_cast
     ring
@@ -199,7 +199,7 @@ theorem lintegral_enorm_fourier_mul_gaussian_le {f : Lp ℂ 2 (volume : Measure 
     filter_upwards [hf] with ξ hξ
     rw [hξ, hψ]
     simp only
-    rw [ENNReal.ofReal_mul (hφ ξ), ← Real.enorm_eq_ofReal (hφ ξ), ← ofReal_norm, ← ofReal_norm,
+    rw [ENNReal.ofReal_mul (hφ ξ), ← Real.eNorm_eq_ofReal (hφ ξ), ← ofReal_norm, ← ofReal_norm,
       Complex.norm_real]
   -- `∫ ψ = Re ∫ conj(f) 𝓕⁻G_b ≤ M`
   have hR : ∫ ξ, ψ ξ ≤ M := by
@@ -233,7 +233,7 @@ theorem lintegral_enorm_fourier_le_of_bounded {f : Lp ℂ 2 (volume : Measure V)
   set G : ℕ → V → ℝ≥0∞ := fun n ξ ↦
     ‖F ξ‖ₑ * ENNReal.ofReal (Real.exp (-(1 / ((n : ℝ) + 1)) * ‖ξ‖ ^ 2)) with hG
   have hmeas : ∀ n, AEMeasurable (G n) volume := fun n ↦
-    (Lp.aestronglyMeasurable _).enorm.mul
+    (Lp.aestronglyMeasurable _).eNorm.mul
       (ENNReal.measurable_ofReal.comp (by fun_prop)).aemeasurable
   have hmono : ∀ ξ, Monotone fun n ↦ G n ξ := by
     intro ξ n m hnm

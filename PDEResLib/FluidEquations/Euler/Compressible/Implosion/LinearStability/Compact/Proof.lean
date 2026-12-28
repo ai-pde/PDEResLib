@@ -66,7 +66,7 @@ theorem exists_l2_partner {χ : R3 → ℝ} (w : Phi1Weight P χ) (η ϖ : ℝ) 
   have htop : topInner w.field η (2 * k) (h : R3 → St5) W =
       ∫ X, wInner (lapIter k F X) ((W : R3 → St5) X) := by
     unfold topInner
-    rw [if_pos (even_two_mul k), Nat.mul_div_cancel_left k two_pos,
+    rw [ite_eq_left (even_two_mul k), Nat.mul_div_cancel_left k two_pos,
       ← integral_wInner_lapIter_symm k hF hFc hWs hWc]
     congr 1
     funext X
@@ -337,7 +337,7 @@ theorem exists_mul_integral_closedBall_norm_sq_le {χ : R3 → ℝ} (w : Phi1Wei
     intro c s i
     have hui := hu i
     simp only [testsIn, Submodule.mem_mk, AddSubmonoid.mem_mk, AddSubsemigroup.mem_mk,
-      Set.mem_setOf_eq, tsupport_subset_closedBall_iff] at hui
+      Set.mem_ofPred_eq, tsupport_subset_closedBall_iff] at hui
     rw [tsupport_subset_closedBall_iff]
     refine Set.Subset.trans (fun X hX ↦ ?_) hui
     by_contra h0

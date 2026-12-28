@@ -106,13 +106,13 @@ theorem homogeneousWkpENorm_of_exists (h : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω
     homogeneousWkpENorm μ Ω p k f = eLpNorm
       (fun x ↦ FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω k f x)) p
         (μ.restrict Ω) := by
-  rw [homogeneousWkpENorm, if_pos h]
+  rw [homogeneousWkpENorm, ite_eq_left h]
 
 omit [BorelSpace E] in
 /-- Without weak differentials up to order `k`, the homogeneous seminorm is `∞`. -/
 theorem homogeneousWkpENorm_of_not (h : ¬∃ D, HasWeakFTaylorSeriesUpTo μ Ω k f D) :
     homogeneousWkpENorm μ Ω p k f = ⊤ := by
-  rw [homogeneousWkpENorm, if_neg h]
+  rw [homogeneousWkpENorm, ite_eq_right h]
 
 omit [BorelSpace E] in
 /-- A function with finite homogeneous seminorm has weak differentials up to order `k`. -/
@@ -235,7 +235,7 @@ theorem homogeneousWkpENorm_const_smul (c : ℝ) (f : E → F) :
     rfl
   · rw [homogeneousWkpENorm_of_not h, homogeneousWkpENorm_of_not
       ((exists_hasWeakFTaylorSeriesUpTo_const_smul_iff hc).not.2 h),
-      ENNReal.mul_top (enorm_ne_zero.2 hc)]
+      ENNReal.mul_top (eNorm_ne_zero.2 hc)]
 
 /-- `|-f|_{Ẇ^{k,p}} = |f|_{Ẇ^{k,p}}`. -/
 @[simp]

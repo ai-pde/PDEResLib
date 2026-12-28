@@ -83,7 +83,7 @@ private lemma bdd_seq_step1_basis
     have h_closed_eq :
         (Submodule.span ℝ (Set.range hb_basis)).topologicalClosure =
           Submodule.span ℝ (Set.range hb_basis) :=
-      (Submodule.closed_of_finiteDimensional _).submodule_topologicalClosure_eq
+      (Submodule.isClosed_of_finiteDimensional _).submodule_topologicalClosure_eq
     have h_top : Submodule.span ℝ (Set.range hb_basis) = ⊤ := by
       rw [← h_closed_eq, hb_basis.dense_span]
     haveI : FiniteDimensional ℝ (⊤ : Submodule ℝ H) := h_top ▸ inferInstance

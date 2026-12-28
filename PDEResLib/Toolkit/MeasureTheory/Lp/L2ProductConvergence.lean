@@ -125,7 +125,7 @@ theorem integral_abs_mul_le {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b
     ha.aestronglyMeasurable.mul hb.aestronglyMeasurable
   have h1 : ∫ x, |a x| * |b x| ∂μ = ∫ x, ‖a x * b x‖ ∂μ := by
     congr 1; funext x; rw [Real.norm_eq_abs, abs_mul]
-  rw [h1, integral_norm_eq_lintegral_enorm hab, ← eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
+  rw [h1, integral_norm_eq_lintegral_eNorm hab, ← eLpNorm_one_eq_lintegral_eNorm (by fun_prop)]
   have h2 : eLpNorm (fun x ↦ a x * b x) 1 μ ≤ eLpNorm a 2 μ * eLpNorm b 2 μ := by
     have := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) ha.aestronglyMeasurable
       hb.aestronglyMeasurable

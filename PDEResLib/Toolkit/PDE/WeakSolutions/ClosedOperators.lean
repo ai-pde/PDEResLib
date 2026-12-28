@@ -223,7 +223,7 @@ theorem isClosed_weakLineDerivL2 [IsLocallyFiniteMeasure μ] (v : E) :
   have e : (weakLineDerivGraphL2 μ v : Set (L × L)) = ⋂ φ : 𝓓((⊤ : TopologicalSpace.Opens E), ℝ),
       {p | ∫ x, fderiv ℝ φ x v • (p.1 : E → ℝ) x ∂μ = -∫ x, φ x • (p.2 : E → ℝ) x ∂μ} := by
     ext p
-    simp only [SetLike.mem_coe, mem_weakLineDerivGraphL2, mem_iInter, mem_setOf_eq,
+    simp only [SetLike.mem_coe, mem_weakLineDerivGraphL2, mem_iInter, mem_ofPred_eq,
       hasWeakLineDeriv_iff_integral]
     exact ⟨fun h ↦ h.2.2, fun h ↦ ⟨locallyIntegrableOn_top _, locallyIntegrableOn_top _, h⟩⟩
   rw [e]

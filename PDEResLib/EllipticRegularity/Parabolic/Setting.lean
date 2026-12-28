@@ -262,7 +262,7 @@ theorem MemPDGPlus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y �
   have e2 : ∀ v : ℝ, ENNReal.ofReal ((a * v) ^ 2) = ENNReal.ofReal (a ^ 2) * ENNReal.ofReal (v ^ 2) :=
     fun v ↦ by rw [← ENNReal.ofReal_mul (sq_nonneg a), mul_pow]
   have e3 : {y | k < a * u y + b} = {y | (k - b) / a < u y} := by
-    ext y; simp only [mem_setOf_eq, div_lt_iff₀ ha]; constructor <;> intro <;> linarith
+    ext y; simp only [mem_ofPred_eq, div_lt_iff₀ ha]; constructor <;> intro <;> linarith
   simp only [ofReal_max_affine_sub_sq ha, e2, e3, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   rw [← mul_add, mul_left_comm, ← mul_add]
   exact mul_le_mul_right ht₂ _
@@ -283,7 +283,7 @@ theorem MemPDGMinus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y �
   have e2 : ∀ v : ℝ, ENNReal.ofReal ((a * v) ^ 2) = ENNReal.ofReal (a ^ 2) * ENNReal.ofReal (v ^ 2) :=
     fun v ↦ by rw [← ENNReal.ofReal_mul (sq_nonneg a), mul_pow]
   have e3 : {y | a * u y + b < k} = {y | u y < (k - b) / a} := by
-    ext y; simp only [mem_setOf_eq, lt_div_iff₀ ha]; constructor <;> intro <;> linarith
+    ext y; simp only [mem_ofPred_eq, lt_div_iff₀ ha]; constructor <;> intro <;> linarith
   simp only [ofReal_max_sub_affine_sq ha, e2, e3, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   rw [← mul_add, mul_left_comm, ← mul_add]
   exact mul_le_mul_right ht₂ _
@@ -293,7 +293,7 @@ theorem MemPDGMinus.neg {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → 
     (h : MemPDGMinus P γ z R u g) : MemPDGPlus P γ z R (fun y ↦ -u y) g := by
   intro x₀ r hr ρ hρ hρr k
   have e1 : ∀ v : ℝ, -v - k = -k - v := fun v ↦ by ring
-  have e3 : {y | k < -u y} = {y | u y < -k} := by ext y; simp only [mem_setOf_eq, lt_neg]
+  have e3 : {y | k < -u y} = {y | u y < -k} := by ext y; simp only [mem_ofPred_eq, lt_neg]
   simpa only [e1, e3] using h x₀ r hr ρ hρ hρr (-k)
 
 /-- `PDG⁺` of `u` gives `PDG⁻` of `−u` (levels `k ↦ −k`). -/
@@ -301,7 +301,7 @@ theorem MemPDGPlus.neg {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → �
     (h : MemPDGPlus P γ z R u g) : MemPDGMinus P γ z R (fun y ↦ -u y) g := by
   intro x₀ r hr ρ hρ hρr k
   have e1 : ∀ v : ℝ, k - -v = v - -k := fun v ↦ by ring
-  have e3 : {y | -u y < k} = {y | -k < u y} := by ext y; simp only [mem_setOf_eq, neg_lt]
+  have e3 : {y | -u y < k} = {y | -k < u y} := by ext y; simp only [mem_ofPred_eq, neg_lt]
   simpa only [e1, e3] using h x₀ r hr ρ hρ hρr (-k)
 
 variable (P)

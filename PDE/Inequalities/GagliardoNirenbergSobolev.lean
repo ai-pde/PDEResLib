@@ -113,7 +113,7 @@ theorem eLpNorm_fderiv_one_eq_ofReal_of_contDiff {u : E → ℝ} (hu : ContDiff 
     (h2u : HasCompactSupport u) :
     eLpNorm (fderiv ℝ u) 1 μ = ENNReal.ofReal (∫ x, ‖fderiv ℝ u x‖ ∂μ) := by
   have h := memLp_fderiv_of_contDiff_hasCompactSupport μ hu h2u 1
-  rw [eLpNorm_one_eq_lintegral_enorm h.aestronglyMeasurable, ofReal_integral_norm_eq_lintegral_enorm]
+  rw [eLpNorm_one_eq_lintegral_eNorm h.aestronglyMeasurable, ofReal_integral_norm_eq_lintegral_eNorm]
   exact memLp_one_iff_integrable.mp h
 
 /-- **Gagliardo–Nirenberg–Sobolev, endpoint `p = 1`** (`eLpNorm` form): if `n = dim E ≥ 2`,

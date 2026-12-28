@@ -706,7 +706,7 @@ theorem tendsto_integral_smul_of_tendsto_lintegral {α : Type*} {m : MeasurableS
   calc ∫⁻ x, ‖ψ x • f i x - ψ x • f₀ x‖ₑ ∂ν = ∫⁻ x in K, ‖ψ x • f i x - ψ x • f₀ x‖ₑ ∂ν :=
         (setLIntegral_eq_of_support_subset hsupp).symm
     _ ≤ ∫⁻ x in K, ENNReal.ofReal B * ‖f i x - f₀ x‖ₑ ∂ν := lintegral_mono fun x ↦ by
-        rw [← smul_sub, enorm_smul, ← ofReal_norm]
+        rw [← smul_sub, eNorm_smul, ← ofReal_norm]
         gcongr
         exact hB x
     _ = _ := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
@@ -743,11 +743,11 @@ theorem hasWeakFDeriv_of_tendsto_lintegral [OpensMeasurableSpace E] {Ω : Opens 
       (integrable_fderiv_testFunction_smul ψ v hf).1
       (hg.mono fun n hn ↦ integrable_fderiv_testFunction_smul ψW v hn.locallyIntegrableOn) hgf
   have hDgv : Tendsto (fun n ↦ ∫⁻ x in K, ‖Dg n x v - Df x v‖ₑ ∂μ) atTop (𝓝 0) := by
-    have hlim := ENNReal.Tendsto.const_mul hDg (Or.inr (enorm_ne_top (x := v)))
+    have hlim := ENNReal.Tendsto.const_mul hDg (Or.inr (eNorm_ne_top (x := v)))
     rw [mul_zero] at hlim
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
       (fun _ ↦ zero_le) fun n ↦ ?_
-    rw [← lintegral_const_mul' _ _ enorm_ne_top]
+    rw [← lintegral_const_mul' _ _ eNorm_ne_top]
     refine lintegral_mono fun x ↦ ?_
     rw [← sub_apply, mul_comm]
     exact ContinuousLinearMap.le_opENorm _ _

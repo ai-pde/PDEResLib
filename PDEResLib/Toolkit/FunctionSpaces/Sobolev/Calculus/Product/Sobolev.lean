@@ -104,7 +104,7 @@ theorem lintegral_enorm_mul_le_eLpNorm_mul {α : Type*} {m : MeasurableSpace α}
     (hb : AEStronglyMeasurable b ν) :
     ∫⁻ x, ‖a x * b x‖ₑ ∂ν ≤ eLpNorm a p ν * eLpNorm b q ν :=
   calc ∫⁻ x, ‖a x * b x‖ₑ ∂ν = eLpNorm (a • b) 1 ν := by
-        rw [eLpNorm_one_eq_lintegral_enorm (ha.smul hb)]
+        rw [eLpNorm_one_eq_lintegral_eNorm (ha.smul hb)]
         rfl
     _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) ha hb
 
@@ -258,7 +258,7 @@ private theorem hasWeakFDeriv_smul_of_ne_top [p.HolderConjugate q] (hp : p ≠ �
           exact ENNReal.ofReal_le_ofReal h1
       _ = ∫⁻ x in K, ‖(w n - u) x * ‖Dv x‖‖ₑ ∂μ + ∫⁻ x in K, ‖‖(Dw n - Du) x‖ * ‖v x‖‖ₑ ∂μ :=
           lintegral_add_left' ((hwK.sub (huK K hK hKΩ).aestronglyMeasurable).aemeasurable.mul
-            (hDvK K hK hKΩ).aestronglyMeasurable.norm.aemeasurable).enorm _
+            (hDvK K hK hKΩ).aestronglyMeasurable.norm.aemeasurable).eNorm _
       _ ≤ _ := by
           refine add_le_add (lintegral_enorm_mul_le_eLpNorm_mul (p := p) (q := q)
             (hwK.sub (huK K hK hKΩ).aestronglyMeasurable)

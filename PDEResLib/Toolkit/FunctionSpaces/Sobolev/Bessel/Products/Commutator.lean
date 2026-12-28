@@ -68,7 +68,7 @@ theorem besselCommConv_congr {G₁ G₁' : E → F₁} {G₂ G₂' : E → F₂}
     (h₂ : G₂ =ᵐ[volume] G₂') : besselCommConv B s G₁ G₂ = besselCommConv B s G₁' G₂' := by
   funext ξ
   refine integral_congr_ae ?_
-  filter_upwards [h₁, (quasiMeasurePreserving_sub_left_of_right_invariant volume ξ).ae_eq h₂]
+  filter_upwards [h₁, (quasiMeasurePreserving_sub_left_of_right_invariant volume ξ).ae_eq_comp h₂]
     with η e₁ e₂
   simp only [Function.comp_apply] at e₂
   rw [e₁, e₂]
@@ -130,12 +130,12 @@ theorem enorm_besselCommConv_le (hs : 1 ≤ s) {G₁ : E → F₁} {G₂ : E →
   set w : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (bracket η ^ s) * ‖G₁ η‖ₑ
   calc ‖besselCommConv B s G₁ G₂ ξ‖ₑ
       ≤ ∫⁻ η, ‖((bracket ξ ^ s - bracket (ξ - η) ^ s : ℝ) : ℂ) • B (G₁ η) (G₂ (ξ - η))‖ₑ :=
-        enorm_integral_le_lintegral_enorm _
+        eNorm_integral_le_lintegral_eNorm _
     _ ≤ ∫⁻ η, ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ *
           (w η * ‖G₂ (ξ - η)‖ₑ + ENNReal.ofReal (bracket η) * ‖G₁ η‖ₑ *
             (ENNReal.ofReal (bracket (ξ - η) ^ (s - 1)) * ‖G₂ (ξ - η)‖ₑ)) := by
         refine lintegral_mono fun η ↦ ?_
-        rw [enorm_smul, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs]
+        rw [eNorm_smul, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs]
         calc ENNReal.ofReal |bracket ξ ^ s - bracket (ξ - η) ^ s| * ‖B (G₁ η) (G₂ (ξ - η))‖ₑ
             ≤ ENNReal.ofReal (s * 2 ^ s) * (ENNReal.ofReal (bracket η ^ s) +
                 ENNReal.ofReal (bracket η ^ (1 : ℝ)) *
@@ -147,10 +147,10 @@ theorem enorm_besselCommConv_le (hs : 1 ≤ s) {G₁ : E → F₁} {G₂ : E →
     _ = ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ * ((∫⁻ η, w η * ‖G₂ (ξ - η)‖ₑ) +
           ∫⁻ η, ENNReal.ofReal (bracket η) * ‖G₁ η‖ₑ *
             (ENNReal.ofReal (bracket (ξ - η) ^ (s - 1)) * ‖G₂ (ξ - η)‖ₑ)) := by
-        rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top enorm_ne_top)]
+        rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top)]
         congr 1
-        exact lintegral_add_left (((measurable_ofReal_bracket s).mul hG₁.enorm).mul
-          (hG₂.enorm.comp (measurable_const.sub measurable_id))) _
+        exact lintegral_add_left (((measurable_ofReal_bracket s).mul hG₁.eNorm).mul
+          (hG₂.eNorm.comp (measurable_const.sub measurable_id))) _
     _ = _ := by rw [lintegral_mul_sub_comm w (fun η ↦ ‖G₂ η‖ₑ) ξ]
 
 /-- The commutator kernel in the form `∫ (⟨ξ⟩ˢ − ⟨η⟩ˢ) B(G₁(ξ − η), G₂(η)) dη`. -/
@@ -185,17 +185,17 @@ theorem eLpNorm_besselCommConv_le (hs : 1 ≤ s) {G₁ : E → F₁} {G₂ : E �
   set w₁ : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (bracket η ^ s) * ‖g₁ η‖ₑ
   set v₁ : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (bracket η) * ‖g₁ η‖ₑ
   set w₂ : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal (bracket η ^ (s - 1)) * ‖g₂ η‖ₑ
-  have m₁ : Measurable w₁ := (measurable_ofReal_bracket s).mul s₁.enorm
+  have m₁ : Measurable w₁ := (measurable_ofReal_bracket s).mul s₁.eNorm
   have n₁ : Measurable v₁ :=
-    (ENNReal.measurable_ofReal.comp continuous_bracket.measurable).mul s₁.enorm
-  have m₂ : Measurable w₂ := (measurable_ofReal_bracket (s - 1)).mul s₂.enorm
+    (ENNReal.measurable_ofReal.comp continuous_bracket.measurable).mul s₁.eNorm
+  have m₂ : Measurable w₂ := (measurable_ofReal_bracket (s - 1)).mul s₂.eNorm
   calc eLpNorm (besselCommConv B s g₁ g₂) 2 volume
       ≤ ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ * eLpNorm (fun ξ ↦ (∫⁻ η, ‖g₂ η‖ₑ * w₁ (ξ - η)) +
           ∫⁻ η, v₁ η * w₂ (ξ - η)) 2 volume :=
         eLpNorm_le_mul_eLpNorm_of_ae_le_mul'' _
           (aestronglyMeasurable_besselCommConv B s s₁.aestronglyMeasurable s₂.aestronglyMeasurable)
           (ae_of_all _ fun ξ ↦ by
-            simpa only [enorm_eq_self] using enorm_besselCommConv_le B hs s₁ s₂ ξ)
+            simpa only [eNorm_eq_self] using enorm_besselCommConv_le B hs s₁ s₂ ξ)
     _ ≤ ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ *
           (eLpNorm (fun ξ ↦ ∫⁻ η, ‖g₂ η‖ₑ * w₁ (ξ - η)) 2 volume +
             eLpNorm (fun ξ ↦ ∫⁻ η, v₁ η * w₂ (ξ - η)) 2 volume) := by
@@ -204,7 +204,7 @@ theorem eLpNorm_besselCommConv_le (hs : 1 ≤ s) {G₁ : E → F₁} {G₂ : E �
     _ ≤ ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ * ((∫⁻ η, ‖g₂ η‖ₑ) * eLpNorm w₁ 2 volume +
           (∫⁻ η, v₁ η) * eLpNorm w₂ 2 volume) := by
         gcongr
-        · exact eLpNorm_two_lintegral_mul_sub_le s₂.enorm.aemeasurable m₁
+        · exact eLpNorm_two_lintegral_mul_sub_le s₂.eNorm.aemeasurable m₁
         · exact eLpNorm_two_lintegral_mul_sub_le n₁.aemeasurable m₂
     _ = _ := by ring
 
@@ -242,13 +242,13 @@ theorem lintegral_bracket_mul_enorm_fourierRep_le {F : Type*} [NormedAddCommGrou
     ∫⁻ ξ, ENNReal.ofReal (bracket ξ) * ‖fourierRep u ξ‖ₑ ≤
       sobolevEmbeddingConst E (s - 1) * ‖u‖ₑ := by
   have h := lintegral_enorm_fourierRep_le (bessel F 1 u)
-  rw [← (besselₗᵢ F 1 (s := s)).enorm_map u, besselₗᵢ_apply]
+  rw [← (besselₗᵢ F 1 (s := s)).eNorm_map u, besselₗᵢ_apply]
   refine le_of_eq_of_le (lintegral_congr_ae ?_) h
   filter_upwards [fourierRep_bessel 1 u] with ξ hξ
   have e : ‖((bracket ξ ^ (1 : ℝ) : ℝ) : ℂ)‖ₑ = ENNReal.ofReal (bracket ξ) := by
     rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (bracket_rpow_nonneg ξ 1),
       Real.rpow_one]
-  rw [hξ, enorm_smul, e]
+  rw [hξ, eNorm_smul, e]
 
 omit [CompleteSpace F₃] in
 /-- For `v ∈ H^s`, **the commutator is `J^s B(u, v) − B(u, J^s v)`** on the Fourier side:
@@ -282,13 +282,13 @@ theorem memLp_besselCommConv (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
   refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
     ((eLpNorm_besselCommConv_le B (one_le_of_finrank_lt_sub_one hs)
       (aestronglyMeasurable_fourierRep u) (aestronglyMeasurable_fourierRep v)).trans_lt ?_)
-  refine ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top enorm_lt_top)
+  refine ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top eNorm_lt_top)
     (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top (Lp.eLpNorm_lt_top _) ?_,
       ENNReal.mul_lt_top ?_ (Lp.eLpNorm_lt_top _)⟩)
   · exact (lintegral_enorm_fourierRep_le v).trans_lt (ENNReal.mul_lt_top
-      (sobolevEmbeddingConst_lt_top hs) enorm_lt_top)
+      (sobolevEmbeddingConst_lt_top hs) eNorm_lt_top)
   · exact (lintegral_bracket_mul_enorm_fourierRep_le u).trans_lt (ENNReal.mul_lt_top
-      (sobolevEmbeddingConst_lt_top hs) enorm_lt_top)
+      (sobolevEmbeddingConst_lt_top hs) eNorm_lt_top)
 
 /-- The **commutator** `[J^s, B(u, ·)] v = J^s B(u, v) − B(u, J^s v) ∈ H⁰(E; F₃) = L²` for
 `u ∈ H^s(E; F₁)`, `v ∈ H^{s−1}(E; F₂)`, `s > 1 + d/2`: the element with Fourier transform
@@ -324,8 +324,8 @@ theorem norm_besselCommutator_le (u : BesselPotentialSpace E F₁ s 2)
     rw [hsMeasure_zero]
     refine (eLpNorm_besselCommConv_le B s1 (aestronglyMeasurable_fourierRep u)
       (aestronglyMeasurable_fourierRep v)).trans ?_
-    rw [← Lp.enorm_def, ← Lp.enorm_def, ← fourierRepₗᵢ_apply, ← fourierRepₗᵢ_apply,
-      LinearIsometryEquiv.enorm_map, LinearIsometryEquiv.enorm_map]
+    rw [← Lp.eNorm_def, ← Lp.eNorm_def, ← fourierRepₗᵢ_apply, ← fourierRepₗᵢ_apply,
+      LinearIsometryEquiv.eNorm_map, LinearIsometryEquiv.eNorm_map]
     gcongr
     · exact lintegral_enorm_fourierRep_le v
     · exact lintegral_bracket_mul_enorm_fourierRep_le u

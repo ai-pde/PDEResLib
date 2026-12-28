@@ -198,7 +198,7 @@ theorem contDiffAt (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) (t : ℝ) (
     rw [hφ.eq_comp hF s' s]
     exact (hφ.contDiffAt_localFlow hF S hs'b hs').comp x hs'A
   have hA : A = univ :=
-    (isClopen_iff.mp ⟨hclosed, hopen⟩).resolve_left (nonempty_iff_ne_empty.mp ⟨0, h0⟩)
+    (isClopen_iff.mp ⟨hclosed, hopen⟩).resolve_left (ne_empty_iff_nonempty.mpr ⟨0, h0⟩)
   have : t ∈ A := hA ▸ mem_univ t
   exact this
 

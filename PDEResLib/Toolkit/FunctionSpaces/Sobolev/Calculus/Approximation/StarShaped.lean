@@ -113,7 +113,7 @@ E|⁻¹) • μ`. -/
 private theorem map_homothetyHomeomorph [μ.IsAddHaarMeasure] (c : E) {t : ℝ} (ht : t ≠ 0) :
     μ.map (homothetyHomeomorph c ht) = (Real.toNNReal |t ^ finrank ℝ E|⁻¹) • μ := by
   ext S hS
-  rw [Measure.map_apply (homothetyHomeomorph c ht).measurable hS, Measure.smul_apply,
+  rw [Measure.map_apply (homothetyHomeomorph c ht).measurable hS, smul_apply,
     show ⇑(homothetyHomeomorph c ht) = fun x ↦ c + t • (x - c) from
       funext (homothetyHomeomorph_apply c ht), measure_preimage_homothety c ht hS]
   rfl

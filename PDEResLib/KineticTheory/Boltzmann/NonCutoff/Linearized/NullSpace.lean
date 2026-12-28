@@ -136,7 +136,7 @@ theorem isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero
   let θ (w : Z) := deviationAngle (z w) w.2
   let t (w : Z) := ‖postVel w.1.1 w.1.2 w.2 - w.1.1‖
   have hz : Continuous z := by unfold z; fun_prop
-  have hcoe : Continuous (fun w : Z ↦ (w.2 : Vel d)) := continuous_subtype_val.comp continuous_snd
+  have hcoe : Continuous (fun w : Z ↦ (w.2 : Vel d)) := continuous_subtypeVal.comp continuous_snd
   have hθc : ContinuousAt θ x := by
     unfold θ deviationAngle
     exact Real.continuous_arccos.continuousAt.comp
@@ -156,7 +156,7 @@ theorem isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero
       obtain ⟨hw₁, hw₂, hw₃, _⟩ := hw
       have he : smallDisplacementDensity q θ₀ w = ENNReal.ofReal (‖z w‖ ^ q) := by
         unfold smallDisplacementDensity
-        exact if_pos ⟨hw₁, ⟨hw₂.1, hw₂.2.le⟩, hw₃.le⟩
+        exact ite_eq_left ⟨hw₁, ⟨hw₂.1, hw₂.2.le⟩, hw₃.le⟩
       rw [he]
       exact (ENNReal.ofReal_pos.mpr (Real.rpow_pos_of_pos hw₁ _)).ne'
     have hnull : μ {w | 0 < ‖z w‖ ∧ θ w ∈ Ioo 0 θ₀ ∧ t w < 1 ∧ D w ≠ 0} = 0 := by
@@ -343,7 +343,7 @@ private theorem exists_isCollisionInvariant_of_ae_pointwise_limit
         simp only [p, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul,
           real_inner_smul_left, RingHom.id_apply]
         ring }
-  have hclosed : IsClosed (L.range : Set (A → ℝ)) := L.range.closed_of_finiteDimensional
+  have hclosed : IsClosed (L.range : Set (A → ℝ)) := L.range.isClosed_of_finiteDimensional
   have hseq (n : ℕ) : (fun v : A ↦ f n v) ∈ L.range := by
     obtain ⟨a, b, c, habc⟩ := hf n
     exact ⟨(a, b, c), funext fun v ↦ (habc v).symm⟩

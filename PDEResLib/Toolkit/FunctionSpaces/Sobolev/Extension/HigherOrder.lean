@@ -190,12 +190,12 @@ theorem HasWeakFDeriv.sum_scaledExtension (hv : ℓ v = 1) {ι : Type*} [Fintype
   convert HasWeakFDeriv.finset_sum Finset.univ fun j _ ↦ hj j using 1
   · funext x
     by_cases hx : 0 < ℓ x
-    · simp only [if_pos hx, scaledExtension_of_pos _ g hx, hAy]
-    · simp only [if_neg hx, scaledExtension_of_nonpos _ g (not_lt.1 hx)]
+    · simp only [ite_eq_left hx, scaledExtension_of_pos _ g hx, hAy]
+    · simp only [ite_eq_right hx, scaledExtension_of_nonpos _ g (not_lt.1 hx)]
   · funext x
     by_cases hx : 0 < ℓ x
-    · simp only [if_pos hx, scaledExtensionDeriv_of_pos _ Dg hx, hAT]
-    · simp only [if_neg hx, scaledExtensionDeriv_of_nonpos _ Dg (not_lt.1 hx)]
+    · simp only [ite_eq_left hx, scaledExtensionDeriv_of_pos _ Dg hx, hAT]
+    · simp only [ite_eq_right hx, scaledExtensionDeriv_of_nonpos _ Dg (not_lt.1 hx)]
 
 end FirstOrder
 
@@ -221,7 +221,7 @@ def babichFamily {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ
 
 theorem babichExtension_of_pos {F : Type*} [AddCommGroup F] [Module ℝ F] (k : ℕ) (f : E → F)
     {x : E} (hx : 0 < ℓ x) : babichExtension ℓ v k f x = f x := by
-  rw [babichExtension, if_pos hx]
+  rw [babichExtension, ite_eq_left hx]
 
 variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {μ : Measure E}
   [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
@@ -244,10 +244,10 @@ theorem memLp_babichFamily (hv : ℓ v = 1) {k : ℕ}
     by_cases hx : 0 < ℓ x
     · rw [Pi.add_apply, indicator_of_mem (show x ∈ {x : E | 0 < ℓ x} from hx),
         indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x}ᶜ from fun h ↦ h hx), add_zero,
-        babichFamily, if_pos hx]
+        babichFamily, ite_eq_left hx]
     · rw [Pi.add_apply, indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x} from hx),
         indicator_of_mem (show x ∈ {x : E | 0 < ℓ x}ᶜ from hx), zero_add, babichFamily,
-        if_neg hx]
+        ite_eq_right hx]
       simp only [scaledExtension_of_nonpos _ _ (not_lt.1 hx), A,
         ContinuousMultilinearMap.compContinuousLinearMapL_apply]
   have h₁ : MemLp ({x | 0 < ℓ x}.indicator (D m)) p (μ.restrict U) := by
@@ -275,8 +275,8 @@ theorem HasWeakFTaylorSeriesUpTo.babichExtension (hv : ℓ v = 1) {k n : ℕ} (h
     HasWeakFTaylorSeriesUpTo μ U n (PDEResLib.babichExtension ℓ v k f) (babichFamily ℓ v k D) := by
   refine ⟨fun x ↦ ?_, fun m hm ↦ ?_⟩
   · by_cases hx : 0 < ℓ x
-    · simp only [babichFamily, PDEResLib.babichExtension, if_pos hx, hD.1 x]
-    · simp only [babichFamily, PDEResLib.babichExtension, if_neg hx, hD.1]
+    · simp only [babichFamily, PDEResLib.babichExtension, ite_eq_left hx, hD.1 x]
+    · simp only [babichFamily, PDEResLib.babichExtension, ite_eq_right hx, hD.1]
       ext w
       simp
   · set A : Fin k → (E [×m]→L[ℝ] F) →L[ℝ] (E [×m]→L[ℝ] F) := fun j ↦
@@ -307,7 +307,7 @@ theorem HasWeakFTaylorSeriesUpTo.babichExtension (hv : ℓ v = 1) {k n : ℕ} (h
     · funext x
       by_cases hx : 0 < ℓ x
       · simp [babichFamily, hx, C]
-      · simp only [babichFamily, if_neg hx]
+      · simp only [babichFamily, ite_eq_right hx]
         ext w q
         simp [A, C, hcons]
 
@@ -341,7 +341,7 @@ theorem babichExtension_eq_indicator_add (k : ℕ) (g : E → F) :
       babichExtension_of_pos k g hx]
   · rw [Pi.add_apply, indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x} from hx),
       indicator_of_mem (show x ∈ {x : E | 0 < ℓ x}ᶜ from hx), zero_add,
-      PDEResLib.babichExtension, if_neg hx, Finset.sum_apply]
+      PDEResLib.babichExtension, ite_eq_right hx, Finset.sum_apply]
     simp only [Pi.smul_apply, scaledExtension_of_nonpos _ g (not_lt.1 hx)]
 
 omit [CompleteSpace F] in
@@ -380,7 +380,7 @@ theorem eLpNorm_babichExtension_le (hv : ℓ v = 1) {k : ℕ}
   have hterm : ∀ j : Fin k, eLpNorm (babichCoeff k j • scaledExtension ℓ v (babichScale j) g) p
       (μ.restrict U) ≤ ENNReal.ofReal (|babichCoeff k j| * ((j : ℝ) + 2)) *
         eLpNorm g p (μ.restrict Up) := fun j ↦ by
-    rw [eLpNorm_const_smul, Real.enorm_eq_ofReal_abs, ENNReal.ofReal_mul (abs_nonneg _),
+    rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_mul (abs_nonneg _),
       mul_assoc]
     gcongr
     refine (eLpNorm_scaledExtension_le hv (babichScale_pos j) (hU j) hg p).trans ?_

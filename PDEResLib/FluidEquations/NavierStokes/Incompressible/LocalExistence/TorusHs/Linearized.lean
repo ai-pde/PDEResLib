@@ -260,7 +260,7 @@ omit [DecidableEq d] in
 norm of `x`. -/
 private theorem norm_solenoidal_incl_le {t r : ℝ} (h : t ≤ r) (x : Solenoidal d r) :
     ‖TorusSobolev.Solenoidal.inclusion h x‖ ≤ ‖x‖ := by
-  rw [Submodule.coe_norm, Submodule.coe_norm, TorusSobolev.Solenoidal.coe_inclusion]
+  rw [← Submodule.norm_coe, ← Submodule.norm_coe, TorusSobolev.Solenoidal.coe_inclusion]
   exact norm_inclusion_le _ _
 
 omit [DecidableEq d] in

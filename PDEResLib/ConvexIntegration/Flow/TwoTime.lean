@@ -137,9 +137,9 @@ theorem exists_lipschitzWith_augField (hũ : IsSmoothPeriodic ũ) {T : Set ℝ} 
       rw [hev.fderiv_eq]
       simp only [fderiv_const_apply, norm_zero]
       exact le_max_right _ _
-  refine ⟨(max C 0).toNNReal, lipschitzWith_of_nnnorm_fderiv_le (hc.differentiable (by simp))
+  refine ⟨(max C 0).toNNReal, lipschitzWith_of_nnNorm_fderiv_le (hc.differentiable (by simp))
     fun q ↦ ?_⟩
-  rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ (le_max_right _ _)]
+  rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ (le_max_right _ _)]
   exact hbound q
 
 /-! ### Properties of the global flow of the augmented field -/

@@ -132,7 +132,7 @@ omit [NormedSpace ℝ X] in
 lemma norm_extTD_sub_le (hT : 0 ≤ T) (u v : C(Icc (0 : ℝ) T, X)) (t : ℝ) :
     ‖extTD hT u t - extTD hT v t‖ ≤ ‖u - v‖ := by
   have := ContinuousMap.norm_coe_le_norm (u - v) (projIcc 0 T hT t)
-  rwa [ContinuousMap.sub_apply] at this
+  rwa [sub_apply] at this
 
 variable {M : ℝ} (hT : 0 ≤ T) (S : ℝ → X →L[ℝ] X) (hSc : Continuous fun p : ℝ × X ↦ S p.1 p.2)
   (N : ℝ → X → X) (hNc : Continuous fun p : ℝ × X ↦ N p.1 p.2)
@@ -148,12 +148,12 @@ lemma continuous_integrand_td (u : C(Icc (0 : ℝ) T, X)) :
 /-- The Picard map `𝓕u(t) = w(t) + ∫₀ᵗ S(t − r) N(r, u(r)) dr` on `C([0,T]; X)`. -/
 noncomputable def picardTD (u : C(Icc (0 : ℝ) T, X)) : C(Icc (0 : ℝ) T, X) :=
   ⟨fun t ↦ w t + ∫ r in (0 : ℝ)..(t : ℝ), S ((t : ℝ) - r) (N r (extTD hT u r)), by
-    refine hw.restrict.add ?_
+    refine hw.domRestrict.add ?_
     refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
       (f := fun (t : Icc (0 : ℝ) T) (r : ℝ) ↦ S ((t : ℝ) - r) (N r (extTD hT u r))) ?_
-      continuous_subtype_val
+      continuous_subtypeVal
     exact (continuous_integrand_td hT S hSc N hNc u).comp
-      (continuous_subtype_val.prodMap continuous_id)⟩
+      (continuous_subtypeVal.prodMap continuous_id)⟩
 
 /-- `picardTD hT S hSc N hNc w hw u t` equals `w t + ∫ r in (0 : ℝ)..(t : ℝ), S ((t : ℝ) - r) (N r
 (extTD hT u r))`. -/
@@ -199,7 +199,7 @@ lemma norm_iterate_picardTD_sub_le (hM : 0 ≤ M) (u v : C(Icc (0 : ℝ) T, X)) 
     simp only [Function.iterate_zero, id_eq, pow_zero, Nat.factorial_zero, Nat.cast_one,
       div_one, one_mul]
     have := ContinuousMap.norm_coe_le_norm (u - v) t
-    rwa [ContinuousMap.sub_apply] at this
+    rwa [sub_apply] at this
   | succ m ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     refine (norm_picardTD_sub_le hT S hSc N hNc hN w hw hS _ _ t).trans ?_
@@ -238,7 +238,7 @@ lemma norm_iterate_picardTD_sub_le' (hM : 0 ≤ M) (u v : C(Icc (0 : ℝ) T, X))
       (M * T) ^ m / m.factorial * ‖u - v‖ := by
   rw [ContinuousMap.norm_le _ (by positivity)]
   intro t
-  rw [ContinuousMap.sub_apply]
+  rw [sub_apply]
   refine (norm_iterate_picardTD_sub_le hT S hSc N hNc hN w hw hS hM u v m t).trans ?_
   have h1 : 0 ≤ M * (t : ℝ) := mul_nonneg hM t.2.1
   have h2 : M * (t : ℝ) ≤ M * T := mul_le_mul_of_nonneg_left t.2.2 hM
@@ -352,7 +352,7 @@ theorem continuousOn_duhamelForcing :
   · exact (integrable_indicator_iff measurableSet_Icc).mpr hfi.norm
   · have hae : ∀ᵐ s : ℝ, s ≠ t₀ := by
       rw [ae_iff]
-      simp only [not_not, setOf_eq_eq_singleton, Real.volume_singleton]
+      simp only [not_not, ofPred_eq_eq_singleton, Real.volume_singleton]
     filter_upwards [hae] with s hs
     apply ContinuousAt.continuousWithinAt
     rcases lt_or_gt_of_ne hs with hlt | hgt

@@ -497,7 +497,7 @@ theorem dsymT_normSq : IsDSymbol (AdmT T) (gXt B) (gVt B) (fun _ _ _ ↦ 1)
   have e : (jvT B τ X V)⁻¹ ^ 2 * jvT B τ X V = (jvT B τ X V)⁻¹ := by field_simp
   rw [e, mul_one]
   have : (jvT B τ X V)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ h1
-  have : (jvT B τ X V)⁻¹ * (jvT B τ X V)⁻¹ ≤ 1 := mul_le_one₀ this (by positivity) this
+  have : (jvT B τ X V)⁻¹ * (jvT B τ X V)⁻¹ ≤ 1 := (mul_le_of_le_one_left (by positivity) this).trans this
   have : jvT B τ X V * (jvT B τ X V)⁻¹ = 1 := mul_inv_cancel₀ h0.ne'
   linarith
 

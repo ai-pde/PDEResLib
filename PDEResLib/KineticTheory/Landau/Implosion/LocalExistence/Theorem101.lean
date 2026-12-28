@@ -60,7 +60,7 @@ theorem exists_global_of_continuation {α : Type*} (Sol : ℝ → (ℝ → α) �
   have hG : ∀ T (hT : T ∈ S), ∀ s ∈ Ico 0 T, sol T hT s = G s := by
     intro T hT s hs
     have h : ∃ T ∈ S, s < T := ⟨T, hT, hs.2⟩
-    simp only [G, dif_pos h]
+    simp only [G, dite_eq_left h]
     have h1 := pick_spec s h
     exact agree T _ _ _ hT.1 h1.1.1 (sol_spec T hT).1 (sol_spec _ h1.1).1
       ((sol_spec T hT).2.trans (sol_spec _ h1.1).2.symm) s hs.1 hs.2 h1.2

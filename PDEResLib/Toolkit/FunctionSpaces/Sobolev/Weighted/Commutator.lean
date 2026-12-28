@@ -113,7 +113,7 @@ theorem lintegral_norm_iteratedFDeriv_bilinear_sub_sq_le (B : F₁ →L[ℝ] F�
   have hmeas : ∀ r ∈ Finset.range j,
       Measurable fun x ↦ ‖iteratedFDeriv ℝ r V x‖ₑ ^ 2 := fun r hr ↦
     (hV.continuous_iteratedFDeriv
-      (by exact_mod_cast (Finset.mem_range.1 hr).le)).enorm.measurable.pow_const 2
+      (by exact_mod_cast (Finset.mem_range.1 hr).le)).eNorm.measurable.pow_const 2
   rw [← lintegral_finsetSum _ hmeas, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine lintegral_mono fun x ↦ ?_
   have h := norm_iteratedFDeriv_bilinear_sub_le B ha hV (x := x) fun i hi1 hij ↦ hC i hi1 hij x

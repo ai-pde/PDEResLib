@@ -38,11 +38,11 @@ theorem exists_sum_range_weight_le (β δ : ℝ) (hδ : 0 < δ) :
     dsimp [R]
     ring
   by_cases hβ : 0 < β
-  · simpa only [if_pos hβ] using hpos β hβ
+  · simpa only [ite_eq_left hβ] using hpos β hβ
   by_cases hz : β = 0
   · obtain ⟨C, hC, hbound⟩ := hpos δ hδ
     refine ⟨C, hC, fun j ↦ ?_⟩
-    simp only [if_neg hβ, if_pos hz]
+    simp only [ite_eq_right hβ, ite_eq_left hz]
     exact (Finset.sum_le_sum fun k _ ↦
       weight_mono (show β ≤ δ from hz ▸ hδ.le) k).trans (hbound j)
   · have hneg : β < 0 := lt_of_le_of_ne (le_of_not_gt hβ) hz
@@ -52,12 +52,12 @@ theorem exists_sum_range_weight_le (β δ : ℝ) (hδ : 0 < δ) :
       exact (ENNReal.ofReal_lt_ofReal_iff (by norm_num : (0 : ℝ) < 1)).2
         (Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) hneg)
     refine ⟨(1 - r)⁻¹, ENNReal.inv_ne_top.mpr (tsub_pos_of_lt hr).ne', fun j ↦ ?_⟩
-    simp only [if_neg hβ, if_neg hz, weight_zero, mul_one]
+    simp only [ite_eq_right hβ, ite_eq_right hz, weight_zero, mul_one]
     have he (k : ℕ) : weight β k = r ^ k := by
       rw [weight, Real.rpow_mul (by norm_num : 0 ≤ (2 : ℝ)), Real.rpow_natCast,
         ENNReal.ofReal_pow (by positivity)]
     simp only [he]
     rw [← ENNReal.tsum_geometric]
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
 
 end Besov.Cutoff

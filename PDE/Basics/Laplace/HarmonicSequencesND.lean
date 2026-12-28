@@ -394,7 +394,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn (hm : 0 < m) {Ω : Set (EN m)} (
   haveI : LocallyCompactSpace Ω := hΩ.locallyCompactSpace
   -- the sequence viewed in `C(Ω, ℝ)`
   let F : ℕ → C(Ω, ℝ) := fun n ↦
-    ⟨fun x ↦ u n x, continuousOn_iff_continuous_restrict.mp (hu n).continuousOn⟩
+    ⟨fun x ↦ u n x, continuousOn_iff_continuous_domRestrict.mp (hu n).continuousOn⟩
   -- local equi-Lipschitz bounds
   have hlip : ∀ x : Ω, ∃ ρ : ℝ, 0 < ρ ∧ ∃ L : ℝ, 0 ≤ L ∧
       ∀ n, ∀ z : EN m, dist z x < ρ → |u n z - u n x| ≤ L * dist z x := by
@@ -436,7 +436,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn (hm : 0 < m) {Ω : Set (EN m)} (
     refine ⟨ContinuousMap.isUniformEmbedding_toUniformOnFunIsCompact.isEmbedding, ?_⟩
     show IsClosed (range (ContinuousMap.toUniformOnFunIsCompact : C(Ω, ℝ) → _))
     rw [ContinuousMap.range_toUniformOnFunIsCompact]
-    exact UniformOnFun.isClosed_setOf_continuous CompactlyCoherentSpace.isCoherentWith
+    exact UniformOnFun.isClosed_setOfPred_continuous CompactlyCoherentSpace.isCoherentWith
   -- Arzelà–Ascoli: the closure of the range is compact
   have hcompact : IsCompact (closure (range F)) := by
     refine ArzelaAscoli.isCompact_closure_of_isClosedEmbedding (F := fun f : C(Ω, ℝ) ↦ (f : Ω → ℝ))
@@ -465,7 +465,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn (hm : 0 < m) {Ω : Set (EN m)} (
     filter_upwards [h ε hε] with k hk
     intro x hx
     have := hk ⟨x, hKΩ hx⟩ hx
-    simp only [v, dif_pos (hKΩ hx)]
+    simp only [v, dite_eq_left (hKΩ hx)]
     exact this
   obtain ⟨hsmooth, hvharm⟩ := harmonic_of_tendstoLocallyUniformlyOn hm hΩ (fun k ↦ hu (φ k))
     (fun k ↦ hharm (φ k)) hloc

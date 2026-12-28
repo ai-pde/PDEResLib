@@ -58,7 +58,7 @@ theorem enorm_le_lintegral_fderiv_line {E F : Type*} [NormedAddCommGroup E] [Nor
       simpa using ((hasDerivAt_id t).smul_const v).const_add x
     exact ((hu.differentiable one_ne_zero (x + t • v)).hasFDerivAt.comp_hasDerivAt t h1).deriv
   calc ‖u x‖ₑ = ‖g 0‖ₑ := by simp [g]
-    _ ≤ ∫⁻ t in Iic 0, ‖deriv g t‖ₑ := HasCompactSupport.enorm_le_lintegral_Ici_deriv hg hgc 0
+    _ ≤ ∫⁻ t in Iic 0, ‖deriv g t‖ₑ := HasCompactSupport.eNorm_le_lintegral_Ici_deriv hg hgc 0
     _ ≤ ∫⁻ t, ‖deriv g t‖ₑ := lintegral_mono' Measure.restrict_le_self le_rfl
     _ = _ := lintegral_congr fun t ↦ by rw [hderiv]
 
@@ -125,7 +125,7 @@ theorem lintegral_enorm_sq_le_mul_lintegral_fderiv_single {F : Type*} [NormedAdd
   have he : ∀ i, e i ≠ 0 := fun i ↦ by simp [e]
   set g : Fin 2 → ℝ × ℝ → ℝ≥0∞ := fun i p ↦ ‖fderiv ℝ u (T p) (e i)‖ₑ
   have hgm : ∀ i, Measurable (g i) := fun i ↦
-    ((hu.continuous_fderiv one_ne_zero).clm_apply continuous_const).enorm.measurable.comp
+    ((hu.continuous_fderiv one_ne_zero).clm_apply continuous_const).eNorm.measurable.comp
       T.measurable
   set A : ℝ → ℝ≥0∞ := fun t ↦ ∫⁻ σ, g 0 (σ, t)
   set B : ℝ → ℝ≥0∞ := fun s ↦ ∫⁻ τ, g 1 (s, τ)

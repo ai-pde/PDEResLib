@@ -288,7 +288,7 @@ theorem enorm_sq_eq_sum (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)
       ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖(fourierRep u : E → EuclideanSpace ℂ ι) ξ i‖ₑ ^ 2 :=
     fun i ↦ (by fun_prop : Measurable fun ξ : E ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s)).mul
       (((PiLp.continuous_apply 2 _ i).comp_stronglyMeasurable
-        (Lp.stronglyMeasurable (fourierRep u))).enorm.pow_const 2)
+        (Lp.stronglyMeasurable (fourierRep u))).eNorm.pow_const 2)
   rw [enorm_sq_eq_lintegral]
   simp_rw [enorm_sq_eq_sum_enorm_sq, Finset.mul_sum]
   rw [lintegral_finsetSum _ fun i _ ↦ hm i]
@@ -299,8 +299,8 @@ theorem enorm_sq_eq_sum (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)
 theorem norm_sq_eq_sum (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     ‖u‖ ^ 2 = ∑ i, ‖component i u‖ ^ 2 := by
   have h := congrArg ENNReal.toReal (enorm_sq_eq_sum u)
-  rw [ENNReal.toReal_sum fun i _ ↦ ENNReal.pow_ne_top enorm_ne_top] at h
-  simpa only [ENNReal.toReal_pow, toReal_enorm] using h
+  rw [ENNReal.toReal_sum fun i _ ↦ ENNReal.pow_ne_top eNorm_ne_top] at h
+  simpa only [ENNReal.toReal_pow, toReal_eNorm] using h
 
 /-- The norm of `component i u` is bounded above by the norm of `u`. -/
 theorem norm_component_le (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) (i : ι) :
@@ -342,8 +342,8 @@ def ofComponents (f : ι → BesselPotentialSpace E ℂ s 2) :
 theorem component_ofComponents (f : ι → BesselPotentialSpace E ℂ s 2) (j : ι) :
     component j (ofComponents f) = f j := by
   simp only [ofComponents, component, map_sum, postcomp_postcomp, proj_comp_singleCLM]
-  rw [Finset.sum_eq_single j (fun i _ hi ↦ by rw [if_neg hi, postcomp_zero])
-    (fun h ↦ absurd (Finset.mem_univ j) h), if_pos rfl, postcomp_id]
+  rw [Finset.sum_eq_single j (fun i _ hi ↦ by rw [ite_eq_right hi, postcomp_zero])
+    (fun h ↦ absurd (Finset.mem_univ j) h), ite_eq_left rfl, postcomp_id]
 
 /-- `ofComponents (fun i ↦ component i u)` equals `u`. -/
 @[simp]
@@ -520,7 +520,7 @@ theorem isClosed_inclusion_image_closedBall (h : t ≤ s) (R : ℝ) :
   -- Fatou: `𝓕p ∈ L²((1 + ‖ξ‖²)^s)` with norm at most `R`
   have hR : eLpNorm (fourierRep p : E → F) 2 (hsMeasure E s) ≤ ENNReal.ofReal R :=
     Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall fun k ↦ by
-      rw [← Lp.enorm_def, ← ofReal_norm, norm_fourierRep]
+      rw [← Lp.eNorm_def, ← ofReal_norm, norm_fourierRep]
       exact ENNReal.ofReal_le_ofReal (hyR _))
       (fun k ↦ Lp.aestronglyMeasurable _) hm hae
   have hmem : MemLp (fourierRep p : E → F) 2 (hsMeasure E s) :=

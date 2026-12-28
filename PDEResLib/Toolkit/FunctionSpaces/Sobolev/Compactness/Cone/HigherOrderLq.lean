@@ -169,7 +169,7 @@ theorem isCompactOperator_inclusionOfMemWkp_of_hasConeCondition
   have h₂ : ∀ ⦃f : E → F⦄, MemWkp μ Ω a (j + 1) f → MemWkp μ Ω q j f := fun f hf ↦
     hf.memWkp_of_hasConeCondition hΩ hb ha1 ha (Nat.le_succ j) Fact.out (Or.inr (by
       push_cast
-      rwa [add_sub_cancel_left, one_div] at *))
+      (rw [add_sub_cancel_left, one_div] at * <;> assumption)))
   have hK := (isCompactOperator_inclusionOfMemWkp_succ_of_hasConeCondition hΩ hb ha hq haq
     h₂).comp_clm (inclusionOfMemWkp μ Ω F h₁)
   have heq : ⇑(inclusionOfMemWkp μ Ω F h) =

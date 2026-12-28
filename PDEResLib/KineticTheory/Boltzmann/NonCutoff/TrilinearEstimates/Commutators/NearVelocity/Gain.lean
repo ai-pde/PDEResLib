@@ -75,7 +75,7 @@ private theorem AMUXY.JFA.localGainWith_comp_collisionPartnerFirst {J : Collisio
         simp only [postVel, sub_self, norm_zero, zero_div, zero_smul, add_zero]
         module
       simp [hv, localGainWith, localAngularDensity, collisionPair, hp]
-    · simp only [localGainWith, localAngularDensity, if_pos (show ‖v - u‖ ∈ Ioc 0 1 from ⟨hz, hr⟩),
+    · simp only [localGainWith, localAngularDensity, ite_eq_left (show ‖v - u‖ ∈ Ioc 0 1 from ⟨hz, hr⟩),
         CollisionKernel.B, hkin _ hz.le, collisionPair]
       calc
         _ = (‖v - u‖ ^ γ * J.ang (⟪v - u, (σ : V)⟫ / ‖v - u‖) *
@@ -204,7 +204,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_near_cutoff_weightCommutator_
     have he (x : Y) : ‖X x‖ₑ = localDensity J γ x * ‖localTestRemainder ℓ F G H x‖ₑ := by
       rcases x with ⟨u, v, σ⟩
       dsimp only [X]
-      rw [enorm_mul, Real.enorm_of_nonneg (localAngularDensity_nonneg J γ _ _),
+      rw [eNorm_mul, Real.eNorm_of_nonneg (localAngularDensity_nonneg J γ _ _),
         ofReal_localAngularDensity]
     simp_rw [he]
     simpa only [P, mul_assoc] using hRem ε F G H
@@ -214,7 +214,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_near_cutoff_weightCommutator_
     have hg := (G.memLp 2 two_ne_zero volume).eLpNorm_ne_top
     unfold P
     finiteness
-  have hXi : Integrable X μ := ⟨hXm.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.2
+  have hXi : Integrable X μ := ⟨hXm.aestronglyMeasurable, hasFiniteIntegral_iff_eNorm.2
     (hXbound.trans_lt (ENNReal.mul_lt_top hA.lt_top hP.lt_top))⟩
   have he (x : Y) : localGain J γ ℓ F G H x = X x + T x :=
     localGain_eq_testRemainder_add_frozen J γ ℓ F G H x
@@ -230,8 +230,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_near_cutoff_weightCommutator_
     simp only [← mul_assoc]
     gcongr
     exact le_add_left le_rfl
-  exact (enorm_add_le _ _).trans ((add_le_add
-    ((enorm_integral_le_lintegral_enorm _).trans hXbound) hTbound).trans_eq (by
+  exact (eNorm_add_le _ _).trans ((add_le_add
+    ((eNorm_integral_le_lintegral_eNorm _).trans hXbound) hTbound).trans_eq (by
       dsimp only [P, F, G, H]
       ring))
 

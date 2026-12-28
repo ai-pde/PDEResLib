@@ -114,7 +114,7 @@ theorem exists_poincare_const_of_closed_subspace (hUc : IsConnected U)
     ∃ C : ℝ, ∀ u ∈ V,
       ‖WkpU.toLp u‖ ^ 2 ≤ C * ∑ i, ‖WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i)‖ ^ 2 := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   choose u hu using fun j : ℕ ↦ hcon ((j : ℝ) + 1)
   set G : WkpU d 1 2 U hU → ℝ :=
     fun w ↦ ∑ i, ‖WkpU.derivtoLp w 1 le_rfl (fun _ ↦ i)‖ ^ 2 with hG

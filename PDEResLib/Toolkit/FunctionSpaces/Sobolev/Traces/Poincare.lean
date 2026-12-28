@@ -477,7 +477,7 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv_add_tr
   rw [← ENNReal.ofReal_le_ofReal_iff (by positivity), ENNReal.ofReal_mul hC.le,
     ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ofReal_norm, ofReal_norm,
     ofReal_norm] at hu
-  calc eLpNorm u p (μ.restrict Ω) = ‖u.toLp‖ₑ := (Lp.enorm_def _).symm
+  calc eLpNorm u p (μ.restrict Ω) = ‖u.toLp‖ₑ := (Lp.eNorm_def _).symm
     _ ≤ ENNReal.ofReal C * (‖WkpSpace.derivLp 1 le_rfl u‖ₑ + ‖trace μ Ω p F u‖ₑ) := hu
     _ ≤ ENNReal.ofReal C * (ENNReal.ofReal (s + 1) *
           eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) +

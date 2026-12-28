@@ -37,7 +37,7 @@ theorem tsum_weighted_shift_mul_sq_le (a b c : ℕ → ℝ≥0∞) :
     norm_num [P]
   calc
     _ ≤ (∑' k, c k * P ^ (1 / 2 : ℝ)) ^ 2 :=
-      ENNReal.pow_le_pow_left (ENNReal.tsum_le_tsum fun k ↦ mul_le_mul_right (hshift k) _)
+      pow_le_pow_left (tsum_le_tsum fun k ↦ mul_le_mul_right (hshift k) _) 2
     _ = _ := by
       rw [ENNReal.tsum_mul_right, mul_pow]
       have hP : (P ^ (1 / 2 : ℝ)) ^ (2 : ℕ) = P := by
@@ -58,25 +58,25 @@ theorem tsum_sum_finite_windows_sq_le (a : ℕ → ℝ≥0∞) (S T : ℕ → Fi
     exact h.trans (mul_le_mul_left (by exact_mod_cast hS i) _)
   have hcol (j : ℕ) :
       ∑' i, (if j ∈ S i then a j ^ 2 else 0) ≤ (N : ℝ≥0∞) * a j ^ 2 := by
-    rw [tsum_eq_sum (s := T j) fun i hi ↦ if_neg (fun hj ↦ hi (hmem i j hj))]
+    rw [tsum_eq_sum (s := T j) fun i hi ↦ ite_eq_right (fun hj ↦ hi (hmem i j hj))]
     calc
       _ ≤ ∑ i ∈ T j, a j ^ 2 := Finset.sum_le_sum fun i _ ↦ by split_ifs <;> simp
       _ = ((T j).card : ℝ≥0∞) * a j ^ 2 := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ _ := mul_le_mul_left (by exact_mod_cast hT j) _
   have he (i : ℕ) :
       (∑ j ∈ S i, a j ^ 2) = ∑' j, (if j ∈ S i then a j ^ 2 else 0) := by
-    rw [tsum_eq_sum (s := S i) fun j hj ↦ if_neg hj]
-    exact Finset.sum_congr rfl fun j hj ↦ (if_pos hj).symm
+    rw [tsum_eq_sum (s := S i) fun j hj ↦ ite_eq_right hj]
+    exact Finset.sum_congr rfl fun j hj ↦ (ite_eq_left hj).symm
   calc
-    _ ≤ ∑' i, (M : ℝ≥0∞) * ∑ j ∈ S i, a j ^ 2 := ENNReal.tsum_le_tsum hrow
+    _ ≤ ∑' i, (M : ℝ≥0∞) * ∑ j ∈ S i, a j ^ 2 := tsum_le_tsum hrow
     _ = (M : ℝ≥0∞) * ∑' j, ∑' i, (if j ∈ S i then a j ^ 2 else 0) := by
       simp_rw [he, ENNReal.tsum_mul_left]
-      rw [← ENNReal.tsum_prod, ← ENNReal.tsum_prod]
+      rw [← tsum_prod, ← tsum_prod]
       exact congrArg _ ((Equiv.prodComm ℕ ℕ).tsum_eq _).symm
     _ ≤ _ := by
       have hn : (∑' j, (N : ℝ≥0∞) * a j ^ 2) = (N : ℝ≥0∞) * ∑' j, a j ^ 2 :=
         ENNReal.tsum_mul_left
       rw [mul_assoc, ← hn]
-      exact mul_le_mul_right (ENNReal.tsum_le_tsum hcol) _
+      exact mul_le_mul_right (tsum_le_tsum hcol) _
 
 end ENNReal

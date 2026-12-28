@@ -30,7 +30,7 @@ lemma integral_sphere_change_vars (x₀ : E) (r : ℝ) (hr : 0 < r) (u : E → �
     rw [h_comp]
     have h_map_scale : MeasureTheory.Measure.map e_scale surfaceArea = (ENNReal.ofReal ((r^2)⁻¹)) • surfaceArea := by
       ext s hs
-      rw [MeasureTheory.Measure.map_apply e_scale.continuous.measurable hs, MeasureTheory.Measure.smul_apply]
+      rw [MeasureTheory.Measure.map_apply e_scale.continuous.measurable hs, smul_apply]
       have h_preimage : e_scale ⁻¹' s = r⁻¹ • s := by
         ext w
         simp only [Set.mem_preimage, Set.mem_smul_set]
@@ -44,7 +44,7 @@ lemma integral_sphere_change_vars (x₀ : E) (r : ℝ) (hr : 0 < r) (u : E → �
       rw [h_preimage, surfaceArea, MeasureTheory.Measure.euclideanHausdorffMeasure_smul₀ 2 (inv_ne_zero hr.ne') s]
       rw [ENNReal.smul_def, smul_eq_mul]
       congr 1
-      rw [nnnorm_of_nonneg (inv_nonneg.mpr hr.le), ENNReal.ofReal_inv_of_pos (pow_pos hr 2),
+      rw [nnNorm_of_nonneg (inv_nonneg.mpr hr.le), ENNReal.ofReal_inv_of_pos (pow_pos hr 2),
         ENNReal.ofReal_pow hr.le, ENNReal.ofReal_eq_coe_nnreal hr.le]
       rw [ENNReal.inv_pow]
       rw [← ENNReal.coe_inv (fun h ↦ hr.ne' (by simpa using congrArg NNReal.toReal h))]
@@ -1574,7 +1574,7 @@ lemma integral_ball_polar_EN (m : ℕ) (R : ℝ) (hR : 0 < R) (hm : 0 < m)
     ENNReal.measurable_ofReal.comp hg_meas
   have hg_neg_meas : Measurable (fun x ↦ ENNReal.ofReal (-g x)) :=
     ENNReal.measurable_ofReal.comp hg_meas.neg
-  have hg_norm_meas : Measurable (fun x ↦ ‖g x‖ₑ) := hg_meas.enorm
+  have hg_norm_meas : Measurable (fun x ↦ ‖g x‖ₑ) := hg_meas.eNorm
   rw [lintegral_ball_polar_EN m R hR hm hg_pos_meas,
       lintegral_ball_polar_EN m R hR hm hg_neg_meas]
   have h_norm_fin : ∫⁻ x in Metric.ball (0 : GeneralizedGraphFull.EN m) R, ‖g x‖ₑ ∂volume < ⊤ :=
@@ -1588,10 +1588,10 @@ lemma integral_ball_polar_EN (m : ℕ) (R : ℝ) (hR : 0 < R) (hm : 0 < m)
     measurable_lintegral_sphere m hm hg_norm_meas
   have hG_pos_le : ∀ r, ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN m) r, ENNReal.ofReal (g x) ∂μHE[m] ≤
       ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN m) r, ‖g x‖ₑ ∂μHE[m] := fun r ↦
-    lintegral_mono (fun x ↦ Real.ofReal_le_enorm (g x))
+    lintegral_mono (fun x ↦ Real.ofReal_le_eNorm (g x))
   have hG_neg_le : ∀ r, ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN m) r, ENNReal.ofReal (-g x) ∂μHE[m] ≤
       ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN m) r, ‖g x‖ₑ ∂μHE[m] := fun r ↦
-    lintegral_mono (fun x ↦ (Real.ofReal_le_enorm (-g x)).trans (by simp [enorm_neg]))
+    lintegral_mono (fun x ↦ (Real.ofReal_le_eNorm (-g x)).trans (by simp [eNorm_neg]))
   have h_pos_fin : ∫⁻ r in Set.Ioo 0 R, ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN m) r, ENNReal.ofReal (g x) ∂μHE[m] ∂volume < ⊤ :=
     lt_of_le_of_lt (lintegral_mono hG_pos_le) h_norm_fin
   have h_neg_fin : ∫⁻ r in Set.Ioo 0 R, ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN m) r, ENNReal.ofReal (-g x) ∂μHE[m] ∂volume < ⊤ :=
@@ -1786,7 +1786,7 @@ private lemma ofReal_mul_ofReal_of_nonneg_right (a b : ℝ) (hb : 0 ≤ b) :
     ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (a * b) := by
   by_cases ha : 0 ≤ a
   · rw [← ENNReal.ofReal_mul ha]
-  · push_neg at ha
+  · push Not at ha
     have : ENNReal.ofReal a = 0 := ENNReal.ofReal_eq_zero.mpr ha.le
     rw [this, zero_mul, ENNReal.ofReal_eq_zero.mpr (mul_nonpos_of_nonpos_of_nonneg ha.le hb)]
 
@@ -1860,11 +1860,11 @@ lemma integral_sphere_horizontal_collapse_EN2 (r : ℝ) (hr : 0 < r)
   have h_enorm_fin := hg_int.2
   have h_pos_fin : ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN 2) r,
       ENNReal.ofReal (g x) ∂μHE[2] < ⊤ :=
-    (lintegral_mono fun x ↦ Real.ofReal_le_enorm (g x)).trans_lt h_enorm_fin
+    (lintegral_mono fun x ↦ Real.ofReal_le_eNorm (g x)).trans_lt h_enorm_fin
   have h_neg_fin : ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN 2) r,
       ENNReal.ofReal (-g x) ∂μHE[2] < ⊤ :=
-    (lintegral_mono fun x ↦ (Real.ofReal_le_enorm (-g x)).trans
-      (by simp [enorm_neg])).trans_lt h_enorm_fin
+    (lintegral_mono fun x ↦ (Real.ofReal_le_eNorm (-g x)).trans
+      (by simp [eNorm_neg])).trans_lt h_enorm_fin
   have h_ball_pos_fin : ∫⁻ z in baseBall 2 r, ENNReal.ofReal (F z) ∂volume < ⊤ := by
     have h2 : 2 * ∫⁻ z in baseBall 2 r, ENNReal.ofReal (F z) ∂volume < ⊤ :=
       h_pos_lint ▸ h_pos_fin
@@ -1886,10 +1886,10 @@ lemma integral_sphere_horizontal_collapse_EN2 (r : ℝ) (hr : 0 < r)
     -- Use: ‖a‖ₑ = ofReal|a| ≤ ofReal(a) + ofReal(-a) for any a : ℝ
     have h_enorm_bound : ∀ a : ℝ, ‖a‖ₑ ≤ ENNReal.ofReal a + ENNReal.ofReal (-a) := by
       intro a
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       by_cases ha : 0 ≤ a
       · rw [abs_of_nonneg ha]; exact le_add_right le_rfl
-      · push_neg at ha; rw [abs_of_neg ha]; exact le_add_left le_rfl
+      · push Not at ha; rw [abs_of_neg ha]; exact le_add_left le_rfl
     calc ∫⁻ z in baseBall 2 r, ‖F z‖ₑ ∂volume
         ≤ ∫⁻ z in baseBall 2 r, (ENNReal.ofReal (F z) + ENNReal.ofReal (-F z)) ∂volume :=
           lintegral_mono fun z ↦ h_enorm_bound (F z)

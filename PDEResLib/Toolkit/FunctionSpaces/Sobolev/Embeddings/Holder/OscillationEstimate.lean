@@ -77,7 +77,7 @@ theorem enorm_sub_le_lintegral_fderiv_segment {ψ : E → F} {U : Set E} (hU : I
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
   simp only [one_smul, zero_smul, add_zero, add_sub_cancel] at hftc
   rw [← hftc, intervalIntegral.integral_of_le zero_le_one]
-  exact (enorm_integral_le_lintegral_enorm _).trans
+  exact (eNorm_integral_le_lintegral_eNorm _).trans
     (lintegral_mono fun t ↦ ContinuousLinearMap.le_opENorm _ _)
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
@@ -93,7 +93,7 @@ theorem setLIntegral_enorm_sub_le_lintegral_segment {ψ : E → F} {U : Set E} (
       ∫⁻ t in Ioc (0 : ℝ) 1, ∫⁻ y in S, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ ∂μ := by
   have hmeas : Measurable (Function.uncurry fun (y : E) (t : ℝ) ↦
       ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ) :=
-    ((measurable_fderiv ℝ ψ).comp (by fun_prop)).enorm.mul (by fun_prop)
+    ((measurable_fderiv ℝ ψ).comp (by fun_prop)).eNorm.mul (by fun_prop)
   calc ∫⁻ y in S, ‖ψ y - ψ x‖ₑ ∂μ
       ≤ ∫⁻ y in S, (∫⁻ t in Ioc (0 : ℝ) 1, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ) ∂μ :=
         setLIntegral_mono' hS fun y hy ↦
@@ -193,7 +193,7 @@ theorem homothety_lintegral_fderiv_le {ψ : E → F} {S : Set E} (hS : Measurabl
   have h1 : ∫⁻ z in A, ‖fderiv ℝ ψ z‖ₑ ∂μ ≤
       eLpNorm (fderiv ℝ ψ) p (μ.restrict S) *
         (ENNReal.ofReal (t ^ n) ^ (1 - 1 / p.toReal) * μ S ^ (1 - 1 / p.toReal)) := by
-    simp_rw [← enorm_norm (fderiv ℝ ψ _)]
+    simp_rw [← eNorm_norm (fderiv ℝ ψ _)]
     refine (setLIntegral_enorm_le_eLpNorm_mul
       (measurable_fderiv ℝ ψ).norm.aestronglyMeasurable hp1).trans ?_
     have heq : eLpNorm (fun z ↦ ‖fderiv ℝ ψ z‖) p (μ.restrict A) =
@@ -282,10 +282,10 @@ theorem enorm_sub_le_of_convex {ψ : E → F} {U : Set E} (hU : IsOpen U) (hψ :
   calc μ S * ‖ψ x - ψ y‖ₑ = ∫⁻ _ in S, ‖ψ x - ψ y‖ₑ ∂μ := by rw [setLIntegral_const, mul_comm]
     _ ≤ ∫⁻ z in S, (‖ψ z - ψ x‖ₑ + ‖ψ z - ψ y‖ₑ) ∂μ := lintegral_mono fun z ↦ by
         calc ‖ψ x - ψ y‖ₑ = ‖(ψ z - ψ y) - (ψ z - ψ x)‖ₑ := by congr 1; abel
-          _ ≤ ‖ψ z - ψ y‖ₑ + ‖ψ z - ψ x‖ₑ := enorm_sub_le
+          _ ≤ ‖ψ z - ψ y‖ₑ + ‖ψ z - ψ x‖ₑ := eNorm_sub_le
           _ = _ := add_comm _ _
     _ = ∫⁻ z in S, ‖ψ z - ψ x‖ₑ ∂μ + ∫⁻ z in S, ‖ψ z - ψ y‖ₑ ∂μ :=
-        lintegral_add_left' (hcont.sub aestronglyMeasurable_const).enorm _
+        lintegral_add_left' (hcont.sub aestronglyMeasurable_const).eNorm _
     _ ≤ _ := add_le_add
         (setLIntegral_enorm_sub_le_of_starShaped hU hψ hS hSU
           (fun z hz t ht ↦ hconv.add_smul_sub_mem hx hz ht) hRx hp1 hnp)
@@ -309,10 +309,10 @@ theorem enorm_le_of_starShaped {ψ : E → F} {U : Set E} (hU : IsOpen U)
   calc μ S * ‖ψ x‖ₑ = ∫⁻ _ in S, ‖ψ x‖ₑ ∂μ := by rw [setLIntegral_const, mul_comm]
     _ ≤ ∫⁻ z in S, (‖ψ z - ψ x‖ₑ + ‖ψ z‖ₑ) ∂μ := lintegral_mono fun z ↦ by
         calc ‖ψ x‖ₑ = ‖ψ z - (ψ z - ψ x)‖ₑ := by congr 1; abel
-          _ ≤ ‖ψ z‖ₑ + ‖ψ z - ψ x‖ₑ := enorm_sub_le
+          _ ≤ ‖ψ z‖ₑ + ‖ψ z - ψ x‖ₑ := eNorm_sub_le
           _ = _ := add_comm _ _
     _ = ∫⁻ z in S, ‖ψ z - ψ x‖ₑ ∂μ + ∫⁻ z in S, ‖ψ z‖ₑ ∂μ :=
-        lintegral_add_left' (hcont.sub aestronglyMeasurable_const).enorm _
+        lintegral_add_left' (hcont.sub aestronglyMeasurable_const).eNorm _
     _ ≤ _ := add_le_add
         (setLIntegral_enorm_sub_le_of_starShaped hU hψ hS hSU hstar hR hp1 hnp)
         (setLIntegral_enorm_le_eLpNorm_mul hcont hp1)
@@ -420,7 +420,7 @@ theorem setLIntegral_enorm_sub_le_riesz_of_starShaped [Nontrivial E] {ψ : E →
   set g : E → ℝ≥0∞ := fun z ↦ ‖fderiv ℝ ψ z‖ₑ * ‖z - x‖ₑ
   set w : ℝ → E → ℝ≥0∞ := fun t z ↦
     if ‖z - x‖ ≤ t * R then ENNReal.ofReal (t ^ (-((n : ℝ) + 1))) else 0
-  have hg : Measurable g := (measurable_fderiv ℝ ψ).enorm.mul (by fun_prop)
+  have hg : Measurable g := (measurable_fderiv ℝ ψ).eNorm.mul (by fun_prop)
   have hw : Measurable (Function.uncurry w) := by
     refine Measurable.ite (measurableSet_le (by fun_prop) (by fun_prop))
       (Measurable.ennreal_ofReal (by fun_prop)) measurable_const
@@ -432,7 +432,7 @@ theorem setLIntegral_enorm_sub_le_riesz_of_starShaped [Nontrivial E] {ψ : E →
         have hG : ∀ y, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ =
             (fun z ↦ ENNReal.ofReal t⁻¹ * g z) (x + t • (y - x)) := by
           intro y
-          simp only [g, add_sub_cancel_left, enorm_smul, Real.enorm_eq_ofReal ht0.le]
+          simp only [g, add_sub_cancel_left, eNorm_smul, Real.eNorm_eq_ofReal ht0.le]
           have h1 : ENNReal.ofReal t⁻¹ * ENNReal.ofReal t = 1 := by
             rw [← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ ht0.ne', ENNReal.ofReal_one]
           calc _ = (ENNReal.ofReal t⁻¹ * ENNReal.ofReal t) *
@@ -453,7 +453,7 @@ theorem setLIntegral_enorm_sub_le_riesz_of_starShaped [Nontrivial E] {ψ : E →
               at this
             rwa [inv_mul_le_iff₀ ht0] at this
           rw [indicator_of_mem hz, indicator_of_mem hzS]
-          simp only [w, if_pos hzR]
+          simp only [w, ite_eq_left hzR]
           rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
           refine le_of_eq (congrArg₂ _ (congrArg _ ?_) rfl)
           rw [← Real.rpow_natCast, ← Real.rpow_neg_one, ← Real.rpow_mul ht0.le,
@@ -472,7 +472,7 @@ theorem setLIntegral_enorm_sub_le_riesz_of_starShaped [Nontrivial E] {ψ : E →
         · simp [g]
         have hd : 0 < ‖z - x‖ := norm_pos_iff.2 (sub_ne_zero.2 hzx)
         by_cases hR0 : R ≤ 0
-        · have : ∀ t ∈ Ioc (0 : ℝ) 1, w t z = 0 := fun t ht ↦ if_neg (by
+        · have : ∀ t ∈ Ioc (0 : ℝ) 1, w t z = 0 := fun t ht ↦ ite_eq_right (by
             have : t * R ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ht.1.le hR0
             linarith)
           rw [setLIntegral_congr_fun measurableSet_Ioc this, lintegral_zero, zero_mul]
