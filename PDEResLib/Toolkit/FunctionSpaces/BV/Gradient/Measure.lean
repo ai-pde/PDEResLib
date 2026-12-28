@@ -161,21 +161,24 @@ theorem MemBV.isFiniteMeasure_variationMeasure (hu : MemBV μ Ω u) :
     IsFiniteMeasure (variationMeasure μ Ω u) :=
   (isFiniteMeasure_variationMeasure_iff hu.locallyIntegrableOn).2 hu.2
 
+/-- The gradient functional depends only on the a.e. class of `u`. -/
+theorem gradFunctional_congr_ae (h : u =ᵐ[μ.restrict Ω] v) :
+    gradFunctional μ Ω u = gradFunctional μ Ω v := by
+  by_cases hu : LocallyIntegrableOn u Ω μ
+  · have hv : LocallyIntegrableOn v Ω μ := (locallyIntegrableOn_congr h).1 hu
+    refine LinearMap.ext fun Φ ↦ ?_
+    rw [gradFunctional_apply hu, gradFunctional_apply hv]
+    congr 1
+    refine integral_congr_ae ?_
+    filter_upwards [h] with x hx
+    rw [hx]
+  · have hv : ¬LocallyIntegrableOn v Ω μ := fun hv ↦ hu ((locallyIntegrableOn_congr h).2 hv)
+    rw [gradFunctional, gradFunctional, dite_eq_right hu, dite_eq_right hv]
+
 /-- `|Du|` depends only on the a.e. class of `u`. -/
 theorem variationMeasure_congr_ae (h : u =ᵐ[μ.restrict Ω] v) :
     variationMeasure μ Ω u = variationMeasure μ Ω v := by
-  have hf : gradFunctional μ Ω u = gradFunctional μ Ω v := by
-    by_cases hu : LocallyIntegrableOn u Ω μ
-    · have hv : LocallyIntegrableOn v Ω μ := (locallyIntegrableOn_congr h).1 hu
-      refine LinearMap.ext fun Φ ↦ ?_
-      rw [gradFunctional_apply hu, gradFunctional_apply hv]
-      congr 1
-      refine integral_congr_ae ?_
-      filter_upwards [h] with x hx
-      rw [hx]
-    · have hv : ¬LocallyIntegrableOn v Ω μ := fun hv ↦ hu ((locallyIntegrableOn_congr h).2 hv)
-      rw [gradFunctional, gradFunctional, dite_eq_right hu, dite_eq_right hv]
-  rw [variationMeasure, variationMeasure, hf]
+  rw [variationMeasure, variationMeasure, gradFunctional_congr_ae h]
 
 /-- Two finite measures `m₁ ≤ m₂` on open sets satisfy `m₁ ≤ m₂`. -/
 theorem measure_le_of_forall_isOpen {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
@@ -232,6 +235,11 @@ variable [CompleteSpace F]
 /-- The **polar density** `σ` of `Du`, with `Du = σ |Du|`. -/
 def gradDensity (μ : Measure E) (Ω : Opens E) (u : E → F) : E → HSHom E F :=
   functionalDensity (gradFunctional μ Ω u)
+
+/-- The density `σ` depends only on the a.e. class of `u`. -/
+theorem gradDensity_congr_ae (h : u =ᵐ[μ.restrict Ω] v) :
+    gradDensity μ Ω u = gradDensity μ Ω v := by
+  rw [gradDensity, gradDensity, gradFunctional_congr_ae h]
 
 /-- The **gradient measure** `Du = σ |Du|`, a vector measure with values in `Hom(E, F)`. -/
 def gradMeasure (μ : Measure E) (Ω : Opens E) (u : E → F) : VectorMeasure E (HSHom E F) :=

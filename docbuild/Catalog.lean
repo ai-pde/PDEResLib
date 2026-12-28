@@ -514,12 +514,15 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.OneDimensional
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Poincare
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ApproximateLimit
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.BlowUp
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.DensityEstimates
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.EssentialBoundary
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.HausdorffBounds
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.JumpPart
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.Measurability
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.MonotoneDirection
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ReducedBoundary
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.Rescaling
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Coarea
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Convergence
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Decomposition

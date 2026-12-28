@@ -41,3 +41,6 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.DensityEstimates
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.EssentialBoundary
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.HausdorffBounds
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ReducedBoundary
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.BlowUp
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.MonotoneDirection
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.Rescaling
