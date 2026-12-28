@@ -126,6 +126,9 @@ import PDEResLib.Galerkin.Parabolic.Pointwise
 import PDEResLib.Galerkin.Parabolic.Uniqueness
 import PDEResLib.Galerkin.Setting
 import PDEResLib.Galerkin.Tools
+import PDEResLib.HyperbolicEquations.ConservationLaws.EntropyPair
+import PDEResLib.HyperbolicEquations.ConservationLaws.Scalar
+import PDEResLib.HyperbolicEquations.ConservationLaws.Viscous
 import PDEResLib.HyperbolicEquations.SymmetricSystems.FiniteSpeed
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Energy
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Friedrichs
@@ -957,9 +960,6 @@ import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.ReverseHolder
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Subsequence
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Trichotomy
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.VanishingLemma
-import PDEResLib.Toolkit.PDE.WeakLimits.ConservationLaws.EntropyPair
-import PDEResLib.Toolkit.PDE.WeakLimits.ConservationLaws.Scalar
-import PDEResLib.Toolkit.PDE.WeakLimits.ConservationLaws.Viscous
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.DirectMethod
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.LowerSemicontinuity
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.Mazur

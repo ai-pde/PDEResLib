@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.PDE.WeakLimits.ConservationLaws.Scalar
+import PDEResLib.HyperbolicEquations.ConservationLaws.Scalar
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Murat
 
 /-!

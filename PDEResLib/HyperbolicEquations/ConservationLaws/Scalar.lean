@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.PDE.WeakLimits.ConservationLaws.EntropyPair
+import PDEResLib.HyperbolicEquations.ConservationLaws.EntropyPair
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Lemma
 import PDEResLib.Toolkit.PDE.WeakLimits.YoungMeasures.StrongConvergence
 
