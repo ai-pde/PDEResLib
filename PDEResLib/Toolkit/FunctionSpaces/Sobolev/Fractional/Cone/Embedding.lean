@@ -171,7 +171,7 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate (c : E) {r h s 
         (Measure.restrict_mono hpre le_rfl)
     have hm : AEStronglyMeasurable (fun z => g (z + k) - g z) (μ.restrict S) :=
       hgk.sub (hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hSU le_rfl))
-    rw [eLpNorm_le_iff_lintegral_rpow_le hp0 hp]
+    rw [eLpNorm_le_iff_lintegral_rpow_le hm hp0 hp]
     refine hest.trans_eq ?_
     rw [ENNReal.mul_rpow_of_nonneg _ _ hP.le, ENNReal.mul_rpow_of_nonneg _ _ hP.le, hK_def,
       ← mul_assoc, ENNReal.ofReal_rpow_of_pos (by positivity),

@@ -1,7 +1,10 @@
 import Lake
 open Lake DSL
 
-package PDEResLib
+package PDEResLib where
+  -- These files do not use the module system. Without this option Lake repeats one warning per
+  -- Mathlib import through all dependent files, and the logs grow until Lake crashes.
+  allowNonModules := true
 
 require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "v4.37.1"
 
