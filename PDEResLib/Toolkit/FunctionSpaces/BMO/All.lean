@@ -2,6 +2,8 @@ import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
 import PDEResLib.Toolkit.FunctionSpaces.BMO.JohnNirenberg
 import PDEResLib.Toolkit.FunctionSpaces.BMO.CalderonZygmund
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Riesz
+import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.CompactSchwartz
+import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Compact
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.SharpMaximal
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Pointwise
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Bounded

@@ -493,6 +493,8 @@ import PDEResLib.Toolkit.FunctionSpaces.BD.SymmetricPart
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
 import PDEResLib.Toolkit.FunctionSpaces.BMO.CalderonZygmund
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Bounded
+import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Compact
+import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.CompactSchwartz
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Pointwise
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Riesz
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.SharpMaximal
