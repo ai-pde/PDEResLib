@@ -43,6 +43,21 @@ structure TendstoSetIntegral (f : ℕ → α → F) (f₀ : α → F) (μ : Meas
   tendsto : ∀ s, MeasurableSet s → μ s < ⊤ → ∀ ℓ : F →L[ℝ] ℝ,
     Tendsto (fun n ↦ ∫ x in s, ℓ (f n x) ∂μ) atTop (𝓝 (∫ x in s, ℓ (f₀ x) ∂μ))
 
+/-- Convergence of the integrals over sets is inherited by measurable subsets. -/
+theorem TendstoSetIntegral.restrict {f : ℕ → α → F} {f₀ : α → F} (h : TendstoSetIntegral f f₀ μ)
+    {t : Set α} (ht : MeasurableSet t) : TendstoSetIntegral f f₀ (μ.restrict t) := by
+  have e {s : Set α} (hs : MeasurableSet s) :
+      (μ.restrict t).restrict s = μ.restrict (s ∩ t) := Measure.restrict_restrict hs
+  have hfin {s : Set α} (hs : MeasurableSet s) (hμs : μ.restrict t s < ⊤) : μ (s ∩ t) < ⊤ := by
+    rwa [Measure.restrict_apply hs] at hμs
+  refine ⟨fun n s hs hμs ↦ ?_, fun s hs hμs ↦ ?_, fun s hs hμs ℓ ↦ ?_⟩
+  · rw [IntegrableOn, e hs]
+    exact h.integrableOn n _ (hs.inter ht) (hfin hs hμs)
+  · rw [IntegrableOn, e hs]
+    exact h.integrableOn_limit _ (hs.inter ht) (hfin hs hμs)
+  · rw [e hs]
+    exact h.tendsto _ (hs.inter ht) (hfin hs hμs) ℓ
+
 /-- Weak convergence in `L¹` implies convergence of the integrals over sets. -/
 theorem TendstoWeakL1.tendstoSetIntegral {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] {f : ℕ → α → H} {f₀ : α → H} (h : TendstoWeakL1 f f₀ μ)

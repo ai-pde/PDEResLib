@@ -927,6 +927,10 @@ import PDEResLib.Toolkit.PDE.LinearEvolution.Positivity.ChainRule
 import PDEResLib.Toolkit.PDE.LinearEvolution.Positivity.Stampacchia
 import PDEResLib.Toolkit.PDE.LinearEvolution.Setting
 import PDEResLib.Toolkit.PDE.LinearEvolution.Uniqueness
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.BrezisLieb
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Lions
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.ReverseHolder
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Trichotomy
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.DirectMethod
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.LowerSemicontinuity
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.Mazur
