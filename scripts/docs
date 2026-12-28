@@ -19,7 +19,7 @@ DOCS = ROOT / "docbuild"
 BLUEPRINT = DOCS / "blueprint"
 CACHE = ROOT / ".lake" / "pde-docs"
 SITE = ROOT / ".lake/build/docs-site"
-REV = "498457dedc5bf2eb884c5100804ef24c96b92a08"
+REV = "86f2462bb9e6c2033861adecd18314e8e7ecd485"
 LAKE = shutil.which("lake") or str(Path.home() / ".elan/bin/lake")
 
 
@@ -181,8 +181,10 @@ def check_topics(directory):
     counts = Counter(labels.values())
     names = {path: label if counts[label] == 1 else path for path, label in labels.items()}
     edges = {(names[path.rsplit("/", 1)[0]], name) for path, name in names.items() if "/" in path}
-    manifest = json.loads((directory / "-verso-data/blueprint-manifest.json").read_text())
-    graph, = manifest["graphs"]
+    # Since v4.37 the graph is embedded in its page instead of the manifest.
+    page = (directory / "Dependency-Graph/index.html").read_text()
+    data, = re.findall(r'<script type="application/json" class="bp-graph-data">(.*?)</script>', page, re.S)
+    graph = json.loads(data)
     # Lean quotes simple names containing spaces or punctuation with guillemets.
     def label(name):
         return name[1:-1] if name.startswith("«") and name.endswith("»") else name

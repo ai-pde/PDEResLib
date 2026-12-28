@@ -38,7 +38,8 @@ arXiv abstract URL when available.
 ## Choose API entries and tell the mathematical story
 
 1. The public API includes public declarations scoring **50 or higher** in the declaration survey
-   (current snapshot `4de4429`). The checked-in catalog freezes that selection. When refreshing
+   (snapshot `4de4429`; entries for files removed in the v4.37 port were dropped or
+   replaced by the original declaration they copied). The checked-in catalog freezes that selection. When refreshing
    the scores, synchronize its imports and names with the qualifying public rows.
    In [Catalog.lean](../docbuild/Catalog.lean), import the defining module and add the
    fully qualified name to the array. Lean checks the name, docstring, and defining module.
@@ -67,9 +68,9 @@ It also filters module members before indexing. The wrapper analyzes only catalo
 sets `DOCGEN_LOCAL_MODULE_ROOTS=PDEResLib`, and sets `DOCGEN_DEPS_DOCS_URL` to
 Mathlib's hosted documentation. External constants in the selected types can link there.
 
-**Blueprint** also builds with the repository's Lean `v4.33.0-rc1`. Its separate Lake project
-pins a commit on Verso Blueprint's 4.33 maintenance line and rc1-compatible revisions of Verso,
-Verso Slides, and ProofWidgets. Keep the blueprint and library toolchain files in sync. Use
+**Blueprint** also builds with the repository's Lean `v4.37.1`. Its separate Lake project
+pins a commit on Verso Blueprint's 4.37 maintenance line, which selects matching versions of
+Verso, Verso Slides, and ProofWidgets. Keep the blueprint and library toolchain files in sync. Use
 `lake --keep-toolchain update` in `docbuild/blueprint` when intentionally refreshing its lockfile.
 
 The catalog exporter passes checked statements and references as text to the blueprint job.

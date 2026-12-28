@@ -61,20 +61,21 @@ private meta partial def topicLabels (topic : Json) : List String :=
   let children := (topic.getObjValAs? (Array Json) "children").toOption.getD #[]
   ((topic.getObjValAs? String "label").toOption.getD "") :: children.toList.flatMap topicLabels
 
-open Lean.Doc.Syntax in
 private meta partial def topicBlock (labels : List String) (parent parentLabel : String)
     (topic : Json) : DocElabM Term := do
   let label : String ← ofExcept <| topic.getObjValAs? String "label"
   let desc ← ofExcept <| topic.getObjValAs? String "description"
   let path := if parent.isEmpty then label else parent ++ "/" ++ label
   let graphLabel := if labels.count label > 1 then path else label
-  let mut args := #[← `(doc_arg| $(Syntax.mkStrLit graphLabel):str)]
+  let mut args : Array (TSyntax ``Lean.Doc.Parser.arg) :=
+    #[← `(Lean.Doc.Parser.arg| $(Syntax.mkStrLit graphLabel):str)]
   if !parent.isEmpty then
-    args := args.push (← `(doc_arg| ($(mkIdent `uses):ident := $(Syntax.mkStrLit parentLabel):str)))
-  let mut contents := #[← `(block| command{$(mkIdent `pdeTopicIntro):ident $(Syntax.mkStrLit desc):str})]
+    args := args.push (← `(Lean.Doc.Parser.arg| ($(mkIdent `uses):ident := $(Syntax.mkStrLit parentLabel):str)))
+  let mut contents : Array (TSyntax ``Lean.Doc.Parser.block) :=
+    #[← `(Lean.Doc.Parser.block| {$(mkIdent `pdeTopicIntro):ident $(Syntax.mkStrLit desc):str})]
   for name in (topic.getObjValAs? (Array String) "declarations").toOption.getD #[] do
-    contents := contents.push (← `(block| command{$(mkIdent `pdeStatement):ident $(Syntax.mkStrLit name):str}))
-  let node ← elabBlock (← `(block| ::: $(mkIdent `definition):ident $args* { $contents* }))
+    contents := contents.push (← `(Lean.Doc.Parser.block| {$(mkIdent `pdeStatement):ident $(Syntax.mkStrLit name):str}))
+  let node ← elabBlock (← `(Lean.Doc.Parser.block| ::: $(mkIdent `definition):ident $args:arg* $contents:block* :::))
   let mut body := #[node]
   for child in (topic.getObjValAs? (Array Json) "children").toOption.getD #[] do
     body := body.push (← topicBlock labels path graphLabel child)

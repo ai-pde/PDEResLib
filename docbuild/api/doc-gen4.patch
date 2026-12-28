@@ -1,5 +1,5 @@
 diff --git a/DocGen4/Output.lean b/DocGen4/Output.lean
-index ed6a9c7..4c781c8 100644
+index 04e6ccc..6e39fa6 100644
 --- a/DocGen4/Output.lean
 +++ b/DocGen4/Output.lean
 @@ -184,12 +184,32 @@ def getSimpleBaseContext (buildDir : System.FilePath) (hierarchy : Hierarchy) :
@@ -13,12 +13,12 @@ index ed6a9c7..4c781c8 100644
 +      -- `SiteBaseContext.depsDocsUrl?`, `SiteBaseContext.localModuleRoots`, and `moduleIsExternal`.
 +      let depsDocsUrl? ← do
 +        match ← IO.getEnv "DOCGEN_DEPS_DOCS_URL" with
-+        | some url => if url.trim.isEmpty then pure none else pure (some url.trim)
++        | some url => if url.trimAscii.isEmpty then pure none else pure (some url.trimAscii.toString)
 +        | none => pure none
 +      let localModuleRoots ← do
 +        match ← IO.getEnv "DOCGEN_LOCAL_MODULE_ROOTS" with
 +        | some s =>
-+          pure <| s.splitOn "," |>.map String.trim |>.filter (! ·.isEmpty) |>.map String.toName |>.toArray
++          pure <| s.splitOn "," |>.map (·.trimAscii.toString) |>.filter (! ·.isEmpty) |>.map String.toName |>.toArray
 +        | none => pure #[]
 +      let externalNames ← match ← IO.getEnv "PDE_DOCS_EXTERNAL" with
 +        | some file => pure ((← FS.readFile file).splitOn "\n" |>.map String.toName)
@@ -45,10 +45,10 @@ index ed6a9c7..4c781c8 100644
    let baseConfig : SiteBaseContext := {
      buildDir := buildDir
 diff --git a/DocGen4/Output/Base.lean b/DocGen4/Output/Base.lean
-index 85bd496..71d843f 100644
+index bd7e695..3614bff 100644
 --- a/DocGen4/Output/Base.lean
 +++ b/DocGen4/Output/Base.lean
-@@ -70,6 +70,24 @@ structure SiteBaseContext where
+@@ -69,6 +69,24 @@ structure SiteBaseContext where
    The list of references, as an array.
    -/
    refs : Array BibItem
@@ -73,7 +73,7 @@ index 85bd496..71d843f 100644
  
  /--
  Declaration decorator function type: given a module name, declaration name, and declaration kind,
-@@ -183,12 +201,47 @@ def templateExtends {α β} {m} [Bind m] (base : α → m β) (new : m α) : m 
+@@ -182,12 +200,47 @@ def templateExtends {α β} {m} [Bind m] (base : α → m β) (new : m α) : m 
  def templateLiftExtends {α β} {m n} [Bind m] [MonadLiftT n m] (base : α → n β) (new : m α) : m β :=
    new >>= (monadLift ∘ base)
  /--
@@ -84,7 +84,7 @@ index 85bd496..71d843f 100644
 -def moduleNameToLink (n : Name) : BaseHtmlM String := do
 +def depsDocsBaseUrl? : BaseHtmlM (Option String) := do
 +  match (← read).depsDocsUrl? with
-+  | some url => return some (if url.endsWith "/" then url.dropRight 1 else url)
++  | some url => return some (if url.endsWith "/" then (url.dropEnd 1).toString else url)
 +  | none => return none
 +
 +/--
@@ -123,7 +123,7 @@ index 85bd496..71d843f 100644
  /--
  Returns the HTML doc-gen4 link to a module name.
  -/
-@@ -226,11 +279,18 @@ are used in documentation generation, notably JS and CSS ones.
+@@ -225,11 +278,18 @@ are used in documentation generation, notably JS and CSS ones.
  end Static
  
  /--
@@ -143,13 +143,13 @@ index 85bd496..71d843f 100644
    return (← moduleNameToLink module) ++ "#" ++ name.toString
  
  /--
-@@ -343,6 +403,10 @@ partial def renderedCodeToHtmlAux (code : RenderedCode) : HtmlM (Bool × Array H
+@@ -342,6 +402,10 @@ partial def renderedCodeToHtmlAux (code : RenderedCode) : HtmlM (Bool × Array H
            return (true, innerHtml)
          else
-           return (true, #[<a href={link}>[innerHtml]</a>])
+           return (true, #[html%{<a href={link}>{innerHtml}</a>}])
 +      else if !innerHasAnchor && (← readThe SiteBaseContext).externalSignatureNames.contains name then
 +        if let some url ← depsDocsBaseUrl? then
-+          return (true, #[<a href={url ++ "/find/?pattern=" ++ name.toString ++ "#doc"}>[innerHtml]</a>])
++          return (true, #[html%{<a href={url ++ "/find/?pattern=" ++ name.toString ++ "#doc"}>{innerHtml}</a>}])
 +        else return (false, innerHtml)
        else
          -- Resolve private names, then try the remaining steps
