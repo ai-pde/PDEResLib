@@ -34,8 +34,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
   {A : Set E}
 
-/-- **Sets of zero perimeter**: in a connected open set `Ω`, a set has perimeter `0` iff it is a null
-set or of full measure in `Ω`. -/
+/-- **Sets of zero perimeter**: in a connected open set `Ω`, a set has perimeter `0` iff it is
+null or of full measure in `Ω`. -/
 theorem perimeter_eq_zero_iff (hΩ : IsPreconnected (Ω : Set E))
     (hA : NullMeasurableSet A (μ.restrict Ω)) :
     perimeter μ Ω A = 0 ↔ μ.restrict Ω A = 0 ∨ μ.restrict Ω Aᶜ = 0 := by
