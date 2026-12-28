@@ -7,7 +7,8 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Bas
 
 Lions' vanishing lemma states that a sequence `(uₖ)` bounded in `W^{1,p}(E)`, `1 ≤ p < n = dim E`,
 with `sup_y ∫_{B(y,R)} |uₖ|^q → 0` for some `p ≤ q < p* = np/(n - p)`, tends to `0` in `L^r(E)`
-for every `q < r < p*`. This file provides its domain-independent ingredients.
+for every `q < r < p*`. This file provides its domain-independent ingredients. The lemma itself is
+`PDEResLib.tendsto_eLpNorm_zero_of_ball`, in `PDE/WeakLimits/Concentration/VanishingLemma.lean`.
 
 * **Exponent arithmetic** for the intermediate exponent `p₀ = p + pq/n`
   (`PDEResLib.vanishingExponent`): `q < p₀ < p*`, `(p₀ - p)/q = p/n` and
