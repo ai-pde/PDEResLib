@@ -119,7 +119,7 @@ instance instCompleteSpace (K : CollisionKernel 3) : CompleteSpace (VelocityDiss
   (isClosed_graph K).isComplete.completeSpace_coe
 
 /-- The ordinary (L^2) coordinate of a velocity dissipation vector. -/
-def toL2 (u : VelocityDissipationSpace K) : L := u.1.fst
+def toL2 (u : VelocityDissipationSpace K) : L := u.val.fst
 
 /-- `(u.toL2 : V → ℝ)` is measurable. -/
 theorem measurable_toL2 (u : VelocityDissipationSpace K) : Measurable (u.toL2 : V → ℝ) :=
@@ -128,11 +128,11 @@ theorem measurable_toL2 (u : VelocityDissipationSpace K) : Measurable (u.toL2 : 
 /-- `nonIsotropicEnergy K (u.toL2 : V → ℝ) ^ (1 / 2 : ℝ)` equals the extended norm of `u.1.snd`.
 -/
 theorem collisionRoot_eq (u : VelocityDissipationSpace K) :
-    nonIsotropicEnergy K (u.toL2 : V → ℝ) ^ (1 / 2 : ℝ) = ‖u.1.snd‖ₑ := by
+    nonIsotropicEnergy K (u.toL2 : V → ℝ) ^ (1 / 2 : ℝ) = ‖u.val.snd‖ₑ := by
   rw [nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K u.measurable_toL2,
     ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num only [Nat.cast_ofNat, show (2 : ℝ) * (1 / 2) = 1 by norm_num, ENNReal.rpow_one]
-  rw [Lp.eNorm_def, eLpNorm_congr_ae u.2]
+  rw [Lp.eNorm_def, eLpNorm_congr_ae u.property]
   rfl
 
 /-- `nonIsotropicEnergy K (u.toL2 : V → ℝ)` is finite. -/

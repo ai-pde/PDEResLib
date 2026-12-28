@@ -1,7 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-! # Combining the microscopic and macroscopic energy inequalities -/
 

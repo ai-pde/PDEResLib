@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.HilbertWeakCompactness
-import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Weak sequential compactness of bounded sequences in a separable Hilbert space

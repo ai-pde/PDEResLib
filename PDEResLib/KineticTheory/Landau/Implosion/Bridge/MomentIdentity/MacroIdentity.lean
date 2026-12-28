@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroMicro
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroResidual
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroAlg
 
@@ -148,7 +147,7 @@ theorem macro_identity_main (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft
     have hmf : (B.microForcing s (B.projMicro s (Ft s)) X).1 j =
         -tMom B s (B.projMicro s (Ft s)) (qpsi 0 (ej j) 0) X := by
       rw [hej, qpsi_coord]
-      show -(∫ V, fderiv ℝ (fun Z ↦ √(B.M1 s Z V) * B.projMicro s (Ft s) Z V) X V •
+      change -(∫ V, fderiv ℝ (fun Z ↦ √(B.M1 s Z V) * B.projMicro s (Ft s) Z V) X V •
         B.Vring s X V) j = _
       rw [integral_smul_Vring_coord B hm j]; rfl
     have hTj : tMom B s (B.projMacro s (Ft s)) (qpsi 0 (ej j) 0) X =

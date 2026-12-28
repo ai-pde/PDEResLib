@@ -37,11 +37,11 @@ variable {R E F : Type*} [Ring R] [AddCommGroup E] [AddCommGroup F] [Module R E]
 def conj (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) : E →ₗ.[R] E where
   domain := g.domain.comap (Φ : E →ₗ[R] F)
   toFun := (Φ.symm : F →ₗ[R] E).comp (g.toFun.comp
-    (((Φ : E →ₗ[R] F).domRestrict _).codRestrict g.domain fun x ↦ x.2))
+    (((Φ : E →ₗ[R] F).domRestrict _).codRestrict g.domain fun x ↦ x.property))
 
 /-- `g.conj Φ x` equals `Φ.symm (g ⟨Φ x, x.2⟩)`. -/
 theorem conj_apply (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) (x : (g.conj Φ).domain) :
-    g.conj Φ x = Φ.symm (g ⟨Φ x, x.2⟩) := rfl
+    g.conj Φ x = Φ.symm (g ⟨Φ x, x.property⟩) := rfl
 
 /-- `x` belongs to `(g.conj Φ).domain` if and only if `Φ x` belongs to `g.domain`. -/
 theorem mem_domain_conj (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) {x : E} :
@@ -54,10 +54,10 @@ theorem graph_conj (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) :
   simp only [mem_graph_iff, Submodule.mem_comap, LinearMap.prodMap_apply]
   constructor
   · rintro ⟨z, rfl, rfl⟩
-    exact ⟨⟨Φ z, z.2⟩, rfl, by simp [conj_apply]⟩
+    exact ⟨⟨Φ z, z.property⟩, rfl, by simp [conj_apply]⟩
   · rintro ⟨z, hz, hy⟩
-    refine ⟨⟨x, show Φ x ∈ g.domain from hz ▸ z.2⟩, rfl, ?_⟩
-    have : (⟨Φ x, hz ▸ z.2⟩ : g.domain) = z := Subtype.ext hz.symm
+    refine ⟨⟨x, show Φ x ∈ g.domain from hz ▸ z.property⟩, rfl, ?_⟩
+    have : (⟨Φ x, hz ▸ z.property⟩ : g.domain) = z := Subtype.ext hz.symm
     simp only [conj_apply]
     rw [this, hy]
     simp

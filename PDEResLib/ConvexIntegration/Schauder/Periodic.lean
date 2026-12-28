@@ -1,5 +1,3 @@
-import PDEResLib.ConvexIntegration.Schauder.Interpolation
-import PDEResLib.ConvexIntegration.Schauder.WholeSpace
 import PDEResLib.ConvexIntegration.Schauder.PeriodicAuxLocal
 
 /-!

@@ -168,7 +168,7 @@ theorem weakTendsto_iff_derivLp {u : ℕ → WkpSpace μ Ω p k F} {v : WkpSpace
   refine ⟨fun h j hj ↦ h.map (derivLpCLM ℝ μ Ω p k F j hj), fun h ↦ ?_⟩
   refine weakTendsto_of_isometry_piLp (toPiLp μ Ω p k F) norm_def fun j ↦ ?_
   simp only [toPiLp_apply]
-  exact h j (Nat.lt_succ_iff.1 j.2)
+  exact h j (Nat.lt_succ_iff.1 j.isLt)
 
 omit [Fact (1 ≤ p)] in
 /-- `D^0 u` is `u`, through the identification `F ≃ FrobeniusMultilinear E F 0`. -/
@@ -199,7 +199,7 @@ theorem exists_derivLp_eq_of_weakTendsto {u : ℕ → WkpSpace μ Ω p k F}
   set G' : PiLp p (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)) :=
     WithLp.toLp p fun j ↦ G j
   have hconv : WeakTendsto (fun n ↦ toPiLp μ Ω p k F (u n)) G' :=
-    weakTendsto_piLp_iff.2 fun j ↦ hG j (Nat.lt_succ_iff.1 j.2)
+    weakTendsto_piLp_iff.2 fun j ↦ hG j (Nat.lt_succ_iff.1 j.isLt)
   have hmem : G' ∈ Set.range (toPiLp μ Ω p k F) :=
     mem_of_weakTendsto_of_isClosed_of_convex isClosed_range_toPiLp
       (LinearMap.range (toPiLp μ Ω p k F)).convex (fun n ↦ Set.mem_range_self _) hconv

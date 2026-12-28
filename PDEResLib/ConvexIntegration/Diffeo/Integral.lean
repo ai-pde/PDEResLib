@@ -1,5 +1,4 @@
 import PDEResLib.ConvexIntegration.Diffeo.Basic
-import PDEResLib.ConvexIntegration.Torus.LpNorm
 
 /-!
 # Integrals and `L^p` norms on the torus are invariant under volume-preserving diffeomorphisms

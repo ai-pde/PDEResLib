@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.MeasureTheory.Dyadic.CalderonZygmundCubes
-import Mathlib.MeasureTheory.Integral.Average
 
 /-!
 # The Calderón–Zygmund decomposition `f = g + ∑_Q b_Q`
@@ -83,11 +82,11 @@ theorem sub_goodPart_eq_tsum_badPart (x : EuclideanSpace ℝ (Fin n)) :
         badPart f l (Q : DyadicCube n) x = 0 := by
       intro Q hQ
       refine badPart_of_notMem fun hxQ ↦ hQ (Subtype.ext ?_)
-      exact (czCubeOf_eq hx Q.2 hxQ).symm
+      exact (czCubeOf_eq hx Q.property hxQ).symm
     rw [tsum_eq_single _ h0, goodPart, dite_eq_left hx]
     exact (badPart_of_mem (mem_czCubeOf hx)).symm
   · have h0 : ∀ Q : czCubes f l, badPart f l (Q : DyadicCube n) x = 0 := fun Q ↦
-      badPart_of_notMem fun hxQ ↦ hx (set_subset_czSet Q.2 hxQ)
+      badPart_of_notMem fun hxQ ↦ hx (set_subset_czSet Q.property hxQ)
     rw [tsum_congr h0, tsum_zero, goodPart_of_notMem hx, sub_self]
 
 /-- `𝟙_Q (f − g) = b_Q` for a Calderón–Zygmund cube `Q`. -/
@@ -155,7 +154,7 @@ theorem lintegral_enorm_goodPart_le : ∫⁻ x, ‖goodPart f l x‖ₑ ≤ ∫�
     refine tsum_le_tsum fun Q ↦ ?_
     calc ∫⁻ x in (Q : DyadicCube n).set, ‖goodPart f l x‖ₑ
         = ∫⁻ _ in (Q : DyadicCube n).set, ‖⨍ y in (Q : DyadicCube n).set, f y‖ₑ :=
-          setLIntegral_congr_fun Q.1.measurableSet_set fun x hx ↦ by rw [goodPart_of_mem Q.2 hx]
+          setLIntegral_congr_fun Q.val.measurableSet_set fun x hx ↦ by rw [goodPart_of_mem Q.property hx]
       _ = ‖⨍ y in (Q : DyadicCube n).set, f y‖ₑ * volume (Q : DyadicCube n).set :=
           setLIntegral_const _ _
       _ ≤ ∫⁻ y in (Q : DyadicCube n).set, ‖f y‖ₑ := by

@@ -1,9 +1,7 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Duality.GelfandTriple
-import Mathlib.Analysis.InnerProductSpace.Orthonormal
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Abstract Galerkin theory, I: the setting

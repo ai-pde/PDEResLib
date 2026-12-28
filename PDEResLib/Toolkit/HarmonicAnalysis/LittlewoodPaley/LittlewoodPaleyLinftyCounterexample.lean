@@ -525,7 +525,7 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp hev
   refine lt_of_lt_of_le (measure_ball_pos volume (0 : V) hε) (measure_mono fun x hx ↦ ?_)
   have hx' := hball (mem_ball.mp hx)
-  show ENNReal.ofReal c < squareFunction ψ (counterexample Q L) x
+  change ENNReal.ofReal c < squareFunction ψ (counterexample Q L) x
   -- lower bound for `Sf(x)²`
   have hinjL : Set.InjOn (fun j : ℕ ↦ (L : ℤ) * j) ↑(Finset.range N) := by
     intro a _ b _ h

@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.LaplacianHessian
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
-import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 
 /-! # The weak bilinear product rule used for quadratic moments -/
 

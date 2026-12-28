@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.Inhomogeneous
 import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import Mathlib.MeasureTheory.Function.Holder
 
 /-!
 # Mild solutions of dissipative evolution equations are weak solutions with an energy identity
@@ -51,7 +50,7 @@ variable {H K : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 structure HasDissipation (S : C0Semigroup ℂ H) (D : H →ₗ.[ℂ] K) : Prop where
   domain_le : S.generator.domain ≤ D.domain
   re_inner_generator : ∀ x : S.generator.domain,
-    RCLike.re ⟪S.generator x, (x : H)⟫_ℂ = -‖D ⟨x, domain_le x.2⟩‖ ^ 2
+    RCLike.re ⟪S.generator x, (x : H)⟫_ℂ = -‖D ⟨x, domain_le x.property⟩‖ ^ 2
   isClosed : D.IsClosed
 
 namespace HasDissipation
@@ -133,7 +132,7 @@ private def graphDissipation : S.generator.graph →L[ℂ] K := by
   let A := S.generator
   let q (z : A.graph) : A.domain := ⟨z.val.1, LinearPMap.mem_domain_of_mem_graph z.property⟩
   let i : A.graph →ₗ[ℂ] D.domain :=
-    { toFun := fun z ↦ ⟨(q z : H), hD.domain_le (q z).2⟩
+    { toFun := fun z ↦ ⟨(q z : H), hD.domain_le (q z).property⟩
       map_add' := fun _ _ ↦ Subtype.ext rfl
       map_smul' := fun _ _ ↦ Subtype.ext rfl }
   apply (D.toFun.comp i).mkContinuous 1
@@ -213,7 +212,7 @@ private theorem tested_primitive_smooth (x : S.generator.domain) {F : ℝ → H}
     (hg : MemLp g 2 (volume.restrict (Ioo 0 T)))
     (hgr : ∀ t ∈ Ioo 0 T, (S.mild x F t, g t) ∈ D.graph) {φ χ : H} {ψ : K}
     (hφ : ∀ y : S.generator.domain,
-      ⟪φ, S.generator y⟫_ℂ = -⟪ψ, D ⟨y, hD.domain_le y.2⟩⟫_ℂ - ⟪χ, (y : H)⟫_ℂ) :
+      ⟪φ, S.generator y⟫_ℂ = -⟪ψ, D ⟨y, hD.domain_le y.property⟩⟫_ℂ - ⟪χ, (y : H)⟫_ℂ) :
     ⟪φ, S.mild x F T⟫_ℂ = ⟪φ, (x : H)⟫_ℂ +
       ∫ t in (0 : ℝ)..T, -⟪ψ, g t⟫_ℂ - ⟪χ, S.mild x F t⟫_ℂ + ⟪φ, F t⟫_ℂ := by
   let u := S.mild x F
@@ -495,7 +494,7 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
       (‖S.mild 0 F T‖ ^ 2 / 2 + ‖g‖ ^ 2 =
         ∫ t in Ioo 0 T, RCLike.re ⟪F t, S.mild 0 F t⟫_ℂ) ∧
       ∀ φ χ : H, ∀ ψ : K, (∀ y : S.generator.domain,
-          ⟪φ, S.generator y⟫_ℂ = -⟪ψ, D ⟨y, hD.domain_le y.2⟩⟫_ℂ - ⟪χ, (y : H)⟫_ℂ) →
+          ⟪φ, S.generator y⟫_ℂ = -⟪ψ, D ⟨y, hD.domain_le y.property⟩⟫_ℂ - ⟪χ, (y : H)⟫_ℂ) →
         ⟪φ, S.mild 0 F T⟫_ℂ =
           ∫ t in (0 : ℝ)..T, -⟪ψ, g t⟫_ℂ - ⟪χ, S.mild 0 F t⟫_ℂ + ⟪φ, F t⟫_ℂ := by
   classical

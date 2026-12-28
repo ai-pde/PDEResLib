@@ -1,12 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.Spaces.Calculus
-import PDEResLib.KineticTheory.Implosion.Spaces.Basic
-import PDEResLib.KineticTheory.Implosion.Spaces.ProfileBounds
-import PDEResLib.KineticTheory.Implosion.Spaces.Commutators
-import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroAux
 import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacro
-import PDEResLib.KineticTheory.Implosion.Spaces.DerivDM
-import PDEResLib.KineticTheory.Implosion.Spaces.FMComparableAux
-import PDEResLib.KineticTheory.Implosion.Spaces.WeightedElliptic
 import PDEResLib.KineticTheory.Implosion.Spaces.FMComparable
 
 /-!

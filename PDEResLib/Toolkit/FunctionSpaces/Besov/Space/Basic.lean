@@ -1,5 +1,4 @@
 import Mathlib.MeasureTheory.Function.LpSeminorm.Count
-import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.Blocks
 
 /-!

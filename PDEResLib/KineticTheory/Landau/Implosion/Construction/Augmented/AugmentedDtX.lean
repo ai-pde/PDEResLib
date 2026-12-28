@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.Augmented.AugmentedDtY
 import PDEResLib.KineticTheory.Implosion.Calculus.Density
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.Norms
 
 /-!
 # Construction: `Xⁿ` from weighted derivative bounds; sums in `Yⁿ`

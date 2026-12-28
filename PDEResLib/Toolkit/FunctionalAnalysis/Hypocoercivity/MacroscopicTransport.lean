@@ -60,7 +60,7 @@ noncomputable def compStarProjection : H →ₗ.[𝕜] H where
 
 /-- `(T P) x = T (P x)`. -/
 theorem compStarProjection_apply (x : (T.compStarProjection U).domain) :
-    T.compStarProjection U x = T ⟨U.starProjection x, x.2⟩ :=
+    T.compStarProjection U x = T ⟨U.starProjection x, x.property⟩ :=
   rfl
 
 /-- `x ∈ D(T P)` iff `P x ∈ D(T)`. -/
@@ -84,10 +84,10 @@ theorem mem_graph_compStarProjection_iff {p : H × H} :
   rw [mem_graph_iff, mem_graph_iff]
   constructor
   · rintro ⟨z, hz, hTz⟩
-    exact ⟨⟨U.starProjection z, z.2⟩, by simp [hz], hTz⟩
+    exact ⟨⟨U.starProjection z, z.property⟩, by simp [hz], hTz⟩
   · rintro ⟨w, hw, hTw⟩
     have hw' : (w : H) = U.starProjection p.1 := hw
-    have hx : U.starProjection p.1 ∈ T.domain := hw' ▸ w.2
+    have hx : U.starProjection p.1 ∈ T.domain := hw' ▸ w.property
     refine ⟨⟨p.1, hx⟩, rfl, ?_⟩
     rw [compStarProjection_apply, ← hTw]
     exact congrArg T (Subtype.ext hw.symm)
@@ -108,7 +108,7 @@ theorem isClosed_compStarProjection (hT : T.IsClosed) : (T.compStarProjection U)
 theorem compStarProjection_eq_zero (x : (T.compStarProjection U).domain)
     (hx : U.starProjection x = 0) : T.compStarProjection U x = 0 := by
   rw [compStarProjection_apply]
-  have : (⟨U.starProjection x, x.2⟩ : T.domain) = 0 := Subtype.ext hx
+  have : (⟨U.starProjection x, x.property⟩ : T.domain) = 0 := Subtype.ext hx
   rw [this, map_zero]
 
 variable [CompleteSpace H]
@@ -145,7 +145,7 @@ private theorem starProjection_compStarProjection_eq_zero
     (hpar : ∀ u : T.domain, (u : H) ∈ U → U.starProjection (T u) = 0)
     (x : (T.compStarProjection U).domain) :
     U.starProjection (T.compStarProjection U x) = 0 :=
-  hpar ⟨U.starProjection x, x.2⟩ (U.starProjection_apply_mem _)
+  hpar ⟨U.starProjection x, x.property⟩ (U.starProjection_apply_mem _)
 
 /-- Under the parity condition, the compensator vanishes on macroscopic states: `A P = 0`. -/
 theorem compensator_compStarProjection_starProjection (hTP : (T.compStarProjection U).IsClosed)
@@ -259,7 +259,7 @@ theorem mul_norm_sq_le_re_inner_compensator (hTP : (T.compStarProjection U).IsCl
   have hcoer : lM * ‖(w : H)‖ ^ 2 ≤ ‖S w‖ ^ 2 := by
     have hPw : U.starProjection (w : H) = w := Submodule.starProjection_eq_self_iff.2 hwU
     have hwT : (w : H) ∈ T.domain := by
-      have h := w.2
+      have h := w.property
       change U.starProjection (w : H) ∈ T.domain at h
       rwa [hPw] at h
     have hSw : S w = T ⟨w, hwT⟩ := by

@@ -67,7 +67,7 @@ theorem integrable_inv_bracket_pow_four : Integrable fun V : Vel 3 ↦ (bracket 
   have h := integrable_rpow_neg_one_add_norm_sq (E := Vel 3) (μ := volume) (r := 4)
     (by rw [finrank_euclideanSpace_fin]; norm_num)
   refine h.congr (ae_of_all _ fun V ↦ ?_)
-  show (1 + ‖V‖ ^ 2) ^ ((-4 : ℝ) / 2) = (bracket V ^ 4)⁻¹
+  change (1 + ‖V‖ ^ 2) ^ ((-4 : ℝ) / 2) = (bracket V ^ 4)⁻¹
   rw [bracket_pow_eq_wt, ← wt_neg_eq_inv]
   simp [PhaseSpace.wt, neg_div]
 

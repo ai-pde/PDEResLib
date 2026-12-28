@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Moments
 import PDEResLib.KineticTheory.Implosion.MicroLinear.MacroForcing
-import PDEResLib.KineticTheory.Implosion.Spaces.FMComparable
 
 /-!
 # Cross terms: additivity of the `Y^k_η` pairing in the macro forcing

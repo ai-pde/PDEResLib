@@ -110,7 +110,7 @@ theorem exists_symbol_pos {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (heven : ∀
   refine ⟨⟨‖w‖⁻¹ • w, ?_⟩, ?_⟩
   · rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm,
       inv_mul_cancel₀ (norm_ne_zero_iff.2 hw0)]
-  · show 0 < symbol I (‖w‖⁻¹ • w)
+  · change 0 < symbol I (‖w‖⁻¹ • w)
     rwa [symbol_smul hI (inv_pos.2 (norm_pos_iff.2 hw0))]
 
 /-- `∫_S m_I dσ > 0` when all components of `I` are even (`|I| = 4`). -/
@@ -243,8 +243,8 @@ theorem not_forall_integral_sphere_fourierInv_cutoff_eq_zero
   rw [hinv] at h0
   have h1 : Ψ u₀ = 1 := by
     simp only [hΨ]
-    rw [cutoff_eq_one hη hε (by rw [mem_sphere_zero_iff_norm.1 u₀.2]; norm_num)
-      (by rw [mem_sphere_zero_iff_norm.1 u₀.2]; norm_num), Complex.ofReal_one]
+    rw [cutoff_eq_one hη hε (by rw [mem_sphere_zero_iff_norm.1 u₀.property]; norm_num)
+      (by rw [mem_sphere_zero_iff_norm.1 u₀.property]; norm_num), Complex.ofReal_one]
   rw [h1] at h0
   exact one_ne_zero h0
 

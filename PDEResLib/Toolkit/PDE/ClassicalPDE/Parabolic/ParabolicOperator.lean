@@ -63,6 +63,6 @@ noncomputable def parabilinform
     (P : ParabolicCoeffs d) (u v : H1Zero volume Ω ℝ) : ℝ :=
   ∫ x in Ω,
       (∑ i : Fin d, ∑ j : Fin d,
-        P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
-    + (∑ i : Fin d, P.b i x * u.1.partialDerivLp i le_rfl x * v.1 x)
-    + P.c x * u.1 x * v.1 x
+        P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
+    + (∑ i : Fin d, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x)
+    + P.c x * u.val x * v.val x

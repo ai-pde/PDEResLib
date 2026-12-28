@@ -1,9 +1,6 @@
 import PDEResLib.EllipticRegularity.BallFamily
-import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Function.EssSup
 import Mathlib.MeasureTheory.Integral.Average
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Parabolic energy settings and parabolic De Giorgi classes

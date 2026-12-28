@@ -28,7 +28,7 @@ omit [CompleteSpace E] in
 theorem ofIsometryGroup_isBound {S : ℝ → E →L[ℝ] E} (hS : StoneTheorem.IsIsometryGroup S) :
     (ofIsometryGroup hS).IsBound 1 0 := fun t _ ↦ by
   rw [zero_mul, Real.exp_zero, one_mul]
-  show ‖S t‖ ≤ 1
+  change ‖S t‖ ≤ 1
   exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by
     rw [one_mul]; exact (hS.norm_apply t z).le
 
@@ -66,7 +66,7 @@ theorem ofIsometryGroup_generator {D : Submodule ℝ E} {A : D →ₗ[ℝ] E}
       rw [← this]; simp [resolvent]
     rw [Submodule.coe_sub] at hw
     have hxz : x = z := sub_eq_zero.1 hw
-    rw [hxz]; exact z.2
+    rw [hxz]; exact z.property
   refine LinearPMap.ext hdom fun ⦃x⦄ ⦃hf⦄ ⦃hg⦄ ↦ ?_
   exact hGA ⟨x, hg⟩
 

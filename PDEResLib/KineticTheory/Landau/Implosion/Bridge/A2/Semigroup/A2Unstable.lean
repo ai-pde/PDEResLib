@@ -48,7 +48,7 @@ variable (w η hϖ k) in
 def restrictGen {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T : C0Semigroup ℂ E)
     (V : Submodule ℂ E) (hdom : ∀ v ∈ V, v ∈ T.generator.domain)
     (hinv : ∀ v (hv : v ∈ V), T.generator ⟨v, hdom v hv⟩ ∈ V) : Module.End ℂ V where
-  toFun v := ⟨T.generator ⟨v, hdom v v.2⟩, hinv v v.2⟩
+  toFun v := ⟨T.generator ⟨v, hdom v v.property⟩, hinv v v.property⟩
   map_add' u v := by
     refine Subtype.ext ?_
     simp only [Submodule.coe_add]

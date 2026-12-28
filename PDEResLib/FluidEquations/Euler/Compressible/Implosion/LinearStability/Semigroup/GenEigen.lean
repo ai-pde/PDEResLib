@@ -108,10 +108,10 @@ theorem V_le : S.V ≤ T.generator.domain := fun v hv ↦ by
   rw [← S.Q_apply_of_mem hv]; exact S.dom v
 
 /-- `T.generator ⟨v, S.V_le v.2⟩` belongs to `S.V`. -/
-theorem gen_mem (v : S.V) : T.generator ⟨v, S.V_le v.2⟩ ∈ S.V := by
-  obtain ⟨_hx, h⟩ := generator_comm T S.Q S.comm ⟨v, S.V_le v.2⟩
-  have e : (⟨S.Q v, S.dom v⟩ : T.generator.domain) = ⟨v, S.V_le v.2⟩ :=
-    Subtype.ext (S.Q_apply_of_mem v.2)
+theorem gen_mem (v : S.V) : T.generator ⟨v, S.V_le v.property⟩ ∈ S.V := by
+  obtain ⟨_hx, h⟩ := generator_comm T S.Q S.comm ⟨v, S.V_le v.property⟩
+  have e : (⟨S.Q v, S.dom v⟩ : T.generator.domain) = ⟨v, S.V_le v.property⟩ :=
+    Subtype.ext (S.Q_apply_of_mem v.property)
   rw [← e, h]
   exact S.Q_mem _
 
@@ -120,7 +120,7 @@ def B : Module.End ℂ S.V :=
   (T.generator.toFun.comp (Submodule.inclusion S.V_le)).codRestrict S.V fun v ↦ S.gen_mem v
 
 /-- `(S.B v : E)` equals `T.generator ⟨v, S.V_le v.2⟩`. -/
-theorem B_apply (v : S.V) : (S.B v : E) = T.generator ⟨v, S.V_le v.2⟩ := rfl
+theorem B_apply (v : S.V) : (S.B v : E) = T.generator ⟨v, S.V_le v.property⟩ := rfl
 
 /-- The projection as a map into its range. -/
 def QV : E →L[ℂ] S.V := S.Q.codRestrict S.V S.Q_mem
@@ -139,7 +139,7 @@ theorem gen_sub_Q (x : T.generator.domain) :
     ∃ h : (x : E) - S.Q x ∈ T.generator.domain,
       T.generator ⟨(x : E) - S.Q x, h⟩ = T.generator x - S.Q (T.generator x) := by
   obtain ⟨hx, e⟩ := generator_comm T S.Q S.comm x
-  refine ⟨T.generator.domain.sub_mem x.2 hx, ?_⟩
+  refine ⟨T.generator.domain.sub_mem x.property hx, ?_⟩
   rw [← e, ← LinearPMap.map_sub]
   rfl
 
@@ -198,7 +198,7 @@ variable (S : Splitting T lamS)
 omit [CompleteSpace E] in
 /-- `(((S.B - z • 1) v : S.V) : E)` equals `T.generator ⟨v, S.V_le v.2⟩ - z • (v : E)`. -/
 theorem B_sub_apply (z : ℂ) (v : S.V) :
-    (((S.B - z • 1) v : S.V) : E) = T.generator ⟨v, S.V_le v.2⟩ - z • (v : E) := rfl
+    (((S.B - z • 1) v : S.V) : E) = T.generator ⟨v, S.V_le v.property⟩ - z • (v : E) := rfl
 
 /-- Elements of a Jordan chain at `z` (`Re z > −λ_s`) lie in the range of the projection and in
 the generalized eigenspace of the restricted generator. -/
@@ -283,8 +283,8 @@ def tau (t : ℝ) (ht : 0 ≤ t) : Module.End ℂ S.V :=
 /-- If `0 ≤ t`, then `S.B` commutes with `S.tau t ht`. -/
 theorem commute_B_tau (t : ℝ) (ht : 0 ≤ t) : Commute S.B (S.tau t ht) := by
   refine LinearMap.ext fun v ↦ Subtype.ext ?_
-  change T.generator ⟨T t v, S.V_le (S.T_mem t ht v v.2)⟩ = T t (T.generator ⟨v, S.V_le v.2⟩)
-  rw [← T.generator_apply_apply ⟨v, S.V_le v.2⟩ ht]
+  change T.generator ⟨T t v, S.V_le (S.T_mem t ht v v.property)⟩ = T t (T.generator ⟨v, S.V_le v.property⟩)
+  rw [← T.generator_apply_apply ⟨v, S.V_le v.property⟩ ht]
 
 /-- The projection onto the generalized eigenspace at `z` of the restricted generator, composed with
 the splitting projection: a finite-rank projection on `E`. -/
@@ -434,7 +434,7 @@ theorem chain_mem_range {H F : Type*} [NormedAddCommGroup H] [InnerProductSpace 
   -- the intertwining `L : V_Y → V_X`, `L v = Q_X ι v`
   set L : SY.V →ₗ[ℂ] SX.V := SX.QV.toLinearMap ∘ₗ ι.toLinearMap ∘ₗ SY.V.subtype
   have hgenV : ∀ v : SY.V, ∃ h : ι v ∈ TX.generator.domain,
-      TX.generator ⟨ι v, h⟩ = ι (SY.B v) := fun v ↦ hgen ⟨v, SY.V_le v.2⟩
+      TX.generator ⟨ι v, h⟩ = ι (SY.B v) := fun v ↦ hgen ⟨v, SY.V_le v.property⟩
   have hLB : ∀ v, SX.B (L v) = L (SY.B v) := by
     intro v
     ext1

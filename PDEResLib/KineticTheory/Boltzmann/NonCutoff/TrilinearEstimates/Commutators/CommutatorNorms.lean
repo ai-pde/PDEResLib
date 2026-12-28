@@ -1,11 +1,5 @@
-import PDEResLib.Toolkit.MeasureTheory.Lp.WeightedLpIntersection
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.ContinuousForm
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.VelocitySpace
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.WeightedL2
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.CommutatorEstimate
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.WeightCommutator
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.SobolevUpper
 
 /-! # Real norm bounds for the weighted collision commutator -/
 
@@ -80,7 +74,7 @@ def NonCutoff.IsPowerLawNonCutoff.schwartzToVelocityDissipation
 theorem NonCutoff.IsPowerLawNonCutoff.enorm_schwartzToVelocityDissipation_snd
     {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (h : S) :
-    ‖(hK.schwartzToVelocityDissipation h).1.snd‖ₑ = nonIsotropicEnergy K h ^ (1 / 2 : ℝ) := by
+    ‖(hK.schwartzToVelocityDissipation h).val.snd‖ₑ = nonIsotropicEnergy K h ^ (1 / 2 : ℝ) := by
   rw [nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K h.continuous.measurable,
     ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num only [Nat.cast_ofNat, show (2 : ℝ) * (1 / 2) = 1 by norm_num, ENNReal.rpow_one]
@@ -116,7 +110,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_collisionWeightCommutator_le_s
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f g h : S,
       ‖collisionWeightCommutator K ℓ f g h‖ ≤ C *
         (L β f * L (a + β) g + min (L 0 f * L (a + β) g) (L β f * L a g)) *
-          ‖(hK.schwartzToVelocityDissipation h).1.snd‖ := by
+          ‖(hK.schwartzToVelocityDissipation h).val.snd‖ := by
   intro β a L
   obtain ⟨C, hC, hc⟩ := hK.exists_enorm_collisionWeightCommutator_le_sharp hβ ℓ hℓ
   refine ⟨C.toReal, ENNReal.toReal_nonneg, fun f g h ↦ ?_⟩
@@ -125,7 +119,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_collisionWeightCommutator_le_s
   simp_rw [← WeightedVelocityL2.enorm_ofSchwartz,
     ← hK.enorm_schwartzToVelocityDissipation_snd] at hh
   let Lₑ (b : ℝ) (f : S) := WeightedVelocityL2.ofSchwartz (b / 2) f
-  let hₑ := (hK.schwartzToVelocityDissipation h).1.snd
+  let hₑ := (hK.schwartzToVelocityDissipation h).val.snd
   have hreal := commutatorRealBound_of_enorm_le hC (eNorm_ne_top (x := hₑ))
     (product_enorm_ne_top (Lₑ β f) (Lₑ (a + β) g))
     (product_enorm_ne_top (Lₑ 0 f) (Lₑ (a + β) g))
@@ -146,7 +140,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_collisionWeightCommutator_le_g
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f g h : S,
       ‖collisionWeightCommutator K ℓ f g h‖ ≤ C *
         ((L β f + L 0 f) * L (a + β) g) *
-          ‖(hK.schwartzToVelocityDissipation h).1.snd‖ := by
+          ‖(hK.schwartzToVelocityDissipation h).val.snd‖ := by
   intro β a L
   obtain ⟨C, hC, hbound⟩ := hK.exists_norm_collisionWeightCommutator_le_sharp hβ ℓ hℓ
   refine ⟨C, hC, fun f g h ↦ (hbound f g h).trans ?_⟩

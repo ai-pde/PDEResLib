@@ -553,7 +553,7 @@ theorem coercivity_top {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weig
             (om X * wNormSq (V X)) + 1 / 2 * (w.field X ^ (2 * (2 * k)) *
               bracket X ^ (η - P.r) * ‖V X‖ ^ 2 - om X * bracket X ^ (-P.r) * wNormSq (V X)) := by
       ring
-    show _ ≤ -(2 * lamEta P η) * (om X * wNormSq (V X))
+    change _ ≤ -(2 * lamEta P η) * (om X * wNormSq (V X))
     linarith [mul_le_mul_of_nonneg_left hS (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   have hTT : RCLike.re (∫ X, ((om X : ℝ) : ℂ) * wInner (lapIter k W X) (V X)) =
       ∫ X, om X * wNormSq (V X) := by

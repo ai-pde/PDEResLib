@@ -1,7 +1,4 @@
 import Mathlib.Probability.Kernel.Disintegration.StandardBorel
-import Mathlib.MeasureTheory.Integral.MeanInequalities
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import PDEResLib.Toolkit.MeasureTheory.Wasserstein.Basic
 
@@ -267,10 +264,10 @@ variable [PseudoEMetricSpace X] [BorelSpace X] [SecondCountableTopology X] [Stan
   {p : ℝ} [hp : Fact (1 ≤ p)]
 
 /-- The underlying probability measure. -/
-abbrev toMeasure (μ : WassersteinSpace p X) : Measure X := (show ProbabilityMeasure X from μ).1
+abbrev toMeasure (μ : WassersteinSpace p X) : Measure X := (show ProbabilityMeasure X from μ).val
 
 instance (μ : WassersteinSpace p X) : IsProbabilityMeasure μ.toMeasure :=
-  (show ProbabilityMeasure X from μ).2
+  (show ProbabilityMeasure X from μ).property
 
 instance : EMetricSpace (WassersteinSpace p X) where
   edist μ ν := wasserstein p μ.toMeasure ν.toMeasure

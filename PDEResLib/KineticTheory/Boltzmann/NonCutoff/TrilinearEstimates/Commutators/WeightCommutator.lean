@@ -1,9 +1,6 @@
 import PDEResLib.Toolkit.MeasureTheory.Lp.WeightedLpIntersection
-import PDEResLib.Toolkit.Calculus.Differentiation.TaylorSegment
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.Modulation
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.CollisionForm
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.GaussianTestBound
 
 /-! # The velocity-weight commutator of the perturbative collision form -/
 

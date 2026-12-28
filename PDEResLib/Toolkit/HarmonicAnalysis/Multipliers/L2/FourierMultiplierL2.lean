@@ -1,6 +1,4 @@
 import Mathlib.Analysis.Fourier.LpSpace
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 
 /-!
 # Bounded Fourier multipliers on `L²`
@@ -116,7 +114,7 @@ theorem norm_mulL2_sq (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) 
     ‖mulL2 s g‖ ^ 2 = ∫ x, ‖s.m x‖ ^ 2 * ‖g x‖ ^ 2 := by
   rw [norm_sq_eq_integral]
   refine integral_congr_ae ((coeFn_mulL2 s g).mono fun x hx ↦ ?_)
-  show ‖(mulL2 s g) x‖ ^ 2 = ‖s.m x‖ ^ 2 * ‖g x‖ ^ 2
+  change ‖(mulL2 s g) x‖ ^ 2 = ‖s.m x‖ ^ 2 * ‖g x‖ ^ 2
   rw [hx, norm_mul, mul_pow]
 
 /-- The Fourier multiplier `T_m g = 𝓕⁻ (m · 𝓕 g)` on `L²(V)`. -/

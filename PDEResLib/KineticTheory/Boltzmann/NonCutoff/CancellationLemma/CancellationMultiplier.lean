@@ -1,8 +1,6 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.BobylevFormula.FrequencyLocalization
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.AngularMoments
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.CancellationLemma.Cancellation
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.DyadicKineticFactor
-import PDEResLib.Toolkit.Calculus.Differentiation.RadialContraction
 
 /-!
 # Fourier multiplier for the low kinetic block in the cancellation term

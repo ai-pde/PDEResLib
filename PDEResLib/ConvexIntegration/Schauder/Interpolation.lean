@@ -226,7 +226,7 @@ theorem exists_interp_holder {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε 
   refine (eHolderNorm_le_interp hp hu1 hα1.le).trans ?_
   rw [coe_mul_add_coe_mul_ofReal hA _ _ hM]
   refine ENNReal.ofReal_le_ofReal ((rpow_mul_rpow_le_add (by positivity) (supNorm_nonneg _)
-    α.2 hα').trans ?_)
+    α.val_nonneg hα').trans ?_)
   have hsum : ∑ i : Fin (n + 1), supNorm (pd i u)
       ≤ ∑ _i : Fin (n + 1), ((ε / (n + 1) : ℝ≥0) * T + C₁ * M) := Finset.sum_le_sum fun i _ ↦ hS i
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum

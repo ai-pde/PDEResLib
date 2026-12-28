@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Dual.Characterization
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero.Rellich
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.HilbertBoundedSeqWeakSubseq
-import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 /-!
@@ -178,7 +177,7 @@ theorem HkZero.isCompactOperator_toLpCLM_of_one_le (hΩ : Bornology.IsBounded (�
     ((WkpSpace.inclusion ℝ μ Ω 2 F hk).comp (WkpZero μ Ω 2 k F).subtypeL).codRestrict _
       fun v ↦ by
         rw [mem_WkpZero_iff]
-        exact (mem_WkpZero_iff.1 v.2).of_le hk
+        exact (mem_WkpZero_iff.1 v.property).of_le hk
   have h : ⇑(HkZero.toLpCLM ℝ μ Ω k F) = HkZero.toLpCLM ℝ μ Ω 1 F ∘ I := by
     funext v
     exact (WkpSpace.toLp_inclusion (𝕜 := ℝ) hk (v : WkpSpace μ Ω 2 k F)).symm

@@ -50,12 +50,12 @@ theorem HasWeakTransportEquation.congr_ae {g₀ : Vel d × Vel d → ℝ} {g : �
   have hi {a b : Vel d × Vel d → ℝ} (hab : a =ᵐ[volume] b) (ψ : Vel d × Vel d → ℝ) :
       ∫ z, a z * ψ z = ∫ z, b z * ψ z :=
     integral_congr_ae (hab.mono fun z hz ↦ by simp only [hz])
-  have hl : ∫ t in Ioo 0 T, (∫ z, f t z * φ.1 z) * deriv η t =
-      ∫ t in Ioo 0 T, (∫ z, g t z * φ.1 z) * deriv η t :=
+  have hl : ∫ t in Ioo 0 T, (∫ z, f t z * φ.val z) * deriv η t =
+      ∫ t in Ioo 0 T, (∫ z, g t z * φ.val z) * deriv η t :=
     setIntegral_congr_ae measurableSet_Ioo ((ae_restrict_iff' measurableSet_Ioo).1
       (hfg.mono fun t ht ↦ by rw [hi ht]))
-  have hr : ∫ t in Ioo 0 T, (source t φ + ∫ z, f t z * transportDeriv φ.1 z) * η t =
-      ∫ t in Ioo 0 T, (source' t φ + ∫ z, g t z * transportDeriv φ.1 z) * η t :=
+  have hr : ∫ t in Ioo 0 T, (source t φ + ∫ z, f t z * transportDeriv φ.val z) * η t =
+      ∫ t in Ioo 0 T, (source' t φ + ∫ z, g t z * transportDeriv φ.val z) * η t :=
     setIntegral_congr_ae measurableSet_Ioo ((ae_restrict_iff' measurableSet_Ioo).1
       ((hfg.and hs).mono fun t ht ↦ by rw [hi ht.1, ht.2 φ]))
   rwa [hl, hr, hi h₀] at e
@@ -66,35 +66,35 @@ theorem HasWeakTransportEquation.mul_weight (h : HasWeakTransportEquation T f₀
     {w : Vel d × Vel d → ℝ} (hw : ContDiff ℝ ∞ w)
     (hf : ∀ᵐ t ∂volume.restrict (Ioo 0 T), LocallyIntegrable (f t) volume) :
     HasWeakTransportEquation T (fun z ↦ w z * f₀ z) (fun t z ↦ w z * f t z)
-      (fun t φ ↦ source t (phaseTestMul hw φ) + ∫ z, transportDeriv w z * f t z * φ.1 z) := by
+      (fun t φ ↦ source t (phaseTestMul hw φ) + ∫ z, transportDeriv w z * f t z * φ.val z) := by
   intro φ η hη hηc hτ
   have e := h (phaseTestMul hw φ) η hη hηc hτ
   have hwd : Differentiable ℝ w := hw.differentiable (by simp)
-  have hφd : Differentiable ℝ φ.1 := φ.2.1.differentiable (by simp)
+  have hφd : Differentiable ℝ φ.val := φ.property.1.differentiable (by simp)
   have hm (a : Vel d × Vel d → ℝ) :
-      ∫ z, a z * (phaseTestMul hw φ).1 z = ∫ z, w z * a z * φ.1 z :=
+      ∫ z, a z * (phaseTestMul hw φ).val z = ∫ z, w z * a z * φ.val z :=
     integral_congr_ae (ae_of_all _ fun z ↦ by simp only [phaseTestMul_apply]; ring)
   have h₂ : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
-      ∫ z, f t z * transportDeriv (phaseTestMul hw φ).1 z =
-        (∫ z, transportDeriv w z * f t z * φ.1 z) + ∫ z, w z * f t z * transportDeriv φ.1 z := by
+      ∫ z, f t z * transportDeriv (phaseTestMul hw φ).val z =
+        (∫ z, transportDeriv w z * f t z * φ.val z) + ∫ z, w z * f t z * transportDeriv φ.val z := by
     filter_upwards [hf] with t ht
-    have i₁ : Integrable (fun z ↦ transportDeriv w z * f t z * φ.1 z) volume :=
+    have i₁ : Integrable (fun z ↦ transportDeriv w z * f t z * φ.val z) volume :=
       (ht.integrable_smul_right_of_hasCompactSupport
-        ((contDiff_transportDeriv hw).continuous.mul φ.2.1.continuous) φ.2.2.mul_left).congr
+        ((contDiff_transportDeriv hw).continuous.mul φ.property.1.continuous) φ.property.2.mul_left).congr
         (ae_of_all _ fun z ↦ by simp only [smul_eq_mul, Pi.mul_apply]; ring)
-    have i₂ : Integrable (fun z ↦ w z * f t z * transportDeriv φ.1 z) volume :=
+    have i₂ : Integrable (fun z ↦ w z * f t z * transportDeriv φ.val z) volume :=
       (ht.integrable_smul_right_of_hasCompactSupport
-        (hw.continuous.mul φ.2.transportDeriv.1.continuous) φ.2.transportDeriv.2.mul_left).congr
+        (hw.continuous.mul φ.property.transportDeriv.1.continuous) φ.property.transportDeriv.2.mul_left).congr
         (ae_of_all _ fun z ↦ by simp only [smul_eq_mul, Pi.mul_apply]; ring)
     refine (integral_congr_ae (ae_of_all _ fun z ↦ ?_)).trans (integral_add i₁ i₂)
-    change f t z * transportDeriv (w * φ.1) z =
-      transportDeriv w z * f t z * φ.1 z + w z * f t z * transportDeriv φ.1 z
+    change f t z * transportDeriv (w * φ.val) z =
+      transportDeriv w z * f t z * φ.val z + w z * f t z * transportDeriv φ.val z
     rw [transportDeriv_mul hwd hφd]
     ring
   have hr : ∫ t in Ioo 0 T,
-      (source t (phaseTestMul hw φ) + ∫ z, f t z * transportDeriv (phaseTestMul hw φ).1 z) * η t =
-        ∫ t in Ioo 0 T, (source t (phaseTestMul hw φ) + (∫ z, transportDeriv w z * f t z * φ.1 z) +
-          ∫ z, w z * f t z * transportDeriv φ.1 z) * η t :=
+      (source t (phaseTestMul hw φ) + ∫ z, f t z * transportDeriv (phaseTestMul hw φ).val z) * η t =
+        ∫ t in Ioo 0 T, (source t (phaseTestMul hw φ) + (∫ z, transportDeriv w z * f t z * φ.val z) +
+          ∫ z, w z * f t z * transportDeriv φ.val z) * η t :=
     setIntegral_congr_ae measurableSet_Ioo ((ae_restrict_iff' measurableSet_Ioo).1
       (h₂.mono fun t ht ↦ by rw [ht, add_assoc]))
   simp only [hm] at e

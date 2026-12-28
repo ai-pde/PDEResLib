@@ -178,7 +178,7 @@ theorem avg_avg [CompleteSpace E] (hh : IsPeriodic h) (j : ι) : avg j (avg j h)
   funext x
   have : (fun t : ℝ ↦ avg j h (x + t • unitVec j)) = fun _ ↦ avg j h x := by
     funext t; exact avg_add_smul_unitVec hh x t
-  show ∫ t in Icc (0 : ℝ) 1, avg j h (x + t • unitVec j) = avg j h x
+  change ∫ t in Icc (0 : ℝ) 1, avg j h (x + t • unitVec j) = avg j h x
   rw [this]
   exact integral_Icc_const _
 

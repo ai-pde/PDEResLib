@@ -1,6 +1,3 @@
-import Mathlib.Topology.Semicontinuity.Basic
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.MeasureTheory.Integral.IntegrableOn
 import PDEResLib.OptimalTransport.CyclicalMonotone
 import PDEResLib.OptimalTransport.Existence
 
@@ -89,15 +86,15 @@ def CChain.single {Γ : Set (X × Y)} {q₀ : X × Y} (hq₀ : q₀ ∈ Γ) : CC
 /-- Appending a point of `Γ` to a chain. -/
 def CChain.snoc {Γ : Set (X × Y)} {q₀ : X × Y} (s : CChain Γ q₀) {q : X × Y} (hq : q ∈ Γ) :
     CChain Γ q₀ :=
-  ⟨s.1 + 1, Fin.snoc s.2.1 q, fun i ↦ by
+  ⟨s.1 + 1, Fin.snoc s.2.val q, fun i ↦ by
       refine Fin.lastCases ?_ (fun j ↦ ?_) i
       · rw [Fin.snoc_last]; exact hq
-      · rw [Fin.snoc_castSucc]; exact s.2.2.1 j,
-    by simpa [Fin.snoc] using s.2.2.2⟩
+      · rw [Fin.snoc_castSucc]; exact s.2.property.1 j,
+    by simpa [Fin.snoc] using s.2.property.2⟩
 
 /-- The **Rüschendorf potential**: the infimum of the chain values over chains in `Γ` from `q₀`. -/
 def cPotential (c : X × Y → ℝ) (Γ : Set (X × Y)) (q₀ : X × Y) (x : X) : ℝ :=
-  ⨅ s : CChain Γ q₀, cChainVal c s.2.1 x
+  ⨅ s : CChain Γ q₀, cChainVal c s.2.val x
 
 /-- The **`c`-transform** `φ^c(y) = inf_x (c(x, y) − φ(x))`. -/
 def cTransform (c : X × Y → ℝ) (φ : X → ℝ) (y : Y) : ℝ := ⨅ x, (c (x, y) - φ x)
@@ -105,15 +102,15 @@ def cTransform (c : X × Y → ℝ) (φ : X → ℝ) (y : Y) : ℝ := ⨅ x, (c 
 variable {c : X × Y → ℝ} {Γ : Set (X × Y)} {q₀ : X × Y} {M : ℝ}
 
 theorem neg_le_cChainVal (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
-    (hcM : ∀ z, c z ≤ M) (s : CChain Γ q₀) (x : X) : -M ≤ cChainVal c s.2.1 x := by
-  have h0 := cChainVal_start_nonneg hΓ s.2.2.1
-  have hsub := cChainVal_sub c s.2.1 x (s.2.1 0).1
-  have h1 := hc0 (x, (s.2.1 (Fin.last s.1)).2)
-  have h2 := hcM ((s.2.1 0).1, (s.2.1 (Fin.last s.1)).2)
+    (hcM : ∀ z, c z ≤ M) (s : CChain Γ q₀) (x : X) : -M ≤ cChainVal c s.2.val x := by
+  have h0 := cChainVal_start_nonneg hΓ s.2.property.1
+  have hsub := cChainVal_sub c s.2.val x (s.2.val 0).1
+  have h1 := hc0 (x, (s.2.val (Fin.last s.1)).2)
+  have h2 := hcM ((s.2.val 0).1, (s.2.val (Fin.last s.1)).2)
   linarith
 
 theorem bddBelow_cChainVal (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
-    (hcM : ∀ z, c z ≤ M) (x : X) : BddBelow (range fun s : CChain Γ q₀ ↦ cChainVal c s.2.1 x) :=
+    (hcM : ∀ z, c z ≤ M) (x : X) : BddBelow (range fun s : CChain Γ q₀ ↦ cChainVal c s.2.val x) :=
   ⟨-M, by rintro _ ⟨s, rfl⟩; exact neg_le_cChainVal hΓ hc0 hcM s x⟩
 
 theorem cPotential_le_single (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
@@ -139,11 +136,11 @@ theorem cPotential_le_add (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤
     (hcM : ∀ z, c z ≤ M) (hq₀ : q₀ ∈ Γ) {q : X × Y} (hq : q ∈ Γ) (x : X) :
     cPotential c Γ q₀ x ≤ cPotential c Γ q₀ q.1 + (c (x, q.2) - c q) := by
   have : Nonempty (CChain Γ q₀) := ⟨CChain.single hq₀⟩
-  have h : ∀ s : CChain Γ q₀, cPotential c Γ q₀ x - (c (x, q.2) - c q) ≤ cChainVal c s.2.1 q.1 := by
+  have h : ∀ s : CChain Γ q₀, cPotential c Γ q₀ x - (c (x, q.2) - c q) ≤ cChainVal c s.2.val q.1 := by
     intro s
     have h1 := ciInf_le (bddBelow_cChainVal hΓ hc0 hcM x) (s.snoc hq)
-    have h2 : cChainVal c (s.snoc hq).2.1 x = cChainVal c s.2.1 q.1 + (c (x, q.2) - c q) :=
-      cChainVal_snoc c s.2.1 q x
+    have h2 : cChainVal c (s.snoc hq).2.val x = cChainVal c s.2.val q.1 + (c (x, q.2) - c q) :=
+      cChainVal_snoc c s.2.val q x
     rw [h2] at h1
     change cPotential c Γ q₀ x ≤ _ at h1
     linarith
@@ -157,8 +154,8 @@ theorem cPotential_base (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c
   have : Nonempty (CChain Γ q₀) := ⟨CChain.single hq₀⟩
   refine le_antisymm ((cPotential_le_single hΓ hc0 hcM hq₀ q₀.1).trans_eq (sub_self _)) ?_
   refine le_ciInf fun s ↦ ?_
-  have h := cChainVal_start_nonneg hΓ s.2.2.1
-  rwa [s.2.2.2] at h
+  have h := cChainVal_start_nonneg hΓ s.2.property.1
+  rwa [s.2.property.2] at h
 
 theorem bddBelow_cTransform (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (y : Y) :
@@ -168,15 +165,15 @@ theorem bddBelow_cTransform (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 �
     rintro _ ⟨x, rfl⟩
     have h1 := hc0 (x, y)
     have h2 := cPotential_le hΓ hc0 hcM hq₀ x
-    show -M ≤ c (x, y) - cPotential c Γ q₀ x
+    change -M ≤ c (x, y) - cPotential c Γ q₀ x
     linarith
-  · have hE : IsEmpty (CChain Γ q₀) := ⟨fun s ↦ hq₀ (s.2.2.2 ▸ s.2.2.1 0)⟩
+  · have hE : IsEmpty (CChain Γ q₀) := ⟨fun s ↦ hq₀ (s.2.property.2 ▸ s.2.property.1 0)⟩
     refine ⟨-M, ?_⟩
     rintro _ ⟨x, rfl⟩
     have : cPotential c Γ q₀ x = 0 := Real.iInf_of_isEmpty _
     have h1 := hc0 (x, y)
     have h2 : 0 ≤ M := (hc0 (x, y)).trans (hcM (x, y))
-    show -M ≤ c (x, y) - cPotential c Γ q₀ x
+    change -M ≤ c (x, y) - cPotential c Γ q₀ x
     rw [this]; linarith
 
 /-- `φ(x) + φ^c(y) ≤ c(x, y)` everywhere. -/
@@ -256,7 +253,7 @@ theorem exists_dual_pair_of_bounded {c : X × Y → ℝ≥0} (hc : Continuous c)
         optimalCost (fun w ↦ (c w : ℝ≥0∞)) μ ν := by
   set cr : X × Y → ℝ := fun z ↦ (c z : ℝ) with hcr
   have hcrc : Continuous cr := NNReal.continuous_coe.comp hc
-  have hc0 : ∀ z, 0 ≤ cr z := fun z ↦ (c z).2
+  have hc0 : ∀ z, 0 ≤ cr z := fun z ↦ (c z).val_nonneg
   have hcM : ∀ z, cr z ≤ (M : ℝ) := fun z ↦ NNReal.coe_le_coe.mpr (hM z)
   -- an optimal coupling
   obtain ⟨π, hπ⟩ := exists_isOptimal (c := fun w ↦ (c w : ℝ≥0∞))

@@ -1,6 +1,4 @@
 import Mathlib.Analysis.InnerProductSpace.Dual
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 
 /-! # The interaction functional for bounded moment maps -/
 

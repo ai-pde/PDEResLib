@@ -1,10 +1,6 @@
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
-import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
-import Mathlib.Analysis.Normed.Operator.Compact.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Compact.GaussianKernelOperator
 
 /-!
@@ -585,9 +581,9 @@ theorem isCompactOperator_Top_of_continuous (hχc : Continuous χ) (hχs : HasCo
     obtain ⟨g, hg, rfl⟩ := hfA
     simp only [hU]
     have hy₀B : ‖(y₀ : G)‖ ≤ R := by
-      have := y₀.2; rwa [Metric.mem_closedBall, dist_zero_right] at this
+      have := y₀.property; rwa [Metric.mem_closedBall, dist_zero_right] at this
     have hyB : ‖(y : G)‖ ≤ R := by
-      have := y.2; rwa [Metric.mem_closedBall, dist_zero_right] at this
+      have := y.property; rwa [Metric.mem_closedBall, dist_zero_right] at this
     have hyy₀ : dist (y : G) (y₀ : G) < min δ₁ δ₂ := by rw [← Subtype.dist_eq]; exact hy
     have hd1 : dist (y : G) y₀ < δ₁ := hyy₀.trans_le (min_le_left _ _)
     have hd2 : dist (y₀ : G) y < δ₂ := by rw [dist_comm]; exact hyy₀.trans_le (min_le_right _ _)
@@ -726,7 +722,7 @@ theorem isCompactOperator_Top (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) (hK
     intro m
     have hcpt := isCompactOperator_Top_of_continuous (hχc m) (hχs m) (hχ1 m) (hKmcont m) (hKmc m)
     have heq := Top_mul_eq_comp ha haM (hχc m).measurable (hχ1 m) (hKmi m) (haχ m) (haχM m)
-    show IsCompactOperator (Top (haχ m) (haχM m) (hKmi m))
+    change IsCompactOperator (Top (haχ m) (haχM m) (hKmi m))
     rw [heq, ContinuousLinearMap.coe_comp]
     exact hcpt.clm_comp _
   -- operator-norm convergence `F m → T`

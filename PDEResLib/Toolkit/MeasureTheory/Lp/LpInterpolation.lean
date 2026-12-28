@@ -1,6 +1,4 @@
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-import Mathlib.MeasureTheory.Integral.MeanInequalities
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
 # Interpolation of `Lᵖ` norms

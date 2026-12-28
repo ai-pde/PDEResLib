@@ -34,7 +34,7 @@ theorem inner_testToLp_op {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V) 
 theorem exists_test_of_domain (f : S.preOp.domain) :
     ∃ (U : Sp n → St m) (hU : IsTest U), (f : L2 n m) = testToLp hU ∧
       S.preOp f = testToLp (IsTest.op S hU) := by
-  obtain ⟨U, hU, hf⟩ := f.2
+  obtain ⟨U, hU, hf⟩ := f.property
   refine ⟨U, hU, hf.symm, ?_⟩
   have : f = ⟨testToLp hU, ⟨U, hU, rfl⟩⟩ := Subtype.ext hf.symm
   rw [this, preOp_apply]

@@ -1,5 +1,3 @@
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.FiniteRank
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.TestFields
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Package
 
 /-!

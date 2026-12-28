@@ -233,7 +233,7 @@ instance instCompleteSpace : CompleteSpace (Solenoidal d s) :=
 def inclusion (h : t ≤ s) : Solenoidal d s →L[ℝ] Solenoidal d t :=
   (((VectorField.inclusion (d := d) h).restrictScalars ℝ).comp
     (solenoidal d s).subtypeL).codRestrict (solenoidal d t)
-    fun u ↦ ⟨u.2.1.inclusion, u.2.2.inclusion⟩
+    fun u ↦ ⟨u.property.1.inclusion, u.property.2.inclusion⟩
 
 /-- The inclusion `Hˢ_σ ⊂ Hᵗ_σ` is the inclusion `Hˢ ⊂ Hᵗ` on the underlying fields. -/
 @[simp] theorem coe_inclusion (h : t ≤ s) (u : Solenoidal d s) :
@@ -247,7 +247,7 @@ theorem inclusion_injective (h : t ≤ s) : Function.Injective (inclusion (d := 
 theorem denseRange_inclusion (h : t ≤ s) : DenseRange (inclusion (d := d) h) := by
   intro u
   have hmem : ∀ N, VectorField.proj N (u : VectorField d t) ∈ solenoidal d t :=
-    fun N ↦ ⟨u.2.1.proj N, u.2.2.proj N⟩
+    fun N ↦ ⟨u.property.1.proj N, u.property.2.proj N⟩
   have ht : Tendsto (fun N ↦ (⟨VectorField.proj N (u : VectorField d t), hmem N⟩ :
       Solenoidal d t)) atTop (𝓝 u) :=
     tendsto_subtype_rng.2 (VectorField.tendsto_proj _)

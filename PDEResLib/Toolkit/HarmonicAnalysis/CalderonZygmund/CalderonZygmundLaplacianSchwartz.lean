@@ -1,10 +1,5 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.AnnularCutoffMultiplier
-import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLpBound
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolClassZero
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolZeroKernelBounds
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.FourierCutoffApproxIdentity
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # The Calderón–Zygmund inequality for the Laplacian on Schwartz functions

@@ -1,8 +1,4 @@
-import PDEResLib.ConvexIntegration.Schauder.Basic
 import PDEResLib.ConvexIntegration.Schauder.InvLapAux3
-import PDEResLib.ConvexIntegration.Transport.SpaceTime
-import Mathlib.Analysis.Fourier.AddCircleMulti
-import Mathlib.Analysis.Calculus.SmoothSeries
 
 /-!
 # Schauder theory on the torus, VI: the inverse Laplacian

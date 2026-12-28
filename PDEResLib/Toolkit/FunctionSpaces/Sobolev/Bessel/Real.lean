@@ -363,7 +363,7 @@ instance instSeparableSpaceRealSubmodule :
 def realInclusion (h : t ≤ s) : realSubmodule E s ι →L[ℝ] realSubmodule E t ι :=
   (((inclusion (EuclideanSpace ℂ ι) (E := E) h).restrictScalars ℝ).comp
     (realSubmodule E s ι).subtypeL).codRestrict (realSubmodule E t ι)
-    fun u ↦ IsRealVector.inclusion h u.2
+    fun u ↦ IsRealVector.inclusion h u.property
 
 /-- If `t ≤ s`, then `(realInclusion h u : BesselPotentialSpace E (EuclideanSpace ℂ ι) t 2)`
 equals `inclusion _ h (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)`. -/
@@ -383,7 +383,7 @@ theorem denseRange_realInclusion (h : t ≤ s) :
     DenseRange (realInclusion (E := E) (ι := ι) h) := by
   intro u
   have hmem : ∀ R : ℝ, projSmooth _ R h (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) t 2) ∈
-      realSubmodule E s ι := fun R ↦ IsRealVector.projSmooth R h u.2
+      realSubmodule E s ι := fun R ↦ IsRealVector.projSmooth R h u.property
   have ht : Tendsto (fun R : ℝ ↦ realInclusion h ⟨_, hmem R⟩) atTop (𝓝 u) := by
     refine tendsto_subtype_rng.2 ?_
     simp only [coe_realInclusion, inclusion_projSmooth]
@@ -492,7 +492,7 @@ theorem not_finiteDimensional_realSubmodule [Nontrivial E] [Nonempty ι] :
     · have := congrArg (fun u : realSubmodule E s ι ↦
         component a (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)) hw
       simpa [w, hvc] using this
-    · show ⟪v n, v k⟫_ℝ = 0
+    · change ⟪v n, v k⟫_ℝ = 0
       rw [real_inner_eq_re_inner, hvo n k hnk, Complex.zero_re]
   intro hfd
   have := hli.finite

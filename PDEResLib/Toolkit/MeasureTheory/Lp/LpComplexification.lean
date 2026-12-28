@@ -1,5 +1,4 @@
 import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Complexification of real `Lp` classes

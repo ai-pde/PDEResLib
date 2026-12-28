@@ -1,6 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormCongr
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Sobolev functions: the predicate `MemWkp`

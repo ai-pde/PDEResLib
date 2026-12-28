@@ -1,6 +1,3 @@
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import PDEResLib.Toolkit.ODE.Flows.GlobalFlowRegularity
 import PDEResLib.Toolkit.ODE.Flows.ParameterFlowAlongSolution
 import PDEResLib.Toolkit.ODE.Dynamics.OmegaLimitPoint
 
@@ -304,7 +301,7 @@ theorem exists_flowBox (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) {p v : 
     by simp [hsymm0], fun y hy ↦ ?_, fun s t hs ht ↦ ?_⟩
   · have h1 : chart φ p v (H.symm y) = y := by rw [← hHcoe]; exact H.right_inv hy
     simp only [chart] at h1
-    show φ (-(H.symm y).2) y = p + (H.symm y).1 • v
+    change φ (-(H.symm y).2) y = p + (H.symm y).1 • v
     calc φ (-(H.symm y).2) y
         = φ (-(H.symm y).2) (φ (H.symm y).2 (p + (H.symm y).1 • v)) := by rw [h1]
       _ = p + (H.symm y).1 • v := by rw [hφ.group hF, neg_add_cancel, hφ.init]
@@ -318,9 +315,9 @@ theorem exists_flowBox (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) {p v : 
     rw [hH] at hli
     refine ⟨?_, ?_, ?_⟩
     · have := H.map_source hsrc; rwa [hH] at this
-    · show (H.symm (φ t (p + s • v))).1 = s
+    · change (H.symm (φ t (p + s • v))).1 = s
       rw [hli]
-    · show -(H.symm (φ t (p + s • v))).2 = -t
+    · change -(H.symm (φ t (p + s • v))).2 = -t
       rw [hli]
 
 /-- **Continuous return map on a transverse section through a periodic point.**  Let `φ` be a

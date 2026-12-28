@@ -1,8 +1,4 @@
 import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Algebra.MvPolynomial.Degrees
 
 /-!
 # Functions with a vanishing iterated derivative are polynomials

@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.SelfSimilar.Ansatz
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # The modified sound speed and the profile errors (BCGJVY Lemma 3.2, (2.18))

@@ -74,7 +74,7 @@ theorem stronglyMeasurable_of_measurable_dist {T F : Type*} [MeasurableSpace T]
     (hg : ∀ x, Measurable fun t ↦ dist (g t) x) : StronglyMeasurable g := by
   borelize F
   refine Measurable.stronglyMeasurable (measurable_of_isOpen fun U hU ↦ ?_)
-  choose r hr0 hrU using fun x : U ↦ Metric.isOpen_iff.1 hU x x.2
+  choose r hr0 hrU using fun x : U ↦ Metric.isOpen_iff.1 hU x x.property
   obtain ⟨S, hSc, hS⟩ := isOpen_iUnion_countable (fun x : U ↦ Metric.ball (x : F) (r x))
     fun _ ↦ Metric.isOpen_ball
   have hU' : U = ⋃ x ∈ S, Metric.ball (x : F) (r x) := by

@@ -299,7 +299,7 @@ theorem radial_harmonic_const (hn : 2 ≤ finrank ℝ E) {u : E → ℝ} (hu : C
   set w : ℝ → ℝ := fun r ↦ u (r • e₀)
   have hw : ContDiff ℝ 2 w := hu.comp (contDiff_id.smul contDiff_const)
   have huw : ∀ x, u x = w ‖x‖ := fun x ↦ by
-    show u x = u (‖x‖ • e₀)
+    change u x = u (‖x‖ • e₀)
     rw [hrad x, hrad (‖x‖ • e₀), norm_smul, he₀, mul_one, Real.norm_of_nonneg (norm_nonneg x)]
   -- the radial ODE `w''(r) + (n-1)w'(r)/r = 0` for `r > 0`
   have hode : ∀ r : ℝ, 0 < r → deriv (deriv w) r + ((n : ℝ) - 1) * deriv w r / r = 0 := by

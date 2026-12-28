@@ -186,7 +186,7 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
       ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
     have hDn : 0 ≤ D ^ n := pow_nonneg hD.le n
-    have hK0 : (0 : ℝ) ≤ K := K.2
+    have hK0 : (0 : ℝ) ≤ K := K.val_nonneg
     rw [div_mul_eq_mul_div, div_mul_eq_mul_div, mul_div_assoc']
     refine div_le_div_of_nonneg_right ?_ hnR.le
     nlinarith

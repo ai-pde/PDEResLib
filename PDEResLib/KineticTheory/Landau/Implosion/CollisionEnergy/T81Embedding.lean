@@ -1,6 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.L55Coords
-import PDEResLib.KineticTheory.Landau.Implosion.MicroCollision
-import PDEResLib.KineticTheory.Landau.Implosion.SliceEmbedding
 
 /-!
 # Theorem 8.1 (proof, part 1): coefficients and the weighted embeddings in `X`
@@ -201,7 +199,7 @@ theorem YkNormSq_lt_top (B : Background) {η : ℝ} {f : PhaseFn} (hf : IsPhaseR
       _ = _ := by rw [mul_pow]; ring
   have e2 : bracket X ^ η * (bracket X ^ p.1.abs) ^ 2 = bracket X ^ (η + 2 * p.1.abs) := by
     rw [Real.rpow_add hJ, ← pow_mul, ← Real.rpow_natCast]; push_cast; ring_nf
-  show bracket X ^ η * (Wt.φ X ^ p.1.abs * B'.Cs s X ^ p.2.abs * pdXV p.1 p.2 f X V) ^ 2 ≤
+  change bracket X ^ η * (Wt.φ X ^ p.1.abs * B'.Cs s X ^ p.2.abs * pdXV p.1 p.2 f X V) ^ 2 ≤
     M * (bracket X ^ (η + 2 * p.1.abs) * bracket V ^ 0 * pdXV p.1 p.2 f X V ^ 2)
   rw [← e2, pow_zero, mul_one, mul_pow]
   have := sq_nonneg (pdXV p.1 p.2 f X V)

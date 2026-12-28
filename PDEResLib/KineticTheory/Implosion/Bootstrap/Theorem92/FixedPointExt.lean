@@ -1,7 +1,6 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Theorem92.FixedPointConv
 import PDEResLib.KineticTheory.Implosion.Spaces.MacroLimit
 import PDEResLib.Toolkit.Calculus.Gluing.JointBorel
-import PDEResLib.Toolkit.Calculus.Gluing.LocalSmoothSeries
 
 /-!
 # The limit of the fixed-point iteration, extended smoothly to `s < 0`
@@ -423,7 +422,7 @@ theorem FPIter.tendsto_iteratedFDeriv_Winf (it : H.FPIter δ hR W1in Fmin Cb θ)
       iteratedFDeriv ℝ k (jointW (it.W (n + 1))) p - iteratedFDeriv ℝ k (jointW (it.W n)) p := by
     intro n
     rw [it.iteratedFDeriv_ext_nonneg jb n k hp]
-    show iteratedFDeriv ℝ k (fun q ↦ jointW (it.W (n + 1)) q - jointW (it.W n) q) p = _
+    change iteratedFDeriv ℝ k (fun q ↦ jointW (it.W (n + 1)) q - jointW (it.W n) q) p = _
     rw [jointW_sub_fpe, iteratedFDeriv_sub_apply
       ((it.contDiff_jointW (n + 1)).contDiffAt.of_le (by exact_mod_cast le_top))
       ((it.contDiff_jointW n).contDiffAt.of_le (by exact_mod_cast le_top))]
@@ -547,7 +546,7 @@ theorem FPIter.iteratedFDeriv_iterDtW_Winf_zero (it : H.FPIter δ hR W1in Fmin C
   have hloc := it.locSummable_ext hk hδ jb
   have e : iterDtW j (it.Winf jb) 0 = fun Y ↦ ∑' n, it.jet n j Y := by
     funext Y
-    show iteratedDeriv j (fun t ↦ ∑' n, it.ext jb n (t, Y)) 0 = _
+    change iteratedDeriv j (fun t ↦ ∑' n, it.ext jb n (t, Y)) 0 = _
     rw [iteratedDeriv_slice_tsum_of_loc (fun n ↦ it.contDiff_ext jb n) hloc j 0 Y]
     simp_rw [it.sJets_ext jb]
   rw [e, iteratedFDeriv_tsum_of_loc (fun n ↦ it.contDiff_jet n j)

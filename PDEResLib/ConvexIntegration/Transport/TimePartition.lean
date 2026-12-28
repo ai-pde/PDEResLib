@@ -1,5 +1,3 @@
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!

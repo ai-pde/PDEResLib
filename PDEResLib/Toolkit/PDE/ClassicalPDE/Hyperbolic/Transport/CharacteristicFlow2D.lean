@@ -1,7 +1,6 @@
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.ODE.Gronwall
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Transport.FirstOrderLocalExistence
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
@@ -214,7 +213,7 @@ theorem exists_localSolution_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ}
       simp only [hudef, this]
     have hdu : DifferentiableAt ℝ u p := hpu.differentiableAt one_ne_zero
     have hdu' : HasFDerivAt u (fderiv ℝ u p) (ψ (q.1, q.2)) := by
-      show HasFDerivAt u (fderiv ℝ u p) (ψ q)
+      change HasFDerivAt u (fderiv ℝ u p) (ψ q)
       rw [hψq]
       exact hdu.hasFDerivAt
     have hcomp : HasDerivAt (fun t ↦ u (ψ (q.1, t)))

@@ -96,7 +96,7 @@ theorem IsSmoothDecomposition.volume_lt_squareFunction_le {ψ : 𝓢(V, ℂ)}
   have hsub : {x | ENNReal.ofReal l < squareFunction ψ f x} ⊆
       {x | ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2} := fun x hx ↦ by
     have hx' : ENNReal.ofReal l ≤ squareFunction ψ f x := le_of_lt hx
-    show ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2
+    change ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2
     gcongr
   have hl0 : ENNReal.ofReal l ^ 2 ≠ 0 := pow_ne_zero 2 (ENNReal.ofReal_pos.mpr hl).ne'
   have hlt : ENNReal.ofReal l ^ 2 ≠ ∞ := ENNReal.pow_ne_top ENNReal.ofReal_ne_top

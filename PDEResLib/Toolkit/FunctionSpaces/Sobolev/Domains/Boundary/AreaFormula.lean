@@ -219,7 +219,7 @@ theorem _root_.ApproximatesLinearOn.ae_norm_fderiv_sub_le {A : E →L[ℝ] F} {�
     (hf' : ∀ x ∈ s, HasFDerivWithinAt f (f' x) s x) : ∀ᵐ x ∂μ.restrict s, ‖f' x - A‖₊ ≤ δ := by
   filter_upwards [Besicovitch.ae_tendsto_measure_inter_div μ s, ae_restrict_mem hs]
   intro x hx xs
-  apply ContinuousLinearMap.opNorm_le_bound _ δ.2 fun z ↦ ?_
+  apply ContinuousLinearMap.opNorm_le_bound _ δ.val_nonneg fun z ↦ ?_
   suffices H : ∀ ε, 0 < ε → ‖(f' x - A) z‖ ≤ (δ + ε) * (‖z‖ + ε) + ‖f' x - A‖ * ε by
     have :
       Tendsto (fun ε : ℝ ↦ ((δ : ℝ) + ε) * (‖z‖ + ε) + ‖f' x - A‖ * ε) (𝓝[>] 0)
@@ -551,7 +551,7 @@ private theorem sq_normDet_subtypeL_add_smulRight (hv : ℓ v = 1)
     fun h ↦ (InnerProductSpace.toDual_symm_apply).symm
   have hℓs : ∀ x : E, ℓ x = ⟪ℓs, x⟫ := fun x ↦ (InnerProductSpace.toDual_symm_apply).symm
   have hℓsn : ‖ℓs‖ = ‖ℓ‖ := (InnerProductSpace.toDual ℝ E).symm.norm_map ℓ
-  have haℓs : ⟪(a : E), ℓs⟫ = 0 := by rw [real_inner_comm, ← hℓs]; exact a.2
+  have haℓs : ⟪(a : E), ℓs⟫ = 0 := by rw [real_inner_comm, ← hℓs]; exact a.property
   -- `v = y + ‖ℓ‖⁻² ℓs` with `y ∈ ker ℓ`
   set s : ℝ := (‖ℓ‖ ^ 2)⁻¹
   have hy : v - s • ℓs ∈ LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) := by
@@ -653,7 +653,7 @@ theorem normDet_subtypeL_add_smulRight (hv : ℓ v = 1)
     fun h ↦ (InnerProductSpace.toDual_symm_apply).symm
   have hℓs : ∀ x : E, ℓ x = ⟪ℓs, x⟫ := fun x ↦ (InnerProductSpace.toDual_symm_apply).symm
   have hℓsn : ‖ℓs‖ = ‖ℓ‖ := (InnerProductSpace.toDual ℝ E).symm.norm_map ℓ
-  have haℓs : ⟪(a : E), ℓs⟫ = 0 := by rw [real_inner_comm, ← hℓs]; exact a.2
+  have haℓs : ⟪(a : E), ℓs⟫ = 0 := by rw [real_inner_comm, ← hℓs]; exact a.property
   -- `ψ = L ∘ π - ℓ` is the functional of `a - (1 + ⟪a, v⟫) ℓs`
   have hψ : L ∘L kerProjAlong ℓ hv - ℓ =
       InnerProductSpace.toDual ℝ E ((a : E) - (1 + ⟪(a : E), v⟫) • ℓs) := by
@@ -688,7 +688,7 @@ theorem normDet_subtypeL_add_smulRight_orthogonal {ν : E} (hν : ‖ν‖ = 1)
   have h0 : ⟪(((InnerProductSpace.toDual ℝ (LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ))).symm L :
       LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ)) : E), ν⟫ = 0 := by
     rw [real_inner_comm, ← innerSL_apply_apply]
-    exact ((InnerProductSpace.toDual ℝ (LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ))).symm L).2
+    exact ((InnerProductSpace.toDual ℝ (LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ))).symm L).property
   rw [← Real.sqrt_sq (LinearMap.normDet_nonneg _), sq_normDet_subtypeL_add_smulRight hv, h0,
     innerSL_apply_norm, hν]
   norm_num

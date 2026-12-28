@@ -1,6 +1,5 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Friedrichs
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
 import PDEResLib.Toolkit.Calculus.Cutoffs.EuclideanBallSmoothCutoff
 import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 

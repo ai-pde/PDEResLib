@@ -1,6 +1,4 @@
 import PDEResLib.Galerkin.ODE
-import PDEResLib.Galerkin.Compactness
-import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
 import PDEResLib.Galerkin.Tools
 import PDEResLib.Galerkin.Hyperbolic.FirstOrder.Form
 /-!

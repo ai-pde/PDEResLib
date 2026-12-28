@@ -1,5 +1,4 @@
 import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-! # The three estimates in the macroscopic interaction argument -/

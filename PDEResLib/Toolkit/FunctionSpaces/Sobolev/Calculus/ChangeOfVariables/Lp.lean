@@ -1,6 +1,5 @@
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 
 /-!
 # Lebesgue integrals and `Lᵖ` norms under nonlinear changes of variables

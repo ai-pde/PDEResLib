@@ -1,6 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Operator.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Equiv
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Symmetries of the Landau collision operator

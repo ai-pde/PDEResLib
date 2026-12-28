@@ -2,7 +2,6 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Linear
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 
 /-!
 # Radial powers `|x|^α` as Sobolev functions

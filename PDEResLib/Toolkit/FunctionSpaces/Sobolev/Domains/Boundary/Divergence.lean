@@ -126,7 +126,7 @@ private noncomputable def orthogonalKerEquiv (hℓ : ℓ ≠ 0) :
   left_inv q := by
     have hn : ‖ℓ‖ ≠ 0 := norm_ne_zero_iff.2 hℓ
     ext1
-    conv_rhs => rw [eq_smul_toDual_symm_of_mem_orthogonal hℓ q.2]
+    conv_rhs => rw [eq_smul_toDual_symm_of_mem_orthogonal hℓ q.property]
     simp only
     congr 1
     field_simp
@@ -137,7 +137,7 @@ private noncomputable def orthogonalKerEquiv (hℓ : ℓ ≠ 0) :
     field_simp
   norm_map' q := by
     have hn : 0 < ‖ℓ‖ := norm_pos_iff.2 hℓ
-    have hq := eq_smul_toDual_symm_of_mem_orthogonal hℓ q.2
+    have hq := eq_smul_toDual_symm_of_mem_orthogonal hℓ q.property
     change ‖‖ℓ‖⁻¹ * ℓ q‖ = ‖(q : E)‖
     conv_rhs => rw [hq]
     rw [norm_smul, LinearIsometryEquiv.norm_map, norm_mul, norm_inv, norm_norm, norm_div,

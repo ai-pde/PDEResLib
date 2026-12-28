@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.MaximumPrinciples.WeakMaximumPrinciple
-import Mathlib.Analysis.InnerProductSpace.Laplacian
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Invariance
 
 /-!

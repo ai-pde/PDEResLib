@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 
 /-!
 # Bounded `L²` functions with nonnegative Fourier transform have integrable Fourier transform

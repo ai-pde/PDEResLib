@@ -359,20 +359,20 @@ theorem value_eq_inv_card_of_cyclic_symmetry_single (hD : IsOpen D) (h0D : (0 : 
     intro p hp
     obtain ⟨i, hi, hiu⟩ := hpart p hp
     refine ⟨i - j₀, ?_, fun j hj ↦ ?_⟩
-    · show p ∈ edge (i - j₀ + j₀)
+    · change p ∈ edge (i - j₀ + j₀)
       rwa [sub_add_cancel]
     · have := hiu (j + j₀) hj
       rw [← this]
       simp
   have hRedge' : ∀ j, R ⁻¹' edge' j = edge' (j + 1) := by
     intro j
-    show R ⁻¹' edge (j + j₀) = edge (j + 1 + j₀)
+    change R ⁻¹' edge (j + j₀) = edge (j + 1 + j₀)
     rw [hRedge, add_right_comm]
   have hbc : ∀ j, ∀ p ∈ B \ V, U j p = (edge' j).indicator (fun _ ↦ (1 : ℝ)) p := by
     intro j p hp
     have hq : (⇑R)^[(j : ℕ)] p ∈ B \ V := iterate_mem_diff_of_preimage_eq hRB hRV hp _
     have hmem : p ∈ edge' j ↔ (⇑R)^[(j : ℕ)] p ∈ edge j₀ := by
-      show p ∈ edge (j + j₀) ↔ _
+      change p ∈ edge (j + j₀) ↔ _
       rw [← mem_preimage, preimage_iterate_of_cyclic hRedge, Fin.ofNat_val_eq_self, add_comm]
     by_cases hpe : p ∈ edge' j
     · rw [indicator_of_mem hpe]

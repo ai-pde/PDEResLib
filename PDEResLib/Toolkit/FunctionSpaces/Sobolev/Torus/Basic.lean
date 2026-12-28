@@ -1,6 +1,4 @@
 import Mathlib.Analysis.Fourier.AddCircleMulti
-import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Sobolev spaces `Hˢ(𝕋ᵈ)` on the torus, via Fourier coefficients

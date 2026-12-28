@@ -1,6 +1,5 @@
 import PDEResLib.EllipticRegularity.Geometry
 import Mathlib.MeasureTheory.Integral.Average
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Affine changes of variables

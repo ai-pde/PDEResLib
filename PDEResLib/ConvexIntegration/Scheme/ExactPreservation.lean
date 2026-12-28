@@ -1,7 +1,6 @@
 import PDEResLib.ConvexIntegration.Scheme.LpScheme
 import PDEResLib.ConvexIntegration.Transport.InitialData
 import PDEResLib.ConvexIntegration.Transport.CorollaryTools
-import PDEResLib.ConvexIntegration.Operators.DivergenceAlgebra
 import PDEResLib.ConvexIntegration.Transport.SmoothFamilies
 
 /-!

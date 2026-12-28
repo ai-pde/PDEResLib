@@ -1,8 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Sphere
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Basic
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.MeasureTheory.Integral.Average
 
 /-!
 # The mean value property for harmonic and subharmonic functions

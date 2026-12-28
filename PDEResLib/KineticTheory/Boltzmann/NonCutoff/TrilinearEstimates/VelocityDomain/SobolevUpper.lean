@@ -1,8 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.Real
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.MaxwellSobolevUpper
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.MaxwellKernel
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.WeightTransfer
 
 /-! # The weighted Sobolev upper bound in Proposition 2.2 -/
 

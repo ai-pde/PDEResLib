@@ -1,5 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.Linearized
-import Mathlib.Analysis.Calculus.MeanValue
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.Bracket
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 

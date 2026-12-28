@@ -557,7 +557,7 @@ theorem exists_besovEnergy_le (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s)
   obtain ⟨Cb, hCb, hblock⟩ := exists_blockEnergy_le a χ hs
   obtain ⟨K, hK, hcomm⟩ := exists_tsum_blockComm_le χ a hs
   refine ⟨Cb + 2 * K, by positivity, fun {T w} h t ht ↦ ?_⟩
-  have hreal : ∀ τ, IsRealVector (w τ : 𝐇[n, m] s) := fun τ ↦ (w τ).2
+  have hreal : ∀ τ, IsRealVector (w τ : 𝐇[n, m] s) := fun τ ↦ (w τ).property
   set W : ℕ → ℝ≥0∞ := fun j ↦ Besov.Cutoff.weight s j ^ 2 with hW
   have hWne : ∀ j, W j ≠ ⊤ := fun j ↦
     ENNReal.pow_ne_top (by simp [Besov.Cutoff.weight])

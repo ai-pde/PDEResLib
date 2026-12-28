@@ -1,7 +1,5 @@
 import Mathlib.Analysis.Normed.Operator.Compact.FredholmAlternative
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Topology.MetricSpace.HausdorffDistance
-import Mathlib.Topology.Sequences
 
 /-!
 # Riesz–Schauder theory for compact operators
@@ -315,12 +313,12 @@ private theorem rs_finiteDimensional_ker [CompleteSpace 𝕜] (hK : IsCompactOpe
   refine FiniteDimensional.of_isCompact_closedBall₀ 𝕜 one_pos
     (hpre.of_isClosed_subset isClosed_closedBall fun x hx ↦ ?_)
   have hx1 : ‖(x : X)‖ ≤ 1 := by simpa using hx
-  have hSx : S (x : X) = 0 := x.2
+  have hSx : S (x : X) = 0 := x.property
   have hKx : K (x : X) = ν • (x : X) := by
     have : K (x : X) - ν • (x : X) = 0 := by simpa [hS] using hSx
     exact sub_eq_zero.1 this
   have hmem : K (x : X) ∈ Kc := hKc' ⟨x, mem_closedBall_zero_iff.2 hx1, rfl⟩
-  show (x : X) ∈ ν⁻¹ • Kc
+  change (x : X) ∈ ν⁻¹ • Kc
   have : (x : X) = ν⁻¹ • K (x : X) := by rw [hKx, smul_smul, inv_mul_cancel₀ hν, one_smul]
   rw [this]
   exact Set.smul_mem_smul_set hmem
@@ -528,8 +526,8 @@ theorem finite_spectrum_inter (hT : IsCompactOperator T) {ε : ℝ} (hε : 0 < �
   let e := Set.Infinite.natEmbedding s hinf
   set μs : ℕ → 𝕜 := fun i ↦ (e i : 𝕜) with hμs
   have hinj : Function.Injective μs := fun i j h ↦ e.injective (Subtype.ext h)
-  have hspec : ∀ i, μs i ∈ spectrum 𝕜 T := fun i ↦ (e i).2.1
-  have hge : ∀ i, ε ≤ ‖μs i‖ := fun i ↦ (e i).2.2
+  have hspec : ∀ i, μs i ∈ spectrum 𝕜 T := fun i ↦ (e i).property.1
+  have hge : ∀ i, ε ≤ ‖μs i‖ := fun i ↦ (e i).property.2
   have hne : ∀ i, μs i ≠ 0 := fun i h ↦ by
     have := hge i; rw [h, norm_zero] at this; linarith
   have hev : ∀ i, ∃ v : X, T v = μs i • v ∧ v ≠ 0 := by

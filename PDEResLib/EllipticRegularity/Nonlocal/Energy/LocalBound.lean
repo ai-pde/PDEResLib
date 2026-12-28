@@ -1,5 +1,4 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.Iteration
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Regularity.DivergenceForm.DeGiorgiIterationLemma
 
 /-!
 # Local boundedness with tail at unit scale

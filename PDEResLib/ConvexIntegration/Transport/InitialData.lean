@@ -296,7 +296,7 @@ theorem isClassicalDefectSolution_residualDefect (hρ : IsSmoothPeriodic ρ₀)
     have hres := isSmoothPeriodic_residual hρ hu
     have hd := div_antidiv_of_integral_eq_zero (hres.periodic t)
       ((hres.contDiff_slice t).of_le (by simp)) (h0 t)
-    show _ = -div (-antidiv (residual ρ₀ u₀ t)) x
+    change _ = -div (-antidiv (residual ρ₀ u₀ t)) x
     rw [div_neg', Pi.neg_apply, neg_neg, hd]
     rfl
   divFree := hdiv

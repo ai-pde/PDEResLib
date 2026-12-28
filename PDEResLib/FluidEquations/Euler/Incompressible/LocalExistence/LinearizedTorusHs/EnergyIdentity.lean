@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.VectorField
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
-import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # The `L²` energy identity for `Hˢ`-valued primitives

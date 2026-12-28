@@ -58,7 +58,7 @@ def kernelPair (R : ℝ) (p : E × E) : ℝ := poissonKernel R p.1 p.2
 /-- The kernel is `C²` off the diagonal. -/
 theorem contDiffOn_kernelPair {R : ℝ} (hR : 0 < R) :
     ContDiffOn ℝ 2 (kernelPair R) (diagonal E)ᶜ := by
-  show ContDiffOn ℝ 2 (fun p : E × E ↦
+  change ContDiffOn ℝ 2 (fun p : E × E ↦
     (R ^ 2 - ‖p.1‖ ^ 2) / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * R *
       ‖p.1 - p.2‖ ^ finrank ℝ E)) _
   have hnum : ContDiff ℝ 2 (fun p : E × E ↦ R ^ 2 - ‖p.1‖ ^ 2) :=
@@ -549,7 +549,7 @@ theorem continuousOn_poissonIntegral_extension (hn : 2 ≤ finrank ℝ E) {R : �
       rw [mem_ball, not_lt] at hxb
       exact mem_sphere.mpr (le_antisymm hx hxb)
     have hux : u x = φ x := by simp only [hudef, ite_eq_right hxb]
-    show Tendsto u (𝓝[closedBall (0 : E) R] x) (𝓝 (u x))
+    change Tendsto u (𝓝[closedBall (0 : E) R] x) (𝓝 (u x))
     rw [hux, ← ball_union_sphere, nhdsWithin_union]
     refine Tendsto.sup ?_ ?_
     · refine (tendsto_poissonIntegral hn hR hφ hxs).congr' ?_

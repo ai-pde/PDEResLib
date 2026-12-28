@@ -1,8 +1,6 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundHormanderCondition
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
-import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.HomogeneousKernelAnnulusBounds
 import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszKernelWeakGradient
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
 
 /-!
 # Hölder estimate for singular integrals on the whole space
@@ -141,8 +139,8 @@ theorem setIntegral_closedBall_eq_zero_of_sphere {K : V → ℂ} (hK : Integrabl
   set G : V → ℂ := (closedBall (0 : V) R).indicator K with hGdef
   have hGi : Integrable G := hK.indicator measurableSet_closedBall
   -- the function on the product space
-  set F : sphere (0 : V) 1 × Ioi (0 : ℝ) → ℂ := fun p ↦ G (p.2.1 • (p.1 : V)) with hFdef
-  have hcomp : ∀ x : ({(0 : V)}ᶜ : Set V), F (homeomorphUnitSphereProd V x) = G x.1 := by
+  set F : sphere (0 : V) 1 × Ioi (0 : ℝ) → ℂ := fun p ↦ G (p.2.val • (p.1 : V)) with hFdef
+  have hcomp : ∀ x : ({(0 : V)}ᶜ : Set V), F (homeomorphUnitSphereProd V x) = G x.val := by
     intro x
     simp only [hFdef]
     have := congrArg Subtype.val ((homeomorphUnitSphereProd V).symm_apply_apply x)
@@ -152,12 +150,12 @@ theorem setIntegral_closedBall_eq_zero_of_sphere {K : V → ℂ} (hK : Integrabl
       ((volume : Measure V).toSphere.prod (Measure.volumeIoiPow (Module.finrank ℝ V - 1))) := by
     rw [← (volume : Measure V).measurePreserving_homeomorphUnitSphereProd.integrable_comp_emb
       (Homeomorph.measurableEmbedding _)]
-    have : (F ∘ homeomorphUnitSphereProd V) = fun x : ({(0 : V)}ᶜ : Set V) ↦ G x.1 := by
+    have : (F ∘ homeomorphUnitSphereProd V) = fun x : ({(0 : V)}ᶜ : Set V) ↦ G x.val := by
       funext x; exact hcomp x
     rw [this]
     exact (integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl).1 hGi.integrableOn
   calc ∫ z in closedBall (0 : V) R, K z = ∫ z, G z := (integral_indicator measurableSet_closedBall).symm
-    _ = ∫ x : ({(0 : V)}ᶜ : Set V), G x.1 ∂((volume : Measure V).comap (↑)) := by
+    _ = ∫ x : ({(0 : V)}ᶜ : Set V), G x.val ∂((volume : Measure V).comap (↑)) := by
         rw [integral_subtype_comap (measurableSet_singleton _).compl G, restrict_compl_singleton]
     _ = ∫ p, F p ∂((volume : Measure V).toSphere.prod
           (Measure.volumeIoiPow (Module.finrank ℝ V - 1))) := by
@@ -169,20 +167,20 @@ theorem setIntegral_closedBall_eq_zero_of_sphere {K : V → ℂ} (hK : Integrabl
     _ = 0 := by
         refine integral_eq_zero_of_ae (Eventually.of_forall fun r ↦ ?_)
         simp only [Pi.zero_apply, hFdef]
-        have hr : (0 : ℝ) < r.1 := r.2
-        by_cases hrR : r.1 ≤ R
-        · have hmem : ∀ u : sphere (0 : V) 1, r.1 • (u : V) ∈ closedBall (0 : V) R := by
+        have hr : (0 : ℝ) < r.val := r.property
+        by_cases hrR : r.val ≤ R
+        · have hmem : ∀ u : sphere (0 : V) 1, r.val • (u : V) ∈ closedBall (0 : V) R := by
             intro u
             rw [mem_closedBall_zero_iff, norm_smul, Real.norm_eq_abs, abs_of_pos hr,
-              mem_sphere_zero_iff_norm.1 u.2, mul_one]
+              mem_sphere_zero_iff_norm.1 u.property, mul_one]
             exact hrR
           simp only [hGdef]
           simp_rw [indicator_of_mem (hmem _)]
-          exact hS r.1 hr
-        · have hmem : ∀ u : sphere (0 : V) 1, r.1 • (u : V) ∉ closedBall (0 : V) R := by
+          exact hS r.val hr
+        · have hmem : ∀ u : sphere (0 : V) 1, r.val • (u : V) ∉ closedBall (0 : V) R := by
             intro u hu
             rw [mem_closedBall_zero_iff, norm_smul, Real.norm_eq_abs, abs_of_pos hr,
-              mem_sphere_zero_iff_norm.1 u.2, mul_one] at hu
+              mem_sphere_zero_iff_norm.1 u.property, mul_one] at hu
             exact hrR hu
           simp only [hGdef]
           simp_rw [indicator_of_notMem (hmem _)]

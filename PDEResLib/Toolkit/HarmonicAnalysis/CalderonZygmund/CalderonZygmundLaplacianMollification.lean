@@ -2,9 +2,6 @@ import PDEResLib.Toolkit.MeasureTheory.Lp.NormCongr
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSecondDerivative
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSchwartz
 import PDEResLib.Toolkit.MeasureTheory.Convolution.Mollifier
-import Mathlib.Analysis.Calculus.BumpFunction.Normed
-import Mathlib.Analysis.Calculus.ContDiff.Convolution
-import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 
 /-!
 # The Calderón–Zygmund inequality for the Laplacian: from Schwartz functions to `C²_c`

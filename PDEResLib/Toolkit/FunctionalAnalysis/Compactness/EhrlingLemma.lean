@@ -1,9 +1,5 @@
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
-import Mathlib.Topology.MetricSpace.Bounded
-import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Order.Filter.AtTopBot.Archimedean
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 
 /-!

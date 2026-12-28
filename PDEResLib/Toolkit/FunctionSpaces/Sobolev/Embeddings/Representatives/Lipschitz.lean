@@ -1,4 +1,3 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.Holder
 
 /-!

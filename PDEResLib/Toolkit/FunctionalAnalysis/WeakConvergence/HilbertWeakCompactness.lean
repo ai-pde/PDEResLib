@@ -154,11 +154,11 @@ private lemma bdd_seq_step3_diagonal
     | succ n _ ih =>
       obtain ⟨σ, hσ, heq⟩ := ih
       refine ⟨σ ∘ pick (τs n) n, hσ.comp (pick_spec (τs n) n).1, ?_⟩
-      show τs n ∘ pick (τs n) n = τs m ∘ (σ ∘ pick (τs n) n)
+      change τs n ∘ pick (τs n) n = τs m ∘ (σ ∘ pick (τs n) n)
       rw [heq]; rfl
   refine ⟨fun k ↦ τs k k, ?_, ?_⟩
   · refine strictMono_nat_of_lt_succ (fun k ↦ ?_)
-    show τs k (pick (τs k) k (k+1)) > τs k k
+    change τs k (pick (τs k) k (k+1)) > τs k k
     exact τs_mono k (lt_of_lt_of_le (Nat.lt_succ_self k)
       ((pick_spec (τs k) k).1.id_le (k+1)))
   · intro i
@@ -170,7 +170,7 @@ private lemma bdd_seq_step3_diagonal
     refine ⟨max N (i+1), fun k hk ↦ ?_⟩
     obtain ⟨σ, hσ_mono, hσ_eq⟩ := refines (i+1) k (le_of_max_le_right hk)
     have h_phi : τs k k = τs i (pick (τs i) i (σ k)) := by
-      show τs k k = (τs i ∘ pick (τs i) i) (σ k); rw [hσ_eq]; rfl
+      change τs k k = (τs i ∘ pick (τs i) i) (σ k); rw [hσ_eq]; rfl
     rw [show (fun k ↦ τs k k) k = τs k k from rfl, h_phi]
     exact hN (σ k) ((le_of_max_le_left hk).trans (hσ_mono.id_le k))
 
@@ -336,7 +336,7 @@ private lemma bdd_seq_step6_weak_conv
             B.repr v i * (inner ℝ (x (subseq k)) (B i) - inner ℝ a (B i))) +
         inner ℝ (x (subseq k) - a) r_N := by
     rw [← inner_sub_left]
-    have h_v_split : v = v_N + r_N := by show v = v_N + (v - v_N); abel
+    have h_v_split : v = v_N + r_N := by change v = v_N + (v - v_N); abel
     conv_lhs => rw [h_v_split]
     rw [inner_add_right, hv_N, inner_sum]
     refine congrArg (· + _) (Finset.sum_congr rfl fun i _ ↦ ?_)

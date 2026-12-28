@@ -1,7 +1,4 @@
-import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.Radial
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.Tail
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 
 /-!
 # The barrier function

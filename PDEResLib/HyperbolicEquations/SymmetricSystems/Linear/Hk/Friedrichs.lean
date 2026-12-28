@@ -1,6 +1,5 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Mollifier
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Energy
-import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.L2.Friedrichs
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Rellich
 
 /-!

@@ -327,7 +327,7 @@ theorem contDiff_aC {W : MacroField} (hW : ContDiff ℝ ∞ W) (α : MI) (i : Fi
 /-- If `W` is smooth, then `Gt Wt B' s W α` is jointly smooth. -/
 theorem sm_Gt (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ ∞ W) (α : MI) :
     Sm (Gt Wt B' s W α) := by
-  show ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ ∑ i, aC Wt W α i p.1 * B'.basis i s p.1 p.2)
+  change ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ ∑ i, aC Wt W α i p.1 * B'.basis i s p.1 p.2)
   exact ContDiff.sum fun i _ ↦ ((contDiff_aC Wt hW α i).comp contDiff_fst).mul
     (FMAux.sm_basis B' i s)
 
@@ -335,9 +335,9 @@ theorem sm_Gt (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ �
 theorem rem_eq (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ ∞ W) (α : MI) :
     (fun X V ↦ B'.Dab Wt s α 0 (B'.FM s W) X V - Gt Wt B' s W α X V) = fun X V ↦
       ∑ i : Fin 5, ∑ j : Fin (partsNR (lX α)).length,
-        (Wt.φ X ^ ((partsNR (lX α))[j.1]).1.length *
-          dXL ((partsNR (lX α))[j.1]).1 (FMAux.wc W i) X) *
-        B'.Dab Wt s (cnt ((partsNR (lX α))[j.1]).2) 0 (B'.basis i s) X V := by
+        (Wt.φ X ^ ((partsNR (lX α))[j.val]).1.length *
+          dXL ((partsNR (lX α))[j.val]).1 (FMAux.wc W i) X) *
+        B'.Dab Wt s (cnt ((partsNR (lX α))[j.val]).2) 0 (B'.basis i s) X V := by
   funext X V
   have hS : ∀ i, Sm (mulX (FMAux.wc W i) (B'.basis i s)) := fun i ↦
     (FMAux.sm_basis B' i s).mulX (FMAux.contDiff_wc hW i)
@@ -376,15 +376,15 @@ theorem ft_rem_le (α : MI) : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → 
   have hΨ : ∀ (i : Fin 5) (t : MI), Sm (B'.Dab Wt s t 0 (B'.basis i s)) := fun i t ↦
     SpAux.contDiff_Dab B' Wt s t 0 (FMAux.sm_basis B' i s)
   have hterm : ∀ (i : Fin 5) (j : Fin P.length),
-      |freeTransport (fun Y W' ↦ (Wt.φ Y ^ (P[j.1]).1.length * dXL (P[j.1]).1 (FMAux.wc W i) Y) *
-        B'.Dab Wt s (cnt (P[j.1]).2) 0 (B'.basis i s) Y W') X V| ≤ A * E * kerW B' s N X V := by
+      |freeTransport (fun Y W' ↦ (Wt.φ Y ^ (P[j.val]).1.length * dXL (P[j.val]).1 (FMAux.wc W i) Y) *
+        B'.Dab Wt s (cnt (P[j.val]).2) 0 (B'.basis i s) Y W') X V| ≤ A * E * kerW B' s N X V := by
     intro i j
-    obtain ⟨-, h2, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem j.2)
+    obtain ⟨-, h2, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem j.isLt)
     rw [length_lX] at h3
     have hab := congrArg MI.abs h2
     rw [miabs_add, miabs_cnt, miabs_cnt, cnt_lX] at hab
-    set t := (P[j.1]).1
-    set β := cnt (P[j.1]).2
+    set t := (P[j.val]).1
+    set β := cnt (P[j.val]).2
     have hβ : β.abs + 1 ≤ m + 1 := by simp only [β]; rw [miabs_cnt]; omega
     rw [ft_mulX (hβc i t) (hΨ i β)]
     have e1 : |fderiv ℝ (fun Y ↦ Wt.φ Y ^ t.length * dXL t (FMAux.wc W i) Y) X V| ≤
@@ -421,25 +421,25 @@ theorem ft_rem_le (α : MI) : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → 
           ((3 * (m * C1 + 1) * Kb + Kf) * E) := by gcongr
       _ = A * E * kerW B' s N X V := by simp only [A]; field_simp
   have hsm : ∀ i, Sm (fun Y W' ↦ ∑ j : Fin P.length,
-      (Wt.φ Y ^ (P[j.1]).1.length * dXL (P[j.1]).1 (FMAux.wc W i) Y) *
-        B'.Dab Wt s (cnt (P[j.1]).2) 0 (B'.basis i s) Y W') := fun i ↦ by
-    show ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ ∑ j : Fin P.length,
-      (Wt.φ p.1 ^ (P[j.1]).1.length * dXL (P[j.1]).1 (FMAux.wc W i) p.1) *
-        B'.Dab Wt s (cnt (P[j.1]).2) 0 (B'.basis i s) p.1 p.2)
+      (Wt.φ Y ^ (P[j.val]).1.length * dXL (P[j.val]).1 (FMAux.wc W i) Y) *
+        B'.Dab Wt s (cnt (P[j.val]).2) 0 (B'.basis i s) Y W') := fun i ↦ by
+    change ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ ∑ j : Fin P.length,
+      (Wt.φ p.1 ^ (P[j.val]).1.length * dXL (P[j.val]).1 (FMAux.wc W i) p.1) *
+        B'.Dab Wt s (cnt (P[j.val]).2) 0 (B'.basis i s) p.1 p.2)
     exact ContDiff.sum fun j _ ↦ ((hβc i _).comp contDiff_fst).mul (hΨ i _)
   rw [rem_eq Wt B' s hW α, ft_finsum _ hsm]
   have hP : (P.length : ℝ) ≤ 2 ^ m := by
     have := CrossAux.parts_card (lX α); rwa [length_lX] at this
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   calc ∑ i : Fin 5, |freeTransport (fun Y W' ↦ ∑ j : Fin P.length,
-        (Wt.φ Y ^ (P[j.1]).1.length * dXL (P[j.1]).1 (FMAux.wc W i) Y) *
-          B'.Dab Wt s (cnt (P[j.1]).2) 0 (B'.basis i s) Y W') X V|
+        (Wt.φ Y ^ (P[j.val]).1.length * dXL (P[j.val]).1 (FMAux.wc W i) Y) *
+          B'.Dab Wt s (cnt (P[j.val]).2) 0 (B'.basis i s) Y W') X V|
       ≤ ∑ _i : Fin 5, ∑ _j : Fin P.length, A * E * kerW B' s N X V := by
         refine Finset.sum_le_sum fun i _ ↦ ?_
         rw [ft_finsum (F := fun (j : Fin P.length) Y W' ↦
-          (Wt.φ Y ^ (P[j.1]).1.length * dXL (P[j.1]).1 (FMAux.wc W i) Y) *
-            B'.Dab Wt s (cnt (P[j.1]).2) 0 (B'.basis i s) Y W') _
-          (fun j ↦ (hΨ i (cnt (P[j.1]).2)).mulX (hβc i (P[j.1]).1))]
+          (Wt.φ Y ^ (P[j.val]).1.length * dXL (P[j.val]).1 (FMAux.wc W i) Y) *
+            B'.Dab Wt s (cnt (P[j.val]).2) 0 (B'.basis i s) Y W') _
+          (fun j ↦ (hΨ i (cnt (P[j.val]).2)).mulX (hβc i (P[j.val]).1))]
         exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ hterm i j)
     _ = 5 * P.length * (A * E * kerW B' s N X V) := by simp [Finset.sum_const]; ring
     _ ≤ 5 * 2 ^ m * (A * E * kerW B' s N X V) := by

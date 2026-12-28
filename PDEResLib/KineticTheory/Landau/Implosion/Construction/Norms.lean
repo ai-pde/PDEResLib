@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.DerivAux
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarForcing
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.RegularFM
 import PDEResLib.KineticTheory.Implosion.Spaces.MacroPointwise
 import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Comparison
 

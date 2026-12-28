@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.Geometry
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.BobylevFormula.KineticFactor
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.KernelClasses
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.WeakForm.SignedForm

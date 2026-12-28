@@ -655,7 +655,7 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
       fderiv ℝ f X (EuclideanSpace.single j 1) * (cA B' s j i l X * Gm Wt B' s η α g l X) := by
     intro X
     have e1 : dXL (lX α) (wT W (some j, i)) X = fderiv ℝ f X (EuclideanSpace.single j 1) := by
-      show dXL (lX α) (dXL [j] c) X = _
+      change dXL (lX α) (dXL [j] c) X = _
       rw [← dXL_append_ml, dXL_perm hc (List.perm_append_singleton j (lX α)) X]
       rfl
     rw [e1, hn0 X]

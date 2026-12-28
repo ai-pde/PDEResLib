@@ -175,15 +175,15 @@ noncomputable def mixedBilin [NeZero d] (A : EllipticCoeffs d lam Lam) (hlam : 0
           map_add' := mixedForm_add_right A hcm hc u
           map_smul' := fun r v ↦ mixedForm_smul_right A c r u v }
       map_add' := fun u u' ↦ LinearMap.ext fun v ↦ by
-        show mixedForm A c (u + u') v = mixedForm A c u v + mixedForm A c u' v
+        change mixedForm A c (u + u') v = mixedForm A c u v + mixedForm A c u' v
         rw [mixedForm_comm, mixedForm_add_right A hcm hc, mixedForm_comm A c v u,
           mixedForm_comm A c v u']
       map_smul' := fun r u ↦ LinearMap.ext fun v ↦ by
-        show mixedForm A c (r • u) v = r * mixedForm A c u v
+        change mixedForm A c (r • u) v = r * mixedForm A c u v
         rw [mixedForm_comm, mixedForm_smul_right, mixedForm_comm A c v u] }
     (Lam + C₁)
     (fun u v ↦ by
-      show ‖mixedForm A c u v‖ ≤ _
+      change ‖mixedForm A c u v‖ ≤ _
       rw [Real.norm_eq_abs]
       exact abs_mixedForm_le A hlam hcm hc u v)
 

@@ -1,5 +1,3 @@
-import Mathlib.Algebra.Field.Periodic
-import Mathlib.Analysis.Calculus.Deriv.Shift
 import PDEResLib.Toolkit.ODE.Dynamics.Stability
 import PDEResLib.Toolkit.ODE.Dynamics.OmegaLimitSet
 import PDEResLib.Toolkit.ODE.Existence.LocallyLipschitzUniqueness

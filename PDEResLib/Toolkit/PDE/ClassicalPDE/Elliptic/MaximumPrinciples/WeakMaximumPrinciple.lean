@@ -2,7 +2,6 @@ import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Order.CompletePartialOrder
 
 /-!
 # The Weak Maximum Principle for Second-Order Elliptic Operators

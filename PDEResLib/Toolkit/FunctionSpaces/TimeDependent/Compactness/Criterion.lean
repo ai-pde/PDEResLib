@@ -139,7 +139,7 @@ theorem totallyBounded_of_integral_of_cellAverage [CompleteSpace B] [Fact (1 ≤
     have h0 : a ≤ cellPoint a b N n := by
       simpa [cellPoint_zero] using cellPoint_mono (N := N) hab.le (Nat.zero_le n)
     have h1 : cellPoint a b N (n + 1) ≤ b := by
-      simpa [cellPoint_self hN] using cellPoint_mono (N := N) hab.le (Nat.succ_le_of_lt n.2)
+      simpa [cellPoint_self hN] using cellPoint_mono (N := N) hab.le (Nat.succ_le_of_lt n.isLt)
     have h01 : cellPoint a b N n < cellPoint a b N (n + 1) := by
       rw [← sub_pos, cellPoint_succ_sub]
       exact div_pos (sub_pos.2 hab) (by exact_mod_cast Nat.pos_of_ne_zero hN)

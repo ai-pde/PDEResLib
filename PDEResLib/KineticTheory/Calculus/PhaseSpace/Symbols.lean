@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Calculus.PhaseSpace.Partials
 import PDEResLib.KineticTheory.Calculus.PhaseSpace.DerivBounds
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Weighted symbol calculus on phase space

@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MeanValue.Basic
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Basic
 
 /-!
 # Subharmonic functions: maximum principles, Bochner identity and bounds for `f²`

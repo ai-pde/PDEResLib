@@ -1,5 +1,4 @@
 import PDEResLib.ConvexIntegration.Transport.SmoothFamilies
-import PDEResLib.ConvexIntegration.Torus.LpTools
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
@@ -210,7 +209,7 @@ theorem exists_defectCutoff (hR : IsSmoothPeriodic R₀) {δ : ℝ} (hδ : 0 < �
       rw [div_lt_one hba] at hlt
       linarith
     have := hlow t
-    show N t ≤ δ / 4
+    change N t ≤ δ / 4
     linarith
   · -- vanishing near the zeros of `R₀`
     intro t ht

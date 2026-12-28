@@ -1,5 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Main
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generator
 import PDEResLib.Toolkit.ODE.Inequalities.GronwallInequalities
 
 /-!
@@ -60,7 +59,7 @@ theorem orbit_map_eq_zero (T : C0Semigroup ℂ H) (S : H →L[ℂ] G) {om : ℝ}
   have hineq : ∀ s, 0 < s → 2 * RCLike.re ⟪S (T s (T.generator x)), S (T s x)⟫_ℂ ≤
       (2 * om) * E s := by
     intro s hs
-    have h := hd ⟨T s x, T.apply_mem_domain x.2 hs.le⟩
+    have h := hd ⟨T s x, T.apply_mem_domain x.property hs.le⟩
     rw [T.generator_apply_apply x hs.le] at h
     simp only [E]
     linarith
@@ -80,8 +79,8 @@ section CutL2
 `(volume : Measure R3)`. -/
 theorem memLp_cut {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) (W : radialTest) :
     MemLp (fun X ↦ θ X • (W : R3 → St5) X) 2 (volume : Measure R3) :=
-  (hθ.continuous.smul W.2.1.continuous).memLp_of_hasCompactSupport
-    (W.2.2.1.mono fun X hX h0 ↦ hX (by simp [h0]))
+  (hθ.continuous.smul W.property.1.continuous).memLp_of_hasCompactSupport
+    (W.property.2.1.mono fun X hX h0 ↦ hX (by simp [h0]))
 
 /-- If `θ` is smooth and `θ` has compact support, then there exists `C : ℝ` such that `C` is
 nonnegative and for every `W : radialTest`, `∫ X, ‖θ X • (W : R3 → St5) X‖ ^ 2` is bounded above
@@ -94,9 +93,9 @@ theorem exists_integral_cut_le (p : XPar) (n : ℕ) {θ : R3 → ℝ} (hθ : Con
   obtain ⟨Θ, hΘ0, hΘ⟩ := exists_abs_le_of_compact hθ hθc
   obtain ⟨C, hC0, hC⟩ := exists_integral_ball_le p n r0
   refine ⟨Θ ^ 2 * C, by positivity, fun W ↦ ?_⟩
-  have hc := W.2.1.continuous
+  have hc := W.property.1.continuous
   have hi : Integrable fun X ↦ ‖(W : R3 → St5) X‖ ^ 2 :=
-    integrable_of_test (hc.norm.pow 2) W.2.2.1 fun X h0 ↦ by simp [h0]
+    integrable_of_test (hc.norm.pow 2) W.property.2.1 fun X h0 ↦ by simp [h0]
   have e : ∫ X, ‖θ X • (W : R3 → St5) X‖ ^ 2 =
       ∫ X in Metric.closedBall 0 r0, ‖θ X • (W : R3 → St5) X‖ ^ 2 := by
     refine (setIntegral_eq_integral_of_forall_compl_eq_zero fun X hX ↦ ?_).symm
@@ -224,12 +223,12 @@ theorem exists_mulX_zero (p : XPar) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ
     change RCLike.re (l2Inner p.η ((mulRad hθ hσ W : radialTest) : R3 → St5)
       (mulRad hθ hσ W)) ≤ Θ ^ 2 * RCLike.re (l2Inner p.η W W)
     rw [re_l2Inner_self, re_l2Inner_self, ← integral_const_mul]
-    have hc := W.2.1.continuous
+    have hc := W.property.1.continuous
     refine integral_mono (integrable_of_test ((continuous_bracket_rpow _).mul
-      (LinearStability.continuous_wNormSq' (hθ.continuous.smul hc))) W.2.2.1 fun X h0 ↦ by
+      (LinearStability.continuous_wNormSq' (hθ.continuous.smul hc))) W.property.2.1 fun X h0 ↦ by
         simp [mulRad, h0, wNormSq]) ((integrable_of_test ((continuous_bracket_rpow _).mul
       (LinearStability.continuous_wNormSq'
-          hc)) W.2.2.1 fun X h0 ↦ by simp [h0, wNormSq]).const_mul _)
+          hc)) W.property.2.1 fun X h0 ↦ by simp [h0, wNormSq]).const_mul _)
       fun X ↦ ?_
     change bracket X ^ p.η * wNormSq (θ X • (W : R3 → St5) X) ≤ _
     rw [wNormSq_real_smul]
@@ -336,7 +335,7 @@ theorem mem_supportedOut_of_cutL2_eq_zero {χ : R3 → ℝ} (w : Phi1Weight P χ
     have hFm : MemLp (fun X ↦ ((bracket X ^ η * ψ X : ℝ) : ℂ) • Dm ((g : R3 → St5) X)) 2
         (volume : Measure R3) :=
       (((Complex.continuous_ofReal.comp ((continuous_bracket_rpow η).mul hψ.continuous)).smul
-        (Dm.continuous.comp g.2.1.continuous))).memLp_of_hasCompactSupport
+        (Dm.continuous.comp g.property.1.continuous))).memLp_of_hasCompactSupport
         (hψc.mono fun X hX h0 ↦ hX (by simp [h0]))
     set F := hFm.toLp _
     have key : ∀ y : XC (w.par η ϖ hϖ) (2 * k), ⟪(ofRad V : XC (w.par η ϖ hϖ) (2 * k)), M y⟫_ℂ =

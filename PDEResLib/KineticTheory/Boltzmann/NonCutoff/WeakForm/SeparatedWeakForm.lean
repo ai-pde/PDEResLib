@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.FirstOrderTerms
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.WeakForm.SignedForm
 import PDEResLib.Toolkit.Calculus.Differentiation.TaylorSegment
 

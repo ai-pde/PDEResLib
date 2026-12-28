@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TaylorSubtractedExtension
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 
 /-!
 # The global Taylor-subtracted extension of `|x|^{-λ}` and differences of extensions

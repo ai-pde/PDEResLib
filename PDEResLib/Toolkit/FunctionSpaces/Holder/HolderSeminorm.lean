@@ -1,5 +1,4 @@
 import Mathlib.Analysis.MeanInequalities
-import Mathlib.Topology.MetricSpace.Basic
 
 /-!
 # Hölder seminorms and norms, and their interpolation

@@ -1,7 +1,5 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Weights.Main
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Basic
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 
 /-!
 # The linearized Euler operator as a `5 × 5` first-order system (BCGJVY (3.9c), (3.10))

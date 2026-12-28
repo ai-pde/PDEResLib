@@ -2,8 +2,6 @@ import PDEResLib.Toolkit.FunctionSpaces.BMO.CalderonZygmund
 import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszTransform
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.CutoffMultiplierPointwiseLimit
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.L2.FourierMultiplierAdjoint
-import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierPositiveBounded
 
 /-!
 # Riesz transforms map `L² ∩ L^∞` into BMO

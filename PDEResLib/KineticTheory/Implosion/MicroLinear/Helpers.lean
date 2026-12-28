@@ -1,7 +1,3 @@
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacro
 
 /-!
@@ -668,8 +664,8 @@ theorem pdXV_mulX_pdXV_ml {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {g : Pha
     (α β a b : MI) (X V : Vel 3) :
     pdXV a b (mulX w (pdXV α β g)) X V =
       ∑ j : Fin (([], lX a) :: partsNE (lX a)).length,
-        dXL (([], lX a) :: partsNE (lX a))[j.1].1 w X *
-          pdXV (α + cnt (([], lX a) :: partsNE (lX a))[j.1].2) (β + b) g X V := by
+        dXL (([], lX a) :: partsNE (lX a))[j.val].1 w X *
+          pdXV (α + cnt (([], lX a) :: partsNE (lX a))[j.val].2) (β + b) g X V := by
   have hh : Sm (pdXV α β g) := by rw [pdXV_eq hg]; exact hg.ddLs _
   have hh' : Sm (pdXV α (β + b) g) := by rw [pdXV_eq hg]; exact hg.ddLs _
   have hev : ∀ (M : List (List (Fin 3) × List (Fin 3))) (F : List (Fin 3) × List (Fin 3) →
@@ -914,12 +910,12 @@ theorem transport_ibp {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) :
     intro i X V
     have h1 : pdXV (Pi.single i 1) 0 g = pdX i g := by fin_cases i <;> simp [pdXV]
     rw [h1]
-    show fderiv ℝ (fun Y ↦ g Y V) X (EuclideanSpace.single i 1) = _
+    change fderiv ℝ (fun Y ↦ g Y V) X (EuclideanSpace.single i 1) = _
     rw [(hdX X V).fderiv]; rfl
   have hpdV : ∀ i X V, pdXV 0 (Pi.single i 1) g X V = DG (X, V) (0, EuclideanSpace.single i 1) := by
     intro i X V
     rw [pdXV_single_ml]
-    show fderiv ℝ (g X) V (EuclideanSpace.single i 1) = _
+    change fderiv ℝ (g X) V (EuclideanSpace.single i 1) = _
     rw [(hdV X V).fderiv]; rfl
   have habs1 : ∀ i : Fin 3, MI.abs (Pi.single i 1) = 1 := by
     intro i; fin_cases i <;> simp [MI.abs]
@@ -1230,7 +1226,7 @@ theorem transport_ibp {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) :
           rw [integral_add hQ1 (hI5.const_mul _),
             integral_add (hI4.const_mul _) (hI6.const_mul _), integral_const_mul,
             integral_const_mul, integral_const_mul]
-  show ∫ X : Vel 3, bracket X ^ η * ∫ V : Vel 3, (B.transport g X V - 3 / 2 * B.cv * g X V) *
+  change ∫ X : Vel 3, bracket X ^ η * ∫ V : Vel 3, (B.transport g X V - 3 / 2 * B.cv * g X V) *
       g X V = -(1 / 2) * ∫ X : Vel 3, ∫ V : Vel 3, bracket X ^ η * ((6 * B.cv + 3 * B.cx +
         η * B.cx * (‖X‖ ^ 2 / bracket X ^ 2) + η * (⟪V, X⟫ / bracket X ^ 2)) * g X V ^ 2)
   rw [hL, hR, e1, e2, e3]

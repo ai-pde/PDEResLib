@@ -1,8 +1,6 @@
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.MeasureTheory.Integral.Average
-import Mathlib.MeasureTheory.Integral.MeanInequalities
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Auxiliary facts on `Lᵖ` norms

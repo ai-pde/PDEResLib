@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Contraction.ContractionSemigroup
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.ClosedOperatorIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # The infinitesimal generator of a contraction semigroup (Evans §7.4.1)
@@ -99,8 +98,8 @@ theorem generatorFun_eq_of_hasGeneratorAt {S : ℝ → X →L[ℝ] X} {u v : X} 
 noncomputable def generator (S : ℝ → X →L[ℝ] X) : generatorDomain S →ₗ[ℝ] X where
   toFun u := generatorFun S u
   map_add' u u' := generatorFun_eq_of_hasGeneratorAt
-    ((hasGeneratorAt_generatorFun u.2).add (hasGeneratorAt_generatorFun u'.2))
-  map_smul' c u := generatorFun_eq_of_hasGeneratorAt ((hasGeneratorAt_generatorFun u.2).smul c)
+    ((hasGeneratorAt_generatorFun u.property).add (hasGeneratorAt_generatorFun u'.property))
+  map_smul' c u := generatorFun_eq_of_hasGeneratorAt ((hasGeneratorAt_generatorFun u.property).smul c)
 
 theorem generator_apply (S : ℝ → X →L[ℝ] X) (u : generatorDomain S) :
     generator S u = generatorFun S u := rfl
@@ -108,7 +107,7 @@ theorem generator_apply (S : ℝ → X →L[ℝ] X) (u : generatorDomain S) :
 /-- The defining property of the generator: `(S(h) u − u)/h → A u` as `h ↓ 0` for `u ∈ D(A)`. -/
 theorem hasGeneratorAt_generator {S : ℝ → X →L[ℝ] X} (u : generatorDomain S) :
     HasGeneratorAt S u (generator S u) :=
-  hasGeneratorAt_generatorFun u.2
+  hasGeneratorAt_generatorFun u.property
 
 theorem generator_eq_of_hasGeneratorAt {S : ℝ → X →L[ℝ] X} {u v : X} (h : HasGeneratorAt S u v) :
     generator S ⟨u, ⟨v, h⟩⟩ = v :=
@@ -142,7 +141,7 @@ theorem apply_mem_generatorDomain (hS : IsContractionSemigroup S) {u : X}
 /-- `A S(t) u = S(t) A u` for `u ∈ D(A)`, `t ≥ 0`. -/
 theorem generator_apply_semigroup (hS : IsContractionSemigroup S) (u : generatorDomain S) {t : ℝ}
     (ht : 0 ≤ t) :
-    generator S ⟨S t u, hS.apply_mem_generatorDomain u.2 ht⟩ = S t (generator S u) :=
+    generator S ⟨S t u, hS.apply_mem_generatorDomain u.property ht⟩ = S t (generator S u) :=
   generator_eq_of_hasGeneratorAt (hS.hasGeneratorAt_apply (hasGeneratorAt_generator u) ht)
 
 /-- Right derivative of `t ↦ S(t) u` at `t ≥ 0` is `S(t) A u`. -/
@@ -185,12 +184,12 @@ noncomputable def integralOp (hS : IsContractionSemigroup S) {t : ℝ} (ht : 0 �
   LinearMap.mkContinuous
     { toFun := fun w ↦ ∫ s in (0:ℝ)..t, S s w
       map_add' := fun w w' ↦ by
-        show (∫ s in (0:ℝ)..t, S s (w + w')) = (∫ s in (0:ℝ)..t, S s w) + ∫ s in (0:ℝ)..t, S s w'
+        change (∫ s in (0:ℝ)..t, S s (w + w')) = (∫ s in (0:ℝ)..t, S s w) + ∫ s in (0:ℝ)..t, S s w'
         rw [← intervalIntegral.integral_add (hS.intervalIntegrable ht w)
           (hS.intervalIntegrable ht w')]
         exact integral_congr fun s _ ↦ (S s).map_add w w'
       map_smul' := fun c w ↦ by
-        show (∫ s in (0:ℝ)..t, S s (c • w)) = c • ∫ s in (0:ℝ)..t, S s w
+        change (∫ s in (0:ℝ)..t, S s (c • w)) = c • ∫ s in (0:ℝ)..t, S s w
         rw [← intervalIntegral.integral_smul]
         exact integral_congr fun s _ ↦ (S s).map_smul c w }
     t (fun w ↦ by
@@ -230,12 +229,12 @@ theorem isClosedOperator_generator (hS : IsContractionSemigroup S) :
         ((hS.integralOp ht).continuous.comp continuous_snd)
     refine hcl.closure_subset_iff.2 (fun p hp ↦ ?_) hq
     obtain ⟨hp1, hA⟩ := ClosedOperator.mem_graph_iff.mp hp
-    show S t p.1 - p.1 = hS.integralOp ht p.2
+    change S t p.1 - p.1 = hS.integralOp ht p.2
     rw [← hA, integralOp_apply]
     exact hS.sub_eq_integral (hasGeneratorAt_generator ⟨p.1, hp1⟩) ht
   have hgen : HasGeneratorAt S q.1 q.2 := by
     refine (hS.tendsto_inv_smul_integral q.2).congr' (eventually_nhdsWithin_of_forall fun r hr ↦ ?_)
-    show r⁻¹ • ∫ s in (0:ℝ)..r, S s q.2 = r⁻¹ • (S r q.1 - q.1)
+    change r⁻¹ • ∫ s in (0:ℝ)..r, S s q.2 = r⁻¹ • (S r q.1 - q.1)
     rw [key r (le_of_lt hr), integralOp_apply]
   exact ClosedOperator.mem_graph_iff.mpr ⟨⟨q.2, hgen⟩, generator_eq_of_hasGeneratorAt hgen⟩
 

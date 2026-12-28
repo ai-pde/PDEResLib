@@ -1,7 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Spaces
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.UnitCubeBound
-import Mathlib.Algebra.Order.Chebyshev
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # A weighted Sobolev embedding in `X` (BCGJVY (B.7b))

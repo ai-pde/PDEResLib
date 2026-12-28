@@ -156,7 +156,7 @@ theorem eq_zero_of_hasDerivAt_mul {x a : ℝ → ℝ} (hx : ∀ t, 0 ≤ t → H
       a s * x s * x s + x s * (a s * x s) ≤ (2 * a s₀) * ((x * x) s) := by
     intro s hs
     have has : a s ≤ a s₀ := hmax (Ioo_subset_Icc_self hs)
-    show a s * x s * x s + x s * (a s * x s) ≤ 2 * a s₀ * (x s * x s)
+    change a s * x s * x s + x s * (a s * x s) ≤ 2 * a s₀ * (x s * x s)
     nlinarith [sq_nonneg (x s)]
   have hle := Gronwall.le_mul_exp_of_hasDerivAt_le_Icc hV_cont hV_deriv hV_ineq
     (right_mem_Icc.mpr ht)

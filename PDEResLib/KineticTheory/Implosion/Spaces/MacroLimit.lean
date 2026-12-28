@@ -213,7 +213,7 @@ theorem integrand_facts_ml (Wt : SpatialWeight) (n : ℕ) (η : ℝ) {ϖ : ℝ} 
 theorem XnNorm_sq_ml (Wt : SpatialWeight) (n : ℕ) (η : ℝ) {ϖ : ℝ} (hϖ : 0 ≤ ϖ)
     {W : MacroField} (hW : ContDiff ℝ ∞ W) :
     XnNorm Wt n η ϖ W ^ 2 = ∫ X, xIntegrand Wt n η ϖ W X := by
-  show √(XnInner Wt n η ϖ W W) ^ 2 = _
+  change √(XnInner Wt n η ϖ W W) ^ 2 = _
   rw [Real.sq_sqrt]
   · rfl
   · exact integral_nonneg (xIntegrand_nonneg_ml Wt n η hϖ hW)

@@ -1,9 +1,6 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareFunction
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleyLinftyCounterexample
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
-import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.Data.Int.Log
-import Mathlib.Data.Int.Interval
 
 /-!
 # The `L²` bound for the smooth Littlewood–Paley square function

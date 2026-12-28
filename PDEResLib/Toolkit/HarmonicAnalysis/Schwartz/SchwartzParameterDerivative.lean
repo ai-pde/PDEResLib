@@ -1,6 +1,3 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Basic
-import Mathlib.Analysis.LocallyConvex.WithSeminorms
 import Mathlib.Analysis.Distribution.TemperedDistribution
 
 /-!

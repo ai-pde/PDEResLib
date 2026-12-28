@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Space
-import Mathlib.Analysis.Analytic.IteratedFDeriv
 
 /-!
 # Homogeneous Sobolev seminorms `‖D^k f‖_{Lᵖ(Ω)}`

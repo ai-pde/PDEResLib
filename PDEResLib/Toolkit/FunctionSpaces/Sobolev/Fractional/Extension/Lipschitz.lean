@@ -336,7 +336,7 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
     { toFun := fun u ↦ WspSpace.ofMemWsp (hmem u)
       map_add' := fun u v ↦ by
         refine WspSpace.ext (Lp.ext ?_)
-        show _ =ᵐ[_] ⇑((WspSpace.ofMemWsp (hmem u)).toLp + (WspSpace.ofMemWsp (hmem v)).toLp)
+        change _ =ᵐ[_] ⇑((WspSpace.ofMemWsp (hmem u)).toLp + (WspSpace.ofMemWsp (hmem v)).toLp)
         have h₅ := (htopae _ _).1 (Lp.coeFn_add (WspSpace.ofMemWsp (hmem u)).toLp
           (WspSpace.ofMemWsp (hmem v)).toLp)
         refine (htopae _ _).2 ?_
@@ -344,7 +344,7 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
         rw [h₅, Pi.add_apply, h₁, h₄, Pi.add_apply, ← h₂, ← h₃]
       map_smul' := fun a u ↦ by
         refine WspSpace.ext (Lp.ext ?_)
-        show _ =ᵐ[_] ⇑(a • (WspSpace.ofMemWsp (hmem u)).toLp)
+        change _ =ᵐ[_] ⇑(a • (WspSpace.ofMemWsp (hmem u)).toLp)
         have h₄ := (htopae _ _).1 (Lp.coeFn_smul a (WspSpace.ofMemWsp (hmem u)).toLp)
         refine (htopae _ _).2 ?_
         filter_upwards [hcoe (a • u), hcoe u, hT₁ a u, h₄] with x h₁ h₂ h₃ h₄

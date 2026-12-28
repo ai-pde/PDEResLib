@@ -1,6 +1,4 @@
 import PDEResLib.EllipticRegularity.Covering.Covering
-import Mathlib.MeasureTheory.Integral.Average
-import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 

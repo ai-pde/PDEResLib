@@ -360,11 +360,11 @@ theorem FM_Dab_L2_le' (B : Background) (Wt : SpatialWeight) (n m : ℕ) : ∃ K 
   -- coefficients and velocity factors
   obtain ⟨a, ha_def⟩ : ∃ a : Fin 5 → ℝ, a = fun i ↦
       Wt.φ X ^ α.abs * PhaseCalc.dXL (PhaseCalc.lX α) (wc W i) X := ⟨_, rfl⟩
-  obtain ⟨A, hA_def⟩ : ∃ A : Fin 5 × Fin N → ℝ, A = fun q ↦ Wt.φ X ^ (L[q.2.1]).1.length *
-      PhaseCalc.dXL (L[q.2.1]).1 (wc W q.1) X := ⟨_, rfl⟩
+  obtain ⟨A, hA_def⟩ : ∃ A : Fin 5 × Fin N → ℝ, A = fun q ↦ Wt.φ X ^ (L[q.2.val]).1.length *
+      PhaseCalc.dXL (L[q.2.val]).1 (wc W q.1) X := ⟨_, rfl⟩
   obtain ⟨g, hg_def⟩ : ∃ g : Fin 5 ⊕ (Fin 5 × Fin N) → Vel 3 → ℝ, g = Sum.elim
       (fun i V ↦ B'.Dab Wt s 0 β (B'.basis i s) X V)
-      (fun q V ↦ B'.Dab Wt s (PhaseCalc.cnt (L[q.2.1]).2) β (B'.basis q.1 s) X V) := ⟨_, rfl⟩
+      (fun q V ↦ B'.Dab Wt s (PhaseCalc.cnt (L[q.2.val]).2) β (B'.basis q.1 s) X V) := ⟨_, rfl⟩
   obtain ⟨c, hc_def⟩ : ∃ c : Fin 5 ⊕ (Fin 5 × Fin N) → ℝ, c = Sum.elim
       (fun i ↦ 10 * a i ^ 2) (fun q ↦ 10 * N * A q ^ 2) := ⟨_, rfl⟩
   have hexp : ∀ V, B'.Dab Wt s α β (B'.FM s W) X V =
@@ -411,7 +411,7 @@ theorem FM_Dab_L2_le' (B : Background) (Wt : SpatialWeight) (n m : ℕ) : ∃ K 
           (continuous_const.prodMk continuous_id)
       exact h
     · rw [hg_def, Sum.elim_inr]
-      have h : Continuous ((fun p : Vel 3 × Vel 3 ↦ B'.Dab Wt s (PhaseCalc.cnt (L[q.2.1]).2) β
+      have h : Continuous ((fun p : Vel 3 × Vel 3 ↦ B'.Dab Wt s (PhaseCalc.cnt (L[q.2.val]).2) β
           (B'.basis q.1 s) p.1 p.2) ∘ fun V : Vel 3 ↦ (X, V)) :=
         (SpAux.continuous_Dab B' Wt s _ β (sm_basis B' q.1 s)).comp
           (continuous_const.prodMk continuous_id)
@@ -426,13 +426,13 @@ theorem FM_Dab_L2_le' (B : Background) (Wt : SpatialWeight) (n m : ℕ) : ∃ K 
     · rw [hg_def, Sum.elim_inl]
       have h0 : (0 : MI).abs = 0 := by simp [MI.abs]
       exact hK2 B' hB' s hs X i (0, β) (PhaseCalc.mem_miPairs.2 (by
-        show (0 : MI).abs + β.abs ≤ n; rw [h0]; omega))
+        change (0 : MI).abs + β.abs ≤ n; rw [h0]; omega))
     · rw [hg_def, Sum.elim_inr]
-      obtain ⟨-, h2, h3⟩ := PhaseCalc.partsNR_spec (PhaseCalc.lX α) _ (List.getElem_mem q.2.2)
+      obtain ⟨-, h2, h3⟩ := PhaseCalc.partsNR_spec (PhaseCalc.lX α) _ (List.getElem_mem q.2.isLt)
       refine hK2 B' hB' s hs X q.1 (_, β) (PhaseCalc.mem_miPairs.2 ?_)
-      have e : α.abs = (L[q.2.1]).1.length + (PhaseCalc.cnt (L[q.2.1]).2).abs := by
+      have e : α.abs = (L[q.2.val]).1.length + (PhaseCalc.cnt (L[q.2.val]).2).abs := by
         rw [← PhaseCalc.miabs_cnt, ← PhaseCalc.miabs_add, h2, PhaseCalc.cnt_lX]
-      show (PhaseCalc.cnt (L[q.2.1]).2).abs + β.abs ≤ n
+      change (PhaseCalc.cnt (L[q.2.val]).2).abs + β.abs ≤ n
       omega
   calc ∑ x, ENNReal.ofReal (c x) * ∫⁻ V, ENNReal.ofReal (g x V ^ 2)
       ≤ ∑ x, ENNReal.ofReal (c x) * ENNReal.ofReal K2 := by gcongr with x; exact hg2 x
@@ -452,10 +452,10 @@ theorem FM_Dab_L2_le' (B : Background) (Wt : SpatialWeight) (n m : ℕ) : ∃ K 
           rw [ha_def]; exact h
         have hA : ∀ i j, A (i, j) ^ 2 ≤ En Wt m (wc W i) X := by
           intro i j
-          obtain ⟨-, -, h3⟩ := PhaseCalc.partsNR_spec (PhaseCalc.lX α) _ (List.getElem_mem j.2)
+          obtain ⟨-, -, h3⟩ := PhaseCalc.partsNR_spec (PhaseCalc.lX α) _ (List.getElem_mem j.isLt)
           rw [PhaseCalc.length_lX] at h3
           rw [hA_def]
-          show (Wt.φ X ^ (L[j.1]).1.length * PhaseCalc.dXL (L[j.1]).1 (wc W i) X) ^ 2 ≤ _
+          change (Wt.φ X ^ (L[j.val]).1.length * PhaseCalc.dXL (L[j.val]).1 (wc W i) X) ^ 2 ≤ _
           exact le_En Wt (wc W i) X (by omega)
         have hsum : ∀ i, ∑ j : Fin N, A (i, j) ^ 2 ≤ N * En Wt m (wc W i) X := by
           intro i
@@ -501,8 +501,8 @@ theorem TL_core (B : Background) (Wt : SpatialWeight) (n : ℕ) : ∃ K2 : ℝ, 
         2 * (∫⁻ V, ENNReal.ofReal (B'.Dab Wt s α 0 (B'.FM s W) X V ^ 2)) +
         ENNReal.ofReal (10 * (PhaseCalc.partsNR (PhaseCalc.lX α)).length * K2) *
           ∑ j : Fin (PhaseCalc.partsNR (PhaseCalc.lX α)).length, ENNReal.ofReal (∑ i,
-            (Wt.φ X ^ ((PhaseCalc.partsNR (PhaseCalc.lX α))[j.1]).1.length *
-              PhaseCalc.dXL ((PhaseCalc.partsNR (PhaseCalc.lX α))[j.1]).1 (wc W i) X) ^ 2) := by
+            (Wt.φ X ^ ((PhaseCalc.partsNR (PhaseCalc.lX α))[j.val]).1.length *
+              PhaseCalc.dXL ((PhaseCalc.partsNR (PhaseCalc.lX α))[j.val]).1 (wc W i) X) ^ 2) := by
   obtain ⟨K2, hK20, hK2⟩ := basis_Dab_L2 B Wt n
   refine ⟨K2, hK20, fun B' hB' s hs W hW X α hα ↦ ?_⟩
   set L := PhaseCalc.partsNR (PhaseCalc.lX α) with hL
@@ -510,13 +510,13 @@ theorem TL_core (B : Background) (Wt : SpatialWeight) (n : ℕ) : ∃ K2 : ℝ, 
   have hwc := contDiff_wc hW
   obtain ⟨a, ha_def⟩ : ∃ a : Fin 5 → ℝ, a = fun i ↦
       Wt.φ X ^ α.abs * PhaseCalc.dXL (PhaseCalc.lX α) (wc W i) X := ⟨_, rfl⟩
-  obtain ⟨A, hA_def⟩ : ∃ A : Fin 5 × Fin N → ℝ, A = fun q ↦ Wt.φ X ^ (L[q.2.1]).1.length *
-      PhaseCalc.dXL (L[q.2.1]).1 (wc W q.1) X := ⟨_, rfl⟩
+  obtain ⟨A, hA_def⟩ : ∃ A : Fin 5 × Fin N → ℝ, A = fun q ↦ Wt.φ X ^ (L[q.2.val]).1.length *
+      PhaseCalc.dXL (L[q.2.val]).1 (wc W q.1) X := ⟨_, rfl⟩
   obtain ⟨b, hb_def⟩ : ∃ b : Fin 5 × Fin N → Vel 3 → ℝ, b = fun q V ↦
-      B'.Dab Wt s (PhaseCalc.cnt (L[q.2.1]).2) 0 (B'.basis q.1 s) X V := ⟨_, rfl⟩
+      B'.Dab Wt s (PhaseCalc.cnt (L[q.2.val]).2) 0 (B'.basis q.1 s) X V := ⟨_, rfl⟩
   have hD00 : ∀ i V, B'.Dab Wt s 0 0 (B'.basis i s) X V = B'.basis i s X V := by
     intro i V
-    show Wt.φ X ^ (0 : MI).abs * B'.Cs s X ^ (0 : MI).abs * pdXV 0 0 (B'.basis i s) X V = _
+    change Wt.φ X ^ (0 : MI).abs * B'.Cs s X ^ (0 : MI).abs * pdXV 0 0 (B'.basis i s) X V = _
     have h0 : (0 : MI).abs = 0 := by simp [MI.abs]
     rw [h0, pow_zero, pow_zero, one_mul, one_mul]; rfl
   have hexp : ∀ V, B'.Dab Wt s α 0 (B'.FM s W) X V =
@@ -543,7 +543,7 @@ theorem TL_core (B : Background) (Wt : SpatialWeight) (n : ℕ) : ∃ K2 : ℝ, 
           (continuous_const.prodMk continuous_id)
       exact h
     · rw [hg_def, hb_def]
-      have h : Continuous ((fun p : Vel 3 × Vel 3 ↦ B'.Dab Wt s (PhaseCalc.cnt (L[q.2.1]).2) 0
+      have h : Continuous ((fun p : Vel 3 × Vel 3 ↦ B'.Dab Wt s (PhaseCalc.cnt (L[q.2.val]).2) 0
           (B'.basis q.1 s) p.1 p.2) ∘ fun V : Vel 3 ↦ (X, V)) :=
         (SpAux.continuous_Dab B' Wt s _ 0 (sm_basis B' q.1 s)).comp
           (continuous_const.prodMk continuous_id)
@@ -571,13 +571,13 @@ theorem TL_core (B : Background) (Wt : SpatialWeight) (n : ℕ) : ∃ K2 : ℝ, 
   refine hlint.trans ?_
   have hb2 : ∀ q, ∫⁻ V, ENNReal.ofReal (b q V ^ 2) ≤ ENNReal.ofReal K2 := by
     intro q
-    obtain ⟨-, h2, h3⟩ := PhaseCalc.partsNR_spec (PhaseCalc.lX α) _ (List.getElem_mem q.2.2)
-    have e : α.abs = (L[q.2.1]).1.length + (PhaseCalc.cnt (L[q.2.1]).2).abs := by
+    obtain ⟨-, h2, h3⟩ := PhaseCalc.partsNR_spec (PhaseCalc.lX α) _ (List.getElem_mem q.2.isLt)
+    have e : α.abs = (L[q.2.val]).1.length + (PhaseCalc.cnt (L[q.2.val]).2).abs := by
       rw [← PhaseCalc.miabs_cnt, ← PhaseCalc.miabs_add, h2, PhaseCalc.cnt_lX]
     have h0 : (0 : MI).abs = 0 := by simp [MI.abs]
     rw [hb_def]
     exact hK2 B' hB' s hs X q.1 (_, 0) (PhaseCalc.mem_miPairs.2 (by
-      show (PhaseCalc.cnt (L[q.2.1]).2).abs + (0 : MI).abs ≤ n; rw [h0]; omega))
+      change (PhaseCalc.cnt (L[q.2.val]).2).abs + (0 : MI).abs ≤ n; rw [h0]; omega))
   apply add_le_add
   · apply le_of_eq
     rw [hc_def, hg_def]; simp only [Option.elim]
@@ -640,11 +640,11 @@ theorem TL (B : Background) (Wt : SpatialWeight) (m : ℕ) : ∃ K : ℝ, 0 ≤ 
       Finset.single_le_sum (f := fun p : MI × MI ↦
         ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (B'.FM s W) X V ^ 2))
         (a := (PhaseCalc.cnt [], 0)) (fun _ _ ↦ bot_le) (PhaseCalc.mem_miPairs.2 (by
-          show (PhaseCalc.cnt []).abs + (0 : MI).abs ≤ 0
+          change (PhaseCalc.cnt []).abs + (0 : MI).abs ≤ 0
           have h0 : (0 : MI).abs = 0 := by simp [MI.abs]
           rw [PhaseCalc.miabs_cnt, h0]; rfl))
     refine h.trans ?_
-    rw [Finset.sum_eq_zero (fun j _ ↦ absurd j.2 (by omega)), mul_zero, add_zero,
+    rw [Finset.sum_eq_zero (fun j _ ↦ absurd j.isLt (by omega)), mul_zero, add_zero,
       ENNReal.ofReal_ofNat]
     gcongr
   | succ m ih =>
@@ -669,13 +669,13 @@ theorem TL (B : Background) (Wt : SpatialWeight) (m : ℕ) : ∃ K : ℝ, 0 ≤ 
       Finset.single_le_sum (f := fun p : MI × MI ↦
         ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 F X V ^ 2))
         (a := (α, 0)) (fun _ _ ↦ bot_le) (PhaseCalc.mem_miPairs.2 (by
-          show α.abs + (0 : MI).abs ≤ m + 1
+          change α.abs + (0 : MI).abs ≤ m + 1
           have h0 : (0 : MI).abs = 0 := by simp [MI.abs]
           omega))
-    have hj : ∀ j : Fin N, ENNReal.ofReal (∑ i, (Wt.φ X ^ (L[j.1]).1.length *
-        PhaseCalc.dXL (L[j.1]).1 (wc W i) X) ^ 2) ≤ ENNReal.ofReal Km * S := by
+    have hj : ∀ j : Fin N, ENNReal.ofReal (∑ i, (Wt.φ X ^ (L[j.val]).1.length *
+        PhaseCalc.dXL (L[j.val]).1 (wc W i) X) ^ 2) ≤ ENNReal.ofReal Km * S := by
       intro j
-      obtain ⟨-, -, h3⟩ := PhaseCalc.partsNR_spec (PhaseCalc.lX α) _ (List.getElem_mem j.2)
+      obtain ⟨-, -, h3⟩ := PhaseCalc.partsNR_spec (PhaseCalc.lX α) _ (List.getElem_mem j.isLt)
       rw [PhaseCalc.length_lX] at h3
       refine (hKm B' hB' s hs W hW X _ (by omega)).trans ?_
       gcongr
@@ -683,7 +683,7 @@ theorem TL (B : Background) (Wt : SpatialWeight) (m : ℕ) : ∃ K : ℝ, 0 ≤ 
     refine h.trans ?_
     calc 2 * (∫⁻ V, ENNReal.ofReal (B'.Dab Wt s α 0 F X V ^ 2)) +
           ENNReal.ofReal (10 * N * K2) * ∑ j : Fin N, ENNReal.ofReal (∑ i,
-            (Wt.φ X ^ (L[j.1]).1.length * PhaseCalc.dXL (L[j.1]).1 (wc W i) X) ^ 2)
+            (Wt.φ X ^ (L[j.val]).1.length * PhaseCalc.dXL (L[j.val]).1 (wc W i) X) ^ 2)
         ≤ 2 * S + ENNReal.ofReal (10 * N * K2) * ∑ _j : Fin N, ENNReal.ofReal Km * S := by
           gcongr with j
           exact hj j

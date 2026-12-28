@@ -348,7 +348,7 @@ theorem integral_subordination {α β : ℝ} (hα : 0 < α) (hβ : 0 ≤ β) :
     · rintro ⟨s, hs, rfl⟩; exact pow_pos (div_pos hs hα) 2
     · intro hv
       refine ⟨α * √v, mul_pos hα (Real.sqrt_pos.2 hv), ?_⟩
-      show (α * √v / α) ^ 2 = v
+      change (α * √v / α) ^ 2 = v
       rw [mul_div_cancel_left₀ _ hα.ne', Real.sq_sqrt (le_of_lt hv)]
   rw [← hφimg, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hφ' hφinj]
   have key : ∀ s ∈ Ioi (0 : ℝ), |2 * s / α ^ 2| • (((s / α) ^ 2) ^ (-(1 / 2 : ℝ)) *

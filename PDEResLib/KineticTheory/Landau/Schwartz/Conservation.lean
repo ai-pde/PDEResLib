@@ -1,9 +1,6 @@
 import PDEResLib.KineticTheory.Landau.Linearized.Coercivity
 import PDEResLib.KineticTheory.Landau.Trilinear.Main
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.InnerProductSpace.Trace
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
 # Schwartz-class analysis of the Landau operator: regularity, bilinearity, conservation

@@ -1,11 +1,3 @@
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.Interface
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.SystemAux
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.LEsRegular
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95Aux
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95Base
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaLow.Prop95Low
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.Prop95Bar
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Theorem92.FixedPoint
 
 /-!

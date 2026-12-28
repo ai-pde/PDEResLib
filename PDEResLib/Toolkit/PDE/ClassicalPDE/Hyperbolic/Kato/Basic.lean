@@ -1,5 +1,4 @@
 import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -92,10 +91,10 @@ theorem exists_fixedPoint_small_time [CompleteSpace Y] {K : Set Y} (hK : IsClose
   have hmapsT := hmaps T hT hTτ
   have hcontr : ContractingWith ⟨C * T, hq0⟩ (hmapsT.restrict (Φ T) _ _) := by
     refine ⟨?_, LipschitzWith.of_dist_le_mul fun g₁ g₂ ↦ ?_⟩
-    · show (C * T : ℝ) < 1
+    · change (C * T : ℝ) < 1
       exact hq1
     · simp only [MapsTo.restrict, Subtype.dist_eq]
-      exact hlip T hT hTτ _ g₁.2 _ g₂.2
+      exact hlip T hT hTτ _ g₁.property _ g₂.property
   obtain ⟨y, hy⟩ := hne
   obtain ⟨g, hg, hfix, -⟩ := hcontr.exists_fixedPoint' (isComplete_paths T hK) hmapsT
     (const_mem_paths hy) (edist_ne_top _ _)
@@ -131,7 +130,7 @@ theorem dist_le_of_ae {T : ℝ} (hT : 0 < T) {g₁ g₂ : C(Icc (0 : ℝ) T, Y)}
   have hφ : Continuous fun t ↦ dist (g₁ (projIcc 0 T hT.le t)) (g₂ (projIcc 0 T hT.le t)) := by
     have := continuous_projIcc (a := (0 : ℝ)) (b := T) (h := hT.le)
     exact (g₁.continuous.comp this).dist (g₂.continuous.comp this)
-  have := mem_of_ae_mem hT hφ.continuousOn isClosed_Iic h x.1 x.2
+  have := mem_of_ae_mem hT hφ.continuousOn isClosed_Iic h x.val x.property
   simpa [projIcc_val] using this
 
 /-! ### The strong-space-valued function represented by a path -/

@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.DyadicMethod.SeparatedBlocks.SeparatedBoundedWeight
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.DyadicMethod.SeparatedBlocks.SeparatedRegularCancellationBound
 
 /-!
 # The separated estimate for high physical blocks

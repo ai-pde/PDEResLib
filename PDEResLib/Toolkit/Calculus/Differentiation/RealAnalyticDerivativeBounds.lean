@@ -1,8 +1,4 @@
 import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Real analyticity from factorial bounds on the derivatives

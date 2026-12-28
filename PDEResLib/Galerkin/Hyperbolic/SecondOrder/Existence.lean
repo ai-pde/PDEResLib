@@ -1,6 +1,4 @@
 import PDEResLib.Galerkin.Hyperbolic.SecondOrder.Energy
-import PDEResLib.Galerkin.Hyperbolic.FirstOrder.GalerkinSystem
-import PDEResLib.Galerkin.Parabolic.GalerkinSystem
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.WeakDerivative
 
 /-!

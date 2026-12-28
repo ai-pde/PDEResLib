@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.L2.FourierMultiplierL2
-import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Fourier multipliers on `L²` as bounded operators: linearity, composition, adjoints

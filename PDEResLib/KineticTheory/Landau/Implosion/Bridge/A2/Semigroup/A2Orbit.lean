@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.Calculus.Gluing.Borel
 import PDEResLib.Toolkit.Calculus.Gluing.SmoothGluing
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.FarField
 
 /-!

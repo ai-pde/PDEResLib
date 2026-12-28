@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Implosion.EnergyIdentity
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Moments
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Theorem63
 
 /-!
 # Nonlinear stability: parameters and the macroscopic interface (BCGJVY §2.5.1, §9.1)

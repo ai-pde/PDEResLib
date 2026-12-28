@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.RegularFamily.RfFamilyJoint
-import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroAux
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.RegularFM
 
 /-!
@@ -265,14 +264,14 @@ theorem rf_dXL_moment_eq {η : ℝ} {f φ : PhaseFn} (hf : IsPhaseRegular η f)
     (X : Vel 3) (L : List (List (Fin 3) × List (Fin 3)))
     (hLdef : L = (l, ([] : List (Fin 3))) :: PhaseCalc.partsNR l) :
     PhaseCalc.dXL l (Iv fun Y W ↦ f Y W * φ Y W) X = ∫ W, ∑ t : Fin L.length,
-      pdXV (PhaseCalc.cnt (L[t.1]).1) 0 f X W * pdXV (PhaseCalc.cnt (L[t.1]).2) 0 φ X W := by
+      pdXV (PhaseCalc.cnt (L[t.val]).1) 0 f X W * pdXV (PhaseCalc.cnt (L[t.val]).2) 0 φ X W := by
   subst hLdef
   have hfS : PhaseCalc.Sm f := hf.1
   rw [congrFun (hL.dXL_Iv l) X]
   refine integral_congr_ae (Eventually.of_forall fun W ↦ ?_)
   have hfW : ContDiff ℝ ∞ (fun Y ↦ f Y W) := hfS.comp (contDiff_id.prodMk contDiff_const)
   have hφW : ContDiff ℝ ∞ (fun Y ↦ φ Y W) := hφ.comp (contDiff_id.prodMk contDiff_const)
-  show PhaseCalc.ddL (l.map PhaseCalc.eX) (fun Y W ↦ f Y W * φ Y W) X W = _
+  change PhaseCalc.ddL (l.map PhaseCalc.eX) (fun Y W ↦ f Y W * φ Y W) X W = _
   beta_reduce
   rw [ddL_eX_slice hL.1, dXL_mul hfW hφW l X, Fin.sum_univ_fun_getElem
     ((l, ([] : List (Fin 3))) :: PhaseCalc.partsNR l)
@@ -305,15 +304,15 @@ theorem rf_dXL_moment_le (B : Background) (η : ℝ) (n : ℕ) (K a : MI → ℝ
     · rw [cnt_le_of_parts hp, hl]
   have hexp := rf_dXL_moment_eq hf hφ hL l X L hLdef
   have hCS := ofReal_sq_integral_sum_le (Finset.univ : Finset (Fin L.length))
-    (fun t W ↦ pdXV (PhaseCalc.cnt (L[t.1]).1) 0 f X W)
-    (fun t W ↦ pdXV (PhaseCalc.cnt (L[t.1]).2) 0 φ X W)
+    (fun t W ↦ pdXV (PhaseCalc.cnt (L[t.val]).1) 0 f X W)
+    (fun t W ↦ pdXV (PhaseCalc.cnt (L[t.val]).2) 0 φ X W)
     (fun t ↦ rf_continuous_pdXV_slice hfS _ _ X) (fun t ↦ rf_continuous_pdXV_slice hφ _ _ X)
   rw [Finset.card_univ, Fintype.card_fin] at hCS
   have hterm : ∀ t : Fin L.length, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ))) *
-      ((∫⁻ W, ENNReal.ofReal (pdXV (PhaseCalc.cnt (L[t.1]).1) 0 f X W ^ 2)) *
-        ∫⁻ W, ENNReal.ofReal (pdXV (PhaseCalc.cnt (L[t.1]).2) 0 φ X W ^ 2)) ≤
+      ((∫⁻ W, ENNReal.ofReal (pdXV (PhaseCalc.cnt (L[t.val]).1) 0 f X W ^ 2)) *
+        ∫⁻ W, ENNReal.ofReal (pdXV (PhaseCalc.cnt (L[t.val]).2) 0 φ X W ^ 2)) ≤
       rfKmax n K a * rfS η n f X := fun t ↦
-    rf_moment_term_le B η n K a hb X _ _ (hspec _ (List.getElem_mem t.2))
+    rf_moment_term_le B η n K a hb X _ _ (hspec _ (List.getElem_mem t.isLt))
   calc ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
         PhaseCalc.dXL l (Iv fun Y W ↦ f Y W * φ Y W) X ^ 2)
       = ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ))) *
@@ -321,12 +320,12 @@ theorem rf_dXL_moment_le (B : Background) (η : ℝ) (n : ℕ) (K a : MI → ℝ
         ENNReal.ofReal_mul hw0
     _ ≤ ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ))) * ((L.length : ℝ≥0∞) *
           ∑ t : Fin L.length, (∫⁻ W, ENNReal.ofReal
-            (pdXV (PhaseCalc.cnt (L[t.1]).1) 0 f X W ^ 2)) *
-            ∫⁻ W, ENNReal.ofReal (pdXV (PhaseCalc.cnt (L[t.1]).2) 0 φ X W ^ 2)) := by
+            (pdXV (PhaseCalc.cnt (L[t.val]).1) 0 f X W ^ 2)) *
+            ∫⁻ W, ENNReal.ofReal (pdXV (PhaseCalc.cnt (L[t.val]).2) 0 φ X W ^ 2)) := by
         rw [hexp]; gcongr
     _ = (L.length : ℝ≥0∞) * ∑ t : Fin L.length, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ))) *
-          ((∫⁻ W, ENNReal.ofReal (pdXV (PhaseCalc.cnt (L[t.1]).1) 0 f X W ^ 2)) *
-            ∫⁻ W, ENNReal.ofReal (pdXV (PhaseCalc.cnt (L[t.1]).2) 0 φ X W ^ 2)) := by
+          ((∫⁻ W, ENNReal.ofReal (pdXV (PhaseCalc.cnt (L[t.val]).1) 0 f X W ^ 2)) *
+            ∫⁻ W, ENNReal.ofReal (pdXV (PhaseCalc.cnt (L[t.val]).2) 0 φ X W ^ 2)) := by
         rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
         refine Finset.sum_congr rfl fun t _ ↦ ?_
         ring

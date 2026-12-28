@@ -476,7 +476,7 @@ private theorem WkpSpace.norm_le_of_homogeneousWkpENorm_le {G : Type*} [NormedAd
     refine Real.rpow_le_rpow (by positivity) ?_ (by positivity)
     let a : ℕ → ℝ := fun m ↦ if hm : m ≤ n then ‖WkpSpace.derivLp m hm u‖ ^ p.toReal else 0
     have ha : ∀ m, 0 ≤ a m := fun m ↦ by simp only [a]; split_ifs <;> positivity
-    calc ∑ i : Fin (k + 1), ‖WkpSpace.derivLp i (Nat.lt_succ_iff.1 i.2) v‖ ^ p.toReal
+    calc ∑ i : Fin (k + 1), ‖WkpSpace.derivLp i (Nat.lt_succ_iff.1 i.isLt) v‖ ^ p.toReal
         ≤ ∑ i : Fin (k + 1), a (j + i) := Finset.sum_le_sum fun i _ ↦ by
           simp only [a, dite_eq_left (show j + (i : ℕ) ≤ n by omega)]
           exact Real.rpow_le_rpow (norm_nonneg _) (hd i _) (by positivity)
@@ -487,9 +487,9 @@ private theorem WkpSpace.norm_le_of_homogeneousWkpENorm_le {G : Type*} [NormedAd
           Finset.sum_le_sum_of_subset_of_nonneg
             (fun m hm ↦ Finset.mem_range.2 (by have := Finset.mem_Ico.1 hm; omega))
             fun m _ _ ↦ ha m
-      _ = ∑ m : Fin (n + 1), ‖WkpSpace.derivLp m (Nat.lt_succ_iff.1 m.2) u‖ ^ p.toReal := by
+      _ = ∑ m : Fin (n + 1), ‖WkpSpace.derivLp m (Nat.lt_succ_iff.1 m.isLt) u‖ ^ p.toReal := by
           rw [← Fin.sum_univ_eq_sum_range a (n + 1)]
-          exact Finset.sum_congr rfl fun m _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 m.2)]
+          exact Finset.sum_congr rfl fun m _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 m.isLt)]
 
 /-- **The weak differential in the bundled spaces**: for `u ∈ W^{k+1,p}(Ω; F)`, the weak
 differential `Du ∈ W^{k,p}(Ω; E →L[ℝ] F)` satisfies `‖Du‖_{W^{k,p}} ≤ ‖u‖_{W^{k+1,p}}`. -/
@@ -521,7 +521,7 @@ private theorem WkpSpace.norm_le_of_norm_derivLp_le {G : Type*} [NormedAddCommGr
   · have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp (Fact.out : 1 ≤ p)
     have hq0 : 0 < p.toReal := zero_lt_one.trans_le hq
     rw [WkpSpace.norm_eq_sum hp]
-    calc (∑ i : Fin (k + 1), ‖WkpSpace.derivLp i (Nat.lt_succ_iff.1 i.2) v‖ ^ p.toReal) ^
+    calc (∑ i : Fin (k + 1), ‖WkpSpace.derivLp i (Nat.lt_succ_iff.1 i.isLt) v‖ ^ p.toReal) ^
           (1 / p.toReal)
         ≤ (∑ _i : Fin (k + 1), C ^ p.toReal) ^ (1 / p.toReal) :=
           Real.rpow_le_rpow (by positivity) (Finset.sum_le_sum fun i _ ↦

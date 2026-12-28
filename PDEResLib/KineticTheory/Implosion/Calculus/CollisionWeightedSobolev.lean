@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Implosion.Calculus.CollisionSmoothPhase
 import PDEResLib.KineticTheory.Implosion.Calculus.VelocityScaling
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # Sobolev bounds for phase-regular functions (input of `CollisionWeighted.lean`)
@@ -183,9 +182,9 @@ theorem iteratedFDeriv_pdXV_single {g : PhaseFn} (hg : Sm g) (T : Finset (Fin 3)
     rw [hnd.count, T.nodup_toList.count]
     congr 1
     simp only [List.mem_ofFn, Finset.mem_toList, eq_iff_iff]
-    exact ⟨fun ⟨j, hj⟩ ↦ hj ▸ (T.equivFin.symm j).2,
+    exact ⟨fun ⟨j, hj⟩ ↦ hj ▸ (T.equivFin.symm j).property,
       fun hi ↦ ⟨T.equivFin ⟨i, hi⟩, by simp⟩⟩
-  show iteratedFDeriv ℝ T.card (fun u ↦ jointFn (pdXV α β g) (X, u)) V _ = _
+  change iteratedFDeriv ℝ T.card (fun u ↦ jointFn (pdXV α β g) (X, u)) V _ = _
   rw [iteratedFDeriv_slice_apply (G := jointFn (pdXV α β g)) hS]
   have he : ∀ i : Fin 3, ContinuousLinearMap.inr ℝ (Vel 3) (Vel 3)
       (EuclideanSpace.single i (1 : ℝ)) = PhaseEmbedding.ed (.inr i) := fun i ↦ by
@@ -252,7 +251,7 @@ theorem sup_of_regular {w : ℝ} {g : PhaseFn} (hg : IsPhaseRegular w g) (m : �
   set κ : Idx → ℝ := fun k ↦ Sum.elim (fun _ ↦ lam) (fun _ ↦ 1) k
   have hLed : ∀ k, L (Pi.single k 1) = κ k • ed k := by
     intro k
-    show Lr lam 1 (ed k) = _
+    change Lr lam 1 (ed k) = _
     rcases k with i | i
     · rw [ed_inl]; ext <;> simp [Lr, PhaseEmbedding.eX, κ]
     · rw [ed_inr]; ext <;> simp [Lr, PhaseEmbedding.eV, κ]

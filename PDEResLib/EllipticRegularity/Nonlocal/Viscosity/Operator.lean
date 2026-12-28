@@ -2,11 +2,7 @@ import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
@@ -904,7 +900,7 @@ theorem IsNonlocalPucciSuper.max_zero (hd : 0 < d) {σ lam Lam K T : ℝ} (hσ0 
   have hHB : ∫ y, H y ≤ T / (2 - σ) := by
     rw [hHint, le_div_iff₀ h2σ]; linarith
   have := integral_le_of_le_add hGm hGp hH (.of_forall hFGH) hGA hHB (by positivity)
-  show (2 - σ) * ∫ y, F y ≤ K + T
+  change (2 - σ) * ∫ y, F y ≤ K + T
   calc (2 - σ) * ∫ y, F y ≤ (2 - σ) * (K / (2 - σ) + T / (2 - σ)) :=
         mul_le_mul_of_nonneg_left this h2σ.le
     _ = K + T := by field_simp

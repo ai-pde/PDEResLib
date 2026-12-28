@@ -1,5 +1,4 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.PointEstimate
-import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.Tail
 
 /-!
 # The nonlocal Harnack inequality: the core estimate

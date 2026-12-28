@@ -1,10 +1,5 @@
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Algebra.Group.Pointwise.Set.Basic
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Basic.Real.Pointwise
 
 /-!
 # Pucci extremal operators

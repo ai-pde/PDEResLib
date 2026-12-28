@@ -1,12 +1,6 @@
-import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Distribution.Distribution
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Group.Integral
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TestFunctionPairing
 
 /-!
@@ -99,7 +93,7 @@ theorem contDiff_lineInt {w : ℝ → ℝ} (hw : LocallyIntegrable w) {v : Ed} (
     refine contDiffOn_convolution_right_with_param (ContinuousLinearMap.mul ℝ ℝ)
       Metric.isOpen_ball (isCompact_closedBall (0 : ℝ) (R + ‖p₀‖ + 1)) ?_ hw ?_
     · intro p t hp ht
-      show χ (p + t • v) = 0
+      change χ (p + t • v) = 0
       apply hsupp
       have h1 : ‖p‖ < ‖p₀‖ + 1 := by
         have hd : dist p p₀ < 1 := Metric.mem_ball.mp hp
@@ -384,7 +378,7 @@ theorem hasCompactSupport_avgOp {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ
 /-- Averaging preserves line averages when `∫ η₁ = 1`. -/
 theorem lineAvg_avgOp {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ} (hη1 : ∫ t, η₁ t = 1) (χ : Ed → ℝ)
     (x : Ed) : lineAvg v (avgOp η₁ v χ) x = lineAvg v χ x := by
-  show ∫ s : ℝ, avgOp η₁ v χ (x + s • v) = lineAvg v χ x
+  change ∫ s : ℝ, avgOp η₁ v χ (x + s • v) = lineAvg v χ x
   simp only [avgOp, inner_add_smul_self hv, lineAvg_add_smul]
   rw [integral_mul_const, integral_add_left_eq_self η₁ ⟪x, v⟫_ℝ, hη1, one_mul]
 
@@ -486,7 +480,7 @@ theorem apply_mkTest_eq_apply_mkTest_avgOp (F : 𝓓((⊤ : Opens Ed), ℝ) →�
     apply TestFunction.ext
     intro x
     rw [TestFunction.lineDerivCLM_apply_of_le le_top]
-    show lineDeriv ℝ (linePrim v χ') x v = χ x - avgOp η₁ v χ x
+    change lineDeriv ℝ (linePrim v χ') x v = χ x - avgOp η₁ v χ x
     rw [(hasLineDerivAt_linePrim hv hχ's.continuous hχ'c x).lineDeriv]
     rfl
   have := hF ψ
@@ -551,16 +545,16 @@ theorem avgIter_structure {η₁ : ℝ → ℝ} (χ : Ed → ℝ) : ∀ (l : Lis
       refine ⟨fun x ↦ ∫ s : ℝ, Ψ (x + s • e[j]), ?_, ?_⟩
       · intro i hi x t
         rcases List.mem_cons.mp hi with rfl | hil
-        · show ∫ s : ℝ, Ψ (x + t • e[i] + s • e[i]) = ∫ s : ℝ, Ψ (x + s • e[i])
+        · change ∫ s : ℝ, Ψ (x + t • e[i] + s • e[i]) = ∫ s : ℝ, Ψ (x + s • e[i])
           have : ∀ s : ℝ, Ψ (x + t • e[i] + s • e[i]) = Ψ (x + (t + s) • e[i]) := by
             intro s; rw [add_smul, add_assoc]
           simp_rw [this]
           exact integral_add_left_eq_self (fun u ↦ Ψ (x + u • e[i])) t
-        · show ∫ s : ℝ, Ψ (x + t • e[i] + s • e[j]) = ∫ s : ℝ, Ψ (x + s • e[j])
+        · change ∫ s : ℝ, Ψ (x + t • e[i] + s • e[j]) = ∫ s : ℝ, Ψ (x + s • e[j])
           congr 1; funext s
           rw [add_right_comm, hΨinv i hil]
       · intro x
-        show avgOp η₁ e[j] (avgIter η₁ l χ) x = _
+        change avgOp η₁ e[j] (avgIter η₁ l χ) x = _
         unfold avgOp lineAvg
         rw [inner_single_one]
         simp_rw [hΨ]
@@ -679,11 +673,11 @@ theorem testFunction_integrable (φ : 𝓓((⊤ : Opens Ed), ℝ)) : Integrable 
 noncomputable def integralLM : 𝓓((⊤ : Opens Ed), ℝ) →ₗ[ℝ] ℝ where
   toFun φ := ∫ x, φ x
   map_add' φ ψ := by
-    show ∫ x, (φ + ψ) x = (∫ x, φ x) + ∫ x, ψ x
+    change ∫ x, (φ + ψ) x = (∫ x, φ x) + ∫ x, ψ x
     simp only [FunLike.coe_add, Pi.add_apply]
     exact integral_add (testFunction_integrable φ) (testFunction_integrable ψ)
   map_smul' c φ := by
-    show ∫ x, (c • φ) x = c • ∫ x, φ x
+    change ∫ x, (c • φ) x = c • ∫ x, φ x
     simp only [FunLike.coe_smul, Pi.smul_apply]
     exact integral_smul c _
 
@@ -758,7 +752,7 @@ theorem eq_const_mul_integral_of_lineDerivCLM_eq_zero (F : 𝓓'((⊤ : Opens Ed
   intro j ψ
   have h := congrArg (fun T : 𝓓'((⊤ : Opens Ed), ℝ) ↦ T ψ) (hF j)
   simp only [Distribution.lineDerivCLM_apply, zero_apply] at h
-  show F (TestFunction.lineDerivCLM ℝ e[j] ψ) = 0
+  change F (TestFunction.lineDerivCLM ℝ e[j] ψ) = 0
   linarith
 
 /-- The regular distribution of the constant function `1` on `ℝᵈ`. -/

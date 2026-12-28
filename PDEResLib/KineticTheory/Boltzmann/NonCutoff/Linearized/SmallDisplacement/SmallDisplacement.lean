@@ -288,7 +288,7 @@ theorem lintegral_smallDisplacementMeasure_eq_orthogonal (hd : 2 ≤ d) (q θ₀
       _ (Submodule.mem_span_singleton_self _)
     have ho : ⟪t • (e : Vel d), (y : Vel d)⟫ = 0 := by
       rw [real_inner_comm]
-      exact (Submodule.mem_orthogonal' _ _).mp y.2 _ he'
+      exact (Submodule.mem_orthogonal' _ _).mp y.property _ he'
     have hs := norm_add_sq_real (t • (e : Vel d)) (y : Vel d)
     rw [ho, he] at hs
     by_contra! h
@@ -300,7 +300,7 @@ theorem lintegral_smallDisplacementMeasure_eq_orthogonal (hd : 2 ≤ d) (q θ₀
     intro y
     have hy : ((v, v + t • (e : Vel d) + (y : Vel d)),
         (v + t • (e : Vel d), v + (y : Vel d))) ∈ displacementSet := by
-      show ‖v + t • (e : Vel d) - v‖ ≤ 1
+      change ‖v + t • (e : Vel d) - v‖ ≤ 1
       simpa only [add_sub_cancel_left, he] using h1
     simp only [G, indicator_of_mem hy, K, angularPowerKernel, ite_eq_left (hr y), he]
     split_ifs <;> simp only [mul_one, mul_zero, zero_mul, ENNReal.ofReal_zero]
@@ -311,7 +311,7 @@ theorem lintegral_smallDisplacementMeasure_eq_orthogonal (hd : 2 ≤ d) (q θ₀
     exact Filter.Eventually.of_forall fun y ↦ by
       have hy : ((v, v + t • (e : Vel d) + (y : Vel d)),
           (v + t • (e : Vel d), v + (y : Vel d))) ∉ displacementSet := by
-        show ¬ ‖v + t • (e : Vel d) - v‖ ≤ 1
+        change ¬ ‖v + t • (e : Vel d) - v‖ ≤ 1
         simpa only [add_sub_cancel_left, he] using h1
       simp [G, indicator_of_notMem hy]
 

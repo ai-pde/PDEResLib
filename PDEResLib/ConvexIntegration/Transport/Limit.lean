@@ -1,5 +1,4 @@
 import PDEResLib.ConvexIntegration.Transport.WeakSolution
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Passing to the limit in the weak formulation
@@ -247,7 +246,7 @@ theorem norm_integral_weakIntegrand_sub_le {ρ₁ ρ₂ : ℝ → (ι → ℝ) �
   have hsplit : (∫ x, weakIntegrand ρ₁ u₁ φ t x ∂(vol ι)) - ∫ x, weakIntegrand ρ₂ u₂ φ t x ∂(vol ι)
       = (∫ x, (ρ₁ t x - ρ₂ t x) * G₁ x ∂(vol ι)) + ∫ x, ρ₂ t x * (G₁ x - G₂ x) ∂(vol ι) := by
     rw [← integral_add i₃ i₄]
-    show (∫ x, ρ₁ t x * G₁ x ∂(vol ι)) - ∫ x, ρ₂ t x * G₂ x ∂(vol ι) = _
+    change (∫ x, ρ₁ t x * G₁ x ∂(vol ι)) - ∫ x, ρ₂ t x * G₂ x ∂(vol ι) = _
     rw [← integral_sub i₁ i₂]
     exact integral_congr_ae (Eventually.of_forall fun x ↦ by ring)
   have hH₁ := abs_integral_mul_le (μ := vol ι) h12 hG₁m

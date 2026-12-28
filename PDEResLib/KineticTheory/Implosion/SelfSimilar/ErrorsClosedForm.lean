@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.SelfSimilar.SoundSpeed
-import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
 
 /-!
 # The profile errors in closed form (BCGJVY App. A.1)

@@ -1,11 +1,7 @@
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Pucci
 import PDEResLib.EllipticRegularity.Geometry
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Viscosity solutions and the Pucci classes

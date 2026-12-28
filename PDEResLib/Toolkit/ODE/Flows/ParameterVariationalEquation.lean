@@ -1,12 +1,5 @@
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Analysis.Normed.Ring.Units
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Linear variational equations and parameter derivatives of ODE solutions

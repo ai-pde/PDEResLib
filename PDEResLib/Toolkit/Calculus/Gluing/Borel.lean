@@ -235,7 +235,7 @@ theorem contDiff_borel (hψ : ContDiff ℝ ∞ ψ) (hψ1 : ∀ t, |t| ≤ 1 / 2 
     · simp
   have hsm : Summable fun j ↦ iteratedFDeriv ℝ m (F j) 0 :=
     Summable.of_norm_bounded (hsum m) fun j ↦ hbound m j 0
-  show iteratedDeriv m (fun t ↦ ∑' j, F j t) 0 = v m
+  change iteratedDeriv m (fun t ↦ ∑' j, F j t) 0 = v m
   rw [iteratedDeriv_eq_iteratedFDeriv]
   change (iteratedFDeriv ℝ m (fun t ↦ ∑' j, F j t) 0) (fun _ ↦ 1) = v m
   rw [iteratedFDeriv_tsum_apply hF (fun k _ ↦ hsum k) (fun k j t _ ↦ hbound k j t)

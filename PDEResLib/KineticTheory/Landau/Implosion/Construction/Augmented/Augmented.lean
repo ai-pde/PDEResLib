@@ -41,7 +41,7 @@ theorem aug_sum_liminf_le {ι : Type*} (S : Finset ι) (b : ι → ℕ → ℝ�
     simp_rw [Finset.sum_insert ha]
     refine (add_le_add le_rfl ih).trans ?_
     set v : ℕ → ℝ≥0∞ := fun n ↦ ∑ p ∈ S, b p n
-    show liminf (b a) atTop + liminf v atTop ≤ liminf (fun n ↦ b a n + v n) atTop
+    change liminf (b a) atTop + liminf v atTop ≤ liminf (fun n ↦ b a n + v n) atTop
     simp only [liminf_eq_iSup_iInf_of_nat]
     rw [ENNReal.iSup_add_iSup fun i j ↦ ⟨max i j, add_le_add
       (biInf_mono fun m hm ↦ (le_max_left i j).trans hm)

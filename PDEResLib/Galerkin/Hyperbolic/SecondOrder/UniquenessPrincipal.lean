@@ -95,7 +95,7 @@ private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
     · exact UniquenessAux.aestronglyMeasurable_apply_apply a hmeas hq.def'.aestronglyMeasurable
         ((hvc.mono uIoc_subset_uIcc).aestronglyMeasurable measurableSet_uIoc)
     · refine (ae_restrict_iff' measurableSet_uIoc).2 (Eventually.of_forall fun τ hτ ↦ ?_)
-      show ‖a τ (q τ) (v τ)‖ ≤ ‖q τ‖ * (|M| * R)
+      change ‖a τ (q τ) (v τ)‖ ≤ ‖q τ‖ * (|M| * R)
       rw [Real.norm_eq_abs]
       calc |a τ (q τ) (v τ)| ≤ |M| * ‖q τ‖ * ‖v τ‖ := hb' _ _ _
         _ ≤ |M| * ‖q τ‖ * R := by gcongr; exact hR τ (uIoc_subset_uIcc hτ)

@@ -236,7 +236,7 @@ theorem exists_eLpNorm_restrict_le_fracDiffENorm_of_coneConditionOn {h θ : ℝ}
   refine (hmain d U (B d) g _
     (hA.inter (isClosed_setOf_finiteCone_subset U d h (θ / 2)).measurableSet)
     (inter_subset_left.trans hAU) (fun x hx ↦ hx.2) hg hT).trans ?_
-  show Cd d * (X + K d * Y) ≤ Cd d * (1 + K d) * (X + Y)
+  change Cd d * (X + K d * Y) ≤ Cd d * (1 + K d) * (X + Y)
   rw [mul_assoc]
   gcongr
   calc X + K d * Y ≤ (1 + K d) * X + (1 + K d) * Y := by

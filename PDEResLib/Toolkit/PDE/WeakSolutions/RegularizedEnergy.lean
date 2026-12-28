@@ -1,7 +1,4 @@
 import PDEResLib.Toolkit.PDE.WeakSolutions.TestedWeakForm
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
-import Mathlib.Topology.UniformSpace.UniformConvergence
 
 /-!
 # Energy identities through regularized tests

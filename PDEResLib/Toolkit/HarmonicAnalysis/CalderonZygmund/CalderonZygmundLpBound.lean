@@ -3,7 +3,6 @@ import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundConvolu
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundAdjointKernel
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundWeakType11
 import PDEResLib.Toolkit.HarmonicAnalysis.Interpolation.MarcinkiewiczWeak11Strong22
-import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 
 /-!
 # The Calderón–Zygmund theorem: `L^p` bounds for convolution multipliers

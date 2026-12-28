@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.DyadicMethod.SmallOutput.FirstOrderVelocityPairing
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.TruncatedFirstMoment
-import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 
 /-!
 # The singular first-order cutoff term

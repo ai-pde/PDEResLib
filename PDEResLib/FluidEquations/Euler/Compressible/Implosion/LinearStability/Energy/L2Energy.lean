@@ -1,7 +1,5 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Energy.Space
-import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.L2.EnergyIdentity
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.WeightedL2.Generation
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # The weighted `L²` energy identity for `L_{E,s}` (BCGJVY (4.11), (4.13), (4.16))

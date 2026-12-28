@@ -93,8 +93,8 @@ open PhaseCalc in
 theorem pdXV_mulX_eq_sum_rf {c : Vel 3 → ℝ} (hc : ContDiff ℝ ∞ c) {g : PhaseFn} (hg : Sm g)
     (α β : MI) (X V : Vel 3) :
     pdXV α β (mulX c g) X V = ∑ k : Fin ((lX α, []) :: partsNR (lX α)).length,
-      dXL (((lX α, []) :: partsNR (lX α))[k.1]).1 c X *
-        pdXV (cnt (((lX α, []) :: partsNR (lX α))[k.1]).2) β g X V := by
+      dXL (((lX α, []) :: partsNR (lX α))[k.val]).1 c X *
+        pdXV (cnt (((lX α, []) :: partsNR (lX α))[k.val]).2) β g X V := by
   have hev : ∀ (M : List (List (Fin 3) × List (Fin 3))) (F : List (Fin 3) × List (Fin 3) →
       PhaseFn), (M.map F).sum X V = (M.map fun p ↦ F p X V).sum := by
     intro M F
@@ -137,12 +137,12 @@ theorem lintegral_sup_mulX_lt_top_rf (B : Background) {η : ℝ} {c : Vel 3 → 
   choose K bb hbb hbnd using hb
   obtain ⟨KU, hKU⟩ := B.Ubar_bounded_rf
   have hM := fun k : Fin N ↦ lintegral_gauss_weight_le_rf m
-    (b := 2 * bb (cnt (L[k.1]).2)) (by have := hbb (cnt (L[k.1]).2); positivity) KU
+    (b := 2 * bb (cnt (L[k.val]).2)) (by have := hbb (cnt (L[k.val]).2); positivity) KU
   choose M hMtop hMle using hM
-  set n : Fin N → ℕ := fun k ↦ (L[k.1]).1.length
-  set a : Fin N → MI := fun k ↦ cnt (L[k.1]).2
+  set n : Fin N → ℕ := fun k ↦ (L[k.val]).1.length
+  set a : Fin N → MI := fun k ↦ cnt (L[k.val]).2
   have hna : ∀ k, n k + (a k).abs = α.abs := fun k ↦
-    spec_parts_rf α _ (List.getElem_mem k.2)
+    spec_parts_rf α _ (List.getElem_mem k.isLt)
   set A : Fin N → Vel 3 → ℝ := fun k X ↦
     N * K (a k) ^ 2 * (bracket X ^ (η + 2 * (n k : ℝ)) * ‖iteratedFDeriv ℝ (n k) c X‖ ^ 2)
   set g : Fin N → Vel 3 → Vel 3 → ℝ := fun k X V ↦
@@ -159,15 +159,15 @@ theorem lintegral_sup_mulX_lt_top_rf (B : Background) {η : ℝ} {c : Vel 3 → 
     have hJV := bracket_pos V
     rw [pdXV_mulX_eq_sum_rf hc (hh σ)]
     have hCS := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin N)))
-      (f := fun k ↦ dXL (L[k.1]).1 c X * pdXV (a k) β (h σ) X V)
+      (f := fun k ↦ dXL (L[k.val]).1 c X * pdXV (a k) β (h σ) X V)
     rw [Finset.card_univ, Fintype.card_fin] at hCS
     have hw : 0 ≤ bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m := by positivity
     refine (mul_le_mul_of_nonneg_left hCS hw).trans ?_
     rw [Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_le_sum fun k _ ↦ ?_
-    have h1 : |dXL (L[k.1]).1 c X| ≤ ‖iteratedFDeriv ℝ (n k) c X‖ := abs_dXL_le hc _ X
+    have h1 : |dXL (L[k.val]).1 c X| ≤ ‖iteratedFDeriv ℝ (n k) c X‖ := abs_dXL_le hc _ X
     have h2 := hbnd (a k) σ hσ X V
-    have h3 : (dXL (L[k.1]).1 c X * pdXV (a k) β (h σ) X V) ^ 2 ≤
+    have h3 : (dXL (L[k.val]).1 c X * pdXV (a k) β (h σ) X V) ^ 2 ≤
         ‖iteratedFDeriv ℝ (n k) c X‖ ^ 2 * (K (a k) * (bracket X)⁻¹ ^ (a k).abs *
           Real.exp (-(bb (a k) * ‖V - B.Ubar X‖ ^ 2))) ^ 2 := by
       rw [mul_pow, ← sq_abs (dXL _ c X), ← sq_abs (pdXV _ β (h σ) X V)]
@@ -179,7 +179,7 @@ theorem lintegral_sup_mulX_lt_top_rf (B : Background) {η : ℝ} {c : Vel 3 → 
     have hwt := bracket_weight_split X η (n k) (a k).abs
     rw [hna k] at hwt
     calc bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m * (N *
-          (dXL (L[k.1]).1 c X * pdXV (a k) β (h σ) X V) ^ 2)
+          (dXL (L[k.val]).1 c X * pdXV (a k) β (h σ) X V) ^ 2)
         ≤ bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m * (N *
           (‖iteratedFDeriv ℝ (n k) c X‖ ^ 2 * (K (a k) * (bracket X)⁻¹ ^ (a k).abs *
             Real.exp (-(bb (a k) * ‖V - B.Ubar X‖ ^ 2))) ^ 2)) := by gcongr
@@ -305,7 +305,7 @@ theorem IsRegularFamily.add_rf {η : ℝ} {f g : ℝ → PhaseFn} (hf : IsRegula
         2 * (w X V * a ^ 2) + 2 * (w X V * b ^ 2) := by
       have := hw X V
       have : (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by nlinarith [sq_nonneg (a - b)]
-      show w X V * (a + b) ^ 2 ≤ _
+      change w X V * (a + b) ^ 2 ≤ _
       nlinarith
     refine (ENNReal.ofReal_le_ofReal h1).trans ?_
     have e2 : ∀ x : ℝ, ENNReal.ofReal (2 * x) = 2 * ENNReal.ofReal x := fun x ↦ by

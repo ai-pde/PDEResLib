@@ -1,7 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszPotentialFourierTransform
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # The distributional gradient of the Riesz kernel `|x|^{-a}`
@@ -215,7 +212,7 @@ theorem integrable_norm_sub_rpow_neg_mul [Nontrivial V] {a : ℝ} (ha : a < Modu
     intro x hx
     by_contra hxR
     refine hx ?_
-    show ‖x - y‖ ^ (-a) * g x = 0
+    change ‖x - y‖ ^ (-a) * g x = 0
     rw [image_eq_zero_of_notMem_tsupport (fun h ↦ hxR (hRsupp h)), mul_zero]
   rw [← integrableOn_iff_integrable_of_support_subset hsupp]
   obtain ⟨M, hM⟩ := hgc.exists_bound_of_continuous hg

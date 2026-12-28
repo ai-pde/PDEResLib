@@ -1,6 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.AnnularCutoffMultiplier
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Symbols of order `0`: `‖w‖^j ‖D^j a(w)‖ ≤ A_j`
@@ -214,7 +212,7 @@ theorem isSymbolZero_of_homogeneous {a : V → F} (N : ℕ) (ha : ContDiffOn ℝ
     rw [mem_sphere_zero_iff_norm, hgapp, norm_smul, Real.norm_eq_abs, abs_of_pos ht, ht_def,
       inv_mul_cancel₀ hw0.ne']
   have hθ' : g w ∈ ({0}ᶜ : Set V) := by
-    show g w ≠ 0
+    change g w ≠ 0
     rw [hgapp]
     exact smul_ne_zero ht.ne' hw
   have key := g.iteratedFDerivWithin_comp_right ha uniqueDiffOn_punctured
@@ -278,7 +276,7 @@ theorem exists_isSymbolZero_dilation {f : V → F} (N : ℕ) (hf : ContDiffOn �
   refine ⟨?_, ?_⟩
   · rw [hcomp]
     exact hf.comp g.contDiff.contDiffOn (fun v hv ↦ by
-      show g v ≠ 0
+      change g v ≠ 0
       rw [hgapp]
       exact smul_ne_zero ht.ne' (Set.mem_compl_singleton_iff.mp hv))
   · intro j hj w hw
@@ -287,7 +285,7 @@ theorem exists_isSymbolZero_dilation {f : V → F} (N : ℕ) (hf : ContDiffOn �
       exact hM _
     · rw [ite_eq_right hj0.ne']
       have hgw : g w ∈ ({0}ᶜ : Set V) := by
-        show g w ≠ 0
+        change g w ≠ 0
         rw [hgapp]
         exact smul_ne_zero ht.ne' hw
       have key := g.iteratedFDerivWithin_comp_right hf uniqueDiffOn_punctured

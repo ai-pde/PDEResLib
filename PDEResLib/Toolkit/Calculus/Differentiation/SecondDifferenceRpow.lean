@@ -1,5 +1,4 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # The symmetric second difference of `|·|^b`, `0 < b ≤ 1`

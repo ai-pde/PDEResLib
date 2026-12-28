@@ -221,9 +221,9 @@ private theorem norm_le_mul_of_homogeneousWkpENorm_le (v : WkpSpace μ Ω p k F)
   · have hq0 : 0 < p.toReal :=
       ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
     rw [norm_eq_sum hp, norm_eq_sum hp]
-    set a : Fin (k + 3) → ℝ := fun m ↦ ‖derivLp m (Nat.lt_succ_iff.1 m.2) u‖ ^ p.toReal
+    set a : Fin (k + 3) → ℝ := fun m ↦ ‖derivLp m (Nat.lt_succ_iff.1 m.isLt) u‖ ^ p.toReal
     have ha : ∀ m, 0 ≤ a m := fun m ↦ by positivity
-    calc (∑ i : Fin (k + 1), ‖derivLp i (Nat.lt_succ_iff.1 i.2) v‖ ^ p.toReal) ^
+    calc (∑ i : Fin (k + 1), ‖derivLp i (Nat.lt_succ_iff.1 i.isLt) v‖ ^ p.toReal) ^
           (1 / p.toReal)
         ≤ (∑ i : Fin (k + 1), (c : ℝ) ^ p.toReal * a i.succ.succ) ^ (1 / p.toReal) := by
           refine Real.rpow_le_rpow (by positivity) (Finset.sum_le_sum fun i _ ↦ ?_)

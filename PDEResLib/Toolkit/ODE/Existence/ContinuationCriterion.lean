@@ -1,6 +1,3 @@
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import PDEResLib.Toolkit.ODE.Existence.LipschitzGlobalExistence
 
 /-!
@@ -182,7 +179,7 @@ theorem exists_uniform_step (hF : IsLocallyLipschitzField F t₀) (R T : ℝ) :
       mul_le_mul_of_nonneg_left ((mem_closedBall_zero_iff.1 hx).trans (le_max_left _ _))
         K.coe_nonneg
     have h4 : ‖F t 0‖ ≤ max C 0 := (hC t ht).trans (le_max_left _ _)
-    show ‖F t x‖ ≤ max C 0 + K * max (R + 1) 0
+    change ‖F t x‖ ≤ max C 0 + K * max (R + 1) 0
     linarith
   set h : ℝ := 1 / ((L : ℝ) + 1) with hh
   have hpos : 0 < h := by positivity
@@ -368,7 +365,7 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_bound (hF : IsLocallyLipschitzFiel
     exact hcompat (s + 1) (t + 2) (by linarith) (by linarith [mem_Iio.1 hs1]) ⟨hs2', by linarith⟩
   have hteq : x (t + 1) t = x (t + 2) t :=
     hcompat (t + 1) (t + 2) (by linarith) (by linarith) ⟨ht', by linarith⟩
-  show HasDerivWithinAt (fun s ↦ x (s + 1) s) (F t (x (t + 1) t)) (Ici t₀) t
+  change HasDerivWithinAt (fun s ↦ x (s + 1) s) (F t (x (t + 1) t)) (Ici t₀) t
   rw [hteq]
   exact h1.congr_of_eventuallyEq hev hteq
 

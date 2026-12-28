@@ -1,8 +1,6 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.TripleNormCoercivity.FormDomain
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.TripleNormCoercivity.Main
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.PerturbativeExtension
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.PowerLaw
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Carleman.CompactSupportEnergy
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
 
 /-! # Velocity estimates for AMUXY JFA (2012), §§2–3 -/

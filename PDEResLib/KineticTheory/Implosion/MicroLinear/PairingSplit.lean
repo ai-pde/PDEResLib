@@ -229,7 +229,7 @@ theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a
   let F : ι → PhaseFn := Sum.elim fX (Sum.elim fV (fun _ ↦ fZ))
   have hsum : ∀ X V, (sc a b (pdXV α β g) + c • pdXV α β g) X V = ∑ i, t i X V := by
     intro X V
-    show sc a b (pdXV α β g) X V + c * pdXV α β g X V = _
+    change sc a b (pdXV α β g) X V + c * pdXV α β g X V = _
     rw [sc_eq_sum hpS, Fintype.sum_sum_type,
       Fintype.sum_sum_type, Finset.sum_add_distrib]
     simp only [ht, Sum.elim_inl, Sum.elim_inr, Finset.univ_unique, Finset.sum_singleton,

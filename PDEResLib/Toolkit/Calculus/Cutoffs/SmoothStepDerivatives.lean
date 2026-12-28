@@ -1,7 +1,4 @@
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Normed.Group.Bounded
 
 /-!
 # Derivative bounds for the smooth step `Real.smoothTransition`

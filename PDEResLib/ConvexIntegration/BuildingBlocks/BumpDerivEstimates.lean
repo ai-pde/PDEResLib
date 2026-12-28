@@ -1,9 +1,3 @@
-import PDEResLib.ConvexIntegration.BuildingBlocks.MovingBump
-import PDEResLib.ConvexIntegration.Operators.DirectionalAntidiv
-import PDEResLib.ConvexIntegration.Operators.ImprovedHolder
-import PDEResLib.ConvexIntegration.Transport.SmoothFamilies
-import PDEResLib.ConvexIntegration.Torus.EstimateTools
-import PDEResLib.ConvexIntegration.Scheme.StepEstimatesLp
 import PDEResLib.ConvexIntegration.BuildingBlocks.BumpEstimates
 
 /-!

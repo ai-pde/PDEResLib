@@ -230,9 +230,9 @@ theorem enorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : IsOp
   set Y : E → ℝ≥0∞ := fun x ↦ ∫⁻ t, k t * G (x - t) ∂μ with hY
   have hψm : AEStronglyMeasurable ψ (μ.restrict Ω) :=
     hψ.continuousOn.aestronglyMeasurable hΩ.measurableSet
-  show ‖ψ x‖ₑ ≤ m⁻¹ * A + m⁻¹ * c * Y x
+  change ‖ψ x‖ₑ ≤ m⁻¹ * A + m⁻¹ * c * Y x
   have hI : ∫⁻ z in Ω, ‖fderiv ℝ ψ z‖ₑ * ‖z - x‖ₑ ^ (1 - (n : ℝ)) ∂μ ≤ Y x := by
-    show _ ≤ ∫⁻ t, k t * G (x - t) ∂μ
+    change _ ≤ ∫⁻ t, k t * G (x - t) ∂μ
     rw [← lintegral_sub_left_eq_self (fun t ↦ k t * G (x - t)) x,
       ← lintegral_indicator hΩ.measurableSet]
     refine lintegral_mono fun z ↦ ?_

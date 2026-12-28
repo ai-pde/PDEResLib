@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroMoments
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroMicro
 
 /-!

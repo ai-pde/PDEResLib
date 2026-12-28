@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.Torus.LpNorm
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 

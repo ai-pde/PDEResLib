@@ -1,5 +1,4 @@
 import PDEResLib.ConvexIntegration.Torus.LpReal
-import PDEResLib.ConvexIntegration.Torus.Calculus
 import PDEResLib.ConvexIntegration.Torus.SmoothNorms
 
 /-!

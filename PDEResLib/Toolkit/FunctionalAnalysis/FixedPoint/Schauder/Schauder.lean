@@ -1,5 +1,3 @@
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Topology.Sequences
 import PDEResLib.Toolkit.FunctionalAnalysis.FixedPoint.Brouwer.Convex
 
 /-!
@@ -44,7 +42,7 @@ theorem exists_approx_fixedPoint {K : Set X} (hconv : Convex ℝ K) (hne : K.Non
   obtain ⟨t, htK, htfin, hcover⟩ := finite_approx_of_totallyBounded htb ε hε
   set T : Finset X := htfin.toFinset with hTdef
   have hTK : ∀ i : T, (i : X) ∈ K := fun i ↦ by
-    have : (i : X) ∈ t := (Set.Finite.mem_toFinset htfin).mp i.2
+    have : (i : X) ∈ t := (Set.Finite.mem_toFinset htfin).mp i.property
     obtain ⟨y, hy, hyi⟩ := htK this
     exact hyi ▸ hmaps hy
   -- the weights `μ_i` and their sum

@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.Involution
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.CarlemanRepresentation
-import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
 
 /-!
 # Radial comparisons for the collision-difference energy

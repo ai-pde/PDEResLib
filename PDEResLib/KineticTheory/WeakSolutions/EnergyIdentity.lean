@@ -36,11 +36,11 @@ local notation "L²" => Lp ℝ 2 (volume : Measure (Vel d × Vel d))
 /-- Integration against `c φ` is a pairing in `L²` when `|c(x, v)| ≤ m(v)` with `m` continuous. -/
 theorem exists_inner_eq_integral_mul {c : Vel d × Vel d → ℝ} (hc : AEStronglyMeasurable c volume)
     {m : Vel d → ℝ} (hm : Continuous m) (hcm : ∀ z, |c z| ≤ m z.2) (φ : phaseTestFunctions d) :
-    ∃ p : L², ∀ f : L², ∫ z, c z * f z * φ.1 z = ⟪f, p⟫ := by
-  have hg : MemLp (fun z : Vel d × Vel d ↦ m z.2 * φ.1 z) 2 volume :=
-    ((hm.comp continuous_snd).mul φ.2.1.continuous).memLp_of_hasCompactSupport φ.2.2.mul_left
-  have hcφ : MemLp (fun z ↦ c z * φ.1 z) 2 volume :=
-    hg.of_le (hc.mul φ.2.1.continuous.aestronglyMeasurable) (ae_of_all _ fun z ↦ by
+    ∃ p : L², ∀ f : L², ∫ z, c z * f z * φ.val z = ⟪f, p⟫ := by
+  have hg : MemLp (fun z : Vel d × Vel d ↦ m z.2 * φ.val z) 2 volume :=
+    ((hm.comp continuous_snd).mul φ.property.1.continuous).memLp_of_hasCompactSupport φ.property.2.mul_left
+  have hcφ : MemLp (fun z ↦ c z * φ.val z) 2 volume :=
+    hg.of_le (hc.mul φ.property.1.continuous.aestronglyMeasurable) (ae_of_all _ fun z ↦ by
       rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul,
         abs_of_nonneg ((abs_nonneg _).trans (hcm z))]
       exact mul_le_mul_of_nonneg_right (hcm z) (abs_nonneg _))
@@ -52,7 +52,7 @@ theorem exists_inner_eq_integral_mul {c : Vel d × Vel d → ℝ} (hc : AEStrong
   ring
 
 theorem integral_mul_transportDeriv (f : L²) (φ : phaseTestFunctions d) :
-    ∫ z, f z * transportDeriv φ.1 z = ⟪f, phaseTestL2 (phaseTestTransport φ)⟫ :=
+    ∫ z, f z * transportDeriv φ.val z = ⟪f, phaseTestL2 (phaseTestTransport φ)⟫ :=
   (inner_phaseTestL2 f (phaseTestTransport φ)).symm
 
 /-- A function in `L²(0, T)` times a continuous compactly supported function is integrable. -/

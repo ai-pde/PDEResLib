@@ -1,10 +1,6 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generator
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.MeasureTheory.Function.LpSpace.Complete
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
-import Mathlib.MeasureTheory.Integral.Lebesgue.DominatedConvergence
 
 /-!
 # Multiplication semigroups on `L²`
@@ -321,7 +317,7 @@ def ofMultiplier : C0Semigroup 𝕜 (Lp 𝕜 2 μ) where
   map_add' s t hs ht := by
     ext1 f
     refine Lp.ext ?_
-    show _ =ᵐ[μ] ⇑(multOp m hm hω s (multOp m hm hω t f))
+    change _ =ᵐ[μ] ⇑(multOp m hm hω s (multOp m hm hω t f))
     filter_upwards [coeFn_multOp m hm hω (s + t) f, coeFn_multOp m hm hω s (multOp m hm hω t f),
       coeFn_multOp m hm hω t f] with x h1 h2 h3
     rw [h1, h2, h3, ← mul_assoc, expSym_add m hs ht]

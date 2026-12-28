@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.BuildingBlocks.MikadoDerivatives
 import PDEResLib.ConvexIntegration.Operators.DivergenceAlgebra
-import PDEResLib.ConvexIntegration.Torus.LpNorm
 
 /-!
 # Mikado building blocks: products, dilations, norms

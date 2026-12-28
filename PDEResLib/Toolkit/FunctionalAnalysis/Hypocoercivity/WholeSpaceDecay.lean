@@ -1,6 +1,5 @@
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!

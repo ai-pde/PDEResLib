@@ -54,19 +54,19 @@ theorem exists_forall_exists_le_of_extend {S : ℝ → (ℝ → Y) → X → Pro
   have hfirst : Nonempty State := by
     obtain ⟨b, hb, u, y, h⟩ := hstart
     exact ⟨⟨(b, u, y), hb, h⟩⟩
-  have hnext (p : State) : ∃ q : State, p.1.1 + τ ≤ q.1.1 ∧ EqOn q.1.2.1 p.1.2.1 (Icc 0 p.1.1) := by
-    obtain ⟨b', hb', u', y', h, heq⟩ := hext p.2.1 p.2.2
-    exact ⟨⟨(b', u', y'), by linarith [p.2.1], h⟩, hb', heq⟩
+  have hnext (p : State) : ∃ q : State, p.val.1 + τ ≤ q.val.1 ∧ EqOn q.val.2.1 p.val.2.1 (Icc 0 p.val.1) := by
+    obtain ⟨b', hb', u', y', h, heq⟩ := hext p.property.1 p.property.2
+    exact ⟨⟨(b', u', y'), by linarith [p.property.1], h⟩, hb', heq⟩
   choose next hnext_le hnext_eq using hnext
   let seq : ℕ → State := fun n ↦ Nat.rec (Classical.choice hfirst) (fun _ p ↦ next p) n
-  let b : ℕ → ℝ := fun n ↦ (seq n).1.1
-  let v : ℕ → ℝ → Y := fun n ↦ (seq n).1.2.1
+  let b : ℕ → ℝ := fun n ↦ (seq n).val.1
+  let v : ℕ → ℝ → Y := fun n ↦ (seq n).val.2.1
   have hb (n : ℕ) : b n + τ ≤ b (n + 1) := hnext_le (seq n)
   have hv (n : ℕ) : EqOn (v (n + 1)) (v n) (Icc 0 (b n)) := hnext_eq (seq n)
   have hmono : Monotone b := monotone_nat_of_le_succ fun n ↦ by linarith [hb n]
   have hlarge (n : ℕ) : n * τ ≤ b n := by
     induction n with
-    | zero => simpa using (seq 0).2.1
+    | zero => simpa using (seq 0).property.1
     | succ n ih => push_cast; linarith [hb n]
   have hstable {n m : ℕ} (hnm : n ≤ m) : EqOn (v m) (v n) (Icc 0 (b n)) := by
     induction m, hnm using Nat.le_induction with
@@ -79,7 +79,7 @@ theorem exists_forall_exists_le_of_extend {S : ℝ → (ℝ → Y) → X → Pro
   choose N hN using hbound
   refine ⟨fun t ↦ v (N t) t, fun T ↦ ?_⟩
   obtain ⟨n, hn⟩ : ∃ n, T ≤ b n := ⟨N T, hN T⟩
-  refine ⟨b n, hn, (seq n).1.2.2, hcongr (seq n).2.2 fun t ht ↦ ?_⟩
+  refine ⟨b n, hn, (seq n).val.2.2, hcongr (seq n).property.2 fun t ht ↦ ?_⟩
   rcases le_total n (N t) with h | h
   · exact (hstable h ht).symm
   · exact hstable h ⟨ht.1, hN t⟩

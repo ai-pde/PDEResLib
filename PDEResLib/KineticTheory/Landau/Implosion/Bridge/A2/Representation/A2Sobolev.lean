@@ -1,5 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Main
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.TimeDependent
 import PDEResLib.KineticTheory.Landau.Implosion.SliceEmbedding
 
 /-!
@@ -54,7 +53,7 @@ theorem iw_le_xNormSq (w : Phi1Weight P χ) (η : ℝ) {ϖ : ℝ} (hϖ : 0 < ϖ)
   obtain ⟨c, K, hc, hcK⟩ := w.comparable
   have hcn : 0 < c ^ (2 * (2 * k + 1)) := pow_pos hc _
   refine ⟨CI * ((c ^ (2 * (2 * k + 1)))⁻¹ + ϖ⁻¹) * CN, by positivity, fun W j hj ↦ ?_⟩
-  have hW : IsTestField (W : R3 → St5) := ⟨W.2.1, W.2.2.1⟩
+  have hW : IsTestField (W : R3 → St5) := ⟨W.property.1, W.property.2.1⟩
   have h1 := hI W hW j (by omega)
   have h2 := hN W
   have hs := xNormSq_succ_eq w.field η ϖ (2 * k) (W : R3 → St5)
@@ -260,7 +259,7 @@ theorem norm_iteratedFDeriv_apply_le_ofRad (w : Phi1Weight P χ) (η : ℝ) {ϖ 
   set A : ℝ := (R + 3) ^ |η| * 9 ^ (j + 3) * CI
   have hA : 0 ≤ A := by positivity
   refine ⟨8 * √A, by positivity, fun W i X₀ hX ↦ ?_⟩
-  have hW : IsTestField (W : R3 → St5) := ⟨W.2.1, W.2.2.1⟩
+  have hW : IsTestField (W : R3 → St5) := ⟨W.property.1, W.property.2.1⟩
   set N := ‖(ofRad W : XC (w.par η ϖ hϖ) (2 * k))‖
   have hN : N ^ 2 = xNormSq w.field η ϖ (2 * k) W := norm_ofRad_sq W
   have hterm : ∀ T : Finset (Fin 3), ∫⁻ y in Icc (0 : Fin 3 → ℝ) 1,

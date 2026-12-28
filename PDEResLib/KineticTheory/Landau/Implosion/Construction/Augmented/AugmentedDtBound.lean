@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.Augmented.AugmentedDtX
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.T81Macro
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.Augmented.AugmentedDt
 
 /-!
 # Construction: bounds on the time derivatives of `F_E(G)` and `P_m G`
@@ -97,7 +96,7 @@ theorem aug_iterDtF_projMicro (B' : Background) {η : ℝ} {G : ℝ → PhaseFn}
       sub_eq_add_neg, Finset.sum_neg_distrib]
   have h := aug_iteratedDeriv_tower (aug_hasDerivAt_augP B' hG X V) j
   rw [h0] at h
-  show iteratedDeriv j (fun τ ↦ B'.projMicro τ (G τ) X V) s = _
+  change iteratedDeriv j (fun τ ↦ B'.projMicro τ (G τ) X V) s = _
   rw [h]
   simp only [augP, augA, augB, aug_iterDt_coef B' hG _ _ X]
 
@@ -300,7 +299,7 @@ theorem aug_FE_lint_le (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (B' : Back
         ‖iteratedFDeriv ℝ k (fun X ↦ augMom B' G u.1 (augL j)[u.2] s X) X‖ ^ 2) ≤
         C * augZ B' Wt ν n j η G s := by
     intro u k hk
-    have hp : ((augL j)[u.2]).1 + ((augL j)[u.2]).2 = j := augL_add j _ (List.getElem_mem u.2.2)
+    have hp : ((augL j)[u.2]).1 + ((augL j)[u.2]).2 = j := augL_add j _ (List.getElem_mem u.2.isLt)
     exact hCb G hG s hs u.1 _ (by omega) (by omega) k hk
   rw [hW]
   calc ∫⁻ X, augXD n η (fun X ↦ ∑ u : Fin 5 × Fin (augL j).length,
@@ -408,7 +407,7 @@ theorem aug_projMicro_Yk_le (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (B' :
           ‖iteratedFDeriv ℝ k (fun X ↦ ∑ t : Fin (augL p.1).length,
             augMom B' G i (augL p.1)[t] s X • (1 : ℝ)) X‖ := by
         rw [← hcs i p.1]
-        show ‖iteratedFDeriv ℝ k (-(fun X ↦ augSum B' G i (augL p.1) s X)) X‖ = _
+        change ‖iteratedFDeriv ℝ k (-(fun X ↦ augSum B' G i (augL p.1) s X)) X‖ = _
         rw [iteratedFDeriv_neg_apply, norm_neg]
       rw [e]
       have h := aug_wD_fsum_le Finset.univ _ (fun _ ↦ (1 : ℝ)) (hsm i p.1) zero_le_one
@@ -419,7 +418,7 @@ theorem aug_projMicro_Yk_le (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (B' :
           ‖iteratedFDeriv ℝ k (fun X ↦ augMom B' G i (augL p.1)[t] s X) X‖ ^ 2) ≤ C * Z := by
       intro k hk t
       have hq : ((augL p.1)[t]).1 + ((augL p.1)[t]).2 = p.1 :=
-        augL_add p.1 _ (List.getElem_mem t.2)
+        augL_add p.1 _ (List.getElem_mem t.isLt)
       exact hCb G hG s hs i _ (by omega) (by omega) k (by simp at hk; omega)
     have hCpi : Cp i p.2 ≤ CP := by
       have h1 : Cp i p.2 ≤ ∑ m ∈ Finset.range (j + 1), Cp i m :=

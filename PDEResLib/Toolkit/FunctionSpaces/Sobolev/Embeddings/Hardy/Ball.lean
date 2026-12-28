@@ -2,7 +2,6 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Hardy.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.StarShaped
 import PDEResLib.Toolkit.Calculus.Cutoffs.ConcentricBallCutoff
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.LaplacianHessian
-import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-!
 # Hardy's inequality on a ball without support condition

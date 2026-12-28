@@ -1,10 +1,6 @@
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Analysis.Normed.Operator.Basic
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Topology.Sequences
-import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
 
 /-!
 # Sequential criteria for compact operators

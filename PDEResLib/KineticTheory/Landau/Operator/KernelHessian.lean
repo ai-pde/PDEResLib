@@ -385,7 +385,7 @@ theorem hasFDerivAt_integral_smul_kernelDeriv (hγ : 0 ≤ γ) {f : Vel 3 → �
   rw [dist_eq_norm, dist_eq_norm]
   have e0 : f w • kernelDeriv γ (x - w) e - f w • kernelDeriv γ (y - w) e =
       f w • (kernelDeriv γ (x - w) e - kernelDeriv γ (y - w) e) := (smul_sub _ _ _).symm
-  show ‖f w • kernelDeriv γ (x - w) e - f w • kernelDeriv γ (y - w) e‖ ≤ _
+  change ‖f w • kernelDeriv γ (x - w) e - f w • kernelDeriv γ (y - w) e‖ ≤ _
   have hL := lipConst_nonneg γ
   rw [e0, norm_smul, Real.norm_eq_abs, Real.coe_nnabs,
     abs_of_nonneg (show 0 ≤ |f w| * (lipConst γ * (2 * (1 + ‖x₀‖) * (1 + ‖w‖)) ^ γ * ‖e‖) by

@@ -338,12 +338,12 @@ theorem isSystemOn_of_augmented {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ 
       rw [hW1A s, ← hdec s, B'.FM_FE s (hGS s)]
       linarith
   · -- `W₁(0) = W₁ⁱⁿ`
-    show B'.FE 0 (G 0) + -H.A2 W1hat 0 = W1in
+    change B'.FE 0 (G 0) + -H.A2 W1hat 0 = W1in
     rw [hG0, hFt0, B'.FE_add_bs 0 hFS (fun X ↦ B'.isSchwartzFn_FM_rm 0 _ X),
       B'.FE_eq_zero_of_micro_bs 0 hFS hFmic, B'.FE_FM]
     abel
   · -- `F̃_m(0) = F̃_mⁱⁿ`
-    show B'.projMicro 0 (G 0) = Fmin
+    change B'.projMicro 0 (G 0) = Fmin
     rw [hG0, hFt0]
     exact B'.projMicro_add_FM_bs hFS hFmic _
   · intro s hs

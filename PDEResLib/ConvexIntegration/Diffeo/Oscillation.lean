@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.Diffeo.Integral
 import PDEResLib.ConvexIntegration.Operators.ImprovedHolder
-import PDEResLib.ConvexIntegration.Operators.FastOscillation
 
 /-!
 # Fast oscillations composed with a volume-preserving diffeomorphism

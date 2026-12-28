@@ -1,6 +1,5 @@
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.UniformSpace.UniformApproximation
-import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
 # Limits of iterative schemes with locally summable increments

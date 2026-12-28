@@ -1,7 +1,6 @@
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Sub
 import Mathlib.MeasureTheory.Measure.Support
-import Mathlib.MeasureTheory.Measure.Prod
 import PDEResLib.Toolkit.MeasureTheory.Wasserstein.Basic
 
 /-!
@@ -266,13 +265,13 @@ theorem isCCyclicallyMonotone_support {c : X × Y → ℝ≥0} (hc : Continuous 
   have h1 : ∀ i, ∃ u v, IsOpen u ∧ IsOpen v ∧ (z i).1 ∈ u ∧ (z i).2 ∈ v ∧
       u ×ˢ v ⊆ {w | cc i - δ < (c w : ℝ)} := fun i ↦
     isOpen_prod_iff.mp (isOpen_lt continuous_const hcr) _ _ (by
-      show cc i - δ < (c ((z i).1, (z i).2) : ℝ)
+      change cc i - δ < (c ((z i).1, (z i).2) : ℝ)
       simp only [hcc, Prod.mk.eta]; linarith)
   -- boxes where `c < cs i + δ`
   have h2 : ∀ i, ∃ u v, IsOpen u ∧ IsOpen v ∧ (z (i + 1)).1 ∈ u ∧ (z i).2 ∈ v ∧
       u ×ˢ v ⊆ {w | (c w : ℝ) < cs i + δ} := fun i ↦
     isOpen_prod_iff.mp (isOpen_lt hcr continuous_const) _ _ (by
-      show (c ((z (i + 1)).1, (z i).2) : ℝ) < cs i + δ
+      change (c ((z (i + 1)).1, (z i).2) : ℝ) < cs i + δ
       simp only [hcs]; linarith)
   choose U₁ V₁ hU₁ hV₁ hxU₁ hyV₁ hsub₁ using h1
   choose U₂ V₂ hU₂ hV₂ hxU₂ hyV₂ hsub₂ using h2
@@ -294,7 +293,7 @@ theorem isCCyclicallyMonotone_support {c : X × Y → ℝ≥0} (hc : Continuous 
     (fun i ↦ by positivity)
     (fun i w hw ↦ by
       rw [← ENNReal.ofReal_coe_nnreal]
-      refine ENNReal.ofReal_le_ofReal (max_le ?_ (c w).2)
+      refine ENNReal.ofReal_le_ofReal (max_le ?_ (c w).val_nonneg)
       exact (hsub₁ i ⟨hw.1.1, hw.2.1⟩).le)
     (fun i w hw ↦ by
       rw [← ENNReal.ofReal_coe_nnreal]

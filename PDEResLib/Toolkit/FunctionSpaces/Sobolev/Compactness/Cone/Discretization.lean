@@ -52,7 +52,7 @@ theorem totallyBounded_of_forall_exists_finite_code {X : Type*} [PseudoMetricSpa
   rw [Metric.totallyBounded_iff]
   intro ε hε
   obtain ⟨β, hβ, c, hc⟩ := h ε hε
-  have hrep : ∀ b : range c, ∃ x : s, c x = b := fun b ↦ b.2
+  have hrep : ∀ b : range c, ∃ x : s, c x = b := fun b ↦ b.property
   choose rep hrep using hrep
   refine ⟨range fun b : range c ↦ (rep b : X), finite_range _, fun x hx ↦ ?_⟩
   refine mem_iUnion₂.2 ⟨_, mem_range_self ⟨c ⟨x, hx⟩, mem_range_self _⟩, ?_⟩
@@ -99,15 +99,15 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
   obtain ⟨K, δ, hδ, hS⟩ := h ε hε
   -- finite `δ`-nets of the pieces and an `ε`-net of `closedBall 0 K`
   have hnet : ∀ i : s, ∃ t ⊆ B i, t.Finite ∧ B i ⊆ ⋃ y ∈ t, ball y δ := fun i ↦
-    finite_approx_of_totallyBounded (hBt i i.2) δ hδ
+    finite_approx_of_totallyBounded (hBt i i.property) δ hδ
   choose t htB htf hcov using hnet
   obtain ⟨tF, -, htFf, hFcov⟩ :=
     finite_approx_of_totallyBounded (isCompact_closedBall (0 : F) K).totallyBounded ε hε
-  choose a ha using fun u : S ↦ hS u u.2
+  choose a ha using fun u : S ↦ hS u u.property
   have hcode : ∀ (u : S) (i : s) (y : t i), ∃ b : tF, dist (a u i y) b < ε := by
     intro u i y
     have hm : a u i y ∈ closedBall (0 : F) K :=
-      mem_closedBall_zero_iff.2 ((ha u i i.2).2.1 y (htB i y.2))
+      mem_closedBall_zero_iff.2 ((ha u i i.property).2.1 y (htB i y.property))
     obtain ⟨b, hb, hab⟩ := mem_iUnion₂.1 (hFcov hm)
     exact ⟨⟨b, hb⟩, hab⟩
   choose code hcode using hcode

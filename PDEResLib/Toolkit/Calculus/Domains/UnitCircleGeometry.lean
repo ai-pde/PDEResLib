@@ -1,7 +1,4 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Topology.MetricSpace.HausdorffDistance
-import Mathlib.Analysis.Normed.Module.RCLike.Real
 
 /-!
 # Elementary geometry of the unit circle and of spheres

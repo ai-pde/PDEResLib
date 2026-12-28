@@ -1,9 +1,3 @@
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.Background
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.DerivAux
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.Norms
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.Augmented.Reformulation
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.Solution
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.SmoothAway
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.Theorem11
 
 /-!

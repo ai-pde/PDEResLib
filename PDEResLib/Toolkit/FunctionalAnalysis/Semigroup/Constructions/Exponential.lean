@@ -87,6 +87,6 @@ theorem ofBounded_generator_domain (B : X →L[𝕜] X) : (ofBounded B).generato
 
 theorem ofBounded_generator_apply (B : X →L[𝕜] X) (x : (ofBounded B).generator.domain) :
     (ofBounded B).generator x = B x :=
-  (ofBounded B).generator_eq_of_hasGenAt x.2 (ofBounded_hasGenAt B x)
+  (ofBounded B).generator_eq_of_hasGenAt x.property (ofBounded_hasGenAt B x)
 
 end C0Semigroup

@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.SchwartzTranslationModulation
-import Mathlib.Analysis.Fourier.Convolution
 
 /-!
 # The homogeneous Besov norm `‖f‖_{Ḃ^{−σ}_{∞,∞}}` of negative index, via a fixed Schwartz kernel

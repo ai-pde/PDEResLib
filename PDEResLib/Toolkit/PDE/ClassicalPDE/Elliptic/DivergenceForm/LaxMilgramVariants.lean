@@ -128,7 +128,7 @@ theorem driftFreeCoeffs_isBounded (a : Fin d → Fin d → EuclideanSpace ℝ (F
     (driftFreeCoeffs a ha c hc).IsBounded (max Ma Mc) := by
   refine ⟨fun i j x ↦ (hMa i j x).trans (le_max_left _ _), fun i x ↦ ?_,
     fun x ↦ (hMc x).trans (le_max_right _ _)⟩
-  show |(0 : ℝ)| ≤ max Ma Mc
+  change |(0 : ℝ)| ≤ max Ma Mc
   rw [abs_zero]
   exact le_trans (abs_nonneg _) ((hMc x).trans (le_max_right _ _))
 
@@ -138,13 +138,13 @@ theorem parabilinform_driftFreeCoeffs (a : Fin d → Fin d → EuclideanSpace �
     (u v : H1Zero volume Ω ℝ) :
     parabilinform (driftFreeCoeffs a ha c hc) u v =
       ∫ x in Ω, ((∑ i, ∑ j,
-          a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
-        + c x * u.1 x * v.1 x) := by
+          a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
+        + c x * u.val x * v.val x) := by
   unfold parabilinform
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-  show (∑ i, ∑ j, a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
-      + (∑ i : Fin d, (0 : ℝ) * u.1.partialDerivLp i le_rfl x * v.1 x)
-      + c x * u.1 x * v.1 x = _
+  change (∑ i, ∑ j, a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
+      + (∑ i : Fin d, (0 : ℝ) * u.val.partialDerivLp i le_rfl x * v.val x)
+      + c x * u.val x * v.val x = _
   simp only [zero_mul, Finset.sum_const_zero, add_zero]
 
 /-- Coefficients of `−Δu + Σᵢ bᵢ ∂ᵢu`: `aᵢⱼ = δᵢⱼ`, drift `b`, `c = 0`. -/
@@ -162,11 +162,11 @@ theorem laplaceDriftCoeffs_isBounded (b : Fin d → EuclideanSpace ℝ (Fin d) �
     (hb : ∀ i, Measurable (b i)) {Mb : ℝ} (hMb : ∀ i x, |b i x| ≤ Mb) :
     (laplaceDriftCoeffs b hb).IsBounded (max 1 Mb) := by
   refine ⟨fun i j x ↦ ?_, fun i x ↦ (hMb i x).trans (le_max_right _ _), fun x ↦ ?_⟩
-  · show |if i = j then (1 : ℝ) else 0| ≤ max 1 Mb
+  · change |if i = j then (1 : ℝ) else 0| ≤ max 1 Mb
     split_ifs
     · rw [abs_one]; exact le_max_left _ _
     · rw [abs_zero]; exact zero_le_one.trans (le_max_left _ _)
-  · show |(0 : ℝ)| ≤ max 1 Mb
+  · change |(0 : ℝ)| ≤ max 1 Mb
     rw [abs_zero]; exact zero_le_one.trans (le_max_left _ _)
 
 /-- `Σᵢⱼ δᵢⱼ ξᵢ ξⱼ = Σᵢ ξᵢ²`. -/
@@ -183,7 +183,7 @@ theorem laplaceDriftCoeffs_isUniformlyParabolic (b : Fin d → EuclideanSpace �
     (hb : ∀ i, Measurable (b i)) :
     (laplaceDriftCoeffs b hb).IsUniformlyParabolic Ω 1 := by
   refine ⟨one_pos, Eventually.of_forall fun x ξ ↦ ?_⟩
-  show 1 * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * ξ i * ξ j
+  change 1 * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * ξ i * ξ j
   rw [sum_delta_mul, one_mul]
   exact le_of_eq (Finset.sum_congr rfl fun i _ ↦ sq (ξ i))
 
@@ -191,14 +191,14 @@ theorem laplaceDriftCoeffs_isUniformlyParabolic (b : Fin d → EuclideanSpace �
 theorem parabilinform_laplaceDriftCoeffs (b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ)
     (hb : ∀ i, Measurable (b i)) (u v : H1Zero volume Ω ℝ) :
     parabilinform (laplaceDriftCoeffs b hb) u v =
-      ∫ x in Ω, ((∑ i, u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp i le_rfl x)
-        + ∑ i, b i x * u.1.partialDerivLp i le_rfl x * v.1 x) := by
+      ∫ x in Ω, ((∑ i, u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp i le_rfl x)
+        + ∑ i, b i x * u.val.partialDerivLp i le_rfl x * v.val x) := by
   unfold parabilinform
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-  show (∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * u.1.partialDerivLp i le_rfl x *
-        v.1.partialDerivLp j le_rfl x)
-      + (∑ i, b i x * u.1.partialDerivLp i le_rfl x * v.1 x)
-      + 0 * u.1 x * v.1 x = _
+  change (∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * u.val.partialDerivLp i le_rfl x *
+        v.val.partialDerivLp j le_rfl x)
+      + (∑ i, b i x * u.val.partialDerivLp i le_rfl x * v.val x)
+      + 0 * u.val x * v.val x = _
   rw [sum_delta_mul]; ring
 
 /-! ### Symmetry -/
@@ -210,8 +210,8 @@ theorem parabilinform_symm (P : ParabolicCoeffs d) (hsymm : P.IsSymmetric) (hb :
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   have hb' : ∀ i, P.b i x = 0 := fun i ↦ hb i x
   simp only [hb', zero_mul, Finset.sum_const_zero]
-  have h : ∑ i, ∑ j, P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x =
-      ∑ i, ∑ j, P.a i j x * v.1.partialDerivLp i le_rfl x * u.1.partialDerivLp j le_rfl x := by
+  have h : ∑ i, ∑ j, P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x =
+      ∑ i, ∑ j, P.a i j x * v.val.partialDerivLp i le_rfl x * u.val.partialDerivLp j le_rfl x := by
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
     rw [hsymm i j]; ring
@@ -221,7 +221,7 @@ theorem parabilinform_symm (P : ParabolicCoeffs d) (hsymm : P.IsSymmetric) (hb :
 
 /-- `inner ℝ u.1.toLp v.1.toLp` is the integral `∫ x in Ω, u.1 x * v.1 x`. -/
 theorem inner_toLp_eq_integral (u v : H1Zero volume Ω ℝ) :
-    inner ℝ u.1.toLp v.1.toLp = ∫ x in Ω, u.1 x * v.1 x := by
+    inner ℝ u.val.toLp v.val.toLp = ∫ x in Ω, u.val x * v.val x := by
   rw [L2.inner_def]
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   simp only [Real.inner_apply]
@@ -236,7 +236,7 @@ theorem bilinCLM_isCoercive_of_potential_ge (P : ParabolicCoeffs d) {M θ Cp lam
     (hM : P.IsBounded M) (hb : IsDriftFree P) (hell : P.IsUniformlyParabolic Ω θ)
     (hCp : 0 ≤ Cp)
     (hPoincare : ∀ u : H1Zero volume Ω ℝ,
-      ‖u.1.toLp‖ ^ 2 ≤ Cp * ‖u.1.derivLp 1 le_rfl‖ ^ 2)
+      ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2)
     (hlam : 0 ≤ lam) (hlamθ : lam * Cp < θ)
     (hc : ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), -lam ≤ P.c x) :
     IsCoercive (bilinCLM (Ω := Ω) P hM) := by
@@ -245,33 +245,33 @@ theorem bilinCLM_isCoercive_of_potential_ge (P : ParabolicCoeffs d) {M θ Cp lam
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   have hpos : 0 < θ - lam * Cp := by linarith
   refine ⟨(θ - lam * Cp) / (1 + Cp), div_pos hpos h1Cp, fun u ↦ ?_⟩
-  have huf : MemLp (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
-    Lp.memLp u.1.toLp
-  have hIC : Integrable (fun x ↦ P.c x * u.1 x * u.1 x) (volume.restrict Ω) :=
+  have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
+    Lp.memLp u.val.toLp
+  have hIC : Integrable (fun x ↦ P.c x * u.val x * u.val x) (volume.restrict Ω) :=
     coeff_integrable P.c P.cMeasurable hMc _ _ huf huf
-  have hbzero : (∫ x in Ω, (∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * u.1 x)) = 0 := by
-    have : (fun x ↦ ∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * u.1 x) = fun _ ↦ 0 := by
+  have hbzero : (∫ x in Ω, (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x)) = 0 := by
+    have : (fun x ↦ ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x) = fun _ ↦ 0 := by
       funext x
       have hb' : ∀ i, P.b i x = 0 := fun i ↦ hb i x
       simp only [hb', zero_mul, Finset.sum_const_zero]
     rw [this, integral_zero]
   -- gradient part `T` and `L²` part `L` of the `H¹` norm
-  set T := ∑ i : Fin d, ‖u.1.partialDerivLp i le_rfl‖ ^ 2 with hT
-  set L := ‖u.1.toLp‖ ^ 2 with hL
-  have hsplitN : ‖u‖ ^ 2 = L + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.1
+  set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
+  set L := ‖u.val.toLp‖ ^ 2 with hL
+  have hsplitN : ‖u‖ ^ 2 = L + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
   have hPoin : L ≤ Cp * T := by
     have h := hPoincare u
     rwa [WkpSpace.norm_derivLp_one_sq_eq_sum] at h
   -- principal part: θ T ≤ ∫ a-part
   have hgrad := parabilinform_principal_lower_norm P hell hM.1 u
   -- potential part: −lam L ≤ ∫ c u u
-  have hcpart : -lam * L ≤ ∫ x in Ω, P.c x * u.1 x * u.1 x := by
+  have hcpart : -lam * L ≤ ∫ x in Ω, P.c x * u.val x * u.val x := by
     rw [hL, norm_sq_eq_integral_mul_self, ← integral_const_mul]
     refine integral_mono_ae ((huf.integrable_mul huf).const_mul (-lam)) hIC ?_
     filter_upwards [hc] with x hx
-    have hsq : 0 ≤ u.1 x * u.1 x := mul_self_nonneg _
-    calc -lam * (u.1 x * u.1 x) ≤ P.c x * (u.1 x * u.1 x) := mul_le_mul_of_nonneg_right hx hsq
-      _ = P.c x * u.1 x * u.1 x := by ring
+    have hsq : 0 ≤ u.val x * u.val x := mul_self_nonneg _
+    calc -lam * (u.val x * u.val x) ≤ P.c x * (u.val x * u.val x) := mul_le_mul_of_nonneg_right hx hsq
+      _ = P.c x * u.val x * u.val x := by ring
   have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hkey : ‖u‖ ^ 2 ≤ (1 + Cp) * T := by rw [hsplitN]; linarith
   have hlamL : lam * L ≤ lam * (Cp * T) := mul_le_mul_of_nonneg_left hPoin hlam
@@ -292,7 +292,7 @@ theorem existsUnique_weakSolutionDual_of_potential_ge (P : ParabolicCoeffs d) {M
     (hM : P.IsBounded M) (hb : IsDriftFree P) (hell : P.IsUniformlyParabolic Ω θ)
     (hCp : 0 ≤ Cp)
     (hPoincare : ∀ u : H1Zero volume Ω ℝ,
-      ‖u.1.toLp‖ ^ 2 ≤ Cp * ‖u.1.derivLp 1 le_rfl‖ ^ 2)
+      ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2)
     (hlam : 0 ≤ lam) (hlamθ : lam * Cp < θ)
     (hc : ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), -lam ≤ P.c x)
     (F : H1Neg volume Ω ℝ) :
@@ -319,7 +319,7 @@ theorem shift_isBounded (P : ParabolicCoeffs d) (lam : ℝ) {M : ℝ} (hM : P.Is
   obtain ⟨hMa, hMb, hMc⟩ := hM
   refine ⟨fun i j x ↦ (hMa i j x).trans (le_add_of_nonneg_right (abs_nonneg _)),
     fun i x ↦ (hMb i x).trans (le_add_of_nonneg_right (abs_nonneg _)), fun x ↦ ?_⟩
-  show |P.c x + lam| ≤ M + |lam|
+  change |P.c x + lam| ≤ M + |lam|
   exact (abs_add_le _ _).trans (add_le_add_left (hMc x) _)
 
 /-- Shifting the zeroth-order coefficient preserves the uniform parabolicity constant. -/
@@ -330,17 +330,17 @@ theorem shift_isUniformlyParabolic (P : ParabolicCoeffs d) (lam : ℝ) {θ : ℝ
 theorem parabilinform_shift (P : ParabolicCoeffs d) (lam : ℝ) {M : ℝ} (hM : P.IsBounded M)
     (u v : H1Zero volume Ω ℝ) :
     parabilinform (P.shift lam) u v
-      = parabilinform P u v + lam * inner ℝ u.1.toLp v.1.toLp := by
+      = parabilinform P u v + lam * inner ℝ u.val.toLp v.val.toLp := by
   have hI := parabilinform_integrand_integrable P hM u v
-  have hIuv : Integrable (fun x ↦ lam * (u.1 x * v.1 x)) (volume.restrict Ω) :=
-    ((Lp.memLp u.1.toLp).integrable_mul (Lp.memLp v.1.toLp)).const_mul lam
+  have hIuv : Integrable (fun x ↦ lam * (u.val x * v.val x)) (volume.restrict Ω) :=
+    ((Lp.memLp u.val.toLp).integrable_mul (Lp.memLp v.val.toLp)).const_mul lam
   rw [inner_toLp_eq_integral, ← integral_const_mul]
   unfold parabilinform
   rw [← integral_add hI hIuv]
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-  show (∑ i, ∑ j, P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
-      + (∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * v.1 x)
-      + (P.c x + lam) * u.1 x * v.1 x = _
+  change (∑ i, ∑ j, P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
+      + (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x)
+      + (P.c x + lam) * u.val x * v.val x = _
   ring
 
 /-- **Gårding constant** `γ = θ/2 + M + M²d/(2θ)`: `B(u,u) ≥ (θ/2)‖u‖²_{H¹} − γ‖u‖²_{L²}`. -/
@@ -354,8 +354,8 @@ theorem bilinCLM_shift_isCoercive (P : ParabolicCoeffs d) {M θ : ℝ} (hθ : 0 
   refine ⟨θ / 2, by positivity, fun u ↦ ?_⟩
   rw [bilinCLM_apply, parabilinform_shift P lam hM, real_inner_self_eq_norm_sq]
   have hg := half_mul_sq_sub_mul_sq_le_parabilinform P hθ hMpos hell hM u
-  have hL0 : 0 ≤ ‖u.1.toLp‖ ^ 2 := sq_nonneg _
-  have : gardingConst d θ M * ‖u.1.toLp‖ ^ 2 ≤ lam * ‖u.1.toLp‖ ^ 2 :=
+  have hL0 : 0 ≤ ‖u.val.toLp‖ ^ 2 := sq_nonneg _
+  have : gardingConst d θ M * ‖u.val.toLp‖ ^ 2 ≤ lam * ‖u.val.toLp‖ ^ 2 :=
     mul_le_mul_of_nonneg_right hlam hL0
   unfold gardingConst at this
   nlinarith [hg, this]
@@ -379,42 +379,42 @@ theorem existsUnique_weakSolutionDual_shift (P : ParabolicCoeffs d) {M θ : ℝ}
 theorem norm_le_of_isWeakSolutionDual (P : ParabolicCoeffs d) {M θ : ℝ} (hM : P.IsBounded M)
     (hell : P.IsUniformlyParabolic Ω θ) {F : H1Neg volume Ω ℝ} {u : H1Zero volume Ω ℝ}
     (hu : IsWeakSolutionDual P F u) :
-    ‖u‖ ≤ (1 + ((d : ℝ) + 1) * M + θ) / θ * (‖F‖ + ‖u.1.toLp‖) := by
+    ‖u‖ ≤ (1 + ((d : ℝ) + 1) * M + θ) / θ * (‖F‖ + ‖u.val.toLp‖) := by
   have hsplit := parabilinform_eq_add P hM u u
   obtain ⟨hMa, hMb, hMc⟩ := hM
   have hθ : 0 < θ := hell.1
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hMc 0)
-  have huf : MemLp (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
-    Lp.memLp u.1.toLp
-  set ℓ := ‖u.1.toLp‖ with hℓ
+  have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
+    Lp.memLp u.val.toLp
+  set ℓ := ‖u.val.toLp‖ with hℓ
   have hℓ0 : 0 ≤ ℓ := norm_nonneg _
   have hℓu : ℓ ≤ ‖u‖ := HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) u
   have hIb_term : ∀ i, Integrable
-      (fun x ↦ P.b i x * u.1.partialDerivLp i le_rfl x * u.1 x) (volume.restrict Ω) :=
+      (fun x ↦ P.b i x * u.val.partialDerivLp i le_rfl x * u.val x) (volume.restrict Ω) :=
     fun i ↦ coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (Lp.memLp _) huf
   -- gradient part
-  set T := ∑ i : Fin d, ‖u.1.partialDerivLp i le_rfl‖ ^ 2 with hT
-  have hsplitN : ‖u‖ ^ 2 = ℓ ^ 2 + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.1
+  set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
+  have hsplitN : ‖u‖ ^ 2 = ℓ ^ 2 + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
   have hgrad := parabilinform_principal_lower_norm P hell hMa u
   -- drift part: |∫ Σ bᵢ ∂ᵢu u| ≤ d M ‖u‖ ℓ
-  have hdrift : |∫ x in Ω, (∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * u.1 x)|
+  have hdrift : |∫ x in Ω, (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x)|
       ≤ (d : ℝ) * M * ‖u‖ * ℓ := by
     rw [integral_finsetSum Finset.univ (fun i _ ↦ hIb_term i)]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     have hstep : ∀ i : Fin d,
-        |∫ x in Ω, P.b i x * u.1.partialDerivLp i le_rfl x * u.1 x| ≤ M * ‖u‖ * ℓ := by
+        |∫ x in Ω, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x| ≤ M * ‖u‖ * ℓ := by
       intro i
       refine (coeff_integral_bound_Lp (P.b i) (P.bMeasurable i) (hMb i)
-        (u.1.partialDerivLp i le_rfl) u.1.toLp).trans ?_
-      have hi : ‖u.1.partialDerivLp i le_rfl‖ ≤ ‖u‖ := u.1.norm_partialDerivLp_le i le_rfl
-      calc M * (‖u.1.partialDerivLp i le_rfl‖ * ℓ) ≤ M * (‖u‖ * ℓ) := by gcongr
+        (u.val.partialDerivLp i le_rfl) u.val.toLp).trans ?_
+      have hi : ‖u.val.partialDerivLp i le_rfl‖ ≤ ‖u‖ := u.val.norm_partialDerivLp_le i le_rfl
+      calc M * (‖u.val.partialDerivLp i le_rfl‖ * ℓ) ≤ M * (‖u‖ * ℓ) := by gcongr
         _ = M * ‖u‖ * ℓ := by ring
     refine (Finset.sum_le_sum (fun i _ ↦ hstep i)).trans (le_of_eq ?_)
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     ring
   -- potential part: |∫ c u u| ≤ M ℓ²
-  have hpot : |∫ x in Ω, P.c x * u.1 x * u.1 x| ≤ M * ℓ ^ 2 := by
-    have h := coeff_integral_bound_Lp P.c P.cMeasurable hMc u.1.toLp u.1.toLp
+  have hpot : |∫ x in Ω, P.c x * u.val x * u.val x| ≤ M * ℓ ^ 2 := by
+    have h := coeff_integral_bound_Lp P.c P.cMeasurable hMc u.val.toLp u.val.toLp
     rwa [← pow_two] at h
   -- the data functional
   have hF : parabilinform P u u ≤ ‖F‖ * ‖u‖ := by
@@ -422,8 +422,8 @@ theorem norm_le_of_isWeakSolutionDual (P : ParabolicCoeffs d) {M θ : ℝ} (hM :
     exact (le_abs_self _).trans ((Real.norm_eq_abs _).symm.le.trans (F.le_opNorm u))
   -- combine: θ ‖u‖² ≤ ‖u‖ (‖F‖ + (dM + M + θ) ℓ)
   have hmain : θ * ‖u‖ ^ 2 ≤ ‖u‖ * (‖F‖ + ((d : ℝ) * M + M + θ) * ℓ) := by
-    have hb := neg_abs_le (∫ x in Ω, (∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * u.1 x))
-    have hc := neg_abs_le (∫ x in Ω, P.c x * u.1 x * u.1 x)
+    have hb := neg_abs_le (∫ x in Ω, (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x))
+    have hc := neg_abs_le (∫ x in Ω, P.c x * u.val x * u.val x)
     have hℓ2 : θ * ℓ ^ 2 ≤ θ * (ℓ * ‖u‖) := by
       apply mul_le_mul_of_nonneg_left _ hθ.le
       rw [sq]; exact mul_le_mul_of_nonneg_left hℓu hℓ0
@@ -470,7 +470,7 @@ theorem existsUnique_of_isCoercive_on {H : Type*} [NormedAddCommGroup H] [InnerP
   set ι := V.subtypeL
   set B_V : ↥V →L[ℝ] ↥V →L[ℝ] ℝ := B.bilinearComp ι ι with hBV
   have hBV_apply : ∀ v w : ↥V, B_V v w = B v w := fun v w ↦ rfl
-  have hcoerV : ∀ v : ↥V, β * ‖v‖ ^ 2 ≤ B_V v v := fun v ↦ hcoer v v.2
+  have hcoerV : ∀ v : ↥V, β * ‖v‖ ^ 2 ≤ B_V v v := fun v ↦ hcoer v v.property
   set ℓ_V : ↥V →L[ℝ] ℝ := (ℓ - B g).comp ι with hℓV
   have hℓV_apply : ∀ φ : ↥V, ℓ_V φ = ℓ φ - B g φ := fun φ ↦ rfl
   obtain ⟨v, hv, huniq⟩ := existsUnique_forall_eq_of_coercive B_V hβ hcoerV ℓ_V
@@ -478,14 +478,14 @@ theorem existsUnique_of_isCoercive_on {H : Type*} [NormedAddCommGroup H] [InnerP
   · have h := hv ⟨φ, hφ⟩
     rw [hBV_apply, hℓV_apply] at h
     rw [map_add, add_apply]
-    show B g φ + B (v : H) φ = ℓ φ
+    change B g φ + B (v : H) φ = ℓ φ
     linarith
   · obtain ⟨hmem, hsol⟩ := hu'
     have h : (⟨u' - g, hmem⟩ : ↥V) = v := by
       refine huniq _ fun φ ↦ ?_
       rw [hBV_apply, hℓV_apply]
-      show B (u' - g) φ = ℓ φ - B g φ
-      rw [map_sub, sub_apply, hsol φ φ.2]
+      change B (u' - g) φ = ℓ φ - B g φ
+      rw [map_sub, sub_apply, hsol φ φ.property]
     have h' : u' - g = (v : H) := congrArg Subtype.val h
     rw [← h']; abel
 

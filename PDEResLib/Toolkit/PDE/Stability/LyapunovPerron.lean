@@ -1,10 +1,6 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.Semilinear
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.Inhomogeneous
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.Normed.Ring.Units
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
 # Finite-codimension nonlinear stability (Lyapunov–Perron)
@@ -58,7 +54,7 @@ private theorem lp_P_of_mem (hP : P * P = P) {y : X} (hy : y ∈ 𝒴) : P y = y
 /-- `T (max s 0)` restricted to the range of `P`. -/
 private def lpTY (s : ℝ) : 𝒴 →L[ℂ] 𝒴 :=
   ((T (max s 0)).comp (𝒴).subtypeL).codRestrict 𝒴 fun y ↦ by
-    obtain ⟨z, hz⟩ := y.2
+    obtain ⟨z, hz⟩ := y.property
     have hz' : P z = y := hz
     refine ⟨T (max s 0) z, ?_⟩
     change P (T (max s 0) z) = T (max s 0) (y : X)
@@ -73,7 +69,7 @@ private theorem lpTY_injective (hP : P * P = P) {M ν : ℝ}
   have h0 : T (max s 0) y = 0 := by
     have := congrArg (fun z : 𝒴 ↦ (z : X)) hy
     simpa [lpTY_coe] using this
-  have := hu (max s 0) (le_max_right s 0) y (lp_P_of_mem P hP y.2)
+  have := hu (max s 0) (le_max_right s 0) y (lp_P_of_mem P hP y.property)
   rw [h0, norm_zero, mul_zero] at this
   exact Subtype.ext (norm_le_zero_iff.1 this)
 
@@ -91,7 +87,7 @@ private def lpS (s : ℝ) : X →L[ℂ] X :=
     P.codRestrict 𝒴 fun x ↦ LinearMap.mem_range_self (P : X →ₗ[ℂ] X) x)
 
 private theorem lpS_mem (s : ℝ) (x : X) : lpS T P hcomm s x ∈ 𝒴 :=
-  (Ring.inverse (lpTY T P hcomm s) _).2
+  (Ring.inverse (lpTY T P hcomm s) _).property
 
 variable [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] (hP : P * P = P) {M ν : ℝ}
   (hu : ∀ t : ℝ, 0 ≤ t → ∀ y : X, P y = y → ‖y‖ ≤ M * Real.exp (ν * t) * ‖T t y‖)
@@ -529,8 +525,8 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
       _ = R := by rw [hκε, hR]; ring
   let B := Metric.closedBall (0 : ℝ →ᵇ X) R
   let Ψ : B → B := fun v ↦
-    ⟨BoundedContinuousFunction.ofNormedAddCommGroup (ΦOf v) (hΦc v v.2) R (hΦb v v.2),
-      mem_closedBall_zero_iff.2 ((BoundedContinuousFunction.norm_le hR0).2 (hΦb v v.2))⟩
+    ⟨BoundedContinuousFunction.ofNormedAddCommGroup (ΦOf v) (hΦc v v.property) R (hΦb v v.property),
+      mem_closedBall_zero_iff.2 ((BoundedContinuousFunction.norm_le hR0).2 (hΦb v v.property))⟩
   have hΨ : ContractingWith (1 / 2) Ψ := by
     refine ⟨by norm_num, ?_⟩
     refine LipschitzWith.of_dist_le_mul fun v w ↦ ?_
@@ -538,12 +534,12 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
     have hd0 : 0 ≤ dist (v : ℝ →ᵇ X) w := dist_nonneg
     refine (BoundedContinuousFunction.dist_le (by positivity)).2 fun t ↦ ?_
     simp only [Ψ, BoundedContinuousFunction.coe_ofNormedAddCommGroup, hΦOf]
-    rw [dist_eq_norm, ← smul_sub, lp_mild_sub T P hcomm hP hM0 hν hu (hhc v v.2) (hhc w w.2)
-      (hhb v v.2) (hhb w w.2) x₀ (le_max_right t 0), norm_smul,
+    rw [dist_eq_norm, ← smul_sub, lp_mild_sub T P hcomm hP hM0 hν hu (hhc v v.property) (hhc w w.property)
+      (hhb v v.property) (hhb w w.property) x₀ (le_max_right t 0), norm_smul,
       Real.norm_of_nonneg (Real.exp_pos _).le]
     have := lp_norm_mild_le T P hcomm hP hM0 hν hω₁ hs hu
-      ((hhc v v.2).sub (hhc w w.2)) (by positivity : 0 ≤ ε * dist (v : ℝ →ᵇ X) w)
-      (hhd v v.2 w w.2) (_root_.map_zero P) (le_max_right t 0)
+      ((hhc v v.property).sub (hhc w w.property)) (by positivity : 0 ≤ ε * dist (v : ℝ →ᵇ X) w)
+      (hhd v v.property w w.property) (_root_.map_zero P) (le_max_right t 0)
     calc _ ≤ Real.exp (ω₁ * max t 0) * ((M * ‖(0 : X)‖ + κ * (ε * dist (v : ℝ →ᵇ X) w)) *
           Real.exp (-ω₁ * max t 0)) := mul_le_mul_of_nonneg_left this (Real.exp_pos _).le
       _ = κ * ε * dist (v : ℝ →ᵇ X) w := by
@@ -562,8 +558,8 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
     rw [huOf]
     simp only [max_eq_left ht]
     rw [← h1, smul_smul, mul_comm, hcancel, one_smul]
-  have hD := hhb v v.2
-  refine ⟨-lpC T P hcomm h, by rw [map_neg, lp_P_lpC T P hcomm hP hM0 hν hu (hhc v v.2) hD], ?_,
+  have hD := hhb v v.property
+  refine ⟨-lpC T P hcomm h, by rw [map_neg, lp_P_lpC T P hcomm hP hM0 hν hu (hhc v v.property) hD], ?_,
     uOf v, fun τ _ ↦ ⟨(huc v).continuousOn, fun t ht ↦ ?_⟩, fun t ht ↦ ?_⟩
   · rw [norm_neg]
     refine (lp_norm_lpC_le T P hcomm hP hM0 hν hu hD).trans ?_
@@ -573,7 +569,7 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
   · rw [hkey t ht.1, C0Semigroup.mild, sub_eq_add_neg]
   · have h1 := hun v t
     rw [max_eq_left ht] at h1
-    have hv' : ‖(v : ℝ →ᵇ X)‖ ≤ R := mem_closedBall_zero_iff.1 v.2
+    have hv' : ‖(v : ℝ →ᵇ X)‖ ≤ R := mem_closedBall_zero_iff.1 v.property
     calc ‖uOf v t‖ ≤ Real.exp (-ω₁ * t) * R := h1.trans (by gcongr)
       _ = 2 * M * Real.exp (-ω₁ * t) * ‖x₀‖ := by rw [hR]; ring
       _ ≤ _ := by

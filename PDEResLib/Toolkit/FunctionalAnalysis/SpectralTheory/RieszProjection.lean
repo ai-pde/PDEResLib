@@ -1,8 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.RieszSchauder
-import Mathlib.Analysis.Normed.Algebra.Spectrum
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
@@ -278,10 +275,10 @@ private theorem rp_commute_int {f g : ℂ → X →L[ℂ] X} {c₁ c₂ : ℂ} {
     Commute (∮ z in C(c₁, R₁), f z) (∮ w in C(c₂, R₂), g w) := by
   have h1 : ∀ z, Commute (f z) (∮ w in C(c₂, R₂), g w) := by
     intro z
-    show f z * _ = _ * f z
+    change f z * _ = _ * f z
     rw [rp_mul_circleIntegral _ hg, rp_circleIntegral_mul _ hg]
     congr 1; funext w; exact (h z w).eq
-  show _ * _ = _ * _
+  change _ * _ = _ * _
   rw [rp_circleIntegral_mul _ hf, rp_mul_circleIntegral _ hf]
   congr 1; funext z; exact (h1 z).eq
 
@@ -344,7 +341,7 @@ theorem commute_rieszProj_of_commute {B : X →L[ℂ] X} (hB : Commute B T) (hr 
       (Algebra.commutes z B).symm).sub_right hB)
   unfold rieszProj
   refine Commute.smul_right ?_ _
-  show B * _ = _ * B
+  change B * _ = _ * B
   rw [rp_mul_circleIntegral B hint, rp_circleIntegral_mul B hint]
   congr 1; funext z; exact (hres z).eq
 
@@ -468,7 +465,7 @@ theorem existsUnique_range (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spec
   have hcomm : Commute A Q := by
     have hTQ : Commute T Q := by
       refine Commute.smul_right ?_ _
-      show T * S = S * T
+      change T * S = S * T
       have hne' : ∀ z ∈ sphere c r, μ - z ≠ 0 := fun z hz ↦ hne z (sphere_subset_closedBall hz)
       have hint : CircleIntegrable (fun z ↦ (μ - z)⁻¹ • _root_.resolvent T z) c r :=
         ((continuousOn_const.sub continuousOn_id).inv₀ hne' |>.smul
@@ -494,11 +491,11 @@ theorem existsUnique_range (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spec
   have e4 : ∀ v, P (Q v) = Q (P v) := fun v ↦ congrArg (fun F : X →L[ℂ] X ↦ F v) hPQ.eq
   obtain ⟨y₀, rfl⟩ := hy
   refine ⟨Q (P y₀), ⟨⟨Q y₀, e4 y₀⟩, ?_⟩, ?_⟩
-  · show μ • Q (P y₀) - T (Q (P y₀)) = P y₀
+  · change μ • Q (P y₀) - T (Q (P y₀)) = P y₀
     rw [← rp_alg_apply, e1, e3]
   · rintro x ⟨⟨z, rfl⟩, hx⟩
     have hx' : A (P z) = P y₀ := by rw [rp_alg_apply]; exact hx
-    show P z = Q (P y₀)
+    change P z = Q (P y₀)
     rw [← hx', e2, e3]
 
 /-- On `ker P`, `μ − T` is invertible for `μ` inside the open disc. -/
@@ -526,7 +523,7 @@ theorem existsUnique_ker (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectr
     ((continuousOn_const.sub continuousOn_id).inv₀ hne |>.smul
       (rp_continuousOn hS)).circleIntegrable hr.le
   have hTS : Commute T S := by
-    show T * S = S * T
+    change T * S = S * T
     rw [rp_mul_circleIntegral T hintS, rp_circleIntegral_mul T hintS]
     congr 1; funext z
     rw [mul_smul_comm, smul_mul_assoc, (rp_commute_T_res z).eq]
@@ -546,7 +543,7 @@ theorem existsUnique_ker (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectr
   have e4 : ∀ v, P (Q v) = Q (P v) := fun v ↦ congrArg (fun F : X →L[ℂ] X ↦ F v) hPQ.eq
   have hPy : P y = 0 := hy
   refine ⟨Q y, ⟨?_, ?_⟩, ?_⟩
-  · show P (Q y) = 0
+  · change P (Q y) = 0
     rw [e4, hPy, map_zero]
   · rw [← rp_alg_apply, e1, hPy, sub_zero]
   · rintro x ⟨hx0, hx⟩
@@ -641,19 +638,19 @@ theorem range_rieszProj_eq_ker_pow (hT : IsCompactOperator T) {μ : ℂ} (hμ : 
     have this : T (P v) = P (T v) := congrArg (fun G : X →L[ℂ] X ↦ G v) hTP.eq
     rw [← this, hv]
   set G : F →L[ℂ] X := T.comp F.subtypeL
-  have hG : ∀ x, G x ∈ F := fun x ↦ hTF x x.2
+  have hG : ∀ x, G x ∈ F := fun x ↦ hTF x x.property
   set TF : F →L[ℂ] F := G.codRestrict F hG
   have hTFc : IsCompactOperator TF := (hT.comp_clm F.subtypeL).codRestrict hG hFcl
   have hinj : Function.Injective TF := by
     refine (injective_iff_map_eq_zero TF).mpr fun x hx ↦ ?_
     have hx' : T x = 0 := by simpa [TF, G] using congrArg Subtype.val hx
     obtain ⟨x₀, -, hu⟩ := existsUnique_range hr hS h0r (Submodule.zero_mem F)
-    have e1 := hu x ⟨x.2, by rw [hx', zero_smul, sub_zero]⟩
+    have e1 := hu x ⟨x.property, by rw [hx', zero_smul, sub_zero]⟩
     have e2 := hu 0 ⟨Submodule.zero_mem F, by simp⟩
     exact Subtype.ext (by rw [e1, ← e2]; rfl)
   have hsurj : Function.Surjective TF := by
     intro y
-    obtain ⟨x, ⟨hxF, hx⟩, -⟩ := existsUnique_range hr hS h0r (Submodule.neg_mem F y.2)
+    obtain ⟨x, ⟨hxF, hx⟩, -⟩ := existsUnique_range hr hS h0r (Submodule.neg_mem F y.property)
     refine ⟨⟨x, hxF⟩, Subtype.ext ?_⟩
     have : T x = y := by
       rw [zero_smul, zero_sub, neg_inj] at hx; exact hx
@@ -682,7 +679,7 @@ theorem range_rieszProj_eq_ker_pow (hT : IsCompactOperator T) {μ : ℂ} (hμ : 
     | succ k ih =>
       intro x
       rw [pow_succ, mul_apply_eq_comp, ih]
-      show _ = ((T - μ • 1) ^ k : X →L[ℂ] X) ((T - μ • 1 : X →L[ℂ] X) x)
+      change _ = ((T - μ • 1) ^ k : X →L[ℂ] X) ((T - μ • 1 : X →L[ℂ] X) x)
       congr 1
   have hbot : ∀ ν : ℂ, ν ≠ μ → f.maxGenEigenspace ν = ⊥ := by
     intro ν hν
@@ -698,7 +695,7 @@ theorem range_rieszProj_eq_ker_pow (hT : IsCompactOperator T) {μ : ℂ} (hμ : 
           have := congrArg Subtype.val h1
           simp [hf_apply] at this
           rw [← neg_sub, this, neg_zero]
-        exact Subtype.ext (hinjν ν hν x x.2 h2)
+        exact Subtype.ext (hinjν ν hν x x.property h2)
     rw [eq_bot_iff]
     intro x hx
     rw [Module.End.mem_maxGenEigenspace] at hx

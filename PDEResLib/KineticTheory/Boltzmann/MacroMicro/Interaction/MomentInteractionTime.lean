@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Interaction.TranslationSlope
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.Calculus
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! # Time integration by parts in the moment interaction functional -/
 

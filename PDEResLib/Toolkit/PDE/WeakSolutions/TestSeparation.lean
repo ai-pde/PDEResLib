@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.PDE.WeakSolutions.TestedWeakForm
 import PDEResLib.Toolkit.PDE.WeakSolutions.SpatialPrinciple
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 
 /-!

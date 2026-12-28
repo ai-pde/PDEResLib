@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Poincare
-import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
 import Mathlib.Analysis.Normed.Module.DoubleDual
 
 /-!

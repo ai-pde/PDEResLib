@@ -1,10 +1,4 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.Distribution.FourierMultiplier
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 
 /-!
 # Smooth annular cutoffs, the quartic symbol `ω^I/Σωᵢ⁴`, and `L²` bounds for multipliers

@@ -36,14 +36,14 @@ local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 + f X * dX v g X`. -/
 theorem dX_mul {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (v X : Vel 3) :
     dX v (fun X ↦ f X * g X) X = dX v f X * g X + f X * dX v g X := by
-  show fderiv ℝ (fun X ↦ f X * g X) X v = _
+  change fderiv ℝ (fun X ↦ f X * g X) X v = _
   rw [fderiv_fun_mul (hf.differentiable (by simp) X) (hg.differentiable (by simp) X)]
   simp [dX]; ring
 
 /-- If `f` is smooth, then `dX v (fun X ↦ f X ^ n) X` equals `n * f X ^ (n - 1) * dX v f X`. -/
 theorem dX_pow {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (n : ℕ) (v X : Vel 3) :
     dX v (fun X ↦ f X ^ n) X = n * f X ^ (n - 1) * dX v f X := by
-  show fderiv ℝ (fun X ↦ f X ^ n) X v = _
+  change fderiv ℝ (fun X ↦ f X ^ n) X v = _
   rw [fderiv_fun_pow n (hf.differentiable (by simp) X)]
   simp [dX]
 
@@ -58,7 +58,7 @@ theorem abs_dX_bracket_rpow_le (η : ℝ) (X : Vel 3) {v : Vel 3} (hv : ‖v‖ 
   have h2 := h1.rpow_const (p := η / 2) (Or.inl hpos.ne')
   have e : (fun X : Vel 3 ↦ bracket X ^ η) = fun X ↦ (1 + ‖X‖ ^ 2) ^ (η / 2) :=
     funext fun X ↦ bracket_rpow_eq X η
-  show |fderiv ℝ (fun X ↦ bracket X ^ η) X v| ≤ _
+  change |fderiv ℝ (fun X ↦ bracket X ^ η) X v| ≤ _
   rw [e, h2.fderiv]
   simp only [smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
     ContinuousLinearMap.id_apply, smul_eq_mul, nsmul_eq_mul]
@@ -634,7 +634,7 @@ theorem id_III {ψ f : Vel 3 → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψc : HasCom
     have l2 : ∫ X, ψ X * dX (ê i) q X * p X = ∫ X, ψ X * p X * dX (ê i) q X :=
       integral_congr_ae (Filter.Eventually.of_forall fun X ↦ by ring)
     rw [integral_add i2.fun_neg i4, integral_neg]
-    show ∫ X, ψ X * q X ^ 2 = _
+    change ∫ X, ψ X * q X ^ 2 = _
     rw [l1, hA, l2] at *
     rw [l2] at hB
     linarith
@@ -902,7 +902,7 @@ theorem ladder (n : ℕ) (K0 : ℕ → ℝ) (hK0 : ∀ i, 0 ≤ K0 i) : ∀ j, j
         _ = A * (1 / (2 * A)) * x (j + 2) + A * K * x 0 := by ring
         _ = _ := by rw [e]
     rw [← hA] at h1
-    show x (j + 1 + 1) ≤ ε * x (j + 1 + 2) + 2 * A * K * x 0
+    change x (j + 1 + 1) ≤ ε * x (j + 1 + 2) + 2 * A * K * x 0
     have : x (j + 2) ≤ ε / 2 * x (j + 3) + (1 / 2 * x (j + 2) + A * K * x 0) := h1.trans
       (by linarith)
     linarith
@@ -1064,7 +1064,7 @@ theorem we_core (η : ℝ) (N : ℕ) : ∃ K : ℝ, 0 < K ∧ ∀ R : ℝ, 0 < R
     rw [ENNReal.toReal_mul, ENNReal.toReal_add hbT hne, ENNReal.toReal_mul,
       ENNReal.toReal_ofReal hK1] at h3
     simp only [ENNReal.toReal_ofNat] at h3
-    show x (N + 1) ≤ _
+    change x (N + 1) ≤ _
     simp only [x]
     linarith
   have hNtop : x N ≤ ε * x (N + 1) + Kl * x 0 := hKl x hx0 hhyp
@@ -1139,7 +1139,7 @@ theorem we_core (η : ℝ) (N : ℕ) : ∃ K : ℝ, 0 < K ∧ ∀ R : ℝ, 0 < R
   have hA : ∑ j ∈ Finset.range (N + 2), a j = ENNReal.ofReal (∑ j ∈ Finset.range (N + 2), x j) := by
     rw [ENNReal.ofReal_sum_of_nonneg fun j _ ↦ hx0 j]
     exact Finset.sum_congr rfl fun j _ ↦ (ENNReal.ofReal_toReal (hafin j)).symm
-  show ∑ j ∈ Finset.range (N + 2), a j ≤ ENNReal.ofReal ((N + 2) * (4 + D)) * (bT + a 0)
+  change ∑ j ∈ Finset.range (N + 2), a j ≤ ENNReal.ofReal ((N + 2) * (4 + D)) * (bT + a 0)
   rw [hA, ← ENNReal.ofReal_toReal hbT, ← ENNReal.ofReal_toReal ha0,
     ← ENNReal.ofReal_add ENNReal.toReal_nonneg ENNReal.toReal_nonneg,
     ← ENNReal.ofReal_mul (by positivity)]

@@ -1,6 +1,4 @@
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroMicro
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroResidual
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
 # Lemma 6.2 for regular families, exactly (auxiliary for `rf_projMicro_residual_exact`)
@@ -145,7 +143,7 @@ theorem pair_rhs_basis (Q : CollisionOperator) {η ε₀ : ℝ} {G : ℝ → Pha
   have hwk : HasCompactSupport w := χ.hasCompactSupport.smul_right
   have hwr : IsMacroRegular η w := isMacroRegular_of_compact hwc hwk η
   have hball : ∀ Y ∈ Metric.ball X 1, w Y = -B.FE s (G s) Y := fun Y hY ↦ by
-    show χ Y • (-B.FE s (G s) Y) = _
+    change χ Y • (-B.FE s (G s) Y) = _
     rw [χ.one_of_mem_closedBall (Metric.ball_subset_closedBall hY), one_smul]
   set Gt : ℝ → PhaseFn := fun τ Y U ↦ G τ Y U + B.FM τ w Y U with hGtdef
   have hGt : IsRegularFamily η Gt := B.isRegularFamily_add_FM_bs hG hwr

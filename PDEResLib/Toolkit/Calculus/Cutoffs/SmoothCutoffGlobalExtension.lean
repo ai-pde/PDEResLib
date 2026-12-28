@@ -1,8 +1,4 @@
 import Mathlib.Geometry.Manifold.PartitionOfUnity
-import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
-import Mathlib.Topology.Compactness.LocallyCompact
 
 /-!
 # Smooth cutoffs, global `Cⁿ` extensions of `Cⁿ(Ō)` functions, and derivatives along a direction
@@ -88,7 +84,7 @@ theorem exists_contDiff_eqOn_nhds_of_contDiffOn {n : ℕ∞} {u : E → ℝ} {K 
   refine ⟨fun y ↦ φ y * u y, interior L, ?_, isOpen_interior, hKL,
     interior_subset.trans hLO, fun y hy ↦ ?_⟩
   · exact contDiff_cutoff_mul_of_contDiffOn hO (hφ.of_le (WithTop.coe_le_coe.mpr le_top)) hφO hu
-  · show φ y * u y = u y
+  · change φ y * u y = u y
     rw [hφ1 (interior_subset hy), Pi.one_apply, one_mul]
 
 omit [FiniteDimensional ℝ E] in

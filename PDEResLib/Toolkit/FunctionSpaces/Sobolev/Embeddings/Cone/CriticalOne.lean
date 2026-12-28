@@ -213,7 +213,7 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
       _ = ENNReal.ofReal (τ / 2) := by
           rw [mul_div_cancel_left₀ _ two_ne_zero, ENNReal.ofReal_toReal hβt]
       _ ≤ _ := ENNReal.ofReal_le_ofReal (by
-          show τ / 2 ≤ τ * 2 ^ k / 2
+          change τ / 2 ≤ τ * 2 ^ k / 2
           have : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ one_le_two
           nlinarith)
   have hlevel : ∀ k, ν {x | τ * 2 ^ (k + 1) < |g x|} ≤ μ {x | x ∈ A ∧
@@ -223,7 +223,7 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
     refine measure_mono fun x hx ↦ ⟨hx.2, ?_⟩
     have hx' : 2 * a k < |g x| := by
       have h : τ * 2 ^ (k + 1) < |g x| := hx.1
-      show 2 * (τ * 2 ^ k) < |g x|
+      change 2 * (τ * 2 ^ k) < |g x|
       calc 2 * (τ * 2 ^ k) = τ * 2 ^ (k + 1) := by ring
         _ < |g x| := h
     have hvx : v k x = a k := by

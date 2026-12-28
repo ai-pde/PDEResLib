@@ -196,7 +196,7 @@ theorem eq_integral_sphere_sub_integral_ball_fundamentalSolution (hn : 2 ≤ fin
     intro ρ hρ
     rcases hρ.1.eq_or_lt with h0 | hpos
     · subst h0
-      show Tendsto (fun ρ ↦ fundamentalSolutionRadial E ρ * Eb ρ) (𝓝[Icc 0 R] 0)
+      change Tendsto (fun ρ ↦ fundamentalSolutionRadial E ρ * Eb ρ) (𝓝[Icc 0 R] 0)
         (𝓝 (fundamentalSolutionRadial E 0 * Eb 0))
       rw [hE0, mul_zero]
       set M := C * (volume : Measure E).real (ball 0 1)
@@ -378,17 +378,17 @@ theorem eq_integral_boundaryMeasure_sub_integral_fundamentalSolution (hn : 2 ≤
     rw [hΩ.frontier_eq] at hy
     have hyB : y ∉ closedBall x δ := fun h ↦ hy.2 (hBΩ h)
     rw [mem_closedBall, dist_eq_norm, not_le] at hyB
-    show δ / 2 < ‖y - x‖
+    change δ / 2 < ‖y - x‖
     linarith
   have hsphU : sphere x δ ⊆ U := by
     intro y hy
-    show δ / 2 < ‖y - x‖
+    change δ / 2 < ‖y - x‖
     rw [mem_sphere_iff_norm.mp hy]
     linarith
   have hdiffU : Ω \ ball x δ ⊆ U := by
     intro y hy
     have : ¬ ‖y - x‖ < δ := fun h ↦ hy.2 (by rw [mem_ball, dist_eq_norm]; exact h)
-    show δ / 2 < ‖y - x‖
+    change δ / 2 < ‖y - x‖
     linarith [not_lt.mp this]
   -- Green's second identity on `Ω` for `(u, w)`
   have hG := hC1.setIntegral_mul_laplacian_sub_eq hb hO hΩO hu hw.contDiffOn

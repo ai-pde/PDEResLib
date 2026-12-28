@@ -1,10 +1,5 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.Analysis.Distribution.FourierMultiplier
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # The Fourier transform on Schwartz space: conventions and calculus rules
@@ -637,7 +632,7 @@ lemma integrable_conj_mul (g h : 𝓢(V, ℂ)) : Integrable (fun x ↦ conj (g x
   have := (bilinLeftCLM conjMulCLM h.hasTemperateGrowth g).integrable (μ := volume)
   refine this.congr (Filter.Eventually.of_forall fun x ↦ ?_)
   rw [bilinLeftCLM_apply]
-  show conjMulCLM (g x) (h x) = conj (g x) * h x
+  change conjMulCLM (g x) (h x) = conj (g x) * h x
   rfl
 
 lemma integrable_norm_sq (g : 𝓢(V, ℂ)) : Integrable (fun x ↦ ‖g x‖ ^ 2) :=

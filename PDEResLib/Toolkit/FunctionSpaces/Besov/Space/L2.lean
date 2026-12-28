@@ -1,7 +1,6 @@
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Fourier.LpSpace
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.Embeddings
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # `B^0_{2,2} = L²`

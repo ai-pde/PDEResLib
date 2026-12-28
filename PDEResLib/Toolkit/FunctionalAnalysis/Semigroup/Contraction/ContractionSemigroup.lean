@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Normed.Operator.Basic
-import Mathlib.Topology.Order.LeftRight
 
 /-!
 # Contraction semigroups of bounded operators (Evans §7.4.1)

@@ -78,7 +78,7 @@ lemma coeff_integral_bound [Nonempty α]
   have step1 : |∫ x, a x * f x * g x ∂μ| ≤ ∫ x, M * (|f x| * |g x|) ∂μ := by
     refine abs_integral_le_integral_abs.trans (integral_mono hafg.abs (habs.const_mul M) ?_)
     intro x
-    show |a x * f x * g x| ≤ M * (|f x| * |g x|)
+    change |a x * f x * g x| ≤ M * (|f x| * |g x|)
     rw [abs_mul, abs_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_right (hM x) (mul_nonneg (abs_nonneg _) (abs_nonneg _))
   rw [integral_const_mul] at step1
@@ -127,8 +127,8 @@ lemma parabilinform_bound (M : ℝ) (hM : P.IsBounded M) (u v : H1Zero volume Ω
     |parabilinform P u v| ≤ M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖ := by
   obtain ⟨hMa, hMb, hMc⟩ := hM
   have hMnn : 0 ≤ M := (abs_nonneg _).trans (hMc 0)
-  set Du := fun i : Fin d ↦ u.1.partialDerivLp i le_rfl
-  set Dv := fun i : Fin d ↦ v.1.partialDerivLp i le_rfl
+  set Du := fun i : Fin d ↦ u.val.partialDerivLp i le_rfl
+  set Dv := fun i : Fin d ↦ v.val.partialDerivLp i le_rfl
   -- per-term bounds, all ≤ M‖u‖‖v‖
   have key_a : ∀ i j, |∫ x in Ω, P.a i j x * Du i x * Dv j x| ≤ M * ‖u‖ * ‖v‖ := by
     intro i j
@@ -136,18 +136,18 @@ lemma parabilinform_bound (M : ℝ) (hM : P.IsBounded M) (u v : H1Zero volume Ω
       (Du i) (Dv j)).trans ?_
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left
-      (mul_le_mul (u.1.norm_partialDerivLp_le i le_rfl) (v.1.norm_partialDerivLp_le j le_rfl)
+      (mul_le_mul (u.val.norm_partialDerivLp_le i le_rfl) (v.val.norm_partialDerivLp_le j le_rfl)
         (norm_nonneg _) (norm_nonneg _)) hMnn
-  have key_b : ∀ i, |∫ x in Ω, P.b i x * Du i x * v.1 x| ≤ M * ‖u‖ * ‖v‖ := by
+  have key_b : ∀ i, |∫ x in Ω, P.b i x * Du i x * v.val x| ≤ M * ‖u‖ * ‖v‖ := by
     intro i
     refine (coeff_integral_bound_Lp (P.b i) (P.bMeasurable i) (hMb i)
-      (Du i) v.1.toLp).trans ?_
+      (Du i) v.val.toLp).trans ?_
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left
-      (mul_le_mul (u.1.norm_partialDerivLp_le i le_rfl) (HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) v)
+      (mul_le_mul (u.val.norm_partialDerivLp_le i le_rfl) (HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) v)
         (norm_nonneg _) (norm_nonneg _)) hMnn
-  have key_c : |∫ x in Ω, P.c x * u.1 x * v.1 x| ≤ M * ‖u‖ * ‖v‖ := by
-    refine (coeff_integral_bound_Lp P.c P.cMeasurable hMc u.1.toLp v.1.toLp).trans ?_
+  have key_c : |∫ x in Ω, P.c x * u.val x * v.val x| ≤ M * ‖u‖ * ‖v‖ := by
+    refine (coeff_integral_bound_Lp P.c P.cMeasurable hMc u.val.toLp v.val.toLp).trans ?_
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left
       (mul_le_mul (HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) u)
@@ -162,22 +162,22 @@ lemma parabilinform_bound (M : ℝ) (hM : P.IsBounded M) (u v : H1Zero volume Ω
   have hIA : Integrable
       (fun x ↦ ∑ i, ∑ j, P.a i j x * Du i x * Dv j x) (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦ hIaj i)
-  have hIb : ∀ i, Integrable (fun x ↦ P.b i x * Du i x * v.1 x) (volume.restrict Ω) :=
+  have hIb : ∀ i, Integrable (fun x ↦ P.b i x * Du i x * v.val x) (volume.restrict Ω) :=
     fun i ↦ coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (Lp.memLp _)
-      (Lp.memLp v.1.toLp)
-  have hIB : Integrable (fun x ↦ ∑ i, P.b i x * Du i x * v.1 x) (volume.restrict Ω) :=
+      (Lp.memLp v.val.toLp)
+  have hIB : Integrable (fun x ↦ ∑ i, P.b i x * Du i x * v.val x) (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦ hIb i)
-  have hIC : Integrable (fun x ↦ P.c x * u.1 x * v.1 x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable hMc _ _ (Lp.memLp u.1.toLp) (Lp.memLp v.1.toLp)
+  have hIC : Integrable (fun x ↦ P.c x * u.val x * v.val x) (volume.restrict Ω) :=
+    coeff_integrable P.c P.cMeasurable hMc _ _ (Lp.memLp u.val.toLp) (Lp.memLp v.val.toLp)
   -- single-lambda integrability for the `A+B` group (so `integral_add` β-matches the goal)
   have hIAB : Integrable
       (fun x ↦ (∑ i, ∑ j, P.a i j x * Du i x * Dv j x)
-        + (∑ i, P.b i x * Du i x * v.1 x)) (volume.restrict Ω) := hIA.add hIB
+        + (∑ i, P.b i x * Du i x * v.val x)) (volume.restrict Ω) := hIA.add hIB
   -- split the integral into the three groups
   have heq : parabilinform P u v
       = (∑ i, ∑ j, ∫ x in Ω, P.a i j x * Du i x * Dv j x)
-        + (∑ i, ∫ x in Ω, P.b i x * Du i x * v.1 x)
-        + (∫ x in Ω, P.c x * u.1 x * v.1 x) := by
+        + (∑ i, ∫ x in Ω, P.b i x * Du i x * v.val x)
+        + (∫ x in Ω, P.c x * u.val x * v.val x) := by
     unfold parabilinform
     rw [integral_add hIAB hIC, integral_add hIA hIB,
         integral_finsetSum Finset.univ (fun i _ ↦ hIaj i),
@@ -201,19 +201,19 @@ lemma parabilinform_bound (M : ℝ) (hM : P.IsBounded M) (u v : H1Zero volume Ω
           Finset.sum_le_sum (fun i _ ↦ Finset.sum_le_sum (fun j _ ↦ key_a i j))
       _ = (d : ℝ) ^ 2 * (M * ‖u‖ * ‖v‖) := heval
   have bound_b :
-      |∑ i, ∫ x in Ω, P.b i x * Du i x * v.1 x| ≤ (d : ℝ) * (M * ‖u‖ * ‖v‖) := by
+      |∑ i, ∫ x in Ω, P.b i x * Du i x * v.val x| ≤ (d : ℝ) * (M * ‖u‖ * ‖v‖) := by
     have heval : (∑ _i : Fin d, M * ‖u‖ * ‖v‖) = (d : ℝ) * (M * ‖u‖ * ‖v‖) := by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    calc |∑ i, ∫ x in Ω, P.b i x * Du i x * v.1 x|
-        ≤ ∑ i, |∫ x in Ω, P.b i x * Du i x * v.1 x| := Finset.abs_sum_le_sum_abs _ _
+    calc |∑ i, ∫ x in Ω, P.b i x * Du i x * v.val x|
+        ≤ ∑ i, |∫ x in Ω, P.b i x * Du i x * v.val x| := Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ _i : Fin d, M * ‖u‖ * ‖v‖ := Finset.sum_le_sum (fun i _ ↦ key_b i)
       _ = (d : ℝ) * (M * ‖u‖ * ‖v‖) := heval
   calc |(∑ i, ∑ j, ∫ x in Ω, P.a i j x * Du i x * Dv j x)
-          + (∑ i, ∫ x in Ω, P.b i x * Du i x * v.1 x)
-          + (∫ x in Ω, P.c x * u.1 x * v.1 x)|
+          + (∑ i, ∫ x in Ω, P.b i x * Du i x * v.val x)
+          + (∫ x in Ω, P.c x * u.val x * v.val x)|
       ≤ |∑ i, ∑ j, ∫ x in Ω, P.a i j x * Du i x * Dv j x|
-        + |∑ i, ∫ x in Ω, P.b i x * Du i x * v.1 x|
-        + |∫ x in Ω, P.c x * u.1 x * v.1 x| :=
+        + |∑ i, ∫ x in Ω, P.b i x * Du i x * v.val x|
+        + |∫ x in Ω, P.c x * u.val x * v.val x| :=
         (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
     _ ≤ (d : ℝ) ^ 2 * (M * ‖u‖ * ‖v‖) + (d : ℝ) * (M * ‖u‖ * ‖v‖) + M * ‖u‖ * ‖v‖ :=
         add_le_add (add_le_add bound_a bound_b) key_c
@@ -223,10 +223,10 @@ lemma parabilinform_bound (M : ℝ) (hM : P.IsBounded M) (u v : H1Zero volume Ω
 lemma parabilinform_principal_lower {θ M : ℝ}
     (hP_para : P.IsUniformlyParabolic Ω θ) (hMa : ∀ i j, ∀ x, |P.a i j x| ≤ M)
     (u : H1Zero volume Ω ℝ) :
-    θ * (∑ i : Fin d, ∫ x in Ω, u.1.partialDerivLp i le_rfl x * u.1.partialDerivLp i le_rfl x)
+    θ * (∑ i : Fin d, ∫ x in Ω, u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp i le_rfl x)
       ≤ ∫ x in Ω, (∑ i, ∑ j,
-          P.a i j x * u.1.partialDerivLp i le_rfl x * u.1.partialDerivLp j le_rfl x) := by
-  set Du := fun i : Fin d ↦ u.1.partialDerivLp i le_rfl
+          P.a i j x * u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp j le_rfl x) := by
+  set Du := fun i : Fin d ↦ u.val.partialDerivLp i le_rfl
   have hIsq : ∀ i, Integrable (fun x ↦ Du i x * Du i x) (volume.restrict Ω) :=
     fun i ↦ (Lp.memLp (Du i)).integrable_mul (Lp.memLp (Du i))
   have hIa : ∀ i j, Integrable
@@ -247,14 +247,14 @@ lemma parabilinform_principal_lower {θ M : ℝ}
 /-- Gårding coercivity: `(θ/2)‖u‖²_{H¹} − C ‖u‖²_{L²} ≤ B[u, u]`. This is Gårding's inequality. -/
 lemma half_mul_sq_sub_mul_sq_le_parabilinform {θ M : ℝ} (hθ : 0 < θ) (hMpos : 0 < M)
     (hP_para : P.IsUniformlyParabolic Ω θ) (hP_bdd : P.IsBounded M) (u : H1Zero volume Ω ℝ) :
-    (θ / 2) * ‖u‖ ^ 2 - (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)) * ‖u.1.toLp‖ ^ 2
+    (θ / 2) * ‖u‖ ^ 2 - (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)) * ‖u.val.toLp‖ ^ 2
       ≤ parabilinform P u u := by
   obtain ⟨hMa, hMb, hMc⟩ := hP_bdd
   have hM0 : M ≠ 0 := hMpos.ne'
   have hθ0 : θ ≠ 0 := hθ.ne'
-  set Du := fun i : Fin d ↦ u.1.partialDerivLp i le_rfl
-  have huf : MemLp (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
-    Lp.memLp u.1.toLp
+  set Du := fun i : Fin d ↦ u.val.partialDerivLp i le_rfl
+  have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
+    Lp.memLp u.val.toLp
   -- integrability of each group
   have hIa : ∀ i j, Integrable
       (fun x ↦ P.a i j x * Du i x * Du j x) (volume.restrict Ω) :=
@@ -264,21 +264,21 @@ lemma half_mul_sq_sub_mul_sq_le_parabilinform {θ M : ℝ} (hθ : 0 < θ) (hMpos
       (fun x ↦ ∑ i, ∑ j, P.a i j x * Du i x * Du j x) (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦ integrable_finsetSum _ (fun j _ ↦ hIa i j))
   have hIb_term : ∀ i, Integrable
-      (fun x ↦ P.b i x * Du i x * u.1 x) (volume.restrict Ω) :=
+      (fun x ↦ P.b i x * Du i x * u.val x) (volume.restrict Ω) :=
     fun i ↦ coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (Lp.memLp _) huf
   have hIB : Integrable
-      (fun x ↦ ∑ i, P.b i x * Du i x * u.1 x) (volume.restrict Ω) :=
+      (fun x ↦ ∑ i, P.b i x * Du i x * u.val x) (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦ hIb_term i)
-  have hIC : Integrable (fun x ↦ P.c x * u.1 x * u.1 x) (volume.restrict Ω) :=
+  have hIC : Integrable (fun x ↦ P.c x * u.val x * u.val x) (volume.restrict Ω) :=
     coeff_integrable P.c P.cMeasurable hMc _ _ huf huf
   have hIAB : Integrable
       (fun x ↦ (∑ i, ∑ j, P.a i j x * Du i x * Du j x)
-        + (∑ i, P.b i x * Du i x * u.1 x)) (volume.restrict Ω) := hIA.add hIB
+        + (∑ i, P.b i x * Du i x * u.val x)) (volume.restrict Ω) := hIA.add hIB
   -- the three groups
   have hsplit : parabilinform P u u
       = (∫ x in Ω, (∑ i, ∑ j, P.a i j x * Du i x * Du j x))
-        + (∫ x in Ω, (∑ i, P.b i x * Du i x * u.1 x))
-        + (∫ x in Ω, P.c x * u.1 x * u.1 x) := by
+        + (∫ x in Ω, (∑ i, P.b i x * Du i x * u.val x))
+        + (∫ x in Ω, P.c x * u.val x * u.val x) := by
     unfold parabilinform
     rw [integral_add hIAB hIC, integral_add hIA hIB]
   -- principal lower bound (G1), restated with L² norms
@@ -288,19 +288,19 @@ lemma half_mul_sq_sub_mul_sq_le_parabilinform {θ M : ℝ} (hθ : 0 < θ) (hMpos
     rwa [Finset.sum_congr rfl (fun i (_ : i ∈ (Finset.univ : Finset (Fin d))) ↦
       (norm_sq_eq_integral_mul_self (Du i)).symm)] at hg
   -- b-term: |I_b| ≤ (θ/2) S + (M²d/2θ) L
-  have hIb_ub : |∫ x in Ω, (∑ i, P.b i x * Du i x * u.1 x)|
-      ≤ (θ / 2) * (∑ i : Fin d, ‖Du i‖ ^ 2) + M ^ 2 * (d : ℝ) / (2 * θ) * ‖u.1.toLp‖ ^ 2 := by
+  have hIb_ub : |∫ x in Ω, (∑ i, P.b i x * Du i x * u.val x)|
+      ≤ (θ / 2) * (∑ i : Fin d, ‖Du i‖ ^ 2) + M ^ 2 * (d : ℝ) / (2 * θ) * ‖u.val.toLp‖ ^ 2 := by
     have hε : (0:ℝ) < θ / (2 * M) := div_pos hθ (by positivity)
     have hstep : ∀ i : Fin d,
-        |∫ x in Ω, P.b i x * Du i x * u.1 x|
-        ≤ M * ((θ / (2 * M)) * ‖Du i‖ ^ 2 + ‖u.1.toLp‖ ^ 2 / (4 * (θ / (2 * M)))) := by
+        |∫ x in Ω, P.b i x * Du i x * u.val x|
+        ≤ M * ((θ / (2 * M)) * ‖Du i‖ ^ 2 + ‖u.val.toLp‖ ^ 2 / (4 * (θ / (2 * M)))) := by
       intro i
       refine (coeff_integral_bound_Lp (P.b i) (P.bMeasurable i) (hMb i)
-        (Du i) u.1.toLp).trans ?_
+        (Du i) u.val.toLp).trans ?_
       exact mul_le_mul_of_nonneg_left (mul_le_mul_sq_add_sq_div_four_mul hε) hMpos.le
     have hterm : ∀ i : Fin d, M * ((θ / (2 * M)) * ‖Du i‖ ^ 2
-          + ‖u.1.toLp‖ ^ 2 / (4 * (θ / (2 * M))))
-        = (θ / 2) * ‖Du i‖ ^ 2 + M ^ 2 / (2 * θ) * ‖u.1.toLp‖ ^ 2 := by
+          + ‖u.val.toLp‖ ^ 2 / (4 * (θ / (2 * M))))
+        = (θ / 2) * ‖Du i‖ ^ 2 + M ^ 2 / (2 * θ) * ‖u.val.toLp‖ ^ 2 := by
       intro i; field_simp; ring
     rw [integral_finsetSum Finset.univ (fun i _ ↦ hIb_term i)]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
@@ -309,45 +309,45 @@ lemma half_mul_sq_sub_mul_sq_le_parabilinform {θ M : ℝ} (hθ : 0 < θ) (hMpos
         Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     ring
   -- c-term: |I_c| ≤ M L
-  have hIc_ub : |∫ x in Ω, P.c x * u.1 x * u.1 x| ≤ M * ‖u.1.toLp‖ ^ 2 := by
-    have h := coeff_integral_bound_Lp P.c P.cMeasurable hMc u.1.toLp u.1.toLp
+  have hIc_ub : |∫ x in Ω, P.c x * u.val x * u.val x| ≤ M * ‖u.val.toLp‖ ^ 2 := by
+    have h := coeff_integral_bound_Lp P.c P.cMeasurable hMc u.val.toLp u.val.toLp
     rwa [← pow_two] at h
   -- the `H¹` norm in coordinates
-  have hA2 : ‖u‖ ^ 2 = ‖u.1.toLp‖ ^ 2 + ∑ i : Fin d, ‖Du i‖ ^ 2 :=
-    WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.1
+  have hA2 : ‖u‖ ^ 2 = ‖u.val.toLp‖ ^ 2 + ∑ i : Fin d, ‖Du i‖ ^ 2 :=
+    WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
   -- combine
   rw [hsplit]
   have hval : (θ / 2) * ‖u‖ ^ 2
-        - (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)) * ‖u.1.toLp‖ ^ 2
+        - (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)) * ‖u.val.toLp‖ ^ 2
       = θ * (∑ i : Fin d, ‖Du i‖ ^ 2)
         - ((θ / 2) * (∑ i : Fin d, ‖Du i‖ ^ 2)
-            + M ^ 2 * (d : ℝ) / (2 * θ) * ‖u.1.toLp‖ ^ 2)
-        - M * ‖u.1.toLp‖ ^ 2 := by
+            + M ^ 2 * (d : ℝ) / (2 * θ) * ‖u.val.toLp‖ ^ 2)
+        - M * ‖u.val.toLp‖ ^ 2 := by
     rw [hA2]; ring
   rw [hval]
-  have hb := neg_abs_le (∫ x in Ω, (∑ i, P.b i x * Du i x * u.1 x))
-  have hc := neg_abs_le (∫ x in Ω, P.c x * u.1 x * u.1 x)
+  have hb := neg_abs_le (∫ x in Ω, (∑ i, P.b i x * Du i x * u.val x))
+  have hc := neg_abs_le (∫ x in Ω, P.c x * u.val x * u.val x)
   linarith [hIa_lb, hIb_ub, hIc_ub, hb, hc]
 
 /-- The full bilinear-form integrand is integrable  -/
 lemma parabilinform_integrand_integrable {M : ℝ} (hP_bdd : P.IsBounded M)
     (u v : H1Zero volume Ω ℝ) :
     Integrable (fun x ↦
-      (∑ i, ∑ j, P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
-      + (∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * v.1 x)
-      + P.c x * u.1 x * v.1 x) (volume.restrict Ω) := by
+      (∑ i, ∑ j, P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
+      + (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x)
+      + P.c x * u.val x * v.val x) (volume.restrict Ω) := by
   obtain ⟨hMa, hMb, hMc⟩ := hP_bdd
   have hA : Integrable (fun x ↦ ∑ i, ∑ j,
-      P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
+      P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
       (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦ integrable_finsetSum _ (fun j _ ↦
       coeff_integrable (P.a i j) (P.aMeasurable i j) (hMa i j) _ _ (Lp.memLp _) (Lp.memLp _)))
   have hB : Integrable
-      (fun x ↦ ∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * v.1 x) (volume.restrict Ω) :=
+      (fun x ↦ ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x) (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦ coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _
-      (Lp.memLp _) (Lp.memLp v.1.toLp))
-  have hC : Integrable (fun x ↦ P.c x * u.1 x * v.1 x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable hMc _ _ (Lp.memLp u.1.toLp) (Lp.memLp v.1.toLp)
+      (Lp.memLp _) (Lp.memLp v.val.toLp))
+  have hC : Integrable (fun x ↦ P.c x * u.val x * v.val x) (volume.restrict Ω) :=
+    coeff_integrable P.c P.cMeasurable hMc _ _ (Lp.memLp u.val.toLp) (Lp.memLp v.val.toLp)
   exact (hA.add hB).add hC
 
 /-- The form split into its principal, drift and potential parts:
@@ -355,24 +355,24 @@ lemma parabilinform_integrand_integrable {M : ℝ} (hP_bdd : P.IsBounded M)
 lemma parabilinform_eq_add {M : ℝ} (hP_bdd : P.IsBounded M) (u v : H1Zero volume Ω ℝ) :
     parabilinform P u v
       = (∫ x in Ω, ∑ i, ∑ j,
-          P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
-        + (∫ x in Ω, ∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * v.1 x)
-        + ∫ x in Ω, P.c x * u.1 x * v.1 x := by
+          P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
+        + (∫ x in Ω, ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x)
+        + ∫ x in Ω, P.c x * u.val x * v.val x := by
   obtain ⟨hMa, hMb, hMc⟩ := hP_bdd
   have hA : Integrable (fun x ↦ ∑ i, ∑ j,
-      P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
+      P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
       (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦ integrable_finsetSum _ (fun j _ ↦
       coeff_integrable (P.a i j) (P.aMeasurable i j) (hMa i j) _ _ (Lp.memLp _) (Lp.memLp _)))
   have hB : Integrable
-      (fun x ↦ ∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * v.1 x) (volume.restrict Ω) :=
+      (fun x ↦ ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x) (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦ coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _
-      (Lp.memLp _) (Lp.memLp v.1.toLp))
-  have hC : Integrable (fun x ↦ P.c x * u.1 x * v.1 x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable hMc _ _ (Lp.memLp u.1.toLp) (Lp.memLp v.1.toLp)
+      (Lp.memLp _) (Lp.memLp v.val.toLp))
+  have hC : Integrable (fun x ↦ P.c x * u.val x * v.val x) (volume.restrict Ω) :=
+    coeff_integrable P.c P.cMeasurable hMc _ _ (Lp.memLp u.val.toLp) (Lp.memLp v.val.toLp)
   have hAB : Integrable (fun x ↦ (∑ i, ∑ j,
-      P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
-      + ∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * v.1 x) (volume.restrict Ω) := hA.add hB
+      P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
+      + ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x) (volume.restrict Ω) := hA.add hB
   unfold parabilinform
   rw [integral_add hAB hC, integral_add hA hB]
 
@@ -380,9 +380,9 @@ lemma parabilinform_eq_add {M : ℝ} (hP_bdd : P.IsBounded M) (u v : H1Zero volu
 lemma parabilinform_principal_lower_norm {θ M : ℝ}
     (hP_para : P.IsUniformlyParabolic Ω θ) (hMa : ∀ i j, ∀ x, |P.a i j x| ≤ M)
     (u : H1Zero volume Ω ℝ) :
-    θ * ∑ i, ‖u.1.partialDerivLp i le_rfl‖ ^ 2
+    θ * ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2
       ≤ ∫ x in Ω, (∑ i, ∑ j,
-          P.a i j x * u.1.partialDerivLp i le_rfl x * u.1.partialDerivLp j le_rfl x) := by
+          P.a i j x * u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp j le_rfl x) := by
   have h := parabilinform_principal_lower P hP_para hMa u
   simp_rw [← norm_sq_eq_integral_mul_self] at h
   exact h
@@ -390,25 +390,25 @@ lemma parabilinform_principal_lower_norm {θ M : ℝ}
 /-- `∂ᵢ(u₁ + u₂) = ∂ᵢu₁ + ∂ᵢu₂` and `u₁ + u₂` a.e., for `u₁, u₂ ∈ H¹₀(Ω)`. -/
 private lemma ae_add (u₁ u₂ : H1Zero volume Ω ℝ) :
     (∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), ∀ i,
-      (u₁ + u₂).1.partialDerivLp i le_rfl x
-        = u₁.1.partialDerivLp i le_rfl x + u₂.1.partialDerivLp i le_rfl x) ∧
+      (u₁ + u₂).val.partialDerivLp i le_rfl x
+        = u₁.val.partialDerivLp i le_rfl x + u₂.val.partialDerivLp i le_rfl x) ∧
     ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))),
-      (u₁ + u₂).1 x = u₁.1 x + u₂.1 x := by
-  refine ⟨ae_all_iff.2 fun i ↦ ?_, Lp.coeFn_add u₁.1.toLp u₂.1.toLp⟩
-  have h : (u₁ + u₂).1.partialDerivLp i le_rfl
-      = u₁.1.partialDerivLp i le_rfl + u₂.1.partialDerivLp i le_rfl :=
-    WkpSpace.partialDerivLp_add i le_rfl u₁.1 u₂.1
+      (u₁ + u₂).val x = u₁.val x + u₂.val x := by
+  refine ⟨ae_all_iff.2 fun i ↦ ?_, Lp.coeFn_add u₁.val.toLp u₂.val.toLp⟩
+  have h : (u₁ + u₂).val.partialDerivLp i le_rfl
+      = u₁.val.partialDerivLp i le_rfl + u₂.val.partialDerivLp i le_rfl :=
+    WkpSpace.partialDerivLp_add i le_rfl u₁.val u₂.val
   rw [h]
   exact Lp.coeFn_add _ _
 
 /-- `∂ᵢ(k • u) = k ∂ᵢu` and `k • u` a.e., for `u ∈ H¹₀(Ω)`. -/
 private lemma ae_smul (k : ℝ) (u : H1Zero volume Ω ℝ) :
     (∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), ∀ i,
-      (k • u).1.partialDerivLp i le_rfl x = k * u.1.partialDerivLp i le_rfl x) ∧
-    ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), (k • u).1 x = k * u.1 x := by
-  refine ⟨ae_all_iff.2 fun i ↦ ?_, Lp.coeFn_smul k u.1.toLp⟩
-  have h : (k • u).1.partialDerivLp i le_rfl = k • u.1.partialDerivLp i le_rfl :=
-    WkpSpace.partialDerivLp_smul i le_rfl k u.1
+      (k • u).val.partialDerivLp i le_rfl x = k * u.val.partialDerivLp i le_rfl x) ∧
+    ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), (k • u).val x = k * u.val x := by
+  refine ⟨ae_all_iff.2 fun i ↦ ?_, Lp.coeFn_smul k u.val.toLp⟩
+  have h : (k • u).val.partialDerivLp i le_rfl = k • u.val.partialDerivLp i le_rfl :=
+    WkpSpace.partialDerivLp_smul i le_rfl k u.val
   rw [h]
   exact Lp.coeFn_smul _ _
 

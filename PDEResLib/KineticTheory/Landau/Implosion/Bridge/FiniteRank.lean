@@ -1,5 +1,3 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Proof
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Jets
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields
 
 /-!
@@ -195,7 +193,7 @@ def pair0L (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasCompactSupp
   toFun f := pair0 η g f
   map_add' f f' := by
     simp only [pair0, Submodule.coe_add]
-    rw [← integral_add (integrable_pair0 η hg hgc f.2) (integrable_pair0 η hg hgc f'.2)]
+    rw [← integral_add (integrable_pair0 η hg hgc f.property) (integrable_pair0 η hg hgc f'.property)]
     congr 1
     funext X
     simp only [macroToSt5, Pi.add_apply, map_add, wInner_add_right]
@@ -206,7 +204,7 @@ def pair0L (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasCompactSupp
     congr 1
     funext X
     simp only [macroToSt5, Pi.smul_apply, map_smul]
-    rw [show c • embL (f.1 X) = (c : ℂ) • embL (f.1 X) from (Complex.coe_smul c _).symm,
+    rw [show c • embL (f.val X) = (c : ℂ) • embL (f.val X) from (Complex.coe_smul c _).symm,
       re_wInner_smul_right]
     ring
 
@@ -225,13 +223,13 @@ theorem pair0Ext_apply (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : Ha
 
 /-- **The finite-rank operator** `K f = Σᵢ M⟨gᵢ, f⟩_{X⁰_η} hᵢ` on real macro fields. -/
 def finRankK (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) : MacroField →ₗ[ℝ] MacroField :=
-  ∑ i, (M • pair0Ext η (g i).2.1.continuous (g i).2.2.1).smulRight (st5ToMacro (h i))
+  ∑ i, (M • pair0Ext η (g i).property.1.continuous (g i).property.2.1).smulRight (st5ToMacro (h i))
 
 /-- `finRankK η M g h f` expands as the sum `∑ i, (M * pair0Ext η (g i).2.1.continuous (g i).2.2.1
 f) • st5ToMacro (h i)`. -/
 theorem finRankK_apply (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) (f : MacroField) :
     finRankK η M g h f =
-      ∑ i, (M * pair0Ext η (g i).2.1.continuous (g i).2.2.1 f) • st5ToMacro (h i) := by
+      ∑ i, (M * pair0Ext η (g i).property.1.continuous (g i).property.2.1 f) • st5ToMacro (h i) := by
   simp [finRankK]
 
 /-- The range of `finRankK η M g h` is finite dimensional over `ℝ`. -/
@@ -249,7 +247,7 @@ theorem finRankK_finiteRank (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) 
 
 /-- The coefficients of `K f`. -/
 def kCoef (η M : ℝ) {N : ℕ} (g : Fin N → radialTest) (f : MacroField) (i : Fin N) : ℝ :=
-  M * pair0Ext η (g i).2.1.continuous (g i).2.2.1 f
+  M * pair0Ext η (g i).property.1.continuous (g i).property.2.1 f
 
 /-- `K f` is the real part of a radial test field. -/
 theorem finRankK_eq (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) (f : MacroField) :

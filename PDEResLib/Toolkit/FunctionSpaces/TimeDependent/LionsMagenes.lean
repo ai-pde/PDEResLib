@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.Reflection
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
 
 /-!
 # The Lions–Magenes theorem on a Gelfand triple
@@ -255,7 +254,7 @@ theorem MemW.exists_continuousOn_norm_sq_eq [p.HolderConjugate q] (hab : a < b)
       (Icc_subset_Ioo_reflect hab) hrt' hs hs' hf).congr fun n ↦ ?_
     rw [hμ, restrict_Ioo_eq_restrict_Icc]
     refine eLpNorm_congr_ae (ae_restrict_of_forall_mem measurableSet_Icc fun t ht ↦ ?_)
-    show un n t - u (reflect a b t) = un n t - u t
+    change un n t - u (reflect a b t) = un n t - u t
     rw [reflect_of_mem_Icc ht]
   have hconvw : ∀ s : ℝ≥0∞, 1 ≤ s → s ≠ ⊤ → MemLp wb s (volume.restrict Ω') →
       Tendsto (fun n ↦ eLpNorm (wn n - w) s μ) atTop (𝓝 0) := fun s hs hs' hf ↦ by
@@ -263,7 +262,7 @@ theorem MemW.exists_continuousOn_norm_sq_eq [p.HolderConjugate q] (hab : a < b)
       (Icc_subset_Ioo_reflect hab) hrt' hs hs' hf).congr fun n ↦ ?_
     rw [hμ, restrict_Ioo_eq_restrict_Icc]
     refine eLpNorm_congr_ae (ae_restrict_of_forall_mem measurableSet_Icc fun t ht ↦ ?_)
-    show wn n t - reflectSign a b t • w (reflect a b t) = wn n t - w t
+    change wn n t - reflectSign a b t • w (reflect a b t) = wn n t - w t
     rw [reflect_of_mem_Icc ht, reflectSign_of_mem_Icc ht, one_smul]
   have hdconv1 := hconvu 1 le_rfl ENNReal.one_ne_top
     (memLp_one_iff_integrable.2 (hR.memLp.integrable hp1))

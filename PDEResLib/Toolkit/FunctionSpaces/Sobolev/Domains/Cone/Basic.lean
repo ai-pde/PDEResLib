@@ -326,7 +326,7 @@ theorem vadd (hc : ConeConditionOn U A h θ) (a : E) : ConeConditionOn (a +ᵥ U
   rintro _ ⟨x, hx, rfl⟩
   obtain ⟨d, hd, hsub⟩ := hc x hx
   refine ⟨d, hd, ?_⟩
-  show finiteCone (a + x) d h θ ⊆ a +ᵥ U
+  change finiteCone (a + x) d h θ ⊆ a +ᵥ U
   rw [← vadd_finiteCone]
   exact vadd_set_mono hsub
 

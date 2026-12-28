@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop96.DiffAux
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95Base
 
 /-!
 # The difference system (9.73) (BCGJVY §9.6)
@@ -96,7 +95,7 @@ theorem diffSystem_df (H : MacroStability B Q Wt P) {B' : Background} (hB : B.Si
       XnNorm Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (Wb s) ≤ M)
     (ha : H.IsSystem B' ε₀ Wa W1a Fma) (hb : H.IsSystem B' ε₀ Wb W1b Fmb) :
     H.DiffSystem B' ε₀ Wa Wb W1a W1b Fma Fmb := by
-  have hrr : B'.r = B.r := by show B'.P.r = B.P.r; rw [hB.1]
+  have hrr : B'.r = B.r := by change B'.P.r = B.P.r; rw [hB.1]
   unfold IsSystem at ha hb
   rw [hrr] at ha hb
   obtain ⟨haF, haR, haM, haE, haL⟩ := ha

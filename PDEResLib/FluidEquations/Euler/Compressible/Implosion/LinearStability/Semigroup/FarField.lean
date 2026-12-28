@@ -1,5 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.GenEigen
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.FiniteSpeedLE
 
 /-!
 # Semigroup of `L_E`: consistency across `X^n_η`, (4.33) and Proposition 4.9
@@ -128,7 +127,7 @@ theorem closure_intertwine {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ
   obtain ⟨y, hy1, hy2⟩ := (B.mem_graph_iff).1 hmem
   have hy1' : (y : F) = I x := hy1
   have hy2' : B y = I (A.closure x) := hy2
-  refine ⟨hy1' ▸ y.2, ?_⟩
+  refine ⟨hy1' ▸ y.property, ?_⟩
   rw [← hy2']
   congr 1
   exact Subtype.ext hy1'.symm
@@ -287,7 +286,7 @@ theorem LE_finite_propagation {χ : R3 → ℝ} (w : Phi1Weight P χ) {η ϖ : �
     rw [show A ⟨ofRadL (w.par η ϖ hϖ) (2 * k) W, ⟨W, rfl⟩⟩ = ofRad (LERad P W) from
       preOpX_apply _ _ (LERad P) W]
     change RCLike.re ⟪S (ofRad (LERad P W)), S (ofRad W)⟫_ℂ ≤ om * ‖S (ofRad W)‖ ^ 2
-    have hWt : IsTestField (W : R3 → St5) := ⟨W.2.1, W.2.2.1⟩
+    have hWt : IsTestField (W : R3 → St5) := ⟨W.property.1, W.property.2.1⟩
     have h1 := hom W hWt
     rw [inner_cutL2_ofRad]
     have hn : ‖S (ofRad W)‖ ^ 2 = ∫ X, θ X ^ 2 * ‖(W : R3 → St5) X‖ ^ 2 := by
@@ -299,8 +298,8 @@ theorem LE_finite_propagation {χ : R3 → ℝ} (w : Phi1Weight P χ) {η ϖ : �
     have hi : Integrable fun X ↦ ((θ X ^ 2 : ℝ) : ℂ) *
         ⟪((LERad P W : radialTest) : R3 → St5) X, (W : R3 → St5) X⟫_ℂ :=
       ((Complex.continuous_ofReal.comp (hθ.continuous.pow 2)).mul
-        ((LERad P W).2.1.continuous.inner W.2.1.continuous)).integrable_of_hasCompactSupport
-        (W.2.2.1.mono fun X hX h0 ↦ hX (by simp [h0]))
+        ((LERad P W).property.1.continuous.inner W.property.1.continuous)).integrable_of_hasCompactSupport
+        (W.property.2.1.mono fun X hX h0 ↦ hX (by simp [h0]))
     rw [← integral_re hi]
     refine (le_of_eq (integral_congr_ae (Filter.Eventually.of_forall fun X ↦ ?_))).trans h1
     rw [RCLike.re_to_complex, Complex.re_ofReal_mul]
@@ -488,7 +487,7 @@ theorem far_field_decay {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Wei
         rw [map_mul, Complex.conj_ofReal, mul_assoc, Complex.conj_mul']; push_cast; ring
       rw [e2, RCLike.re_to_complex, Complex.ofReal_re]
     rw [inner_sub_left, map_sub, hK, inner_ofRad, norm_ofRad_sq]
-    have h1 := hLE W W.2
+    have h1 := hLE W W.property
     have h2 := hEhr W
     change RCLike.re (xInner w.field η ϖ (2 * k) (LE P W) W) -
       M * ∑ i, ‖xInner w.field η ϖ (2 * k) (h i : R3 → St5) W‖ ^ 2 ≤

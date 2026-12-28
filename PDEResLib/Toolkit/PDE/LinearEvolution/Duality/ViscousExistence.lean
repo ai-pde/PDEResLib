@@ -79,8 +79,8 @@ private def dataLinear (u₀ : H) {F : ℝ → StrongDual ℝ W} (hF : MemLp F 2
     backwardTests V P.T →ₗ[ℝ] ℝ where
   toFun h := P.dataFunctional u₀ F h
   map_add' h₁ h₂ := by
-    have hc₁ := (differentiable_of_mem_backwardTests h₁.2).continuous
-    have hc₂ := (differentiable_of_mem_backwardTests h₂.2).continuous
+    have hc₁ := (differentiable_of_mem_backwardTests h₁.property).continuous
+    have hc₂ := (differentiable_of_mem_backwardTests h₂.property).continuous
     simp only [dataFunctional, Submodule.coe_add, Pi.add_apply, map_add, inner_add_right]
     rw [integral_add (P.integrable_source hF hc₁) (P.integrable_source hF hc₂)]
     ring
@@ -108,8 +108,8 @@ theorem exists_viscous_weak_solution {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ C
   obtain ⟨u, hu, hub⟩ := LinearMap.exists_inner_eq_of_norm_le (P.viscousAdjoint κ r)
     (P.dataLinear u₀ hF) (C := √K * (‖u₀‖ + Fn / √(2 * P.gardingConst))) (by positivity)
     (fun h ↦ by
-      have hc := (differentiable_of_mem_backwardTests h.2).continuous
-      have hB := P.backward_energy_le hκ hCr r hr h.2
+      have hc := (differentiable_of_mem_backwardTests h.property).continuous
+      have hB := P.backward_energy_le hκ hCr r hr h.property
       set G := P.viscousAdjoint κ r h
       have hG : ‖G‖ = ‖l2Rep P.μ (P.viscousAdjointDual κ r h)‖ := rfl
       rw [← hG] at hB

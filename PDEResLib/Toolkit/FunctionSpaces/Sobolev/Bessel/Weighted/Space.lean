@@ -312,7 +312,7 @@ theorem ext {u v : WeightedBesselPotentialSpace E F m ℓ p}
 Sobolev membership condition. -/
 theorem memWeightedSobolev (u : WeightedBesselPotentialSpace E F m ℓ p) :
     MemWeightedSobolev m ℓ p u.toDistribution :=
-  u.ofWeightedBesselPotentialSpace.2
+  u.ofWeightedBesselPotentialSpace.property
 
 /-- The element of `H^{m,p}_ℓ` defined by a tempered distribution in `H^{m,p}_ℓ`. -/
 def ofMemWeightedSobolev {u : 𝓢'(E, F)} (h : MemWeightedSobolev m ℓ p u) :

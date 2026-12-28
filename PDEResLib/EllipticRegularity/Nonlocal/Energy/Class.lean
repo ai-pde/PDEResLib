@@ -1,7 +1,4 @@
-import PDEResLib.EllipticRegularity.Tail.Fractional
-import PDEResLib.EllipticRegularity.Holder
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.LocalBound
-import Mathlib.MeasureTheory.Integral.Average
 
 /-!
 # Fractional De Giorgi classes (`p = 2`)

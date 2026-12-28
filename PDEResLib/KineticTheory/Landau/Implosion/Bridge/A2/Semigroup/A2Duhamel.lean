@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.Calculus.Integration.ParametricIntervalIntegralSmooth
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # Smoothness of Duhamel integrals

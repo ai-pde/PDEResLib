@@ -1,8 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.UnitCubeBound
 import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.Profile
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # Pointwise decay of phase-regular functions (weighted Sobolev embedding in phase space)

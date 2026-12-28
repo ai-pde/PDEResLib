@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Linearized.Basic
-import PDEResLib.KineticTheory.Landau.Operator.Scaling
 
 /-!
 # Coercivity of the linearized Landau operator

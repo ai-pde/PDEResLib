@@ -1,4 +1,3 @@
-import Mathlib.Analysis.Distribution.FourierMultiplier
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.ScaledSchwartzKernel
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInterpolation
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.LpNorm

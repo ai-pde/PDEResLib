@@ -232,9 +232,9 @@ theorem WkpZero.toLp_mem_setOf_memWkpZero {R : ℝ} {u : WkpZero μ Ω p 1 F} (h
       MemWkpZero μ Ω p 1 f ∧ eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal R ∧
       eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) ≤ ENNReal.ofReal R ∧
       v =ᵐ[μ.restrict Ω] f} := by
-  set w : WkpSpace μ Ω p 1 F := u.1
+  set w : WkpSpace μ Ω p 1 F := u.val
   have hw : ‖w‖ ≤ R := hu
-  refine ⟨w, mem_WkpZero_iff.1 u.2, ?_, ?_, EventuallyEq.rfl⟩
+  refine ⟨w, mem_WkpZero_iff.1 u.property, ?_, ?_, EventuallyEq.rfl⟩
   · rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_toLp_le w).trans hw)
   · calc eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω)

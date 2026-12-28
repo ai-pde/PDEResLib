@@ -1,8 +1,4 @@
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Analysis.Calculus.ContDiff.Convolution
-import Mathlib.Topology.MetricSpace.Thickening
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TestFunctionPairing
 
 /-!

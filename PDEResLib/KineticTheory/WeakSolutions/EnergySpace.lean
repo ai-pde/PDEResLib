@@ -46,7 +46,7 @@ structure TransportEnergySpace (d : ℕ) (W : Type*) [NormedAddCommGroup W] [Nor
   injective_toL2 : Function.Injective toL2
   /-- The phase tests inside `W`. -/
   ofTest : phaseTestFunctions d →ₗ[ℝ] W
-  toL2_ofTest_ae : ∀ φ, (toL2 (ofTest φ) : Vel d × Vel d → ℝ) =ᵐ[volume] φ.1
+  toL2_ofTest_ae : ∀ φ, (toL2 (ofTest φ) : Vel d × Vel d → ℝ) =ᵐ[volume] φ.val
   denseRange_ofTest : DenseRange ofTest
   /-- Position translation `f ↦ f(· - h, ·)` on `W`. -/
   translate : Vel d → W →ₗᵢ[ℝ] W
@@ -144,7 +144,7 @@ and admissible time test `η`,
 def IsWeakSolution (T : ℝ) (c : Vel d × Vel d → ℝ) (F : ℝ → StrongDual ℝ W) (u₀ : L²[d])
     (u : ℝ → W) : Prop :=
   HasWeakTransportEquation T u₀ (fun t ↦ E.toL2 (u t))
-    fun t φ ↦ F t (E.ofTest φ) + ∫ z, c z * E.toL2 (u t) z * φ.1 z
+    fun t φ ↦ F t (E.ofTest φ) + ∫ z, c z * E.toL2 (u t) z * φ.val z
 
 end TransportEnergySpace
 

@@ -1,5 +1,4 @@
 import PDEResLib.ConvexIntegration.Transport.SmoothFamilies
-import PDEResLib.ConvexIntegration.Torus.LpTools
 import PDEResLib.ConvexIntegration.Operators.ImprovedHolder
 import PDEResLib.ConvexIntegration.Scheme.StepEstimatesLp
 import PDEResLib.ConvexIntegration.Scheme.ParameterLimits

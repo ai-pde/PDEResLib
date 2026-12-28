@@ -102,7 +102,7 @@ private theorem abs_height_sub_le (x y : E) :
     exact c.ℓ.le_opNorm _
   have h2 : |c.g (π x) - c.g (π y)| ≤ c.L * (‖π‖ * ‖x - y‖) := by
     rw [← Real.dist_eq]
-    refine (c.lipschitzWith_g.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ c.L.2)
+    refine (c.lipschitzWith_g.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ c.L.val_nonneg)
     rw [dist_eq_norm, ← map_sub]
     exact π.le_opNorm _
   obtain ⟨h1, h1'⟩ := abs_le.1 h1
@@ -176,7 +176,7 @@ theorem segment_subset_of_lt {a b : E} (ha : ‖kerProjAlong c.ℓ c.hv (a - c.c
     module
   have hg : |c.g (π z) - c.g (π a)| ≤ c.L * Δ := by
     rw [← Real.dist_eq]
-    refine (c.lipschitzWith_g.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ c.L.2)
+    refine (c.lipschitzWith_g.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ c.L.val_nonneg)
     rw [dist_eq_norm, hza, norm_smul, Real.norm_of_nonneg hβ]
     exact mul_le_of_le_one_left (norm_nonneg _) (by linarith)
   obtain ⟨hg1, hg2⟩ := abs_le.1 hg
@@ -216,7 +216,7 @@ theorem shiftPath_subset {η s : ℝ} (hη : η + 2 * s ≤ c.h) {x y : E} (hx :
   set δ := ‖x - y‖ with hδ
   have hℓ : c.ℓ ≠ 0 := fun h ↦ by simpa [h] using c.hv
   have hK : 0 < K := by
-    have := c.L.2
+    have := c.L.val_nonneg
     have := norm_pos_iff.2 hℓ
     positivity
   have hδ0 : 0 ≤ δ := norm_nonneg _
@@ -287,7 +287,7 @@ theorem exists_local_shiftPath {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) 
   set K := ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ with hK_def
   have hℓ : c.ℓ ≠ 0 := fun h ↦ by simpa [h] using c.hv
   have hK : 0 < K := by
-    have := c.L.2
+    have := c.L.val_nonneg
     have := norm_pos_iff.2 hℓ
     positivity
   set η := (|c.ℓ x₀ - c.g (kerProjAlong c.ℓ c.hv x₀)| + c.h) / 2 with hη_def
@@ -322,7 +322,7 @@ theorem exists_local_path {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) :
         ‖x - x'‖ + ‖x' - y'‖ + ‖y' - y‖ ≤
           (1 + 2 * (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖) * ‖c.v‖) * ‖x - y‖ := by
   set K := ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ with hK_def
-  have hK : 0 ≤ K := by have := c.L.2; positivity
+  have hK : 0 ≤ K := by have := c.L.val_nonneg; positivity
   obtain ⟨τ, hτ, h⟩ := c.exists_local_shiftPath hx₀
   refine ⟨τ / (K + 1), by positivity, fun x hx y hy hxy ↦ ?_⟩
   have hτ' : τ / (K + 1) ≤ τ := div_le_self hτ.le (by linarith)

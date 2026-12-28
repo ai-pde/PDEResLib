@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeInteraction
-import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
 
 /-! # Macroscopic values of the Guo interaction rows -/
 

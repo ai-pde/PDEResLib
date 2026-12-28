@@ -1,6 +1,4 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakConvergenceSequences
-import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
-import Mathlib.Analysis.InnerProductSpace.Dual
 
 /-!
 # Weak convergence in Hilbert spaces: basic calculus

@@ -1,8 +1,6 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Basic
 import Mathlib.Analysis.InnerProductSpace.Completion
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.L2.EnergyIdentity
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # The spaces `X^n_η` and `X^n_{ℂ,η}` (BCGJVY (2.27), (4.6), §4.3.1)
@@ -333,13 +331,13 @@ variable (U V W : radialTest)
 (U : R3 → St5) + lapIter k (V : R3 → St5)`. -/
 theorem lapIter_add' (k : ℕ) : lapIter k ((U + V : radialTest) : R3 → St5) =
     lapIter k (U : R3 → St5) + lapIter k (V : R3 → St5) :=
-  lapIter_add k U.2.1 V.2.1
+  lapIter_add k U.property.1 V.property.1
 
 /-- The iterated Laplacian of `((c • V : radialTest) : R3 → St5)` at order `k` equals `c • lapIter
 k (V : R3 → St5)`. -/
 theorem lapIter_smul' (k : ℕ) (c : ℂ) : lapIter k ((c • V : radialTest) : R3 → St5) =
     c • lapIter k (V : R3 → St5) :=
-  lapIter_smul k V.2.1 c
+  lapIter_smul k V.property.1 c
 
 /-- Assume `c` is continuous, `F1` is continuous, `F2` is continuous, `G` is continuous, and `G`
 has compact support. Then `∫ X, (c X : ℂ) * wInner (F1 X + F2 X) (G X)` equals `(∫ X, (c X : ℂ) *
@@ -362,7 +360,7 @@ R3 → St5) W + xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W`. -/
 theorem xInner_add_left' :
     xInner p.φ1 p.η p.ϖ n ((U + V : radialTest) : R3 → St5) W =
       xInner p.φ1 p.η p.ϖ n (U : R3 → St5) W + xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W := by
-  have hU := U.2.1; have hV := V.2.1; have hW := W.2.1; have hWc := W.2.2.1
+  have hU := U.property.1; have hV := V.property.1; have hW := W.property.1; have hWc := W.property.2.1
   have hl : l2Inner p.η ((U + V : radialTest) : R3 → St5) W =
       l2Inner p.η (U : R3 → St5) W + l2Inner p.η (V : R3 → St5) W := by
     unfold l2Inner
@@ -403,7 +401,7 @@ p.ϖ n (V : R3 → St5) W`. -/
 theorem xInner_smul_left' (c : ℂ) :
     xInner p.φ1 p.η p.ϖ n ((c • V : radialTest) : R3 → St5) W =
       conj c * xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W := by
-  have hV := V.2.1
+  have hV := V.property.1
   have hl : l2Inner p.η ((c • V : radialTest) : R3 → St5) W =
       conj c * l2Inner p.η (V : R3 → St5) W := by
     unfold l2Inner
@@ -460,9 +458,9 @@ theorem eq_zero_of_xInner_self (W : radialTest)
       have := p.ϖ_pos
       nlinarith [mul_nonneg this.le h0]
   have hc : Continuous fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
-    (continuous_bracket_rpow _).mul (by have := W.2.1.continuous; unfold wNormSq; fun_prop)
+    (continuous_bracket_rpow _).mul (by have := W.property.1.continuous; unfold wNormSq; fun_prop)
   have hi : Integrable fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
-    hc.integrable_of_hasCompactSupport (W.2.2.1.mono fun X hX h0 ↦ hX (by simp [h0, wNormSq]))
+    hc.integrable_of_hasCompactSupport (W.property.2.1.mono fun X hX h0 ↦ hX (by simp [h0, wNormSq]))
   have hnn : 0 ≤ fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) := fun X ↦
     mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (wNormSq_nonneg _)
   have hz := (integral_eq_zero_iff_of_nonneg hnn hi).1 hL
@@ -490,7 +488,7 @@ instance : AddCommGroup (PreX p n) := inferInstanceAs (AddCommGroup ↥radialTes
 instance : Module ℂ (PreX p n) := inferInstanceAs (Module ℂ ↥radialTest)
 
 /-- The underlying field. -/
-def toFun (W : PreX p n) : R3 → St5 := (show ↥radialTest from W).1
+def toFun (W : PreX p n) : R3 → St5 := (show ↥radialTest from W).val
 
 /-- The inner-product core. -/
 @[reducible] def core : InnerProductSpace.Core ℂ (PreX p n) where
@@ -856,7 +854,7 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
       simp [T2, hz X hX, wInner]
   have hN : ladN η W (2 * k + 1) = (-(∫ X, T1 X) - ∫ X, T2 X).re := by
     rw [hRe]
-    show _ = (-(integral volume T1) - integral volume T2).re
+    change _ = (-(integral volume T1) - integral volume T2).re
     exact congrArg Complex.re (by linear_combination hI)
   have ib := integral_three (integrable_dens hW hWc (2 * k + 2) (e + 2))
     (integrable_dens hW hWc (2 * k) (e - 2)) (integrable_dens hW hWc (2 * k + 1) e)
@@ -967,7 +965,7 @@ theorem ladder_even (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
       simp [T2, hz X hX, wInner]
   have hN : ladN η W (2 * k + 2) = (-(∫ X, T1 X) - ∫ X, T2 X).re := by
     rw [hRe]
-    show _ = (-(integral volume T1) - integral volume T2).re
+    change _ = (-(integral volume T1) - integral volume T2).re
     congr 1
   have ib := integral_three (integrable_dens hW hWc (2 * k + 3) (e + 2))
     (integrable_dens hW hWc (2 * k + 1) (e - 2)) (integrable_dens hW hWc (2 * k + 2) e)
@@ -1224,8 +1222,8 @@ theorem xNestedness (p q : XPar) (hφ : p.φ1 = q.φ1)
     have := (hcK X).1; have := bracket_pos X; nlinarith
   have hp0 := p.ϖ_pos
   have hq0 := q.ϖ_pos
-  have hW : ∀ W : radialTest, ContDiff ℝ ∞ (W : R3 → St5) := fun W ↦ W.2.1
-  have hWc : ∀ W : radialTest, HasCompactSupport (W : R3 → St5) := fun W ↦ W.2.2.1
+  have hW : ∀ W : radialTest, ContDiff ℝ ∞ (W : R3 → St5) := fun W ↦ W.property.1
+  have hWc : ∀ W : radialTest, HasCompactSupport (W : R3 → St5) := fun W ↦ W.property.2.1
   -- `ladN p.η 0 ≤ ‖W‖²_{X^n_p}/ϖ_p` and (for `n ≥ 1`) `c^{2n} ladN p.η n ≤ ‖W‖²_{X^n_p}`
   have hL0 : ∀ W : radialTest, ladN p.η W 0 ≤ (1 + 1 / p.ϖ) * xNormSq p.φ1 p.η p.ϖ n W := by
     intro W
@@ -1351,9 +1349,9 @@ theorem opE_smul (bg : Background) (s : ℝ) {W : R3 → St5} (hW : ContDiff ℝ
 /-- A first-order operator `opE bg s` preserving radial test fields, as a linear map on them. -/
 def opRad (bg : Background) (s : ℝ) (h : ∀ W ∈ radialTest, opE bg s W ∈ radialTest) :
     radialTest →ₗ[ℂ] radialTest where
-  toFun W := ⟨opE bg s W, h W W.2⟩
-  map_add' V W := Subtype.ext (opE_add bg s V.2.1 W.2.1)
-  map_smul' c W := Subtype.ext (opE_smul bg s W.2.1 c)
+  toFun W := ⟨opE bg s W, h W W.property⟩
+  map_add' V W := Subtype.ext (opE_add bg s V.property.1 W.property.1)
+  map_smul' c W := Subtype.ext (opE_smul bg s W.property.1 c)
 
 /-- A linear map of radial test fields as a densely defined operator on `X^n_{ℂ,η}` (domain: the
 radial test fields). -/

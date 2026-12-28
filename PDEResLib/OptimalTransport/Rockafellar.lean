@@ -1,8 +1,4 @@
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Analysis.Convex.Function
 import Mathlib.Analysis.InnerProductSpace.Continuous
-import Mathlib.Topology.Instances.EReal.Lemmas
-import Mathlib.Topology.Semicontinuity.Basic
 import PDEResLib.OptimalTransport.CyclicalMonotone
 
 /-!

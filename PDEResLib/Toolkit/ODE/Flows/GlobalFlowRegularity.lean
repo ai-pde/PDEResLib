@@ -1,5 +1,3 @@
-import Mathlib.Topology.Connected.Clopen
-import Mathlib.Analysis.ODE.Gronwall
 import PDEResLib.Toolkit.ODE.Flows.FlowDifferentiability
 import PDEResLib.Toolkit.ODE.Existence.LocallyLipschitzUniqueness
 import PDEResLib.Toolkit.ODE.Existence.LipschitzGlobalExistenceTwoSided
@@ -162,7 +160,7 @@ theorem contDiffAt (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) (t : ℝ) (
     ContDiffAt ℝ 1 (φ t) x := by
   let A : Set ℝ := {s | ContDiffAt ℝ 1 (φ s) x}
   have h0 : (0 : ℝ) ∈ A := by
-    show ContDiffAt ℝ 1 (φ 0) x
+    change ContDiffAt ℝ 1 (φ 0) x
     have : φ 0 = id := funext hφ.init
     rw [this]; exact contDiffAt_id
   have hopen : IsOpen A := by
@@ -173,9 +171,9 @@ theorem contDiffAt (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) (t : ℝ) (
         Ioo_mem_nhds (by linarith [S.ε_pos]) (by linarith [S.ε_pos])
       filter_upwards [this] with s' hs'
       exact ⟨by linarith [hs'.1], by linarith [hs'.2]⟩
-    show ∀ᶠ s' in 𝓝 s, s' ∈ A
+    change ∀ᶠ s' in 𝓝 s, s' ∈ A
     filter_upwards [hε] with s' hs'
-    show ContDiffAt ℝ 1 (φ s') x
+    change ContDiffAt ℝ 1 (φ s') x
     rw [hφ.eq_comp hF s s']
     exact (hφ.contDiffAt_localFlow hF S (mem_ball_self one_pos) hs').comp x hs
   have hclosed : IsClosed A := by
@@ -190,11 +188,11 @@ theorem contDiffAt (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) (t : ℝ) (
     have hball : ∀ᶠ s' in 𝓝 s, φ s' x ∈ ball (φ s x) 1 :=
       (hφ.hasDerivAt s x).continuousAt.preimage_mem_nhds
         (isOpen_ball.mem_nhds (mem_ball_self one_pos))
-    show ∀ᶠ s' in 𝓝 s, s' ∈ Aᶜ
+    change ∀ᶠ s' in 𝓝 s, s' ∈ Aᶜ
     filter_upwards [hε, hball] with s' hs' hs'b
     intro hs'A
     apply hs
-    show ContDiffAt ℝ 1 (φ s) x
+    change ContDiffAt ℝ 1 (φ s) x
     rw [hφ.eq_comp hF s' s]
     exact (hφ.contDiffAt_localFlow hF S hs'b hs').comp x hs'A
   have hA : A = univ :=

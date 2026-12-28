@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Calculus.SymbolCalculus
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # The symbol calculus on a time window `τ ∈ [−T, T]` (negative times included)
@@ -246,7 +245,7 @@ theorem symb_Cs_T : SymbFam (AdmT T) (fun τ ↦ B.Cs τ) (fun τ ↦ B.Cs τ) :
   have hkle : ((k : ℕ∞) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by exact_mod_cast le_top
   have hA1 : ContDiffAt ℝ k (fun Z ↦ sf Z * χR Z) X := (hsfc.mul hχc).contDiffAt.of_le hkle
   have hA2 : ContDiffAt ℝ k (cR • ψR) X := (hψc.const_smul cR).contDiffAt.of_le hkle
-  show ‖iteratedFDeriv ℝ k (B.Cs τ) X‖ ≤ _
+  change ‖iteratedFDeriv ℝ k (B.Cs τ) X‖ ≤ _
   conv_lhs => rw [hCs, _root_.iteratedFDeriv_add_apply hA1 hA2,
     iteratedFDeriv_const_smul_apply (hψc.contDiffAt.of_le hkle)]
   have h1 : ‖iteratedFDeriv ℝ k (fun Z ↦ sf Z * χR Z) X‖ ≤
@@ -661,7 +660,7 @@ theorem symb_chi_T : SymbFam (AdmT T) (fun τ ↦ chiR B τ) (fun _ _ ↦ 1) := 
   refine ⟨fun τ _ ↦ B.contDiff_χ.comp (contDiff_id.const_smul _), fun k ↦ ?_⟩
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · refine ⟨1, fun τ _ X ↦ ?_⟩
-    show ‖iteratedFDeriv ℝ 0 (chiR B τ) X‖ ≤ 1 * 1 * (bracket X)⁻¹ ^ 0
+    change ‖iteratedFDeriv ℝ 0 (chiR B τ) X‖ ≤ 1 * 1 * (bracket X)⁻¹ ^ 0
     rw [norm_iteratedFDeriv_zero, chiR, Real.norm_of_nonneg (B.χ_nonneg _)]
     simpa using B.χ_le_one _
   obtain ⟨M, -, hM⟩ := cutoff_deriv_T B.χ B.contDiff_χ (Background.SpAux.locConst_χ B) hk.ne'
@@ -760,7 +759,7 @@ theorem contDiff_refPoly_T (i : Fin 5) : ContDiff ℝ ∞ (refPoly i) := by
   · exact contDiff_const.mul (hc 0)
   · exact contDiff_const.mul (hc 1)
   · exact contDiff_const.mul (hc 2)
-  · show ContDiff ℝ ∞ (fun v : Vel 3 ↦ (kappa * ‖v‖ ^ 2 - 3) / √6)
+  · change ContDiff ℝ ∞ (fun v : Vel 3 ↦ (kappa * ‖v‖ ^ 2 - 3) / √6)
     exact ((contDiff_const.mul (contDiff_norm_sq ℝ)).sub contDiff_const).div_const _
 
 /-- `pᵢ µ^{1/2}` is smooth. -/

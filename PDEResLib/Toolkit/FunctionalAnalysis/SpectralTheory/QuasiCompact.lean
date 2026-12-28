@@ -1,9 +1,6 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.RieszProjection
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.AnalyticFredholm
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.CompactProjection
-import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-!
 # Quasi-compact operators
@@ -116,7 +113,7 @@ private theorem qc_finite_not_isUnit (hC : IsCompactOperator C) (hV : ‖V‖ < 
     have hn : ‖z₀‖ = ‖V + C‖ + r + 1 := by
       rw [hz₀, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
     have hz₀Ω : z₀ ∈ {z : ℂ | r < ‖z‖} := by
-      show r < ‖z₀‖
+      change r < ‖z₀‖
       rw [hn]; linarith [norm_nonneg (V + C)]
     have hzV : z₀ ∈ resolventSet ℂ V := qc_mem_resolventSet (lt_trans hV hz₀Ω)
     have hzU : z₀ ∈ resolventSet ℂ (V + C) := qc_mem_resolventSet (by rw [hn]; linarith)

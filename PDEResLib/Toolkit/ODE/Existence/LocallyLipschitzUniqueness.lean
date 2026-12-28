@@ -1,5 +1,4 @@
 import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
 /-!
 # Uniqueness for autonomous ODEs with a `C¹` (hence locally Lipschitz) field

@@ -1,9 +1,6 @@
 import Mathlib.Analysis.Fourier.AddCircleMulti
 import Mathlib.Analysis.Fourier.PoissonSummation
 import Mathlib.Algebra.Module.ZLattice.Summable
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 
 /-!
 # Poisson summation on `ℝ^ι`
@@ -94,7 +91,7 @@ noncomputable def latticeEquiv : (ι → ℤ) ≃ (Λ : Submodule ℤ (Euclidean
   left_inv m := by ext i; simp
   right_inv z := by
     ext i
-    obtain ⟨n, hn⟩ := (mem_Λ_iff _).1 z.2 i
+    obtain ⟨n, hn⟩ := (mem_Λ_iff _).1 z.property i
     simp [← hn]
 
 /-- `((latticeEquiv m : (Λ : Submodule ℤ (EuclideanSpace ℝ ι))) : EuclideanSpace ℝ ι)` equals
@@ -460,7 +457,7 @@ theorem mFourierCoeff_torusLift (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C
   have hbound : ∀ m, ∀ y ∈ cube, ‖H m y‖ ≤
       C * (1 + Fintype.card ι) ^ N * ((1 + ‖latticePt m‖) ^ N)⁻¹ := by
     intro m y hy
-    show ‖𝐞 (-⟪y, latticePt k⟫) • f (latticePt m + y)‖ ≤ _
+    change ‖𝐞 (-⟪y, latticePt k⟫) • f (latticePt m + y)‖ ≤ _
     rw [Circle.smul_def, smul_eq_mul, norm_mul, Circle.norm_coe, one_mul]
     exact norm_le_of_decay hC hd (norm_le_card_of_mem_cube hy) _
   have hint : ∀ m, Integrable (H m) (volume.restrict cube) := by
@@ -507,7 +504,7 @@ theorem tsum_eq_tsum_fourier (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * 
     (by rw [hcoeff]; exact hF) 0
   simp only [mFourier_zero_eval, smul_eq_mul, mul_one, hcoeff] at h
   have h0 : (torusLiftCM hf hC hN) 0 = ∑' m : ι → ℤ, f (latticePt m) := by
-    show torusLift f 0 = _
+    change torusLift f 0 = _
     rw [← proj_zero, torusLift_proj]
     simp [periodize]
   rw [h.tsum_eq, h0]

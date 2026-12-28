@@ -109,7 +109,7 @@ theorem abs_graphHeight_sub_le {L : ℝ≥0} (hg : LipschitzWith L g) (x y : E) 
   have h2 : |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)| ≤
       L * (‖kerProjAlong ℓ hv‖ * ‖x - y‖) := by
     rw [← Real.dist_eq]
-    refine (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ L.2)
+    refine (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ L.val_nonneg)
     rw [dist_eq_norm, ← map_sub]
     exact (kerProjAlong ℓ hv).le_opNorm _
   calc |(ℓ x - g (kerProjAlong ℓ hv x)) - (ℓ y - g (kerProjAlong ℓ hv y))|
@@ -320,13 +320,13 @@ theorem layerWidth_pos : 0 < A.layerWidth :=
   lt_min (div_pos A.r_pos (by positivity)) (div_pos A.h_pos (by positivity))
 
 theorem projNorm_mul_layerWidth_le : A.projNorm * A.layerWidth ≤ A.r / 2 := by
-  have hP : (0 : ℝ) ≤ A.projNorm := A.projNorm.2
+  have hP : (0 : ℝ) ≤ A.projNorm := A.projNorm.val_nonneg
   calc (A.projNorm : ℝ) * A.layerWidth ≤ (A.projNorm + 1) * (A.r / (2 * (A.projNorm + 1))) :=
         mul_le_mul (by linarith) (min_le_left _ _) A.layerWidth_pos.le (by linarith)
     _ = A.r / 2 := by field_simp
 
 theorem depthFactor_mul_layerWidth_le : A.depthFactor * A.layerWidth ≤ A.h := by
-  have hK : (0 : ℝ) ≤ A.depthFactor := A.depthFactor.2
+  have hK : (0 : ℝ) ≤ A.depthFactor := A.depthFactor.val_nonneg
   calc (A.depthFactor : ℝ) * A.layerWidth ≤ (A.depthFactor + 1) * (A.h / (A.depthFactor + 1)) :=
         mul_le_mul (by linarith) (min_le_right _ _) A.layerWidth_pos.le (by linarith)
     _ = A.h := by field_simp
@@ -361,8 +361,8 @@ theorem inter_thickening_subset_of_le (hΩ : IsOpen Ω) {δ : ℝ} (hδ : δ ≤
   rcases le_or_gt δ 0 with hδ0 | hδ0
   · simp [thickening_of_nonpos hδ0]
   exact A.inter_thickening_subset hΩ
-    ((mul_le_mul_of_nonneg_left hδ A.projNorm.2).trans A.projNorm_mul_layerWidth_le)
-    ((mul_le_mul_of_nonneg_left hδ A.depthFactor.2).trans A.depthFactor_mul_layerWidth_le)
+    ((mul_le_mul_of_nonneg_left hδ A.projNorm.val_nonneg).trans A.projNorm_mul_layerWidth_le)
+    ((mul_le_mul_of_nonneg_left hδ A.depthFactor.val_nonneg).trans A.depthFactor_mul_layerWidth_le)
 
 end LipschitzAtlas
 

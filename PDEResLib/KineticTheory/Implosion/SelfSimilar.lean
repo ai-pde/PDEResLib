@@ -1,6 +1,3 @@
-import PDEResLib.KineticTheory.Implosion.SelfSimilar.Ansatz
-import PDEResLib.KineticTheory.Implosion.SelfSimilar.SoundSpeed
-import PDEResLib.KineticTheory.Implosion.SelfSimilar.ErrorsClosedForm
 import PDEResLib.KineticTheory.Implosion.SelfSimilar.ErrorBounds
 
 /-!

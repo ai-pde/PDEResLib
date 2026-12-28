@@ -95,7 +95,7 @@ theorem dX_cut (R : ℝ) (X v : Vel 3) :
   have hφ' : HasFDerivAt (fun X ↦ Wt.φ X / R) (R⁻¹ • fderiv ℝ Wt.φ X) X := by
     simpa [div_eq_mul_inv] using hφ.mul_const R⁻¹
   have h := hz.comp_hasFDerivAt X hφ'
-  show fderiv ℝ (cut Wt R) X v = _
+  change fderiv ℝ (cut Wt R) X v = _
   rw [show cut Wt R = zeta ∘ fun X ↦ Wt.φ X / R from rfl, h.fderiv]
   simp [div_eq_mul_inv]; left; ring
 
@@ -184,7 +184,7 @@ theorem lap_eq_sum_dX {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) :
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   have hD : Differentiable ℝ (fderiv ℝ f) :=
     (hf.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
-  show _ = fderiv ℝ (fun Y ↦ fderiv ℝ f Y (ê c)) X (ê c)
+  change _ = fderiv ℝ (fun Y ↦ fderiv ℝ f Y (ê c)) X (ê c)
   rw [fderiv_clm_apply (hD X) (differentiableAt_const _)]
   simp
 
@@ -193,7 +193,7 @@ theorem lap_eq_sum_dX {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) :
 theorem dX_add {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (v : Vel 3) :
     dX v (fun X ↦ f X + g X) = fun X ↦ dX v f X + dX v g X := by
   funext X
-  show fderiv ℝ (fun X ↦ f X + g X) X v = _
+  change fderiv ℝ (fun X ↦ f X + g X) X v = _
   rw [fderiv_fun_add (hf.differentiable (by simp) X) (hg.differentiable (by simp) X)]
   rfl
 
@@ -204,7 +204,7 @@ theorem dXL_add {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff �
   induction l with
   | nil => rfl
   | cons a l ih =>
-    show dX (ê a) (dXL l fun X ↦ f X + g X) = _
+    change dX (ê a) (dXL l fun X ↦ f X + g X) = _
     rw [ih, dX_add (contDiff_dXL hf l) (contDiff_dXL hg l)]
     rfl
 
@@ -220,7 +220,7 @@ theorem dXL_finsum {ι : Type*} (S : Finset ι) {f : ι → Vel 3 → ℝ}
       intro l
       induction l with
       | nil => rfl
-      | cons a l ih => show dX (ê a) (dXL l _) = _; rw [ih]; funext X; simp [dX]
+      | cons a l ih => change dX (ê a) (dXL l _) = _; rw [ih]; funext X; simp [dX]
     simpa using h0 l
   | insert b S hb ihS =>
     simp_rw [Finset.sum_insert hb]

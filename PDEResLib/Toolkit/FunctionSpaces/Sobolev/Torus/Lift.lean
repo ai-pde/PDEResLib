@@ -107,7 +107,7 @@ omit [Fintype d] in
 /-- `cellRep θ ∈ (0, 1]ᵈ`. -/
 theorem cellRep_mem (θ : UnitAddTorus d) (i : d) : cellRep θ i ∈ Ioc (0 : ℝ) 1 := by
   rw [cellRep_apply]
-  simpa using (AddCircle.equivIoc 1 0 (θ i)).2
+  simpa using (AddCircle.equivIoc 1 0 (θ i)).property
 
 omit [Fintype d] in
 /-- `cellRep` is a section of `π`. -/

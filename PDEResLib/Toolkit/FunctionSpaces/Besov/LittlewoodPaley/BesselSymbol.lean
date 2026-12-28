@@ -1,6 +1,4 @@
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Complex.OperatorNorm
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.SchwartzParameterDerivative
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.Blocks
 

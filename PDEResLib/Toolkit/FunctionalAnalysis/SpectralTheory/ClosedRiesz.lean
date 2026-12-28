@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.Closed
 import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 
 /-!
@@ -600,9 +599,9 @@ theorem rieszProjClosed_ne_zero (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A
     obtain ⟨h0, e0⟩ := cr_ker_sol hr hS hμ y
     rw [hP0 y, sub_zero] at e0
     change rieszProjClosed A c r (crS A c r μ y) - crS A c r μ y = x
-    have hu := cr_unique_ker hr hS hμ (hP0 _) (A.domain.sub_mem h0 x.2)
+    have hu := cr_unique_ker hr hS hμ (hP0 _) (A.domain.sub_mem h0 x.property)
       (by
-        rw [cr_map_sub h0 x.2, smul_sub]
+        rw [cr_map_sub h0 x.property, smul_sub]
         rw [show ∀ a b u v : X, a - b - (u - v) = (a - u) - (b - v) from fun a b u v ↦ by abel,
           e0]
         exact sub_eq_zero.2 rfl)
@@ -625,16 +624,16 @@ theorem finite_eigenvalues_of_finiteDimensional (hr : 0 < r) (hS : sphere c r �
           congr 1; exact Subtype.ext (hPV v hv).symm
       _ = _ := h
   let B : V →ₗ[ℂ] V :=
-    { toFun := fun v ↦ ⟨P (A ⟨v, hVD v v.2⟩), ⟨_, rfl⟩⟩
+    { toFun := fun v ↦ ⟨P (A ⟨v, hVD v v.property⟩), ⟨_, rfl⟩⟩
       map_add' := fun u v ↦ by
         apply Subtype.ext
-        show P (A ⟨(u : X) + v, _⟩) = P (A ⟨u, _⟩) + P (A ⟨v, _⟩)
-        rw [cr_map_add (hVD u u.2) (hVD v v.2), map_add]
+        change P (A ⟨(u : X) + v, _⟩) = P (A ⟨u, _⟩) + P (A ⟨v, _⟩)
+        rw [cr_map_add (hVD u u.property) (hVD v v.property), map_add]
       map_smul' := fun a v ↦ by
         apply Subtype.ext
-        show P (A ⟨a • (v : X), _⟩) = a • P (A ⟨v, _⟩)
-        rw [cr_map_smul a (hVD v v.2), map_smul] }
-  have hBv : ∀ v : V, (B v : X) = A ⟨v, hVD v v.2⟩ := fun v ↦ (hAV v v.2).symm
+        change P (A ⟨a • (v : X), _⟩) = a • P (A ⟨v, _⟩)
+        rw [cr_map_smul a (hVD v v.property), map_smul] }
+  have hBv : ∀ v : V, (B v : X) = A ⟨v, hVD v v.property⟩ := fun v ↦ (hAV v v.property).symm
   have hclaim : ∀ z ∈ spectrum A ∩ ball c r, Module.End.HasEigenvalue B z := by
     rintro z ⟨hzσ, hz⟩
     by_contra hne
@@ -653,13 +652,13 @@ theorem finite_eigenvalues_of_finiteDimensional (hr : 0 < r) (hS : sphere c r �
     let E := LinearEquiv.ofBijective L ⟨hinj, hsurj⟩
     let Einv : V →L[ℂ] V := LinearMap.toContinuousLinearMap (E.symm : V →ₗ[ℂ] V)
     let Pc : X →L[ℂ] V := P.codRestrict V (fun x ↦ ⟨x, rfl⟩)
-    have hLv : ∀ v : V, (L v : X) = z • (v : X) - A ⟨v, hVD v v.2⟩ := fun v ↦ by
-      show z • (v : X) - (B v : X) = _
+    have hLv : ∀ v : V, (L v : X) = z • (v : X) - A ⟨v, hVD v v.property⟩ := fun v ↦ by
+      change z • (v : X) - (B v : X) = _
       rw [hBv]
     refine ⟨V.subtypeL.comp (Einv.comp Pc) + (P * crS A c r z - crS A c r z), fun y ↦ ?_,
       fun x ↦ ?_⟩
     · set v1 : V := E.symm (Pc y)
-      have hv1 : (v1 : X) ∈ A.domain := hVD v1 v1.2
+      have hv1 : (v1 : X) ∈ A.domain := hVD v1 v1.property
       obtain ⟨h2, e2⟩ := cr_ker_sol hr hS hz y
       have hval : (V.subtypeL.comp (Einv.comp Pc) + (P * crS A c r z - crS A c r z)) y =
           (v1 : X) + (P (crS A c r z y) - crS A c r z y) := rfl
@@ -673,7 +672,7 @@ theorem finite_eigenvalues_of_finiteDimensional (hr : 0 < r) (hS : sphere c r �
         fun _ _ _ _ ↦ by abel, ← hLv, hEv, e2]
       abel
     · obtain ⟨x, hxD⟩ := x
-      show (V.subtypeL.comp (Einv.comp Pc) + (P * crS A c r z - crS A c r z))
+      change (V.subtypeL.comp (Einv.comp Pc) + (P * crS A c r z - crS A c r z))
         (z • x - A ⟨x, hxD⟩) = x
       set y := z • x - A ⟨x, hxD⟩ with hy
       clear_value y
@@ -683,9 +682,9 @@ theorem finite_eigenvalues_of_finiteDimensional (hr : 0 < r) (hS : sphere c r �
       have hp1 : E.symm (Pc y) = ⟨P x, hPxV⟩ := by
         rw [LinearEquiv.symm_apply_eq]
         apply Subtype.ext
-        show P y = (L ⟨P x, hPxV⟩ : X)
+        change P y = (L ⟨P x, hPxV⟩ : X)
         rw [hLv]
-        show P y = z • P x - A ⟨P x, rieszProjClosed_mem_domain hr hS x⟩
+        change P y = z • P x - A ⟨P x, rieszProjClosed_mem_domain hr hS x⟩
         rw [hc, hy, map_sub, map_smul]
       obtain ⟨h2, e2⟩ := cr_ker_sol hr hS hz y
       have hxP : x - P x ∈ A.domain :=
@@ -711,7 +710,7 @@ theorem finite_eigenvalues_of_finiteDimensional (hr : 0 < r) (hS : sphere c r �
       exact add_sub_cancel _ _
   refine ⟨(Module.End.finite_hasEigenvalue B).subset fun z hz ↦ hclaim z hz, fun z hz ↦ ?_⟩
   obtain ⟨v, hv⟩ := (hclaim z hz).exists_hasEigenvector
-  refine ⟨⟨v, hVD v v.2⟩, fun h ↦ hv.2 (Subtype.ext h), ?_⟩
+  refine ⟨⟨v, hVD v v.property⟩, fun h ↦ hv.2 (Subtype.ext h), ?_⟩
   rw [← hBv, Module.End.mem_eigenspace_iff.1 hv.1]
   rfl
 

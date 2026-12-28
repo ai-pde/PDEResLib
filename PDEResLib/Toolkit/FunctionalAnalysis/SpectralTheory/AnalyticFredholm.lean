@@ -1,10 +1,7 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.RieszSchauder
 import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Normed.Module.Complemented
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # The analytic Fredholm theorem
@@ -307,7 +304,7 @@ theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
   have hπmem : ∀ x, x - (π x : X) ∈ Rg := fun x ↦ by
     rw [← Submodule.projectionOntoL_apply_eq_zero_iff htop, map_sub]
     change π x - π (π x : X) = 0
-    rw [Subtype.ext (hπN _ (π x).2), sub_self]
+    rw [Subtype.ext (hπN _ (π x).property), sub_self]
   set b := Module.finBasis ℂ N with hb
   refine ⟨Module.finrank ℂ N, fun i ↦ (LinearMap.toContinuousLinearMap (b.coord i)).comp π,
     fun i ↦ (b i : X), b.linearIndependent.map' N.subtype (Submodule.ker_subtype N), ?_⟩
@@ -352,7 +349,7 @@ theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
     have h0 : T x' = 0 := by rw [map_sub, hxy, sub_self]
     set n := (π x' : X) with hn
     set r := x' - n with hr
-    have hnN : n ∈ N := (π x').2
+    have hnN : n ∈ N := (π x').property
     have hrR : r ∈ Rg := hπmem x'
     have hdec : x' = n + r := by rw [hr]; abel
     have h1 : (n - S n) - S r = 0 := by
@@ -385,10 +382,10 @@ theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
       rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
       intro n hn
       have h' : (n : X) - S n = 0 := by rw [← hf, hn, Submodule.coe_zero]
-      exact Subtype.ext (hfixN n n.2 (sub_eq_zero.mp h').symm)
-    obtain ⟨n, hn⟩ := LinearMap.injective_iff_surjective.mp hfinj ⟨n', (π y).2⟩
+      exact Subtype.ext (hfixN n n.property (sub_eq_zero.mp h').symm)
+    obtain ⟨n, hn⟩ := LinearMap.injective_iff_surjective.mp hfinj ⟨n', (π y).property⟩
     refine ⟨(n : X) + ρ, ?_⟩
-    rw [map_add, hTρ, hTx, hπN _ n.2, ← hf, hn, hr']
+    rw [map_add, hTρ, hTx, hπN _ n.property, ← hf, hn, hr']
     abel
 
 end Riesz

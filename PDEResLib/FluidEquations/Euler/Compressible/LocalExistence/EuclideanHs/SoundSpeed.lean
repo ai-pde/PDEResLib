@@ -1,5 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.LocalExistence.EuclideanHs.Coefficients
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Isentropic Euler and its sound-speed form: the classical equivalence
@@ -151,7 +150,7 @@ theorem isEulerAt_iff_isSoundSystemAt (hκ : 0 < κ) (hγ : 1 < γ) {ρ : ℝ �
   have hδpos : 0 < δ := delta_pos hγ
   have hP : 0 < P := Real.rpow_pos_of_pos hρ _
   have hRδ : R ^ δ = R * P := by
-    show R ^ δ = R * R ^ (δ - 1)
+    change R ^ δ = R * R ^ (δ - 1)
     rw [Real.rpow_sub_one hρ.ne']; field_simp
   have hRγ : R ^ (γ - 1) = R * (R * P ^ 2) := by
     have : γ - 1 = δ + δ := by rw [hδ, delta]; ring
@@ -160,7 +159,7 @@ theorem isEulerAt_iff_isSoundSystemAt (hκ : 0 < κ) (hγ : 1 < γ) {ρ : ℝ �
     rw [hA, div_mul_cancel₀ _ hδpos.ne', Real.sq_sqrt (mul_pos hκ (by linarith)).le]
   have hAδpos : 0 < A * δ := mul_pos (soundConst_pos hκ hγ) hδpos
   have hσval : soundVar κ γ R = A * (R * P) := by
-    show A * R ^ δ = _
+    change A * R ^ δ = _
     rw [hRδ]
   -- derivatives
   have eσt : dt (fun τ y ↦ soundVar κ γ (ρ τ y)) t x = A * (δ * P * dt ρ t x) :=

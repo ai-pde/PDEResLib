@@ -1,11 +1,6 @@
-import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.InnerProductSpace.Laplacian
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.MeasureTheory.Function.LpSpace.Indicator
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.Topology.UniformSpace.HeineCantor
 
 /-!
 # Space-time test functions `φ : ℝ × ℝⁿ → ℝ`: time slices and their derivatives
@@ -116,7 +111,7 @@ theorem continuous_toLp_slice (hφ : Continuous φ) (hφc : HasCompactSupport φ
   have hsupp : (Function.support fun x ↦ φ (t', x) - φ (t, x)) ⊆ K := fun x hx ↦ by
     by_contra h
     apply hx
-    show φ (t', x) - φ (t, x) = 0
+    change φ (t', x) - φ (t, x) = 0
     rw [eq_zero_of_notMem_xSupport t' h, eq_zero_of_notMem_xSupport t h, sub_zero]
   have hb : ∀ᵐ x ∂(volume.restrict K), ‖φ (t', x) - φ (t, x)‖ ≤ ε / M := by
     refine ae_of_all _ fun x ↦ ?_

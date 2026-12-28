@@ -241,7 +241,7 @@ instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMul
     Module 𝕜 (WeightedWkpSpace μ w p k F) :=
   letI : SMul 𝕜 (WeightedWkpSpace μ w p k F) :=
     ⟨fun c u ↦ toWeightedWkpSpace ⟨c • (u.ofWeightedWkpSpace : Lp F p (w.measure μ)),
-      smul_mem_WeightedWkp w c u.ofWeightedWkpSpace.2⟩⟩
+      smul_mem_WeightedWkp w c u.ofWeightedWkpSpace.property⟩⟩
   fast_instance% Function.Injective.module 𝕜
     { toFun := fun u : WeightedWkpSpace μ w p k F ↦ (u.ofWeightedWkpSpace : Lp F p (w.measure μ))
       map_zero' := rfl
@@ -282,7 +282,7 @@ theorem ext {u v : WeightedWkpSpace μ w p k F} (h : u.toLp = v.toLp) : u = v :=
 
 /-- An element of the weighted Sobolev space is a weighted Sobolev function. -/
 theorem memWeightedWkp (u : WeightedWkpSpace μ w p k F) : MemWeightedWkp μ w p k u :=
-  u.ofWeightedWkpSpace.2
+  u.ofWeightedWkpSpace.property
 
 /-- `toLp` maps `0` to `0`. -/
 @[simp] theorem toLp_zero : (0 : WeightedWkpSpace μ w p k F).toLp = 0 := rfl
@@ -318,7 +318,7 @@ variable (μ w p F) in
 /-- The inclusion `W^{k',p}_w → W^{k,p}_w` for `k ≤ k'`, as a linear map. -/
 def inclusionₗ {k' : ℕ} (h : k ≤ k') :
     WeightedWkpSpace μ w p k' F →ₗ[ℝ] WeightedWkpSpace μ w p k F where
-  toFun u := toWeightedWkpSpace ⟨u.toLp, WeightedWkp_anti w h u.ofWeightedWkpSpace.2⟩
+  toFun u := toWeightedWkpSpace ⟨u.toLp, WeightedWkp_anti w h u.ofWeightedWkpSpace.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -413,12 +413,12 @@ variable (μ w p k F) in
 def toPiLp : WeightedWkpSpace μ w p k F →ₗ[ℝ]
     PiLp p (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) p (w.measure μ)) :=
   (WithLp.linearEquiv p ℝ _).symm.toLinearMap ∘ₗ
-    LinearMap.pi fun j : Fin (k + 1) ↦ derivLpₗ μ w p k F j (Nat.lt_succ_iff.1 j.2)
+    LinearMap.pi fun j : Fin (k + 1) ↦ derivLpₗ μ w p k F j (Nat.lt_succ_iff.1 j.isLt)
 
 /-- The components of `toPiLp`. -/
 @[simp]
 theorem toPiLp_apply (u : WeightedWkpSpace μ w p k F) (j : Fin (k + 1)) :
-    toPiLp μ w p k F u j = derivLp j (Nat.lt_succ_iff.1 j.2) u := rfl
+    toPiLp μ w p k F u j = derivLp j (Nat.lt_succ_iff.1 j.isLt) u := rfl
 
 /-- `toPiLp` commutes with scalars of any normed field `𝕜` acting on `F`. -/
 theorem toPiLp_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F]
@@ -426,7 +426,7 @@ theorem toPiLp_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMul
     toPiLp μ w p k F (c • u) = c • toPiLp μ w p k F u :=
   WithLp.ofLp_injective p <| funext fun j ↦ by
     rw [WithLp.ofLp_smul, Pi.smul_apply]
-    exact derivLp_smul j (Nat.lt_succ_iff.1 j.2) c u
+    exact derivLp_smul j (Nat.lt_succ_iff.1 j.isLt) c u
 
 /-- `toPiLp` is injective, since its order-`0` component determines `u`. -/
 theorem toPiLp_injective : Function.Injective (toPiLp μ w p k F) := by
@@ -470,14 +470,14 @@ def toPiLpₗᵢ : WeightedWkpSpace μ w p k F →ₗᵢ[ℝ]
 
 /-- The weighted Sobolev norm for `p < ∞`: `‖u‖ = (Σ_{j ≤ k} ‖D^j u‖_{Lᵖ(w μ)}ᵖ)^{1/p}`. -/
 theorem norm_eq_sum (hp : p ≠ ∞) (u : WeightedWkpSpace μ w p k F) :
-    ‖u‖ = (∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u‖ ^ p.toReal) ^
+    ‖u‖ = (∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ ^ p.toReal) ^
       (1 / p.toReal) := by
   rw [norm_def, PiLp.norm_eq_sum (ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp)]
   rfl
 
 /-- The squared norm of `W^{k,2}_w`: `‖u‖² = Σ_{j ≤ k} ‖D^j u‖²_{L²(w μ)}`. -/
 theorem norm_sq_eq_sum (u : WeightedWkpSpace μ w 2 k F) :
-    ‖u‖ ^ 2 = ∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u‖ ^ 2 := by
+    ‖u‖ ^ 2 = ∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ ^ 2 := by
   rw [norm_def, PiLp.norm_sq_eq_of_L2]
   rfl
 
@@ -514,23 +514,23 @@ theorem norm_inclusionₗ_le (h : k ≤ k') (u : WeightedWkpSpace μ w p k' F) :
   rcases eq_or_ne p ∞ with rfl | hp
   · rw [norm_def, norm_def, PiLp.norm_eq_ciSup, PiLp.norm_eq_ciSup]
     exact ciSup_le fun j ↦ le_ciSup_of_le (Set.finite_range _).bddAbove
-      ⟨j, by have := j.2; omega⟩ le_rfl
+      ⟨j, by have := j.isLt; omega⟩ le_rfl
   · rw [norm_eq_sum hp, norm_eq_sum hp]
     have hp0 : 0 ≤ 1 / p.toReal := by positivity
     refine Real.rpow_le_rpow (by positivity) ?_ hp0
     let a : ℕ → ℝ := fun j ↦ if hj : j ≤ k' then ‖derivLp j hj u‖ ^ p.toReal else 0
     calc ∑ j : Fin (k + 1),
-          ‖derivLp j (Nat.lt_succ_iff.1 j.2) (inclusionₗ μ w p F h u)‖ ^ p.toReal
+          ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) (inclusionₗ μ w p F h u)‖ ^ p.toReal
         = ∑ j : Fin (k + 1), a j := Finset.sum_congr rfl fun j _ ↦ by
-          simp only [a, dite_eq_left ((Nat.lt_succ_iff.1 j.2).trans h)]
+          simp only [a, dite_eq_left ((Nat.lt_succ_iff.1 j.isLt).trans h)]
           rfl
       _ = ∑ j ∈ Finset.range (k + 1), a j := Fin.sum_univ_eq_sum_range a (k + 1)
       _ ≤ ∑ j ∈ Finset.range (k' + 1), a j :=
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega))
             fun j _ _ ↦ by simp only [a]; split_ifs <;> positivity
       _ = ∑ j : Fin (k' + 1), a j := (Fin.sum_univ_eq_sum_range a (k' + 1)).symm
-      _ = ∑ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u‖ ^ p.toReal :=
-          Finset.sum_congr rfl fun j _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 j.2)]
+      _ = ∑ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ ^ p.toReal :=
+          Finset.sum_congr rfl fun j _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 j.isLt)]
 
 end Inclusion
 
@@ -619,12 +619,12 @@ theorem isClosed_range_toPiLp : IsClosed (Set.range (toPiLp μ w p k F)) := by
       |>.setIntegral_fderiv_smul_eq φ
   have hf : MemWeightedWkp μ w p k f := ⟨D, hD, hDp⟩
   refine ⟨ofMemWeightedWkp hf, PiLp.ext fun j ↦ Lp.ext ?_⟩
-  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
+  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
   filter_upwards [coeFn_derivLp j hj (ofMemWeightedWkp hf),
     (w.ae_measure_iff μ).2 (weakIteratedFDeriv_congr_ae (j := j)
       ((w.ae_measure_iff μ).1 (coeFn_ofMemWeightedWkp hf))),
     (w.ae_measure_iff μ).2 (hD.weakIteratedFDeriv_ae_eq hj)] with x h1 h2 h3
-  rw [toPiLp_apply, h1, h2, h3, hD_eq j j.2]
+  rw [toPiLp_apply, h1, h2, h3, hD_eq j j.isLt]
   rfl
 
 /-- **Completeness**: `W^{k,p}(Ω, w; F)` is a Banach space for `1 ≤ p` and a locally finite
@@ -735,8 +735,8 @@ theorem inner_eq_sum_integral_mul_inner (u v : WeightedWkpSpace μ w 2 k F) :
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [toPiLp_apply, toPiLp_apply, L2.inner_def, w.integral_measure]
   refine integral_congr_ae ((w.ae_measure_iff μ).1 ?_)
-  filter_upwards [coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) u,
-    coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) v] with x h1 h2
+  filter_upwards [coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) u,
+    coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) v] with x h1 h2
   rw [h1, h2, RCLike.real_smul_eq_coe_mul]
 
 end InnerProductScalar
@@ -758,7 +758,7 @@ theorem inner_def (u v : WeightedWkpSpace μ w 2 k F) :
   rw [toPiLp_apply, toPiLp_apply, L2.inner_def, w.integral_measure]
   refine integral_congr_ae ((w.ae_measure_iff μ).1 ?_)
   filter_upwards [(w.ae_measure_iff μ).2 (ae_restrict_mem Ω.isOpen.measurableSet),
-    coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) u, coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) v]
+    coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) u, coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) v]
     with x _ h1 h2
   rw [h1, h2, smul_eq_mul]
   rfl
@@ -773,7 +773,7 @@ theorem norm_sq_eq_sum_euclidean {n : ℕ} {μ : Measure (EuclideanSpace ℝ (Fi
       ‖weakIteratedFDeriv μ Ω j u x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 ∂μ := by
   rw [← real_inner_self_eq_norm_sq, inner_def]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
+  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
   set b := EuclideanSpace.basisFun (Fin n) ℝ
   have hpt : ∀ x, frobeniusInner j (weakIteratedFDeriv μ Ω j u x) (weakIteratedFDeriv μ Ω j u x)
       = ∑ i : Fin j → Fin n,

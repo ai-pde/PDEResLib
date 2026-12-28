@@ -1,6 +1,5 @@
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-import Mathlib.Topology.Algebra.Support
 
 /-!
 # Cutoff functions between concentric balls with a gradient bound

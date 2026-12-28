@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Analysis.Calculus.MeanValue
 import PDEResLib.Toolkit.ODE.Flows.GlobalFlowRegularity
 import PDEResLib.Toolkit.ODE.Flows.ParameterVariationalEquation
 
@@ -285,7 +284,7 @@ theorem exists_flow_along_solution {g : E × ℝ × ℝ → E} (hg : ContDiff �
   · intro t
     exact ((hφ.contDiff hFc t).comp (contDiff_fst.prodMk (contDiff_snd.prodMk contDiff_const))).fst
   · intro t ht
-    show (φ t (y₀, 0, 0)).1 = ybar t
+    change (φ t (y₀, 0, 0)).1 = ybar t
     rw [href t ht]
   -- the derivatives
   intro M hM
@@ -345,7 +344,7 @@ theorem exists_flow_along_solution {g : E × ℝ × ℝ → E} (hg : ContDiff �
       add_zero] at h
     refine h.congr_deriv ?_
     ext v
-    show (fderiv ℝ F (φ t (y₀, 0, 0)) (L t (v, 0, 0))).1 =
+    change (fderiv ℝ F (φ t (y₀, 0, 0)) (L t (v, 0, 0))).1 =
       (fderiv ℝ F (φ t (y₀, 0, 0)) (Mt t v, 0, 0)).1
     rw [hL_inl]
   have hz' : ∀ t, HasDerivAt z (At t (z t) + bt t) t := by
@@ -354,17 +353,17 @@ theorem exists_flow_along_solution {g : E × ℝ × ℝ → E} (hg : ContDiff �
     simp only [map_zero, add_zero, ContinuousLinearMap.comp_apply] at h
     have h2 := (ContinuousLinearMap.fst ℝ E (ℝ × ℝ)).hasFDerivAt.comp_hasDerivAt t h
     refine h2.congr_deriv ?_
-    show (fderiv ℝ F (φ t (y₀, 0, 0)) (L t (0, 1, 0))).1 =
+    change (fderiv ℝ F (φ t (y₀, 0, 0)) (L t (0, 1, 0))).1 =
       (fderiv ℝ F (φ t (y₀, 0, 0)) (z t, 0, 0)).1 + (fderiv ℝ F (φ t (y₀, 0, 0)) (0, 1, 0)).1
     rw [hL_e t, ← Prod.fst_add, ← map_add]
     congr 2
     ext <;> simp
   have hMt0 : Mt 0 = 1 := by
     ext v
-    show (L 0 (v, 0, 0)).1 = v
+    change (L 0 (v, 0, 0)).1 = v
     rw [hL0]; rfl
   have hz0 : z 0 = 0 := by
-    show (L 0 (0, 1, 0)).1 = 0
+    change (L 0 (0, 1, 0)).1 = 0
     rw [hL0]; rfl
   -- identification with `M` on `[a, b]`
   have hMeq : ∀ t ∈ Icc a b, M t = Mt t := fun t ht ↦ (hM t ht).unique (hMt_fderiv t)

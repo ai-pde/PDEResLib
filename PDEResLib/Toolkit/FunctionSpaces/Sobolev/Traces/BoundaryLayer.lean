@@ -479,7 +479,7 @@ theorem lintegral_layer_le (A : LipschitzAtlas (Ω : Set E)) (hp : 1 ≤ p) (hp'
   set M : A.ι → ℝ≥0∞ := fun i ↦ max 1 ((ENNReal.ofReal A.h * ‖(A.chart i).v‖ₑ) ^ q)
   rcases le_or_gt δ 0 with hδ0 | hδ0
   · simp [thickening_of_nonpos hδ0]
-  have hK : 0 ≤ K := A.depthFactor.2
+  have hK : 0 ≤ K := A.depthFactor.val_nonneg
   have hKδ : K * δ ≤ A.h :=
     (mul_le_mul_of_nonneg_left hδ hK).trans A.depthFactor_mul_layerWidth_le
   have hband : ∀ i, ENNReal.ofReal A.h * ∫⁻ x in (A.chart i).band A.r 0 (K * δ), ‖u x‖ₑ ^ q ∂μ ≤

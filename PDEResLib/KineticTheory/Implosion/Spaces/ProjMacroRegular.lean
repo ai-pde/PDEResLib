@@ -93,7 +93,7 @@ theorem sm_projMacro (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : 
     fun i ↦ (sm_basis B' i s).mulX (hc i)
   have e : jt (B'.projMacro s g) = fun p ↦ ∑ i,
       jt (mulX (Iv fun Y W ↦ g Y W * B'.basis i s Y W) (B'.basis i s)) p := rfl
-  show ContDiff ℝ ∞ (jt (B'.projMacro s g))
+  change ContDiff ℝ ∞ (jt (B'.projMacro s g))
   rw [e]
   exact ContDiff.sum fun i _ ↦ hsm i
 

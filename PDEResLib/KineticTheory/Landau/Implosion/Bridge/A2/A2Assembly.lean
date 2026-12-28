@@ -257,7 +257,7 @@ theorem Yc_eq_mild (_D : UData T ψ φ εφ h εh) (α : Fin L → ℂ) {c : Fin
         (f := fun r ↦ (s - r, c i r • (ofRad (h i) : XC (w.par η ϖ hϖ) (2 * k))))
         ((continuous_const.sub continuous_id).prodMk
           ((hc i).smul continuous_const)).continuousOn fun r hr ↦ ⟨?_, mem_univ _⟩
-      show (0 : ℝ) ≤ s - r
+      change (0 : ℝ) ≤ s - r
       linarith [hr.2]
     simp_rw [map_sum]
     rw [intervalIntegral.integral_finsetSum hint]

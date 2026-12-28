@@ -1,9 +1,5 @@
-import PDEResLib.EllipticRegularity.Elliptic.Viscosity.ABP
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Harnack
-import PDEResLib.EllipticRegularity.Harnack
-import PDEResLib.EllipticRegularity.Covering.Euclidean
 import PDEResLib.EllipticRegularity.Iteration
-import Mathlib.MeasureTheory.Integral.Average
 
 /-!
 # Krylov–Safonov theory for the Pucci classes
@@ -187,7 +183,7 @@ theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hl
       refine csSup_le_add_csInf (hne _ (by positivity)) ?_
       rintro _ ⟨z, hz, rfl⟩ _ ⟨z', hz', rfl⟩
       exact hpair z hz z' hz'
-    show sSup (u '' ball x (r / 2)) - sInf (u '' ball x (r / 2)) ≤ η * (b - a) + _
+    change sSup (u '' ball x (r / 2)) - sInf (u '' ball x (r / 2)) ≤ η * (b - a) + _
     linarith
   have hit := hiter ω (1 / 2) (2 * C₁ / (C₁ + 1) * Fr) (by norm_num) (by positivity) hω0 hωmono hstep
   -- `ω(1/2) ≤ 2M`, and the `L^d` term

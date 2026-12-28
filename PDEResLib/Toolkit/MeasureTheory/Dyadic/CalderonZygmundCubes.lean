@@ -1,8 +1,6 @@
 import PDEResLib.Toolkit.MeasureTheory.Dyadic.DyadicCubes
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Covering.Differentiation
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Order.Int.LeastGreatest
 import Mathlib.Data.Int.Log
 
 /-!
@@ -85,7 +83,7 @@ theorem czCubes_pairwiseDisjoint : (czCubes f l).PairwiseDisjoint DyadicCube.set
 
 theorem pairwise_disjoint_czCubes_subtype :
     Pairwise fun Q Q' : czCubes f l ↦ Disjoint (Q : DyadicCube n).set (Q' : DyadicCube n).set :=
-  fun Q Q' hne ↦ czCubes_pairwiseDisjoint Q.2 Q'.2 fun h ↦ hne (Subtype.ext h)
+  fun Q Q' hne ↦ czCubes_pairwiseDisjoint Q.property Q'.property fun h ↦ hne (Subtype.ext h)
 
 theorem iUnion_czCubes_subtype : ⋃ Q : czCubes f l, (Q : DyadicCube n).set = czSet f l :=
   (Set.biUnion_eq_iUnion (czCubes f l) fun Q _ ↦ Q.set).symm
@@ -117,7 +115,7 @@ theorem tsum_volume_czCubes_le (hl : 0 < l) :
     ∑' Q : czCubes f l, volume (Q : DyadicCube n).set ≤ (∫⁻ x, ‖f x‖ₑ) / ENNReal.ofReal l := by
   calc ∑' Q : czCubes f l, volume (Q : DyadicCube n).set
       ≤ ∑' Q : czCubes f l, (∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l :=
-        tsum_le_tsum fun Q ↦ volume_le_of_mem_czCubes hl Q.2
+        tsum_le_tsum fun Q ↦ volume_le_of_mem_czCubes hl Q.property
     _ = (∑' Q : czCubes f l, ∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l := by
         simp only [div_eq_mul_inv]; exact ENNReal.tsum_mul_right
     _ = (∫⁻ x in czSet f l, ‖f x‖ₑ) / ENNReal.ofReal l := by rw [lintegral_czSet]

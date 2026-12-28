@@ -492,7 +492,7 @@ They are needed as direct instances: Mathlib's `Submodule.smul` asks for `SMul �
 
 /-- Multiplication by scalars of `𝕜` on `W₀^{k,p}(Ω; F)`, that of `W^{k,p}(Ω; F)`. -/
 instance WkpZero.instSMul : SMul 𝕜 (WkpZero μ Ω p k F) :=
-  ⟨fun c u ↦ ⟨c • (u : WkpSpace μ Ω p k F), smul_mem_WkpZero c u.2⟩⟩
+  ⟨fun c u ↦ ⟨c • (u : WkpSpace μ Ω p k F), smul_mem_WkpZero c u.property⟩⟩
 
 /-- The module structure of `W₀^{k,p}(Ω; F)` over `𝕜`, that of `W^{k,p}(Ω; F)`. -/
 instance WkpZero.instModule : Module 𝕜 (WkpZero μ Ω p k F) :=
@@ -581,7 +581,7 @@ theorem WkpSpace.tendsto_iff_eLpNorm {ι : Type*} {l : Filter ι}
     filter_upwards [coeFn_derivLp j hj (u i), coeFn_derivLp j hj u₀] with x h1 h2
     rw [Pi.sub_apply, h1, h2, FrobeniusMultilinear.toFrobenius_sub]
   exact ⟨fun h j hj ↦ (key j hj).1 (h ⟨j, Nat.lt_succ_of_le hj⟩),
-    fun h j ↦ (key j (Nat.lt_succ_iff.1 j.2)).2 (h j (Nat.lt_succ_iff.1 j.2))⟩
+    fun h j ↦ (key j (Nat.lt_succ_iff.1 j.isLt)).2 (h j (Nat.lt_succ_iff.1 j.isLt))⟩
 
 /-! The normed structure of `W₀^{k,p}`: one normed group, `WkpZero.instNormedAddCommGroup` (the
 norm of `W^{k,p}`, built over the submodule's seminormed group by

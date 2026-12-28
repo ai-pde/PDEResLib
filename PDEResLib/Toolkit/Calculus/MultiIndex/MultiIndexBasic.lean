@@ -1,4 +1,3 @@
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Antidiag.Pi
 
 /-!

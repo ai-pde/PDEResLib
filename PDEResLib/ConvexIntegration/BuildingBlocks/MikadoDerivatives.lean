@@ -53,7 +53,7 @@ theorem pd_pipe (hμ : 2 ≤ μ) (j l : Fin d) :
   have hg : ∀ i ∈ (Finset.univ : Finset (Fin d)),
       DifferentiableAt ℝ (fun x : Fin d → ℝ ↦ pipeFactor P μ j i (x i)) x := fun i _ ↦
     ((pipeFactor_contDiff P hμ j i).comp (contDiff_apply ℝ (fun _ ↦ ℝ) i)).differentiable (by simp) x
-  show fderiv ℝ (fun x ↦ ∏ i, pipeFactor P μ j i (x i)) x (Pi.single l 1) = _
+  change fderiv ℝ (fun x ↦ ∏ i, pipeFactor P μ j i (x i)) x (Pi.single l 1) = _
   rw [fderiv_finsetProd hg]
   simp only [sum_apply, smul_apply, smul_eq_mul]
   have hfd : ∀ i, fderiv ℝ (fun x : Fin d → ℝ ↦ pipeFactor P μ j i (x i)) x (Pi.single l 1)

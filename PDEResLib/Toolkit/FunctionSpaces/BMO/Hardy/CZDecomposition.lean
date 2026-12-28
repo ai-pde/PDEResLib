@@ -74,7 +74,7 @@ theorem setIntegral_czGood (hh : Integrable h) {E : Set (EuclideanSpace ℝ (Fin
     simp_rw [sub_goodPart_eq_tsum_badPart]
     rw [integral_tsum (fun Q ↦ (integrable_badPart hc _).aestronglyMeasurable.restrict)]
     · refine (tsum_congr fun Q ↦ ?_).trans tsum_zero
-      rcases hcomp _ Q.2 with hQE | hQE
+      rcases hcomp _ Q.property with hQE | hQE
       · rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦
           badPart_of_notMem fun hxQ ↦ hx (hQE hxQ), integral_badPart]
       · exact setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦
@@ -209,7 +209,7 @@ theorem summable_volume_real_czCubes (hh : Integrable h) (hh2 : Integrable fun x
     pairwise_disjoint_czCubes_subtype hh2.integrableOn
   have hle : ∀ Q : czCubes (cplx h) l,
       volume.real (Q : DyadicCube n).set ≤ l⁻¹ ^ 2 * ∫ x in (Q : DyadicCube n).set, h x ^ 2 :=
-    fun Q ↦ volume_real_le_of_mem_czCubes hh hh2 hl Q.2
+    fun Q ↦ volume_real_le_of_mem_czCubes hh hh2 hl Q.property
   have hs : Summable (fun Q : czCubes (cplx h) l ↦ volume.real (Q : DyadicCube n).set) :=
     Summable.of_nonneg_of_le (fun _ ↦ measureReal_nonneg) hle (hsum.summable.mul_left _)
   refine ⟨hs, (hs.tsum_le_tsum hle (hsum.summable.mul_left _)).trans ?_⟩
@@ -426,7 +426,7 @@ theorem AtomicGauge.le_sqrt_integral_sq {P : (EuclideanSpace ℝ (Fin n) → ℝ
           rw [czConst, hsqrt]
           field_simp
           rw [mul_comm ((2 : ℝ) ^ k) 2]
-          show R ^ n * Real.sqrt V = Real.sqrt V * R ^ n
+          change R ^ n * Real.sqrt V = Real.sqrt V * R ^ n
           ring
         have e2 : 6 * 4 ^ n * A / l₀ = 6 * 4 ^ n * l₀ * V := by
           rw [hl₀sq]; field_simp

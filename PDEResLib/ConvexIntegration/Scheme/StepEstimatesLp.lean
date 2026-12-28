@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.Scheme.Iteration
 import PDEResLib.ConvexIntegration.Transport.WeakSolution
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # The step estimates of Proposition 3.1 in concrete form

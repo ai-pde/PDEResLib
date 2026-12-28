@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.FiniteRank
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.K5Bridge
 
 /-!
 # Smoothness of the coefficients `cᵢ(s) = kCoef (W₁ s) i` of `K W₁(s)`
@@ -194,7 +193,7 @@ theorem contDiff_kCoef (η M : ℝ) {N : ℕ} (g : Fin N → radialTest) {W : �
     (hW : ContDiff ℝ ∞ fun q : ℝ × Vel 3 ↦ W q.1 q.2) (i : Fin N) :
     ContDiff ℝ ∞ (fun s ↦ kCoef η M g (W s) i) ∧
       ∀ j s, iteratedDeriv j (fun s ↦ kCoef η M g (W s) i) s = kCoef η M g (iterDtW j W s) i := by
-  have hgi := (g i).2
+  have hgi := (g i).property
   obtain ⟨hc, hd⟩ := contDiff_integral_clm (continuous_pairFun η hgi.1.continuous)
     (hasCompactSupport_pairFun η hgi.2.1) hW
   have hcont : ∀ j s, Continuous (iterDtW j W s) := fun j s ↦

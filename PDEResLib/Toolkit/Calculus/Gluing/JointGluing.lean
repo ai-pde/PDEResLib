@@ -1,6 +1,4 @@
 import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
-import Mathlib.Analysis.Calculus.TangentCone.Real
-import Mathlib.Analysis.Convex.Basic
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!

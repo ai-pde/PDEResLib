@@ -1,9 +1,6 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Main
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.K5Bridge
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.Commute
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.Norm
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Resolvent
-import PDEResLib.Toolkit.FunctionalAnalysis.Operators.ClosableOperator
 
 /-!
 # The range condition for `L_E` in `X^{2k}_{ℂ,η}` (inputs of `range_closure_LE`)
@@ -242,7 +239,7 @@ theorem exists_xNormSq_le_hkNormSq {χ : R3 → ℝ} (w : Phi1Weight P χ) (η �
       (LinearStability.continuous_wNormSq' hW.1.continuous)) hW.2 fun X h0 ↦ by simp [h0, wNormSq])
       ((hint (Fin.elim0 : Fin 0 → Fin 3)).const_mul (3 / 2)) fun X ↦ ?_).trans ?_
     · simp only [iteratedFDeriv_zero_apply]
-      show bracket X ^ η * wNormSq (W X) ≤ 3 / 2 * (w' X * ‖W X‖ ^ 2)
+      change bracket X ^ η * wNormSq (W X) ≤ 3 / 2 * (w' X * ‖W X‖ ^ 2)
       have hj := bracket_pos X
       have h1 : bracket X ^ η ≤ w' X := by
         rw [hw']
@@ -281,7 +278,7 @@ theorem exists_test_resolvent_approx_of {m : ℕ} {w : ContinuousWeight (⊤ : O
       (fun X ↦ (lam : ℂ) • (U : R3 → St5) X - LE P U X - (V : R3 → St5) X) ≤ δ := by
   set ι := testFunctionToWeightedWkpSpace ℂ (volume : Measure R3) w 2 m St5
   obtain ⟨x, hx⟩ := exists_norm_smul_sub_apply_sub_lt hgen hT hlam' (ι V) (Real.sqrt_pos.2 hδ)
-  obtain ⟨U, hU⟩ := x.2
+  obtain ⟨U, hU⟩ := x.property
   have hxU : (x : WeightedWkpSpace (volume : Measure R3) w 2 m St5) = ι U := hU.symm
   have hAx : (LEsys P).preOpHk m w x = ι ((LEsys P).opTest U) := by
     have : x = ⟨ofTestFunction U, ⟨U, rfl⟩⟩ := Subtype.ext hxU
@@ -334,7 +331,7 @@ theorem exists_radial_resolvent_approx (η : ℝ) (k : ℕ) :
     simp only [bracket, h]
   set C : ℝ := 625 * 9 ^ (2 * k)
   have hC : 0 < C := by positivity
-  set V' : 𝓓((⊤ : Opens R3), St5) := ⟨V, V.2.1, V.2.2.1, by simp⟩
+  set V' : 𝓓((⊤ : Opens R3), St5) := ⟨V, V.property.1, V.property.2.1, by simp⟩
   obtain ⟨U, hU⟩ := hΛ lam hlam V' (ε / C) (div_pos hε hC)
   refine ⟨radialize U, ?_⟩
   set F : 𝓓((⊤ : Opens R3), St5) := (lam : ℂ) • U - (LEsys P).opTest U - V'
@@ -349,7 +346,7 @@ theorem exists_radial_resolvent_approx (η : ℝ) (k : ℕ) :
       change avgR ((LEsys P).op (U : R3 → St5)) = _
       rw [LEsys_op, LE_avgR P U.contDiff]
     have hV : (radialize V' : R3 → St5) = V := by
-      rw [radialize_apply]; exact avgR_of_radial V.2.2.2
+      rw [radialize_apply]; exact avgR_of_radial V.property.2.2
     funext X
     simp only [F, map_sub, map_smul, Submodule.coe_sub, Submodule.coe_smul, Pi.sub_apply,
       Pi.smul_apply, hop, hV]
@@ -376,7 +373,7 @@ theorem denseRange_smul_sub_LE {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ
   have hε : 0 < ε := by positivity
   obtain ⟨W, hW⟩ := hΛ lam hlam V ε hε
   set U : radialTest := (lam : ℂ) • W - LERad P W - V
-  have hU : IsTestField (U : R3 → St5) := ⟨U.2.1, U.2.2.1⟩
+  have hU : IsTestField (U : R3 → St5) := ⟨U.property.1, U.property.2.1⟩
   have hUf : (U : R3 → St5) =
       fun X ↦ (lam : ℂ) • (W : R3 → St5) X - LE P W X - (V : R3 → St5) X := rfl
   refine ⟨⟨ofRadL (w.par η ϖ hϖ) (2 * k) W, ⟨W, rfl⟩⟩, ?_⟩

@@ -226,7 +226,7 @@ theorem WkpZero.eLpNorm_le_enorm_derivLp_of_eq {F : Type*} [NormedAddCommGroup F
     (hp' : (p' : ℝ)⁻¹ = p⁻¹ - (finrank ℝ E : ℝ)⁻¹) (u : WkpZero μ Ω p 1 F) :
     eLpNorm ((u : WkpSpace μ Ω p 1 F) : E → F) p' (μ.restrict Ω) ≤
       SNormLESNormFDerivOfEqConst F μ p * ‖WkpSpace.derivLp 1 le_rfl (u : WkpSpace μ Ω p 1 F)‖ₑ :=
-  ((mem_WkpZero_iff.1 u.2).eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn hp').trans
+  ((mem_WkpZero_iff.1 u.property).eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn hp').trans
     (by gcongr; exact eLpNorm_weakIteratedFDeriv_le_enorm_derivLp _)
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on the bundled `W₀^{1,p}(Ω; F)`**, `F` a Hilbert
@@ -238,7 +238,7 @@ theorem WkpZero.eLpNorm_le_enorm_derivLp_of_eq_inner {F : Type*} [NormedAddCommG
     eLpNorm ((u : WkpSpace μ Ω p 1 F) : E → F) p' (μ.restrict Ω) ≤
       eLpNormLESNormFDerivOfEqInnerConst μ p *
         ‖WkpSpace.derivLp 1 le_rfl (u : WkpSpace μ Ω p 1 F)‖ₑ :=
-  ((mem_WkpZero_iff.1 u.2).eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq_inner hp hn hp').trans
+  ((mem_WkpZero_iff.1 u.property).eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq_inner hp hn hp').trans
     (by gcongr; exact eLpNorm_weakIteratedFDeriv_le_enorm_derivLp _)
 
 /-- **Poincaré–Sobolev inequality on the bundled `W₀^{1,p}(Ω; F)`**, `Ω` bounded, `F`
@@ -251,7 +251,7 @@ theorem WkpZero.eLpNorm_le_enorm_derivLp_of_le {F : Type*} [NormedAddCommGroup F
     eLpNorm ((u : WkpSpace μ Ω p 1 F) : E → F) q (μ.restrict Ω) ≤
       eLpNormLESNormFDerivOfLeConst F μ Ω p q *
         ‖WkpSpace.derivLp 1 le_rfl (u : WkpSpace μ Ω p 1 F)‖ₑ :=
-  ((mem_WkpZero_iff.1 u.2).eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_le hp h2p hpq hΩ).trans
+  ((mem_WkpZero_iff.1 u.property).eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_le hp h2p hpq hΩ).trans
     (by gcongr; exact eLpNorm_weakIteratedFDeriv_le_enorm_derivLp _)
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on the bundled `W^{1,p}(E; F)`**, `F`

@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.Geometry
-import PDEResLib.Toolkit.MeasureTheory.Integrals.SphereIntegrals
 
 /-!
 # The cancellation lemma

@@ -2,7 +2,6 @@ import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.A2Assembly
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.A2Macro
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Representation.A2Norm
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.TestFields
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarAux
 
 /-!
 # Uniform bounds on the time derivatives of `A₂(W₁)` (the conjunct `A2_uniform`)
@@ -276,7 +275,7 @@ theorem abs_kCoef_le_bar (P : ImplodingProfile) {γ : ℝ} (hadm : Admissible γ
     simp only [kCoef]
     rw [pair0Ext_apply η _ _ hfc, abs_mul, abs_of_nonneg (stdData P hadm).M_nonneg, mul_assoc]
     exact mul_le_mul_of_nonneg_left (abs_pair0_le η
-      ((stdData P hadm).g i).2.1.continuous ((stdData P hadm).g i).2.2.1 hfc hfi)
+      ((stdData P hadm).g i).property.1.continuous ((stdData P hadm).g i).property.2.1 hfc hfi)
       (stdData P hadm).M_nonneg
   have hM := (stdData P hadm).M_nonneg
   calc |kCoef η (stdData P hadm).M (stdData P hadm).g f i|

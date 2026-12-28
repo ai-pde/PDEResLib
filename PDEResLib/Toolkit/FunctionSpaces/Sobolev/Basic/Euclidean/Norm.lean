@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Euclidean.PartialDeriv
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Space
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 /-!
 # Sobolev norms on `ℝⁿ` in coordinates
@@ -213,7 +212,7 @@ private theorem norm_rpow_eq_sum_integral (hp : p ≠ ∞) (u : WkpSpace μ Ω p
   rw [norm_eq_sum hp, one_div, Real.rpow_inv_rpow (sum_nonneg fun _ _ ↦ by positivity)
     (toReal_ne_zero hp)]
   refine sum_congr rfl fun j _ ↦ ?_
-  have hm := u.memLp_toFrobenius_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.2)
+  have hm := u.memLp_toFrobenius_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.isLt)
   rw [← lpNorm_rpow_eq_integral hm.aestronglyMeasurable (zero_lt_one.trans_le Fact.out).ne' hp, Lp.norm_def,
     eLpNorm_congr_ae (coeFn_derivLp _ _ u), toReal_eLpNorm]
 
@@ -257,7 +256,7 @@ theorem sum_lpNorm_apply_single_rpow_le (hp : p ≠ ∞) (u : WkpSpace μ Ω p k
         (μ.restrict Ω) ^ p.toReal ≤ (max (n : ℝ) 1) ^ k * ‖u‖ ^ p.toReal := by
   rw [norm_rpow_eq_sum_integral hp, mul_sum]
   refine sum_le_sum fun j _ ↦ ?_
-  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
+  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
   simp_rw [lpNorm_apply_single_rpow_eq hp u j hj]
   rw [← integral_finsetSum _ fun s _ ↦ integrable_norm_apply_single_rpow hp u j hj s,
     ← integral_const_mul]
@@ -280,7 +279,7 @@ theorem norm_rpow_le_sum_lpNorm_apply_single (hp : p ≠ ∞) (u : WkpSpace μ �
   have hK : 1 ≤ K := one_le_pow₀ (le_max_right _ _)
   rw [norm_rpow_eq_sum_integral hp, mul_sum]
   refine sum_le_sum fun j _ ↦ ?_
-  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
+  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
   simp_rw [lpNorm_apply_single_rpow_eq hp u j hj]
   rw [← integral_finsetSum _ fun s _ ↦ integrable_norm_apply_single_rpow hp u j hj s,
     ← integral_const_mul]
@@ -309,7 +308,7 @@ theorem norm_sq_eq_sum_lpNorm_apply_single {G : Type*} [NormedAddCommGroup G]
   simp only [ENNReal.toReal_ofNat, Real.rpow_two] at h
   rw [h]
   refine sum_congr rfl fun j _ ↦ ?_
-  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
+  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
   have h' := fun s ↦ lpNorm_apply_single_rpow_eq (p := 2) ENNReal.ofNat_ne_top u j hj s
   have hi := fun s ↦ integrable_norm_apply_single_rpow (p := 2) ENNReal.ofNat_ne_top u j hj s
   simp only [ENNReal.toReal_ofNat, Real.rpow_two] at h' hi
@@ -324,7 +323,7 @@ theorem norm_sq_eq_sum_multinomial_mul_lpNorm_weakPartialDeriv {G : Type*} [Norm
       (Nat.multinomial univ α : ℝ) * lpNorm (weakPartialDeriv μ Ω α u) 2 (μ.restrict Ω) ^ 2 := by
   rw [norm_sq_eq_sum_lpNorm_apply_single]
   refine sum_congr rfl fun j _ ↦ ?_
-  have h := u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.2) 2
+  have h := u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.isLt) 2
   simp only [Real.rpow_two] at h
   exact h
 
@@ -336,10 +335,10 @@ theorem sum_lpNorm_weakPartialDeriv_rpow_le (hp : p ≠ ∞) (u : WkpSpace μ Ω
         (max (n : ℝ) 1) ^ k * ‖u‖ ^ p.toReal := by
   refine le_trans ?_ (sum_lpNorm_apply_single_rpow_le hp u)
   refine sum_le_sum fun j _ ↦ ?_
-  rw [u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.2)]
+  rw [u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.isLt)]
   refine sum_le_sum fun α hα ↦ ?_
   exact le_mul_of_one_le_left (Real.rpow_nonneg lpNorm_nonneg _)
-    (one_le_multinomial_le hα (Nat.lt_succ_iff.1 j.2)).1
+    (one_le_multinomial_le hα (Nat.lt_succ_iff.1 j.isLt)).1
 
 /-- **The Sobolev norm is bounded by the partial derivatives** (multi-indices): for `1 ≤ p < ∞`
 and `K = max(n, 1)ᵏ`, `‖u‖ᵖ ≤ K^{3p/2 - 1} k! Σ_{|α| ≤ k} ‖∂^α u‖ₚᵖ`. -/
@@ -352,9 +351,9 @@ theorem norm_rpow_le_sum_lpNorm_weakPartialDeriv (hp : p ≠ ∞) (u : WkpSpace 
   gcongr
   rw [mul_sum]
   refine sum_le_sum fun j _ ↦ ?_
-  rw [u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.2), mul_sum]
+  rw [u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.isLt), mul_sum]
   refine sum_le_sum fun α hα ↦ ?_
-  exact mul_le_mul_of_nonneg_right (one_le_multinomial_le hα (Nat.lt_succ_iff.1 j.2)).2
+  exact mul_le_mul_of_nonneg_right (one_le_multinomial_le hα (Nat.lt_succ_iff.1 j.isLt)).2
     (Real.rpow_nonneg lpNorm_nonneg _)
 
 end WkpSpace

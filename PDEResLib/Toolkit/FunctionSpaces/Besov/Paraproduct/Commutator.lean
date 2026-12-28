@@ -108,7 +108,7 @@ theorem eLpNorm_count_le_of_injOn (a b : ℕ → ℝ≥0∞) (σ : ℕ → ℕ) 
         refine tsum_comp_le_tsum_of_injective (f := fun j : {j | P j} ↦ σ j) ?_
           (fun k ↦ a k ^ q.toReal)
         intro i j hij
-        exact Subtype.ext (hσ i j i.2 j.2 hij)
+        exact Subtype.ext (hσ i j i.property j.property hij)
 
 /-- The tail sequence `d ↦ a_{j + d − 2}` (`d ≥ 2 − j`), used for `∑_{k ≥ j − 2} a_k`. -/
 def tailSeq (a : ℕ → ℝ≥0∞) (j d : ℕ) : ℝ≥0∞ := if 2 ≤ j + d then a (j + d - 2) else 0

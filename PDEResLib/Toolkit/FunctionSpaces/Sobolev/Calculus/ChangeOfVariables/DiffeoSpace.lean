@@ -103,7 +103,7 @@ theorem norm_compContDiffOnₗ_le (u : WkpSpace μ' V p k F) :
   refine (norm_le_sum_eLpNorm _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
   rw [mul_assoc]
   gcongr
-  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
+  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
   rw [eLpNorm_congr_ae (weakIteratedFDeriv_congr_ae (j := j)
     (coeFn_compContDiffOnₗ hΦ hmaps hC hdom hM u))]
   have hb := u.memWkp.eLpNorm_weakIteratedFDeriv_comp_le hΦ hmaps hC hdom hM Fact.out hj

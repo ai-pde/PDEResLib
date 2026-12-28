@@ -1,5 +1,3 @@
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop96.Prop96
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Theorem92.FixedPointMain
 
 /-!
@@ -365,7 +363,7 @@ theorem selfSimilar_of_system (H : MacroStability B Q Wt P) {B' : Background} (h
       √(B'.M1 s X V) * (Fm s X V + B'.FM s (W1 s + H.A2 W1 s) X V)) := by
   obtain ⟨hW1, hFm, hmic, hdyn, -⟩ := hsys
   have hr : etaBar B'.r = etaBar B.r := by
-    show etaBar B'.P.r = etaBar B.P.r
+    change etaBar B'.P.r = etaBar B.P.r
     rw [hB.1]
   rw [hr] at hW1 hFm
   obtain ⟨hA2, -, hA2d⟩ := H.A2_solves W1 hW1
@@ -412,7 +410,7 @@ theorem selfSimilar_of_system (H : MacroStability B Q Wt P) {B' : Background} (h
         (fun Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) X U) s =
         deriv (fun τ ↦ Fm τ X U) s :=
       Filter.EventuallyEq.deriv_eq (hnear.mono fun τ hτ ↦ by
-        show B'.projMicro τ _ X U = Fm τ X U
+        change B'.projMicro τ _ X U = Fm τ X U
         rw [hmicτ τ hτ])
     have h := hc U
     rw [hd, (hdFm X U).deriv, hmicτ s hs.le, hmacτ s hs.le] at h

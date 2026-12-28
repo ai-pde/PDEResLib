@@ -1,8 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Unstable
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Spectral
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Integral.ExpDecay
 
 /-!
 # The unstable correction of the Duhamel formula (BCGJVY (9.4), Lemma 9.8)
@@ -39,7 +36,7 @@ then `(genL T V hdom hinv v : H)` equals `T.generator ⟨v, hdom v v.2⟩`. -/
 theorem genL_apply (V : Submodule ℂ H) [FiniteDimensional ℂ V]
     (hdom : ∀ v ∈ V, v ∈ T.generator.domain)
     (hinv : ∀ v (hv : v ∈ V), T.generator ⟨v, hdom v hv⟩ ∈ V) (v : V) :
-    (genL T V hdom hinv v : H) = T.generator ⟨v, hdom v v.2⟩ := rfl
+    (genL T V hdom hinv v : H) = T.generator ⟨v, hdom v v.property⟩ := rfl
 
 section Exp
 
@@ -107,22 +104,22 @@ theorem orbit_eq_exp (V : Submodule ℂ H) [FiniteDimensional ℂ V]
   set B := genL T V hdom hinv
   set c : ℝ → V := fun τ ↦ PV (T τ v)
   have hc : ∀ τ, 0 ≤ τ → (c τ : H) = T τ v := fun τ hτ ↦ by
-    have := hPV ⟨T τ v, hTV τ hτ v v.2⟩
+    have := hPV ⟨T τ v, hTV τ hτ v v.property⟩
     simp only [c]
     rw [this]
   have hdc : ∀ τ, 0 ≤ τ → HasDerivWithinAt c (B (c τ)) (Ici 0) τ := by
     intro τ hτ
-    have h1 := T.hasDerivWithinAt_apply ⟨v, hdom v v.2⟩ hτ
+    have h1 := T.hasDerivWithinAt_apply ⟨v, hdom v v.property⟩ hτ
     have h2 := (PV.restrictScalars ℝ).hasFDerivAt.comp_hasDerivWithinAt τ h1
     refine h2.congr_deriv ?_
-    have e1 : T τ (T.generator ⟨v, hdom v v.2⟩) = T.generator ⟨T τ v,
-        T.apply_mem_domain (hdom v v.2) hτ⟩ := (T.generator_apply_apply _ hτ).symm
-    have hmem : T.generator ⟨T τ v, T.apply_mem_domain (hdom v v.2) hτ⟩ ∈ V := by
-      have := hinv (T τ v) (hTV τ hτ v v.2)
+    have e1 : T τ (T.generator ⟨v, hdom v v.property⟩) = T.generator ⟨T τ v,
+        T.apply_mem_domain (hdom v v.property) hτ⟩ := (T.generator_apply_apply _ hτ).symm
+    have hmem : T.generator ⟨T τ v, T.apply_mem_domain (hdom v v.property) hτ⟩ ∈ V := by
+      have := hinv (T τ v) (hTV τ hτ v v.property)
       exact this
     refine Subtype.ext ?_
     rw [genL_apply]
-    change ((PV (T τ (T.generator ⟨v, hdom v v.2⟩)) : V) : H) = _
+    change ((PV (T τ (T.generator ⟨v, hdom v v.property⟩)) : V) : H) = _
     rw [e1, hPV ⟨_, hmem⟩]
     change T.generator _ = T.generator _
     congr 1
@@ -236,7 +233,7 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   have hTV : ∀ t : ℝ, 0 ≤ t → ∀ v ∈ V, T t v ∈ V :=
     fun t ht v hv ↦ T_mem_range T Q hQ hcomm ht hv
   set PV : H →L[ℂ] V := Q.codRestrict V (fun x ↦ LinearMap.mem_range_self _ x)
-  have hPV : ∀ v : V, PV v = v := fun v ↦ Subtype.ext (hQV v v.2)
+  have hPV : ∀ v : V, PV v = v := fun v ↦ Subtype.ext (hQV v v.property)
   have hPVc : ∀ x, (PV x : H) = Q x := fun x ↦ rfl
   set B := genL T V hdomV hinv
   set E := expL B
@@ -247,7 +244,7 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   set Cu' := max Cu 0
   have hback : ∀ t : ℝ, 0 ≤ t → ∀ v : V, ‖E (-t) v‖ ≤ Cu' * Real.exp (lamU * t) * ‖v‖ := by
     intro t ht v
-    have h := hCu t ht (E (-t) v : H) (hQV _ (E (-t) v).2)
+    have h := hCu t ht (E (-t) v : H) (hQV _ (E (-t) v).property)
     rw [hTE t ht, expL_apply_neg] at h
     exact h.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _)
       (Real.exp_pos _).le) (norm_nonneg _))
@@ -285,7 +282,7 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
     refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun s' hs' ↦ ?_)
     exact hFb' f M hM s' (le_of_lt hs')
   let U : (ℝ → H) → H := fun f ↦ ((∫ s' in Ioi 0, E (-s') (PV (f s')) : V) : H)
-  refine ⟨C, hC0, U, fun f ↦ hQV _ (∫ s' in Ioi 0, E (-s') (PV (f s')) : V).2, ?_,
+  refine ⟨C, hC0, U, fun f ↦ hQV _ (∫ s' in Ioi 0, E (-s') (PV (f s')) : V).property, ?_,
     fun f hf M hM ↦ ?_⟩
   · rintro f₁ f₂ hf₁ hf₂ ⟨M₁, hM₁⟩ ⟨M₂, hM₂⟩
     simp only [U, Pi.sub_apply, map_sub]
@@ -328,7 +325,7 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
     refine ContinuousOn.intervalIntegrable_of_Icc hs ?_
     refine T.continuousOn_uncurry.comp (f := fun r ↦ (s - r, φ r))
       ((continuous_const.sub continuous_id).prodMk hφ).continuousOn fun r hr ↦ ⟨?_, mem_univ _⟩
-    show (0 : ℝ) ≤ s - r
+    change (0 : ℝ) ≤ s - r
     linarith [hr.2]
   set D := T s (-(uV : H)) + ∫ s' in (0 : ℝ)..s, T (s - s') (f s')
   -- the unstable part
@@ -343,7 +340,7 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
     have e1 : Q (T s (-(uV : H))) = -(E s uV : H) := by
       have := congrArg (fun S : H →L[ℂ] H ↦ S (-(uV : H))) (hcomm s hs).eq
       change T s (Q (-(uV : H))) = Q (T s (-(uV : H))) at this
-      rw [← this, map_neg, hQV _ uV.2, map_neg, hTE s hs]
+      rw [← this, map_neg, hQV _ uV.property, map_neg, hTE s hs]
     have e2 : ∫ s' in (0 : ℝ)..s, T (s - s') (Q (f s')) =
         ((∫ s' in (0 : ℝ)..s, E (s - s') (g s') : V) : H) := by
       have hint : IntervalIntegrable (fun s' ↦ E (s - s') (g s')) volume 0 s :=
@@ -390,7 +387,7 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
     have e1 : Q (T s (-(uV : H))) = T s (-(uV : H)) := by
       have := congrArg (fun S : H →L[ℂ] H ↦ S (-(uV : H))) (hcomm s hs).eq
       change T s (Q (-(uV : H))) = Q (T s (-(uV : H))) at this
-      rw [← this, map_neg, hQV _ uV.2]
+      rw [← this, map_neg, hQV _ uV.property]
     simp only [D, map_add, e1, hQint]
     have e2 : ∫ s' in (0 : ℝ)..s, T (s - s') (f s' - Q (f s')) =
         (∫ s' in (0 : ℝ)..s, T (s - s') (f s')) - ∫ s' in (0 : ℝ)..s, T (s - s') (Q (f s')) := by

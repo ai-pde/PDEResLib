@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Moments.TransportExpansion
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
 
 /-! # Gaussian tests extracting the macroscopic transport coefficients -/
 

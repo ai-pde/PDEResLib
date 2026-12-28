@@ -133,7 +133,7 @@ theorem low_macro_core_gen_lw (hQ : TransportAdmissible Q B.r) (H : MacroStabili
   rw [hZ]
   have hϖZ := H.ϖZ_pos
   have h0' := mul_le_mul_of_nonneg_left h0 hϖZ.le
-  show _ ≤ _ + (XnNorm Wt (2 * P.k + 2) η ϖ2 Bf + XnNorm Wt (2 * P.k + 2) η ϖ2 Df) *
+  change _ ≤ _ + (XnNorm Wt (2 * P.k + 2) η ϖ2 Bf + XnNorm Wt (2 * P.k + 2) η ϖ2 Df) *
       XnNorm Wt (2 * P.k + 2) η ϖ2 (W1 s) + H.ϖZ * ((XnNorm Wt (2 * P.k) η ϖ0 Bf +
       XnNorm Wt (2 * P.k) η ϖ0 Df) * XnNorm Wt (2 * P.k) η ϖ0 (W1 s)) + _ + _
   nlinarith
@@ -167,7 +167,7 @@ theorem low_macro_core_lw (hQ : TransportAdmissible Q B.r) (H : MacroStability B
           (B'.microForcing s (Fm s)) +
         H.ϖZ * XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (W1 s)
           (B'.microForcing s (Fm s)) := by
-  have hrr : B'.r = B.r := by show B'.P.r = B.P.r; rw [hB.1]
+  have hrr : B'.r = B.r := by change B'.P.r = B.P.r; rw [hB.1]
   have hηl : P.etaLow ≤ etaBar B.r := etaLow_le_etaBar_bs P
   have hfam : IsMacroFamily (etaBar B.r) W1 := by rw [← hrr]; exact hsys.1
   have hloc : IsMacroFamilyLoc (etaBar B.r) W1 := by rw [← hrr]; exact hsys.2.2.2.2

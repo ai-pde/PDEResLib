@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.HomogeneousDistributions
 import PDEResLib.Toolkit.MeasureTheory.Integrals.PolarCoordinates
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Principal value of a homogeneous kernel of degree `−d` with vanishing spherical mean
@@ -49,15 +47,15 @@ theorem integrable_of_toSphere_mul (G : E → ℝ) (g : sphere (0 : E) 1 → ℝ
     (hg : Integrable g (volume : Measure E).toSphere)
     (hh : IntegrableOn (fun r : ℝ ↦ r ^ (dim E - 1) * h r) (Ioi (0 : ℝ))) :
     Integrable G (volume : Measure E) := by
-  have hh' : Integrable (fun r : Ioi (0 : ℝ) ↦ h r.1) (Measure.volumeIoiPow (dim E - 1)) := by
+  have hh' : Integrable (fun r : Ioi (0 : ℝ) ↦ h r.val) (Measure.volumeIoiPow (dim E - 1)) := by
     rw [integrableOn_iff_comap_subtypeVal measurableSet_Ioi] at hh
     simp only [Measure.volumeIoiPow]
     rw [integrable_withDensity_iff_integrable_smul' (by fun_prop)
       (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
     refine hh.congr (Eventually.of_forall fun r ↦ ?_)
     simp only [Function.comp_apply, smul_eq_mul]
-    rw [ENNReal.toReal_ofReal (pow_nonneg r.2.out.le _)]
-  have hprod : Integrable (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ g p.1 * h p.2.1)
+    rw [ENNReal.toReal_ofReal (pow_nonneg r.property.out.le _)]
+  have hprod : Integrable (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ g p.1 * h p.2.val)
       ((volume : Measure E).toSphere.prod (Measure.volumeIoiPow (dim E - 1))) :=
     hg.mul_prod hh'
   rw [← (volume : Measure E).measurePreserving_homeomorphUnitSphereProd.integrable_comp_emb
@@ -67,10 +65,10 @@ theorem integrable_of_toSphere_mul (G : E → ℝ) (g : sphere (0 : E) 1 → ℝ
   refine hprod.congr (Eventually.of_forall fun x ↦ ?_)
   simp only [Function.comp_apply]
   set p := homeomorphUnitSphereProd E x with hp
-  have h1 : (p.2.1 • (p.1 : E)) = (x : E) := by
+  have h1 : (p.2.val • (p.1 : E)) = (x : E) := by
     have := congrArg Subtype.val ((homeomorphUnitSphereProd E).symm_apply_apply x)
     rwa [homeomorphUnitSphereProd_symm_apply_coe] at this
-  have := hG p.1 p.2.1 p.2.2
+  have := hG p.1 p.2.val p.2.property
   rw [h1] at this
   exact this.symm
 
@@ -96,7 +94,7 @@ theorem sphere_coe_ne_zero (u : sphere (0 : E) 1) : (u : E) ≠ 0 :=
 
 /-- If `0 ≤ r`, then the norm of `r • (u : E)` equals `r`. -/
 theorem norm_smul_sphere (u : sphere (0 : E) 1) {r : ℝ} (hr : 0 ≤ r) : ‖r • (u : E)‖ = r := by
-  rw [norm_smul_of_nonneg hr, mem_sphere_zero_iff_norm.mp u.2, mul_one]
+  rw [norm_smul_of_nonneg hr, mem_sphere_zero_iff_norm.mp u.property, mul_one]
 
 /-- The radial factor: `r^{d−1} · r^{−d} = r⁻¹` for `r > 0`. -/
 theorem pow_mul_rpow_neg_dim {r : ℝ} (hr : 0 < r) :
@@ -172,11 +170,11 @@ theorem setIntegral_annulus_of_hom {F : E → ℝ}
     have hn : ‖r • (u : E)‖ = r := norm_smul_sphere u hr.le
     by_cases hmem : r ∈ Ioc ε a
     · have hx : r • (u : E) ∈ annulus ε a := by
-        show ε < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ ≤ a
+        change ε < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ ≤ a
         rw [hn]; exact hmem
       rw [indicator_of_mem hx, indicator_of_mem hmem, hom_smul_sphere hhom u hr, mul_comm]
     · have hx : r • (u : E) ∉ annulus ε a := by
-        show ¬ (ε < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ ≤ a)
+        change ¬ (ε < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ ≤ a)
         rw [hn]; exact hmem
       rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
 
@@ -278,7 +276,7 @@ theorem integral_abs_sphere_pos {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
     intro h0
     apply hfx
     have hxu : x = ‖x‖ • (u : E) := by
-      show x = ‖x‖ • (‖x‖⁻¹ • x)
+      change x = ‖x‖ • (‖x‖⁻¹ • x)
       rw [smul_smul, mul_inv_cancel₀ hn.ne', one_smul]
     rw [hxu, hom_smul_sphere hhom u hn, h0, mul_zero]
   have hcont : Continuous (fun u : sphere (0 : E) 1 ↦ |f u|) :=
@@ -364,7 +362,7 @@ theorem integrableOn_mul_gtNorm {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ) {�
   have hK : IntegrableOn (fun x ↦ f x * ψ x) K := hcont.integrableOn_compact hKc
   refine hK.of_forall_sdiff_eq_zero (measurableSet_gtNorm ε) fun x hx ↦ ?_
   have hxs : x ∉ tsupport ψ := fun h ↦ hx.2 ⟨h, by
-    show ε ≤ ‖x‖
+    change ε ≤ ‖x‖
     exact le_of_lt hx.1⟩
   rw [image_eq_zero_of_notMem_tsupport hxs, mul_zero]
 
@@ -522,10 +520,10 @@ theorem truncated_sub_pvValueAt {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
 theorem exists_fderiv_bound (φ : TestFn E) (a : ℝ) :
     ∃ M : ℝ, ∀ y ∈ closedBall (0 : E) a, ‖fderiv ℝ (φ : E → ℝ) y‖ ≤ M :=
   (isCompact_closedBall (0 : E) a).exists_bound_of_continuousOn
-    ((φ.2.2.fderiv_right (m := ∞) le_rfl).continuous.continuousOn)
+    ((φ.property.2.fderiv_right (m := ∞) le_rfl).continuous.continuousOn)
 
 theorem testFn_differentiable (φ : TestFn E) : Differentiable ℝ (φ : E → ℝ) :=
-  φ.2.2.differentiable (by decide)
+  φ.property.2.differentiable (by decide)
 
 /-- **Existence of the principal value (7)** with an arbitrary cut-off radius `a > 0`:
 `∫_{|x|>ε} f φ → pvValueAt f φ a` as `ε ↓ 0`. -/
@@ -541,7 +539,7 @@ theorem tendsto_truncated_at {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
   refine squeeze_zero' (g := fun ε ↦ M * (c * ε)) (Eventually.of_forall fun _ ↦ norm_nonneg _)
     ?_ ?_
   · filter_upwards [Ioc_mem_nhdsGT ha] with ε hε
-    rw [truncated_sub_pvValueAt hfc hhom hmean hφd φ.2.1 hM hε.1 hε.2, norm_neg,
+    rw [truncated_sub_pvValueAt hfc hhom hmean hφd φ.property.1 hM hε.1 hε.2, norm_neg,
       Real.norm_eq_abs]
     exact abs_setIntegral_mul_sub_closedBall_le hfc hhom hφd hM hε.1 hε.2
   · have : Tendsto (fun ε : ℝ ↦ M * (c * ε)) (𝓝 0) (𝓝 (M * (c * 0))) :=
@@ -592,15 +590,15 @@ noncomputable def pvDist (f : E → ℝ) (hfc : ContinuousOn f {0}ᶜ)
     have h2 := (tendsto_truncated hfc hhom hmean φ).add (tendsto_truncated hfc hhom hmean ψ)
     refine tendsto_nhds_unique h1 (h2.congr' ?_)
     filter_upwards [self_mem_nhdsWithin] with ε hε
-    show truncated f (φ : E → ℝ) ε + truncated f (ψ : E → ℝ) ε =
+    change truncated f (φ : E → ℝ) ε + truncated f (ψ : E → ℝ) ε =
       truncated f ((φ : E → ℝ) + (ψ : E → ℝ)) ε
-    rw [truncated_add hfc φ.2.2.continuous φ.2.1 ψ.2.2.continuous ψ.2.1 hε]
+    rw [truncated_add hfc φ.property.2.continuous φ.property.1 ψ.property.2.continuous ψ.property.1 hε]
   map_smul' c φ := by
     have h1 := tendsto_truncated hfc hhom hmean (c • φ)
     have h2 := (tendsto_truncated hfc hhom hmean φ).const_mul c
     refine tendsto_nhds_unique h1 (h2.congr' ?_)
     filter_upwards [self_mem_nhdsWithin] with ε _
-    show c * truncated f (φ : E → ℝ) ε = truncated f (c • (φ : E → ℝ)) ε
+    change c * truncated f (φ : E → ℝ) ε = truncated f (c • (φ : E → ℝ)) ε
     rw [truncated_smul]
 
 theorem pvDist_apply {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
@@ -728,7 +726,7 @@ theorem truncated_dilate {f : E → ℝ}
         rw [h, norm_zero] at hx
         exact absurd hx (not_lt.mpr hε.le)
       have hx' : r⁻¹ • x ∈ {x : E | ε / r < ‖x‖} := by
-        show ε / r < ‖r⁻¹ • x‖
+        change ε / r < ‖r⁻¹ • x‖
         rw [hnorm, div_eq_inv_mul]
         exact mul_lt_mul_of_pos_left hx hr'
       have hxm : x ∈ {x : E | ε < ‖x‖} := hx
@@ -737,7 +735,7 @@ theorem truncated_dilate {f : E → ℝ}
       have hne : r ^ (-(dim E : ℝ)) ≠ 0 := (Real.rpow_pos_of_pos hr _).ne'
       field_simp
     · have hx' : r⁻¹ • x ∉ {x : E | ε / r < ‖x‖} := by
-        show ¬ (ε / r < ‖r⁻¹ • x‖)
+        change ¬ (ε / r < ‖r⁻¹ • x‖)
         rw [hnorm, div_eq_inv_mul]
         exact fun h ↦ hx (lt_of_mul_lt_mul_left h hr'.le)
       have hxm : x ∉ {x : E | ε < ‖x‖} := hx
@@ -767,7 +765,7 @@ theorem tendsto_truncated_dilateTest {f : E → ℝ} (hfc : ContinuousOn f {0}�
   have h2 := (tendsto_truncated hfc hhom hmean φ).comp h1
   refine h2.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
-  show truncated f (φ : E → ℝ) (ε / r) = truncated f (fun x ↦ (φ : E → ℝ) (r⁻¹ • x)) ε
+  change truncated f (φ : E → ℝ) (ε / r) = truncated f (fun x ↦ (φ : E → ℝ) (r⁻¹ • x)) ε
   rw [truncated_dilate hhom (φ : E → ℝ) hr hε]
 
 /-- `⟨PV f, φ(·/r)⟩ = ⟨PV f, φ⟩` for every `r > 0`. -/
@@ -787,7 +785,7 @@ theorem isHomogeneous_pvDist {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
   intro r hr
   ext φ
   rw [pullbackScale_apply, LinearMap.smul_apply, smul_eq_mul]
-  show r ^ (-(dim E : ℝ)) * pvValue f (dilateTest r hr.ne' φ : E → ℝ) =
+  change r ^ (-(dim E : ℝ)) * pvValue f (dilateTest r hr.ne' φ : E → ℝ) =
     r ^ (-(dim E : ℝ)) * pvValue f (φ : E → ℝ)
   rw [pvValue_dilateTest hfc hhom hmean φ hr]
 

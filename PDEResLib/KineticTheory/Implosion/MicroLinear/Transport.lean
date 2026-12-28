@@ -429,14 +429,14 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
     have : (a.abs : ℝ) = p.1.length + (cnt p.2).abs := by exact_mod_cast habs.symm
     rw [this]; push_cast; ring
   set N := L.length
-  set c : Fin N → ℝ := fun j ↦ (N : ℝ) * (|A L[j.1].1.length| * (Cφ ^ α.abs * K ^ β.abs)) ^ 2
+  set c : Fin N → ℝ := fun j ↦ (N : ℝ) * (|A L[j.val].1.length| * (Cφ ^ α.abs * K ^ β.abs)) ^ 2
   set f : Fin N → PhaseFn := fun j X V ↦ c j * (bracket X ^ (η + 2 * ((α +
-      cnt L[j.1].2).abs : ℝ)) *
-    bracket V ^ m * pdXV (α + cnt L[j.1].2) (β + b) g X V ^ 2)
+      cnt L[j.val].2).abs : ℝ)) *
+    bracket V ^ m * pdXV (α + cnt L[j.val].2) (β + b) g X V ^ 2)
   have hcont : ∀ j : Fin N,
-      Continuous fun q : Vel 3 × Vel 3 ↦ pdXV (α + cnt L[j.1].2) (β + b) g q.1 q.2 :=
+      Continuous fun q : Vel 3 × Vel 3 ↦ pdXV (α + cnt L[j.val].2) (β + b) g q.1 q.2 :=
     fun j ↦ by
-      have h : Sm (pdXV (α + cnt L[j.1].2) (β + b) g) := by rw [pdXV_eq hgS]; exact hgS.ddLs _
+      have h : Sm (pdXV (α + cnt L[j.val].2) (β + b) g) := by rw [pdXV_eq hgS]; exact hgS.ddLs _
       exact h.continuous
   refine lintegral_lintegral_lt_top_of_sum_ml Finset.univ f (fun j ↦ ?_) (fun j X V ↦ ?_)
     (fun j _ ↦ ?_) _ (fun X V ↦ ?_)
@@ -447,8 +447,8 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
       (bracket_pos X).le _) (pow_nonneg (bracket_pos V).le _)) (sq_nonneg _))
   · have hc0 : 0 ≤ c j := by positivity
     have e : ∀ X V, ENNReal.ofReal (f j X V) = ENNReal.ofReal (c j) *
-        ENNReal.ofReal (bracket X ^ (η + 2 * ((α + cnt L[j.1].2).abs : ℝ)) *
-          bracket V ^ m * pdXV (α + cnt L[j.1].2) (β + b) g X V ^ 2) :=
+        ENNReal.ofReal (bracket X ^ (η + 2 * ((α + cnt L[j.val].2).abs : ℝ)) *
+          bracket V ^ m * pdXV (α + cnt L[j.val].2) (β + b) g X V ^ 2) :=
       fun X V ↦ ENNReal.ofReal_mul hc0
     simp_rw [e, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hg.2 _ _ m)
@@ -457,17 +457,17 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
     have hW0 : 0 ≤ bracket X ^ (η + 2 * (a.abs : ℝ)) * bracket V ^ m :=
       mul_nonneg (Real.rpow_nonneg hJ.le _) (pow_nonneg (bracket_pos V).le _)
     have hsq := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin N)))
-      (f := fun j ↦ dXL L[j.1].1 w X * pdXV (α + cnt L[j.1].2) (β + b) g X V)
+      (f := fun j ↦ dXL L[j.val].1 w X * pdXV (α + cnt L[j.val].2) (β + b) g X V)
     rw [Finset.card_univ, Fintype.card_fin] at hsq
     calc bracket X ^ (η + 2 * (a.abs : ℝ)) * bracket V ^ m * (∑ j : Fin N,
-          dXL L[j.1].1 w X * pdXV (α + cnt L[j.1].2) (β + b) g X V) ^ 2
+          dXL L[j.val].1 w X * pdXV (α + cnt L[j.val].2) (β + b) g X V) ^ 2
         ≤ bracket X ^ (η + 2 * (a.abs : ℝ)) * bracket V ^ m * (N * ∑ j : Fin N,
-          (dXL L[j.1].1 w X * pdXV (α + cnt L[j.1].2) (β + b) g X V) ^ 2) :=
+          (dXL L[j.val].1 w X * pdXV (α + cnt L[j.val].2) (β + b) g X V) ^ 2) :=
           mul_le_mul_of_nonneg_left hsq hW0
       _ ≤ bracket X ^ (η + 2 * (a.abs : ℝ)) * bracket V ^ m * (N * ∑ j : Fin N,
-          ((|A L[j.1].1.length| * (Cφ ^ α.abs * K ^ β.abs)) *
-            (bracket X ^ α.abs * (bracket X)⁻¹ ^ L[j.1].1.length)) ^ 2 *
-            pdXV (α + cnt L[j.1].2) (β + b) g X V ^ 2) := by
+          ((|A L[j.val].1.length| * (Cφ ^ α.abs * K ^ β.abs)) *
+            (bracket X ^ α.abs * (bracket X)⁻¹ ^ L[j.val].1.length)) ^ 2 *
+            pdXV (α + cnt L[j.val].2) (β + b) g X V ^ 2) := by
           refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
             (Finset.sum_le_sum fun j _ ↦ ?_) (Nat.cast_nonneg _)) hW0
           rw [mul_pow]
@@ -478,7 +478,7 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
           rw [Finset.mul_sum, Finset.mul_sum]
           refine Finset.sum_congr rfl fun j _ ↦ ?_
           simp only [f, c]
-          rw [← hexp L[j.1] (List.getElem_mem _) X]
+          rw [← hexp L[j.val] (List.getElem_mem _) X]
           ring
 
 /-- If `0 < ν`, then `yCoeff ν k α β` is nonnegative. -/

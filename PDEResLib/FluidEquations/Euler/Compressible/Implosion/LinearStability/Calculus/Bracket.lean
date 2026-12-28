@@ -1,10 +1,5 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.Profile
 import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Calculus.Deriv.ZPow
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # Derivative bounds for `⟨X⟩^s` and `log⟨X⟩` on `ℝ³`

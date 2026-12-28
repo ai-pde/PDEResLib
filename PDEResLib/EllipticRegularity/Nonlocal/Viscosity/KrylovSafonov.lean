@@ -1,9 +1,4 @@
-import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.Basic
-import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.HarnackProof
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.HolderProof
-import PDEResLib.EllipticRegularity.ABP
-import PDEResLib.EllipticRegularity.Harnack
-import PDEResLib.EllipticRegularity.Covering.Euclidean
 
 /-!
 # Krylov–Safonov theory for nonlocal extremal operators

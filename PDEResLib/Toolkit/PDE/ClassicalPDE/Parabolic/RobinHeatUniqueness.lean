@@ -230,7 +230,7 @@ theorem IsRobinHeatSolution.unique (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (h₁.cont.sub h₂.cont)
     (by
       refine (h₁.lap_cont.sub h₂.lap_cont).congr fun p hp ↦ ?_
-      show Δ (fun y ↦ u₁ y p.2 - u₂ y p.2) p.1 =
+      change Δ (fun y ↦ u₁ y p.2 - u₂ y p.2) p.1 =
         Δ (fun y ↦ u₁ y p.2) p.1 - Δ (fun y ↦ u₂ y p.2) p.1
       exact ((h₁.slice p.2 hp.2).contDiffAt (hO.mem_nhds (hΩO hp.1))).laplacian_sub
         ((h₂.slice p.2 hp.2).contDiffAt (hO.mem_nhds (hΩO hp.1))))

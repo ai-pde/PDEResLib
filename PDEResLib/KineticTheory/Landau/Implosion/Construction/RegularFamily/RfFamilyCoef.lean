@@ -1,6 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.RegularFamily.RfFamilyBounds
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.RegularTime
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.RegularFamily.RfFamilyJoint
 
 /-!
 # Regular families: majorants for the coefficients `cᵢ` and `∂_s cᵢ`

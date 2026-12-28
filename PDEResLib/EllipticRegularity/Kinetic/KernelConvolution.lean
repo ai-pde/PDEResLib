@@ -1,8 +1,5 @@
 import PDEResLib.Toolkit.MeasureTheory.Integrals.MinkowskiIntegralInequality
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import PDEResLib.Toolkit.HarmonicAnalysis.Interpolation.WeakLpNorm
-import Mathlib.MeasureTheory.Integral.MeanInequalities
-import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!

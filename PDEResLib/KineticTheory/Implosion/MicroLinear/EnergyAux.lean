@@ -269,7 +269,7 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
                 (mul_nonneg (Even.pow_nonneg (even_two_mul a) Cφ) hJa)) (sq_nonneg _)
           _ = Cφ ^ (2 * a) * Kc ^ (2 * b) * H0 τ z := by rw [hH0]; ring
           _ ≤ _ := mul_le_mul_of_nonneg_left e0 hK
-      show _ ≤ D * ((S0 z).toReal + (S1 z).toReal)
+      change _ ≤ D * ((S0 z).toReal + (S1 z).toReal)
       have f0 : 0 ≤ Cφ ^ (2 * a) * Kc ^ (2 * b) * (S0 z).toReal := mul_nonneg hK s0
       have f1 : 0 ≤ Cφ ^ (2 * a) * Kc ^ (2 * b) * (S1 z).toReal := mul_nonneg hK s1
       have e : 2 * (Cφ ^ (2 * a) * Kc ^ (2 * b)) * ((S0 z).toReal + (S1 z).toReal) =
@@ -299,7 +299,7 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
           _ = 2 * (Cφ ^ (2 * a) * Kc ^ (2 * b)) * ((b : ℝ) ^ 2 * K1 ^ 2 * H0 τ z + H1 τ z) := by
               rw [hH0, hH1]; ring
           _ ≤ _ := by gcongr
-      show _ ≤ D * ((S0 z).toReal + (S1 z).toReal)
+      change _ ≤ D * ((S0 z).toReal + (S1 z).toReal)
       have f0 : 0 ≤ Cφ ^ (2 * a) * Kc ^ (2 * b) * (S0 z).toReal := mul_nonneg hK s0
       have f1 : 0 ≤ Cφ ^ (2 * a) * Kc ^ (2 * b) * ((b : ℝ) ^ 2 * K1 ^ 2) * (S1 z).toReal :=
         mul_nonneg (mul_nonneg hK hKb) s1
@@ -326,7 +326,7 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
   refine ⟨cF'.congr fun z ↦ (hder z).symm, ?_, (hD.congr_of_eventuallyEq ?_).congr_deriv ?_⟩
   · rw [← Measure.volume_eq_prod]
     refine hI.congr (Eventually.of_forall fun z ↦ ?_)
-    show w z * (2 * F s z * F' s z) = _
+    change w z * (2 * F s z * F' s z) = _
     rw [← hder z]
   · filter_upwards [ball_mem_nhds s hε] with τ hτ
     have hτ0 : 0 < τ := by
@@ -340,7 +340,7 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
     rw [h]
     refine integral_congr_ae (Eventually.of_forall fun X ↦ ?_)
     refine integral_congr_ae (Eventually.of_forall fun V ↦ ?_)
-    show w (X, V) * (2 * F s (X, V) * F' s (X, V)) =
+    change w (X, V) * (2 * F s (X, V) * F' s (X, V)) =
       bracket X ^ η * (2 * B.Dab Wt s α β (g s) X V * deriv (fun τ ↦ F τ (X, V)) s)
     rw [(hd (X, V) s).deriv]
 

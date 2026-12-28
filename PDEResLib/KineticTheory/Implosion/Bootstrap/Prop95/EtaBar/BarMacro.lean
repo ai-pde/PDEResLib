@@ -52,7 +52,7 @@ theorem bar_macro_core_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability B
   set ϖ := H.ϖ (2 * P.k + 2) η with hϖdef
   have hϖ : 0 ≤ ϖ := (H.ϖ_pos _ _).le
   have e2 : 2 * (P.k + 1) = 2 * P.k + 2 := by ring
-  have hrr : B'.r = B.r := by show B'.P.r = B.P.r; rw [hB.1]
+  have hrr : B'.r = B.r := by change B'.P.r = B.P.r; rw [hB.1]
   have hs0 : 0 ≤ s := hs.1.le
   have hfam : IsMacroFamily η W1 := by rw [hηdef, ← hrr]; exact hsys.1
   have hloc : IsMacroFamilyLoc η W1 := by rw [hηdef, ← hrr]; exact hsys.2.2.2.2
@@ -143,7 +143,7 @@ theorem scale_facts_bs {B : Background} {Q : CollisionOperator} (P : Parameters 
     rw [heps]; exact mul_le_of_le_one_right hδ.le (exp_le_one_iff.2 (by nlinarith))
   have hε1 : ε ≤ 1 := hεδ.trans hδ1
   have hRs : B'.Rs s = ε ^ (-ellR Q.γ B.r) := by
-    show δ ^ (-ellR Q.γ B.r) * Real.exp (s / B.r) = _
+    change δ ^ (-ellR Q.γ B.r) * Real.exp (s / B.r) = _
     rw [heps]; exact Rs_eq_eps_rpow hδ hw0.ne' s
   have hRr : B'.Rs s ^ (-B.r) = ε ^ (1 / w) := by
     rw [hRs, ← Real.rpow_mul hε0.le]
@@ -326,7 +326,7 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
       have h1 : bracket X ^ (ηb - B.r) ≤ bracket X ^ ηl := Real.rpow_le_rpow_of_exponent_le hj hηr
       have h2 : bracket X ^ (ηb - 1) ≤ bracket X ^ ηb :=
           Real.rpow_le_rpow_of_exponent_le hj (by linarith)
-      show (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) * S X ≤
+      change (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) * S X ≤
         bracket X ^ ηl * S X + B'.Rs s ^ (-B.r + 1) * (bracket X ^ ηb * S X)
       have k1 := mul_le_mul_of_nonneg_right h1 (hS0 X)
       have k2 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 (hS0 X)) hRp

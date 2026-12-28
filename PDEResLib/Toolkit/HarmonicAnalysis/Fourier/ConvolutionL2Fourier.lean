@@ -1,7 +1,4 @@
-import Mathlib.Analysis.Fourier.LpSpace
 import Mathlib.Analysis.Fourier.Convolution
-import Mathlib.Analysis.Fourier.Inversion
-import Mathlib.MeasureTheory.Group.Measure
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 
 /-!
@@ -200,7 +197,7 @@ theorem coeFn_fourier_toLp (φ : 𝓢(V, ℂ)) : ftL2 (φ.toLp 2 volume) =ᵐ[vo
     SchwartzMap.toLp_fourier_eq φ
   have h2 := (𝓕 φ : 𝓢(V, ℂ)).coeFn_toLp two_ne_zero (volume : Measure V)
   rw [SchwartzMap.fourier_coe] at h2
-  show ((𝓕 (φ.toLp 2 volume) : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] 𝓕 (φ : V → ℂ)
+  change ((𝓕 (φ.toLp 2 volume) : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] 𝓕 (φ : V → ℂ)
   rw [h1]
   exact h2
 

@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Multipliers.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Products.Multiplication
-import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungENNReal
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungBilinear
 import Mathlib.Analysis.Fourier.Convolution
 

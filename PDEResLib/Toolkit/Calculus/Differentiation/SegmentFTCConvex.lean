@@ -1,8 +1,6 @@
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Convex.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # The fundamental theorem of calculus along segments for `C¹` functions on open convex sets

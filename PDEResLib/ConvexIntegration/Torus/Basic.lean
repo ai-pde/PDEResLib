@@ -1,9 +1,5 @@
 import Mathlib.Algebra.Module.ZLattice.Basic
-import Mathlib.MeasureTheory.Group.FundamentalDomain
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.MeasureTheory.Integral.Lebesgue.Map
-import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # The flat torus `𝕋^ι = ℝ^ι / ℤ^ι`: periodic functions and the unit cube
@@ -100,9 +96,9 @@ lemma latticePt_mem (m : ι → ℤ) : latticePt m ∈ lattice ι := mem_lattice
 /-- `ℤ^ι ≃ lattice ι`. -/
 noncomputable def latticeEquiv : (ι → ℤ) ≃ lattice ι where
   toFun m := ⟨latticePt m, latticePt_mem m⟩
-  invFun z := (mem_lattice_iff.1 z.2).choose
+  invFun z := (mem_lattice_iff.1 z.property).choose
   left_inv m := latticePt_injective (mem_lattice_iff.1 (latticePt_mem m)).choose_spec.symm
-  right_inv z := Subtype.ext (mem_lattice_iff.1 z.2).choose_spec.symm
+  right_inv z := Subtype.ext (mem_lattice_iff.1 z.property).choose_spec.symm
 
 /-- The period lattice has at most countably many elements. -/
 instance : Countable (lattice ι) := Countable.of_equiv _ (latticeEquiv (ι := ι))
@@ -145,38 +141,38 @@ lemma sub_latticePt (hf : IsPeriodic f) (m : ι → ℤ) (x : ι → ℝ) :
 /-- If `f` is periodic, then `f (z +ᵥ x)` equals `f x`. -/
 lemma lattice_vadd [Fintype ι] (hf : IsPeriodic f) (z : lattice ι) (x : ι → ℝ) :
     f (z +ᵥ x) = f x := by
-  obtain ⟨m, hm⟩ := mem_lattice_iff.1 z.2
+  obtain ⟨m, hm⟩ := mem_lattice_iff.1 z.property
   rw [lattice_vadd_eq, hm, hf.latticePt_add]
 
 /-- A translate of a periodic function is periodic. -/
 lemma add_left (hf : IsPeriodic f) (x₀ : ι → ℝ) : IsPeriodic (fun x ↦ f (x₀ + x)) :=
-  fun m x ↦ by show f (x₀ + (x + latticePt m)) = f (x₀ + x); rw [← add_assoc]; exact hf m _
+  fun m x ↦ by change f (x₀ + (x + latticePt m)) = f (x₀ + x); rw [← add_assoc]; exact hf m _
 
 /-- A translate of a periodic function is periodic. -/
 lemma add_right (hf : IsPeriodic f) (x₀ : ι → ℝ) : IsPeriodic (fun x ↦ f (x + x₀)) :=
-  fun m x ↦ by show f (x + latticePt m + x₀) = f (x + x₀); rw [add_right_comm]; exact hf m _
+  fun m x ↦ by change f (x + latticePt m + x₀) = f (x + x₀); rw [add_right_comm]; exact hf m _
 
 /-- If `f` is periodic, then the map `fun x ↦ f (x - x₀)` is periodic. -/
 lemma sub_right (hf : IsPeriodic f) (x₀ : ι → ℝ) : IsPeriodic (fun x ↦ f (x - x₀)) :=
   fun m x ↦ by
-    show f (x + latticePt m - x₀) = f (x - x₀)
+    change f (x + latticePt m - x₀) = f (x - x₀)
     rw [sub_eq_add_neg, add_right_comm, ← sub_eq_add_neg]; exact hf m _
 
 /-- If `f` is periodic, then the map `fun x ↦ f (-x)` is periodic. -/
 lemma neg (hf : IsPeriodic f) : IsPeriodic (fun x ↦ f (-x)) :=
-  fun m x ↦ by show f (-(x + latticePt m)) = f (-x); rw [neg_add, ← latticePt_neg]; exact hf (-m) _
+  fun m x ↦ by change f (-(x + latticePt m)) = f (-x); rw [neg_add, ← latticePt_neg]; exact hf (-m) _
 
 /-- The dilate `x ↦ f (n • x)`, `n ∈ ℕ`, of a periodic function is periodic. -/
 lemma nsmul (hf : IsPeriodic f) (n : ℕ) : IsPeriodic (fun x ↦ f ((n : ℝ) • x)) :=
   fun m x ↦ by
-    show f ((n : ℝ) • (x + latticePt m)) = f ((n : ℝ) • x)
+    change f ((n : ℝ) • (x + latticePt m)) = f ((n : ℝ) • x)
     rw [smul_add, ← latticePt_nsmul]; exact hf _ _
 
 /-- The dilate `x ↦ f (n • x)`, `n ∈ ℤ`, of a periodic function is periodic. -/
 lemma zsmul (hf : IsPeriodic f) (n : ℤ) : IsPeriodic (fun x ↦ f ((n : ℝ) • x)) :=
   fun m x ↦ by
     have : (n : ℝ) • latticePt m = latticePt (n • m) := by ext i; simp [latticePt]
-    show f ((n : ℝ) • (x + latticePt m)) = f ((n : ℝ) • x)
+    change f ((n : ℝ) • (x + latticePt m)) = f ((n : ℝ) • x)
     rw [smul_add, this]; exact hf _ _
 
 section pointwise

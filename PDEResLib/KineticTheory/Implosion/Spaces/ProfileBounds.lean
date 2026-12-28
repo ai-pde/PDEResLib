@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Spaces.Basic
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # Profile bounds (auxiliary)
@@ -613,7 +612,7 @@ theorem symb_Cs : SymbFam (Adm B) (fun j ↦ j.1.Cs j.2) (fun j ↦ j.1.Cs j.2) 
   obtain ⟨B', s⟩ := j
   obtain ⟨⟨hP, hχ⟩, hs⟩ : B.Sibling B' ∧ 0 ≤ s := hj
   simp only
-  have hr : B'.r = B.r := by show B'.P.r = B.P.r; rw [hP]
+  have hr : B'.r = B.r := by change B'.P.r = B.P.r; rw [hP]
   set R := B'.Rs s with hRdef
   have hR1 : 1 ≤ R := one_le_Rs B' hs
   have hR0 : 0 < R := by linarith

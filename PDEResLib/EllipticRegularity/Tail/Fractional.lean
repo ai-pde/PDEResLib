@@ -1,5 +1,4 @@
 import PDEResLib.EllipticRegularity.Tail.Tail
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
 # The fractional tail

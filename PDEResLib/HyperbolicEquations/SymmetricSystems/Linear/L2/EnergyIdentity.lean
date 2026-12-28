@@ -152,7 +152,7 @@ theorem inner_testToLp {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V) :
 /-- **Dissipativity** on the test domain. -/
 theorem re_inner_preOp_le {C : ℝ} (hS : S.Regular C) (f : S.preOp.domain) :
     RCLike.re ⟪S.preOp f, (f : L2 n m)⟫_ℂ ≤ rate n C * ‖(f : L2 n m)‖ ^ 2 := by
-  have hf₀ := f.2
+  have hf₀ := f.property
   obtain ⟨U, hU, hf⟩ := hf₀
   obtain rfl : f = ⟨testToLp hU, ⟨U, hU, rfl⟩⟩ := Subtype.ext hf.symm
   have hnorm : ‖testToLp hU‖ ^ 2 = ∫ x, ‖U x‖ ^ 2 := by

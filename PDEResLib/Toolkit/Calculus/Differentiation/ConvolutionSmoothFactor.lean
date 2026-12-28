@@ -1,7 +1,5 @@
-import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.InnerProductSpace.Laplacian
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Derivatives of a convolution fall on the smooth factor
@@ -83,7 +81,7 @@ theorem norm_convolution_le_of_bound {f : V → ℝ} {B : ℝ} (hfm : AEStrongly
         apply integral_mono_of_nonneg (ae_of_all _ fun y ↦ norm_nonneg _)
           ((hg.comp_sub_left x).norm.const_mul B)
         refine ae_of_all _ fun y ↦ ?_
-        show ‖f y • g (x - y)‖ ≤ B * ‖g (x - y)‖
+        change ‖f y • g (x - y)‖ ≤ B * ‖g (x - y)‖
         rw [norm_smul, Real.norm_eq_abs]
         exact mul_le_mul_of_nonneg_right (hfB y) (norm_nonneg _)
     _ = B * ∫ y, ‖g y‖ ∂μ := by

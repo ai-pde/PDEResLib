@@ -69,9 +69,9 @@ theorem phaseTestTransport_phaseTestMul_cutoff (n : ℕ) (φ : phaseTestFunction
   funext p
   have hw : Differentiable ℝ fun z : Vel d × Vel d ↦ E.cutoff n z.2 :=
     (E.contDiff_cutoff_snd n).differentiable (by simp)
-  have hφ : Differentiable ℝ φ.1 := φ.2.1.differentiable (by simp)
-  change transportDeriv ((fun z : Vel d × Vel d ↦ E.cutoff n z.2) * φ.1) p =
-    E.cutoff n p.2 * transportDeriv φ.1 p
+  have hφ : Differentiable ℝ φ.val := φ.property.1.differentiable (by simp)
+  change transportDeriv ((fun z : Vel d × Vel d ↦ E.cutoff n z.2) * φ.val) p =
+    E.cutoff n p.2 * transportDeriv φ.val p
   rw [transportDeriv_mul hw hφ, transportDeriv_velocity, zero_mul, add_zero]
 
 include hm hcm in
@@ -136,7 +136,7 @@ theorem IsWeakSolution.cutoffOp {F : ℝ → StrongDual ℝ W} {u₀ : L²} {u :
   have e := h (phaseTestMul (E.contDiff_cutoff_snd n) φ) η hη hηc hτ
   have h₁ (g : L²) (ψ : phaseTestFunctions d) :
       ∫ z, (mulVelocityL2 (E.cutoff n) (E.continuous_cutoff n) (E.exists_abs_cutoff_le' n) g) z *
-        ψ.1 z = ∫ z, g z * (phaseTestMul (E.contDiff_cutoff_snd n) ψ).1 z := by
+        ψ.val z = ∫ z, g z * (phaseTestMul (E.contDiff_cutoff_snd n) ψ).val z := by
     refine integral_congr_ae ?_
     filter_upwards [coeFn_mulVelocityL2 (E.continuous_cutoff n) (E.exists_abs_cutoff_le' n) g]
       with z hz
@@ -144,13 +144,13 @@ theorem IsWeakSolution.cutoffOp {F : ℝ → StrongDual ℝ W} {u₀ : L²} {u :
     ring
   have h₂ (g : L²) :
       ∫ z, (mulVelocityL2 (E.cutoff n) (E.continuous_cutoff n) (E.exists_abs_cutoff_le' n) g) z *
-        transportDeriv φ.1 z =
-          ∫ z, g z * transportDeriv (phaseTestMul (E.contDiff_cutoff_snd n) φ).1 z := by
+        transportDeriv φ.val z =
+          ∫ z, g z * transportDeriv (phaseTestMul (E.contDiff_cutoff_snd n) φ).val z := by
     rw [← phaseTestTransport_apply (phaseTestMul _ φ), phaseTestTransport_phaseTestMul_cutoff]
     exact h₁ g (phaseTestTransport φ)
   have h₃ (t : ℝ) : E.cutoffSource hc hm hcm F u n t (E.ofTest φ) =
       F t (E.ofTest (phaseTestMul (E.contDiff_cutoff_snd n) φ)) +
-        ∫ z, c z * E.toL2 (u t) z * (phaseTestMul (E.contDiff_cutoff_snd n) φ).1 z := by
+        ∫ z, c z * E.toL2 (u t) z * (phaseTestMul (E.contDiff_cutoff_snd n) φ).val z := by
     simp only [cutoffSource, add_apply, ContinuousLinearMap.comp_apply, cutoffOp_ofTest,
       PDEResLib.GelfandTriple.j_apply, toGelfandTriple_ι, toL2_ofTest, inner_phaseTestL2]
     congr 1

@@ -1,6 +1,4 @@
-import PDEResLib.Toolkit.FunctionalAnalysis.Duality.GelfandTriple
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.Basic
-import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
 # Abstract linear evolution problems: the setting

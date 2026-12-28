@@ -235,7 +235,7 @@ theorem isSymbolZero_inner_mul_bessel (v : V) (N : ℕ) :
         _ = _ := by rw [hrr, one_mul]
     simp only [hlin, rpowSymbol]
     rw [hreal, Complex.ofReal_mul]
-  show ‖iteratedFDeriv ℝ j
+  change ‖iteratedFDeriv ℝ j
       (fun η : V ↦ ((⟪R • η, v⟫ * (1 + ‖R • η‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) η‖ ≤ _
   rw [hfun]
   exact norm_iteratedFDeriv_mul_le_of_bounds hlinc (contDiff_rpowSymbol' (-1) hε0) j η

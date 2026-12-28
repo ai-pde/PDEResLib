@@ -1,8 +1,5 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.Average
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.K5Bridge
-import Mathlib.Analysis.Convex.Integral
-import Mathlib.Analysis.Convex.Mul
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # The rotation average is bounded in `Hᵏ_w` for radial weights
@@ -198,7 +195,7 @@ theorem integral_integral_rot {G : R3 → ℝ} (hG : Continuous G) (hGc : HasCom
     refine HasCompactSupport.intro ((isCompact_closedBall (0 : R3) R).prod isCompact_univ)
       fun p hp ↦ ?_
     have hp1 : p.1 ∉ Metric.closedBall (0 : R3) R := fun h ↦ hp ⟨h, mem_univ _⟩
-    show G (star (p.2 : R3 →L[ℝ] R3) p.1) = 0
+    change G (star (p.2 : R3 →L[ℝ] R3) p.1) = 0
     exact image_eq_zero_of_notMem_tsupport (star_rot_notMem hR hp1 p.2)
   rw [integral_integral_swap (hF.integrable_of_hasCompactSupport hFc)]
   simp only [integral_comp_rot]

@@ -40,7 +40,7 @@ theorem dXL_ofFn {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {n : ℕ} (r : Fi
     have hD : DifferentiableAt ℝ (iteratedFDeriv ℝ n w) X :=
       (hw.differentiable_iteratedFDeriv (by exact_mod_cast WithTop.coe_lt_top _)) X
     rw [List.ofFn_succ]
-    show fderiv ℝ (PhaseCalc.dXL (List.ofFn fun i ↦ r i.succ) w) X
+    change fderiv ℝ (PhaseCalc.dXL (List.ofFn fun i ↦ r i.succ) w) X
       (EuclideanSpace.single (r 0) 1) = _
     have e : (fun i : Fin n ↦ r i.succ) = Fin.tail r := rfl
     rw [e, hfun, fderiv_continuousMultilinear_apply_const_apply hD, iteratedFDeriv_succ_apply_left]
@@ -92,7 +92,7 @@ theorem pdXV_finsum {ι : Type*} (S : Finset ι) {f : ι → PhaseFn}
 theorem Dab_finsum (B' : Background) (Wt : SpatialWeight) (s : ℝ) {ι : Type*} (S : Finset ι)
     {f : ι → PhaseFn} (hf : ∀ i, PhaseCalc.Sm (f i)) (α β : MI) (X V : Vel 3) :
     B'.Dab Wt s α β (fun X V ↦ ∑ i ∈ S, f i X V) X V = ∑ i ∈ S, B'.Dab Wt s α β (f i) X V := by
-  show _ * pdXV α β _ X V = _
+  change _ * pdXV α β _ X V = _
   rw [pdXV_finsum S hf, Finset.mul_sum]
   rfl
 
@@ -104,15 +104,15 @@ theorem Dab_mulX_eq (B' : Background) (Wt : SpatialWeight) (s : ℝ) {w : Vel 3 
     B'.Dab Wt s α β (mulX w g) X V =
       (Wt.φ X ^ α.abs * dXL (lX α) w X) * B'.Dab Wt s 0 β g X V +
       ∑ j : Fin (partsNR (lX α)).length,
-        (Wt.φ X ^ ((partsNR (lX α))[j.1]).1.length * dXL ((partsNR (lX α))[j.1]).1 w X) *
-          B'.Dab Wt s (cnt ((partsNR (lX α))[j.1]).2) β g X V := by
+        (Wt.φ X ^ ((partsNR (lX α))[j.val]).1.length * dXL ((partsNR (lX α))[j.val]).1 w X) *
+          B'.Dab Wt s (cnt ((partsNR (lX α))[j.val]).2) β g X V := by
   have hev : ∀ (M : List (List (Fin 3) × List (Fin 3))) (F : List (Fin 3) × List (Fin 3) →
       PhaseFn), (M.map F).sum X V = (M.map fun p ↦ F p X V).sum := by
     intro M F
     induction M with
     | nil => rfl
     | cons p M ih => simp only [List.map_cons, List.sum_cons, Pi.add_apply, ih]
-  show Wt.φ X ^ α.abs * B'.Cs s X ^ β.abs * pdXV α β (mulX w g) X V = _
+  change Wt.φ X ^ α.abs * B'.Cs s X ^ β.abs * pdXV α β (mulX w g) X V = _
   rw [pdXV_mulX' hw hg, Pi.add_apply, Pi.add_apply, hev,
     ← Fin.sum_univ_fun_getElem (partsNR (lX α))
       (fun p ↦ mulX (dXL p.1 w) (pdXV (cnt p.2) β g) X V),
@@ -120,8 +120,8 @@ theorem Dab_mulX_eq (B' : Background) (Wt : SpatialWeight) (s : ℝ) {w : Vel 3 
   congr 1
   · simp only [mulX, Dab, MI.abs, Pi.zero_apply, Finset.sum_const_zero, pow_zero]; ring
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
-    obtain ⟨-, h2, -⟩ := partsNR_spec (lX α) _ (List.getElem_mem j.2)
-    have hab : α.abs = ((partsNR (lX α))[j.1]).1.length + (cnt ((partsNR (lX α))[j.1]).2).abs := by
+    obtain ⟨-, h2, -⟩ := partsNR_spec (lX α) _ (List.getElem_mem j.isLt)
+    have hab : α.abs = ((partsNR (lX α))[j.val]).1.length + (cnt ((partsNR (lX α))[j.val]).2).abs := by
       rw [← miabs_cnt, ← miabs_add, h2, cnt_lX]
     simp only [mulX, Dab]
     rw [hab, pow_add]; ring
@@ -183,7 +183,7 @@ theorem pdV_sqrtM1 (B' : Background) (s : ℝ) (j : Fin 3) (X V : Vel 3) :
   have hd := ((((hasFDerivAt_id V).sub_const (B'.Ubar X)).norm_sq.const_mul
     (-(1 / (4 * B'.thetaS s X)))).exp).const_mul (√((2 * π * B'.thetaS s X) ^ (-(3 : ℝ) / 2)))
   simp only [id] at hd
-  show fderiv ℝ (fun W ↦ √(B'.M1 s X W)) V (EuclideanSpace.single j 1) = _
+  change fderiv ℝ (fun W ↦ √(B'.M1 s X W)) V (EuclideanSpace.single j 1) = _
   rw [e, hd.fderiv]
   simp only [smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
     smul_eq_mul, ContinuousLinearMap.id_apply, nsmul_eq_mul, EuclideanSpace.inner_single_right,
@@ -223,7 +223,7 @@ theorem pdV_pdV_sqrtM1 (B' : Background) (s : ℝ) (j : Fin 3) (X V : Vel 3) :
     simp only [Vring, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, PiLp.proj_apply]
     ring
   have hP := hL.fun_mul hS
-  show fderiv ℝ (fun W ↦ -(5 / 6) * (B'.Cs s X)⁻¹ * B'.Vring s X W j * √(B'.M1 s X W)) V
+  change fderiv ℝ (fun W ↦ -(5 / 6) * (B'.Cs s X)⁻¹ * B'.Vring s X W j * √(B'.M1 s X W)) V
     (EuclideanSpace.single j 1) = _
   rw [hP.fderiv]
   simp only [add_apply, smul_apply, smul_eq_mul, hS1,
@@ -478,7 +478,7 @@ theorem ddL_eX_slice {g : PhaseFn} (hg : Sm g) (l : List (Fin 3)) (X V : Vel 3) 
   | nil => rfl
   | cons i l ih =>
     have hfun : (fun Y ↦ ddL (l.map eX) g Y V) = dXL l (fun Y ↦ g Y V) := funext fun Y ↦ ih Y
-    show fderiv ℝ (jt (ddL (l.map eX) g)) (X, V) (eX i) =
+    change fderiv ℝ (jt (ddL (l.map eX) g)) (X, V) (eX i) =
       fderiv ℝ (dXL l fun Y ↦ g Y V) X (EuclideanSpace.single i 1)
     rw [eX, fderiv_jt_apply (hg.ddLs _), hfun, map_zero, add_zero]
 
@@ -615,7 +615,7 @@ theorem LDX.hasFDerivAt {h : PhaseFn} (hh : LDX h) (X : Vel 3) :
   have hdd : ∀ Y W (k : Fin 3), fderiv ℝ (fun Z ↦ h Z W) Y (EuclideanSpace.single k 1) =
       PhaseCalc.dd (eX k) h Y W := by
     intro Y W k
-    show _ = fderiv ℝ (jt h) (Y, W) (eX k)
+    change _ = fderiv ℝ (jt h) (Y, W) (eX k)
     rw [eX, fderiv_jt_apply hj, map_zero, add_zero]
   set bound : Vel 3 → ℝ := fun W ↦ (∑ k, C k) * (1 + ‖W‖ ^ 2) ^ (-(4 : ℝ) / 2)
   refine hasFDerivAt_integral_of_dominated_of_fderiv_le (𝕜 := ℝ) (bound := bound)
@@ -659,7 +659,7 @@ theorem LDX.fderiv_apply {h : PhaseFn} (hh : LDX h) (X y : Vel 3) :
   have hdd : ∀ Y W (k : Fin 3), fderiv ℝ (fun Z ↦ h Z W) Y (EuclideanSpace.single k 1) =
       PhaseCalc.dd (eX k) h Y W := by
     intro Y W k
-    show _ = fderiv ℝ (jt h) (Y, W) (eX k)
+    change _ = fderiv ℝ (jt h) (Y, W) (eX k)
     rw [eX, fderiv_jt_apply hj, map_zero, add_zero]
   have hint : ∀ k : Fin 3, Integrable (fun W ↦ fderiv ℝ (fun Z ↦ h Z W) X
       (EuclideanSpace.single k 1)) := fun k ↦ by
@@ -723,7 +723,7 @@ theorem LDX.dXL_Iv {h : PhaseFn} (hh : LDX h) (l : List (Fin 3)) :
   | nil => rfl
   | cons i l ih =>
     funext X
-    show fderiv ℝ (dXL l (Iv h)) X (EuclideanSpace.single i 1) = _
+    change fderiv ℝ (dXL l (Iv h)) X (EuclideanSpace.single i 1) = _
     rw [ih, (hh.ddLs l).fderiv_apply]
     simp only [PiLp.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
       Finset.mem_univ, ite_true]
@@ -929,7 +929,7 @@ open PhaseCalc
 (EuclideanSpace.single j 1)`. -/
 theorem dd_eV_eq {g : PhaseFn} (hg : Sm g) (j : Fin 3) (X W : Vel 3) :
     PhaseCalc.dd (eV j) g X W = fderiv ℝ (g X) W (EuclideanSpace.single j 1) := by
-  show fderiv ℝ (jt g) (X, W) (eV j) = _
+  change fderiv ℝ (jt g) (X, W) (eV j) = _
   rw [eV, fderiv_jt_apply hg, map_zero, zero_add]
 
 /-- `cnt [j]` equals `Pi.single j 1`. -/
@@ -1184,8 +1184,8 @@ theorem coef_split (B' : Background) (Wt : SpatialWeight) {s : ℝ} (hs : 0 ≤ 
     {f : PhaseFn} (hf : IsPhaseRegular η f) (i : Fin 5) (l : List (Fin 3)) (X : Vel 3) :
     Wt.φ X ^ l.length * dXL l (Iv fun Y W ↦ f Y W * B'.basis i s Y W) X =
       (∫ W, B'.Dab Wt s (cnt l) 0 f X W * B'.basis i s X W) +
-      ∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-        B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (B'.basis i s) X W := by
+      ∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X W *
+        B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (B'.basis i s) X W := by
   have hfS : Sm f := hf.1
   have hΦ := sm_basis B' i s
   have hL := LDX_basis B' Wt i hs hf
@@ -1196,13 +1196,13 @@ theorem coef_split (B' : Background) (Wt : SpatialWeight) {s : ℝ} (hs : 0 ≤ 
     have h := integrable_Dab_mul B' Wt hs hf i X (cnt l) 0
     simpa only [hD0] using h
   have i2 : Integrable (fun W ↦ ∑ j : Fin (partsNR l).length,
-      B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-        B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (B'.basis i s) X W) :=
+      B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X W *
+        B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (B'.basis i s) X W) :=
     integrable_finsetSum _ fun j _ ↦ integrable_Dab_mul B' Wt hs hf i X _ _
   have hS : Sm (fun Y W ↦ f Y W * B'.basis i s Y W) := hfS.mul hΦ
   rw [← integral_add i1 i2]
   refine integral_congr_ae (Filter.Eventually.of_forall fun W ↦ ?_)
-  show Wt.φ X ^ l.length * ddL (l.map eX) (fun Y W ↦ f Y W * B'.basis i s Y W) X W = _
+  change Wt.φ X ^ l.length * ddL (l.map eX) (fun Y W ↦ f Y W * B'.basis i s Y W) X W = _
   have hfW := contDiff_sliceX hfS W
   have hGW := contDiff_sliceX hΦ W
   rw [ddL_eX_slice hS]
@@ -1215,7 +1215,7 @@ theorem coef_split (B' : Background) (Wt : SpatialWeight) {s : ℝ} (hs : 0 ≤ 
   · simp only [Dab, miabs_cnt, miabs_zero, pow_zero, mul_one, ← dXL_slice_eq hfS l X W]
     ring
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
-    have hc := cnt_le_of_parts (List.getElem_mem j.2)
+    have hc := cnt_le_of_parts (List.getElem_mem j.isLt)
     simp only [Dab, miabs_zero, pow_zero, mul_one, ← dXL_slice_eq hfS _ X W,
       ← dXL_slice_eq hΦ _ X W]
     rw [← hc, pow_add]
@@ -1238,39 +1238,39 @@ theorem coef_rest_le (B' : Background) (Wt : SpatialWeight) (s : ℝ) (f : Phase
     (hK : ∀ p ∈ miPairs n, ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (B'.basis i s) X V ^ 2) ≤
       ENNReal.ofReal K) :
     ENNReal.ofReal ((∫ W, ∑ j : Fin (partsNR l).length,
-        B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-          B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (B'.basis i s) X W) ^ 2) ≤
+        B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X W *
+          B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (B'.basis i s) X W) ^ 2) ≤
       ENNReal.ofReal (4 ^ l.length * K) * ∑ p ∈ miPairs (l.length - 1),
         ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2) := by
   set T := ∑ p ∈ miPairs (l.length - 1), ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2)
   refine (ofReal_sq_integral_sum_le Finset.univ _ _
     (fun j ↦ cont_Dab_slice B' Wt s _ 0 hfS X) (fun j ↦ cont_Dab_slice B' Wt s _ 0 hΦ X)).trans ?_
   have hA : ∀ j : Fin (partsNR l).length, ∫⁻ V, ENNReal.ofReal
-      (B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X V ^ 2) ≤ T := by
+      (B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X V ^ 2) ≤ T := by
     intro j
-    obtain ⟨-, -, h3⟩ := partsNR_spec l _ (List.getElem_mem j.2)
-    have hmem : (cnt (partsNR l)[j.1].1, (0 : MI)) ∈ miPairs (l.length - 1) := by
+    obtain ⟨-, -, h3⟩ := partsNR_spec l _ (List.getElem_mem j.isLt)
+    have hmem : (cnt (partsNR l)[j.val].1, (0 : MI)) ∈ miPairs (l.length - 1) := by
       refine mem_miPairs.2 ?_
       rw [miabs_zero, miabs_cnt]; omega
     have h := Finset.single_le_sum (f := fun p : MI × MI ↦ ∫⁻ V,
       ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2)) (fun _ _ ↦ zero_le) hmem
     exact h
   have hB : ∀ j : Fin (partsNR l).length, ∫⁻ V, ENNReal.ofReal
-      (B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (B'.basis i s) X V ^ 2) ≤ ENNReal.ofReal K := by
+      (B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (B'.basis i s) X V ^ 2) ≤ ENNReal.ofReal K := by
     intro j
-    have hc := cnt_le_of_parts (List.getElem_mem j.2)
-    have hmem : (cnt (partsNR l)[j.1].2, (0 : MI)) ∈ miPairs n := by
+    have hc := cnt_le_of_parts (List.getElem_mem j.isLt)
+    have hmem : (cnt (partsNR l)[j.val].2, (0 : MI)) ∈ miPairs n := by
       refine mem_miPairs.2 ?_
-      show (cnt (partsNR l)[j.1].2).abs + MI.abs 0 ≤ n
+      change (cnt (partsNR l)[j.val].2).abs + MI.abs 0 ≤ n
       rw [miabs_zero]; omega
-    exact hK (cnt (partsNR l)[j.1].2, 0) hmem
+    exact hK (cnt (partsNR l)[j.val].2, 0) hmem
   have hN : (partsNR l).length * (partsNR l).length ≤ 4 ^ l.length := by
     have h := length_partsNR l
     rw [show 4 ^ l.length = 2 ^ l.length * 2 ^ l.length by rw [← mul_pow]; norm_num]
     exact Nat.mul_le_mul (by omega) (by omega)
   calc (Finset.univ.card : ℝ≥0∞) * ∑ j : Fin (partsNR l).length, (∫⁻ V, ENNReal.ofReal
-        (B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X V ^ 2)) * ∫⁻ V, ENNReal.ofReal
-        (B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (B'.basis i s) X V ^ 2)
+        (B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X V ^ 2)) * ∫⁻ V, ENNReal.ofReal
+        (B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (B'.basis i s) X V ^ 2)
       ≤ ((partsNR l).length : ℝ≥0∞) * ∑ _j : Fin (partsNR l).length, T * ENNReal.ofReal K := by
         rw [Finset.card_univ, Fintype.card_fin]
         gcongr with j
@@ -1342,16 +1342,16 @@ theorem comm_expand (B' : Background) (Wt : SpatialWeight) {s : ℝ} (hs : 0 ≤
     {f : PhaseFn} (hf : IsPhaseRegular η f) (α β : MI) (X V : Vel 3) :
     B'.Dab Wt s α β (B'.projMacro s f) X V - B'.projMacro s (B'.Dab Wt s α β f) X V =
       (∑ i, (∫ W, ∑ j : Fin (partsNR (lX α)).length,
-          B'.Dab Wt s (cnt (partsNR (lX α))[j.1].1) 0 f X W *
-            B'.Dab Wt s (cnt (partsNR (lX α))[j.1].2) 0 (B'.basis i s) X W) *
+          B'.Dab Wt s (cnt (partsNR (lX α))[j.val].1) 0 f X W *
+            B'.Dab Wt s (cnt (partsNR (lX α))[j.val].2) 0 (B'.basis i s) X W) *
           B'.Dab Wt s 0 β (B'.basis i s) X V) +
       ((∑ q : Fin 5 × Fin (partsNR (lX α)).length,
-        ((∫ W, B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].1) 0 f X W * B'.basis q.1 s X W) +
-          ∫ W, ∑ j : Fin (partsNR (partsNR (lX α))[q.2.1].1).length,
-            B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.1].1)[j.1].1) 0 f X W *
-              B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.1].1)[j.1].2) 0
+        ((∫ W, B'.Dab Wt s (cnt (partsNR (lX α))[q.2.val].1) 0 f X W * B'.basis q.1 s X W) +
+          ∫ W, ∑ j : Fin (partsNR (partsNR (lX α))[q.2.val].1).length,
+            B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.val].1)[j.val].1) 0 f X W *
+              B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.val].1)[j.val].2) 0
                 (B'.basis q.1 s) X W) *
-          B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].2) β (B'.basis q.1 s) X V) +
+          B'.Dab Wt s (cnt (partsNR (lX α))[q.2.val].2) β (B'.basis q.1 s) X V) +
        (∑ i, (∫ W, B'.Dab Wt s α 0 f X W * B'.basis i s X W) *
           B'.Dab Wt s 0 β (B'.basis i s) X V -
         ∑ i, (∫ W, B'.Dab Wt s α β f X W * B'.basis i s X W) * B'.basis i s X V)) := by
@@ -1367,7 +1367,7 @@ theorem comm_expand (B' : Background) (Wt : SpatialWeight) {s : ℝ} (hs : 0 ≤
   rw [← length_lX α] at *
   simp_rw [hsplit]
   rw [cnt_lX]
-  show _ - ∑ i, (∫ W, B'.Dab Wt s α β f X W * B'.basis i s X W) * B'.basis i s X V = _
+  change _ - ∑ i, (∫ W, B'.Dab Wt s α β f X W * B'.basis i s X W) * B'.basis i s X V = _
   rw [Fintype.sum_prod_type]
   simp only [add_mul, Finset.sum_add_distrib]
   ring

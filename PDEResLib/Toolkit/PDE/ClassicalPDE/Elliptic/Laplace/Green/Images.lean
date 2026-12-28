@@ -195,12 +195,12 @@ theorem IsDirichletGreenFunction.reflect {D P : Set E} (hD : IsOpen D) (hP : IsO
     ring
   · -- the singular decomposition
     intro x hx hxy
-    show G x y - G x (R y) = fundamentalSolution (x - y) + (H x - G x (R y))
+    change G x y - G x (R y) = fundamentalSolution (x - y) + (H x - G x (R y))
     rw [hHeq x (hclS hx) hxy]
     ring
   · -- boundary values
     intro x hx
-    show G x y - G x (R y) = 0
+    change G x y - G x (R y) = 0
     rcases frontier_inter_subset D P hx with ⟨hxD, _⟩ | ⟨_, hxP⟩
     · rw [hHb x hxD, hH₂b x hxD, sub_zero]
     · rw [← hsym x y, hfix x hxP, sub_self]

@@ -1,7 +1,6 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Ode
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Speed
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Orbit
 
 /-!
 # Orbits of radial test fields as smooth functions of `(s, X)`
@@ -248,7 +247,7 @@ theorem isRadialMacro_repr (hk : 2 ≤ k) (x : XC (w.par η ϖ hϖ) (2 * k)) :
         ((continuous_fst.comp (continuous_snd.comp hc)).prodMk
           (continuous_snd.comp (continuous_snd.comp hc)))
   · rw [repr_ofRad hk]
-    exact isRadialMacro_st5ToMacro W.2.2.2
+    exact isRadialMacro_st5ToMacro W.property.2.2
 
 /-! ### Compact support on bounded time intervals -/
 
@@ -267,7 +266,7 @@ theorem orbitFn_eq_zero_far (hk : 4 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ
     (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {h : radialTest} {ε : ℕ → ℝ} (hε : EpsOK w η hϖ h ε)
     (T₀ : ℝ) : ∃ R : ℝ, ∀ s ∈ Icc (-T₀) T₀, ∀ X : R3, R < ‖X‖ →
       orbitFn w η hϖ k T ψ ε h s X = 0 := by
-  obtain ⟨ρ, -, hρ⟩ := h.2.2.1.exists_pos_le_norm
+  obtain ⟨ρ, -, hρ⟩ := h.property.2.1.exists_pos_le_norm
   have hρ' : ∀ X : R3, ρ < ‖X‖ → (h : R3 → St5) X = 0 := fun X hX ↦ hρ X hX.le
   have hu := (contDiff_orbitFn (by omega) hT hgen hψ hψ1 hψ0 hε).of_le
     (show (1 : WithTop ℕ∞) ≤ ∞ by exact_mod_cast le_top)

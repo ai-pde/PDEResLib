@@ -1,6 +1,3 @@
-import Mathlib.Analysis.Normed.Group.Quotient
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Topology.Algebra.Module.LinearPMap
 import Mathlib.MeasureTheory.Function.L2Space
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv

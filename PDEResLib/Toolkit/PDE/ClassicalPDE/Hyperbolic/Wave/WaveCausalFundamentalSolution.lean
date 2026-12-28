@@ -1,8 +1,4 @@
 import Mathlib.Analysis.Distribution.Support
-import Mathlib.Analysis.Distribution.TemperedDistribution
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 
@@ -286,7 +282,7 @@ theorem isVanishingOn_spacetime_neg {E : ℝ → 𝓢'(V, ℂ)} (hE : ∀ t, t �
   intro Φ hΦ
   unfold spacetime
   refine integral_eq_zero_of_ae (ae_of_all _ fun t ↦ ?_)
-  show E t (sliceSchwartz Φ t) = 0
+  change E t (sliceSchwartz Φ t) = 0
   rcases le_or_gt t 0 with ht | ht
   · rw [hE t ht]; rfl
   · rw [sliceSchwartz_eq_zero (fun x ↦ ?_), map_zero]
@@ -485,7 +481,7 @@ theorem integral_radial_mul_eq_integral_dimShiftTest {d : ℕ} (hd : 1 ≤ d) (u
     _ = ∫ x : EuclideanSpace ℝ (Fin d), u ‖x‖ * dimShiftTest d φ x := by
         congr 1
         funext x
-        show u ‖x‖ * ((c : ℂ) * ((‖x‖ ^ 2 : ℝ) : ℂ) * φ₀ ‖x‖) = _
+        change u ‖x‖ * ((c : ℂ) * ((‖x‖ ^ 2 : ℝ) : ℂ) * φ₀ ‖x‖) = _
         rw [dimShiftTest_apply, hprof (extendZero d x), norm_extendZero, hc]
 
 /-! ### The Fourier-side recurrence (step (9) of the source) -/

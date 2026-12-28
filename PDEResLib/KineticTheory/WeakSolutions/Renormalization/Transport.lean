@@ -35,28 +35,28 @@ theorem contDiff_one : ContDiff ℝ 1 R.toFun := by
 
 /-- **Transport cancellation on tests**: `∫ (v·∇ₓ φ) β'(φ) = ∫ v·∇ₓ β(φ) = 0`. -/
 theorem integral_transportDeriv_mul_derivFun (φ : phaseTestFunctions d) :
-    ∫ z, transportDeriv φ.1 z * R.derivFun (φ.1 z) = 0 := by
-  have hm : Continuous (fun z ↦ transportDeriv φ.1 z * R.derivFun (φ.1 z)) :=
-    φ.2.transportDeriv.1.continuous.mul (R.lipschitzWith.continuous.comp φ.2.1.continuous)
-  have hI : Integrable (fun z ↦ transportDeriv φ.1 z * R.derivFun (φ.1 z))
+    ∫ z, transportDeriv φ.val z * R.derivFun (φ.val z) = 0 := by
+  have hm : Continuous (fun z ↦ transportDeriv φ.val z * R.derivFun (φ.val z)) :=
+    φ.property.transportDeriv.1.continuous.mul (R.lipschitzWith.continuous.comp φ.property.1.continuous)
+  have hI : Integrable (fun z ↦ transportDeriv φ.val z * R.derivFun (φ.val z))
       ((volume : Measure (Vel d)).prod volume) :=
-    hm.integrable_of_hasCompactSupport φ.2.transportDeriv.2.mul_right
-  change ∫ z, transportDeriv φ.1 z * R.derivFun (φ.1 z)
+    hm.integrable_of_hasCompactSupport φ.property.transportDeriv.2.mul_right
+  change ∫ z, transportDeriv φ.val z * R.derivFun (φ.val z)
     ∂((volume : Measure (Vel d)).prod volume) = 0
   rw [integral_prod_symm _ hI]
   refine integral_eq_zero_of_ae (ae_of_all _ fun v ↦ ?_)
-  let f (x : Vel d) := φ.1 (x, v)
+  let f (x : Vel d) := φ.val (x, v)
   let u := R.toFun ∘ f
-  have hf : ContDiff ℝ 1 f := (φ.2.1.of_le (by simp)).comp (contDiff_id.prodMk contDiff_const)
+  have hf : ContDiff ℝ 1 f := (φ.property.1.of_le (by simp)).comp (contDiff_id.prodMk contDiff_const)
   have hu : ContDiff ℝ 1 u := R.contDiff_one.comp hf
   have hc : HasCompactSupport u := by
-    refine HasCompactSupport.intro (φ.2.2.isCompact.image continuous_fst) fun x hx ↦ ?_
-    have hw : φ.1 (x, v) = 0 := by
+    refine HasCompactSupport.intro (φ.property.2.isCompact.image continuous_fst) fun x hx ↦ ?_
+    have hw : φ.val (x, v) = 0 := by
       apply Function.notMem_support.mp
       exact fun hz ↦ hx ⟨(x, v), subset_tsupport _ hz, rfl⟩
     simp only [u, Function.comp_apply, f, hw, R.toFun_zero]
   have hDeriv (x : Vel d) :
-      fderiv ℝ u x v = transportDeriv φ.1 (x, v) * R.derivFun (φ.1 (x, v)) := by
+      fderiv ℝ u x v = transportDeriv φ.val (x, v) * R.derivFun (φ.val (x, v)) := by
     rw [((R.hasDerivAt (f x)).comp_hasFDerivAt x
       ((hf.differentiable (by norm_num)) x).hasFDerivAt).fderiv]
     simp only [smul_apply, smul_eq_mul, transportDeriv, f]

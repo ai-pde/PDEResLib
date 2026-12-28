@@ -235,7 +235,7 @@ theorem IsSolutionOn.pointwise_eq_on_cone {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
     simp only [e1, e2, Vt, hcl U₁ t x (hd₁ t), hcl U₂ t x (hd₂ t)]
     rw [← map_sum, ← map_add, ← map_add, diff_identity, map_zero]
   have h0' : ∀ x : Sp n, ‖x - x₀‖ ≤ R → V 0 x = 0 := fun x hx ↦ by
-    show eL (U₁ 0 x - U₂ 0 x) = 0
+    change eL (U₁ 0 x - U₂ 0 x) = 0
     rw [show U₁ 0 x = U₂ 0 x from h0 x hx, sub_self, map_zero]
   intro p hp
   have hV := eq_zero_on_cone (A := A) (B := B) (U := V) (Ut := Vt) (x₀ := x₀) hc hT hcT

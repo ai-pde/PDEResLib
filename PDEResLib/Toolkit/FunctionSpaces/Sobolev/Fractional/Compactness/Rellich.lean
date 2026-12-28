@@ -246,7 +246,7 @@ theorem exists_measurable_index {N : ℕ} (A : Fin N → Set α) (hA : ∀ i, Me
     (measurable_from_nat (f := fun k : ℕ ↦ (⟨min k N, by omega⟩ : Fin (N + 1)))).comp
       (measurable_find hP hm), ?_⟩
   rintro x ⟨i, hi⟩
-  have hlt : Nat.find (hP x) < N := (Nat.find_min' (hP x) (Or.inr ⟨i.2, hi⟩)).trans_lt i.2
+  have hlt : Nat.find (hP x) < N := (Nat.find_min' (hP x) (Or.inr ⟨i.isLt, hi⟩)).trans_lt i.isLt
   obtain h | ⟨h, hx⟩ := Nat.find_spec (hP x)
   · omega
   · exact ⟨⟨_, h⟩, hx, Fin.ext (by simp [min_eq_left hlt.le])⟩
@@ -495,9 +495,9 @@ theorem MemWkp.exists_subseq_tendsto_of_totallyBounded {P : (E → F) → Prop}
   have hc : ∀ j : Fin (k + 1), IsCompact (closure {u : Lp (E [×j]→L[ℝ] F) p (μ.restrict Ω) |
       ∃ f : E → F, MemWkp μ Ω p k f ∧ P f ∧
         u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f}) := fun j ↦
-    (hT j (Nat.lt_succ_iff.1 j.2)).closure.isCompact_of_isClosed isClosed_closure
+    (hT j (Nat.lt_succ_iff.1 j.isLt)).closure.isCompact_of_isClosed isClosed_closure
   set a : ℕ → ∀ j : Fin (k + 1), Lp (E [×j]→L[ℝ] F) p (μ.restrict Ω) := fun n j ↦
-    ((hf n).memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.2)).toLp _ with ha
+    ((hf n).memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.isLt)).toLp _ with ha
   obtain ⟨b, -, φ, hφ, hlim⟩ := (isCompact_univ_pi hc).tendsto_subseq (x := a) fun n j _ ↦
     subset_closure ⟨f n, hf n, hP n, MemLp.coeFn_toLp _⟩
   refine ⟨φ, hφ, fun j hj ↦ ⟨b ⟨j, Nat.lt_succ_of_le hj⟩, Lp.memLp _, ?_⟩⟩

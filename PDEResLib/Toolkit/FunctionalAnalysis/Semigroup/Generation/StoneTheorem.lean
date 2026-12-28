@@ -1,9 +1,6 @@
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic.Module
 
 /-!
 # Stone's theorem for skew-symmetric operators on a real Hilbert space
@@ -463,7 +460,7 @@ theorem dense_domain : Dense (D : Set E) := by
   set z := resolventD hA hR 1 one_ne_zero y with hz
   have hy' : (1 : ℝ) • (z : E) - A z = y := shift_resolventD hA hR one_ne_zero y
   rw [one_smul] at hy'
-  have h0 : ⟪(z : E), y⟫_ℝ = 0 := hy z z.2
+  have h0 : ⟪(z : E), y⟫_ℝ = 0 := hy z z.property
   rw [← hy', inner_sub_right, hA.inner_self', sub_zero, real_inner_self_eq_norm_sq] at h0
   have hz0 : (z : E) = 0 := by
     have := pow_eq_zero_iff (n := 2) two_ne_zero |>.mp h0
@@ -725,7 +722,7 @@ theorem limit_mem (t : ℝ) (z : D) : ∃ hz : S t z ∈ D, A ⟨S t z, hz⟩ = 
     rw [hu, ← resolvent_apply, resolvent_limit hA hR hS one_ne_zero, resolvent_shift]
   have hu2 : (1 : ℝ) • (u : E) - A u = S t ((1 : ℝ) • (z : E) - A z) :=
     shift_resolventD hA hR one_ne_zero _
-  have hmem : S t z ∈ D := by rw [← hu1]; exact u.2
+  have hmem : S t z ∈ D := by rw [← hu1]; exact u.property
   refine ⟨hmem, ?_⟩
   have heq : (⟨S t z, hmem⟩ : D) = u := Subtype.ext hu1.symm
   rw [heq]

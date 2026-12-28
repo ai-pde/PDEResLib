@@ -119,7 +119,7 @@ theorem primExp_sub_le_df {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (s : ℝ) :
 /-- `ε_s^p = δ^p e^{−pωs}`. -/
 theorem eps_rpow_eq_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ) (p s : ℝ) :
     (B'.eps Q δ s) ^ p = δ ^ p * Real.exp (-(p * omega Q.γ B'.r * s)) := by
-  show (δ * Real.exp (-(omega Q.γ B'.r * s))) ^ p = _
+  change (δ * Real.exp (-(omega Q.γ B'.r * s))) ^ p = _
   rw [Real.mul_rpow hδ.le (Real.exp_pos _).le, ← Real.exp_mul]
   congr 2; ring
 
@@ -127,7 +127,7 @@ theorem eps_rpow_eq_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ
 theorem Rs_rpow_eq_df (B' : Background) (q s : ℝ) :
     B'.Rs s ^ q = B'.R0 ^ q * Real.exp (q / B'.r * s) := by
   have hR : 0 ≤ B'.R0 := by linarith [B'.one_le_R0]
-  show (B'.R0 * Real.exp (s / B'.r)) ^ q = _
+  change (B'.R0 * Real.exp (s / B'.r)) ^ q = _
   rw [Real.mul_rpow hR (Real.exp_pos _).le, ← Real.exp_mul]
   congr 2; ring
 

@@ -1,9 +1,6 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Basic
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.ClosedOperatorIntegral
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Contraction.SemigroupGenerator
 import Mathlib.Topology.Algebra.Module.LinearPMap
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # The generator of a `C₀`-semigroup
@@ -101,10 +98,10 @@ def generator : X →ₗ.[𝕜] X where
   toFun :=
     { toFun := fun x ↦ limUnder (𝓝[>] (0 : ℝ)) (fun h : ℝ ↦ h⁻¹ • (T h (x : X) - x))
       map_add' := fun x x' ↦
-        ((hasGenAt_limUnder T (x + x').2).unique
-          ((hasGenAt_limUnder T x.2).add (hasGenAt_limUnder T x'.2)))
+        ((hasGenAt_limUnder T (x + x').property).unique
+          ((hasGenAt_limUnder T x.property).add (hasGenAt_limUnder T x'.property)))
       map_smul' := fun c x ↦
-        ((hasGenAt_limUnder T (c • x).2).unique ((hasGenAt_limUnder T x.2).smul c)) }
+        ((hasGenAt_limUnder T (c • x).property).unique ((hasGenAt_limUnder T x.property).smul c)) }
 
 /-- `T.generator.domain` equals `T.generatorDomain`. -/
 @[simp] theorem generator_domain : T.generator.domain = T.generatorDomain := rfl
@@ -119,7 +116,7 @@ theorem mem_domain_of_hasGenAt {x y : X} (h : T.HasGenAt x y) : x ∈ T.generato
 
 /-- The infinitesimal generator takes `x` to `T.generator x`. -/
 theorem hasGenAt_generator (x : T.generator.domain) : T.HasGenAt x (T.generator x) :=
-  hasGenAt_limUnder T x.2
+  hasGenAt_limUnder T x.property
 
 /-- If `x ∈ T.generator.domain` and the infinitesimal generator takes `x` to `y`, then
 `T.generator ⟨x, hx⟩` equals `y`. -/
@@ -134,7 +131,7 @@ theorem HasGenAt.apply {x y : X} (h : T.HasGenAt x y) {t : ℝ} (ht : 0 ≤ t) :
     ((T t).continuous.tendsto y).comp h
   refine hc.congr' (eventually_nhdsWithin_of_forall fun r hr ↦ ?_)
   have hr' : 0 ≤ r := le_of_lt hr
-  show T t (r⁻¹ • (T r x - x)) = r⁻¹ • (T r (T t x) - T t x)
+  change T t (r⁻¹ • (T r x - x)) = r⁻¹ • (T r (T t x) - T t x)
   rw [ContinuousLinearMap.map_smul_of_tower, _root_.map_sub, ← map_add_apply T ht hr',
     ← map_add_apply T hr' ht, add_comm t r]
 
@@ -146,7 +143,7 @@ theorem apply_mem_domain {x : X} (hx : x ∈ T.generator.domain) {t : ℝ} (ht :
 
 /-- `A T t x = T t A x` for `x ∈ D(A)`. -/
 theorem generator_apply_apply (x : T.generator.domain) {t : ℝ} (ht : 0 ≤ t) :
-    T.generator ⟨T t x, T.apply_mem_domain x.2 ht⟩ = T t (T.generator x) :=
+    T.generator ⟨T t x, T.apply_mem_domain x.property ht⟩ = T t (T.generator x) :=
   T.generator_eq_of_hasGenAt _ ((T.hasGenAt_generator x).apply T ht)
 
 /-- Right derivative of `s ↦ T s x` at `t ≥ 0`. -/
@@ -274,7 +271,7 @@ private theorem hasGenAt_integral (x : X) {t : ℝ} (ht : 0 ≤ t) :
   have hadj2 := intervalIntegral.integral_add_adjacent_intervals
     (T.intervalIntegrable_apply le_rfl ht x)
     (T.intervalIntegrable_apply (a := t) (b := t + h) ht (by linarith) x)
-  show h⁻¹ • (∫ s in t..t + h, T s x) - h⁻¹ • (∫ s in (0 : ℝ)..0 + h, T s x) =
+  change h⁻¹ • (∫ s in t..t + h, T s x) - h⁻¹ • (∫ s in (0 : ℝ)..0 + h, T s x) =
     h⁻¹ • (T h (∫ s in (0 : ℝ)..t, T s x) - ∫ s in (0 : ℝ)..t, T s x)
   rw [hcomm, zero_add, ← smul_sub]
   congr 1
@@ -303,7 +300,7 @@ theorem dense_domain : Dense (T.generator.domain : Set X) := by
   have h0 := T.tendsto_avg x le_rfl
   rw [T.map_zero_apply] at h0
   refine mem_closure_of_tendsto h0 (eventually_nhdsWithin_of_forall fun h hh ↦ ?_)
-  show h⁻¹ • (∫ s in (0 : ℝ)..0 + h, T s x) ∈ T.generator.domain
+  change h⁻¹ • (∫ s in (0 : ℝ)..0 + h, T s x) ∈ T.generator.domain
   rw [zero_add, RCLike.real_smul_eq_coe_smul (K := 𝕜)]
   exact T.generator.domain.smul_mem _ (T.integral_mem_domain x (le_of_lt hh))
 
@@ -320,7 +317,7 @@ theorem isClosed_generator : T.generator.IsClosed := by
     refine this.congr fun y ↦ intervalIntegral.integral_congr fun s hs ↦ ?_
     rw [uIcc_of_le ht] at hs
     simp only [max_eq_left hs.1]
-  show IsClosed (T.generator.graph : Set (X × X))
+  change IsClosed (T.generator.graph : Set (X × X))
   refine isClosed_of_closure_subset fun q hq ↦ ?_
   have key : ∀ t, 0 ≤ t → T t q.1 - q.1 = ∫ s in (0 : ℝ)..t, T s q.2 := by
     intro t ht
@@ -329,14 +326,14 @@ theorem isClosed_generator : T.generator.IsClosed := by
         ((hint t ht).comp continuous_snd)
     refine hcl.closure_subset_iff.2 (fun p hp ↦ ?_) hq
     obtain ⟨y, hy1, hy2⟩ := (LinearPMap.mem_graph_iff _).1 hp
-    show T t p.1 - p.1 = ∫ s in (0 : ℝ)..t, T s p.2
+    change T t p.1 - p.1 = ∫ s in (0 : ℝ)..t, T s p.2
     rw [← hy1, ← hy2]
     exact T.sub_eq_integral y ht
   have hgen : T.HasGenAt q.1 q.2 := by
     have h0 := T.tendsto_avg q.2 le_rfl
     rw [T.map_zero_apply] at h0
     refine h0.congr' (eventually_nhdsWithin_of_forall fun r hr ↦ ?_)
-    show r⁻¹ • ∫ s in (0 : ℝ)..0 + r, T s q.2 = r⁻¹ • (T r q.1 - q.1)
+    change r⁻¹ • ∫ s in (0 : ℝ)..0 + r, T s q.2 = r⁻¹ • (T r q.1 - q.1)
     rw [zero_add, key r (le_of_lt hr)]
   exact (LinearPMap.mem_graph_iff _).2
     ⟨⟨q.1, T.mem_domain_of_hasGenAt hgen⟩, rfl, T.generator_eq_of_hasGenAt _ hgen⟩

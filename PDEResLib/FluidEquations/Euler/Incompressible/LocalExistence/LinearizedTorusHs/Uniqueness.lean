@@ -75,8 +75,8 @@ theorem linEuler_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : ℝ}
       simp only [hg_def, linEulerRhs]
       rw [sub_sub_sub_cancel_right, ← map_sub, ← map_sub]
       rfl
-    have hv := (mem_solenoidal.mp (v τ).2)
-    have hwσ : w τ ∈ solenoidal d s := (u₁ τ - u₂ τ).2
+    have hv := (mem_solenoidal.mp (v τ).property)
+    have hwσ : w τ ∈ solenoidal d s := (u₁ τ - u₂ τ).property
     rw [hgτ]
     exact re_inner_leray_transport_self hs hv.1 hv.2 (mem_solenoidal.mp hwσ).2
   have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm 0 hg hprim

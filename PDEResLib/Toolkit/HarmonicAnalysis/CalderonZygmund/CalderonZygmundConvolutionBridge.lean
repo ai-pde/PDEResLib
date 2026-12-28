@@ -1,7 +1,4 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
-import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareL2
-import Mathlib.MeasureTheory.Group.LIntegral
 
 /-!
 # Convolution with a bounded kernel and the convolution theorem (Calderón–Zygmund bridge)

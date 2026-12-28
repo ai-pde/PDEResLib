@@ -1,17 +1,5 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Main
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.FiniteSpeedLE
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.RangeLE
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Stability.CompactPerturbation
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Stability.DissipativeCompact
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Spectral.Bridge
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Perturbation.Bounded
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generation.LumerPhillips
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Spectral.Inclusion
-import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import PDEResLib.Toolkit.ODE.Inequalities.GronwallInequalities
-import Mathlib.Analysis.Normed.Group.Quotient
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
 
 /-!
 # Semigroup of `L_E`: conjugation and generation (BCGJVY §4.3, Proposition 4.7)
@@ -59,7 +47,7 @@ theorem addBounded_addBounded_neg {E : Type*} [NormedAddCommGroup E] [NormedSpac
     (A : E →ₗ.[ℂ] E) (K : E →L[ℂ] E) :
     C0Semigroup.addBounded (C0Semigroup.addBounded A (-K)) K = A := by
   refine LinearPMap.ext rfl fun x hx hx' ↦ ?_
-  show A ⟨x, hx'⟩ + (-K) x + K x = A ⟨x, hx'⟩
+  change A ⟨x, hx'⟩ + (-K) x + K x = A ⟨x, hx'⟩
   simp
 
 /-- If `A = B`, then there exists `y : B.domain` such that `(y : E)` equals `x` and `B y` equals
@@ -178,7 +166,7 @@ theorem cjRad_cjRad (W : radialTest) : cjRad (cjRad W) = W :=
 
 /-- `cjRad (LERad P W)` equals `LERad P (cjRad W)`. -/
 theorem cjRad_LERad (W : radialTest) : cjRad (LERad P W) = LERad P (cjRad W) :=
-  Subtype.ext (LE_cjF P (W.2.1.differentiable (by simp))).symm
+  Subtype.ext (LE_cjF P (W.property.1.differentiable (by simp))).symm
 
 /-- Conjugation on the pre-Hilbert space of radial test fields (an additive isometry). -/
 def cjPre (p : XPar) (n : ℕ) : PreX p n →+ PreX p n where
@@ -195,7 +183,7 @@ theorem norm_cjPre {p : XPar} {n : ℕ} (W : PreX p n) : ‖cjPre p n W‖ = ‖
   have h2 : ‖cjPre p n W‖ ^ 2 = ‖W‖ ^ 2 := by
     rw [h, h]
     change RCLike.re (xInner p.φ1 p.η p.ϖ n (cjF _) (cjF _)) = _
-    rw [xInner_cjF _ _ _ _ (show radialTest from W).2.1 (show radialTest from W).2.1]
+    rw [xInner_cjF _ _ _ _ (show radialTest from W).property.1 (show radialTest from W).property.1]
     simp [xNormSq]
   exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h2
 
@@ -441,7 +429,7 @@ theorem c0Semigroup_LE_real {p : XPar} {k : ℕ} (T : C0Semigroup ℂ (XC p (2 *
     intro x
     obtain ⟨y, hy1, hy2⟩ := (A.closure.mem_graph_iff).1 (forall_closure_graph hS hAJ x)
     have hy1' : (y : XC p (2 * k)) = J x := hy1
-    refine ⟨hy1' ▸ y.2, ?_⟩
+    refine ⟨hy1' ▸ y.property, ?_⟩
     have hy2' : A.closure y = J (A.closure x) := hy2
     rw [← hy2']
     congr 1
@@ -560,7 +548,7 @@ theorem exists_c0Semigroup_LE {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : P
     change RCLike.re ⟪(ofRad (LERad P W) : XC p (2 * k)), ofRad W⟫_ℂ ≤
       om * ‖(ofRad W : XC p (2 * k))‖ ^ 2
     rw [inner_ofRad, norm_ofRad_sq]
-    exact hom W W.2
+    exact hom W W.property
   have hS : IsClosed {q : XC p (2 * k) × XC p (2 * k) |
       RCLike.re ⟪q.2, q.1⟫_ℂ ≤ om * ‖q.1‖ ^ 2} :=
     isClosed_le (RCLike.continuous_re.comp (continuous_snd.inner continuous_fst))

@@ -2,8 +2,6 @@ import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Coordinate partial derivatives in phase space
@@ -538,7 +536,7 @@ theorem dd_list_sum {L : List (PhaseFun dx dv)} (hL : ∀ g ∈ L, Sm g) (u : Ve
   induction L with
   | nil =>
     funext X V
-    show fderiv ℝ (fun _ ↦ (0 : ℝ)) (X, V) u = 0
+    change fderiv ℝ (fun _ ↦ (0 : ℝ)) (X, V) u = 0
     simp
   | cons g L ih =>
     have hL' : ∀ g ∈ L, Sm g := fun g hg ↦ hL g (List.mem_cons_of_mem _ hg)
@@ -627,7 +625,7 @@ theorem dXL_eq {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (s : List (Fin dx)
         (fun k ↦ EuclideanSpace.single (s.get k) (1 : ℝ)) := funext ih
     have hD : DifferentiableAt ℝ (iteratedFDeriv ℝ s.length w) X :=
       (hw.differentiable_iteratedFDeriv (by exact_mod_cast WithTop.coe_lt_top _)) X
-    show fderiv ℝ (dXL s w) X (EuclideanSpace.single i 1) = _
+    change fderiv ℝ (dXL s w) X (EuclideanSpace.single i 1) = _
     rw [hfun, fderiv_continuousMultilinear_apply_const_apply hD]
     simp only [List.length_cons, iteratedFDeriv_succ_apply_left]
     rfl
@@ -716,7 +714,7 @@ theorem ddL_eq {g : PhaseFun dx dv} (hg : Sm g) (l : List (Vel dx × Vel dv)) (X
     have hD : DifferentiableAt ℝ (iteratedFDeriv ℝ l.length (jt g)) (X, V) :=
       (ContDiff.differentiable_iteratedFDeriv (f := jt g) (n := ∞)
         (by exact_mod_cast WithTop.coe_lt_top _) hg) (X, V)
-    show fderiv ℝ (jt (ddL l g)) (X, V) u = _
+    change fderiv ℝ (jt (ddL l g)) (X, V) u = _
     rw [hfun, fderiv_continuousMultilinear_apply_const_apply hD]
     simp only [List.length_cons, iteratedFDeriv_succ_apply_left]
     rfl
@@ -897,7 +895,7 @@ theorem dd_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (u : Vel dx × Vel dv
     (Lr a b (X, V)) u
   have h1 : jt (sc a b g) = fun p ↦ fderiv ℝ (jt g) p (Lr a b p) := rfl
   rw [Pi.add_apply, Pi.add_apply, sc_eq_dd, dd_dd_eq hg, hsym]
-  show fderiv ℝ (jt (sc a b g)) (X, V) u = _
+  change fderiv ℝ (jt (sc a b g)) (X, V) u = _
   rw [h1, fderiv_clm_apply (hD _) (Lr a b).differentiableAt]
   simp only [dd, add_apply, ContinuousLinearMap.flip_apply,
     ContinuousLinearMap.coe_comp, Function.comp_apply, ContinuousLinearMap.fderiv]
@@ -966,7 +964,7 @@ theorem dd_eq_T {f : ℝ → PhaseFun dx dv} (hf : SmT f) (u : Vel dx × Vel dv)
       ((0 : (Vel dx × Vel dv) →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ _)) (X, V) :=
     (hasFDerivAt_const τ _).prodMk (hasFDerivAt_id _)
   have h := ((hf.diff (τ, (X, V))).hasFDerivAt.comp (X, V) hin).fderiv
-  show fderiv ℝ (jtT f ∘ fun q ↦ (τ, q)) (X, V) u = _
+  change fderiv ℝ (jtT f ∘ fun q ↦ (τ, q)) (X, V) u = _
   rw [h]; simp
 
 /-- If `f` is jointly smooth in time, position, and velocity, then the derivative of `fun τ ↦ f τ

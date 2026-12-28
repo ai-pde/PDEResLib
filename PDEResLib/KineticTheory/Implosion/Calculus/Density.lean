@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Spaces.ProfileBounds
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
 # Cutoff density (DOCSTRING PLACEHOLDER)
@@ -1174,7 +1173,7 @@ theorem tendsto_YNormSq_Dab_cutP_sub (B' : Background) (Wt : SpatialWeight) (s �
   have hI : ∀ q : MI × MI, Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η) *
       ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 g X V ^ 2) := fun q ↦
     measurable_YIntegrand (continuous_jt_Dab B' Wt s hg q.1 q.2) η
-  show Tendsto (fun R ↦ ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
+  change Tendsto (fun R ↦ ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
     ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (cutP c R g - g) X V ^ 2)) atTop (𝓝 0)
   refine tendsto_lintegral_of_vanish (H := fun X ↦ ENNReal.ofReal C * ∑ q ∈ miPairs k,
     ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 g X V ^ 2)) ?_ ?_ ?_

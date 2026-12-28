@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.Geometry
-import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.SmulAddNormSmul
 
 /-!
 # The segment between `v` and `v'`: changes of variables `v ↦ κ(v)`

@@ -1,10 +1,3 @@
-import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Topology.UniformSpace.HeineCantor
 import PDEResLib.Toolkit.ODE.Existence.LipschitzGlobalExistence
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Transport.CharacteristicFlow2D
 
@@ -363,7 +356,7 @@ theorem exists_forall_norm_flow_sub_sub_le [FiniteDimensional ℝ E] (S : FlowSe
   have := norm_le_of_norm_deriv_le_Icc S.C_pos (by positivity) hΔ hΔ0 hbound t ht
   have hNne : N ≠ 0 := hN0.ne'
   have hCne : C ≠ 0 := hC0.ne'
-  show ‖Δ t‖ ≤ c * ‖y - x‖
+  change ‖Δ t‖ ≤ c * ‖y - x‖
   calc ‖Δ t‖ ≤ (0 + η * N * ‖y - x‖ / C) * N := this
     _ = c * ‖y - x‖ := by
         rw [hη]
@@ -414,7 +407,7 @@ theorem exists_forall_norm_Y_sub_Y_le [FiniteDimensional ℝ E] (S : FlowSetup F
   have := norm_le_of_norm_deriv_le_Icc S.C_pos (by positivity) hD hD0 hbound t ht
   have hNne : N ≠ 0 := hN0.ne'
   have hCne : C ≠ 0 := hC0.ne'
-  show ‖D t‖ ≤ c
+  change ‖D t‖ ≤ c
   calc ‖D t‖ ≤ (0 + η * N / C) * N := this
     _ = c := by
         rw [hη]
@@ -576,7 +569,7 @@ theorem hasFDerivAt_flow [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε 
       _ ≤ (C * N + 1) * (c₁ / (C * N + 1)) :=
           mul_le_mul_of_nonneg_left (hh.trans hp6.le) hKN.le
       _ = c₁ := mul_div_cancel₀ _ hKN.ne'
-  show ‖α (x + h) (t + τ) - α x t - jointDeriv F α Y (x, t) (h, τ)‖ ≤ c * ‖(h, τ)‖
+  change ‖α (x + h) (t + τ) - α x t - jointDeriv F α Y (x, t) (h, τ)‖ ≤ c * ‖(h, τ)‖
   rw [hdecomp]
   calc ‖(α y (t + τ) - α y t - τ • F (α y t)) + τ • (F (α y t) - F (α x t)) +
         (α y t - α x t - Y x t h)‖

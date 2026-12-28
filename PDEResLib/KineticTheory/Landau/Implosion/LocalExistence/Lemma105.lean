@@ -1,5 +1,3 @@
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.LocalMaxwellian
-import PDEResLib.KineticTheory.Landau.Implosion.Parameters
 import PDEResLib.KineticTheory.Landau.Implosion.SliceEmbedding
 import PDEResLib.KineticTheory.Landau.Implosion.Instance
 

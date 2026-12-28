@@ -1,11 +1,7 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.TripleNorm.NonIsotropicSobolev
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.SchwartzRelativePower
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.WeakForm.SchwartzTruncation
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.SharpUpperBound
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.TripleNormCoercivity.PowerCancellation
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.MaxwellKernel
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.FormApproximation
 
 /-! # The Maxwell-molecule upper bound used in Lemma 2.13 -/
 

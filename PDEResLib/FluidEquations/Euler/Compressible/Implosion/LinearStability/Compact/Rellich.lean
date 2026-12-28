@@ -1,7 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.Main
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Rellich
 import Mathlib.Analysis.InnerProductSpace.Laplacian
 
@@ -223,7 +220,7 @@ theorem cjF_mem_radialTest {W : R3 → St5} (hW : W ∈ radialTest) : cjF W ∈ 
   refine ⟨fun i ↦ ?_, ?_, ?_⟩ <;> simp [cjF, e1, e2, e3]
 
 /-- Conjugation of radial test fields. -/
-def cjRad (W : radialTest) : radialTest := ⟨cjF W, cjF_mem_radialTest W.2⟩
+def cjRad (W : radialTest) : radialTest := ⟨cjF W, cjF_mem_radialTest W.property⟩
 
 end FieldConj
 
@@ -259,7 +256,7 @@ def testsInX (p : XPar) (n : ℕ) (r : ℝ) : Submodule ℂ (XC p n) :=
 R)`. -/
 theorem memLp_ball (W : radialTest) (R : ℝ) :
     MemLp (W : R3 → St5) 2 (volume.restrict (Metric.closedBall (0 : R3) R)) :=
-  W.2.1.continuous.memLp_of_hasCompactSupport W.2.2.1
+  W.property.1.continuous.memLp_of_hasCompactSupport W.property.2.1
 
 /-- `∫_{B̄_R} |W|² ≲ ‖W‖²_{X^n}`. -/
 theorem exists_integral_ball_le (p : XPar) (n : ℕ) (R : ℝ) :
@@ -308,13 +305,13 @@ theorem exists_integral_ball_le (p : XPar) (n : ℕ) (R : ℝ) :
         nlinarith [inv_pos.2 hϖ]
       exact h1.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
   refine ⟨c⁻¹ * max 1 p.ϖ⁻¹, by positivity, fun W ↦ ?_⟩
-  have hcW := W.2.1.continuous
+  have hcW := W.property.1.continuous
   have hi : Integrable (fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X)) :=
     ((continuous_bracket_rpow _).mul (by unfold wNormSq; fun_prop)).integrable_of_hasCompactSupport
-      (W.2.2.1.mono fun X hX h0 ↦ hX (by simp [h0, wNormSq]))
+      (W.property.2.1.mono fun X hX h0 ↦ hX (by simp [h0, wNormSq]))
   have hi2 : Integrable (fun X ↦ ‖(W : R3 → St5) X‖ ^ 2) :=
     (hcW.norm.pow 2).integrable_of_hasCompactSupport
-      (W.2.2.1.mono fun X hX h0 ↦ hX (by simp [h0]))
+      (W.property.2.1.mono fun X hX h0 ↦ hX (by simp [h0]))
   calc ∫ X in Metric.closedBall 0 R, ‖(W : R3 → St5) X‖ ^ 2
       ≤ ∫ X in Metric.closedBall 0 R, c⁻¹ * (bracket X ^ p.η * wNormSq ((W : R3 → St5) X)) := by
         refine setIntegral_mono_on hi2.integrableOn (hi.const_mul _).integrableOn

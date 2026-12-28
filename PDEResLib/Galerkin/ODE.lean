@@ -1,6 +1,5 @@
 import PDEResLib.Galerkin.Setting
 import PDEResLib.Toolkit.ODE.Existence.AffineCaratheodoryGlobal
-import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
 
 /-!
 # Abstract Galerkin theory, II: the Galerkin ODE

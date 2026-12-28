@@ -1,4 +1,3 @@
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Topology.MetricSpace.Holder
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95Base
 import PDEResLib.KineticTheory.Landau.Implosion.MicroCollision
@@ -186,7 +185,7 @@ theorem pairV_projMicro_basis (B' : Background) (s : ℝ) (g : PhaseFn) (X : Vel
   simp_rw [sub_mul]
   by_cases hint : Integrable (fun V ↦ g X V * B'.basis j s X V)
   · rw [integral_sub hint hsum, hsb]
-    show pairV (g X) (B'.basis j s X) - c j = 0
+    change pairV (g X) (B'.basis j s X) - c j = 0
     simp [hc]
   · have hcj : c j = 0 := integral_undef hint
     refine integral_undef fun h ↦ hint ?_
@@ -203,7 +202,7 @@ theorem projMacro_projMicro (B' : Background) (s : ℝ) (g : PhaseFn) :
 theorem projMicro_projMicro (B' : Background) (s : ℝ) (g : PhaseFn) :
     B'.projMicro s (B'.projMicro s g) = B'.projMicro s g := by
   funext X V
-  show B'.projMicro s g X V - B'.projMacro s (B'.projMicro s g) X V = _
+  change B'.projMicro s g X V - B'.projMacro s (B'.projMicro s g) X V = _
   rw [projMacro_projMicro]
   simp
 
@@ -459,7 +458,7 @@ theorem moments_sqrtM1 (B' : Background) (s : ℝ) (X : Vel 3) (g : PhaseFn)
   · have hpt : ∀ V, G V • V = G V • U + C • (G V • B'.Vring s X V) := fun V ↦ by
       have e : G V • V = G V • (U + C • B'.Vring s X V) := by rw [← hVe V]
       rw [e, smul_add, smul_comm]
-    show ∫ V, G V • V = _
+    change ∫ V, G V • V = _
     simp_rw [hpt]
     rw [integral_add (f := fun V ↦ G V • U) (g := fun V ↦ C • (G V • B'.Vring s X V))
       (i1.smul_const U) (i3.smul C), integral_smul_const, integral_smul, hmass]
@@ -469,7 +468,7 @@ theorem moments_sqrtM1 (B' : Background) (s : ℝ) (X : Vel 3) (g : PhaseFn)
       have e : ‖V‖ ^ 2 * G V = ‖U + C • B'.Vring s X V‖ ^ 2 * G V := by rw [← hVe V]
       rw [e, norm_add_sq_real, real_inner_smul_right, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
       ring
-    show ∫ V, ‖V‖ ^ 2 * G V = _
+    change ∫ V, ‖V‖ ^ 2 * G V = _
     simp_rw [hpt]
     have ia : Integrable (fun V ↦ ‖U‖ ^ 2 * G V) := i1.const_mul (‖U‖ ^ 2)
     have ib : Integrable (fun V ↦ 2 * C * (G V * ⟪U, B'.Vring s X V⟫)) := i4.const_mul (2 * C)

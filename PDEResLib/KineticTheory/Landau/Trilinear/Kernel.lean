@@ -1,6 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Linearized.Basic
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Landau trilinear estimates: kernel and diffusion-matrix bounds (BCGJVY §5.1)

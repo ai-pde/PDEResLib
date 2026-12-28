@@ -1,7 +1,5 @@
 import PDEResLib.ConvexIntegration.Transport.WeakSolution
 import PDEResLib.ConvexIntegration.BuildingBlocks.MikadoIntegrals
-import PDEResLib.ConvexIntegration.Torus.LpReal
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Ingredients for the corollaries of Theorem 1.2
@@ -31,7 +29,7 @@ noncomputable def timeCutoff (t : ℝ) : ℝ := Real.smoothTransition (2 * t - 1
 
 /-- `timeCutoff` is smooth. -/
 theorem contDiff_timeCutoff : ContDiff ℝ ∞ timeCutoff := by
-  show ContDiff ℝ ∞ fun t ↦ Real.smoothTransition (2 * t - 1 / 2)
+  change ContDiff ℝ ∞ fun t ↦ Real.smoothTransition (2 * t - 1 / 2)
   exact Real.smoothTransition.contDiff.comp (by fun_prop)
 
 /-- If `t ≤ 1 / 4`, then `timeCutoff t` vanishes. -/

@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.Background
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # Construction (BCGJVY §9.3, App. C): derivative bounds for `F_{m,pos}` (auxiliary)

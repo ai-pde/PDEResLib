@@ -162,7 +162,7 @@ theorem parabolicForm_linNS (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ}
     simp only [linNSForm_apply]
     exact measurable_const.add (hc.comp_stronglyMeasurable hv).measurable
   · -- bound
-    show _ ≤ _ * ‖(u : VectorField d (s + 1))‖ * ‖(w : VectorField d (s + 1))‖
+    change _ ≤ _ * ‖(u : VectorField d (s + 1))‖ * ‖(w : VectorField d (s + 1))‖
     rw [linNSForm_apply, transportForm_apply]
     have h1 := abs_visc_le (u : VectorField d (s + 1)) (w : VectorField d (s + 1))
     have h2 : |(⟪transport (r := s) (by linarith) le_rfl (v t : VectorField d s)
@@ -190,7 +190,7 @@ theorem parabolicForm_linNS (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ}
         gcongr
       _ = _ := by ring
   · -- Gårding
-    have hvt := mem_solenoidal.mp (v t).2
+    have hvt := mem_solenoidal.mp (v t).property
     have h1 := re_inner_transport_ge hs hvt.1 hvt.2 (w : VectorField d (s + 1))
     have h2 : ‖(solenoidalTriple d s).ι w‖ = ‖(VectorField.inclusion (t := s)
         (by linarith) (w : VectorField d (s + 1)))‖ := rfl
@@ -209,7 +209,7 @@ theorem linNSForm_lower (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (h�
     -((transportEnergyConst d hs * K) * ‖(solenoidalTriple d s).ι w‖ ^ 2) ≤ linNSForm hs ν v t w w
         := by
   have hE0 := transportEnergyConst_nonneg (d := d) hs
-  have hvt := mem_solenoidal.mp (v t).2
+  have hvt := mem_solenoidal.mp (v t).property
   have h1 := re_inner_transport_ge hs hvt.1 hvt.2 (w : VectorField d (s + 1))
   have h2 : ‖(solenoidalTriple d s).ι w‖ = ‖(VectorField.inclusion (t := s)
       (by linarith) (w : VectorField d (s + 1)))‖ := rfl
@@ -272,7 +272,7 @@ private theorem drift_incl (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (y : Soleno
           (transport (r := s) (by linarith) le_rfl (y : VectorField d s)
               (x : VectorField d (s + 1))) := by
   rw [incl_transport (by linarith) (by linarith)]
-  show transport _ _ _ (VectorField.inclusion _ (VectorField.inclusion _ _)) = _
+  change transport _ _ _ (VectorField.inclusion _ (VectorField.inclusion _ _)) = _
   rw [VectorField.inclusion_inclusion]
   rfl
 
@@ -285,7 +285,7 @@ private theorem linNSForm_eq_rpair (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν
           - ν • VectorField.inclusion (t := s - 1) (s := s + 1 - 2) (by linarith)
               (laplacian (x : VectorField d (s + 1))))
         (w : VectorField d (s + 1)) := by
-  have hw : IsDivFree (w : VectorField d (s + 1)) := (mem_solenoidal.mp w.2).2
+  have hw : IsDivFree (w : VectorField d (s + 1)) := (mem_solenoidal.mp w.property).2
   have hv : ∀ j, ⟪(VectorField.inclusion (t := s) (s := s + 1 - 1) (by linarith)
       (partialDeriv j (x : VectorField d (s + 1))) : VectorField d s),
         VectorField.inclusion (t := s) (s := s + 1 - 1) (by linarith)
@@ -317,7 +317,7 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
     ⟨((VectorField.inclusion (d := d) (t := s - 1) (s := s) (by linarith)).restrictScalars ℝ).comp
       (solenoidal d s).subtypeL, fun _ ↦ rfl⟩
   have hΦσ : ∀ x, Φ x ∈ solenoidal d (s - 1) := fun x ↦ by
-    rw [hΦ]; exact (TorusSobolev.Solenoidal.inclusion (t := s - 1) (by linarith) x).2
+    rw [hΦ]; exact (TorusSobolev.Solenoidal.inclusion (t := s - 1) (by linarith) x).property
   have hΦu : ∀ x : Solenoidal d (s + 1), Φ ((solenoidalTriple d s).ι x)
       = VectorField.inclusion (t := s - 1) (s := s + 1) (by linarith) (x : VectorField d (s + 1)) :=
           fun x ↦ by
@@ -367,14 +367,14 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
       _ = (transportConst d (s - 1) * K + ‖ν‖ * Lc) * ‖u t‖ := by ring
   have hRσ : ∀ τ, linNSRhs hs ν v u τ ∈ solenoidal d (s - 1) := by
     intro τ
-    have hvτ := mem_solenoidal.mp (v τ).2
-    have huτ := mem_solenoidal.mp (u τ).2
+    have hvτ := mem_solenoidal.mp (v τ).property
+    have huτ := mem_solenoidal.mp (u τ).property
     refine sub_mem (leray_mem_sigma ?_)
       (Submodule.smul_mem _ ν ⟨huτ.1.laplacian.inclusion, huτ.2.laplacian.inclusion⟩)
     rw [drift_apply]
     exact IsReal.transport _ _ hvτ.1
       (mem_solenoidal.mp (TorusSobolev.Solenoidal.inclusion (t := s) (s := s + 1) (by linarith)
-          (u τ)).2).1.inclusion
+          (u τ)).property).1.inclusion
   -- (ii) evaluate the primitive identity at every `w ∈ H^{s+1}_σ`
   refine ⟨hu, hRi, ?_⟩
   filter_upwards [hprim, ae_restrict_mem measurableSet_Ioc] with t ht htI

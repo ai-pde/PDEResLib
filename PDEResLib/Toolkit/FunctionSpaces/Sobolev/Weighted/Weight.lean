@@ -1,7 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.SqrtIso
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.Topology.Sets.Opens
 
 /-!
 # Continuous weights and weighted measures

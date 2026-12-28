@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.BoundedLift
-import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Iterations bounded in a strong norm and contracting in a weak norm

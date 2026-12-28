@@ -1,12 +1,7 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Basic
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.ParamIntegral
 import Mathlib.Analysis.Distribution.TestFunction
-import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
-import Mathlib.Analysis.CStarAlgebra.Basic
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Topology.Algebra.Star.Unitary
 
 /-!
 # The rotation average (radialization) of `ℂ⁵`-valued fields

@@ -1,5 +1,4 @@
 import PDEResLib.EllipticRegularity.BallFamily
-import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 

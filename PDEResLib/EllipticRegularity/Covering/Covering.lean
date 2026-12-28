@@ -1,4 +1,3 @@
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
@@ -156,7 +155,7 @@ theorem measure_le_mul_of_dyadic {X : Type*} [MeasurableSpace X] {μ : Measure X
         exact Set.mem_iUnion₂.2 ⟨P, hP, hxE, hxP⟩
     _ ≤ ∑' P : 𝓖, μ (E ∩ P) := measure_biUnion_le μ hcount _
     _ ≤ ∑' P : 𝓖, δ' * μ P := tsum_le_tsum fun P ↦
-        let ⟨_, _, ⟨_, h⟩, _⟩ := P.2; h
+        let ⟨_, _, ⟨_, h⟩, _⟩ := P.property; h
     _ = δ' * μ (⋃₀ 𝓖) := by
         rw [ENNReal.tsum_mul_left, measure_sUnion hcount (D.pairwise_disjoint_maximalCubes _)
           fun _ ↦ D.measurableSet_of_mem_maximalCubes]

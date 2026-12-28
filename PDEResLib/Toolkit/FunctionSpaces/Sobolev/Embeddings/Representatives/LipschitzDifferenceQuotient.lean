@@ -38,7 +38,7 @@ theorem ae_norm_le_of_forall_ae_norm_apply_le [SeparableSpace E] {F : Type*}
     (h : ∀ v, ∀ᵐ x ∂ν, ‖D x v‖ ≤ C * ‖v‖) : ∀ᵐ x ∂ν, ‖D x‖ ≤ C := by
   obtain ⟨s, hsc, hsd⟩ := exists_countable_dense E
   filter_upwards [(ae_ball_iff hsc).2 fun v _ ↦ h v] with x hx
-  refine ContinuousLinearMap.opNorm_le_bound _ C.2 fun v ↦ ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ C.val_nonneg fun v ↦ ?_
   have hcl : IsClosed {v : E | ‖D x v‖ ≤ C * ‖v‖} :=
     isClosed_le (D x).continuous.norm (continuous_const.mul continuous_norm)
   have : closure s ⊆ {v : E | ‖D x v‖ ≤ C * ‖v‖} := hcl.closure_subset_iff.2 hx

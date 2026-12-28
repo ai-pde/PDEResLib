@@ -53,7 +53,7 @@ theorem measure_le_mul_measure_cthickening {P : Set (Set X)} (hcount : (P).Count
     _ ≤ ∑' Q : S, μ (K ∩ Q) := measure_biUnion_le μ (hcount.mono hS) _
     _ ≤ ∑' Q : S, c * μ Q := by
         refine tsum_le_tsum fun Q ↦ ?_
-        obtain ⟨hQ, x, hxK, hxQ⟩ := Q.2
+        obtain ⟨hQ, x, hxK, hxQ⟩ := Q.property
         exact (measure_mono (Set.inter_subset_inter_left _ hKE)).trans (hK x hxK _ hQ hxQ)
     _ = c * μ (⋃ Q ∈ S, Q) := by
         rw [ENNReal.tsum_mul_left]

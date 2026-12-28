@@ -1,6 +1,4 @@
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Measure.WithDensity
 
 /-!

@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.WeakSolutions.Renormalization.Damped
 import PDEResLib.Toolkit.PDE.LinearEvolution.Positivity.Stampacchia
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-! # Energy inequalities for the sign parts
 

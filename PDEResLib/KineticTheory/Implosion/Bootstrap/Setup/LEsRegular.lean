@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.SystemAux
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Split
 
 /-!
@@ -516,7 +515,7 @@ theorem Ai_mul_basis (s : ℝ) (i j : Fin 5) (X V : Vel 3) :
   have hpV : ∀ k : Fin 3, pdV k (Hf B i s) X V =
       pdV k (B.basis i s) X V * B.basis 0 s X V + B.basis i s X V * pdV k (B.basis 0 s) X V := by
     intro k
-    show fderiv ℝ (fun W ↦ B.basis i s X W * B.basis 0 s X W) V _ = _
+    change fderiv ℝ (fun W ↦ B.basis i s X W * B.basis 0 s X W) V _ = _
     rw [fderiv_fun_mul hiV h0V]
     simp only [add_apply, smul_apply, smul_eq_mul, pdV]
     ring

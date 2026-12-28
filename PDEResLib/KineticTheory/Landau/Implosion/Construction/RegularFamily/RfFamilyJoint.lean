@@ -1,7 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.RegularFamily.RfFamilyCalc
 import PDEResLib.KineticTheory.Implosion.Calculus.SymbolCalculusTime
-import PDEResLib.KineticTheory.Implosion.Calculus.ScalingTransfer
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Helpers
 
 /-!
 # Regular families: joint smoothness of the macroscopic coefficients
@@ -198,7 +196,7 @@ theorem rf_locDom {η : ℝ} {G : ℝ → PhaseFn} (hG : IsRegularFamily η G) :
       rw [show (fun q ↦ PhaseCalc.jtT G (rfLW W q)) = PhaseCalc.jtT G ∘ rfLW W from rfl, h]
       refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans (le_of_eq ?_)
       simp [Finset.prod_const]
-    show _ ≤ max C 0 * (1 + ‖W‖) ^ n
+    change _ ≤ max C 0 * (1 + ‖W‖) ^ n
     calc ‖iteratedFDeriv ℝ n (fun q ↦ PhaseCalc.jtT G (rfLW W q)) q‖
         ≤ ‖iteratedFDeriv ℝ n (PhaseCalc.jtT G) (rfLW W q)‖ * ‖rfLW W‖ ^ n := hcomp
       _ ≤ max C 0 * (1 + ‖W‖) ^ n := by

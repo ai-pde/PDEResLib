@@ -1,7 +1,5 @@
 import Mathlib.MeasureTheory.Integral.Average
-import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.Analysis.Normed.Module.Basic
 
 /-!
 # Functions of bounded mean oscillation
@@ -583,7 +581,7 @@ def addGroupSeminorm : AddGroupSeminorm (Space n F) where
   add_le' f g := by
     have hf := f.memBMO.seminormOn_lt_top.ne
     have hg := g.memBMO.seminormOn_lt_top.ne
-    show (seminorm _).toReal ≤ (seminorm _).toReal + (seminorm _).toReal
+    change (seminorm _).toReal ≤ (seminorm _).toReal + (seminorm _).toReal
     rw [seminorm_congr_ae (toFun_add f g)]
     exact (ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hf, hg⟩)
       (seminormOn_add_le f.memBMO.integrableOn g.memBMO.integrableOn)).trans_eq

@@ -1,7 +1,4 @@
 import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.MeasureTheory.Measure.Portmanteau
-import Mathlib.MeasureTheory.Measure.Tight
-import Mathlib.Topology.Semicontinuity.Basic
 import PDEResLib.Toolkit.MeasureTheory.Wasserstein.Basic
 
 /-!

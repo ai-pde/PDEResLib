@@ -1,6 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Radial kernel integrals on a finite-dimensional normed space
@@ -76,23 +75,23 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 theorem lintegral_fun_norm_addHaar [Nontrivial E] {f : ℝ → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ x, f ‖x‖ ∂μ = finrank ℝ E * μ (ball 0 1) *
       ∫⁻ r in Ioi 0, ENNReal.ofReal (r ^ (finrank ℝ E - 1)) * f r := by
-  calc ∫⁻ x, f ‖x‖ ∂μ = ∫⁻ x : ({(0 : E)}ᶜ : Set E), f ‖x.1‖ ∂(μ.comap (↑)) := by
+  calc ∫⁻ x, f ‖x‖ ∂μ = ∫⁻ x : ({(0 : E)}ᶜ : Set E), f ‖x.val‖ ∂(μ.comap (↑)) := by
         rw [lintegral_subtype_comap (μ := μ) (measurableSet_singleton _).compl
           (fun y : E ↦ f ‖y‖),
           restrict_compl_singleton]
     _ = ∫⁻ x, f x.2 ∂(μ.toSphere.prod (Measure.volumeIoiPow (finrank ℝ E - 1))) := by
         simpa using μ.measurePreserving_homeomorphUnitSphereProd.lintegral_comp_emb
-          (Homeomorph.measurableEmbedding _) (fun x ↦ f x.2.1)
+          (Homeomorph.measurableEmbedding _) (fun x ↦ f x.2.val)
     _ = μ.toSphere univ * ∫⁻ r, f r ∂(Measure.volumeIoiPow (finrank ℝ E - 1)) := by
         have h := lintegral_prod (μ := μ.toSphere)
-          (ν := Measure.volumeIoiPow (finrank ℝ E - 1)) (fun x ↦ f x.2.1)
+          (ν := Measure.volumeIoiPow (finrank ℝ E - 1)) (fun x ↦ f x.2.val)
           (hf.comp (measurable_subtypeVal.comp measurable_snd)).aemeasurable
         simp only at h
         rw [h, lintegral_const, mul_comm]
     _ = _ := by
         have h := lintegral_withDensity_eq_lintegral_mul (Measure.comap Subtype.val volume)
-          (f := fun r : Ioi (0 : ℝ) ↦ ENNReal.ofReal (r.1 ^ (finrank ℝ E - 1))) (by fun_prop)
-          (g := fun r ↦ f r.1) (hf.comp measurable_subtypeVal)
+          (f := fun r : Ioi (0 : ℝ) ↦ ENNReal.ofReal (r.val ^ (finrank ℝ E - 1))) (by fun_prop)
+          (g := fun r ↦ f r.val) (hf.comp measurable_subtypeVal)
         rw [Measure.toSphere_apply_univ, Measure.volumeIoiPow, h,
           ← lintegral_subtype_comap measurableSet_Ioi]
         rfl

@@ -1,6 +1,4 @@
 import PDEResLib.ConvexIntegration.Diffeo.Pullback
-import PDEResLib.ConvexIntegration.Operators.BilinearAntidivergenceBounds
-import PDEResLib.ConvexIntegration.Torus.LpTools
 import PDEResLib.ConvexIntegration.Transport.SmoothFamilies
 
 /-!
@@ -53,7 +51,7 @@ theorem div_bilinearAntidiv_eq_sub_integral {n : ℕ} {f h : (Fin (n + 1) → �
     rw [integral_dotProduct_grad hfc1 hRc hf hR, div_antidiv_of_integral_eq_zero hh hhc hh0]
   have hfd : Differentiable ℝ f := hfc1.differentiable one_ne_zero
   have hRd : Differentiable ℝ (antidiv h) := hRc.differentiable one_ne_zero
-  show div ((fun x ↦ f x • antidiv h x) - antidiv w) = _
+  change div ((fun x ↦ f x • antidiv h x) - antidiv w) = _
   rw [div_sub (F := fun x ↦ f x • antidiv h x) (hfd.smul hRd)
     ((contDiff_antidiv hwc).differentiable one_ne_zero), div_smul hfd hRd, div_antidiv hw hwc,
     div_antidiv_of_integral_eq_zero hh hhc hh0, hw0]

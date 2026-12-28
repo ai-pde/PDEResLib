@@ -1,8 +1,6 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Estimates
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Invariance
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MaximumPrinciple.Weak
 import PDEResLib.Toolkit.Calculus.Differentiation.ConvolutionSmoothFactor
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Distribution.TestFunction
 import Mathlib.MeasureTheory.Covering.DensityTheorem
 import Mathlib.MeasureTheory.Function.L2Space
@@ -373,7 +371,7 @@ theorem exists_smooth_harmonic_rep_ball {Ω : Opens E} {u : E → ℝ}
     have hεpos : ∀ k, 0 < ε k := fun k ↦ by positivity
     have hεle : ∀ k, ε k ≤ R / 4 := by
       intro k
-      show R / (4 * ((k : ℝ) + 1)) ≤ R / 4
+      change R / (4 * ((k : ℝ) + 1)) ≤ R / 4
       apply div_le_div_of_nonneg_left hR.le (by norm_num)
       linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
     have hεlim : Tendsto ε atTop (𝓝[>] 0) := by
@@ -383,7 +381,7 @@ theorem exists_smooth_harmonic_rep_ball {Ω : Opens E} {u : E → ℝ}
         tendsto_one_div_add_atTop_nhds_zero_nat.const_mul _
       rw [mul_zero] at h1
       refine h1.congr fun k ↦ ?_
-      show (R / 4) * (1 / ((k : ℝ) + 1)) = R / (4 * ((k : ℝ) + 1))
+      change (R / 4) * (1 / ((k : ℝ) + 1)) = R / (4 * ((k : ℝ) + 1))
       field_simp
     have hA := hx (fun _ ↦ x) ε hεlim (Eventually.of_forall fun k ↦ by
       rw [mem_closedBall, dist_self, one_mul]

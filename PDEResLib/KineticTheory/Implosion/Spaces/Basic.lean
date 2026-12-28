@@ -1,9 +1,6 @@
 import PDEResLib.KineticTheory.Implosion.Spaces.Calculus
 import PDEResLib.KineticTheory.Implosion.PhaseEmbedding
 import Mathlib.Analysis.InnerProductSpace.Laplacian
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 import Mathlib.Algebra.Order.Chebyshev
 
 /-!

@@ -33,7 +33,7 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 /-- `(f, v)_{L²} = ∫_Ω f v` for `f ∈ L²(Ω)` and `v ∈ H¹₀(Ω)`. -/
 theorem inner_Lp_toLp_eq_integral
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) (v : H1Zero volume Ω ℝ) :
-    inner ℝ f v.1.toLp = ∫ x in Ω, f x * v.1 x := by
+    inner ℝ f v.val.toLp = ∫ x in Ω, f x * v.val x := by
   rw [L2.inner_def]
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   simp only [Real.inner_apply]
@@ -62,7 +62,7 @@ theorem laplacePotentialCoeffs_isBounded (α : EuclideanSpace ℝ (Fin d) → �
 theorem laplacePotentialCoeffs_isUniformlyParabolic (α : EuclideanSpace ℝ (Fin d) → ℝ)
     (hα : Measurable α) : (laplacePotentialCoeffs α hα).IsUniformlyParabolic Ω 1 := by
   refine ⟨one_pos, Eventually.of_forall fun x ξ ↦ ?_⟩
-  show 1 * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * ξ i * ξ j
+  change 1 * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * ξ i * ξ j
   rw [sum_delta_mul, one_mul]
   exact le_of_eq (Finset.sum_congr rfl fun i _ ↦ sq (ξ i))
 
@@ -70,21 +70,21 @@ theorem laplacePotentialCoeffs_isUniformlyParabolic (α : EuclideanSpace ℝ (Fi
 theorem parabilinform_laplacePotentialCoeffs (α : EuclideanSpace ℝ (Fin d) → ℝ)
     (hα : Measurable α) {M : ℝ} (hM : ∀ x, |α x| ≤ M) (u v : H1Zero volume Ω ℝ) :
     parabilinform (laplacePotentialCoeffs α hα) u v
-      = (∫ x in Ω, (∑ i, u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp i le_rfl x))
-        + ∫ x in Ω, α x * u.1 x * v.1 x := by
-  have hI1 : Integrable (fun x ↦ ∑ i, u.1.partialDerivLp i le_rfl x *
-      v.1.partialDerivLp i le_rfl x) (volume.restrict Ω) :=
+      = (∫ x in Ω, (∑ i, u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp i le_rfl x))
+        + ∫ x in Ω, α x * u.val x * v.val x := by
+  have hI1 : Integrable (fun x ↦ ∑ i, u.val.partialDerivLp i le_rfl x *
+      v.val.partialDerivLp i le_rfl x) (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦ by
-      have h := (Lp.memLp (u.1.partialDerivLp i le_rfl)).integrable_mul
-        (Lp.memLp (v.1.partialDerivLp i le_rfl))
+      have h := (Lp.memLp (u.val.partialDerivLp i le_rfl)).integrable_mul
+        (Lp.memLp (v.val.partialDerivLp i le_rfl))
       exact h.congr (ae_of_all _ fun x ↦ Pi.mul_apply _ _ x))
-  have hI2 : Integrable (fun x ↦ α x * u.1 x * v.1 x) (volume.restrict Ω) :=
-    coeff_integrable α hα hM _ _ (Lp.memLp u.1.toLp) (Lp.memLp v.1.toLp)
+  have hI2 : Integrable (fun x ↦ α x * u.val x * v.val x) (volume.restrict Ω) :=
+    coeff_integrable α hα hM _ _ (Lp.memLp u.val.toLp) (Lp.memLp v.val.toLp)
   rw [laplacePotentialCoeffs, parabilinform_driftFreeCoeffs, ← integral_add hI1 hI2]
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-  show (∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * u.1.partialDerivLp i le_rfl x *
-        v.1.partialDerivLp j le_rfl x)
-      + α x * u.1 x * v.1 x = _
+  change (∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * u.val.partialDerivLp i le_rfl x *
+        v.val.partialDerivLp j le_rfl x)
+      + α x * u.val x * v.val x = _
   rw [sum_delta_mul]
 
 variable [NeZero d]
@@ -101,7 +101,7 @@ theorem bilinCLM_laplacePotential_isCoercive
   refine bilinCLM_isCoercive_of_potential_ge _ _ (laplacePotentialCoeffs_isDriftFree α hα)
     (laplacePotentialCoeffs_isUniformlyParabolic α hα) hCp.le hPoincare (lam := 0) le_rfl
     (by rw [zero_mul]; exact one_pos) (Eventually.of_forall fun x ↦ ?_)
-  show -(0 : ℝ) ≤ α x
+  change -(0 : ℝ) ≤ α x
   rw [neg_zero]; exact hα_nn x
 
 /-- **Existence and uniqueness for `−Δu + α u = F`, `u = 0` on `∂Ω`** (`α` measurable, bounded,
@@ -112,8 +112,8 @@ theorem existsUnique_laplacePotential
     (α : EuclideanSpace ℝ (Fin d) → ℝ) (hα : Measurable α) {M : ℝ} (hM : ∀ x, |α x| ≤ M)
     (hα_nn : ∀ x, 0 ≤ α x) (F : H1Neg volume Ω ℝ) :
     ∃! u : H1Zero volume Ω ℝ, ∀ v : H1Zero volume Ω ℝ,
-      (∫ x in Ω, (∑ i, u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp i le_rfl x))
-        + (∫ x in Ω, α x * u.1 x * v.1 x) = F v := by
+      (∫ x in Ω, (∑ i, u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp i le_rfl x))
+        + (∫ x in Ω, α x * u.val x * v.val x) = F v := by
   have h := existsUnique_weakSolutionDual_of_isCoercive (laplacePotentialCoeffs α hα)
     (laplacePotentialCoeffs_isBounded α hα hM)
     (bilinCLM_laplacePotential_isCoercive hb α hα hM hα_nn) F
@@ -165,18 +165,18 @@ theorem existsUnique_laplacePotential_of_continuousOn
     (hα_nn : ∀ x ∈ closure (Ω : Set (EuclideanSpace ℝ (Fin d))), 0 ≤ α x)
     (F : H1Neg volume Ω ℝ) :
     ∃! u : H1Zero volume Ω ℝ, ∀ v : H1Zero volume Ω ℝ,
-      (∫ x in Ω, (∑ i, u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp i le_rfl x))
-        + (∫ x in Ω, α x * u.1 x * v.1 x) = F v := by
+      (∫ x in Ω, (∑ i, u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp i le_rfl x))
+        + (∫ x in Ω, α x * u.val x * v.val x) = F v := by
   obtain ⟨M, hM⟩ := exists_bound_indicator_closure hb hα_cont
   have h := existsUnique_laplacePotential hb
     ((closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α)
     (measurable_indicator_closure hα_cont) hM
     (fun x ↦ Set.indicator_nonneg (fun y hy ↦ hα_nn y hy) x) F
   refine (existsUnique_congr fun u ↦ forall_congr' fun v ↦ ?_).mp h
-  have h1 : ∀ x, (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α x * u.1 x * v.1 x
-      = (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α x * (u.1 x * v.1 x) :=
+  have h1 : ∀ x, (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α x * u.val x * v.val x
+      = (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α x * (u.val x * v.val x) :=
     fun x ↦ mul_assoc _ _ _
-  have h2 : ∀ x, α x * u.1 x * v.1 x = α x * (u.1 x * v.1 x) := fun x ↦ mul_assoc _ _ _
+  have h2 : ∀ x, α x * u.val x * v.val x = α x * (u.val x * v.val x) := fun x ↦ mul_assoc _ _ _
   simp_rw [h1, h2]
   rw [integral_indicator_closure_mul]
 
@@ -185,7 +185,7 @@ a unique `u ∈ H¹₀(Ω)` with `∫ Σᵢ ∂ᵢu ∂ᵢv = ⟨F, v⟩` for al
 theorem existsUnique_laplace (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (F : H1Neg volume Ω ℝ) :
     ∃! u : H1Zero volume Ω ℝ, ∀ v : H1Zero volume Ω ℝ,
-      (∫ x in Ω, (∑ i, u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp i le_rfl x)) = F v := by
+      (∫ x in Ω, (∑ i, u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp i le_rfl x)) = F v := by
   have h := existsUnique_laplacePotential hb (fun _ ↦ (0 : ℝ)) measurable_const (M := 0)
     (fun x ↦ by rw [abs_zero]) (fun x ↦ le_rfl) F
   refine (existsUnique_congr fun u ↦ forall_congr' fun v ↦ ?_).mp h
@@ -194,8 +194,8 @@ theorem existsUnique_laplace (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace
 omit [NeZero d] in
 /-- The gradient form vanishes against the zero test function. -/
 theorem integral_sum_partialDerivLp_mul_zero (u : H1Zero volume Ω ℝ) :
-    ∫ x in Ω, (∑ i, u.1.partialDerivLp i le_rfl x *
-      (0 : H1Zero volume Ω ℝ).1.partialDerivLp i le_rfl x) = 0 := by
+    ∫ x in Ω, (∑ i, u.val.partialDerivLp i le_rfl x *
+      (0 : H1Zero volume Ω ℝ).val.partialDerivLp i le_rfl x) = 0 := by
   have hM : ∀ x : EuclideanSpace ℝ (Fin d), |(fun _ ↦ (0 : ℝ)) x| ≤ 0 := fun x ↦ by
     rw [abs_zero]
   have h := parabilinform_laplacePotentialCoeffs (Ω := Ω) (fun _ ↦ (0 : ℝ)) measurable_const hM
@@ -208,13 +208,13 @@ theorem integral_sum_partialDerivLp_mul_zero (u : H1Zero volume Ω ℝ) :
 omit [NeZero d] in
 /-- Any integrand against the zero test function integrates to zero. -/
 theorem integral_mul_coeFn_zero (g : EuclideanSpace ℝ (Fin d) → ℝ) :
-    ∫ x in Ω, g x * (0 : H1Zero volume Ω ℝ).1 x = 0 := by
-  calc ∫ x in Ω, g x * (0 : H1Zero volume Ω ℝ).1 x
+    ∫ x in Ω, g x * (0 : H1Zero volume Ω ℝ).val x = 0 := by
+  calc ∫ x in Ω, g x * (0 : H1Zero volume Ω ℝ).val x
       = ∫ _x : EuclideanSpace ℝ (Fin d) in Ω, (0 : ℝ) := by
         refine integral_congr_ae ?_
         filter_upwards [Lp.coeFn_zero ℝ 2
           (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))] with x hx
-        show g x * (0 : Lp ℝ 2 _) x = 0
+        change g x * (0 : Lp ℝ 2 _) x = 0
         rw [hx, Pi.zero_apply, mul_zero]
     _ = 0 := integral_zero _ _
 

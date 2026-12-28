@@ -1,6 +1,4 @@
 import PDEResLib.ConvexIntegration.Diffeo.Pullback
-import PDEResLib.ConvexIntegration.Transport.SpaceTime
-import PDEResLib.ConvexIntegration.Operators.BilinearAntidivergence
 import PDEResLib.ConvexIntegration.Transport.SmoothFamilies
 
 /-!
@@ -134,7 +132,7 @@ smooth periodic. -/
 theorem isSmoothPeriodic_pullback {B : ℝ → (ι → ℝ) → ι → ℝ} (hB : IsSmoothPeriodic B) :
     IsSmoothPeriodic fun t ↦ (Φ t).pullback (B t) where
   contDiff := by
-    show ContDiff ℝ ∞ fun p : ℝ × (ι → ℝ) ↦
+    change ContDiff ℝ ∞ fun p : ℝ × (ι → ℝ) ↦
       fderiv ℝ (Φ p.1).invFun (Φ p.1 p.2) (B p.1 (Φ p.1 p.2))
     have h1 : ContDiff ℝ ∞ fun p : ℝ × (ι → ℝ) ↦ ((p.1, Φ p.1 p.2) : ℝ × (ι → ℝ)) :=
       contDiff_fst.prodMk Φ.contDiff_uncurry

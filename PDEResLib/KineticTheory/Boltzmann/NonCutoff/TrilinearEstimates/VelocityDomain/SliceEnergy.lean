@@ -1,7 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.PhaseSobolev.WeakDerivatives
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Perturbation
-import Mathlib.MeasureTheory.Function.L2Space
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 set_option synthInstance.maxSize 512
 

@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Resolvent
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.DuhamelMildSolutionTimeDependent
-import PDEResLib.Toolkit.ODE.Inequalities.GronwallInequalities
 
 /-!
 # Bounded perturbations
@@ -303,7 +302,7 @@ private theorem pertFun_add_time {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x : 
     have hsp := pert_split T (g := fun σ ↦ B (u σ)) (B.continuous.comp_continuousOn hu.1) hr.1 ht
       hrt.2
     beta_reduce at hsp
-    show u (r + t) = T r (u t) + ∫ σ in (0 : ℝ)..r, T (r - σ) (B (u (σ + t)))
+    change u (r + t) = T r (u t) + ∫ σ in (0 : ℝ)..r, T (r - σ) (B (u (σ + t)))
     rw [hu.2 (r + t) hrt, hsp, hu.2 t htm, _root_.map_add, T.map_add_apply hr.1 ht]
     abel
   rw [hut]
@@ -410,7 +409,7 @@ private def pertSemigroup : C0Semigroup 𝕜 X where
   toFun := pertCLM T B
   map_zero' := by
     ext x
-    show pertFun T B 0 x = x
+    change pertFun T B 0 x = x
     have h := pertFun_eqn T B le_rfl x
     simpa using h
   map_add' s t hs ht := by
@@ -476,7 +475,7 @@ private theorem pert_tendsto_D (x : X) :
 private theorem pert_quot (x : X) {h : ℝ} (hh : 0 ≤ h) :
     h⁻¹ • (pertSemigroup T B h x - x) = h⁻¹ • (T h x - x) +
       h⁻¹ • ∫ σ in (0 : ℝ)..h, T (h - σ) (B (pertFun T B σ x)) := by
-  show h⁻¹ • (pertFun T B h x - x) = _
+  change h⁻¹ • (pertFun T B h x - x) = _
   rw [pertFun_eqn T B hh x, ← smul_add]
   congr 1
   abel

@@ -1,7 +1,4 @@
 import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Topology.ContinuousOn
 
 /-!
 # Parameter integrals over a set of finite measure: derivative and continuity

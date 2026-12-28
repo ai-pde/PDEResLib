@@ -1,5 +1,4 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.Barrier
-import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.Radial
 import PDEResLib.EllipticRegularity.ABP
 import Mathlib.Analysis.InnerProductSpace.Dual
 
@@ -657,7 +656,7 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
   choose! ρ hρ using hrad
   obtain ⟨U, hUS, hdisj, hcov⟩ := Vitali.exists_disjoint_subfamily_covering_enlargement_closedBall
     S' id ρ ρ₁ (fun x hx ↦ (hρ x hx).2.1.trans (by linarith)) 5 (by norm_num)
-  have hmem : ∀ i : U, (i : E) ∈ S' := fun i ↦ hUS i.2
+  have hmem : ∀ i : U, (i : E) ∈ S' := fun i ↦ hUS i.property
   have hcount : U.Countable := (hdisj.mono fun _ ↦ ball_subset_closedBall).countable_of_isOpen
     (fun _ _ ↦ isOpen_ball) fun b hb ↦ nonempty_ball.2 (hρ b (hUS hb)).1
   have : Countable U := hcount.to_subtype
@@ -750,7 +749,7 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
       simp only [Fx, ite_eq_right hx, add_zero, ha'_def]; ring_nf
   -- summing over the disjoint cores
   have hdisj' : Pairwise (Function.onFun Disjoint fun i : U ↦ ball (i : E) (ρ i)) :=
-    fun i j hij ↦ (hdisj i.2 j.2 (Subtype.coe_injective.ne hij)).mono ball_subset_closedBall
+    fun i j hij ↦ (hdisj i.property j.property (Subtype.coe_injective.ne hij)).mono ball_subset_closedBall
       ball_subset_closedBall
   have hcore : ∑' i : U, volume (ball (i : E) (ρ i)) ≤ volume (ball (0 : E) 2) := by
     rw [← measure_iUnion hdisj' fun _ ↦ measurableSet_ball]

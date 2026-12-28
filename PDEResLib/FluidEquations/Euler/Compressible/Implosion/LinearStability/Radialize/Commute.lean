@@ -279,7 +279,7 @@ theorem opE_avgR (hE : BgEqv bg s) (hW : ContDiff ℝ ∞ W) :
         ∂haarRot := by
     unfold avgR
     refine integral_congr_ae (Filter.Eventually.of_forall fun g ↦ ?_)
-    show rotF (g : R3 →L[ℝ] R3) (opE bg s W) X = opE bg s (rotF (g : R3 →L[ℝ] R3) W) X
+    change rotF (g : R3 →L[ℝ] R3) (opE bg s W) X = opE bg s (rotF (g : R3 →L[ℝ] R3) W) X
     exact (opE_rotF hE g hW X).symm
   have hA : ∀ k, Integrable (fun g : Rot ↦ Acoef bg s k X
       (pd k (rotF (g : R3 →L[ℝ] R3) W) X)) haarRot := fun k ↦

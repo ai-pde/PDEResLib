@@ -1,4 +1,3 @@
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
 
 /-!

@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import Mathlib.MeasureTheory.Group.Prod
 import PDEResLib.KineticTheory.Boltzmann.WeakForm
 
 /-!

@@ -217,7 +217,7 @@ private theorem norm_repAux_apply_le (hab : a < b) (u : W^{1,p}(a, b; X)) (t : I
   obtain ⟨-, h2, h3⟩ := (exists_continuousOn_Icc hab u).choose_spec
   have hpos : 0 < b - a := sub_pos.2 hab
   have hb := norm_le_of_ae_eq_of_memLp hab Fact.out (memLp u)
-    (memLp_weakFDeriv_one u.memWkp le_rfl) h2 h3 t.2
+    (memLp_weakFDeriv_one u.memWkp le_rfl) h2 h3 t.property
   rw [repAux_apply]
   refine hb.trans ?_
   rw [add_mul]
@@ -255,15 +255,15 @@ theorem continuousRep_apply_eq (hab : a < b) {u : W^{1,p}(a, b; X)} {ũ : ℝ �
     continuousRep hab u t = ũ t := by
   have h := eqOn_Icc_of_ae_eq hab
     (continuous_IccExtend_iff.2 (continuousRep hab u).continuous).continuousOn hc
-    ((continuousRep_ae_eq hab u).trans hũ.symm) t.2
-  rwa [IccExtend_of_mem _ _ t.2] at h
+    ((continuousRep_ae_eq hab u).trans hũ.symm) t.property
+  rwa [IccExtend_of_mem _ _ t.property] at h
 
 /-- **Fundamental theorem of calculus** for the continuous representative:
 `ũ t - ũ s = ∫_s^t u'` for `s, t ∈ [a, b]`. -/
 theorem continuousRep_sub (hab : a < b) (u : W^{1,p}(a, b; X)) (s t : Icc a b) :
     continuousRep hab u t - continuousRep hab u s =
       ∫ τ in (s : ℝ)..t, weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u τ 1 :=
-  (exists_continuousOn_Icc hab u).choose_spec.2.2 s s.2 t t.2
+  (exists_continuousOn_Icc hab u).choose_spec.2.2 s s.property t t.property
 
 /-- **The `sup` bound**: `‖ũ t‖ ≤ ((b - a)^{-1/p} + (b - a)^{1 - 1/p}) ‖u‖_{W^{1,p}}` for
 `t ∈ [a, b]`. -/

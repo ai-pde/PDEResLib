@@ -214,7 +214,7 @@ theorem sum_coord_mul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- `∂_{Xₖ} h = (dd (eX k) h)` as an `fderiv` at fixed `V`. -/
 theorem dd_eX_eq {h : PhaseFn} (hh : Sm h) (k : Fin 3) (Y V : Vel 3) :
     dd (eX k) h Y V = fderiv ℝ (fun Z ↦ h Z V) Y (EuclideanSpace.single k 1) := by
-  show fderiv ℝ (jt h) (Y, V) (eX k) = _
+  change fderiv ℝ (jt h) (Y, V) (eX k) = _
   rw [eX, fderiv_jt_apply hh, map_zero, add_zero]
 
 /-- **Conservation form** of the free transport of the macroscopic part: for

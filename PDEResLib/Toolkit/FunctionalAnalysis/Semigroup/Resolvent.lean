@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generator
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.ExpDecay
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
@@ -238,8 +237,8 @@ private theorem resolvent_spec (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
       T.generator_eq_of_hasGenAt _ (hG r hr)⟩
   obtain ⟨y, hy1, hy2⟩ := (LinearPMap.mem_graph_iff _).1 hmem
   have hyR : (y : X) = T.resolvent lam x := hy1
-  refine ⟨hyR ▸ y.2, ?_⟩
-  have hsub : (⟨T.resolvent lam x, hyR ▸ y.2⟩ : T.generator.domain) = y := Subtype.ext hyR.symm
+  refine ⟨hyR ▸ y.property, ?_⟩
+  have hsub : (⟨T.resolvent lam x, hyR ▸ y.property⟩ : T.generator.domain) = y := Subtype.ext hyR.symm
   rw [hsub, hy2]
   simp only [zero_sub]
   abel
@@ -299,7 +298,7 @@ private theorem wnorm_bdd (hT : T.IsBound M ω) (y : X) :
     BddAbove (range fun t : Ici (0 : ℝ) ↦ Real.exp (-(ω * t)) * ‖T t y‖) := by
   refine ⟨M * ‖y‖, ?_⟩
   rintro _ ⟨t, rfl⟩
-  exact wnorm_term_le hT y t.2
+  exact wnorm_term_le hT y t.property
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 private theorem le_wnorm (hT : T.IsBound M ω) (y : X) {t : ℝ} (ht : 0 ≤ t) :
@@ -313,7 +312,7 @@ private theorem norm_le_wnorm (hT : T.IsBound M ω) (y : X) : ‖y‖ ≤ wnorm 
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 private theorem wnorm_le (hT : T.IsBound M ω) (y : X) : wnorm T ω y ≤ M * ‖y‖ :=
-  ciSup_le fun t ↦ wnorm_term_le hT y t.2
+  ciSup_le fun t ↦ wnorm_term_le hT y t.property
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 private theorem norm_apply_le_wnorm (hT : T.IsBound M ω) (y : X) {t : ℝ} (ht : 0 ≤ t) :

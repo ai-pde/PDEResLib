@@ -1,5 +1,3 @@
-import PDEResLib.KineticTheory.Landau.Trilinear.Kernel
-import PDEResLib.KineticTheory.Landau.Trilinear.SigmaNorm
 import PDEResLib.KineticTheory.Landau.Trilinear.Lemma54
 
 /-!

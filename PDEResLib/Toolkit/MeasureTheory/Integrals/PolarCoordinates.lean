@@ -74,7 +74,7 @@ omit [MeasurableSpace E] [BorelSpace E] in
 /-- `(fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.1 • (p.1 : E))) ∘ homeomorphUnitSphereProd
 E` is given pointwise by `fun x : ({0}ᶜ : Set E) ↦ f x`. -/
 private theorem comp_homeomorphUnitSphereProd {α : Type*} (f : E → α) :
-    (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.1 • (p.1 : E))) ∘
+    (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.val • (p.1 : E))) ∘
       homeomorphUnitSphereProd E = fun x : ({0}ᶜ : Set E) ↦ f x := by
   ext x
   simp only [Function.comp_apply]
@@ -86,7 +86,7 @@ omit [NormedSpace ℝ F] in
 /-- **Integrability in polar coordinates**: `f` is integrable iff `(ω, r) ↦ f (r ω)` is integrable
 for `μ.toSphere ⊗ rⁿ⁻¹ dr`. -/
 theorem integrable_toSphere_prod_iff {f : E → F} :
-    Integrable (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.1 • (p.1 : E)))
+    Integrable (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.val • (p.1 : E)))
       (μ.toSphere.prod (volumeIoiPow (finrank ℝ E - 1))) ↔ Integrable f μ := by
   rw [← μ.measurePreserving_homeomorphUnitSphereProd.integrable_comp_emb
     (Homeomorph.measurableEmbedding _), comp_homeomorphUnitSphereProd]
@@ -95,22 +95,22 @@ theorem integrable_toSphere_prod_iff {f : E → F} :
 
 /-- `∫ f dμ` as an integral over `sphere 0 1 × (0, ∞)` against `μ.toSphere ⊗ rⁿ⁻¹ dr`. -/
 theorem integral_eq_integral_toSphere_prod (f : E → F) :
-    ∫ x, f x ∂μ = ∫ p, f (p.2.1 • (p.1 : E))
+    ∫ x, f x ∂μ = ∫ p, f (p.2.val • (p.1 : E))
       ∂(μ.toSphere.prod (volumeIoiPow (finrank ℝ E - 1))) := by
   rw [← μ.measurePreserving_homeomorphUnitSphereProd.integral_comp
     (Homeomorph.measurableEmbedding _),
-    ← Function.comp_def (f := fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.1 • (p.1 : E))),
+    ← Function.comp_def (f := fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.val • (p.1 : E))),
     comp_homeomorphUnitSphereProd,
     integral_subtype_comap (measurableSet_singleton _).compl fun x ↦ f x,
     restrict_compl_singleton]
 
 /-- `∫⁻ f dμ` as a lower integral over `sphere 0 1 × (0, ∞)` against `μ.toSphere ⊗ rⁿ⁻¹ dr`. -/
 theorem lintegral_eq_lintegral_toSphere_prod (f : E → ℝ≥0∞) :
-    ∫⁻ x, f x ∂μ = ∫⁻ p, f (p.2.1 • (p.1 : E))
+    ∫⁻ x, f x ∂μ = ∫⁻ p, f (p.2.val • (p.1 : E))
       ∂(μ.toSphere.prod (volumeIoiPow (finrank ℝ E - 1))) := by
   rw [← μ.measurePreserving_homeomorphUnitSphereProd.lintegral_comp_emb
     (Homeomorph.measurableEmbedding _),
-    ← Function.comp_def (f := fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.1 • (p.1 : E))),
+    ← Function.comp_def (f := fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.val • (p.1 : E))),
     comp_homeomorphUnitSphereProd,
     lintegral_subtype_comap (measurableSet_singleton _).compl fun x ↦ f x,
     restrict_compl_singleton]
@@ -176,7 +176,7 @@ theorem integral_eq_integral_toSphere_mul_integral_Ioi {L : Type*} [RCLike L] (G
       ∫ r in Ioi (0 : ℝ), r ^ (finrank ℝ E - 1) • h r := by
   rw [integral_eq_integral_toSphere_prod μ G, ← integral_volumeIoiPow,
     ← integral_prod_mul (L := L) g (fun r : Ioi (0 : ℝ) ↦ h r)]
-  exact integral_congr_ae (ae_of_all _ fun p ↦ hG p.1 p.2 p.2.2)
+  exact integral_congr_ae (ae_of_all _ fun p ↦ hG p.1 p.2 p.2.property)
 
 /-! ### Scaling of the surface measure of spheres -/
 

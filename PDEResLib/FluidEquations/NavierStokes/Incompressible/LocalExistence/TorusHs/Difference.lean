@@ -89,9 +89,9 @@ private theorem neg_re_inner_linNSRhs_sub_le (hs : (Fintype.card d : ℝ) / 2 + 
   have hs1 : 1 ≤ s := one_le_of_half_card_add_one_lt hs
   set z : VectorField d (s + 1) := ((u₁ τ - u₂ τ : Solenoidal d (s + 1)) : VectorField d (s + 1))
       with hz
-  have hv := mem_solenoidal.mp (v₁ τ).2
+  have hv := mem_solenoidal.mp (v₁ τ).property
   have hwσ := mem_solenoidal.mp (TorusSobolev.Solenoidal.inclusion (t := s) (by linarith)
-      (u₁ τ - u₂ τ)).2
+      (u₁ τ - u₂ τ)).property
   have hB : (⟪(VectorField.inclusion (t := 0) (by linarith)
       (VectorField.inclusion (t := s - 1) (s := s + 1 - 2)
       (by linarith) (laplacian z)) : VectorField d 0), VectorField.inclusion (t := 0) (by linarith)

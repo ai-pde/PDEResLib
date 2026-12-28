@@ -55,7 +55,7 @@ variable (hv : ℓ v = 1)
 /-- Points of `ker ℓ` are annihilated by `ℓ`. -/
 @[simp]
 theorem apply_coe_ker (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) : ℓ (y : E) = 0 :=
-  LinearMap.mem_ker.1 y.2
+  LinearMap.mem_ker.1 y.property
 
 /-- `π (y + t • v) = y` for `y ∈ ker ℓ`. -/
 @[simp]

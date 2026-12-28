@@ -1,7 +1,4 @@
-import Mathlib.Analysis.Distribution.TemperedDistribution
 import Mathlib.Analysis.Distribution.Support
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.Algebra.MvPolynomial.Basic
 
 /-!
 # The Fourier transform of a polynomial is supported at the origin

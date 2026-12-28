@@ -1,7 +1,6 @@
 import PDEResLib.KineticTheory.Implosion.CollisionInterface
 import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Smoothness of the collision operator on smooth families of Schwartz functions

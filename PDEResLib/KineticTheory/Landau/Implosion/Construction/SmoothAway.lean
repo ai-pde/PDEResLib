@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.Solution
-import PDEResLib.KineticTheory.Implosion.Calculus.SymbolCalculus
 
 /-!
 # Construction (BCGJVY (9.28)–(9.34)): smoothness away from the origin
@@ -68,7 +67,7 @@ theorem ddL_map_bas {g : PhaseFun dx dv} (hg : Sm g) (l : List (Fin dx ⊕ Fin d
     · refine ⟨α + Pi.single i 1, β, by rw [abs_add_single]; omega, ?_⟩
       exact dd_eX_pdXV hg α β i
     · refine ⟨α, β + Pi.single i 1, by rw [abs_add_single]; omega, ?_⟩
-      show dd (eV i) (pdXV α β g) = pdXV α (β + Pi.single i 1) g
+      change dd (eV i) (pdXV α β g) = pdXV α (β + Pi.single i 1) g
       rw [pdXV_eq hg, pdXV_eq hg, ← ddL_cons, ddL_perm hg (lst_perm_V2 α β i).symm]
 
 /-- Values of `Dⁿ g` on basis vectors are coordinate partials of order `n`. -/
@@ -363,7 +362,7 @@ theorem constructed_rs_bd (hk : kL ≤ Par.k) {δ : ℝ} {hR : 1 ≤ δ ^ (-ellR
       fun α β hab ↦ by
         rw [← SymCalc.Dab_eq, hRdef]
         exact Real.abs_le_sqrt (hKD B' hB s hs G hsmG A hA0 hYG α β
-          (by show PhaseSpace.mabs α + PhaseSpace.mabs β ≤ 16; omega) X V)
+          (by change PhaseSpace.mabs α + PhaseSpace.mabs β ≤ 16; omega) X V)
     refine h.trans (mul_le_mul_of_nonneg_right ?_ hR0)
     have e6 : ((3 : ℕ) : ℝ) + ((3 : ℕ) : ℝ) = 6 := by norm_num
     rw [e6]
@@ -420,7 +419,7 @@ theorem constructed_rs_bd (hk : kL ≤ Par.k) {δ : ℝ} {hR : 1 ≤ δ ^ (-ellR
           mul_le_mul_of_nonneg_left hSv hj32
       _ = Q * (bracket v ^ 32 * Real.exp (-(5 / 12) * ‖v‖ ^ 2)) := by ring
       _ ≤ Q * E := mul_le_mul_of_nonneg_left hpg hQ0
-  show bracket v ^ (2 * 16) * (KM * B'.M s X V) +
+  change bracket v ^ (2 * 16) * (KM * B'.M s X V) +
       2 ^ 16 * (bracket v ^ (2 * 16) * (KS * √(B'.M1 s X V))) * (6 ^ 16 * R) ≤ _
   rw [e32, ← hQ]
   calc bracket v ^ 32 * (KM * B'.M s X V) +

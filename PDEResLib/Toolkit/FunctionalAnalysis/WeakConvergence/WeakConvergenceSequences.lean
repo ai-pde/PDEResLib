@@ -1,8 +1,5 @@
-import Mathlib.Analysis.InnerProductSpace.Orthonormal
-import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Analysis.InnerProductSpace.l2Space
 
 /-!
@@ -187,7 +184,7 @@ theorem weakTendsto_sinL2 : WeakTendsto (fun n : ℕ ↦ sinL2 (n + 1)) 0 := by
     intro n; simp [e, smul_smul, mul_inv_cancel₀ (Real.sqrt_ne_zero'.mpr Real.pi_pos)]
   have h0 : Tendsto (fun n ↦ ℓ (e n)) atTop (𝓝 0) := by
     have := hweak ℓ; simpa using this
-  show Tendsto (fun n ↦ ℓ (sinL2 (n + 1))) atTop (𝓝 0)
+  change Tendsto (fun n ↦ ℓ (sinL2 (n + 1))) atTop (𝓝 0)
   simp_rw [heq, map_smul, smul_eq_mul]
   simpa [mul_zero] using h0.const_mul (Real.sqrt π)
 
@@ -212,7 +209,7 @@ theorem orthonormal_stdBasis : Orthonormal ℝ stdBasis := by
     rw [lp.norm_single (show (0 : ENNReal) < 2 from by norm_num)]
     simp
   · intro i j hij
-    show ⟪stdBasis i, stdBasis j⟫_ℝ = 0
+    change ⟪stdBasis i, stdBasis j⟫_ℝ = 0
     unfold stdBasis
     rw [lp.inner_single_left (𝕜 := ℝ)]
     rw [show (lp.single (E := fun _ : ℕ ↦ ℝ) 2 j 1 : lp _ 2) i = (0 : ℝ) from

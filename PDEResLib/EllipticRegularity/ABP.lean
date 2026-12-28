@@ -1,12 +1,7 @@
 import PDEResLib.Toolkit.Calculus.Convex.ConvexEnvelope
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Analysis.Convex.Continuous
 import Mathlib.MeasureTheory.Covering.Vitali
-import Mathlib.MeasureTheory.Integral.Lebesgue.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
-import Mathlib.MeasureTheory.Measure.WithDensity
 
 /-!
 # The abstract Alexandrov–Bakelman–Pucci engine
@@ -284,7 +279,7 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
   choose! ρ hρ using hrad
   obtain ⟨u, huF', hdisj, hcov⟩ := Vitali.exists_disjoint_subfamily_covering_enlargement_closedBall
     F' id ρ δ (fun x hx ↦ (hρ x hx).2.1) 5 (by norm_num)
-  have hmem : ∀ i : u, (i : E) ∈ F' := fun i ↦ huF' i.2
+  have hmem : ∀ i : u, (i : E) ∈ F' := fun i ↦ huF' i.property
   have hcount : u.Countable := (hdisj.mono fun _ ↦ ball_subset_closedBall).countable_of_isOpen
     (fun _ _ ↦ isOpen_ball) fun b hb ↦ nonempty_ball.2 (hρ b (huF' hb)).1
   have : Countable u := hcount.to_subtype
@@ -336,7 +331,7 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
           ring
       _ ≤ _ := by gcongr
   have hdisj' : Pairwise (Function.onFun Disjoint fun i : u ↦ ball (i : E) (ρ i)) := fun i j hij ↦
-    (hdisj i.2 j.2 (Subtype.coe_injective.ne hij)).mono ball_subset_closedBall
+    (hdisj i.property j.property (Subtype.coe_injective.ne hij)).mono ball_subset_closedBall
       ball_subset_closedBall
   have hunion : (⋃ i : u, ball (i : E) (ρ i)) ⊆ cthickening δ F :=
     Set.iUnion_subset fun i y hy ↦ mem_cthickening_of_dist_le y i δ F (hmem i).1

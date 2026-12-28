@@ -1,4 +1,3 @@
-import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
 
@@ -86,7 +85,7 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
     have : a k • (x - x₀) ∈ closedBall (0 : E) η.rIn := by
       rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (ha k).le]
       have := (lt_div_iff₀' (ha k)).1 hx
-      show a k * ‖x - x₀‖ ≤ 1; linarith
+      change a k * ‖x - x₀‖ ≤ 1; linarith
     simp [χ, η.one_of_mem_closedBall this]
   have hχb : ∀ k x, ‖χ k x‖ ≤ 1 := fun k x ↦ by
     have h1 := η.nonneg (x := a k • (x - x₀))
@@ -117,7 +116,7 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
     have : η.rOut ≤ dist (a k • (x - x₀)) 0 := by
       rw [dist_zero_right, norm_smul, Real.norm_of_nonneg (ha k).le]
       have := (div_le_iff₀' (ha k)).1 hx
-      show 2 ≤ _; linarith
+      change 2 ≤ _; linarith
     simp [χ, η.zero_of_le_dist this]
   -- the test functions `ψₖ = χₖ φ` on `Ω \ {x₀}`
   have hχt : ∀ k, x₀ ∉ tsupport (χ k) := fun k ↦ by
@@ -133,7 +132,7 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
   have hψ : ∀ k x, ψ k x = χ k x * φ x := fun k x ↦ rfl
   have hDψ : ∀ k x, fderiv ℝ (ψ k) x v = χ k x * fderiv ℝ φ x v + φ x * fderiv ℝ (χ k) x v :=
     fun k x ↦ by
-      show fderiv ℝ (fun x ↦ χ k x * φ x) x v = _
+      change fderiv ℝ (fun x ↦ χ k x * φ x) x v = _
       rw [fderiv_fun_mul (((hχs k).differentiable (by simp)) x)
         ((φ.contDiff.differentiable (by simp)) x)]
       simp only [add_apply, smul_apply, smul_eq_mul]

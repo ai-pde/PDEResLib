@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.WeakSolutions.PositionShift
-import Mathlib.Analysis.Calculus.BumpFunction.Normed
 
 /-!
 # Convolution in position

@@ -1,7 +1,5 @@
 import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
-import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.RCLike.Basic
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Contraction.ContractionSemigroup
 
 /-!
@@ -117,7 +115,7 @@ theorem exists_isBound [CompleteSpace X] : ∃ M ω : ℝ, 1 ≤ M ∧ 0 ≤ ω 
     refine banach_steinhaus (g := fun t : Icc (0 : ℝ) 1 ↦ T t) fun x ↦ ?_
     obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
       ((T.continuousOn_apply x).mono Icc_subset_Ici_self)
-    exact ⟨C, fun t ↦ hC t t.2⟩
+    exact ⟨C, fun t ↦ hC t t.property⟩
   set M := max C 1 with hMdef
   have hM1 : 1 ≤ M := le_max_right _ _
   have hM0 : 0 < M := lt_of_lt_of_le one_pos hM1
@@ -200,7 +198,7 @@ theorem rescale_apply (μ t : ℝ) (x : X) :
 theorem IsBound.rescale {M ω : ℝ} (h : T.IsBound M ω) (μ : ℝ) :
     (T.rescale μ).IsBound M (ω - μ) := by
   intro t ht
-  show ‖((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t‖ ≤ _
+  change ‖((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t‖ ≤ _
   rw [norm_smul, RCLike.norm_ofReal, abs_of_pos (Real.exp_pos _)]
   calc Real.exp (-(μ * t)) * ‖T t‖ ≤ Real.exp (-(μ * t)) * (M * Real.exp (ω * t)) :=
         mul_le_mul_of_nonneg_left (h t ht) (Real.exp_pos _).le

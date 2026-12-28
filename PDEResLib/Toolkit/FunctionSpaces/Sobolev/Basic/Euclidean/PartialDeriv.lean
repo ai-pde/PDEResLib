@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Frobenius
-import Mathlib.Data.Nat.Choose.Multinomial
 
 /-!
 # Weak partial derivatives on `ℝⁿ` and multi-indices
@@ -340,7 +339,7 @@ theorem HasWeakFTaylorSeriesUpTo.ae_eq_apply_single_of_partials
   | zero =>
     refine Eventually.of_forall fun x ↦ ?_
     rw [hg₀]
-    show u x = D 0 x _
+    change u x = D 0 x _
     rw [h.1 x]
     simp
   | succ j ih =>

@@ -1,11 +1,7 @@
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # One-dimensional profiles and their periodized concentrations
@@ -105,7 +101,7 @@ theorem exists_profile : Nonempty Profile := by
     intro t ht
     by_cases h1 : b t = 0
     · have h2 : b (t - 1 / 2) ≠ 0 := fun h ↦ ht (by
-        show b t - b (t - 1 / 2) = 0; rw [h1, h, sub_zero])
+        change b t - b (t - 1 / 2) = 0; rw [h1, h, sub_zero])
       have := hsupp _ h2
       constructor <;> linarith [this.1, this.2]
     · have := hsupp _ h1
@@ -135,7 +131,7 @@ theorem exists_profile : Nonempty Profile := by
       have := hsupp _ h
       norm_num at this
     rw [Function.mem_support]
-    show (b (1 / 4) - b (1 / 4 - 1 / 2)) ^ 2 ≠ 0
+    change (b (1 / 4) - b (1 / 4 - 1 / 2)) ^ 2 ≠ 0
     rw [h1, h2]; norm_num
   set c : ℝ := (∫ t, φ₀ t ^ 2) ^ (-(1 / 2 : ℝ)) with hc
   have hc0 : 0 < c := Real.rpow_pos_of_pos hpos _

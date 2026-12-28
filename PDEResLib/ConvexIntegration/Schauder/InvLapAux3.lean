@@ -455,7 +455,7 @@ theorem exists_solution_family (hG : IsSmoothPeriodic G)
   set U : ℝ → (Fin (n + 1) → ℝ) → ℝ := fun t x ↦ (S (fun k ↦ Acoef G k t) x).re with hU
   have hslice_lap : ∀ t, lap (U t) = G t := by
     intro t
-    show lap (fun x ↦ (S (fun k ↦ Acoef G k t) x).re) = G t
+    change lap (fun x ↦ (S (fun k ↦ Acoef G k t) x).re) = G t
     rw [lap_re_S (RD_Acoef hG t)]
     funext x
     have hcoef : (fun k ↦ Acoef G k t * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ)) = ghat (G t) := by
@@ -479,7 +479,7 @@ theorem exists_solution_family (hG : IsSmoothPeriodic G)
       funext x
       have : χ t = 0 := by
         refine χ.zero_of_le_dist ?_
-        show (2 : ℝ) ≤ dist t t₀
+        change (2 : ℝ) ≤ dist t t₀
         rw [Real.dist_eq]
         rw [mem_Icc, not_and_or, not_le, not_le] at ht
         rcases ht with h | h
@@ -495,7 +495,7 @@ theorem exists_solution_family (hG : IsSmoothPeriodic G)
       (isOpen_lt (continuous_fst.dist continuous_const) continuous_const).mem_nhds (by simp)
     filter_upwards [hmem] with p hp
     have h1 : χ p.1 = 1 := χ.one_of_mem_closedBall (by
-      show dist p.1 t₀ ≤ 1
+      change dist p.1 t₀ ≤ 1
       exact hp.le)
     have hG'G : G' p.1 = G p.1 := by funext x; simp [G', h1]
     simp only [Function.uncurry, U, S, Acoef, hG'G]

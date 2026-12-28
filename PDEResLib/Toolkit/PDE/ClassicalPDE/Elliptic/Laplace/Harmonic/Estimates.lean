@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MeanValue.Smoothness
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MeanValue.Subharmonic
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Invariance
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Ball
 
 /-!
 # Interior estimates for harmonic functions

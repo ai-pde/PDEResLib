@@ -734,10 +734,10 @@ theorem ofReal_norm_sq_eq_lintegral (u : WkpSpace (volume : Measure E) ⊤ 2 k F
     ← Fin.sum_univ_eq_sum_range (fun j ↦ ∫⁻ x, ‖FrobeniusMultilinear.toFrobenius
       (weakIteratedFDeriv volume ⊤ j u x)‖ₑ ^ 2)]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  have e : ∫⁻ x in ((⊤ : Opens E) : Set E), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u x‖ₑ ^ 2 =
+  have e : ∫⁻ x in ((⊤ : Opens E) : Set E), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u x‖ₑ ^ 2 =
       ∫⁻ x in ((⊤ : Opens E) : Set E),
         ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv volume ⊤ j u x)‖ₑ ^ 2 :=
-    lintegral_congr_ae ((coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) u).mono fun x hx ↦ by
+    lintegral_congr_ae ((coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) u).mono fun x hx ↦ by
       simp only [hx])
   rw [← enorm_sq_eq_ofReal_norm_sq, ← lintegral_enorm_sq_eq_enorm_sq, e, lintegral_restrict_top]
 

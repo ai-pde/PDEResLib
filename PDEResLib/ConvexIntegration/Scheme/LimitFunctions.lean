@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.Scheme.LpScheme
 import PDEResLib.ConvexIntegration.Transport.W1p
-import PDEResLib.ConvexIntegration.Torus.LpTools
 import PDEResLib.ConvexIntegration.Transport.SmoothFamilies
 
 /-!
@@ -230,7 +229,7 @@ theorem norm_limρ_sub_le_of_R_eq_zero {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) (h
     ‖D.limρ t - D.s₀.ρ_smooth.toLp p t‖
       ≤ D.M * D.η * (1 + (1 - ratio p.toReal⁻¹)⁻¹) * min t (1 - t) ^ p.toReal⁻¹ :=
   Scheme.norm_limitρ_sub_le_of_defect_eq_zero D.hasStep D.η_pos D.s₀ ht (by
-    show (eLpNorm (D.s₀.R t) 1 (vol (Fin (n + 1)))).toReal = 0
+    change (eLpNorm (D.s₀.R t) 1 (vol (Fin (n + 1)))).toReal = 0
     rw [hR]; simp)
 
 /-- If `t ∈ Ioo (0 : ℝ) 1`, then the norm of `D.limu t - D.s₀.u_smooth.toLp p' t` is bounded above
@@ -249,7 +248,7 @@ theorem norm_limu_sub_le_of_R_eq_zero {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) (hR
     ‖D.limu t - D.s₀.u_smooth.toLp p' t‖
       ≤ D.M * D.η⁻¹ * (1 + (1 - ratio p'.toReal⁻¹)⁻¹) * min t (1 - t) ^ p'.toReal⁻¹ :=
   Scheme.norm_limitu_sub_le_of_defect_eq_zero D.hasStep D.η_pos D.s₀ ht (by
-    show (eLpNorm (D.s₀.R t) 1 (vol (Fin (n + 1)))).toReal = 0
+    change (eLpNorm (D.s₀.R t) 1 (vol (Fin (n + 1)))).toReal = 0
     rw [hR]; simp)
 
 /-! ### The concrete limit functions -/

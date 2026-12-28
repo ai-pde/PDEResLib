@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
-import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInterpolation
 
 /-!
 # Density of test functions in weighted Sobolev spaces on `E`

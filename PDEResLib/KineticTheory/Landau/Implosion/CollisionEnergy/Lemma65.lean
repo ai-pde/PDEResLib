@@ -188,21 +188,21 @@ theorem Dab_mm_repr (B : Background) (Wt : SpatialWeight) (a b : MI) :
             ∑ t, c t * B'.Dab Wt s (pp t).1 (pp t).2 (B'.basis 0 s) X V := by
   obtain ⟨K, hK0, hK⟩ := coef_Cs3_le B Wt (a.abs + b.abs)
   set L := partsNR (lX a)
-  refine ⟨K, L.length, fun t ↦ t.elim ((0 : MI), b) fun j ↦ (cnt L[j.1].2, b), hK0, ?_, ?_⟩
+  refine ⟨K, L.length, fun t ↦ t.elim ((0 : MI), b) fun j ↦ (cnt L[j.val].2, b), hK0, ?_, ?_⟩
   · rintro (_ | j)
     · exact PhaseCalc.mem_miPairs.2 (by simp [Background.FMAux.miabs_zero])
-    · have hc := Background.FMAux.cnt_le_of_parts (List.getElem_mem j.2)
+    · have hc := Background.FMAux.cnt_le_of_parts (List.getElem_mem j.isLt)
       rw [length_lX] at hc
-      exact PhaseCalc.mem_miPairs.2 (by show (cnt L[j.1].2).abs + b.abs ≤ a.abs + b.abs; omega)
+      exact PhaseCalc.mem_miPairs.2 (by change (cnt L[j.val].2).abs + b.abs ≤ a.abs + b.abs; omega)
   intro B' hB' s hs X
   have hw : ContDiff ℝ ∞ (fun Y ↦ B'.Cs s Y ^ 3) := (Background.SpAux.contDiff_Cs B' s).pow 3
   refine ⟨fun t ↦ t.elim (Wt.φ X ^ a.abs * dXL (lX a) (fun Y ↦ B'.Cs s Y ^ 3) X)
-    fun j ↦ Wt.φ X ^ L[j.1].1.length * dXL L[j.1].1 (fun Y ↦ B'.Cs s Y ^ 3) X, ?_, ?_⟩
+    fun j ↦ Wt.φ X ^ L[j.val].1.length * dXL L[j.val].1 (fun Y ↦ B'.Cs s Y ^ 3) X, ?_, ?_⟩
   · rintro (_ | j)
     · have h := hK B' hB' s hs X (lX a) (by rw [length_lX]; omega)
       rw [length_lX] at h
       exact h
-    · obtain ⟨-, -, h3⟩ := partsNR_spec (lX a) _ (List.getElem_mem j.2)
+    · obtain ⟨-, -, h3⟩ := partsNR_spec (lX a) _ (List.getElem_mem j.isLt)
       rw [length_lX] at h3
       exact hK B' hB' s hs X _ (by omega)
   · intro V
@@ -1009,7 +1009,7 @@ theorem Dab_linColl_estimate' (k : ℕ) (η : ℝ) {δ : ℝ} (hδ : 0 < δ) :
         (fun p ↦ p.1.abs + p.2.abs < α.abs + β.abs),
         (B'.YLamNormSq L s η (B'.Dab Wt s p.1 p.2 g)).toReal :=
     mul_le_mul hC hS1 hS0 ((hC0 q₀).trans hC)
-  show ∫ X, F X ≤ _
+  change ∫ X, F X ≤ _
   linarith [hint, hGu, hfin]
 
 /-! ### Lemma 6.5 (moved from `MicroCollision.lean`, downstream of Lemma 5.5) -/

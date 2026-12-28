@@ -154,7 +154,7 @@ theorem HasAngularTailBound.exists_lintegral_maxwellian_gain_le
       calc
         _ = ENNReal.ofReal (L : ℝ) * ENNReal.ofReal z :=
           congrArg (fun t ↦ t * ENNReal.ofReal z) hL.symm
-        _ = _ := (ENNReal.ofReal_mul (show (0 : ℝ) ≤ (L : ℝ) from L.2)).symm
+        _ = _ := (ENNReal.ofReal_mul (show (0 : ℝ) ≤ (L : ℝ) from L.val_nonneg)).symm
     rw [← ENNReal.ofReal_add (sq_nonneg _) (sq_nonneg _),
       ← ENNReal.ofReal_mul (mul_nonneg hb hr), hmul]
     apply ENNReal.ofReal_le_ofReal
@@ -164,7 +164,7 @@ theorem HasAngularTailBound.exists_lintegral_maxwellian_gain_le
           (mul_le_mul_of_nonneg_left (hm _) hb) (norm_nonneg _)) (norm_nonneg _)
       _ = (L : ℝ) * (b * r) * (u * v) := by ring
       _ ≤ _ := by
-        have hL₀ : (0 : ℝ) ≤ (L : ℝ) := L.2
+        have hL₀ : (0 : ℝ) ≤ (L : ℝ) := L.val_nonneg
         have hh : (L : ℝ) * (b * r) * (u * v) ≤ (L : ℝ) * (b * r) * (u ^ 2 + v ^ 2) :=
           mul_le_mul_of_nonneg_left huv (mul_nonneg hL₀ (mul_nonneg hb hr))
         convert hh using 1; ring

@@ -1,5 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.Main
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.Bracket
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Weighted
 
 /-!

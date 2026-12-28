@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.MicroLinear.MacroForcing
-import PDEResLib.KineticTheory.Implosion.Spaces.FMComparable
 
 /-!
 # Cross terms: auxiliary bounds on `F_M` and the loss of derivatives (BCGJVY §7)
@@ -811,7 +810,7 @@ theorem YkNorm_FM_le_odd (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν :
     rw [ENNReal.ofReal_mul hCu0, hXl]; exact hCu B' hB' s hs W hW
   have hY1 : Y.toReal ≤ Cu * Xi :=
     ENNReal.toReal_le_of_le_ofReal (mul_nonneg hCu0 (integral_nonneg hnn)) hYu
-  show √Y.toReal ≤ √Cu * √Xi
+  change √Y.toReal ≤ √Cu * √Xi
   rw [← Real.sqrt_mul hCu0]
   exact Real.sqrt_le_sqrt hY1
 

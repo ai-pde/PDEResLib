@@ -151,7 +151,7 @@ theorem exists_rpow_mul_measure_le_lintegral_rpow_mul {p : ℝ} (hp : 1 < p)
       simp [hw]
     have : {x | t ≤ Y x} = ∅ := by
       ext x; simp [hY0 x, ht0]
-    show t ^ Q * μ {x | t ≤ Y x} ≤ _
+    change t ^ Q * μ {x | t ≤ Y x} ≤ _
     rw [this]; simp
   -- the main case `0 < N < ∞`, `0 < t < ∞`
   set T := t.toReal with hT
@@ -599,7 +599,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
       _ = ENNReal.ofReal (τ / 2) := by
           rw [hτ, mul_div_cancel_left₀ _ two_ne_zero, ENNReal.ofReal_toReal hβt]
       _ ≤ _ := ENNReal.ofReal_le_ofReal (by
-          show τ / 2 ≤ τ * 2 ^ k / 2
+          change τ / 2 ≤ τ * 2 ^ k / 2
           have : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ one_le_two
           nlinarith)
   -- the superlevel sets of `g` are superlevel sets of the slices
@@ -610,7 +610,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     refine measure_mono fun x hx ↦ ⟨hx.2, ?_⟩
     have hx' : 2 * a k < |g x| := by
       have h : τ * 2 ^ (k + 1) < |g x| := hx.1
-      show 2 * (τ * 2 ^ k) < |g x|
+      change 2 * (τ * 2 ^ k) < |g x|
       calc 2 * (τ * 2 ^ k) = τ * 2 ^ (k + 1) := by ring
         _ < |g x| := h
     have hvx : v k x = a k := by

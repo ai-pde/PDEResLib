@@ -1,16 +1,9 @@
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.MeanZero
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.CZDecomposition
-import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Analysis.Normed.Lp.lpHolder
-import Mathlib.Analysis.Normed.Group.Quotient
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Function.LpSpace.InfiniteSum
 import Mathlib.Analysis.Normed.Module.HahnBanach
-import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
@@ -100,8 +93,8 @@ theorem lintegral_enorm_le_one (ha : IsAtom a c r) : ∫⁻ x, ‖a x‖ₑ ≤ 
 
 end IsAtom
 
-theorem Atom.norm_le_one (a : Atom n) : ‖(a.1 : Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))))‖ ≤ 1 := by
-  obtain ⟨φ, c, r, ha, hae⟩ := a.2
+theorem Atom.norm_le_one (a : Atom n) : ‖(a.val : Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))))‖ ≤ 1 := by
+  obtain ⟨φ, c, r, ha, hae⟩ := a.property
   rw [Lp.norm_def, eLpNorm_congr_ae hae,
     eLpNorm_one_eq_lintegral_eNorm ha.stronglyMeasurable.aestronglyMeasurable]
   exact ENNReal.toReal_le_of_le_ofReal zero_le_one (ha.lintegral_enorm_le_one.trans_eq
@@ -111,13 +104,13 @@ variable (n) in
 /-- The summation map `(λ_a) ↦ Σ λ_a a`, `ℓ¹(atoms) → L¹`. -/
 def atomSum : lp (fun _ : Atom n ↦ ℝ) 1 →L[ℝ] Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
   (lp.tsumCLM ℝ (Atom n) (Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))))).comp
-    (lp.mapCLM 1 (fun a ↦ ContinuousLinearMap.toSpanSingleton ℝ a.1) zero_le_one fun a ↦ by
+    (lp.mapCLM 1 (fun a ↦ ContinuousLinearMap.toSpanSingleton ℝ a.val) zero_le_one fun a ↦ by
       rw [ContinuousLinearMap.norm_toSpanSingleton]; exact a.norm_le_one)
 
-theorem atomSum_apply (x : lp (fun _ : Atom n ↦ ℝ) 1) : atomSum n x = ∑' a, x a • a.1 :=
+theorem atomSum_apply (x : lp (fun _ : Atom n ↦ ℝ) 1) : atomSum n x = ∑' a, x a • a.val :=
   rfl
 
-theorem atomSum_single (a : Atom n) : atomSum n (lp.single 1 a 1) = a.1 := by
+theorem atomSum_single (a : Atom n) : atomSum n (lp.single 1 a 1) = a.val := by
   rw [atomSum_apply, tsum_eq_single a fun b hb ↦ by rw [lp.single_apply_ne 1 a 1 hb, zero_smul],
     lp.single_apply_self, one_smul]
 
@@ -202,8 +195,8 @@ private theorem trunc_eventually_eq (t : ℝ) : ∀ᶠ N : ℕ in Filter.atTop, 
 /-- The product of an atom with a function integrable on cubes is integrable. -/
 theorem Atom.integrable_mul (a : Atom n) {f : EuclideanSpace ℝ (Fin n) → ℝ}
     (hf : ∀ c r, 0 < r → IntegrableOn f (cube c r)) :
-    Integrable fun x ↦ (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x * f x := by
-  obtain ⟨φ, c, r, ha, hae⟩ := a.2
+    Integrable fun x ↦ (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * f x := by
+  obtain ⟨φ, c, r, ha, hae⟩ := a.property
   refine Integrable.congr ?_ (hae.mono fun x hx ↦ congrArg (· * f x) hx.symm)
   refine (integrableOn_iff_integrable_of_support_subset fun x hx ↦ ?_).mp
     ((hf c r ha.pos).bdd_mul (c := (volume.real (cube c r))⁻¹)
@@ -214,8 +207,8 @@ theorem Atom.integrable_mul (a : Atom n) {f : EuclideanSpace ℝ (Fin n) → ℝ
 (the oscillation of `g ∘ f` is at most that of `f`). -/
 theorem Atom.abs_integral_mul_comp_le (a : Atom n) {f : EuclideanSpace ℝ (Fin n) → ℝ}
     (hf : MemBMO f) {g : ℝ → ℝ} (hg : Continuous g) (hgl : ∀ s t, |g s - g t| ≤ |s - t|) :
-    |∫ x, (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x * g (f x)| ≤ (seminorm f).toReal := by
-  obtain ⟨φ, c, r, ha, hae⟩ := a.2
+    |∫ x, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * g (f x)| ≤ (seminorm f).toReal := by
+  obtain ⟨φ, c, r, ha, hae⟩ := a.property
   have hfQ : IntegrableOn f (cube c r) := MemBMOOn.integrableOn hf c r ha.pos (Set.subset_univ _)
   have hQ := volume_real_cube_pos c ha.pos
   have hgf : IntegrableOn (fun x ↦ g (f x)) (cube c r) := by
@@ -227,7 +220,7 @@ theorem Atom.abs_integral_mul_comp_le (a : Atom n) {f : EuclideanSpace ℝ (Fin 
   set m := ⨍ y in cube c r, f y
   have hfm : IntegrableOn (fun x ↦ |f x - m|) (cube c r) :=
     (hfQ.sub (integrableOn_const (volume_cube_lt_top c ha.pos.le).ne)).norm
-  calc |∫ x, (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x * g (f x)|
+  calc |∫ x, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * g (f x)|
       = |∫ x, φ x * g (f x)| := by
         rw [integral_congr_ae (hae.mono fun x hx ↦ congrArg (· * g (f x)) hx)]
     _ ≤ (volume.real (cube c r))⁻¹ * ∫ x in cube c r, |g (f x) - g m| :=
@@ -243,10 +236,10 @@ theorem Atom.abs_integral_mul_comp_le (a : Atom n) {f : EuclideanSpace ℝ (Fin 
 
 /-- The coefficients `a ↦ ∫ a b` of `b ∈ BMO`. -/
 def coeffs (b : Space n ℝ) (a : Atom n) : ℝ :=
-  ∫ x, (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x * b.toFun x
+  ∫ x, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * b.toFun x
 
 theorem integrable_atom_mul_toFun (a : Atom n) (b : Space n ℝ) :
-    Integrable fun x ↦ (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x * b.toFun x :=
+    Integrable fun x ↦ (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * b.toFun x :=
   a.integrable_mul fun c r hr ↦ MemBMOOn.integrableOn b.memBMO c r hr (Set.subset_univ _)
 
 theorem abs_coeffs_le (b : Space n ℝ) (a : Atom n) : |coeffs b a| ≤ ‖b‖ := by
@@ -325,7 +318,7 @@ theorem functional_eq_zero_of_atomSum_eq_zero (b : Space n ℝ) {x : lp (fun _ :
     simp only [Λ, ContinuousLinearMap.flip_apply, ContinuousLinearMap.lpPairing_eq_integral,
       ContinuousLinearMap.mul_apply']
     exact integral_congr_ae ((hmem N).coeFn_toLp.mono fun y hy ↦ congrArg (f y * ·) hy)
-  have hzero : ∀ N, ∑' a, x a * Λ N a.1 = 0 := fun N ↦ by
+  have hzero : ∀ N, ∑' a, x a * Λ N a.val = 0 := fun N ↦ by
     have h := (lp.hasSum_single ENNReal.one_ne_top x).map ((Λ N).comp (atomSum n))
       ((Λ N).comp (atomSum n)).continuous
     simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, hx, map_zero] at h
@@ -335,12 +328,12 @@ theorem functional_eq_zero_of_atomSum_eq_zero (b : Space n ℝ) {x : lp (fun _ :
       rw [← lp.single_smul, smul_eq_mul, mul_one]
     simp only [Function.comp_apply]
     rw [hs, map_smul, map_smul, atomSum_single, smul_eq_mul]
-  have hlim : ∀ a : Atom n, Filter.Tendsto (fun N : ℕ ↦ x a * Λ N a.1) Filter.atTop
+  have hlim : ∀ a : Atom n, Filter.Tendsto (fun N : ℕ ↦ x a * Λ N a.val) Filter.atTop
       (𝓝 (x a * coeffs b a)) := fun a ↦ by
     refine tendsto_const_nhds.mul ?_
     simp_rw [hΛ]
     refine tendsto_integral_of_dominated_convergence
-      (fun y ↦ |(a.1 : EuclideanSpace ℝ (Fin n) → ℝ) y * b.toFun y|)
+      (fun y ↦ |(a.val : EuclideanSpace ℝ (Fin n) → ℝ) y * b.toFun y|)
       (fun N ↦ (Lp.aestronglyMeasurable _).mul
         ((continuous_trunc N).comp_aestronglyMeasurable hb))
       (integrable_atom_mul_toFun a b).abs (fun N ↦ ae_of_all _ fun y ↦ ?_)
@@ -349,7 +342,7 @@ theorem functional_eq_zero_of_atomSum_eq_zero (b : Space n ℝ) {x : lp (fun _ :
       exact mul_le_mul_of_nonneg_left (abs_trunc_le N.cast_nonneg _) (abs_nonneg _)
     · filter_upwards [trunc_eventually_eq (b.toFun y)] with N hN
       rw [hN]
-  have hbound : ∀ N (a : Atom n), ‖x a * Λ N a.1‖ ≤ ‖x a‖ * ‖b‖ := fun N a ↦ by
+  have hbound : ∀ N (a : Atom n), ‖x a * Λ N a.val‖ ≤ ‖x a‖ * ‖b‖ := fun N a ↦ by
     rw [norm_mul, hΛ, Real.norm_eq_abs (∫ _, _)]
     exact mul_le_mul_of_nonneg_left (a.abs_integral_mul_comp_le b.memBMO (continuous_trunc N)
       (abs_trunc_sub_le N)) (norm_nonneg _)
@@ -443,7 +436,7 @@ theorem BddMeanZero.exists_isAtom {φ : EuclideanSpace ℝ (Fin n) → ℝ}
       _ = (volume.real (cube c r))⁻¹ := by
         rw [mul_inv, mul_comm, ← mul_assoc, mul_inv_cancel₀ hB.ne', one_mul]
   · rw [integral_const_mul, integral_congr_ae hψφ, h.integral_eq_zero, mul_zero]
-  · show φ y = t * (t⁻¹ * ψ y)
+  · change φ y = t * (t⁻¹ * ψ y)
     rw [← mul_assoc, mul_inv_cancel₀ ht.ne', one_mul, hy]
 
 theorem H1.norm_mk_single_le (a : Atom n) :
@@ -467,19 +460,19 @@ theorem exists_H1_of_bddMeanZero {φ : EuclideanSpace ℝ (Fin n) → ℝ}
   obtain ⟨a, ha, hφa⟩ := h.exists_isAtom hBpos
   set t := B * volume.real (cube c r)
   have ht : 0 < t := mul_pos hBpos (volume_real_cube_pos c h.pos)
-  have hA : ∀ᵐ y, ((Atom.ofIsAtom ha).1 : EuclideanSpace ℝ (Fin n) → ℝ) y = a y :=
+  have hA : ∀ᵐ y, ((Atom.ofIsAtom ha).val : EuclideanSpace ℝ (Fin n) → ℝ) y = a y :=
     Integrable.coeFn_toL1 ha.bddMeanZero.integrable
   refine ⟨t • Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1), ?_, ?_, fun b ↦ ?_⟩
   · rw [map_smul, H1.toL1_mk, atomSum_single]
     refine Lp.ext_iff.mpr ?_
-    filter_upwards [Lp.coeFn_smul t (Atom.ofIsAtom ha).1, hA,
+    filter_upwards [Lp.coeFn_smul t (Atom.ofIsAtom ha).val, hA,
       Integrable.coeFn_toL1 h.integrable, hφa] with y h1 h2 h3 h4
     rw [h1, Pi.smul_apply, h2, h3, h4, smul_eq_mul]
   · rw [norm_smul, Real.norm_of_nonneg ht.le]
     exact mul_le_of_le_one_right ht.le (H1.norm_mk_single_le _)
   · rw [map_smul, pairingSpace_mk_single, coeffs, smul_eq_mul, ← integral_const_mul]
     refine integral_congr_ae ((hA.and hφa).mono fun y hy ↦ ?_)
-    calc t * ((Atom.ofIsAtom ha).1 y * b.toFun y) = t * (a y * b.toFun y) :=
+    calc t * ((Atom.ofIsAtom ha).val y * b.toFun y) = t * (a y * b.toFun y) :=
           congrArg (fun z ↦ t * (z * b.toFun y)) hy.1
       _ = φ y * b.toFun y := by rw [show φ y = t * a y from hy.2]; ring
 
@@ -524,7 +517,7 @@ theorem pairing_mk (b : Space n ℝ) :
 /-- On atoms the pairing is the integral `∫ a b`. -/
 theorem pairing_atom (b : Space n ℝ) (a : Atom n) :
     pairing (SeparationQuotient.mk b) (Submodule.Quotient.mk (lp.single 1 a 1)) =
-      ∫ x, (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x * b.toFun x := by
+      ∫ x, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * b.toFun x := by
   rw [pairing_mk, pairingSpace_mk_single, coeffs]
 
 theorem pairingSpace_ofIsAtom (b : Space n ℝ) {a : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -587,7 +580,7 @@ theorem atomicGauge_H1Size : AtomicGauge (H1Size (n := n)) where
     rintro ⟨x, hx, hxn⟩
     exact ⟨x, hx.trans hfg, hxn.trans hXY⟩
   tsum S f X hdisj hf hoff hpiece hX := by
-    choose x hx hxn using fun Q : S ↦ hpiece Q.1 Q.2
+    choose x hx hxn using fun Q : S ↦ hpiece Q.val Q.property
     have hxs : Summable x := Summable.of_norm_bounded hX hxn
     have hnorm : Summable fun Q ↦ ‖x Q‖ := Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hxn hX
     refine ⟨∑' Q, x Q, ?_, (norm_tsum_le_tsum_norm hnorm).trans (hnorm.tsum_le_tsum hxn hX)⟩
@@ -604,7 +597,7 @@ theorem atomicGauge_H1Size : AtomicGauge (H1Size (n := n)) where
     by_cases hyS : ∃ Q : S, y ∈ (Q : DyadicCube n).set
     · obtain ⟨Q₀, hQ₀⟩ := hyS
       rw [tsum_eq_single Q₀ fun Q hQ ↦ Set.indicator_of_notMem (fun hyQ ↦
-        Set.disjoint_left.mp (hdisj Q.2 Q₀.2 fun h' ↦ hQ (Subtype.ext h')) hyQ hQ₀) _,
+        Set.disjoint_left.mp (hdisj Q.property Q₀.property fun h' ↦ hQ (Subtype.ext h')) hyQ hQ₀) _,
         Set.indicator_of_mem hQ₀]
     · simp only [not_exists] at hyS
       rw [tsum_congr fun Q ↦ Set.indicator_of_notMem (hyS Q) _, tsum_zero,
@@ -682,7 +675,7 @@ theorem exists_rep (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) (k : ℤ) :
   have hx : ∀ u : W, ∃ x : H1 n, (H1.toL1 x : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume]
       Ω.indicator ((u : Lp ℝ 2 (volume.restrict Ω)) : EuclideanSpace ℝ (Fin n) → ℝ) ∧
       ‖x‖ ≤ C * ‖u‖ := fun u ↦ by
-    obtain ⟨⟨M, hM⟩, hu⟩ := u.2
+    obtain ⟨⟨M, hM⟩, hu⟩ := u.property
     have hint : Integrable (Ω.indicator ((u : Lp ℝ 2 (volume.restrict Ω)) :
         EuclideanSpace ℝ (Fin n) → ℝ)) :=
       (integrable_indicator_iff hΩ).mpr ((Lp.memLp _).integrable one_le_two)
@@ -882,7 +875,7 @@ theorem range_pairing (hn : 0 < n) : (pairing (n := n)).range = ⊤ := by
       ENNReal.ofReal_lt_top⟩
   set B := Space.mk b hbBMO hbm.aestronglyMeasurable
   refine ⟨SeparationQuotient.mk B, H1.ext fun A ↦ ?_⟩
-  obtain ⟨a, c, r, ha, hae⟩ := A.2
+  obtain ⟨a, c, r, ha, hae⟩ := A.property
   have hA : A = Atom.ofIsAtom ha :=
     Subtype.ext (Lp.ext (hae.trans (Integrable.coeFn_toL1 ha.bddMeanZero.integrable).symm))
   rw [hA]

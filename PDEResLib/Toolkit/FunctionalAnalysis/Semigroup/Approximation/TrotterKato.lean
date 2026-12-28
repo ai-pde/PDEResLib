@@ -363,7 +363,7 @@ theorem dense_of_hasCore {D : Submodule 𝕜 X} (hD : T.generator.HasCore D) :
   obtain ⟨w, hwu, -⟩ := (LinearPMap.mem_graph_iff _).1 huv
   simp only at hwu
   rw [← hwu]
-  exact (Submodule.mem_inf.1 w.2).1
+  exact (Submodule.mem_inf.1 w.property).1
 
 /-- If `D` is a core of the generator `A` and `λ > ω`, then `(λ − A) D` is dense. -/
 theorem dense_smul_sub_generator_of_hasCore (hT : T.IsBound M ω) (hlam : ω < lam)
@@ -376,7 +376,7 @@ theorem dense_smul_sub_generator_of_hasCore (hT : T.IsBound M ω) (hlam : ω < l
     (mem_closure_graph_domRestrict_of_hasCore hD ⟨_, hx0⟩) ?_
   rintro ⟨u, v⟩ huv
   obtain ⟨w, hwu, hwv⟩ := (LinearPMap.mem_graph_iff _).1 huv
-  have hwD : (w : X) ∈ D := (Submodule.mem_inf.1 w.2).1
+  have hwD : (w : X) ∈ D := (Submodule.mem_inf.1 w.property).1
   refine ⟨w, hwD, ?_⟩
   simp only at hwu hwv ⊢
   rw [← hwu, ← hwv]

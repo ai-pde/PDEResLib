@@ -1,6 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.CollisionInterface
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Self-similar ansatz and background (BCGJVY §2.1–2.2)

@@ -1,4 +1,3 @@
-import PDEResLib.ConvexIntegration.Torus.Calculus
 import PDEResLib.ConvexIntegration.Torus.Integration
 import PDEResLib.ConvexIntegration.Torus.SmoothNorms
 import Mathlib.Topology.MetricSpace.HolderNorm

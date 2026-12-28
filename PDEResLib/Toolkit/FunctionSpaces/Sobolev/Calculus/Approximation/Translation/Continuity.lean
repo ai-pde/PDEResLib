@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.StarShaped
-import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
 
 /-!
 # Translations of Sobolev functions: weak differentials and continuity

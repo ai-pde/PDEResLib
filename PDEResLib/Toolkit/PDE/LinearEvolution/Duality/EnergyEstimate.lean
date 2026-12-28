@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.PDE.LinearEvolution.Duality.ViscousExistence
 import PDEResLib.Toolkit.PDE.LinearEvolution.Duality.DualityExistence
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.Calculus
-import PDEResLib.Toolkit.ODE.GronwallIntegral
 
 /-!
 # The energy estimate for the regularized problem

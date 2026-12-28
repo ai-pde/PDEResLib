@@ -1,11 +1,7 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.SchwartzComplexGaussian
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 
 /-!
 # The Fourier transform of `|x|^{−α}` (`0 < α < d`) as a tempered distribution

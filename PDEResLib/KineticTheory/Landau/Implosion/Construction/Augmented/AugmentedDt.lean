@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.RegularFamily.RfFamilyFE
-import PDEResLib.KineticTheory.Implosion.Calculus.SymbolCalculusTimeAll
 
 /-!
 # Construction: all time derivatives of the moments of a regular family
@@ -167,7 +166,7 @@ theorem aug_iterDtW_FE (B : Background) {η : ℝ} {G : ℝ → PhaseFn}
       rw [iteratedDeriv_succ, ih]
       exact (HasDerivAt.fun_sum (u := Finset.univ) fun i _ ↦
         (aug_hasDerivAt_iterDt_coef B hG i j σ X).smul_const (rfW i)).deriv
-  show iteratedDeriv j (fun τ ↦ B.FE τ (G τ) X) s = _
+  change iteratedDeriv j (fun τ ↦ B.FE τ (G τ) X) s = _
   rw [key j]
   simp only [aug_iterDt_coef B hG _ j X]
 

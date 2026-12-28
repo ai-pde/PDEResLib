@@ -262,7 +262,7 @@ theorem HasWeakFDeriv.exists_continuousOn_ae_eq_integral (hΩ : IsPreconnected (
     fun x hx y hy ↦ ?_⟩
   · simp only [Pi.sub_apply] at hx
     rw [← hx]
-    show P x + (f x - P x) = f x
+    change P x + (f x - P x) = f x
     abel
   · simp only [P, add_sub_add_right_eq_sub]
     exact intervalIntegral.integral_interval_sub_left (hint x hx) (hint y hy)

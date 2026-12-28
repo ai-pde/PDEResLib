@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.WeakTransport.TensorTest
-import Mathlib.MeasureTheory.Integral.Prod
 
 /-! # Weak transport on a fixed velocity moment -/
 

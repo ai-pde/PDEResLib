@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.Lemma54
 import PDEResLib.KineticTheory.Landau.Implosion.MicroCollision
 import PDEResLib.KineticTheory.Landau.Implosion.SliceEmbedding
 
@@ -574,7 +573,7 @@ theorem dd_finsum {ι : Type*} {s : Finset ι} {H : ι → PhaseFn} (hH : ∀ i 
   | empty =>
     simp only [Finset.sum_empty]
     funext X V
-    show fderiv ℝ (fun _ ↦ (0 : ℝ)) (X, V) u = 0
+    change fderiv ℝ (fun _ ↦ (0 : ℝ)) (X, V) u = 0
     simp
   | insert a s ha ih =>
     have hs : ∀ i ∈ s, Sm (H i) := fun i hi ↦ hH i (Finset.mem_insert_of_mem hi)

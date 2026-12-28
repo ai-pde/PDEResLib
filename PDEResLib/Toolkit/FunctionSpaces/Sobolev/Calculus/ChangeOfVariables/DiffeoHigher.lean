@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Diffeo
-import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
 
 /-!
 # Sobolev spaces `W^{k,p}` under `C^k` changes of variables
@@ -71,7 +70,7 @@ theorem taylorComp_zero (q : FormalMultilinearSeries ℝ E' F) (p : FormalMultil
     FormalMultilinearSeries.compAlongOrderedFinpartition, Finset.univ_unique,
     Finset.sum_singleton, OrderedFinpartition.compAlongOrderFinpartition_apply,
     continuousMultilinearCurryFin0_symm_apply]
-  show q 0 _ = q 0 _
+  change q 0 _ = q 0 _
   congr 1
   exact Subsingleton.elim _ _
 
@@ -482,7 +481,7 @@ theorem exists_bound_iteratedFDeriv_of_isBounded (hΦ : ContDiff ℝ k Φ) {s : 
     ∃ M : ℝ, ∀ m, 1 ≤ m → m ≤ k → ∀ x ∈ s, ‖iteratedFDeriv ℝ m Φ x‖ ≤ M := by
   obtain ⟨B, hB⟩ := hs.isCompact_closure.exists_bound_of_continuousOn
     (f := fun x (m : Fin (k + 1)) ↦ iteratedFDeriv ℝ m Φ x) (continuous_pi fun m ↦
-      hΦ.continuous_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_iff.1 m.2)).continuousOn
+      hΦ.continuous_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_iff.1 m.isLt)).continuousOn
   exact ⟨B, fun m _ hm x hx ↦ (norm_le_pi_norm (fun m : Fin (k + 1) ↦ iteratedFDeriv ℝ m Φ x)
     ⟨m, by omega⟩).trans (hB x (subset_closure hx))⟩
 

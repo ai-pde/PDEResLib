@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.Theorem81
-import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroRep
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.Lemma65
 
 /-!
@@ -641,7 +640,7 @@ theorem macro_core_a {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + 
         have hl := (abs_le_of_leibniz hq).1
         have hpk := PhaseCalc.mem_miPairs.1 hp
         refine (hK (q, p) (by
-          show q.1.1.abs + q.1.2.abs + (q.2.1.abs + q.2.2.abs) ≤ k; omega) hp hk8 B' hB' s hs
+          change q.1.1.abs + q.1.2.abs + (q.2.1.abs + q.2.2.abs) ≤ k; omega) hp hk8 B' hB' s hs
           hν hν1 f g h hf hg hh hmac).trans
           (le_of_eq ?_)
         rw [hNdef]; ring_nf
@@ -690,7 +689,7 @@ theorem macro_core_b (hadm : Admissible γ B.r) {ηl η : ℝ}
         have hl := (abs_le_of_leibniz hq).1
         have hpk := PhaseCalc.mem_miPairs.1 hp
         refine (hK (q, p) (by
-          show q.1.1.abs + q.1.2.abs + (q.2.1.abs + q.2.2.abs) ≤ k; omega) hp hk14 B' hB' s hs
+          change q.1.1.abs + q.1.2.abs + (q.2.1.abs + q.2.2.abs) ≤ k; omega) hp hk14 B' hB' s hs
           hν hν1 f g h hf hg hh hmac).trans
           (le_of_eq ?_)
         rw [hNdef]; ring_nf

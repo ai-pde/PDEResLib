@@ -1,7 +1,4 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Friedrichs
-import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Energy
-import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.L2.Generation
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generation.LumerPhillips
 import Mathlib.Analysis.Normed.Module.WeakDual
 
 /-!
@@ -806,7 +803,7 @@ theorem exists_ofTest_of_domain {k : ℕ} {w : ContinuousWeight (⊤ : Opens (Sp
     ∃ U : 𝓓((⊤ : Opens (Sp n)), St m),
       (x : WeightedWkpSpace (volume : Measure (Sp n)) w 2 k (St m)) = ofTestFunction U ∧
         S.preOpHk k w x = ofTestFunction (S.opTest U) := by
-  obtain ⟨U, hU⟩ := x.2
+  obtain ⟨U, hU⟩ := x.property
   have hx : x = ⟨ofTestFunction U, ⟨U, rfl⟩⟩ := Subtype.ext hU.symm
   exact ⟨U, hU.symm, by rw [hx, preOpHk_apply]⟩
 

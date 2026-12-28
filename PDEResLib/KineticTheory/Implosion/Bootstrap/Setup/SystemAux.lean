@@ -1,7 +1,6 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.Interface
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.RegularFM
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.ResidualMicro
-import PDEResLib.KineticTheory.Implosion.MicroLinear.ErrorForcing
 
 /-!
 # Nonlinear stability: `F_M`, `F_E` and the moment identities (BCGJVY §9.1)
@@ -340,19 +339,19 @@ theorem FE_errorTerm_bs (s : ℝ) (X : Vel 3) :
       = C⁻¹ ^ 2 * (B.errorM s X V * (‖V - B.Ubar X‖ ^ 2 / 3)) := fun V ↦ by
     rw [mul_inv_cancel_left₀ (hq V), hnV]; ring
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
-  · show ∫ V, (√(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V)) • B.Vring s X V = _
+  · change ∫ V, (√(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V)) • B.Vring s X V = _
     have e : ∀ V, (√(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V)) • B.Vring s X V =
         C⁻¹ • (B.errorM s X V • (V - B.Ubar X)) := fun V ↦ by
       rw [mul_inv_cancel_left₀ (hq V), Vring, smul_comm]
     simp_rw [e]
     rw [integral_smul, hU, smul_smul, errorMacro]
     congr 1; field_simp; rfl
-  · show ∫ V, √(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V) *
+  · change ∫ V, √(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V) *
       (‖B.Vring s X V‖ ^ 2 / 3) = _
     simp_rw [hc2]
     rw [integral_const_mul, hP, errorMacro]
     field_simp; rw [mul_comm]
-  · show ∫ V, √(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V) *
+  · change ∫ V, √(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V) *
       (1 - ‖B.Vring s X V‖ ^ 2 / 3) = _
     have e : ∀ V, √(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V) *
         (1 - ‖B.Vring s X V‖ ^ 2 / 3) =

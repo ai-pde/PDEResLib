@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Schwartz.Conservation
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 /-!
 # Differentiating velocity convolutions of phase-space families

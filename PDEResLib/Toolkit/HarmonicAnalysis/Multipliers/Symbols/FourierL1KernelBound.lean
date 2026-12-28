@@ -1,7 +1,4 @@
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.Fourier.FourierTransformDeriv
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # The compact multiplier kernel estimate `‖𝓕⁻ m‖_{L¹} ≤ C Σ_{|β| ≤ d+1} ‖∂^β m‖_{L¹}`

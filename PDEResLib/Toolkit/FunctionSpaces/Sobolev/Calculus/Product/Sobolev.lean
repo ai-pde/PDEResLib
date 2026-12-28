@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
-import Mathlib.Analysis.LocallyConvex.SeparatingDual
 
 /-!
 # The product rule for two Sobolev functions

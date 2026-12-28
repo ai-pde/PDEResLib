@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.MeasureTheory.Integrals.DyadicShellWeightedBound
-import Mathlib.MeasureTheory.Group.LIntegral
 
 /-!
 # Lower integrals under homotheties `y ↦ x + t (y − x)`

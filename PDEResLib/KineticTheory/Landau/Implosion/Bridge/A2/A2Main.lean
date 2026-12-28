@@ -1,8 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.A2Linear
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.A2Uniform
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Main
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Theorem92.FixedPointExt
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Spectral
 
 /-!
 # The map `A₂` (BCGJVY (9.4)): construction and all properties except `A2_uniform`
@@ -80,7 +77,7 @@ theorem abs_kCoef_le (P : ImplodingProfile) {γ : ℝ} (hadm : Admissible γ P.r
     simp only [kCoef]
     rw [pair0Ext_apply η _ _ hfc, abs_mul, abs_of_nonneg (stdData P hadm).M_nonneg, mul_assoc]
     exact mul_le_mul_of_nonneg_left (abs_pair0_le η
-      ((stdData P hadm).g i).2.1.continuous ((stdData P hadm).g i).2.2.1 hfc hfi)
+      ((stdData P hadm).g i).property.1.continuous ((stdData P hadm).g i).property.2.1 hfc hfi)
       (stdData P hadm).M_nonneg
   have hM := (stdData P hadm).M_nonneg
   calc |kCoef η (stdData P hadm).M (stdData P hadm).g f i|
@@ -110,7 +107,7 @@ theorem xnNorm_st5ToMacro_le_ofRad {P : ImplodingProfile} {χ : R3 → ℝ} (w :
     XnNorm w.toSpatialWeight (2 * m) η 1 (st5ToMacro W) ≤
       ‖(ofRad W : XC (w.par η 1 one_pos) (2 * m))‖ := by
   have h := xnNorm_st5ToMacro_repr_le (w := w) (η := η) (hϖ := one_pos) (k := m + 3) hm
-    (by omega) (ofRad W) (by rw [repr_ofRad (by omega)]; exact W.2.1) one_pos
+    (by omega) (ofRad W) (by rw [repr_ofRad (by omega)]; exact W.property.1) one_pos
   rwa [repr_ofRad (by omega), inclK_ofRad] at h
 
 /-- `Re Σᵢ cᵢ(f) hᵢ = K f`. -/
@@ -243,7 +240,7 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
   let PV : XC p (2 * kb) →L[ℂ] V := Q'.codRestrict V (fun x ↦ LinearMap.mem_range_self _ x)
   let fV : radialTest →ₗ[ℂ] V := PV.toLinearMap ∘ₗ ofRadL p (2 * kb)
   have hsurj : LinearMap.range fV = ⊤ := by
-    have hPVs : Function.Surjective PV := fun v ↦ ⟨v, Subtype.ext (hQV v v.2)⟩
+    have hPVs : Function.Surjective PV := fun v ↦ ⟨v, Subtype.ext (hQV v v.property)⟩
     have hd : DenseRange (PV ∘ (ofRad : radialTest → XC p (2 * kb))) :=
       hPVs.denseRange.comp (denseRange_ofRad p (2 * kb)) PV.continuous
     have hcl : IsClosed ((LinearMap.range fV : Submodule ℂ V) : Set V) :=
@@ -398,7 +395,7 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
     have ha : a = (TL s (-uW W1) + ∫ s' in (0 : ℝ)..s, TL (s - s') (fW W1 s')) +
         TL s (J (-uV W1) + uW W1) := by
       rw [show a = _ from Yc_eq_mild D (αW W1) hcc hs, C0Semigroup.mild, hJ]
-      show _ = (TL s (-uW W1) + ∫ s' in (0 : ℝ)..s, TL (s - s') (forceC (w := stdWeight P)
+      change _ = (TL s (-uW W1) + ∫ s' in (0 : ℝ)..s, TL (s - s') (forceC (w := stdWeight P)
         (η := stdEtaLow P γ) (hϖ := hϖb) (k := kb) h (cW W1) s')) + _
       rw [map_add (TL s), map_neg (TL s)]
       abel
@@ -457,7 +454,7 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
     obtain ⟨hun, -⟩ := huspec W1 hW1 (Kc * Hn * δ ^ (2 / 3 : ℝ)) fun s hs ↦
       (hfb W1 hW1 _ hB s hs).trans (le_of_eq (by ring))
     have hreg : IsMacroRegular (etaBar P.r) (st5ToMacro (σ (-uV W1) : R3 → St5)) :=
-      (st5ToMacro_regular (σ (-uV W1)).2 _).1
+      (st5ToMacro_regular (σ (-uV W1)).property _).1
     have e0 : (fun X ↦ st5ToMacro (Ufn O Oh (αW W1) (cW W1) 0) X) =
         st5ToMacro (σ (-uV W1) : R3 → St5) := by rw [hU0]
     change XnNorm (stdWt P) n (etaBar P.r) (stdData P hadm).ϖ
@@ -526,7 +523,7 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
         linarith
     exact hK _ (αW W1) (cW W1) (by positivity) (hcW W1 hW1) hα hc0 hcm s hs
   -- the support of `A₂(W₁)(0)`
-  · choose Rφ hRφpos hRφ using fun l ↦ (φ l).2.2.1.exists_pos_le_norm
+  · choose Rφ hRφpos hRφ using fun l ↦ (φ l).property.2.1.exists_pos_le_norm
     refine ⟨∑ l, |Rφ l|, fun W1 _ X hX ↦ ?_⟩
     change reSt5 (Ufn O Oh (αW W1) (cW W1) 0 X) = 0
     rw [hU0, hσsum, Submodule.coe_sum, Finset.sum_apply,

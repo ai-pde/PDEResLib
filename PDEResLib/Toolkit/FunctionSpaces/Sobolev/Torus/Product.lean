@@ -74,7 +74,7 @@ variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 private def shiftLp (hp : 0 < p.toReal) (m : d → ℤ) (g : lp (fun _ : d → ℤ ↦ ℝ) p) :
     lp (fun _ : d → ℤ ↦ ℝ) p :=
   ⟨fun j ↦ g (j - m), (memℓp_gen_iff hp).2
-    ((Equiv.subRight m).summable_iff.2 ((memℓp_gen_iff hp).1 g.2))⟩
+    ((Equiv.subRight m).summable_iff.2 ((memℓp_gen_iff hp).1 g.memℓp'))⟩
 
 omit [Fact (1 ≤ p)] in
 /-- If `0 < p.toReal`, then the norm of `shiftLp hp m g` equals the norm of `g`. -/

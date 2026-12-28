@@ -58,7 +58,7 @@ noncomputable def pSource (u φ : WkpSpace volume Ω p 1 ℝ) (x : EuclideanSpac
 `∫_Ω |∇u|^{p−2} ∇u · ∇φ = λ ∫_Ω |u|^{p−2} u φ` for every `φ ∈ W₀^{1,p}(Ω)`. -/
 def IsWeakEigenpair [Fact (1 ≤ p)] (lam : ℝ) (u : WkpZero volume Ω p 1 ℝ) : Prop :=
   ∀ φ : WkpZero volume Ω p 1 ℝ,
-    ∫ x in Ω, pFlux u.1 φ.1 x = lam * ∫ x in Ω, pSource u.1 φ.1 x
+    ∫ x in Ω, pFlux u.val φ.val x = lam * ∫ x in Ω, pSource u.val φ.val x
 
 /-- `gradSq u x` is nonnegative. -/
 theorem gradSq_nonneg (u : WkpSpace volume Ω p 1 ℝ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -91,9 +91,9 @@ theorem pFlux_eq_gradNorm_rpow (u φ : WkpSpace volume Ω p 1 ℝ) (x : Euclidea
 theorem isWeakEigenpair_iff_gradNorm [Fact (1 ≤ p)] (lam : ℝ) (u : WkpZero volume Ω p 1 ℝ) :
     IsWeakEigenpair lam u ↔
       ∀ φ : WkpZero volume Ω p 1 ℝ,
-        ∫ x in Ω, gradNorm u.1 x ^ (p.toReal - 2) *
-            ∑ i, weakPartialDerivSingle volume Ω i u.1 x * weakPartialDerivSingle volume Ω i φ.1 x
-          = lam * ∫ x in Ω, pSource u.1 φ.1 x := by
+        ∫ x in Ω, gradNorm u.val x ^ (p.toReal - 2) *
+            ∑ i, weakPartialDerivSingle volume Ω i u.val x * weakPartialDerivSingle volume Ω i φ.val x
+          = lam * ∫ x in Ω, pSource u.val φ.val x := by
   simp only [IsWeakEigenpair, pFlux_eq_gradNorm_rpow]
 
 /-! ## The energy identity -/
@@ -126,7 +126,7 @@ theorem pSource_self (hp0 : p.toReal ≠ 0) (u : WkpSpace volume Ω p 1 ℝ)
 `∫_Ω |∇u|^p = λ ∫_Ω |u|^p`. -/
 theorem energy_identity [Fact (1 ≤ p)] (hp0 : p.toReal ≠ 0) {lam : ℝ}
     {u : WkpZero volume Ω p 1 ℝ} (h : IsWeakEigenpair lam u) :
-    ∫ x in Ω, gradSq u.1 x ^ (p.toReal / 2) = lam * ∫ x in Ω, |u.1 x| ^ p.toReal := by
+    ∫ x in Ω, gradSq u.val x ^ (p.toReal / 2) = lam * ∫ x in Ω, |u.val x| ^ p.toReal := by
   have h1 := h u
   simp_rw [pFlux_self hp0, pSource_self hp0] at h1
   exact h1
@@ -231,13 +231,13 @@ theorem integral_gradSq_rpow (hp0 : p.toReal ≠ 0) (hpt : p ≠ ⊤) (u : WkpSp
 /-- A nonzero element of `W₀^{1,p}(Ω)` has nonzero `L^p(Ω)` norm. -/
 theorem eLpNorm_ne_zero_of_ne_zero [Fact (1 ≤ p)] (hp0 : p ≠ 0) {u : WkpZero volume Ω p 1 ℝ}
     (hu : u ≠ 0) :
-    eLpNorm (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) p
+    eLpNorm (u.val : EuclideanSpace ℝ (Fin d) → ℝ) p
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) ≠ 0 := by
   intro h
-  have h0 : (u.1.toLp : EuclideanSpace ℝ (Fin d) → ℝ)
+  have h0 : (u.val.toLp : EuclideanSpace ℝ (Fin d) → ℝ)
       =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] 0 :=
     (eLpNorm_eq_zero_iff hp0).mp h
-  have h1 : u.1.toLp = 0 := Lp.eq_zero_iff_ae_eq_zero.2 h0
+  have h1 : u.val.toLp = 0 := Lp.eq_zero_iff_ae_eq_zero.2 h0
   exact hu (Subtype.ext (WkpSpace.toLp_injective h1))
 
 /-! ## The eigenvalue bound -/
@@ -291,31 +291,31 @@ theorem exists_eigenvalue_lower_bound (d : ℕ) [NeZero d] (p : ℝ≥0∞) [Fac
   have hAd : 0 < A * (d : ℝ) := by positivity
   refine ⟨C, Real.rpow_pos_of_pos hAd _, fun Ω hΩb lam u hEig hne ↦ ?_⟩
   -- notation
-  set N := eLpNorm (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) p
+  set N := eLpNorm (u.val : EuclideanSpace ℝ (Fin d) → ℝ) p
     (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) with hN
-  set G := eLpNorm (gradNorm u.1) p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
+  set G := eLpNorm (gradNorm u.val) p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
     with hG
   set V := volume (Ω : Set (EuclideanSpace ℝ (Fin d))) with hV
   have hN0 : N ≠ 0 := eLpNorm_ne_zero_of_ne_zero hp0' hne
-  have hNt : N ≠ ⊤ := (Lp.memLp u.1.toLp).eLpNorm_ne_top
-  have hGt : G ≠ ⊤ := (memLp_gradNorm u.1).eLpNorm_ne_top
+  have hNt : N ≠ ⊤ := (Lp.memLp u.val.toLp).eLpNorm_ne_top
+  have hGt : G ≠ ⊤ := (memLp_gradNorm u.val).eLpNorm_ne_top
   have hVt : V ≠ ⊤ := hΩb.measure_lt_top.ne
   -- Poincaré–Sobolev with the Euclidean gradient norm
-  have hsum : ∑ i, eLpNorm (weakPartialDerivSingle volume Ω i u.1) p
+  have hsum : ∑ i, eLpNorm (weakPartialDerivSingle volume Ω i u.val) p
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) ≤ (d : ℝ≥0∞) * G := by
-    calc ∑ i, eLpNorm (weakPartialDerivSingle volume Ω i u.1) p
+    calc ∑ i, eLpNorm (weakPartialDerivSingle volume Ω i u.val) p
           (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
-        ≤ ∑ _i : Fin d, G := Finset.sum_le_sum fun i _ ↦ eLpNorm_pd_le u.1 i
+        ≤ ∑ _i : Fin d, G := Finset.sum_le_sum fun i _ ↦ eLpNorm_pd_le u.val i
       _ = (d : ℝ≥0∞) * G := by simp [Finset.sum_const, Finset.card_univ]
   have hA₀ : ((A₀ : ℝ≥0∞)) ≤ ENNReal.ofReal A := by
     rw [hAdef, ← ENNReal.ofReal_coe_nnreal]
     exact ENNReal.ofReal_le_ofReal (by linarith)
   have hNle : N ≤ ENNReal.ofReal A * V ^ (1 / (d : ℝ)) * ((d : ℝ≥0∞) * G) := by
-    have h := hP Ω hVt (p := p) Fact.out u.1 u.2
+    have h := hP Ω hVt (p := p) Fact.out u.val u.property
     rw [hfin] at h
     refine h.trans ?_
     gcongr
-    exact (eLpNorm_weakIteratedFDeriv_one_le_sum u.1).trans hsum
+    exact (eLpNorm_weakIteratedFDeriv_one_le_sum u.val).trans hsum
   have hRt : ENNReal.ofReal A * V ^ (1 / (d : ℝ)) * ((d : ℝ≥0∞) * G) ≠ ⊤ := by
     refine ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_)
       (ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) hGt)

@@ -403,8 +403,8 @@ theorem XnNorm_st5ToMacro {P : ImplodingProfile} {χ : R3 → ℝ} (w : Phi1Weig
     XnNorm w.toSpatialWeight n η ϖ (st5ToMacro W) =
       ‖(ofRad W :
         XC (w.par η ϖ hϖ) n)‖ := by
-  have hs : ContDiff ℝ ∞ (st5ToMacro W) := reSt5.contDiff.comp W.2.1
-  rw [XnNorm, XnInner_eq_re_xInner _ hn η ϖ hs hs (W.2.2.1.comp_left (map_zero reSt5)),
+  have hs : ContDiff ℝ ∞ (st5ToMacro W) := reSt5.contDiff.comp W.property.1
+  rw [XnNorm, XnInner_eq_re_xInner _ hn η ϖ hs hs (W.property.2.1.comp_left (map_zero reSt5)),
     macroToSt5_st5ToMacro hW]
   have h := FluidEquations.CompressibleEuler.Implosion.LinearStability.norm_ofRad_sq
     (p := w.par η ϖ hϖ) (n := n) W

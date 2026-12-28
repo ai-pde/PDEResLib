@@ -27,29 +27,9 @@ coordinatewise in a basis of `E`.
 -/
 import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.MetricSpace.Lipschitz
-import Mathlib.Order.Interval.Set.UnorderedInterval
-import Mathlib.Tactic.Linarith
-import Mathlib.MeasureTheory.Function.StronglyMeasurable.Basic
-import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
-import Mathlib.Topology.MetricSpace.Equicontinuity
-import Mathlib.Topology.UniformSpace.HeineCantor
-import Mathlib.Topology.Sequences
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.FDeriv.Equiv
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.LinearAlgebra.Dimension.Free
 
 open Set Filter Metric MeasureTheory BoundedContinuousFunction
 open scoped Topology Interval
@@ -615,7 +595,7 @@ lemma delayIter_agree (hδ : 0 ≤ δ) (j : ℕ) :
       rw [delayedProj, hc, pull_eq_of_ge hδ le_rfl]
       simpa using max_eq_right (by linarith : t0 - δ ≤ t0)
     rw [delayIter_succ]
-    show delayOp t0 h δ x0 f (fun _ ↦ x0) t = x0
+    change delayOp t0 h δ x0 f (fun _ ↦ x0) t = x0
     unfold delayOp
     rw [hproj]
     simp

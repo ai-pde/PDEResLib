@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields
 import PDEResLib.KineticTheory.Implosion.Calculus.Density
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Jets
 
 /-!
 # The bridge, part 2: approximation of regular fields by radial test fields

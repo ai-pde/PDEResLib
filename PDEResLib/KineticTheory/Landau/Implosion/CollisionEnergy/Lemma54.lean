@@ -758,7 +758,7 @@ theorem nonlinLoc_eq_sum (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f 
       (kappa2 * c⁻¹) * (⟪ringV c u V, Aloc γ c u f V (gradient g V)⟫ -
         (kappa2 * c⁻¹) * g V * ⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫ -
         g V * ⟪ringV c u V, bloc γ c u f V⟫) := by
-    show (√(M1loc c u V))⁻¹ * collision γ F (fun W ↦ √(M1loc c u W) * g W) V =
+    change (√(M1loc c u V))⁻¹ * collision γ F (fun W ↦ √(M1loc c u W) * g W) V =
       divergence (fun V ↦ A V (gradient g V)) V -
       κ * divergence (fun V ↦ g V • A V (r V)) V - divergence (fun V ↦ g V • b V) V -
       κ * (⟪r V, A V (gradient g V)⟫ - κ * g V * ⟪r V, A V (r V)⟫ - g V * ⟪r V, b V⟫)

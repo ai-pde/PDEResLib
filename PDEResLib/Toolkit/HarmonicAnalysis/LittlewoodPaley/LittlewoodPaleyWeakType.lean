@@ -177,13 +177,13 @@ theorem proj_sub_goodPart_eq_tsum (ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (
   rw [proj, ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := czSet f l)
       (fun y hy ↦ by rw [sub_goodPart_eq_zero_of_notMem hy, mul_zero]),
     ← iUnion_czCubes_subtype,
-    integral_iUnion (fun Q ↦ Q.1.measurableSet_set) pairwise_disjoint_czCubes_subtype
+    integral_iUnion (fun Q ↦ Q.val.measurableSet_set) pairwise_disjoint_czCubes_subtype
       hint.integrableOn]
   refine tsum_congr fun Q ↦ ?_
-  rw [← integral_indicator Q.1.measurableSet_set, proj]
+  rw [← integral_indicator Q.val.measurableSet_set, proj]
   congr 1
   funext y
-  rw [Set.indicator_mul_right, indicator_sub_goodPart Q.2]
+  rw [Set.indicator_mul_right, indicator_sub_goodPart Q.property]
 
 /-- The union `Ω* = ⋃_Q Q*` of the enlarged Calderón–Zygmund cubes. -/
 def enlargedSet (f : EuclideanSpace ℝ (Fin n) → ℂ) (l : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -238,7 +238,7 @@ theorem lintegral_compl_enlargedSet_squareFunction_le (hn : 0 < n)
           ∑' k : ℤ, ‖proj ψ k (badPart f l (Q : DyadicCube n)) x‖ₑ := lintegral_tsum hmeas
     _ ≤ ∑' Q : czCubes f l, ∫⁻ x in (enlargedCube (Q : DyadicCube n))ᶜ,
           ∑' k : ℤ, ‖proj ψ k (badPart f l (Q : DyadicCube n)) x‖ₑ :=
-        tsum_le_tsum fun Q ↦ lintegral_mono_set (compl_enlargedSet_subset Q.2)
+        tsum_le_tsum fun Q ↦ lintegral_mono_set (compl_enlargedSet_subset Q.property)
     _ ≤ ∑' Q : czCubes f l, C * ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ :=
         tsum_le_tsum fun Q ↦ hbad f hf l Q
     _ = C * ∑' Q : czCubes f l, ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ := ENNReal.tsum_mul_left

@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Divergence
-import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
 # The divergence theorem for products with a vector field

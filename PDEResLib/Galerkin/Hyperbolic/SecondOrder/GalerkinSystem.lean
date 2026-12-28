@@ -1,7 +1,4 @@
 import PDEResLib.Galerkin.Hyperbolic.SecondOrder.Form
-import PDEResLib.Galerkin.ODE
-import PDEResLib.Galerkin.Compactness
-import PDEResLib.Galerkin.Tools
 import PDEResLib.Galerkin.Parabolic.GalerkinSystem
 import PDEResLib.Galerkin.Hyperbolic.FirstOrder.GalerkinSystem
 

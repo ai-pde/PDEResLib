@@ -369,7 +369,7 @@ theorem isCollisionInvariant_iff_mem {ψ : Vel d → ℝ} :
 theorem isCollisionInvariant_quad (α : ℝ) (β : Vel d) (γ : ℝ) (u : Vel d) :
     IsCollisionInvariant fun v ↦ α + ⟪β, v - u⟫ + γ * ‖v - u‖ ^ 2 :=
   ⟨α - ⟪β, u⟫ + γ * ‖u‖ ^ 2, β - (2 * γ) • u, γ, fun v ↦ by
-    show α + ⟪β, v - u⟫ + γ * ‖v - u‖ ^ 2 = _
+    change α + ⟪β, v - u⟫ + γ * ‖v - u‖ ^ 2 = _
     rw [norm_sub_sq_real, inner_sub_right, inner_sub_left, real_inner_smul_left,
       real_inner_comm u v]; ring⟩
 
@@ -879,7 +879,7 @@ theorem integral_macroProj_mul_macroBasis (hθ : 0 < θ) (hd : 0 < d) (g : Vel d
 theorem macroProj_macroProj (hθ : 0 < θ) (hd : 0 < d) (g : Vel d → ℝ) :
     macroProj u θ (macroProj u θ g) = macroProj u θ g := by
   funext v
-  show ∑ i, (∫ w, macroProj u θ g w * macroBasis u θ i w) * macroBasis u θ i v = _
+  change ∑ i, (∫ w, macroProj u θ g w * macroBasis u θ i w) * macroBasis u θ i v = _
   simp only [integral_macroProj_mul_macroBasis hθ hd]
   rfl
 

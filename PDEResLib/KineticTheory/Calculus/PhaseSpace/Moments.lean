@@ -1,7 +1,4 @@
 import PDEResLib.KineticTheory.Calculus.PhaseSpace.Partials
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Parametric moments: differentiation under the integral sign
@@ -400,7 +397,7 @@ theorem dXL_ofFn {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {n : ℕ} (r : F
     have hD : DifferentiableAt ℝ (iteratedFDeriv ℝ n w) X :=
       (hw.differentiable_iteratedFDeriv (by exact_mod_cast WithTop.coe_lt_top _)) X
     rw [List.ofFn_succ]
-    show fderiv ℝ (dXL _ w) X (EuclideanSpace.single (r 0) 1) = _
+    change fderiv ℝ (dXL _ w) X (EuclideanSpace.single (r 0) 1) = _
     rw [hfun, fderiv_continuousMultilinear_apply_const_apply hD, iteratedFDeriv_succ_apply_left]
     rfl
 
@@ -411,7 +408,7 @@ theorem ddL_eX_eq_dXL {g : PhaseFun dx dv} (hg : Sm g) (t : List (Fin dx)) (X : 
   | nil => rfl
   | cons i t ih =>
     rw [List.map_cons, ddL_cons, ← pdX_eq (hg.ddLs _)]
-    show fderiv ℝ (fun Y ↦ ddL (t.map eX) g Y V) X _ = _
+    change fderiv ℝ (fun Y ↦ ddL (t.map eX) g Y V) X _ = _
     rw [show (fun Y ↦ ddL (t.map eX) g Y V) = dXL t (fun Y ↦ g Y V) from funext ih]
     rfl
 

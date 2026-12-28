@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.ModeMicroscopicWeight
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.SobolevUpper
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.TripleNormCoercivity.DirichletForm
 
 /-! # The action of the linearized collision operator on a velocity mode -/
 

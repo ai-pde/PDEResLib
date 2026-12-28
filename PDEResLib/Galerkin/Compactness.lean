@@ -1,7 +1,6 @@
 import PDEResLib.Galerkin.Setting
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.HilbertWeakCompactness
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakLimits
-import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 /-!

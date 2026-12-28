@@ -100,7 +100,7 @@ private theorem exists_retraction_withDensity (hpt : p ≠ ⊤) (ν : Measure α
       eLpNorm (fun x ↦ ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) • f x) p ν = eLpNorm f p ν' := fun f hf ↦ by
     simpa only [NNReal.coe_rpow, one_div, ENNReal.ofReal_coe_nnreal] using
       eLpNorm_rpow_smul (w := fun x ↦ (w x : ℝ)) hw.coe_nnreal_real.aemeasurable
-        (ae_of_all _ fun x ↦ (w x).2) hp0 hpt hf
+        (ae_of_all _ fun x ↦ (w x).val_nonneg) hp0 hpt hf
   have hone : ∀ x, ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) * (((w x)⁻¹ ^ p.toReal⁻¹ : ℝ≥0) : ℝ) = 1 :=
     fun x ↦ by
       rw [← NNReal.coe_mul, ← NNReal.mul_rpow, mul_inv_cancel₀ (hpos x).ne', NNReal.one_rpow,

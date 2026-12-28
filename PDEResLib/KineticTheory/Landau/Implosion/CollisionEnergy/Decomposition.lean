@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.LocalMaxwellian
-import PDEResLib.KineticTheory.Landau.Trilinear.Lemma54
 
 /-!
 # The decomposition (5.10) of the Landau operator at a local Maxwellian (BCGJVY §5)

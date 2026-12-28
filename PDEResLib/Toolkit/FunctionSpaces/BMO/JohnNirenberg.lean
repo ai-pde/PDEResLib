@@ -254,13 +254,13 @@ theorem exists_czCubes (hr : 0 < r) {M : ℝ} (hM : 0 < M) {f : EuclideanSpace �
     rw [volume_cube _ (by positivity), hvolQ, DyadicCube.volume_set,
       ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
     congr 2; ring
-  refine ⟨czCubes g (2 * M), inferInstance, fun D ↦ T (center D.1), fun D ↦ r * 2 ^ D.1.j,
-    fun D ↦ by positivity, fun D ↦ hsubQ D D.2, ?_, fun D ↦ ?_, ?_⟩
+  refine ⟨czCubes g (2 * M), inferInstance, fun D ↦ T (center D.val), fun D ↦ r * 2 ^ D.val.j,
+    fun D ↦ by positivity, fun D ↦ hsubQ D D.property, ?_, fun D ↦ ?_, ?_⟩
   · -- total measure
     have hhalf : ENNReal.ofReal M = 2⁻¹ * ENNReal.ofReal (2 * M) := by
       rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat, ← mul_assoc,
         ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
-    calc ∑' D : czCubes g (2 * M), volume (cube (T (center D.1)) (r * 2 ^ D.1.j))
+    calc ∑' D : czCubes g (2 * M), volume (cube (T (center D.val)) (r * 2 ^ D.val.j))
         = volume (cube c r) * ∑' D : czCubes g (2 * M), volume (D : DyadicCube n).set := by
           simp_rw [hvol]; exact ENNReal.tsum_mul_left
       _ ≤ volume (cube c r) * ((∫⁻ y, ‖g y‖ₑ) / ENNReal.ofReal (2 * M)) := by
@@ -271,16 +271,16 @@ theorem exists_czCubes (hr : 0 < r) {M : ℝ} (hM : 0 < M) {f : EuclideanSpace �
           exact ENNReal.div_le_of_le_mul (hosc.trans hhalf.le)
       _ = 2⁻¹ * volume (cube c r) := mul_comm _ _
   · -- the averages over the selected cubes
-    set Q' := cube (T (center D.1)) (r * 2 ^ D.1.j)
+    set Q' := cube (T (center D.val)) (r * 2 ^ D.val.j)
     have hQ'0 : volume Q' ≠ 0 := by
       rw [volume_cube _ (by positivity)]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
     have hQ'top : volume Q' ≠ ∞ := by rw [volume_cube _ (by positivity)]; exact ENNReal.ofReal_ne_top
     have key : ‖(⨍ y in Q', f y) - fQ‖ₑ ≤ 2 ^ n * ENNReal.ofReal (2 * M) := by
-      refine (enorm_setAverage_sub_le hQ'0 hQ'top (hf.mono_set (hsubQ D D.2)) fQ).trans ?_
+      refine (enorm_setAverage_sub_le hQ'0 hQ'top (hf.mono_set (hsubQ D D.property)) fQ).trans ?_
       rw [setLAverage_eq]
       refine ENNReal.div_le_of_le_mul ?_
-      have h1 := lintegral_le_of_mem_czCubes D.2
-      rw [hD_int D (hsubQ D D.2)] at h1
+      have h1 := lintegral_le_of_mem_czCubes D.property
+      rw [hD_int D (hsubQ D D.property)] at h1
       have hQ0 : volume (cube c r) ≠ 0 := by
         rw [hvolQ]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
       have hQtop : volume (cube c r) ≠ ∞ := by rw [hvolQ]; exact ENNReal.ofReal_ne_top
@@ -305,7 +305,7 @@ theorem exists_czCubes (hr : 0 < r) {M : ℝ} (hM : 0 < M) {f : EuclideanSpace �
       rw [mem_czSet_iff]
       rintro ⟨D, hD, hyD'⟩
       refine hyD ⟨D, hD⟩ ?_
-      show y ∈ T ⁻¹' cube (T (center D)) (r * 2 ^ D.j)
+      change y ∈ T ⁻¹' cube (T (center D)) (r * 2 ^ D.j)
       rw [preimage_aff_cube hr]
       exact hy2 D hyD'
     have := hy1 hyΩ

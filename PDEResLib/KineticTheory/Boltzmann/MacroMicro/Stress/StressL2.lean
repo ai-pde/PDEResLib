@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Stress.StressPairing
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Stress.MomentumStress
 
 /-! # The momentum stress pairing on spatial L² -/
 

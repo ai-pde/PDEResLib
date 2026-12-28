@@ -40,7 +40,7 @@ open PhaseCalc in
 theorem sm_freeTransport_ml {f : PhaseFn} (hf : Sm f) : Sm (freeTransport f) := by
   have e : jt (freeTransport f) = fun p ↦ fderiv ℝ (jt f) p (p.2, 0) := by
     funext p
-    show fderiv ℝ (fun Y ↦ f Y p.2) p.1 p.2 = _
+    change fderiv ℝ (fun Y ↦ f Y p.2) p.1 p.2 = _
     rw [show p = (p.1, p.2) from rfl, fderiv_jt_apply hf, map_zero, add_zero]
   unfold Sm; rw [e]
   exact (hf.fderiv_right (m := ∞) le_rfl).clm_apply (contDiff_snd.prodMk contDiff_const)
@@ -98,12 +98,12 @@ theorem integrable_transport_mul_ml {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegula
     intro i X V
     have h1 : pdXV (Pi.single i 1) 0 g = pdX i g := by fin_cases i <;> simp [pdXV]
     rw [h1]
-    show fderiv ℝ (fun Y ↦ g Y V) X (EuclideanSpace.single i 1) = _
+    change fderiv ℝ (fun Y ↦ g Y V) X (EuclideanSpace.single i 1) = _
     rw [(hdX X V).fderiv]; rfl
   have hpdV : ∀ i X V, pdXV 0 (Pi.single i 1) g X V = DG (X, V) (0, EuclideanSpace.single i 1) := by
     intro i X V
     rw [pdXV_single_ml]
-    show fderiv ℝ (g X) V (EuclideanSpace.single i 1) = _
+    change fderiv ℝ (g X) V (EuclideanSpace.single i 1) = _
     rw [(hdV X V).fderiv]; rfl
   have habs1 : ∀ i : Fin 3, MI.abs (Pi.single i 1) = 1 := by
     intro i; fin_cases i <;> simp [MI.abs]
@@ -472,7 +472,7 @@ theorem integral_split4 (η : ℝ) {F A1 A2 A3 A4 : PhaseFn}
     simp only
     rw [← integral_const_mul]
     exact integral_congr_ae (Filter.Eventually.of_forall fun V ↦ by
-      show bracket X ^ η * F X V = _
+      change bracket X ^ η * F X V = _
       rw [hF]; ring)
   rw [e, ← integral_prod _ hI, integral_sub h123 h4, integral_add h12 h3,
     integral_add h1 h2, integral_prod _ h1, integral_prod _ h2, integral_prod _ h3,

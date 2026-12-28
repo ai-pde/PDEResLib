@@ -1,6 +1,5 @@
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Function.LpOrder
 
 /-! # Convex renormalizing functions
 

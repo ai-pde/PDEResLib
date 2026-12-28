@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Potential.MaximalFunction
-import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 /-!
 # The Hardy–Littlewood–Sobolev inequality

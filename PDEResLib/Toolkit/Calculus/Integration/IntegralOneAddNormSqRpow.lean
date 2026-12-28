@@ -1,7 +1,4 @@
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # The integral `∫_{ℝ^d} (1 + |x|²)^{−s} dx = π^{d/2} Γ(s − d/2) / Γ(s)`

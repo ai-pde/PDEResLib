@@ -1,5 +1,4 @@
 import PDEResLib.ConvexIntegration.Torus.SmoothNorms
-import PDEResLib.ConvexIntegration.Torus.Calculus
 import Mathlib.MeasureTheory.Function.Jacobian
 
 /-!
@@ -313,7 +312,7 @@ theorem measurePreserving : MeasurePreserving Φ volume volume :=
 
 /-- `Φ` commutes with the action of the lattice `ℤ^ι`. -/
 theorem apply_vadd (z : lattice ι) (x : ι → ℝ) : Φ (z +ᵥ x) = z +ᵥ Φ x := by
-  obtain ⟨m, hm⟩ := mem_lattice_iff.1 z.2
+  obtain ⟨m, hm⟩ := mem_lattice_iff.1 z.property
   rw [lattice_vadd_eq, lattice_vadd_eq, hm, add_comm, Φ.apply_add_latticePt, add_comm]
 
 /-- The composition of a periodic function with `Φ` is periodic. -/

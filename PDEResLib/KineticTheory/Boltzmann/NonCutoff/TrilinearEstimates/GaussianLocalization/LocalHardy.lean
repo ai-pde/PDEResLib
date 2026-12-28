@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.Basic
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Fourier.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.DyadicProfile
 

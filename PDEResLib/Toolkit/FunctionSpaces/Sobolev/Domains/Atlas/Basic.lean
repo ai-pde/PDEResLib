@@ -213,7 +213,7 @@ private theorem biUnion_eq_iUnion_fin {α β : Type*} (t : Finset α) (s : α �
   · rintro ⟨y, hy, hx⟩
     exact ⟨t.equivFin ⟨y, hy⟩, by simpa using hx⟩
   · rintro ⟨j, hx⟩
-    exact ⟨_, (t.equivFin.symm j).2, hx⟩
+    exact ⟨_, (t.equivFin.symm j).property, hx⟩
 
 /-- **Finite chart cover.** If `frontier Ω` is compact, finitely many charts of class `R` cover it,
 already by the cylinders of half radius. -/
@@ -221,7 +221,7 @@ theorem HasGraphBoundary.exists_finite_chart_cover (h : HasGraphBoundary R Ω)
     (hfc : IsCompact (frontier Ω)) :
     ∃ (n : ℕ) (c : Fin n → GraphChart R Ω),
       frontier Ω ⊆ ⋃ i, (c i).cylinder ((c i).r / 2) (c i).h := by
-  choose c hc _ using fun y : frontier Ω ↦ h.exists_chart y.2 univ_mem
+  choose c hc _ using fun y : frontier Ω ↦ h.exists_chart y.property univ_mem
   have hmem : ∀ y : frontier Ω, (y : E) ∈ (c y).cylinder ((c y).r / 2) (c y).h := fun y ↦ by
     simpa [hc y] using (c y).center_mem_cylinder (half_pos (c y).r_pos) (c y).h_pos
   obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun y ↦ (c y).cylinder ((c y).r / 2) (c y).h)
@@ -244,10 +244,10 @@ theorem GraphAtlas.nonempty_of_finite_cover {ι : Type*} [Finite ι] (c : ι →
   have hfc : IsCompact (frontier Ω) :=
     hc.of_isClosed_subset isClosed_frontier frontier_subset_closure
   -- a chart of the given family at every frontier point
-  choose i hi using fun y : frontier Ω ↦ mem_iUnion.1 (hcov y.2)
+  choose i hi using fun y : frontier Ω ↦ mem_iUnion.1 (hcov y.property)
   have hgraph : ∀ y : frontier Ω,
       (c (i y)).g (kerProjAlong (c (i y)).ℓ (c (i y)).hv y) = (c (i y)).ℓ y := fun y ↦
-    (c (i y)).apply_eq_of_mem_frontier y.2
+    (c (i y)).apply_eq_of_mem_frontier y.property
       ((c (i y)).cylinder_mono (half_le_self (c (i y)).r_pos.le) le_rfl (hi y))
   have hρr : ∀ y : frontier Ω,
       ρ + ‖kerProjAlong (c (i y)).ℓ (c (i y)).hv (y - (c (i y)).center)‖ ≤ (c (i y)).r :=
@@ -325,7 +325,7 @@ private theorem exists_cutoff_chart [FiniteDimensional ℝ E] {k : ℕ}
   have hg' : ContDiff ℝ k g' := φ.contDiff.mul hgk
   have hsupp : HasCompactSupport g' := φ.hasCompactSupport.mul_right
   have hbd : ∀ j : Fin (k + 1), ∃ C, ∀ y, ‖iteratedFDeriv ℝ j g' y‖ ≤ C := fun j ↦
-    (hg'.continuous_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_iff.1 j.2)
+    (hg'.continuous_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_iff.1 j.isLt)
       ).bounded_above_of_compact_support (hsupp.iteratedFDeriv j)
   choose C hC using hbd
   obtain ⟨M, hM⟩ := Finite.exists_le C

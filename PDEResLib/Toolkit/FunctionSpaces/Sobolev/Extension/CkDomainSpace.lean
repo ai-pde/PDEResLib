@@ -68,7 +68,7 @@ theorem WkpSpace.exists_continuousLinearMap_of_extension {n : ℕ} (T : (E → F
     { toFun := fun u ↦ WkpSpace.ofMemWkp (hmem u)
       map_add' := fun u v ↦ by
         refine WkpSpace.ext (Lp.ext ?_)
-        show _ =ᵐ[_] ⇑((WkpSpace.ofMemWkp (hmem u)).toLp + (WkpSpace.ofMemWkp (hmem v)).toLp)
+        change _ =ᵐ[_] ⇑((WkpSpace.ofMemWkp (hmem u)).toLp + (WkpSpace.ofMemWkp (hmem v)).toLp)
         have h₅ := (htopae _ _).1 (Lp.coeFn_add (WkpSpace.ofMemWkp (hmem u)).toLp
           (WkpSpace.ofMemWkp (hmem v)).toLp)
         refine (htopae _ _).2 ?_
@@ -77,7 +77,7 @@ theorem WkpSpace.exists_continuousLinearMap_of_extension {n : ℕ} (T : (E → F
           ← Pi.add_apply, ← h₄, ← h₁, WkpSpace.coeFn_def]
       map_smul' := fun a u ↦ by
         refine WkpSpace.ext (Lp.ext ?_)
-        show _ =ᵐ[_] ⇑(a • (WkpSpace.ofMemWkp (hmem u)).toLp)
+        change _ =ᵐ[_] ⇑(a • (WkpSpace.ofMemWkp (hmem u)).toLp)
         have h₄ := (htopae _ _).1 (Lp.coeFn_smul a (WkpSpace.ofMemWkp (hmem u)).toLp)
         refine (htopae _ _).2 ?_
         filter_upwards [hcoe (a • u), hcoe u, hT₁ a u, h₄] with x h₁ h₂ h₃ h₄

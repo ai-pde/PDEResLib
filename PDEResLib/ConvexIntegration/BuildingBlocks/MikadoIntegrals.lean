@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.BuildingBlocks.Mikado
 import PDEResLib.ConvexIntegration.Torus.LpReal
-import PDEResLib.ConvexIntegration.Torus.Integration
 import Mathlib.MeasureTheory.Integral.Pi
 
 /-!

@@ -1,4 +1,3 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 
 /-!

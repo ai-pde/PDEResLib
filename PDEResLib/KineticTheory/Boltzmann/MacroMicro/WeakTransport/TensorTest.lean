@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 /-! # Tensor products of Schwartz tests on phase variables -/
 

@@ -575,7 +575,7 @@ theorem exists_segment_partition (hΩ : HasSegmentCondition (Ω : Set E)) (R : �
         (mem_interior_iff_mem_nhds.2 (hV x hxf))
   obtain ⟨b, hbI, hbfin, hbcov⟩ := hfr.elim_finite_subcover_image hWo hcov
   set s := hbfin.toFinset
-  have hsI : ∀ i : s, (i : Option E) ∈ I := fun i ↦ hbI (hbfin.mem_toFinset.1 i.2)
+  have hsI : ∀ i : s, (i : Option E) ∈ I := fun i ↦ hbI (hbfin.mem_toFinset.1 i.property)
   obtain ⟨ψ, hψs, hψc, -, hψ1, hψnone, hψsome⟩ := exists_smooth_partition_of_frontier_subset hb
     (fun i : s ↦ W i) (fun i ↦ hWo _ (hsI i)) fun x hx ↦ by
       obtain ⟨o, ho, hxo⟩ := mem_iUnion₂.1 (hbcov hx)

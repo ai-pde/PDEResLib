@@ -189,7 +189,7 @@ theorem IsPoissonRobinSolution.unique [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsB
   set w : E → ℝ := fun x ↦ u₁ x - u₂ x with hw_def
   have hwC2 : ContDiffOn ℝ 2 w O := h₁.smooth.sub h₂.smooth
   have hharm : ∀ x ∈ Ω, Δ w x = 0 := fun x hx ↦ by
-    show Δ (u₁ - u₂) x = 0
+    change Δ (u₁ - u₂) x = 0
     rw [ContDiffAt.laplacian_sub (h₁.smooth.contDiffAt (hO.mem_nhds (hΩsub hx)))
       (h₂.smooth.contDiffAt (hO.mem_nhds (hΩsub hx))), h₁.pde x hx, h₂.pde x hx, sub_self]
   have hbc_w : ∀ x ∈ frontier Ω, ⟪gradient w x, outwardNormal Ω x⟫ = -(a * w x) :=

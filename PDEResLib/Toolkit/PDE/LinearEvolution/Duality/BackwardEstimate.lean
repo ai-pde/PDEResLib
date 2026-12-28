@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.PDE.LinearEvolution.Setting
 import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
-import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # The backward energy estimate for the regularized adjoint problem
@@ -180,11 +179,11 @@ def viscousAdjoint (κ : ℝ) (r : V →L[ℝ] V →L[ℝ] ℝ) : backwardTests 
   toFun h := l2Rep P.μ (P.viscousAdjointDual κ r h)
   map_add' h₁ h₂ := by
     simp only [Submodule.coe_add]
-    rw [P.viscousAdjointDual_add κ r h₁.2 h₂.2,
-      l2Rep_add (P.memLp_viscousAdjointDual κ r h₁.2) (P.memLp_viscousAdjointDual κ r h₂.2)]
+    rw [P.viscousAdjointDual_add κ r h₁.property h₂.property,
+      l2Rep_add (P.memLp_viscousAdjointDual κ r h₁.property) (P.memLp_viscousAdjointDual κ r h₂.property)]
   map_smul' c h := by
     simp only [Submodule.coe_smul, RingHom.id_apply]
-    rw [P.viscousAdjointDual_smul κ r h.2, l2Rep_smul (P.memLp_viscousAdjointDual κ r h.2)]
+    rw [P.viscousAdjointDual_smul κ r h.property, l2Rep_smul (P.memLp_viscousAdjointDual κ r h.property)]
 
 /-- The adjoint operator is the Riesz representative of the adjoint image. -/
 theorem viscousAdjoint_apply (κ : ℝ) (r : V →L[ℝ] V →L[ℝ] ℝ) (h : backwardTests V P.T) :

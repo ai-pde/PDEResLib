@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.RegularFamily.RfFamilyCoef
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.Background
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # Regular families: `F_E` of a regular family is a macro family
@@ -82,7 +81,7 @@ theorem rf_dtW_FE_eq (B : Background) {η : ℝ} {G : ℝ → PhaseFn} (hG : IsR
   have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun i _ ↦ (hd i).smul_const (rfW i)
   have e : (fun τ ↦ B.FE τ (G τ) X) = fun τ ↦ ∑ i, rfCoef B G i τ X • rfW i :=
     funext fun τ ↦ rf_FE_family_eq B hG τ X
-  show deriv (fun τ ↦ B.FE τ (G τ) X) σ = _
+  change deriv (fun τ ↦ B.FE τ (G τ) X) σ = _
   rw [e, hsum.deriv]
   simp [ContinuousLinearMap.toSpanSingleton_apply]
 

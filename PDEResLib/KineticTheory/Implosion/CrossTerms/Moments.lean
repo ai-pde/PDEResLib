@@ -1,6 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.MicroLinear.PairingSplit
-import PDEResLib.KineticTheory.Implosion.MicroLinear.ProjTransport
-import PDEResLib.KineticTheory.Implosion.Spaces.WeightedElliptic
 
 /-!
 # Cross terms: derivatives of the moments `I₁`, `I₂` (BCGJVY (3.14), (7.2), (C.11))
@@ -170,8 +168,8 @@ theorem pair_split (B' : Background) (s : ℝ) {η : ℝ} {f G : PhaseFn}
       |pdXV a 0 G Y W| ≤ C * bracket W ^ (2 * a.abs + n)) (l : List (Fin 3)) (X : Vel 3) :
     Wt.φ X ^ l.length * dXL l (FMAux.Iv fun Y W ↦ f Y W * G Y W) X =
       (∫ W, B'.Dab Wt s (cnt l) 0 f X W * G X W) +
-      ∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-        B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W := by
+      ∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X W *
+        B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 G X W := by
   have hfS : Sm f := hf.1
   have hL := FMAux.LDX_mul' hf hG n hGb
   rw [hL.dXL_Iv, FMAux.Iv, ← integral_const_mul]
@@ -180,13 +178,13 @@ theorem pair_split (B' : Background) (s : ℝ) {η : ℝ} {f G : PhaseFn}
     have h := integrable_Dab_mul' Wt B' s hf hG n hGb X (cnt l) 0
     simpa only [hD0] using h
   have i2 : Integrable (fun W ↦ ∑ j : Fin (partsNR l).length,
-      B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-        B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W) :=
+      B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X W *
+        B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 G X W) :=
     integrable_finsetSum _ fun j _ ↦ integrable_Dab_mul' Wt B' s hf hG n hGb X _ _
   have hS : Sm (fun Y W ↦ f Y W * G Y W) := hfS.mul hG
   rw [← integral_add i1 i2]
   refine integral_congr_ae (Filter.Eventually.of_forall fun W ↦ ?_)
-  show Wt.φ X ^ l.length * ddL (l.map eX) (fun Y W ↦ f Y W * G Y W) X W = _
+  change Wt.φ X ^ l.length * ddL (l.map eX) (fun Y W ↦ f Y W * G Y W) X W = _
   have hfW := FMAux.contDiff_sliceX hfS W
   have hGW := FMAux.contDiff_sliceX hG W
   rw [FMAux.ddL_eX_slice hS]
@@ -200,7 +198,7 @@ theorem pair_split (B' : Background) (s : ℝ) {η : ℝ} {f G : PhaseFn}
       ← FMAux.dXL_slice_eq hfS l X W]
     ring
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
-    have hc := FMAux.cnt_le_of_parts (List.getElem_mem j.2)
+    have hc := FMAux.cnt_le_of_parts (List.getElem_mem j.isLt)
     simp only [Dab, FMAux.miabs_zero, pow_zero, mul_one, ← FMAux.dXL_slice_eq hfS _ X W,
       ← FMAux.dXL_slice_eq hG _ X W]
     rw [← hc, pow_add]
@@ -542,8 +540,8 @@ theorem sum_kernel_le (hQ : TransportAdmissible Q B.r) (N : ℕ) : ∃ C : ℝ, 
 /-- `(cnt (partsNR l)[j.1].1).abs + 1` is bounded above by `l.length` and `(cnt (partsNR
 l)[j.1].2).abs` is bounded above by `l.length`. -/
 theorem parts_len (l : List (Fin 3)) (j : Fin (partsNR l).length) :
-    (cnt (partsNR l)[j.1].1).abs + 1 ≤ l.length ∧ (cnt (partsNR l)[j.1].2).abs ≤ l.length := by
-  obtain ⟨-, h2, h3⟩ := partsNR_spec l _ (List.getElem_mem j.2)
+    (cnt (partsNR l)[j.val].1).abs + 1 ≤ l.length ∧ (cnt (partsNR l)[j.val].2).abs ≤ l.length := by
+  obtain ⟨-, h2, h3⟩ := partsNR_spec l _ (List.getElem_mem j.isLt)
   have e := congrArg MI.abs h2
   rw [miabs_add, miabs_cnt, miabs_cnt, miabs_cnt] at e
   rw [miabs_cnt, miabs_cnt]
@@ -559,8 +557,8 @@ theorem parts_card (l : List (Fin 3)) : ((partsNR l).length : ℝ) ≤ 2 ^ l.len
 theorem partsG_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) (i : Fin 5) (k : Fin 3) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ (η : ℝ) (g : PhaseFn),
       IsPhaseRegular η g → ∀ X,
-      |∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 (pdX k g) X W *
-        B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (mulV k (B'.basis i s)) X W| ≤
+      |∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 (pdX k g) X W *
+        B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (mulV k (B'.basis i s)) X W| ≤
         C * √(B'.DleLamSq Q Wt s l.length g X) := by
   obtain ⟨Ccs, hCcs, hsum⟩ := sum_kernel_le B Q hQ (2 * l.length + 5)
   choose K hK0 hK using fun b : MI ↦ Dab_VPhi_le B Wt i k b
@@ -569,12 +567,12 @@ theorem partsG_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) (i : Fin 5
   obtain ⟨cφ, Cφ, C1, hcφ, -, hφ⟩ := SpAux.phi_bounds Wt
   refine ⟨Ccs * 2 ^ l.length * (KG * cφ⁻¹), by positivity, fun B' hB' s hs η g hg X ↦ ?_⟩
   set F : Fin (partsNR l).length → Vel 3 → ℝ := fun j V ↦
-    B'.Dab Wt s (cnt (partsNR l)[j.1].1 + Pi.single k 1) 0 g X V
+    B'.Dab Wt s (cnt (partsNR l)[j.val].1 + Pi.single k 1) 0 g X V
   set Kf : Fin (partsNR l).length → Vel 3 → ℝ := fun j V ↦
-    (Wt.φ X)⁻¹ * B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (mulV k (B'.basis i s)) X V
+    (Wt.φ X)⁻¹ * B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (mulV k (B'.basis i s)) X V
   have hGS := sm_VPhi B Wt hB' hs i k
-  have e : ∀ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 (pdX k g) X W *
-      B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (mulV k (B'.basis i s)) X W = ∑ j, F j W * Kf j W := by
+  have e : ∀ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 (pdX k g) X W *
+      B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (mulV k (B'.basis i s)) X W = ∑ j, F j W * Kf j W := by
     intro W
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     simp only [F, Kf, Dab_pdX Wt B' s hg.1]
@@ -585,7 +583,7 @@ theorem partsG_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) (i : Fin 5
     intro j
     have h := integrable_Dab_mul' Wt B' s (PairSplit.isPhaseRegular_pdX hg k) hGS 5 (hGb_VPhi B Wt
         hB' hs i k) X
-      (cnt (partsNR l)[j.1].1) (cnt (partsNR l)[j.1].2)
+      (cnt (partsNR l)[j.val].1) (cnt (partsNR l)[j.val].2)
     refine h.congr (Filter.Eventually.of_forall fun W ↦ ?_)
     simp only [F, Kf, Dab_pdX Wt B' s hg.1]
     ring
@@ -593,23 +591,23 @@ theorem partsG_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) (i : Fin 5
     intro j V
     have hb := (parts_len l j).2
     have hφ0 : 0 ≤ (Wt.φ X)⁻¹ := inv_nonneg.2 (phi_pos Wt X).le
-    have hKb : K (cnt (partsNR l)[j.1].2) ≤ KG := Finset.single_le_sum
-      (f := fun p : MI × MI ↦ K p.1) (fun p _ ↦ hK0 p.1) (a := (cnt (partsNR l)[j.1].2, 0))
+    have hKb : K (cnt (partsNR l)[j.val].2) ≤ KG := Finset.single_le_sum
+      (f := fun p : MI × MI ↦ K p.1) (fun p _ ↦ hK0 p.1) (a := (cnt (partsNR l)[j.val].2, 0))
       (mem_miPairs.2 (by simpa [FMAux.miabs_zero] using hb))
-    have h1 := hK (cnt (partsNR l)[j.1].2) B' hB' s hs X V
+    have h1 := hK (cnt (partsNR l)[j.val].2) B' hB' s hs X V
     have h2 := phi_inv_le_kerW Wt hcφ (fun X ↦ (hφ X).1) B' s
-      (2 * (cnt (partsNR l)[j.1].2).abs + 3) X V
-    have h3 := kerW_mono B' s (N := 2 * (cnt (partsNR l)[j.1].2).abs + 3) (N' := 2 * l.length + 5)
+      (2 * (cnt (partsNR l)[j.val].2).abs + 3) X V
+    have h3 := kerW_mono B' s (N := 2 * (cnt (partsNR l)[j.val].2).abs + 3) (N' := 2 * l.length + 5)
       (by omega) X V
-    have h4 := kerW_nonneg B' s (2 * (cnt (partsNR l)[j.1].2).abs + 3) X V
+    have h4 := kerW_nonneg B' s (2 * (cnt (partsNR l)[j.val].2).abs + 3) X V
     simp only [Kf]
     rw [abs_mul, abs_of_nonneg hφ0]
-    calc (Wt.φ X)⁻¹ * |B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (mulV k (B'.basis i s)) X V|
-        ≤ (Wt.φ X)⁻¹ * (K (cnt (partsNR l)[j.1].2) * (B'.Cs s X *
-            bracket (B'.Vring s X V) ^ (2 * (cnt (partsNR l)[j.1].2).abs + 3) *
+    calc (Wt.φ X)⁻¹ * |B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (mulV k (B'.basis i s)) X V|
+        ≤ (Wt.φ X)⁻¹ * (K (cnt (partsNR l)[j.val].2) * (B'.Cs s X *
+            bracket (B'.Vring s X V) ^ (2 * (cnt (partsNR l)[j.val].2).abs + 3) *
               √(B'.M1 s X V))) := mul_le_mul_of_nonneg_left h1 hφ0
-      _ = K (cnt (partsNR l)[j.1].2) * ((Wt.φ X)⁻¹ * B'.Cs s X *
-            bracket (B'.Vring s X V) ^ (2 * (cnt (partsNR l)[j.1].2).abs + 3) *
+      _ = K (cnt (partsNR l)[j.val].2) * ((Wt.φ X)⁻¹ * B'.Cs s X *
+            bracket (B'.Vring s X V) ^ (2 * (cnt (partsNR l)[j.val].2).abs + 3) *
               √(B'.M1 s X V)) := by ring
       _ ≤ KG * (cφ⁻¹ * kerW B' s (2 * l.length + 5) X V) := by
           refine mul_le_mul hKb (h2.trans (mul_le_mul_of_nonneg_left h3
@@ -622,8 +620,8 @@ theorem partsG_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) (i : Fin 5
       B'.DleLamSq Q Wt s l.length g X := by
     intro j
     have h := (parts_len l j).1
-    refine lam_le_DleLamSq Q Wt B' s g (p := (cnt (partsNR l)[j.1].1 + Pi.single k 1, 0)) ?_ X
-    show (cnt (partsNR l)[j.1].1 + Pi.single k 1).abs + MI.abs 0 ≤ l.length
+    refine lam_le_DleLamSq Q Wt B' s g (p := (cnt (partsNR l)[j.val].1 + Pi.single k 1, 0)) ?_ X
+    change (cnt (partsNR l)[j.val].1 + Pi.single k 1).abs + MI.abs 0 ≤ l.length
     rw [abs_add_single, FMAux.miabs_zero]
     omega
   have hmain := hsum B' hB' s hs X (partsNR l).length F Kf
@@ -638,8 +636,8 @@ theorem partsG_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) (i : Fin 5
 theorem partsH_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) (i : Fin 5) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ (η : ℝ) (g : PhaseFn),
       IsPhaseRegular η g → ∀ X,
-      |∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 g X W *
-        B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (Hk B' s i) X W| ≤
+      |∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 g X W *
+        B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (Hk B' s i) X W| ≤
         C * √(B'.DleLamSq Q Wt s l.length g X) := by
   obtain ⟨Ccs, hCcs, hsum⟩ := sum_kernel_le B Q hQ (2 * l.length + 5)
   choose K hK0 hK using fun b : MI ↦ Dab_Hk_le B Wt i b
@@ -648,25 +646,25 @@ theorem partsH_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) (i : Fin 5
   obtain ⟨cφ, Cφ, C1, hcφ, -, hφ⟩ := SpAux.phi_bounds Wt
   refine ⟨Ccs * 2 ^ l.length * (KG * cφ⁻¹), by positivity, fun B' hB' s hs η g hg X ↦ ?_⟩
   set F : Fin (partsNR l).length → Vel 3 → ℝ := fun j V ↦
-    B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 g X V
+    B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 g X V
   set Kf : Fin (partsNR l).length → Vel 3 → ℝ := fun j V ↦
-    B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (Hk B' s i) X V
+    B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (Hk B' s i) X V
   have hGS := sm_Hk B Wt hB' hs i
   have hint : ∀ j, Integrable fun V ↦ F j V * Kf j V := fun j ↦
     integrable_Dab_mul' Wt B' s hg hGS 5 (hGb_Hk B Wt hB' hs i) X _ _
   have hker : ∀ j V, |Kf j V| ≤ KG * cφ⁻¹ * kerW B' s (2 * l.length + 5) X V := by
     intro j V
     have hb := (parts_len l j).2
-    have hKb : K (cnt (partsNR l)[j.1].2) ≤ KG := Finset.single_le_sum
-      (f := fun p : MI × MI ↦ K p.1) (fun p _ ↦ hK0 p.1) (a := (cnt (partsNR l)[j.1].2, 0))
+    have hKb : K (cnt (partsNR l)[j.val].2) ≤ KG := Finset.single_le_sum
+      (f := fun p : MI × MI ↦ K p.1) (fun p _ ↦ hK0 p.1) (a := (cnt (partsNR l)[j.val].2, 0))
       (mem_miPairs.2 (by simpa [FMAux.miabs_zero] using hb))
-    have h1 := hK (cnt (partsNR l)[j.1].2) B' hB' s hs X V
+    have h1 := hK (cnt (partsNR l)[j.val].2) B' hB' s hs X V
     have h2 := phi_inv_le_kerW Wt hcφ (fun X ↦ (hφ X).1) B' s
-      (2 * (cnt (partsNR l)[j.1].2).abs + 5) X V
-    have h3 := kerW_mono B' s (N := 2 * (cnt (partsNR l)[j.1].2).abs + 5)
+      (2 * (cnt (partsNR l)[j.val].2).abs + 5) X V
+    have h3 := kerW_mono B' s (N := 2 * (cnt (partsNR l)[j.val].2).abs + 5)
       (N' := 2 * l.length + 5) (by omega) X V
-    calc |Kf j V| ≤ K (cnt (partsNR l)[j.1].2) * ((Wt.φ X)⁻¹ * B'.Cs s X *
-            bracket (B'.Vring s X V) ^ (2 * (cnt (partsNR l)[j.1].2).abs + 5) *
+    calc |Kf j V| ≤ K (cnt (partsNR l)[j.val].2) * ((Wt.φ X)⁻¹ * B'.Cs s X *
+            bracket (B'.Vring s X V) ^ (2 * (cnt (partsNR l)[j.val].2).abs + 5) *
               √(B'.M1 s X V)) := h1
       _ ≤ KG * (cφ⁻¹ * kerW B' s (2 * l.length + 5) X V) := by
           refine mul_le_mul hKb (h2.trans (mul_le_mul_of_nonneg_left h3
@@ -679,8 +677,8 @@ theorem partsH_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) (i : Fin 5
       B'.DleLamSq Q Wt s l.length g X := by
     intro j
     have h := (parts_len l j).1
-    refine lam_le_DleLamSq Q Wt B' s g (p := (cnt (partsNR l)[j.1].1, 0)) ?_ X
-    show (cnt (partsNR l)[j.1].1).abs + MI.abs 0 ≤ l.length
+    refine lam_le_DleLamSq Q Wt B' s g (p := (cnt (partsNR l)[j.val].1, 0)) ?_ X
+    change (cnt (partsNR l)[j.val].1).abs + MI.abs 0 ≤ l.length
     rw [FMAux.miabs_zero]
     omega
   have hmain := hsum B' hB' s hs X (partsNR l).length F Kf
@@ -716,7 +714,7 @@ theorem termH_le (hQ : TransportAdmissible Q B.r) (i : Fin 5) :
     (lam_lt_top Q Wt B' s hg a 0 X)
   refine h.trans ?_
   have hl := lam_le_DleLamSq Q Wt B' s g (p := (a, 0)) (m := m)
-    (by show a.abs + MI.abs 0 ≤ m; rw [FMAux.miabs_zero]; omega) X
+    (by change a.abs + MI.abs 0 ≤ m; rw [FMAux.miabs_zero]; omega) X
   have : 0 ≤ Ccs * (K * cφ⁻¹) := by positivity
   calc Ccs * (K * cφ⁻¹) * √(∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V *
         B'.Dab Wt s a 0 g X V ^ 2)).toReal ≤ Ccs * (K * cφ⁻¹) *
@@ -758,10 +756,10 @@ theorem mu_core (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) : ∃ C : �
     (hGb_Hk B Wt hB' hs i) l X]
   rw [Finset.sum_add_distrib]
   set PG := fun k : Fin 3 ↦ ∫ W, ∑ j : Fin (partsNR l).length,
-    B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 (pdX k g) X W *
-      B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (mulV k (B'.basis i s)) X W
-  set PH := ∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 g X W *
-      B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (Hk B' s i) X W
+    B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 (pdX k g) X W *
+      B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (mulV k (B'.basis i s)) X W
+  set PH := ∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 g X W *
+      B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (Hk B' s i) X W
   set TH := ∫ W, B'.Dab Wt s (cnt l) 0 g X W * Hk B' s i X W
   set M := ∑ k : Fin 3, ∫ W, B'.Dab Wt s (cnt l) 0 (pdX k g) X W * mulV k (B'.basis i s) X W
   set D := √(B'.DleLamSq Q Wt s l.length g X)
@@ -841,7 +839,7 @@ theorem main_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) : ∃ C : �
     refine h.trans ?_
     have hl := lam_le_DleLamSq Q Wt B' s g (p := (cnt l + Pi.single k 1, 0))
       (m := l.length + 1) (by
-        show (cnt l + Pi.single k 1).abs + MI.abs 0 ≤ l.length + 1
+        change (cnt l + Pi.single k 1).abs + MI.abs 0 ≤ l.length + 1
         rw [abs_add_single, FMAux.miabs_zero, miabs_cnt]) X
     have : 0 ≤ Ccs * (KG * cφ⁻¹) := by positivity
     calc Ccs * (KG * cφ⁻¹) * √(∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V *
@@ -979,7 +977,7 @@ theorem main_comm (hQ : TransportAdmissible Q B.r) (α : MI) : ∃ C : ℝ, 0 �
       (FMAux.contDiff_slice hΦS X).continuous) _ (by positivity) hker
     (lam_lt_top Q Wt B' s hg α 0 X)).trans ?_
   have hl := lam_le_DleLamSq Q Wt B' s g (p := (α, 0)) (m := α.abs)
-    (by show α.abs + MI.abs 0 ≤ α.abs; rw [FMAux.miabs_zero, add_zero]) X
+    (by change α.abs + MI.abs 0 ≤ α.abs; rw [FMAux.miabs_zero, add_zero]) X
   have : 0 ≤ Ccs * (α.abs * C1 * KG * cφ⁻¹) := by positivity
   calc Ccs * (α.abs * C1 * KG * cφ⁻¹) * √(∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V *
         B'.Dab Wt s α 0 g X V ^ 2)).toReal ≤ Ccs * (α.abs * C1 * KG * cφ⁻¹) *
@@ -1023,7 +1021,7 @@ theorem hdom_of_regular (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g
   have hJ := bracket_pos V
   have hJ1 := one_le_bracket V
   refine (FMAux.norm_clm_le_sum _).trans ?_
-  show _ ≤ A * (bracket V ^ 7)⁻¹
+  change _ ≤ A * (bracket V ^ 7)⁻¹
   rw [show A * (bracket V ^ 7)⁻¹ = ∑ k : Fin 3, (|C0| * |Dk k| + |D0| * |Ck k|) *
       (bracket V ^ 7)⁻¹ by
     rw [← Finset.sum_mul]]
@@ -1123,7 +1121,7 @@ theorem dXL_const_mul {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) (c : ℝ) (l
   | nil => rfl
   | cons i l ih =>
     funext X
-    show fderiv ℝ (dXL l (fun X ↦ c * w X)) X (EuclideanSpace.single i 1) =
+    change fderiv ℝ (dXL l (fun X ↦ c * w X)) X (EuclideanSpace.single i 1) =
       c * fderiv ℝ (dXL l w) X (EuclideanSpace.single i 1)
     rw [ih, fderiv_const_mul (((contDiff_dXL hw l).differentiable (by simp)) X)]
     rfl

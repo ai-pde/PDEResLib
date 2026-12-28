@@ -70,34 +70,34 @@ theorem neg_le_integral_drift (P : ParabolicCoeffs d) {M Mb A C : ℝ} (hM : P.I
     (hb : ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))),
       ∑ i, P.b i x ^ 2 ≤ Mb ^ 2)
     (hA : 0 ≤ A) (hC : 0 ≤ C) (hAC : Mb ^ 2 ≤ 4 * A * C) (u : H1Zero volume Ω ℝ) :
-    -(A * ∑ i, ‖u.1.partialDerivLp i le_rfl‖ ^ 2 + C * ‖u.1.toLp‖ ^ 2)
-      ≤ ∫ x in Ω, (∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * u.1 x) := by
+    -(A * ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 + C * ‖u.val.toLp‖ ^ 2)
+      ≤ ∫ x in Ω, (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x) := by
   have hMb := hM.2.1
-  have huf : MemLp (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
-    Lp.memLp u.1.toLp
-  have hIB : Integrable (fun x ↦ ∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * u.1 x)
+  have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
+    Lp.memLp u.val.toLp
+  have hIB : Integrable (fun x ↦ ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x)
       (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦
       coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (Lp.memLp _) huf)
-  have hIsq : ∀ i, Integrable (fun x ↦ u.1.partialDerivLp i le_rfl x ^ 2) (volume.restrict Ω) :=
+  have hIsq : ∀ i, Integrable (fun x ↦ u.val.partialDerivLp i le_rfl x ^ 2) (volume.restrict Ω) :=
     fun i ↦ (Lp.memLp _).integrable_sq
-  have hT_int : ∑ i, ‖u.1.partialDerivLp i le_rfl‖ ^ 2
-      = ∫ x in Ω, (∑ i, u.1.partialDerivLp i le_rfl x ^ 2) := by
+  have hT_int : ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2
+      = ∫ x in Ω, (∑ i, u.val.partialDerivLp i le_rfl x ^ 2) := by
     rw [integral_finsetSum Finset.univ (fun i _ ↦ hIsq i)]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [norm_sq_eq_integral_mul_self]
     exact integral_congr_ae (Eventually.of_forall fun x ↦ (sq _).symm)
-  have hI1 : Integrable (fun x ↦ A * ∑ i, u.1.partialDerivLp i le_rfl x ^ 2)
+  have hI1 : Integrable (fun x ↦ A * ∑ i, u.val.partialDerivLp i le_rfl x ^ 2)
       (volume.restrict Ω) :=
     (integrable_finsetSum _ fun i _ ↦ hIsq i).const_mul _
-  have hI2 : Integrable (fun x ↦ C * (u.1 x * u.1 x)) (volume.restrict Ω) :=
+  have hI2 : Integrable (fun x ↦ C * (u.val x * u.val x)) (volume.restrict Ω) :=
     (huf.integrable_mul huf).const_mul _
   rw [hT_int, norm_sq_eq_integral_mul_self, ← integral_const_mul, ← integral_const_mul,
     ← integral_add hI1 hI2, ← integral_neg]
   refine integral_mono_ae (hI1.add hI2).neg hIB ?_
   filter_upwards [hb] with x hx
   have h := neg_le_drift_term (b := fun i ↦ P.b i x)
-    (p := fun i ↦ u.1.partialDerivLp i le_rfl x) (w := u.1 x) hA hC hx hAC
+    (p := fun i ↦ u.val.partialDerivLp i le_rfl x) (w := u.val x) hA hC hx hAC
   rw [Finset.sum_mul] at h
   exact h
 
@@ -135,26 +135,26 @@ theorem bilinCLM_isCoercive_of_drift_potential (P : ParabolicCoeffs d) {M θ Mb 
     have := mul_le_mul_of_nonneg_right hsr h4.le
     nlinarith
   refine ⟨(1 - s) * min θ c₀, mul_pos (by linarith) (lt_min hθ hc₀), fun u ↦ ?_⟩
-  have huf : MemLp (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
-    Lp.memLp u.1.toLp
-  have hIC : Integrable (fun x ↦ P.c x * u.1 x * u.1 x) (volume.restrict Ω) :=
+  have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
+    Lp.memLp u.val.toLp
+  have hIC : Integrable (fun x ↦ P.c x * u.val x * u.val x) (volume.restrict Ω) :=
     coeff_integrable P.c P.cMeasurable hMc _ _ huf huf
   -- gradient part `T` and `L²` part `L` of the `H¹` norm
-  set T := ∑ i : Fin d, ‖u.1.partialDerivLp i le_rfl‖ ^ 2 with hT
-  set L := ‖u.1.toLp‖ ^ 2 with hL
-  have hsplitN : ‖u‖ ^ 2 = L + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.1
+  set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
+  set L := ‖u.val.toLp‖ ^ 2 with hL
+  have hsplitN : ‖u‖ ^ 2 = L + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
   have hgrad := parabilinform_principal_lower_norm P hell hMa u
   -- drift part: `−(θs T + c₀s L) ≤ ∫ Σ bᵢ ∂ᵢu u`
   have hdrift := neg_le_integral_drift P hM hb (by positivity : (0 : ℝ) ≤ θ * s)
     (by positivity : (0 : ℝ) ≤ c₀ * s) hMb2 u
   -- potential part: `c₀ L ≤ ∫ c u u`
-  have hpot : c₀ * L ≤ ∫ x in Ω, P.c x * u.1 x * u.1 x := by
+  have hpot : c₀ * L ≤ ∫ x in Ω, P.c x * u.val x * u.val x := by
     rw [hL, norm_sq_eq_integral_mul_self, ← integral_const_mul]
     refine integral_mono_ae ((huf.integrable_mul huf).const_mul c₀) hIC ?_
     filter_upwards [hc] with x hx
-    have hsq : 0 ≤ u.1 x * u.1 x := mul_self_nonneg _
-    calc c₀ * (u.1 x * u.1 x) ≤ P.c x * (u.1 x * u.1 x) := mul_le_mul_of_nonneg_right hx hsq
-      _ = P.c x * u.1 x * u.1 x := by ring
+    have hsq : 0 ≤ u.val x * u.val x := mul_self_nonneg _
+    calc c₀ * (u.val x * u.val x) ≤ P.c x * (u.val x * u.val x) := mul_le_mul_of_nonneg_right hx hsq
+      _ = P.c x * u.val x * u.val x := by ring
   -- combine
   have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hL0 : 0 ≤ L := sq_nonneg _

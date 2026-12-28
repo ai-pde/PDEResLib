@@ -1,7 +1,5 @@
 import PDEResLib.KineticTheory.WeakSolutions.CompactTests
 import PDEResLib.KineticTheory.WeakSolutions.PositionConvolution
-import PDEResLib.Toolkit.MeasureTheory.Convolution.Mollifier
-import Mathlib.Analysis.Calculus.ContDiff.Convolution
 
 /-! # Position convolution of phase tests
 
@@ -38,16 +36,16 @@ local notation "B" => ContinuousLinearMap.lsmul ℝ ℝ
 /-- Convolve a phase test in position, `(x, v) ↦ ∫ η(y) φ(x - y, v) dy`. -/
 def convolvePositionTest (η : Vel d → ℝ) (hη : Integrable η volume)
     (hηc : HasCompactSupport η) (φ : phaseTestFunctions d) : phaseTestFunctions d := by
-  let g (v x : Vel d) := φ.1 (x, v)
+  let g (v x : Vel d) := φ.val (x, v)
   let F (z : Vel d × Vel d) := (η ⋆[B, volume] g z.2) z.1
-  let C := Prod.fst '' tsupport φ.1
-  have hC : IsCompact C := φ.2.2.isCompact.image continuous_fst
+  let C := Prod.fst '' tsupport φ.val
+  have hC : IsCompact C := φ.property.2.isCompact.image continuous_fst
   have hZero (v x : Vel d) (_ : v ∈ (univ : Set (Vel d))) (hx : x ∉ C) : g v x = 0 := by
     by_contra! h
     exact hx ⟨(x, v), subset_tsupport _ h, rfl⟩
   have hs : ContDiff ℝ ∞ (Prod.swap : Vel d × Vel d → Vel d × Vel d) :=
     contDiff_snd.prodMk contDiff_fst
-  have hg : ContDiff ℝ ∞ (Function.uncurry g) := φ.2.1.comp hs
+  have hg : ContDiff ℝ ∞ (Function.uncurry g) := φ.property.1.comp hs
   refine ⟨F, ?_, ?_⟩
   · have h := contDiffOn_convolution_right_with_param B isOpen_univ hC hZero hη.locallyIntegrable
       hg.contDiffOn
@@ -55,17 +53,17 @@ def convolvePositionTest (η : Vel d → ℝ) (hη : Integrable η volume)
     have h' := h.comp hs
     simpa only [Function.comp_def, F, Prod.swap] using h'
   · let Emb (y : Vel d) : Vel d × Vel d := (y, 0)
-    have hS : IsCompact (tsupport φ.1 + Emb '' tsupport η) :=
-      φ.2.2.isCompact.add (hηc.isCompact.image (continuous_id.prodMk continuous_const))
+    have hS : IsCompact (tsupport φ.val + Emb '' tsupport η) :=
+      φ.property.2.isCompact.add (hηc.isCompact.image (continuous_id.prodMk continuous_const))
     apply HasCompactSupport.intro hS
     intro z hz
-    change (∫ y : Vel d, η y * φ.1 (translatePosition y z)) = 0
+    change (∫ y : Vel d, η y * φ.val (translatePosition y z)) = 0
     refine integral_eq_zero_of_ae (ae_of_all _ fun y ↦ ?_)
-    change η y * φ.1 (translatePosition y z) = 0
+    change η y * φ.val (translatePosition y z) = 0
     by_cases hy : η y = 0
     · rw [hy, zero_mul]
     have hy' : y ∈ tsupport η := subset_tsupport _ hy
-    have hzero : φ.1 (translatePosition y z) = 0 := image_eq_zero_of_notMem_tsupport fun hx ↦
+    have hzero : φ.val (translatePosition y z) = 0 := image_eq_zero_of_notMem_tsupport fun hx ↦
       hz (mem_add.2 ⟨translatePosition y z, hx, Emb y, ⟨y, hy', rfl⟩, by
         rcases z with ⟨x, v⟩
         simp [translatePosition, Emb, Prod.mk_add_mk]⟩)
@@ -73,16 +71,16 @@ def convolvePositionTest (η : Vel d → ℝ) (hη : Integrable η volume)
 
 theorem convolvePositionTest_apply {η : Vel d → ℝ} (hη : Integrable η volume)
     (hηc : HasCompactSupport η) (φ : phaseTestFunctions d) (z : Vel d × Vel d) :
-    (convolvePositionTest η hη hηc φ).1 z = ∫ y, η y * φ.1 (translatePosition y z) :=
+    (convolvePositionTest η hη hηc φ).val z = ∫ y, η y * φ.val (translatePosition y z) :=
   rfl
 
 /-- The convolution integrand `y ↦ η(y) φ(x - y, v)` is integrable. -/
 theorem integrable_convolvePositionTest_integrand {η : Vel d → ℝ} (hη : Integrable η volume)
     (φ : phaseTestFunctions d) (z : Vel d × Vel d) :
-    Integrable (fun y ↦ η y * φ.1 (translatePosition y z)) volume := by
-  obtain ⟨C, hC⟩ := φ.2.1.continuous.bounded_above_of_compact_support φ.2.2
+    Integrable (fun y ↦ η y * φ.val (translatePosition y z)) volume := by
+  obtain ⟨C, hC⟩ := φ.property.1.continuous.bounded_above_of_compact_support φ.property.2
   refine (hη.norm.mul_const C).mono' ?_ (ae_of_all _ fun y ↦ ?_)
-  · exact hη.1.mul (φ.2.1.continuous.comp
+  · exact hη.1.mul (φ.property.1.continuous.comp
       ((continuous_const.sub continuous_id).prodMk continuous_const)).aestronglyMeasurable
   · rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (hC _) (norm_nonneg _)
@@ -91,19 +89,19 @@ theorem integrable_convolvePositionTest_integrand {η : Vel d → ℝ} (hη : In
 private theorem integrable_convolutionPairing {η : Vel d → ℝ} (hη : Integrable η volume)
     (φ : phaseTestFunctions d) (w : L²) :
     Integrable (fun q : Vel d × (Vel d × Vel d) ↦
-      η q.1 * (φ.1 (translatePosition q.1 q.2) * w q.2))
+      η q.1 * (φ.val (translatePosition q.1 q.2) * w q.2))
       ((volume : Measure (Vel d)).prod (volume : Measure (Vel d × Vel d))) := by
   let μ : Measure (Vel d) := volume
   let ν : Measure (Vel d × Vel d) := volume
-  let f (y : Vel d) (z : Vel d × Vel d) := φ.1 (translatePosition y z) * w z
+  let f (y : Vel d) (z : Vel d × Vel d) := φ.val (translatePosition y z) * w z
   let F (q : Vel d × (Vel d × Vel d)) := η q.1 * f q.1 q.2
   have hm : AEStronglyMeasurable F (μ.prod ν) := by
-    have hf : Continuous (fun q : Vel d × (Vel d × Vel d) ↦ φ.1 (translatePosition q.1 q.2)) :=
-      φ.2.1.continuous.comp ((continuous_snd.fst.sub continuous_fst).prodMk continuous_snd.snd)
+    have hf : Continuous (fun q : Vel d × (Vel d × Vel d) ↦ φ.val (translatePosition q.1 q.2)) :=
+      φ.property.1.continuous.comp ((continuous_snd.fst.sub continuous_fst).prodMk continuous_snd.snd)
     exact (hη.1.comp_quasiMeasurePreserving quasiMeasurePreserving_fst).mul
       (hf.aestronglyMeasurable.mul
         ((Lp.aestronglyMeasurable w).comp_quasiMeasurePreserving quasiMeasurePreserving_snd))
-  have hs (y : Vel d) : MemLp (fun z ↦ φ.1 (translatePosition y z)) 2 ν :=
+  have hs (y : Vel d) : MemLp (fun z ↦ φ.val (translatePosition y z)) 2 ν :=
     (memLp_phaseTest φ 2).comp_measurePreserving (translatePosition_measurePreserving μ y)
   have hi (y : Vel d) : Integrable (f y) ν := (hs y).integrable_mul (Lp.memLp w)
   refine (integrable_prod_iff hm).2 ⟨ae_of_all _ fun y ↦ (hi y).const_mul (η y), ?_⟩
@@ -147,7 +145,7 @@ theorem phaseTestL2_convolvePositionTest {η : Vel d → ℝ} (hη : Integrable 
   rw [convolvePositionL2_apply, ← L.integral_comp_comm (integrable_convolvePositionL2 hη _)]
   have hp (y : Vel d) := translatePosition_measurePreserving (volume : Measure (Vel d)) y
   calc
-    _ = ∫ y : Vel d, ∫ z : Vel d × Vel d, η y * (φ.1 (translatePosition y z) * w z) := by
+    _ = ∫ y : Vel d, ∫ z : Vel d × Vel d, η y * (φ.val (translatePosition y z) * w z) := by
       refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
       simp only [L, map_smul, smul_eq_mul, ContinuousLinearMap.flip_apply, innerSL_apply_apply]
       rw [L2.inner_def, ← integral_const_mul]
@@ -156,7 +154,7 @@ theorem phaseTestL2_convolvePositionTest {η : Vel d → ℝ} (hη : Integrable 
         (coeFn_phaseTestL2 φ).comp_tendsto (hp y).quasiMeasurePreserving.tendsto_ae] with z hz hz'
       rw [Real.inner_apply, hz, hz']
       rfl
-    _ = ∫ z : Vel d × Vel d, ∫ y : Vel d, η y * (φ.1 (translatePosition y z) * w z) :=
+    _ = ∫ z : Vel d × Vel d, ∫ y : Vel d, η y * (φ.val (translatePosition y z) * w z) :=
       integral_integral_swap (integrable_convolutionPairing hη φ w)
     _ = _ := by
       rw [L2.inner_def]
@@ -170,10 +168,10 @@ theorem phaseTestL2_convolvePositionTest {η : Vel d → ℝ} (hη : Integrable 
 theorem transportDeriv_convolvePositionTest {η : Vel d → ℝ} (hη : Integrable η volume)
     (hη₁ : ContDiff ℝ 1 η) (hηc : HasCompactSupport η) (φ : phaseTestFunctions d)
     (z : Vel d × Vel d) :
-    transportDeriv (convolvePositionTest η hη hηc φ).1 z =
-      ∫ y, fderiv ℝ η y z.2 * φ.1 (translatePosition y z) := by
-  let f (x : Vel d) := φ.1 (x, z.2)
-  have hfc : Continuous f := φ.2.1.continuous.comp (continuous_id.prodMk continuous_const)
+    transportDeriv (convolvePositionTest η hη hηc φ).val z =
+      ∫ y, fderiv ℝ η y z.2 * φ.val (translatePosition y z) := by
+  let f (x : Vel d) := φ.val (x, z.2)
+  have hfc : Continuous f := φ.property.1.continuous.comp (continuous_id.prodMk continuous_const)
   change fderiv ℝ (η ⋆[B, volume] f) z.1 z.2 = _
   rw [PDEResLib.fderiv_convolution_lsmul_apply_of_hasCompactSupport hη₁ hηc
     hfc.locallyIntegrable]

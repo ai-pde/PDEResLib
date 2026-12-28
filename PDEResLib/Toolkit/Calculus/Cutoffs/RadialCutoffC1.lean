@@ -2,10 +2,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Gradient.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Dual
 
 /-!
 # `C¹` radial cutoff functions with a near-optimal gradient bound
@@ -328,13 +325,13 @@ theorem norm_fderiv_cutoff_le' (hr : 0 < r) (hδ : 0 < δ) (hδ' : δ < 1 / 2) (
 theorem norm_gradient_cutoff_le [CompleteSpace E] (hr : 0 < r) (hδ : 0 < δ) (hδ' : δ < 1 / 2)
     (hrR : r < R) (x : E) :
     ‖gradient (cutoff x₀ r R δ) x‖ ≤ 1 / ((1 - 2 * δ) * (R - r)) := by
-  show ‖(InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (cutoff x₀ r R δ) x)‖ ≤ _
+  change ‖(InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (cutoff x₀ r R δ) x)‖ ≤ _
   rw [LinearIsometryEquiv.norm_map]
   exact norm_fderiv_cutoff_le' hr hδ hδ' hrR x
 
 theorem gradient_cutoff_eq_zero_of_lt [CompleteSpace E] (hpos : 0 < δ * (R - r))
     (hx : ‖x - x₀‖ < r) : gradient (cutoff x₀ r R δ) x = 0 := by
-  show (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (cutoff x₀ r R δ) x) = 0
+  change (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (cutoff x₀ r R δ) x) = 0
   rw [fderiv_cutoff_eq_zero_of_lt hpos hx, map_zero]
 
 /-! ### Coordinate partials on Euclidean space -/

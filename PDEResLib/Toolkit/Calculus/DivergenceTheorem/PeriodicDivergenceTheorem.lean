@@ -141,7 +141,7 @@ theorem periodic_int_shift {u : ℝⁿ⁺¹ → ℝ} (hper : IsUnitPeriodic u) (
     intro t
     have : x + Pi.single i (t + 1) = (x + Pi.single i t) + Pi.single i 1 := by
       rw [add_assoc, ← Pi.single_add]
-    show u (x + Pi.single i (t + 1)) = u (x + Pi.single i t)
+    change u (x + Pi.single i (t + 1)) = u (x + Pi.single i t)
     rw [this]
     exact hper _ i
   have := (hp.int_mul k) 0

@@ -56,7 +56,7 @@ lemma avgUpTo_succ_of_le {k : ℕ} (hk : d ≤ k) (h : (Fin d → ℝ) → ℝ) 
 /-- `avgUpTo (j + 1) h` equals `avg j (avgUpTo j h)`. -/
 lemma avgUpTo_fin_succ (j : Fin d) (h : (Fin d → ℝ) → ℝ) :
     avgUpTo (j + 1) h = avg j (avgUpTo j h) := by
-  rw [avgUpTo_succ_of_lt j.2]
+  rw [avgUpTo_succ_of_lt j.isLt]
 
 section avgUpTo
 
@@ -146,7 +146,7 @@ theorem avgUpTo_add_smul_unitVec (hh : IsPeriodic h) {k : ℕ} {i : Fin d} (hi :
         subst this
         exact avg_add_smul_unitVec (hh.avgUpTo k) x s
     · rw [avgUpTo_succ_of_le (not_lt.1 hk)]
-      exact ih (lt_of_lt_of_le i.2 (not_lt.1 hk)) x
+      exact ih (lt_of_lt_of_le i.isLt (not_lt.1 hk)) x
 
 /-- A function invariant under all coordinate translations is constant. -/
 lemma apply_eq_apply_zero_of_forall_add_smul_unitVec {g : (Fin d → ℝ) → ℝ}
@@ -170,7 +170,7 @@ theorem avgUpTo_eq_integral (hh : IsPeriodic h) (hc : Continuous h) (x : Fin d �
     avgUpTo d h x = ∫ y, h y ∂(vol (Fin d)) := by
   have hconst : ∀ y, avgUpTo d h y = avgUpTo d h 0 := fun y ↦
     apply_eq_apply_zero_of_forall_add_smul_unitVec
-      (fun i y s ↦ avgUpTo_add_smul_unitVec hh i.2 y s) y
+      (fun i y s ↦ avgUpTo_add_smul_unitVec hh i.isLt y s) y
   have hint := integral_avgUpTo hh hc d
   rw [hconst x, ← hint, integral_congr_ae (Eventually.of_forall hconst), integral_const]
   simp [measureReal_def, vol]

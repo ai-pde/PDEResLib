@@ -1,9 +1,7 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianMollification
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.SingularIntegralHolderWholeSpace
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.QuarticKernelSphericalMeans
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.CutoffMultiplierPointwiseLimit
-import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundConvolutionBridge
 import Mathlib.Topology.MetricSpace.HolderNorm
 
 /-!
@@ -340,7 +338,7 @@ theorem exists_holder_pair (hn : 1 ≤ n) {α : ℝ≥0} (hα0 : 0 < α) (hα1 :
   by_cases hL : MemHolder α L
   swap
   · have hCpos : (0 : ℝ) < (C : ℝ) := by
-      show 0 < H * A' + 1
+      change 0 < H * A' + 1
       positivity
     have hC0 : (C : ℝ≥0∞) ≠ 0 := by
       rw [ne_eq, ENNReal.coe_eq_zero]
@@ -429,7 +427,7 @@ theorem exists_holder_pair (hn : 1 ≤ n) {α : ℝ≥0} (hα0 : 0 < α) (hα1 :
     have hc0 := cst_nonneg (n := n) i j
     have hc1 := cst_le_one (n := n) i j
     have hpow : 0 ≤ ‖x - y‖ ^ (α : ℝ) := Real.rpow_nonneg (norm_nonneg _) _
-    have hM0 : (0 : ℝ) ≤ M := M.2
+    have hM0 : (0 : ℝ) ≤ M := M.val_nonneg
     have hreal : dist (CZLaplacian.coordHessian w i j x) (CZLaplacian.coordHessian w i j y) ≤
         ((C * M : ℝ≥0) : ℝ) * dist x y ^ (α : ℝ) := by
       rw [Real.dist_eq, dist_eq_norm, NNReal.coe_mul]

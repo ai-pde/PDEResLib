@@ -1,13 +1,3 @@
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Helpers
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Transport
-import PDEResLib.KineticTheory.Implosion.MicroLinear.ProjTerms
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Leibniz
-import PDEResLib.KineticTheory.Implosion.MicroLinear.EnergyAux
-import PDEResLib.KineticTheory.Implosion.MicroLinear.TransportK
-import PDEResLib.KineticTheory.Implosion.MicroLinear.ProjTransport
-import PDEResLib.KineticTheory.Implosion.MicroLinear.TopTerms
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Theorem63
-import PDEResLib.KineticTheory.Implosion.MicroLinear.MacroForcing
 import PDEResLib.KineticTheory.Implosion.MicroLinear.ErrorForcing
 
 /-!

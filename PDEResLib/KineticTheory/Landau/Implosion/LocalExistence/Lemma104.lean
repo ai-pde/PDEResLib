@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Theorem101
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # Local well-posedness: Lemma 10.4 (BCGJVY App. C.4)
@@ -188,7 +187,7 @@ theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 
     have hdW : deltaW B' Wt s ν h X V = -ν⁻¹ * bracket X ^ 2 * bracket (B'.Vring s X V) ^ 4 *
         h X V +
         bracket X ^ (1 - η) * bracket (B'.Vring s X V) ^ 2 * S := by
-      show -ν⁻¹ * bracket X ^ 2 * bracket (B'.Vring s X V) ^ 4 * h X V +
+      change -ν⁻¹ * bracket X ^ 2 * bracket (B'.Vring s X V) ^ 4 * h X V +
         bracket X ^ (1 - η) * bracket (B'.Vring s X V) ^ 2 *
           ∑ i : Fin 3, (pdX i (fun Y W ↦ Wt.φ Y ^ 2 * bracket Y ^ η * pdX i q Y W) X V +
             pdV i (fun Y W ↦ B'.Cs s Y ^ 2 * bracket Y ^ η * pdV i q Y W) X V) = _

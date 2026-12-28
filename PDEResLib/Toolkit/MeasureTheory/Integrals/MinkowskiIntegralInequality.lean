@@ -1,6 +1,4 @@
-import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Minkowski's integral inequality

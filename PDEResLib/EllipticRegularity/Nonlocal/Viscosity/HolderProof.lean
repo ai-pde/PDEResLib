@@ -1,4 +1,3 @@
-import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.PointEstimate
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.HarnackProof
 
 /-!

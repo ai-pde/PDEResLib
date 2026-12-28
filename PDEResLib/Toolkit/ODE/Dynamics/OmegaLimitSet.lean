@@ -1,5 +1,3 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.Real.Sqrt
 import PDEResLib.Toolkit.Calculus.Domains.UnitCircleGeometry
 
 /-!

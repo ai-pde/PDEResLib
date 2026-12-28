@@ -1,5 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.SelfSimilar
-import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # The linearized Euler equations around the (modified) imploding profile (BCGJVY §3.2, App. A)

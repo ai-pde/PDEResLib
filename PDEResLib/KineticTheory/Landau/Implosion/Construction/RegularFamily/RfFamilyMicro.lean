@@ -32,27 +32,27 @@ theorem rf_mulX_pt (B : Background) (η : ℝ) {c : Vel 3 → ℝ} (hc : ContDif
     (hbnd : ∀ a : MI, ∀ X V, |pdXV a β h X V| ≤
       K a * (bracket X)⁻¹ ^ a.abs * Real.exp (-(bb a * ‖V - B.Ubar X‖ ^ 2))) (X V : Vel 3) :
     bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m * pdXV α β (mulX c h) X V ^ 2 ≤
-      ∑ k : Fin (rfLL α).length, ((rfLL α).length * K (cnt ((rfLL α)[k.1]).2) ^ 2) *
-        (bracket X ^ (η + 2 * (((rfLL α)[k.1]).1.length : ℝ)) *
-          ‖iteratedFDeriv ℝ ((rfLL α)[k.1]).1.length c X‖ ^ 2) *
-        (bracket V ^ m * Real.exp (-(2 * bb (cnt ((rfLL α)[k.1]).2) * ‖V - B.Ubar X‖ ^ 2))) := by
+      ∑ k : Fin (rfLL α).length, ((rfLL α).length * K (cnt ((rfLL α)[k.val]).2) ^ 2) *
+        (bracket X ^ (η + 2 * (((rfLL α)[k.val]).1.length : ℝ)) *
+          ‖iteratedFDeriv ℝ ((rfLL α)[k.val]).1.length c X‖ ^ 2) *
+        (bracket V ^ m * Real.exp (-(2 * bb (cnt ((rfLL α)[k.val]).2) * ‖V - B.Ubar X‖ ^ 2))) := by
   have hJV := bracket_pos V
   have hna : ∀ k : Fin (rfLL α).length,
-      ((rfLL α)[k.1]).1.length + (cnt ((rfLL α)[k.1]).2).abs = α.abs := fun k ↦
-    spec_parts_rf α _ (List.getElem_mem k.2)
+      ((rfLL α)[k.val]).1.length + (cnt ((rfLL α)[k.val]).2).abs = α.abs := fun k ↦
+    spec_parts_rf α _ (List.getElem_mem k.isLt)
   have e : pdXV α β (mulX c h) X V = ∑ k : Fin (rfLL α).length,
-      dXL ((rfLL α)[k.1]).1 c X * pdXV (cnt ((rfLL α)[k.1]).2) β h X V :=
+      dXL ((rfLL α)[k.val]).1 c X * pdXV (cnt ((rfLL α)[k.val]).2) β h X V :=
     pdXV_mulX_eq_sum_rf hc hh α β X V
   rw [e]
   have hCS := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin (rfLL α).length)))
-    (f := fun k ↦ dXL ((rfLL α)[k.1]).1 c X * pdXV (cnt ((rfLL α)[k.1]).2) β h X V)
+    (f := fun k ↦ dXL ((rfLL α)[k.val]).1 c X * pdXV (cnt ((rfLL α)[k.val]).2) β h X V)
   rw [Finset.card_univ, Fintype.card_fin] at hCS
   have hw : 0 ≤ bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ m :=
     mul_nonneg (bracket_rpow_nonneg X _) (pow_nonneg hJV.le _)
   refine (mul_le_mul_of_nonneg_left hCS hw).trans ?_
   rw [Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_le_sum fun k _ ↦ ?_
-  obtain ⟨q, hq⟩ : ∃ q, q = (rfLL α)[k.1] := ⟨_, rfl⟩
+  obtain ⟨q, hq⟩ : ∃ q, q = (rfLL α)[k.val] := ⟨_, rfl⟩
   rw [← hq]
   have hnq : q.1.length + (cnt q.2).abs = α.abs := hq ▸ hna k
   have h1 : |dXL q.1 c X| ≤ ‖iteratedFDeriv ℝ q.1.length c X‖ := abs_dXL_le hc _ X
@@ -100,51 +100,51 @@ theorem rf_mulXT_maj (B : Background) {η T : ℝ} {c : ℝ → Vel 3 → ℝ}
   choose Ψ hΨm hΨi hΨ using hc
   obtain ⟨KU, hKU⟩ := B.Ubar_bounded_rf
   have hM := fun k : Fin (rfLL α).length ↦ lintegral_gauss_weight_le_rf m
-    (b := 2 * bb (cnt ((rfLL α)[k.1]).2)) (by have := hbb (cnt ((rfLL α)[k.1]).2); positivity)
+    (b := 2 * bb (cnt ((rfLL α)[k.val]).2)) (by have := hbb (cnt ((rfLL α)[k.val]).2); positivity)
     KU
   choose M hMtop hMle using hM
   have cJ : Continuous fun V : Vel 3 ↦ bracket V := by unfold bracket; fun_prop
   have cU : Continuous B.Ubar := B.contDiff_Ubar.continuous
   have cg : ∀ k : Fin (rfLL α).length, Continuous fun q : Vel 3 × Vel 3 ↦ bracket q.2 ^ m *
-      Real.exp (-(2 * bb (cnt ((rfLL α)[k.1]).2) * ‖q.2 - B.Ubar q.1‖ ^ 2)) := fun k ↦ by
+      Real.exp (-(2 * bb (cnt ((rfLL α)[k.val]).2) * ‖q.2 - B.Ubar q.1‖ ^ 2)) := fun k ↦ by
     fun_prop
   refine ⟨fun q ↦ ∑ k : Fin (rfLL α).length,
-      ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.1]).2) ^ 2) *
-      Ψ ((rfLL α)[k.1]).1.length q.1 * ENNReal.ofReal (bracket q.2 ^ m *
-        Real.exp (-(2 * bb (cnt ((rfLL α)[k.1]).2) * ‖q.2 - B.Ubar q.1‖ ^ 2))), ?_, ?_, ?_⟩
+      ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.val]).2) ^ 2) *
+      Ψ ((rfLL α)[k.val]).1.length q.1 * ENNReal.ofReal (bracket q.2 ^ m *
+        Real.exp (-(2 * bb (cnt ((rfLL α)[k.val]).2) * ‖q.2 - B.Ubar q.1‖ ^ 2))), ?_, ?_, ?_⟩
   · exact Finset.measurable_sum _ fun k _ ↦
       (((hΨm _).comp measurable_fst).const_mul _).mul
         (ENNReal.measurable_ofReal.comp (cg k).measurable)
   · have hmg : ∀ (k : Fin (rfLL α).length) (X : Vel 3), Measurable fun V ↦
         ENNReal.ofReal (bracket V ^ m *
-          Real.exp (-(2 * bb (cnt ((rfLL α)[k.1]).2) * ‖V - B.Ubar X‖ ^ 2))) := fun k X ↦
+          Real.exp (-(2 * bb (cnt ((rfLL α)[k.val]).2) * ‖V - B.Ubar X‖ ^ 2))) := fun k X ↦
       ENNReal.measurable_ofReal.comp ((cg k).comp (Continuous.prodMk_right X)).measurable
     calc ∫⁻ X, ∫⁻ V, ∑ k : Fin (rfLL α).length,
-          ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.1]).2) ^ 2) *
-          Ψ ((rfLL α)[k.1]).1.length X * ENNReal.ofReal (bracket V ^ m *
-            Real.exp (-(2 * bb (cnt ((rfLL α)[k.1]).2) * ‖V - B.Ubar X‖ ^ 2)))
+          ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.val]).2) ^ 2) *
+          Ψ ((rfLL α)[k.val]).1.length X * ENNReal.ofReal (bracket V ^ m *
+            Real.exp (-(2 * bb (cnt ((rfLL α)[k.val]).2) * ‖V - B.Ubar X‖ ^ 2)))
         = ∫⁻ X, ∑ k : Fin (rfLL α).length,
-            ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.1]).2) ^ 2) *
-            Ψ ((rfLL α)[k.1]).1.length X * ∫⁻ V, ENNReal.ofReal (bracket V ^ m *
-              Real.exp (-(2 * bb (cnt ((rfLL α)[k.1]).2) * ‖V - B.Ubar X‖ ^ 2))) := by
+            ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.val]).2) ^ 2) *
+            Ψ ((rfLL α)[k.val]).1.length X * ∫⁻ V, ENNReal.ofReal (bracket V ^ m *
+              Real.exp (-(2 * bb (cnt ((rfLL α)[k.val]).2) * ‖V - B.Ubar X‖ ^ 2))) := by
           refine lintegral_congr fun X ↦ ?_
           rw [lintegral_finsetSum _ fun k _ ↦ (hmg k X).const_mul _]
           exact Finset.sum_congr rfl fun k _ ↦ lintegral_const_mul _ (hmg k X)
       _ ≤ ∫⁻ X, ∑ k : Fin (rfLL α).length,
-            ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.1]).2) ^ 2) *
-            Ψ ((rfLL α)[k.1]).1.length X * M k :=
+            ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.val]).2) ^ 2) *
+            Ψ ((rfLL α)[k.val]).1.length X * M k :=
           lintegral_mono fun X ↦ Finset.sum_le_sum fun k _ ↦
             mul_le_mul_of_nonneg_left (hMle k (B.Ubar X) (hKU X)) zero_le
       _ = ∑ k : Fin (rfLL α).length,
-            ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.1]).2) ^ 2) *
-            (∫⁻ X, Ψ ((rfLL α)[k.1]).1.length X) * M k := by
+            ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.val]).2) ^ 2) *
+            (∫⁻ X, Ψ ((rfLL α)[k.val]).1.length X) * M k := by
           rw [lintegral_finsetSum _ fun k _ ↦ ((hΨm _).const_mul _).mul_const _]
           refine Finset.sum_congr rfl fun k _ ↦ ?_
           rw [lintegral_mul_const _ ((hΨm _).const_mul _), lintegral_const_mul _ (hΨm _)]
       _ < ⊤ := ENNReal.sum_lt_top.2 fun k _ ↦ by
-        have hcoef : ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.1]).2) ^ 2) < ⊤ :=
+        have hcoef : ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.val]).2) ^ 2) < ⊤ :=
           ENNReal.ofReal_lt_top
-        have hψ : (∫⁻ X, Ψ ((rfLL α)[k.1]).1.length X) < ⊤ := hΨi ((rfLL α)[k.1]).1.length
+        have hψ : (∫⁻ X, Ψ ((rfLL α)[k.val]).1.length X) < ⊤ := hΨi ((rfLL α)[k.val]).1.length
         exact ENNReal.mul_lt_top (ENNReal.mul_lt_top hcoef hψ) (hMtop k)
   · intro σ hσ X V
     have hJV := bracket_pos V
@@ -304,7 +304,7 @@ theorem rf_projMicro_regular (B' : Background) {η : ℝ} {G : ℝ → PhaseFn}
       (mul_nonneg hK0 (Finset.sum_nonneg fun k _ ↦ hy k)),
       ENNReal.ofReal_mul (show (0 : ℝ) ≤ 2 by norm_num), ENNReal.ofReal_mul hK0,
       ENNReal.ofReal_sum_of_nonneg fun k _ ↦ hy k]
-    show _ ≤ ENNReal.ofReal 2 * SG (X, V) + ENNReal.ofReal K * ∑ k, Φ k (X, V)
+    change _ ≤ ENNReal.ofReal 2 * SG (X, V) + ENNReal.ofReal K * ∑ k, Φ k (X, V)
     gcongr with k
     · exact le_iSup₂ (f := fun σ (_ : σ ∈ Icc (-T) T) ↦ ENNReal.ofReal (w X V *
         iteratedDeriv j (fun τ ↦ pdXV α β (G τ) X V) σ ^ 2)) σ hσ

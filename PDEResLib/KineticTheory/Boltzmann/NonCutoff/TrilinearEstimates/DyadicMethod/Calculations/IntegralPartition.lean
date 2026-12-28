@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.Dyadic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Littlewood–Paley cutoffs under an integral

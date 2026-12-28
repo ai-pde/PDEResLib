@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.JointLp
-import Mathlib.MeasureTheory.Function.L2Space
 
 /-! # Bounded velocity moments on the phase Hilbert space -/
 

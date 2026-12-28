@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.GaussianInputEnergy
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.WeightCommutator
 
 /-! # Angular moment with a polynomial weight and a Gaussian partner -/

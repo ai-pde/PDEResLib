@@ -1,4 +1,3 @@
-import Mathlib.Analysis.Normed.Operator.Extend
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.LpNorm
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Mikhlin.Basic
 

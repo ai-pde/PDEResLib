@@ -1,10 +1,3 @@
-import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Theorem101
-import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Lemma104
-import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Lemma105
-import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.ComparisonCoeff
-import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.ComparisonCont
-import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Comparison
-import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.BarrierAux
 import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Barrier
 
 /-!

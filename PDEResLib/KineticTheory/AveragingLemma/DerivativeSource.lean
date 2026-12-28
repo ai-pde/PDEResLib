@@ -168,7 +168,7 @@ theorem IsWeakDivSourceTransportMode.hasWeakLineDeriv_fourier {τ : ℝ} {k : Ve
     let T : 𝓢'(Vel d, ℂ) →L[ℂ] 𝓢'(Vel d, ℂ) := fourierCLM ℂ _
     have hderiv' (j : Fin d) : T (∂_{e j} (Lp.toTemperedDistribution (g j))) =
         -smulLeftCLM ℂ (sym j) (Lp.toTemperedDistribution (𝓕 (g j) : L²ᵥ)) := hderiv j
-    show T _ = c • T _ - T _ + _
+    change T _ = c • T _ - T _ + _
     simp only [map_neg, map_sub, map_add, map_smul, map_sum, hderiv', Finset.sum_neg_distrib]
     abel
   have hweak := hasWeakLineDeriv_of_lineDerivOp_eq_add_sum hsym hcalc
@@ -314,7 +314,7 @@ theorem spatialFrequencyEnergy_le_velocityFrequencyEnergy_add_localDeriv
   set t : ℝ≥0 := 2 * R / K with htdef
   have hR : R ≠ 0 := mul_ne_zero hb (NNReal.rpow_pos (pos_iff_ne_zero.mpr hK0)).ne'
   have ht : ‖(t : ℝ) • k‖₊ = 2 * R := by
-    rw [nnNorm_smul, show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.2))]
+    rw [nnNorm_smul, show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.val_nonneg))]
     exact div_mul_cancel₀ _ hK0
   have hmain := lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv hs hR ht hF hP₁ hFD hD
   obtain ⟨h2, h3⟩ := coefficients_of_scale (b := b) hs hk
@@ -322,7 +322,7 @@ theorem spatialFrequencyEnergy_le_velocityFrequencyEnergy_add_localDeriv
   have hx : 0 ≤ x := by positivity
   have htₑ : ‖(t : ℝ)‖ₑ = (t : ℝ≥0∞) := by
     change ((‖(t : ℝ)‖₊ : ℝ≥0) : ℝ≥0∞) = _
-    rw [show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.2))]
+    rw [show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.val_nonneg))]
   have hkₑ : ‖k‖ₑ ^ x = ((K ^ x : ℝ≥0) : ℝ≥0∞) := by
     rw [ENNReal.coe_rpow_of_nonneg _ hx]
     rfl

@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.PhaseSobolev.WeakDerivatives
-import Mathlib.MeasureTheory.Function.L2Space
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
 
 /-! # Weighted real square-integrable components of the phase graph -/

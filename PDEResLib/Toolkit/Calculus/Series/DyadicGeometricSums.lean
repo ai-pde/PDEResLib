@@ -1,10 +1,5 @@
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Data.Int.Log
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Algebra.Field.GeomSum
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Two-sided dyadic geometric sums

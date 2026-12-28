@@ -1,4 +1,3 @@
-import Mathlib.Topology.MetricSpace.Lipschitz
 import PDEResLib.OptimalTransport.CConcave
 
 /-!
@@ -259,7 +258,7 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
       le_iSup_of_le hψ.neg (ENNReal.ofReal_le_ofReal ?_)
     have hint : ∫ x, φ x ∂μ ≤ ∫ x, -ψ x ∂μ := integral_mono hφ hψμ.neg hφψ
     rw [integral_neg] at hint
-    show _ ≤ ∫ x, -ψ x ∂μ - ∫ x, -ψ x ∂ν
+    change _ ≤ ∫ x, -ψ x ∂μ - ∫ x, -ψ x ∂ν
     rw [integral_neg, integral_neg]
     linarith
   · -- `≥`: weak duality with `(f, −f)`

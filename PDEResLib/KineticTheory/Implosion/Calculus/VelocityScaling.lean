@@ -1,7 +1,4 @@
 import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.Gradient.Basic
-import Mathlib.MeasureTheory.Group.LIntegral
 
 /-!
 # Velocity scaling: the affine change of variables `V = u + c W` and scaling transfer

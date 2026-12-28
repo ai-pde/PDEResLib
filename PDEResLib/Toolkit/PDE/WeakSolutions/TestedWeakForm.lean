@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.LionsMagenes
-import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.Continuous
 import PDEResLib.Toolkit.PDE.LinearEvolution.Duality.DualityExistence
 
 /-!

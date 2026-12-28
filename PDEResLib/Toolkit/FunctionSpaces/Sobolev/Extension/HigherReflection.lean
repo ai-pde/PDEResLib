@@ -514,7 +514,7 @@ private theorem integral_indicator_eq_neg_scaled (hv : ℓ v = 1) (ha : 0 < a)
         rw [hG, hk.1, hk.2, indicator_of_mem hxH]
         simp
       · refine tendsto_const_nhds.congr' (Eventually.of_forall fun k ↦ ?_)
-        show _ = G k x
+        change _ = G k x
         rw [hG, (hzero k x (not_lt.1 hxH)).1, (hzero k x (not_lt.1 hxH)).2,
           indicator_of_notMem hxH]
         simp
@@ -556,7 +556,7 @@ private theorem integral_indicator_eq_neg_scaled (hv : ℓ v = 1) (ha : 0 < a)
         show _ = Hk k x
         rw [hHk, hk.1, indicator_of_mem hxH, one_smul]
       · refine tendsto_const_nhds.congr' (Eventually.of_forall fun k ↦ ?_)
-        show _ = Hk k x
+        change _ = Hk k x
         rw [hHk, (hzero k x (not_lt.1 hxH)).1, indicator_of_notMem hxH, zero_smul]
   exact tendsto_nhds_unique (hGlim.congr fun k ↦ hGH k) hHlim.neg
 

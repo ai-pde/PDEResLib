@@ -288,7 +288,7 @@ theorem gaussBarrier_transport_eq (Q : CollisionOperator) (B' : Background) {ε�
   set e : ℝ → ℝ := fun t ↦ (B'.eps Q ε₀ (s + t))⁻¹ with he
   have he' : e = fun t ↦ ε₀⁻¹ * Real.exp (om * (s + t)) := by
     funext t
-    show (B'.eps Q ε₀ (s + t))⁻¹ = _
+    change (B'.eps Q ε₀ (s + t))⁻¹ = _
     rw [Background.eps, mul_inv, ← Real.exp_neg, neg_neg]
   have hE : HasDerivAt (fun t ↦ Real.exp (b * (ε₀⁻¹ - e t)))
       (Real.exp (b * (ε₀⁻¹ - e 0)) * (b * -(om * e 0))) 0 := by

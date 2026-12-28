@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Fourier.LpSpace
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
 /-!
 # The `L²` Fourier transform of an `L¹ ∩ L²` function is the Fourier integral

@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.Geometry
-import PDEResLib.Toolkit.MeasureTheory.Integrals.SphereIntegrals
 
 /-!
 # The first-order term `v − v′`: exchange symmetry and azimuthal symmetry

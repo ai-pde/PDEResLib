@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
-import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
 
 /-!
 # Mollification with general kernels in the Gagliardo seminorm

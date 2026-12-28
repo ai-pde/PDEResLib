@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.MeasureTheory.Integrals.SphereIntegrals
-import Mathlib.Analysis.Fourier.FourierTransform
 import Mathlib.Analysis.Fourier.Inversion
 
 /-!
@@ -59,7 +58,7 @@ theorem sphereChar_linearIsometryEquiv (A : V ≃ₗᵢ[ℝ] V) (ω : V) :
 
 /-- The norm of `ρ • (u : V)` equals the absolute value of `ρ`. -/
 theorem norm_smul_sphere (u : sphere (0 : V) 1) (ρ : ℝ) : ‖ρ • (u : V)‖ = |ρ| := by
-  rw [norm_smul, mem_sphere_zero_iff_norm.1 u.2, mul_one, Real.norm_eq_abs]
+  rw [norm_smul, mem_sphere_zero_iff_norm.1 u.property, mul_one, Real.norm_eq_abs]
 
 /-- `sphereChar (ρ • (u : V))` equals `sphereChar (ρ • (u₀ : V))`. -/
 theorem sphereChar_smul_eq (u u₀ : sphere (0 : V) 1) (ρ : ℝ) :

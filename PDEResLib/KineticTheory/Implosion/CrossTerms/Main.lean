@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Implosion.CrossTerms.Split
 import PDEResLib.KineticTheory.Implosion.CrossTerms.TopIBP
 
 /-!
@@ -131,7 +130,7 @@ theorem pdXV_frz (X : Vel 3) (α β : MI) (h : PhaseFn) :
   split_ifs with hα
   · subst hα; rfl
   · set H : Vel 3 → ℝ := fun V ↦ (pdV 0)^[β 0] ((pdV 1)^[β 1] ((pdV 2)^[β 2] h)) X V
-    show (pdX 0)^[α 0] ((pdX 1)^[α 1] ((pdX 2)^[α 2] (fun _ V ↦ H V)))  = (0 : PhaseFn)
+    change (pdX 0)^[α 0] ((pdX 1)^[α 1] ((pdX 2)^[α 2] (fun _ V ↦ H V)))  = (0 : PhaseFn)
     by_cases h2 : α 2 = 0
     · by_cases h1 : α 1 = 0
       · have h0 : α 0 ≠ 0 := fun h0 ↦ hα (funext fun j ↦ by fin_cases j <;> simp_all)
@@ -365,10 +364,10 @@ theorem frozen_remainder_le (B : Background) (Wt : SpatialWeight) (α : MI) : �
       have hβ : p.2.abs ≤ 1 := by rw [hp1, FMAux.miabs_zero] at hp'; omega
       have hb : ∀ i, ∫⁻ V, ENNReal.ofReal (g (some i) V ^ 2) ≤ ENNReal.ofReal K2 := fun i ↦
         hg ▸ hK2 B' hB' s hs X i (0, p.2) (mem_miPairs_iff_ml.2 (by
-          show (0 : MI).abs + p.2.abs ≤ 1; rw [FMAux.miabs_zero]; omega))
+          change (0 : MI).abs + p.2.abs ≤ 1; rw [FMAux.miabs_zero]; omega))
       have hf : ∫⁻ V, ENNReal.ofReal (g none V ^ 2) ≤ ENNReal.ofReal (Kf * D) :=
         hg ▸ hD ▸ hKf B' hB' s hs W hW X (α, p.2) (mem_miPairs_iff_ml.2 (by
-          show α.abs + p.2.abs ≤ α.abs + 1; omega)) le_rfl
+          change α.abs + p.2.abs ≤ α.abs + 1; omega)) le_rfl
       have hsa : ∑ i, a i ^ 2 ≤ K1 * D := by
         have := hK1 B' hB' s hs W hW X α le_rfl
         simp_rw [ha'] at this; rw [hD]; exact this
@@ -624,7 +623,7 @@ theorem cross_cancellation (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even
     have hfin : B'.YkLamNormSq Q Wt s ν (n + n) η g < ⊤ :=
       ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         (B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs p.1 p.2) hs)
-    show B'.YkLamNorm Q Wt s ν (0 + 1) η g ^ 2 ≤ B'.YkLamNorm Q Wt s ν (n + n) η g ^ 2
+    change B'.YkLamNorm Q Wt s ν (0 + 1) η g ^ 2 ≤ B'.YkLamNorm Q Wt s ν (n + n) η g ^ 2
     unfold YkLamNorm
     rw [Real.sq_sqrt ENNReal.toReal_nonneg, Real.sq_sqrt ENNReal.toReal_nonneg]
     refine ENNReal.toReal_mono hfin.ne ?_

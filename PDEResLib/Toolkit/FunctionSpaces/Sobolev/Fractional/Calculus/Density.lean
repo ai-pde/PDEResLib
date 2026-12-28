@@ -106,7 +106,7 @@ private theorem tendsto_fracDiffENorm_normed_convolution_sub_aux {ι : Type*}
       (φ i).normed μ ⋆[lsm, μ] gh h - gh h := fun i h ↦ by
     funext x
     have := normed_convolution_comp_add_sub (φ i) hloc h x
-    show ((φ i).normed μ ⋆[lsm, μ] g) (x + h) - g (x + h) - (((φ i).normed μ ⋆[lsm, μ] g) x - g x)
+    change ((φ i).normed μ ⋆[lsm, μ] g) (x + h) - g (x + h) - (((φ i).normed μ ⋆[lsm, μ] g) x - g x)
       = ((φ i).normed μ ⋆[lsm, μ] fun y ↦ g (y + h) - g y) x - (g (x + h) - g x)
     rw [← this]
     abel
@@ -357,7 +357,7 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
       (ae_of_all _ fun z ↦ by simpa using (hψlim z.1).smul_const (fracDiffQuot p s v z))
   -- the kernel part
   set a : ι → ℝ := fun i ↦ L * |c i|
-  have ha0 : ∀ i, 0 ≤ a i := fun i ↦ mul_nonneg L.2 (abs_nonneg _)
+  have ha0 : ∀ i, 0 ≤ a i := fun i ↦ mul_nonneg L.val_nonneg (abs_nonneg _)
   have hκ1 := eLpNorm_fracLipKernel_lt_top μ hp0 hp' hs₀ hs₁ zero_le_one zero_le_one
   have hκ : ∀ i, eLpNorm (fracLipKernel p s (a i) (2 * M)) p μ ≤
       ENNReal.ofReal (a i ^ s * (2 * M) ^ (1 - s)) *

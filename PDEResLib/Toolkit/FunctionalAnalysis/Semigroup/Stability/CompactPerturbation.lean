@@ -1,10 +1,7 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Spectral.Inclusion
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Perturbation.Compact
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.QuasiCompact
-import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Finite-codimension stability under compact perturbations
@@ -108,7 +105,7 @@ private theorem stab_pow_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 private def stabRestrict (S : C0Semigroup ℂ X) (E : Submodule ℂ X)
     (hE : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, S t x ∈ E) : C0Semigroup ℂ E where
   toFun t := ((S (max t 0)).comp E.subtypeL).codRestrict E fun x ↦
-    hE _ (le_max_right _ _) x x.2
+    hE _ (le_max_right _ _) x x.property
   map_zero' := by
     ext x
     simp
@@ -146,7 +143,7 @@ private theorem stab_restrict_isBound (S : C0Semigroup ℂ X) (E : Submodule ℂ
     (h : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, ‖S t x‖ ≤ C * Real.exp (ω' * t) * ‖x‖) :
     (stabRestrict S E hE).IsBound C ω' := fun t ht ↦
   ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x ↦ by
-    have := h t ht x x.2
+    have := h t ht x x.property
     rw [← Submodule.norm_coe, ← Submodule.norm_coe x, stabRestrict_apply, max_eq_left ht]
     exact this
 
@@ -259,12 +256,12 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
   have hUE : ∀ x ∈ E, U x ∈ E := fun x hx ↦ by
     rw [hEmem] at hx ⊢
     rw [← hUPx, hx, _root_.map_zero]
-  set UE : E →L[ℂ] E := (U.comp E.subtypeL).codRestrict E (fun x ↦ hUE x x.2) with hUEdef
+  set UE : E →L[ℂ] E := (U.comp E.subtypeL).codRestrict E (fun x ↦ hUE x x.property) with hUEdef
   have hUE_apply : ∀ e : E, (UE e : X) = U e := fun e ↦ rfl
   have hPin_range : ∀ x : X, x ∈ LinearMap.range (Pin : X →ₗ[ℂ] X) → P x = 0 := by
     rintro x ⟨y, rfl⟩
     have : Pin (Pin y) = Pin y := congrArg (fun A : X →L[ℂ] X ↦ A y) hPin2
-    show (1 - Pin) (Pin y) = 0
+    change (1 - Pin) (Pin y) = 0
     simp [this]
   have hspecE : ∀ μ ∈ spectrum ℂ UE, ‖μ‖ ≤ ρ := by
     intro μ hμ
@@ -280,7 +277,7 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
     · obtain ⟨x0, -, huniq⟩ := Spectral.existsUnique_range hρ0 hSph hμb
         (Submodule.zero_mem (LinearMap.range (Pin : X →ₗ[ℂ] X)))
       have hd12 : ((e₁ : X) - e₂) ∈ LinearMap.range (Pin : X →ₗ[ℂ] X) :=
-        LinearMap.mem_range.2 ⟨(e₁ : X) - e₂, hEP _ ((hEmem _).1 (E.sub_mem e₁.2 e₂.2))⟩
+        LinearMap.mem_range.2 ⟨(e₁ : X) - e₂, hEP _ ((hEmem _).1 (E.sub_mem e₁.property e₂.property))⟩
       have h1 := congrArg Subtype.val h12
       rw [happ, happ] at h1
       have h2 : μ • ((e₁ : X) - e₂) - U ((e₁ : X) - e₂) = 0 := by
@@ -291,7 +288,7 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
       have hb := huniq 0 ⟨Submodule.zero_mem _, by simp⟩
       exact Subtype.ext (sub_eq_zero.1 (ha.trans hb.symm))
     · obtain ⟨x, ⟨hxr, hx⟩, -⟩ := Spectral.existsUnique_range hρ0 hSph hμb
-        (LinearMap.mem_range.2 ⟨(y : X), hEP _ ((hEmem _).1 y.2)⟩)
+        (LinearMap.mem_range.2 ⟨(y : X), hEP _ ((hEmem _).1 y.property)⟩)
       refine ⟨⟨x, (hEmem x).2 (hPin_range x hxr)⟩, Subtype.ext ?_⟩
       rw [happ]
       exact hx
@@ -310,7 +307,7 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
     rw [← Submodule.norm_coe, hUEpow] at h
     calc ‖(S t₀ ^ n) x‖ ≤ ‖UE ^ n‖ * ‖(⟨x, (hEmem x).2 hx⟩ : E)‖ := h
       _ ≤ C₀ * R' ^ n * ‖x‖ := by
-          show ‖UE ^ n‖ * ‖x‖ ≤ _
+          change ‖UE ^ n‖ * ‖x‖ ≤ _
           exact mul_le_mul_of_nonneg_right (hC₀ n) (norm_nonneg _)
   set Cd : ℝ := MS * Real.exp (ωS * t₀) * C₀ * Real.exp (|ω'| * t₀) with hCddef
   have hMS0 : (0 : ℝ) ≤ MS := by linarith
@@ -373,18 +370,18 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
     rw [h]
     exact LinearMap.mem_range_self _ _
   let B : W →ₗ[ℂ] W :=
-    { toFun := fun w ↦ ⟨S.generator ⟨w, hWD w w.2⟩, hAW w w.2⟩
+    { toFun := fun w ↦ ⟨S.generator ⟨w, hWD w w.property⟩, hAW w w.property⟩
       map_add' := fun w₁ w₂ ↦ by
         apply Subtype.ext
-        show S.generator ⟨_, _⟩ = S.generator ⟨_, _⟩ + S.generator ⟨_, _⟩
+        change S.generator ⟨_, _⟩ = S.generator ⟨_, _⟩ + S.generator ⟨_, _⟩
         rw [← LinearPMap.map_add]
         rfl
       map_smul' := fun c w ↦ by
         apply Subtype.ext
-        show S.generator ⟨_, _⟩ = c • S.generator ⟨_, _⟩
+        change S.generator ⟨_, _⟩ = c • S.generator ⟨_, _⟩
         rw [← LinearPMap.map_smul]
         rfl }
-  have hB_apply : ∀ w : W, (B w : X) = S.generator ⟨w, hWD w w.2⟩ := fun w ↦ rfl
+  have hB_apply : ∀ w : W, (B w : X) = S.generator ⟨w, hWD w w.property⟩ := fun w ↦ rfl
   -- the resolvent away from the eigenvalues of `B`
   have hπE : ∀ y : X, ((1 : X →L[ℂ] X) - P) y ∈ E := fun y ↦ by
     rw [hEmem]
@@ -426,7 +423,7 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
       have hAe : S.generator ⟨e, heD⟩ = (SE.generator ⟨e, he⟩ : X) :=
         S.generator_eq_of_hasGenAt heD hgenE
       set w := BinvL (πW y)
-      have hwD : (w : X) ∈ S.generator.domain := hWD w w.2
+      have hwD : (w : X) ∈ S.generator.domain := hWD w w.property
       have hRy : R y = (e : X) + (w : X) := hR_apply y
       have hD : R y ∈ S.generator.domain := by
         rw [hRy]; exact S.generator.domain.add_mem heD hwD
@@ -444,13 +441,13 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
             rw [smul_add]; abel
         _ = (πE y : X) + (πW y : X) := by rw [h1, h2]
         _ = y := by
-            show ((1 : X →L[ℂ] X) - P) y + P y = y
+            change ((1 : X →L[ℂ] X) - P) y + P y = y
             simp
     · set xE : X := ((1 : X →L[ℂ] X) - P) x with hxEdef
       have hxE_E : xE ∈ E := hπE x
       have hxE' : xE = (x : X) - P x := by simp [hxEdef]
       have hxE_D : xE ∈ S.generator.domain := by
-        rw [hxE']; exact S.generator.domain.sub_mem x.2 (hW x)
+        rw [hxE']; exact S.generator.domain.sub_mem x.property (hW x)
       have hxE_dom : (⟨xE, hxE_D⟩ : S.generator.domain) = x - ⟨P x, hW x⟩ :=
         Subtype.ext hxE'
       have hAxE : S.generator ⟨xE, hxE_D⟩ = S.generator x - P (S.generator x) := by
@@ -466,7 +463,7 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
           z • (⟨xE, hxE_E⟩ : E) - SE.generator ⟨⟨xE, hxE_E⟩, hxSE⟩ := by
         apply Subtype.ext
         rw [hAxSE]
-        show ((1 : X →L[ℂ] X) - P) (z • (x : X) - S.generator x) =
+        change ((1 : X →L[ℂ] X) - P) (z • (x : X) - S.generator x) =
           z • xE - S.generator ⟨xE, hxE_D⟩
         rw [hAxE, hxE']
         simp [map_sub, map_smul]
@@ -477,12 +474,12 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
       have hπWeq : πW (z • (x : X) - S.generator x) = zB xW := by
         apply Subtype.ext
         rw [hzB_apply]
-        show P (z • (x : X) - S.generator x) = z • P x - S.generator ⟨P x, hWD _ xW.2⟩
+        change P (z • (x : X) - S.generator x) = z • P x - S.generator ⟨P x, hWD _ xW.property⟩
         rw [hAP x, map_sub, map_smul]
       have hR2 : BinvL (πW (z • (x : X) - S.generator x)) = xW := by
         rw [hπWeq]; exact hBinv' xW
       rw [hR_apply, hR1, hR2]
-      show xE + P x = x
+      change xE + P x = x
       rw [hxE', sub_add_cancel]
   have hBeig : ∀ z ∈ Spectral.spectrum S.generator, ω' < z.re → Module.End.HasEigenvalue B z :=
     fun z hz hre ↦ by
@@ -492,6 +489,6 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
   · exact (Module.End.finite_hasEigenvalue B).subset fun z hz ↦ hBeig z hz.1 hz.2
   · intro z hz hre
     obtain ⟨w, hw⟩ := (hBeig z hz hre).exists_hasEigenvector
-    refine ⟨⟨w, hWD w w.2⟩, fun h0 ↦ hw.2 (Subtype.ext h0), ?_⟩
+    refine ⟨⟨w, hWD w w.property⟩, fun h0 ↦ hw.2 (Subtype.ext h0), ?_⟩
     have h := (Module.End.mem_eigenspace_iff.1 hw.1)
     exact congrArg Subtype.val h

@@ -1,4 +1,3 @@
-import PDEResLib.Galerkin.Parabolic.Existence
 import PDEResLib.Galerkin.Parabolic.Uniqueness
 
 /-!

@@ -108,9 +108,9 @@ theorem exists_dissipative_compact_split (T : C0Semigroup ℂ H) (J : H →L[ℂ
   obtain ⟨T', hgen, -, -⟩ := T.exists_perturbation hT (-K)
   refine ⟨K, hK, T', hgen, isBound_of_re_inner_le T' fun x ↦ ?_⟩
   have hx : (x : H) ∈ T.generator.domain :=
-    (SetLike.ext_iff.1 (LinearPMap.ext_iff.1 hgen).1 _).1 x.2
+    (SetLike.ext_iff.1 (LinearPMap.ext_iff.1 hgen).1 _).1 x.property
   have hval : T'.generator x = T.generator ⟨x, hx⟩ - K x := by
-    rw [(LinearPMap.ext_iff.1 hgen).2 (hf := x.2) (hg := hx), C0Semigroup.addBounded_apply,
+    rw [(LinearPMap.ext_iff.1 hgen).2 (hf := x.property) (hg := hx), C0Semigroup.addBounded_apply,
       neg_apply, ← sub_eq_add_neg]
     rfl
   rw [hval, inner_sub_left, map_sub]
@@ -137,7 +137,7 @@ theorem exists_stable_splitting_of_dissipative (T : C0Semigroup ℂ H) (J : H �
   have hS : T.generator = C0Semigroup.addBounded T'.generator K := by
     have hdom : T'.generator.domain = T.generator.domain := by rw [hgen]; rfl
     refine LinearPMap.ext hdom.symm fun y hy hy' ↦ ?_
-    show T.generator ⟨y, hy⟩ = T'.generator ⟨y, hy'⟩ + K y
+    change T.generator ⟨y, hy⟩ = T'.generator ⟨y, hy'⟩ + K y
     rw [(LinearPMap.ext_iff.1 hgen).2 (hf := hy') (hg := hy), C0Semigroup.addBounded_apply]
     simp
   exact C0Semigroup.exists_stable_splitting T' T hT' K hK hS (by linarith)

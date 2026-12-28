@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.DuBoisReymond1D
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
 /-!
 # du Bois-Reymond lemma for integrable functions on an interval

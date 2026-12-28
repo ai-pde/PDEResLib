@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.DifferenceQuotients.Segment
-import Mathlib.MeasureTheory.Function.L2Space
 
 /-! # Spatial difference quotients in the moment interaction functional -/
 

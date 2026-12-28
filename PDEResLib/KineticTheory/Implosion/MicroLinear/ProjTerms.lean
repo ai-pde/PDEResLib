@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.MicroLinear.Transport
-import PDEResLib.KineticTheory.Implosion.Calculus.SymbolCalculus
 
 /-!
 # Macro projections against Gaussian test functions (helpers for §6.4)
@@ -99,10 +98,10 @@ theorem sq_integral_le_lam (θ s : ℝ) (X : Vel 3) {u ψ : Vel 3 → ℝ} (hu :
     (hψ.div hLc.sqrt fun W ↦ (hsq W).ne')).trans (le_of_eq ?_)
   congr 1
   · refine lintegral_congr fun W ↦ ?_
-    show ENNReal.ofReal ((√(L W) * u W) ^ 2) = _
+    change ENNReal.ofReal ((√(L W) * u W) ^ 2) = _
     rw [mul_pow, Real.sq_sqrt (hLp W).le]
   · refine lintegral_congr fun W ↦ ?_
-    show ENNReal.ofReal ((ψ W / √(L W)) ^ 2) = _
+    change ENNReal.ofReal ((ψ W / √(L W)) ^ 2) = _
     rw [div_pow, Real.sq_sqrt (hLp W).le]
 
 /-- **Cauchy–Schwarz with the weights `Λ^{±θ}` for finite sums**:
@@ -127,10 +126,10 @@ theorem sq_integral_sum_le_lam {ι : Type*} (S : Finset ι) (θ s : ℝ) (X : Ve
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   congr 1
   · refine lintegral_congr fun W ↦ ?_
-    show ENNReal.ofReal ((√(L W) * u t W) ^ 2) = _
+    change ENNReal.ofReal ((√(L W) * u t W) ^ 2) = _
     rw [mul_pow, Real.sq_sqrt (hLp W).le]
   · refine lintegral_congr fun W ↦ ?_
-    show ENNReal.ofReal ((ψ t W / √(L W)) ^ 2) = _
+    change ENNReal.ofReal ((ψ t W / √(L W)) ^ 2) = _
     rw [div_pow, Real.sq_sqrt (hLp W).le]
 
 /-! ### Moments against test functions with polynomial bounds -/
@@ -168,8 +167,8 @@ theorem coef_split_G (B' : Background) (Wt : SpatialWeight) (s : ℝ) {η : ℝ}
     (X : Vel 3) :
     Wt.φ X ^ l.length * dXL l (Iv fun Y W ↦ f Y W * G Y W) X =
       (∫ W, B'.Dab Wt s (cnt l) 0 f X W * G X W) +
-      ∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-        B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W := by
+      ∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X W *
+        B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 G X W := by
   have hfS : Sm f := hf.1
   have hL := LDX_mul hf hG hGb
   rw [hL.dXL_Iv, Iv, ← integral_const_mul]
@@ -178,13 +177,13 @@ theorem coef_split_G (B' : Background) (Wt : SpatialWeight) (s : ℝ) {η : ℝ}
     have h := integrable_Dab_mul_G B' Wt s hf hG hGb X (cnt l) 0
     simpa only [hD0] using h
   have i2 : Integrable (fun W ↦ ∑ j : Fin (partsNR l).length,
-      B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-        B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W) :=
+      B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X W *
+        B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 G X W) :=
     integrable_finsetSum _ fun j _ ↦ integrable_Dab_mul_G B' Wt s hf hG hGb X _ _
   have hS : Sm (fun Y W ↦ f Y W * G Y W) := hfS.mul hG
   rw [← integral_add i1 i2]
   refine integral_congr_ae (Filter.Eventually.of_forall fun W ↦ ?_)
-  show Wt.φ X ^ l.length * ddL (l.map eX) (fun Y W ↦ f Y W * G Y W) X W = _
+  change Wt.φ X ^ l.length * ddL (l.map eX) (fun Y W ↦ f Y W * G Y W) X W = _
   have hfW := contDiff_sliceX hfS W
   have hGW := contDiff_sliceX hG W
   rw [ddL_eX_slice hS]
@@ -197,7 +196,7 @@ theorem coef_split_G (B' : Background) (Wt : SpatialWeight) (s : ℝ) {η : ℝ}
   · simp only [Dab, miabs_cnt, miabs_zero, pow_zero, mul_one, ← dXL_slice_eq hfS l X W]
     ring
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
-    have hc := cnt_le_of_parts (List.getElem_mem j.2)
+    have hc := cnt_le_of_parts (List.getElem_mem j.isLt)
     simp only [Dab, miabs_zero, pow_zero, mul_one, ← dXL_slice_eq hfS _ X W,
       ← dXL_slice_eq hG _ X W]
     rw [← hc, pow_add]
@@ -299,23 +298,23 @@ theorem coef_sq_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (B' : Background) (s : �
     rw [show 4 ^ l.length = 2 ^ l.length * 2 ^ l.length by rw [← mul_pow]; norm_num]
     exact Nat.mul_le_mul (by omega) (by omega)
   have h2 : ENNReal.ofReal ((∫ W, ∑ j : Fin (partsNR l).length,
-      B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-        B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W) ^ 2) ≤
+      B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X W *
+        B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 G X W) ^ 2) ≤
       ((4 ^ l.length : ℕ) : ℝ≥0∞) * (S * E) := by
     refine (B'.sq_integral_sum_le_lam Q Finset.univ θ s X
       (fun j ↦ cont_Dab_slice B' Wt s _ 0 hfS X)
       (fun j ↦ cont_Dab_slice B' Wt s _ 0 hG X)).trans ?_
     calc ((Finset.univ : Finset (Fin (partsNR l).length)).card : ℝ≥0∞) *
           ∑ j : Fin (partsNR l).length, (∫⁻ W, ENNReal.ofReal (B'.Lam Q s X W ^ θ *
-            B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W ^ 2)) *
-            ∫⁻ W, ENNReal.ofReal (B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W ^ 2 /
+            B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X W ^ 2)) *
+            ∫⁻ W, ENNReal.ofReal (B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 G X W ^ 2 /
               B'.Lam Q s X W ^ θ)
         ≤ ((partsNR l).length : ℝ≥0∞) * ∑ _j : Fin (partsNR l).length, S * E := by
           rw [Finset.card_univ, Fintype.card_fin]
           gcongr with j
-          · have hc' := cnt_le_of_parts (List.getElem_mem j.2)
+          · have hc' := cnt_le_of_parts (List.getElem_mem j.isLt)
             exact hA _ (by omega)
-          · have hc' := cnt_le_of_parts (List.getElem_mem j.2)
+          · have hc' := cnt_le_of_parts (List.getElem_mem j.isLt)
             exact hψ _ (by omega)
       _ = (((partsNR l).length * (partsNR l).length : ℕ) : ℝ≥0∞) * (S * E) := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -323,8 +322,8 @@ theorem coef_sq_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (B' : Background) (s : �
       _ ≤ _ := by gcongr
   calc 2 * ENNReal.ofReal ((∫ W, B'.Dab Wt s (cnt l) 0 f X W * G X W) ^ 2) +
         2 * ENNReal.ofReal ((∫ W, ∑ j : Fin (partsNR l).length,
-          B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-            B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W) ^ 2)
+          B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 f X W *
+            B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 G X W) ^ 2)
       ≤ 2 * (S * E) + 2 * (((4 ^ l.length : ℕ) : ℝ≥0∞) * (S * E)) := by gcongr
     _ = ENNReal.ofReal ((2 + 2 * 4 ^ l.length) * x) * gaussMom N * S := by
         rw [ENNReal.ofReal_mul (by positivity), hE]
@@ -343,7 +342,7 @@ open PhaseCalc in
 (`none`) and the proper splittings `partsNR (lX α)` (`some j`). -/
 def lstPart (α : MI) : Option (Fin (partsNR (lX α)).length) → List (Fin 3) × MI
   | none => (lX α, 0)
-  | some j => ((partsNR (lX α))[j.1].1, cnt (partsNR (lX α))[j.1].2)
+  | some j => ((partsNR (lX α))[j.val].1, cnt (partsNR (lX α))[j.val].2)
 
 open PhaseCalc in
 /-- `(lstPart α o).1.length + (lstPart α o).2.abs` equals `α.abs`. -/
@@ -351,7 +350,7 @@ theorem lstPart_abs (α : MI) (o : Option (Fin (partsNR (lX α)).length)) :
     (lstPart α o).1.length + (lstPart α o).2.abs = α.abs := by
   rcases o with _ | j
   · simp [lstPart, length_lX, FMAux.miabs_zero]
-  · have h := FMAux.cnt_le_of_parts (List.getElem_mem j.2)
+  · have h := FMAux.cnt_le_of_parts (List.getElem_mem j.isLt)
     simp only [lstPart]
     rw [← miabs_cnt, h, length_lX]
 

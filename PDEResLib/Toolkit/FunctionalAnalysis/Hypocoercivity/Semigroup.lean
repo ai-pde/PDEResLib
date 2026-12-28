@@ -96,10 +96,10 @@ private theorem lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H →L[𝕜] H
   have hsub : ((S.generator.domRestrict C).graph : Set (H × H)) ⊆ K := by
     rintro p hp
     obtain ⟨y, h1, h2⟩ := (LinearPMap.mem_graph_iff _).1 hp
-    have hy : (y : H) ∈ S.generator.domain := y.2.2
+    have hy : (y : H) ∈ S.generator.domain := y.property.2
     have hval : S.generator.domRestrict C y = S.generator ⟨y, hy⟩ :=
       LinearPMap.domRestrict_apply rfl
-    have := h ⟨y, hy⟩ y.2.1
+    have := h ⟨y, hy⟩ y.property.1
     simp only [K, mem_ofPred_eq, ← h1, ← h2, hval]
     exact this
   exact closure_minimal hsub hK (mem_closure_graph_domRestrict_of_hasCore hC x)
@@ -140,7 +140,7 @@ theorem re_inner_apply_le_of_lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H
         (fun r hr ↦ (hFd r hr).differentiableAt.differentiableWithinAt) fun r hr ↦ ?_
       rw [(hFd r hr).deriv]
       have hr' : 0 ≤ r := (interior_subset hr : r ∈ Ici (0 : ℝ))
-      have hmem := S.apply_mem_domain x.2 hr'
+      have hmem := S.apply_mem_domain x.property hr'
       have hgen := S.generator_apply_apply x hr'
       have hx := h' ⟨S r x, hmem⟩
       simp only [hgen] at hx

@@ -1,7 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.SegmentIntegralBounds
 import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
-import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.WeightCommutator
 
 /-! # The angular second moment at a local collision segment point -/

@@ -112,7 +112,7 @@ theorem dd_comm {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u w : ℝ ×
     (hG.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
   have key : ∀ a b : ℝ × Vel 3, dd a (dd b G) p = fderiv ℝ (fderiv ℝ G) p a b := by
     intro a b
-    show fderiv ℝ (fun q ↦ fderiv ℝ G q b) p a = _
+    change fderiv ℝ (fun q ↦ fderiv ℝ G q b) p a = _
     rw [fderiv_clm_apply (hD _) (differentiableAt_const b)]
     simp
   rw [key, key]
@@ -126,7 +126,7 @@ theorem dd_lap {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ × Ve
   have hd : ∀ i, DifferentiableAt ℝ (dd (xdir i) (dd (xdir i) G)) p := fun i ↦
     ((contDiff_dd (contDiff_dd hG _) _).differentiable (by simp)) p
   have h1 : dd u (lap G) p = ∑ i, dd u (dd (xdir i) (dd (xdir i) G)) p := by
-    show fderiv ℝ (fun q ↦ ∑ i, dd (xdir i) (dd (xdir i) G) q) p u = _
+    change fderiv ℝ (fun q ↦ ∑ i, dd (xdir i) (dd (xdir i) G) q) p u = _
     rw [fderiv_fun_sum fun i _ ↦ hd i]
     simp [dd]
   rw [h1]

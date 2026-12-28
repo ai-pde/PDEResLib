@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
 import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -309,7 +308,7 @@ theorem decay_iteratedFDeriv_of_forward {ι : Type*} [Fintype ι] [FiniteDimensi
   have hPw : ∀ w, P ≤ 1 - ρ w := by
     intro w
     classical
-    show ∏ w, (1 - ρ w) ≤ 1 - ρ w
+    change ∏ w, (1 - ρ w) ≤ 1 - ρ w
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ w)]
     refine mul_le_of_le_one_right (by linarith [hρ1 w]) ?_
     exact Finset.prod_le_one₀ (fun v _ ↦ by linarith [hρ1 v]) fun v _ ↦ by linarith [hρ v]

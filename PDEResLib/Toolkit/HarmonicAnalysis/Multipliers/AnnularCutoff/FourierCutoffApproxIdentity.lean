@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolZeroKernelBounds
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.FourierL1KernelBound
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
 # The annular cutoffs as an approximate identity in `L^p`, `1 < p < ∞`
@@ -87,7 +85,7 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
     intro x
     have h1 : (0 : ℝ) ≤ (1 + ‖x‖) ^ Module.finrank ℝ V := by positivity
     rw [hbound_def]
-    show ENNReal.ofReal (M' / (1 + ‖x‖) ^ Module.finrank ℝ V) ^ q =
+    change ENNReal.ofReal (M' / (1 + ‖x‖) ^ Module.finrank ℝ V) ^ q =
       ENNReal.ofReal (M' ^ q * (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) * q)))
     rw [ENNReal.ofReal_rpow_of_nonneg (div_nonneg hM'nn h1) hq0.le,
       Real.div_rpow hM'nn h1, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),

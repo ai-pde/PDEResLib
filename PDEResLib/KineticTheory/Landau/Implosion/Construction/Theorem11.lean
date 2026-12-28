@@ -160,7 +160,7 @@ theorem constructed_bounded_of_two_le (h2 : 2 ≤ Par.k) {δ : ℝ} {hR : 1 ≤ 
   have hlin : √(B'.M1 s X V) * G ≤ √Cp * (cb ^ 3)⁻¹ * K :=
     abs_le_of_sq_le_sq' hsq (by positivity) |>.2
   have hM : B'.M s X V ≤ 1 := by rw [B'.M_eq_mu]; exact lwp_mu_le_one _
-  show B'.M s X V + √(B'.M1 s X V) * G ≤ _
+  change B'.M s X V + √(B'.M1 s X V) * G ≤ _
   linarith
 
 /-- **Pointwise decay of `F̃_m` for `k ≥ 2`**: `|F̃_m(s, X, V)| ≲_X ‖F̃_m(s)‖_{Y^{2k+2}_{η_}} ≲

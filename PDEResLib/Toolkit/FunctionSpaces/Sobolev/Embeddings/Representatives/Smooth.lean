@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.GeneralEmbedding
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Zero
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 
 /-!
 # Interior smoothness: `⋂ₖ W^{k,p}(Ω) ⊆ C^∞(Ω)`
@@ -89,8 +88,8 @@ theorem exists_contDiffOn_ae_eq_of_local {m : ℕ∞} {u : E → G}
     refine ae_restrict_of_ae_restrict_of_subset hΩU ?_
     rw [ae_restrict_biUnion_iff _ hTc]
     intro x _
-    filter_upwards [hgu x x.2, ae_restrict_mem isOpen_ball.measurableSet] with z hz hzB
-    rw [hz, hGeq x x.2 hzB]
+    filter_upwards [hgu x x.property, ae_restrict_mem isOpen_ball.measurableSet] with z hz hzB
+    rw [hz, hGeq x x.property hzB]
 
 end Gluing
 

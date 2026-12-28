@@ -185,7 +185,7 @@ theorem dXL_lapIter : ∀ (n : ℕ) {u : Vel 3 → ℝ}, ContDiff ℝ ∞ u → 
     refine Finset.sum_congr rfl fun s _ ↦ ?_
     rw [WEAux.dXL_lap hu]
     refine Finset.sum_congr rfl fun c _ ↦ ?_
-    show dXL (c :: c :: (List.ofFn s ++ List.ofFn s ++ l)) u X = _
+    change dXL (c :: c :: (List.ofFn s ++ List.ofFn s ++ l)) u X = _
     refine dXL_perm hu ?_ X
     simp only [List.cons_append, List.append_assoc]
     exact (List.perm_middle).symm.cons c

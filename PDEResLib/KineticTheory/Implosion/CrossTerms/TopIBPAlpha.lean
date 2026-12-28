@@ -116,7 +116,7 @@ theorem pdX_mul3 {f G : PhaseFn} (hf : Sm f) (hG : Sm G) (j : Fin 3) (X V : Vel 
   have hGW : DifferentiableAt ℝ (fun Y ↦ G Y V) X :=
     ((FMAux.contDiff_sliceX hG V).differentiable (by simp)) X
   have hfg : DifferentiableAt ℝ (fun Y ↦ f Y V * G Y V) X := hfW.mul hGW
-  show fderiv ℝ (fun Y ↦ V j * (f Y V * G Y V)) X (ê j) = _
+  change fderiv ℝ (fun Y ↦ V j * (f Y V * G Y V)) X (ê j) = _
   rw [fderiv_const_mul hfg, fderiv_fun_mul hfW hGW]
   simp only [smul_apply, add_apply, smul_eq_mul, pdX]
   ring
@@ -131,7 +131,7 @@ theorem pdX_Gt (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ �
     ((FMAux.contDiff_sliceX (FMAux.sm_basis B' i s) V).differentiable (by simp)) X
   have haD : ∀ i, DifferentiableAt ℝ (aC Wt W α i) X := fun i ↦
     ((contDiff_aC Wt hW α i).differentiable (by simp)) X
-  show fderiv ℝ (fun Y ↦ ∑ i, aC Wt W α i Y * B'.basis i s Y V) X (ê j) = _
+  change fderiv ℝ (fun Y ↦ ∑ i, aC Wt W α i Y * B'.basis i s Y V) X (ê j) = _
   have hp : ∀ i ∈ (Finset.univ : Finset (Fin 5)),
       DifferentiableAt ℝ (fun Y ↦ aC Wt W α i Y * B'.basis i s Y V) X :=
     fun i _ ↦ (haD i).mul (hΦW i)
@@ -206,7 +206,7 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
   -- `∫ Λ f² ≤ ‖D^{≤m}g‖²_Λ`
   have hlam : ∀ X, (∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V * f X V ^ 2)).toReal ≤ Pg X :=
     fun X ↦ CrossAux.lam_le_DleLamSq Q Wt B' s g (p := (α, 0)) (m := m)
-      (by show α.abs + MI.abs 0 ≤ m; rw [FMAux.miabs_zero]; omega) X
+      (by change α.abs + MI.abs 0 ≤ m; rw [FMAux.miabs_zero]; omega) X
   have hlamf : ∀ X, ∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V * f X V ^ 2) < ⊤ := fun X ↦
     CrossAux.lam_lt_top Q Wt B' s hg α 0 X
   ------------------------------------------------------------------

@@ -46,7 +46,7 @@ theorem semigroup_estimates_abstract (A : H →ₗ.[ℂ] H) (TL : C0Semigroup �
   have hTD : TD.IsBound 1 (-lam) := by
     refine C0Semigroup.isBound_of_re_inner_le TD fun x ↦ ?_
     obtain ⟨y, hy, hyx⟩ := exists_apply_eq_of_eq hgen x
-    obtain ⟨z, hz, hzy⟩ := exists_apply_eq_of_eq hTL ⟨(y : H), y.2⟩
+    obtain ⟨z, hz, hzy⟩ := exists_apply_eq_of_eq hTL ⟨(y : H), y.property⟩
     have h1 : TD.generator x = A.closure z - K x := by
       rw [← hyx, C0Semigroup.addBounded_apply, hzy, ← hy, sub_eq_add_neg]
       rfl
@@ -317,16 +317,16 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     have : FiniteDimensional ℂ W := Submodule.finiteDimensional_of_le hWV
     have : Nontrivial W := nontrivial_of_ne (⟨v, (hmemW v).2 ⟨hv, hvν⟩⟩ : W) 0
       (fun h ↦ hv0 (congrArg Subtype.val h))
-    have hAW : ∀ x : W, TL.generator ⟨(x : H), hD x (hWV x.2)⟩ ∈ W := by
+    have hAW : ∀ x : W, TL.generator ⟨(x : H), hD x (hWV x.property)⟩ ∈ W := by
       intro x
-      have hx := (hmemW x).1 x.2
+      have hx := (hmemW x).1 x.property
       refine (hmemW _).2 ⟨hAV _ hx.1, ?_⟩
       rw [← TL.generator_apply_apply _ zero_le_one]
-      have : (⟨TL 1 (x : H), TL.apply_mem_domain (hD x (hWV x.2)) zero_le_one⟩ :
-          TL.generator.domain) = ν • ⟨(x : H), hD x (hWV x.2)⟩ := Subtype.ext hx.2
+      have : (⟨TL 1 (x : H), TL.apply_mem_domain (hD x (hWV x.property)) zero_le_one⟩ :
+          TL.generator.domain) = ν • ⟨(x : H), hD x (hWV x.property)⟩ := Subtype.ext hx.2
       rw [this, LinearPMap.map_smul]
     let B : W →ₗ[ℂ] W :=
-      { toFun := fun x ↦ ⟨TL.generator ⟨(x : H), hD x (hWV x.2)⟩, hAW x⟩
+      { toFun := fun x ↦ ⟨TL.generator ⟨(x : H), hD x (hWV x.property)⟩, hAW x⟩
         map_add' := fun x y ↦ Subtype.ext (by
           change TL.generator ⟨(x : H) + y, _⟩ = TL.generator ⟨(x : H), _⟩ +
             TL.generator ⟨(y : H), _⟩
@@ -338,10 +338,10 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     obtain ⟨u, hu⟩ := hz.exists_hasEigenvector
     have hBu : B u = z • u := Module.End.mem_eigenspace_iff.1 hu.1
     have hu0 : (u : H) ≠ 0 := fun h ↦ hu.2 (Subtype.ext h)
-    have hAu : TL.generator ⟨(u : H), hD u (hWV u.2)⟩ = z • (u : H) := congrArg Subtype.val hBu
-    have hre := hspec z ⟨(u : H), hD u (hWV u.2)⟩ hu0 (hQV _ (hWV u.2)) hAu
-    have hexp := TL.apply_eq_exp_smul_of_eigen ⟨(u : H), hD u (hWV u.2)⟩ hAu zero_le_one
-    have hνu := ((hmemW u).1 u.2).2
+    have hAu : TL.generator ⟨(u : H), hD u (hWV u.property)⟩ = z • (u : H) := congrArg Subtype.val hBu
+    have hre := hspec z ⟨(u : H), hD u (hWV u.property)⟩ hu0 (hQV _ (hWV u.property)) hAu
+    have hexp := TL.apply_eq_exp_smul_of_eigen ⟨(u : H), hD u (hWV u.property)⟩ hAu zero_le_one
+    have hνu := ((hmemW u).1 u.property).2
     simp only [Complex.ofReal_one, one_mul] at hexp
     have hνz : ν = Complex.exp z := by
       have h0 : (ν - Complex.exp z) • (u : H) = 0 := by
@@ -367,7 +367,7 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     have hx0' : (x : H) ≠ 0 := fun h ↦ hx0 (Subtype.ext h)
     have h1 : TL 1 x = (0 : ℂ) • (x : H) := by
       rw [zero_smul, ← ha_apply]; exact congrArg Subtype.val hx
-    have := key 0 x x.2 hx0' h1
+    have := key 0 x x.property hx0' h1
     simp at this
     linarith [Real.exp_pos (-lamU)]
   set e : V ≃ₗ[ℂ] V := LinearEquiv.ofInjectiveEndo (a : V →ₗ[ℂ] V) hainj
@@ -386,7 +386,7 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
       calc a w = μ⁻¹ • (μ • a w) := by rw [smul_smul, inv_mul_cancel₀ hμ, one_smul]
         _ = μ⁻¹ • w := by rw [← this]
     have hw' : (w : H) ≠ 0 := fun h ↦ hw (Subtype.ext h)
-    have := key μ⁻¹ w w.2 hw' (by rw [← ha_apply, haw]; rfl)
+    have := key μ⁻¹ w w.property hw' (by rw [← ha_apply, haw]; rfl)
     rw [norm_inv] at this
     have hμ0 : 0 < ‖μ‖ := norm_pos_iff.2 hμ
     rw [lt_inv_comm₀ (Real.exp_pos _) hμ0, ← Real.exp_neg, neg_neg] at this

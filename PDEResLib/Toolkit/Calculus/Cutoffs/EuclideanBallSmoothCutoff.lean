@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothStepDerivatives
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Topology.Algebra.Support
 
 /-!
 # Smooth radial cutoffs on Euclidean balls with the gradient bound `|Dη| ≤ C/R`

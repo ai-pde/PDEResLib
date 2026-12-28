@@ -97,7 +97,7 @@ theorem boot_mix_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   have hL0 : 0 ≤ L := B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _
   -- `R_s^{−r} = ε_s^{1/ω}`, so `R_s^{−r} ≤ ε_s²` and `R_s^{−r} ε_s^{2/3−ℓ} ≤ ε_s²`
   have hRs : B'.Rs s = ε ^ (-ellR Q.γ B.r) := by
-    show δ ^ (-ellR Q.γ B.r) * Real.exp (s / B.r) = _
+    change δ ^ (-ellR Q.γ B.r) * Real.exp (s / B.r) = _
     rw [heps]; exact Rs_eq_eps_rpow hδ hw0.ne' s
   have hRr : B'.Rs s ^ (-B.r) = ε ^ (1 / w) := by
     rw [hRs, ← Real.rpow_mul hε0.le]
@@ -438,7 +438,7 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
       rw [e]
       have i1 := mul_le_mul_of_nonneg_left hεh hCB
       have i2 := mul_le_mul_of_nonneg_left hR' hCB
-      show -cB * ((B'.eps Q δ s)⁻¹ *
+      change -cB * ((B'.eps Q δ s)⁻¹ *
             B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) (Fm s) ^ 2) +
           CB * (B'.eps Q δ s) ^ (1 / 2 : ℝ) + CB * B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell) ≤
         -cB * ((B'.eps Q δ s)⁻¹ *

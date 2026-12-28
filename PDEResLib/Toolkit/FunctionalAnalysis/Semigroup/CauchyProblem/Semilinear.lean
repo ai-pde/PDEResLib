@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Basic
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.DuhamelMildSolutionTimeDependent
-import Mathlib.Topology.EMetricSpace.Lipschitz
-import Mathlib.Basic.ENNReal.Real
 
 /-!
 # Semilinear problems `u' = A u + F(u)` with locally Lipschitz `F`
@@ -427,7 +425,7 @@ theorem exists_maximal (hF : ∀ R : ℝ, ∃ L : ℝ≥0, LipschitzOnWith L F (
     intro τ hτ t ht
     have h : ∃ τ ∈ Sset, t ≤ τ := ⟨τ, hτ, ht.2⟩
     have hs := Classical.choose_spec h
-    show (if h : ∃ τ ∈ Sset, t ≤ τ then sol (Classical.choose h) t else 0) = sol τ t
+    change (if h : ∃ τ ∈ Sset, t ≤ τ then sol (Classical.choose h) t else 0) = sol τ t
     rw [dite_eq_left h]
     exact hagree _ hs.1 τ hτ ⟨ht.1, le_min hs.2 ht.2⟩
   have hu_mild : ∀ τ ∈ Sset, T.IsMildSolution F x τ u := fun τ hτ ↦

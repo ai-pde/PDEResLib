@@ -1,5 +1,4 @@
 import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
-import Mathlib.Tactic.FinCases
 
 /-!
 # Invariance of the Laplacian under isometries, translations and similarities
@@ -87,10 +86,10 @@ theorem laplacian_comp_sub_left (u : E → F) (x t : E) :
     Δ (fun s ↦ u (x - s)) t = Δ u (x - t) := by
   have h : (fun s ↦ u (x - s)) = fun s ↦ (u ∘ LinearIsometryEquiv.neg ℝ) (s + -x) := by
     funext s
-    show u (x - s) = u (-(s + -x))
+    change u (x - s) = u (-(s + -x))
     rw [neg_add_rev, neg_neg, sub_eq_add_neg]
   rw [h, laplacian_comp_add_right, laplacian_comp_linearIsometryEquiv]
-  show Δ u (-(t + -x)) = Δ u (x - t)
+  change Δ u (-(t + -x)) = Δ u (x - t)
   rw [neg_add_rev, neg_neg, sub_eq_add_neg]
 
 end Isometry

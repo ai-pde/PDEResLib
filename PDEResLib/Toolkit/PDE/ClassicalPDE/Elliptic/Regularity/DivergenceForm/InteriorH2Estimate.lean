@@ -1,8 +1,6 @@
 import Mathlib.Algebra.Order.Chebyshev
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.CaccioppoliInequality
-import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TestFunctionPairing
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.SmoothTestFunctionDensity
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
 # Interior `H²` Estimate for Divergence-Form Elliptic Equations
@@ -224,7 +222,7 @@ theorem pd_flux_eq {U : Set E} (hU : IsOpen U) {a : E → Fin d → Fin d → �
   have hsym : ∀ i, fderiv ℝ (pd i u) x (EuclideanSpace.single k 1) =
       fderiv ℝ (pd k u) x (EuclideanSpace.single i 1) := fun i ↦
     pd_comm_of_contDiffAt ((hu x hx).contDiffAt (hU.mem_nhds hx)) k i
-  show fderiv ℝ (fun z ↦ ∑ i, a z i j * pd i u z) x (EuclideanSpace.single k 1) = _
+  change fderiv ℝ (fun z ↦ ∑ i, a z i j * pd i u z) x (EuclideanSpace.single k 1) = _
   rw [hF.fderiv]
   simp only [diffFlux, sum_apply, add_apply, smul_apply, smul_eq_mul, Finset.sum_add_distrib]
   congr 1
@@ -273,7 +271,7 @@ theorem weak_differentiated_equation {U : Set E} (hU : IsOpen U) {a : E → Fin 
   rw [← integral_finsetSum _ fun j _ ↦ integrable_mul_of_continuousOn_of_tsupport_subset hU
     (continuousOn_pd_of_isOpen hU (hFl j) j) (hpdφ k).continuous (hpdφc k) (hpdφU k)]
   refine integral_eq_zero_of_ae (Eventually.of_forall fun x ↦ ?_)
-  show ∑ j, pd j (fun z ↦ ∑ i, a z i j * pd i u z) x * pd k φ x = 0
+  change ∑ j, pd j (fun z ↦ ∑ i, a z i j * pd i u z) x * pd k φ x = 0
   rw [← Finset.sum_mul]
   by_cases hx : x ∈ U
   · rw [heq x hx, zero_mul]

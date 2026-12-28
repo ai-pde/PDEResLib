@@ -175,7 +175,7 @@ theorem map_toSphere_volume :
       ).isFiniteMeasure_boundaryMeasure isBounded_ball
     rwa [boundaryMeasure_ball _ one_ne_zero] at this
   have hσ : ∀ᵐ x ∂σ, x ∈ sphere (0 : E) 1 :=
-    (ae_map_iff (by fun_prop) isClosed_sphere.measurableSet).2 (ae_of_all _ fun y ↦ y.2)
+    (ae_map_iff (by fun_prop) isClosed_sphere.measurableSet).2 (ae_of_all _ fun y ↦ y.property)
   have hτ : ∀ᵐ x ∂τ, x ∈ sphere (0 : E) 1 := ae_restrict_mem isClosed_sphere.measurableSet
   refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun f ↦
     eq_of_forall_dist_le fun ε hε ↦ ?_

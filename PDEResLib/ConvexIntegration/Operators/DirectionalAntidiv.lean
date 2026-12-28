@@ -2,8 +2,6 @@ import PDEResLib.ConvexIntegration.Operators.DivergenceAlgebra
 import PDEResLib.ConvexIntegration.Operators.BilinearAntidivergenceBounds
 import PDEResLib.ConvexIntegration.Operators.AntidivergenceParam
 import PDEResLib.ConvexIntegration.Transport.SpaceTime
-import PDEResLib.ConvexIntegration.Torus.LpTools
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 

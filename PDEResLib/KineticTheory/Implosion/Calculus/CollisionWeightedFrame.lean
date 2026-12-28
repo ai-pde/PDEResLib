@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Implosion.Calculus.CollisionWeightedGamma
 import PDEResLib.KineticTheory.Implosion.Calculus.ScalingTransfer
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # Phase regularity under the local velocity frame (input of `CollisionWeighted.lean`)
@@ -289,7 +288,7 @@ theorem isPhaseRegular_ofFrame {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {K : PhaseFn}
     (hK : IsPhaseRegular η K) : IsPhaseRegular η (fun X V ↦ K X (B.Vring s X V)) := by
   have hKS : Sm K := hK.1
   have hHS : Sm (fun X V ↦ K X (B.Vring s X V)) := by
-    show ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ K p.1 (B.Vring s p.1 p.2))
+    change ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ K p.1 (B.Vring s p.1 p.2))
     exact hKS.comp (contDiff_fst.prodMk (Background.SpAux.contDiff_Vring B s))
   refine ⟨hHS, fun α β m ↦ ?_⟩
   set n := α.abs + β.abs
@@ -607,7 +606,7 @@ theorem isPhaseRegular_toFrame {s : ℝ} (hs : 0 ≤ s) (p : ℝ) {η : ℝ} {f 
     IsPhaseRegular η (fun X w ↦ B.Cs s X ^ p * f X (B.Ubar X + B.Cs s X • w)) := by
   have hfS : Sm f := hf.1
   have hFS : Sm (fun X w ↦ B.Cs s X ^ p * f X (B.Ubar X + B.Cs s X • w)) := by
-    show ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 ↦
+    change ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 ↦
       B.Cs s q.1 ^ p * f q.1 (B.Ubar q.1 + B.Cs s q.1 • q.2))
     have hC : ContDiff ℝ ∞ fun q : Vel 3 × Vel 3 ↦ B.Cs s q.1 :=
       (Background.SpAux.contDiff_Cs B s).comp contDiff_fst

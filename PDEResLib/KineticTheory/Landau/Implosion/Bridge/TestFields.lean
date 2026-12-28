@@ -469,12 +469,12 @@ theorem stdKop_cutApprox_eventually {f : MacroField} (hf : ContDiff ℝ ∞ f) :
     ∀ᶠ n in atTop, stdKop P hadm (cutApprox stdCutoff f n) = stdKop P hadm f := by
   have hχ := isRadialCutoff_stdCutoff P
   have hi : ∀ i, ∀ᶠ n in atTop,
-      pair0Ext (stdEtaLow P γ) ((stdData P hadm).g i).2.1.continuous
-          ((stdData P hadm).g i).2.2.1 (cutApprox stdCutoff f n) =
-        pair0Ext (stdEtaLow P γ) ((stdData P hadm).g i).2.1.continuous
-          ((stdData P hadm).g i).2.2.1 f := by
+      pair0Ext (stdEtaLow P γ) ((stdData P hadm).g i).property.1.continuous
+          ((stdData P hadm).g i).property.2.1 (cutApprox stdCutoff f n) =
+        pair0Ext (stdEtaLow P γ) ((stdData P hadm).g i).property.1.continuous
+          ((stdData P hadm).g i).property.2.1 f := by
     intro i
-    obtain ⟨R, hR⟩ := ((stdData P hadm).g i).2.2.1.isCompact.isBounded.subset_closedBall
+    obtain ⟨R, hR⟩ := ((stdData P hadm).g i).property.2.1.isCompact.isBounded.subset_closedBall
       (0 : R3)
     obtain ⟨N, hN⟩ := exists_nat_gt R
     filter_upwards [eventually_ge_atTop N] with n hn
@@ -566,7 +566,7 @@ theorem norm_ofRad_kVec_le (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ f : MacroFie
     rw [pair0Ext_apply (stdEtaLow P γ) _ _ hfc, abs_mul, abs_of_nonneg (stdData P hadm).M_nonneg,
       mul_assoc]
     exact mul_le_mul_of_nonneg_left (abs_pair0_le (stdEtaLow P γ)
-      ((stdData P hadm).g i).2.1.continuous ((stdData P hadm).g i).2.2.1 hfc hfi)
+      ((stdData P hadm).g i).property.1.continuous ((stdData P hadm).g i).property.2.1 hfc hfi)
       (stdData P hadm).M_nonneg
   rw [ofRad_kVec]
   calc ‖∑ i, ((c i : ℝ) : ℂ) • (ofRad ((stdData P hadm).h i) : XC p n)‖

@@ -144,7 +144,7 @@ theorem ae_norm_sq_sub_le_quasi (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 <
     rw [hgτ, map_add, inner_add_left, Complex.add_re]
     refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
     · rw [drift_apply]
-      exact abs_re_inner_quasiOp_L2_le a hs (v₁ τ).2 (u₁ τ - u₂ τ).2
+      exact abs_re_inner_quasiOp_L2_le a hs (v₁ τ).property (u₁ τ - u₂ τ).property
     · refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
       rw [← hw_emb]
       exact mul_le_mul_of_nonneg_right (norm_incl_drift_sub_le a hs _ _ _) (norm_nonneg _)

@@ -1,8 +1,5 @@
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
-import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
 /-!
@@ -147,7 +144,7 @@ theorem dirDeriv2_comm {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ) (v w p : E) :
 theorem hasLineDerivAt_zero_of_forall_eq {u : E → ℝ} {v : E}
     (h : ∀ (p : E) (t : ℝ), u (p + t • v) = u p) (p : E) : HasLineDerivAt ℝ u 0 p v := by
   have : (fun t : ℝ ↦ u (p + t • v)) = fun _ ↦ u p := funext (h p)
-  show HasDerivAt (fun t : ℝ ↦ u (p + t • v)) 0 0
+  change HasDerivAt (fun t : ℝ ↦ u (p + t • v)) 0 0
   rw [this]
   exact hasDerivAt_const _ _
 

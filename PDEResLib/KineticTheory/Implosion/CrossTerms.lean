@@ -1,7 +1,3 @@
-import PDEResLib.KineticTheory.Implosion.CrossTerms.FMBounds
-import PDEResLib.KineticTheory.Implosion.CrossTerms.Moments
-import PDEResLib.KineticTheory.Implosion.CrossTerms.MicroForcing
-import PDEResLib.KineticTheory.Implosion.CrossTerms.Split
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Main
 
 /-!

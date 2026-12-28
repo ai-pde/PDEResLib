@@ -86,7 +86,7 @@ theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
     exact hf a ha
   have hℓy : ∀ (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) (t : ℝ), ℓ ((y : E) + t • v) = t := by
     intro y t
-    have hy : ℓ (y : E) = 0 := y.2
+    have hy : ℓ (y : E) = 0 := y.property
     rw [map_add, map_smul, hy, hv, smul_eq_mul, mul_one, zero_add]
   -- the slices over `ker ℓ` and their infimum `g`
   set S : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → Set ℝ := fun y ↦ {t | (y : E) + t • v ∈ Ω}
@@ -94,7 +94,7 @@ theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
   have hbdd : ∀ y, BddBelow (S y) := fun y ↦ ⟨ℓ z, fun t ht ↦ hℓy y t ▸ hℓΩ _ ht⟩
   have hmemA : ∀ y, dist y (π a) < ρ → ℓ a ∈ S y := by
     intro y hy
-    show (y : E) + ℓ a • v ∈ Ω
+    change (y : E) + ℓ a • v ∈ Ω
     refine interior_subset (hball ?_)
     rw [mem_ball, dist_eq_norm]
     have h := coe_kerProjAlong_add_smul ℓ hv a

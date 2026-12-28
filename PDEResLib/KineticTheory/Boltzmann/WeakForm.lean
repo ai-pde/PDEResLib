@@ -249,7 +249,7 @@ theorem norm_sub_sub_ite_fderiv_le {φ : Vel d → E} (hφ : Differentiable ℝ 
       intro z hz
       calc ‖fderiv ℝ φ z - fderiv ℝ φ x‖ ≤ L * ‖z - x‖ := by
             simpa [dist_eq_norm] using hL.dist_le_mul z x
-        _ ≤ L * ‖y - x‖ := mul_le_mul_of_nonneg_left (norm_sub_le_of_mem_segment hz) L.2
+        _ ≤ L * ‖y - x‖ := mul_le_mul_of_nonneg_left (norm_sub_le_of_mem_segment hz) L.val_nonneg
     have key := (convex_segment x y).norm_image_sub_le_of_norm_hasFDerivWithin_le hψ hb
       (left_mem_segment ℝ x y) (right_mem_segment ℝ x y)
     rw [hmin]
@@ -519,7 +519,7 @@ variable {K K' : CollisionKernel d} {φ : Vel d → E} {C₀ C₁ : ℝ} {L : �
 
 /-- `max (L : ℝ) (2 * C₀)` is nonnegative. -/
 private theorem max_nonneg_of_lipschitz : 0 ≤ max (L : ℝ) (2 * C₀) :=
-  le_max_of_le_left L.2
+  le_max_of_le_left L.val_nonneg
 
 /-- Assume `φ` is differentiable, `∀ v, ‖φ v‖ ≤ C₀`, and `fderiv ℝ φ` is Lipschitz with constant
 `L`. Then the norm of `angularRemainder K φ v vs σ` is bounded above by `max (L : ℝ) (2 * C₀) *

@@ -1,6 +1,5 @@
 import PDEResLib.EllipticRegularity.Kinetic.KernelConvolution
 import PDEResLib.EllipticRegularity.Kinetic.MaximalInequality
-import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
 # Young's inequality for the kinetic convolution

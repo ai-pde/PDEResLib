@@ -328,12 +328,12 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1 
     exact hseg _ hx (s k) ⟨(hs0 k).le, (hs1 k).le⟩
   have hstar : ∀ k, ∀ x ∈ A k, ∀ t ∈ Icc a 1, c + t • (x - c) ∈ A k := by
     intro k x hx t ht
-    show c + (s k)⁻¹ • ((c + t • (x - c)) - c) ∈ (Ω : Set E)
+    change c + (s k)⁻¹ • ((c + t • (x - c)) - c) ∈ (Ω : Set E)
     rw [add_sub_cancel_left, smul_comm, ← add_sub_cancel_left c ((s k)⁻¹ • (x - c))]
     exact hseg _ hx t ⟨ha0.le.trans ht.1, ht.2⟩
   have hAmono : Monotone A := by
     intro k l hkl x hx
-    show c + (s l)⁻¹ • (x - c) ∈ (Ω : Set E)
+    change c + (s l)⁻¹ • (x - c) ∈ (Ω : Set E)
     have h : c + (s l)⁻¹ • (x - c) =
         c + (s k / s l) • ((c + (s k)⁻¹ • (x - c)) - c) := by
       rw [add_sub_cancel_left, smul_smul, div_mul_eq_mul_div, mul_inv_cancel₀ (hs0 k).ne',

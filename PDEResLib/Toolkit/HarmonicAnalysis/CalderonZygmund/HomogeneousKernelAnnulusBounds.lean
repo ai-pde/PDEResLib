@@ -1,9 +1,6 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.PrincipalValueHomogeneous
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatKernel
 import PDEResLib.Toolkit.Calculus.Integration.UnitBallVolumeSphereArea
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
 # Radial power integrals over annuli and exterior domains
@@ -101,11 +98,11 @@ theorem setIntegral_rpow_norm_annulus (β : ℝ) {s t : ℝ} (hs : 0 < s) (hst :
     have hn : ‖r • (u : E)‖ = r := Distrib.PVHomogeneous.norm_smul_sphere u hr.le
     by_cases hmem : r ∈ Ioo s t
     · have hx : r • (u : E) ∈ {y : E | s < ‖y‖ ∧ ‖y‖ < t} := by
-        show s < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ < t
+        change s < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ < t
         rw [hn]; exact hmem
       rw [indicator_of_mem hx, indicator_of_mem hmem, hn, one_mul]
     · have hx : r • (u : E) ∉ {y : E | s < ‖y‖ ∧ ‖y‖ < t} := by
-        show ¬ (s < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ < t)
+        change ¬ (s < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ < t)
         rw [hn]; exact hmem
       rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
 
@@ -138,11 +135,11 @@ theorem integrableOn_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s 
     have hn : ‖r • (u : E)‖ = r := Distrib.PVHomogeneous.norm_smul_sphere u hr.le
     by_cases hmem : r ∈ Ioi s
     · have hx : r • (u : E) ∈ {y : E | s < ‖y‖} := by
-        show s < ‖r • (u : E)‖
+        change s < ‖r • (u : E)‖
         rw [hn]; exact hmem
       rw [indicator_of_mem hx, indicator_of_mem hmem, hn, one_mul]
     · have hx : r • (u : E) ∉ {y : E | s < ‖y‖} := by
-        show ¬ (s < ‖r • (u : E)‖)
+        change ¬ (s < ‖r • (u : E)‖)
         rw [hn]; exact hmem
       rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
   · have h1 : IntegrableOn (fun r : ℝ ↦ r ^ ((dim E : ℝ) - 1 + β)) (Ioi s) :=
@@ -188,11 +185,11 @@ theorem setIntegral_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s :
     have hn : ‖r • (u : E)‖ = r := Distrib.PVHomogeneous.norm_smul_sphere u hr.le
     by_cases hmem : r ∈ Ioi s
     · have hx : r • (u : E) ∈ {y : E | s < ‖y‖} := by
-        show s < ‖r • (u : E)‖
+        change s < ‖r • (u : E)‖
         rw [hn]; exact hmem
       rw [indicator_of_mem hx, indicator_of_mem hmem, hn, one_mul]
     · have hx : r • (u : E) ∉ {y : E | s < ‖y‖} := by
-        show ¬ (s < ‖r • (u : E)‖)
+        change ¬ (s < ‖r • (u : E)‖)
         rw [hn]; exact hmem
       rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
 

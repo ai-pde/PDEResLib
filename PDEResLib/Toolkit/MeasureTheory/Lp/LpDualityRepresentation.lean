@@ -1,8 +1,6 @@
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.VectorMeasure.Decomposition.RadonNikodym
-import Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
 # Duality of `L^p` spaces: every functional on `L^p` is an `L^q` pairing
@@ -344,7 +342,7 @@ theorem functionalSetFun_hasSum (hpt : p ≠ ⊤) (f : ℕ → Set α) (hf : ∀
     rw [indLp_biUnion f hf hd t, map_sum]
     exact Finset.sum_congr rfl fun i _ ↦ functionalSetFun_apply Λ (hf i)
   rw [functionalSetFun_apply Λ hA]
-  show Tendsto (fun t : Finset ℕ ↦ ∑ i ∈ t, functionalSetFun Λ (f i)) atTop _
+  change Tendsto (fun t : Finset ℕ ↦ ∑ i ∈ t, functionalSetFun Λ (f i)) atTop _
   simp_rw [hsum]
   rw [Metric.tendsto_atTop]
   intro ε hε

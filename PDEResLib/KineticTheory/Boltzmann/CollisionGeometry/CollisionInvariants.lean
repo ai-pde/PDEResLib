@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.Geometry
-import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Topology.Germ
 

@@ -1,13 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Resolvent
 import PDEResLib.Toolkit.FunctionalAnalysis.Operators.StrongConvergence
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Tactic.Module
 
 /-!
 # The Hille–Yosida theorem
@@ -177,7 +169,7 @@ omit [CompleteSpace X] in
 parameter. -/
 private theorem hasRealResolventAt_hyResOne (hA : HYConditions A ω) {lam : ℝ}
     (hlam : ω < lam) : HasRealResolventAt A lam (hyResOne hA hlam) := by
-  refine ⟨fun y ↦ ⟨(hyResD hA hlam y).2, ?_⟩, fun z ↦ ?_⟩
+  refine ⟨fun y ↦ ⟨(hyResD hA hlam y).property, ?_⟩, fun z ↦ ?_⟩
   · have h := hyShift_hyResD hA hlam y
     rwa [hyShift_apply] at h
   · change ((hyResD hA hlam (lam • (z : X) - A z) : A.domain) : X) = z
@@ -860,7 +852,7 @@ private theorem hyT_generator : (hyT hA).generator = A := by
       have hr0 : T.resolvent lam 0 = 0 := by simp [C0Semigroup.resolvent]
       rw [hr0, Submodule.coe_mk] at h1
       rw [sub_eq_zero.mp h1.symm]
-      exact z.2
+      exact z.property
     · intro x hx; exact (hsub ⟨x, hx⟩).1
   exact LinearPMap.ext hdom fun x hx hA' ↦ (hsub ⟨x, hA'⟩).2
 

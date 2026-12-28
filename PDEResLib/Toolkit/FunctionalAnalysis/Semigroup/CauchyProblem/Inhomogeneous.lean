@@ -1,7 +1,4 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generator
-import Mathlib.Analysis.Calculus.ContDiff.Defs
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.DuhamelMildSolutionTimeDependent
 
 /-!
@@ -365,7 +362,7 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
     rw [hadd, ← smul_sub]
     congr 1
     abel
-  have h1 : T t x ∈ T.generator.domain := T.apply_mem_domain x.2 ht
+  have h1 : T t x ∈ T.generator.domain := T.apply_mem_domain x.property ht
   have h2 : v t ∈ T.generator.domain := T.mem_domain_of_hasGenAt hG
   have hmem : T.mild x f t ∈ T.generator.domain := T.generator.domain.add_mem h1 h2
   refine ⟨hmem, ?_⟩
@@ -374,7 +371,7 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
       Subtype.ext rfl
     rw [hsplit, LinearPMap.map_add, T.generator_apply_apply x ht, T.generator_eq_of_hasGenAt h2 hG]
   rw [hAu]
-  show HasDerivWithinAt (fun y ↦ T y x + v y) _ (Ici 0) t
+  change HasDerivWithinAt (fun y ↦ T y x + v y) _ (Ici 0) t
   exact ((T.hasDerivWithinAt_apply x ht).add hvD).congr_deriv (by abel)
 
 /-- **Uniqueness.** A classical solution of `u' = A u + f` on `[0, τ]` is the mild solution. -/

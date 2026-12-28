@@ -221,7 +221,7 @@ variable (μ Ω F) in
 /-- The inclusion `H^{k'}₀(Ω; F) → H^k₀(Ω; F)` for `k ≤ k'`, of norm at most `1`. -/
 def inclusion {k' : ℕ} (h : k ≤ k') : HkZero μ Ω k' F →L[ℝ] HkZero μ Ω k F :=
   ((WkpSpace.inclusion ℝ μ Ω 2 F h).comp (WkpZero μ Ω 2 k' F).subtypeL).codRestrict _
-    fun v ↦ (mem_WkpZero_iff.1 v.2).of_le h
+    fun v ↦ (mem_WkpZero_iff.1 v.property).of_le h
 
 omit [μ.IsAddHaarMeasure] in
 /-- The inclusion `H^{k'}₀ → H^k₀` does not change the `L²` class. -/

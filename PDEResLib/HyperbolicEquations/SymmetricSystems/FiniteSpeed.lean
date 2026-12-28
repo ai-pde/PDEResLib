@@ -1,12 +1,5 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Basic
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Finite speed of propagation for symmetric hyperbolic systems
@@ -552,7 +545,7 @@ lemma degenerate (H : Hyp A B U Ut x₀ R c T) (hc0 : c = 0) (hR0 : R = 0) :
           mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
       _ ≤ ‖U τ x₀‖ * (M * ‖U τ x₀‖) := by gcongr; exact hM τ hτ'
       _ = M * ‖U τ x₀‖ ^ 2 := by ring
-  show 2 * ⟪U τ x₀, Ut τ x₀⟫ ≤ 2 * M * ‖U τ x₀‖ ^ 2
+  change 2 * ⟪U τ x₀, Ut τ x₀⟫ ≤ 2 * M * ‖U τ x₀‖ ^ 2
   rw [h1]
   linarith [neg_abs_le ⟪U τ x₀, B τ x₀ (U τ x₀)⟫]
 

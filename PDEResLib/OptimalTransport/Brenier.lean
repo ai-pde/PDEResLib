@@ -83,7 +83,7 @@ theorem exists_convex_of_isOptimal {ℓ : Measure V} [ℓ.IsAddHaarMeasure] {μ 
   set c : V × V → ℝ≥0 := fun z ↦ ‖z.1 - z.2‖₊ ^ 2 with hc
   have hcc : Continuous c := (continuous_nnNorm.comp (continuous_fst.sub continuous_snd)).pow 2
   have hcost : transportCost (fun w ↦ (c w : ℝ≥0∞)) π ≠ ⊤ := by
-    show transportCost quadCost π ≠ ⊤
+    change transportCost quadCost π ≠ ⊤
     rw [hπ.cost_eq]; exact hfin
   set Γ : Set (V × V) := π.support with hΓ
   -- the support is cyclically monotone

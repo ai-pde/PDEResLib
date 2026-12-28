@@ -156,7 +156,7 @@ instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMul
     Module 𝕜 (WspSpace μ Ω p s F) :=
   letI : SMul 𝕜 (WspSpace μ Ω p s F) :=
     ⟨fun c u ↦ toWspSpace ⟨c • (u.ofWspSpace : Lp F p (μ.restrict Ω)),
-      smul_mem_Wsp c u.ofWspSpace.2⟩⟩
+      smul_mem_Wsp c u.ofWspSpace.property⟩⟩
   fast_instance% Function.Injective.module 𝕜
     { toFun := fun u : WspSpace μ Ω p s F ↦ (u.ofWspSpace : Lp F p (μ.restrict Ω))
       map_zero' := rfl
@@ -203,7 +203,7 @@ theorem ext {u v : WspSpace μ Ω p s F} (h : u.toLp = v.toLp) : u = v :=
 
 /-- An element of the Sobolev space is a fractional Sobolev function. -/
 theorem memWsp (u : WspSpace μ Ω p s F) : MemWsp μ Ω p s u :=
-  u.ofWspSpace.2
+  u.ofWspSpace.property
 
 /-- `toLp 0 = 0`. -/
 @[simp] theorem toLp_zero : (0 : WspSpace μ Ω p s F).toLp = 0 := rfl

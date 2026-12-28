@@ -228,7 +228,7 @@ theorem pairV_errorM_basis_ml (s : ℝ) (X : Vel 3) (i : Fin 5) :
     intro V
     simp only [refPoly, Vring, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, inv_pow]
     ring
-  show ∫ V, B.errorM s X V * refPoly 4 (B.Vring s X V) = _
+  change ∫ V, B.errorM s X V * refPoly 4 (B.Vring s X V) = _
   simp_rw [e4]
   rw [integral_sub (hP.const_mul _) (hI0.const_mul _), integral_const_mul, integral_const_mul,
     h4, h0]
@@ -258,7 +258,7 @@ theorem errorForcing_eq_ml (s : ℝ) (X V : Vel 3) :
     rw [c]; rfl
   have c4 : pairV (h X) (B.basis 4 s X) = B.Cs s X ^ 3 * (6 * B.errorC s X / √6) := by
     rw [c]; rfl
-  show h X V - ∑ i, pairV (h X) (B.basis i s X) * B.basis i s X V = _
+  change h X V - ∑ i, pairV (h X) (B.basis i s X) * B.basis i s X V = _
   rw [Fin.sum_univ_five, c0, c1, c2, c3, c4]
   simp only [hh, basis, refPoly]
   rw [B.sqrtM1_inv_errorM_eq s X V]

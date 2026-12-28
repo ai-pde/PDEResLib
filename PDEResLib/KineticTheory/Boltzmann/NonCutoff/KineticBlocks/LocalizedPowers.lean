@@ -1,11 +1,8 @@
 import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 import PDEResLib.Toolkit.Calculus.Series.DyadicGeometricSums
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierDecayTopOrder
-import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.ScaledSchwartzKernel
-import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Localized powers `‖v‖^γ φ(v/r)`: Fourier scaling, integrability, convolution bounds

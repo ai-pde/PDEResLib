@@ -1,6 +1,5 @@
 import PDEResLib.EllipticRegularity.Geometry
 import PDEResLib.EllipticRegularity.Iteration
-import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Hölder continuity from a measure-to-pointwise estimate

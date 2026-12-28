@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Foundations.Hydrodynamics
-import Mathlib.Analysis.Calculus.ParametricIntegral
 import PDEResLib.KineticTheory.Implosion.SelfSimilar.ErrorsClosedForm
 
 /-!
@@ -292,10 +291,10 @@ theorem basis_orthonormal (s : ℝ) (X : Vel 3) (i j : Fin 5) :
 theorem continuous_refPoly (i : Fin 5) : Continuous (refPoly i) := by
   match i with
   | 0 => exact continuous_const
-  | 1 => show Continuous fun v : Vel 3 ↦ √kappa * v 0; fun_prop
-  | 2 => show Continuous fun v : Vel 3 ↦ √kappa * v 1; fun_prop
-  | 3 => show Continuous fun v : Vel 3 ↦ √kappa * v 2; fun_prop
-  | 4 => show Continuous fun v : Vel 3 ↦ (kappa * ‖v‖ ^ 2 - 3) / √6; fun_prop
+  | 1 => change Continuous fun v : Vel 3 ↦ √kappa * v 0; fun_prop
+  | 2 => change Continuous fun v : Vel 3 ↦ √kappa * v 1; fun_prop
+  | 3 => change Continuous fun v : Vel 3 ↦ √kappa * v 2; fun_prop
+  | 4 => change Continuous fun v : Vel 3 ↦ (kappa * ‖v‖ ^ 2 - 3) / √6; fun_prop
 
 /-- `Φᵢ(s, X, ·)` is continuous. -/
 theorem continuous_basis (i : Fin 5) (s : ℝ) (X : Vel 3) : Continuous (B.basis i s X) := by
@@ -342,7 +341,7 @@ theorem integrable_basis_mul (i j : Fin 5) (s : ℝ) (X : Vel 3) :
   set a := B.basis i s X V
   set b := B.basis j s X V
   rw [Real.norm_eq_abs, abs_mul, Pi.add_apply]
-  show |a| * |b| ≤ (a * a + b * b) / 2
+  change |a| * |b| ≤ (a * a + b * b) / 2
   nlinarith [sq_abs a, sq_abs b, sq_nonneg (|a| - |b|)]
 
 /-- `⟨Σᵢ cᵢΦᵢ, Φⱼ⟩ = cⱼ`. -/
@@ -773,7 +772,7 @@ theorem pairV_transport_micro (s : ℝ) {g : PhaseFn} (hg : IsSmoothSchwartzV g)
       funext V
       have := congrFun (congrFun hm Y) V
       unfold projMicro at this
-      show B.projMacro s g Y V = 0
+      change B.projMacro s g Y V = 0
       linarith
     have := B.pairV_sum_basis (fun i ↦ pairV (g Y) (B.basis i s Y)) s Y i
     rw [hP] at this
@@ -860,7 +859,7 @@ theorem pairV_transport_micro (s : ℝ) {g : PhaseFn} (hg : IsSmoothSchwartzV g)
   have hD0 : ∫ V, D V = 0 := by
     have e : ∀ V, D V = ∑ j : Fin 3, V j * dU X V (EuclideanSpace.single j (1 : ℝ)) := by
       intro V
-      show dU X V V = _
+      change dU X V V = _
       have hV := congrArg (dU X V) (vec_eq_sum V)
       rw [hV, map_sum]
       simp [smul_eq_mul]
@@ -874,18 +873,18 @@ theorem pairV_transport_micro (s : ℝ) {g : PhaseFn} (hg : IsSmoothSchwartzV g)
   have hJΦ : ∀ i V, J V * B.basis i s X V = D V * refPoly i (B.Vring s X V) := by
     intro i V
     have hq : 0 < √(B.M1 s X V) := Real.sqrt_pos.2 (B.M1_pos s X V)
-    show (√(B.M1 s X V))⁻¹ * D V * (refPoly i (B.Vring s X V) * √(B.M1 s X V)) = _
+    change (√(B.M1 s X V))⁻¹ * D V * (refPoly i (B.Vring s X V) * √(B.M1 s X V)) = _
     field_simp
   have hpair : ∀ i, pairV J (B.basis i s X) = ∫ V, D V * refPoly i (B.Vring s X V) := by
     intro i; unfold pairV; simp_rw [hJΦ]
   set Kr := (B.Cs s X)⁻¹ * (1 + ‖B.Ubar X‖) with hKr
   have hKr0 : 0 ≤ Kr := mul_nonneg (inv_pos.mpr (B.Cs_pos s X)).le (by positivity)
   have hVrc : Continuous (fun V ↦ B.Vring s X V) := by
-    show Continuous (fun V ↦ (B.Cs s X)⁻¹ • (V - B.Ubar X)); fun_prop
+    change Continuous (fun V ↦ (B.Cs s X)⁻¹ • (V - B.Ubar X)); fun_prop
   have hVrb : ∀ V : Vel 3, ‖B.Vring s X V‖ ≤ Kr * bracket V := by
     intro V
     have hC := B.Cs_pos s X
-    show ‖(B.Cs s X)⁻¹ • (V - B.Ubar X)‖ ≤ _
+    change ‖(B.Cs s X)⁻¹ • (V - B.Ubar X)‖ ≤ _
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hC), hKr, mul_assoc]
     gcongr
     calc ‖V - B.Ubar X‖ ≤ ‖V‖ + ‖B.Ubar X‖ := norm_sub_le _ _

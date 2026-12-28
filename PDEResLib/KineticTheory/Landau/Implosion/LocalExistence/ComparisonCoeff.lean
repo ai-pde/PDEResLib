@@ -827,9 +827,9 @@ theorem cmp_barrier_super {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt : Spa
   refine ⟨|E| * L₀ * I₀ + R + 1, fun B' hB s hs G hG hGn e he X V ↦ ?_⟩
   have hQb := hQ B' hB s hs G hG hGn p hp.le X V
   have hr1 : 1 < B'.r := B'.P.one_lt_r
-  have hcx : 0 ≤ B'.cx := by show 0 ≤ 1 / B'.r; positivity
+  have hcx : 0 ≤ B'.cx := by change 0 ≤ 1 / B'.r; positivity
   have hcv : B'.cv ≤ 0 := by
-    show 1 / B'.r - 1 ≤ 0
+    change 1 / B'.r - 1 ≤ 0
     rw [sub_nonpos, div_le_one (by linarith)]; linarith
   have htr := cmp_transport_ge hp.le hcx hcv X V
   set c := B'.Cs s X with hcdef

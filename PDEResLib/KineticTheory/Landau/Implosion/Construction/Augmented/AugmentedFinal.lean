@@ -1,6 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.Augmented.AugmentedBounds
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.RegularFamily.RfFamilyJoint
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.Augmented.AugmentedDtBound
 
 /-!
 # Construction (BCGJVY §10.1): the reformulation (10.1) ⇒ (9.39), assembled

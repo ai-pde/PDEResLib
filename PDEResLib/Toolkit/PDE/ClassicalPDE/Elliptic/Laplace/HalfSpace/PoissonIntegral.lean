@@ -866,7 +866,7 @@ theorem poissonExtension_add (hθ : MemLp θ q volume) {a b : ℝ} (ha : 0 < a) 
         ((continuous_halfSpacePoissonKernel ha).comp
           (continuous_id.sub continuous_const)).aestronglyMeasurable
         (Filter.Eventually.of_forall fun y ↦ ?_)).mul_const (θ u)
-      show ‖halfSpacePoissonKernel E a (y - u)‖ ≤ _
+      change ‖halfSpacePoissonKernel E a (y - u)‖ ≤ _
       rw [Real.norm_of_nonneg (halfSpacePoissonKernel_pos ha _).le]
       exact halfSpacePoissonKernel_le ha _
     · refine (integrable_halfSpacePoissonKernel_sub_mul hθ.norm (add_pos hb ha) x).congr
@@ -902,13 +902,13 @@ theorem harmonicOnNhd_poissonExtension (hθ : MemLp θ q volume) :
   have hharm := harmonic_poissonExtension_of_abs_le hgm (abs_poissonExtension_le hθ ha)
   set c : 𝔼 := WithLp.toLp 2 (0, -a) with hc_def
   have hcs : ∀ p : 𝔼, (p + c).snd = p.snd - a := fun p ↦ by
-    show p.snd + -a = p.snd - a; ring
+    change p.snd + -a = p.snd - a; ring
   have hcf : ∀ p : 𝔼, (p + c).fst = p.fst := fun p ↦ by
-    show p.fst + 0 = p.fst; rw [add_zero]
+    change p.fst + 0 = p.fst; rw [add_zero]
   have hrepr : ∀ p : 𝔼, a < p.snd → poissonExtension θ p = poissonExtension g (p + c) := by
     intro p hp
     have hpos : (p + c) ∈ upperHalfSpace E := by
-      show 0 < (p + c).snd; rw [hcs]; exact sub_pos.2 hp
+      change 0 < (p + c).snd; rw [hcs]; exact sub_pos.2 hp
     have h := poissonExtension_add hθ ha (sub_pos.2 hp) p.fst
     have hp' : WithLp.toLp 2 (p.fst, p.snd) = p := rfl
     rw [sub_add_cancel, hp'] at h
@@ -917,7 +917,7 @@ theorem harmonicOnNhd_poissonExtension (hθ : MemLp θ q volume) :
     filter_upwards [(isOpen_lt_snd a).mem_nhds (half_lt_self hz₀)] with p hp
     exact hrepr p hp
   have hmem : ∀ p : 𝔼, a < p.snd → p + c ∈ upperHalfSpace E := fun p hp ↦ by
-    show 0 < (p + c).snd; rw [hcs]; exact sub_pos.2 hp
+    change 0 < (p + c).snd; rw [hcs]; exact sub_pos.2 hp
   refine (InnerProductSpace.harmonicAt_congr_nhds hev).2 ⟨?_, ?_⟩
   · have h : ContDiffAt ℝ 2 (poissonExtension g) (p₀ + c) :=
       (hharm.1.contDiffAt (isOpen_upperHalfSpace.mem_nhds

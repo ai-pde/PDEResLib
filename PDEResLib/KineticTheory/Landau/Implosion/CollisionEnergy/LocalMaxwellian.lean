@@ -1,12 +1,8 @@
 import PDEResLib.KineticTheory.Landau.Schwartz.Conservation
 import PDEResLib.KineticTheory.Landau.Operator.KernelHessian
-import PDEResLib.KineticTheory.Landau.Linearized.Coercivity
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.LinBasis
 import PDEResLib.KineticTheory.Implosion.Calculus.ScalingTransfer
 import PDEResLib.KineticTheory.Implosion.Calculus.SymbolCalculus
-import PDEResLib.KineticTheory.Landau.Trilinear.SigmaNorm
 
 /-!
 # The Landau operator at a local Maxwellian: Lemma 5.1, Corollary 5.3 (BCGJVY §5)

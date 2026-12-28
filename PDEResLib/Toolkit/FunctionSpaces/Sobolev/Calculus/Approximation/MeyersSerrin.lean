@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothCutoffGlobalExtension
 
 /-!

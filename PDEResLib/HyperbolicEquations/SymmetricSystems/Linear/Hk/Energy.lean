@@ -1,9 +1,7 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Basic
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.WeightedL2.Generation
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Commutator
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Euclidean.Norm
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Euclidean.PartialDerivNorm
-import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
 
 /-!
 # The energy estimate in weighted `Hᵏ`

@@ -232,7 +232,7 @@ theorem ofPiLp_apply_eq_sum
     (g : PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)))
     (v : HkZero μ Ω k F) :
     ofPiLp μ Ω k F g v = ∑ j : Fin (k + 1),
-      ⟪g j, (v : WkpSpace μ Ω 2 k F).derivLp j (Nat.lt_succ_iff.1 j.2)⟫ := by
+      ⟪g j, (v : WkpSpace μ Ω 2 k F).derivLp j (Nat.lt_succ_iff.1 j.isLt)⟫ := by
   rw [ofPiLp_apply, PiLp.inner_apply]
   rfl
 
@@ -247,7 +247,7 @@ theorem ofPiLp_apply_eq_sum_integral
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [WkpSpace.coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) (v : WkpSpace μ Ω 2 k F)]
+  filter_upwards [WkpSpace.coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) (v : WkpSpace μ Ω 2 k F)]
     with x hx
   rw [hx]
   rfl

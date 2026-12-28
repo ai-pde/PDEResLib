@@ -114,7 +114,7 @@ theorem bridge_K_bound : ∃ C : ℝ, ∀ f, IsMacroRegular (etaBar P.r) f →
     rw [pair0Ext_apply (stdEtaLow P γ) _ _ hfc, abs_mul, abs_of_nonneg (stdData P hadm).M_nonneg,
       mul_assoc]
     exact mul_le_mul_of_nonneg_left (abs_pair0_le (stdEtaLow P γ)
-      ((stdData P hadm).g i).2.1.continuous ((stdData P hadm).g i).2.2.1 hfc hfi)
+      ((stdData P hadm).g i).property.1.continuous ((stdData P hadm).g i).property.2.1 hfc hfi)
       (stdData P hadm).M_nonneg
   have hC0 : 0 ≤ ∑ i, (stdData P hadm).M * G i * Hn i := Finset.sum_nonneg fun i _ ↦
     mul_nonneg (mul_nonneg (stdData P hadm).M_nonneg (Real.sqrt_nonneg _)) (norm_nonneg _)

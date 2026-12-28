@@ -1,7 +1,5 @@
 import PDEResLib.ConvexIntegration.Torus.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 
 /-!
 # `L^p` seminorms on the flat torus

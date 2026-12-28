@@ -1,4 +1,3 @@
-import PDEResLib.ConvexIntegration.BuildingBlocks.MikadoIntegrals
 import PDEResLib.ConvexIntegration.BuildingBlocks.MikadoDerivatives
 import PDEResLib.ConvexIntegration.Transport.SpaceTime
 import PDEResLib.ConvexIntegration.Torus.LpTools
@@ -185,7 +184,7 @@ private lemma integral_Ico_pbump2 (hφ : IsBumpProfile φ) (hψ : IsBumpProfile 
     hH.comp ((pbump.continuous hφ.smooth hφ.support hμ).prodMk
       (pbump.continuous hψ.smooth hψ.support hμ))
   have hper : Function.Periodic (fun t ↦ H (pbump μ φ t) (pbump μ ψ t)) 1 := fun t ↦ by
-    show H (pbump μ φ (t + 1)) (pbump μ ψ (t + 1)) = _
+    change H (pbump μ φ (t + 1)) (pbump μ ψ (t + 1)) = _
     rw [pbump.periodic, pbump.periodic]
   rw [integral_Ico_comp_mul_sub (h := fun t ↦ H (pbump μ φ t) (pbump μ ψ t)) hcont hper hlam c]
   have : ∫ t in Ico (0 : ℝ) 1, H (pbump μ φ t) (pbump μ ψ t)
@@ -231,8 +230,8 @@ private lemma near_int_contra {i j : Fin d} (hij : i ≠ j) (hμ : 2 * (d : ℝ)
   have hq0 : q ≠ 0 := by
     intro h0
     have h0' : (j : ℤ) - i = n * d := by linear_combination h0
-    have hk : (j : ℤ) < d := by exact_mod_cast j.2
-    have hj : (i : ℤ) < d := by exact_mod_cast i.2
+    have hk : (j : ℤ) < d := by exact_mod_cast j.isLt
+    have hj : (i : ℤ) < d := by exact_mod_cast i.isLt
     have hk0 : (0 : ℤ) ≤ j := by positivity
     have hj0 : (0 : ℤ) ≤ i := by positivity
     have hd' : (0 : ℤ) < d := by exact_mod_cast Fin.pos i
@@ -257,7 +256,7 @@ variable {φs φs' : Fin d → ℝ → ℝ} {μ : ℝ}
 /-- If `∀ i, IsBumpProfile (φs i)` and `2 ≤ μ`, then `gbump φs μ lam c` is smooth. -/
 theorem contDiff_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : ℝ)
     (c : Fin d → ℝ) : ContDiff ℝ ∞ (gbump φs μ lam c) := by
-  show ContDiff ℝ ∞ (fun x : Fin d → ℝ ↦ ∏ i, pbump μ (φs i) (lam * x i - c i))
+  change ContDiff ℝ ∞ (fun x : Fin d → ℝ ↦ ∏ i, pbump μ (φs i) (lam * x i - c i))
   exact contDiff_prod fun i _ ↦ (pbump.contDiff (hφ i).smooth (hφ i).support hμ).comp
     ((contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) i)).sub contDiff_const)
 
@@ -278,7 +277,7 @@ theorem isSmoothPeriodic_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤
     {c : ℝ → Fin d → ℝ} (hc : ContDiff ℝ ∞ c) :
     IsSmoothPeriodic fun t x ↦ gbump φs μ lam (c t) x := by
   refine ⟨?_, fun t ↦ isPeriodic_gbump lam (c t)⟩
-  show ContDiff ℝ ∞
+  change ContDiff ℝ ∞
     (fun p : ℝ × (Fin d → ℝ) ↦ ∏ i, pbump μ (φs i) ((lam : ℝ) * p.2 i - c p.1 i))
   exact contDiff_prod fun i _ ↦ (pbump.contDiff (hφ i).smooth (hφ i).support hμ).comp
     ((contDiff_const.mul ((contDiff_apply ℝ (fun _ ↦ ℝ) i).comp contDiff_snd)).sub
@@ -303,7 +302,7 @@ theorem pd_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : �
     ((pbump.contDiff (hφ k).smooth (hφ k).support hμ).comp
       ((contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) k)).sub contDiff_const)).differentiable
       (by simp) x
-  show fderiv ℝ (fun x ↦ ∏ k, pbump μ (φs k) (lam * x k - c k)) x (Pi.single i 1) = _
+  change fderiv ℝ (fun x ↦ ∏ k, pbump μ (φs k) (lam * x k - c k)) x (Pi.single i 1) = _
   rw [fderiv_finsetProd hg]
   simp only [sum_apply, smul_apply, smul_eq_mul]
   have hfd : ∀ k, fderiv ℝ (fun x : Fin d → ℝ ↦ pbump μ (φs k) (lam * x k - c k)) x

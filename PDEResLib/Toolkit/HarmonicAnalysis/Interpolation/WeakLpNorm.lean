@@ -57,7 +57,7 @@ theorem wnorm_le_eLpNorm {F : α → E} {p : ℝ} {μ : Measure α} (hp : 0 < p)
   have hsub : μ {x | l < ‖F x‖} ≤ μ {x | ENNReal.ofReal l ≤ ‖F x‖ₑ} := by
     refine measure_mono fun x hx ↦ ?_
     have hx' : l < ‖F x‖ := hx
-    show ENNReal.ofReal l ≤ ‖F x‖ₑ
+    change ENNReal.ofReal l ≤ ‖F x‖ₑ
     rw [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal hx'.le
   calc ENNReal.ofReal l * μ {x | l < ‖F x‖} ^ (1 / p)

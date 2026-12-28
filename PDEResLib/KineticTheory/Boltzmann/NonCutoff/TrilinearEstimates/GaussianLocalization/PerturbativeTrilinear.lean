@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.QuarticGaussianPairing
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.RegularKineticEstimate
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # The perturbative trilinear pairing

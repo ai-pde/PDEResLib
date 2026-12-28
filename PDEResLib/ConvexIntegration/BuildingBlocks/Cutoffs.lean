@@ -1,7 +1,6 @@
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Calculus.ContDiff.Basic
 
 /-!
 # Cutoffs for the perturbation (Section 4.2 of Modena–Székelyhidi)
@@ -84,7 +83,7 @@ theorem le_one (r : ℝ) : coeffCutoff hε r ≤ 1 := by
 theorem eq_zero_of_abs_le {r : ℝ} (hr : |r| ≤ ε) : coeffCutoff hε r = 0 := by
   unfold coeffCutoff
   rw [(coeffBump hε).one_of_mem_closedBall (by
-    show dist r 0 ≤ ε; rw [Real.dist_eq, sub_zero]; exact hr)]
+    change dist r 0 ≤ ε; rw [Real.dist_eq, sub_zero]; exact hr)]
   ring
 
 /-- If `2 * ε ≤ |r|`, then `coeffCutoff hε r` equals one. -/

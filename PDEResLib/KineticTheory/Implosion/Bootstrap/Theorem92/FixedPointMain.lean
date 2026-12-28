@@ -45,7 +45,7 @@ theorem FPIter.X_sub_le (it : H.FPIter δ hR W1in Fmin Cb θ) (n N : ℕ) {s : �
         ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) := by
   induction N with
   | zero =>
-    show XnNorm Wt (2 * P.k) P.etaLow _ (it.W (n + 0) s - it.W n s) ≤ _
+    change XnNorm Wt (2 * P.k) P.etaLow _ (it.W (n + 0) s - it.W n s) ≤ _
     rw [add_zero, sub_self, XnNorm_zero_df]
     simp
   | succ N ih =>

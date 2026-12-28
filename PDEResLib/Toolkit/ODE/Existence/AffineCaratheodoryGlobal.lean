@@ -1,4 +1,3 @@
-import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
 import PDEResLib.Toolkit.ODE.Existence.AffineField
 import PDEResLib.Toolkit.ODE.Existence.CaratheodoryExistence
 
@@ -332,12 +331,12 @@ theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
           by_cases hsb : s ≤ b
           · have hsbeq : s = b := le_antisymm hsb hs.1
             subst hsbeq
-            show (if b ≤ b then y b else β b) = β b
+            change (if b ≤ b then y b else β b) = β b
             rw [ite_eq_left le_rfl]
             exact hβb.symm
           · exact ite_eq_right hsb
         refine ⟨fun τ ↦ if τ ≤ b then y τ else β τ, hγc, ?_, ?_⟩
-        · show (if (0:ℝ) ≤ b then y 0 else β 0) = y₀
+        · change (if (0:ℝ) ≤ b then y 0 else β 0) = y₀
           rw [ite_eq_left hb0, hy0]
         · intro t ht
           rcases le_total t b with htb | hbt

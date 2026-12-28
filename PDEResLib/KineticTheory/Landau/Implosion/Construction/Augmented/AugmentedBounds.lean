@@ -152,7 +152,7 @@ theorem aug_ball_decay {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hR : 1 ≤ �
   have h := hball s hs
   have he : ((B.atScale (landau γ hγ hc ht) δ hR).eps (landau γ hγ hc ht) δ s) ^ (2 / 3 : ℝ) =
       δ ^ (2 / 3 : ℝ) * Real.exp (-(2 / 3 * omega (landau γ hγ hc ht).γ B.r * s)) := by
-    show (δ * Real.exp (-(omega (landau γ hγ hc ht).γ B.r * s))) ^ (2 / 3 : ℝ) = _
+    change (δ * Real.exp (-(omega (landau γ hγ hc ht).γ B.r * s))) ^ (2 / 3 : ℝ) = _
     rw [Real.mul_rpow hδ.le (Real.exp_pos _).le, ← Real.exp_mul]
     congr 2; ring
   rw [he] at h
@@ -418,9 +418,9 @@ theorem aug_solutionBounds_of {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ ζ
   have hstep := aug_step H hL hδ hδ1 hR hW1r hFr
   choose Φ hΦ0 hΦ using hstep
   refine ⟨fun n j T ↦ augRec Φ j n T, fun n j T ↦ by
-    show 0 ≤ augRec Φ j n T; rw [augRec_eq]; exact hΦ0 _ _ _ _,
+    change 0 ≤ augRec Φ j n T; rw [augRec_eq]; exact hΦ0 _ _ _ _,
     fun W1hat hW1hat hball hin Ft hFt0 hglob G hG hGev n j T s hs ↦ ?_⟩
-  show _ ≤ augRec Φ j n T
+  change _ ≤ augRec Φ j n T
   rw [augRec_eq]
   refine hΦ n j T _ W1hat hW1hat hball (fun i' hi' σ hσ ↦ ?_) Ft hFt0 hglob G hG hGev s hs
   rw [dite_eq_left hi']

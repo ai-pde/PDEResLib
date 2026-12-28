@@ -1,6 +1,5 @@
 import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
 import Mathlib.Topology.MetricSpace.UniformConvergence
-import Mathlib.Topology.Sequences
 
 /-!
 # Arzelà–Ascoli for equi-Lipschitz, uniformly bounded sequences
@@ -46,7 +45,7 @@ theorem exists_subseq_uniformCauchyOn_compact {K : Set X} (hK : IsCompact K)
   have hA_equi : Equicontinuous ((↑) : A → K → ℝ) := by
     refine (LipschitzWith.uniformEquicontinuous (fun f : A ↦ (f : K → ℝ)) L ?_).equicontinuous
     rintro ⟨f, j, hj⟩
-    show LipschitzWith L (f : K → ℝ)
+    change LipschitzWith L (f : K → ℝ)
     rw [← hj]
     have h := (hF j).comp (LipschitzWith.subtypeVal K)
     rw [mul_one] at h

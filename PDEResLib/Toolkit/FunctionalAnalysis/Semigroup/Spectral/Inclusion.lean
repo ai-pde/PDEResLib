@@ -39,13 +39,13 @@ private def intOp (U : C0Semigroup ℂ X) (t : ℝ) (ht : 0 ≤ t) : X →L[ℂ]
   LinearMap.mkContinuousOfExistsBound
     { toFun := fun y ↦ ∫ s in (0 : ℝ)..t, U s y
       map_add' := fun y y' ↦ by
-        show ∫ s in (0 : ℝ)..t, U s (y + y') =
+        change ∫ s in (0 : ℝ)..t, U s (y + y') =
           (∫ s in (0 : ℝ)..t, U s y) + ∫ s in (0 : ℝ)..t, U s y'
         rw [← intervalIntegral.integral_add (U.intervalIntegrable_apply le_rfl ht y)
           (U.intervalIntegrable_apply le_rfl ht y')]
         exact intervalIntegral.integral_congr fun s _ ↦ (U s).map_add y y'
       map_smul' := fun c y ↦ by
-        show ∫ s in (0 : ℝ)..t, U s (c • y) = c • ∫ s in (0 : ℝ)..t, U s y
+        change ∫ s in (0 : ℝ)..t, U s (c • y) = c • ∫ s in (0 : ℝ)..t, U s y
         rw [← intervalIntegral.integral_smul]
         exact intervalIntegral.integral_congr fun s _ ↦ (U s).map_smul c y } (by
     obtain ⟨M, ω, hM, hω, hU⟩ := U.exists_isBound
@@ -58,7 +58,7 @@ private def intOp (U : C0Semigroup ℂ X) (t : ℝ) (ht : 0 ≤ t) : X →L[ℂ]
       have hM0 : 0 ≤ M := by linarith
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left he hM0) (norm_nonneg y)
     have := intervalIntegral.norm_integral_le_of_norm_le_const hb
-    show ‖∫ s in (0 : ℝ)..t, U s y‖ ≤ _
+    change ‖∫ s in (0 : ℝ)..t, U s y‖ ≤ _
     rw [sub_zero, abs_of_nonneg ht] at this
     linarith)
 
@@ -112,7 +112,7 @@ private theorem intOp_commute (ht : 0 ≤ t) (y : X) :
     ← (T t).intervalIntegral_comp_comm ((T.cRescale z).intervalIntegrable_apply le_rfl ht y)]
   refine intervalIntegral.integral_congr fun s hs ↦ ?_
   rw [uIcc_of_le ht] at hs
-  show Complex.exp (-(z * (s : ℂ))) • T s (T t y) = T t (Complex.exp (-(z * (s : ℂ))) • T s y)
+  change Complex.exp (-(z * (s : ℂ))) • T s (T t y) = T t (Complex.exp (-(z * (s : ℂ))) • T s y)
   rw [map_smul, ← map_add_apply T hs.1 ht, ← map_add_apply T ht hs.1, add_comm]
 
 /-- **Spectral inclusion.** -/
@@ -134,7 +134,7 @@ theorem exp_mem_spectrum (hz : z ∈ Spectral.spectrum T.generator) (ht : 0 ≤ 
   -- `B` commutes with `D`, hence with `W`.
   have hBD : B * D = D * B := by
     ext v
-    show B (D v) = D (B v)
+    change B (D v) = D (B v)
     rw [hD, hD, hB, hB, map_sub, map_smul, intOp_commute, smul_sub, smul_comm w,
       ContinuousLinearMap.map_smul]
   have hWB : W * B = B * W := by
@@ -161,7 +161,7 @@ theorem exp_mem_spectrum (hz : z ∈ Spectral.spectrum T.generator) (ht : 0 ≤ 
       congr 1
     rw [hcongr, hval, hRy, sub_sub_cancel, hwz, ← hD, hDWv]
   · have h1 := B_sub_generator (T := T) (z := z) ht x
-    show B (W (z • (x : X) - T.generator x)) = x
+    change B (W (z • (x : X) - T.generator x)) = x
     rw [← hWBv, hB, h1, hwz, ← hD, hWDv]
 
 /-- Eigenvectors of the generator are eigenvectors of the semigroup. -/

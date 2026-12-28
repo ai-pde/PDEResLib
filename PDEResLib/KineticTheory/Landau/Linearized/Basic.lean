@@ -1,8 +1,6 @@
 import PDEResLib.KineticTheory.Landau.Linearized.MaxwellianEquilibrium
 import PDEResLib.KineticTheory.Foundations.Hydrodynamics
-import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.InnerProductSpace.Trace
-import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 
 /-!

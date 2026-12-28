@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 /-!
 # Density of test functions in `W^{k,p}(E)`; compactly supported Sobolev functions

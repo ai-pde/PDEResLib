@@ -1,4 +1,3 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.LinearAlgebra.Trace

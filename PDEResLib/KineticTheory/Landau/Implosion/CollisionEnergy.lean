@@ -1,15 +1,3 @@
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.LocalMaxwellian
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.Decomposition
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.Lemma54
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.L55Local
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.L55Coords
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.L55Terms
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.L55Commutator
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.T81Embedding
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.Theorem81
-import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroRep
-import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroRegular
-import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.Lemma65
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.T81Macro
 
 /-!

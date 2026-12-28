@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
-import Mathlib.Analysis.Normed.Operator.Mul
 
 /-!
 # Young's convolution inequality for vector-valued functions and bilinear pairings
@@ -267,10 +266,10 @@ Mathlib's `k ⋆[mul ℝ ℂ] f`. -/
 theorem convolution_mul_apply (k f : G → ℂ) (x : G) :
     (k ⋆[ContinuousLinearMap.mul ℝ ℂ, μ] f) x = ∫ y, k (x - y) * f y ∂μ := by
   rw [convolution_def]
-  show ∫ t, k t * f (x - t) ∂μ = _
+  change ∫ t, k t * f (x - t) ∂μ = _
   rw [← integral_sub_left_eq_self (fun t ↦ k t * f (x - t)) μ x]
   refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
-  show k (x - y) * f (x - (x - y)) = k (x - y) * f y
+  change k (x - y) * f (x - (x - y)) = k (x - y) * f y
   rw [_root_.sub_sub_cancel]
 
 

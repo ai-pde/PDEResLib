@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.Interface
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Split
-import PDEResLib.KineticTheory.Implosion.MicroLinear.ErrorForcing
 
 /-!
 # Proposition 9.5, (9.66): regularity of the forcing terms of the micro equation

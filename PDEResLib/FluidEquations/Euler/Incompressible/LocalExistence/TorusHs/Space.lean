@@ -53,7 +53,7 @@ theorem isClosed_ballL2 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (R : ℝ) :
       dist_zero_right]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, ⟨x.2, by simpa using hx⟩, (l2emb_apply hs x).symm⟩
+    exact ⟨x, ⟨x.property, by simpa using hx⟩, (l2emb_apply hs x).symm⟩
   · rintro ⟨x, ⟨hx, hxR⟩, rfl⟩
     exact ⟨⟨x, hx⟩, by simpa using hxR, l2emb_apply hs ⟨x, hx⟩⟩
 
@@ -70,7 +70,7 @@ theorem stronglyMeasurable_lift (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T R :
   -- `P_N x ∈ Hˢ_σ` for `x ∈ Hˢ_σ`
   have hmem : ∀ N (x : Solenoidal d s), projSmooth N h0 (l2emb hs x) ∈ solenoidal d s := fun N x ↦
       by
-    obtain ⟨hr, hd⟩ := x.2
+    obtain ⟨hr, hd⟩ := x.property
     refine ⟨fun i k ↦ ?_, fun k ↦ ?_⟩
     · have := (IsReal.proj N hr) i k
       simpa only [l2emb_apply, coeff_projSmooth, coeff_inclusion, coeff_proj] using this

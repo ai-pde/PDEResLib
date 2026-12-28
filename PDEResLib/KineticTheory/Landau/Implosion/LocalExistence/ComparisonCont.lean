@@ -1,7 +1,6 @@
 import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Lemma105
 import PDEResLib.Toolkit.Calculus.SpaceTime.JointContinuity
 import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Lemma104
-import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Theorem101
 
 /-!
 # Local well-posedness: continuity and decay for the comparison principle (BCGJVY §10.5)

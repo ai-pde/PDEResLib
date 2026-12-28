@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
-import Mathlib.Topology.ContinuousMap.ZeroAtInfty
 
 /-!
 # Fourier inversion for a bounded continuous function with integrable distributional transform

@@ -310,7 +310,7 @@ instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMul
     Module 𝕜 (WkpSpace μ Ω p k F) :=
   letI : SMul 𝕜 (WkpSpace μ Ω p k F) :=
     ⟨fun c u ↦ toWkpSpace ⟨c • (u.ofWkpSpace : Lp F p (μ.restrict Ω)),
-      smul_mem_Wkp c u.ofWkpSpace.2⟩⟩
+      smul_mem_Wkp c u.ofWkpSpace.property⟩⟩
   fast_instance% Function.Injective.module 𝕜
     { toFun := fun u : WkpSpace μ Ω p k F ↦ (u.ofWkpSpace : Lp F p (μ.restrict Ω))
       map_zero' := rfl
@@ -356,7 +356,7 @@ theorem ext {u v : WkpSpace μ Ω p k F} (h : u.toLp = v.toLp) : u = v :=
 
 /-- An element of the Sobolev space is a Sobolev function. -/
 theorem memWkp (u : WkpSpace μ Ω p k F) : MemWkp μ Ω p k u :=
-  u.ofWkpSpace.2
+  u.ofWkpSpace.property
 
 /-- `(0 : WkpSpace μ Ω p k F).toLp` vanishes. -/
 @[simp] theorem toLp_zero : (0 : WkpSpace μ Ω p k F).toLp = 0 := rfl
@@ -409,7 +409,7 @@ variable (μ Ω p F) in
 /-- The inclusion `W^{k',p} → W^{k,p}` for `k ≤ k'`, as a linear map. See
 `WkpSpace.inclusion` for the continuous linear map. -/
 def inclusionₗ {k' : ℕ} (h : k ≤ k') : WkpSpace μ Ω p k' F →ₗ[ℝ] WkpSpace μ Ω p k F where
-  toFun u := toWkpSpace ⟨u.toLp, Wkp_anti h u.ofWkpSpace.2⟩
+  toFun u := toWkpSpace ⟨u.toLp, Wkp_anti h u.ofWkpSpace.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -516,19 +516,19 @@ isometry (`WkpSpace.toPiLpₗᵢ`). -/
 def toPiLp : WkpSpace μ Ω p k F →ₗ[ℝ]
     PiLp p (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)) :=
   (WithLp.linearEquiv p ℝ _).symm.toLinearMap ∘ₗ
-    LinearMap.pi fun j : Fin (k + 1) ↦ derivLpₗ μ Ω p k F j (Nat.lt_succ_iff.1 j.2)
+    LinearMap.pi fun j : Fin (k + 1) ↦ derivLpₗ μ Ω p k F j (Nat.lt_succ_iff.1 j.isLt)
 
 /-- `toPiLp μ Ω p k F u j` equals `derivLp j (Nat.lt_succ_iff.1 j.2) u`. -/
 @[simp]
 theorem toPiLp_apply (u : WkpSpace μ Ω p k F) (j : Fin (k + 1)) :
-    toPiLp μ Ω p k F u j = derivLp j (Nat.lt_succ_iff.1 j.2) u := rfl
+    toPiLp μ Ω p k F u j = derivLp j (Nat.lt_succ_iff.1 j.isLt) u := rfl
 
 /-- `toPiLp` commutes with scalars of any normed field `𝕜` acting on `F`. -/
 theorem toPiLp_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F]
     (c : 𝕜) (u : WkpSpace μ Ω p k F) : toPiLp μ Ω p k F (c • u) = c • toPiLp μ Ω p k F u :=
   WithLp.ofLp_injective p <| funext fun j ↦ by
     rw [WithLp.ofLp_smul, Pi.smul_apply]
-    exact derivLp_smul j (Nat.lt_succ_iff.1 j.2) c u
+    exact derivLp_smul j (Nat.lt_succ_iff.1 j.isLt) c u
 
 /-- `toPiLp` is injective, since its order-`0` component determines `u`. -/
 theorem toPiLp_injective : Function.Injective (toPiLp μ Ω p k F) := by
@@ -576,20 +576,20 @@ theorem coe_toPiLpₗᵢ : ⇑(toPiLpₗᵢ μ Ω p k F) = toPiLp μ Ω p k F :=
 
 /-- The Sobolev norm for `p < ∞`: `‖u‖ = (Σ_{j ≤ k} ‖D^j u‖_{Lᵖ}ᵖ)^{1/p}`. -/
 theorem norm_eq_sum (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) :
-    ‖u‖ = (∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u‖ ^ p.toReal) ^
+    ‖u‖ = (∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ ^ p.toReal) ^
       (1 / p.toReal) := by
   rw [norm_def, PiLp.norm_eq_sum (ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp)]
   rfl
 
 /-- The squared norm of `W^{k,2}(Ω; F)`: `‖u‖² = Σ_{j ≤ k} ‖D^j u‖²_{L²}`. -/
 theorem norm_sq_eq_sum (u : WkpSpace μ Ω 2 k F) :
-    ‖u‖ ^ 2 = ∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u‖ ^ 2 := by
+    ‖u‖ ^ 2 = ∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ ^ 2 := by
   rw [norm_def, PiLp.norm_sq_eq_of_L2]
   rfl
 
 /-- The Sobolev norm for `p = ∞`: `‖u‖ = max_{j ≤ k} ‖D^j u‖_{L^∞}`. -/
 theorem norm_eq_iSup (u : WkpSpace μ Ω ∞ k F) :
-    ‖u‖ = ⨆ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u‖ := by
+    ‖u‖ = ⨆ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ := by
   rw [norm_def, PiLp.norm_eq_ciSup]
   rfl
 
@@ -619,22 +619,22 @@ theorem norm_inclusionₗ_le (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
   rcases eq_or_ne p ∞ with rfl | hp
   · rw [norm_eq_iSup, norm_eq_iSup]
     exact ciSup_le fun j ↦ le_ciSup_of_le (Set.finite_range _).bddAbove
-      ⟨j, by have := j.2; omega⟩ le_rfl
+      ⟨j, by have := j.isLt; omega⟩ le_rfl
   · rw [norm_eq_sum hp, norm_eq_sum hp]
     have hp0 : 0 ≤ 1 / p.toReal := by positivity
     refine Real.rpow_le_rpow (by positivity) ?_ hp0
     let a : ℕ → ℝ := fun j ↦ if hj : j ≤ k' then ‖derivLp j hj u‖ ^ p.toReal else 0
-    calc ∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) (inclusionₗ μ Ω p F h u)‖ ^ p.toReal
+    calc ∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) (inclusionₗ μ Ω p F h u)‖ ^ p.toReal
         = ∑ j : Fin (k + 1), a j := Finset.sum_congr rfl fun j _ ↦ by
-          simp only [a, dite_eq_left ((Nat.lt_succ_iff.1 j.2).trans h)]
+          simp only [a, dite_eq_left ((Nat.lt_succ_iff.1 j.isLt).trans h)]
           rfl
       _ = ∑ j ∈ Finset.range (k + 1), a j := Fin.sum_univ_eq_sum_range a (k + 1)
       _ ≤ ∑ j ∈ Finset.range (k' + 1), a j :=
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega))
             fun j _ _ ↦ by simp only [a]; split_ifs <;> positivity
       _ = ∑ j : Fin (k' + 1), a j := (Fin.sum_univ_eq_sum_range a (k' + 1)).symm
-      _ = ∑ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u‖ ^ p.toReal :=
-          Finset.sum_congr rfl fun j _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 j.2)]
+      _ = ∑ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ ^ p.toReal :=
+          Finset.sum_congr rfl fun j _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 j.isLt)]
 
 end Inclusion
 
@@ -701,11 +701,11 @@ theorem isClosed_range_toPiLp : IsClosed (Set.range (toPiLp μ Ω p k F)) := by
       |>.setIntegral_fderiv_smul_eq φ
   have hf : MemWkp μ Ω p k f := memWkp_iff.2 ⟨D, hD, hDp⟩
   refine ⟨ofMemWkp hf, PiLp.ext fun j ↦ Lp.ext ?_⟩
-  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
+  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
   filter_upwards [coeFn_derivLp j hj (ofMemWkp hf),
     weakIteratedFDeriv_congr_ae (j := j) (coeFn_ofMemWkp hf),
     hD.weakIteratedFDeriv_ae_eq hj] with x h1 h2 h3
-  rw [toPiLp_apply, h1, h2, h3, hD_eq j j.2]
+  rw [toPiLp_apply, h1, h2, h3, hD_eq j j.isLt]
   rfl
 
 /-- **Completeness**: `W^{k,p}(Ω; F)` is a Banach space for `1 ≤ p` and a locally finite measure
@@ -755,8 +755,8 @@ theorem inner_eq_sum_integral_inner (u v : WkpSpace μ Ω 2 k F) :
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [toPiLp_apply, toPiLp_apply, L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) u,
-    coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) v] with x h1 h2
+  filter_upwards [coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) u,
+    coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) v] with x h1 h2
   rw [h1, h2]
 
 end InnerProductScalar
@@ -776,8 +776,8 @@ theorem inner_def (u v : WkpSpace μ Ω 2 k F) :
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [toPiLp_apply, toPiLp_apply, L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) u,
-    coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) v] with x h1 h2
+  filter_upwards [coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) u,
+    coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) v] with x h1 h2
   rw [h1, h2]
   rfl
 
@@ -831,11 +831,11 @@ theorem norm_le_sum_eLpNorm (w : WkpSpace μ Ω p k F) :
   refine (PiLp.norm_le_sum_norm _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
   rw [toPiLp_apply, ← toReal_eNorm, enorm_derivLp]
   have hfin : eLpNorm (weakIteratedFDeriv μ Ω j w) p (μ.restrict Ω) ≠ ⊤ :=
-    (w.memWkp.memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.2)).eLpNorm_ne_top
+    (w.memWkp.memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.isLt)).eLpNorm_ne_top
   refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin)
     (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-      ((Lp.aestronglyMeasurable (derivLp j (Nat.lt_succ_iff.1 j.2) w)).congr
-        (coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) w)) (Eventually.of_forall fun x ↦
+      ((Lp.aestronglyMeasurable (derivLp j (Nat.lt_succ_iff.1 j.isLt) w)).congr
+        (coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) w)) (Eventually.of_forall fun x ↦
       FrobeniusMultilinear.norm_toFrobenius_le _) p)).trans_eq ?_
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.sqrt_nonneg _)]
 
@@ -992,7 +992,7 @@ theorem norm_derivLp_restrictₗ_le (hΩ : Ω' ≤ Ω) (j : ℕ) (hj : j ≤ k) 
 theorem norm_restrictₗ_le (hΩ : Ω' ≤ Ω) (u : WkpSpace μ Ω p k F) :
     ‖restrictₗ p k F hΩ u‖ ≤ ‖u‖ :=
   piLp_norm_le_of_forall_le (f := toPiLp μ Ω' p k F (restrictₗ p k F hΩ u))
-    (g := toPiLp μ Ω p k F u) fun j ↦ norm_derivLp_restrictₗ_le hΩ j (Nat.lt_succ_iff.1 j.2) u
+    (g := toPiLp μ Ω p k F u) fun j ↦ norm_derivLp_restrictₗ_le hΩ j (Nat.lt_succ_iff.1 j.isLt) u
 
 variable (p k F) in
 /-- **Restriction** `W^{k,p}(Ω; F) → W^{k,p}(Ω'; F)` to an open subset `Ω' ⊆ Ω`, a continuous

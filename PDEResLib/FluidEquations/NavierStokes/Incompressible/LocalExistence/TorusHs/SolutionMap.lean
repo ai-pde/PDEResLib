@@ -52,7 +52,7 @@ theorem exists_solutionMap_ns (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d 
   have hucR : ∀ t ∈ Icc 0 T, ‖uc t‖ ≤ R := fun t ht ↦
     (pow_le_pow_iff_left₀ (norm_nonneg _) hR two_ne_zero).1 ((hbd t ht).trans hu₀)
   refine ⟨⟨fun t ↦ l2emb hs (uc t), (l2emb hs).continuous.comp hc.domRestrict⟩, u, uc,
-    fun t ↦ ⟨uc t, mem_closedBall_zero_iff.2 (hucR t t.2), rfl⟩, hu, hc, hae, h0, hucR, ?_, ?_⟩
+    fun t ↦ ⟨uc t, mem_closedBall_zero_iff.2 (hucR t t.property), rfl⟩, hu, hc, hae, h0, hucR, ?_, ?_⟩
   · filter_upwards [hae, ae_restrict_mem measurableSet_Ioc] with t h ht
     exact h ▸ hucR t (Ioc_subset_Icc_self ht)
   · filter_upwards [hae, ae_restrict_mem measurableSet_Ioc] with t h ht

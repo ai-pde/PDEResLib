@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Calculus.CollisionWeightedFrame
-import PDEResLib.KineticTheory.Implosion.Calculus.ScalingTransfer
 
 /-!
 # Finite weighted norms of the collision terms `L_M g`, `N(f, g)`
@@ -53,7 +52,7 @@ theorem supReg_const {φ : Vel 3 → ℝ} (hφ : IsSchwartzFn φ) :
   obtain ⟨ψ, rfl⟩ := hφ
   have hψ : ContDiff ℝ ∞ ψ := ψ.smooth ⊤
   have hS : Sm (fun (_ : Vel 3) w ↦ ψ w) := by
-    show ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 ↦ ψ q.2)
+    change ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 ↦ ψ q.2)
     exact hψ.comp contDiff_snd
   refine ⟨hS, fun α β m ↦ ?_⟩
   set n := α.abs + β.abs

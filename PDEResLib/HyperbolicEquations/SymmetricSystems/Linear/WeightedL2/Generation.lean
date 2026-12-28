@@ -1,7 +1,6 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.L2.Generation
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Perturbation.Conjugation
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.SqrtIso
-import Mathlib.MeasureTheory.Measure.WithDensity
 
 /-!
 # Generation in weighted `L²`
@@ -155,7 +154,7 @@ theorem regular_wSys {S : SymmetricSystem n m} {C : ℝ} (hS : S.Regular C) (hw 
     have := hS.nonneg; have : 0 ≤ n * C / 2 := by positivity
     linarith)
   B_le x := by
-    show ‖S.B x - ∑ k, (pdw w k x / (2 * w x)) • S.A k x‖ ≤ C + n * C / 2
+    change ‖S.B x - ∑ k, (pdw w k x / (2 * w x)) • S.A k x‖ ≤ C + n * C / 2
     have hwx := hw.1 x
     have hk : ∀ k, ‖(pdw w k x / (2 * w x)) • S.A k x‖ ≤ C / 2 := fun k ↦ by
       rw [norm_smul, Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : 0 < 2 * w x)]
@@ -250,7 +249,7 @@ def preOpWAux (S : SymmetricSystem n m) (hw : Good w) : L2w n m w →ₗ.[ℂ] L
   toFun := (wIso (m := m) hw).symm.toLinearEquiv.toLinearMap.comp
     ((wSys S hw).preOp.toFun.comp
       (((wIso (m := m) hw).toLinearEquiv.toLinearMap.domRestrict _).codRestrict
-        (wSys S hw).preOp.domain fun f ↦ (mem_testDomainW_iff hw f.1).1 f.2))
+        (wSys S hw).preOp.domain fun f ↦ (mem_testDomainW_iff hw f.val).1 f.property))
 
 /-- If `Good w`, then `preOpWAux S hw` equals `(wSys S hw).preOp.conj (wIso
 hw).toContinuousLinearEquiv.toLinearEquiv`. -/

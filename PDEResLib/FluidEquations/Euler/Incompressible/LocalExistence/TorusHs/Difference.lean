@@ -222,8 +222,8 @@ theorem ae_norm_sq_sub_le_euler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : �
       rw [hd, hd, hd, Submodule.coe_sub, hw_def]
       simp only [map_sub, FunLike.coe_sub, Pi.sub_apply]
       abel
-    have hv := mem_solenoidal.mp (v₁ τ).2
-    have hwσ : w τ ∈ solenoidal d s := (u₁ τ - u₂ τ).2
+    have hv := mem_solenoidal.mp (v₁ τ).property
+    have hwσ : w τ ∈ solenoidal d s := (u₁ τ - u₂ τ).property
     rw [hgτ, map_add, inner_add_left, Complex.add_re,
       re_inner_leray_transport_self hs hv.1 hv.2 (mem_solenoidal.mp hwσ).2, zero_add, ← leray_incl,
       inner_leray_left, leray_of_isDivFree (mem_solenoidal.mp hwσ).2.inclusion]

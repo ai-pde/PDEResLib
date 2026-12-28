@@ -283,7 +283,7 @@ theorem FPIter.hbase (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k)
   rw [norm_iteratedFDeriv_zero] at h1
   have h2 := it.contr n s hs0
   have hε : (B.atScale Q δ hR).eps Q δ s ≤ δ := by
-    show δ * Real.exp (-(omega Q.γ B.r * s)) ≤ δ
+    change δ * Real.exp (-(omega Q.γ B.r * s)) ≤ δ
     have : Real.exp (-(omega Q.γ B.r * s)) ≤ 1 := by
       rw [Real.exp_le_one_iff]
       have := P.omega_pos
@@ -292,7 +292,7 @@ theorem FPIter.hbase (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k)
   have hε0 : 0 ≤ (B.atScale Q δ hR).eps Q δ s := (mul_pos hδ (Real.exp_pos _)).le
   have h3 : ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) ≤ δ ^ (2 / 3 : ℝ) :=
     Real.rpow_le_rpow hε0 hε (by norm_num)
-  show ‖(it.W (n + 1) s - it.W n s) X‖ ≤ _
+  change ‖(it.W (n + 1) s - it.W n s) X‖ ≤ _
   calc ‖(it.W (n + 1) s - it.W n s) X‖
       ≤ C * XnNorm Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow)
           (it.W (n + 1) s - it.W n s) := h1

@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
-import Mathlib.Analysis.Calculus.Gradient.Basic
 
 /-!
 # The Landau collision operator

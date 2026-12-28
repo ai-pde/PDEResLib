@@ -78,7 +78,7 @@ theorem repr_generator (hk : 4 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ hϖ)
   have hpW : ∀ m, ∃ W : radialTest, (p m).1 = ofRad W ∧ (p m).2 = ofRad (LERad P W) := by
     intro m
     obtain ⟨x, hx1, hx2⟩ := (LinearPMap.mem_graph_iff f).1 (hp m)
-    obtain ⟨W, hW⟩ := x.2
+    obtain ⟨W, hW⟩ := x.property
     refine ⟨W, by rw [← hx1, ← hW]; rfl, ?_⟩
     rw [← hx2]
     have e : x = ⟨ofRad W, ⟨W, rfl⟩⟩ := Subtype.ext hW.symm

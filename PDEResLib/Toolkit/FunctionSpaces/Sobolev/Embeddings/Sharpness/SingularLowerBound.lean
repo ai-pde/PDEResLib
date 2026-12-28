@@ -204,7 +204,7 @@ private theorem false_of_memWkp_one_of_finrank_eq_one (hn : finrank ℝ E = 1) {
       exact hL1 x
   -- the lower bound in the coordinate `t`
   set t₀ : ℝ := L.symm y
-  have ht₀ : t₀ ∈ U := by show L t₀ ∈ Ω; simpa [t₀] using hy
+  have ht₀ : t₀ ∈ U := by change L t₀ ∈ Ω; simpa [t₀] using hy
   have hLm : AEMeasurable (L : ℝ → E) ((volume : Measure ℝ).restrict U) :=
     L.continuous.measurable.aemeasurable
   have hac := absolutelyContinuous_map_of_map_le (map_restrict_le_smul_restrict_of_mapsTo

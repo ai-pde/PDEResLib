@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Constancy
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
 
 /-!
 # Poincaré inequalities from an abstract compact embedding

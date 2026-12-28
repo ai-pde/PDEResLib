@@ -89,7 +89,7 @@ theorem exists_mem_frontier_dist_le {s : Set E} {y w : E} {t : ℝ} (ht : 0 ≤ 
       rwa [mem_preimage, h0] at this
   obtain ⟨r, hr⟩ := hfr
   refine ⟨γ r, hγ.frontier_preimage_subset s hr, ?_⟩
-  have hr1 := r.2
+  have hr1 := r.property
   calc ‖y - γ r‖ = |(r : ℝ)| * ‖w‖ := by simp [γ, norm_smul]
     _ ≤ t * ‖w‖ := by
         gcongr
@@ -249,7 +249,7 @@ theorem LipschitzAtlas.exists_mem_band (A : LipschitzAtlas Ω) {x z : E} (hz : z
       rw [← Real.dist_eq, dist_comm]
       refine ((A.lipschitzWith i).dist_le_mul _ _).trans ?_
       rw [dist_eq_norm]
-      exact mul_le_mul_of_nonneg_left hπ A.L.2
+      exact mul_le_mul_of_nonneg_left hπ A.L.val_nonneg
     have heq : c.ℓ x - c.g (π x) = (c.ℓ x - c.ℓ z) + (c.g (π z) - c.g (π x)) := by
       rw [hgz]; ring
     rw [mem_Icc, ← abs_le, heq]

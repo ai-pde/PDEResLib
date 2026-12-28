@@ -1,8 +1,6 @@
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import Mathlib.Analysis.Complex.OperatorNorm
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.BernsteinL2
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareL2
-import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 
 /-!
 # Directional derivatives of functions supported in a frequency ball
