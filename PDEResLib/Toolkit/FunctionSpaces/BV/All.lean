@@ -28,3 +28,4 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Interval
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Lipschitz
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Product
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Translation
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Slicing

@@ -6,10 +6,10 @@ import Mathlib.Topology.EMetricSpace.BoundedVariation
 /-!
 # `BV` functions on an interval
 
-On an open interval `Ω ⊆ ℝ` the total variation of `u ∈ BV(Ω; F)` is the smallest pointwise variation
-`eVariationOn` (Mathlib's `sup ∑ |v(xᵢ₊₁) - v(xᵢ)|`) of the functions `v = u` a.e. It is attained by
-the *good representative* `v(x) = c + Du((-∞, x])`, which is continuous from the right, and
-continuous at every point `x` which is not an atom of `|Du|`.
+On an open interval `Ω ⊆ ℝ` the total variation of `u ∈ BV(Ω; F)` is the smallest pointwise
+variation `eVariationOn` (Mathlib's `sup ∑ |v(xᵢ₊₁) - v(xᵢ)|`) of the functions `v = u` a.e. It is
+attained by the *good representative* `v(x) = c + Du((-∞, x])`, which is continuous from the right,
+and continuous at every point `x` which is not an atom of `|Du|`.
 
 ## Main definitions
 
@@ -258,7 +258,8 @@ theorem setIntegral_fderiv_smul_gradPrimitive (hu : MemBV volume Ω u) (φ : �
             · rw [indicator_of_notMem (show x ∉ Ici y from h),
                 indicator_of_notMem (show (x, y) ∉ A from h)]
           simp only [h2]
-          rw [integral_indicator measurableSet_Ici, integral_smul_const, integral_Ici_eq_integral_Ioi,
+          rw [integral_indicator measurableSet_Ici, integral_smul_const,
+            integral_Ici_eq_integral_Ioi,
             HasCompactSupport.integral_Ioi_deriv_eq hφ φ.hasCompactSupport]
   have h0 (x : ℝ) (hx : x ∉ Ω) : fderiv ℝ φ x e = 0 := by
     rw [image_eq_zero_of_notMem_tsupport fun h ↦

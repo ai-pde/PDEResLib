@@ -50,7 +50,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-! ### The variation is at most the integral of the perimeters -/
 
 /-- `ofReal (∫ h) ≤ ∫⁻ ofReal h`, for every real function `h`. -/
-private theorem ofReal_integral_le_lintegral_ofReal {X : Type*} [MeasurableSpace X] {ν : Measure X}
+theorem ofReal_integral_le_lintegral_ofReal {X : Type*} [MeasurableSpace X] {ν : Measure X}
     (h : X → ℝ) : ENNReal.ofReal (∫ x, h x ∂ν) ≤ ∫⁻ x, ENNReal.ofReal (h x) ∂ν := by
   by_cases hi : Integrable h ν
   · rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hi]

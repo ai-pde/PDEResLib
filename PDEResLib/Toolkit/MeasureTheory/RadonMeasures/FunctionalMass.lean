@@ -26,7 +26,8 @@ It is the restriction to open sets of a Borel measure on `E`, concentrated on `�
 * `PDEResLib.exists_finset_partition`: a finite smooth partition of unity on a compact set,
   subordinate to an open cover.
 * `PDEResLib.functionalMass_iUnion_le`: countable subadditivity.
-* `PDEResLib.functionalMeasure_apply_opens`: the measure of an open set is the mass of `L` on it.
+* `PDEResLib.functionalMeasure_apply_of_isOpen`: the measure of an open set is the mass of
+  `L` on it.
 * `PDEResLib.abs_apply_le_mul_functionalMeasure`: `|L Φ| ≤ C |L|(V)` if `|Φ| ≤ C` and
   `supp Φ ⊆ V`.
 * `PDEResLib.abs_apply_le_two_mul_integral`: `|L Φ| ≤ 2 ∫ |Φ| d|L|` if `|L|` is finite. (The

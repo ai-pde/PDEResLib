@@ -55,7 +55,8 @@ theorem MemBV.eLpNorm_comp_add_sub_le (hu : MemBV μ Ω u) {A : Set E} {h : E}
     have hmp : MeasurePreserving (fun x ↦ x + h) (μ.restrict ((fun x ↦ x + h) ⁻¹' Ω))
         (μ.restrict Ω) :=
       (measurePreserving_add_right μ h).restrict_preimage Ω.isOpen.measurableSet
-    exact (hw.comp_measurePreserving hmp).mono_measure (Measure.restrict_mono (fun x hx ↦ hA1 x hx) le_rfl)
+    exact (hw.comp_measurePreserving hmp).mono_measure
+      (Measure.restrict_mono (fun x hx ↦ hA1 x hx) le_rfl)
   have hres {w : E → F} (hw : AEStronglyMeasurable w (μ.restrict Ω)) :
       AEStronglyMeasurable w (μ.restrict A) := hw.mono_measure (Measure.restrict_mono hA0 le_rfl)
   have hle (n : ℕ) : eLpNorm (fun x ↦ u (x + h) - u x) 1 (μ.restrict A) ≤
