@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -69,8 +70,11 @@ theorem eLpNorm_top_schrodingerSolution_le {g : EuclideanSpace ℝ (Fin n) → �
   have hmeas : AEStronglyMeasurable (fun x ↦ schrodingerSolution g x t) volume := by
     have hk : Continuous fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) ↦
         Complex.exp (I * ((‖p.1 - p.2‖ ^ 2 : ℝ) : ℂ) / (4 * t)) := by fun_prop
-    exact ((hk.aestronglyMeasurable.mul
-      (hg.aestronglyMeasurable.comp_snd)).integral_prod_right').const_mul _
+    have hg' : AEStronglyMeasurable (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) ↦
+        g p.2) (volume.prod volume) :=
+      AEStronglyMeasurable.comp_snd (f := g) hg.aestronglyMeasurable
+    exact (AEStronglyMeasurable.integral_prod_right'
+      (hk.aestronglyMeasurable.mul hg')).const_mul _
   rw [eLpNorm_exponent_top hmeas]
   have hbound : ∀ x, ‖schrodingerSolution g x t‖ ≤
       (4 * Real.pi * |t|) ^ (-(n : ℝ) / 2) * ∫ y, ‖g y‖ :=

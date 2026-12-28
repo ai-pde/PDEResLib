@@ -338,7 +338,8 @@ theorem eLpNorm_mollify_le (φ : ContDiffBump (0 : Fin d → ℝ)) (hU : IsOpen 
         refine lintegral_mono fun x ↦ ?_
         exact ENNReal.rpow_le_rpow (hpt_bound x) (by positivity)
     _ ≤ ∫⁻ x, ‖f₀ x‖ₑ ^ p.toReal :=
-        lintegral_convolution_pow_le hpR hw_meas hF_meas hmass
+        lintegral_convolution_pow_le (w := fun z ↦ ‖φ.normed volume z‖ₑ) (F := fun t ↦ ‖f₀ t‖ₑ)
+          hpR hw_meas hF_meas hmass
     _ = ∫⁻ x, ‖extZ U f x‖ₑ ^ p.toReal := by
         refine lintegral_congr_ae (h_ae.mono fun x hx ↦ ?_)
         dsimp only
@@ -741,7 +742,10 @@ theorem eLpNorm_mollify_sub_le (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : Is
       _ = ENNReal.ofReal φb.rOut ^ (2:ℝ) * ∫⁻ x, ‖‖fderiv ℝ φ x‖‖ₑ ^ (2:ℝ) := by
           rw [lintegral_enorm_normed φb, mul_one]
   -- assemble the eLpNorms
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop),
+  have hdiff_meas : AEStronglyMeasurable (fun x ↦ mollify φb U f x - φ x) volume :=
+    ((extZ_aestronglyMeasurable hU.measurableSet f).convolution _
+      φb.continuous_normed.aestronglyMeasurable).sub hφcont.aestronglyMeasurable
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) hdiff_meas,
     eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
   have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
   rw [htwo]

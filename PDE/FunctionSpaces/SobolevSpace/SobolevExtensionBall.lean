@@ -970,7 +970,7 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
       have h4 := h3.comp_measurePreserving (measurePreserving_reflect_restrict i c (H' ∩ V))
       exact h4.const_mul a
     have h2 : MemLp (H'.indicator (fun y ↦ a * F (reflect i c y))) p (μU d V) := by
-      rw [memLp_indicator_iff_restrict hH'm, μU, Measure.restrict_restrict hH'm]
+      rw [memLp_indicator_iff_restrict hH'm.nullMeasurableSet, μU, Measure.restrict_restrict hH'm]
       exact h2'
     refine ⟨h1.add h2, ?_⟩
     have e1 : eLpNorm (H.indicator F) p (μU d V) = eLpNorm F p (μU d (V ∩ H)) := by
@@ -978,7 +978,7 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
       rfl
     have e2 : eLpNorm (H'.indicator (fun y ↦ a * F (reflect i c y))) p (μU d V)
         ≤ ENNReal.ofReal |a| * eLpNorm F p (μU d (V ∩ H)) := by
-      rw [eLpNorm_indicator_eq_eLpNorm_restrict hH'm, μU, Measure.restrict_restrict hH'm]
+      rw [eLpNorm_indicator_eq_eLpNorm_restrict hH'm.nullMeasurableSet, μU, Measure.restrict_restrict hH'm]
       have e3 : (fun y ↦ a * F (reflect i c y)) = a • (F ∘ reflect i c) := by
         funext y; simp
       have e4 := eLpNorm_const_smul a (F ∘ reflect i c) p (volume.restrict (H' ∩ V))
@@ -1106,8 +1106,9 @@ theorem isOpen_cubeHalf (k : ℕ) : IsOpen (cubeHalf d k) := by
   refine isOpen_iInter_of_finite fun j ↦ ?_
   split_ifs
   · exact isOpen_lt (continuous_abs.comp (continuous_apply j)) continuous_const
-  · exact (isOpen_lt continuous_const (continuous_apply (A := fun _ ↦ ℝ) j)).inter
-      (isOpen_lt (continuous_apply (A := fun _ ↦ ℝ) j) continuous_const)
+  · exact (isOpen_lt (f := fun _ ↦ (-1 : ℝ)) (g := fun x : Fin d → ℝ ↦ x j) continuous_const
+      (continuous_apply j)).inter (isOpen_lt (g := fun _ ↦ (3 : ℝ)) (f := fun x : Fin d → ℝ ↦ x j)
+        (continuous_apply j) continuous_const)
   · exact isOpen_lt (continuous_abs.comp (continuous_apply j)) continuous_const
 
 theorem cubeK_subset_ball (k : ℕ) : cubeK d k ⊆ Metric.ball (0 : Fin d → ℝ) 3 := by

@@ -81,7 +81,8 @@ theorem eLpNorm_convolution_normed_le (φ : ContDiffBump (0 : Fin d → ℝ))
         refine lintegral_mono fun x ↦ ?_
         exact ENNReal.rpow_le_rpow (hpt_bound x) (by positivity)
     _ ≤ ∫⁻ x, ‖g₀ x‖ₑ ^ p.toReal :=
-        lintegral_convolution_pow_le hpR hw_meas hF_meas hmass
+        lintegral_convolution_pow_le (w := fun z ↦ ‖φ.normed volume z‖ₑ) (F := fun t ↦ ‖g₀ t‖ₑ)
+          hpR hw_meas hF_meas hmass
     _ = ∫⁻ x, ‖g x‖ₑ ^ p.toReal := by
         refine lintegral_congr_ae (h_ae.mono fun x hx ↦ ?_)
         dsimp only
@@ -398,7 +399,7 @@ theorem tendsto_setIntegral_abs_mollify_sub (hU : IsOpen U) {f : (Fin d → ℝ)
   set h : (Fin d → ℝ) → ℝ := K'.indicator (extZ U f) with hhdef
   -- `h ∈ L¹(ℝᵈ)`
   have hh : MemLp h 1 volume := by
-    rw [hhdef, memLp_indicator_iff_restrict hK'c.isClosed.measurableSet, memLp_one_iff_integrable]
+    rw [hhdef, memLp_indicator_iff_restrict hK'c.isClosed.measurableSet.nullMeasurableSet, memLp_one_iff_integrable]
     have h1 : IntegrableOn (f : (Fin d → ℝ) → ℝ) K' volume :=
       hf.integrableOn_compact_subset hK'U hK'c
     exact h1.congr_fun (fun x hx ↦ (Set.indicator_of_mem (hK'U hx) _).symm)

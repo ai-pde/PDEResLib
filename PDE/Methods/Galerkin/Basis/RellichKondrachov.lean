@@ -376,8 +376,8 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
     have h3 : eLpNorm (fun t ↦ φb.normed volume (x - t)) 2 volume
         = eLpNorm (φb.normed volume) 2 volume := by
       rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
-          (φb.continuous_normed.comp (f := fun t ↦ x - t)
-            (continuous_const.sub continuous_id)).aestronglyMeasurable,
+          (show Continuous fun t ↦ φb.normed volume (x - t) from
+            φb.continuous_normed.comp (continuous_const.sub continuous_id)).aestronglyMeasurable,
         eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
           φb.continuous_normed.aestronglyMeasurable]
       congr 1
@@ -456,7 +456,7 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
   refine h4.congr fun j ↦ ?_
   dsimp only [Function.comp]
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
-    (((mollify_contDiff φb hU (Lp.memLp (y j)) (n := 1)).continuous).sub
+    (((mollify_contDiff φb hU (Lp.memLp (y j)) (n := 1)).continuous).fun_sub
       ((mollify_contDiff φb hU (Lp.memLp a) (n := 1)).continuous)).aestronglyMeasurable]
   have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
   rw [htwo]

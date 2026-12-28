@@ -141,13 +141,16 @@ theorem diffQuot_eq_integral_fderiv {φ : (Fin d → ℝ) → ℝ} (hφ : ContDi
   have hder : ∀ t : ℝ, HasDerivAt (fun s : ℝ ↦ φ (x + Pi.single k (s * h)))
       (h * fderiv ℝ φ (x + Pi.single k (t * h)) (Pi.single k 1)) t := by
     intro t
-    have h1 := (hφd (x + Pi.single k (t * h))).hasFDerivAt.comp_hasDerivAt
-      (f := fun s : ℝ ↦ x + Pi.single k (s * h)) t (hasDerivAt_add_single_mul (k := k) x h t)
+    have h1 : HasDerivAt (fun s : ℝ ↦ φ (x + Pi.single k (s * h)))
+        (fderiv ℝ φ (x + Pi.single k (t * h)) (Pi.single k h)) t := by
+      exact HasFDerivAt.comp_hasDerivAt (l := φ) (f := fun s : ℝ ↦ x + Pi.single k (s * h)) t
+        (hφd _).hasFDerivAt (hasDerivAt_add_single_mul (k := k) x h t)
     rw [single_eq_smul_single_one h, map_smul, smul_eq_mul] at h1
     exact h1
-  have hcont : Continuous fun t : ℝ ↦ h * fderiv ℝ φ (x + Pi.single k (t * h)) (Pi.single k 1) :=
-    continuous_const.mul (((hφ.continuous_fderiv one_ne_zero).comp
-      (f := fun t : ℝ ↦ x + Pi.single k (t * h)) (continuous_add_single_mul x h)).clm_apply continuous_const)
+  have hcont : Continuous fun t : ℝ ↦ h * fderiv ℝ φ (x + Pi.single k (t * h)) (Pi.single k 1) := by
+    have hs := continuous_add_single_mul (k := k) x h
+    have hc := (hφ.continuous_fderiv one_ne_zero).comp hs
+    exact continuous_const.fun_mul (hc.clm_apply continuous_const)
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := (0:ℝ)) (b := 1)
     (fun t _ ↦ hder t) (hcont.intervalIntegrable 0 1)
   simp only [one_mul, zero_mul, Pi.single_zero, add_zero] at hFTC
@@ -286,13 +289,15 @@ theorem locallyIntegrableOn_avgTranslate (hU : IsOpen U) (hinv : IsTranslationIn
       ((volume.restrict C).prod unitMeasure) := by
     refine ⟨(hv.comp_measurable (measurable_shear h)).aestronglyMeasurable, ?_⟩
     have hm : AEMeasurable (fun p : (Fin d → ℝ) × ℝ ↦ ‖v (p.1 + Pi.single k (p.2 * h))‖ₑ)
-        ((volume.restrict C).prod unitMeasure) := (hv.enorm.comp (measurable_shear h)).aemeasurable
+        ((volume.restrict C).prod unitMeasure) := by
+      have hs := measurable_shear (k := k) h
+      exact (hv.enorm.comp hs).aemeasurable
     rw [hasFiniteIntegral_iff_enorm, lintegral_prod_symm _ hm]
     calc ∫⁻ t, (∫⁻ x in C, ‖v (x + Pi.single k (t * h))‖ₑ) ∂unitMeasure
         ≤ ∫⁻ _t, (∫⁻ x in K, ‖v x‖ₑ) ∂unitMeasure := by
           refine lintegral_mono_ae ?_
           filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-          exact lintegral_restrict_comp_add_le hKc.measurableSet (Pi.single k (t * h))
+          exact lintegral_restrict_comp_add_le (F := fun x ↦ ‖v x‖ₑ) hKc.measurableSet (Pi.single k (t * h))
             (fun x hx ↦ ⟨(x, t), ⟨hx, Ioc_subset_Icc_self ht⟩, rfl⟩)
       _ = ∫⁻ x in K, ‖v x‖ₑ := by rw [lintegral_const, measure_univ, mul_one]
       _ < ⊤ := hasFiniteIntegral_iff_enorm.mp hvK.2
@@ -335,6 +340,7 @@ theorem integral_diffQuot_mul (hU : IsOpen U) (hinv : IsTranslationInvariant U k
 
 /-! ## The averaging formula -/
 
+set_option maxHeartbeats 800000 in
 /-- **Averaging formula for difference quotients.** If `v = ∂ₖu` weakly on the invariant open set
 `U`, then `D_k^h u (x) = ∫₀¹ v(x + t h eₖ) dt` for a.e. `x ∈ U`. -/
 theorem diffQuot_ae_eq_avgTranslate (hU : IsOpen U) (hinv : IsTranslationInvariant U k)
@@ -386,12 +392,13 @@ theorem diffQuot_ae_eq_avgTranslate (hU : IsOpen U) (hinv : IsTranslationInvaria
     have hint1 : Integrable (Function.uncurry fun (x : Fin d → ℝ) (t : ℝ) ↦
         u x * fderiv ℝ φ (x + Pi.single k (t * -h)) (Pi.single k 1))
         ((μU d U).prod unitMeasure) := by
-      show Integrable (fun p : (Fin d → ℝ) × ℝ ↦
-        u p.1 * fderiv ℝ φ (p.1 + Pi.single k (p.2 * -h)) (Pi.single k 1)) _
+      have hs := continuous_shear (k := k) (-h)
+      have hDs := (hDc.comp hs).stronglyMeasurable
       refine Integrable.mono' ((integrable_fst_prod_unit hw₁).norm.const_mul M) ?_ ?_
       · exact ((hu.comp_measurable measurable_fst).mul
-          (hDc.comp (f := fun p : (Fin d → ℝ) × ℝ ↦ p.1 + Pi.single k (p.2 * -h)) (continuous_shear (-h))).stronglyMeasurable).aestronglyMeasurable
+          hDs).aestronglyMeasurable
       · filter_upwards [ae_prod_snd_mem_Ioc (d := d) (U := U)] with p hp
+        simp only [Function.uncurry]
         by_cases hz : fderiv ℝ φ (p.1 + Pi.single k (p.2 * -h)) (Pi.single k 1) = 0
         · rw [hz, mul_zero, norm_zero]; positivity
         · have hmem : p.1 + Pi.single k (p.2 * -h) ∈ tsupport φ := by
@@ -456,7 +463,7 @@ theorem diffQuot_ae_eq_avgTranslate (hU : IsOpen U) (hinv : IsTranslationInvaria
             simp only [step4]
       _ = ∫ t, ∫ x, v (x + Pi.single k (t * h)) * φ x ∂(μU d U) ∂unitMeasure := by
             rw [integral_neg, neg_neg]; simp only [step5]
-      _ = ∫ x, ∫ t, v (x + Pi.single k (t * h)) * φ x ∂unitMeasure ∂(μU d U) := step6.symm
+      _ = ∫ x, ∫ t, v (x + Pi.single k (t * h)) * φ x ∂unitMeasure ∂(μU d U) := by rw [step6]
       _ = ∫ x, avgTranslate h k v x * φ x ∂(μU d U) := by simp only [step7]
   -- du Bois-Reymond
   have hzero : ∀ᵐ x ∂volume, x ∈ U → (diffQuot h k u - avgTranslate h k v) x = 0 := by
@@ -493,27 +500,31 @@ theorem lintegral_rpow_avgTranslate_le (hU : MeasurableSet U) (hinv : IsTranslat
     {v : (Fin d → ℝ) → ℝ} (hv : StronglyMeasurable v) (h : ℝ) {p : ℝ} (hp : 1 ≤ p) :
     ∫⁻ x, ‖avgTranslate h k v x‖ₑ ^ p ∂(μU d U) ≤ ∫⁻ x, ‖v x‖ₑ ^ p ∂(μU d U) := by
   have h1 : ∀ x, ‖avgTranslate h k v x‖ₑ ^ p
-      ≤ ∫⁻ t, ‖v (x + Pi.single k (t * h))‖ₑ ^ p ∂unitMeasure := fun x ↦
-    enorm_integral_rpow_le
-      (G := fun t ↦ v (x + Pi.single k (t * h)))
-      (hv.comp_measurable (g := fun t : ℝ ↦ x + Pi.single k (t * h))
-        (continuous_add_single_mul x h).measurable).aestronglyMeasurable hp
+      ≤ ∫⁻ t, ‖v (x + Pi.single k (t * h))‖ₑ ^ p ∂unitMeasure := by
+    intro x
+    have hs := (continuous_add_single_mul (k := k) x h).measurable
+    have hvs : AEStronglyMeasurable (fun t : ℝ ↦ v (x + Pi.single k (t * h))) unitMeasure :=
+      (hv.comp_measurable hs).aestronglyMeasurable
+    exact enorm_integral_rpow_le hvs hp
   have hm : AEMeasurable (fun q : (Fin d → ℝ) × ℝ ↦ ‖v (q.1 + Pi.single k (q.2 * h))‖ₑ ^ p)
-      ((μU d U).prod unitMeasure) :=
-    ((hv.enorm.pow_const p).comp (f := fun q : (Fin d → ℝ) × ℝ ↦ q.1 + Pi.single k (q.2 * h))
-      (measurable_shear h)).aemeasurable
-  calc ∫⁻ x, ‖avgTranslate h k v x‖ₑ ^ p ∂(μU d U)
-      ≤ ∫⁻ x, ∫⁻ t, ‖v (x + Pi.single k (t * h))‖ₑ ^ p ∂unitMeasure ∂(μU d U) := lintegral_mono h1
-    _ = ∫⁻ q, ‖v (q.1 + Pi.single k (q.2 * h))‖ₑ ^ p ∂((μU d U).prod unitMeasure) :=
-        (lintegral_prod _ hm).symm
-    _ = ∫⁻ x, ‖v x‖ₑ ^ p ∂(μU d U) :=
-        lintegral_shear hU hinv h (F := fun x ↦ ‖v x‖ₑ ^ p) (hv.enorm.pow_const p)
+      ((μU d U).prod unitMeasure) := by
+    have hs := measurable_shear (k := k) h
+    exact ((hv.enorm.pow_const p).comp hs).aemeasurable
+  have h2 : ∫⁻ q, ‖v (q.1 + Pi.single k (q.2 * h))‖ₑ ^ p ∂((μU d U).prod unitMeasure)
+      = ∫⁻ x, ∫⁻ t, ‖v (x + Pi.single k (t * h))‖ₑ ^ p ∂unitMeasure ∂(μU d U) :=
+    lintegral_prod _ hm
+  have h3 : ∫⁻ q, ‖v (q.1 + Pi.single k (q.2 * h))‖ₑ ^ p ∂((μU d U).prod unitMeasure)
+      = ∫⁻ x, ‖v x‖ₑ ^ p ∂(μU d U) :=
+    lintegral_shear hU hinv h (F := fun x ↦ ‖v x‖ₑ ^ p) (hv.enorm.pow_const p)
+  rw [← h3, h2]
+  exact lintegral_mono h1
 
 /-- The average of a strongly measurable function is strongly measurable. -/
 theorem stronglyMeasurable_avgTranslate {v : (Fin d → ℝ) → ℝ} (hv : StronglyMeasurable v) (h : ℝ) :
-    StronglyMeasurable (avgTranslate h k v) :=
-  StronglyMeasurable.integral_prod_right (f := fun (x : Fin d → ℝ) (t : ℝ) ↦
-    v (x + Pi.single k (t * h))) (hv.comp_measurable (measurable_shear h))
+    StronglyMeasurable (avgTranslate h k v) := by
+  have hs := measurable_shear (k := k) h
+  have hvs := hv.comp_measurable hs
+  exact hvs.integral_prod_right'
 
 /-- **`L^p` bound for the average**: `‖∫₀¹ v(· + t h eₖ) dt‖_{L^p(U)} ≤ ‖v‖_{L^p(U)}`. -/
 theorem eLpNorm_avgTranslate_le (hU : MeasurableSet U) (hinv : IsTranslationInvariant U k)
@@ -644,8 +655,9 @@ theorem tendsto_eLpNorm_avgTranslate_sub (hU : IsOpen U) (hinv : IsTranslationIn
       _ = ε ^ p.toReal := by rw [lintegral_const, measure_univ, mul_one]
   have hbound : ∫⁻ x, ‖avgTranslate h k v x - v x‖ₑ ^ p.toReal ∂(μU d U) ≤ ε ^ p.toReal :=
     hb1.trans (hb2 ▸ hb3)
-  rw [eLpNorm_eq_eLpNorm' hp0 hpt
-    ((stronglyMeasurable_avgTranslate hv h).sub hv).aestronglyMeasurable, eLpNorm'_eq_lintegral_enorm]
+  have hsm : AEStronglyMeasurable (fun x ↦ avgTranslate h k v x - v x) (μU d U) :=
+    ((stronglyMeasurable_avgTranslate (k := k) hv h).sub hv).aestronglyMeasurable
+  rw [eLpNorm_eq_eLpNorm' hp0 hpt hsm, eLpNorm'_eq_lintegral_enorm]
   calc (∫⁻ x, ‖avgTranslate h k v x - v x‖ₑ ^ p.toReal ∂(μU d U)) ^ (1 / p.toReal)
       ≤ (ε ^ p.toReal) ^ (1 / p.toReal) := ENNReal.rpow_le_rpow hbound (by positivity)
     _ = ε := by rw [← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne', ENNReal.rpow_one]

@@ -407,7 +407,10 @@ variable {s : ℝ}
 theorem memLp_fourier_of_integrable {g : V → ℂ} (hg : Integrable g)
     (h : HsMultiplication.hsENormSqFn s g < ⊤) : MemLp (𝓕 g) 2 (hsMeasure V s) := by
   refine ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_)
-  rw [eLpNorm_two_hsMeasure _ (Real.fourier_continuous hg).aestronglyMeasurable]
+  have hcont : Continuous (𝓕 g) :=
+    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+      (L := innerₗ V) continuous_inner hg
+  rw [eLpNorm_two_hsMeasure _ hcont.aestronglyMeasurable]
   exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h.ne
 
 /-- The element `𝓕g ∈ Hˢ(V)` of an integrable function `g` with finite Fourier-side `Hˢ` norm

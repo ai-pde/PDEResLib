@@ -177,7 +177,6 @@ private lemma subst_integral_mul' (g : ℝ → ℝ) (ρ : ℝ) :
   simp only [mul_zero, mul_one, smul_eq_mul] at h; exact h
 
 -- Pointwise LHS: ‖ρσ‖ * ∫₀¹ F(tρσ) dt = ∫₀^ρ F(sσ) ds  (for ρ ≥ 0)
-set_option maxHeartbeats 800000 in
 private lemma pointwise_LHS_eq {F : E → ℝ} (σ : sphere (0 : E) 1) (ρ : ℝ) (hρ : 0 ≤ ρ) :
     ‖ρ • (σ : E)‖ * ∫ t in (0:ℝ)..1, F (t • (ρ • (σ : E))) =
       ∫ s in (0:ℝ)..ρ, F (s • (σ : E)) := by
@@ -185,10 +184,12 @@ private lemma pointwise_LHS_eq {F : E → ℝ} (σ : sphere (0 : E) 1) (ρ : ℝ
   · rw [← hρ0, zero_smul, norm_zero, zero_mul, intervalIntegral.integral_same]
   have hσ : ‖(σ : E)‖ = 1 := mem_sphere_zero_iff_norm.mp σ.2
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos hρ_pos, hσ, mul_one]
-  have hpt : ∀ t : ℝ, F (t • ρ • (σ : E)) = F ((ρ * t) • (σ : E)) :=
-    fun t ↦ by rw [smul_smul, mul_comm t ρ]
-  simp only [hpt]
-  exact subst_integral_mul' (fun s ↦ F (s • ↑σ)) ρ
+  have h := subst_integral_mul' (fun s ↦ F (s • (σ : E))) ρ
+  rw [← h]
+  congr 1
+  refine intervalIntegral.integral_congr fun t _ ↦ ?_
+  show F (t • ρ • (σ : E)) = F ((ρ * t) • (σ : E))
+  rw [smul_smul, mul_comm t ρ]
 
 -- Polar decomposition for continuous f on a ball
 set_option maxHeartbeats 6400000 in

@@ -23,9 +23,11 @@ lemma integral_sphere_change_vars (x₀ : E) (r : ℝ) (hr : 0 < r) (u : E → �
     exact ⟨fun a ↦ mul_left_cancel₀ hr.ne' (by rw [mul_one]; rwa [norm_smul, Real.norm_of_nonneg hr.le] at a), fun a ↦ by rw [norm_smul, Real.norm_of_nonneg hr.le, a, mul_one]⟩
 
   have h_measure_scale : MeasureTheory.Measure.map e_affine surfaceArea = (ENNReal.ofReal ((r^2)⁻¹)) • surfaceArea := by
-    change MeasureTheory.Measure.map (e_trans ∘ e_scale) surfaceArea = _
-    rw [← MeasureTheory.Measure.map_map (g := e_trans) (f := e_scale)
-      e_trans.continuous.measurable e_scale.continuous.measurable]
+    have h_comp : MeasureTheory.Measure.map e_affine surfaceArea =
+        MeasureTheory.Measure.map e_trans (MeasureTheory.Measure.map e_scale surfaceArea) :=
+      (MeasureTheory.Measure.map_map (g := e_trans) (f := e_scale)
+        e_trans.continuous.measurable e_scale.continuous.measurable).symm
+    rw [h_comp]
     have h_map_scale : MeasureTheory.Measure.map e_scale surfaceArea = (ENNReal.ofReal ((r^2)⁻¹)) • surfaceArea := by
       ext s hs
       rw [MeasureTheory.Measure.map_apply e_scale.continuous.measurable hs, MeasureTheory.Measure.smul_apply]
@@ -45,7 +47,7 @@ lemma integral_sphere_change_vars (x₀ : E) (r : ℝ) (hr : 0 < r) (u : E → �
       rw [nnnorm_of_nonneg (inv_nonneg.mpr hr.le), ENNReal.ofReal_inv_of_pos (pow_pos hr 2),
         ENNReal.ofReal_pow hr.le, ENNReal.ofReal_eq_coe_nnreal hr.le]
       rw [ENNReal.inv_pow]
-      rw [← ENNReal.coe_inv (fun h ↦ hr.ne' (congrArg NNReal.toReal h))]
+      rw [← ENNReal.coe_inv (fun h ↦ hr.ne' (by simpa using congrArg NNReal.toReal h))]
       congr 1
     have h_map_trans : MeasureTheory.Measure.map e_trans surfaceArea = surfaceArea := by
       unfold surfaceArea
@@ -53,7 +55,8 @@ lemma integral_sphere_change_vars (x₀ : E) (r : ℝ) (hr : 0 < r) (u : E → �
       have h := (isometry_add_right x₀).map_euclideanHausdorffMeasure (d := 2)
       rw [Set.range_eq_univ.mpr h_surj, MeasureTheory.Measure.restrict_univ] at h
       exact h
-    rw [h_map_scale, MeasureTheory.Measure.map_smul, h_map_trans]
+    rw [h_map_scale, MeasureTheory.Measure.map_smul _ e_trans.continuous.measurable.aemeasurable,
+      h_map_trans]
 
   have h_cov : ∫ (x : E) in sphere x₀ r, u x ∂(MeasureTheory.Measure.map e_affine surfaceArea) = ∫ (y : E) in e_affine ⁻¹' (sphere x₀ r), u (e_affine y) ∂surfaceArea := by
     rw [MeasureTheory.Measure.restrict_map e_affine.measurableEmbedding.measurable isClosed_sphere.measurableSet, e_affine.measurableEmbedding.integral_map]
@@ -390,7 +393,8 @@ lemma integral_upperHalfBall_fubini_1 (m : ℕ) (R : ℝ) (hR : 0 < R)
       have h_zero_fun : (fun h ↦ g (z, h)) = 0 := by
         ext h
         change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))}.indicator (fun p ↦ f (WithLp.toLp 2 p)) (z, h) = 0
-        exact Set.indicator_of_notMem (fun h_mem ↦ hz h_mem.1) _
+        refine Set.indicator_of_notMem (s := {p | _ ∧ _}) ?_ _
+        exact fun h_mem ↦ hz h_mem.1
       rw [h_zero_fun]
       exact lintegral_zero
     exact h_zero_int
@@ -472,7 +476,8 @@ lemma integral_upperHalfBall_fubini_swap (m : ℕ) (R : ℝ)
       have h_zero_int : ∫⁻ r, {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R}.indicator G (z, r) ∂volume = 0 := by
         have h_zero_fun : (fun r ↦ {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R}.indicator G (z, r)) = 0 := by
           ext r
-          exact Set.indicator_of_notMem (fun h_mem ↦ hz h_mem.1) _
+          refine Set.indicator_of_notMem (s := {p | _ ∧ _}) ?_ _
+          exact fun h_mem ↦ hz h_mem.1
         rw [h_zero_fun]
         exact lintegral_zero
       exact h_zero_int.symm
@@ -496,7 +501,8 @@ lemma integral_upperHalfBall_fubini_swap (m : ℕ) (R : ℝ)
       have h_zero_int : ∫⁻ z, {p : GeneralizedGraphFull.EM m × ℝ | p.2 ∈ Set.Ioo 0 R ∧ p.1 ∈ baseBall m p.2}.indicator G (z, r) ∂volume = 0 := by
         have h_zero_fun : (fun z ↦ {p : GeneralizedGraphFull.EM m × ℝ | p.2 ∈ Set.Ioo 0 R ∧ p.1 ∈ baseBall m p.2}.indicator G (z, r)) = 0 := by
           ext z
-          exact Set.indicator_of_notMem (fun h_mem ↦ hr h_mem.1) _
+          refine Set.indicator_of_notMem (s := {p | _ ∧ _}) ?_ _
+          exact fun h_mem ↦ hr h_mem.1
         rw [h_zero_fun]
         exact lintegral_zero
       exact h_zero_int.symm
@@ -1023,7 +1029,9 @@ lemma measurable_surface_integral_upperHemisphere (m : ℕ) (hm : 0 < m)
         by_cases hz : z ∈ baseBall m r
         · rw [Set.indicator_of_mem (by exact ⟨hz, hr⟩), Set.indicator_of_mem hz]
           rfl
-        · rw [Set.indicator_of_notMem (fun h ↦ hz h.1), Set.indicator_of_notMem hz]
+        · rw [Set.indicator_of_notMem hz]
+          refine Set.indicator_of_notMem (s := {p | _ ∧ _}) ?_ _
+          exact fun h ↦ hz h.1
       have h_meas_base : MeasurableSet (baseBall m r) := Metric.isOpen_ball.measurableSet
       have hG_eq : ∫⁻ z, G (z, r) ∂volume = ∫⁻ z in baseBall m r, f (GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) z) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2)) ∂volume := by
         rw [h_ind]
@@ -1107,7 +1115,9 @@ lemma measurable_surface_integral_lowerHemisphere (m : ℕ) (hm : 0 < m)
         by_cases hz : z ∈ baseBall m r
         · rw [Set.indicator_of_mem (by exact ⟨hz, hr⟩), Set.indicator_of_mem hz]
           rfl
-        · rw [Set.indicator_of_notMem (fun h ↦ hz h.1), Set.indicator_of_notMem hz]
+        · rw [Set.indicator_of_notMem hz]
+          refine Set.indicator_of_notMem (s := {p | _ ∧ _}) ?_ _
+          exact fun h ↦ hz h.1
       have h_meas_base : MeasurableSet (baseBall m r) := Metric.isOpen_ball.measurableSet
       have hG_eq : ∫⁻ z, G (z, r) ∂volume = ∫⁻ z in baseBall m r, f (GeneralizedGraphFull.graphMap (lowerHemisphereGraph m r) z) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2)) ∂volume := by
         rw [h_ind]

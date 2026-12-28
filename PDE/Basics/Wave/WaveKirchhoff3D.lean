@@ -365,13 +365,24 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
     -- Get bound from compactness of image
     obtain ⟨C, hC⟩ := @IsCompact.isBounded _ ContinuousLinearMap.toPseudoMetricSpace
       _ (hSK_compact.image h_deriv_joint) |>.subset_closedBall 0
-    refine hasFDerivAt_integral_of_dominated_of_fderiv_le
-      (F := fun q' ω ↦ R ω (Ψ (x₀ + q'.1 • ω, q'.2)))
-      (F' := fun q' ω ↦ (R ω).comp ((fderiv ℝ Ψ (x₀ + q'.1 • ω, q'.2)).comp (sphereSlope ω)))
-      (bound := fun _ ↦ C)
+    -- Name the two integrands, so that Lean does not unfold them while matching.
+    obtain ⟨F₁, hF₁⟩ : ∃ F₁ : ℝ × ℝ → EuclideanSpace ℝ (Fin 3) → ((ℝ × ℝ) →L[ℝ] ℝ),
+      F₁ = fun q' ω ↦ R ω (Ψ (x₀ + q'.1 • ω, q'.2)) := ⟨_, rfl⟩
+    obtain ⟨F₂, hF₂⟩ : ∃ F₂ : ℝ × ℝ → EuclideanSpace ℝ (Fin 3) →
+        ((ℝ × ℝ) →L[ℝ] ((ℝ × ℝ) →L[ℝ] ℝ)),
+      F₂ = fun q' ω ↦ (R ω).comp ((fderiv ℝ Ψ (x₀ + q'.1 • ω, q'.2)).comp (sphereSlope ω)) :=
+      ⟨_, rfl⟩
+    suffices key : HasFDerivAt (fun q' : ℝ × ℝ ↦ ∫ ω, F₁ q' ω ∂(surfaceArea.restrict S))
+        (∫ ω, F₂ q ω ∂(surfaceArea.restrict S)) q by
+      subst hF₁ hF₂
+      exact key
+    refine hasFDerivAt_integral_of_dominated_of_fderiv_le (μ := surfaceArea.restrict S)
+      (F := F₁) (F' := F₂) (bound := fun _ ↦ C)
       (Metric.ball_mem_nhds q one_pos) ?_ ?_ ?_ ?_ ?_ ?_
-    · exact Eventually.of_forall fun q' ↦ (hslice_F' q').aestronglyMeasurable
-    · -- Integrability at base point
+    · subst hF₁ hF₂
+      exact Eventually.of_forall fun q' ↦ (hslice_F' q').aestronglyMeasurable
+    · subst hF₁ hF₂
+      -- Integrability at base point
       obtain ⟨C₀, hC₀⟩ := @IsCompact.isBounded _ ContinuousLinearMap.toPseudoMetricSpace
         _ ((isCompact_sphere (0 : EuclideanSpace ℝ (Fin 3)) 1).image (hslice_F' q))
         |>.subset_closedBall 0
@@ -379,13 +390,16 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
         (by filter_upwards [ae_restrict_mem Metric.isClosed_sphere.measurableSet] with ω hω
             have := hC₀ (Set.mem_image_of_mem _ hω)
             rwa [Metric.mem_closedBall, dist_zero_right] at this)
-    · exact (hslice_F''_cont q).aestronglyMeasurable
-    · filter_upwards [ae_restrict_mem Metric.isClosed_sphere.measurableSet] with ω hω q' hq'
+    · subst hF₁ hF₂
+      exact (hslice_F''_cont q).aestronglyMeasurable
+    · subst hF₁ hF₂
+      filter_upwards [ae_restrict_mem Metric.isClosed_sphere.measurableSet] with ω hω q' hq'
       have hmem := hC (Set.mem_image_of_mem _ (show (ω, q') ∈ S ×ˢ (Metric.closedBall q 1 : Set (ℝ × ℝ))
         from ⟨hω, Metric.mem_closedBall.mpr (Metric.mem_ball.mp hq').le⟩))
       rwa [Metric.mem_closedBall, dist_zero_right] at hmem
     · exact MeasureTheory.integrable_const C
-    · exact Eventually.of_forall fun ω q' _ ↦ hPt_F' ω q'
+    · subst hF₁ hF₂
+      exact Eventually.of_forall fun ω q' _ ↦ hPt_F' ω q'
 
 end ParametricRegularity
 

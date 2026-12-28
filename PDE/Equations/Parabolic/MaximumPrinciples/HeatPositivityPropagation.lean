@@ -250,7 +250,7 @@ theorem positivity_propagation (hn : 0 < n) {x₁ : E n} {r R : ℝ} (hr : 0 < r
   have h₁_cont : ContinuousOn (fun p : E n × ℝ ↦ u₁ p.1 p.2) (closure (ball x₁ R) ×ˢ Icc 0 T) := by
     have : ContinuousOn (fun p : E n × ℝ ↦ η * (P p.1 p.2 - c)) (closure (ball x₁ R) ×ˢ Icc 0 T) :=
       continuousOn_const.fun_mul
-        ((hPcont.mono fun p hp ↦ ⟨trivial, (mem_prod.1 hp).2.1⟩).fun_sub continuousOn_const)
+        ((hPcont.mono fun p hp ↦ ⟨trivial, (mem_Icc.1 (mem_prod.1 hp).2).1⟩).fun_sub continuousOn_const)
     exact this
   have h₂_cont : ContinuousOn (fun p : E n × ℝ ↦ u₂ p.1 p.2) (closure (ball x₁ R) ×ˢ Icc 0 T) := by
     rw [hclos]

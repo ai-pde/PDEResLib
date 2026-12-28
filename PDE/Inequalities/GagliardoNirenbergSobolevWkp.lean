@@ -145,12 +145,12 @@ theorem tendsto_eLpNorm_of_tendsto_sub {α : Type*} [MeasurableSpace α] {μ : M
     Tendsto (fun j ↦ eLpNorm (f j) p μ) atTop (𝓝 (eLpNorm g p μ)) := by
   have hup : ∀ j, eLpNorm (f j) p μ ≤ eLpNorm (f j - g) p μ + eLpNorm g p μ := by
     intro j
-    have := eLpNorm_add_le hp
+    have := eLpNorm_add_le (μ := μ) (f := f j - g) (g := g) hp
     rwa [sub_add_cancel] at this
   have hlow : ∀ j, eLpNorm g p μ - eLpNorm (f j - g) p μ ≤ eLpNorm (f j) p μ := by
     intro j
     rw [tsub_le_iff_right]
-    have := eLpNorm_add_le hp
+    have := eLpNorm_add_le (μ := μ) (f := f j) (g := g - f j) hp
     rwa [add_sub_cancel, eLpNorm_sub_comm] at this
   have h1 : Tendsto (fun j ↦ eLpNorm g p μ - eLpNorm (f j - g) p μ) atTop
       (𝓝 (eLpNorm g p μ)) := by

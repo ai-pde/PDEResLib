@@ -232,6 +232,8 @@ private lemma bdd_seq_step5_assemble
     exact (HilbertBasis.coe_mk hb_ortho hb_dense.ge ▸ rfl : b i = B i)
   · rw [LinearIsometryEquiv.norm_map]
     refine lp.norm_le_of_forall_sum_le (h_p2 ▸ (by norm_num : (0 : ℝ) < 2)) hC_nn fun s ↦ ?_
+    have h_coe : ∀ i, c_lp i = c i := fun _ ↦ rfl
+    simp only [h_coe]
     rw [h_p2, Finset.sum_congr rfl (fun i _ ↦ h_pow2 (c i)),
         ← Real.norm_of_nonneg hC_nn, h_pow2 C]
     exact h_c_sum_le s
@@ -285,6 +287,7 @@ private lemma bdd_seq_step6_weak_conv
       exact LinearIsometryEquiv.apply_symm_apply _ _
     have h_inner_form : inner ℝ (B i) a = c i := by
       rw [← B.repr_apply_apply a i, h_repr_a]
+      rfl
     have h_B_eq_b : (B : ℕ → H) i = b i := by
       rw [HilbertBasis.coe_mk hb_ortho hb_dense.ge]
     rw [h_B_eq_b] at h_inner_form

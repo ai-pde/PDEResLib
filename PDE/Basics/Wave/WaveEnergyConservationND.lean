@@ -454,10 +454,10 @@ theorem hasDerivAt_energy (hu : IsSmoothWaveSolutionND a u) {t : ℝ} (ht : 0 < 
       2 * deriv (u p.1) p.2 * deriv (fun τ ↦ deriv (u p.1) τ) p.2 +
       a ^ 2 * (⟪gradient (fun y ↦ u y p.2) p.1, gradient (fun y ↦ deriv (u y) p.2) p.1⟫_ℝ +
                ⟪gradient (fun y ↦ deriv (u y) p.2) p.1, gradient (fun y ↦ u y p.2) p.1⟫_ℝ))
-    exact ((continuous_const.mul (continuous_ut_joint hu)).mul (continuous_utt_joint hu)).add
-      (continuous_const.mul
-        ((continuous_inner.comp ((continuous_grad_joint hu).prodMk (continuous_gradt_joint hu))).add
-         (continuous_inner.comp ((continuous_gradt_joint hu).prodMk (continuous_grad_joint hu)))))
+    exact ((continuous_const.fun_mul (continuous_ut_joint hu)).fun_mul (continuous_utt_joint hu)).fun_add
+      (continuous_const.fun_mul
+        (((continuous_grad_joint hu).inner (𝕜 := ℝ) (continuous_gradt_joint hu)).fun_add
+         ((continuous_gradt_joint hu).inner (𝕜 := ℝ) (continuous_grad_joint hu))))
   -- === BOUND FROM COMPACTNESS ===
   have hball_Icc : ∀ s ∈ s₀, s ∈ Icc (t - δ) (t + δ) := by
     intro s hs; rw [Metric.mem_ball, Real.dist_eq] at hs
@@ -526,14 +526,14 @@ theorem hasDerivAt_energy (hu : IsSmoothWaveSolutionND a u) {t : ℝ} (ht : 0 < 
       ![(stdOrthonormalBasis ℝ (E' n)) i, (stdOrthonormalBasis ℝ (E' n)) i]).continuous.comp
       ((hu.slice_contDiff t).continuous_iteratedFDeriv (WithTop.coe_le_coe.mpr le_top))
   have h_gradt_slice_cont : Continuous (fun x ↦ gradient (fun y ↦ deriv (u y) t) x) :=
-    (continuous_gradt_joint hu).comp (continuous_id.prodMk continuous_const)
+    (continuous_gradt_joint hu).comp (f := fun x ↦ (x, t)) (continuous_id.prodMk continuous_const)
   have h_int_mul : Integrable (fun x ↦ deriv (u x) t * Δ (fun y ↦ u y t) x) :=
-    ((hu.slice_deriv_contDiff t).continuous.mul h_lap_cont).integrable_of_hasCompactSupport
+    ((hu.slice_deriv_contDiff t).continuous.fun_mul h_lap_cont).integrable_of_hasCompactSupport
       ((hu.slice_deriv_hasCompactSupport ht.le).mul_right)
   have h_int_inner : Integrable (fun x ↦
       ⟪gradient (fun y ↦ deriv (u y) t) x, gradient (fun y ↦ u y t) x⟫_ℝ) :=
-    (continuous_inner.comp (h_gradt_slice_cont.prodMk
-      (h_grad_slice_cont t))).integrable_of_hasCompactSupport (by
+    (h_gradt_slice_cont.inner (𝕜 := ℝ)
+      (h_grad_slice_cont t)).integrable_of_hasCompactSupport (by
         apply (HasCompactSupport.fderiv (𝕜 := ℝ) (hu.slice_deriv_hasCompactSupport ht.le)).mono
         intro x hx
         simp only [Function.mem_support, ne_eq] at hx ⊢

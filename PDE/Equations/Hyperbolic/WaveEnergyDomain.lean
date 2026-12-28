@@ -242,6 +242,16 @@ theorem hasDerivAt_waveEnergy (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   rw [hbdry] at hG
   exact hasDerivAt_waveEnergy_green hΩ hb hO hΩO hu ht hd hG
 
+/-- Pointwise estimate behind the Gronwall step: if `|v| ≤ K` then
+`-2 v a b + 2 a b ≤ (2K + 2)(a² + b² + g²)`. -/
+private lemma energy_pointwise_bound {K v : ℝ} (h1 : -K ≤ v) (h2 : v ≤ K) (a b g : ℝ) :
+    -2 * (v * a) * b + 2 * a * b ≤ (2 * K + 2) * (a ^ 2 + (b ^ 2 + g ^ 2)) := by
+  have hK : 0 ≤ K := by linarith
+  nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ K + v) (sq_nonneg (a + b)),
+    mul_nonneg (by linarith : (0 : ℝ) ≤ K + 2 - v) (sq_nonneg (a - b)),
+    mul_nonneg hK (sq_nonneg g), mul_nonneg hK (sq_nonneg a), mul_nonneg hK (sq_nonneg b),
+    sq_nonneg a, sq_nonneg b, sq_nonneg g]
+
 set_option maxHeartbeats 800000 in
 /-- **Uniqueness for the Dirichlet wave problem** `u_tt − Δu = f`, `u = g` on `∂Ω`, given data. -/
 theorem wave_dirichlet_unique (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBounded Ω)
@@ -462,6 +472,7 @@ theorem damped_wave_dirichlet_unique (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBoun
     exact sub_eq_zero.mp (hw.bc x hxf t ht)
 
 
+set_option maxHeartbeats 800000 in
 /-- **Uniqueness for the wave equation with a bounded potential**: two solutions of
 `u_tt − Δu + V(x)u = f` with the same Dirichlet (zero) lateral data and the same Cauchy data agree.
 Proof: for the difference `w`, `G = E(w) + ½∫w²` satisfies `G' ≤ C G` (energy identity plus
@@ -645,7 +656,7 @@ theorem wave_potential_dirichlet_unique (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsB
       -- ≤ C(w² + w_t² + ‖∇w‖²) since C = 2K+2 ≥ K+1
       -- Integrability helpers
       have cgradcl : ContinuousOn (fun x ↦ gradient (fun y ↦ w y t) x) (closure Ω) :=
-        hw.grad_cont.comp ((continuous_id.prodMk continuous_const).continuousOn)
+        hw.grad_cont.comp (f := fun x : EN m ↦ (x, t)) ((continuous_id.prodMk continuous_const).continuousOn)
           (fun _ hx ↦ mk_mem_prod hx ht.le)
       -- Pointwise bound: G' ≤ C * ∫ (w² + w_t² + ‖∇w‖²) = C * G
       -- First show G' ≤ ∫ C * (w² + w_t² + ‖∇w‖²)
@@ -656,11 +667,7 @@ theorem wave_potential_dirichlet_unique (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsB
         have hVK : |V x| ≤ K := hK x (subset_closure hx)
         have hVle : V x ≤ K := le_trans (le_abs_self _) hVK
         have hVge : -(K : ℝ) ≤ V x := by linarith [neg_le_of_abs_le hVK]
-        -- Expand: -2Vwwt + 2wwt ≤ 2(K+1)|w||wt| ≤ (K+1)(w²+wt²) ≤ C(w²+wt²+grad²)
-        have h_amgm := sq_nonneg (w x t - deriv (w x) t)
-        have h_amgm2 := sq_nonneg (w x t + deriv (w x) t)
-        have h_grad := sq_nonneg ‖gradient (fun y ↦ w y t) x‖
-        nlinarith
+        exact energy_pointwise_bound hVge hVle _ _ _
       -- G' t = (2∫ wt(wtt - Δw)) + (∫ 2 w wt)
       --      = (-2∫ V w wt) + (∫ 2 w wt)   by hE'eq
       -- Rewrite G' using the PDE
@@ -678,18 +685,18 @@ theorem wave_potential_dirichlet_unique (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsB
           rw [hwpde x hx t ht]; ring
         rw [h1, ← integral_add
           (intCl (show ContinuousOn (fun x ↦ -2 * (V x * w x t) * deriv (w x) t) (closure Ω) from
-            ((continuousOn_const.mul (cVcl.mul cwcl)).mul cut)))
+            ((continuousOn_const.fun_mul (cVcl.fun_mul cwcl)).fun_mul cut)))
           (intCl (show ContinuousOn (fun x ↦ 2 * w x t * deriv (w x) t) (closure Ω) from
-            (continuousOn_const.mul cwcl).mul cut))]
+            (continuousOn_const.fun_mul cwcl).fun_mul cut))]
       rw [hG'rw]
       -- Now show ∫ pointwise ≤ C * G
       have hint_lhs : IntegrableOn
           (fun x ↦ -2 * (V x * w x t) * deriv (w x) t + 2 * w x t * deriv (w x) t) Ω :=
-        intCl (((continuousOn_const.mul (cVcl.mul cwcl)).mul cut).add
-          ((continuousOn_const.mul cwcl).mul cut))
+        intCl (((continuousOn_const.fun_mul (cVcl.fun_mul cwcl)).fun_mul cut).add
+          ((continuousOn_const.fun_mul cwcl).fun_mul cut))
       have hint_rhs : IntegrableOn
           (fun x ↦ C * (w x t ^ 2 + (deriv (w x) t ^ 2 + ‖gradient (fun y ↦ w y t) x‖ ^ 2))) Ω :=
-        intCl (continuousOn_const.mul ((cwcl.pow 2).add ((cut.pow 2).add (cgradcl.norm.pow 2))))
+        intCl (continuousOn_const.fun_mul ((cwcl.fun_pow 2).fun_add ((cut.fun_pow 2).fun_add (cgradcl.norm.fun_pow 2))))
       calc ∫ x in Ω, (-2 * (V x * w x t) * deriv (w x) t + 2 * w x t * deriv (w x) t)
           ≤ ∫ x in Ω, C * (w x t ^ 2 + (deriv (w x) t ^ 2 + ‖gradient (fun y ↦ w y t) x‖ ^ 2)) :=
             setIntegral_mono_on hint_lhs hint_rhs hΩ.measurableSet hpw
@@ -698,8 +705,8 @@ theorem wave_potential_dirichlet_unique (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsB
         _ = C * G t := by
             congr 1
             simp only [hG_def, waveEnergy]
-            have h1 := integral_add (intCl (cwcl.pow 2))
-              (intCl ((cut.pow 2).add (cgradcl.norm.pow 2)))
+            have h1 := integral_add (intCl (cwcl.fun_pow 2))
+              (intCl ((cut.fun_pow 2).fun_add (cgradcl.norm.fun_pow 2)))
             rw [show (∫ x in Ω, (w x t ^ 2 + (deriv (w x) t ^ 2 + ‖gradient (fun y ↦ w y t) x‖ ^ 2)))
                 = (∫ x in Ω, w x t ^ 2) + (∫ x in Ω, (deriv (w x) t ^ 2 + ‖gradient (fun y ↦ w y t) x‖ ^ 2))
                 from h1]

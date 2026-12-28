@@ -13,6 +13,6 @@ lean_lib PDEResLib where
   globs := #[.submodules `PDEResLib]
 
 -- Original PDE modules used by the undergraduate and graduate demos.
--- Not a default target until these files are ported to Lean v4.37.
+@[default_target]
 lean_lib PDE where
   globs := #[.submodules `PDE]

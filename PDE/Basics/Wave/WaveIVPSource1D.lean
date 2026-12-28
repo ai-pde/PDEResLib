@@ -400,6 +400,7 @@ private lemma hasDerivAt_slice_x2 {G : ℝ × ℝ → ℝ} {x τ : ℝ}
   `StrongDual.smulRightL ℝ ℝ ℝ` explicitly; filter is `nhds`,
   not `𝓝`; coprod-CLM value goals need
   `show (F₁ t t) 1 + (F₂ t t) 1 = _` before `simp`. -/
+set_option maxHeartbeats 800000 in
 /-- **Joint `C²` regularity of the shifted Duhamel primitive.** For
 `U : ℝ → ℝ → ℝ → ℝ` with each fixed-`s` slice `(x,τ) ↦ U x τ s` of class
 `C²`, with `U` and its `(x,τ)`-partials up to order 2 jointly continuous
@@ -549,7 +550,7 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
     have h1 : HasDerivAt (fun σ ↦ U x σ s)
         (deriv (fun σ ↦ U x σ s) (τ - s)) (τ - s) :=
       (((hgC2_t x s).differentiable (by norm_num)) (τ - s)).hasDerivAt
-    have h3 := h1.comp τ ((hasDerivAt_id τ).sub_const s)
+    have h3 := h1.comp (h := fun σ ↦ σ - s) τ ((hasDerivAt_id' τ).sub_const s)
     simp only [Function.comp_def, mul_one] at h3
     exact h3
   -- x-slice: HasDerivAt (fun y ↦ U y (t-s) s) (∂_xU y (t-s) s) y
@@ -564,7 +565,7 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
     have h1 : HasDerivAt (deriv (fun σ ↦ U x σ s))
         (deriv (deriv (fun σ ↦ U x σ s)) (τ - s)) (τ - s) :=
       ((hg1.differentiable one_ne_zero) (τ - s)).hasDerivAt
-    have h3 := h1.comp τ ((hasDerivAt_id τ).sub_const s)
+    have h3 := h1.comp (h := fun σ ↦ σ - s) τ ((hasDerivAt_id' τ).sub_const s)
     simp only [Function.comp_def, mul_one] at h3
     exact h3
   -- x-slice of ∂_xU: HasDerivAt (fun y ↦ ∂_xU y (t-s) s) (∂_xxU y (t-s) s) y
@@ -624,7 +625,7 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
       · exact ((hf'.clm_apply contDiff_const).differentiable one_ne_zero) _
       · exact (differentiableAt_const _).prodMk differentiableAt_id
     have h1 : HasDerivAt g (deriv g (τ - s)) (τ - s) := (hg_diff (τ - s)).hasDerivAt
-    have h3 := h1.comp τ ((hasDerivAt_id τ).sub_const s)
+    have h3 := h1.comp (h := fun σ ↦ σ - s) τ ((hasDerivAt_id' τ).sub_const s)
     simp only [Function.comp_def, mul_one] at h3
     exact h3
   -- === FIRST DERIVATIVES of F ===
@@ -757,9 +758,10 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
   have hcont_DtFt : Continuous (fun p : ℝ × ℝ ↦
       deriv (fun σ ↦ U p.1 σ p.2) 0 +
       ∫ s in (0:ℝ)..p.2, deriv (deriv (fun σ ↦ U p.1 σ s)) (p.2 - s)) := by
-    apply Continuous.add
+    refine Continuous.fun_add ?_ ?_
     · -- ∂_τU(x,0,t): compose hUt_cont with (x,t) ↦ (x,0,t)
-      exact hUt_cont.comp (continuous_fst.prodMk (continuous_const.prodMk continuous_snd))
+      exact hUt_cont.comp (f := fun p : ℝ × ℝ ↦ (p.1, (0 : ℝ), p.2))
+        (continuous_fst.prodMk (continuous_const.prodMk continuous_snd))
     · -- ∫_0^t ∂_ττU(x,t-s,s) ds: parametric primitive
       have hUtt_shift : Continuous (Function.uncurry fun (xt : ℝ × ℝ) (s : ℝ) ↦
           deriv (deriv (fun σ ↦ U xt.1 σ s)) (xt.2 - s)) := by
@@ -767,7 +769,7 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
           by fun_prop
         exact hUtt_cont.comp hemb
       exact (intervalIntegral.continuous_parametric_primitive_of_continuous hUtt_shift).comp
-        (continuous_id.prodMk continuous_snd)
+        (f := fun p : ℝ × ℝ ↦ (p, p.2)) (continuous_id.prodMk continuous_snd)
   -- ∂_x(Ft): ∫_0^t ∂_x∂_τU(x,t-s,s) ds
   have hcont_DxFt : Continuous (fun p : ℝ × ℝ ↦
       ∫ s in (0:ℝ)..p.2, deriv (fun y ↦ deriv (fun σ ↦ U y σ s) (p.2 - s)) p.1) := by
@@ -777,13 +779,14 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
         by fun_prop
       exact hUxt_cont.comp hemb
     exact (intervalIntegral.continuous_parametric_primitive_of_continuous hUxt_shift).comp
-      (continuous_id.prodMk continuous_snd)
+      (f := fun p : ℝ × ℝ ↦ (p, p.2)) (continuous_id.prodMk continuous_snd)
   -- ∂_t(Fx): ∂_xU(x,0,t) + ∫_0^t ∂_τ∂_xU(x,t-s,s) ds = ∂_xU(x,0,t) + ∫_0^t ∂_x∂_τU(x,t-s,s) ds
   have hcont_DtFx : Continuous (fun p : ℝ × ℝ ↦
       deriv (fun y ↦ U y 0 p.2) p.1 +
       ∫ s in (0:ℝ)..p.2, deriv (fun σ ↦ deriv (fun y ↦ U y σ s) p.1) (p.2 - s)) := by
-    apply Continuous.add
-    · exact hUx_cont.comp (continuous_fst.prodMk (continuous_const.prodMk continuous_snd))
+    refine Continuous.fun_add ?_ ?_
+    · exact hUx_cont.comp (f := fun p : ℝ × ℝ ↦ (p.1, (0 : ℝ), p.2))
+        (continuous_fst.prodMk (continuous_const.prodMk continuous_snd))
     · -- ∫_0^t ∂_τ(∂_xU)(x,t-s,s) ds = ∫_0^t ∂_x(∂_τU)(x,t-s,s) ds by Schwarz
       have h_eq : (fun p : ℝ × ℝ ↦
           ∫ s in (0:ℝ)..p.2, deriv (fun σ ↦ deriv (fun y ↦ U y σ s) p.1) (p.2 - s)) =
@@ -800,7 +803,7 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
           by fun_prop
         exact hUxt_cont.comp hemb
       exact (intervalIntegral.continuous_parametric_primitive_of_continuous hUxt_shift).comp
-        (continuous_id.prodMk continuous_snd)
+        (f := fun p : ℝ × ℝ ↦ (p, p.2)) (continuous_id.prodMk continuous_snd)
   -- ∂_x(Fx): ∫_0^t ∂_xxU(x,t-s,s) ds
   have hcont_DxFx : Continuous (fun p : ℝ × ℝ ↦
       ∫ s in (0:ℝ)..p.2, deriv (fun y' ↦ deriv (fun z ↦ U z (p.2 - s) s) y') p.1) := by
@@ -810,7 +813,7 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
         by fun_prop
       exact hUxx_cont.comp hemb
     exact (intervalIntegral.continuous_parametric_primitive_of_continuous hUxx_shift).comp
-      (continuous_id.prodMk continuous_snd)
+      (f := fun p : ℝ × ℝ ↦ (p, p.2)) (continuous_id.prodMk continuous_snd)
   -- === Assemble C² via contDiff_succ_iff_hasFDerivAt ===
   -- Helper: a continuous map into CLM space from two continuous scalar functions
   have coprod_cont {f₁ f₂ : ℝ × ℝ → ℝ} (hf₁ : Continuous f₁) (hf₂ : Continuous f₂) :
@@ -821,7 +824,9 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
     have h2 : Continuous (fun p ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (f₂ p)) :=
       (StrongDual.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp hf₂
     exact (ContinuousLinearMap.coprodEquivL (𝕜 := ℝ) (S := ℝ)
-      (E := ℝ) (F := ℝ) (G := ℝ)).continuous.comp (h1.prodMk h2)
+      (E := ℝ) (F := ℝ) (G := ℝ)).continuous.comp
+      (f := fun p ↦ ((1 : ℝ →L[ℝ] ℝ).smulRight (f₁ p), (1 : ℝ →L[ℝ] ℝ).smulRight (f₂ p)))
+      (h1.prodMk h2)
   -- Show Fx is C¹
   have hFx_C1 : ContDiff ℝ 1 Fx := by
     rw [contDiff_one_iff_hasFDerivAt]
@@ -947,7 +952,7 @@ theorem duhamel_principle_of_slice_contDiff (c : ℝ) (_hc : 0 < c)
       have h1 : HasDerivAt (fun σ ↦ U x σ s)
           (deriv (fun σ ↦ U x σ s) (τ - s)) (τ - s) :=
         (((hgC2 s).differentiable (by norm_num)) (τ - s)).hasDerivAt
-      have h3 := h1.comp τ ((hasDerivAt_id τ).sub_const s)
+      have h3 := h1.comp (h := fun σ ↦ σ - s) τ ((hasDerivAt_id' τ).sub_const s)
       simp only [Function.comp_def, mul_one] at h3
       exact h3
     have hslice_w : ∀ s τ : ℝ,
@@ -958,7 +963,7 @@ theorem duhamel_principle_of_slice_contDiff (c : ℝ) (_hc : 0 < c)
       have h1 : HasDerivAt (deriv (fun σ ↦ U x σ s))
           (deriv (deriv (fun σ ↦ U x σ s)) (τ - s)) (τ - s) :=
         ((hg1.differentiable one_ne_zero) (τ - s)).hasDerivAt
-      have h3 := h1.comp τ ((hasDerivAt_id τ).sub_const s)
+      have h3 := h1.comp (h := fun σ ↦ σ - s) τ ((hasDerivAt_id' τ).sub_const s)
       simp only [Function.comp_def, mul_one] at h3
       exact h3
     -- first time derivative: `u_t(x,τ) = ∫_0^τ U_τ(x, τ-s, s) ds`
@@ -1177,7 +1182,7 @@ theorem isSolution_eq_dAlembertSource (c : ℝ) (hc : 0 < c)
   have hφ2 : ContDiff ℝ 2 φ := by
     have heq : φ = fun x' ↦ (Function.uncurry u) (x', 0) :=
       funext fun x' ↦ (hu.init x').symm
-    rw [heq]; exact hu.contDiff.comp (contDiff_id.prodMk contDiff_const)
+    rw [heq]; exact hu.contDiff.comp (f := fun y : ℝ ↦ (y, (0 : ℝ))) (contDiff_id.prodMk contDiff_const)
   -- ψ is C¹ (time-derivative slice of the C² solution at t = 0)
   have hψ1 : ContDiff ℝ 1 ψ := by
     have heq : ψ = fun x' ↦ fderiv ℝ (Function.uncurry u) (x', 0) (0, 1) := by
@@ -1448,24 +1453,24 @@ theorem isSolution_eq_dAlembertSource (c : ℝ) (hc : 0 < c)
       have h0 := hw_0.waveEq x' t' ht'  -- inhomogeneous: ∂_tt w_0 - c² ∂_xx w_0 = f
       -- Differentiability
       have hdiff_h : Differentiable ℝ (Wave.dAlembert c φ ψ x') :=
-        (hw_h.contDiff.comp (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num)
+        (hw_h.contDiff.comp (f := fun r : ℝ ↦ (x', r)) (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num)
       have hdiff_0 : Differentiable ℝ (fun t'' ↦ ∫ s in (0:ℝ)..t'', U x' (t'' - s) s) :=
-        (hw_0.contDiff.comp (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num)
+        (hw_0.contDiff.comp (f := fun r : ℝ ↦ (x', r)) (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num)
       have hdiff_h' : Differentiable ℝ (deriv (Wave.dAlembert c φ ψ x')) :=
-        ((hw_h.contDiff.comp (contDiff_const.prodMk contDiff_id) :
+        ((hw_h.contDiff.comp (f := fun r : ℝ ↦ (x', r)) (contDiff_const.prodMk contDiff_id) :
           ContDiff ℝ 2 (Wave.dAlembert c φ ψ x')).deriv').differentiable one_ne_zero
       have hdiff_0' : Differentiable ℝ (deriv (fun t'' ↦ ∫ s in (0:ℝ)..t'', U x' (t'' - s) s)) :=
-        ((hw_0.contDiff.comp (contDiff_const.prodMk contDiff_id) :
+        ((hw_0.contDiff.comp (f := fun r : ℝ ↦ (x', r)) (contDiff_const.prodMk contDiff_id) :
           ContDiff ℝ 2 (fun t'' ↦ ∫ s in (0:ℝ)..t'', U x' (t'' - s) s)).deriv').differentiable one_ne_zero
       have hdiff_hx : ∀ t'', Differentiable ℝ (fun y ↦ Wave.dAlembert c φ ψ y t'') :=
-        fun t'' ↦ (hw_h.contDiff.comp (contDiff_id.prodMk contDiff_const)).differentiable (by norm_num)
+        fun t'' ↦ (hw_h.contDiff.comp (f := fun y : ℝ ↦ (y, t'')) (contDiff_id.prodMk contDiff_const)).differentiable (by norm_num)
       have hdiff_0x : ∀ t'', Differentiable ℝ (fun y ↦ ∫ s in (0:ℝ)..t'', U y (t'' - s) s) :=
-        fun t'' ↦ (hw_0.contDiff.comp (contDiff_id.prodMk contDiff_const)).differentiable (by norm_num)
+        fun t'' ↦ (hw_0.contDiff.comp (f := fun y : ℝ ↦ (y, t'')) (contDiff_id.prodMk contDiff_const)).differentiable (by norm_num)
       have hdiff_hx' : Differentiable ℝ (fun y ↦ deriv (fun z ↦ Wave.dAlembert c φ ψ z t') y) :=
-        ((hw_h.contDiff.comp (contDiff_id.prodMk contDiff_const) :
+        ((hw_h.contDiff.comp (f := fun y : ℝ ↦ (y, t')) (contDiff_id.prodMk contDiff_const) :
           ContDiff ℝ 2 (fun y ↦ Wave.dAlembert c φ ψ y t')).deriv').differentiable one_ne_zero
       have hdiff_0x' : Differentiable ℝ (fun y ↦ deriv (fun z ↦ ∫ s in (0:ℝ)..t', U z (t' - s) s) y) :=
-        ((hw_0.contDiff.comp (contDiff_id.prodMk contDiff_const) :
+        ((hw_0.contDiff.comp (f := fun y : ℝ ↦ (y, t')) (contDiff_id.prodMk contDiff_const) :
           ContDiff ℝ 2 (fun y ↦ ∫ s in (0:ℝ)..t', U y (t' - s) s)).deriv').differentiable one_ne_zero
       -- Sum derivatives
       have hsum_t : dAlembertSource c f φ ψ x' = fun t'' ↦
@@ -1496,7 +1501,7 @@ theorem isSolution_eq_dAlembertSource (c : ℝ) (hc : 0 < c)
       have hDDx : deriv (fun y ↦ deriv (fun z ↦ dAlembertSource c f φ ψ z t') y) x' =
           deriv (fun y ↦ deriv (fun z ↦ Wave.dAlembert c φ ψ z t') y) x' +
           deriv (fun y ↦ deriv (fun z ↦ ∫ s in (0:ℝ)..t', U z (t' - s) s) y) x' := by
-        conv_lhs => rw [hDx]; exact deriv_add (hdiff_hx' x') (hdiff_0x' x')
+        rw [hDx]; exact deriv_fun_add (hdiff_hx' x') (hdiff_0x' x')
       rw [hDD, hDDx]; linarith [hh, h0]
     · -- Initial position
       intro x'
@@ -1506,16 +1511,16 @@ theorem isSolution_eq_dAlembertSource (c : ℝ) (hc : 0 < c)
     · -- Initial velocity
       intro x'
       have hdiff_h : DifferentiableAt ℝ (Wave.dAlembert c φ ψ x') 0 :=
-        (hw_h.contDiff.comp (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num) 0
+        (hw_h.contDiff.comp (f := fun r : ℝ ↦ (x', r)) (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num) 0
       have hdiff_0 : DifferentiableAt ℝ (fun t' ↦ ∫ s in (0:ℝ)..t', U x' (t' - s) s) 0 :=
-        (hw_0.contDiff.comp (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num) 0
+        (hw_0.contDiff.comp (f := fun r : ℝ ↦ (x', r)) (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num) 0
       have hsum_t : dAlembertSource c f φ ψ x' = fun t' ↦
           Wave.dAlembert c φ ψ x' t' + ∫ s in (0:ℝ)..t', U x' (t' - s) s :=
         funext (hdecomp x')
       have hd : deriv (dAlembertSource c f φ ψ x') 0 =
           deriv (Wave.dAlembert c φ ψ x') 0 +
           deriv (fun t' ↦ ∫ s in (0:ℝ)..t', U x' (t' - s) s) 0 := by
-        conv_lhs => rw [hsum_t]; exact deriv_add hdiff_h hdiff_0
+        rw [hsum_t]; exact deriv_fun_add hdiff_h hdiff_0
       rw [hd, hw_h.initVel x', hw_0.initVel x', add_zero]
   -- === Step 4: Uniqueness via half-plane D'Alembert ===
   -- The difference d = u - dAlembertSource satisfies the homogeneous equation with zero data
@@ -1526,13 +1531,13 @@ theorem isSolution_eq_dAlembertSource (c : ℝ) (hc : 0 < c)
   have hd_halfplane : Wave.IsSolutionWaveIVPHalfPlane1D c (fun _ ↦ 0) (fun _ ↦ 0) d := by
     -- Regularity lemmas for u and w slices
     have hu_t : ∀ x', ContDiff ℝ 2 (u x') :=
-      fun x' ↦ hu.contDiff.comp (contDiff_const.prodMk contDiff_id)
+      fun x' ↦ hu.contDiff.comp (f := fun r : ℝ ↦ (x', r)) (contDiff_const.prodMk contDiff_id)
     have hw_t : ∀ x', ContDiff ℝ 2 (w x') :=
-      fun x' ↦ hw_source.contDiff.comp (contDiff_const.prodMk contDiff_id)
+      fun x' ↦ hw_source.contDiff.comp (f := fun r : ℝ ↦ (x', r)) (contDiff_const.prodMk contDiff_id)
     have hu_x : ∀ t', ContDiff ℝ 2 (fun y ↦ u y t') :=
-      fun t' ↦ hu.contDiff.comp (contDiff_id.prodMk contDiff_const)
+      fun t' ↦ hu.contDiff.comp (f := fun y : ℝ ↦ (y, t')) (contDiff_id.prodMk contDiff_const)
     have hw_x : ∀ t', ContDiff ℝ 2 (fun y ↦ w y t') :=
-      fun t' ↦ hw_source.contDiff.comp (contDiff_id.prodMk contDiff_const)
+      fun t' ↦ hw_source.contDiff.comp (f := fun y : ℝ ↦ (y, t')) (contDiff_id.prodMk contDiff_const)
     refine ⟨hd_C2.contDiffOn, ?_, ?_, ?_⟩
     · -- Wave equation for t > 0: tderiv (tderiv d) = c² * xderiv (xderiv d)
       intro x' t' ht'
@@ -1577,7 +1582,7 @@ theorem isSolution_eq_dAlembertSource (c : ℝ) (hc : 0 < c)
     · -- initVel
       intro x'
       have hdu : DifferentiableAt ℝ (u x') 0 :=
-        (hu.contDiff.comp (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num) 0
+        (hu.contDiff.comp (f := fun r : ℝ ↦ (x', r)) (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num) 0
       have hdw : DifferentiableAt ℝ (w x') 0 :=
         (hw_source.contDiff.comp (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num) 0
       have hda : HasDerivAt (d x') (deriv (u x') 0 - deriv (w x') 0) 0 :=

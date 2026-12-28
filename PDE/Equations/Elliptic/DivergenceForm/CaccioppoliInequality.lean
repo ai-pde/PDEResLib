@@ -275,8 +275,16 @@ theorem caccioppoli_of_tested_identity {α : Type*} [MeasurableSpace α] {μ : M
       hint_eta2p2.const_mul _
     have hint_c2 : IntegrableOn (fun x ↦ 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)) T μ :=
       hv2.const_mul _
-    have h_split1 := integral_add hint_eta_cross (hint_c1.add hint_c2)
-    have h_split2 := integral_add hint_c1 hint_c2
+    have hint_c12 : IntegrableOn (fun x ↦ lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) +
+        2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)) T μ := hint_c1.add hint_c2
+    have h_split1 : ∫ x in T, ((∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) +
+          (lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2))) ∂μ =
+        (∫ x in T, (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) ∂μ) +
+          ∫ x in T, (lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)) ∂μ :=
+      integral_add hint_eta_cross hint_c12
+    have h_split2 : ∫ x in T, (lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)) ∂μ =
+        (∫ x in T, lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) ∂μ) + ∫ x in T, 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2) ∂μ :=
+      integral_add hint_c1 hint_c2
     have h_const1 : ∫ x in T, lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) ∂μ =
         lam / 2 * Ip := integral_const_mul _ _
     have h_const2 : ∫ x in T, 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2) ∂μ =
@@ -316,7 +324,7 @@ theorem caccioppoli_of_tested_identity {α : Type*} [MeasurableSpace α] {μ : M
     exact setIntegral_mono_set hint_eta2p2
       (ae_of_all _ fun x ↦
         mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
-      (Eventually.of_forall hST)
+      (Filter.Eventually.of_forall hST)
   /-  (6) Package: ≤ max 1 (4C₀²Λ²/λ²) · Iv  -/
   calc ∫ x in S, (∑ i, (p x i) ^ 2) ∂μ
       ≤ Ip := hrestrict
@@ -635,7 +643,7 @@ theorem caccioppoli_source (y : E) {r R : ℝ} (hrR : r ≤ R)
     rw [setIntegral_congr_fun Metric.isOpen_ball.measurableSet heq]
     exact setIntegral_mono_set hint_eta2p2
       (ae_of_all _ fun x ↦ mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
-      (Eventually.of_forall (Metric.ball_subset_ball hrR))
+      (Filter.Eventually.of_forall (Metric.ball_subset_ball hrR))
   exact hrestrict.trans hIp_bd
 
 end Elliptic
