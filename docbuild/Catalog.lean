@@ -490,12 +490,17 @@ import PDEResLib.Toolkit.Calculus.MultiIndex.MultiIndexEnumeration
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
 import PDEResLib.Toolkit.FunctionSpaces.BMO.CalderonZygmund
 import PDEResLib.Toolkit.FunctionSpaces.BMO.JohnNirenberg
+import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Mollification
+import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Partition
+import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Smooth
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Duality
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Real
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Space
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.TestField
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Variation
+import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Local
+import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.Approximation
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.BesselSymbol
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.Blocks

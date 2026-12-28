@@ -4,3 +4,8 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Duality
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Real
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Space
+import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Mollification
+import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Partition
+import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Smooth
+import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Rellich
+import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Local
