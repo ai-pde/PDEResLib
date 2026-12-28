@@ -1,4 +1,3 @@
-import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.BorelFormula
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.EssentialBoundary
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.JumpPart
 
@@ -394,8 +393,7 @@ private theorem variationMeasure_eq_zero_of_hasApproxLimit {v : E → ℝ} (hn :
         (Measure.restrict_apply (hA t)).symm.trans (h i)))
       obtain ⟨i, hi⟩ := mem_iUnion.1 (hSs hx.1)
       exact mem_iUnion.2 ⟨i, hx, subset_toMeasurable m _ hi⟩
-  rw [hv.variationMeasure_apply_eq_lintegral hS]
-  refine (lintegral_congr_ae ?_).trans lintegral_zero
+  refine hv.variationMeasure_eq_zero_of_forall hS ?_
   filter_upwards [hv.ae_perimeter_superlevel_lt_top, Measure.ae_ne volume (0 : ℝ),
     hcount.ae_notMem volume] with t h1 h2 h3
   refine perimeterMeasure_superlevel_eq_zero hn hv.1 h2 h1 (measure_mono_null (t := A t) ?_ ?_)

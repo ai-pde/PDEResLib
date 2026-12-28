@@ -506,7 +506,6 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Lipschitz
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Product
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Slicing
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Translation
-import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.BorelFormula
 import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.Formula
 import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.LevelSets
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Local
