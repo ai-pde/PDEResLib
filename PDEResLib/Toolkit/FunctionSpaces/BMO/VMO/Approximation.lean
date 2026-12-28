@@ -1,7 +1,7 @@
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.ContDiff.Convolution
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Basic
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
 
 /-!
 # Approximation of functions in `VMO`

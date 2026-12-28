@@ -1,6 +1,6 @@
 import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.Duality
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Basic
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.DiagonalSubsequence
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.DunfordPettis
 

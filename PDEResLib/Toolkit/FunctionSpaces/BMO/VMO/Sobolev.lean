@@ -1,5 +1,5 @@
 import Mathlib.MeasureTheory.Function.UniformIntegrable
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Basic
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Mean.Basic
 
 /-!

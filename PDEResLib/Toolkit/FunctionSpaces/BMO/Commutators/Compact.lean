@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.CompactSchwartz
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.HardyDual
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.HardyDual
 import Mathlib.Geometry.Manifold.SmoothApprox
 
 /-!

@@ -12,8 +12,8 @@ import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.MeanZero
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.CZDecomposition
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.Duality
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.WeakCompactness
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Basic
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Approximation
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.HardyDual
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Sarason
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Sobolev
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Approximation
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.HardyDual
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Sarason
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Sobolev

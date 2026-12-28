@@ -502,11 +502,11 @@ import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Riesz
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.SharpMaximal
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.WeakCompactness
 import PDEResLib.Toolkit.FunctionSpaces.BMO.JohnNirenberg
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Approximation
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Basic
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.HardyDual
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Sarason
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Sobolev
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Approximation
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.HardyDual
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Sarason
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Mollification
 import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Partition
 import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Smooth

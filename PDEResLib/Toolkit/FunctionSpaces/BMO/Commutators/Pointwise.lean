@@ -1,6 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BMO.CalderonZygmund
 import PDEResLib.Toolkit.FunctionSpaces.BMO.JohnNirenberg
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Basic
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.SharpMaximal
 
 /-!

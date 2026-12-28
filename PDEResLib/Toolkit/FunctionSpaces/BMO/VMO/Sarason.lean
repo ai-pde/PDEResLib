@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Approximation
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Approximation
 
 /-!
 # Sarason's characterisations of `VMO`

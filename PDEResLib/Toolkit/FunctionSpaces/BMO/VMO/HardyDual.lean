@@ -3,7 +3,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothCutoffGlobalExtension
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.WeakCompactness
-import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Basic
+import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
 
 /-!
 # The Hardy space as a dual space
