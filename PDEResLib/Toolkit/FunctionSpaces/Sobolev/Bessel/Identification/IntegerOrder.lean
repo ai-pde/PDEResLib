@@ -669,7 +669,8 @@ private theorem exists_hasWeakFDeriv_of_lintegral_lt_top {Ff : E → F} (hFf : M
       ((ContinuousLinearMap.apply ℝ F (b i)).comp_memLp' hDp)
   have hsum : ∫⁻ ξ, ∑ i, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 =
       ∑ i, ∫⁻ ξ, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 :=
-    lintegral_finsetSum' _ fun i _ => (by fun_prop : AEMeasurable _ volume).mul hm
+    lintegral_finsetSum' _ fun i _ => AEMeasurable.mul
+      (f := fun ξ => ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2)) (by fun_prop) hm
   simp_rw [key]
   rw [← hsum]
   refine lintegral_congr fun ξ => ?_
@@ -684,7 +685,7 @@ theorem exists_hasWeakFDeriv_of_lintegral_fourier_lt_top (hf : MemLp f 2)
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) :
     ∃ Df : E → E →L[ℝ] F, HasWeakFDeriv volume ⊤ f Df ∧ MemLp Df 2 ∧
       ∑ i, ∫⁻ x, ‖Df x (b i)‖ₑ ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) *
-        ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 := :=
+        ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
   exists_hasWeakFDeriv_of_lintegral_lt_top (Lp.memLp _)
     (memWkp_two_iff_lintegral_fourier_lt_top hf) (fun hv hg => hv.lintegral_enorm_sq_eq hf hg) h b
 

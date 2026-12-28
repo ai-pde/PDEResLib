@@ -356,10 +356,12 @@ private theorem continuous_integral_fourierChar_smul {X V : Type*} [TopologicalS
   have hF : Continuous (fun q : X × V => 𝐞 (-⟪q.2, k q.1⟫) • G q.1 q.2) :=
     (Real.continuous_fourierChar.comp
       (continuous_snd.inner (hk.comp continuous_fst)).neg).smul hG
-  refine continuous_of_dominated (bound := b)
-    (fun x => (hF.comp (Continuous.prodMk_right x)).aestronglyMeasurable)
-    (fun x => Eventually.of_forall fun y => ?_) hb
-    (Eventually.of_forall fun y => hF.comp (Continuous.prodMk_left y))
+  have h₁ (x : X) : Continuous fun y => 𝐞 (-⟪y, k x⟫) • G x y :=
+    hF.comp (f := fun y => (x, y)) (Continuous.prodMk_right x)
+  have h₂ (y : V) : Continuous fun x => 𝐞 (-⟪y, k x⟫) • G x y :=
+    hF.comp (f := fun x => (x, y)) (Continuous.prodMk_left y)
+  refine continuous_of_dominated (bound := b) (fun x => (h₁ x).aestronglyMeasurable)
+    (fun x => Eventually.of_forall fun y => ?_) hb (Eventually.of_forall h₂)
   rw [Circle.norm_smul]
   exact h x y
 
@@ -378,14 +380,15 @@ private theorem measurable_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasComp
   have hac := ha.continuous
   have hC : Continuous (fun z => 𝓕 (A z) (k z)) := by
     simp only [SchwartzMap.fourier_coe, Real.fourier_eq, A, localizedSymbol_apply]
-    exact continuous_integral_fourierChar_smul
-      (G := fun z y => a (WithLp.toLp 2 z.1 + y) * symbolWindow w y)
-      ((hac.comp ((hpc.comp continuous_fst).add continuous_snd)).mul
-        (hwindow.comp continuous_snd)) hkc
-      ((hwindow.integrable_of_hasCompactSupport
-        (hasCompactSupport_symbolWindow w hw)).norm.const_mul M) fun z y => by
-          rw [norm_mul]
-          exact mul_le_mul_of_nonneg_right (hM _) (norm_nonneg _)
+    let G (z : (E × E) × (E × E)) (y : P) : ℂ := a (WithLp.toLp 2 z.1 + y) * symbolWindow w y
+    have hG : Continuous fun q : ((E × E) × (E × E)) × P => G q.1 q.2 :=
+      (hac.comp ((hpc.comp continuous_fst).add continuous_snd)).mul (hwindow.comp continuous_snd)
+    have hb : Integrable fun y : P => M * ‖symbolWindow w y‖ :=
+      (hwindow.integrable_of_hasCompactSupport (hasCompactSupport_symbolWindow w hw)).norm.const_mul M
+    have hGb (z : (E × E) × (E × E)) (y : P) : ‖G z y‖ ≤ M * ‖symbolWindow w y‖ := by
+      rw [norm_mul]
+      exact mul_le_mul_of_nonneg_right (hM _) (norm_nonneg _)
+    exact continuous_integral_fourierChar_smul hG hkc hb hGb
   change Measurable (fun z : (E × E) × (E × E) =>
     ENNReal.ofReal (helmholtzWeight (z.2.1 - z.1.2)) *
       ENNReal.ofReal (helmholtzWeight (z.2.2 - z.1.1)) * ‖𝓕 (A z) (k z)‖ₑ)
