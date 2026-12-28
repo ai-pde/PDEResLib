@@ -11,7 +11,7 @@ If `fₙ → f` almost everywhere and `fₙ` is bounded in `Lᵖ`, `0 < p < ∞`
 ## Main results
 
 * `PDEResLib.exists_abs_rpow_norm_add_sub_le`: the elementary inequality.
-* `PDEResLib.tendsto_lintegral_brezisLieb`: the **Brezis–Lieb lemma**.
+* `PDEResLib.tendsto_lintegral_abs_sub`: the **Brezis–Lieb lemma**.
 * `PDEResLib.tendsto_lintegral_sub_of_tendsto`: the statement for the norms.
 * `PDEResLib.tendsto_lintegral_sub_of_tendsto_lintegral`: convergence of the norms implies strong
   convergence.
@@ -95,7 +95,7 @@ private theorem lintegral_rpow_limit_le (hf : ∀ n, AEStronglyMeasurable (f n) 
 
 /-- The **Brezis–Lieb lemma**: if `fₙ → f₀` almost everywhere and `∫ ‖fₙ‖ᵖ ≤ C < ∞` with
 `0 < p < ∞`, then `∫ |‖fₙ‖ᵖ - ‖fₙ - f₀‖ᵖ - ‖f₀‖ᵖ| → 0`. -/
-theorem tendsto_lintegral_brezisLieb (hp : 0 < p) (hf : ∀ n, AEStronglyMeasurable (f n) μ)
+theorem tendsto_lintegral_abs_sub (hp : 0 < p) (hf : ∀ n, AEStronglyMeasurable (f n) μ)
     (hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 (f₀ x))) {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (hb : ∀ n, ∫⁻ x, ‖f n x‖ₑ ^ p ∂μ ≤ C) :
     Tendsto (fun n ↦ ∫⁻ x, ENNReal.ofReal |‖f n x‖ ^ p - ‖f n x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p| ∂μ)
@@ -204,7 +204,7 @@ theorem tendsto_lintegral_sub_of_tendsto (hp : 0 < p) (hf : ∀ n, AEStronglyMea
   have hlim' : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f (n + N) x) atTop (𝓝 (f₀ x)) := by
     filter_upwards [hlim] with x hx using (tendsto_add_atTop_iff_nat N).2 hx
   have hb (n : ℕ) : ∫⁻ x, ‖f (n + N) x‖ₑ ^ p ∂μ ≤ L + 1 := (hN _ (Nat.le_add_left _ _)).le
-  have h1 := tendsto_lintegral_brezisLieb hp (fun n ↦ hf (n + N)) hlim' (by finiteness) hb
+  have h1 := tendsto_lintegral_abs_sub hp (fun n ↦ hf (n + N)) hlim' (by finiteness) hb
   have hfin : ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ ≠ ⊤ :=
     ne_top_of_le_ne_top (by finiteness) (lintegral_rpow_limit_le (fun n ↦ hf (n + N)) hlim' hb)
   set I := ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ

@@ -15,7 +15,7 @@ Korn's second inequality, for fields without boundary condition, is in
 
 * `PDEResLib.integral_norm_sq_sym_fderiv`: the identity for compactly supported `C²` fields.
 * `PDEResLib.integral_norm_sq_fderiv_le`: Korn's inequality for these fields.
-* `PDEResLib.MemWkpZero.korn`: **Korn's first inequality** in `W₀^{1,2}(Ω; E)`.
+* `PDEResLib.MemWkpZero.eLpNorm_fderiv_le`: **Korn's first inequality** in `W₀^{1,2}(Ω; E)`.
 -/
 
 open MeasureTheory TopologicalSpace Distributions Set Filter Topology Module
@@ -191,7 +191,7 @@ theorem eLpNorm_fderiv_testFunction_le (φ : 𝓓(Ω, E)) :
 
 /-- **Korn's first inequality**: for `u ∈ W₀^{1,2}(Ω; E)` with weak differential `Du`,
 `‖Du‖_{L²(Ω)} ≤ √2 ‖sym Du‖_{L²(Ω)}` for the Frobenius norms. The open set `Ω` is arbitrary. -/
-theorem MemWkpZero.korn {u : E → E} {Du : E → E →L[ℝ] E} (hu : MemWkpZero μ Ω 2 1 u)
+theorem MemWkpZero.eLpNorm_fderiv_le {u : E → E} {Du : E → E →L[ℝ] E} (hu : MemWkpZero μ Ω 2 1 u)
     (hD : HasWeakFDeriv μ Ω u Du) :
     eLpNorm (fun x ↦ HSHom.ofCLM E E (Du x)) 2 (μ.restrict Ω) ≤
       (NNReal.sqrt 2 : ℝ≥0∞) *

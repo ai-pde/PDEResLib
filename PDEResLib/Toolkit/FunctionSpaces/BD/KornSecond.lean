@@ -22,8 +22,8 @@ The inequality for `u - w` is `PDEResLib.exists_lintegral_fderiv_sq_le_of_harmon
 
 * `PDEResLib.exists_weakSolution_divergence`: the weak solution of `Δw = div G` in `H¹₀(Ω)`.
 * `PDEResLib.integral_mul_laplacian_eq_strain`: the equation for the components of `u`.
-* `PDEResLib.exists_eLpNorm_fderiv_le_korn`: **Korn's second inequality** on bounded convex sets.
-* `PDEResLib.exists_eLpNorm_fderiv_le_korn_of_iUnion`: the inequality on finite unions of such sets.
+* `PDEResLib.exists_eLpNorm_fderiv_le`: **Korn's second inequality** on bounded convex sets.
+* `PDEResLib.exists_eLpNorm_fderiv_le_of_iUnion`: the inequality on finite unions of such sets.
   General Lipschitz domains are not covered.
 -/
 
@@ -273,7 +273,7 @@ private theorem eLpNorm_le_of_norm_le (w : WkpSpace volume Ω 2 1 ℝ) :
     exact FrobeniusMultilinear.norm_ofFrobenius_le _
 
 /-- Korn's second inequality on a bounded open convex set, for the volume measure. -/
-private theorem exists_eLpNorm_fderiv_le_korn_volume (hc : Convex ℝ (Ω : Set E))
+private theorem exists_eLpNorm_fderiv_le_volume (hc : Convex ℝ (Ω : Set E))
     (hb : Bornology.IsBounded (Ω : Set E)) :
     ∃ C : ℝ≥0, ∀ (u : E → E) (Du : E → E →L[ℝ] E), HasWeakFDeriv volume Ω u Du →
       eLpNorm (fun x ↦ HSHom.ofCLM E E (Du x)) 2 (volume.restrict Ω) ≤
@@ -529,13 +529,13 @@ private theorem hasWeakFDeriv_of_smul_measure {ν : Measure E} {k : ℝ≥0}
 differential `Du`, without boundary condition,
 `‖Du‖_{L²(Ω)} ≤ C (‖u‖_{L²(Ω)} + ‖sym Du‖_{L²(Ω)})` for the Frobenius norms. It is not assumed that
 `Du ∈ L²(Ω)`: this follows if `u` and `sym Du` are in `L²(Ω)`. -/
-theorem exists_eLpNorm_fderiv_le_korn (hc : Convex ℝ (Ω : Set E))
+theorem exists_eLpNorm_fderiv_le (hc : Convex ℝ (Ω : Set E))
     (hb : Bornology.IsBounded (Ω : Set E)) :
     ∃ C : ℝ≥0, ∀ (u : E → E) (Du : E → E →L[ℝ] E), HasWeakFDeriv μ Ω u Du →
       eLpNorm (fun x ↦ HSHom.ofCLM E E (Du x)) 2 (μ.restrict Ω) ≤
         C * (eLpNorm u 2 (μ.restrict Ω) +
           eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 (μ.restrict Ω)) := by
-  obtain ⟨C, hC⟩ := exists_eLpNorm_fderiv_le_korn_volume hc hb
+  obtain ⟨C, hC⟩ := exists_eLpNorm_fderiv_le_volume hc hb
   refine ⟨C, fun u Du hu ↦ ?_⟩
   set k := μ.addHaarScalarFactor (volume : Measure E)
   have hk : k ≠ 0 := (Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure μ volume).ne'
@@ -562,7 +562,7 @@ theorem exists_eLpNorm_fderiv_le_korn (hc : Convex ℝ (Ω : Set E))
 
 /-- **Korn's second inequality on finite unions of convex sets**: the inequality holds on `Ω` if `Ω`
 is the union of finitely many bounded open convex sets, for example for a polyhedral domain. -/
-theorem exists_eLpNorm_fderiv_le_korn_of_iUnion {κ : Type*} [Finite κ] {U : κ → Opens E}
+theorem exists_eLpNorm_fderiv_le_of_iUnion {κ : Type*} [Finite κ] {U : κ → Opens E}
     (hU : (Ω : Set E) = ⋃ i, (U i : Set E)) (hc : ∀ i, Convex ℝ (U i : Set E))
     (hb : ∀ i, Bornology.IsBounded (U i : Set E)) :
     ∃ C : ℝ≥0, ∀ (u : E → E) (Du : E → E →L[ℝ] E), HasWeakFDeriv μ Ω u Du →
@@ -570,7 +570,7 @@ theorem exists_eLpNorm_fderiv_le_korn_of_iUnion {κ : Type*} [Finite κ] {U : κ
         C * (eLpNorm u 2 (μ.restrict Ω) +
           eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 (μ.restrict Ω)) := by
   have := Fintype.ofFinite κ
-  choose C hC using fun i ↦ exists_eLpNorm_fderiv_le_korn (μ := μ) (hc i) (hb i)
+  choose C hC using fun i ↦ exists_eLpNorm_fderiv_le (μ := μ) (hc i) (hb i)
   refine ⟨∑ i, C i, fun u Du hu ↦ ?_⟩
   have hsub (i : κ) : (U i : Set E) ⊆ Ω := hU ▸ subset_iUnion (fun i ↦ (U i : Set E)) i
   set S := eLpNorm u 2 (μ.restrict Ω) +

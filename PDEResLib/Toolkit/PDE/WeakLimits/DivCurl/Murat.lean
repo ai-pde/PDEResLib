@@ -14,9 +14,9 @@ measures, then `(fₖ)` is relatively compact in `H⁻¹(Ω)`.
 
 ## Main results
 
-* `PDEResLib.H1Neg.tendsto_zero_of_murat`: the case `fₖ ⇀ 0`, `gₖ → 0`.
-* `PDEResLib.H1Neg.isCompact_closure_range_of_murat`: **Murat's lemma**.
-* `PDEResLib.H1Neg.isCompact_closure_range_divergence_of_murat`: for `fₖ = div wₖ` with `(wₖ)`
+* `PDEResLib.H1Neg.tendsto_zero`: the case `fₖ ⇀ 0`, `gₖ → 0`.
+* `PDEResLib.H1Neg.isCompact_closure_range`: **Murat's lemma**.
+* `PDEResLib.H1Neg.isCompact_closure_range_divergence`: for `fₖ = div wₖ` with `(wₖ)`
   bounded in `Lᵖ(Ω; E)`, `p > 2`.
 
 ## Implementation notes
@@ -369,7 +369,7 @@ private theorem norm_ofTest_le_of_le {ψ T : 𝓓(Ω, ℝ)} {c : ℝ≥0} (hTle 
 /-- **Murat's lemma, for sequences tending to zero.** Let `Ω` be bounded, `fₖ ⇀ 0` in `H⁻¹(Ω)`,
 bounded in `W^{-1,q'}(Ω)` with `1 ≤ q < 2`, `gₖ → 0` in `H⁻¹(Ω)` and `fₖ - gₖ` bounded in
 measures. Then `fₖ → 0` in `H⁻¹(Ω)`. -/
-theorem tendsto_zero_of_murat (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ≥0∞} (hq1 : 1 ≤ q)
+theorem tendsto_zero (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ≥0∞} (hq1 : 1 ≤ q)
     (hq : q < 2) {f g : ℕ → H1Neg μ Ω ℝ} (hf : WeakTendsto f 0) (hg : Tendsto g atTop (𝓝 0))
     {C M : ℝ≥0} (hC : ∀ k (φ : 𝓓(Ω, ℝ)), ‖f k (ofTest μ φ)‖ₑ ≤
       C * (eLpNorm φ q (μ.restrict Ω) + eLpNorm (fderiv ℝ φ) q (μ.restrict Ω)))
@@ -491,7 +491,7 @@ private theorem exists_norm_le_of_dual_bound (hΩ : Bornology.IsBounded (Ω : Se
 * `(fₖ - gₖ)` bounded in the space of measures: `|(fₖ - gₖ)(φ)| ≤ M sup |φ|`.
 
 Then `(fₖ)` is relatively compact in `H⁻¹(Ω)`. -/
-theorem isCompact_closure_range_of_murat (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ≥0∞}
+theorem isCompact_closure_range (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ≥0∞}
     (hq1 : 1 ≤ q) (hq : q < 2) {f g : ℕ → H1Neg μ Ω ℝ} (hg : IsCompact (closure (range g)))
     {C M : ℝ≥0} (hC : ∀ k (φ : 𝓓(Ω, ℝ)), ‖f k (ofTest μ φ)‖ₑ ≤
       C * (eLpNorm φ q (μ.restrict Ω) + eLpNorm (fderiv ℝ φ) q (μ.restrict Ω)))
@@ -521,7 +521,7 @@ theorem isCompact_closure_range_of_murat (hΩ : Bornology.IsBounded (Ω : Set E)
         ‖(f₀ - g₀) (ofTest μ φ)‖ ≤ M * B :=
       le_of_tendsto ((hev φ).sub (hev' φ)).norm (Eventually.of_forall fun n ↦ hM _ φ B hB)
     have h0 : Tendsto (fun n ↦ f (m (s (t n))) - f₀) atTop (𝓝 0) := by
-      refine tendsto_zero_of_murat hΩ hq1 hq (g := fun n ↦ g (m (s (t n))) - g₀)
+      refine tendsto_zero hΩ hq1 hq (g := fun n ↦ g (m (s (t n))) - g₀)
         (C := 2 * C) (M := 2 * M) (fun ℓ ↦ ?_) ?_ (fun k φ ↦ ?_) fun k φ B hB ↦ ?_
       · simpa using (hw ℓ).sub_const (ℓ f₀)
       · simpa using hg₀.sub_const g₀
@@ -591,7 +591,7 @@ theorem enorm_divergence_ofTest_le {p q : ℝ≥0∞} [ENNReal.HolderConjugate p
 /-- **Murat's lemma for divergences.** Let `Ω` be bounded and `(wₖ)` bounded in `Lᵖ(Ω; E)`,
 `2 < p ≤ ∞`. If `div wₖ` is the sum of a relatively compact sequence of `H⁻¹(Ω)` and a bounded
 sequence of measures, then `(div wₖ)` is relatively compact in `H⁻¹(Ω)`. -/
-theorem isCompact_closure_range_divergence_of_murat (hΩ : Bornology.IsBounded (Ω : Set E))
+theorem isCompact_closure_range_divergence (hΩ : Bornology.IsBounded (Ω : Set E))
     {p : ℝ≥0∞} (hp : 2 < p) {w : ℕ → Lp E 2 (μ.restrict Ω)} {C M : ℝ≥0}
     (hw : ∀ k, eLpNorm (w k) p (μ.restrict Ω) ≤ C) {g : ℕ → H1Neg μ Ω ℝ}
     (hg : IsCompact (closure (range g)))
@@ -609,7 +609,7 @@ theorem isCompact_closure_range_divergence_of_murat (hΩ : Bornology.IsBounded (
     have h4 := ENNReal.add_lt_add_of_lt_of_le (ne_top_of_le_ne_top (by simp) h3) h2 h3
     rw [h1, ENNReal.inv_two_add_inv_two] at h4
     exact h4.false
-  refine isCompact_closure_range_of_murat hΩ hq1 hq2 hg (C := C) (fun k φ ↦ ?_) hM
+  refine isCompact_closure_range hΩ hq1 hq2 hg (C := C) (fun k φ ↦ ?_) hM
   refine (enorm_divergence_ofTest_le (p := p) (q := ENNReal.conjExponent p) (w k) φ).trans ?_
   exact mul_le_mul' (hw k) le_add_self
 

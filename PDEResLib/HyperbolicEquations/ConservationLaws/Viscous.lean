@@ -314,7 +314,7 @@ private theorem isCompact_flux_of_viscous (hΩ : Bornology.IsBounded (Ω : Set E
       exact hK₃ _ h2
     · rw [norm_smul, b.norm_eq_one, mul_one]
       exact hK₄ _ h2
-  refine H1Neg.isCompact_closure_range_divergence_of_murat hΩ (p := ⊤) ENNReal.ofNat_lt_top
+  refine H1Neg.isCompact_closure_range_divergence hΩ (p := ⊤) ENNReal.ofNat_lt_top
     (M := K₂ * C.toNNReal) h5 h3 fun k φ B hB ↦ ?_
   rw [Function.comp_apply, h4 k φ, norm_neg, NNReal.coe_mul, Real.coe_toNNReal C hC0]
   exact norm_integral_production_le (hε0 k) (hD k) (hC k)
