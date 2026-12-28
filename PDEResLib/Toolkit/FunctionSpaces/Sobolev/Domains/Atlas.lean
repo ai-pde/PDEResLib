@@ -129,6 +129,8 @@ def LipschitzAtlas.lipschitzChart {Ω : Set E} (A : LipschitzAtlas Ω) (i : A.ι
   L := A.L
   lipschitzWith_g := A.lipschitzWith i
 
+initialize_simps_projections LipschitzAtlas (-L)
+
 /-- A `C^k` atlas with `1 ≤ k` is a Lipschitz atlas: a bound `M` on the first derivatives is a
 Lipschitz constant. -/
 @[simps!]
@@ -142,6 +144,10 @@ noncomputable def CkAtlas.toLipschitzAtlas {k : ℕ} {Ω : Set E} (A : CkAtlas k
       fun y => ?_
     rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal', ← norm_iteratedFDeriv_one]
     exact le_max_of_le_left (A.norm_iteratedFDeriv_le i 1 hk y)
+
+@[simp]
+theorem CkAtlas.toLipschitzAtlas_L_coe {k : ℕ} {Ω : Set E} (A : CkAtlas k Ω) (hk : 1 ≤ k) :
+    ((A.toLipschitzAtlas hk).L : ℝ) = max A.M 0 := rfl
 
 /-! ### Boundedness in finite dimension -/
 
