@@ -204,6 +204,24 @@ theorem exists_norm_sub_ofTest_lt (v : H1Zero μ Ω ℝ) {ε : ℝ} (hε : 0 < �
   obtain ⟨_, ⟨φ, rfl⟩, h⟩ := Metric.mem_closure_iff.1 h1 ε hε
   exact ⟨φ, by rwa [dist_eq_norm] at h⟩
 
+/-- Two elements of `H⁻¹(Ω)` which agree on test functions are equal. -/
+theorem _root_.PDEResLib.H1Neg.ext_ofTest {ℓ ℓ' : H1Neg μ Ω ℝ}
+    (h : ∀ φ : 𝓓(Ω, ℝ), ℓ (ofTest μ φ) = ℓ' (ofTest μ φ)) : ℓ = ℓ' := by
+  have hdense : DenseRange (ofTest (Ω := Ω) μ) := Metric.denseRange_iff.2 fun w ε hε ↦ by
+    obtain ⟨φ, hφ⟩ := exists_norm_sub_ofTest_lt w hε
+    exact ⟨φ, by rwa [dist_eq_norm]⟩
+  exact ContinuousLinearMap.ext fun v ↦ hdense.induction_on (p := fun v ↦ ℓ v = ℓ' v) v
+    (isClosed_eq ℓ.continuous ℓ'.continuous) h
+
+/-- The weak differential of a test function is its classical differential. -/
+theorem weakFDeriv_ofTest_ae_eq (φ : 𝓓(Ω, ℝ)) :
+    weakFDeriv μ Ω (ofTest μ φ : WkpSpace μ Ω 2 1 ℝ) =ᵐ[μ.restrict Ω] fderiv ℝ φ := by
+  filter_upwards [weakIteratedFDeriv_testFunctionToWkpSpace_ae_eq (μ := μ) (p := 2) (k := 1)
+    φ 1] with x hx
+  ext a
+  change weakFDeriv μ Ω (testFunctionToWkpSpace μ Ω 2 1 ℝ φ) x a = _
+  rw [weakFDeriv_apply, hx, iteratedFDeriv_one_apply]
+
 end H1Zero
 
 /-! ### Murat's lemma -/
@@ -542,20 +560,31 @@ private theorem enorm_integral_apply_le {α : Type*} [MeasurableSpace α] {ν : 
   rw [eNorm_le_iff_norm_le, Pi.smul_apply', norm_smul, norm_norm, mul_comm]
   exact (L x).le_opNorm (w x)
 
+/-- `⟨div w, φ⟩ = -∫_Ω Dφ(w)` for a test function `φ`. -/
+theorem divergence_ofTest (w : Lp E 2 (μ.restrict Ω)) (φ : 𝓓(Ω, ℝ)) :
+    divergence μ Ω w (ofTest μ φ) = -∫ x in Ω, fderiv ℝ φ x (w x) ∂μ := by
+  rw [divergence_apply]
+  congr 1
+  refine integral_congr_ae ?_
+  filter_upwards [weakFDeriv_ofTest_ae_eq (μ := μ) φ] with x hx
+  rw [hx]
+
+/-- `⟨∂_a g, φ⟩ = -∫_Ω g ∂_a φ` for a test function `φ`. -/
+theorem lineDeriv_ofTest (a : E) (g : Lp ℝ 2 (μ.restrict Ω)) (φ : 𝓓(Ω, ℝ)) :
+    lineDeriv μ Ω ℝ a g (ofTest μ φ) = -∫ x in Ω, fderiv ℝ φ x a * g x ∂μ := by
+  rw [lineDeriv_apply]
+  congr 1
+  refine integral_congr_ae ?_
+  filter_upwards [weakFDeriv_ofTest_ae_eq (μ := μ) φ] with x hx
+  rw [hx]
+  rfl
+
 /-- `|⟨div w, φ⟩| ≤ ‖w‖_p ‖Dφ‖_q` for a test function `φ` and conjugate exponents `p`, `q`. -/
 theorem enorm_divergence_ofTest_le {p q : ℝ≥0∞} [ENNReal.HolderConjugate p q]
     (w : Lp E 2 (μ.restrict Ω)) (φ : 𝓓(Ω, ℝ)) :
     ‖divergence μ Ω w (ofTest μ φ)‖ₑ ≤
       eLpNorm w p (μ.restrict Ω) * eLpNorm (fderiv ℝ φ) q (μ.restrict Ω) := by
-  have h1 : divergence μ Ω w (ofTest μ φ) = -∫ x in Ω, fderiv ℝ φ x (w x) ∂μ := by
-    rw [divergence_apply]
-    congr 1
-    refine integral_congr_ae ?_
-    filter_upwards [weakIteratedFDeriv_testFunctionToWkpSpace_ae_eq (μ := μ) (p := 2) (k := 1)
-      φ 1] with x hx
-    change weakFDeriv μ Ω (testFunctionToWkpSpace μ Ω 2 1 ℝ φ) x (w x) = _
-    rw [weakFDeriv_apply, hx, iteratedFDeriv_one_apply]
-  rw [h1, eNorm_neg]
+  rw [divergence_ofTest, eNorm_neg]
   exact enorm_integral_apply_le (φ.contDiff.continuous_fderiv (by simp)).aestronglyMeasurable
     (Lp.aestronglyMeasurable w)
 
