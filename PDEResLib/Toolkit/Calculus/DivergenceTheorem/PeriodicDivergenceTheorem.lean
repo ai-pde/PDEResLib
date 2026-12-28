@@ -20,6 +20,16 @@ over the periodicity cell `Q = [0,1]ᴺ = Icc 0 1`.
   somewhere in `Q`, and then `∫_Q u² > 0` if `u` is continuous.
 
 Here `pd i u x = Du(x) eᵢ` is the `i`-th partial derivative and `lap u = Σᵢ ∂ᵢ∂ᵢu`.
+
+## General domains
+
+This file covers only the periodic case. For bounded domains with `C¹` boundary, see
+`PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Divergence`:
+`HasCkBoundary.setIntegral_divergence_eq` is `∫_Ω div V = ∫_{∂Ω} ⟪V, ν⟫ dσ`, and Green's identities
+are in the same file. Integration by parts for Sobolev functions is in
+`PDEResLib.Toolkit.FunctionSpaces.Sobolev.Traces.IntegrationByParts`. For bounded Lipschitz domains,
+`PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.GaussGreenBound` has the Gauss–Green
+inequality and the case of zero boundary values.
 -/
 
 open MeasureTheory Set
