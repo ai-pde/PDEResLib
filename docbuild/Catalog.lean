@@ -937,6 +937,12 @@ import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Localization
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.WholeSpace
 import PDEResLib.Toolkit.PDE.WeakLimits.Oscillation.Periodic
 import PDEResLib.Toolkit.PDE.WeakLimits.Oscillation.TwoValues
+import PDEResLib.Toolkit.PDE.WeakLimits.YoungMeasures.Convergence
+import PDEResLib.Toolkit.PDE.WeakLimits.YoungMeasures.Existence
+import PDEResLib.Toolkit.PDE.WeakLimits.YoungMeasures.Ioffe
+import PDEResLib.Toolkit.PDE.WeakLimits.YoungMeasures.NormalIntegrand
+import PDEResLib.Toolkit.PDE.WeakLimits.YoungMeasures.Oscillation
+import PDEResLib.Toolkit.PDE.WeakLimits.YoungMeasures.StrongConvergence
 import PDEResLib.Toolkit.PDE.WeakSolutions.ClosedOperators
 import PDEResLib.Toolkit.PDE.WeakSolutions.EnergyIdentity
 import PDEResLib.Toolkit.PDE.WeakSolutions.RegularizedEnergy
