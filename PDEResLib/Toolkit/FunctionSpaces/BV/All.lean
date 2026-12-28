@@ -29,3 +29,7 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Lipschitz
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Product
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Translation
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Slicing
+import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.Estimate
+import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.Extension
+import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.GaussGreen
+import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.Operator

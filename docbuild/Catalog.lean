@@ -521,6 +521,10 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Boundary
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Compactness
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Isoperimetric
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Lattice
+import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.Estimate
+import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.Extension
+import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.GaussGreen
+import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.Operator
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.Approximation
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.BesselSymbol
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.Blocks

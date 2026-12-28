@@ -30,11 +30,11 @@ theorem tendsto_integral_inner_of_tendsto_eLpNorm {X F ι : Type*} [MeasurableSp
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] {ν : Measure X} {l : Filter ι}
     {w : ι → X → F} {u k : X → F} (hw : ∀ i, Integrable (w i) ν) (hu : Integrable u ν)
     (h : Tendsto (fun i ↦ eLpNorm (w i - u) 1 ν) l (𝓝 0)) (hk : AEStronglyMeasurable k ν) {C : ℝ}
-    (hC : ∀ x, ‖k x‖ ≤ C) :
+    (hC : ∀ᵐ x ∂ν, ‖k x‖ ≤ C) :
     Tendsto (fun i ↦ ∫ x, ⟪w i x, k x⟫ ∂ν) l (𝓝 (∫ x, ⟪u x, k x⟫ ∂ν)) := by
   have hi {f : X → F} (hf : Integrable f ν) : Integrable (fun x ↦ ⟪f x, k x⟫) ν := by
-    refine (hf.norm.mul_const C).mono' (hf.aestronglyMeasurable.inner hk) (.of_forall fun x ↦ ?_)
-    exact (norm_inner_le_norm (𝕜 := ℝ) _ _).trans (by gcongr; exact hC x)
+    refine (hf.norm.mul_const C).mono' (hf.aestronglyMeasurable.inner hk) (hC.mono fun x hx ↦ ?_)
+    exact (norm_inner_le_norm (𝕜 := ℝ) _ _).trans (by gcongr)
   refine tendsto_integral_of_L1 _ (hi hu).aestronglyMeasurable (.of_forall fun i ↦ hi (hw i)) ?_
   have h0 : Tendsto (fun i ↦ ENNReal.ofReal C * eLpNorm (w i - u) 1 ν) l (𝓝 0) := by
     simpa using ENNReal.Tendsto.const_mul h (.inr ENNReal.ofReal_ne_top)
@@ -43,12 +43,12 @@ theorem tendsto_integral_inner_of_tendsto_eLpNorm {X F ι : Type*} [MeasurableSp
   dsimp only
   rw [eLpNorm_one_eq_lintegral_eNorm ((hw i).sub hu).aestronglyMeasurable,
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun x ↦ ?_
+  refine lintegral_mono_ae (hC.mono fun x hx ↦ ?_)
   rw [← inner_sub_left, mul_comm, Pi.sub_apply]
   refine (eNorm_inner_le_eNorm _ _).trans ?_
   gcongr
   rw [← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal (hC x)
+  exact ENNReal.ofReal_le_ofReal hx
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
@@ -228,10 +228,10 @@ theorem setIntegral_inner_smul_fieldDiv (hu : MemBV μ Ω u) {L : ℝ≥0} (hf :
   have hfΦ := continuous_smul_hasCompactSupport hf.continuous Φ.continuous Φ.hasCompactSupport
     Φ.tsupport_subset
   have l1 := tendsto_integral_inner_of_tendsto_eLpNorm (fun n ↦ (hgW n).memBV.integrableOn)
-    hu.integrableOn h1 hd.1.aestronglyMeasurable hC'
+    hu.integrableOn h1 hd.1.aestronglyMeasurable (.of_forall hC')
   have l3 := tendsto_integral_inner_of_tendsto_eLpNorm (fun n ↦ (hgW n).memBV.integrableOn)
-    hu.integrableOn h1 (aestronglyMeasurable_eval_gradient f Φ) (C := C * L) fun x ↦
-      (HSHom.norm_eval_le _ _).trans (by gcongr; exacts [hC x, hfd x])
+    hu.integrableOn h1 (aestronglyMeasurable_eval_gradient f Φ) (C := C * L)
+      (.of_forall fun x ↦ (HSHom.norm_eval_le _ _).trans (by gcongr; exacts [hC x, hfd x]))
   obtain ⟨M, hM⟩ : ∃ M : ℝ, ∀ n, variation μ Ω (g n) ≤ ENNReal.ofReal M := by
     have hbdd : BddAbove (range fun n ↦ (variation μ Ω (g n)).toReal) :=
       ((ENNReal.tendsto_toReal hu.2.ne).comp hv).bddAbove_range
